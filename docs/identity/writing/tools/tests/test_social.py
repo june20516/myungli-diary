@@ -7,6 +7,8 @@ from mlw import paths
 from mlw.social import (
     RULE_BAD_NAME,
     RULE_FRIEND,
+    RULE_PAIR_LINE,
+    RULE_PAIRS,
     RULE_PUNCT,
     RULE_UNKNOWN_KEY,
     RULE_WHY_COUNT,
@@ -113,3 +115,68 @@ def test_repo_social_manuscripts_are_clean() -> None:
     docs = load_social(paths.SOCIAL_DIR)
     assert docs, "social 원고가 없습니다"
     assert [finding for path, data in docs.items() for finding in social_findings(path, data)] == []
+
+
+def with_pairs(lines: dict[tuple[str, str], str] | None = None) -> dict[str, object]:
+    """결과 a, b와 쌍 셋(aa, ab, bb)입니다. lines로 줄을 바꿉니다."""
+    data = doc([result("a", ["1", "2"], ["b"]), result("b", ["1", "2"], ["a"])])
+    keys = [("a", "a"), ("a", "b"), ("b", "b")]
+    data["pairs"] = [
+        {"a": x, "b": y, "case": "5" if x == y else "12", "line": (lines or {}).get((x, y), f"{x}와 {y}로 해요.")}
+        for x, y in keys
+    ]
+    return data
+
+
+def test_complete_pairs_have_no_findings() -> None:
+    assert social_findings(PATH, with_pairs()) == []
+
+
+def test_missing_or_duplicate_pair_is_error() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[2] = dict(pairs[1])
+    findings = social_findings(PATH, data)
+    assert rules_of(findings) == [RULE_PAIRS, RULE_PAIRS]
+    messages = " ".join(finding.message for finding in findings)
+    assert "b|b" in messages and "a|b" in messages
+
+
+def test_pair_out_of_result_order_is_error() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[1] = {**pairs[1], "a": "b", "b": "a"}
+    assert RULE_PAIRS in rules_of(social_findings(PATH, data))
+
+
+def test_pair_line_over_36_chars_is_error() -> None:
+    findings = social_findings(PATH, with_pairs({("a", "b"): "가" * 37}))
+    assert rules_of(findings) == [RULE_PAIR_LINE]
+
+
+def test_pair_line_must_not_mention_match_score() -> None:
+    findings = social_findings(PATH, with_pairs({("a", "b"): "궁합 좋은 둘이 해요.", ("b", "b"): "99%예요."}))
+    assert rules_of(findings) == [RULE_PAIR_LINE, RULE_PAIR_LINE]
+
+
+def test_pair_case_must_be_known() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[1] = {**pairs[1], "case": "17"}
+    assert rules_of(social_findings(PATH, data)) == [RULE_PAIRS]
+
+
+def test_pair_unknown_key_is_error() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[0] = {**pairs[0], "idea": "씨앗"}
+    assert rules_of(social_findings(PATH, data)) == [RULE_UNKNOWN_KEY]
+
+
+def test_render_keeps_pairs() -> None:
+    page = json.loads(render_social(with_pairs()))
+    assert page["pairs"][1] == {"a": "a", "b": "b", "case": "12", "line": "a와 b로 해요."}
