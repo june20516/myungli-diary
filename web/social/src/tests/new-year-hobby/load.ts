@@ -9,8 +9,71 @@ import { GROUPS, RESULTS } from "./mapping.ts";
 
 export const TEST_ID = "new-year-hobby";
 
+/** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
+export const UI_KEYS = [
+  "title",
+  "headerTag",
+  "startDesc",
+  "startButton",
+  "aboutTitle",
+  "birthIntro",
+  "birthLabel",
+  "birthPlaceholder",
+  "solar",
+  "lunar",
+  "timeLabel",
+  "timeUnknown",
+  "birthPrivacy",
+  "aboutNext",
+  "aboutSkip",
+  "progress",
+  "back",
+  "waitText",
+  "resultHeader",
+  "resultLabel",
+  "saveImage",
+  "sendLink",
+  "savedNotice",
+  "linkCopiedNotice",
+  "saveFailed",
+  "imageSource",
+  "pairTitle",
+  "pairFriendName",
+  "pairMyName",
+  "pairLabel",
+  "pairPercent",
+  "pairScaleTop",
+  "pairScaleTopEmoji",
+  "pairScaleHigh",
+  "pairScaleHighEmoji",
+  "pairScaleMid",
+  "pairScaleMidEmoji",
+  "pairScaleLow",
+  "pairScaleLowEmoji",
+  "whyTitle",
+  "stepTitle",
+  "friendsTitle",
+  "shareButton",
+  "shareText",
+  "sajuTitle",
+  "elementsTitle",
+  "lackChip",
+  "bonusChip",
+  "yearTitle",
+  "sajuNotice",
+  "appButton",
+  "noBirth",
+  "noBirthButton",
+  "sharedBand",
+  "sharedVisitor",
+  "sharedVisitorButton",
+  "retry",
+] as const;
+export type UiKey = (typeof UI_KEYS)[number];
+export type UiCopy = Readonly<Record<UiKey, string>>;
+
 export interface NewYearHobbyContent {
-  readonly ui: Readonly<Record<string, string>>;
+  readonly ui: UiCopy;
   readonly questions: readonly Question[];
   readonly groups: readonly { readonly id: string; readonly name: string }[];
   readonly results: readonly ResultPage[];
@@ -100,7 +163,7 @@ export function loadNewYearHobby(): NewYearHobbyContent {
   const ui = asObject(writing.ui, "writing.ui");
   const saju = asObject(writing.saju, "writing.saju");
   cached = {
-    ui: Object.fromEntries(Object.entries(ui).map(([key, value]) => [key, asString(value, `ui.${key}`)])),
+    ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
     questions: asArray(writing.questions, "writing.questions").map((value, index) => {
       const question = asObject(value, `writing.questions[${index}]`);
       return {

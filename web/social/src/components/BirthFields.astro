@@ -1,0 +1,42 @@
+---
+// 생년월일 칸(design "먼저, 나에 대해"): 밑줄 입력, 양력과 음력, 태어난 시각과 모름, 바로 아래 안내(aria-describedby).
+// 윤달 체크는 writing `ui.leapMonth`가 오면 넣습니다(#1438). 그 전까지 음력은 평달만 받습니다.
+import type { UiCopy } from "../tests/new-year-hobby/load.ts";
+
+interface Props {
+  /** 한 페이지에 둘 이상 놓일 수 있어 id 앞에 붙입니다. */
+  prefix: string;
+  ui: UiCopy;
+}
+
+const { prefix, ui } = Astro.props;
+const id = (name: string) => `${prefix}-${name}`;
+---
+
+<div class="birth" data-birth-fields>
+  <div class="fillrow">
+    <label for={id("date")}>{ui.birthLabel}</label>
+    <input
+      type="text"
+      id={id("date")}
+      name="birth-date"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder={ui.birthPlaceholder}
+      aria-describedby={id("privacy")}
+      data-birth="date"
+    />
+  </div>
+  <div class="choices" role="radiogroup" aria-label={ui.birthLabel}>
+    <label><input type="radio" name={id("calendar")} value="solar" checked data-birth="calendar" />{ui.solar}</label>
+    <label><input type="radio" name={id("calendar")} value="lunar" data-birth="calendar" />{ui.lunar}</label>
+  </div>
+  <div class="fillrow">
+    <label for={id("time")}>{ui.timeLabel}</label>
+    <input type="time" id={id("time")} name="birth-time" autocomplete="off" data-birth="time" />
+  </div>
+  <div class="choices">
+    <label><input type="checkbox" data-birth="unknown" />{ui.timeUnknown}</label>
+  </div>
+  <p class="small" id={id("privacy")}>{ui.birthPrivacy}</p>
+</div>

@@ -1,0 +1,16 @@
+---
+// 없는 주소. 문구는 writing 웹 원고의 404 키(ko)이고, 첫 화면은 테스트 시작입니다.
+import Base from "../layouts/Base.astro";
+import { loadNotFoundCopy } from "../copy/not-found.ts";
+import { TEST_PATH } from "../config/routes.ts";
+
+const copy = loadNotFoundCopy();
+---
+
+<Base title={copy.metaTitle} description={copy.body}>
+  <main class="page">
+    <div class="head"><b>{copy.title}</b></div>
+    <p class="line" style="margin-top: var(--rule)">{copy.body}</p>
+    <div class="acts"><a class="btn primary" href={TEST_PATH}>{copy.home}</a></div>
+  </main>
+</Base>

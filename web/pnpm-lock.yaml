@@ -238,6 +238,9 @@ importers:
       '@myungli/tokens':
         specifier: workspace:*
         version: link:../tokens
+      node-html-parser:
+        specifier: 9.0.7
+        version: 9.0.7
     devDependencies:
       '@resvg/resvg-js':
         specifier: 2.6.2

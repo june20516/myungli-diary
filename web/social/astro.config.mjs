@@ -10,6 +10,8 @@ export default defineConfig({
   site: process.env.SOCIAL_ORIGIN ?? "http://localhost:4322",
   trailingSlash: "always",
   build: { format: "directory" },
+  // 첫 화면은 테스트 시작입니다(지금은 테스트가 하나).
+  redirects: { "/": "/test/new-year-hobby/" },
   server: { port: 4322 },
   vite: {
     resolve: { alias: { "@design/": DESIGN_DIR } },
