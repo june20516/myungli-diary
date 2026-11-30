@@ -685,6 +685,14 @@ def test_collect_findings_matches_check(tmp_path: Path) -> None:
     assert errors and all(f.file.is_relative_to(content) for f in errors)
 
 
+def test_check_reports_social_manuscript_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    social = tmp_path / "social"
+    social.mkdir()
+    (social / "t.ko.yaml").write_text("ui: {title: \"제목\u2014부제\"}\n", encoding="utf-8")
+    assert main(["check", str(CONTENT_DIR), "--social-dir", str(social)]) == 1
+    assert "social.punct error" in capsys.readouterr().out
+
+
 def _review_fixture(tmp_path: Path, suggestions: dict[str, str]) -> tuple[Path, Path]:
     """원고 사본과, 그 사본으로 내보낸 store 시트에 수정안을 넣은 파일입니다."""
     import openpyxl
