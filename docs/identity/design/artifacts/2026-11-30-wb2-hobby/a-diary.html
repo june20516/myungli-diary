@@ -36,6 +36,13 @@ body { background: var(--color-neutral-100); }
 .pol:nth-child(1) { transform: rotate(-3deg); } .pol:nth-child(2) { transform: rotate(2.5deg); }
 .pol img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; }
 .pol b { display: block; margin-top: 6px; font-family: var(--font-family-sentence); font-weight: 400; font-size: 17px; }
+.pols.duo { margin-bottom: 0; }
+/* 궁합 퍼센트: 이 칸의 중심이라 결과지에서 가장 큰 숫자. 줄 두 칸 높이에 맞춤 */
+.match { margin: var(--space-8) 0 0; display: flex; justify-content: center; align-items: baseline; gap: var(--space-8); line-height: calc(var(--rule) * 2); }
+.match small { font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
+.match b { font-family: var(--font-family-sentence); font-weight: 400; font-size: 64px; color: var(--color-action-primary); font-variant-numeric: tabular-nums; }
+.match .unit { font-size: 28px; margin-left: 2px; }
+.duo-line { text-align: center; text-wrap: balance; }
 .fillrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); align-items: end; line-height: var(--rule); font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
 .fillrow input { border: 0; border-bottom: 1.5px solid var(--color-text-primary); background: transparent; font-family: var(--font-family-sentence); font-size: 18px; height: 33px; padding: 0 2px; border-radius: 0; }
 .stamps { display: flex; gap: var(--space-12); margin: var(--space-16) 0 var(--space-12); padding-left: 4px; }
@@ -93,7 +100,7 @@ body { background: var(--color-neutral-100); }
 </style>
 </head>
 <body>
-<!-- 해시: #start #about #q #wait #result(내 결과) #result-friend #result-skip #result-visitor -->
+<!-- 해시: #start #about #q #wait #result(내 결과) #result-friend #result-friend-low(낮은 궁합) #result-skip #result-visitor -->
 <main class="view page" id="v-start">
   <div class="date"><b>2027년 다이어리</b><span>신년 취미 테스트</span></div>
   <div class="stack" aria-hidden="true"><img data-img="hiking" alt=""><img data-img="knitting" alt=""><img data-img="wine" alt=""><span class="tape"></span><span class="tape r"></span></div>
@@ -132,28 +139,29 @@ body { background: var(--color-neutral-100); }
 <main class="view page" id="v-result">
   <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
   <p class="shared" data-only="visitor">친구가 보낸 결과예요. 나는 어떤 취미가 나올까요?</p>
-  <figure class="bigpol"><span class="tape"></span><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘">
-    <figcaption><small>아트(공예)</small><b>뜨개질</b><span>출근길 두 정거장이면 한 단이 늘어 있어요</span></figcaption></figure>
+  <figure class="bigpol"><span class="tape"></span><img data-img="knitting" data-k="bigimg" alt="나무 탁자 위 털실 뭉치와 대바늘">
+    <figcaption><small data-k="cat">아트(공예)</small><b data-k="name">뜨개질</b><span data-k="line">출근길 두 정거장이면 한 단이 늘어 있어요</span></figcaption></figure>
   <div class="saverow" data-only="mine friend skip"><button class="btn primary" type="button" id="save">이 장 이미지로 저장</button><button class="btn quiet" type="button">링크 보내기</button>
     <p class="small" id="savemsg" role="status"></p></div>
 
   <section class="sec" data-only="friend"><h2>친구와 나</h2>
-    <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>친구, 도자기</b></a><a class="pol" href="#result"><img data-img="knitting" alt=""><b>나, 뜨개질</b></a></div>
-    <p class="line">주말 공방 원데이 클래스 두 자리를 같이 잡아 보세요.</p></section>
+    <div class="pols duo"><a class="pol" href="#result"><img data-k="fimg" alt=""><b data-k="fname">친구, 베이킹</b></a><a class="pol" href="#result"><img data-k="mimg" alt=""><b data-k="mname">나, 코딩</b></a></div>
+    <p class="match"><small>우리 궁합</small><b><span data-k="pct">81</span><span class="unit">%</span></b></p>
+    <p class="line duo-line" data-k="pline">야근 없는 금요일, 코딩이 끝나면 베이킹 오븐을 같이 켜요.</p></section>
 
   <section class="sec"><h2>왜 너인지</h2>
-    <ul class="notes"><li>혼자 손을 움직일 때 생각이 가라앉는 편</li><li>하루 끝에 손에 남은 게 있어야 개운함</li><li>시작은 가볍게, 잡으면 끝까지</li><li class="saju-li" data-only="mine friend">사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림</li></ul></section>
+    <ul class="notes"><li data-k="why0">혼자 손을 움직일 때 생각이 가라앉는 편</li><li data-k="why1">하루 끝에 손에 남은 게 있어야 개운함</li><li data-k="why2">시작은 가볍게, 잡으면 끝까지</li><li class="saju-li" data-only="mine friend" data-k="sajuli">사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림</li></ul></section>
 
   <section class="sec"><h2>이번 주 첫걸음</h2>
-    <p class="line">실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나를 따라 해 보세요.</p></section>
+    <p class="line" data-k="step">실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나를 따라 해 보세요.</p></section>
 
   <section class="sec"><h2>같이 할 친구</h2>
-    <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>도자기</b></a><a class="pol" href="#result"><img data-img="home-cafe" alt=""><b>홈카페</b></a></div>
+    <div class="pols"><a class="pol" href="#result"><img data-img="pottery" data-k="m0img" alt=""><b data-k="m0">도자기</b></a><a class="pol" href="#result"><img data-img="home-cafe" data-k="m1img" alt=""><b data-k="m1">홈카페</b></a></div>
     <div class="acts" style="margin-top:var(--space-16)"><button class="btn primary" type="button">친구야 같이할래?</button></div></section>
 
   <section class="sec" data-only="mine friend"><h2>사주가 보탠 것</h2>
     <div class="stamps" id="stamps" role="img" aria-label=""></div>
-    <p class="line">모자란 기운은 <span class="circle">목</span>. 뜨개질은 목을 채우는 취미라 답과 사주가 같은 쪽을 가리켰어요.</p>
+    <p class="line">모자란 기운은 <span class="circle">목</span>. <span data-k="sname">뜨개질</span>은 목을 채우는 취미라 답과 사주가 같은 쪽을 가리켰어요.</p>
     <div class="year"><small>2027 정미년과 나</small><p class="line" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
     <p class="small">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
     <a class="btn quiet" href="#result">명리일기 앱에서 매일 이어 쓰기</a></section>
@@ -174,6 +182,35 @@ body { background: var(--color-neutral-100); }
 <script src="base.js"></script>
 <script>
 {
+  // 결과 예시: 기본은 뜨개질. 친구 상태 예시 쌍(#1431)은 코딩(나)과 베이킹(친구) 81%, 뜨개질(나)과 스키(친구) 9%. 문장은 자리 문구(writing)
+  const SAMPLES = {
+    knitting: { cat: '아트(공예)', name: '뜨개질', alt: '나무 탁자 위 털실 뭉치와 대바늘', line: '출근길 두 정거장이면 한 단이 늘어 있어요',
+      why: ['혼자 손을 움직일 때 생각이 가라앉는 편', '하루 끝에 손에 남은 게 있어야 개운함', '시작은 가볍게, 잡으면 끝까지'],
+      saju: '사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림', step: '실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나를 따라 해 보세요.',
+      mates: [['pottery', '도자기'], ['home-cafe', '홈카페']], sname: '뜨개질' },
+    coding: { cat: '자기계발', name: '코딩', alt: '밤 창가 책상 위 노트북과 스탠드', line: '퇴근 뒤 한 시간, 내 손으로 만든 버튼이 눌려요',
+      why: ['막힌 것을 끝까지 풀어야 잠이 오는 편', '눈에 보이는 결과가 쌓이면 힘이 남', '혼자 조용히 파고드는 시간이 좋음'],
+      saju: '사주에 목이 모자라, 하나씩 쌓아 키우는 쪽에 끌림', step: '무료 강의 첫 회를 듣고 화면에 내 이름을 띄워 보세요.',
+      mates: [['writing', '글쓰기'], ['board-game', '보드게임']], sname: '코딩' }
+  };
+  const PAIRS = {
+    'result-friend': { me: 'coding', friend: ['baking', '베이킹'], pct: 81, line: '야근 없는 금요일, 코딩이 끝나면 베이킹 오븐을 같이 켜요.' },
+    'result-friend-low': { me: 'knitting', friend: ['skiing', '스키'], pct: 9, line: '스키장 가는 버스에서 뜨개질, 내리면 슬로프에서 스키.' }
+  };
+  const k = n => document.querySelector(`[data-k="${n}"]`);
+  const showSample = key => {
+    const pair = PAIRS[key];
+    const id = pair ? pair.me : 'knitting', r = SAMPLES[id];
+    k('bigimg').src = `img/${id}.webp`; k('bigimg').alt = r.alt;
+    for (const f of ['cat', 'name', 'line', 'step', 'sname']) k(f).textContent = r[f];
+    r.why.forEach((t, i) => { k(`why${i}`).textContent = t; });
+    k('sajuli').textContent = r.saju;
+    r.mates.forEach(([mid, mn], i) => { k(`m${i}img`).src = `img/${mid}.webp`; k(`m${i}`).textContent = mn; });
+    if (!pair) return;
+    k('fimg').src = `img/${pair.friend[0]}.webp`; k('fname').textContent = `친구, ${pair.friend[1]}`;
+    k('mimg').src = `img/${id}.webp`; k('mname').textContent = `나, ${r.name}`;
+    k('pct').textContent = pair.pct; k('pline').textContent = pair.line;
+  };
   const rot = [-8, 4, -3, 6, -5];
   const low = Math.min(...window.OHAENG.map(o => o[2]));
   const lowName = window.OHAENG.find(o => o[2] === low)[0];
@@ -201,6 +238,7 @@ body { background: var(--color-neutral-100); }
     setTimeout(() => { qi = (qi + 1) % QS.length; drawQ(); }, 320);
   });
   window.addEventListener('routed', e => {
+    if (e.detail.startsWith('result')) showSample(e.detail);
     if (e.detail === 'q') { qi = 0; drawQ(); }
     if (e.detail === 'wait') document.querySelectorAll('.drop').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
   });

@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **WB2-1 신년 취미 그림 49장과 화면 #1417** (브랜치 `design/wb2-hobby-1417`, 결정 V139): 그림 49장(`web/self-test/new-year-hobby/results/`), 명세(`web/self-test/new-year-hobby/README.md`), 시안(`artifacts/2026-11-30-wb2-hobby/`, 비교판 https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ). 그림, 화면, 공유 그림 모두 사용자가 고름. 병합 대기.
+* **WB2-1 신년 취미 친구와 나 칸 #1431** (브랜치 `design/wb2-hobby-friend-1431`, 결정 V140): 명세 3칸(궁합 퍼센트, 같이 해 볼 일 한 줄)과 시안 `#result-friend`, `#result-friend-low`. 병합 대기.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
