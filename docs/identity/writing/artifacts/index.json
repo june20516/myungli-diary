@@ -881,5 +881,19 @@
     ],
     "status": "chosen",
     "note": "다듬기 도구(비공개 페이지)에서 사용자가 1~3판을 고침, 원고 social/new-year-hobby.ko.yaml, social 화면은 IA site.json에 아직 없음"
+  },
+  {
+    "id": "round-R52",
+    "title": "라운드 R52: WB2-1 신년 취미 친구와 나 칸 1,225줄 (W88)",
+    "kind": "copy-sample",
+    "file": "2026-12-01-round-R52.md",
+    "date": "2026-12-01",
+    "milestone": "WB2",
+    "screens": [],
+    "decisions": [
+      "W88"
+    ],
+    "status": "chosen",
+    "note": "비공개 검토 페이지에서 여섯 구간으로 검토, 방향(지양하는 모양과 따르는 결) 34개, 원고 social/new-year-hobby.ko.yaml pairs"
   }
 ]

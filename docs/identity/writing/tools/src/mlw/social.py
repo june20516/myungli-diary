@@ -2,14 +2,14 @@
 
 원고는 `social/<테스트>.<lang>.yaml`(결과, 문항, 사주 문구, 화면 문구)이고, 슬롯 체계 밖에 둡니다.
 테스트마다 모양이 달라 슬롯으로 나누지 않고, 공통으로 지킬 것만 검사합니다. 사용자에게 보이는 글의
-금지 문자(D93), 결과 id와 친구 짝 대상, 성향 줄 수(2~3)입니다. `mlw gen-docs`가 web이 읽을
+금지 문자(D93), 결과 id와 친구 짝 대상, 성향 줄 수(2~3), 친구와 나 칸의 쌍(`pairs`, #1430)입니다. `mlw gen-docs`가 web이 읽을
 `generated/social/<테스트>/<lang>.json`을 만듭니다. 문항 선택지의 `map`은 검토용 표시라 빼고,
 판정 원본은 신년 취미 메모입니다.
 """
 
 import json
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from pathlib import Path
 
 import yaml
@@ -21,6 +21,8 @@ RULE_WHY_COUNT = "social.why_count"
 RULE_FRIEND = "social.friend"
 RULE_BAD_NAME = "social.bad_name"
 RULE_UNKNOWN_KEY = "social.unknown_key"
+RULE_PAIRS = "social.pairs"
+RULE_PAIR_LINE = "social.pair_line"
 
 SOCIAL_OUT_DIR = "social"
 FORBIDDEN = re.compile("[—–·]")
@@ -31,6 +33,14 @@ RESULT_KEYS = frozenset({"id", "category", "name", "scene", "why", "step", "frie
 FRIEND_KEYS = frozenset({"with", "line"})
 QUESTION_KEYS = frozenset({"text", "options"})
 OPTION_KEYS = frozenset({"text", "map"})
+PAIR_KEYS = frozenset({"a", "b", "case", "line"})
+# 친구와 나 칸: 쌍은 결과마다 자기 자신을 포함해 하나씩이고, a와 b는 결과 순서로 정렬합니다(메모 3-1절).
+PAIR_CASES = frozenset(str(number) for number in range(1, 17))
+# 유형 5(같은 결과)는 같은 결과끼리만 쓰고, 같은 결과끼리는 늘 5입니다(브리프 1절).
+SAME_RESULT_CASE = "5"
+PAIR_LINE_MAX = 36
+# 궁합 퍼센트와 척도 스티커가 줄 위에 따로 나오므로 줄 안에서 다시 말하지 않습니다.
+PAIR_SCORE_WORDS = re.compile("궁합|퍼센트|%")
 
 
 def load_social(social_dir: Path) -> dict[Path, object]:
@@ -80,6 +90,8 @@ def _key_problems(data: object) -> Iterator[str]:
         levels.append((f"questions[{index}]", question, QUESTION_KEYS))
         for option_index, option in enumerate(_items(question, "options")):
             levels.append((f"questions[{index}].options[{option_index}]", option, OPTION_KEYS))
+    for index, pair in enumerate(_items(data, "pairs")):
+        levels.append((f"pairs[{index}]", pair, PAIR_KEYS))
     for where, item, allowed in levels:
         if not isinstance(item, Mapping):
             continue
@@ -115,6 +127,42 @@ def social_findings(path: Path, data: object) -> list[Finding]:
                 findings.append(
                     error(RULE_FRIEND, f"results[{index}].friends[{friend_index}]: 짝 `{other}`은 다른 결과의 id여야 합니다")
                 )
+    findings.extend(_pair_findings(data, [item for item in ids if isinstance(item, str)], error))
+    return findings
+
+
+def _pair_findings(data: object, ids: list[str], error: Callable[[str, str], Finding]) -> list[Finding]:
+    """`pairs`가 있으면 모든 결과 쌍이 한 번씩, 결과 순서로, 알려진 유형(5는 같은 결과끼리)과 36자 이내 줄로 있어야 합니다."""
+    if not isinstance(data, Mapping) or "pairs" not in data:
+        return []
+    order = {result_id: index for index, result_id in enumerate(ids)}
+    findings: list[Finding] = []
+    seen: set[tuple[str, str]] = set()
+    for index, pair in enumerate(_items(data, "pairs")):
+        if not isinstance(pair, Mapping):
+            continue
+        a, b, case, line = pair.get("a"), pair.get("b"), pair.get("case"), pair.get("line")
+        where = f"pairs[{index}]"
+        if a not in order or b not in order or order[a] > order[b]:
+            findings.append(error(RULE_PAIRS, f"{where}: `{a}|{b}`는 결과 id 둘을 결과 순서로 적어야 합니다"))
+        elif (a, b) in seen:
+            findings.append(error(RULE_PAIRS, f"{where}: `{a}|{b}` 쌍이 두 번 있습니다"))
+        else:
+            seen.add((a, b))
+        if case not in PAIR_CASES:
+            findings.append(error(RULE_PAIRS, f"{where}: 유형 `{case}`는 \"1\"~\"16\" 가운데 하나입니다"))
+        elif (case == SAME_RESULT_CASE) != (a == b):
+            findings.append(error(
+                RULE_PAIRS, f"{where}: `{a}|{b}` 유형 5(같은 결과)는 같은 결과끼리만, 같은 결과끼리는 유형 5입니다"))
+        if isinstance(line, str) and len(line) > PAIR_LINE_MAX:
+            findings.append(error(RULE_PAIR_LINE, f"{where}: 줄은 공백 포함 {PAIR_LINE_MAX}자 이내입니다(지금 {len(line)}자)"))
+        if isinstance(line, str) and PAIR_SCORE_WORDS.search(line):
+            findings.append(error(RULE_PAIR_LINE, f"{where}: 궁합과 퍼센트는 줄 위에 따로 나와 줄 안에 쓰지 않습니다"))
+    missing = [
+        f"{a}|{b}" for index, a in enumerate(ids) for b in ids[index:] if (a, b) not in seen
+    ]
+    if missing:
+        findings.append(error(RULE_PAIRS, f"빠진 쌍 {len(missing)}개: {', '.join(missing[:5])}"))
     return findings
 
 
