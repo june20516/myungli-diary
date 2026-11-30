@@ -21,10 +21,11 @@ main>p{margin:0;color:var(--sub);max-width:66ch}
 ul{margin:0;padding-left:1.2em;color:var(--sub);max-width:70ch}li{margin:6px 0}
 .scales{margin:8px 0 28px}.scales h2{font-family:"Gowun Dodum",serif;font-weight:400;font-size:24px;margin:0 0 12px}
 .scales .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:808px;gap:12px}
-.m{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.m{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;justify-items:center;gap:4px}
+.m .r{display:flex;align-items:center;gap:8px}
 .m small{font-size:14px;color:#5b5b57}.m b{font-family:"Gowun Dodum",serif;font-weight:400;font-size:38px;line-height:1;color:#47634c}.m b span{font-size:20px;margin-left:2px}
 .m em{align-self:center;font-style:normal;font-family:"Gowun Dodum",serif;font-size:15px;padding:1px 7px;background:#fef5ea;border:1px solid #eddbc4;border-radius:6px;transform:rotate(-3deg);box-shadow:0 2px 6px rgb(43 43 42/.08)}
-.m i{flex-basis:100%;font-style:normal;font-size:13px;color:#5b5b57}
+.m i{font-style:normal;font-size:13px;color:#5b5b57}
 @media(max-width:440px){.phone,.phone iframe{width:330px}.phone iframe{height:712px}}
 </style>
 </head>
@@ -39,15 +40,16 @@ ul{margin:0;padding-left:1.2em;color:var(--sub);max-width:70ch}li{margin:6px 0}
 <section class="scales" aria-label="척도 문구 네 구간">
   <h2>퍼센트 구간마다 붙는 척도 문구</h2>
   <div class="row">
-    <div class="m"><small>우리 궁합</small><b>92<span>%</span></b><em>💞 딱 맞음</em><i>75~99</i></div>
-    <div class="m"><small>우리 궁합</small><b>63<span>%</span></b><em>😊 괜찮음</em><i>50~74</i></div>
-    <div class="m"><small>우리 궁합</small><b>39<span>%</span></b><em>🙃 그럭저럭</em><i>25~49</i></div>
-    <div class="m"><small>우리 궁합</small><b>9<span>%</span></b><em>🌗 꽤 다름</em><i>1~24</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>92<span>%</span></b><em>찰떡 궁합! 💞</em></div><i>75~99</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>63<span>%</span></b><em>잘 맞는 사이 😊</em></div><i>50~74</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>39<span>%</span></b><em>이 정도면 그럭저럭 🙃</em></div><i>25~49</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>9<span>%</span></b><em>꽤 다른 우리.. 🌗</em></div><i>1~24</i></div>
   </div>
 </section>
 <ul>
-<li>궁합 숫자가 결과지에서 가장 큰 숫자입니다(64px). 9%처럼 낮아도 색과 크기는 같고, 옆 척도 문구가 정도를 알려 줍니다.</li>
-<li>퍼센트는 1,225쌍 가운데 순위라 네 구간에 쌍이 약 4분의 1씩 들어갑니다. 척도 문구와 앞의 이모지는 자리 문구이고 writing이 정합니다.</li>
+<li>궁합 숫자가 결과지에서 가장 큰 숫자입니다(64px). 9%처럼 낮아도 색과 크기는 같고, 오른쪽 척도 스티커가 정도를 알려 줍니다. "우리 궁합"은 숫자 위로 올려 스티커 자리를 넓혔습니다.</li>
+<li>척도 스티커는 16px이고, 한 줄에 안 들어가면 1px씩 줄여 최소 13px입니다. 지금 네 문구는 360폭에서 모두 16px로 들어갑니다(가장 긴 "이 정도면 그럭저럭"이 288px 가운데 270px).</li>
+<li>퍼센트는 1,225쌍 가운데 순위라 네 구간에 쌍이 약 4분의 1씩 들어갑니다. 척도 문구와 이모지는 사용자가 준 문구이고, writing이 다듬을 수 있습니다.</li>
 <li>같이 해 볼 일 한 줄은 가운데 두 줄까지이고, 36자 안이면 들어갑니다.</li>
 </ul>
 </main>
