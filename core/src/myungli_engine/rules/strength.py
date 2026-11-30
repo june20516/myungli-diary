@@ -23,6 +23,11 @@ _HIDDEN_STEM_RATIOS: Mapping[int, tuple[float, ...]] = MappingProxyType(
 )
 
 
+def hidden_stem_ratios(count: int) -> tuple[float, ...]:
+    """지장간 count개에 매기는 비율. hidden_stems 배열 순서와 같다."""
+    return _HIDDEN_STEM_RATIOS[count]
+
+
 @dataclass(frozen=True, slots=True)
 class StrengthResult:
     score: float
@@ -39,7 +44,7 @@ def element_weights(pillars: FourPillars) -> Mapping[Element, float]:
 
     def add_branch(pillar: Pillar, branch_weight: float) -> None:
         stems = hidden_stems(pillar.branch)
-        for stem, ratio in zip(stems, _HIDDEN_STEM_RATIOS[len(stems)], strict=True):
+        for stem, ratio in zip(stems, hidden_stem_ratios(len(stems)), strict=True):
             weights[stem.element] += branch_weight * ratio
 
     add_stem(pillars.year.stem)
