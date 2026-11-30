@@ -149,7 +149,7 @@ body { background: var(--color-neutral-100); }
 
   <section class="sec" data-only="friend"><h2>친구와 나</h2>
     <div class="pols duo"><a class="pol" href="#result"><img data-k="fimg" alt=""><b data-k="fname">친구, 베이킹</b></a><a class="pol" href="#result"><img data-k="mimg" alt=""><b data-k="mname">나, 코딩</b></a></div>
-    <p class="match"><small>우리 궁합</small><b><span data-k="pct">81</span><span class="unit">%</span></b><em class="scale" data-k="scale">딱 맞음</em></p>
+    <p class="match"><small>우리 궁합</small><b><span data-k="pct">81</span><span class="unit">%</span></b><em class="scale" data-k="scale"><span aria-hidden="true">💞</span> 딱 맞음</em></p>
     <p class="line duo-line" data-k="pline">야근 없는 금요일, 코딩이 끝나면 베이킹 오븐을 같이 켜요.</p></section>
 
   <section class="sec"><h2>왜 너인지</h2>
@@ -201,7 +201,7 @@ body { background: var(--color-neutral-100); }
     'result-friend-low': { me: 'knitting', friend: ['skiing', '스키'], pct: 9, line: '스키장 가는 버스에서 뜨개질, 내리면 슬로프에서 스키.' }
   };
   // 척도 문구 구간(1~99 순위라 4분위면 쌍이 고르게 나뉨). 문구는 자리 문구(writing)
-  window.matchScale = pct => pct >= 75 ? '딱 맞음' : pct >= 50 ? '괜찮음' : pct >= 25 ? '그럭저럭' : '꽤 다름';
+  window.matchScale = pct => pct >= 75 ? ['💞', '딱 맞음'] : pct >= 50 ? ['😊', '괜찮음'] : pct >= 25 ? ['🙃', '그럭저럭'] : ['🌗', '꽤 다름'];
   const k = n => document.querySelector(`[data-k="${n}"]`);
   const showSample = key => {
     const pair = PAIRS[key];
@@ -214,7 +214,7 @@ body { background: var(--color-neutral-100); }
     if (!pair) return;
     k('fimg').src = `img/${pair.friend[0]}.webp`; k('fname').textContent = `친구, ${pair.friend[1]}`;
     k('mimg').src = `img/${id}.webp`; k('mname').textContent = `나, ${r.name}`;
-    k('scale').textContent = window.matchScale(pair.pct);
+    { const [emoji, word] = window.matchScale(pair.pct); k('scale').innerHTML = `<span aria-hidden="true">${emoji}</span> ${word}`; }
     k('pct').textContent = pair.pct; k('pline').textContent = pair.line;
   };
   const rot = [-8, 4, -3, 6, -5];
