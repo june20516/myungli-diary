@@ -1,0 +1,347 @@
+{
+  "test": "new-year-hobby",
+  "image": {
+    "dir": "results",
+    "format": "webp",
+    "width": 720,
+    "height": 1290
+  },
+  "categories": [
+    {
+      "id": "leisure",
+      "name": "레저",
+      "results": [
+        {
+          "id": "hiking",
+          "name": "등산",
+          "image": "results/hiking.webp",
+          "stitchScreen": "081951fbfe8c42478a4c78d43a64bdfb"
+        },
+        {
+          "id": "camping",
+          "name": "캠핑",
+          "image": "results/camping.webp",
+          "stitchScreen": "a58dbbdda0de4ad392e0717153324c4e"
+        },
+        {
+          "id": "travel",
+          "name": "여행",
+          "image": "results/travel.webp",
+          "stitchScreen": "01ef13e9a9e7493bbcdce763fe96a15c"
+        },
+        {
+          "id": "surfing",
+          "name": "서핑",
+          "image": "results/surfing.webp",
+          "stitchScreen": "746e2852028a485996d8c841841193b5"
+        },
+        {
+          "id": "skiing",
+          "name": "스키",
+          "image": "results/skiing.webp",
+          "stitchScreen": "27e8fd214fdc47bf9c0ad35a7378fc73"
+        },
+        {
+          "id": "snowboarding",
+          "name": "스노보드",
+          "image": "results/snowboarding.webp",
+          "stitchScreen": "265ad86eb126435e8afc8fc3b85d1fb4"
+        },
+        {
+          "id": "fishing",
+          "name": "낚시",
+          "image": "results/fishing.webp",
+          "stitchScreen": "b8e4699682ce46858dc75d94719c7d10"
+        }
+      ]
+    },
+    {
+      "id": "sports",
+      "name": "스포츠",
+      "results": [
+        {
+          "id": "running",
+          "name": "러닝",
+          "image": "results/running.webp",
+          "stitchScreen": "e6769b200f604ba59124367b30698bb3"
+        },
+        {
+          "id": "gym",
+          "name": "헬스",
+          "image": "results/gym.webp",
+          "stitchScreen": "d601fb219aed4f80bbc053ae788729d9"
+        },
+        {
+          "id": "climbing",
+          "name": "클라이밍",
+          "image": "results/climbing.webp",
+          "stitchScreen": "6c26d54ea0374057a4adabf2f7db3f7c"
+        },
+        {
+          "id": "golf",
+          "name": "골프",
+          "image": "results/golf.webp",
+          "stitchScreen": "d6153adce38e4e6087ca3cb82864d819"
+        },
+        {
+          "id": "tennis",
+          "name": "테니스",
+          "image": "results/tennis.webp",
+          "stitchScreen": "f85ca2a522534129a8e7754e43cd9ff7"
+        },
+        {
+          "id": "swimming",
+          "name": "수영",
+          "image": "results/swimming.webp",
+          "stitchScreen": "eca6dff34dd4403491534fcd9f6f0ec0"
+        },
+        {
+          "id": "pilates",
+          "name": "필라테스",
+          "image": "results/pilates.webp",
+          "stitchScreen": "20c0a829dc824a29a4f591d5aaa9f3bb"
+        }
+      ]
+    },
+    {
+      "id": "martial-arts",
+      "name": "무도, 격투기",
+      "results": [
+        {
+          "id": "taekwondo",
+          "name": "태권도",
+          "image": "results/taekwondo.webp",
+          "stitchScreen": "c668d5b835304ac185bab0ae74bd4a93"
+        },
+        {
+          "id": "jiujitsu",
+          "name": "주짓수",
+          "image": "results/jiujitsu.webp",
+          "stitchScreen": "dff641bb02d74e09ba9f036dac9eae58"
+        },
+        {
+          "id": "boxing",
+          "name": "복싱",
+          "image": "results/boxing.webp",
+          "stitchScreen": "b68b562ccc684d69a4c971231f15d623"
+        },
+        {
+          "id": "kickboxing",
+          "name": "킥복싱",
+          "image": "results/kickboxing.webp",
+          "stitchScreen": "eea0de9981254bb487ff39980bfa9a3c"
+        },
+        {
+          "id": "kendo",
+          "name": "검도",
+          "image": "results/kendo.webp",
+          "stitchScreen": "9cca0b5863704477b4060bcae14c3a52"
+        },
+        {
+          "id": "judo",
+          "name": "유도",
+          "image": "results/judo.webp",
+          "stitchScreen": "ec3917dbb7b64affaf95e8d4100a9190"
+        },
+        {
+          "id": "hapkido",
+          "name": "합기도",
+          "image": "results/hapkido.webp",
+          "stitchScreen": "44f34475044d4704a359160db508649d"
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "name": "소셜",
+      "results": [
+        {
+          "id": "office-band",
+          "name": "직장인 밴드",
+          "image": "results/office-band.webp",
+          "stitchScreen": "00d12aa296df40978a7390b74238409b"
+        },
+        {
+          "id": "dance",
+          "name": "댄스",
+          "image": "results/dance.webp",
+          "stitchScreen": "771830ff9650472a984bb73e7123d652"
+        },
+        {
+          "id": "futsal",
+          "name": "풋살",
+          "image": "results/futsal.webp",
+          "stitchScreen": "fde1d93d7ec04c8e9208dfb129530a1e"
+        },
+        {
+          "id": "badminton",
+          "name": "배드민턴",
+          "image": "results/badminton.webp",
+          "stitchScreen": "5cdc0cf85603485399802653930f315d"
+        },
+        {
+          "id": "book-club",
+          "name": "독서 모임",
+          "image": "results/book-club.webp",
+          "stitchScreen": "77c569790c0648d6864644cd9eb8d020"
+        },
+        {
+          "id": "board-game",
+          "name": "보드게임",
+          "image": "results/board-game.webp",
+          "stitchScreen": "9c9a5ecfef3242009787bb2e33852256"
+        },
+        {
+          "id": "escape-room",
+          "name": "방탈출",
+          "image": "results/escape-room.webp",
+          "stitchScreen": "36b0e7e1ec264d7fb575b955b18ff0f0"
+        }
+      ]
+    },
+    {
+      "id": "craft",
+      "name": "아트(공예)",
+      "results": [
+        {
+          "id": "knitting",
+          "name": "뜨개질",
+          "image": "results/knitting.webp",
+          "stitchScreen": "10290657d690432bb67de05be7f36953"
+        },
+        {
+          "id": "pottery",
+          "name": "도자기",
+          "image": "results/pottery.webp",
+          "stitchScreen": "5c605dcb37144ae7aa077571968ae624"
+        },
+        {
+          "id": "drawing",
+          "name": "그림",
+          "image": "results/drawing.webp",
+          "stitchScreen": "5e2325c6c5f94bf08829f2ce2a744cc1"
+        },
+        {
+          "id": "photography",
+          "name": "사진",
+          "image": "results/photography.webp",
+          "stitchScreen": "473f96b4d02e4698bdd5b48257c11c13"
+        },
+        {
+          "id": "calligraphy",
+          "name": "캘리그라피",
+          "image": "results/calligraphy.webp",
+          "stitchScreen": "99c4abdb0a734adebb4136b222d3211b"
+        },
+        {
+          "id": "guitar",
+          "name": "기타",
+          "image": "results/guitar.webp",
+          "stitchScreen": "a54e3d0ba9d54055bf0be58b4a4d2ffa"
+        },
+        {
+          "id": "piano",
+          "name": "피아노",
+          "image": "results/piano.webp",
+          "stitchScreen": "e3ddaa5571e645319727f8ba5f230cc3"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "식음",
+      "results": [
+        {
+          "id": "baking",
+          "name": "베이킹",
+          "image": "results/baking.webp",
+          "stitchScreen": "441a66074bb249aeb95ae4083f8994d3"
+        },
+        {
+          "id": "cooking",
+          "name": "요리",
+          "image": "results/cooking.webp",
+          "stitchScreen": "67af5fb5add2419aa98a0c2967f6f36e"
+        },
+        {
+          "id": "home-cafe",
+          "name": "홈카페",
+          "image": "results/home-cafe.webp",
+          "stitchScreen": "fb912e786fe941ec928dbc54a2b57f0a"
+        },
+        {
+          "id": "tea",
+          "name": "다도",
+          "image": "results/tea.webp",
+          "stitchScreen": "5faf4b878cd247bc8e88298786259f11"
+        },
+        {
+          "id": "dessert",
+          "name": "디저트",
+          "image": "results/dessert.webp",
+          "stitchScreen": "dbd6063cdaf343b68bd999c73c5d2a6d"
+        },
+        {
+          "id": "wine",
+          "name": "와인",
+          "image": "results/wine.webp",
+          "stitchScreen": "7a5da07f4b314e5faf3f591a4a38552d"
+        },
+        {
+          "id": "whisky",
+          "name": "위스키",
+          "image": "results/whisky.webp",
+          "stitchScreen": "82f273f664834bd5b68b4630f9571a65"
+        }
+      ]
+    },
+    {
+      "id": "self-growth",
+      "name": "자기계발",
+      "results": [
+        {
+          "id": "reading",
+          "name": "독서",
+          "image": "results/reading.webp",
+          "stitchScreen": "fe0425753ba643489d689a7f4feb3254"
+        },
+        {
+          "id": "language",
+          "name": "외국어",
+          "image": "results/language.webp",
+          "stitchScreen": "e5c05253fff047d09f0b35d528b80bd0"
+        },
+        {
+          "id": "transcribing",
+          "name": "필사",
+          "image": "results/transcribing.webp",
+          "stitchScreen": "945a919eb1c543a5a1d4dace0847a16f"
+        },
+        {
+          "id": "writing",
+          "name": "글쓰기",
+          "image": "results/writing.webp",
+          "stitchScreen": "6611d515753f455d833e6c5b833c9af8"
+        },
+        {
+          "id": "coding",
+          "name": "코딩",
+          "image": "results/coding.webp",
+          "stitchScreen": "2fc000482821411eabdc070d5deb9fa7"
+        },
+        {
+          "id": "certificate",
+          "name": "자격증",
+          "image": "results/certificate.webp",
+          "stitchScreen": "002b3fe47ab74ab2bd9f7f5f247d0ff4"
+        },
+        {
+          "id": "investing",
+          "name": "재테크",
+          "image": "results/investing.webp",
+          "stitchScreen": "3640657162df48d38e31306560734c88"
+        }
+      ]
+    }
+  ]
+}

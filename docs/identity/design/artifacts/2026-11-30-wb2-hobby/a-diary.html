@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신년 취미 A 다이어리</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* A. 새해 다이어리 한 장(사용자 2026-11-30): 줄 친 종이, 테이프로 붙인 사진, 오행 도장.
+   정한 것: 시작은 사진 여러 장 겹침, 생년월일은 다음 한 장, 진행은 네모 13개, 고르면 바로 다음, 결과 첫 화면은 큰 폴라로이드, 이미지 저장, 대기는 사진이 붙는 움직임. 둘러보기 없음 */
+:root { --rule: 34px; --paper: var(--color-bg-sheet); --margin-line: var(--color-coral-300); }
+body { background: var(--color-neutral-100); }
+.page { position: relative; margin: 0 auto; max-width: 480px; min-height: 100svh; background: var(--paper);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--color-line) calc(var(--rule) - 1px) var(--rule));
+  background-position: 0 14px; padding: 0 var(--space-20) var(--space-48) 52px; }
+.page::before { content: ""; position: absolute; top: 0; bottom: 0; left: 36px; width: 1px; background: var(--margin-line); }
+.date { display: flex; justify-content: space-between; align-items: baseline; height: 56px; padding-top: 18px;
+  font-size: var(--type-label-md-font-size); font-weight: var(--type-label-md-font-weight); color: var(--color-text-secondary); }
+.date b { font-family: var(--font-family-sentence); font-weight: 400; font-size: 20px; color: var(--color-text-primary); }
+.photo { position: relative; width: 86%; margin: var(--space-16) auto 0; padding: 10px 10px 12px; background: #fff; box-shadow: var(--shadow-raised); transform: rotate(-2deg); }
+.photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+.tape { position: absolute; width: 88px; height: 26px; background: rgb(184 206 188 / 0.72); top: -12px; left: -18px; transform: rotate(-24deg); }
+.tape.r { left: auto; right: -18px; transform: rotate(22deg); background: rgb(232 187 180 / 0.72); }
+.kicker { margin: var(--space-24) 0 0; font-size: var(--type-label-md-font-size); color: var(--color-coral-600); font-weight: 600; line-height: var(--rule); }
+.name { margin: 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 44px; line-height: calc(var(--rule) * 2); text-wrap: balance; }
+.line { margin: 0; font-family: var(--font-family-sentence); font-size: 18px; line-height: var(--rule); }
+.sec { margin-top: var(--rule); }
+.sec h2 { margin: 0; line-height: var(--rule); font-size: var(--type-label-lg-font-size); font-weight: 600; color: var(--color-action-primary); }
+.notes { list-style: none; margin: 0; padding: 0; }
+.notes li { position: relative; font-family: var(--font-family-sentence); font-size: 16px; line-height: var(--rule); }
+.notes li::before { content: ""; position: absolute; left: -16px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-coral-500); }
+.pols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-20); margin: var(--space-12) 0 var(--space-16); }
+.pol { background: #fff; padding: 6px 6px 10px; box-shadow: var(--shadow-raised); text-decoration: none; color: var(--color-neutral-900); text-align: center; }
+.pol:nth-child(1) { transform: rotate(-3deg); } .pol:nth-child(2) { transform: rotate(2.5deg); }
+.pol img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; }
+.pol b { display: block; margin-top: 6px; font-family: var(--font-family-sentence); font-weight: 400; font-size: 17px; }
+.fillrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); align-items: end; line-height: var(--rule); font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
+.fillrow input { border: 0; border-bottom: 1.5px solid var(--color-text-primary); background: transparent; font-family: var(--font-family-sentence); font-size: 18px; height: 33px; padding: 0 2px; border-radius: 0; }
+.stamps { display: flex; gap: var(--space-12); margin: var(--space-16) 0 var(--space-12); padding-left: 4px; }
+.stamp { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; text-align: center; line-height: 1.1; font-family: var(--font-family-sentence);
+  border: 2px solid currentColor; transform: rotate(var(--r, -6deg)); }
+.stamp small { display: block; font-size: 11px; font-family: var(--font-family-ui); }
+.stamp { position: relative; }
+.stamp.low::after { content: ""; position: absolute; inset: -7px; border: 2px solid var(--color-coral-500); border-radius: 50%; transform: rotate(-8deg) scale(1.04, 0.96); }
+.circle { position: relative; display: inline-block; padding: 0 6px; }
+.circle::after { content: ""; position: absolute; inset: -4px -6px; border: 2px solid var(--color-coral-500); border-radius: 50%; transform: rotate(-4deg); }
+.year { margin-top: var(--space-8); padding: var(--space-12) var(--space-16); border: 1.5px dashed var(--color-gold-500); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.7); }
+.year small { display: block; color: var(--color-gold-700); font-size: var(--type-caption-md-font-size); font-weight: 600; }
+.notes li.saju-li { color: var(--color-ohaeng-wood-fg); }
+.notes li.saju-li::before { background: var(--color-ohaeng-wood-swatch); }
+.shared { margin: var(--space-8) 0 0; padding: var(--space-8) var(--space-12); background: var(--color-gold-50); border: 1px solid var(--color-gold-200); border-radius: var(--radius-sm);
+  font-family: var(--font-family-sentence); font-size: 16px; line-height: 1.5; transform: rotate(-0.8deg); box-shadow: 0 2px 6px rgb(43 43 42 / 0.08); }
+.small { font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); line-height: 1.6; margin: var(--space-8) 0; }
+.acts { display: grid; gap: var(--space-12); margin-top: var(--rule); }
+.stack { position: relative; height: 290px; margin-top: var(--space-16); }
+.stack img { position: absolute; top: 0; width: 52%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border: 8px solid #fff; box-shadow: var(--shadow-raised); }
+.stack img:nth-child(1) { left: 0; transform: rotate(-7deg) translateY(28px); }
+.stack img:nth-child(2) { left: 24%; z-index: 1; transform: rotate(2deg); }
+.stack img:nth-child(3) { right: 0; transform: rotate(8deg) translateY(36px); }
+.stack .tape { top: -6px; left: 30%; z-index: 2; } .stack .tape.r { left: auto; right: 4%; top: 18px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+.qopt span { transition: background-size 0.3s ease; }
+.bigpol { position: relative; width: 92%; margin: var(--space-16) auto 0; padding: 12px 12px 0; background: #fff; box-shadow: var(--shadow-raised); transform: rotate(-1.5deg); }
+.bigpol img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 35%; }
+.bigpol .tape { left: 50%; margin-left: -44px; top: -14px; transform: rotate(-3deg); }
+.bigpol figcaption { padding: var(--space-12) var(--space-4) var(--space-20); color: var(--color-neutral-900); }
+.bigpol small { font-size: var(--type-caption-md-font-size); color: var(--color-coral-600); font-weight: 600; }
+.bigpol b { display: block; font-family: var(--font-family-sentence); font-weight: 400; font-size: 40px; line-height: 1.2; }
+.bigpol span { display: block; font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.5; margin-top: var(--space-4); }
+.saverow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-24); }
+.saverow .small { grid-column: span 2; margin: 0; min-height: 1.6em; }
+.waitbox { display: grid; justify-items: center; gap: var(--space-8); padding-top: var(--space-48); text-align: center; }
+.drop { animation: drop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-60px) rotate(-12deg); } to { opacity: 1; transform: rotate(-2deg); } }
+.drop .tape { animation: tape 0.3s 0.85s both; } @keyframes tape { from { opacity: 0; } to { opacity: 1; } }
+/* 문항: 다이어리 질문 칸 */
+.qhead { display: flex; justify-content: space-between; align-items: center; height: 56px; padding-top: 18px; }
+.qhead a { font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.qprog { display: flex; gap: 4px; }
+.qprog i { width: 14px; height: 14px; border: 1.5px solid var(--color-text-primary); border-radius: 3px; }
+.qprog i.on { background: var(--color-action-primary); border-color: var(--color-action-primary); }
+.q { margin: var(--rule) 0 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 26px; line-height: calc(var(--rule) * 1.5); }
+.qopts { margin-top: var(--rule); display: grid; }
+.qopt { all: unset; cursor: pointer; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-8); align-items: center; min-height: calc(var(--rule) * 1.5);
+  font-family: var(--font-family-sentence); font-size: 18px; border-radius: 6px; }
+.qopt i { width: 20px; height: 20px; border: 1.5px solid var(--color-text-primary); border-radius: 50%; }
+.qopt[aria-pressed=true] i { background: var(--color-action-primary); border-color: var(--color-action-primary); box-shadow: inset 0 0 0 3px var(--paper); }
+.qopt span { background: linear-gradient(to top, rgb(246 213 209 / 0.9) 0 10px, transparent 10px) no-repeat 0 100% / 0 100%; padding: 0 4px; margin-left: -4px; }
+.qopt[aria-pressed=true] span { background-size: 100% 100%; }
+.qopt:focus-visible { outline: 2px solid var(--color-action-primary); }
+</style>
+</head>
+<body>
+<!-- 해시: #start #about #q #wait #result(내 결과) #result-friend #result-skip #result-visitor -->
+<main class="view page" id="v-start">
+  <div class="date"><b>2027년 다이어리</b><span>신년 취미 테스트</span></div>
+  <div class="stack" aria-hidden="true"><img data-img="hiking" alt=""><img data-img="knitting" alt=""><img data-img="wine" alt=""><span class="tape"></span><span class="tape r"></span></div>
+  <h1 class="name" style="margin-top:var(--space-16)">올해의 취미 한 장</h1>
+  <p class="line">답 13개와 내 사주를 섞어 2027년에 붙잡을 취미 하나를 적어 드려요.</p>
+  <div class="acts"><a class="btn primary" href="#about">시작하기</a></div>
+</main>
+
+<main class="view page" id="v-about">
+  <div class="qhead"><a href="#start">이전</a><span class="small" style="margin:0">13문항 전에 하나만</span></div>
+  <h1 class="q">먼저, 나에 대해</h1>
+  <p class="line">생년월일을 적으면 답과 사주를 섞어 결과를 내요. 적지 않아도 할 수 있어요.</p>
+  <div class="sec">
+    <div class="fillrow"><span>생년월일</span><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일" aria-describedby="a-note"></div>
+    <div class="fillrow"><span>태어난 시각</span><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+    <p class="small" id="a-note">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요. 시각을 모르면 비워 두세요.</p>
+  </div>
+  <div class="acts"><a class="btn primary" href="#q">다음</a><a class="btn quiet" href="#q">생년월일 없이 하기</a></div>
+</main>
+
+<main class="view page" id="v-q">
+  <div class="qhead"><a href="#about">이전</a><div class="qprog" id="qprog" aria-hidden="true"></div></div>
+  <p class="sr" id="qsr" aria-live="polite"></p>
+  <h1 class="q" id="qtext"></h1>
+  <div class="qopts" id="qopts"></div>
+</main>
+
+<main class="view page" id="v-wait">
+  <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
+  <div class="waitbox">
+    <figure class="photo drop" style="width:62%"><span class="tape"></span><span class="tape r"></span><img data-img="knitting" alt=""></figure>
+    <p class="line" role="status">올해의 한 장을 붙이는 중</p>
+  </div>
+</main>
+
+<main class="view page" id="v-result">
+  <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
+  <p class="shared" data-only="visitor">친구가 보낸 결과예요. 나는 어떤 취미가 나올까요?</p>
+  <figure class="bigpol"><span class="tape"></span><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘">
+    <figcaption><small>아트(공예)</small><b>뜨개질</b><span>출근길 두 정거장이면 한 단이 늘어 있어요</span></figcaption></figure>
+  <div class="saverow" data-only="mine friend skip"><button class="btn primary" type="button" id="save">이 장 이미지로 저장</button><button class="btn quiet" type="button">링크 보내기</button>
+    <p class="small" id="savemsg" role="status"></p></div>
+
+  <section class="sec" data-only="friend"><h2>친구와 나</h2>
+    <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>친구, 도자기</b></a><a class="pol" href="#result"><img data-img="knitting" alt=""><b>나, 뜨개질</b></a></div>
+    <p class="line">주말 공방 원데이 클래스 두 자리를 같이 잡아 보세요.</p></section>
+
+  <section class="sec"><h2>왜 너인지</h2>
+    <ul class="notes"><li>혼자 손을 움직일 때 생각이 가라앉는 편</li><li>하루 끝에 손에 남은 게 있어야 개운함</li><li>시작은 가볍게, 잡으면 끝까지</li><li class="saju-li" data-only="mine friend">사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림</li></ul></section>
+
+  <section class="sec"><h2>이번 주 첫걸음</h2>
+    <p class="line">실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나를 따라 해 보세요.</p></section>
+
+  <section class="sec"><h2>같이 할 친구</h2>
+    <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>도자기</b></a><a class="pol" href="#result"><img data-img="home-cafe" alt=""><b>홈카페</b></a></div>
+    <div class="acts" style="margin-top:var(--space-16)"><button class="btn primary" type="button">친구야 같이할래?</button></div></section>
+
+  <section class="sec" data-only="mine friend"><h2>사주가 보탠 것</h2>
+    <div class="stamps" id="stamps" role="img" aria-label=""></div>
+    <p class="line">모자란 기운은 <span class="circle">목</span>. 뜨개질은 목을 채우는 취미라 답과 사주가 같은 쪽을 가리켰어요.</p>
+    <div class="year"><small>2027 정미년과 나</small><p class="line" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
+    <p class="small">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
+    <a class="btn quiet" href="#result">명리일기 앱에서 매일 이어 쓰기</a></section>
+  <section class="sec" data-only="skip"><h2>사주가 보탠 것</h2>
+    <p class="line">생년월일을 적으면 사주가 섞인 결과를 볼 수 있어요.</p>
+    <div class="fillrow"><span>생년월일</span><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일" aria-describedby="a-note2"></div>
+    <p class="small" id="a-note2">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+    <button class="btn outline" type="button">사주 섞어 다시 보기</button></section>
+  <section class="sec" data-only="visitor"><h2>나도 해 보기</h2>
+    <p class="line">13문항과 생년월일로 내 2027년 취미를 찾아요.</p>
+    <p class="small">생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+    <a class="btn primary" href="#start">나도 해 보기</a></section>
+
+  <div class="acts" data-only="mine friend skip"><a class="btn quiet" href="#start">다시 하기</a></div>
+</main>
+
+<script src="data.js"></script>
+<script src="base.js"></script>
+<script>
+{
+  const rot = [-8, 4, -3, 6, -5];
+  const low = Math.min(...window.OHAENG.map(o => o[2]));
+  const lowName = window.OHAENG.find(o => o[2] === low)[0];
+  const stamps = document.getElementById('stamps');
+  stamps.innerHTML = window.OHAENG.map(([n, k, v], i) =>
+    `<span class="stamp${v === low ? ' low' : ''}" style="--r:${rot[i]}deg;color:var(--color-ohaeng-${k}-fg);background:var(--color-ohaeng-${k}-bg)">${n}<small>${v.toFixed(1)}</small></span>`).join('');
+  stamps.setAttribute('aria-label', window.OHAENG.map(([n, , v]) => `${n} ${v.toFixed(1)}`).join(', ') + `, 모자란 기운 ${lowName}`);
+  // 문항: 네모 13개, 고르면 형광펜 0.3초 뒤 다음. 시안은 문항 세 개를 돌려 가며 보여 줌
+  const QS = [
+    ['카페에서 고르는 메뉴는?', window.OPTIONS],
+    ['지금 사진첩에 제일 많은 것은?', ['풍경', '처음 가 본 가게들', '친구들', '거울 셀카나 운동 기록', '내가 만든 것', '캡처한 글과 정보']],
+    ['갑자기 30만 원이 생겼다', ['통장에 그대로 둔다', '궁금했던 곳을 하나씩 가 본다', '벼르던 물건을 산다', '비행기표를 본다', '뭔가 배우는 데 쓴다']]
+  ];
+  let qi = 0;
+  const drawQ = () => {
+    const n = 4 + qi;
+    document.getElementById('qprog').innerHTML = Array.from({ length: 13 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    document.getElementById('qsr').textContent = `13문항 중 ${n}번째`;
+    document.getElementById('qtext').textContent = QS[qi][0];
+    document.getElementById('qopts').innerHTML = QS[qi][1].map(t => `<button class="qopt" type="button" aria-pressed="false"><i></i><span>${t}</span></button>`).join('');
+  };
+  document.getElementById('qopts').addEventListener('click', e => {
+    const b = e.target.closest('.qopt'); if (!b) return;
+    document.querySelectorAll('#qopts .qopt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    setTimeout(() => { qi = (qi + 1) % QS.length; drawQ(); }, 320);
+  });
+  window.addEventListener('routed', e => {
+    if (e.detail === 'q') { qi = 0; drawQ(); }
+    if (e.detail === 'wait') document.querySelectorAll('.drop').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  });
+  document.getElementById('save').addEventListener('click', () => { document.getElementById('savemsg').textContent = '사진첩에 저장했어요. (시안이라 실제로 저장하지 않음)'; });
+  drawQ();
+}
+</script>
+</body>
+</html>
