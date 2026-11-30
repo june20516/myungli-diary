@@ -291,6 +291,46 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
 
+  social:
+    dependencies:
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:../packages/saju
+      '@myungli/self-test':
+        specifier: workspace:*
+        version: link:../packages/self-test
+      '@myungli/site-kit':
+        specifier: workspace:*
+        version: link:../packages/site-kit
+      '@myungli/tokens':
+        specifier: workspace:*
+        version: link:../packages/tokens
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
+      astro:
+        specifier: 7.4.13
+        version: 7.4.13(@types/node@26.6.7)(yaml@2.9.1)
+      satori:
+        specifier: 0.63.2
+        version: 0.63.2
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@26.6.7)
+      subset-font:
+        specifier: 2.9.0
+        version: 2.9.0
+    devDependencies:
+      '@astrojs/check':
+        specifier: 0.9.12
+        version: 0.9.12(prettier@3.10.1)(typescript@6.0.3)
+      node-html-parser:
+        specifier: 9.0.7
+        version: 9.0.7
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
 packages:
 
   '@apidevtools/json-schema-ref-parser@9.1.2':
