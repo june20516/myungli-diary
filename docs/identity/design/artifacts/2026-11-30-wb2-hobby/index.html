@@ -25,6 +25,8 @@ h1{font-size:clamp(30px,4vw,44px)}h2{font-size:clamp(24px,3vw,32px)}
 .phone{flex:0 0 auto;scroll-snap-align:start;display:grid;gap:10px;width:392px}
 .phone iframe{width:392px;height:846px;border:1px solid var(--line);border-radius:28px;background:var(--sheet);display:block}
 .phone b{font-size:15px}.phone span{font-size:14px;color:var(--sub);display:block}
+figure.shot{margin:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+figure.shot iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0}
 .nav{display:flex;gap:8px;justify-content:flex-end;max-width:1320px;margin:0 auto;padding:0 max(5vw,16px)}
 .nav button{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font-size:18px;cursor:pointer}
 .cats{max-width:1320px;margin:0 auto;padding:12px max(5vw,16px) 28px;display:grid;gap:28px}
@@ -44,8 +46,8 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 </head>
 <body>
 <header class="band">
-<h1>신년 취미, A 다이어리 상세 2: 결과지와 그 앞뒤</h1>
-<p>시작과 문항은 정했습니다(맨 위 줄). 이번에는 결과지와 결과 대기, 둘러보기 여섯 가지입니다. 선택지마다 실제 화면이고, 틀 안에서 누르고 스크롤할 수 있습니다. 문장은 자리 문구(writing #1416)이고, 예시는 모자란 기운 목, 결과 뜨개질입니다.</p>
+<h1>신년 취미, A 다이어리 상세 3: 공유 그림</h1>
+<p>화면은 정했습니다(맨 위 줄, 틀 안에서 눌러 볼 수 있음). 마지막으로 공유 그림 두 가지입니다. "이 장 이미지로 저장"을 누르면 브라우저가 만드는 그림, 그리고 링크를 보낼 때 미리보기로 뜨는 OG 그림(빌드 때 결과 49개마다)입니다. 아래 그림은 실제 크기로 그린 것을 줄여 보인 것이고, 둘째 OG 예시는 가장 긴 이름(직장인 밴드)입니다.</p>
 </header>
 <div id="dirs"></div>
 
@@ -56,9 +58,9 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 
 <section class="notes" aria-label="시안 메모">
 <ul>
-<li>B 회원증과 C 도감 시안은 지웠습니다. C는 친구 결과를 돌려받을 서버가 없어 동작하지 않는 안이었습니다.</li>
-<li>모든 화면은 서버와 브라우저 저장소 없이 정적 페이지로 됩니다. 이미지 저장은 브라우저 안에서 그림을 만들어 공유 시트(Web Share)나 내려받기로 넘기는 방식이고, 시안 버튼은 안내 문구만 보입니다.</li>
-<li>같이 할 친구 칸의 "____와 함께" 빈 줄은 기능이 없어 뺐습니다.</li>
+<li>이미지 저장은 서버 없이 됩니다. 브라우저가 결과 그림과 글자로 그림을 만들고, 휴대폰에서는 공유 시트(Web Share)로, 그 밖에서는 내려받기로 넘깁니다. 글꼴과 그림이 다 불러와진 뒤 그려야 해서 web 구현이 조금 더 듭니다.</li>
+<li>저장 그림과 OG는 결과지 1, 2칸(그림, 대분류, 이름, 한 줄)만 담고, 사주와 생년월일은 넣지 않습니다(메모 4절).</li>
+<li>둘러보기를 빼는 것은 신년 취미 메모 3절을 지휘가 고치도록 #1417에 남깁니다.</li>
 </ul>
 </section>
 
@@ -67,19 +69,20 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 <script>
 {
   const groups = [
-    ['정한 것: 시작과 문항', '시작 사진은 여러 장을 겹쳐 붙임, 생년월일은 시작 다음 한 장, 진행은 작은 네모 13개, 고르면 바로 다음.', [['start', '시작'], ['about', '먼저, 나에 대해'], ['q', '문항']]],
-    ['1. 결과지 첫 화면', '공유할 때 캡처되는 화면입니다. 지금 안은 사진 아래 줄 위에 이름을 적고, 큰 폴라로이드 안은 사진과 이름, 한 줄이 사진 한 장 안에 다 들어갑니다.', [['result', '사진 아래 줄에 적기(지금)'], ['result-v-polaroid', '큰 폴라로이드 한 장']]],
-    ['2. 공유 방식', '링크만은 "친구야 같이할래?"로 결과 주소를 보내고(링크 미리보기가 OG 그림), 사진은 각자 화면 캡처. 이미지 저장은 브라우저가 이 장을 그림으로 만들어 저장하거나 공유 시트로 보냅니다(서버 없이 됨, 구현이 조금 더 듬).', [['result', '링크만'], ['result-v-save', '첫 화면 아래 이미지 저장 버튼']]],
-    ['3. 오행 표시', '사주가 보탠 것 칸. 도장은 다이어리 톤, 막대는 명리일기 앱 나의 사주 화면과 같은 그림입니다.', [['result', '도장 다섯 개(지금)'], ['result-v-bar', '앱과 같은 한 줄 막대']]],
-    ['4. 이번 주 할 일', '체크는 이 화면 안에서만 되고 새로 고치면 풀립니다(저장 안 함).', [['result', '체크하는 할 일(지금)'], ['result-v-plain', '문장 한 줄']]],
-    ['5. 결과 대기', '마지막 문항 뒤 약 1초. 움직임 줄이기 설정이면 멈춘 그림.', [['wait', '사진이 붙는 움직임'], ['wait-write', '이름이 적히는 움직임']]],
-    ['6. 49가지 둘러보기', '내 결과는 동그라미 표시.', [['all', '목차(줄마다 작은 사진과 이름)'], ['all-grid', '폴라로이드 모음(3열)']]],
-    ['결과지 상태 넷(정해진 것)', '메모 4절대로 상태마다 사주 칸이 달라집니다.', [['result', '내 결과'], ['result-friend', '친구 링크로 와서 마침'], ['result-skip', '생년월일 건너뜀'], ['result-visitor', '공유로 열어 봄']]]
+    ['정한 화면', '시작(사진 여러 장 겹침), 먼저 나에 대해, 문항(네모 13개, 고르면 바로 다음), 결과 대기(사진이 붙음), 결과지(큰 폴라로이드, 이미지 저장, 오행 도장)와 상태 셋. 할 일 형태는 writing 원고 뒤에 정합니다. 둘러보기는 뺐습니다.',
+      [['start', '시작'], ['about', '먼저, 나에 대해'], ['q', '문항'], ['wait', '결과 대기'], ['result', '결과지, 내 결과'], ['result-friend', '친구 링크로 와서 마침'], ['result-skip', '생년월일 건너뜀'], ['result-visitor', '공유로 열어 봄']]],
+    ['1. 이미지로 저장하는 그림 크기', '스토리는 세로 9:16(인스타그램 스토리 크기)이라 휴대폰 화면을 꽉 채우고, 피드는 세로 4:5(인스타그램 피드 게시물의 세로 최대 비율)라 피드에 올릴 때 잘리지 않습니다.', [['save-story', '스토리 1080×1920(줄 친 종이 위 폴라로이드)', 1080, 1920], ['save-feed', '피드 1080×1350(폴라로이드만)', 1080, 1350]], 'share'],
+    ['2. 링크 미리보기(OG) 1200×630', '카카오톡, 메신저에서 링크를 보내면 뜨는 그림입니다. 미리보기는 가운데를 잘라 보이기도 합니다.', [['og-a', 'A. 왼쪽 폴라로이드, 오른쪽 줄 친 종이', 1200, 630], ['og-a.office-band', 'A, 가장 긴 이름', 1200, 630], ['og-b', 'B. 위에 가로 사진, 아래 종이 띠', 1200, 630], ['og-b.office-band', 'B, 가장 긴 이름', 1200, 630]], 'share']
   ];
-  document.getElementById('dirs').innerHTML = groups.map(([t, d, opts], i) => `<section aria-labelledby="g-${i}">
+  const cell = (file, h, n, w, ht, t) => w
+    ? `<div class="phone" style="width:${Math.round(w * 392 / Math.max(w, ht) * (ht > w ? 1 : 1.4))}px"><figure class="shot" style="aspect-ratio:${w}/${ht}"><iframe src="${file}.html#${h}" title="${t} ${n}" loading="lazy" tabindex="-1" style="width:${w}px;height:${ht}px" data-w="${w}"></iframe></figure><div><b>${n}</b></div></div>`
+    : `<div class="phone"><iframe src="${file}.html#${h}" title="${t} ${n}" loading="lazy"></iframe><div><b>${n}</b></div></div>`;
+  document.getElementById('dirs').innerHTML = groups.map(([t, d, opts, file = 'a-diary'], i) => `<section aria-labelledby="g-${i}">
     <div class="band"><h2 id="g-${i}">${t}</h2><p>${d}</p></div>
     <div class="nav"><button type="button" data-row="${i}" data-dir="-1" aria-label="${t} 이전">‹</button><button type="button" data-row="${i}" data-dir="1" aria-label="${t} 다음">›</button></div>
-    <div class="phones" id="row-${i}">${opts.map(([h, n]) => `<div class="phone"><iframe src="a-diary.html#${h}" title="${t} ${n}" loading="lazy"></iframe><div><b>${n}</b></div></div>`).join('')}</div></section>`).join('');
+    <div class="phones" id="row-${i}">${opts.map(([h, n, w, ht]) => cell(file, h, n, w, ht, t)).join('')}</div></section>`).join('');
+  const fit = () => document.querySelectorAll('figure.shot').forEach(f => { const fr = f.firstChild; fr.style.transform = `scale(${f.clientWidth / Number(fr.dataset.w)})`; });
+  const shotsRO = new ResizeObserver(fit); shotsRO.observe(document.body);
   document.getElementById('dirs').addEventListener('click', e => {
     const b = e.target.closest('button[data-row]'); if (!b) return;
     document.getElementById(`row-${b.dataset.row}`).scrollBy({ left: Number(b.dataset.dir) * 412, behavior: 'smooth' });
