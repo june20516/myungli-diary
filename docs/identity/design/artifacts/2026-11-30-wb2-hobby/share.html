@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <style>
-/* 공유 그림 틀. 해시로 고름: #save-story(1080x1920) #save-feed(1080x1350) #og-a #og-b(1200x630).
+/* 공유 그림 틀(사용자 2026-11-30): #save(이미지 저장 1080x1920), #og(링크 미리보기 1200x630). 해시 뒤에 .<결과 id>.
    이미지 저장은 브라우저가 결과마다 그리고, OG는 빌드 때 결과 49개마다 만듭니다. 라이트 값 고정(테마와 상관없음) */
 @font-face { font-family: Pretendard; font-weight: 500; src: url(fonts/pretendard-500.woff2) format("woff2"); }
 @font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
@@ -29,70 +29,44 @@ body { font-family: Pretendard, sans-serif; color: var(--ink); word-break: keep-
 .by { position: absolute; display: flex; align-items: center; color: var(--color-sage-700); font-weight: 600; }
 .by img { border-radius: 22%; }
 
-/* 저장: 스토리 1080x1920. 줄 친 종이 위에 큰 폴라로이드, 아래 출처 */
-#save-story { width: 1080px; height: 1920px; --r: 72px; --m: 92px; }
-#save-story .date { position: absolute; left: 132px; top: 120px; font-family: "Gowun Dodum"; font-size: 52px; }
-#save-story .pol { left: 120px; top: 260px; width: 860px; padding: 30px 30px 0; transform: rotate(-1.5deg); }
-#save-story .pol img { aspect-ratio: 3 / 4; }
-#save-story .cap { padding: 32px 10px 52px; }
-#save-story .cat { font-size: 32px; } #save-story .nm { font-size: 104px; margin-top: 8px; } #save-story .ln { font-size: 44px; margin-top: 12px; }
-#save-story .tape { width: 240px; height: 66px; left: 420px; top: 222px; transform: rotate(-3deg); }
-#save-story .by { left: 132px; bottom: 96px; gap: 20px; font-size: 36px; } #save-story .by img { width: 64px; height: 64px; }
+/* 이미지 저장 1080x1920. 줄 친 종이 위에 큰 폴라로이드, 아래 출처 */
+#save { width: 1080px; height: 1920px; --r: 72px; --m: 92px; }
+#save .date { position: absolute; left: 132px; top: 120px; font-family: "Gowun Dodum"; font-size: 52px; }
+#save .pol { left: 120px; top: 260px; width: 860px; padding: 30px 30px 0; transform: rotate(-1.5deg); }
+#save .pol img { aspect-ratio: 3 / 4; }
+#save .cap { padding: 32px 10px 52px; }
+#save .cat { font-size: 32px; } #save .nm { font-size: 104px; margin-top: 8px; } #save .ln { font-size: 44px; margin-top: 12px; }
+#save .tape { width: 240px; height: 66px; left: 420px; top: 222px; transform: rotate(-3deg); }
+#save .by { left: 132px; bottom: 96px; gap: 20px; font-size: 36px; } #save .by img { width: 64px; height: 64px; }
 
-/* 저장: 피드 1080x1350. 폴라로이드만 꽉 */
-#save-feed { width: 1080px; height: 1350px; background: var(--color-neutral-100); }
-#save-feed .pol { left: 70px; top: 60px; width: 940px; padding: 28px 28px 0; transform: rotate(-1deg); }
-#save-feed .pol img { aspect-ratio: 4 / 3.4; }
-#save-feed .cap { padding: 26px 8px 40px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; }
-#save-feed .cat { font-size: 28px; } #save-feed .nm { font-size: 92px; margin-top: 6px; } #save-feed .ln { font-size: 38px; margin-top: 8px; }
-#save-feed .tape { width: 220px; height: 60px; left: 430px; top: 24px; transform: rotate(-2deg); }
-#save-feed .by { position: static; gap: 14px; font-size: 26px; align-self: end; } #save-feed .by img { width: 48px; height: 48px; }
-
-/* OG A: 왼쪽 기울인 폴라로이드, 오른쪽 줄 친 종이에 글 */
+/* OG: 왼쪽 기울인 폴라로이드, 오른쪽 줄 친 종이에 글 */
 .og { width: 1200px; height: 630px; --r: 56px; --m: 470px; }
-#og-a .pol { left: 70px; top: 46px; width: 330px; padding: 14px 14px 46px; transform: rotate(-4deg); }
-#og-a .pol img { aspect-ratio: 4 / 5; }
-#og-a .tape { width: 120px; height: 34px; left: 170px; top: 28px; transform: rotate(-8deg); z-index: 1; }
-#og-a .txt { position: absolute; left: 520px; right: 72px; top: 112px; }
-#og-a .cat { font-size: 26px; line-height: 56px; } #og-a .nm { font-size: 96px; line-height: 112px; } #og-a .ln { font-size: 34px; line-height: 56px; }
-#og-a .by { left: 520px; bottom: 44px; gap: 12px; font-size: 24px; } #og-a .by img { width: 40px; height: 40px; }
+#og .pol { left: 70px; top: 46px; width: 330px; padding: 14px 14px 46px; transform: rotate(-4deg); }
+#og .pol img { aspect-ratio: 4 / 5; }
+#og .tape { width: 120px; height: 34px; left: 170px; top: 28px; transform: rotate(-8deg); z-index: 1; }
+#og .txt { position: absolute; left: 520px; right: 72px; top: 112px; }
+#og .cat { font-size: 26px; line-height: 56px; } #og .nm { font-size: 96px; line-height: 112px; } #og .ln { font-size: 34px; line-height: 56px; }
+#og .by { left: 520px; bottom: 44px; gap: 12px; font-size: 24px; } #og .by img { width: 40px; height: 40px; }
 
-/* OG B: 가로로 자른 사진이 위 2/3, 아래 종이 띠에 이름과 한 줄 */
-#og-b img.wide { position: absolute; inset: 0 0 auto 0; width: 100%; height: 400px; object-fit: cover; object-position: 50% 45%; }
-#og-b .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 230px; --r: 56px; --m: 64px; }
-#og-b .strip .txt { position: absolute; left: 100px; right: 300px; top: 30px; }
-#og-b .cat { font-size: 24px; } #og-b .nm { font-size: 76px; display: inline; } #og-b .ln { font-size: 30px; margin-top: 6px; -webkit-line-clamp: 1; }
-#og-b .tape { width: 150px; height: 40px; left: 60px; top: 382px; transform: rotate(-6deg); }
-#og-b .by { right: 64px; bottom: 40px; gap: 12px; font-size: 24px; } #og-b .by img { width: 40px; height: 40px; }
 </style>
 </head>
 <body>
-<div class="f ruled" id="save-story">
+<div class="f ruled" id="save">
   <div class="date">2027년 첫 장</div>
   <figure class="pol" style="margin:0"><img class="art" alt=""><div class="cap"><div class="cat">아트(공예)</div><div class="nm">뜨개질</div><div class="ln">출근길 두 정거장이면 한 단이 늘어 있어요</div></div></figure>
   <span class="tape"></span>
   <div class="by"><img src="icon.webp" alt="">명리일기 2027 신년 취미 테스트</div>
 </div>
-<div class="f" id="save-feed">
-  <figure class="pol" style="margin:0"><img class="art" alt=""><div class="cap"><div><div class="cat">아트(공예)</div><div class="nm">뜨개질</div><div class="ln">출근길 두 정거장이면 한 단이 늘어 있어요</div></div><div class="by"><img src="icon.webp" alt="">명리일기</div></div></figure>
-  <span class="tape"></span>
-</div>
-<div class="f og ruled" id="og-a">
+<div class="f og ruled" id="og">
   <figure class="pol" style="margin:0"><img class="art" alt=""></figure><span class="tape"></span>
   <div class="txt"><div class="cat">아트(공예)</div><div class="nm">뜨개질</div><div class="ln">출근길 두 정거장이면 한 단이 늘어 있어요</div></div>
-  <div class="by"><img src="icon.webp" alt="">2027 신년 취미 테스트</div>
-</div>
-<div class="f og" id="og-b">
-  <img class="wide art" alt="">
-  <div class="strip ruled"><div class="txt"><div class="cat">아트(공예)</div><div class="nm">뜨개질</div><div class="ln">출근길 두 정거장이면 한 단이 늘어 있어요</div></div></div>
-  <span class="tape c"></span>
   <div class="by"><img src="icon.webp" alt="">2027 신년 취미 테스트</div>
 </div>
 <script src="data.js"></script>
 <script>
 {
-  // 해시 형식: <틀> 또는 <틀>.<결과 id> (예: og-a.office-band)
-  const [frame, id = 'knitting'] = (location.hash.slice(1) || 'save-story').split('.');
+  // 해시 형식: <틀> 또는 <틀>.<결과 id> (예: og.office-band)
+  const [frame, id = 'knitting'] = (location.hash.slice(1) || 'save').split('.');
   document.querySelectorAll('.f').forEach(f => f.classList.toggle('on', f.id === frame));
   document.querySelectorAll('.art').forEach(i => { i.src = `img/${id}.webp`; });
   for (const c of window.HOBBY_CATS) for (const [rid, name] of c.results) if (rid === id) {
