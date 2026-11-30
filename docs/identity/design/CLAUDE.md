@@ -58,7 +58,7 @@
 * 워드마크를 바꾸면 `uv run --with fonttools==4.54.1 python docs/identity/design/tools/wordmark.py --font .suberpowers/fonts/GowunDodum-Regular.ttf --out-dir docs/identity/design/logo` 뒤 위 `app_icon.py`로 가로 조합 PNG를 다시 만듭니다.
 
 ## 다음 할 일
-1. **#1417 뒤:** writing 원고(#1416)가 나오면 시안에 얹어 결과지 한 줄 길이(폴라로이드 두 줄, 줄당 16자)를 보고, 이번 주 할 일의 형태(체크 한 줄 또는 문장)를 정해 명세에 적습니다.
+1. **#1417 뒤:** writing 원고(#1416)가 나오면 시안에 얹어 결과지 한 줄 길이(폴라로이드 두 줄, 줄당 16자)를 봅니다.
 
 그 밖에는 대기합니다. 아래 일이 생기면 엽니다.
 2. **app 대응 지원:** app이 명세로 만들 수 없는 곳이나 저사양 Android 성능 결과를 `to:design` Issue로 보내면 컴포넌트 계약 버전 규칙대로 고칩니다.

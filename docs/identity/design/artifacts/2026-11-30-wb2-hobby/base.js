@@ -3,7 +3,8 @@
 // data-only="mine friend" 처럼 적힌 요소는 그 상태에서만 보입니다.
 {
   window.OPTIONS = ['늘 먹던 아메리카노', '메뉴 설명을 끝까지 읽고 고른다', '처음 보는 시즌 메뉴', '단백질 음료나 제로 음료', '따뜻한 차'];
-  window.OHAENG = [['목', 'wood', 0], ['화', 'fire', 3], ['토', 'earth', 2], ['금', 'metal', 2], ['수', 'water', 1]];
+  // 오행 값은 엔진 element_weights(소수 한 자리, 시각을 알면 합 10.5, core/docs/manseryeok-cases.md). 모자란 기운 = 가장 작은 값
+  window.OHAENG = [['목', 'wood', 0.3], ['화', 'fire', 3.6], ['토', 'earth', 2.4], ['금', 'metal', 2.7], ['수', 'water', 1.5]];
   window.renderOptions = (box, tpl) => {
     box.innerHTML = window.OPTIONS.map(tpl).join('');
     const items = [...box.children];

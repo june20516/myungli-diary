@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="base.css">
 <style>
-/* A. 새해 다이어리 한 장(사용자 2026-11-30): 줄 친 종이, 테이프로 붙인 사진, 체크하는 할 일, 오행 도장.
+/* A. 새해 다이어리 한 장(사용자 2026-11-30): 줄 친 종이, 테이프로 붙인 사진, 오행 도장.
    정한 것: 시작은 사진 여러 장 겹침, 생년월일은 다음 한 장, 진행은 네모 13개, 고르면 바로 다음, 결과 첫 화면은 큰 폴라로이드, 이미지 저장, 대기는 사진이 붙는 움직임. 둘러보기 없음 */
 :root { --rule: 34px; --paper: var(--color-bg-sheet); --margin-line: var(--color-coral-300); }
 body { background: var(--color-neutral-100); }
@@ -31,12 +31,6 @@ body { background: var(--color-neutral-100); }
 .notes { list-style: none; margin: 0; padding: 0; }
 .notes li { position: relative; font-family: var(--font-family-sentence); font-size: 16px; line-height: var(--rule); }
 .notes li::before { content: ""; position: absolute; left: -16px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--color-coral-500); }
-.todo { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-8); align-items: start; cursor: pointer; }
-.todo input { appearance: none; width: 22px; height: 22px; margin: 6px 0 0; border: 1.5px solid var(--color-text-primary); border-radius: 4px; cursor: pointer; display: grid; place-items: center; }
-.todo input:checked { background: var(--color-action-primary); border-color: var(--color-action-primary); }
-.todo input:checked::after { content: ""; width: 10px; height: 6px; border: solid #fff; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
-.todo span { font-family: var(--font-family-sentence); font-size: 17px; line-height: var(--rule); }
-.todo input:checked + span { text-decoration: line-through; text-decoration-color: var(--color-coral-500); text-decoration-thickness: 2px; }
 .pols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-20); margin: var(--space-12) 0 var(--space-16); }
 .pol { background: #fff; padding: 6px 6px 10px; box-shadow: var(--shadow-raised); text-decoration: none; color: var(--color-neutral-900); text-align: center; }
 .pol:nth-child(1) { transform: rotate(-3deg); } .pol:nth-child(2) { transform: rotate(2.5deg); }
@@ -44,17 +38,20 @@ body { background: var(--color-neutral-100); }
 .pol b { display: block; margin-top: 6px; font-family: var(--font-family-sentence); font-weight: 400; font-size: 17px; }
 .fillrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); align-items: end; line-height: var(--rule); font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
 .fillrow input { border: 0; border-bottom: 1.5px solid var(--color-text-primary); background: transparent; font-family: var(--font-family-sentence); font-size: 18px; height: 33px; padding: 0 2px; border-radius: 0; }
-.stamps { display: flex; gap: var(--space-8); margin: var(--space-12) 0 var(--space-8); }
+.stamps { display: flex; gap: var(--space-12); margin: var(--space-16) 0 var(--space-12); padding-left: 4px; }
 .stamp { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; text-align: center; line-height: 1.1; font-family: var(--font-family-sentence);
   border: 2px solid currentColor; transform: rotate(var(--r, -6deg)); }
 .stamp small { display: block; font-size: 11px; font-family: var(--font-family-ui); }
-.stamp.zero { border-style: dashed; color: var(--color-text-secondary) !important; opacity: 0.7; }
+.stamp { position: relative; }
+.stamp.low::after { content: ""; position: absolute; inset: -7px; border: 2px solid var(--color-coral-500); border-radius: 50%; transform: rotate(-8deg) scale(1.04, 0.96); }
 .circle { position: relative; display: inline-block; padding: 0 6px; }
 .circle::after { content: ""; position: absolute; inset: -4px -6px; border: 2px solid var(--color-coral-500); border-radius: 50%; transform: rotate(-4deg); }
 .year { margin-top: var(--space-8); padding: var(--space-12) var(--space-16); border: 1.5px dashed var(--color-gold-500); border-radius: var(--radius-md); background: rgb(255 255 255 / 0.7); }
 .year small { display: block; color: var(--color-gold-700); font-size: var(--type-caption-md-font-size); font-weight: 600; }
 .notes li.saju-li { color: var(--color-ohaeng-wood-fg); }
 .notes li.saju-li::before { background: var(--color-ohaeng-wood-swatch); }
+.shared { margin: var(--space-8) 0 0; padding: var(--space-8) var(--space-12); background: var(--color-gold-50); border: 1px solid var(--color-gold-200); border-radius: var(--radius-sm);
+  font-family: var(--font-family-sentence); font-size: 16px; line-height: 1.5; transform: rotate(-0.8deg); box-shadow: 0 2px 6px rgb(43 43 42 / 0.08); }
 .small { font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); line-height: 1.6; margin: var(--space-8) 0; }
 .acts { display: grid; gap: var(--space-12); margin-top: var(--rule); }
 .stack { position: relative; height: 290px; margin-top: var(--space-16); }
@@ -134,6 +131,7 @@ body { background: var(--color-neutral-100); }
 
 <main class="view page" id="v-result">
   <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
+  <p class="shared" data-only="visitor">친구가 보낸 결과예요. 나는 어떤 취미가 나올까요?</p>
   <figure class="bigpol"><span class="tape"></span><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘">
     <figcaption><small>아트(공예)</small><b>뜨개질</b><span>출근길 두 정거장이면 한 단이 늘어 있어요</span></figcaption></figure>
   <div class="saverow" data-only="mine friend skip"><button class="btn primary" type="button" id="save">이 장 이미지로 저장</button><button class="btn quiet" type="button">링크 보내기</button>
@@ -146,15 +144,15 @@ body { background: var(--color-neutral-100); }
   <section class="sec"><h2>왜 너인지</h2>
     <ul class="notes"><li>혼자 손을 움직일 때 생각이 가라앉는 편</li><li>하루 끝에 손에 남은 게 있어야 개운함</li><li>시작은 가볍게, 잡으면 끝까지</li><li class="saju-li" data-only="mine friend">사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림</li></ul></section>
 
-  <section class="sec"><h2>이번 주 할 일</h2>
-    <label class="todo"><input type="checkbox"><span>실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나 따라 하기</span></label></section>
+  <section class="sec"><h2>이번 주 첫걸음</h2>
+    <p class="line">실 한 볼과 대바늘 한 쌍을 사서 겉뜨기 영상 하나를 따라 해 보세요.</p></section>
 
   <section class="sec"><h2>같이 할 친구</h2>
     <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>도자기</b></a><a class="pol" href="#result"><img data-img="home-cafe" alt=""><b>홈카페</b></a></div>
     <div class="acts" style="margin-top:var(--space-16)"><button class="btn primary" type="button">친구야 같이할래?</button></div></section>
 
   <section class="sec" data-only="mine friend"><h2>사주가 보탠 것</h2>
-    <div class="stamps" id="stamps" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1"></div>
+    <div class="stamps" id="stamps" role="img" aria-label=""></div>
     <p class="line">모자란 기운은 <span class="circle">목</span>. 뜨개질은 목을 채우는 취미라 답과 사주가 같은 쪽을 가리켰어요.</p>
     <div class="year"><small>2027 정미년과 나</small><p class="line" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
     <p class="small">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
@@ -177,8 +175,12 @@ body { background: var(--color-neutral-100); }
 <script>
 {
   const rot = [-8, 4, -3, 6, -5];
-  document.getElementById('stamps').innerHTML = window.OHAENG.map(([n, k, c], i) =>
-    `<span class="stamp${c ? '' : ' zero'}" style="--r:${rot[i]}deg;color:var(--color-ohaeng-${k}-fg);background:${c ? `var(--color-ohaeng-${k}-bg)` : 'transparent'}">${n}<small>${c}</small></span>`).join('');
+  const low = Math.min(...window.OHAENG.map(o => o[2]));
+  const lowName = window.OHAENG.find(o => o[2] === low)[0];
+  const stamps = document.getElementById('stamps');
+  stamps.innerHTML = window.OHAENG.map(([n, k, v], i) =>
+    `<span class="stamp${v === low ? ' low' : ''}" style="--r:${rot[i]}deg;color:var(--color-ohaeng-${k}-fg);background:var(--color-ohaeng-${k}-bg)">${n}<small>${v.toFixed(1)}</small></span>`).join('');
+  stamps.setAttribute('aria-label', window.OHAENG.map(([n, , v]) => `${n} ${v.toFixed(1)}`).join(', ') + `, 모자란 기운 ${lowName}`);
   // 문항: 네모 13개, 고르면 형광펜 0.3초 뒤 다음. 시안은 문항 세 개를 돌려 가며 보여 줌
   const QS = [
     ['카페에서 고르는 메뉴는?', window.OPTIONS],
