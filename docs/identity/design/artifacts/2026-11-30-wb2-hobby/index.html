@@ -19,6 +19,12 @@ main>p{margin:0;color:var(--sub);max-width:66ch}
 .phone{display:grid;gap:8px;width:392px}
 .phone iframe{width:392px;height:846px;border:1px solid var(--line);border-radius:28px;background:var(--sheet);display:block}
 ul{margin:0;padding-left:1.2em;color:var(--sub);max-width:70ch}li{margin:6px 0}
+.scales{margin:8px 0 28px}.scales h2{font-family:"Gowun Dodum",serif;font-weight:400;font-size:24px;margin:0 0 12px}
+.scales .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:808px;gap:12px}
+.m{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.m small{font-size:14px;color:#5b5b57}.m b{font-family:"Gowun Dodum",serif;font-weight:400;font-size:38px;line-height:1;color:#47634c}.m b span{font-size:20px;margin-left:2px}
+.m em{align-self:center;font-style:normal;font-family:"Gowun Dodum",serif;font-size:15px;padding:1px 7px;background:#fef5ea;border:1px solid #eddbc4;border-radius:6px;transform:rotate(-3deg);box-shadow:0 2px 6px rgb(43 43 42/.08)}
+.m i{flex-basis:100%;font-style:normal;font-size:13px;color:#5b5b57}
 @media(max-width:440px){.phone,.phone iframe{width:330px}.phone iframe{height:712px}}
 </style>
 </head>
@@ -30,8 +36,18 @@ ul{margin:0;padding-left:1.2em;color:var(--sub);max-width:70ch}li{margin:6px 0}
   <div class="phone"><iframe src="a-diary.html?focus=friend#result-friend" title="궁합 81% 예시"></iframe><b>코딩(나)과 베이킹(친구), 81%</b></div>
   <div class="phone"><iframe src="a-diary.html?focus=friend#result-friend-low" title="궁합 9% 예시"></iframe><b>뜨개질(나)과 스키(친구), 9%</b></div>
 </div>
+<section class="scales" aria-label="척도 문구 네 구간">
+  <h2>퍼센트 구간마다 붙는 척도 문구</h2>
+  <div class="row">
+    <div class="m"><small>우리 궁합</small><b>92<span>%</span></b><em>딱 맞음</em><i>75~99</i></div>
+    <div class="m"><small>우리 궁합</small><b>63<span>%</span></b><em>괜찮음</em><i>50~74</i></div>
+    <div class="m"><small>우리 궁합</small><b>39<span>%</span></b><em>그럭저럭</em><i>25~49</i></div>
+    <div class="m"><small>우리 궁합</small><b>9<span>%</span></b><em>꽤 다름</em><i>1~24</i></div>
+  </div>
+</section>
 <ul>
-<li>궁합 숫자가 결과지에서 가장 큰 숫자입니다(64px). 9%처럼 낮아도 색과 크기는 같습니다.</li>
+<li>궁합 숫자가 결과지에서 가장 큰 숫자입니다(64px). 9%처럼 낮아도 색과 크기는 같고, 옆 척도 문구가 정도를 알려 줍니다.</li>
+<li>퍼센트는 1,225쌍 가운데 순위라 네 구간에 쌍이 약 4분의 1씩 들어갑니다. 척도 문구는 자리 문구이고 writing이 정합니다.</li>
 <li>같이 해 볼 일 한 줄은 가운데 두 줄까지이고, 36자 안이면 들어갑니다.</li>
 </ul>
 </main>

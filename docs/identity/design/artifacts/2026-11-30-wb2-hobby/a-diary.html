@@ -42,6 +42,9 @@ body { background: var(--color-neutral-100); }
 .match small { font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
 .match b { font-family: var(--font-family-sentence); font-weight: 400; font-size: 64px; color: var(--color-action-primary); font-variant-numeric: tabular-nums; }
 .match .unit { font-size: 28px; margin-left: 2px; }
+/* 척도 문구: 퍼센트 구간 넷(75~, 50~74, 25~49, ~24). 숫자 옆에 붙인 스티커 */
+.match .scale { align-self: center; margin-left: var(--space-4); padding: 2px 8px; font-style: normal; font-family: var(--font-family-sentence); font-size: 16px; line-height: 1.5; white-space: nowrap;
+  background: var(--color-gold-50); border: 1px solid var(--color-gold-200); border-radius: var(--radius-sm); box-shadow: 0 2px 6px rgb(43 43 42 / 0.08); transform: rotate(-3deg); }
 .duo-line { text-align: center; text-wrap: balance; }
 .fillrow { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-12); align-items: end; line-height: var(--rule); font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); }
 .fillrow input { border: 0; border-bottom: 1.5px solid var(--color-text-primary); background: transparent; font-family: var(--font-family-sentence); font-size: 18px; height: 33px; padding: 0 2px; border-radius: 0; }
@@ -146,7 +149,7 @@ body { background: var(--color-neutral-100); }
 
   <section class="sec" data-only="friend"><h2>친구와 나</h2>
     <div class="pols duo"><a class="pol" href="#result"><img data-k="fimg" alt=""><b data-k="fname">친구, 베이킹</b></a><a class="pol" href="#result"><img data-k="mimg" alt=""><b data-k="mname">나, 코딩</b></a></div>
-    <p class="match"><small>우리 궁합</small><b><span data-k="pct">81</span><span class="unit">%</span></b></p>
+    <p class="match"><small>우리 궁합</small><b><span data-k="pct">81</span><span class="unit">%</span></b><em class="scale" data-k="scale">딱 맞음</em></p>
     <p class="line duo-line" data-k="pline">야근 없는 금요일, 코딩이 끝나면 베이킹 오븐을 같이 켜요.</p></section>
 
   <section class="sec"><h2>왜 너인지</h2>
@@ -197,6 +200,8 @@ body { background: var(--color-neutral-100); }
     'result-friend': { me: 'coding', friend: ['baking', '베이킹'], pct: 81, line: '야근 없는 금요일, 코딩이 끝나면 베이킹 오븐을 같이 켜요.' },
     'result-friend-low': { me: 'knitting', friend: ['skiing', '스키'], pct: 9, line: '스키장 가는 버스에서 뜨개질, 내리면 슬로프에서 스키.' }
   };
+  // 척도 문구 구간(1~99 순위라 4분위면 쌍이 고르게 나뉨). 문구는 자리 문구(writing)
+  window.matchScale = pct => pct >= 75 ? '딱 맞음' : pct >= 50 ? '괜찮음' : pct >= 25 ? '그럭저럭' : '꽤 다름';
   const k = n => document.querySelector(`[data-k="${n}"]`);
   const showSample = key => {
     const pair = PAIRS[key];
@@ -209,6 +214,7 @@ body { background: var(--color-neutral-100); }
     if (!pair) return;
     k('fimg').src = `img/${pair.friend[0]}.webp`; k('fname').textContent = `친구, ${pair.friend[1]}`;
     k('mimg').src = `img/${id}.webp`; k('mname').textContent = `나, ${r.name}`;
+    k('scale').textContent = window.matchScale(pair.pct);
     k('pct').textContent = pair.pct; k('pline').textContent = pair.line;
   };
   const rot = [-8, 4, -3, 6, -5];
