@@ -1342,8 +1342,8 @@
     "screens": [
       "social-test-new-year-hobby"
     ],
-    "decisions": ["V139"],
+    "decisions": ["V139", "V140"],
     "status": "chosen",
-    "note": "화면 톤은 A 새해 다이어리 한 장으로 정함(사용자, 2026-11-30). a-diary.html이 시작(#start #start-random #start-fixed #start-stack #start-inline), 생년월일 한 장(#about), 문항(#q #q-num #q-both #q-next), 결과지 상태 넷(#result #result-friend #result-skip #result-visitor)을 해시로 보이고, 비교판(index.html)이 상세 선택지를 폰 화면으로 나란히 보임. share.html은 저장 그림(#save 1080x1920)과 OG(#og 1200x630) 틀, 해시에 .<결과 id>를 붙이면 그 결과로 그림. 고르지 않은 변형(시작 사진 무작위와 고정, 시작 화면 안 생년월일, 숫자 진행, 다음 버튼, 사진 아래 줄 결과, 앱 막대, 이름 적히는 대기, 둘러보기, 피드 저장, OG B)은 git 이력. web 토큰 CSS(web/packages/tokens/tokens.css) 복사. 사주를 판정에 섞는 설계(PR #1422) 반영. 앞서 낸 스토리 카드 안(hobby.html, og.html), B 회원증(b-club.html), C 도감(c-collection.html, 친구 결과를 돌려받을 서버가 없어 동작 불가)은 지움(git 이력). 그림 49장은 Stitch 프로젝트 명리일기 social 신년 취미 결과지에서 같은 지시로 그려 720x1290 webp로 web/self-test/new-year-hobby/results/에 둠(img는 symlink). 문장은 자리 문구. 게시: https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ"
+    "note": "비교판 index.html은 지금 확인할 것(#1431 친구와 나 칸 두 상태)만 보임(사용자 2026-11-30), 앞선 비교판(정한 화면, 그림 49장, 공유 그림)은 git 이력. 화면 톤은 A 새해 다이어리 한 장으로 정함(사용자, 2026-11-30). a-diary.html이 시작(#start #start-random #start-fixed #start-stack #start-inline), 생년월일 한 장(#about), 문항(#q #q-num #q-both #q-next), 결과지 상태 넷(#result #result-friend #result-skip #result-visitor, 친구 상태 낮은 궁합 예시 #result-friend-low, #1431 V140)을 해시로 보이고, 비교판(index.html)이 상세 선택지를 폰 화면으로 나란히 보임. share.html은 저장 그림(#save 1080x1920)과 OG(#og 1200x630) 틀, 해시에 .<결과 id>를 붙이면 그 결과로 그림. 고르지 않은 변형(시작 사진 무작위와 고정, 시작 화면 안 생년월일, 숫자 진행, 다음 버튼, 사진 아래 줄 결과, 앱 막대, 이름 적히는 대기, 둘러보기, 피드 저장, OG B)은 git 이력. web 토큰 CSS(web/packages/tokens/tokens.css) 복사. 사주를 판정에 섞는 설계(PR #1422) 반영. 앞서 낸 스토리 카드 안(hobby.html, og.html), B 회원증(b-club.html), C 도감(c-collection.html, 친구 결과를 돌려받을 서버가 없어 동작 불가)은 지움(git 이력). 그림 49장은 Stitch 프로젝트 명리일기 social 신년 취미 결과지에서 같은 지시로 그려 720x1290 webp로 web/self-test/new-year-hobby/results/에 둠(img는 symlink). 문장은 자리 문구. 게시: https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ"
   }
 ]
