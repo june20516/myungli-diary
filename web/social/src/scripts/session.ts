@@ -40,7 +40,8 @@ export function saveTabRecord(record: TabRecord, storage: Storage | undefined = 
   }
 }
 
-export function readTabRecord(storage: Storage | undefined = globalThis.sessionStorage): TabRecord | null {
+/** 탭 기록. 답이 지금 문항과 맞지 않으면(배포로 문항이 바뀐 뒤 등) isValidAnswers로 걸러 없음으로 봅니다. */
+export function readTabRecord(isValidAnswers: (answers: readonly number[]) => boolean, storage: Storage | undefined = globalThis.sessionStorage): TabRecord | null {
   let raw: string | null;
   try {
     raw = storage?.getItem(TAB_KEY) ?? null;
@@ -53,7 +54,7 @@ export function readTabRecord(storage: Storage | undefined = globalThis.sessionS
     if (typeof value !== "object" || value === null) return null;
     const { resultId, answers } = value as { resultId?: unknown; answers?: unknown };
     if (typeof resultId !== "string" || !Array.isArray(answers) || !answers.every((answer) => Number.isInteger(answer))) return null;
-    return { resultId, answers: answers as number[] };
+    return isValidAnswers(answers as number[]) ? { resultId, answers: answers as number[] } : null;
   } catch {
     return null;
   }

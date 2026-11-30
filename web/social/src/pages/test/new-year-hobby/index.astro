@@ -7,7 +7,7 @@ import { TEST_PATH } from "../../../config/routes.ts";
 import { CLIENT_DATA_ID } from "../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../tests/new-year-hobby/load.ts";
-import { clientData } from "../../../tests/new-year-hobby/page-data.ts";
+import { clientData, scriptJson } from "../../../tests/new-year-hobby/page-data.ts";
 
 const content = loadNewYearHobby();
 const { ui } = content;
@@ -24,14 +24,14 @@ const data = clientData(null);
         {START_PHOTOS.map((id) => <img src={resultImage(id).src} alt="" width="720" height="1290" />)}
         <span class="tape"></span><span class="tape r"></span>
       </div>
-      <h1 class="title">{ui.title}</h1>
+      <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
       <p class="line">{ui.startDesc}</p>
       <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
     </main>
 
     <main class="page" data-view="about" hidden>
       <div class="head nav"><button class="back" type="button" data-go="start">{ui.back}</button><span>{ui.headerTag}</span></div>
-      <h1 class="q">{ui.aboutTitle}</h1>
+      <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
       <p class="line">{ui.birthIntro}</p>
       <div class="sec"><BirthFields prefix="about" ui={ui} /></div>
       <div class="acts">
@@ -49,10 +49,10 @@ const data = clientData(null);
       {
         content.questions.map((question, index) => (
           <section data-question={index} hidden>
-            <h1 class="q">{question.text}</h1>
-            <div class="qopts">
+            <h1 class="q" tabindex="-1" id={`question-${index}`}>{question.text}</h1>
+            <div class="qopts" role="radiogroup" aria-labelledby={`question-${index}`}>
               {question.options.map((option, optionIndex) => (
-                <button class="qopt" type="button" aria-pressed="false" data-option={optionIndex}>
+                <button class="qopt" type="button" role="radio" aria-checked="false" data-option={optionIndex}>
                   <i></i>
                   <span>{option}</span>
                 </button>
@@ -67,14 +67,17 @@ const data = clientData(null);
       <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
       <div class="waitbox">
         <figure class="photo drop" style="width: 62%"><span class="tape"></span><span class="tape r"></span><img alt="" data-wait-image /></figure>
-        <p class="line" role="status">{ui.waitText}</p>
+        <p class="line" role="status" tabindex="-1" data-focus>{ui.waitText}</p>
       </div>
     </main>
   </div>
-  <script type="application/json" id={CLIENT_DATA_ID} set:html={JSON.stringify(data)} />
+  <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
 </Base>
 
 <style>
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
   .qprog {
     display: flex;
     gap: 4px;
@@ -111,7 +114,7 @@ const data = clientData(null);
     border: 1.5px solid var(--color-text-primary);
     border-radius: 50%;
   }
-  .qopt[aria-pressed="true"] i {
+  .qopt[aria-checked="true"] i {
     background: var(--color-action-primary);
     border-color: var(--color-action-primary);
     box-shadow: inset 0 0 0 3px var(--paper);
@@ -122,7 +125,7 @@ const data = clientData(null);
     margin-left: -4px;
     transition: background-size 0.3s ease;
   }
-  .qopt[aria-pressed="true"] span {
+  .qopt[aria-checked="true"] span {
     background-size: 100% 100%;
   }
   .qopt:focus-visible {

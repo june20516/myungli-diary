@@ -30,10 +30,14 @@ export function bindQuiz(root: HTMLElement): void {
   let chart: Chart | null = null;
   let index = 0;
   let advancing = false;
+  let pending: number | undefined;
 
+  /** 화면을 바꾸고, 기다리던 자동 진행을 취소하고, 그 화면 제목으로 초점을 옮깁니다. */
   const show = (view: View): void => {
+    window.clearTimeout(pending);
     for (const element of views) element.hidden = element.dataset.view !== view;
     window.scrollTo(0, 0);
+    if (view !== "q") views.find((element) => element.dataset.view === view)?.querySelector<HTMLElement>("[data-focus]")?.focus({ preventScroll: true });
   };
 
   const showQuestion = (next: number): void => {
@@ -42,13 +46,14 @@ export function bindQuiz(root: HTMLElement): void {
     questions.forEach((question, questionIndex) => {
       question.hidden = questionIndex !== index;
       for (const option of question.querySelectorAll<HTMLElement>("[data-option]")) {
-        option.setAttribute("aria-pressed", String(answers[questionIndex] === Number(option.dataset.option)));
+        option.setAttribute("aria-checked", String(answers[questionIndex] === Number(option.dataset.option)));
       }
     });
     progress.forEach((box, boxIndex) => box.classList.toggle("on", boxIndex <= index));
     progressText.textContent = fill(uiText(data, "progress"), { n: index + 1 });
     show("q");
-    questions[index]?.querySelector<HTMLElement>("[data-option]")?.focus({ preventScroll: true });
+    // 새 문항 제목으로 초점을 옮겨 화면 읽기 도구가 읽게 합니다(제목은 초점 테두리 없음).
+    questions[index]?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   };
 
   const finish = (): void => {
@@ -60,7 +65,7 @@ export function bindQuiz(root: HTMLElement): void {
     if (image) image.src = resultById(data, resultId).image;
     show("wait");
     const query = friend ? `?${FRIEND_PARAM}=${encodeURIComponent(friend)}` : "";
-    window.setTimeout(() => void navigate(`${resultPath(resultId)}${query}`), WAIT_MS);
+    pending = window.setTimeout(() => void navigate(`${resultPath(resultId)}${query}`), WAIT_MS);
   };
 
   root.addEventListener("click", (event) => {
@@ -92,9 +97,9 @@ export function bindQuiz(root: HTMLElement): void {
       advancing = true;
       answers[index] = Number(option.dataset.option);
       for (const sibling of questions[index]?.querySelectorAll<HTMLElement>("[data-option]") ?? []) {
-        sibling.setAttribute("aria-pressed", String(sibling === option));
+        sibling.setAttribute("aria-checked", String(sibling === option));
       }
-      window.setTimeout(() => {
+      pending = window.setTimeout(() => {
         if (index + 1 < questions.length) showQuestion(index + 1);
         else finish();
       }, NEXT_QUESTION_MS);

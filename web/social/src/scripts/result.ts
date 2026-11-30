@@ -68,13 +68,15 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, 
   required(root, "[data-scale-emoji]").textContent = uiText(data, `${scaleKey}Emoji`);
   required(root, "[data-match-sr]").textContent = `${uiText(data, "pairLabel")} ${fill(uiText(data, "pairPercent"), { n: percent })} ${scaleText}`;
   required(root, "[data-pair-line]").textContent = data.pairLines[friendId] ?? "";
-  // 스티커가 줄 폭을 넘으면 글자를 1px씩 줄임(최소 13px)
+  // 스티커가 줄 폭을 넘으면 글자를 1px씩 줄임(최소 13px). 글꼴이 다 온 뒤에 잽니다.
   const row = required(root, "[data-match] .row");
   const scale = required(root, "[data-match] .scale");
-  for (let size = SCALE_MAX_PX; size >= SCALE_MIN_PX; size--) {
-    scale.style.setProperty("--scale-size", `${size}px`);
-    if (row.scrollWidth <= (row.parentElement?.clientWidth ?? Infinity)) break;
-  }
+  void document.fonts.ready.then(() => {
+    for (let size = SCALE_MAX_PX; size >= SCALE_MIN_PX; size--) {
+      scale.style.setProperty("--scale-size", `${size}px`);
+      if (row.scrollWidth <= (row.parentElement?.clientWidth ?? Infinity)) break;
+    }
+  });
 }
 
 function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, answers: readonly number[], chart: Chart): void {
@@ -125,7 +127,9 @@ export function bindResult(root: HTMLElement): void {
   const data = readClientData();
   const pageId = root.dataset.resultId ?? "";
   const page = resultById(data, pageId);
-  const state = resolveResultState(getSession(), readTabRecord(), pageId);
+  const validAnswers = (answers: readonly number[]): boolean =>
+    answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
+  const state = resolveResultState(getSession(), readTabRecord(validAnswers), pageId);
   if (state.kind === "visitor") {
     show(root, { visitor: true });
     return;
@@ -152,6 +156,8 @@ export function bindResult(root: HTMLElement): void {
     saveTabRecord({ resultId, answers });
     if (resultId === pageId) {
       render(reading.chart);
+      // 누른 버튼이 사라지므로 새로 나온 사주 칸 제목으로 초점을 옮깁니다.
+      root.querySelector<HTMLElement>("[data-when='birth'] h2")?.focus();
       return;
     }
     const query = friendId === null ? "" : `?${FRIEND_PARAM}=${encodeURIComponent(friendId)}`;
@@ -159,16 +165,16 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(resultPath(pageId), location.origin).href;
-  required(root, "[data-send-link]").addEventListener("click", () => {
-    void shareLink(pageUrl).then((outcome) => {
-      if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
-    });
-  });
-  required(root, "[data-share]").addEventListener("click", () => {
-    void shareLink(pageUrl, fill(uiText(data, "shareText"), { hobby: page.name })).then((outcome) => {
-      if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
-    });
-  });
+  const sendLink = (text?: string): void => {
+    shareLink(pageUrl, text)
+      .then((outcome) => {
+        if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
+      })
+      // 공유 시트도 클립보드도 안 되면 알림 없이 둡니다(writing 실패 문구 요청 #1438).
+      .catch(() => setStatus(root, ""));
+  };
+  required(root, "[data-send-link]").addEventListener("click", () => sendLink());
+  required(root, "[data-share]").addEventListener("click", () => sendLink(fill(uiText(data, "shareText"), { hobby: page.name })));
   const saveButton = required<HTMLButtonElement>(root, "[data-save-image]");
   saveButton.addEventListener("click", () => {
     saveButton.disabled = true;

@@ -28,27 +28,34 @@ class MemoryStorage implements Storage {
 }
 
 const ANSWERS = [0, 1, 2, 0, 1, 2, 0, 1, 0, 1, 0, 1, 2];
+const ANY = (): boolean => true;
 
 describe("탭 기록", () => {
   test("결과 id와 답만 남김", () => {
     const storage = new MemoryStorage();
     saveTabRecord({ resultId: "hiking", answers: ANSWERS }, storage);
-    expect(readTabRecord(storage)).toEqual({ resultId: "hiking", answers: ANSWERS });
+    expect(readTabRecord(ANY, storage)).toEqual({ resultId: "hiking", answers: ANSWERS });
     expect(Object.keys(JSON.parse(storage.dump()[0] ?? "{}") as object).sort()).toEqual(["answers", "resultId"]);
+  });
+
+  test("답이 지금 문항과 맞지 않으면 없음으로", () => {
+    const storage = new MemoryStorage();
+    saveTabRecord({ resultId: "hiking", answers: ANSWERS }, storage);
+    expect(readTabRecord((answers) => answers.length === 14, storage)).toBeNull();
   });
 
   test("망가진 기록과 막힌 저장소는 없음으로", () => {
     const storage = new MemoryStorage();
     storage.setItem("myungli-social:new-year-hobby", "{");
-    expect(readTabRecord(storage)).toBeNull();
+    expect(readTabRecord(ANY, storage)).toBeNull();
     storage.setItem("myungli-social:new-year-hobby", JSON.stringify({ resultId: "a", answers: ["x"] }));
-    expect(readTabRecord(storage)).toBeNull();
+    expect(readTabRecord(ANY, storage)).toBeNull();
     const blocked = new MemoryStorage();
     blocked.getItem = () => {
       throw new Error("blocked");
     };
-    expect(readTabRecord(blocked)).toBeNull();
-    expect(readTabRecord(undefined)).toBeNull();
+    expect(readTabRecord(ANY, blocked)).toBeNull();
+    expect(readTabRecord(ANY, undefined)).toBeNull();
   });
 });
 

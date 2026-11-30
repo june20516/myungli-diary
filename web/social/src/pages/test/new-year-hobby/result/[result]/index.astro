@@ -10,7 +10,7 @@ import { socialConfig } from "../../../../../config/site.ts";
 import { CLIENT_DATA_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../../../tests/new-year-hobby/load.ts";
-import { clientData } from "../../../../../tests/new-year-hobby/page-data.ts";
+import { clientData, scriptJson } from "../../../../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../../../../tests/types.ts";
 
 export const getStaticPaths = (() => loadNewYearHobby().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;
@@ -30,6 +30,8 @@ const friends = result.friends.map((friend) => {
 });
 const image = resultImage(result.id);
 const data = clientData(result.id);
+/** 궁합 숫자 앞뒤 글(writing `pairPercent` "{n}%"). 뒤 글("%")은 design대로 작게 씁니다. */
+const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
@@ -58,7 +60,7 @@ const data = clientData(result.id);
       </div>
       <p class="match" data-match>
         <small>{ui.pairLabel}</small>
-        <span class="row" aria-hidden="true"><b><span data-percent></span><span class="unit">%</span></b><em class="scale"><span data-scale-text></span> <span data-scale-emoji></span></em></span>
+        <span class="row" aria-hidden="true"><b>{percentBefore}<span data-percent></span><span class="unit">{percentAfter}</span></b><em class="scale"><span data-scale-text></span> <span data-scale-emoji></span></em></span>
         <span class="sr" data-match-sr></span>
       </p>
       <p class="line duo-line" data-pair-line></p>
@@ -97,7 +99,7 @@ const data = clientData(result.id);
     </section>
 
     <section class="sec" data-when="birth" hidden>
-      <h2>{ui.sajuTitle}</h2>
+      <h2 tabindex="-1">{ui.sajuTitle}</h2>
       <p class="small">{ui.elementsTitle}</p>
       <div class="stamps" role="img" data-stamps></div>
       <p class="line" data-saju-line></p>
@@ -125,7 +127,7 @@ const data = clientData(result.id);
 
     <div class="acts" data-when="mine" hidden><a class="btn quiet" href={TEST_PATH}>{ui.retry}</a></div>
   </main>
-  <script type="application/json" id={CLIENT_DATA_ID} set:html={JSON.stringify(data)} />
+  <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
 </Base>
 
 <style>
@@ -370,6 +372,9 @@ const data = clientData(result.id);
   }
   .year .line {
     margin: 0;
+  }
+  h2[tabindex="-1"]:focus {
+    outline: none;
   }
   [data-when="nobirth"] .btn {
     margin-top: var(--space-12);

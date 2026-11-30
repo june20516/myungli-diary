@@ -27,7 +27,7 @@ const id = (name: string) => `${prefix}-${name}`;
       data-birth="date"
     />
   </div>
-  <div class="choices" role="radiogroup" aria-label={ui.birthLabel}>
+  <div class="choices">
     <label><input type="radio" name={id("calendar")} value="solar" checked data-birth="calendar" />{ui.solar}</label>
     <label><input type="radio" name={id("calendar")} value="lunar" data-birth="calendar" />{ui.lunar}</label>
   </div>

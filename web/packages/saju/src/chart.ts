@@ -36,7 +36,8 @@ function solarDateOf(input: BirthInput): SolarDate | BirthError {
   // 음력 1911년 끝은 양력 1912년이라 한 해 앞부터 바꿔 보고, 양력 범위로 거릅니다.
   if (input.year < MIN_BIRTH.year - 1 || input.year > MAX_BIRTH.year) return "OUT_OF_RANGE";
   const solar = koreanLunarToSolar(input.year, input.month, input.day, input.isLeapMonth);
-  if (solar === null) return "NO_SUCH_LUNAR_DATE";
+  // 범위 끝 해의 음력은 라이브러리 표 밖 양력으로 넘어가 "없는 날짜"로 오므로 범위 밖으로 봅니다.
+  if (solar === null) return input.year >= MAX_BIRTH.year || input.year < MIN_BIRTH.year ? "OUT_OF_RANGE" : "NO_SUCH_LUNAR_DATE";
   return inRange(solar) ? solar : "OUT_OF_RANGE";
 }
 
