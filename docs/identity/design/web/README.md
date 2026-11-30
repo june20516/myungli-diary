@@ -1,6 +1,6 @@
 # 웹 랜딩 명세 (WB1, 결정 V137)
 
-`myungli-diary.app` 랜딩(IA `docs/ia/site.json` 화면 `web-landing`)을 web이 구현하는 기준입니다. 사용자가 고른 시안 A안 "오늘의 바탕"(#1330)을 옮긴 것입니다.
+`myungli-diary.app` 랜딩(IA `docs/ia/site.json` 화면 `web-landing`)을 web이 구현하는 기준입니다. 셀프 테스트(`social.myungli-diary.app`) 명세는 테스트마다 [`self-test/`](self-test/) 아래에 있습니다. 사용자가 고른 시안 A안 "오늘의 바탕"(#1330)을 옮긴 것입니다.
 
 * 시안 원본: [`artifacts/2026-11-26-web-landing/a.html`](../artifacts/2026-11-26-web-landing/a.html)과 [`landing.css`](../artifacts/2026-11-26-web-landing/landing.css). 시안 기록 `design-web-landing-questions`.
 * 시안과 이 문서가 다르면 이 문서가 기준입니다. 시안의 해시 상태 전환, 다크 규칙 옮기기, 슬롯 id 표시는 비교용이라 옮기지 않습니다.

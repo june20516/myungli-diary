@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>신년 취미 OG 틀</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* OG 이미지 틀(1200×630, 결과지 1, 2칸만). web이 빌드 때 결과마다 이 배치로 그립니다. 다크 없이 라이트 값 고정 */
+@font-face { font-family: Pretendard; font-weight: 500; src: url(fonts/pretendard-500.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+.og { width: 1200px; height: 630px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 64px; align-items: center;
+  padding: 0 96px 0 80px; background: var(--gradient-today); color: #2b2b2a; font-family: Pretendard, sans-serif; overflow: hidden; word-break: keep-all; }
+.og img { width: 300px; height: 533px; object-fit: cover; border-radius: 28px; box-shadow: 0 4px 16px rgb(43 43 42 / 0.14); }
+.cat { display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 9999px; background: rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 0 0 1px #c7c7c5; font-size: 22px; font-weight: 500; }
+h1 { margin: 24px 0 0; font-family: "Gowun Dodum", sans-serif; font-weight: 400; font-size: 96px; line-height: 1.1; letter-spacing: -0.01em; }
+.line { margin: 20px 0 0; font-family: "Gowun Dodum", sans-serif; font-size: 34px; line-height: 1.5; color: #5b5b57; text-wrap: pretty;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.by { margin: 40px 0 0; display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 600; color: #47634c; }
+.by img { width: 40px; height: 40px; border-radius: 10px; box-shadow: none; }
+</style>
+</head>
+<body>
+<div class="og">
+  <img id="art" alt="">
+  <div>
+    <span class="cat" id="cat">아트(공예)</span>
+    <h1 id="name">뜨개질</h1>
+    <p class="line">출근길 두 정거장이면 한 단이 늘어 있어요</p>
+    <p class="by"><img src="icon.webp" alt="">2027 신년 취미 테스트</p>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+{
+  const id = location.hash.slice(1) || 'knitting';
+  for (const c of window.HOBBY_CATS) for (const [rid, name] of c.results) if (rid === id) {
+    document.getElementById('cat').textContent = c.name; document.getElementById('name').textContent = name;
+  }
+  document.getElementById('art').src = `img/${id}.webp`;
+}
+</script>
+</body>
+</html>

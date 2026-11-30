@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신년 취미 테스트 화면</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="hobby.css">
+</head>
+<body>
+<!-- 화면 시안(#1417). 해시로 화면을 고릅니다: #start #start-friend #q #wait #result #result-friend #all.
+     문장은 모두 자리 문구이고 writing #1416 원고로 바뀝니다. -->
+
+<main class="view start" id="v-start">
+  <header class="bar"><a class="brand" href="#start"><img src="icon.webp" alt="">명리일기</a></header>
+  <div class="invite" data-only="friend" hidden>
+    <img data-img="knitting" alt="">
+    <div><small>친구가 보낸 결과</small><b>친구는 뜨개질이 나왔어요. 나는 뭐가 나올까요?</b></div>
+  </div>
+  <div class="fan" aria-hidden="true"><img data-img="climbing" alt=""><img data-img="knitting" alt=""><img data-img="wine" alt=""></div>
+  <div class="copy">
+    <h1>2027 신년 취미 테스트</h1>
+    <p class="sub">평소 고르는 것들로 올해 붙잡을 취미 하나를 찾아 드려요.</p>
+    <ul class="facts"><li>13문항</li><li>2분이면 끝</li><li>결과 49가지</li></ul>
+  </div>
+  <div class="dock"><a class="btn primary" href="#q">시작하기</a></div>
+</main>
+
+<main class="view" id="v-q">
+  <header class="qtop">
+    <a class="icon-btn" href="#start" aria-label="이전 문항"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M168.5 42.3a8 8 0 0 1 0 11.4L94.2 128l74.3 74.3a8 8 0 0 1-11.4 11.4l-80-80a8 8 0 0 1 0-11.4l80-80a8 8 0 0 1 11.4 0Z"/></svg></a>
+    <span class="count" id="count">4 / 13</span><span></span>
+  </header>
+  <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="13" aria-valuenow="4"><i id="prog" style="width:30.8%"></i></div>
+  <h1 class="q" id="qtext">카페에서 고르는 메뉴는?</h1>
+  <div class="opts" id="opts"></div>
+</main>
+
+<main class="view" id="v-wait">
+  <div class="wait">
+    <div class="deck" aria-hidden="true"><img data-img="tea" alt=""><img data-img="golf" alt=""><img data-img="knitting" alt=""></div>
+    <p role="status">답을 모아 49가지 가운데 하나를 고르는 중</p>
+  </div>
+</main>
+
+<main class="view" id="v-result">
+  <header class="bar">
+    <a class="brand" href="#start"><img src="icon.webp" alt="">명리일기</a>
+    <button class="icon-btn" type="button" aria-label="공유"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M176 160a39.9 39.9 0 0 0-28.6 12.1l-46.1-29.6a39.8 39.8 0 0 0 0-29l46.1-29.6A40 40 0 1 0 136 56a40.5 40.5 0 0 0 2.4 13.5L92.3 99.1a40 40 0 1 0 0 57.8l46.1 29.6A40 40 0 1 0 176 160Zm0-128a24 24 0 1 1-24 24 24 24 0 0 1 24-24ZM64 152a24 24 0 1 1 24-24 24 24 0 0 1-24 24Zm112 72a24 24 0 1 1 24-24 24 24 0 0 1-24 24Z"/></svg></button>
+  </header>
+
+  <article class="story" aria-label="결과 카드">
+    <img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘, 김이 오르는 찻잔">
+    <div class="top"><span>2027 신년 취미 테스트</span><span>명리일기</span></div>
+    <div class="foot">
+      <span class="cat">아트(공예)</span>
+      <h1>뜨개질</h1>
+      <p class="line">출근길 두 정거장이면 한 단이 늘어 있어요</p>
+    </div>
+  </article>
+
+  <div class="sheets">
+    <section class="sheet" data-only="friend" hidden>
+      <h2>친구와 나</h2>
+      <p class="desc">둘이 같이 하면 좋은 취미</p>
+      <div class="duo">
+        <a class="mini" href="#result"><img data-img="pottery" alt=""><small>친구</small><b>도자기</b></a>
+        <a class="mini" href="#result"><img data-img="knitting" alt=""><small>나</small><b>뜨개질</b></a>
+      </div>
+      <p class="sentence step">주말 공방 원데이 클래스 두 자리를 같이 잡아 보세요.</p>
+    </section>
+
+    <section class="sheet">
+      <h2>왜 너인지</h2>
+      <ul class="reasons">
+        <li>혼자 손을 움직일 때 생각이 가라앉는 편이에요</li>
+        <li>하루가 끝나면 손에 남은 게 있어야 개운해요</li>
+        <li>시작은 가볍게, 한번 잡으면 끝까지 가요</li>
+      </ul>
+    </section>
+
+    <section class="sheet warm">
+      <h2>이번 주 첫걸음</h2>
+      <p class="sentence step">실 한 볼과 대바늘 한 쌍을 사고, 겉뜨기 영상 하나를 끝까지 따라 해 보세요.</p>
+    </section>
+
+    <section class="sheet">
+      <h2>같이 할 친구</h2>
+      <p class="desc">이 결과가 나온 친구와 잘 맞아요</p>
+      <div class="pair">
+        <a class="mini" href="#result"><img data-img="pottery" alt=""><small>아트(공예)</small><b>도자기</b></a>
+        <a class="mini" href="#result"><img data-img="home-cafe" alt=""><small>식음</small><b>홈카페</b></a>
+      </div>
+      <button class="btn primary" type="button"><svg viewBox="0 0 256 256" fill="currentColor"><path d="M176 160a39.9 39.9 0 0 0-28.6 12.1l-46.1-29.6a39.8 39.8 0 0 0 0-29l46.1-29.6A40 40 0 1 0 136 56a40.5 40.5 0 0 0 2.4 13.5L92.3 99.1a40 40 0 1 0 0 57.8l46.1 29.6A40 40 0 1 0 176 160Zm0-128a24 24 0 1 1-24 24 24 24 0 0 1 24-24ZM64 152a24 24 0 1 1 24-24 24 24 0 0 1-24 24Zm112 72a24 24 0 1 1 24-24 24 24 0 0 1-24 24Z"/></svg>친구야 같이할래?</button>
+    </section>
+
+    <section class="sheet" id="saju">
+      <h2>내 사주로 보기</h2>
+      <p class="desc">타고난 오행에서 모자란 기운을 채울 취미를 찾아요</p>
+      <form class="form" onsubmit="event.preventDefault();document.body.classList.add('computed')">
+        <div class="seg" role="group" aria-label="달력"><button type="button" aria-pressed="true">양력</button><button type="button" aria-pressed="false">음력</button></div>
+        <div class="field"><label for="birth">생년월일</label><input class="input" id="birth" inputmode="numeric" placeholder="1998.03.15" value="1998.03.15"></div>
+        <div class="field"><label for="time">태어난 시각</label>
+          <div class="row"><input class="input" id="time" inputmode="numeric" placeholder="14:30" value="14:30"><label class="check"><input type="checkbox">모름</label></div></div>
+        <p class="privacy">입력한 값은 이 기기 안에서만 계산하고 어디에도 보내지 않아요.</p>
+        <button class="btn primary" type="submit">계산하기</button>
+      </form>
+      <div class="out">
+        <div>
+          <h3>타고난 오행</h3>
+          <div class="obar" role="img" aria-label="목 2, 화 3, 토 2, 금 0, 수 1" id="obar"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <a class="fill" href="#result">
+          <img data-img="climbing" alt="">
+          <div><small><span class="swatch" style="background:var(--color-ohaeng-metal-swatch)"></span>모자란 기운 금</small><b>올해 채울 취미, 클라이밍</b><small>테스트 성향과 가장 가까운 금의 취미</small></div>
+        </a>
+        <div class="year"><small>2027 정미년과 나</small><p class="sentence" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
+        <p class="privacy">공개 만세력 라이브러리로 계산해 명리일기 앱과 다를 수 있어요.</p>
+        <a class="btn outline" href="#result">명리일기 앱에서 자세히 보기</a>
+      </div>
+    </section>
+
+    <section class="more" aria-label="더 보기">
+      <a class="btn quiet" href="#start">다시 하기</a>
+      <a class="btn quiet" href="#all">49가지 취미 둘러보기</a>
+    </section>
+  </div>
+  <footer class="site-foot"><a href="#start">명리일기</a><a href="#start">개인정보 처리방침</a></footer>
+</main>
+
+<main class="view all" id="v-all">
+  <header class="bar"><a class="brand" href="#start"><img src="icon.webp" alt="">명리일기</a></header>
+  <h1>49가지 취미</h1>
+  <div id="allgrid"></div>
+  <footer class="site-foot"><a href="#result">내 결과로 돌아가기</a></footer>
+</main>
+
+<script src="data.js"></script>
+<script src="hobby.js"></script>
+</body>
+</html>
