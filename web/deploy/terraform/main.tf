@@ -1,4 +1,4 @@
-# 랜딩 배포 자리(WB1, 준비 메모 docs/specs/2026-11-25-web-landing-design.md §5).
+# 웹 배포 자리: 랜딩(WB1, 준비 메모 docs/specs/2026-11-25-web-landing-design.md §5)과 social(WB2, #1418).
 # WIF pool `github`은 server bootstrap(server/deploy/terraform/bootstrap)이 만든 것을 이름으로만 가리킵니다.
 
 locals {
@@ -49,9 +49,26 @@ resource "google_firebase_hosting_custom_domain" "redirect" {
   depends_on = [google_firebase_hosting_custom_domain.landing]
 }
 
+# WB2 셀프 테스트 사이트(social, #1418). 배포 계정과 WIF는 랜딩과 같이 씁니다.
+resource "google_firebase_hosting_site" "social" {
+  provider = google-beta
+  project  = var.project_id
+  site_id  = var.social_site_id
+}
+
+resource "google_firebase_hosting_custom_domain" "social" {
+  provider = google-beta
+  for_each = toset(var.social_domains)
+
+  project               = var.project_id
+  site_id               = google_firebase_hosting_site.social.site_id
+  custom_domain         = each.value
+  wait_dns_verification = false
+}
+
 resource "google_service_account" "web_deployer" {
   account_id   = "web-deployer"
-  display_name = "GitHub Actions 랜딩 배포(web)"
+  display_name = "GitHub Actions 웹 배포(랜딩, social)"
 }
 
 resource "google_project_iam_member" "web_deployer" {

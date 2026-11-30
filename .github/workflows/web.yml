@@ -76,6 +76,10 @@ jobs:
       - name: 엔진 정답 대조
         if: env.OWN != 'true'
         run: pnpm exec vitest run --project @myungli/saju
+      # social 신년 취미: 대응표와 지휘 메모 표, writing social 생성물, design 결과 목록과 그림이 맞는지(#1418).
+      - name: 신년 취미 데이터 대조
+        if: env.OWN != 'true'
+        run: pnpm exec vitest run --project social social/test/new-year-hobby-data.test.ts
       # 빌드는 세 계약을 모두 읽고, 빌드 뒤 검사(check-dist)가 페이지, OG, D93, 내부 링크를 봅니다.
       # own에서는 아래 pnpm e2e가 에뮬레이터 origin으로 같은 빌드와 검사를 하므로 여기서는 건너뜁니다.
       - name: 빌드와 빌드 뒤 검사

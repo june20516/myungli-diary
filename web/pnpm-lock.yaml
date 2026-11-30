@@ -193,6 +193,12 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.15.0(supports-color@7.2.0))
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:packages/saju
+      '@myungli/self-test':
+        specifier: workspace:*
+        version: link:packages/self-test
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1

@@ -5,8 +5,35 @@
     "prod": "myungli-diary"
   },
   "targets": {
-    "demo-myungli-web": { "hosting": { "landing": ["demo-myungli-web"] } },
-    "myungli-diary-staging": { "hosting": { "landing": ["myungli-diary-staging-landing"] } },
-    "myungli-diary": { "hosting": { "landing": ["myungli-diary-landing"] } }
+    "demo-myungli-web": {
+      "hosting": {
+        "landing": [
+          "demo-myungli-web"
+        ],
+        "social": [
+          "demo-myungli-web-social"
+        ]
+      }
+    },
+    "myungli-diary-staging": {
+      "hosting": {
+        "landing": [
+          "myungli-diary-staging-landing"
+        ],
+        "social": [
+          "myungli-diary-staging-social"
+        ]
+      }
+    },
+    "myungli-diary": {
+      "hosting": {
+        "landing": [
+          "myungli-diary-landing"
+        ],
+        "social": [
+          "myungli-diary-social"
+        ]
+      }
+    }
   }
 }

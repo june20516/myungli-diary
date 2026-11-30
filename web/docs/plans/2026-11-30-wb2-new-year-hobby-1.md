@@ -64,7 +64,7 @@
 * `packages/self-test`, `packages/saju`는 Node API를 쓰지 않음(브라우저 번들)
 * 테스트 쪽 코드는 사주 라이브러리 이름을 import하지 않음
 * 다크 없음(`color-scheme: light`), 종이 최대 폭 480
-* 포트: 에뮬레이터 landing 47291, social 47294(hub 47292, logging 47293 유지)
+* 포트: 에뮬레이터 landing 47291, social 47296(에뮬레이터가 hub 47292, logging 47293을 피해 고름, 출력으로 확인)
 * any 금지
 
 ## Review Focus
@@ -201,7 +201,7 @@
 ### Task 8: 배포 자리, e2e, 문서
 
 **Files:**
-- Modify: `firebase.json`(hosting 배열, target `landing`, `social`), `.firebaserc`, `deploy/terraform/*`(social 사이트와 도메인), `deploy/README.md`, `.github/workflows/deploy-web.yml`(`vars.WEB_SOCIAL_DEPLOY_ENABLED`), `e2e/playwright.config.ts`(project `social`, 47294), `site/test/hosting.test.ts`, `web/CLAUDE.md`(범위, 계약 표에 writing social 생성물, design self-test 명세, core C47, 현재 상태, 다음 할 일)
+- Modify: `firebase.json`(hosting 배열, target `landing`, `social`), `.firebaserc`, `deploy/terraform/*`(social 사이트와 도메인), `deploy/README.md`, `.github/workflows/deploy-web.yml`(`vars.WEB_SOCIAL_DEPLOY_ENABLED`), `e2e/playwright.config.ts`(project `social`, 47296), `site/test/hosting.test.ts`, `web/CLAUDE.md`(범위, 계약 표에 writing social 생성물, design self-test 명세, core C47, 현재 상태, 다음 할 일)
 - Create: `e2e/social.spec.ts`
 
 - [ ] 에뮬레이터가 두 사이트를 띄우는 포트를 출력으로 확인해 고정(사실 표에)
