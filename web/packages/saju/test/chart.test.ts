@@ -22,6 +22,7 @@ describe("입력 오류", () => {
     ["그해에 없는 윤달", { ...solar(1990, 2, 1), calendar: "lunar", isLeapMonth: true }, "NO_SUCH_LUNAR_DATE"],
     ["29일까지인 음력 달의 30일", { ...solar(2024, 1, 30), calendar: "lunar" }, "NO_SUCH_LUNAR_DATE"],
     ["음력 31일", { ...solar(2024, 1, 31), calendar: "lunar" }, "INVALID_DATE"],
+    ["양력 2051년으로 넘어가는 음력 2050년 끝", { ...solar(2050, 12, 29), calendar: "lunar" }, "OUT_OF_RANGE"],
   ] as const)("%s", (_name, input, error) => {
     expect(computeChart(input)).toEqual({ ok: false, error });
   });
