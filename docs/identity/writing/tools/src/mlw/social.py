@@ -20,11 +20,17 @@ RULE_PUNCT = "social.punct"
 RULE_WHY_COUNT = "social.why_count"
 RULE_FRIEND = "social.friend"
 RULE_BAD_NAME = "social.bad_name"
+RULE_UNKNOWN_KEY = "social.unknown_key"
 
 SOCIAL_OUT_DIR = "social"
 FORBIDDEN = re.compile("[—–·]")
 WHY_RANGE = range(2, 4)
 REVIEW_ONLY_KEYS = frozenset({"map"})
+# 항목마다 쓸 수 있는 키. flow mapping(`{text: 가, 나}`)의 쉼표가 값을 끊으면 모르는 키가 생겨 여기서 잡힙니다.
+RESULT_KEYS = frozenset({"id", "category", "name", "scene", "why", "step", "friends"})
+FRIEND_KEYS = frozenset({"with", "line"})
+QUESTION_KEYS = frozenset({"text", "options"})
+OPTION_KEYS = frozenset({"text", "map"})
 
 
 def load_social(social_dir: Path) -> dict[Path, object]:
@@ -58,6 +64,32 @@ def _results(data: object) -> list[Mapping[str, object]]:
     return [item for item in results if isinstance(item, Mapping)] if isinstance(results, list) else []
 
 
+def _items(data: object, key: str) -> list[object]:
+    value = data.get(key) if isinstance(data, Mapping) else None
+    return value if isinstance(value, list) else []
+
+
+def _key_problems(data: object) -> Iterator[str]:
+    """정해진 키 밖의 키나 빈 값이 있는 항목입니다."""
+    levels: list[tuple[str, object, frozenset[str]]] = []
+    for index, item in enumerate(_items(data, "results")):
+        levels.append((f"results[{index}]", item, RESULT_KEYS))
+        for friend_index, friend in enumerate(_items(item, "friends")):
+            levels.append((f"results[{index}].friends[{friend_index}]", friend, FRIEND_KEYS))
+    for index, question in enumerate(_items(data, "questions")):
+        levels.append((f"questions[{index}]", question, QUESTION_KEYS))
+        for option_index, option in enumerate(_items(question, "options")):
+            levels.append((f"questions[{index}].options[{option_index}]", option, OPTION_KEYS))
+    for where, item, allowed in levels:
+        if not isinstance(item, Mapping):
+            continue
+        extra = [str(key) for key in item if key not in allowed]
+        empty = [str(key) for key, value in item.items() if key in allowed and value is None]
+        if extra or empty:
+            detail = ", ".join([*(f"모르는 키 `{key}`" for key in extra), *(f"빈 값 `{key}`" for key in empty)])
+            yield f"{where}: {detail}. 값 안의 쉼표가 flow mapping을 끊었을 수 있습니다(따옴표로 감쌈)"
+
+
 def social_findings(path: Path, data: object) -> list[Finding]:
     def error(rule: str, message: str) -> Finding:
         return Finding(path, 1, rule, "error", message)
@@ -69,6 +101,7 @@ def social_findings(path: Path, data: object) -> list[Finding]:
         for where, text in _strings(data, "")
         if FORBIDDEN.search(text)
     ]
+    findings.extend(error(RULE_UNKNOWN_KEY, problem) for problem in _key_problems(data))
     results = _results(data)
     ids = [item.get("id") for item in results]
     for index, item in enumerate(results):

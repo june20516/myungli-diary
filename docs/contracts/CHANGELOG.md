@@ -60,7 +60,7 @@
 
 ## 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`)
 
-**v0.18.0 (2026-11-30, writing #1416, W87):** WB2 셀프 테스트 원고 `social/<테스트>.<lang>.yaml`을 `mlw check`가 검사하고(D93 금지 문자, 결과 id와 친구 짝, 성향 2~3줄) `mlw gen-docs`가 web이 읽는 `generated/social/<테스트>/<lang>.json`을 만듭니다. 문항 선택지의 검토용 `map`은 생성물에서 뺍니다. `check`, `gen-docs`, `review-import`에 `--social-dir`(기본 `social/`)이 생겼습니다. 다른 명령과 원고 형식은 바뀌지 않습니다.
+**v0.18.0 (2026-11-30, writing #1416, W87):** WB2 셀프 테스트 원고 `social/<테스트>.<lang>.yaml`을 `mlw check`가 검사하고(D93 금지 문자, 결과 id와 친구 짝, 성향 2~3줄, 항목마다 정해진 키와 빈 값) `mlw gen-docs`가 web이 읽는 `generated/social/<테스트>/<lang>.json`을 만듭니다. 문항 선택지의 검토용 `map`은 생성물에서 뺍니다. `check`, `gen-docs`, `review-import`에 `--social-dir`(기본 `social/`)이 생겼습니다. 다른 명령과 원고 형식은 바뀌지 않습니다.
 
 **v0.17.1 (2026-11-26, writing #1362, W86):** 계정 합치기 사주 줄 날짜, 구매 기간 시작일과 끝날, 문의 번호(`traceId`)도 가장 긴 값으로 잽니다(짧은 날짜 `yMd`, 32자리 hex). 전에는 design 답을 기다리며 건너뛰었습니다. 명령과 원고 형식은 바뀌지 않습니다.
 

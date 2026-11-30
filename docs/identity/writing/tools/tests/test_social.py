@@ -8,6 +8,7 @@ from mlw.social import (
     RULE_BAD_NAME,
     RULE_FRIEND,
     RULE_PUNCT,
+    RULE_UNKNOWN_KEY,
     RULE_WHY_COUNT,
     load_social,
     render_social,
@@ -64,6 +65,27 @@ def test_why_must_have_two_or_three_lines() -> None:
 def test_friend_must_point_to_other_existing_result() -> None:
     findings = social_findings(PATH, doc([result("a", ["1", "2"], ["a", "zzz"])]))
     assert rules_of(findings) == [RULE_FRIEND, RULE_FRIEND]
+
+
+def test_flow_mapping_comma_split_is_caught(tmp_path: Path) -> None:
+    path = tmp_path / "t.ko.yaml"
+    path.write_text(
+        "results:\n"
+        "  - {id: a, name: a, scene: s, why: [x, y], step: s, friends: [{with: b, line: 짝, 둘}]}\n"
+        "  - {id: b, name: b, scene: s, why: [x, y], step: s, friends: []}\n"
+        "questions:\n  - text: 문항\n    options:\n      - {text: 차 한 잔, 자리는 창가, map: 아트(공예) 1, 식음 1 / 마음}\n",
+        encoding="utf-8",
+    )
+    findings = social_findings(path, load_social(tmp_path)[path])
+    assert set(rules_of(findings)) == {RULE_UNKNOWN_KEY}
+    messages = " ".join(finding.message for finding in findings)
+    assert "questions[0].options[0]" in messages and "results[0].friends[0]" in messages
+
+
+def test_unknown_key_at_result_level() -> None:
+    bad = doc([result("a", ["1", "2"], [])])
+    bad["results"][0]["extra"] = "x"  # type: ignore[index]
+    assert rules_of(social_findings(PATH, bad)) == [RULE_UNKNOWN_KEY]
 
 
 def test_render_drops_review_only_map_and_keeps_order() -> None:
