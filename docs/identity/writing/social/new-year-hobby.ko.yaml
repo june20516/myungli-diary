@@ -1440,7 +1440,7 @@ pairs:
   - {a: jiujitsu, b: certificate, case: "7", line: "자격증 공부 플래너에 주짓수 출석도 같이 체크해요."}
   - {a: jiujitsu, b: investing, case: "15", line: "적금 만기 날, 새 주짓수 도복 한 벌 질러봐요."}
   - {a: boxing, b: boxing, case: "5", line: "줄넘기 3라운드로 몸 풀고 미트를 번갈아 잡아줘요."}
-  - {a: boxing, b: kickboxing, case: "5", line: "원투 펀치 뒤에 로우킥 하나, 콤보를 같이 맞춰봐요."}
+  - {a: boxing, b: kickboxing, case: "2", line: "원투 펀치 뒤에 로우킥 하나, 콤보를 같이 맞춰봐요."}
   - {a: boxing, b: kendo, case: "2", line: "글러브와 죽도를 하루씩 바꿔 쥐어 봐요."}
   - {a: boxing, b: judo, case: "2", line: "링 위 잽과 매트 위 업어치기를 맞바꿔 배워요."}
   - {a: boxing, b: hapkido, case: "2", line: "복싱 잽 막는 법, 합기도 호신술로 같이 배워봐요."}

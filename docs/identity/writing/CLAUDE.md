@@ -74,6 +74,7 @@
 * 원어민 검수 시트: 빈 시트 `review/<언어>/*.xlsx`, 감수자 안내 `review/guide-<언어>.md`, 절차 `guide/review-procedure.md` "원어민 검수"(W84)
 * 웹 페이지 문구: 원고 `content/<lang>/web.yaml`, 슬롯 `slots/web/`(IA `docs/ia/site.json`), web이 읽는 `generated/web/<lang>.json`(W83)
 * 셀프 테스트(WB2) 문장: 원고 `social/<테스트>.<lang>.yaml`(슬롯 밖), web이 읽는 `generated/social/<테스트>/<lang>.json`(W87)
+* 결과 쌍 한 줄(친구와 나 칸 등): 쓰기와 검토 안내 `guide/social-pair-lines.md`, 검토 페이지와 데이터 도구 `tools/pair_review/`(W88)
 * 생성 문서: `generated/`(슬롯 목록, IA 대응표, ARB 등), 라운드 기록: `artifacts/`, 설계·결정: `specs/`, `plans/`, `decisions.md`
 * 결정은 `decisions.md`(W#)입니다. 통째로 대체된 결정의 원문은 `decisions-history.md`에 있습니다. 지휘가 정한 것 중 writing에 닿는 것: D57(문장 유형은 총운 슬롯만), D59(콘텐츠 렌더는 server, ARB는 app), D60(evidence 잠금), D62(아침 알림 호칭 없음), D66(server 웹 페이지 문구도 content 슬롯), D70~D72(ja 용어 근거, 계산 기준 표현, 부정 신호와 잠금), D74(공개 저장소), D76(오늘 화면 대표 태그 칩), D77(ui 문구를 IA 슬롯으로 둘지의 기준), D78(규칙 정합성 점검: 일부 처리 Issue는 `참고 #`, D77 문구는 ARB 키 유지), D93(사용자에게 보이는 글에 긴 대시·범위 대시·가운뎃점 금지, `style.S9`).
 * 요청함은 GitHub Issues입니다(D44, `docs/workflow.md` §5.2).

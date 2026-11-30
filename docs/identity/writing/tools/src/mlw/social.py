@@ -36,6 +36,8 @@ OPTION_KEYS = frozenset({"text", "map"})
 PAIR_KEYS = frozenset({"a", "b", "case", "line"})
 # 친구와 나 칸: 쌍은 결과마다 자기 자신을 포함해 하나씩이고, a와 b는 결과 순서로 정렬합니다(메모 3-1절).
 PAIR_CASES = frozenset(str(number) for number in range(1, 17))
+# 유형 5(같은 결과)는 같은 결과끼리만 쓰고, 같은 결과끼리는 늘 5입니다(브리프 1절).
+SAME_RESULT_CASE = "5"
 PAIR_LINE_MAX = 36
 # 궁합 퍼센트와 척도 스티커가 줄 위에 따로 나오므로 줄 안에서 다시 말하지 않습니다.
 PAIR_SCORE_WORDS = re.compile("궁합|퍼센트|%")
@@ -130,7 +132,7 @@ def social_findings(path: Path, data: object) -> list[Finding]:
 
 
 def _pair_findings(data: object, ids: list[str], error: Callable[[str, str], Finding]) -> list[Finding]:
-    """`pairs`가 있으면 모든 결과 쌍이 한 번씩, 결과 순서로, 알려진 유형과 36자 이내 줄로 있어야 합니다."""
+    """`pairs`가 있으면 모든 결과 쌍이 한 번씩, 결과 순서로, 알려진 유형(5는 같은 결과끼리)과 36자 이내 줄로 있어야 합니다."""
     if not isinstance(data, Mapping) or "pairs" not in data:
         return []
     order = {result_id: index for index, result_id in enumerate(ids)}
@@ -149,6 +151,9 @@ def _pair_findings(data: object, ids: list[str], error: Callable[[str, str], Fin
             seen.add((a, b))
         if case not in PAIR_CASES:
             findings.append(error(RULE_PAIRS, f"{where}: 유형 `{case}`는 \"1\"~\"16\" 가운데 하나입니다"))
+        elif (case == SAME_RESULT_CASE) != (a == b):
+            findings.append(error(
+                RULE_PAIRS, f"{where}: `{a}|{b}` 유형 5(같은 결과)는 같은 결과끼리만, 같은 결과끼리는 유형 5입니다"))
         if isinstance(line, str) and len(line) > PAIR_LINE_MAX:
             findings.append(error(RULE_PAIR_LINE, f"{where}: 줄은 공백 포함 {PAIR_LINE_MAX}자 이내입니다(지금 {len(line)}자)"))
         if isinstance(line, str) and PAIR_SCORE_WORDS.search(line):

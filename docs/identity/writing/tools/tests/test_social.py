@@ -169,6 +169,26 @@ def test_pair_case_must_be_known() -> None:
     assert rules_of(social_findings(PATH, data)) == [RULE_PAIRS]
 
 
+def test_same_result_case_only_for_same_pair() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[1] = {**pairs[1], "case": "5"}
+    findings = social_findings(PATH, data)
+    assert rules_of(findings) == [RULE_PAIRS]
+    assert "a|b" in findings[0].message
+
+
+def test_same_pair_must_use_same_result_case() -> None:
+    data = with_pairs()
+    pairs = data["pairs"]
+    assert isinstance(pairs, list)
+    pairs[0] = {**pairs[0], "case": "2"}
+    findings = social_findings(PATH, data)
+    assert rules_of(findings) == [RULE_PAIRS]
+    assert "a|a" in findings[0].message
+
+
 def test_pair_unknown_key_is_error() -> None:
     data = with_pairs()
     pairs = data["pairs"]
