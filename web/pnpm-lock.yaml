@@ -227,6 +227,12 @@ importers:
         specifier: 1.3.0
         version: 1.3.0
 
+  packages/self-test:
+    dependencies:
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:../saju
+
   packages/site-kit:
     dependencies:
       '@myungli/tokens':
