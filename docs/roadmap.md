@@ -14,7 +14,7 @@
 | L1 | **부하 테스트와 용량 산정:** 비슷한 범주 앱의 대형, 중형, 소형 활성 사용자 규모를 시나리오로(수치는 비공개 `business/`, D74), 요청당 연산과 비용, 한계에서의 server 응답과 app 대응. 부하 전용 환경 우선. 준비 메모 같은 파일 | 지휘 + server + app | O1 | I4 | **진행 중** (3회차까지 잼, 남은 것 server #817, tier는 I4 2주 전 점검 #903, D135) |
 | WB1 | **랜딩과 web 단위 세우기(D144, D145):** `myungli-diary.app` 랜딩(스토어 웹사이트, `app-ads.txt`, 피처링과 광고 도착지, 세 언어)과 새 단위 `web/`(Astro, CI, 배포). 준비 메모 [`docs/specs/2026-11-25-web-landing-design.md`](specs/2026-11-25-web-landing-design.md) | 지휘 + writing + design + web + 사용자 | D144 | I4 | plan 작성 중(준비 메모 승인 2026-11-25) |
 | I4 | 스토어 심사·출시 (iOS / Android) | 지휘 + app | I3, T1, WB1 | Phase 2 | - |
-| WB2 | **첫 셀프 테스트(D144 ①②⑦):** `social.myungli-diary.app`, 신년 취미(결과 49, 결과별 정적 도착 페이지, 결과지에서 브라우저 안 사주 계산). 이어서 새해 결심, 추구미, 판타지 종족 × 직업, 연애, 직장. 준비 메모 `docs/specs/2026-11-30-wb2-self-test-design.md`, 계산 대조 #1413 #1414 | 지휘 + writing + design + web | WB1, I4 | 신년 유입 | - |
+| WB2 | **첫 셀프 테스트(D144 ①②⑦):** `social.myungli-diary.app`, 신년 취미(결과 49, 결과별 정적 도착 페이지, 결과지에서 브라우저 안 사주 계산). 이어서 새해 결심, 추구미, 판타지 종족 × 직업, 연애, 직장. 준비 메모 통합 `docs/specs/2026-11-30-wb2-self-test-program-design.md`, 신년 취미 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`, 계산 대조 #1413 #1414 | 지휘 + writing + design + web | WB1, I4 | 신년 유입 | - |
 | WB3 | **어드민 웹(D144 ④, D145 ③):** 문의함, 계정 조회, 권한 조정을 server 운영 명령 위에 얹음. 준비 메모는 WB1 뒤 | 지휘 + web + server | WB1, server #1321 | 출시 뒤 운영 | - |
 
 **통합 마일스톤(I1~I4)의 시작 조건:** 위 선행 조건에 더해 열린 `drift` Issue가 0이어야 합니다(`docs/workflow.md` §6.1).
