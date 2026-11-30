@@ -221,6 +221,12 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@26.6.7)(vite@8.3.8(@types/node@26.6.7)(yaml@2.9.1))
 
+  packages/saju:
+    dependencies:
+      '@fullstackfamily/manseryeok':
+        specifier: 1.3.0
+        version: 1.3.0
+
   packages/tokens: {}
 
   site:
@@ -589,6 +595,10 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fullstackfamily/manseryeok@1.3.0':
+    resolution: {integrity: sha512-n378a2yj3QHa4wrmgVXNL5mofSiSvcqLlXpmsNpDrwCQEHVjmQdgSB3OCcstXhVGl94gEmUMtoh5ifhRfgDI/w==}
+    engines: {node: '>=16.0.0'}
 
   '@google-cloud/cloud-sql-connector@1.13.1':
     resolution: {integrity: sha512-BE7FC8JUgFBmvZQFehIzhGz1jEwQAx7jr2KNPERdgJqFIko0/WyvJuLxnb0pXNCwrmwqIX9bNxquE6PCevuiOw==}
@@ -5103,6 +5113,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fullstackfamily/manseryeok@1.3.0': {}
 
   '@google-cloud/cloud-sql-connector@1.13.1(supports-color@7.2.0)':
     dependencies:
