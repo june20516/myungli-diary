@@ -95,6 +95,14 @@ uv run python -m myungli_engine.references.sources > evidence_sources.json
 uv run python tools/rules_map.py   # rules_map.toml → rules_map.json
 ```
 
+## 만세력 대조 정답 사례
+
+web의 브라우저 만세력 계산 모듈이 엔진과 같은 원국을 내는지 대조할 정답(#1413)입니다. 기준과 필드는 `docs/manseryeok-cases.md`에 있습니다. 원국, 일진, 세운, 오행 분포, 십성 계산이 바뀌면 `tests/unit/test_manseryeok_cases.py`가 실패하므로 다시 뽑아 함께 올립니다.
+
+```bash
+uv run python tools/manseryeok_cases.py   # → manseryeok_cases.json
+```
+
 ## 강약 보정 상수
 
 `constants/calibration.py`의 신강·신약 경계값과 조후 기준값은 무작위 출생 분포(난수 시드 고정)에서 산출합니다.

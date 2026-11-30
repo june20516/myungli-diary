@@ -84,6 +84,10 @@
 
 **2026-11-14까지 이력:** **구현 완료**, 그룹 5개, 항목 13개, 바탕지식 13단계, 불일치 6건. 지금 규칙을 그대로 옮김(규칙 변경 없음). 근거 규칙 id, 메시지 키, `rules/*.py`가 지도에 빠지면 core 테스트가 실패. #997(version 2): 원전 상태를 규칙 줄마다 다섯 단계(`source`, `concept_quantified`, `principle_selected`, `product`, `no_source`)로 나누고 항목의 `source_status`를 줄 분류 개수 `source_status_counts`로 바꿈(항목 `source_status` 삭제), `sources[].file`(저장 원문 경로), `values`(규칙 기준값과 상수, 테스트가 대조), 불일치에 `intent`, `continuity`, `disclosure`, `handling`, `issues` 추가(`issue` 삭제)
 
+## 만세력 대조 정답 (원국, 일진, 세운, 오행 분포, 십성)
+
+**2026-11-30 (core, #1413, C47):** 새 계약. 원국 631건(입력, 네 기둥, 보정 시각, 엔진 오행 분포와 겉 글자 개수, 안내 코드), 세운 2020~2040, 일진 77일, 십성 100쌍, 오행 분포를 다시 셀 표. 기준은 `core/docs/manseryeok-cases.md`(자시 통합, 127.5° 경도 보정, 진태양시 없음, 절기는 lunar-python)
+
 ## 메시지 키별 매개변수
 
 **2026-11-14까지 이력:** **구현 완료**, 162개 키 (PR #57 `d33573e`, PR #67). `message_keys.json`과 키 집합이 같고, 엔진이 판정을 만들 때 선언과 대조함. `message_keys.json` 형식은 그대로. #937: `color.*` 네 키에 `base_element`·`day_branch`·`shift`·`twelve_stage` 추가, `element`는 변역 뒤 행운 색 오행(core C33). #981, #970(core C34): `color.balance.*`, `color.source.*` 8개 키(`color.*`와 같은 매개변수), `number.*`에 `day_stem`·`parity`·`pair`, `direction.day_kind.gwiin`에 `day_branch`, `.yongsin`·`.gisin`에 `element`·`role`, `.ordinary`에 `element`·`role`·`deity`, `focus_time.*`에 `hour_branch`와 이유별 `element`(yongsin, huisin)·`natal_branch`(hap). `number.*`의 `element`는 첫째 색 카드 오행. #980(core C36): `focus_time.day`, `.night`의 매개변수는 `hour_branch` 하나. #1028(core C40): `personal.shinsal.gugyo`는 `part`(GOU, JIAO, UNKNOWN)를 더함, 새 신살의 `element`, `role`은 대표 자리 글자(천간 또는 지지)의 오행, `day_virtue.*`는 `month_branch`, `day_stem`. #1131(core C44, D130, 추가만): `color.*`에 `relation`, `direction.day_kind.{yongsin,gisin,ordinary}`와 `number.*`에 `base_element`, `relation`(바탕 오행에서 본 `element`의 관계: SAME, MO, JA, CHEO, GWI). 키는 나누지 않음
