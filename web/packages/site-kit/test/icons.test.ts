@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import { FAVICON_ICO_SIZES, PNG_ICONS, encodeIco, iconSourceName, renderFaviconIco, renderIconPng } from "../src/icons/favicon.ts";
+import { FAVICON_ICO_SIZES, PNG_ICONS, encodeIco, iconSourceName, renderFaviconIco, renderIconPng } from "../src/index.ts";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
 

@@ -1,0 +1,25 @@
+{
+  "name": "@myungli/site-kit",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@myungli/tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "sharp": "0.35.5",
+    "subset-font": "2.9.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "sharp": "0.35.5",
+    "subset-font": "2.9.0"
+  },
+  "//": "네이티브, 빌드 도구 의존성은 쓰는 사이트가 직접 설치합니다(Vite가 사이트 자신의 의존성만 external로 둠)."
+}

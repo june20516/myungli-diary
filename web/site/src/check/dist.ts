@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { NodeType, parse, type HTMLElement, type Node } from "node-html-parser";
 import { LANGS } from "../config/lang.ts";
 import { localizedNotFoundFile } from "../config/not-found.ts";
-import { findD93 } from "../text/d93.ts";
+import { findD93 } from "@myungli/site-kit";
 
 /** 사람이 읽는 글이 들어가는 속성. */
 const TEXT_ATTRIBUTES = ["title", "alt", "aria-label", "placeholder"];
