@@ -239,6 +239,8 @@ body { background: var(--color-neutral-100); }
   });
   window.addEventListener('routed', e => {
     if (e.detail.startsWith('result')) showSample(e.detail);
+    // 비교판에서 ?focus=friend로 열면 친구와 나 칸부터 보임
+    if (new URLSearchParams(location.search).get('focus') === 'friend' && e.detail.startsWith('result-friend')) requestAnimationFrame(() => document.querySelector('[data-only="friend"]').scrollIntoView());
     if (e.detail === 'q') { qi = 0; drawQ(); }
     if (e.detail === 'wait') document.querySelectorAll('.drop').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
   });
