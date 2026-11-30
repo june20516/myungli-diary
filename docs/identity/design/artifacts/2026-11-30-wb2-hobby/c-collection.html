@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신년 취미 C 도감</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* C. 49가지 취미 도감: 결과는 도감 한 칸을 여는 것. 첫 화면에 내 칸과 49칸 판, 친구 결과가 오면 칸이 열림 */
+:root { --ink: var(--color-neutral-900); --found: var(--color-gold-500); }
+.wrap { max-width: 480px; margin: 0 auto; padding: 0 var(--space-16) var(--space-48); }
+.top { display: flex; justify-content: space-between; align-items: center; height: 56px; font-size: var(--type-label-md-font-size); font-weight: 600; }
+.top b { font-family: var(--font-family-sentence); font-weight: 400; font-size: 20px; }
+.count { padding: 4px 10px; border-radius: 99px; background: var(--color-gold-100); color: var(--color-gold-700); font-variant-numeric: tabular-nums; }
+.entry { display: grid; grid-template-columns: 44% minmax(0, 1fr); gap: var(--space-16); align-items: end; }
+.entry .art { position: relative; aspect-ratio: 9 / 16; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 0 3px var(--color-bg-base), 0 0 0 5px var(--found), var(--shadow-raised); }
+.entry .art img { width: 100%; height: 100%; object-fit: cover; }
+.no { font-size: var(--type-caption-md-font-size); font-weight: 600; color: var(--color-gold-700); font-variant-numeric: tabular-nums; }
+.entry h1 { margin: var(--space-4) 0 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 40px; line-height: 1.15; }
+.cat { display: inline-block; margin-top: var(--space-8); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.entry p { margin: var(--space-12) 0 0; font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.6; }
+.board { margin-top: var(--space-24); padding: var(--space-12); border-radius: var(--radius-lg); background: var(--color-bg-sheet); }
+.board-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-8); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.board-head b { font-size: var(--type-label-md-font-size); color: var(--ink); }
+.cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cell { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--color-neutral-100); }
+.cell img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: grayscale(1) contrast(0.6) brightness(1.25); opacity: 0.32; }
+.cell.open img { filter: none; opacity: 1; }
+.cell.me { box-shadow: inset 0 0 0 2px var(--found); }
+.cell.me img { opacity: 1; filter: none; }
+.cell.friend::after { content: ""; position: absolute; right: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-coral-500); box-shadow: 0 0 0 1.5px #fff; }
+body:not(.saju-on) .cell.hint { box-shadow: none; }
+body:not(.saju-on) .cell.hint img { opacity: 0.32; filter: grayscale(1) contrast(0.6) brightness(1.25); }
+.cell.hint { box-shadow: inset 0 0 0 3px var(--color-action-primary); }
+.cell.hint img { opacity: 0.9; filter: grayscale(0.4); }
+.share { margin-top: var(--space-12); }
+.legend { display: flex; gap: var(--space-12); margin-top: var(--space-8); font-size: var(--type-caption-sm-font-size); color: var(--color-text-secondary); }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: 0; }
+.rec { margin-top: var(--space-24); background: var(--color-bg-sheet); border-radius: var(--radius-lg); }
+.rec > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--space-12); padding: var(--space-16) var(--space-20); border-top: var(--border-width-hairline) solid var(--color-line); }
+.rec > div:first-child { border-top: 0; }
+.rec dt { font-size: var(--type-label-md-font-size); font-weight: 600; color: var(--color-action-primary); padding-top: 2px; }
+.rec dd { margin: 0; font-family: var(--font-family-sentence); font-size: 16px; line-height: 1.6; }
+.rec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-4); }
+.pair { display: flex; gap: var(--space-8); }
+.pair a { display: grid; grid-template-columns: 36px auto; gap: var(--space-8); align-items: center; padding: 4px 10px 4px 4px; border-radius: 12px; background: var(--color-neutral-100); text-decoration: none; font-family: var(--font-family-ui); font-size: var(--type-label-md-font-size); font-weight: 600; }
+.pair img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+.saju { margin-top: var(--space-16); background: var(--color-bg-sheet); border-radius: var(--radius-lg); padding: var(--space-20); }
+.saju h2 { margin: 0; font-size: var(--type-title-font-size); }
+.saju .d { margin: var(--space-4) 0 var(--space-12); font-size: var(--type-body-ui-font-size); color: var(--color-text-secondary); }
+.in { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: var(--space-8); }
+.in input { min-height: 48px; padding: 0 var(--space-12); border-radius: var(--radius-md); border: var(--border-width-hairline) solid var(--color-badge-ordinary-border); background: var(--color-bg-base); font-size: 16px; }
+.tiny { margin: var(--space-8) 0 var(--space-12); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-8); margin-top: var(--space-16); text-align: center; font-size: var(--type-caption-md-font-size); }
+.five div { padding: var(--space-8) 0; border-radius: var(--radius-md); background: var(--color-neutral-100); }
+.five b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+.five .gap { background: none; box-shadow: inset 0 0 0 1.5px var(--color-action-primary); color: var(--color-action-primary); }
+.year { margin: var(--space-16) 0 var(--space-8); padding: var(--space-16); border-radius: var(--radius-md); background: var(--gradient-today); font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.6; }
+.year small { display: block; font-family: var(--font-family-ui); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.acts { display: grid; gap: var(--space-12); margin-top: var(--space-24); }
+/* 문항: 도감 칸 13개가 진행 */
+.slots { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; margin-top: var(--space-4); }
+.slots i { aspect-ratio: 1; border-radius: 4px; background: var(--color-neutral-200); }
+.slots i.on { background: var(--found); }
+.slots i.now { box-shadow: inset 0 0 0 2px var(--found); background: none; }
+.q { margin: var(--space-48) 0 var(--space-32); font-family: var(--font-family-sentence); font-weight: 400; font-size: 28px; line-height: 1.4; text-wrap: balance; }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); }
+.opt { all: unset; cursor: pointer; min-height: 88px; padding: var(--space-16); border-radius: var(--radius-lg); background: var(--color-bg-sheet); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-line);
+  display: flex; align-items: flex-end; font-size: 15px; font-weight: 500; line-height: 1.4; }
+.opt:last-child:nth-child(odd) { grid-column: span 2; min-height: 64px; }
+.opt[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--found); background: var(--color-gold-50); }
+.opt:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="view" id="v-start"><div class="wrap">
+  <div class="top"><b>49가지 취미 도감</b><span class="count">0 / 49</span></div>
+  <div class="board" style="margin-top:var(--space-8)"><div class="cells" id="cells0"></div></div>
+  <h1 class="q" style="margin:var(--space-24) 0 var(--space-8)">2027년, 내 첫 칸은 어떤 취미일까요</h1>
+  <p style="margin:0;color:var(--color-text-secondary)">답 13개와 내 사주를 섞어 49칸 가운데 하나를 열어요.</p>
+  <section class="saju"><h2 style="font-size:var(--type-label-lg-font-size)">생년월일 <span style="color:var(--color-text-secondary);font-weight:500">필수 아님</span></h2>
+    <div class="in" style="margin-top:var(--space-8)"><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일(양력)" aria-describedby="c-n1"><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+    <p class="tiny" id="c-n1" style="margin-bottom:0">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요. 시각을 모르면 비워 두세요.</p></section>
+  <div class="acts"><a class="btn primary" href="#q">시작하기</a><a class="btn quiet" href="#q">생년월일 없이 시작</a></div>
+</div></main>
+
+<main class="view" id="v-result"><div class="wrap">
+  <div class="top"><b>49가지 취미 도감</b><span class="count">3 / 49 발견</span></div>
+  <section class="entry">
+    <div class="art"><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘"></div>
+    <div><span class="no">No. 29 새로 발견</span><h1>뜨개질</h1><span class="cat">아트(공예)</span><p>출근길 두 정거장이면 한 단이 늘어 있어요</p></div>
+  </section>
+  <section class="board" aria-label="도감 49칸">
+    <div class="board-head"><b>2027 신년 취미 도감</b><span>친구 결과가 오면 칸이 열려요</span></div>
+    <div class="cells" id="cells"></div>
+    <div class="legend"><span><i style="background:var(--found)"></i>내 결과</span><span><i style="background:var(--color-coral-500)"></i>친구 결과</span><span data-only="mine friend"><i style="background:var(--color-action-primary)"></i>모자란 기운(목)의 취미</span></div>
+    <div class="share"><button class="btn primary" type="button">친구야 같이할래? 도감 보내기</button></div>
+  </section>
+
+  <dl class="rec">
+    <div data-only="friend"><dt>친구와 나</dt><dd>주말 공방 원데이 클래스 두 자리를 같이 잡아 보세요.<div class="pair" style="margin-top:var(--space-8)"><a href="#result"><img data-img="pottery" alt="">친구 도자기</a><a href="#result"><img data-img="knitting" alt="">나 뜨개질</a></div></dd></div>
+    <div><dt>왜 너인지</dt><dd><ul><li>혼자 손을 움직일 때 생각이 가라앉는 편</li><li>하루 끝에 손에 남은 게 있어야 개운함</li><li>시작은 가볍게, 잡으면 끝까지</li><li data-only="mine friend" style="color:var(--color-ohaeng-wood-fg)">사주에 목이 모자라, 손으로 길러 내는 쪽에 끌림</li></ul></dd></div>
+    <div><dt>이번 주<br>첫걸음</dt><dd>실 한 볼과 대바늘 한 쌍을 사고, 겉뜨기 영상 하나를 끝까지 따라 해 보세요.</dd></div>
+    <div><dt>같이 할<br>친구</dt><dd><div class="pair"><a href="#result"><img data-img="pottery" alt="">도자기</a><a href="#result"><img data-img="home-cafe" alt="">홈카페</a></div></dd></div>
+  </dl>
+
+  <section class="saju" data-only="mine friend"><h2>사주가 보탠 것</h2><p class="d">타고난 오행에서 모자란 기운을 찾아 도감에 표시했어요</p>
+    <div class="five" id="five" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1"></div>
+    <p class="tiny" style="margin-top:var(--space-12)">모자란 기운은 목. 도감의 초록 테두리가 목의 취미이고, 뜨개질이 그중 하나라 답과 사주가 같은 쪽을 가리켰어요.</p>
+    <div class="year"><small>2027 정미년과 나</small>올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</div>
+    <p class="tiny">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
+    <a class="btn outline" href="#result">명리일기 앱에서 자세히 보기</a></section>
+  <section class="saju" data-only="skip"><h2>사주가 보탠 것</h2><p class="d">생년월일을 적으면 모자란 기운의 취미가 도감에 표시돼요</p>
+    <div class="in"><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일(양력)" aria-describedby="c-n2"><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+    <p class="tiny" id="c-n2">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+    <button class="btn primary" type="button">사주 섞어 다시 보기</button></section>
+  <section class="saju" data-only="visitor"><h2>내 도감 시작하기</h2><p class="d">13문항과 생년월일로 내 첫 칸을 열어요</p>
+    <p class="tiny">생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+    <a class="btn primary" href="#start">나도 해 보기</a></section>
+
+  <div class="acts"><a class="btn quiet" href="#q">다시 하기</a></div>
+</div></main>
+
+<main class="view" id="v-q"><div class="wrap">
+  <div class="top"><a href="#result" style="text-decoration:none;min-height:44px;display:inline-flex;align-items:center">이전</a><span class="count">4 / 13</span></div>
+  <div class="slots" id="slots" aria-hidden="true"></div>
+  <h1 class="q">카페에서 고르는 메뉴는?</h1>
+  <div class="opts" id="opts"></div>
+</div></main>
+<script src="data.js"></script>
+<script src="base.js"></script>
+<script>
+{
+  const all = window.HOBBY_CATS.flatMap(c => c.results.map(r => r[0]));
+  const wood = ['hiking', 'running', 'book-club', 'drawing', 'calligraphy', 'guitar', 'reading', 'language'];
+  const cls = id => id === 'knitting' ? 'me' : ['pottery', 'golf'].includes(id) ? 'open friend' : wood.includes(id) ? 'hint' : '';
+  document.getElementById('cells0').innerHTML = all.map(id => `<div class="cell"><img src="img/${id}.webp" alt="" loading="lazy"></div>`).join('');
+  const sync = () => document.body.classList.toggle('saju-on', ['', '#result', '#result-friend'].includes(location.hash));
+  window.addEventListener('hashchange', sync); sync();
+  document.getElementById('cells').innerHTML = all.map(id => `<div class="cell ${cls(id)}"><img src="img/${id}.webp" alt="" loading="lazy"></div>`).join('');
+  document.getElementById('five').innerHTML = window.OHAENG.map(([n, k, c]) => `<div class="${c ? '' : 'gap'}">${n}<b>${c}</b></div>`).join('');
+  document.getElementById('slots').innerHTML = Array.from({ length: 13 }, (_, i) => `<i class="${i < 3 ? 'on' : i === 3 ? 'now' : ''}"></i>`).join('');
+  window.renderOptions(document.getElementById('opts'), t => `<button class="opt" type="button">${t}</button>`);
+}
+</script>
+</body>
+</html>

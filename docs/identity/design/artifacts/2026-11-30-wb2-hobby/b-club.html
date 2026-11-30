@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신년 취미 B 회원증</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* B. 취미 클럽 회원증: 대분류마다 색 바탕 하나, 그 위에 내 이름을 적는 회원증. 절취선 아래 친구 초대권이 공유 버튼 */
+:root { --field: var(--color-coral-500); --ink: var(--color-neutral-900); }
+.field { background: var(--field); color: #fff; padding: 0 var(--space-20) var(--space-32); }
+.wrap { max-width: 480px; margin: 0 auto; }
+.top { display: flex; justify-content: space-between; align-items: center; height: 56px; font-size: var(--type-label-md-font-size); font-weight: 600; }
+.card { position: relative; margin: var(--space-8) auto 0; width: 88%; background: #fff; color: var(--ink); border-radius: 22px; box-shadow: 0 18px 40px rgb(27 27 26 / 0.28); }
+.card .art { position: relative; margin: 10px 10px 0; border-radius: 14px; overflow: hidden; aspect-ratio: 5 / 4; }
+.card .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.hole { position: absolute; top: 18px; left: 50%; width: 46px; height: 12px; margin-left: -23px; border-radius: 99px; background: var(--field); box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.25); z-index: 1; }
+.body { padding: var(--space-16) var(--space-20) var(--space-20); }
+.club { display: flex; justify-content: space-between; font-size: var(--type-caption-md-font-size); font-weight: 600; color: var(--color-text-secondary); }
+.name { margin: var(--space-8) 0 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 46px; line-height: 1.1; }
+.line { margin: var(--space-8) 0 0; font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.6; color: var(--color-neutral-700); }
+.member { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-8); align-items: end; margin-top: var(--space-16); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.member input { border: 0; border-bottom: 1.5px dashed var(--color-neutral-400); font-family: var(--font-family-sentence); font-size: 18px; color: var(--ink); padding: 0 0 2px; background: none; border-radius: 0; }
+.member input::placeholder { color: var(--color-neutral-400); }
+.stub { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12); align-items: center; padding: var(--space-16) var(--space-20);
+  border-top: 2px dashed var(--color-neutral-300); }
+.stub::before, .stub::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: var(--field); }
+.stub::before { left: -11px; } .stub::after { right: -11px; }
+.stub small { display: block; font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.stub b { font-size: var(--type-label-lg-font-size); }
+.stub .go { min-height: 44px; padding: 0 var(--space-16); border-radius: var(--radius-full); border: 0; background: var(--ink); color: #fff; font-weight: 600; font-size: var(--type-label-md-font-size); cursor: pointer; }
+.under { max-width: 480px; margin: 0 auto; padding: var(--space-24) var(--space-16) var(--space-48); display: grid; gap: var(--space-16); }
+.box { background: var(--color-bg-sheet); border: 1.5px solid var(--ink); border-radius: 18px; padding: var(--space-20); box-shadow: 4px 4px 0 var(--ink); }
+.box h2 { margin: 0 0 var(--space-12); font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: var(--space-8); }
+.box h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--field); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.chips span { padding: var(--space-8) var(--space-12); border-radius: 12px; background: var(--color-coral-50); font-family: var(--font-family-sentence); font-size: 16px; line-height: 1.45; }
+.chips span.saju-chip { background: var(--color-ohaeng-wood-bg); color: var(--color-ohaeng-wood-fg); }
+.sentence { margin: 0; font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.65; }
+.mates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.mate { border-radius: 14px; overflow: hidden; color: #fff; text-decoration: none; position: relative; aspect-ratio: 3 / 4; }
+.mate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.mate span { position: absolute; left: 0; right: 0; bottom: 0; padding: var(--space-12); background: var(--c); font-size: var(--type-label-lg-font-size); font-weight: 600; }
+.mate small { display: block; font-size: var(--type-caption-sm-font-size); font-weight: 500; opacity: 0.85; }
+.inputs { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: var(--space-8); margin: var(--space-4) 0 var(--space-8); }
+.inputs input { min-height: 48px; padding: 0 var(--space-12); border: 1.5px solid var(--ink); border-radius: 12px; font-size: 16px; background: #fff; }
+.tiny { margin: 0 0 var(--space-12); font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); }
+.obar { display: flex; gap: 3px; height: 18px; margin-top: var(--space-16); }
+.obar i { border-radius: 6px; box-shadow: inset 0 0 0 1px var(--color-swatch-border); display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; }
+.pick { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-12); align-items: center; margin-top: var(--space-16); padding: var(--space-12); border-radius: 14px; background: var(--color-neutral-100); text-decoration: none; }
+.pick img { width: 72px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; }
+.pick small { color: var(--color-text-secondary); font-size: var(--type-caption-md-font-size); }
+.pick b { display: block; font-size: 18px; }
+.year { margin-top: var(--space-12); padding: var(--space-16); border-radius: 14px; background: var(--ink); color: #fff; }
+.year small { display: block; font-size: var(--type-caption-md-font-size); color: var(--color-gold-300); font-weight: 600; margin-bottom: var(--space-4); }
+.btn.ink { background: var(--ink); color: #fff; }
+/* 문항 */
+#v-q { background: var(--field); min-height: 100svh; color: #fff; }
+.qtop { display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 var(--space-20); font-size: var(--type-label-md-font-size); font-weight: 600; }
+.qtop a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.meter { height: 6px; margin: 0 var(--space-20); background: rgb(255 255 255 / 0.3); border-radius: 99px; }
+.meter i { display: block; width: 30.8%; height: 100%; background: #fff; border-radius: inherit; }
+.q { margin: var(--space-48) var(--space-20) var(--space-32); font-size: 30px; font-weight: 600; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; }
+.opts { display: grid; gap: var(--space-12); padding: 0 var(--space-20) var(--space-48); }
+.opt { all: unset; cursor: pointer; min-height: 56px; padding: var(--space-12) var(--space-20); border-radius: 16px; background: #fff; color: var(--ink); font-weight: 500; box-shadow: 0 3px 0 rgb(27 27 26 / 0.25); display: flex; align-items: center; }
+.opt[aria-pressed=true] { background: var(--ink); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.opt:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="view" id="v-start">
+  <section class="field" style="min-height:100svh;--field:var(--color-sage-700)"><div class="wrap">
+    <div class="top"><span>명리일기</span><span>2027 신년 취미 테스트</span></div>
+    <h1 style="margin:var(--space-24) 0 0;font-family:var(--font-family-sentence);font-weight:400;font-size:38px;line-height:1.2">2027 취미 클럽<br>가입 신청서</h1>
+    <p style="margin:var(--space-12) 0 0;opacity:.9">답 13개와 내 사주를 섞어, 올해 들어갈 클럽 하나를 정해 드려요.</p>
+    <article class="card" style="width:100%;margin-top:var(--space-24)"><div class="body">
+      <div class="club"><span>신청인</span><span>필수 아님</span></div>
+      <div class="inputs" style="margin-top:var(--space-12)"><input placeholder="생년월일 1998. 3. 15." inputmode="numeric" aria-label="생년월일(양력)" aria-describedby="b-n1"><input placeholder="시각 14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+      <p class="tiny" id="b-n1" style="margin:0">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요. 시각을 모르면 비워 두세요.</p>
+    </div>
+    <div class="stub" style="--field:var(--color-sage-700)"><div><small>13문항, 2분</small><b>결과는 49개 클럽 중 하나</b></div><a class="go" href="#q" style="display:inline-flex;align-items:center;text-decoration:none">시작하기</a></div></article>
+    <a href="#q" style="display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:var(--space-16);font-weight:600">생년월일 없이 시작</a>
+  </div></section>
+</div>
+
+<div class="view" id="v-result">
+  <section class="field"><div class="wrap">
+    <div class="top"><span>명리일기</span><span>2027 신년 취미 테스트</span></div>
+    <article class="card">
+      <span class="hole" aria-hidden="true"></span>
+      <div class="art"><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘"></div>
+      <div class="body">
+        <div class="club"><span>2027 취미 클럽 회원증</span><span>아트(공예)</span></div>
+        <h1 class="name">뜨개질</h1>
+        <p class="line">출근길 두 정거장이면 한 단이 늘어 있어요</p>
+        <label class="member"><span>회원</span><input placeholder="이름을 적어 보세요" maxlength="8"><span>2027. 1.</span></label>
+      </div>
+      <div class="stub"><div><small>친구 초대권 1매</small><b>같이 뜨개질할 친구 부르기</b></div><button class="go" type="button">친구야 같이할래?</button></div>
+    </article>
+  </div></section>
+
+  <div class="under">
+    <section class="box" data-only="friend"><h2>친구와 나</h2>
+      <div class="mates"><a class="mate" href="#result" style="--c:var(--color-coral-600)"><img data-img="pottery" alt=""><span><small>친구</small>도자기</span></a><a class="mate" href="#result" style="--c:var(--color-coral-500)"><img data-img="knitting" alt=""><span><small>나</small>뜨개질</span></a></div>
+      <p class="sentence" style="margin-top:var(--space-12)">주말 공방 원데이 클래스 두 자리를 같이 잡아 보세요.</p></section>
+    <section class="box"><h2>왜 너인지</h2>
+      <div class="chips"><span>혼자 손을 움직일 때 생각이 가라앉음</span><span>손에 남은 게 있어야 개운함</span><span>시작은 가볍게, 잡으면 끝까지</span><span class="saju-chip" data-only="mine friend">사주에 목이 모자라, 손으로 길러 내는 쪽에 끌림</span></div></section>
+    <section class="box"><h2>이번 주 첫걸음</h2><p class="sentence">실 한 볼과 대바늘 한 쌍을 사고, 겉뜨기 영상 하나를 끝까지 따라 해 보세요.</p></section>
+    <section class="box"><h2>같이 할 친구</h2>
+      <div class="mates"><a class="mate" href="#result" style="--c:var(--color-coral-600)"><img data-img="pottery" alt=""><span><small>아트(공예)</small>도자기</span></a><a class="mate" href="#result" style="--c:var(--color-gold-700)"><img data-img="home-cafe" alt=""><span><small>식음</small>홈카페</span></a></div></section>
+    <section class="box" data-only="mine friend"><h2>사주가 보탠 것</h2>
+      <div class="obar" id="obar" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1"></div>
+      <p class="tiny" style="margin-top:var(--space-8)">목 0, 화 3, 토 2, 금 2, 수 1</p>
+      <a class="pick" href="#result"><img data-img="knitting" alt=""><div><small>모자란 기운 목을 채우는 취미</small><b>답과 사주가 같은 쪽</b></div></a>
+      <div class="year"><small>2027 정미년과 나</small><p class="sentence" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
+      <p class="tiny" style="margin-top:var(--space-12)">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
+      <a class="btn outline" href="#result">명리일기 앱에서 자세히 보기</a></section>
+    <section class="box" data-only="skip"><h2>사주가 보탠 것</h2>
+      <p class="sentence">생년월일을 적으면 사주가 섞인 결과를 볼 수 있어요.</p>
+      <div class="inputs"><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일(양력)" aria-describedby="b-n2"><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+      <p class="tiny" id="b-n2">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+      <button class="btn ink" type="button">사주 섞어 다시 보기</button></section>
+    <section class="box" data-only="visitor"><h2>나도 가입하기</h2>
+      <p class="sentence">13문항과 생년월일로 내 2027 취미 클럽을 찾아요.</p>
+      <p class="tiny" style="margin-top:var(--space-8)">생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
+      <a class="btn ink" href="#start">나도 해 보기</a></section>
+    <a class="btn quiet" href="#q">다시 하기</a><a class="btn quiet" href="#result">49가지 취미 둘러보기</a>
+  </div>
+</div>
+
+<main class="view" id="v-q">
+  <div class="qtop"><a href="#result">이전</a><span>4 / 13</span></div>
+  <div class="meter"><i></i></div>
+  <h1 class="q">카페에서 고르는 메뉴는?</h1>
+  <div class="opts" id="opts"></div>
+</main>
+<script src="data.js"></script>
+<script src="base.js"></script>
+<script>
+{
+  document.getElementById('obar').innerHTML = window.OHAENG.filter(s => s[2]).map(([n, k, c]) =>
+    `<i style="flex:${c};background:var(--color-ohaeng-${k}-swatch);color:${k === 'water' || k === 'fire' || k === 'wood' ? '#fff' : 'var(--color-neutral-900)'}">${n} ${c}</i>`).join('');
+  window.renderOptions(document.getElementById('opts'), t => `<button class="opt" type="button">${t}</button>`);
+}
+</script>
+</body>
+</html>

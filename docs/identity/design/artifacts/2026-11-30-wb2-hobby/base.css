@@ -1,0 +1,23 @@
+/* 세 방향(a-diary, b-club, c-collection) 공통: 글꼴, 기본 글자, 버튼, 화면 전환. 색, 글자, 간격, 모서리는 tokens.css 변수 */
+@font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 500; font-display: swap; src: url(fonts/pretendard-500.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--color-text-primary); background: var(--color-bg-base); overflow-x: clip;
+  font-family: var(--font-family-ui); font-size: 16px; line-height: 1.55; font-synthesis: none; word-break: keep-all; overflow-wrap: break-word; }
+button, input { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; }
+.view { display: none; } .view.on { display: block; }
+[hidden] { display: none !important; }
+.btn { display: flex; align-items: center; justify-content: center; gap: var(--space-8); width: 100%; min-height: 52px; padding: 0 var(--space-20);
+  border-radius: var(--radius-full); border: 0; cursor: pointer; text-decoration: none;
+  font-size: var(--type-label-lg-font-size); font-weight: var(--type-label-lg-font-weight); }
+.btn.primary { background: var(--color-action-primary); color: var(--color-action-on-primary); }
+.btn.outline { background: transparent; color: var(--color-action-primary); box-shadow: inset 0 0 0 1.5px var(--color-action-primary); }
+.btn.quiet { background: var(--color-bg-sheet); box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-line); }
+.btn:active { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
