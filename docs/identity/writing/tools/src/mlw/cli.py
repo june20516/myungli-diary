@@ -47,6 +47,7 @@ from mlw.review.export import (
 )
 from mlw.review.sheet import CATEGORIES, SheetError, SheetMeta, read_sheet, write_results, write_sheet
 from mlw.sentence import check_sentence
+from mlw.social import load_social, social_findings
 from mlw.store import is_store_slot
 from mlw.terms import check_tokens
 from mlw.web import is_web_slot
@@ -383,6 +384,7 @@ class CheckInputs:
     evidence_sources: Path
     fixture: Path
     ia: Sequence[Path]
+    social_dir: Path = paths.SOCIAL_DIR
 
     @classmethod
     def from_args(cls, args: argparse.Namespace) -> "CheckInputs":
@@ -395,6 +397,7 @@ class CheckInputs:
             evidence_sources=args.evidence_sources,
             fixture=args.fixture,
             ia=tuple(args.ia),
+            social_dir=args.social_dir,
         )
 
 
@@ -434,7 +437,9 @@ def collect_findings(inputs: CheckInputs, content_dir: Path, *, partial: bool = 
     completeness = check_completeness(all_slots, entries, message_keys, LANGS, message_params)
     if partial:
         completeness = [finding for finding in completeness if finding.rule_id != RULE_MISSING]
+    social = load_social(inputs.social_dir)
     return [
+        *(finding for path, data in social.items() for finding in social_findings(path, data)),
         *check_ia(all_slots, ia),
         *completeness,
         *check_evidence(all_slots, evidence_rules, evidence_sources),
@@ -462,7 +467,9 @@ def _check_arb(args: argparse.Namespace) -> int:
 
 def _gen_docs(args: argparse.Namespace) -> int:
     rules = load_rules(args.rules_dir)
-    docs = render_docs(rules, load_slots(args.slots_dir, rules), load_ia(args.ia), load_content(args.content))
+    docs = render_docs(
+        rules, load_slots(args.slots_dir, rules), load_ia(args.ia), load_content(args.content), load_social(args.social_dir)
+    )
     if not args.check:
         write_docs(args.out_dir, docs)
         return 0
@@ -636,7 +643,9 @@ def _review_import(args: argparse.Namespace) -> int:
     if args.dry_run:
         return 0
     rules = load_rules(args.rules_dir)
-    docs = render_docs(rules, load_slots(args.slots_dir, rules), load_ia(args.ia), load_content(args.content))
+    docs = render_docs(
+        rules, load_slots(args.slots_dir, rules), load_ia(args.ia), load_content(args.content), load_social(args.social_dir)
+    )
     write_docs(args.out_dir, docs)
     return _print_findings(collect_findings(inputs, args.content))
 
@@ -648,6 +657,9 @@ def _build_parser() -> argparse.ArgumentParser:
     def add_dirs(command: argparse.ArgumentParser) -> None:
         command.add_argument("--rules-dir", type=Path, default=paths.RULES_DIR, help="규칙 디렉터리")
         command.add_argument("--slots-dir", type=Path, default=paths.SLOTS_DIR, help="슬롯 명세 디렉터리")
+
+    def add_social(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--social-dir", type=Path, default=paths.SOCIAL_DIR, help="셀프 테스트 원고 디렉터리(social/)")
 
     def add_ia(command: argparse.ArgumentParser) -> None:
         command.add_argument(
@@ -670,6 +682,7 @@ def _build_parser() -> argparse.ArgumentParser:
     check.add_argument("--fixture", type=Path, default=paths.FIXTURE_FILE, help="한 주 검사 고정 자료")
     add_dirs(check)
     add_ia(check)
+    add_social(check)
     check.set_defaults(handler=_check)
 
     check_arb_command = commands.add_parser("check-arb", help="ARB 파일을 검사합니다")
@@ -683,6 +696,7 @@ def _build_parser() -> argparse.ArgumentParser:
     gen_docs.add_argument("--content", type=Path, default=paths.CONTENT_DIR, help="원고 디렉터리(ui ARB 생성용)")
     add_dirs(gen_docs)
     add_ia(gen_docs)
+    add_social(gen_docs)
     gen_docs.set_defaults(handler=_gen_docs)
 
     endings = commands.add_parser("endings", help="ko 원고의 맺음(해요체·합니다체) 현황을 화면별로 보여 줍니다(막지 않음)")
@@ -722,6 +736,7 @@ def _build_parser() -> argparse.ArgumentParser:
     review_import.add_argument("--out-dir", type=Path, default=paths.GENERATED_DIR, help="생성 문서 디렉터리")
     add_dirs(review_import)
     add_ia(review_import)
+    add_social(review_import)
     review_import.set_defaults(handler=_review_import)
 
     fixture = commands.add_parser("gen-week-fixture", help="엔진으로 한 주 검사 고정 자료를 만듭니다")

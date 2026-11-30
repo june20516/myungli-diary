@@ -18,6 +18,7 @@ from mlw.model import (
     RuleSet,
     Slot,
 )
+from mlw.social import render_social_files
 from mlw.store import LISTING_FILE, render_listing
 from mlw.web import render_web_files
 
@@ -178,7 +179,11 @@ def _render_ia_coverage(slots: Mapping[str, Slot], ia: Ia) -> str:
 
 
 def render_docs(
-    rules: RuleSet, slots: Mapping[str, Slot], ia: Ia, entries: Sequence[Entry]
+    rules: RuleSet,
+    slots: Mapping[str, Slot],
+    ia: Ia,
+    entries: Sequence[Entry],
+    social: Mapping[Path, object] | None = None,
 ) -> dict[str, str]:
     """파일 이름(생성 디렉터리 기준 상대 경로) -> 내용. 같은 입력이면 항상 같은 결과입니다."""
     renderers: dict[str, Callable[[], str]] = {
@@ -192,6 +197,7 @@ def render_docs(
         docs[f"{ARB_DIR}/app_{lang}.arb"] = render_arb(slots, entries, lang, ia.roles)
     docs[LISTING_FILE] = render_listing(slots, entries)
     docs.update(render_web_files(slots, entries))
+    docs.update(render_social_files(social or {}))
     return docs
 
 

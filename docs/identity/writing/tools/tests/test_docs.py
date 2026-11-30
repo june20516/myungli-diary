@@ -10,7 +10,8 @@ from mlw.docs import render_docs, stale_docs, write_docs
 from mlw.ia import Ia, load_ia
 from mlw.loader import load_content, load_rules, load_slots
 from mlw.model import UNBOUNDED, RuleSet, Slot
-from mlw.paths import CONTENT_DIR, IA_FILES, RULES_DIR, SLOTS_DIR, WRITING_DIR
+from mlw.paths import CONTENT_DIR, IA_FILES, RULES_DIR, SLOTS_DIR, SOCIAL_DIR, WRITING_DIR
+from mlw.social import load_social
 
 HEADER = "<!-- mlw gen-docs로 생성. 직접 고치지 않습니다 -->"
 FILES = {
@@ -25,6 +26,7 @@ FILES = {
     "web/ko.json",
     "web/en.json",
     "web/ja.json",
+    "social/new-year-hobby/ko.json",
 }
 
 
@@ -40,11 +42,11 @@ def slots(rules: RuleSet) -> dict[str, Slot]:
 
 @pytest.fixture(scope="module")
 def docs(rules: RuleSet, slots: dict[str, Slot]) -> dict[str, str]:
-    return render_docs(rules, slots, load_ia(IA_FILES), load_content(CONTENT_DIR))
+    return render_docs(rules, slots, load_ia(IA_FILES), load_content(CONTENT_DIR), load_social(SOCIAL_DIR))
 
 
 def test_render_is_deterministic(rules: RuleSet, slots: dict[str, Slot], docs: dict[str, str]) -> None:
-    assert render_docs(rules, slots, load_ia(IA_FILES), load_content(CONTENT_DIR)) == docs
+    assert render_docs(rules, slots, load_ia(IA_FILES), load_content(CONTENT_DIR), load_social(SOCIAL_DIR)) == docs
     assert set(docs) == FILES
 
 
@@ -68,6 +70,10 @@ def test_slot_doc_shows_param_kinds(rules: RuleSet, slots: dict[str, Slot], docs
     [color] = [line for line in lines if line.startswith("| daily.color |")]
     assert "`element`: element, color" in color
     assert "`role`: none" in color
+
+
+def test_docs_include_social_manuscripts(docs: dict[str, str]) -> None:
+    assert FILES <= set(docs)
 
 
 def test_header_warns_generated(rules: RuleSet, slots: dict[str, Slot], docs: dict[str, str]) -> None:
