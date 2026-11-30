@@ -1,5 +1,5 @@
 // 세 방향 공통: 그림 채우기, 해시 전환, 문항 선택지. 판정과 계산은 web 몫이라 고정 예시(모자란 기운 목, 결과 뜨개질)
-// 해시: #start #q #result(내 결과) #result-friend(친구 링크로 와서 마침) #result-skip(생년월일 건너뜀) #result-visitor(공유 링크로 결과만 열어 봄)
+// 해시: 디자인 변형은 #result-v-<이름>(내 결과 상태로 보임). #start #q #result(내 결과) #result-friend(친구 링크로 와서 마침) #result-skip(생년월일 건너뜀) #result-visitor(공유 링크로 결과만 열어 봄)
 // data-only="mine friend" 처럼 적힌 요소는 그 상태에서만 보입니다.
 {
   window.OPTIONS = ['늘 먹던 아메리카노', '메뉴 설명을 끝까지 읽고 고른다', '처음 보는 시즌 메뉴', '단백질 음료나 제로 음료', '따뜻한 차'];
@@ -18,7 +18,7 @@
   const route = () => {
     const key = location.hash.slice(1) || 'result';
     const view = document.getElementById(`v-${key}`) || document.getElementById(`v-${key.split('-')[0]}`) || document.getElementById('v-result');
-    const state = key === 'result' ? 'mine' : key.startsWith('result-') ? key.replace('result-', '') : key;
+    const state = key === 'result' || key.startsWith('result-v-') ? 'mine' : key.startsWith('result-') ? key.replace('result-', '') : key;
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v === view));
     document.querySelectorAll('[data-only]').forEach(el => { el.hidden = !el.dataset.only.split(' ').includes(state); });
     document.body.dataset.variant = key;

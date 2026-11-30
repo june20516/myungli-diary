@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **WB2-1 신년 취미 그림 49장과 화면 #1417** (브랜치 `design/wb2-hobby-1417`): 그림 49장(`web/self-test/new-year-hobby/results/`), 명세(`web/self-test/new-year-hobby/README.md`), 시안(`artifacts/2026-11-30-wb2-hobby/`, 비교판 https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ). 톤은 A 새해 다이어리 한 장으로 정함(사용자). 사주를 판정에 섞는 설계(PR #1422) 반영. 페이지별 상세를 비교판으로 묻는 중(1: 시작과 문항). 다 정하면 README 화면 절, OG 틀, 결정 행을 쓰고 web과 경로, 형식을 #1417에 맞춥니다.
+* **WB2-1 신년 취미 그림 49장과 화면 #1417** (브랜치 `design/wb2-hobby-1417`): 그림 49장(`web/self-test/new-year-hobby/results/`), 명세(`web/self-test/new-year-hobby/README.md`), 시안(`artifacts/2026-11-30-wb2-hobby/`, 비교판 https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ). 톤은 A 새해 다이어리 한 장으로 정함(사용자). 사주를 판정에 섞는 설계(PR #1422) 반영. 페이지별 상세를 비교판으로 묻는 중. 1(시작과 문항) 정함: 시작 사진은 여러 장 겹쳐 붙임, 생년월일은 시작 다음 한 장, 진행은 작은 네모 13개, 고르면 바로 다음. 2(결과지와 그 앞뒤) 질문 중. 다 정하면 README 화면 절, OG 틀, 결정 행을 쓰고 web과 경로, 형식을 #1417에 맞춥니다.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).

@@ -70,6 +70,35 @@ body { background: var(--color-neutral-100); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 .qopt span { transition: background-size 0.3s ease; }
+.bigpol { position: relative; width: 92%; margin: var(--space-16) auto 0; padding: 12px 12px 0; background: #fff; box-shadow: var(--shadow-raised); transform: rotate(-1.5deg); }
+.bigpol img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 35%; }
+.bigpol .tape { left: 50%; margin-left: -44px; top: -14px; transform: rotate(-3deg); }
+.bigpol figcaption { padding: var(--space-12) var(--space-4) var(--space-20); color: var(--color-neutral-900); }
+.bigpol small { font-size: var(--type-caption-md-font-size); color: var(--color-coral-600); font-weight: 600; }
+.bigpol b { display: block; font-family: var(--font-family-sentence); font-weight: 400; font-size: 40px; line-height: 1.2; }
+.bigpol span { display: block; font-family: var(--font-family-sentence); font-size: 17px; line-height: 1.5; margin-top: var(--space-4); }
+.saverow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-top: var(--space-24); }
+.saverow .small { grid-column: span 2; margin: 0; min-height: 1.6em; }
+.obar { display: flex; gap: 2px; height: 10px; }
+.obar i { border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-swatch-border); }
+.legend { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: var(--space-12); }
+.legend span { display: flex; align-items: center; gap: var(--space-4); font-size: var(--type-caption-md-font-size); font-weight: 500; }
+.legend i { width: 12px; height: 12px; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--color-swatch-border); flex: none; }
+.legend .zero i { opacity: 0.35; } .legend .zero b { color: var(--color-text-secondary); }
+.waitbox { display: grid; justify-items: center; gap: var(--space-8); padding-top: var(--space-48); text-align: center; }
+.drop { animation: drop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-60px) rotate(-12deg); } to { opacity: 1; transform: rotate(-2deg); } }
+.drop .tape { animation: tape 0.3s 0.85s both; } @keyframes tape { from { opacity: 0; } to { opacity: 1; } }
+.write { margin-top: var(--space-48); font-size: 56px; animation: write 1.4s steps(12) both; clip-path: inset(0 100% 0 0); }
+@keyframes write { to { clip-path: inset(0 0 0 0); } }
+.toc { list-style: none; margin: 0; padding: 0; }
+.toc a { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-12); align-items: center; height: var(--rule); text-decoration: none; font-family: var(--font-family-sentence); font-size: 17px; }
+.toc img { width: 28px; height: 28px; object-fit: cover; border-radius: 4px; }
+.toc a.me span { position: relative; justify-self: start; padding: 0 6px; }
+.toc a.me span::after { content: ""; position: absolute; inset: -3px -6px; border: 2px solid var(--color-coral-500); border-radius: 50%; transform: rotate(-3deg); }
+.minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); margin-top: var(--space-8); }
+.minis .pol b { font-size: 14px; }
+.minis .pol.me { outline: 2px solid var(--color-coral-500); outline-offset: 3px; }
 /* 문항: 다이어리 질문 칸 */
 .qhead { display: flex; justify-content: space-between; align-items: center; height: 56px; padding-top: 18px; }
 .qhead a { font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
@@ -116,10 +145,16 @@ body { background: var(--color-neutral-100); }
 
 <main class="view page" id="v-result">
   <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
+  <div data-xv="result-v-polaroid">
   <figure class="photo" style="margin-bottom:0"><span class="tape"></span><span class="tape r"></span><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘"></figure>
   <p class="kicker">아트(공예)</p>
   <h1 class="name">뜨개질</h1>
   <p class="line">출근길 두 정거장이면 한 단이 늘어 있어요</p>
+  </div>
+  <figure class="bigpol" data-v="result-v-polaroid"><span class="tape"></span><img data-img="knitting" alt="나무 탁자 위 털실 뭉치와 대바늘">
+    <figcaption><small>아트(공예)</small><b>뜨개질</b><span>출근길 두 정거장이면 한 단이 늘어 있어요</span></figcaption></figure>
+  <div class="saverow" data-v="result-v-save"><button class="btn primary" type="button" id="save">이 장 이미지로 저장</button><button class="btn quiet" type="button">링크 보내기</button>
+    <p class="small" id="savemsg" role="status"></p></div>
 
   <section class="sec friend-only" data-only="friend">
     <h2>친구와 나</h2>
@@ -131,16 +166,17 @@ body { background: var(--color-neutral-100); }
     <ul class="notes"><li>혼자 손을 움직일 때 생각이 가라앉는 편</li><li>하루 끝에 손에 남은 게 있어야 개운함</li><li>시작은 가볍게, 잡으면 끝까지</li><li class="saju-li" data-only="mine friend">사주에 목이 모자라, 손으로 무언가 길러 내는 쪽에 끌림</li></ul></section>
 
   <section class="sec"><h2>이번 주 할 일</h2>
-    <label class="todo"><input type="checkbox"><span>실 한 볼과 대바늘 한 쌍 사기</span></label>
-    <label class="todo"><input type="checkbox"><span>겉뜨기 영상 하나 끝까지 따라 하기</span></label></section>
+    <p class="line" data-v="result-v-plain">실 한 볼과 대바늘 한 쌍을 사고, 겉뜨기 영상 하나를 끝까지 따라 해 보세요.</p>
+    <label class="todo" data-xv="result-v-plain"><input type="checkbox"><span>실 한 볼과 대바늘 한 쌍 사기</span></label>
+    <label class="todo" data-xv="result-v-plain"><input type="checkbox"><span>겉뜨기 영상 하나 끝까지 따라 하기</span></label></section>
 
   <section class="sec"><h2>같이 할 친구</h2>
     <div class="pols"><a class="pol" href="#result"><img data-img="pottery" alt=""><b>도자기</b></a><a class="pol" href="#result"><img data-img="home-cafe" alt=""><b>홈카페</b></a></div>
-    <p class="blank"><i></i>와 함께</p>
     <div class="acts" style="margin-top:var(--space-16)"><button class="btn primary" type="button">친구야 같이할래?</button></div></section>
 
   <section class="sec" data-only="mine friend"><h2>사주가 보탠 것</h2>
-    <div class="stamps" id="stamps" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1"></div>
+    <div class="stamps" id="stamps" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1" data-xv="result-v-bar"></div>
+    <div data-v="result-v-bar" style="margin:var(--space-12) 0"><div class="obar" id="obar" role="img" aria-label="목 0, 화 3, 토 2, 금 2, 수 1"></div><div class="legend" id="legend"></div></div>
     <p class="line">모자란 기운은 <span class="circle">목</span>. 뜨개질은 목을 채우는 취미라 답과 사주가 같은 쪽을 가리켰어요.</p>
     <div class="year"><small>2027 정미년과 나</small><p class="line" style="margin:0">올해는 안에 쌓아 둔 것을 밖으로 내보이는 해예요.</p></div>
     <p class="small">공개 만세력 라이브러리로 계산해 앱과 다를 수 있어요.</p>
@@ -155,7 +191,23 @@ body { background: var(--color-neutral-100); }
     <p class="small">생년월일은 이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요.</p>
     <a class="btn primary" href="#start">나도 해 보기</a></section>
 
-  <div class="acts"><a class="btn quiet" href="#q">다시 하기</a><a class="btn quiet" href="#result">49가지 취미 둘러보기</a></div>
+  <div class="acts"><a class="btn quiet" href="#q">다시 하기</a><a class="btn quiet" href="#all">49가지 취미 둘러보기</a></div>
+</main>
+
+<main class="view page" id="v-wait">
+  <div class="date"><b>2027년 첫 장</b><span>신년 취미 테스트</span></div>
+  <div class="waitbox">
+    <figure class="photo drop" data-v="wait" style="width:62%"><span class="tape"></span><span class="tape r"></span><img id="wait-img" alt=""></figure>
+    <h1 class="name write" data-v="wait-write">뜨개질</h1>
+    <p class="line" data-v="wait">올해의 한 장을 붙이는 중</p>
+    <p class="line" data-v="wait-write">올해의 취미를 적는 중</p>
+  </div>
+</main>
+
+<main class="view page" id="v-all">
+  <div class="date"><b>49가지 취미</b><a href="#result" class="small" style="margin:0">내 결과로</a></div>
+  <div id="all-index" data-v="all"></div>
+  <div id="all-grid" data-v="all-grid"></div>
 </main>
 
 <main class="view page" id="v-q">
@@ -177,10 +229,12 @@ body { background: var(--color-neutral-100); }
   // 시작 변형: start(무작위, 다음 장에서 생년월일) start-random start-fixed start-stack start-inline
   const all = window.HOBBY_CATS.flatMap(c => c.results.map(r => r[0]));
   const pick = all[Math.floor(Math.random() * all.length)];
-  const variantOf = key => ({ start: 'random', 'start-random': 'random', 'start-fixed': 'fixed', 'start-stack': 'stack', 'start-inline': 'inline' })[key] || key;
+  const variantOf = key => ({ start: 'stack', 'start-random': 'random', 'start-fixed': 'fixed', 'start-stack': 'stack', 'start-inline': 'inline' })[key] || key;
   const showVariants = key => {
     const v = variantOf(key);
     document.querySelectorAll('[data-v]').forEach(el => { el.hidden = !el.dataset.v.split(' ').includes(v); });
+    document.querySelectorAll('[data-xv]').forEach(el => { el.hidden = el.dataset.xv.split(' ').includes(v); });
+    if (v === 'wait' || v === 'wait-write') document.querySelectorAll('.drop, .write').forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     document.getElementById('start-img').src = `img/${v === 'fixed' ? 'hiking' : pick}.webp`;
   };
   // 문항 변형: q(네모 13개, 고르면 바로) q-num(숫자) q-both(둘 다) q-next(고른 뒤 다음 버튼). 문항 세 개를 돌려 가며 보여 줌
@@ -208,6 +262,17 @@ body { background: var(--color-neutral-100); }
   });
   document.getElementById('qnext').addEventListener('click', advance);
   window.addEventListener('routed', e => { showVariants(e.detail); if (e.detail.startsWith('q')) { qi = 0; drawQ(); } });
+  // 앱 오행 막대(ohaeng-bar)
+  const total = window.OHAENG.reduce((a, c) => a + c[2], 0);
+  document.getElementById('obar').innerHTML = window.OHAENG.filter(c => c[2]).map(c => `<i style="flex:${c[2] / total};background:var(--color-ohaeng-${c[1]}-swatch)"></i>`).join('');
+  document.getElementById('legend').innerHTML = window.OHAENG.map(c => `<span class="${c[2] ? '' : 'zero'}"><i style="background:var(--color-ohaeng-${c[1]}-swatch)"></i>${c[0]} <b>${c[2]}</b></span>`).join('');
+  document.getElementById('wait-img').src = 'img/knitting.webp';
+  // 둘러보기: 목차(all)와 사진 모음(all-grid)
+  document.getElementById('all-index').innerHTML = window.HOBBY_CATS.map(c => `<section class="sec"><h2>${c.name}</h2><ul class="toc">${
+    c.results.map(([id, n]) => `<li><a href="#result"${id === 'knitting' ? ' class="me"' : ''}><img src="img/${id}.webp" alt="" loading="lazy"><span>${n}</span></a></li>`).join('')}</ul></section>`).join('');
+  document.getElementById('all-grid').innerHTML = window.HOBBY_CATS.map(c => `<section class="sec"><h2>${c.name}</h2><div class="minis">${
+    c.results.map(([id, n], i) => `<a class="pol${id === 'knitting' ? ' me' : ''}" href="#result" style="transform:rotate(${[-2, 1.5, -1, 2, -1.5, 1, -2][i]}deg)"><img src="img/${id}.webp" alt="" loading="lazy"><b>${n}</b></a>`).join('')}</div></section>`).join('');
+  document.getElementById('save').addEventListener('click', () => { document.getElementById('savemsg').textContent = '사진첩에 저장했어요. (시안이라 실제로 저장하지 않음)'; });
   drawQ(); showVariants(location.hash.slice(1) || 'result');
 }
 </script>
