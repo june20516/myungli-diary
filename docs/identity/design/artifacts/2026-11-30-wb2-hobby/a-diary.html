@@ -24,7 +24,7 @@ body { background: var(--color-neutral-100); }
 .tape.r { left: auto; right: -18px; transform: rotate(22deg); background: rgb(232 187 180 / 0.72); }
 .hand { font-family: var(--font-family-sentence); }
 .kicker { margin: var(--space-24) 0 0; font-size: var(--type-label-md-font-size); color: var(--color-coral-600); font-weight: 600; line-height: var(--rule); }
-.name { margin: 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 44px; line-height: calc(var(--rule) * 2); }
+.name { margin: 0; font-family: var(--font-family-sentence); font-weight: 400; font-size: 44px; line-height: calc(var(--rule) * 2); text-wrap: balance; }
 .line { margin: 0; font-family: var(--font-family-sentence); font-size: 18px; line-height: var(--rule); }
 .sec { margin-top: var(--rule); }
 .sec h2 { margin: 0; line-height: var(--rule); font-size: var(--type-label-lg-font-size); font-weight: 600; color: var(--color-action-primary); }
@@ -59,6 +59,17 @@ body { background: var(--color-neutral-100); }
 .notes li.saju-li::before { background: var(--color-ohaeng-wood-swatch); }
 .small { font-size: var(--type-caption-md-font-size); color: var(--color-text-secondary); line-height: 1.6; margin: var(--space-8) 0; }
 .acts { display: grid; gap: var(--space-12); margin-top: var(--rule); }
+.stack { position: relative; height: 290px; margin-top: var(--space-16); }
+.stack img { position: absolute; top: 0; width: 52%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border: 8px solid #fff; box-shadow: var(--shadow-raised); }
+.stack img:nth-child(1) { left: 0; transform: rotate(-7deg) translateY(28px); }
+.stack img:nth-child(2) { left: 24%; z-index: 1; transform: rotate(2deg); }
+.stack img:nth-child(3) { right: 0; transform: rotate(8deg) translateY(36px); }
+.stack .tape { top: -6px; left: 30%; z-index: 2; } .stack .tape.r { left: auto; right: 4%; top: 18px; }
+.row-prog { display: flex; align-items: center; gap: var(--space-8); }
+.qnum { font-size: var(--type-label-md-font-size); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.qopt span { transition: background-size 0.3s ease; }
 /* 문항: 다이어리 질문 칸 */
 .qhead { display: flex; justify-content: space-between; align-items: center; height: 56px; padding-top: 18px; }
 .qhead a { font-size: var(--type-label-md-font-size); color: var(--color-text-secondary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
@@ -71,22 +82,36 @@ body { background: var(--color-neutral-100); }
   font-family: var(--font-family-sentence); font-size: 18px; border-radius: 6px; }
 .qopt i { width: 20px; height: 20px; border: 1.5px solid var(--color-text-primary); border-radius: 50%; }
 .qopt[aria-pressed=true] i { background: var(--color-action-primary); border-color: var(--color-action-primary); box-shadow: inset 0 0 0 3px var(--paper); }
-.qopt[aria-pressed=true] span { position: relative; }
-.qopt[aria-pressed=true] span::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: 4px; height: 10px; background: rgb(246 213 209 / 0.8); z-index: -1; }
+.qopt span { background: linear-gradient(to top, rgb(246 213 209 / 0.9) 0 10px, transparent 10px) no-repeat 0 100% / 0 100%; padding: 0 4px; margin-left: -4px; }
+.qopt[aria-pressed=true] span { background-size: 100% 100%; }
 .qopt:focus-visible { outline: 2px solid var(--color-action-primary); }
 </style>
 </head>
 <body>
 <main class="view page" id="v-start">
   <div class="date"><b>2027년 다이어리</b><span>신년 취미 테스트</span></div>
-  <figure class="photo" style="width:70%"><span class="tape"></span><span class="tape r"></span><img data-img="hiking" alt=""></figure>
+  <figure class="photo" data-v="random fixed inline" style="width:70%"><span class="tape"></span><span class="tape r"></span><img id="start-img" alt=""></figure>
+  <div class="stack" data-v="stack" aria-hidden="true"><img data-img="hiking" alt=""><img data-img="knitting" alt=""><img data-img="wine" alt=""><span class="tape"></span><span class="tape r"></span></div>
   <h1 class="name" style="margin-top:var(--space-16)">올해의 취미 한 장</h1>
   <p class="line">답 13개와 내 사주를 섞어 2027년에 붙잡을 취미 하나를 적어 드려요.</p>
-  <section class="sec"><h2>먼저, 나에 대해</h2>
+  <section class="sec" data-v="inline"><h2>먼저, 나에 대해</h2>
     <div class="fillrow"><span>생년월일</span><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일" aria-describedby="a-note"></div>
     <div class="fillrow"><span>태어난 시각</span><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
     <p class="small" id="a-note">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요. 시각을 모르면 비워 두세요.</p></section>
-  <div class="acts"><a class="btn primary" href="#q">시작하기</a><a class="btn quiet" href="#q">생년월일 없이 시작</a></div>
+  <div class="acts" data-v="inline"><a class="btn primary" href="#q">시작하기</a><a class="btn quiet" href="#q">생년월일 없이 시작</a></div>
+  <div class="acts" data-v="random fixed stack"><a class="btn primary" href="#about">시작하기</a></div>
+</main>
+
+<main class="view page" id="v-about">
+  <div class="qhead"><a href="#start">이전</a><span class="small" style="margin:0">13문항 전에 하나만</span></div>
+  <h1 class="q">먼저, 나에 대해</h1>
+  <p class="line">생년월일을 적으면 답과 사주를 섞어 결과를 내요. 적지 않아도 할 수 있어요.</p>
+  <div class="sec">
+    <div class="fillrow"><span>생년월일</span><input placeholder="1998. 3. 15." inputmode="numeric" aria-label="생년월일" aria-describedby="a-note3"></div>
+    <div class="fillrow"><span>태어난 시각</span><input placeholder="14:30" inputmode="numeric" aria-label="태어난 시각(선택)"></div>
+    <p class="small" id="a-note3">이 브라우저 안에서만 계산하고, 어디에도 보내거나 저장하지 않아요. 시각을 모르면 비워 두세요.</p>
+  </div>
+  <div class="acts"><a class="btn primary" href="#q">다음</a><a class="btn quiet" href="#q">생년월일 없이 하기</a></div>
 </main>
 
 <main class="view page" id="v-result">
@@ -134,9 +159,12 @@ body { background: var(--color-neutral-100); }
 </main>
 
 <main class="view page" id="v-q">
-  <div class="qhead"><a href="#result">이전</a><div class="qprog" id="qprog" aria-label="13문항 중 4번째"></div></div>
-  <h1 class="q">카페에서 고르는 메뉴는?</h1>
+  <div class="qhead"><a href="#about">이전</a>
+    <div class="row-prog"><div class="qprog" id="qprog" data-v="q q-both q-next" aria-hidden="true"></div><span class="qnum" id="qnum" data-v="q-num q-both"></span></div></div>
+  <p class="sr" id="qsr" aria-live="polite"></p>
+  <h1 class="q" id="qtext"></h1>
   <div class="qopts" id="qopts"></div>
+  <div class="acts" data-v="q-next"><button class="btn primary" id="qnext" type="button" disabled>다음</button></div>
 </main>
 
 <script src="data.js"></script>
@@ -146,8 +174,41 @@ body { background: var(--color-neutral-100); }
   const rot = [-8, 4, -3, 6, -5];
   document.getElementById('stamps').innerHTML = window.OHAENG.map(([n, k, c], i) => [n, k, c, rot[i]]).map(([n, k, c, r]) =>
     `<span class="stamp${c ? '' : ' zero'}" style="--r:${r}deg;color:var(--color-ohaeng-${k}-fg);background:${c ? `var(--color-ohaeng-${k}-bg)` : 'transparent'}">${n}<small>${c}</small></span>`).join('');
-  document.getElementById('qprog').innerHTML = Array.from({ length: 13 }, (_, i) => `<i class="${i < 4 ? 'on' : ''}"></i>`).join('');
-  window.renderOptions(document.getElementById('qopts'), t => `<button class="qopt" type="button"><i></i><span>${t}</span></button>`);
+  // 시작 변형: start(무작위, 다음 장에서 생년월일) start-random start-fixed start-stack start-inline
+  const all = window.HOBBY_CATS.flatMap(c => c.results.map(r => r[0]));
+  const pick = all[Math.floor(Math.random() * all.length)];
+  const variantOf = key => ({ start: 'random', 'start-random': 'random', 'start-fixed': 'fixed', 'start-stack': 'stack', 'start-inline': 'inline' })[key] || key;
+  const showVariants = key => {
+    const v = variantOf(key);
+    document.querySelectorAll('[data-v]').forEach(el => { el.hidden = !el.dataset.v.split(' ').includes(v); });
+    document.getElementById('start-img').src = `img/${v === 'fixed' ? 'hiking' : pick}.webp`;
+  };
+  // 문항 변형: q(네모 13개, 고르면 바로) q-num(숫자) q-both(둘 다) q-next(고른 뒤 다음 버튼). 문항 세 개를 돌려 가며 보여 줌
+  const QS = [
+    ['카페에서 고르는 메뉴는?', window.OPTIONS],
+    ['지금 사진첩에 제일 많은 것은?', ['풍경', '처음 가 본 가게들', '친구들', '거울 셀카나 운동 기록', '내가 만든 것', '캡처한 글과 정보']],
+    ['갑자기 30만 원이 생겼다', ['통장에 그대로 둔다', '궁금했던 곳을 하나씩 가 본다', '벼르던 물건을 산다', '비행기표를 본다', '뭔가 배우는 데 쓴다']]
+  ];
+  let qi = 0;
+  const drawQ = () => {
+    const n = 4 + qi;
+    document.getElementById('qprog').innerHTML = Array.from({ length: 13 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+    document.getElementById('qnum').textContent = `${n} / 13`;
+    document.getElementById('qsr').textContent = `13문항 중 ${n}번째`;
+    document.getElementById('qtext').textContent = QS[qi][0];
+    document.getElementById('qopts').innerHTML = QS[qi][1].map(t => `<button class="qopt" type="button" aria-pressed="false"><i></i><span>${t}</span></button>`).join('');
+    document.getElementById('qnext').disabled = true;
+  };
+  const advance = () => { qi = (qi + 1) % QS.length; drawQ(); };
+  document.getElementById('qopts').addEventListener('click', e => {
+    const b = e.target.closest('.qopt'); if (!b) return;
+    document.querySelectorAll('#qopts .qopt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    if (document.body.dataset.variant === 'q-next') document.getElementById('qnext').disabled = false;
+    else setTimeout(advance, 320);
+  });
+  document.getElementById('qnext').addEventListener('click', advance);
+  window.addEventListener('routed', e => { showVariants(e.detail); if (e.detail.startsWith('q')) { qi = 0; drawQ(); } });
+  drawQ(); showVariants(location.hash.slice(1) || 'result');
 }
 </script>
 </body>

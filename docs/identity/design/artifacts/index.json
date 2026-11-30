@@ -1344,6 +1344,6 @@
     ],
     "decisions": [],
     "status": "draft",
-    "note": "화면 세 방향(a-diary 새해 다이어리 한 장, b-club 취미 클럽 회원증, c-collection 49가지 취미 도감)을 web 토큰 CSS(web/packages/tokens/tokens.css 복사)로 만든 정적 페이지와 비교판(index.html). 해시 #start #q #result #result-friend #result-skip #result-visitor. 사주를 판정에 섞는 설계(PR #1422) 반영. 처음 낸 스토리 카드 안(hobby.html, og.html)은 사용자가 다른 방향을 요청해 지움(git 이력). 그림 49장은 Stitch 프로젝트 명리일기 social 신년 취미 결과지에서 같은 지시로 그려 720x1290 webp로 줄여 web/self-test/new-year-hobby/results/에 둠(img는 그 폴더 symlink). 문장은 자리 문구. 게시: https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ"
+    "note": "화면 톤은 A 새해 다이어리 한 장으로 정함(사용자, 2026-11-30). a-diary.html이 시작(#start #start-random #start-fixed #start-stack #start-inline), 생년월일 한 장(#about), 문항(#q #q-num #q-both #q-next), 결과지 상태 넷(#result #result-friend #result-skip #result-visitor)을 해시로 보이고, 비교판(index.html)이 상세 선택지를 폰 화면으로 나란히 보임. web 토큰 CSS(web/packages/tokens/tokens.css) 복사. 사주를 판정에 섞는 설계(PR #1422) 반영. 앞서 낸 스토리 카드 안(hobby.html, og.html), B 회원증(b-club.html), C 도감(c-collection.html, 친구 결과를 돌려받을 서버가 없어 동작 불가)은 지움(git 이력). 그림 49장은 Stitch 프로젝트 명리일기 social 신년 취미 결과지에서 같은 지시로 그려 720x1290 webp로 web/self-test/new-year-hobby/results/에 둠(img는 symlink). 문장은 자리 문구. 게시: https://claude.ai/artifact/EkyyxsHdFfzc714uzEUmQZ"
   }
 ]

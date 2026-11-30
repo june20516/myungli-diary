@@ -14,13 +14,16 @@
     });
   };
   const fill = () => document.querySelectorAll('[data-img]').forEach(el => { el.src = `img/${el.dataset.img}.webp`; });
-  const views = { start: 'v-start', q: 'v-q', result: 'v-result', 'result-friend': 'v-result', 'result-skip': 'v-result', 'result-visitor': 'v-result' };
+  // 화면은 v-<해시> 요소, 없으면 해시 앞부분(start-random이면 v-start). body[data-variant]에 해시 전체를 둬 변형을 CSS로 고릅니다
   const route = () => {
-    const key = location.hash.slice(1) in views ? location.hash.slice(1) : 'result';
-    const state = key === 'result' ? 'mine' : key.replace('result-', '');
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === views[key]));
+    const key = location.hash.slice(1) || 'result';
+    const view = document.getElementById(`v-${key}`) || document.getElementById(`v-${key.split('-')[0]}`) || document.getElementById('v-result');
+    const state = key === 'result' ? 'mine' : key.startsWith('result-') ? key.replace('result-', '') : key;
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v === view));
     document.querySelectorAll('[data-only]').forEach(el => { el.hidden = !el.dataset.only.split(' ').includes(state); });
+    document.body.dataset.variant = key;
     window.scrollTo(0, 0);
+    window.dispatchEvent(new CustomEvent('routed', { detail: key }));
   };
   window.addEventListener('DOMContentLoaded', () => { fill(); route(); });
   window.addEventListener('hashchange', route);

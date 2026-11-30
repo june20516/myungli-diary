@@ -44,8 +44,8 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 </head>
 <body>
 <header class="band">
-<h1>신년 취미 테스트, 화면 세 방향과 그림 49장</h1>
-<p>사주를 결과 계산에 섞는 설계(PR #1422)를 반영했습니다. 시작 화면에서 생년월일(필수 아님)을 받고 입력 칸 바로 아래에 "이 브라우저 안에서만 계산, 보내거나 저장하지 않음"을 둡니다. 결과지 6칸은 "사주가 보탠 것"입니다. 예시는 모자란 기운이 목이고 결과 뜨개질이 목을 채우는 경우입니다. 문장은 모두 자리 문구(writing #1416)입니다. 틀 안에서 스크롤하고 눌러 볼 수 있습니다.</p>
+<h1>신년 취미, A 다이어리 상세 1: 시작과 문항</h1>
+<p>톤은 A(새해 다이어리 한 장)로 정했습니다. 아래 네 가지를 정하면 다음은 결과지 상세입니다. 선택지마다 실제 화면이고, 틀 안에서 누르고 스크롤할 수 있습니다. 문장은 자리 문구(writing #1416)입니다.</p>
 </header>
 <div id="dirs"></div>
 
@@ -56,9 +56,8 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 
 <section class="notes" aria-label="시안 메모">
 <ul>
-<li>세 방향 모두 결과지 일곱 칸(메모 3절)과 문항, 판정은 같고, 결과지가 무엇처럼 보이고 무엇을 공유하는지가 다릅니다.</li>
-<li>공유로 열어 본 사람에게는 사주 칸 대신 "나도 해 보기"와 생년월일 안내만 보입니다(메모 4절). 생년월일을 건너뛴 사람에게는 사주 칸이 입력 권유로 바뀝니다.</li>
-<li>OG 이미지 틀(1200×630, 1, 2칸만)은 고른 방향의 모양으로 만듭니다.</li>
+<li>B 회원증과 C 도감 시안은 지웠습니다. C는 친구 결과를 돌려받을 서버가 없어 동작하지 않는 안이었습니다.</li>
+<li>모든 화면은 서버와 브라우저 저장소 없이 정적 페이지로 됩니다. 무작위 사진은 브라우저가 고르고, JS가 없으면 정해 둔 한 장입니다.</li>
 </ul>
 </section>
 
@@ -66,16 +65,17 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
 <script src="data.js"></script>
 <script>
 {
-  const dirs = [
-    ['a-diary', 'A. 새해 다이어리 한 장', '결과가 2027년 다이어리 첫 장입니다. 줄 친 종이에 테이프로 붙인 사진, 직접 체크하는 이번 주 할 일, 오행은 도장. 첫 화면 캡처가 "올해 첫 장"이 됩니다.'],
-    ['b-club', 'B. 취미 클럽 회원증', '대분류마다 색 바탕 하나 위에 회원증. 회원 칸에 이름을 적으면 공유 그림에 내 이름이 들어가고, 절취선 아래 친구 초대권이 공유 버튼입니다.'],
-    ['c-collection', 'C. 49가지 취미 도감', '결과는 도감 한 칸을 여는 것. 첫 화면에 49칸 판이 있고 친구 결과가 오면 칸이 열립니다. 모자란 기운의 취미가 판 위에 표시돼 사주가 어떻게 섞였는지 보입니다.']
+  const groups = [
+    ['1. 시작 화면 사진', '맨 위에 테이프로 붙인 사진. 무작위는 열 때마다 49장 가운데 하나(새로 고치면 바뀜).', [['start-random', '열 때마다 무작위 한 장'], ['start-fixed', '정해 둔 한 장'], ['start-stack', '사진 여러 장을 겹쳐 붙임']]],
+    ['2. 생년월일 자리', '메모 2절은 "문항 전에 받음"까지만 정했습니다. 시작하기를 눌러 이어지는 흐름으로 보세요.', [['start', '시작 다음 한 장 더'], ['about', '(위 안의 둘째 장) 먼저, 나에 대해'], ['start-inline', '시작 화면 안']]],
+    ['3. 문항 진행 표시', '13문항 중 몇 번째인지.', [['q', '작은 네모 13개'], ['q-num', '숫자 4 / 13'], ['q-both', '둘 다']]],
+    ['4. 넘기기', '선택지를 눌러 보세요. 문항 세 개를 돌아가며 보여 줍니다.', [['q', '고르면 바로 다음(형광펜 0.3초)'], ['q-next', '고른 뒤 다음 버튼']]],
+    ['지금 A 결과지(다음 상세에서 정함)', '결과지 상태 넷.', [['result', '내 결과'], ['result-friend', '친구 링크로 와서 마침'], ['result-skip', '생년월일 건너뜀'], ['result-visitor', '공유로 열어 봄']]]
   ];
-  const states = [['start', '시작'], ['q', '문항'], ['result', '결과지'], ['result-friend', '친구 링크로 와서 마침'], ['result-skip', '생년월일 건너뜀'], ['result-visitor', '공유로 열어 봄']];
-  document.getElementById('dirs').innerHTML = dirs.map(([f, t, d], i) => `<section aria-labelledby="h-${f}">
-    <div class="band"><h2 id="h-${f}">${t}</h2><p>${d}</p></div>
-    <div class="nav"><button type="button" data-row="${i}" data-dir="-1" aria-label="${t} 이전 화면">‹</button><button type="button" data-row="${i}" data-dir="1" aria-label="${t} 다음 화면">›</button></div>
-    <div class="phones" id="row-${i}">${states.map(([h, n]) => `<div class="phone"><iframe src="${f}.html#${h}" title="${t} ${n}" loading="lazy"></iframe><div><b>${n}</b></div></div>`).join('')}</div></section>`).join('');
+  document.getElementById('dirs').innerHTML = groups.map(([t, d, opts], i) => `<section aria-labelledby="g-${i}">
+    <div class="band"><h2 id="g-${i}">${t}</h2><p>${d}</p></div>
+    <div class="nav"><button type="button" data-row="${i}" data-dir="-1" aria-label="${t} 이전">‹</button><button type="button" data-row="${i}" data-dir="1" aria-label="${t} 다음">›</button></div>
+    <div class="phones" id="row-${i}">${opts.map(([h, n]) => `<div class="phone"><iframe src="a-diary.html#${h}" title="${t} ${n}" loading="lazy"></iframe><div><b>${n}</b></div></div>`).join('')}</div></section>`).join('');
   document.getElementById('dirs').addEventListener('click', e => {
     const b = e.target.closest('button[data-row]'); if (!b) return;
     document.getElementById(`row-${b.dataset.row}`).scrollBy({ left: Number(b.dataset.dir) * 412, behavior: 'smooth' });
