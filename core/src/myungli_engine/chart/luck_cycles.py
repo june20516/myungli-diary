@@ -89,7 +89,7 @@ def _add_period(birth_date: date, years: int, months: int, days: int) -> date:
 
 
 def _year_luck(year: int, natal: FourPillars) -> YearLuck:
-    pillar = _year_pillar(year)
+    pillar = year_pillar(year)
     return YearLuck(
         year=year,
         pillar=pillar,
@@ -110,7 +110,7 @@ def _period_first_year(periods: tuple[LuckPeriod, ...], as_of_year: int) -> int:
     return containing[-1] if containing else periods[0].start_year
 
 
-def _year_pillar(year: int) -> Pillar:
+def year_pillar(year: int) -> Pillar:
     """그해 입춘 이후의 연주."""
     offset = year - GANZHI_YEAR_OFFSET
     return Pillar(list(Stem)[offset % len(Stem)], list(Branch)[offset % len(Branch)])

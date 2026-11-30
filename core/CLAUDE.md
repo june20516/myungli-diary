@@ -16,7 +16,7 @@
 ## 계약을 바꿀 때
 공개 저장소(D74)·세션 시작 시 drift 우선·병합 주체는 루트 `CLAUDE.md` 공통 규칙을 따릅니다. core에 해당하는 것만 적습니다.
 * core는 계약을 **주는 쪽**입니다(`ci-gate`의 core 검사는 받는 계약이 없어 `own`(또는 `ci-gate.yml`만 바뀐 PR에서 `gate`)으로만 돌고, `drift`는 없습니다). 계약만 바꾼 PR은 받는 쪽(server·writing) 검사가 실패해도 경고로 병합되고, `ci-gate`가 받는 쪽 앞으로 `drift` Issue를 엽니다(D73, `docs/workflow.md` §6.1). 하위 호환을 깨는 변경은 `kind:notice`로 따로 알립니다.
-* 계약 버전과 상태는 [`docs/contracts/README.md`](../docs/contracts/README.md)에만 적습니다. 아래 계약을 바꾸거나 `ruleset_version`·`engine_version`을 올리는 PR에서 그 표의 core 행(엔진 gRPC API, 메시지 키 목록, `source_ref`, 엔진 버전 표기, 메시지 키별 매개변수, 근거 규칙 목록, 근거 원전 목록, 계산 규칙 지도)의 버전과 상태 한 줄을 직접 고치고, 바뀐 내용은 [`docs/contracts/CHANGELOG.md`](../docs/contracts/CHANGELOG.md)의 그 계약 절 맨 위에 적습니다(D131 ③).
+* 계약 버전과 상태는 [`docs/contracts/README.md`](../docs/contracts/README.md)에만 적습니다. 아래 계약을 바꾸거나 `ruleset_version`·`engine_version`을 올리는 PR에서 그 표의 core 행(엔진 gRPC API, 메시지 키 목록, `source_ref`, 엔진 버전 표기, 메시지 키별 매개변수, 근거 규칙 목록, 근거 원전 목록, 계산 규칙 지도, 만세력 대조 정답)의 버전과 상태 한 줄을 직접 고치고, 바뀐 내용은 [`docs/contracts/CHANGELOG.md`](../docs/contracts/CHANGELOG.md)의 그 계약 절 맨 위에 적습니다(D131 ③).
 
 ## 계약
 | 계약 | 역할 | 사용하는 쪽 |
@@ -29,6 +29,7 @@
 | `core/evidence_rules.json` (`rule_id`별 `detail` 키) | **제공** | writing (`basis.<rule_id>`·`reason.<rule_id>` 키), server |
 | `core/evidence_sources.json` (`source_ref`별 원전 이름·원문) | **제공** | writing (`source.<source_ref>` 키), server |
 | `core/rules_map.json` (계산 규칙 지도, 원본 `core/docs/rules-map/rules_map.toml`) | **제공** | root (제품 지도 "계산 규칙" 탭) |
+| `core/manseryeok_cases.json` (만세력 대조 정답, 생성 `core/tools/manseryeok_cases.py`, 기준 `core/docs/manseryeok-cases.md`) | **제공** | web (브라우저 만세력 계산 대조, #1414) |
 
 ## 문서
 | 문서 | 위치 |
@@ -41,11 +42,12 @@
 | 태그 근거 다시 세우기 계획 (#804) | `core/docs/plans/2026-11-05-tag-evidence.md` |
 | 신살 도입 D124 계획 (#1028) | `core/docs/plans/2026-11-12-shinsal-d124.md` |
 | 원전 근거 자료 | `core/docs/references/` |
+| 만세력 대조 정답 기준 (#1413) | `core/docs/manseryeok-cases.md` |
 | 계산 규칙 지도 (#988, 규칙을 바꾸면 함께 고침) | `core/docs/rules-map/rules_map.toml` → `core/rules_map.json` |
-| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C46, 번호 `C1`부터) |
+| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C47, 번호 `C1`부터) |
 | 대체된 core 결정의 원문 | `core/docs/decisions-history.md` |
 | 위키 검토 이력 | `core/docs/engine-logic-wiki-review.md` |
-| 관련 루트 결정 | `docs/decisions.md`의 D5~D10, D13~D14, D19~D21, D24~D27, D29~D32, D34, D41, D56, D58, D60, D63, D65, D71, D73, D74, D78, D108, D124, D125, D130, D136, D141, D147 |
+| 관련 루트 결정 | `docs/decisions.md`의 D5~D10, D13~D14, D19~D21, D24~D27, D29~D32, D34, D41, D56, D58, D60, D63, D65, D71, D73, D74, D78, D108, D124, D125, D130, D136, D141, D144, D147 |
 
 ## 검사 방법
 * **테스트 층:** 단위, 통합(gRPC), 불변 조건, 회귀 스냅샷(원국 10개 x 데일리 30일, 원국 4개의 원국·대운·세운과 월간), KASI 천문 골든, 기준 앱 만세력 골든, 분포 보정 확인. 기본은 `uv run pytest -q -m "not slow"`이고 slow는 보정 확인(`calibration`)과 KASI 골든(`kasi`) 두 묶음입니다. CI는 `.github/workflows/core.yml`이고, 범위(`mode`)와 시점은 `README.md` "테스트와 검사" 절에 있습니다(D81).
