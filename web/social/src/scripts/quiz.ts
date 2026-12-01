@@ -1,15 +1,17 @@
-// 테스트 화면 진행: 시작, 먼저 나에 대해, 문항(고르면 형광펜 0.3초 뒤 0.32초에 다음), 결과 대기(약 1초), 결과 주소로.
+// 테스트 화면 진행: 시작, 먼저 나에 대해, 문항(고르면 형광펜 0.3초를 다 긋고 잠깐 쉰 뒤 다음), 결과 대기(약 1초), 결과 주소로.
+// 진행 칸으로 답한 문항과 다음 안 한 문항 사이를 옮겨 다닙니다.
 import { navigate } from "astro:transitions/client";
 import { weakestElement, type Chart } from "@myungli/saju";
-import { judge, parseFriend, FRIEND_PARAM } from "@myungli/self-test";
-import { resultPath } from "../config/routes.ts";
+import { judge, parseFriend } from "@myungli/self-test";
+import { sharedResultPath } from "../config/routes.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fill } from "../text/fill.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { saveTabRecord, setSession } from "./session.ts";
 
-const NEXT_QUESTION_MS = 320;
+/** 형광펜 0.3초 + 다 그은 뒤 쉬는 0.35초. */
+const NEXT_QUESTION_MS = 650;
 const WAIT_MS = 1000;
 
 type View = "start" | "about" | "q" | "wait";
@@ -20,7 +22,7 @@ export function bindQuiz(root: HTMLElement): void {
   const friend = parseFriend(location.search, knownIds);
   const views = [...root.querySelectorAll<HTMLElement>("[data-view]")];
   const questions = [...root.querySelectorAll<HTMLElement>("[data-question]")];
-  const progress = [...root.querySelectorAll<HTMLElement>(".qprog i")];
+  const progress = [...root.querySelectorAll<HTMLButtonElement>("[data-q-jump]")];
   const progressText = root.querySelector<HTMLElement>("[data-q-progress]");
   const birth = root.querySelector<HTMLElement>("[data-view='about'] [data-birth-fields]");
   if (!birth || !progressText) throw new Error("테스트 화면 구조가 다름");
@@ -49,7 +51,13 @@ export function bindQuiz(root: HTMLElement): void {
         option.setAttribute("aria-checked", String(answers[questionIndex] === Number(option.dataset.option)));
       }
     });
-    progress.forEach((box, boxIndex) => box.classList.toggle("on", boxIndex <= index));
+    progress.forEach((box, boxIndex) => {
+      box.classList.toggle("done", answers[boxIndex] !== undefined);
+      // 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다.
+      box.disabled = boxIndex > answers.length;
+      if (boxIndex === index) box.setAttribute("aria-current", "step");
+      else box.removeAttribute("aria-current");
+    });
     progressText.textContent = fill(uiText(data, "progress"), { n: index + 1 });
     show("q");
     // 새 문항 제목으로 초점을 옮겨 화면 읽기 도구가 읽게 합니다(제목은 초점 테두리 없음).
@@ -64,8 +72,8 @@ export function bindQuiz(root: HTMLElement): void {
     const image = root.querySelector<HTMLImageElement>("[data-wait-image]");
     if (image) image.src = resultById(data, resultId).image;
     show("wait");
-    const query = friend ? `?${FRIEND_PARAM}=${encodeURIComponent(friend)}` : "";
-    pending = window.setTimeout(() => void navigate(`${resultPath(resultId)}${query}`), WAIT_MS);
+    // 주소창을 복사해 보내도 받은 쪽이 친구가 보낸 결과로 보도록 공유 표시를 붙입니다(메모 3절).
+    pending = window.setTimeout(() => void navigate(sharedResultPath(resultId, friend)), WAIT_MS);
   };
 
   root.addEventListener("click", (event) => {
@@ -87,9 +95,9 @@ export function bindQuiz(root: HTMLElement): void {
       showQuestion(0);
       return;
     }
-    if (target?.closest("[data-q-back]")) {
-      if (index === 0) show("about");
-      else showQuestion(index - 1);
+    const jump = target?.closest<HTMLButtonElement>("[data-q-jump]");
+    if (jump && !jump.disabled) {
+      showQuestion(Number(jump.dataset.qJump));
       return;
     }
     const option = target?.closest<HTMLElement>("[data-option]");

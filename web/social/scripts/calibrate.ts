@@ -7,7 +7,7 @@ import { MODEL } from "../src/tests/new-year-hobby/model.ts";
 
 const OUT = new URL("../src/tests/new-year-hobby/calibration.ts", import.meta.url);
 
-const calibration = calibrate({ ...MODEL, calibration: { groupBias: {}, resultBias: {} } }, { runs: 40_000, seed: 1, sweeps: 4 });
+const calibration = calibrate({ ...MODEL, calibration: { groupBias: {}, resultBias: {} } }, { runs: 40_000, seed: 1, sweeps: 8 });
 const model = { ...MODEL, calibration };
 
 for (const withSaju of [false, true]) {

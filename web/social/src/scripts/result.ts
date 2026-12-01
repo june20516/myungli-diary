@@ -1,8 +1,8 @@
-// 결과지 상태별 칸(메모 3절, 3-1절, 4절): 내 결과, 생년월일 건너뜀과 새로 고침(사주 칸이 입력 권유), 친구와 나, 공유로 열어 봄.
+// 결과지 상태별 칸(메모 3절, 3-1절, 4절): 기본 위에 친구가 보냄, 또는 내 결과(생년월일 건너뜀과 새로 고침이면 사주 칸이 입력 권유)와 친구와 나를 얹습니다.
 import { navigate } from "astro:transitions/client";
 import { ELEMENTS, STEM_PINYIN, weakestElement, type Chart, type Element } from "@myungli/saju";
-import { FRIEND_PARAM, bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/self-test";
-import { resultPath } from "../config/routes.ts";
+import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/self-test";
+import { SHARE_PARAM, hasShareMark, resultPath, sharedResultPath, startPath } from "../config/routes.ts";
 import type { HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fill } from "../text/fill.ts";
@@ -82,8 +82,8 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, 
 function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, answers: readonly number[], chart: Chart): void {
   const lacking = weakestElement(chart.elements);
   const page = resultById(data, pageId);
-  root.style.setProperty("--saju-fg", `var(--color-ohaeng-${lacking}-fg)`);
-  root.style.setProperty("--saju-swatch", `var(--color-ohaeng-${lacking}-swatch)`);
+  root.style.setProperty("--saju-glyph", `var(--color-ohaeng-${lacking}-glyph)`);
+  root.style.setProperty("--saju-bg", `var(--color-ohaeng-${lacking}-bg)`);
   required(root, "[data-saju-why]").textContent = data.saju.why[lacking];
 
   const stamps = required(root, "[data-stamps]");
@@ -119,8 +119,9 @@ function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, an
   required(root, "[data-year-line]").textContent = data.saju.year[STEM_PINYIN[chart.dayStem]].text;
 }
 
-function setStatus(root: HTMLElement, text: string): void {
-  required(root, "[data-save-status]").textContent = text;
+/** 누른 버튼 가까이의 알림 줄(저장은 폴라로이드 아래, 보내기는 버튼 아래). */
+function setStatus(root: HTMLElement, line: "save" | "share", text: string): void {
+  required(root, `[data-${line}-status]`).textContent = text;
 }
 
 export function bindResult(root: HTMLElement): void {
@@ -129,9 +130,10 @@ export function bindResult(root: HTMLElement): void {
   const page = resultById(data, pageId);
   const validAnswers = (answers: readonly number[]): boolean =>
     answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
-  const state = resolveResultState(getSession(), readTabRecord(validAnswers), pageId);
-  if (state.kind === "visitor") {
-    show(root, { visitor: true });
+  const state = resolveResultState(getSession(), readTabRecord(validAnswers), pageId, hasShareMark(location.search));
+  if (state.kind !== "mine") {
+    show(root, { start: true, shared: state.kind === "shared" });
+    if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);
     return;
   }
   const friendId = parseFriend(location.search, new Set(data.results.map((result) => result.id)));
@@ -160,20 +162,22 @@ export function bindResult(root: HTMLElement): void {
       root.querySelector<HTMLElement>("[data-when='birth'] h2")?.focus();
       return;
     }
-    const query = friendId === null ? "" : `?${FRIEND_PARAM}=${encodeURIComponent(friendId)}`;
-    void navigate(`${resultPath(resultId)}${query}`);
+    // 앞 결과는 이제 내 결과가 아니므로, 뒤로 가기로 열면 기본이 되도록 이 주소의 공유 표시를 뗍니다.
+    const here = new URL(location.href);
+    here.searchParams.delete(SHARE_PARAM);
+    history.replaceState(history.state, "", here);
+    void navigate(sharedResultPath(resultId, friendId));
   });
 
-  const pageUrl = new URL(resultPath(pageId), location.origin).href;
-  const sendLink = (text?: string): void => {
+  const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
+  const sendLink = (text: string): void => {
     shareLink(pageUrl, text)
       .then((outcome) => {
-        if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
+        if (outcome === "copied") setStatus(root, "share", uiText(data, "linkCopiedNotice"));
       })
-      // 공유 시트도 클립보드도 안 되면 알림 없이 둡니다(writing 실패 문구 요청 #1438).
-      .catch(() => setStatus(root, ""));
+      // 공유 시트도 클립보드도 안 되면 주소창 주소를 복사하라고 알립니다(주소창에도 공유 표시가 붙어 있음).
+      .catch(() => setStatus(root, "share", uiText(data, "linkFailed")));
   };
-  required(root, "[data-send-link]").addEventListener("click", () => sendLink());
   required(root, "[data-share]").addEventListener("click", () => sendLink(fill(uiText(data, "shareText"), { hobby: page.name })));
   const saveButton = required<HTMLButtonElement>(root, "[data-save-image]");
   saveButton.addEventListener("click", () => {
@@ -188,9 +192,9 @@ export function bindResult(root: HTMLElement): void {
     drawSaveImage(content, page.image, ICON_PATH)
       .then((blob) => shareImage(blob, `2027-${pageId}.png`))
       .then((outcome) => {
-        if (outcome !== "cancelled") setStatus(root, uiText(data, "savedNotice"));
+        if (outcome !== "cancelled") setStatus(root, "save", uiText(data, "savedNotice"));
       })
-      .catch(() => setStatus(root, uiText(data, "saveFailed")))
+      .catch(() => setStatus(root, "save", uiText(data, "saveFailed")))
       .finally(() => {
         saveButton.disabled = false;
       });

@@ -125,7 +125,7 @@ describe("결과 id, 대분류, 이름이 세 곳에서 같음", () => {
 
 describe("문항과 문장", () => {
   test("문항 수와 선택지 수가 대응표와 writing에서 같음", () => {
-    expect(content.questions.map((question) => question.options.length)).toEqual([7, 4, 5, 5, 6, 5, 3, 3, 2, 5, 2, 2, 7]);
+    expect(content.questions.map((question) => question.options.length)).toEqual([7, 4, 5, 5, 6, 5, 3, 3, 4, 5, 3, 3, 7]);
     expect(QUESTIONS.map((question) => question.choices.length)).toEqual(content.questions.map((question) => question.options.length));
   });
 

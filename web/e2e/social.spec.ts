@@ -2,10 +2,12 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { computeChart, weakestElement } from "@myungli/saju";
 import { judge } from "@myungli/self-test";
+import { TEST_PATH, resultPath, sharedResultPath } from "../social/src/config/routes.ts";
+import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 
-const TEST_PATH = "/test/new-year-hobby/";
+const UI = loadNewYearHobby().ui;
 const QUESTION_COUNT = MODEL.questions.length;
 /** 생년월일 1998-05-04 20:06이 어떤 꼴로든 새는지 찾는 조각. */
 const BIRTH_TEXT = "1998.05.04";
@@ -46,7 +48,7 @@ test.describe("생년월일 건너뜀", () => {
     await page.locator("[data-about-skip]").click();
     await answerAll(page, FIRST_ANSWERS);
     const expected = judge(MODEL, FIRST_ANSWERS, null).resultId;
-    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${expected}/`);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(expected)}`);
     await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
 
     const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
@@ -55,8 +57,52 @@ test.describe("생년월일 건너뜀", () => {
     await page.locator("#again-date").fill(BIRTH_TEXT);
     await page.locator("#again-time").fill("20:06");
     await page.locator("[data-rejudge]").click();
-    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${rejudged}/`);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(rejudged)}`);
     await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine"]);
+  });
+
+  test("다시 판정해 결과가 바뀐 뒤 뒤로 가기로 앞 결과를 열면 기본(띠 없음)", async ({ page }) => {
+    // 이 답과 생년월일은 사주를 섞으면 결과가 바뀝니다(아래에서 먼저 확인).
+    const answers = MODEL.questions.map((question, index) => index % question.choices.length);
+    const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
+    if (!chart.ok) throw new Error(chart.error);
+    const before = judge(MODEL, answers, null).resultId;
+    const after = judge(MODEL, answers, weakestElement(chart.chart.elements)).resultId;
+    expect(after).not.toBe(before);
+
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, answers);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(before)}`);
+    await page.locator("#again-date").fill(BIRTH_TEXT);
+    await page.locator("#again-time").fill("20:06");
+    await page.locator("[data-rejudge]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(after)}`);
+    await page.goBack();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${resultPath(before)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+  });
+});
+
+test.describe("문항 진행 칸", () => {
+  test("답한 칸은 채우고 지금 칸 표시, 답한 문항과 다음 칸까지 앞뒤로 옮겨 감", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, [0, 1, 2]);
+    const box = (index: number) => page.locator(`[data-q-jump="${index}"]`);
+    await expect(page.locator("[data-question='3']")).toBeVisible();
+    await expect(box(3)).toHaveAttribute("aria-current", "step");
+    await expect(box(2)).toHaveClass(/done/);
+    await expect(box(3)).not.toHaveClass(/done/);
+    await expect(box(4)).toBeDisabled();
+
+    await box(1).click();
+    await expect(page.locator("[data-question='1']")).toBeVisible();
+    await expect(page.locator("[data-question='1'] [data-option='1']")).toHaveAttribute("aria-checked", "true");
+    await expect(box(1)).toHaveAttribute("aria-current", "step");
+
+    await box(3).click();
+    await expect(page.locator("[data-question='3']")).toBeVisible();
   });
 });
 
@@ -77,7 +123,7 @@ test.describe("생년월일 넣음", () => {
     const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
     if (!chart.ok) throw new Error(chart.error);
     const expected = judge(MODEL, answers, weakestElement(chart.chart.elements)).resultId;
-    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${expected}/`);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(expected)}`);
     await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine"]);
     expect(await page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument)).toBe(true);
 
@@ -113,17 +159,49 @@ test.describe("생년월일 넣음", () => {
     expect(JSON.parse(record ?? "{}")).toEqual({ resultId: judge(MODEL, FIRST_ANSWERS, weakestElement(chart.chart.elements)).resultId, answers: FIRST_ANSWERS });
   });
 
-  test("없는 날짜는 칸 오류로 남고 문항으로 넘어가지 않음", async ({ page }) => {
+  test("음력 윤달을 받아 공용 모듈 값으로 판정", async ({ page }) => {
     await startTest(page);
-    await page.locator("#about-date").fill("1998.02.30");
+    await expect(page.locator("#about-leap")).toBeHidden();
+    await page.locator("#about-date").fill("2020.04.15");
+    await page.locator("[data-view='about'] input[value='lunar']").check();
+    await page.locator("#about-leap").check();
     await page.locator("[data-about-next]").click();
-    await expect(page.locator("#about-date")).toHaveAttribute("aria-invalid", "true");
+    await answerAll(page, FIRST_ANSWERS);
+    const chart = computeChart({ calendar: "lunar", year: 2020, month: 4, day: 15, isLeapMonth: true, time: null });
+    if (!chart.ok) throw new Error(chart.error);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judge(MODEL, FIRST_ANSWERS, weakestElement(chart.chart.elements)).resultId)}`);
+  });
+
+  test("없는 날짜, 그해 음력에 없는 날짜, 범위 밖은 칸 아래 오류 줄로 남고 문항으로 넘어가지 않음", async ({ page }) => {
+    await startTest(page);
+    const date = page.locator("#about-date");
+    const error = page.locator("#about-error");
+    await expect(date).toHaveAttribute("aria-describedby", "about-error about-privacy");
+
+    await date.fill("1998.02.30");
+    await page.locator("[data-about-next]").click();
+    await expect(date).toHaveAttribute("aria-invalid", "true");
+    await expect(error).toHaveText(UI.birthErrorInvalid);
+    await expect(page.locator("[data-view='about']")).toBeVisible();
+
+    await date.fill("2021.04.01");
+    await expect(error).toHaveText("");
+    await page.locator("[data-view='about'] input[value='lunar']").check();
+    await page.locator("#about-leap").check();
+    await page.locator("[data-about-next]").click();
+    await expect(error).toHaveText(UI.birthErrorNoLunar);
+
+    await page.locator("[data-view='about'] input[value='solar']").check();
+    await expect(page.locator("#about-leap")).toBeHidden();
+    await date.fill("1911.12.31");
+    await page.locator("[data-about-next]").click();
+    await expect(error).toHaveText(UI.birthErrorRange);
     await expect(page.locator("[data-view='about']")).toBeVisible();
   });
 });
 
-test.describe("결과 주소를 다시 열기", () => {
-  test("같은 탭 새로 고침은 띠 없이 내 결과, 사주 칸은 입력 권유", async ({ page }) => {
+test.describe("결과지 상태는 기본 위에 얹음", () => {
+  test("새로 고침은 띠 없이 내 결과, 사주 칸은 입력 권유", async ({ page }) => {
     await startTest(page);
     await page.locator("[data-about-skip]").click();
     await answerAll(page, FIRST_ANSWERS);
@@ -132,9 +210,37 @@ test.describe("결과 주소를 다시 열기", () => {
     await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
   });
 
-  test("공유로 열어 봄: 띠와 나도 해 보기, 저장 줄과 다시 하기 없음", async ({ page }) => {
-    await page.goto(`${TEST_PATH}result/coding/`);
-    await expect.poll(() => visibleStates(page)).toEqual(["visitor"]);
+  test("내 결과에서 같이 할 친구 폴라로이드로 넘어가면 기본", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+    const friend = page.locator(".pols:not(.duo) a.pol").first();
+    const href = await friend.getAttribute("href");
+    await friend.click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${href ?? ""}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+    await expect(page.locator("[data-visitor-start]")).toHaveAttribute("href", TEST_PATH);
+  });
+
+  test("탭을 닫았다 같은 주소(공유 표시 없음)를 열면 기본: 띠, 저장 줄, 다시 하기 없음", async ({ page, context }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    const resultId = judge(MODEL, FIRST_ANSWERS, null).resultId;
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+    await page.close();
+    const reopened = await context.newPage();
+    await reopened.goto(resultPath(resultId));
+    await expect.poll(() => visibleStates(reopened)).toEqual(["start"]);
+    await expect(reopened.locator("[data-save-image]")).toBeHidden();
+    await expect(reopened.locator(".band")).toBeHidden();
+  });
+
+  test("공유 표시가 있는 주소는 친구가 보냄: 띠, 나도 해 보기는 친구 링크", async ({ page }) => {
+    await page.goto(sharedResultPath("coding"));
+    await expect.poll(() => visibleStates(page)).toEqual(["shared", "start"]);
+    await expect(page.locator(".band")).toHaveText(UI.sharedBand);
     await expect(page.locator("[data-save-image]")).toBeHidden();
     await page.locator("[data-visitor-start]").click();
     await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}?with=coding`);
@@ -146,6 +252,7 @@ test.describe("친구 링크", () => {
     await startTest(page, "?with=coding");
     await page.locator("[data-about-skip]").click();
     await answerAll(page, FIRST_ANSWERS);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judge(MODEL, FIRST_ANSWERS, null).resultId, "coding")}`);
     await expect.poll(() => visibleStates(page)).toEqual(["friend", "mine", "nobirth"]);
     await expect(page.locator("[data-percent]")).toHaveText(/^\d{1,2}$/);
     await expect(page.locator("[data-pair-line]")).not.toBeEmpty();
@@ -189,6 +296,32 @@ test.describe("공유 그림", () => {
     const png = readFileSync(path);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
     await expect(page.locator("[data-save-status]")).not.toBeEmpty();
+  });
+
+  test("같이 하자고 보내기가 공유 시트도 클립보드도 안 되면 실패 알림", async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+      Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) }, configurable: true });
+    });
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkFailed);
+  });
+
+  test("같이 하자고 보내기가 복사하는 글에 공유 표시 주소가 붙음", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkCopiedNotice);
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    const resultId = judge(MODEL, FIRST_ANSWERS, null).resultId;
+    const hobby = loadNewYearHobby().results.find((result) => result.id === resultId)?.name ?? "";
+    expect(copied).toBe(`${UI.shareText.replace("{hobby}", hobby)} ${SOCIAL_URL}${sharedResultPath(resultId)}`);
   });
 });
 
