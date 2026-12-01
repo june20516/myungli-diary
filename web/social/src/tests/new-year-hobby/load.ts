@@ -31,6 +31,7 @@ export const UI_KEYS = [
   "aboutNext",
   "aboutSkip",
   "progress",
+  "progressBirthLabel",
   "back",
   "waitText",
   "resultHeader",
