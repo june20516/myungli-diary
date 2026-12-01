@@ -1,9 +1,7 @@
 // 언어별 공유 미리보기 이미지(1200x630 PNG). 공유 이미지는 라이트로 고정합니다(토큰 README "그라데이션").
-import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import type { Lang } from "../config/lang.ts";
-import { findD93 } from "../text/d93.ts";
-import { FONTS, ensureFonts } from "../fonts/source.ts";
+import { FONTS, ensureFonts, findD93, svgToPng } from "@myungli/site-kit";
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -60,5 +58,5 @@ export async function renderOg(input: OgInput): Promise<Uint8Array<ArrayBuffer>>
       ],
     },
   );
-  return new Uint8Array(new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } }).render().asPng());
+  return svgToPng(svg, OG_WIDTH);
 }

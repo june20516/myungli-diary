@@ -1,0 +1,223 @@
+// 빌드 때 writing 생성물과 design results.json을 읽어 대응표와 합칩니다(Node 전용).
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ELEMENTS, STEM_PINYIN, type StemPinyin } from "@myungli/saju";
+import { DESIGN_SELF_TEST_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
+import { asArray, asObject, asString, asStringRecord, type Json } from "../../data/read.ts";
+import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../types.ts";
+import { GROUPS, RESULTS } from "./mapping.ts";
+
+export const TEST_ID = "new-year-hobby";
+
+/** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
+export const UI_KEYS = [
+  "title",
+  "headerTag",
+  "startDesc",
+  "startButton",
+  "aboutTitle",
+  "birthIntro",
+  "birthLabel",
+  "birthPlaceholder",
+  "solar",
+  "lunar",
+  "leapMonth",
+  "birthErrorInvalid",
+  "birthErrorNoLunar",
+  "birthErrorRange",
+  "timeLabel",
+  "timeUnknown",
+  "birthPrivacy",
+  "aboutNext",
+  "aboutSkip",
+  "progress",
+  "progressBirthLabel",
+  "back",
+  "waitText",
+  "resultHeader",
+  "resultLabel",
+  "saveImage",
+  "savedNotice",
+  "linkCopiedNotice",
+  "saveFailed",
+  "linkFailed",
+  "imageSource",
+  "pairTitle",
+  "pairFriendName",
+  "pairMyName",
+  "pairLabel",
+  "pairPercent",
+  "pairScaleTop",
+  "pairScaleTopEmoji",
+  "pairScaleHigh",
+  "pairScaleHighEmoji",
+  "pairScaleMid",
+  "pairScaleMidEmoji",
+  "pairScaleLow",
+  "pairScaleLowEmoji",
+  "whyTitle",
+  "stepTitle",
+  "friendsTitle",
+  "shareButton",
+  "shareText",
+  "sajuTitle",
+  "elementsTitle",
+  "lackChip",
+  "bonusChip",
+  "yearTitle",
+  "sajuNotice",
+  "appButton",
+  "noBirth",
+  "noBirthButton",
+  "sharedBand",
+  "sharedVisitor",
+  "sharedVisitorButton",
+  "retry",
+] as const;
+export type UiKey = (typeof UI_KEYS)[number];
+export type UiCopy = Readonly<Record<UiKey, string>>;
+
+export interface NewYearHobbyContent {
+  readonly ui: UiCopy;
+  readonly questions: readonly Question[];
+  readonly groups: readonly { readonly id: string; readonly name: string }[];
+  readonly results: readonly ResultPage[];
+  readonly saju: SajuCopy;
+  readonly pairs: readonly PairLine[];
+}
+
+const readJson = (path: string): Json => JSON.parse(readFileSync(path, "utf8")) as Json;
+
+const PINYIN: readonly StemPinyin[] = Object.values(STEM_PINYIN);
+
+function readYear(value: Json | undefined): Readonly<Record<StemPinyin, YearLine>> {
+  const object = asObject(value, "saju.year");
+  if (Object.keys(object).sort().join() !== [...PINYIN].sort().join()) throw new Error("saju.year: 천간 열 개가 아님");
+  return Object.fromEntries(
+    PINYIN.map((key) => {
+      const line = asObject(object[key], `saju.year.${key}`);
+      const path = `saju.year.${key}`;
+      return [key, { stem: asString(line.stem, `${path}.stem`), tenGod: asString(line.ten_god, `${path}.ten_god`), text: asString(line.text, `${path}.text`) }];
+    }),
+  ) as Record<StemPinyin, YearLine>;
+}
+
+let cached: NewYearHobbyContent | undefined;
+
+export function loadNewYearHobby(): NewYearHobbyContent {
+  if (cached) return cached;
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const design = asObject(readJson(join(designDir, "results.json")), "design");
+
+  const categories = asArray(design.categories, "design.categories").map((category, index) => {
+    const object = asObject(category, `design.categories[${index}]`);
+    return {
+      id: asString(object.id, `design.categories[${index}].id`),
+      name: asString(object.name, `design.categories[${index}].name`),
+      results: asArray(object.results, `design.categories[${index}].results`).map((result, resultIndex) => {
+        const path = `design.categories[${index}].results[${resultIndex}]`;
+        const entry = asObject(result, path);
+        return { id: asString(entry.id, `${path}.id`), name: asString(entry.name, `${path}.name`), image: asString(entry.image, `${path}.image`) };
+      }),
+    };
+  });
+  const designResults = new Map(categories.flatMap((category) => category.results.map((result) => [result.id, { ...result, groupName: category.name }] as const)));
+
+  const writingResults = new Map(
+    asArray(writing.results, "writing.results").map((value, index) => {
+      const path = `writing.results[${index}]`;
+      const result = asObject(value, path);
+      const id = asString(result.id, `${path}.id`);
+      return [
+        id,
+        {
+          category: asString(result.category, `${path}.category`),
+          name: asString(result.name, `${path}.name`),
+          scene: asString(result.scene, `${path}.scene`),
+          why: asArray(result.why, `${path}.why`).map((line, lineIndex) => asString(line, `${path}.why[${lineIndex}]`)),
+          step: asString(result.step, `${path}.step`),
+          friends: asArray(result.friends, `${path}.friends`).map((friend, friendIndex) => {
+            const entry = asObject(friend, `${path}.friends[${friendIndex}]`);
+            return { with: asString(entry.with, `${path}.friends[${friendIndex}].with`), line: asString(entry.line, `${path}.friends[${friendIndex}].line`) };
+          }),
+        },
+      ] as const;
+    }),
+  );
+
+  const results: ResultPage[] = RESULTS.map((profile) => {
+    const fromDesign = designResults.get(profile.id);
+    const fromWriting = writingResults.get(profile.id);
+    if (!fromDesign) throw new Error(`design results.json에 ${profile.id}가 없음`);
+    if (!fromWriting) throw new Error(`writing results에 ${profile.id}가 없음`);
+    return {
+      id: profile.id,
+      group: profile.group,
+      groupName: fromDesign.groupName,
+      name: fromDesign.name,
+      scene: fromWriting.scene,
+      why: fromWriting.why,
+      step: fromWriting.step,
+      friends: fromWriting.friends,
+      imagePath: join(designDir, fromDesign.image),
+      element: profile.element,
+    };
+  });
+
+  const ui = asObject(writing.ui, "writing.ui");
+  const saju = asObject(writing.saju, "writing.saju");
+  cached = {
+    ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+    questions: asArray(writing.questions, "writing.questions").map((value, index) => {
+      const question = asObject(value, `writing.questions[${index}]`);
+      return {
+        text: asString(question.text, `writing.questions[${index}].text`),
+        options: asArray(question.options, `writing.questions[${index}].options`).map((option, optionIndex) =>
+          asString(asObject(option, `writing.questions[${index}].options[${optionIndex}]`).text, `writing.questions[${index}].options[${optionIndex}].text`),
+        ),
+      };
+    }),
+    groups: GROUPS.map((id) => {
+      const category = categories.find((entry) => entry.id === id);
+      if (!category) throw new Error(`design categories에 ${id}가 없음`);
+      return { id, name: category.name };
+    }),
+    results,
+    saju: {
+      why: asStringRecord(saju.why, ELEMENTS, "saju.why"),
+      filled: asStringRecord(saju.filled, ELEMENTS, "saju.filled"),
+      stronger: asStringRecord(saju.stronger, ELEMENTS, "saju.stronger"),
+      year: readYear(saju.year),
+    },
+    pairs: asArray(writing.pairs, "writing.pairs").map((value, index) => {
+      const pair = asObject(value, `writing.pairs[${index}]`);
+      const path = `writing.pairs[${index}]`;
+      return { a: asString(pair.a, `${path}.a`), b: asString(pair.b, `${path}.b`), case: asString(pair.case, `${path}.case`), line: asString(pair.line, `${path}.line`) };
+    }),
+  };
+  return cached;
+}
+
+/** 대조 테스트용: design과 writing 원본의 결과 id, 대분류, 이름 순서. */
+export function rawSources(): {
+  readonly design: readonly { readonly group: string; readonly groupName: string; readonly id: string; readonly name: string }[];
+  readonly writing: readonly { readonly category: string; readonly id: string; readonly name: string }[];
+} {
+  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const design = asObject(readJson(join(designDir, "results.json")), "design");
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+  return {
+    design: asArray(design.categories, "categories").flatMap((category) => {
+      const object = asObject(category, "category");
+      return asArray(object.results, "results").map((result) => {
+        const entry = asObject(result, "result");
+        return { group: asString(object.id, "id"), groupName: asString(object.name, "name"), id: asString(entry.id, "id"), name: asString(entry.name, "name") };
+      });
+    }),
+    writing: asArray(writing.results, "results").map((result) => {
+      const entry = asObject(result, "result");
+      return { category: asString(entry.category, "category"), id: asString(entry.id, "id"), name: asString(entry.name, "name") };
+    }),
+  };
+}

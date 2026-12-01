@@ -193,6 +193,12 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.15.0(supports-color@7.2.0))
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:packages/saju
+      '@myungli/self-test':
+        specifier: workspace:*
+        version: link:packages/self-test
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -221,10 +227,44 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@26.6.7)(vite@8.3.8(@types/node@26.6.7)(yaml@2.9.1))
 
+  packages/saju:
+    dependencies:
+      '@fullstackfamily/manseryeok':
+        specifier: 1.3.0
+        version: 1.3.0
+
+  packages/self-test:
+    dependencies:
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:../saju
+
+  packages/site-kit:
+    dependencies:
+      '@myungli/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      node-html-parser:
+        specifier: 9.0.7
+        version: 9.0.7
+    devDependencies:
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@26.6.7)
+      subset-font:
+        specifier: 2.9.0
+        version: 2.9.0
+
   packages/tokens: {}
 
   site:
     dependencies:
+      '@myungli/site-kit':
+        specifier: workspace:*
+        version: link:../packages/site-kit
       '@myungli/tokens':
         specifier: workspace:*
         version: link:../packages/tokens
@@ -253,6 +293,46 @@ importers:
       harfbuzzjs:
         specifier: 1.6.4
         version: 1.6.4
+      node-html-parser:
+        specifier: 9.0.7
+        version: 9.0.7
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+
+  social:
+    dependencies:
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:../packages/saju
+      '@myungli/self-test':
+        specifier: workspace:*
+        version: link:../packages/self-test
+      '@myungli/site-kit':
+        specifier: workspace:*
+        version: link:../packages/site-kit
+      '@myungli/tokens':
+        specifier: workspace:*
+        version: link:../packages/tokens
+      '@resvg/resvg-js':
+        specifier: 2.6.2
+        version: 2.6.2
+      astro:
+        specifier: 7.4.13
+        version: 7.4.13(@types/node@26.6.7)(yaml@2.9.1)
+      satori:
+        specifier: 0.63.2
+        version: 0.63.2
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@26.6.7)
+      subset-font:
+        specifier: 2.9.0
+        version: 2.9.0
+    devDependencies:
+      '@astrojs/check':
+        specifier: 0.9.12
+        version: 0.9.12(prettier@3.10.1)(typescript@6.0.3)
       node-html-parser:
         specifier: 9.0.7
         version: 9.0.7
@@ -589,6 +669,10 @@ packages:
   '@eslint/plugin-kit@0.7.3':
     resolution: {integrity: sha512-IkO+/KEUvwbVpiURZg+P7zF74z5Jxe0UgJxVni+RtoHQ6IZieXaO02kmadomap/q+l6bc/jdPGGqTjhuZnuz1Q==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
+  '@fullstackfamily/manseryeok@1.3.0':
+    resolution: {integrity: sha512-n378a2yj3QHa4wrmgVXNL5mofSiSvcqLlXpmsNpDrwCQEHVjmQdgSB3OCcstXhVGl94gEmUMtoh5ifhRfgDI/w==}
+    engines: {node: '>=16.0.0'}
 
   '@google-cloud/cloud-sql-connector@1.13.1':
     resolution: {integrity: sha512-BE7FC8JUgFBmvZQFehIzhGz1jEwQAx7jr2KNPERdgJqFIko0/WyvJuLxnb0pXNCwrmwqIX9bNxquE6PCevuiOw==}
@@ -5103,6 +5187,8 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
+
+  '@fullstackfamily/manseryeok@1.3.0': {}
 
   '@google-cloud/cloud-sql-connector@1.13.1(supports-color@7.2.0)':
     dependencies:

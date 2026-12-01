@@ -8,6 +8,7 @@ RULES_DIR = WRITING_DIR / "rules"
 SLOTS_DIR = WRITING_DIR / "slots"
 CONTENT_DIR = WRITING_DIR / "content"
 GENERATED_DIR = WRITING_DIR / "generated"
+SOCIAL_DIR = WRITING_DIR / "social"
 # 원어민 검수 시트와 감수자 안내 원문(#1283)
 REVIEW_DIR = WRITING_DIR / "review"
 # docs/identity/writing/ -> 저장소 루트

@@ -3,8 +3,8 @@ import { createRequire } from "node:module";
 import { describe, expect, test } from "vitest";
 import { LANGS, type Lang } from "../src/config/lang.ts";
 import { landingFonts, landingTexts } from "../src/fonts/landing.ts";
-import { ensureFonts } from "../src/fonts/source.ts";
-import { WEB_FACES, fontFaceCss, glyphText, type WebFont } from "../src/fonts/web.ts";
+import { ensureFonts, glyphText } from "@myungli/site-kit";
+import { WEB_FACES } from "../src/fonts/web.ts";
 
 // fontverter 2.1.0의 타입 파일은 module 형식이 아니라, 쓰는 함수만 타입을 정해 불러옵니다.
 const fontverter = createRequire(import.meta.url)("fontverter") as { convert(font: Buffer, toFormat: "sfnt"): Promise<Buffer> };
@@ -13,21 +13,6 @@ async function unicodes(font: Uint8Array): Promise<Set<number>> {
   const sfnt = await fontverter.convert(Buffer.from(font), "sfnt");
   return new Set(new hb.Face(new hb.Blob(sfnt)).collectUnicodes());
 }
-
-describe("glyphText", () => {
-  test("겹치지 않게 코드 포인트 순서로 모음", () => {
-    expect(glyphText(["ba", "ab", "가"])).toBe("ab가");
-  });
-});
-
-describe("fontFaceCss", () => {
-  test("글꼴마다 @font-face 하나, swap, woff2 경로", () => {
-    const font: WebFont = { family: "Gowun Dodum", weight: 400, fileName: "ko-gowun-dodum-400-abc.woff2", data: new Uint8Array() };
-    expect(fontFaceCss([font])).toBe(
-      '@font-face{font-family:"Gowun Dodum";font-style:normal;font-weight:400;font-display:swap;src:url("/fonts/ko-gowun-dodum-400-abc.woff2") format("woff2")}',
-    );
-  });
-});
 
 describe.each(LANGS)("랜딩 글꼴 %s", (lang: Lang) => {
   test("굵기마다 파일 하나, 이름에 언어와 내용 해시", async () => {

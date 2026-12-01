@@ -26,7 +26,7 @@
 | 디자인 토큰 (`tokens/`) | **제공** (V1 freeze, 그 뒤는 추가만) | app |
 | 컴포넌트 명세 (`components/`) | **제공** | app |
 | 스토어 이미지 명세 (`store/store.json`) | **제공** | app, writing |
-| 웹 랜딩 명세 (`web/README.md`, 화면 사진 `web/landing/shots/`) | **제공** | web |
+| 웹 화면 명세: 랜딩(`web/README.md`, 화면 사진 `web/landing/shots/`), 셀프 테스트(`web/self-test/<테스트>/`, 그림과 화면) | **제공** | web |
 | 글자 수 상한 | **주고받음** (요청함) | writing |
 
 계약 버전과 상태는 [`docs/contracts/README.md`](../../contracts/README.md)를 봅니다. 이 파일에는 버전을 적지 않습니다.
@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **숫자와 app 값이 든 줄의 상한 #1362** (브랜치 `design/limits-1362`, 결정 V138, 컴포넌트 9.1.0): 사주 줄, 구매 기간, 문의 번호를 실측 상한으로. 병합 대기.
+* **WB2-1 신년 취미 명세를 사용자 검토에 맞춤 #1453** (브랜치 `design/wb2-hobby-review-1453`, 결정 V141): 문항 진행 칸 이동과 맨 앞 생년월일 동그라미, 결과지 저장 버튼과 공유 버튼, 상태를 기본 위에 얹기, 밝은 종이 고정. 병합 대기.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
@@ -43,6 +43,7 @@
 * 글자 수 상한: [`lengths.md`](lengths.md), 도구 `tools/lengths.py`. 표는 도구 출력과 같아야 합니다.
 * 시안 도구: `tools/token_css.py`(토큰을 CSS 변수로, `artifacts/ds1/tokens.css`), `tools/rules_audit.py`(간격 전수 점검), `tools/phosphor_names.txt`(Phosphor 이름 목록). 시안 기록은 [`artifacts/index.json`](artifacts/index.json).
 * 웹 랜딩: [`web/README.md`](web/README.md)(간격, 크기, 토큰 이름, 폭별 배치). 화면 사진은 app 스토어 이미지에서 `uv run --with pillow==11.0.0 python docs/identity/design/tools/landing_shots.py <스토어 이미지 폴더>`로 다시 만듭니다.
+* 셀프 테스트(WB2): 테스트마다 `web/self-test/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 그림은 Stitch(skill `stitch-assets`)로 같은 프로젝트에서 같은 지시로 그리고, 720×1290 webp로 줄입니다.
 * 스토어 이미지: [`store/`](store/README.md)(장면, 틀, 글 자리 상한, Play 그래픽 이미지). 검사는 `python3 docs/identity/design/tools/store.py`(`--font-dir`면 상한 실측 대조).
 * 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
 * 한자 대체 글꼴: writing이 Pretendard JP에 없는 한자를 새로 쓰면 `tools/hanja_supplement.py`로 `Myungli Hanja Supplement`를 다시 만듭니다(V121).
@@ -57,7 +58,7 @@
 * 워드마크를 바꾸면 `uv run --with fonttools==4.54.1 python docs/identity/design/tools/wordmark.py --font .suberpowers/fonts/GowunDodum-Regular.ttf --out-dir docs/identity/design/logo` 뒤 위 `app_icon.py`로 가로 조합 PNG를 다시 만듭니다.
 
 ## 다음 할 일
-1. **#1362 병합 뒤:** "현재 상태"에서 지웁니다. writing은 슬롯 상한과 `key_max_length`를, app은 사주 줄 날짜를 짧은 서식으로 맞춥니다(#1362에 알림).
+1. **#1417 뒤:** writing 원고(#1416)가 나오면 시안에 얹어 결과지 한 줄 길이(폴라로이드 두 줄, 줄당 16자)를 봅니다.
 
 그 밖에는 대기합니다. 아래 일이 생기면 엽니다.
 2. **app 대응 지원:** app이 명세로 만들 수 없는 곳이나 저사양 Android 성능 결과를 `to:design` Issue로 보내면 컴포넌트 계약 버전 규칙대로 고칩니다.

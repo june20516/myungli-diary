@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신년 취미, 친구와 나 칸 확인</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<style>
+/* 확인할 것만 둡니다(#1431 친구와 나 칸). 정한 화면, 그림 49장, 공유 그림 비교판은 git 이력 */
+@font-face { font-family: Pretendard; font-weight: 400; src: url(fonts/pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+:root{color-scheme:light dark;--bg:light-dark(#f7f7f6,#1b1b1a);--ink:light-dark(#2b2b2a,#eeeeed);--sub:light-dark(#5b5b57,#ababa7);--sheet:light-dark(#ffffff,#2b2b2a);--line:light-dark(#dededc,#424340)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+main{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px) 56px}
+h1{font-family:"Gowun Dodum",serif;font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+main>p{margin:0;color:var(--sub);max-width:66ch}
+.phones{display:flex;flex-wrap:wrap;gap:24px;margin:28px 0}
+.phone{display:grid;gap:8px;width:392px}
+.phone iframe{width:392px;height:846px;border:1px solid var(--line);border-radius:28px;background:var(--sheet);display:block}
+ul{margin:0;padding-left:1.2em;color:var(--sub);max-width:70ch}li{margin:6px 0}
+.scales{margin:8px 0 28px}.scales h2{font-family:"Gowun Dodum",serif;font-weight:400;font-size:24px;margin:0 0 12px}
+.scales .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:808px;gap:12px}
+.m{background:#fff;color:#2b2b2a;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;justify-items:center;gap:4px}
+.m .r{display:flex;align-items:center;gap:8px}
+.m small{font-size:14px;color:#5b5b57}.m b{font-family:"Gowun Dodum",serif;font-weight:400;font-size:38px;line-height:1;color:#47634c}.m b span{font-size:20px;margin-left:2px}
+.m em{align-self:center;font-style:normal;font-family:"Gowun Dodum",serif;font-size:15px;padding:1px 7px;background:#fef5ea;border:1px solid #eddbc4;border-radius:6px;transform:rotate(-3deg);box-shadow:0 2px 6px rgb(43 43 42/.08)}
+.m i{font-style:normal;font-size:13px;color:#5b5b57}
+@media(max-width:440px){.phone,.phone iframe{width:330px}.phone iframe{height:712px}}
+</style>
+</head>
+<body>
+<main>
+<h1>친구와 나 칸, 이 두 화면만 보시면 됩니다</h1>
+<p>친구가 보낸 링크로 와서 테스트를 마친 사람의 결과지입니다. 화면이 친구와 나 칸부터 열리고, 위아래로 스크롤하면 결과지 전체가 보입니다. 문장은 자리 문구이고 writing이 씁니다.</p>
+<div class="phones">
+  <div class="phone"><iframe src="a-diary.html?focus=friend#result-friend" title="궁합 81% 예시"></iframe><b>코딩(나)과 베이킹(친구), 81%</b></div>
+  <div class="phone"><iframe src="a-diary.html?focus=friend#result-friend-low" title="궁합 9% 예시"></iframe><b>뜨개질(나)과 스키(친구), 9%</b></div>
+</div>
+<section class="scales" aria-label="척도 문구 네 구간">
+  <h2>퍼센트 구간마다 붙는 척도 문구</h2>
+  <div class="row">
+    <div class="m"><small>우리 궁합</small><div class="r"><b>92<span>%</span></b><em>찰떡 궁합! 💞</em></div><i>75~99</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>63<span>%</span></b><em>잘 맞는 사이 😊</em></div><i>50~74</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>39<span>%</span></b><em>이 정도면 그럭저럭 🙃</em></div><i>25~49</i></div>
+    <div class="m"><small>우리 궁합</small><div class="r"><b>9<span>%</span></b><em>꽤 다른 우리.. 🌗</em></div><i>1~24</i></div>
+  </div>
+</section>
+<ul>
+<li>궁합 숫자가 결과지에서 가장 큰 숫자입니다(64px). 9%처럼 낮아도 색과 크기는 같고, 오른쪽 척도 스티커가 정도를 알려 줍니다. "우리 궁합"은 숫자 위로 올려 스티커 자리를 넓혔습니다.</li>
+<li>척도 스티커는 16px이고, 한 줄에 안 들어가면 1px씩 줄여 최소 13px입니다. 지금 네 문구는 360폭에서 모두 16px로 들어갑니다(가장 긴 "이 정도면 그럭저럭"이 288px 가운데 270px).</li>
+<li>퍼센트는 1,225쌍 가운데 순위라 네 구간에 쌍이 약 4분의 1씩 들어갑니다. 척도 문구와 이모지는 사용자가 준 문구이고, writing이 다듬을 수 있습니다.</li>
+<li>같이 해 볼 일 한 줄은 가운데 두 줄까지이고, 36자 안이면 들어갑니다.</li>
+</ul>
+</main>
+</body>
+</html>

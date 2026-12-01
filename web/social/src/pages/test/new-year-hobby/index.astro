@@ -1,0 +1,224 @@
+---
+// 신년 취미 테스트: 시작, 먼저 나에 대해, 문항 13개, 결과 대기(design 명세 "화면"). 한 문서 안에서 화면을 바꾸고,
+// 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
+import Base from "../../../layouts/Base.astro";
+import BirthFields from "../../../components/BirthFields.astro";
+import { TEST_PATH } from "../../../config/routes.ts";
+import { CLIENT_DATA_ID } from "../../../tests/new-year-hobby/client-data.ts";
+import { resultImage } from "../../../tests/new-year-hobby/images.ts";
+import { loadNewYearHobby } from "../../../tests/new-year-hobby/load.ts";
+import { fill } from "../../../text/fill.ts";
+import { clientData, scriptJson } from "../../../tests/new-year-hobby/page-data.ts";
+
+const content = loadNewYearHobby();
+const { ui } = content;
+/** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
+const START_PHOTOS = ["hiking", "knitting", "wine"];
+const data = clientData(null);
+---
+
+<Base title={ui.title} description={ui.startDesc} path={TEST_PATH}>
+  <div data-hobby-test>
+    <main class="page" data-view="start">
+      <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
+      <div class="stack" aria-hidden="true">
+        {START_PHOTOS.map((id) => <img src={resultImage(id).src} alt="" width="720" height="1290" />)}
+        <span class="tape"></span><span class="tape r"></span>
+      </div>
+      <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
+      <p class="line">{ui.startDesc}</p>
+      <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
+    </main>
+
+    <main class="page" data-view="about" hidden>
+      <div class="head nav"><button class="back" type="button" data-go="start">{ui.back}</button><span>{ui.headerTag}</span></div>
+      <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
+      <p class="line">{ui.birthIntro}</p>
+      <div class="sec"><BirthFields prefix="about" ui={ui} /></div>
+      <div class="acts">
+        <button class="btn primary" type="button" data-about-next>{ui.aboutNext}</button>
+        <button class="btn quiet" type="button" data-about-skip>{ui.aboutSkip}</button>
+      </div>
+    </main>
+
+    <main class="page" data-view="q" hidden>
+      <!-- 진행 칸: 답한 문항은 채우고 지금 문항은 크게. 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다(사용자 2026-12-01, "이전" 대신).
+           맨 앞 동그라미는 "먼저, 나에 대해"로 돌아가는 길(design V141 ②), 생년월일을 넣었으면 채웁니다. -->
+      <div class="head nav">
+        <div class="qprog">
+          <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>
+          {
+            content.questions.map((_, index) => (
+              <button type="button" data-q-jump={index} aria-label={fill(ui.progress, { n: index + 1 })} disabled>
+                <i></i>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="sr" aria-live="polite" data-q-progress></p>
+      {
+        content.questions.map((question, index) => (
+          <section data-question={index} hidden>
+            <h1 class="q" tabindex="-1" id={`question-${index}`}>{question.text}</h1>
+            <div class="qopts" role="radiogroup" aria-labelledby={`question-${index}`}>
+              {question.options.map((option, optionIndex) => (
+                <button class="qopt" type="button" role="radio" aria-checked="false" data-option={optionIndex}>
+                  <i></i>
+                  <span><mark>{option}</mark></span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </main>
+
+    <main class="page" data-view="wait" hidden>
+      <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
+      <div class="waitbox">
+        <figure class="photo drop" style="width: 62%"><span class="tape"></span><span class="tape r"></span><img alt="" data-wait-image /></figure>
+        <p class="line" role="status" tabindex="-1" data-focus>{ui.waitText}</p>
+      </div>
+    </main>
+  </div>
+  <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
+</Base>
+
+<style>
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  .qprog {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: -4px;
+  }
+  .qprog button {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 32px;
+    cursor: pointer;
+  }
+  .qprog .about-dot i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .qprog button:disabled {
+    cursor: default;
+  }
+  .qprog button:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+    border-radius: 4px;
+  }
+  .qprog i {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--color-text-primary);
+    border-radius: 3px;
+    transition: transform 0.2s ease;
+  }
+  .qprog button:disabled i {
+    opacity: 0.35;
+  }
+  .qprog .done i {
+    background: var(--color-action-primary);
+    border-color: var(--color-action-primary);
+  }
+  /* 지금 문항: 크게, 아래 점 */
+  .qprog [aria-current="step"] i {
+    transform: scale(1.4);
+    border-width: 2px;
+    border-color: var(--color-action-primary);
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--color-coral-500);
+  }
+  .qopts {
+    margin-top: var(--rule);
+    display: grid;
+    row-gap: var(--space-8);
+  }
+  .qopt {
+    all: unset;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+    min-height: calc(var(--rule) * 1.5);
+    padding: var(--space-4) 0;
+    font-family: var(--font-family-sentence);
+    font-size: 18px;
+    border-radius: 6px;
+  }
+  .qopt i {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--color-text-primary);
+    border-radius: 50%;
+  }
+  .qopt[aria-checked="true"] i {
+    background: var(--color-action-primary);
+    border-color: var(--color-action-primary);
+    box-shadow: inset 0 0 0 3px var(--paper);
+  }
+  /* 형광펜은 글자에만, 줄마다 따로 긋습니다. */
+  .qopt mark {
+    color: inherit;
+    background: linear-gradient(to top, rgb(246 213 209 / 0.9) 0 10px, transparent 10px) no-repeat 0 100% / 0 100%;
+    padding: 0 4px;
+    margin-left: -4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 0.3s ease;
+  }
+  .qopt[aria-checked="true"] mark {
+    background-size: 100% 100%;
+  }
+  .qopt:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+  }
+  .waitbox {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    padding-top: var(--space-48);
+    text-align: center;
+  }
+  .drop {
+    animation: drop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-60px) rotate(-12deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
+  }
+  .drop .tape {
+    animation: tape 0.3s 0.85s both;
+  }
+  @keyframes tape {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { bindQuiz } from "../../../scripts/quiz.ts";
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-hobby-test]");
+    if (root) bindQuiz(root);
+  });
+</script>

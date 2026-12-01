@@ -3,6 +3,6 @@
   "compilerOptions": {
     "paths": { "@design/*": ["../../docs/identity/design/*"] }
   },
-  "include": [".astro/types.d.ts", "src", "test", "scripts"],
+  "include": [".astro/types.d.ts", "src", "test", "scripts", "../packages/site-kit/src/types"],
   "exclude": ["dist"]
 }

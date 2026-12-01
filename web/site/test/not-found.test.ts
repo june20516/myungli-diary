@@ -15,8 +15,8 @@ describe("언어별 404", () => {
   });
 
   test("firebase.json i18n 루트가 같은 폴더", () => {
-    const config = JSON.parse(readFileSync(FIREBASE_JSON, "utf8")) as { hosting: { i18n?: { root?: string } } };
-    expect(config.hosting.i18n?.root).toBe(`/${I18N_ROOT}`);
+    const config = JSON.parse(readFileSync(FIREBASE_JSON, "utf8")) as { hosting: { target: string; i18n?: { root?: string } }[] };
+    expect(config.hosting.find((site) => site.target === "landing")?.i18n?.root).toBe(`/${I18N_ROOT}`);
   });
 
   test("빌드된 404/index.html을 404.html로 옮김", () => {

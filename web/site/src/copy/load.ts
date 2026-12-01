@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Lang } from "../config/lang.ts";
 import { SITE_IA_PATH, STORE_LISTING_PATH, WRITING_WEB_DIR } from "../config/paths.ts";
-import { findD93 } from "../text/d93.ts";
+import { findD93 } from "@myungli/site-kit";
 
 /** 이 사이트가 내는 IA 화면. 원고 한 파일에 두 화면의 슬롯이 함께 들어 있습니다. */
 export const SITE_SCREEN_IDS = ["web-landing", "web-not-found"] as const;
