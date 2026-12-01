@@ -104,6 +104,21 @@ test.describe("문항 진행 칸", () => {
     await box(3).click();
     await expect(page.locator("[data-question='3']")).toBeVisible();
   });
+
+  test("맨 앞 동그라미로 생년월일을 고치고 돌아오면 답은 그대로, 안 한 첫 문항으로", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, [0, 1]);
+    const dot = page.locator("[data-q-about]");
+    await expect(dot).not.toHaveClass(/done/);
+    await dot.click();
+    await expect(page.locator("[data-view='about']")).toBeVisible();
+    await page.locator("#about-date").fill(BIRTH_TEXT);
+    await page.locator("[data-about-next]").click();
+    await expect(page.locator("[data-question='2']")).toBeVisible();
+    await expect(page.locator("[data-q-jump='1']")).toHaveClass(/done/);
+    await expect(dot).toHaveClass(/done/);
+  });
 });
 
 test.describe("생년월일 넣음", () => {

@@ -170,7 +170,7 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
-  const sendLink = (text: string): void => {
+  const shareResult = (text: string): void => {
     shareLink(pageUrl, text)
       .then((outcome) => {
         if (outcome === "copied") setStatus(root, "share", uiText(data, "linkCopiedNotice"));
@@ -178,7 +178,7 @@ export function bindResult(root: HTMLElement): void {
       // 공유 시트도 클립보드도 안 되면 주소창 주소를 복사하라고 알립니다(주소창에도 공유 표시가 붙어 있음).
       .catch(() => setStatus(root, "share", uiText(data, "linkFailed")));
   };
-  required(root, "[data-share]").addEventListener("click", () => sendLink(fill(uiText(data, "shareText"), { hobby: page.name })));
+  required(root, "[data-share]").addEventListener("click", () => shareResult(fill(uiText(data, "shareText"), { hobby: page.name })));
   const saveButton = required<HTMLButtonElement>(root, "[data-save-image]");
   saveButton.addEventListener("click", () => {
     saveButton.disabled = true;
