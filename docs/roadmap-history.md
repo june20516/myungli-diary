@@ -33,6 +33,10 @@ roadmap.md 마일스톤 표에서 옮긴 끝난 단계의 행 원문입니다.
 | O1 | **관측:** 앱 크래시(Crashlytics 보고 확인, 심볼 업로드), server와 인프라 알림(5xx, 지연, 인스턴스 상한, DB, Job 실패), 외부 uptime check, 예산 알림. 준비 메모 [`docs/specs/2026-10-30-capacity-observability-design.md`](specs/2026-10-30-capacity-observability-design.md) | 지휘 + server + app | staging 기동(P9) | T1 | **완료** |
 | Q1 | **T1 전 보안 점검:** 인프라, 배포 경로, server, 엔진, app, 로컬 값 전반. 발견 상세는 비공개 저장소에만(D74). 관문: Critical과 High 0. 준비 메모 [`docs/specs/2026-10-30-security-review-design.md`](specs/2026-10-30-security-review-design.md) | 지휘 + 각 단위 + 독립 점검 | 검수 피드백 회차, H1, staging 기동(P9) | T1 | **완료** (2026-11-17. 독립 점검 3갈래와 단위 자기 점검 3: Critical 0, High 0. High 1(INFRA-1)은 D136으로 처리. 고지 불일치는 D137. Medium 이하는 I4 전 #1253~#1255, 상세는 비공개 기록) |
 
+## 진행 순서에서 옮긴 끝난 줄(2026-12-01)
+
+* **WB2 신년 취미 공개(2026-12-01):** 사용자 검토 반영(writing #1452 → #1457, design #1453 → #1458, web #1460, #1462), social 호스팅 E27(#1442: staging과 prod Terraform, Cloudflare CNAME, `WEB_SOCIAL_DEPLOY_ENABLED`), staging 화면 확인, 승격 #1463과 prod 배포. engine prod 배포는 이름만 바꾼 core #1420이라 취소했습니다.
+
 ## 진행 순서에서 옮긴 끝난 줄(2026-11-25)
 
 * **실기기:** 빌드 9에서 광고 제거권 sandbox 구매를 확인했습니다(2026-11-17). 그 피드백은 모두 빌드 10에 들어갔습니다: 구매 내역 상품 이름(server #1269, S166, prod 배포 끝), 사용 중 강조와 자동 결제 없음 확인 줄(design V135, writing W82, app #1275), TestFlight 설치본의 업데이트 안내(#1258). 결제 창 지연은 Apple 샌드박스 서버 응답 탓이라 고칠 것 없음(#1265). 같은 Apple ID 재구매 때 iOS "이전에 구독한 항목" 창은 알려진 이슈로 둡니다(사용자 결정).
