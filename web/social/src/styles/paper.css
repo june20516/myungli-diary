@@ -304,6 +304,13 @@ a {
 .fillrow input[aria-invalid="true"] {
   border-bottom-color: var(--color-coral-600);
 }
+/* 날짜 칸 바로 아래 오류 줄. 비어 있으면 높이가 없고, 글이 들어오면 화면 읽기 도구가 읽습니다(role="alert"). */
+.birth-error {
+  margin: var(--space-4) 0 0;
+  font-size: var(--type-caption-md-font-size);
+  line-height: 1.6;
+  color: var(--color-coral-600);
+}
 .fillrow input:disabled {
   opacity: 0.5;
 }

@@ -34,8 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번).
 
-* **WB2-1 신년 취미 #1418(브랜치 `web/wb2-hobby-1418`, PR A #1439 위):** social 사이트, 판정, 결과지, 저장, 배포 자리, e2e까지 구현. 남은 것: writing #1438(`ui.leapMonth`, 생년월일 오류 문구 셋)이 오면 윤달 체크와 칸 아래 오류 줄을 넣음.
-* **공용 사주 모듈 #1414(PR #1439):** `packages/saju`와 엔진 정답 대조. 병합은 사용자.
+* **WB2-1 신년 취미 마무리(브랜치 `web/wb2-hobby-r53-1448`):** R53 문항 대응과 보정값(#1445, drift #1448), 윤달 체크와 오류 줄, 링크 실패 알림, 결과지 상태를 기본 위에 얹는 구조와 공유 표시 `?from=share`(#1418). 병합하면 이 줄을 지웁니다.
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 
 ## 기준 문서와 도구

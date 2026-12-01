@@ -1,8 +1,7 @@
 ---
-// 결과지(메모 3절, design 명세 "결과지" 1~8칸). 정적 HTML은 공유로 열어 본 상태이고(JS 없이도 결과가 보임),
-// 브라우저 스크립트가 페이지 메모리와 이 탭 기록으로 내 결과, 생년월일 건너뜀, 친구와 나, 사주 칸을 채웁니다.
+// 결과지(메모 3절, design 명세 "결과지" 1~8칸). 정적 HTML은 기본 상태이고(JS 없이도 결과와 "나도 해 보기"가 보임),
+// 브라우저 스크립트가 근거가 있을 때만 친구가 보냄(공유 표시), 내 결과(페이지 메모리와 이 탭 기록), 친구와 나, 사주 칸을 얹습니다.
 import type { GetStaticPaths } from "astro";
-import { FRIEND_PARAM } from "@myungli/self-test";
 import Base from "../../../../../layouts/Base.astro";
 import BirthFields from "../../../../../components/BirthFields.astro";
 import { TEST_PATH, ogPath, resultPath } from "../../../../../config/routes.ts";
@@ -37,7 +36,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
   <main class="page" data-result-page data-result-id={result.id} data-test-path={TEST_PATH} data-app-link={socialConfig.appLink}>
     <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
-    <p class="band" data-when="visitor">{ui.sharedBand}</p>
+    <p class="band" data-when="shared" hidden>{ui.sharedBand}</p>
 
     <figure class="bigpol">
       <span class="tape"></span>
@@ -119,10 +118,10 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       <button class="btn outline" type="button" data-rejudge>{ui.noBirthButton}</button>
     </section>
 
-    <section class="sec" data-when="visitor">
+    <section class="sec" data-when="start">
       <p class="line">{ui.sharedVisitor}</p>
       <p class="small">{ui.birthPrivacy}</p>
-      <div class="acts"><a class="btn primary" href={`${TEST_PATH}?${FRIEND_PARAM}=${result.id}`} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <div class="acts"><a class="btn primary" href={TEST_PATH} data-visitor-start>{ui.sharedVisitorButton}</a></div>
     </section>
 
     <div class="acts" data-when="mine" hidden><a class="btn quiet" href={TEST_PATH}>{ui.retry}</a></div>

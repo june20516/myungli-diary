@@ -1,8 +1,8 @@
-// 결과지 상태별 칸(메모 3절, 3-1절, 4절): 내 결과, 생년월일 건너뜀과 새로 고침(사주 칸이 입력 권유), 친구와 나, 공유로 열어 봄.
+// 결과지 상태별 칸(메모 3절, 3-1절, 4절): 기본 위에 친구가 보냄, 또는 내 결과(생년월일 건너뜀과 새로 고침이면 사주 칸이 입력 권유)와 친구와 나를 얹습니다.
 import { navigate } from "astro:transitions/client";
 import { ELEMENTS, STEM_PINYIN, weakestElement, type Chart, type Element } from "@myungli/saju";
-import { FRIEND_PARAM, bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/self-test";
-import { resultPath } from "../config/routes.ts";
+import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/self-test";
+import { SHARE_PARAM, hasShareMark, resultPath, sharedResultPath, startPath } from "../config/routes.ts";
 import type { HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fill } from "../text/fill.ts";
@@ -129,9 +129,10 @@ export function bindResult(root: HTMLElement): void {
   const page = resultById(data, pageId);
   const validAnswers = (answers: readonly number[]): boolean =>
     answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
-  const state = resolveResultState(getSession(), readTabRecord(validAnswers), pageId);
-  if (state.kind === "visitor") {
-    show(root, { visitor: true });
+  const state = resolveResultState(getSession(), readTabRecord(validAnswers), pageId, hasShareMark(location.search));
+  if (state.kind !== "mine") {
+    show(root, { start: true, shared: state.kind === "shared" });
+    if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);
     return;
   }
   const friendId = parseFriend(location.search, new Set(data.results.map((result) => result.id)));
@@ -160,18 +161,21 @@ export function bindResult(root: HTMLElement): void {
       root.querySelector<HTMLElement>("[data-when='birth'] h2")?.focus();
       return;
     }
-    const query = friendId === null ? "" : `?${FRIEND_PARAM}=${encodeURIComponent(friendId)}`;
-    void navigate(`${resultPath(resultId)}${query}`);
+    // 앞 결과는 이제 내 결과가 아니므로, 뒤로 가기로 열면 기본이 되도록 이 주소의 공유 표시를 뗍니다.
+    const here = new URL(location.href);
+    here.searchParams.delete(SHARE_PARAM);
+    history.replaceState(history.state, "", here);
+    void navigate(sharedResultPath(resultId, friendId));
   });
 
-  const pageUrl = new URL(resultPath(pageId), location.origin).href;
+  const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
   const sendLink = (text?: string): void => {
     shareLink(pageUrl, text)
       .then((outcome) => {
         if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
       })
-      // 공유 시트도 클립보드도 안 되면 알림 없이 둡니다(writing 실패 문구 요청 #1438).
-      .catch(() => setStatus(root, ""));
+      // 공유 시트도 클립보드도 안 되면 주소창 주소를 복사하라고 알립니다(주소창에도 공유 표시가 붙어 있음).
+      .catch(() => setStatus(root, uiText(data, "linkFailed")));
   };
   required(root, "[data-send-link]").addEventListener("click", () => sendLink());
   required(root, "[data-share]").addEventListener("click", () => sendLink(fill(uiText(data, "shareText"), { hobby: page.name })));

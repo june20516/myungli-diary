@@ -1,6 +1,6 @@
 ---
-// 생년월일 칸(design "먼저, 나에 대해"): 밑줄 입력, 양력과 음력, 태어난 시각과 모름, 바로 아래 안내(aria-describedby).
-// 윤달 체크는 writing `ui.leapMonth`가 오면 넣습니다(#1438). 그 전까지 음력은 평달만 받습니다.
+// 생년월일 칸(design "먼저, 나에 대해"): 밑줄 입력, 양력과 음력(음력이면 윤달 체크), 태어난 시각과 모름,
+// 날짜 칸 바로 아래 오류 줄과 안내(aria-describedby). 오류 문구는 data 속성에 두고 스크립트가 고릅니다.
 import type { UiCopy } from "../tests/new-year-hobby/load.ts";
 
 interface Props {
@@ -23,13 +23,23 @@ const id = (name: string) => `${prefix}-${name}`;
       inputmode="numeric"
       autocomplete="off"
       placeholder={ui.birthPlaceholder}
-      aria-describedby={id("privacy")}
+      aria-describedby={`${id("error")} ${id("privacy")}`}
       data-birth="date"
     />
   </div>
+  <p
+    class="birth-error"
+    id={id("error")}
+    role="alert"
+    data-birth="error"
+    data-invalid-date={ui.birthErrorInvalid}
+    data-no-such-lunar-date={ui.birthErrorNoLunar}
+    data-out-of-range={ui.birthErrorRange}
+  ></p>
   <div class="choices">
     <label><input type="radio" name={id("calendar")} value="solar" checked data-birth="calendar" />{ui.solar}</label>
     <label><input type="radio" name={id("calendar")} value="lunar" data-birth="calendar" />{ui.lunar}</label>
+    <label data-birth="leap-label" hidden><input type="checkbox" id={id("leap")} data-birth="leap" />{ui.leapMonth}</label>
   </div>
   <div class="fillrow">
     <label for={id("time")}>{ui.timeLabel}</label>

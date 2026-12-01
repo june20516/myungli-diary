@@ -1,8 +1,8 @@
 // 테스트 화면 진행: 시작, 먼저 나에 대해, 문항(고르면 형광펜 0.3초 뒤 0.32초에 다음), 결과 대기(약 1초), 결과 주소로.
 import { navigate } from "astro:transitions/client";
 import { weakestElement, type Chart } from "@myungli/saju";
-import { judge, parseFriend, FRIEND_PARAM } from "@myungli/self-test";
-import { resultPath } from "../config/routes.ts";
+import { judge, parseFriend } from "@myungli/self-test";
+import { sharedResultPath } from "../config/routes.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fill } from "../text/fill.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
@@ -64,8 +64,8 @@ export function bindQuiz(root: HTMLElement): void {
     const image = root.querySelector<HTMLImageElement>("[data-wait-image]");
     if (image) image.src = resultById(data, resultId).image;
     show("wait");
-    const query = friend ? `?${FRIEND_PARAM}=${encodeURIComponent(friend)}` : "";
-    pending = window.setTimeout(() => void navigate(`${resultPath(resultId)}${query}`), WAIT_MS);
+    // 주소창을 복사해 보내도 받은 쪽이 친구가 보낸 결과로 보도록 공유 표시를 붙입니다(메모 3절).
+    pending = window.setTimeout(() => void navigate(sharedResultPath(resultId, friend)), WAIT_MS);
   };
 
   root.addEventListener("click", (event) => {
