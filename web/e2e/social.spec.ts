@@ -84,6 +84,28 @@ test.describe("생년월일 건너뜀", () => {
   });
 });
 
+test.describe("문항 진행 칸", () => {
+  test("답한 칸은 채우고 지금 칸 표시, 답한 문항과 다음 칸까지 앞뒤로 옮겨 감", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, [0, 1, 2]);
+    const box = (index: number) => page.locator(`[data-q-jump="${index}"]`);
+    await expect(page.locator("[data-question='3']")).toBeVisible();
+    await expect(box(3)).toHaveAttribute("aria-current", "step");
+    await expect(box(2)).toHaveClass(/done/);
+    await expect(box(3)).not.toHaveClass(/done/);
+    await expect(box(4)).toBeDisabled();
+
+    await box(1).click();
+    await expect(page.locator("[data-question='1']")).toBeVisible();
+    await expect(page.locator("[data-question='1'] [data-option='1']")).toHaveAttribute("aria-checked", "true");
+    await expect(box(1)).toHaveAttribute("aria-current", "step");
+
+    await box(3).click();
+    await expect(page.locator("[data-question='3']")).toBeVisible();
+  });
+});
+
 test.describe("생년월일 넣음", () => {
   test("오행 도장이 공용 모듈 값의 소수 한 자리이고, 생년월일이 어디에도 나가거나 남지 않음", async ({ page, context }) => {
     const requests: Request[] = [];
@@ -276,7 +298,7 @@ test.describe("공유 그림", () => {
     await expect(page.locator("[data-save-status]")).not.toBeEmpty();
   });
 
-  test("링크 보내기가 공유 시트도 클립보드도 안 되면 실패 알림", async ({ page }) => {
+  test("같이 하자고 보내기가 공유 시트도 클립보드도 안 되면 실패 알림", async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
       Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) }, configurable: true });
@@ -284,20 +306,22 @@ test.describe("공유 그림", () => {
     await startTest(page);
     await page.locator("[data-about-skip]").click();
     await answerAll(page, FIRST_ANSWERS);
-    await page.locator("[data-send-link]").click();
-    await expect(page.locator("[data-save-status]")).toHaveText(UI.linkFailed);
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkFailed);
   });
 
-  test("링크 보내기가 복사하는 주소에 공유 표시가 붙음", async ({ page, context }) => {
+  test("같이 하자고 보내기가 복사하는 글에 공유 표시 주소가 붙음", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
     await startTest(page);
     await page.locator("[data-about-skip]").click();
     await answerAll(page, FIRST_ANSWERS);
-    await page.locator("[data-send-link]").click();
-    await expect(page.locator("[data-save-status]")).toHaveText(UI.linkCopiedNotice);
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkCopiedNotice);
     const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe(`${SOCIAL_URL}${sharedResultPath(judge(MODEL, FIRST_ANSWERS, null).resultId)}`);
+    const resultId = judge(MODEL, FIRST_ANSWERS, null).resultId;
+    const hobby = loadNewYearHobby().results.find((result) => result.id === resultId)?.name ?? "";
+    expect(copied).toBe(`${UI.shareText.replace("{hobby}", hobby)} ${SOCIAL_URL}${sharedResultPath(resultId)}`);
   });
 });
 

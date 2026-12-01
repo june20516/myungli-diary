@@ -170,7 +170,8 @@ export function renderCss(files: TokenFiles, version: string): string {
   return [
     `/* 생성물입니다. 손으로 고치지 않습니다. 원본 docs/identity/design/tokens/ (계약 ${version}), 생성기 web/packages/tokens/scripts/generate.ts */`,
     block(":root", base, ""),
-    `@media (prefers-color-scheme: dark) {\n${block(":root", dark, "  ")}\n}`,
+    // 밝은 화면만 쓰는 페이지(social 종이)는 <html data-color-scheme="light">로 다크 값을 받지 않습니다.
+    `@media (prefers-color-scheme: dark) {\n${block(':root:not([data-color-scheme="light"])', dark, "  ")}\n}`,
     block(":root:lang(ja)", ja, ""),
     "",
   ].join("\n");

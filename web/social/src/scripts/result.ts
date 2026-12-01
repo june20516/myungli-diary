@@ -82,8 +82,8 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, 
 function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, answers: readonly number[], chart: Chart): void {
   const lacking = weakestElement(chart.elements);
   const page = resultById(data, pageId);
-  root.style.setProperty("--saju-fg", `var(--color-ohaeng-${lacking}-fg)`);
-  root.style.setProperty("--saju-swatch", `var(--color-ohaeng-${lacking}-swatch)`);
+  root.style.setProperty("--saju-glyph", `var(--color-ohaeng-${lacking}-glyph)`);
+  root.style.setProperty("--saju-bg", `var(--color-ohaeng-${lacking}-bg)`);
   required(root, "[data-saju-why]").textContent = data.saju.why[lacking];
 
   const stamps = required(root, "[data-stamps]");
@@ -119,8 +119,9 @@ function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, an
   required(root, "[data-year-line]").textContent = data.saju.year[STEM_PINYIN[chart.dayStem]].text;
 }
 
-function setStatus(root: HTMLElement, text: string): void {
-  required(root, "[data-save-status]").textContent = text;
+/** 누른 버튼 가까이의 알림 줄(저장은 폴라로이드 아래, 보내기는 버튼 아래). */
+function setStatus(root: HTMLElement, line: "save" | "share", text: string): void {
+  required(root, `[data-${line}-status]`).textContent = text;
 }
 
 export function bindResult(root: HTMLElement): void {
@@ -169,15 +170,14 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
-  const sendLink = (text?: string): void => {
+  const sendLink = (text: string): void => {
     shareLink(pageUrl, text)
       .then((outcome) => {
-        if (outcome === "copied") setStatus(root, uiText(data, "linkCopiedNotice"));
+        if (outcome === "copied") setStatus(root, "share", uiText(data, "linkCopiedNotice"));
       })
       // 공유 시트도 클립보드도 안 되면 주소창 주소를 복사하라고 알립니다(주소창에도 공유 표시가 붙어 있음).
-      .catch(() => setStatus(root, uiText(data, "linkFailed")));
+      .catch(() => setStatus(root, "share", uiText(data, "linkFailed")));
   };
-  required(root, "[data-send-link]").addEventListener("click", () => sendLink());
   required(root, "[data-share]").addEventListener("click", () => sendLink(fill(uiText(data, "shareText"), { hobby: page.name })));
   const saveButton = required<HTMLButtonElement>(root, "[data-save-image]");
   saveButton.addEventListener("click", () => {
@@ -192,9 +192,9 @@ export function bindResult(root: HTMLElement): void {
     drawSaveImage(content, page.image, ICON_PATH)
       .then((blob) => shareImage(blob, `2027-${pageId}.png`))
       .then((outcome) => {
-        if (outcome !== "cancelled") setStatus(root, uiText(data, "savedNotice"));
+        if (outcome !== "cancelled") setStatus(root, "save", uiText(data, "savedNotice"));
       })
-      .catch(() => setStatus(root, uiText(data, "saveFailed")))
+      .catch(() => setStatus(root, "save", uiText(data, "saveFailed")))
       .finally(() => {
         saveButton.disabled = false;
       });

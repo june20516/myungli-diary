@@ -234,7 +234,7 @@
   --type-body-ui-line-height: 1.5;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-color-scheme="light"]) {
     --color-bg-base: var(--color-neutral-950);
     --color-bg-sheet: var(--color-neutral-900);
     --color-text-primary: var(--color-neutral-100);

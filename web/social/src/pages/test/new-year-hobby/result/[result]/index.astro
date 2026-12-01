@@ -35,7 +35,11 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
   <main class="page" data-result-page data-result-id={result.id} data-test-path={TEST_PATH} data-app-link={socialConfig.appLink}>
-    <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
+    <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
+    <div class="head">
+      <b>{ui.resultHeader}</b><span class="tag">{ui.headerTag}</span>
+      <button class="mini" type="button" data-when="mine" hidden data-save-image>{ui.saveImage}</button>
+    </div>
     <p class="band" data-when="shared" hidden>{ui.sharedBand}</p>
 
     <figure class="bigpol">
@@ -44,12 +48,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       <figcaption><small>{result.groupName}</small><b>{result.name}</b><span>{result.scene}</span></figcaption>
     </figure>
     <p class="sr">{ui.resultLabel}</p>
-
-    <div class="saverow" data-when="mine" hidden>
-      <button class="btn primary" type="button" data-save-image>{ui.saveImage}</button>
-      <button class="btn quiet" type="button" data-send-link>{ui.sendLink}</button>
-      <p class="small" role="status" data-save-status></p>
-    </div>
+    <p class="small status" role="status" data-save-status></p>
 
     <section class="sec" data-when="friend" hidden>
       <h2>{ui.pairTitle}</h2>
@@ -94,7 +93,10 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
           })
         }
       </div>
-      <div class="acts" style="margin-top: var(--space-16)" data-when="mine" hidden><button class="btn primary" type="button" data-share>{ui.shareButton}</button></div>
+      <div class="acts" style="margin-top: var(--space-16)" data-when="mine" hidden>
+        <button class="btn primary" type="button" data-share>{ui.shareButton}</button>
+        <p class="small status" role="status" data-share-status></p>
+      </div>
     </section>
 
     <section class="sec" data-when="birth" hidden>
@@ -108,7 +110,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       </div>
       <div class="year"><small>{ui.yearTitle}</small><p class="line" data-year-line></p></div>
       <p class="small">{ui.sajuNotice}</p>
-      <a class="btn quiet" href={socialConfig.appLink}>{ui.appButton}</a>
+      <a class="btn primary" href={socialConfig.appLink}>{ui.appButton}</a>
     </section>
 
     <section class="sec" data-when="nobirth" hidden>
@@ -187,16 +189,35 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
     line-height: 1.5;
     margin-top: var(--space-4);
   }
-  .saverow {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-8);
-    margin-top: var(--space-24);
+  .head:has([data-save-image]:not([hidden])) .tag {
+    display: none;
   }
-  .saverow .small {
-    grid-column: span 2;
+  .mini {
+    all: unset;
+    cursor: pointer;
+    align-self: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    box-shadow: inset 0 0 0 1.5px var(--color-action-primary);
+    color: var(--color-action-primary);
+    font-family: var(--font-family-ui);
+    font-size: var(--type-caption-md-font-size);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mini:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+    outline-offset: 2px;
+  }
+  .mini[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .status {
+    text-align: center;
+  }
+  .status:empty {
     margin: 0;
-    min-height: 1.6em;
   }
   .pols {
     display: grid;
@@ -289,9 +310,17 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
     text-align: center;
     text-wrap: balance;
   }
+  /* 사주 줄: 종이 위 오행 글자색(glyph)과, 그 기운 바탕을 채운 작은 도장 점. fg와 swatch는 도장 바탕 위 색이라 흰 종이에서 안 보일 수 있습니다. */
   .notes li.saju-li {
-    color: var(--saju-fg);
-    --dot: var(--saju-swatch);
+    color: var(--saju-glyph);
+  }
+  .notes li.saju-li::before {
+    left: -18px;
+    top: 12px;
+    width: 10px;
+    height: 10px;
+    background: var(--saju-bg);
+    box-shadow: inset 0 0 0 1.5px var(--saju-glyph);
   }
   .stamps {
     display: flex;
