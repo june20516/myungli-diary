@@ -34,7 +34,6 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번).
 
-* **drift #1459(브랜치 `web/wb2-hobby-drift-1459`):** `UI_KEYS`에서 `sendLink` 빼기, 진행 칸 맨 앞 동그라미(design V141 ②). 동그라미 `aria-label`은 writing 새 키가 오기 전까지 `aboutTitle`. 병합하면 이 줄을 지웁니다.
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 
 ## 기준 문서와 도구

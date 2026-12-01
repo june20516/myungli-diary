@@ -110,6 +110,7 @@ test.describe("문항 진행 칸", () => {
     await page.locator("[data-about-skip]").click();
     await answerAll(page, [0, 1]);
     const dot = page.locator("[data-q-about]");
+    await expect(dot).toHaveAttribute("aria-label", UI.progressBirthLabel);
     await expect(dot).not.toHaveClass(/done/);
     await dot.click();
     await expect(page.locator("[data-view='about']")).toBeVisible();

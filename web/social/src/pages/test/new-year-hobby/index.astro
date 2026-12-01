@@ -46,7 +46,7 @@ const data = clientData(null);
            맨 앞 동그라미는 "먼저, 나에 대해"로 돌아가는 길(design V141 ②), 생년월일을 넣었으면 채웁니다. -->
       <div class="head nav">
         <div class="qprog">
-          <button type="button" class="about-dot" data-q-about aria-label={ui.aboutTitle}><i></i></button>
+          <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>
           {
             content.questions.map((_, index) => (
               <button type="button" data-q-jump={index} aria-label={fill(ui.progress, { n: index + 1 })} disabled>
