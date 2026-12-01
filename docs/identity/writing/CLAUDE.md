@@ -82,7 +82,7 @@
 ## 현재 상태
 * 계약 버전과 상태는 [`docs/contracts/README.md`](../../contracts/README.md)를 봅니다. 이 파일에는 버전을 적지 않습니다.
 * 여기에는 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, `decisions.md`, git에 있습니다.
-* **진행 중:** WB2-1 신년 취미 친구와 나 칸(#1430)은 브랜치 `writing/wb2-friend-pairs-1430`, PR 검토 대기. 원고 `social/new-year-hobby.ko.yaml`의 `pairs` 1,225쌍과 `ui.pair*`(사용자 확정, 라운드 R52, W88).
+* **진행 중:** WB2-1 신년 취미 문항 13개 문장과 입력 오류 문구(라운드 R53, W89, #1438)는 브랜치 `writing/wb2-hobby-questions`, PR 검토 대기. 9, 11, 12번 대응 변경은 지휘(설계 메모 2절)와 web(대응표, 보정값)에 요청.
 
 ## 다음 할 일
 1. **열린 `drift` Issue가 있으면 먼저 맞춥니다**(`gh issue list --label drift --label to:writing`, `docs/workflow.md` §6.1).
