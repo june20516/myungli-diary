@@ -895,5 +895,19 @@
     ],
     "status": "chosen",
     "note": "비공개 검토 페이지에서 여섯 구간으로 검토, 방향(지양하는 모양과 따르는 결) 34개, 원고 social/new-year-hobby.ko.yaml pairs"
+  },
+  {
+    "id": "round-R53",
+    "title": "라운드 R53: WB2-1 신년 취미 문항 13개 문장 다시 쓰기 (W89)",
+    "kind": "copy-sample",
+    "file": "2026-12-01-round-R53.md",
+    "date": "2026-12-01",
+    "milestone": "WB2",
+    "screens": [],
+    "decisions": [
+      "W89"
+    ],
+    "status": "chosen",
+    "note": "비공개 검토 페이지 3회차, 9, 11, 12번 대응 바뀜(설계 메모 2절과 web 대응표 반영 요청), 원고 social/new-year-hobby.ko.yaml questions"
   }
 ]
