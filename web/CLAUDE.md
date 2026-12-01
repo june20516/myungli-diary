@@ -25,6 +25,7 @@
 | 디자인 토큰 (`docs/identity/design/tokens/`) | **사용** | design |
 | 웹 원고 생성물 (`docs/identity/writing/generated/web/<언어>.json`, #1329) | **사용** | writing |
 | 웹 화면 명세와 화면 사진 (`docs/identity/design/web/`, V137) | **사용** | design |
+| 만세력 대조 정답 (`core/manseryeok_cases.json`, 계산 기준 `core/docs/manseryeok-cases.md`, #1413) | **사용** | core |
 
 계약 버전과 상태는 [`docs/contracts/README.md`](../docs/contracts/README.md)를 봅니다. 이 파일에는 버전을 적지 않습니다.
 
@@ -37,6 +38,7 @@
 ## 기준 문서와 도구
 * 랜딩 화면 기준: design 명세 [`docs/identity/design/web/README.md`](../docs/identity/design/web/README.md)(V137). design 원본(로고, 화면 사진)은 복사하지 않고 별칭 `@design/`으로 그 자리에서 읽습니다.
 * 글꼴: 원본 주소와 sha256은 `site/src/fonts/source.ts`(design `tools/fonts.py`와 같은 주소), 언어별 글꼴 묶음은 `site/src/fonts/web.ts`. 원본은 `web/.cache/fonts/`에 받습니다.
+* 사주 계산: `packages/saju`(`@myungli/saju`). 라이브러리 `@fullstackfamily/manseryeok`는 `src/calendar.ts`에서만 부릅니다(12절 시각, 한국 음력). 서울 법정 시각과 경도 보정, 간지, 오행 분포는 모듈이 직접 셉니다. 엔진 정답 대조는 `test/conformance.test.ts`이고 어긋난 사례는 `test/known-differences.json`(지금 없음). 받는 출생일은 1912~2050년(#1414).
 * 파비콘: `site/src/icons/favicon.ts`. 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").
 * 스토어 배지: `site/src/assets/badges/`. Apple은 `toolbox.marketingtools.apple.com` 검은 배지 SVG 그대로, Google은 `play.google.com/intl/en_us/badges/` PNG의 바깥 투명 여백만 잘라 냄. 바꾸면 `site/src/assets/badges.ts` 크기 표도 고칩니다(테스트가 대조).
 * WB1 준비 메모: [`docs/specs/2026-11-25-web-landing-design.md`](../docs/specs/2026-11-25-web-landing-design.md)
