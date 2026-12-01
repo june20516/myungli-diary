@@ -96,7 +96,7 @@ const question = (...choices: ChoiceMapping[]): QuestionMapping => ({ choices })
 
 /** 문항 13개. 선택지 순서는 writing 생성물 `questions[].options` 순서와 같습니다. */
 export const QUESTIONS: readonly QuestionMapping[] = [
-  // 1 스트레스가 쌓이면
+  // 1 탈탈 털린 한 주의 금요일 밤
   question(
     choice({ leisure: 2 }, { outdoor: 1 }),
     choice({ sports: 2 }, {}, ["stamina"]),
@@ -106,14 +106,14 @@ export const QUESTIONS: readonly QuestionMapping[] = [
     choice({ food: 2 }, {}, ["mind"]),
     choice({ "self-growth": 2 }, { prep: 1 }),
   ),
-  // 2 화가 나면
+  // 2 내 아이디어를 남이 가로챘을 때
   question(
     choice({ "martial-arts": 1, sports: 1 }, {}, ["mind"]),
     choice({ leisure: 1, sports: 1 }, { outdoor: 1 }),
     choice({ social: 1, food: 1 }, { together: 1 }, ["people"]),
     choice({ "self-growth": 1, craft: 1 }, { together: 0 }),
   ),
-  // 3 밤길을 혼자 걸을 때
+  // 3 막차를 놓치고 걸어갈 때
   question(
     choice({ "martial-arts": 2 }, {}, ["growth"]),
     choice({ leisure: 1, craft: 1 }, { together: 0, outdoor: 1 }),
@@ -121,7 +121,7 @@ export const QUESTIONS: readonly QuestionMapping[] = [
     choice({ food: 1 }, {}, ["people"]),
     choice({ sports: 1, "self-growth": 1 }),
   ),
-  // 4 카페에서 고르는 메뉴
+  // 4 처음 가 본 카페에서 주문
   question(
     choice({ "self-growth": 1, sports: 1 }, { prep: 0 }),
     choice({ food: 2 }, { prep: 1 }),
@@ -138,7 +138,7 @@ export const QUESTIONS: readonly QuestionMapping[] = [
     choice({ craft: 2 }, {}, ["growth"]),
     choice({ "self-growth": 2 }, { prep: 1 }),
   ),
-  // 6 갑자기 생긴 돈
+  // 6 연말정산 환급금
   question(
     choice({ "self-growth": 1 }, { cost: 0 }),
     choice({ food: 1, social: 1 }, { cost: 0.5 }, ["experience"]),
@@ -146,13 +146,18 @@ export const QUESTIONS: readonly QuestionMapping[] = [
     choice({ leisure: 1 }, { cost: 1, outdoor: 1 }),
     choice({ "martial-arts": 1, "self-growth": 1 }, { cost: 0.5 }, ["growth"]),
   ),
-  // 7 혼밥 레벨
+  // 7 혼자 먹는 점심
   question(choice({}, { together: 0 }), choice({}, { together: 0.5 }), choice({}, { together: 1 })),
   // 8 단톡방 알림
   question(choice({ social: 1 }, { together: 1 }), choice({}, { together: 0.5 }), choice({}, { together: 0 })),
-  // 9 여행 숙소에 도착하면
-  question(choice({}, { outdoor: 0 }, ["mind"]), choice({}, { outdoor: 1 }, ["experience"])),
-  // 10 요즘 입에 붙은 말
+  // 9 여행지 숙소에 체크인하면 제일 먼저
+  question(
+    choice({}, { outdoor: 0 }, ["mind"]),
+    choice({}, { outdoor: 1 }, ["experience"]),
+    choice({}, { outdoor: 0, prep: 1 }),
+    choice({}, { prep: 1 }, ["experience"]),
+  ),
+  // 10 요즘 자주 하는 생각
   question(
     choice({}, {}, ["stamina"]),
     choice({}, {}, ["mind"]),
@@ -160,11 +165,11 @@ export const QUESTIONS: readonly QuestionMapping[] = [
     choice({}, {}, ["growth"]),
     choice({}, {}, ["people"]),
   ),
-  // 11 가구 조립 설명서
-  question(choice({}, { prep: 0 }), choice({}, { prep: 1 })),
-  // 12 새 게임의 튜토리얼
-  question(choice({}, { prep: 0 }), choice({}, { prep: 1 })),
-  // 13 남들은 잘 모르는데 나는 잘 아는 것
+  // 11 조립식 책장 택배를 뜯으면
+  question(choice({}, { prep: 0 }), choice({}, { prep: 0.5 }), choice({}, { prep: 1 })),
+  // 12 새해에 뭔가 새로 시작한다면(비용)
+  question(choice({}, { cost: 0 }), choice({}, { cost: 0.5 }), choice({}, { cost: 1 })),
+  // 13 내가 가진 작은 초능력
   question(
     choice({ leisure: 2 }, { outdoor: 1 }),
     choice({ sports: 2 }, {}, ["stamina"]),
