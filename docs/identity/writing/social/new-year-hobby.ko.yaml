@@ -728,6 +728,8 @@ ui:
   aboutSkip: 생년월일 없이 하기
   # 문항. progress는 화면 읽기 도구용(화면에는 진행 네모 13개)
   progress: "13문항 중 {n}번째"
+  # 진행 칸 맨 앞 동그라미(생년월일 화면으로 돌아감, design V141 ②)의 aria-label. 화면에는 글자 없음
+  progressBirthLabel: 생년월일 고치기
   back: 이전
   # 결과 대기 한 줄
   waitText: 2027년 첫 장을 붙이고 있어요

@@ -1389,6 +1389,7 @@
     "aboutNext": "다음",
     "aboutSkip": "생년월일 없이 하기",
     "progress": "13문항 중 {n}번째",
+    "progressBirthLabel": "생년월일 고치기",
     "back": "이전",
     "waitText": "2027년 첫 장을 붙이고 있어요",
     "resultHeader": "2027년 첫 장",
