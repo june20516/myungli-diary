@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **WB2-1 신년 취미 친구와 나 칸 #1431** (브랜치 `design/wb2-hobby-friend-1431`, 결정 V140): 명세 3칸(궁합 퍼센트, 같이 해 볼 일 한 줄)과 시안 `#result-friend`, `#result-friend-low`. 병합 대기.
+* **WB2-1 신년 취미 명세를 사용자 검토에 맞춤 #1453** (브랜치 `design/wb2-hobby-review-1453`, 결정 V141): 문항 진행 칸 이동과 맨 앞 생년월일 동그라미, 결과지 저장 버튼과 공유 버튼, 상태를 기본 위에 얹기, 밝은 종이 고정. 병합 대기.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
