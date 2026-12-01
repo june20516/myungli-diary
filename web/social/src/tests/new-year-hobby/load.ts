@@ -36,7 +36,6 @@ export const UI_KEYS = [
   "resultHeader",
   "resultLabel",
   "saveImage",
-  "sendLink",
   "savedNotice",
   "linkCopiedNotice",
   "saveFailed",

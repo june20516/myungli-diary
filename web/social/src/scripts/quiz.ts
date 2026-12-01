@@ -24,8 +24,9 @@ export function bindQuiz(root: HTMLElement): void {
   const questions = [...root.querySelectorAll<HTMLElement>("[data-question]")];
   const progress = [...root.querySelectorAll<HTMLButtonElement>("[data-q-jump]")];
   const progressText = root.querySelector<HTMLElement>("[data-q-progress]");
+  const aboutDot = root.querySelector<HTMLElement>("[data-q-about]");
   const birth = root.querySelector<HTMLElement>("[data-view='about'] [data-birth-fields]");
-  if (!birth || !progressText) throw new Error("테스트 화면 구조가 다름");
+  if (!birth || !progressText || !aboutDot) throw new Error("테스트 화면 구조가 다름");
   bindBirthFields(birth);
 
   const answers: number[] = [];
@@ -51,6 +52,7 @@ export function bindQuiz(root: HTMLElement): void {
         option.setAttribute("aria-checked", String(answers[questionIndex] === Number(option.dataset.option)));
       }
     });
+    aboutDot.classList.toggle("done", chart !== null);
     progress.forEach((box, boxIndex) => {
       box.classList.toggle("done", answers[boxIndex] !== undefined);
       // 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다.
@@ -63,6 +65,9 @@ export function bindQuiz(root: HTMLElement): void {
     // 새 문항 제목으로 초점을 옮겨 화면 읽기 도구가 읽게 합니다(제목은 초점 테두리 없음).
     questions[index]?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   };
+
+  /** 문항에서 생년월일로 돌아갔다 오면 답은 그대로 두고 아직 안 한 첫 문항으로(모두 답했으면 마지막 문항, design V141). */
+  const firstUnanswered = (): number => Math.min(answers.length, questions.length - 1);
 
   const finish = (): void => {
     const lacking = chart ? weakestElement(chart.elements) : null;
@@ -87,12 +92,16 @@ export function bindQuiz(root: HTMLElement): void {
       const reading = readBirthFields(birth);
       if (reading.kind === "invalid") return;
       chart = reading.kind === "ok" ? reading.chart : null;
-      showQuestion(0);
+      showQuestion(firstUnanswered());
       return;
     }
     if (target?.closest("[data-about-skip]")) {
       chart = null;
-      showQuestion(0);
+      showQuestion(firstUnanswered());
+      return;
+    }
+    if (target?.closest("[data-q-about]")) {
+      show("about");
       return;
     }
     const jump = target?.closest<HTMLButtonElement>("[data-q-jump]");

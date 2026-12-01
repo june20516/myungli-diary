@@ -42,9 +42,11 @@ const data = clientData(null);
     </main>
 
     <main class="page" data-view="q" hidden>
-      <!-- 진행 칸: 답한 문항은 채우고 지금 문항은 크게. 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다(사용자 2026-12-01, "이전" 대신). -->
+      <!-- 진행 칸: 답한 문항은 채우고 지금 문항은 크게. 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다(사용자 2026-12-01, "이전" 대신).
+           맨 앞 동그라미는 "먼저, 나에 대해"로 돌아가는 길(design V141 ②), 생년월일을 넣었으면 채웁니다. -->
       <div class="head nav">
         <div class="qprog">
+          <button type="button" class="about-dot" data-q-about aria-label={ui.aboutTitle}><i></i></button>
           {
             content.questions.map((_, index) => (
               <button type="button" data-q-jump={index} aria-label={fill(ui.progress, { n: index + 1 })} disabled>
@@ -100,6 +102,11 @@ const data = clientData(null);
     width: 22px;
     height: 32px;
     cursor: pointer;
+  }
+  .qprog .about-dot i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
   }
   .qprog button:disabled {
     cursor: default;
