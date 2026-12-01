@@ -2,7 +2,8 @@
 import { LANGS, type Lang } from "../config/lang.ts";
 import { loadCopy } from "../copy/load.ts";
 import { LANG_NATIVE_NAME } from "../i18n/locale.ts";
-import { buildWebFonts, type WebFont } from "./web.ts";
+import type { WebFont } from "@myungli/site-kit";
+import { buildLangFonts } from "./web.ts";
 
 /** 원고 밖에서 페이지에 보이는 글: 언어 이름. */
 const FIXED_TEXTS: readonly string[] = Object.values(LANG_NATIVE_NAME);
@@ -17,7 +18,7 @@ const built = new Map<Lang, Promise<WebFont[]>>();
 export function landingFonts(lang: Lang): Promise<WebFont[]> {
   let fonts = built.get(lang);
   if (fonts === undefined) {
-    fonts = buildWebFonts(lang, landingTexts(lang));
+    fonts = buildLangFonts(lang, landingTexts(lang));
     built.set(lang, fonts);
   }
   return fonts;

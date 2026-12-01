@@ -1,6 +1,6 @@
-// 홈 화면과 큰 아이콘(apple-touch-icon 180, icon-192). 경로와 크기는 icons/favicon.ts PNG_ICONS.
+// 홈 화면과 큰 아이콘(apple-touch-icon 180, icon-192). 경로와 크기는 @myungli/site-kit PNG_ICONS.
 import type { APIRoute, GetStaticPaths } from "astro";
-import { PNG_ICONS, renderIconPng } from "../icons/favicon.ts";
+import { PNG_ICONS, renderIconPng } from "@myungli/site-kit";
 
 export const getStaticPaths: GetStaticPaths = () =>
   Object.values(PNG_ICONS).map((icon) => ({ params: { icon: icon.path.slice(1, -".png".length) }, props: { size: icon.size } }));

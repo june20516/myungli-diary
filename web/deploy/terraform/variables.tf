@@ -31,3 +31,13 @@ variable "domains" {
     redirect_target = optional(string)
   }))
 }
+
+variable "social_site_id" {
+  description = "WB2 셀프 테스트 사이트(social) Firebase Hosting 사이트 id"
+  type        = string
+}
+
+variable "social_domains" {
+  description = "social 사이트에 붙이는 커스텀 도메인"
+  type        = list(string)
+}

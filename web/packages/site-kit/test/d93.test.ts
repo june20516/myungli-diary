@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { findD93 } from "../src/text/d93.ts";
+import { findD93 } from "../src/index.ts";
 
 test("가운뎃점의 위치를 찾음", () => {
   expect(findD93("a·b")).toEqual([{ char: "·", index: 1 }]);

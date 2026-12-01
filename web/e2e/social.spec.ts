@@ -1,0 +1,198 @@
+// social 신년 취미 테스트(#1418). 생년월일이 브라우저 밖이나 저장소로 나가지 않는지, 결과지 상태가 맞는지 봅니다.
+import { expect, test, type Page, type Request } from "@playwright/test";
+import { computeChart, weakestElement } from "@myungli/saju";
+import { judge } from "@myungli/self-test";
+import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
+import { SOCIAL_URL } from "./playwright.config.ts";
+
+const TEST_PATH = "/test/new-year-hobby/";
+const QUESTION_COUNT = MODEL.questions.length;
+/** 생년월일 1998-05-04 20:06이 어떤 꼴로든 새는지 찾는 조각. */
+const BIRTH_TEXT = "1998.05.04";
+const BIRTH_PATTERNS = [/1998/, /19980504/, /05\.04/, /0504/, /20:06/, /2006/];
+const FIRST_ANSWERS = Array.from({ length: QUESTION_COUNT }, () => 0);
+
+function birthLeaks(text: string): boolean {
+  return BIRTH_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+/** 요청에서 값이 실릴 수 있는 곳: 쿼리, 해시, 본문, 정적 파일(해시 이름)이 아닌 경로. */
+function requestCarriesBirth(request: Request): boolean {
+  const url = new URL(request.url());
+  const isAsset = url.pathname.startsWith("/_astro/") || url.pathname.startsWith("/fonts/");
+  return birthLeaks(`${url.search}${url.hash}${isAsset ? "" : url.pathname}`) || birthLeaks(request.postData() ?? "");
+}
+
+async function startTest(page: Page, query = ""): Promise<void> {
+  await page.goto(`${TEST_PATH}${query}`);
+  await page.locator("[data-go='about']").click();
+}
+
+async function answerAll(page: Page, answers: readonly number[]): Promise<void> {
+  for (const [index, answer] of answers.entries()) {
+    const question = page.locator(`[data-question="${index}"]`);
+    await expect(question).toBeVisible();
+    await question.locator(`[data-option="${answer}"]`).click();
+  }
+}
+
+async function visibleStates(page: Page): Promise<string[]> {
+  return page.locator("[data-when]").evaluateAll((elements) => [...new Set(elements.filter((element) => !(element as HTMLElement).hidden).map((element) => (element as HTMLElement).dataset.when ?? ""))].sort());
+}
+
+test.describe("생년월일 건너뜀", () => {
+  test("답만으로 판정, 사주 칸은 입력 권유, 남은 답으로 다시 판정", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    const expected = judge(MODEL, FIRST_ANSWERS, null).resultId;
+    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${expected}/`);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+
+    const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
+    if (!chart.ok) throw new Error(chart.error);
+    const rejudged = judge(MODEL, FIRST_ANSWERS, weakestElement(chart.chart.elements)).resultId;
+    await page.locator("#again-date").fill(BIRTH_TEXT);
+    await page.locator("#again-time").fill("20:06");
+    await page.locator("[data-rejudge]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${rejudged}/`);
+    await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine"]);
+  });
+});
+
+test.describe("생년월일 넣음", () => {
+  test("오행 도장이 공용 모듈 값의 소수 한 자리이고, 생년월일이 어디에도 나가거나 남지 않음", async ({ page, context }) => {
+    const requests: Request[] = [];
+    page.on("request", (request) => requests.push(request));
+    await page.goto(TEST_PATH);
+    // 결과지까지 문서를 새로 읽지 않는지 보려고 표시를 남깁니다.
+    await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+    await page.locator("[data-go='about']").click();
+    await page.locator("#about-date").fill(BIRTH_TEXT);
+    await page.locator("#about-time").fill("20:06");
+    await page.locator("[data-about-next]").click();
+    const answers = Array.from({ length: QUESTION_COUNT }, (_, index) => index % 2);
+    await answerAll(page, answers);
+
+    const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
+    if (!chart.ok) throw new Error(chart.error);
+    const expected = judge(MODEL, answers, weakestElement(chart.chart.elements)).resultId;
+    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}result/${expected}/`);
+    await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine"]);
+    expect(await page.evaluate(() => (window as unknown as { sameDocument?: boolean }).sameDocument)).toBe(true);
+
+    const values = Object.values(chart.chart.elements).map((weight) => (Math.round(weight * 10 + 1e-9) / 10).toFixed(1));
+    await expect(page.locator("[data-stamps] .stamp small")).toHaveText(values);
+
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests.filter(requestCarriesBirth).map((request) => request.url())).toEqual([]);
+    expect(birthLeaks(page.url())).toBe(false);
+    const stored = await page.evaluate(async () => ({
+      local: JSON.stringify({ ...localStorage }),
+      session: JSON.stringify({ ...sessionStorage }),
+      databases: (await indexedDB.databases()).length,
+    }));
+    expect(stored.local).toBe("{}");
+    expect(birthLeaks(stored.session)).toBe(false);
+    expect(JSON.parse(stored.session)).toEqual({ "myungli-social:new-year-hobby": JSON.stringify({ resultId: expected, answers }) });
+    expect(stored.databases).toBe(0);
+    expect(await context.cookies()).toEqual([]);
+  });
+
+  test("네트워크 없이도 사주를 계산하고 판정", async ({ page, context }) => {
+    await startTest(page);
+    await page.locator("#about-date").fill(BIRTH_TEXT);
+    await context.setOffline(true);
+    await page.locator("[data-about-next]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect(page.locator("[data-view='wait']")).toBeVisible();
+    const record = await page.evaluate(() => sessionStorage.getItem("myungli-social:new-year-hobby"));
+    await context.setOffline(false);
+    const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: null });
+    if (!chart.ok) throw new Error(chart.error);
+    expect(JSON.parse(record ?? "{}")).toEqual({ resultId: judge(MODEL, FIRST_ANSWERS, weakestElement(chart.chart.elements)).resultId, answers: FIRST_ANSWERS });
+  });
+
+  test("없는 날짜는 칸 오류로 남고 문항으로 넘어가지 않음", async ({ page }) => {
+    await startTest(page);
+    await page.locator("#about-date").fill("1998.02.30");
+    await page.locator("[data-about-next]").click();
+    await expect(page.locator("#about-date")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("[data-view='about']")).toBeVisible();
+  });
+});
+
+test.describe("결과 주소를 다시 열기", () => {
+  test("같은 탭 새로 고침은 띠 없이 내 결과, 사주 칸은 입력 권유", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+    await page.reload();
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+  });
+
+  test("공유로 열어 봄: 띠와 나도 해 보기, 저장 줄과 다시 하기 없음", async ({ page }) => {
+    await page.goto(`${TEST_PATH}result/coding/`);
+    await expect.poll(() => visibleStates(page)).toEqual(["visitor"]);
+    await expect(page.locator("[data-save-image]")).toBeHidden();
+    await page.locator("[data-visitor-start]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}?with=coding`);
+  });
+});
+
+test.describe("친구 링크", () => {
+  test("?with=로 와서 마치면 친구와 나 칸", async ({ page }) => {
+    await startTest(page, "?with=coding");
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect.poll(() => visibleStates(page)).toEqual(["friend", "mine", "nobirth"]);
+    await expect(page.locator("[data-percent]")).toHaveText(/^\d{1,2}$/);
+    await expect(page.locator("[data-pair-line]")).not.toBeEmpty();
+    await expect(page.locator("[data-friend-link]")).toHaveAttribute("href", `${TEST_PATH}result/coding/`);
+  });
+
+  test("모르는 ?with= 값은 무시", async ({ page }) => {
+    await startTest(page, "?with=unknown");
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+  });
+});
+
+test.describe("공유 그림", () => {
+  test("JS 없이도 결과 이름과 한 줄, og:image는 1200x630 PNG", async ({ browser, request }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(`${SOCIAL_URL}${TEST_PATH}result/knitting/`);
+    await expect(page.locator(".bigpol b")).toHaveText("뜨개질");
+    await expect(page.locator(".bigpol figcaption span")).not.toBeEmpty();
+    const ogImage = await page.locator("meta[property='og:image']").getAttribute("content");
+    expect(ogImage).toBe(`${SOCIAL_URL}${TEST_PATH}result/knitting/og.png`);
+    const response = await request.get(ogImage ?? "");
+    expect(response.status()).toBe(200);
+    const png = await response.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    await context.close();
+  });
+
+  test("이미지 저장은 1080x1920 PNG(공유 시트가 없으면 내려받기)", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    const downloading = page.waitForEvent("download");
+    await page.locator("[data-save-image]").click();
+    const download = await downloading;
+    const path = await download.path();
+    const { readFileSync } = await import("node:fs");
+    const png = readFileSync(path);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+    await expect(page.locator("[data-save-status]")).not.toBeEmpty();
+  });
+});
+
+test("첫 화면은 테스트 시작으로", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}`);
+});

@@ -1,6 +1,7 @@
-# 랜딩 배포(WB1 #1331, 준비 메모 docs/specs/2026-11-25-web-landing-design.md §5). web 소유(D144).
+# 웹 배포: 랜딩(WB1 #1331, 준비 메모 docs/specs/2026-11-25-web-landing-design.md §5)과 social(WB2 #1418). web 소유(D144).
 # PR: workflow 검사와 Terraform fmt, validate. staging push: staging Hosting 사이트. main push(승격): prod(environment web-prod 승인, D136).
-# 저장소 변수 WEB_DEPLOY_ENABLED가 true가 아니면(사용자 준비 E25 #1332 전) 배포 job은 건너뜁니다. 절차는 web/deploy/README.md입니다.
+# 저장소 변수 WEB_DEPLOY_ENABLED가 true가 아니면(사용자 준비 E25 #1332 전) 배포 job은 건너뜁니다.
+# social은 WEB_SOCIAL_DEPLOY_ENABLED도 true여야 올립니다(사이트와 도메인 준비 전에 병합해도 랜딩 배포가 깨지지 않게). 절차는 web/deploy/README.md입니다.
 name: deploy-web
 
 on:
@@ -14,6 +15,9 @@ on:
       - "docs/ia/site.json"
       - "docs/identity/writing/generated/web/**"
       - "docs/identity/writing/generated/store/**"
+      - "docs/identity/writing/generated/social/**"
+      - "docs/identity/design/web/**"
+      - "docs/identity/design/logo/**"
   pull_request:
     paths:
       - "web/deploy/**"
@@ -62,6 +66,7 @@ jobs:
     env:
       PROJECT: ${{ github.ref == 'refs/heads/main' && 'myungli-diary' || 'myungli-diary-staging' }}
       WEB_ORIGIN: ${{ github.ref == 'refs/heads/main' && 'https://myungli-diary.app' || 'https://staging.myungli-diary.app' }}
+      SOCIAL_ORIGIN: ${{ github.ref == 'refs/heads/main' && 'https://social.myungli-diary.app' || 'https://social.staging.myungli-diary.app' }}
     defaults:
       run:
         working-directory: web
@@ -90,10 +95,24 @@ jobs:
               exit 1
               ;;
           esac
+          case "$SOCIAL_ORIGIN" in
+            https://social.myungli-diary.app | https://social.staging.myungli-diary.app) ;;
+            *)
+              echo "SOCIAL_ORIGIN이 배포 주소가 아닙니다: '$SOCIAL_ORIGIN'" >&2
+              exit 1
+              ;;
+          esac
       - name: 빌드
         run: pnpm build
       # Firebase 프로젝트 폴더는 web/(firebase.json, .firebaserc). public은 그 안이어야 합니다(#1379).
       - name: Firebase Hosting(사이트 target landing)
         run: pnpm exec firebase deploy --only hosting:landing --project "$PROJECT" --non-interactive
+      - name: Firebase Hosting(사이트 target social)
+        if: vars.WEB_SOCIAL_DEPLOY_ENABLED == 'true'
+        run: pnpm exec firebase deploy --only hosting:social --project "$PROJECT" --non-interactive
       - name: 요약
-        run: echo "### 랜딩 배포 ($PROJECT) $WEB_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          SOCIAL_DEPLOYED: ${{ vars.WEB_SOCIAL_DEPLOY_ENABLED == 'true' }}
+        run: |
+          echo "### 랜딩 배포 ($PROJECT) $WEB_ORIGIN" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$SOCIAL_DEPLOYED" = "true" ]; then echo "### social 배포 $SOCIAL_ORIGIN" >> "$GITHUB_STEP_SUMMARY"; fi

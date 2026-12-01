@@ -1,6 +1,7 @@
 packages:
   - packages/*
   - site
+  - social
 minimumReleaseAgeExclude:
   - '@types/node@26.6.7'
 

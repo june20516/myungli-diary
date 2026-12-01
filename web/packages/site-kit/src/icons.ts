@@ -2,8 +2,11 @@
 // 48px 이하는 낙관을 키운 작은 크기용(icon-small), 그보다 크면 icon-large입니다(design visual-identity "앱 아이콘").
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REPO_ROOT } from "@myungli/tokens";
 import sharp from "sharp";
-import { DESIGN_LOGO_DIR } from "../config/paths.ts";
+
+/** design 로고 원본(앱 아이콘 1024 PNG). */
+export const DESIGN_LOGO_DIR = join(REPO_ROOT, "docs/identity/design/logo/");
 
 /** 이 크기 이하는 icon-small을 씁니다. */
 const SMALL_ICON_MAX_PX = 48;
