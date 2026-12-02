@@ -1,0 +1,16 @@
+/* 세 톤(a-pledge, b-fridge, c-calendar) 공통: 글꼴, 기본 글자, 저장 버튼. 색은 tokens.css 변수 */
+@font-face { font-family: Pretendard; font-weight: 400; font-display: swap; src: url(fonts/pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 500; font-display: swap; src: url(fonts/pretendard-500.woff2) format("woff2"); }
+@font-face { font-family: Pretendard; font-weight: 600; font-display: swap; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--color-neutral-900); overflow-x: clip;
+  font-family: Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif; font-size: 16px; line-height: 1.55; font-synthesis: none; word-break: keep-all; overflow-wrap: break-word; }
+button { font: inherit; color: inherit; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--color-coral-600); outline-offset: 3px; }
+.save { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; cursor: pointer; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+.save svg { width: 14px; height: 14px; }
+.src { font-family: Pretendard, system-ui, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

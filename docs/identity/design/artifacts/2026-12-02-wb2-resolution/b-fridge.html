@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B 냉장고 포스트잇</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap">
+<style>
+/* B 냉장고 포스트잇(포스트잇 노랑 #fbeeb0만 토큰 밖): 냉장고 문(은은한 광택, 오른쪽 손잡이), 자석으로 붙인 그림, 손글씨 포스트잇. 그림은 마커 낙서 */
+body { background: linear-gradient(100deg, var(--color-neutral-100) 0%, #fff 38%, var(--color-neutral-100) 62%, var(--color-neutral-200) 100%); min-height: 100vh; }
+.door { position: relative; padding: 14px 30px 32px 16px; }
+.door::after { content: ""; position: absolute; top: 120px; right: 9px; width: 9px; height: 240px; border-radius: 6px; background: linear-gradient(90deg, var(--color-neutral-300), var(--color-neutral-100) 45%, var(--color-neutral-400)); box-shadow: 0 2px 4px rgb(0 0 0 / .12); }
+.head { display: flex; justify-content: flex-end; }
+.save { background: #fff; color: var(--color-neutral-800); box-shadow: 0 1px 3px rgb(0 0 0 / .16); }
+.mag { position: absolute; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset -3px -3px 0 rgb(0 0 0 / .12), 0 2px 3px rgb(0 0 0 / .22); z-index: 3; }
+.photo { position: relative; margin: 14px 6px 0 0; background: #fff; padding: 7px; box-shadow: 0 3px 10px rgb(0 0 0 / .14); transform: rotate(-1.5deg); }
+.photo img { width: 100%; aspect-ratio: 9 / 11; object-fit: cover; object-position: top; }
+.photo .mag { top: -9px; left: 46%; background: var(--color-coral-400); }
+.note { font-family: Gaegu, cursive; color: var(--color-neutral-900); box-shadow: 0 6px 10px -6px rgb(0 0 0 / .35); position: relative; }
+.note::before { content: ""; position: absolute; inset: 0 0 auto; height: 18%; background: rgb(0 0 0 / .035); }
+.big { margin: -64px 10px 0 34px; padding: 18px 18px 16px; background: #fbeeb0; transform: rotate(1.8deg); z-index: 2; }
+.kind { margin: 0; font-size: 18px; color: var(--color-neutral-700); }
+.name { margin: 2px 0 4px; font: 700 31px/1.15 Gaegu, cursive; text-wrap: balance; }
+.scene { margin: 0; font-size: 19px; line-height: 1.35; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 22px 4px 0 0; }
+.sq { padding: 12px 12px 10px; aspect-ratio: 1; display: grid; align-content: space-between; }
+.sq .lb { font-size: 17px; color: var(--color-neutral-700); }
+.sq b { font: 700 40px/1 Gaegu, cursive; }
+.sq .src { justify-self: start; padding: 1px 6px; border-radius: 3px; background: rgb(255 255 255 / .7); color: var(--color-neutral-700); }
+.main { background: var(--color-coral-100); transform: rotate(-2.5deg); }
+.sub { background: var(--color-sage-100); transform: rotate(2deg); }
+.main .mag { top: -8px; right: 14px; background: var(--color-sage-500); }
+.sub .mag { top: -8px; left: 14px; background: var(--color-gold-400); }
+.strip { margin: 22px 0 0; padding: 12px 16px; background: #fff; font-size: 20px; line-height: 1.35; transform: rotate(-.8deg); }
+.strip .tape { position: absolute; top: -9px; left: 40%; width: 64px; height: 18px; background: rgb(230 210 160 / .55); transform: rotate(-4deg); }
+.first { margin: 18px 22px 0 40px; padding: 14px 16px; background: #fbeeb0; font-size: 20px; line-height: 1.35; transform: rotate(1.2deg); }
+.first .lb { display: block; font-size: 16px; color: var(--color-neutral-700); }
+.first .mag { top: -9px; right: 20px; background: var(--color-coral-500); }
+</style>
+</head>
+<body>
+<main class="door">
+  <div class="head"><button class="save" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg>이 장 이미지로 저장</button></div>
+  <figure class="photo" style="margin-bottom:0"><span class="mag" aria-hidden="true"></span><img src="img/tone-b.webp" alt=""></figure>
+  <section class="note big">
+    <p class="kind">몸 × 루틴</p>
+    <h1 class="name">아침 6시 스트레칭 장인</h1>
+    <p class="scene">알람보다 먼저 일어나 매트를 펴는 사람</p>
+  </section>
+  <div class="pair">
+    <div class="note sq main"><span class="mag" aria-hidden="true"></span><span class="lb">주 결심</span><b>몸</b><span class="src">내 답</span></div>
+    <div class="note sq sub"><span class="mag" aria-hidden="true"></span><span class="lb">곁 결심</span><b>돈</b><span class="src">올해 운</span></div>
+  </div>
+  <p class="note strip"><span class="tape" aria-hidden="true"></span>운동 가는 날은 배달 대신 집밥, 아낀 돈은 운동화 적금으로</p>
+  <p class="note first"><span class="mag" aria-hidden="true"></span><span class="lb">1월 첫 주</span>월, 수, 금 같은 시각에 10분 스트레칭</p>
+</main>
+</body>
+</html>
