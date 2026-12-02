@@ -1362,6 +1362,6 @@
     ],
     "decisions": [],
     "status": "draft",
-    "note": "결과지 첫 화면 세 톤: A 결심 각서(a-pledge.html, 동판 펜화), B 냉장고 포스트잇(b-fridge.html, 마커 낙서), C 1월 벽 달력 한 장(c-calendar.html, 두 도 리소 인쇄). 예시는 몸 x 루틴, 주 결심 몸(내 답)과 곁 결심 돈(올해 운). 시험 그림은 안마다 Stitch 프로젝트를 따로 만들어(WB2-2 새해 결심 A 각서, B 포스트잇, C 벽 달력) 같은 장면으로 한 장씩 그려 720x1290 webp(img/tone-*.webp). img/hobby-ref.webp는 신년 취미 결과지 첫 화면 캡처(나란히 비교용). 문장은 자리 채움(writing #1470). web 토큰 CSS 복사. 사용자가 톤을 고르면 결과지 전체, 시험 그림 4장, 그림 49장으로 넓힘. 게시: https://claude.ai/artifact/TtHDza624mERT86cmQUPPM"
+    "note": "결과지 첫 화면 세 톤: A 결심 각서(stitch-a.html), B 냉장고 포스트잇(stitch-b.html), C 1월 벽 달력 한 장(stitch-c.html). 화면 틀은 Stitch 생성 HTML이고(사용자 2026-12-02: 화면도 Stitch, 앱과 색과 글꼴 통일 안 해도 됨), 그림 주소만 시험 그림으로 바꾸고 alert와 앱 머리줄을 지운 뒤 같은 프로젝트에서 그린 소품을 얹음(A 증서 테두리 border-image와 도장, B 냉장고 문 border-image와 포스트잇, C 달력 종이 border-image와 펜 동그라미). 흰 바탕은 가장자리에서 이어진 부분만 투명하게. Stitch 프로젝트는 안마다 따로(WB2-2 새해 결심 A 각서, B 포스트잇, C 벽 달력). 예시는 몸 x 루틴, 주 결심 몸(내 답)과 곁 결심 돈(올해 운). img/hobby-ref.webp는 신년 취미 결과지 첫 화면 캡처. 먼저 직접 짠 HTML 세 안(a-pledge, b-fridge, c-calendar)은 git 이력. 문장은 자리 채움(writing #1470). 사용자가 톤을 고르면 결과지 전체, 시험 그림 4장, 그림 49장으로 넓힘. 게시: https://claude.ai/artifact/TtHDza624mERT86cmQUPPM"
   }
 ]
