@@ -692,8 +692,8 @@ func TestContract_ProblemCodesSurviveLoad(t *testing.T) {
 // 1.5.0의 LuckLevel very_good은 출시 전이라 닫힌 enum에 값을 더한 예외입니다(S138).
 func TestContract_VersionIsFrozen(t *testing.T) {
 	doc := loadDoc(t)
-	if doc.Info.Version != "1.13.3" {
-		t.Errorf("info.version = %q, want 1.13.3", doc.Info.Version)
+	if doc.Info.Version != "1.14.0" {
+		t.Errorf("info.version = %q, want 1.14.0", doc.Info.Version)
 	}
 }
 
@@ -761,11 +761,13 @@ func TestContract_DeviceOperations(t *testing.T) {
 }
 
 // TestContract_ResponsesMatchImplementation은 S3 점검에서 맞춘 응답 목록을 확인합니다(S93).
-// completeAppleWebLogin에는 요청 한도가 없고, admobRewardCallback은 query 검증 400과 저장 실패 500을 냅니다.
+// 로그인 다섯 operation은 요청 한도(429)를 내고, admobRewardCallback은 query 검증 400과 저장 실패 500을 냅니다.
 func TestContract_ResponsesMatchImplementation(t *testing.T) {
 	doc := loadDoc(t)
-	if operationByID(t, doc, "completeAppleWebLogin").Responses.Status(429) != nil {
-		t.Error("completeAppleWebLogin에 나지 않는 429 응답이 있음")
+	for _, id := range []string{"loginKakao", "loginApple", "completeAppleWebLogin", "loginLine", "loginGoogle"} {
+		if operationByID(t, doc, id).Responses.Status(429) == nil {
+			t.Errorf("%s에 요청 한도 429 응답이 없음", id)
+		}
 	}
 	admob := operationByID(t, doc, "admobRewardCallback")
 	for _, status := range []int{400, 500} {

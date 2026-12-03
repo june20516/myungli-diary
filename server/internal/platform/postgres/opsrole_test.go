@@ -307,7 +307,7 @@ func TestOpsRole_Privileges(t *testing.T) {
 	}
 }
 
-// 로그인 가능한 role은 지정한 사용자, 현재 접속 사용자, Cloud SQL 기본 postgres, Cloud SQL 시스템 role만 있어야 합니다.
+// 로그인 가능한 role은 지정한 사용자, 현재 접속 사용자, Cloud SQL 시스템 role만 있어야 합니다.
 // 밖의 로그인 role(사람 계정 등)은 개수만 담은 ErrUnexpectedLoginRole이고, 로그인 불가 role과 시스템 이름은 통과입니다.
 func TestCheckLoginRoles(t *testing.T) {
 	ctx := context.Background()
@@ -323,8 +323,8 @@ func TestCheckLoginRoles(t *testing.T) {
 		t.Fatalf("정상 구성(로그인 불가 role 포함): %v", err)
 	}
 
-	// Cloud SQL 기본 사용자와 시스템 role은 이름이 정확히 같으면 통과합니다. 역할은 cluster 전체라 없을 때만 만들고 지웁니다.
-	for _, name := range []string{"postgres", "cloudsqladmin", "cloudsqlagent", "cloudsqlimportexport", "cloudsqlreplica"} {
+	// Cloud SQL 시스템 role은 이름이 정확히 같으면 통과합니다. 역할은 cluster 전체라 없을 때만 만들고 지웁니다.
+	for _, name := range []string{"cloudsqladmin", "cloudsqlagent", "cloudsqlimportexport", "cloudsqlreplica"} {
 		var exists bool
 		if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = $1)`, name).Scan(&exists); err != nil {
 			t.Fatalf("%s 확인: %v", name, err)
@@ -334,7 +334,22 @@ func TestCheckLoginRoles(t *testing.T) {
 		}
 	}
 	if err := postgres.CheckLoginRoles(ctx, pool, runtimeUser, opsUser); err != nil {
-		t.Errorf("Cloud SQL 기본, 시스템 role: %v", err)
+		t.Errorf("Cloud SQL 시스템 role: %v", err)
+	}
+
+	// postgres는 허용하지 않습니다. 로컬과 CI DB의 관리 사용자는 myungli라 없을 때만 만들고 바로 지웁니다.
+	var postgresExists bool
+	if err := pool.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'postgres')`).Scan(&postgresExists); err != nil {
+		t.Fatalf("postgres 확인: %v", err)
+	}
+	if !postgresExists {
+		createRole(t, pool, "postgres", "LOGIN")
+		if err := postgres.CheckLoginRoles(ctx, pool, runtimeUser, opsUser); !errors.Is(err, postgres.ErrUnexpectedLoginRole) {
+			t.Errorf("postgres LOGIN role: err = %v, want ErrUnexpectedLoginRole", err)
+		}
+		if _, err := pool.Exec(ctx, "DROP ROLE postgres"); err != nil {
+			t.Fatalf("postgres role 지우기: %v", err)
+		}
 	}
 
 	// 시스템 role과 비슷한 이름(접두만 같음)과 사람 계정 같은 이름은 밖입니다.

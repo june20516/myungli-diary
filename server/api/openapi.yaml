@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.13.3
+  version: 1.14.0
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -67,7 +67,7 @@ paths:
     post:
       operationId: loginKakao
       summary: 카카오 로그인
-      description: 카카오 OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 처음 보는 계정이면 새로 만듭니다.
+      description: 카카오 OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 처음 보는 계정이면 새로 만듭니다. 클라이언트 IP별 분당 60회를 넘으면 429 `rate_limited`입니다.
       security: []
       requestBody:
         required: true
@@ -90,6 +90,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -104,6 +106,7 @@ paths:
       description: |
         Apple `identity_token`(`idToken`), `authorization_code`, nonce 원문을 검증하고 자체 토큰을 발급합니다.
         iOS 전용입니다. Android는 `appleCallback`과 `completeAppleWebLogin`을 씁니다.
+        클라이언트 IP별 분당 60회를 넘으면 429 `rate_limited`입니다.
       security: []
       requestBody:
         required: true
@@ -126,6 +129,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -195,6 +200,7 @@ paths:
         `appleCallback`이 app link로 넘긴 교환 코드와 nonce 원문으로 자체 토큰을 발급합니다.
         교환 코드는 일회용이고 수명이 2분입니다. nonce가 틀려도 교환 코드는 소진되지 않습니다.
         교환 코드가 없거나 만료됐거나 이미 썼거나 nonce가 맞지 않으면 401 `auth.exchange_invalid`이며, 이 경우들을 구분하지 않습니다.
+        클라이언트 IP별 분당 60회를 넘으면 429 `rate_limited`입니다.
       security: []
       requestBody:
         required: true
@@ -217,6 +223,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -228,7 +236,7 @@ paths:
     post:
       operationId: loginLine
       summary: LINE 로그인
-      description: LINE OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 `loginKakao`와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다.
+      description: LINE OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 `loginKakao`와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다. 클라이언트 IP별 분당 60회를 넘으면 429 `rate_limited`입니다.
       security: []
       requestBody:
         required: true
@@ -251,6 +259,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -262,7 +272,7 @@ paths:
     post:
       operationId: loginGoogle
       summary: Google 로그인
-      description: Google OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 `loginKakao`와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다.
+      description: Google OIDC `id_token`과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 `loginKakao`와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다. 클라이언트 IP별 분당 60회를 넘으면 429 `rate_limited`입니다.
       security: []
       requestBody:
         required: true
@@ -285,6 +295,8 @@ paths:
           $ref: '#/components/responses/PayloadTooLarge'
         '415':
           $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':

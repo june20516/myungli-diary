@@ -59,6 +59,8 @@ const (
 	providerHTTPTimeout = 5 * time.Second
 	// publicRateLimit은 비로그인 계산 operation의 클라이언트 IP별 분당 허용 횟수입니다.
 	publicRateLimit = 30
+	// loginRateLimit은 로그인 operation의 클라이언트 IP별 분당 허용 횟수입니다(spec §4.3).
+	loginRateLimit = 60
 )
 
 // runServe는 HTTP 서버를 시작하고 ctx가 취소되면 처리 중인 요청을 마친 뒤 종료합니다.
@@ -97,7 +99,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	if err != nil {
 		return err
 	}
-	proxyHops, err := config.LoadTrustedProxyHops(getenv)
+	rateLimitCfg, err := config.LoadRateLimit(getenv)
 	if err != nil {
 		return err
 	}
@@ -161,10 +163,14 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	// 프로젝트 번호가 없으면(APP_ENV=local) 검증기를 두지 않아 App Check operation이 503입니다.
 	var appCheck httpapi.AppCheckVerifier
 	if appCheckCfg.ProjectNumber != "" {
+		if len(appCheckCfg.AppIDs) == 0 {
+			logger.WarnContext(ctx, "APP_CHECK_APP_IDS가 비어 App Check operation을 모두 거부합니다")
+		}
 		verifier, err := provider.NewAppCheck(provider.AppCheckConfig{
 			ProjectNumber: appCheckCfg.ProjectNumber,
 			HTTPClient:    providerHTTP,
 			Clock:         clock.System{},
+			AppIDs:        appCheckCfg.AppIDs,
 		})
 		if err != nil {
 			logger.ErrorContext(ctx, "App Check 검증기 생성 실패", "error", err)
@@ -201,12 +207,12 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		Clock:        clock.System{},
 		HTTP:         providerHTTP,
 		// 비워 두면 provider가 실제 제공자 주소를 씁니다.
-		Providers:     providerURLs{},
-		TestLogin:     testLogin,
-		AppCheck:      appCheck,
-		ProxyHops:     proxyHops,
-		AppConfig:     httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
-		LegalBusiness: legalBusiness,
+		Providers:        providerURLs{},
+		TestLogin:        testLogin,
+		AppCheck:         appCheck,
+		RateLimitHashKey: rateLimitCfg.HashKey,
+		AppConfig:        httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
+		LegalBusiness:    legalBusiness,
 	})
 	if err != nil {
 		logger.ErrorContext(ctx, "서버 조립 실패", "error", err)
@@ -395,8 +401,8 @@ type serverDeps struct {
 	Previews httpapi.PreviewService
 	// AppCheck은 비로그인 operation의 App Check 토큰 검증기입니다(provider.AppCheck). 비어 있으면 그 operation은 503입니다.
 	AppCheck httpapi.AppCheckVerifier
-	// ProxyHops는 클라이언트 IP를 X-Forwarded-For 오른쪽에서 몇 번째로 볼지 정합니다(TRUSTED_PROXY_HOPS).
-	ProxyHops int
+	// RateLimitHashKey는 요청 한도 키의 HMAC 키입니다(RATE_LIMIT_HASH_KEY).
+	RateLimitHashKey []byte
 	// AppConfig는 getAppConfig가 돌려주는 최소 앱 버전입니다.
 	AppConfig httpapi.AppConfig
 	// LegalBusiness는 법적 문서 빈자리를 채울 사업자 정보입니다(LEGAL_BUSINESS_INFO, D126 ②). nil이면 빈자리가 있는 문서는 준비 중 페이지입니다.
@@ -465,8 +471,11 @@ type billingParts struct {
 // 구매 복원과 webhook은 RevenueCat 설정이 모두 있을 때만 조립하고(없으면 local이나 결제 값 없는 staging이며 503·500 경로, #654),
 // AdMob 검증기와 보상 처리는 설정과 무관하게 늘 조립합니다.
 func newBillingParts(cfg config.BillingConfig, pool *pgxpool.Pool, httpClient *http.Client, urls billingURLs, clk clock.Clock, logger *slog.Logger) billingParts {
+	if len(cfg.RewardedAdUnits) == 0 {
+		logger.Warn("ADMOB_REWARDED_AD_UNITS가 비어 보상 콜백을 모두 거부합니다")
+	}
 	parts := billingParts{
-		RewardVerifier: billing.NewRewardVerifier(billing.RewardVerifierConfig{KeysURL: urls.AdMobKeys, HTTPClient: httpClient, Clock: clk}),
+		RewardVerifier: billing.NewRewardVerifier(billing.RewardVerifierConfig{KeysURL: urls.AdMobKeys, HTTPClient: httpClient, Clock: clk, AdUnits: cfg.RewardedAdUnits}),
 		Rewards:        billing.NewRewards(pool, clk, logger),
 	}
 	if !cfg.Configured() {
@@ -613,8 +622,15 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// Idempotency-Key는 일정 만들기, 일기 만들기, 계정 합치기, 알림 기기 등록, 문의 접수에 적용합니다.
 		// 계정 합치기는 토큰이 일회용이라 같은 키의 재전송에 저장한 첫 응답(A의 Me)을 돌려줍니다(S111).
 		Idempotency: httpapi.Idempotency(httpapi.NewPgIdempotencyStore(deps.Pool), deps.Clock, deps.Logger, "createSchedule", "createDiary", "mergeAccounts", "registerDevice", "createInquiry"),
-		// 미리보기·시진 확인·음력 변환은 클라이언트 IP별 분당 30회입니다(P6-1). 키는 operation + IP입니다.
-		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.ProxyHops, publicRateLimit, time.Minute, "createPreview", "getBirthHour", "convertLunarDate"),
+		// 미리보기·시진 확인·음력 변환은 클라이언트 IP별 분당 30회(P6-1), 로그인은 분당 60회입니다. 키는 operation + IP의 HMAC입니다.
+		// refreshToken은 앱을 열 때마다 불러 NAT 뒤 사용자가 함께 막힐 수 있고, 외부 호출 없는 값싼 조회라 걸지 않습니다.
+		// revenuecatWebhook과 admobRewardCallback은 보내는 쪽이 제공자 서버라 걸지 않고, 인증을 먼저 합니다.
+		// appleCallback도 걸지 않습니다. 브라우저 form_post 콜백이라 429 JSON을 주면 웹 로그인 흐름이 깨지고,
+		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 App Link로의 303입니다(state가 없을 때만 계약 검증이 400).
+		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey,
+			httpapi.LimitRule{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
+			httpapi.LimitRule{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
+		),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
 	if deps.AppCheck != nil {

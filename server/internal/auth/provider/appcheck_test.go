@@ -14,13 +14,16 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/platform/clock/clocktest"
 )
 
-const appCheckProjectNumber = "123456789012"
+const (
+	appCheckProjectNumber = "123456789012"
+	appCheckAppID         = "1:123456789012:android:abcdef"
+)
 
 func appCheckClaims(now time.Time) map[string]any {
 	return map[string]any{
 		"iss": "https://firebaseappcheck.googleapis.com/" + appCheckProjectNumber,
 		"aud": []string{"projects/" + appCheckProjectNumber, "projects/myungli-test"},
-		"sub": "1:123456789012:android:abcdef",
+		"sub": appCheckAppID,
 		"iat": now.Unix(),
 		"exp": now.Add(time.Hour).Unix(),
 	}
@@ -32,6 +35,7 @@ func newTestAppCheck(t *testing.T, srv *providertest.Server) *provider.AppCheck 
 		ProjectNumber: appCheckProjectNumber,
 		HTTPClient:    srv.Client(),
 		JWKSURL:       srv.JWKSURL(),
+		AppIDs:        []string{appCheckAppID, "1:123456789012:ios:fedcba"},
 	})
 	require.NoError(t, err)
 	return appCheck
@@ -197,4 +201,39 @@ func TestAppCheck_Verify_JWKSOutageIsUnavailable(t *testing.T) {
 
 	require.ErrorIs(t, err, provider.ErrUnavailable)
 	assert.NotErrorIs(t, err, provider.ErrTokenInvalid)
+}
+
+func TestAppCheck_Verify_RejectsAppIDOutsideAllowList(t *testing.T) {
+	srv := providertest.New(t)
+	appCheck := newTestAppCheck(t, srv)
+	claims := appCheckClaims(time.Now())
+	claims["sub"] = "1:123456789012:android:other"
+
+	err := appCheck.Verify(t.Context(), srv.SignIDToken(claims))
+
+	require.ErrorIs(t, err, provider.ErrTokenInvalid)
+	assert.NotContains(t, err.Error(), "android:other")
+}
+
+func TestAppCheck_Verify_AcceptsEveryAllowedAppID(t *testing.T) {
+	srv := providertest.New(t)
+	appCheck := newTestAppCheck(t, srv)
+	claims := appCheckClaims(time.Now())
+	claims["sub"] = "1:123456789012:ios:fedcba"
+
+	require.NoError(t, appCheck.Verify(t.Context(), srv.SignIDToken(claims)))
+}
+
+func TestAppCheck_Verify_EmptyAllowListRejectsEveryToken(t *testing.T) {
+	srv := providertest.New(t)
+	appCheck, err := provider.NewAppCheck(provider.AppCheckConfig{
+		ProjectNumber: appCheckProjectNumber,
+		HTTPClient:    srv.Client(),
+		JWKSURL:       srv.JWKSURL(),
+	})
+	require.NoError(t, err)
+
+	err = appCheck.Verify(t.Context(), srv.SignIDToken(appCheckClaims(time.Now())))
+
+	require.ErrorIs(t, err, provider.ErrTokenInvalid)
 }

@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/june20516/myungli-diary/server/internal/httpapi/problem"
+	"github.com/june20516/myungli-diary/server/internal/platform/httpheaders"
 )
 
 // traceIDHeader는 logging.WithTrace가 응답에 싣는 헤더 이름입니다.
@@ -66,11 +67,11 @@ func recoverPanic(deps Deps, next http.Handler) http.Handler {
 			if rec.wroteHeader {
 				panic(http.ErrAbortHandler)
 			}
-			// 핸들러가 설정하다 만 헤더가 problem 응답에 섞이지 않게 비우되 trace id는 유지합니다.
+			// 핸들러가 설정하다 만 헤더가 problem 응답에 섞이지 않게 비우되 trace id와 공통 보안 헤더(nosniff)는 유지합니다.
 			// header.Del은 키를 정규화하므로 map에 직접 넣은 비정규화 키(예 "x-leak")를 지우지 못해 delete를 씁니다.
 			header := rec.Header()
 			for key := range header {
-				if !strings.EqualFold(key, traceIDHeader) {
+				if !strings.EqualFold(key, traceIDHeader) && !strings.EqualFold(key, httpheaders.ContentTypeOptions) {
 					delete(header, key)
 				}
 			}

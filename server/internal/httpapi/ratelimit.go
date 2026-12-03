@@ -2,13 +2,13 @@ package httpapi
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"net/http"
 	"net/netip"
-	"slices"
 	"time"
 
 	"github.com/june20516/myungli-diary/server/internal/httpapi/problem"
@@ -21,21 +21,41 @@ type Limiter interface {
 	Allow(ctx context.Context, key string, limit int, window time.Duration) (allowed bool, retryAfter time.Duration, err error)
 }
 
-// RateLimit은 Routes.RateLimit에 넣을 함수를 만듭니다. op.ID가 operations에 있는 operation만 감싸고,
-// 나머지는 next를 그대로 돌려줍니다. 키는 "<operation>:<클라이언트 IP의 SHA-256 hex>"라 IP 원문을 저장·로그하지 않습니다.
-// 한도를 넘으면 429 rate_limited와 Retry-After(초, 올림)로 답합니다.
-// App Check 바로 안쪽에 끼우므로 App Check를 통과하지 못한 요청은 한도를 쓰지 않습니다.
+// LimitRule은 operation 묶음 하나의 요청 한도입니다. Operations의 각 operation은 따로 셉니다.
+type LimitRule struct {
+	Limit      int
+	Window     time.Duration
+	Operations []string
+}
+
+// RateLimit은 Routes.RateLimit에 넣을 함수를 만듭니다. op.ID가 rules 중 하나에 있는 operation만 감싸고,
+// 나머지는 next를 그대로 돌려줍니다. 같은 operation이 두 규칙에 있으면 조립 실수이므로 panic합니다.
+// 키는 "<operation>:<HMAC-SHA256(hashKey, 클라이언트 IP 묶음) hex>"라 IP 원문을 저장·로그하지 않고,
+// 키 없이는 IP 전수 대입으로 되돌릴 수 없습니다. 한도를 넘으면 429 rate_limited와 Retry-After(초, 올림)로 답합니다.
+// App Check가 있는 operation은 그 안쪽이라 App Check를 통과하지 못한 요청은 한도를 쓰지 않고,
+// 로그인은 가장 바깥(본문 검증보다 앞)이라 본문이 틀린 요청도 한도를 씁니다.
 //
 // 저장소 오류는 panic으로 올려 recoverPanic이 로그(본문 제외)와 500으로 처리하게 합니다.
-func RateLimit(l Limiter, trustedHops int, limit int, window time.Duration, operations ...string) func(op Operation, next http.Handler) http.Handler {
+func RateLimit(l Limiter, hashKey []byte, rules ...LimitRule) func(op Operation, next http.Handler) http.Handler {
+	ruleByOperation := map[string]LimitRule{}
+	for _, rule := range rules {
+		for _, operationID := range rule.Operations {
+			if _, exists := ruleByOperation[operationID]; exists {
+				panic(fmt.Sprintf("요청 한도 규칙에 %s가 두 번 있습니다", operationID))
+			}
+			ruleByOperation[operationID] = rule
+		}
+	}
 	return func(op Operation, next http.Handler) http.Handler {
-		if !slices.Contains(operations, op.ID) {
+		rule, ok := ruleByOperation[op.ID]
+		if !ok {
 			return next
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			digest := sha256.Sum256([]byte(limitGroup(ClientIP(r, trustedHops))))
-			key := op.ID + ":" + hex.EncodeToString(digest[:])
-			allowed, retryAfter, err := l.Allow(r.Context(), key, limit, window)
+			mac := hmac.New(sha256.New, hashKey)
+			mac.Write([]byte(limitGroup(ResolveClientIP(r).IP)))
+			key := op.ID + ":" + hex.EncodeToString(mac.Sum(nil))
+			allowed, retryAfter, err := l.Allow(r.Context(), key, rule.Limit, rule.Window)
 			if err != nil {
 				if errors.Is(err, context.Canceled) {
 					// 클라이언트가 끊었습니다. 경보가 되지 않게 조용히 연결을 닫습니다.

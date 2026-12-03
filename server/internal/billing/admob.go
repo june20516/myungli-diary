@@ -46,6 +46,16 @@ var (
 	ErrRewardKeysUnavailable = errors.New("AdMob 공개 키를 받을 수 없습니다")
 )
 
+// RewardAdUnitError는 서명이 맞은 콜백의 ad_unit이 허용 목록 밖이라는 뜻입니다.
+// 서명이 맞은 값만 담으므로 AdUnit(공개 값)은 로그에 남겨도 됩니다.
+type RewardAdUnitError struct {
+	AdUnit string
+}
+
+func (e RewardAdUnitError) Error() string {
+	return "보상 콜백의 광고 단위가 허용 목록에 없습니다"
+}
+
 // RewardCallback은 서명이 검증된 보상형 광고 콜백의 값입니다.
 type RewardCallback struct {
 	TransactionID string
@@ -64,6 +74,8 @@ type RewardVerifierConfig struct {
 	HTTPClient *http.Client
 	// Clock이 nil이면 clock.System을 씁니다.
 	Clock clock.Clock
+	// AdUnits는 보상을 줄 광고 단위 id(숫자 부분) 허용 목록입니다. 비어 있으면 모든 콜백을 거부합니다.
+	AdUnits []string
 }
 
 // RewardVerifier는 AdMob 보상형 광고 SSV 콜백의 서명을 검증합니다.
@@ -71,6 +83,7 @@ type RewardVerifier struct {
 	keysURL string
 	client  *http.Client
 	clk     clock.Clock
+	adUnits map[string]struct{}
 
 	mu        sync.Mutex
 	keys      map[uint64]*ecdsa.PublicKey
@@ -95,10 +108,14 @@ func NewRewardVerifier(cfg RewardVerifierConfig) *RewardVerifier {
 	if clk == nil {
 		clk = clock.System{}
 	}
-	return &RewardVerifier{keysURL: keysURL, client: client, clk: clk}
+	adUnits := make(map[string]struct{}, len(cfg.AdUnits))
+	for _, adUnit := range cfg.AdUnits {
+		adUnits[adUnit] = struct{}{}
+	}
+	return &RewardVerifier{keysURL: keysURL, client: client, clk: clk, adUnits: adUnits}
 }
 
-// Verify는 원본 쿼리 문자열의 서명을 검증하고 콜백 값을 돌려줍니다. 서명이 맞은 뒤에 timestamp를 검사합니다.
+// Verify는 원본 쿼리 문자열의 서명을 검증하고 콜백 값을 돌려줍니다. 서명이 맞은 뒤에 timestamp와 광고 단위를 검사합니다.
 //
 // 서명 대상은 signature와 key_id를 뺀 나머지 쌍을 받은 순서대로 "&"로 이어 URL 디코딩("+"는 공백)한
 // 문자열입니다(Google Tink RewardedAdsVerifier와 같은 디코딩). 실제 광고 콜백은 두 값이 맨 뒤에 오지만
@@ -139,10 +156,14 @@ func (v *RewardVerifier) Verify(ctx context.Context, rawQuery string) (RewardCal
 	if diff := v.clk.Now().Sub(timestamp); diff > rewardTimestampTolerance || diff < -rewardTimestampTolerance {
 		return RewardCallback{}, ErrRewardExpired
 	}
+	adUnit := values.Get("ad_unit")
+	if _, ok := v.adUnits[adUnit]; !ok {
+		return RewardCallback{}, RewardAdUnitError{AdUnit: adUnit}
+	}
 	return RewardCallback{
 		TransactionID: transactionID,
 		UserID:        values.Get("user_id"),
-		AdUnit:        values.Get("ad_unit"),
+		AdUnit:        adUnit,
 		RewardItem:    values.Get("reward_item"),
 		Timestamp:     timestamp,
 	}, nil

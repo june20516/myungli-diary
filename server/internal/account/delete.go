@@ -53,6 +53,7 @@ func deleteSteps(q *accountdb.Queries) []deleteStep {
 		{"일정", q.DeleteSchedulesByAccount},
 		{"알림 기기", q.DeleteDevicesByAccount},
 		{"알림 기록", q.DeleteNotificationLogByAccount},
+		{"문의 한도", q.DeleteInquiryRateLimitsByAccount},
 		{"멱등 키", q.DeleteIdempotencyKeysByAccount},
 		{"합치기 토큰", q.DeleteMergeTicketsByAccount},
 		{"합치기 영수증", q.DeleteMergeReceiptsByAccount},

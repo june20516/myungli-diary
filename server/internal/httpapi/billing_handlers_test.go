@@ -419,6 +419,20 @@ func TestAdmobRewardCallback_VerifyErrors_MapToProblem(t *testing.T) {
 	}
 }
 
+func TestAdmobRewardCallback_AdUnitNotAllowed_401WithoutGrant(t *testing.T) {
+	rewards := &fakeRewards{}
+	verifier := &fakeRewardVerifier{err: fmt.Errorf("감쌈: %w", billing.RewardAdUnitError{AdUnit: "7777"})}
+	rec, logs, check := getReward(t, &httpapi.API{RewardVerifier: verifier, Rewards: rewards})
+
+	require.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
+	check()
+	assert.Contains(t, rec.Body.String(), "reward.invalid_signature")
+	assert.Zero(t, rewards.calls, "허용 목록 밖 광고 단위는 권한을 부여하지 않습니다")
+	assert.Contains(t, logs.String(), "adUnit")
+	assert.Contains(t, logs.String(), "7777")
+	assert.NotContains(t, logs.String(), "signature-marker-value")
+}
+
 func TestAdmobRewardCallback_GrantError_500(t *testing.T) {
 	rec, logs, check := getReward(t, &httpapi.API{
 		RewardVerifier: &fakeRewardVerifier{},
