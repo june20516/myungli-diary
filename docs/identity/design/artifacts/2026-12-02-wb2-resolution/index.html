@@ -6,69 +6,68 @@
 <title>새해 결심 톤 세 안</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
-/* 시안이 주인공: 조용한 회색 책상 위에 폰 화면 세 줄. 제목만 B의 손글씨(Gaegu), 본문 Pretendard */
+/* 시안이 주인공: 조용한 회색 책상 위에 눌러 볼 수 있는 폰 화면. 제목만 B1 손글씨(Gaegu), 본문 Pretendard */
 @font-face { font-family: Pretendard; font-weight: 400; src: url(fonts/pretendard-400.woff2) format("woff2"); }
 @font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
-:root{color-scheme:light;--bg:#f1f0ed;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2;--sheet:#fff;--accent:#e2453f}
+:root{color-scheme:light;--bg:#f1f0ed;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
 .band{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 6px}
 h1,h2{font-family:Gaegu,cursive;font-weight:700;line-height:1.15;margin:0 0 8px}
 h1{font-size:clamp(34px,4.4vw,48px)}h2{font-size:clamp(28px,3vw,34px)}
 .band>p{margin:0;color:var(--sub);max-width:74ch}
-.band ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:80ch}.band li{margin:4px 0}
+.band ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:82ch}.band li{margin:5px 0}
 .row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
 .phone{flex:0 0 auto;scroll-snap-align:start;width:390px;display:grid;gap:8px;align-content:start}
-.screen{width:390px;height:844px;overflow-y:auto;border:1px solid var(--line);border-radius:30px;scrollbar-width:none}
-.screen::-webkit-scrollbar{display:none}
-.screen img{display:block;width:100%}
-.phone b{font-size:15px}
-@media(max-width:700px){.phone,.screen{width:330px}.screen{height:714px}}
+.phone iframe,.phone .shot{width:390px;height:844px;border:1px solid var(--line);border-radius:30px;background:#f8f4ea;display:block}
+.phone .shot{overflow-y:auto}.phone .shot img{width:100%;display:block}
+.phone b{font-size:15px}.phone span{font-size:14px;color:var(--sub)}
+.again{justify-self:start;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.props{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:14px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
+.props img{height:64px;width:auto;filter:drop-shadow(0 2px 3px rgb(40 30 20/.18))}
+.props .paper{height:64px;width:64px;object-fit:cover;border-radius:6px}
+@media(max-width:700px){.phone,.phone iframe,.phone .shot{width:330px}.phone iframe,.phone .shot{height:714px}}
 </style>
 </head>
 <body>
 <header class="band">
-<h1>새해 결심 테스트, B에서 출발한 세 방향</h1>
-<p>앞 비교에서 고른 B(냉장고 포스트잇)의 가벼움, 색(크림 바탕, 버터, 피치, 민트, 라벤더 쪽지, 체리 빨강 버튼), 글꼴(손글씨 Gaegu와 고운돋움)만 가져오고, 냉장고라는 장소는 뺐습니다. 장소가 없으니 결과 문장이 어느 공간에도 묶이지 않고, 결과마다 새로 그릴 것은 그림 한 장뿐입니다. 방향마다 시작 화면, 질문지(11번 문항, 두 번째 선택지를 고른 상태), 결과지를 Stitch로 그렸습니다. 결과지는 틀 안에서 스크롤합니다.</p>
+<h1>새해 결심 테스트, B1 쪽지</h1>
+<p>B1(쪽지 몇 장)을 실물 소품과 움직임으로 다시 그렸습니다. 크림 종이 위에 진짜 포스트잇, 찢은 마스킹 테이프, 클립, 핀, 자석, 별과 하트 스티커, 몽당연필을 붙였고, 소품은 모두 Stitch로 실물 스캔처럼 그려 오려 냈습니다. 빨간 마커 낙서(밑줄, 체크, 동그라미)는 그려지는 움직임을 위해 SVG 선입니다. 세 틀은 같은 파일이고, 틀 안에서 직접 눌러 볼 수 있습니다.</p>
 <ul>
-<li>문장은 모두 자리 채움입니다(writing #1470). 질문은 메모 2절 11번 그대로입니다.</li>
-<li>결과 그림은 Stitch가 화면과 함께 그린 자리 채움입니다. 얼굴이 보이고 B1 그림에는 영어 글자도 있어, 49장은 메모 5절(사람은 손이나 뒷모습만, 그림 안 글자 없음)대로 다시 그립니다.</li>
+<li><b>시작:</b> 쪽지 넷이 차례로 떨어져 붙고, 테이프가 눌려 붙은 뒤 제목 밑에 마커 줄이 그어집니다. 별과 하트 스티커가 톡 튀어나오고 연필이 굴러 들어옵니다.</li>
+<li><b>문항:</b> 고르면 빨간 마커 밑줄과 체크가 그려지고 하트 스티커가 붙으며 나머지는 옅어집니다. 0.65초 뒤 쪽지가 한 장씩 떼어져 날아가고 다음 문항 쪽지가 붙습니다. 진행 칸은 작은 쪽지이고 지금 칸에 펜 동그라미가 쳐집니다. 시안은 1~3번 문항만 넣었고 3번을 고르면 결과로 갑니다.</li>
+<li><b>기다림:</b> 연필이 쪽지 위를 끄적이고 펜 자국이 생겼다 지워집니다.</li>
+<li><b>결과:</b> 스크롤해 내려가면 그림 사진, 이름 쪽지, 두 결심 쪽지(핀과 자석), 테이프 띠, 첫걸음 쪽지(클립과 연필)가 화면에 들어올 때 차례로 붙습니다. 이름 밑에 마커 줄이 그어집니다.</li>
+<li>움직임 줄이기 설정을 켠 기기에서는 움직임 없이 바로 보입니다. 문장은 모두 자리 채움(writing #1470)이고, 그림은 메모 5절(손만, 글자 없음)을 따른 1라운드 B 시험 그림입니다.</li>
 </ul>
 </header>
 
-<section aria-labelledby="h-b1">
-<div class="band"><h2 id="h-b1">B1. 쪽지 몇 장</h2><p>크림 종이 위에 색 쪽지와 반투명 마스킹 테이프만. 진행 칸도 작은 쪽지, 고른 답은 빨간 마커 밑줄과 체크. 가장 가볍고 비어 있어 결과 그림이 가장 크게 보입니다.</p>
-<ul><li>소품: 쪽지와 테이프 모두 CSS로 그릴 수 있어 그림 소품이 필요 없습니다</li><li>신년 취미의 "테이프 붙인 사진"과 결이 가장 가깝습니다</li></ul></div>
 <div class="row" aria-label="B1 화면">
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-start.webp" alt="B1 시작 화면"></div><b>시작</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-q.webp" alt="B1 질문지"></div><b>질문지</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-result.webp" alt="B1 결과지"></div><b>결과지</b></div>
+  <div class="phone"><iframe id="f-start" src="b1.html#start" title="B1 시작부터"></iframe><b>시작부터</b><button class="again" type="button" data-f="f-start">처음부터 다시</button></div>
+  <div class="phone"><iframe id="f-q" src="b1.html#q" title="B1 문항"></iframe><b>문항</b><button class="again" type="button" data-f="f-q">문항 다시</button></div>
+  <div class="phone"><iframe id="f-r" src="b1.html#result" title="B1 결과지"></iframe><b>결과지(스크롤)</b><button class="again" type="button" data-f="f-r">결과지 다시</button></div>
 </div>
-</section>
 
-<section aria-labelledby="h-b2">
-<div class="band"><h2 id="h-b2">B2. 떼어 쓰는 메모 패드</h2><p>위가 풀칠된 모눈 메모지 한 장. 질문지는 손으로 그린 체크 목록이고, 결과지의 "1월 첫 주"도 요일별 체크 칸입니다. 시작 화면은 아직 안 쓴 새 메모 패드입니다.</p>
-<ul><li>소품: 제본 띠, 모눈, 찢긴 아래 가장자리 모두 CSS와 SVG로 그릴 수 있습니다</li><li>첫걸음을 요일 체크 칸으로 쪼개려면 writing이 첫걸음을 "요일 + 짧은 행동"으로 써야 합니다</li><li>종이에 손글씨라 신년 취미(줄 친 다이어리)와 가장 비슷하게 읽힐 수 있습니다</li></ul></div>
-<div class="row" aria-label="B2 화면">
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b2-start.webp" alt="B2 시작 화면"></div><b>시작</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b2-q.webp" alt="B2 질문지"></div><b>질문지</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#f7ebe8"><img src="shots/b2-result.webp" alt="B2 결과지"></div><b>결과지</b></div>
-</div>
-</section>
-
-<section aria-labelledby="h-b3">
-<div class="band"><h2 id="h-b3">B3. 결심 스티커 판</h2><p>흰 테두리 칼선 스티커. 시작 화면은 빈 스티커 자리가 있는 새 스티커 판이고, 문항마다 진행 칸에 동그란 스티커가 하나씩 붙으며, 결과지에서 내 결과 스티커들로 판이 채워집니다. 고른 답에는 하트 스티커가 붙습니다.</p>
-<ul><li>소품: 흰 테두리와 그림자는 CSS, 작은 장식 스티커(별, 하트, 해) 몇 개만 그림으로 둡니다</li><li>"모아서 채운다"는 흐름이 있어 문항을 넘기는 재미가 가장 크고, 신년 취미와 가장 다르게 보입니다</li></ul></div>
-<div class="row" aria-label="B3 화면">
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-start.webp" alt="B3 시작 화면"></div><b>시작</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-q.webp" alt="B3 질문지"></div><b>질문지</b></div>
-  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-result.webp" alt="B3 결과지"></div><b>결과지</b></div>
+<section aria-labelledby="h-props">
+<div class="band"><h2 id="h-props">붙인 소품</h2><p>결과마다 바뀌는 것은 그림 한 장이고, 아래 소품은 모든 결과에서 같이 씁니다. 흰 바탕은 투명하게 지웠고 테이프는 가로로 눕혔습니다.</p></div>
+<div class="props">
+  <img class="paper" src="props/paper.webp" alt="종이 바탕">
+  <img src="props/note-yellow.webp" alt=""><img src="props/note-peach.webp" alt=""><img src="props/note-mint.webp" alt=""><img src="props/note-lavender.webp" alt="">
+  <img src="props/tape-yellow.webp" alt="" style="height:30px"><img src="props/tape-coral.webp" alt="" style="height:30px"><img src="props/tape-mint.webp" alt="" style="height:30px"><img src="props/tape-kraft.webp" alt="" style="height:30px"><img src="props/tape-lavender.webp" alt="" style="height:30px"><img src="props/tape-white.webp" alt="" style="height:30px">
+  <img src="props/clip.webp" alt="" style="height:24px"><img src="props/pin.webp" alt="" style="height:48px"><img src="props/star.webp" alt="" style="height:40px"><img src="props/heart.webp" alt="" style="height:36px"><img src="props/pencil.webp" alt="" style="height:26px"><img src="props/magnet.webp" alt="" style="height:40px">
 </div>
 </section>
 
 <section aria-labelledby="h-side">
-<div class="band"><h2 id="h-side">신년 취미 결과지 첫 화면</h2><p>나란히 공개될 신년 취미(새해 다이어리 한 장: 줄 친 종이, 테이프 사진, 과슈 그림, 세이지 버튼)입니다. 위 세 방향과 견주어 봐 주세요.</p></div>
-<div class="row"><div class="phone"><div class="screen"><img src="img/hobby-ref.webp" alt="신년 취미 결과지 첫 화면"></div><b>신년 취미(이미 정함)</b></div></div>
+<div class="band"><h2 id="h-side">신년 취미 결과지 첫 화면</h2><p>나란히 공개될 신년 취미(새해 다이어리 한 장: 줄 친 종이, 테이프 사진, 과슈 그림)입니다.</p></div>
+<div class="row"><div class="phone"><div class="shot"><img src="img/hobby-ref.webp" alt="신년 취미 결과지 첫 화면"></div><b>신년 취미(이미 정함)</b></div></div>
 </section>
+<script>
+document.addEventListener('click', e => {
+  const b = e.target.closest('.again'); if (!b) return;
+  const f = document.getElementById(b.dataset.f); const src = f.getAttribute('src');
+  f.src = 'about:blank'; requestAnimationFrame(() => { f.src = src; });
+});
+</script>
 </body>
 </html>

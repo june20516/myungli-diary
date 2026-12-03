@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>새해 결심 테스트 B1 쪽지</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* B1 쪽지: 크림 종이 위 실물 포스트잇, 마스킹 테이프, 문구 소품. 손으로 붙이고 떼는 움직임.
+   소품은 Stitch로 그린 실물 스캔 느낌 이미지(props/), 마커 낙서는 SVG 선(그려지는 움직임). 문장은 자리 채움 */
+:root{
+  --ink:#2b2523; --sub:#6b5f5a; --red:#ff5c5c; --red-deep:#e5484d;
+  --butter:#fff3b8; --peach:#ffe2d9; --mint:#dcf5e3; --lav:#ece6fa;
+  --hand:"Gaegu",cursive; --body:"Gowun Dodum",system-ui,sans-serif;
+  --spring:cubic-bezier(.22,1.35,.36,1); --soft:cubic-bezier(.33,1,.68,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--body);word-break:keep-all;overflow-x:hidden;
+  background:#f8f4ea url(props/paper.webp) 0 0/512px 512px repeat}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+.app{position:relative;max-width:430px;margin:0 auto;min-height:100dvh;padding:18px 18px 40px}
+.view{display:none}.view.on{display:block}
+:focus-visible{outline:2px dashed var(--red);outline-offset:4px}
+
+/* 공용 소품 */
+.note{position:relative;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 3px 4px rgb(60 40 20/.14)) drop-shadow(0 10px 14px rgb(60 40 20/.08))}
+.note.y{background-image:url(props/note-yellow.webp)}.note.p{background-image:url(props/note-peach.webp)}
+.note.m{background-image:url(props/note-mint.webp)}.note.l{background-image:url(props/note-lavender.webp)}
+.tape{position:absolute;width:86px;height:26px;background-size:100% 100%;opacity:.9;z-index:3;pointer-events:none;mix-blend-mode:multiply}
+.tape.ty{background-image:url(props/tape-yellow.webp)}.tape.tc{background-image:url(props/tape-coral.webp)}
+.tape.tm{background-image:url(props/tape-mint.webp)}.tape.tk{background-image:url(props/tape-kraft.webp)}
+.tape.tl{background-image:url(props/tape-lavender.webp)}.tape.tw{background-image:url(props/tape-white.webp);mix-blend-mode:normal;opacity:.8}
+.prop{position:absolute;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 2px rgb(40 30 20/.25))}
+.hand{font-family:var(--hand);font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:16px;font:700 22px/1 var(--hand);
+  background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-deep),0 8px 18px rgb(229 72 77/.28);transition:transform .15s var(--soft),box-shadow .15s}
+.btn:active{transform:translateY(3px) scale(.99);box-shadow:0 0 0 var(--red-deep),0 4px 10px rgb(229 72 77/.2)}
+.btn.quiet{background:#fffdf7;color:var(--ink);box-shadow:0 2px 0 #e5dccd,0 6px 14px rgb(60 40 20/.08);font-size:20px}
+.mark{position:absolute;overflow:visible;pointer-events:none}
+.mark path{fill:none;stroke:var(--red-deep);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.mark.draw path{animation:draw .42s var(--soft) forwards}
+.mark.draw path+path{animation-delay:.18s}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* 붙고 떼는 움직임. --r 기울기, --d 늦춤 */
+.drop{opacity:0}
+.go .drop,.drop.go{animation:drop .62s var(--spring) var(--d,0s) both}
+@keyframes drop{0%{opacity:0;transform:translate(var(--dx,0px),-46px) rotate(calc(var(--r,0deg) - 9deg)) scale(1.07)}
+  55%{opacity:1;transform:translate(0,5px) rotate(calc(var(--r,0deg) + 1.2deg)) scale(1)}
+  100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.stick{opacity:0}
+.go .stick,.stick.go{animation:stick .34s var(--soft) calc(var(--d,0s) + .38s) both}
+@keyframes stick{0%{opacity:0;transform:rotate(var(--r,0deg)) scale(1.35)}100%{opacity:.9;transform:rotate(var(--r,0deg)) scale(1)}}
+.pop{opacity:0}
+.go .pop,.pop.go{animation:pop .5s var(--spring) var(--d,0s) both}
+@keyframes pop{0%{opacity:0;transform:rotate(var(--r,0deg)) scale(.2)}70%{opacity:1;transform:rotate(var(--r,0deg)) scale(1.18)}100%{opacity:1;transform:rotate(var(--r,0deg)) scale(1)}}
+.peel{animation:peel .5s cubic-bezier(.55,0,.75,.3) var(--d,0s) forwards!important}
+@keyframes peel{0%{transform:rotate(var(--r,0deg));opacity:1}30%{transform:translate(4px,-6px) rotate(calc(var(--r,0deg) + 3deg)) scale(1.02)}
+  100%{transform:translate(-60px,-120px) rotate(calc(var(--r,0deg) - 16deg)) scale(.94);opacity:0}}
+
+/* 시작 */
+.start{min-height:calc(100dvh - 58px);display:grid;align-content:center;gap:22px}
+.stack{position:relative;height:330px;margin:0 auto;width:min(340px,100%)}
+.stack .note{position:absolute}
+.s-l{width:190px;height:190px;left:6px;top:24px;--r:-8deg}
+.s-m{width:170px;height:170px;right:2px;top:6px;--r:7deg}
+.s-p{width:150px;height:150px;right:20px;bottom:6px;--r:-4deg}
+.s-y{width:250px;height:236px;left:44px;top:58px;--r:-2deg;display:grid;place-content:center;text-align:center;padding:28px 18px 18px}
+.s-y .year{font:700 26px/1 var(--hand);color:var(--red-deep)}
+.s-y h1{margin:2px 0 0;font:700 44px/1.02 var(--hand);letter-spacing:-.01em}
+.start .lede{margin:0;text-align:center;font-size:17px;color:var(--sub)}
+.start .meta{justify-self:center;padding:8px 18px 6px;font:700 20px/1.2 var(--hand);--r:2deg}
+.start .meta.note{background-image:url(props/note-mint.webp)}
+.start .cap{margin:-8px 0 0;text-align:center;font-size:13.5px;color:var(--sub)}
+.hint-u{left:calc(50% - 80px);width:160px;bottom:40px;height:14px}
+
+/* 문항 */
+.prog{display:flex;align-items:center;gap:10px;margin:2px 0 18px}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;flex:1;padding-left:6px}
+.dots i{aspect-ratio:1;border-radius:2px;background:rgb(255 255 255/.7);box-shadow:inset 0 0 0 1px #e3d9c8;position:relative;transition:background .3s,transform .3s var(--spring)}
+.dots i.done{box-shadow:none}
+.dots i.done:nth-child(4n+1){background:#ffe58a}.dots i.done:nth-child(4n+2){background:#ffc9bb}.dots i.done:nth-child(4n+3){background:#b9ebc8}.dots i.done:nth-child(4n){background:#d8cdf6}
+.dots i.now{transform:scale(1.35);box-shadow:inset 0 0 0 1.5px var(--red)}
+.dots .ring{left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}
+.prog small{font-size:13px;color:var(--sub);white-space:nowrap}
+.qbox{position:relative}
+.qnote{padding:34px 22px 26px;min-height:150px;display:grid;align-content:center;--r:-1.5deg}
+.qnote .num{font:700 18px/1 var(--hand);color:var(--red-deep)}
+.qnote h2{margin:6px 0 0;font:700 29px/1.2 var(--hand);text-wrap:balance}
+.qnote .tape{top:-11px;left:calc(50% - 43px);--r:-3deg}
+.qnote .clip{width:58px;top:26px;right:-14px;--r:-6deg}
+.opts{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:12px}
+.opt{position:relative;width:100%;text-align:left;padding:15px 44px 15px 18px;font-size:16.5px;line-height:1.4;border-radius:3px;
+  background:var(--c) url(props/paper.webp) center/400px;background-blend-mode:multiply;
+  box-shadow:0 1px 1px rgb(60 40 20/.12),0 6px 12px -4px rgb(60 40 20/.18);transform:rotate(var(--r,0deg));
+  transition:transform .25s var(--spring),box-shadow .25s,opacity .3s}
+.opts li:nth-child(5n+1){--c:var(--butter);--r:-.6deg}.opts li:nth-child(5n+2){--c:var(--peach);--r:.7deg}.opts li:nth-child(5n+3){--c:var(--mint);--r:-.4deg}
+.opts li:nth-child(5n+4){--c:var(--lav);--r:.5deg}.opts li:nth-child(5n){--c:#fff9ee;--r:-.7deg}
+.opt:hover{transform:rotate(var(--r)) translateY(-2px)}
+.opt:active{transform:rotate(var(--r)) scale(.985)}
+.opt .uline{left:16px;width:calc(100% - 62px);bottom:7px;height:10px}
+.opt .tick{right:12px;top:calc(50% - 13px);width:26px;height:26px}
+.opt .heart{width:26px;right:-8px;top:-10px;--r:14deg}
+.opts.chosen .opt:not(.sel){opacity:.45}
+.opt.sel{transform:rotate(var(--r)) translateY(-3px) scale(1.01);box-shadow:0 2px 2px rgb(60 40 20/.14),0 12px 20px -6px rgb(60 40 20/.26)}
+.qfoot{margin:16px 0 0;text-align:center;font-size:13px;color:var(--sub)}
+
+/* 기다림 */
+.wait{min-height:calc(100dvh - 58px);display:grid;place-content:center;gap:18px;text-align:center}
+.wait .note{width:230px;height:220px;margin:0 auto;display:grid;place-content:center;padding:30px 20px 10px;--r:2deg}
+.wait p{margin:0;font:700 26px/1.25 var(--hand)}
+.wait .pencil{width:120px;left:60%;top:58%;--r:-28deg;animation:scribble 1.1s ease-in-out infinite}
+@keyframes scribble{0%,100%{transform:translate(0,0) rotate(-28deg)}25%{transform:translate(-22px,6px) rotate(-24deg)}50%{transform:translate(-8px,-4px) rotate(-31deg)}75%{transform:translate(-30px,2px) rotate(-26deg)}}
+.wait .scr{left:30%;width:40%;bottom:12%;height:26px}
+.wait .scr path{stroke-width:2.4;animation:draw 1.6s ease-in-out infinite alternate}
+
+/* 결과 */
+.rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.rhead small{font:700 17px/1 var(--hand);color:var(--sub)}
+.save{display:inline-flex;gap:6px;align-items:center;padding:8px 13px;border-radius:999px;background:#fffdf7;font-size:13px;box-shadow:0 1px 2px rgb(60 40 20/.14),0 4px 10px rgb(60 40 20/.08);transition:transform .15s}
+.save:active{transform:scale(.96)}
+.photo{position:relative;width:86%;margin:8px auto 0;padding:10px 10px 30px;background:#fffef9;--r:-2.2deg;
+  box-shadow:0 2px 3px rgb(60 40 20/.12),0 14px 24px -8px rgb(60 40 20/.22)}
+.photo img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 30%}
+.photo .t1{top:-12px;left:-22px;--r:-38deg}.photo .t2{top:-10px;right:-24px;--r:34deg}
+.name{margin:-34px 8px 0 26px;padding:34px 22px 26px;--r:1.6deg;z-index:2}
+.name .kind{font:700 18px/1 var(--hand);color:var(--sub)}
+.name h1{position:relative;display:inline-block;margin:6px 0 6px;font:700 34px/1.12 var(--hand);text-wrap:balance}
+.name h1 .mark{left:-4px;width:calc(100% + 10px);bottom:-6px;height:12px}
+.name p{margin:0;font-size:16px}
+.name .star{width:44px;right:16px;top:14px;--r:12deg}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 4px 0}
+.sq{aspect-ratio:1;padding:30px 14px 14px;display:grid;align-content:space-between}
+.sq .lb{font-size:14px;color:var(--sub)}
+.sq b{font:700 52px/1 var(--hand);justify-self:center}
+.sq .src{justify-self:start;font-size:12px;padding:2px 8px;border-radius:999px;background:rgb(255 255 255/.72)}
+.sq.a{--r:-3deg}.sq.b{--r:2.5deg}
+.sq .pin{width:26px;top:-12px;left:calc(50% - 13px);--r:8deg}
+.sq .magnet{width:34px;top:-14px;left:calc(50% - 17px)}
+.strip{margin:28px 0 0;padding:18px 20px;background:#fffef9;--r:-.8deg;font:700 22px/1.3 var(--hand);
+  box-shadow:0 1px 2px rgb(60 40 20/.12),0 8px 16px -6px rgb(60 40 20/.18)}
+.strip .t1{top:-12px;left:-18px;--r:-12deg}.strip .t2{bottom:-10px;right:-16px;--r:-10deg}
+.first{margin:30px 26px 0 10px;padding:32px 20px 22px;--r:1.4deg}
+.first .lb{display:block;font:700 18px/1 var(--hand);color:var(--red-deep);margin-bottom:6px}
+.first p{margin:0;font:700 23px/1.3 var(--hand)}
+.first .clip{width:70px;top:-16px;left:24px;--r:-84deg}
+.first .pencil{width:110px;right:-26px;bottom:-22px;--r:-16deg}
+.acts{display:grid;gap:12px;margin:36px 0 0}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop,.stick,.pop{opacity:1}.mark path{stroke-dashoffset:0}.stick{opacity:.9}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section class="view" id="v-start" aria-label="시작">
+  <div class="start">
+    <div class="stack">
+      <div class="note l drop s-l" style="--d:.05s;--dx:-20px"></div>
+      <div class="note m drop s-m" style="--d:.15s;--dx:20px"></div>
+      <div class="note p drop s-p" style="--d:.25s"></div>
+      <div class="note y drop s-y" style="--d:.38s">
+        <span class="tape tc stick" style="top:-10px;left:calc(50% - 43px);--r:-4deg;--d:.38s"></span>
+        <span class="year">2027</span>
+        <h1>새해 결심<br>테스트</h1>
+        <svg class="mark hint-u" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg>
+      </div>
+      <img class="prop pop" src="props/star.webp" alt="" style="width:42px;right:58px;top:52px;--r:10deg;--d:1.05s">
+      <img class="prop pop" src="props/heart.webp" alt="" style="width:30px;left:30px;bottom:40px;--r:-14deg;--d:1.2s">
+      <img class="prop drop" src="props/pencil.webp" alt="" style="width:120px;left:-6px;bottom:-4px;--r:-22deg;--d:1.3s">
+    </div>
+    <p class="lede drop" style="--d:.7s">올해 내가 붙잡을 결심과, 그걸 지키는 내 방식</p>
+    <span class="meta note drop" style="--d:.82s">스무 문항, 3분이면 끝나요</span>
+    <button class="btn drop" type="button" data-go="q" style="--d:.95s">시작하기</button>
+    <p class="cap drop" style="--d:1s">생년월일은 다음 장에서 넣을 수 있어요. 넣지 않아도 돼요.</p>
+  </div>
+</section>
+
+<section class="view" id="v-q" aria-label="문항">
+  <div class="prog"><div class="dots" id="dots" role="list" aria-label="진행"></div><small id="count"></small></div>
+  <div class="qbox" id="qbox"></div>
+  <p class="qfoot">고르면 바로 다음 쪽지로 넘어가요</p>
+</section>
+
+<section class="view" id="v-wait" aria-label="결과 붙이는 중">
+  <div class="wait">
+    <div class="note y" style="position:relative">
+      <p>결심 쪽지를<br>쓰는 중</p>
+      <svg class="mark scr" viewBox="0 0 120 30" preserveAspectRatio="none"><path pathLength="1" d="M4 20 C 14 6, 22 26, 32 12 S 50 24, 60 10 S 80 26, 92 12 S 110 20, 116 14"/></svg>
+      <img class="prop pencil" src="props/pencil.webp" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-result" aria-label="결과">
+  <div class="rhead"><small>2027 새해 결심 테스트</small>
+    <button class="save" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg>이 장 이미지로 저장</button></div>
+  <figure class="photo drop reveal" style="--d:.05s">
+    <img src="img/tone-b.webp" alt="매트와 6시 알람 시계에 손을 뻗는 그림">
+    <span class="tape ty stick t1"></span><span class="tape tm stick t2"></span>
+  </figure>
+  <section class="note y name drop reveal" style="--d:.35s">
+    <span class="tape tw stick" style="top:-10px;left:30px;--r:-6deg"></span>
+    <div class="kind">몸 × 루틴</div>
+    <h1>아침 6시 스트레칭 장인<svg class="mark" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg></h1>
+    <p>알람보다 먼저 일어나 매트를 펴는 사람</p>
+    <img class="prop pop star" src="props/star.webp" alt="" style="--d:1s">
+  </section>
+  <div class="pair">
+    <section class="note p sq a drop reveal" style="--d:.05s">
+      <img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.45s">
+      <span class="lb">주 결심</span><b>몸</b><span class="src">내 답</span>
+    </section>
+    <section class="note m sq b drop reveal" style="--d:.2s">
+      <img class="prop pop magnet" src="props/magnet.webp" alt="" style="--d:.6s">
+      <span class="lb">곁 결심</span><b>돈</b><span class="src">올해 운</span>
+    </section>
+  </div>
+  <p class="strip drop reveal" style="position:relative;--d:.05s">
+    <span class="tape tl stick t1"></span><span class="tape tk stick t2"></span>
+    스트레칭 한 날마다 동전 하나씩 저금통에
+  </p>
+  <section class="note p first drop reveal" style="--d:.05s">
+    <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s">
+    <span class="lb">1월 첫 주</span>
+    <p>월, 수, 금 같은 시각에 10분 스트레칭</p>
+    <img class="prop drop pencil" src="props/pencil.webp" alt="" style="--d:.7s">
+  </section>
+  <div class="acts drop reveal" style="--d:.1s">
+    <button class="btn" type="button">친구에게 같이 하자고 보내기</button>
+    <button class="btn quiet" type="button" data-go="start">다시 하기</button>
+  </div>
+</section>
+
+</div>
+<script>
+// 화면 전환(#start #q #wait #result)과 문항 세 개 시연. 판정은 web 몫이라 결과는 고정 예시(몸 × 루틴)
+{
+  const QS = [
+    { n: 1, t: '편의점 문 앞에서 비가 갑자기 쏟아진다. 우산은 없다', o: ['비닐우산 하나 사서 쓰고 간다', '금방이니까 그냥 뛰어간다', '비 오는 거리 사진부터 한 장 찍는다', '이참에 옆 카페에 들어가 할 일을 꺼낸다', '우산값이 아까우니 그칠 때까지 기다린다'] },
+    { n: 2, t: '조별 과제에서 나는 주로', o: ['일정표를 짜고 일을 나누는 사람', '다 같이 모은 자료를 보기 좋게 정리하는 사람', '발표를 맡는 사람', '조용해진 단톡방을 살리는 사람', '마감 전날 몰아서 큰 몫을 해내는 사람', '맡은 부분만 조용히 확실하게 하는 사람'] },
+    { n: 3, t: '밖에 있는데 휴대폰 배터리가 10% 남았다', o: ['저전력 모드를 켜고 꼭 필요한 앱만 쓴다', '콘센트 있는 카페를 찾아 들어간다', '신경 쓰지 않고 휴대폰을 그대로 쓴다'] },
+  ];
+  const TAPES = ['tc', 'tm', 'tk'];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = s => document.querySelector(s);
+  const UL = '<svg class="mark uline" viewBox="0 0 240 10" preserveAspectRatio="none"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"/></svg>';
+  const TICK = '<svg class="mark tick" viewBox="0 0 26 26"><path pathLength="1" d="M4 14 L11 21 L23 4"/></svg>';
+  const RING = '<svg class="mark ring" viewBox="0 0 40 40"><path pathLength="1" d="M20 3 C 33 2, 38 13, 37 21 C 36 32, 26 38, 18 37 C 8 36, 2 28, 3 18 C 4 9, 12 3, 22 4"/></svg>';
+  let qi = 0;
+
+  // 쪽지가 화면 안으로 들어올 때 붙이기(결과지 스크롤)
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('go'); e.target.querySelectorAll('.drop,.stick,.pop').forEach(x => x.classList.add('go'));
+    const m = e.target.querySelector('h1 .mark'); if (m) setTimeout(() => m.classList.add('draw'), 900);
+    io.unobserve(e.target);
+  }), { threshold: .25 }) : null;
+
+  function renderDots() {
+    $('#dots').innerHTML = Array.from({ length: 20 }, (_, i) =>
+      `<i role="listitem" class="${i < QS[qi].n - 1 ? 'done' : ''} ${i === QS[qi].n - 1 ? 'now' : ''}">${i === QS[qi].n - 1 ? RING : ''}</i>`).join('');
+    $('#count').textContent = `20문항 중 ${QS[qi].n}번째`;
+    requestAnimationFrame(() => $('#dots .ring')?.classList.add('draw'));
+  }
+  function renderQ() {
+    const q = QS[qi], tape = TAPES[qi % TAPES.length];
+    $('#qbox').innerHTML = `<div class="note y qnote drop" style="--d:0s"><span class="tape ${tape} stick"></span>
+      <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="num">Q${q.n}</span><h2>${q.t}</h2></div>
+      <ul class="opts">${q.o.map((t, i) => `<li><button class="opt drop" type="button" style="--d:${.18 + i * .07}s">${t}${UL}${TICK}<img class="prop heart" src="props/heart.webp" alt="" hidden></button></li>`).join('')}</ul>`;
+    renderDots();
+    requestAnimationFrame(() => $('#qbox').classList.add('go'));
+  }
+  function choose(btn) {
+    const list = btn.closest('.opts'); if (list.classList.contains('chosen')) return;
+    list.classList.add('chosen'); btn.classList.add('sel');
+    btn.querySelectorAll('.mark').forEach(m => m.classList.add('draw'));
+    const h = btn.querySelector('.heart'); h.hidden = false; h.classList.add('pop', 'go'); h.style.setProperty('--d', '.25s');
+    setTimeout(() => {
+      const parts = [...$('#qbox').querySelectorAll('.qnote,.opt')];
+      parts.forEach((p, i) => { p.style.setProperty('--d', `${i * .035}s`); p.classList.add('peel'); });
+      setTimeout(() => {
+        $('#qbox').classList.remove('go');
+        if (++qi < QS.length) renderQ(); else show('wait');
+      }, reduce ? 0 : 520);
+    }, 650);
+  }
+  function show(key) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${key}`));
+    history.replaceState(null, '', `#${key}`);
+    window.scrollTo(0, 0);
+    if (key === 'start') { const s = $('#v-start .start'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); setTimeout(() => $('#v-start .hint-u').classList.add('draw'), 1100); }
+    if (key === 'q') { qi = 0; renderQ(); }
+    if (key === 'wait') setTimeout(() => show('result'), reduce ? 300 : 1900);
+    if (key === 'result') document.querySelectorAll('#v-result .reveal').forEach(el => {
+      el.classList.remove('go'); el.querySelectorAll('.go').forEach(x => x.classList.remove('go'));
+      io ? io.observe(el) : el.classList.add('go');
+    });
+  }
+  // 선택지는 붙는 움직임이 끝나면 drop을 떼어 hover와 선택 모습(transition)이 먹게 함
+  document.addEventListener('animationend', e => { if (e.animationName === 'drop' && e.target.classList.contains('opt')) e.target.classList.remove('drop'); });
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if (go) return show(go.dataset.go);
+    const opt = e.target.closest('.opt'); if (opt) choose(opt);
+  });
+  const fromHash = () => { const k = location.hash.slice(1); show(['start', 'q', 'wait', 'result'].includes(k) ? k : 'start'); };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+}
+</script>
+</body>
+</html>
