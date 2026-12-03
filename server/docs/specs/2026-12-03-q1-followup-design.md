@@ -144,7 +144,7 @@ bootstrap에 `google_project_iam_audit_config`를 둡니다(세 환경).
 | 서비스 | 로그 종류 | 남는 것 |
 | --- | --- | --- |
 | `secretmanager.googleapis.com` | `DATA_READ` | Secret 값 읽기(누가, 언제) |
-| `iam.googleapis.com` | `DATA_READ` | 서비스 계정 토큰 발급(impersonation, WIF 배포) |
+| `iam.googleapis.com` | `ADMIN_READ`, `DATA_READ` | 서비스 계정 토큰 발급(impersonation, WIF 배포). Google 문서가 WIF 토큰 교환 기록에 Admin Read를 안내함 |
 | `cloudsql.googleapis.com` | `DATA_WRITE` | DB 사용자 만들기, 고치기, 지우기(`postgres` 재생성 추적), IAM DB 로그인 |
 | `iap.googleapis.com` | `DATA_READ` | 운영 API 접근(staging, prod. runbook ⑨ "prod 권장"을 이것으로 대신) |
 

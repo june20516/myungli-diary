@@ -626,7 +626,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// refreshToken은 앱을 열 때마다 불러 NAT 뒤 사용자가 함께 막힐 수 있고, 외부 호출 없는 값싼 조회라 걸지 않습니다.
 		// revenuecatWebhook과 admobRewardCallback은 보내는 쪽이 제공자 서버라 걸지 않고, 인증을 먼저 합니다.
 		// appleCallback도 걸지 않습니다. 브라우저 form_post 콜백이라 429 JSON을 주면 웹 로그인 흐름이 깨지고,
-		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 항상 App Link로의 303입니다.
+		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 App Link로의 303입니다(state가 없을 때만 계약 검증이 400).
 		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey,
 			httpapi.LimitRule{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
 			httpapi.LimitRule{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},

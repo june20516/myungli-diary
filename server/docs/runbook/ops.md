@@ -241,12 +241,12 @@ gcloud projects remove-iam-policy-binding "$project" \
 | --- | --- | --- |
 | IAM 정책 바꾸기, 서비스 계정 키 만들기 | 관리 활동 | 항상 켜짐(끌 수 없음) |
 | Cloud SQL 연결(`cloudsql.instances.connect`) | 관리 활동 | 항상 켜짐 |
-| 서비스 계정 토큰 발급(`iamcredentials` `GenerateAccessToken`, `GenerateIdToken`) | 데이터 접근(`iam.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
+| 서비스 계정 토큰 발급(`iamcredentials` `GenerateAccessToken`, `GenerateIdToken`) | 데이터 접근(`iam.googleapis.com` `ADMIN_READ`, `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
 | Cloud SQL IAM 로그인, Cloud SQL 사용자 만들기와 지우기 | 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) | bootstrap `audit.tf`가 켬(S172) |
 | Workload Identity Federation 토큰 교환(`sts.googleapis.com`) | 관리 읽기(`sts.googleapis.com` `ADMIN_READ`) | bootstrap `audit.tf`가 켬 |
-| IAP를 거친 요청(실행자 메일, IP, 메서드와 URL, 허용 여부. 본문과 헤더 없음) | 데이터 접근(`iap.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
+| IAP를 거친 요청(실행자 메일, IP, 메서드와 URL, 허용 여부. 본문과 헤더 없음) | 데이터 접근(`iap.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172, load에는 IAP가 없어 의미 없음) |
 
-토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않아, bootstrap `audit.tf`(S172)가 세 환경에 `secretmanager.googleapis.com`, `iam.googleapis.com`, `iap.googleapis.com`(load에는 IAP가 없어 의미 없음)의 `DATA_READ`, `sts.googleapis.com`(Workload Identity Federation 토큰 교환)의 `ADMIN_READ`, `cloudsql.googleapis.com`의 `DATA_WRITE`를 켭니다(사용자가 bootstrap을 apply한 뒤 상태). IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있고, `server-ops`만 IAP를 쓰므로 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com` `DATA_WRITE`는 DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인을 남겨 `postgres` 재생성과 사람 DB 사용자 추가를 추적합니다. `cloudsql` `DATA_READ`(쿼리 데이터 접근)는 양이 크고 운영 접근은 `ops_audit`이 남기므로 켜지 않습니다. 로그는 `_Default` 버킷(90일)에 남습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
+토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않아, bootstrap `audit.tf`(S172)가 세 환경에 `secretmanager.googleapis.com`, `iap.googleapis.com`(load에는 IAP가 없어 의미 없음)의 `DATA_READ`, `iam.googleapis.com`의 `ADMIN_READ`와 `DATA_READ`(Google 문서가 Workload Identity Federation 토큰 교환 기록에 Admin Read를 안내하고, 빌려 쓰기 기록의 종류는 명시하지 않아 둘 다), `sts.googleapis.com`(Workload Identity Federation 토큰 교환)의 `ADMIN_READ`, `cloudsql.googleapis.com`의 `DATA_WRITE`를 켭니다(사용자가 bootstrap을 apply한 뒤 상태). IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있고, `server-ops`만 IAP를 쓰므로 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com` `DATA_WRITE`는 DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인을 남겨 `postgres` 재생성과 사람 DB 사용자 추가를 추적합니다. `cloudsql` `DATA_READ`(쿼리 데이터 접근)는 양이 크고 운영 접근은 `ops_audit`이 남기므로 켜지 않습니다. 로그는 `_Default` 버킷(90일)에 남습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
 
 **폴더와 조직 단위 부여는 배포 검사 밖입니다.** 배포 검사(5절)는 프로젝트 IAM 정책만 읽으므로, 폴더나 조직에서 상속된 빌려 쓰기, IAM 관리, Cloud SQL 관리 역할은 잡지 못합니다. deployer에게 조직 정책을 읽는 권한을 넓히지 않으려고 검사 밖에 두고, 사람(조직 정책을 읽을 수 있는 소유자)이 prod 준비 때와 조직 구성을 바꿀 때 확인합니다.
 
