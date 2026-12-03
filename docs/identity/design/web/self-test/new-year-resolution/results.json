@@ -1,0 +1,349 @@
+{
+  "test": "new-year-resolution",
+  "image": {
+    "dir": "results",
+    "format": "webp",
+    "width": 720,
+    "height": 1290
+  },
+  "character": "새싹 머리 단발, 민트 후드, 남색(#2F3E5C) 조거 팬츠, 흰 양말, 바깥은 코랄 운동화(실내는 양말만). 친구는 포니테일에 버터색 스웨터와 갈색 바지, 곱슬머리에 코랄 스웨터와 회색 바지",
+  "stitchProject": "1361103468773979510",
+  "targets": [
+    {
+      "id": "body",
+      "name": "몸",
+      "results": [
+        {
+          "id": "body-godsaeng",
+          "name": "몸 × 갓생",
+          "image": "results/body-godsaeng.webp",
+          "stitchScreen": "e05af6be1100498d841948f50f018b50"
+        },
+        {
+          "id": "body-routine",
+          "name": "몸 × 루틴",
+          "image": "results/body-routine.webp",
+          "stitchScreen": "9b2b62ca1a6648ff95fcbaccf992a108"
+        },
+        {
+          "id": "body-proof",
+          "name": "몸 × 인증",
+          "image": "results/body-proof.webp",
+          "stitchScreen": "e9bce6e372904544b37d127c54531da2"
+        },
+        {
+          "id": "body-log",
+          "name": "몸 × 기록",
+          "image": "results/body-log.webp",
+          "stitchScreen": "bb6cf727b277494d8603fc8959206d0e"
+        },
+        {
+          "id": "body-crew",
+          "name": "몸 × 모임",
+          "image": "results/body-crew.webp",
+          "stitchScreen": "880c3ea9f237488bbc924f0b3ae89f2d"
+        },
+        {
+          "id": "body-restart",
+          "name": "몸 × 작심삼일",
+          "image": "results/body-restart.webp",
+          "stitchScreen": "7f783d4622cc495cb4077b8755e272c4"
+        },
+        {
+          "id": "body-easy",
+          "name": "몸 × 걍생",
+          "image": "results/body-easy.webp",
+          "stitchScreen": "3df822e7a213449e81f9b36d8f7a439d"
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "name": "돈",
+      "results": [
+        {
+          "id": "money-godsaeng",
+          "name": "돈 × 갓생",
+          "image": "results/money-godsaeng.webp",
+          "stitchScreen": "76091696603a4ee598f48cb4b3327aec"
+        },
+        {
+          "id": "money-routine",
+          "name": "돈 × 루틴",
+          "image": "results/money-routine.webp",
+          "stitchScreen": "820659e006b04a638f6b119809b2cc44"
+        },
+        {
+          "id": "money-proof",
+          "name": "돈 × 인증",
+          "image": "results/money-proof.webp",
+          "stitchScreen": "ae0a92c37ff54cffa0c65215127244e5"
+        },
+        {
+          "id": "money-log",
+          "name": "돈 × 기록",
+          "image": "results/money-log.webp",
+          "stitchScreen": "e1706c3a0c3e4894a00c3c09e2778318"
+        },
+        {
+          "id": "money-crew",
+          "name": "돈 × 모임",
+          "image": "results/money-crew.webp",
+          "stitchScreen": "43efef7dc34b480b89da506afbb7f784"
+        },
+        {
+          "id": "money-restart",
+          "name": "돈 × 작심삼일",
+          "image": "results/money-restart.webp",
+          "stitchScreen": "1fa6041916d94f8ea40506a934ca33f5"
+        },
+        {
+          "id": "money-easy",
+          "name": "돈 × 걍생",
+          "image": "results/money-easy.webp",
+          "stitchScreen": "be5517ff052c4f0c86f39658a7ed6116"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "name": "일",
+      "results": [
+        {
+          "id": "work-godsaeng",
+          "name": "일 × 갓생",
+          "image": "results/work-godsaeng.webp",
+          "stitchScreen": "d90518cf0b8143119654fc4e7342e31b"
+        },
+        {
+          "id": "work-routine",
+          "name": "일 × 루틴",
+          "image": "results/work-routine.webp",
+          "stitchScreen": "3ee46fff8abb4f518069e4f024df4645"
+        },
+        {
+          "id": "work-proof",
+          "name": "일 × 인증",
+          "image": "results/work-proof.webp",
+          "stitchScreen": "c8849450ac9e49eeb242ac27ab949143"
+        },
+        {
+          "id": "work-log",
+          "name": "일 × 기록",
+          "image": "results/work-log.webp",
+          "stitchScreen": "0de5e6f257a046ab94c9133a7d5493c3"
+        },
+        {
+          "id": "work-crew",
+          "name": "일 × 모임",
+          "image": "results/work-crew.webp",
+          "stitchScreen": "38faf64df8d8431cb185838fa17c863a"
+        },
+        {
+          "id": "work-restart",
+          "name": "일 × 작심삼일",
+          "image": "results/work-restart.webp",
+          "stitchScreen": "8a8bdeee872a40068e70f55676d86035"
+        },
+        {
+          "id": "work-easy",
+          "name": "일 × 걍생",
+          "image": "results/work-easy.webp",
+          "stitchScreen": "2ae4f9ee8c1e425cba13c0f0fae0ad66"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "공부",
+      "results": [
+        {
+          "id": "study-godsaeng",
+          "name": "공부 × 갓생",
+          "image": "results/study-godsaeng.webp",
+          "stitchScreen": "68c4eb3d863d4249b9c82ff1318ebaf5"
+        },
+        {
+          "id": "study-routine",
+          "name": "공부 × 루틴",
+          "image": "results/study-routine.webp",
+          "stitchScreen": "0c6fc87941c5427caaf0468bbba1ae00"
+        },
+        {
+          "id": "study-proof",
+          "name": "공부 × 인증",
+          "image": "results/study-proof.webp",
+          "stitchScreen": "ff4da172b82f423ba8c80cd5066c81ba"
+        },
+        {
+          "id": "study-log",
+          "name": "공부 × 기록",
+          "image": "results/study-log.webp",
+          "stitchScreen": "f38f5209f44645e3bc92d9d22113d9e3"
+        },
+        {
+          "id": "study-crew",
+          "name": "공부 × 모임",
+          "image": "results/study-crew.webp",
+          "stitchScreen": "bb9837b0652c474db0eb97d4cde65cb5"
+        },
+        {
+          "id": "study-restart",
+          "name": "공부 × 작심삼일",
+          "image": "results/study-restart.webp",
+          "stitchScreen": "14b7c5a7d33b481c92f79298a2d1f2c3"
+        },
+        {
+          "id": "study-easy",
+          "name": "공부 × 걍생",
+          "image": "results/study-easy.webp",
+          "stitchScreen": "b737cac15741497bb08c5b4c0bfe7ca9"
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "name": "여행",
+      "results": [
+        {
+          "id": "travel-godsaeng",
+          "name": "여행 × 갓생",
+          "image": "results/travel-godsaeng.webp",
+          "stitchScreen": "6c047370e4c4498ca112e762bcdbb3c4"
+        },
+        {
+          "id": "travel-routine",
+          "name": "여행 × 루틴",
+          "image": "results/travel-routine.webp",
+          "stitchScreen": "b3b668dbbf9842cc8379e145707b50c7"
+        },
+        {
+          "id": "travel-proof",
+          "name": "여행 × 인증",
+          "image": "results/travel-proof.webp",
+          "stitchScreen": "79b74ef61d544f09b9511ef260f1c54b"
+        },
+        {
+          "id": "travel-log",
+          "name": "여행 × 기록",
+          "image": "results/travel-log.webp",
+          "stitchScreen": "39495089e6a041a683dbd95de1b50f37"
+        },
+        {
+          "id": "travel-crew",
+          "name": "여행 × 모임",
+          "image": "results/travel-crew.webp",
+          "stitchScreen": "94641fcb8006493e8b1d785536f2875c"
+        },
+        {
+          "id": "travel-restart",
+          "name": "여행 × 작심삼일",
+          "image": "results/travel-restart.webp",
+          "stitchScreen": "efa3e1aa12d24db8ab475ec24407f728"
+        },
+        {
+          "id": "travel-easy",
+          "name": "여행 × 걍생",
+          "image": "results/travel-easy.webp",
+          "stitchScreen": "9429df65897a4c719beee54270317c12"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "name": "관계",
+      "results": [
+        {
+          "id": "people-godsaeng",
+          "name": "관계 × 갓생",
+          "image": "results/people-godsaeng.webp",
+          "stitchScreen": "6605c914ab4f4305b4d4f6e3351fc003"
+        },
+        {
+          "id": "people-routine",
+          "name": "관계 × 루틴",
+          "image": "results/people-routine.webp",
+          "stitchScreen": "06f2da43a5324126bb3b8a43543989b2"
+        },
+        {
+          "id": "people-proof",
+          "name": "관계 × 인증",
+          "image": "results/people-proof.webp",
+          "stitchScreen": "6c52ea2a74f440a4961ad44d93035ee4"
+        },
+        {
+          "id": "people-log",
+          "name": "관계 × 기록",
+          "image": "results/people-log.webp",
+          "stitchScreen": "729c80e405f940b7804d4832e90df6b3"
+        },
+        {
+          "id": "people-crew",
+          "name": "관계 × 모임",
+          "image": "results/people-crew.webp",
+          "stitchScreen": "c43c6bd0e06c481f8bcebfdf8c4f8c46"
+        },
+        {
+          "id": "people-restart",
+          "name": "관계 × 작심삼일",
+          "image": "results/people-restart.webp",
+          "stitchScreen": "6b02b894780b41f888988adfd0a67e4e"
+        },
+        {
+          "id": "people-easy",
+          "name": "관계 × 걍생",
+          "image": "results/people-easy.webp",
+          "stitchScreen": "5c79f14e79554c3abf99c5431e148a2f"
+        }
+      ]
+    },
+    {
+      "id": "mind",
+      "name": "마음",
+      "results": [
+        {
+          "id": "mind-godsaeng",
+          "name": "마음 × 갓생",
+          "image": "results/mind-godsaeng.webp",
+          "stitchScreen": "7e03d859b6fa43368c176372757c3c38"
+        },
+        {
+          "id": "mind-routine",
+          "name": "마음 × 루틴",
+          "image": "results/mind-routine.webp",
+          "stitchScreen": "40dff94fe4194a32b68d327476ec4f22"
+        },
+        {
+          "id": "mind-proof",
+          "name": "마음 × 인증",
+          "image": "results/mind-proof.webp",
+          "stitchScreen": "eb42b96c2a52410d8512e6a843fe157d"
+        },
+        {
+          "id": "mind-log",
+          "name": "마음 × 기록",
+          "image": "results/mind-log.webp",
+          "stitchScreen": "5b0f56e0e12b48e4a0a1a92c0161eb06"
+        },
+        {
+          "id": "mind-crew",
+          "name": "마음 × 모임",
+          "image": "results/mind-crew.webp",
+          "stitchScreen": "9b1f17414e7f41c28bd022b80a838b3a"
+        },
+        {
+          "id": "mind-restart",
+          "name": "마음 × 작심삼일",
+          "image": "results/mind-restart.webp",
+          "stitchScreen": "0cc79a647df1497093c51b33e026760f"
+        },
+        {
+          "id": "mind-easy",
+          "name": "마음 × 걍생",
+          "image": "results/mind-easy.webp",
+          "stitchScreen": "2d6d34a74c7d49f0b8a2df5475d680fa"
+        }
+      ]
+    }
+  ]
+}
