@@ -367,7 +367,7 @@ class DefaultApi {
   }
 
   /// Apple 웹 로그인 완료 (Android)
-  /// &#x60;appleCallback&#x60;이 app link로 넘긴 교환 코드와 nonce 원문으로 자체 토큰을 발급합니다. 교환 코드는 일회용이고 수명이 2분입니다. nonce가 틀려도 교환 코드는 소진되지 않습니다. 교환 코드가 없거나 만료됐거나 이미 썼거나 nonce가 맞지 않으면 401 &#x60;auth.exchange_invalid&#x60;이며, 이 경우들을 구분하지 않습니다.
+  /// &#x60;appleCallback&#x60;이 app link로 넘긴 교환 코드와 nonce 원문으로 자체 토큰을 발급합니다. 교환 코드는 일회용이고 수명이 2분입니다. nonce가 틀려도 교환 코드는 소진되지 않습니다. 교환 코드가 없거나 만료됐거나 이미 썼거나 nonce가 맞지 않으면 401 &#x60;auth.exchange_invalid&#x60;이며, 이 경우들을 구분하지 않습니다. 클라이언트 IP별 분당 60회를 넘으면 429 &#x60;rate_limited&#x60;입니다.
   ///
   /// Parameters:
   /// * [appleWebLoginRequest]
@@ -2767,7 +2767,7 @@ class DefaultApi {
   }
 
   /// Apple 로그인
-  /// Apple &#x60;identity_token&#x60;(&#x60;idToken&#x60;), &#x60;authorization_code&#x60;, nonce 원문을 검증하고 자체 토큰을 발급합니다. iOS 전용입니다. Android는 &#x60;appleCallback&#x60;과 &#x60;completeAppleWebLogin&#x60;을 씁니다.
+  /// Apple &#x60;identity_token&#x60;(&#x60;idToken&#x60;), &#x60;authorization_code&#x60;, nonce 원문을 검증하고 자체 토큰을 발급합니다. iOS 전용입니다. Android는 &#x60;appleCallback&#x60;과 &#x60;completeAppleWebLogin&#x60;을 씁니다. 클라이언트 IP별 분당 60회를 넘으면 429 &#x60;rate_limited&#x60;입니다.
   ///
   /// Parameters:
   /// * [appleLoginRequest]
@@ -2854,7 +2854,7 @@ class DefaultApi {
   }
 
   /// Google 로그인
-  /// Google OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 &#x60;loginKakao&#x60;와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다.
+  /// Google OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 &#x60;loginKakao&#x60;와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다. 클라이언트 IP별 분당 60회를 넘으면 429 &#x60;rate_limited&#x60;입니다.
   ///
   /// Parameters:
   /// * [googleLoginRequest]
@@ -2941,7 +2941,7 @@ class DefaultApi {
   }
 
   /// 카카오 로그인
-  /// 카카오 OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 처음 보는 계정이면 새로 만듭니다.
+  /// 카카오 OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 처음 보는 계정이면 새로 만듭니다. 클라이언트 IP별 분당 60회를 넘으면 429 &#x60;rate_limited&#x60;입니다.
   ///
   /// Parameters:
   /// * [kakaoLoginRequest]
@@ -3028,7 +3028,7 @@ class DefaultApi {
   }
 
   /// LINE 로그인
-  /// LINE OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 &#x60;loginKakao&#x60;와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다.
+  /// LINE OIDC &#x60;id_token&#x60;과 nonce 원문을 검증하고 자체 토큰을 발급합니다. 흐름은 &#x60;loginKakao&#x60;와 같습니다. 처음 보는 인증 계정이면 유저 계정을 새로 만듭니다. 삭제한 유저 계정의 인증 계정은 남지 않으므로 같은 인증 계정으로 다시 로그인하면 새 유저 계정입니다. 클라이언트 IP별 분당 60회를 넘으면 429 &#x60;rate_limited&#x60;입니다.
   ///
   /// Parameters:
   /// * [lineLoginRequest]

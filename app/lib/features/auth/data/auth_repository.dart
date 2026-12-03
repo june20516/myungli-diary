@@ -15,6 +15,7 @@ import 'package:myungli_diary/features/auth/model/provider_proof.dart';
 /// 모든 요청에 nonce **원문**을 보냅니다. 제공자에게 보내는 해시는 adapter가 만듭니다.
 /// 실패는 [AppError]입니다: 401 `auth.provider_token_invalid`,
 /// 401 `auth.exchange_invalid`(교환 코드 없음·만료·이미 씀·nonce 불일치),
+/// 429 `rate_limited`(클라이언트 IP별 분당 60회 초과, 계약 1.14.0),
 /// 503 `auth.provider_unavailable`(재시도).
 final class AuthRepository {
   /// [_api]로 요청합니다.
