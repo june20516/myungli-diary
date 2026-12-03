@@ -1360,8 +1360,10 @@
     "screens": [
       "social-test-new-year-resolution"
     ],
-    "decisions": [],
+    "decisions": [
+      "V142"
+    ],
     "status": "draft",
-    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(답이 주) #result-luck(운이 주) #result-match(일치) #result-skip(생년월일 없음, 운 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). sheet.html은 여섯 상태 비교, index.html은 결과 그림 49장 검수 도구(artifact db review3). 결과 그림 49장 3:4 확정(사용자 2026-12-03). 문장은 자리 채움(writing #1470)."
+    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(답이 주) #result-luck(운이 주) #result-match(일치) #result-skip(생년월일 없음, 운 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). sheet.html은 여섯 상태와 공유 그림 비교, share.html은 공유 그림 틀(#save 1080x1920, #og 1200x630, 주 결과만), index.html은 결과 그림 49장 검수 도구(artifact db review3). 결과 그림 49장 3:4 확정(사용자 2026-12-03). 문장은 자리 채움(writing #1470)."
   }
 ]
