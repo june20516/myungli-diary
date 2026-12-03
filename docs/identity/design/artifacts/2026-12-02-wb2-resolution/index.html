@@ -4,81 +4,71 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>새해 결심 톤 세 안</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
-/* 조용한 교정 책상: 시안이 주인공. 제목 고운바탕, 본문 Pretendard */
+/* 시안이 주인공: 조용한 회색 책상 위에 폰 화면 세 줄. 제목만 B의 손글씨(Gaegu), 본문 Pretendard */
 @font-face { font-family: Pretendard; font-weight: 400; src: url(fonts/pretendard-400.woff2) format("woff2"); }
 @font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
-:root{color-scheme:light dark;--bg:light-dark(#f7f7f6,#1b1b1a);--ink:light-dark(#2b2b2a,#eeeeed);--sub:light-dark(#5b5b57,#ababa7);--accent:light-dark(#a75c53,#d79990);--sheet:light-dark(#ffffff,#2b2b2a);--line:light-dark(#dededc,#424340)}
+:root{color-scheme:light;--bg:#f1f0ed;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2;--sheet:#fff;--accent:#e2453f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
-.band{max-width:1320px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 6px}
-h1,h2{font-family:"Gowun Batang",serif;font-weight:700;line-height:1.2;margin:0 0 10px;text-wrap:balance}
-h1{font-size:clamp(28px,3.6vw,40px)}h2{font-size:clamp(21px,2.4vw,27px)}
-.band>p{margin:0;color:var(--sub);max-width:72ch}
-.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(4vw,16px) 26px;max-width:1320px;margin:0 auto}
-.phone{flex:0 0 auto;scroll-snap-align:start;width:392px;display:grid;gap:10px;align-content:start}
-.phone iframe,.phone img.shot{width:392px;height:846px;border:1px solid var(--line);border-radius:28px;background:var(--sheet);display:block}
-.phone b{font-size:17px}.phone span{display:block;font-size:14.5px;color:var(--sub)}
-.phone ul{margin:4px 0 0;padding-left:18px;font-size:14.5px;color:var(--sub)}.phone li{margin:3px 0}
-.arts{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:18px;padding:16px max(4vw,16px) 24px;max-width:1320px;margin:0 auto}
-.arts figure{margin:0;display:grid;gap:6px;font-size:14.5px;color:var(--sub)}
-.arts img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
-.props{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:14px;padding:16px max(4vw,16px) 28px;max-width:1320px;margin:0 auto}
-.props figure{margin:0;display:grid;gap:6px;align-content:start;font-size:13.5px;color:var(--sub)}
-.props img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#fff}
-.props .sq img{object-fit:contain;padding:8px}
-@media(max-width:900px){.props{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.notes{max-width:1320px;margin:0 auto;padding:0 max(4vw,16px) 56px;color:var(--sub);font-size:15px}
-.notes li{margin:6px 0;max-width:80ch}
-.small .phone{width:300px}.small .phone iframe,.small .phone img.shot{width:300px;height:647px}
-.small iframe{transform-origin:0 0}
-@media(max-width:700px){.phone{width:330px}.phone iframe,.phone img.shot{width:330px;height:712px}.arts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.band{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 6px}
+h1,h2{font-family:Gaegu,cursive;font-weight:700;line-height:1.15;margin:0 0 8px}
+h1{font-size:clamp(34px,4.4vw,48px)}h2{font-size:clamp(28px,3vw,34px)}
+.band>p{margin:0;color:var(--sub);max-width:74ch}
+.band ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:80ch}.band li{margin:4px 0}
+.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
+.phone{flex:0 0 auto;scroll-snap-align:start;width:390px;display:grid;gap:8px;align-content:start}
+.screen{width:390px;height:844px;overflow-y:auto;border:1px solid var(--line);border-radius:30px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen img{display:block;width:100%}
+.phone b{font-size:15px}
+@media(max-width:700px){.phone,.screen{width:330px}.screen{height:714px}}
 </style>
 </head>
 <body>
 <header class="band">
-<h1>새해 결심 테스트, 톤 세 안</h1>
-<p>결과지 첫 화면을 세 톤으로 그렸습니다. 화면 틀은 Stitch가 만들었고, 같은 Stitch 프로젝트에서 그린 그림과 소품(종이, 테두리, 도장, 냉장고 문, 포스트잇, 달력 종이, 펜 동그라미)을 얹었습니다. 색과 글꼴은 앱과 맞추지 않고 톤마다 따로입니다. 예시는 몸 × 루틴, 주 결심 몸(내 답)과 곁 결심 돈(올해 운)이고 문장은 모두 자리 채움(writing #1470)입니다. 틀 안에서 스크롤해 볼 수 있습니다.</p>
+<h1>새해 결심 테스트, B에서 출발한 세 방향</h1>
+<p>앞 비교에서 고른 B(냉장고 포스트잇)의 가벼움, 색(크림 바탕, 버터, 피치, 민트, 라벤더 쪽지, 체리 빨강 버튼), 글꼴(손글씨 Gaegu와 고운돋움)만 가져오고, 냉장고라는 장소는 뺐습니다. 장소가 없으니 결과 문장이 어느 공간에도 묶이지 않고, 결과마다 새로 그릴 것은 그림 한 장뿐입니다. 방향마다 시작 화면, 질문지(11번 문항, 두 번째 선택지를 고른 상태), 결과지를 Stitch로 그렸습니다. 결과지는 틀 안에서 스크롤합니다.</p>
+<ul>
+<li>문장은 모두 자리 채움입니다(writing #1470). 질문은 메모 2절 11번 그대로입니다.</li>
+<li>결과 그림은 Stitch가 화면과 함께 그린 자리 채움입니다. 얼굴이 보이고 B1 그림에는 영어 글자도 있어, 49장은 메모 5절(사람은 손이나 뒷모습만, 그림 안 글자 없음)대로 다시 그립니다.</li>
+</ul>
 </header>
-<div class="row" aria-label="톤 세 안">
-  <div class="phone"><iframe src="stitch-a.html" title="A 결심 각서"></iframe><div><b>A. 결심 각서</b><span>동판 펜화 테두리를 두른 상아색 증서. 칸이 조항(제1조 두 결심, 제2조 엮기, 제3조 첫걸음)이 되고, 끝에 "다짐한 사람" 서명 위로 붉은 결심 도장이 찍힙니다. 명조 글꼴.</span>
-    <ul><li>저장한 이미지가 "올해 각서 한 장"이 됩니다</li><li>가장 격식 있는 톤이라, 작심삼일과 걍생 결과에서 엄숙한 웃음이 납니다</li></ul></div></div>
-  <div class="phone"><iframe src="stitch-b.html" title="B 냉장고 포스트잇"></iframe><div><b>B. 냉장고 포스트잇</b><span>레몬과 딸기 자석이 붙은 냉장고 문에 마커 그림 사진과 손글씨 쪽지. 이름은 큰 노란 쪽지, 두 결심은 정사각 쪽지 둘, 엮기는 테이프 붙인 띠 쪽지입니다.</span>
-    <ul><li>가장 가볍고 생활 쪽이라 49개 결과 모두에 무리가 없습니다</li><li>손글씨 글꼴이라 긴 이름은 줄이 늘어납니다</li></ul></div></div>
-  <div class="phone"><iframe src="stitch-c.html" title="C 1월 벽 달력"></iframe><div><b>C. 1월 벽 달력 한 장</b><span>못에 건 철사 고리 달력. 위는 두 도 리소 인쇄 그림, 아래는 큰 1과 2027년 1월 날짜 칸. 첫걸음은 첫 주 날짜에 형광 펜으로 친 동그라미로 보입니다.</span>
-    <ul><li>"1월 첫 주 첫걸음"이 날짜 위에 바로 보여 결심이 구체적으로 읽힙니다</li><li>첫걸음마다 동그라미 칠 요일을 writing이 함께 정해야 합니다</li></ul></div></div>
-</div>
 
-<section aria-labelledby="h-props">
-<div class="band"><h2 id="h-props">얹은 그림과 소품</h2><p>모두 Stitch로 그렸습니다. 안마다 Stitch 프로젝트를 따로 두어 화풍이 섞이지 않고, 같은 프로젝트 안에서는 앞 그림을 참조해 질감이 이어집니다. 흰 바탕은 가장자리에서 이어진 부분만 지워 투명하게 했습니다.</p></div>
-<div class="props">
-  <figure><img src="img/tone-a.webp" alt=""><figcaption>A 결과 그림(동판 펜화)</figcaption></figure>
-  <figure><img src="img/a-frame.webp" alt=""><figcaption>A 증서 테두리</figcaption></figure>
-  <figure class="sq"><img src="img/a-seal.webp" alt=""><figcaption>A 도장</figcaption></figure>
-  <figure><img src="img/tone-b.webp" alt=""><figcaption>B 결과 그림(마커 낙서)</figcaption></figure>
-  <figure><img src="img/b-fridge.webp" alt=""><figcaption>B 냉장고 문</figcaption></figure>
-  <figure class="sq"><img src="img/b-note.webp" alt=""><figcaption>B 포스트잇</figcaption></figure>
-  <figure><img src="img/tone-c.webp" alt=""><figcaption>C 결과 그림(리소 인쇄)</figcaption></figure>
-  <figure><img src="img/c-cal.webp" alt=""><figcaption>C 달력 종이</figcaption></figure>
-  <figure class="sq"><img src="img/c-circle.webp" alt=""><figcaption>C 펜 동그라미</figcaption></figure>
+<section aria-labelledby="h-b1">
+<div class="band"><h2 id="h-b1">B1. 쪽지 몇 장</h2><p>크림 종이 위에 색 쪽지와 반투명 마스킹 테이프만. 진행 칸도 작은 쪽지, 고른 답은 빨간 마커 밑줄과 체크. 가장 가볍고 비어 있어 결과 그림이 가장 크게 보입니다.</p>
+<ul><li>소품: 쪽지와 테이프 모두 CSS로 그릴 수 있어 그림 소품이 필요 없습니다</li><li>신년 취미의 "테이프 붙인 사진"과 결이 가장 가깝습니다</li></ul></div>
+<div class="row" aria-label="B1 화면">
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-start.webp" alt="B1 시작 화면"></div><b>시작</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-q.webp" alt="B1 질문지"></div><b>질문지</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fbf9f3"><img src="shots/b1-result.webp" alt="B1 결과지"></div><b>결과지</b></div>
+</div>
+</section>
+
+<section aria-labelledby="h-b2">
+<div class="band"><h2 id="h-b2">B2. 떼어 쓰는 메모 패드</h2><p>위가 풀칠된 모눈 메모지 한 장. 질문지는 손으로 그린 체크 목록이고, 결과지의 "1월 첫 주"도 요일별 체크 칸입니다. 시작 화면은 아직 안 쓴 새 메모 패드입니다.</p>
+<ul><li>소품: 제본 띠, 모눈, 찢긴 아래 가장자리 모두 CSS와 SVG로 그릴 수 있습니다</li><li>첫걸음을 요일 체크 칸으로 쪼개려면 writing이 첫걸음을 "요일 + 짧은 행동"으로 써야 합니다</li><li>종이에 손글씨라 신년 취미(줄 친 다이어리)와 가장 비슷하게 읽힐 수 있습니다</li></ul></div>
+<div class="row" aria-label="B2 화면">
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b2-start.webp" alt="B2 시작 화면"></div><b>시작</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b2-q.webp" alt="B2 질문지"></div><b>질문지</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#f7ebe8"><img src="shots/b2-result.webp" alt="B2 결과지"></div><b>결과지</b></div>
+</div>
+</section>
+
+<section aria-labelledby="h-b3">
+<div class="band"><h2 id="h-b3">B3. 결심 스티커 판</h2><p>흰 테두리 칼선 스티커. 시작 화면은 빈 스티커 자리가 있는 새 스티커 판이고, 문항마다 진행 칸에 동그란 스티커가 하나씩 붙으며, 결과지에서 내 결과 스티커들로 판이 채워집니다. 고른 답에는 하트 스티커가 붙습니다.</p>
+<ul><li>소품: 흰 테두리와 그림자는 CSS, 작은 장식 스티커(별, 하트, 해) 몇 개만 그림으로 둡니다</li><li>"모아서 채운다"는 흐름이 있어 문항을 넘기는 재미가 가장 크고, 신년 취미와 가장 다르게 보입니다</li></ul></div>
+<div class="row" aria-label="B3 화면">
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-start.webp" alt="B3 시작 화면"></div><b>시작</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-q.webp" alt="B3 질문지"></div><b>질문지</b></div>
+  <div class="phone"><div class="screen" tabindex="0" style="background:#fff8f6"><img src="shots/b3-result.webp" alt="B3 결과지"></div><b>결과지</b></div>
 </div>
 </section>
 
 <section aria-labelledby="h-side">
-<div class="band"><h2 id="h-side">신년 취미와 나란히</h2><p>신년 취미 결과지 첫 화면(새해 다이어리 한 장: 줄 친 종이, 테이프 사진, 과슈 그림)입니다. 맨 위 세 안과 견주면 세 안 모두 종이, 그림 화풍, 글꼴이 달라 다른 테스트로 읽힙니다.</p></div>
-<div class="row small" aria-label="신년 취미와 비교">
-  <div class="phone"><img class="shot" src="img/hobby-ref.webp" alt="신년 취미 결과지 첫 화면" style="object-fit:cover;object-position:top"><b>신년 취미(이미 정함)</b></div>
-</div>
-</section>
-
-<section class="notes" aria-label="시안 메모">
-<ul>
-<li>세 안 모두 같은 칸 순서입니다: 결과(그림, 주 결심 × 방식, 이름, 한 줄), 머리줄 이미지 저장, 두 결심과 출처, 엮기 한 줄, 1월 첫 주 첫걸음. 지키는 방식, 올해 운이 보탠 것, 같이 할 친구는 톤을 고른 뒤 결과지 시안에서 그립니다.</li>
-<li>Stitch가 덧붙인 문구(B의 "나의 새해 캐릭터", 해시태그, 쪽지 아래 한 줄, 버튼 이름)는 자리 채움이고 버튼 이름은 신년 취미 writing 키를 따릅니다.</li>
-<li>A 그림의 시계 숫자판은 49장에서 빼도록 지시하겠습니다(그림 안 글자 없음).</li>
-<li>모두 밝은 화면으로 고정합니다(신년 취미와 같음).</li>
-</ul>
+<div class="band"><h2 id="h-side">신년 취미 결과지 첫 화면</h2><p>나란히 공개될 신년 취미(새해 다이어리 한 장: 줄 친 종이, 테이프 사진, 과슈 그림, 세이지 버튼)입니다. 위 세 방향과 견주어 봐 주세요.</p></div>
+<div class="row"><div class="phone"><div class="screen"><img src="img/hobby-ref.webp" alt="신년 취미 결과지 첫 화면"></div><b>신년 취미(이미 정함)</b></div></div>
 </section>
 </body>
 </html>
