@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새해 결심 결과지 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap">
+<style>
+/* 결과지 상태 비교: 폰 화면(390×844)을 나란히 두고 각자 스크롤해 본다 */
+:root{color-scheme:light;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2}
+*{box-sizing:border-box}
+body{margin:0;background:#efede8;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+header{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 6px}
+h1{margin:0 0 8px;font:700 clamp(32px,4vw,44px)/1.1 Gaegu,cursive}
+header p{margin:0;color:var(--sub);max-width:76ch}
+header ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:84ch}header li{margin:4px 0}
+h2{max-width:1240px;margin:28px auto 0;padding:0 max(4vw,16px);font:700 26px/1.2 Gaegu,cursive}
+.row{display:flex;gap:22px;overflow-x:auto;padding:14px max(4vw,16px) 30px;max-width:1240px;margin:0 auto;scroll-snap-type:x mandatory}
+.ph{flex:0 0 auto;width:390px;display:grid;gap:6px;scroll-snap-align:start}
+.ph iframe{width:390px;height:844px;border:1px solid var(--line);border-radius:30px;background:#f8f4ea}
+.ph b{font-size:15px}.ph span{font-size:13.5px;color:var(--sub)}
+.ph a{font-size:13.5px;color:#c23d42}
+@media(max-width:700px){.ph,.ph iframe{width:330px}.ph iframe{height:714px}}
+</style>
+</head>
+<body>
+<header>
+<h1>새해 결심 결과지, 상태 셋</h1>
+<p>B1 쪽지 톤으로 결과지 칸 9개(메모 3절)와 올해 운이 보탠 것(4절)을 그렸습니다. 폰 화면마다 따로 스크롤하면 쪽지가 하나씩 붙습니다. 문장은 모두 자리 채움이고 writing #1470이 씁니다.</p>
+<ul>
+<li>기본 위에 근거가 있을 때만 칸을 얹습니다(신년 취미와 같은 규칙). 곁 결심, 엮기 줄, 근거 답, 운 칸은 답과 생년월일에서 나온 값이라 공유 링크로 건너오지 않아, 내 결과에서만 보입니다.</li>
+<li>기본과 친구가 보냄에서도 지키는 방식의 성향은 보입니다(방식은 결과 id에 들어 있음). 근거 답 3개는 내 결과에서만.</li>
+<li>내 결과는 판정에 따라 넷으로 갈립니다: 답이 주, 운이 주, 답과 운이 일치, 생년월일 없음(운 칸이 잠김).</li>
+</ul>
+</header>
+<h2>내 결과</h2>
+<div class="row">
+  <div class="ph"><iframe src="b1.html#result" title="내 결과, 답이 주"></iframe><b>답이 주, 운이 곁</b><span>몸 × 루틴, 곁 결심 돈(올해 운). 임 일간</span></div>
+  <div class="ph"><iframe src="b1.html#result-luck" title="내 결과, 운이 주"></iframe><b>운이 주, 답이 곁</b><span>가점 0.1로 돈이 앞섬. 결과는 돈 × 루틴</span></div>
+  <div class="ph"><iframe src="b1.html#result-match" title="내 결과, 일치"></iframe><b>답과 운이 일치</b><span>칩 하나, 엮기 줄은 "같은 쪽" 문장. 정 일간</span></div>
+  <div class="ph"><iframe src="b1.html#result-skip" title="내 결과, 생년월일 없음"></iframe><b>생년월일 없음</b><span>곁 결심은 답 2위, 운 칸이 입력 권유로 잠김</span></div>
+</div>
+<h2>남의 결과</h2>
+<div class="row">
+  <div class="ph"><iframe src="b1.html#result-friend" title="친구가 보냄"></iframe><b>친구가 보냄</b><span>공유 표시가 있고 내 결과가 아님. 맨 위 띠</span></div>
+  <div class="ph"><iframe src="b1.html#result-basic" title="기본"></iframe><b>기본</b><span>검색이나 다른 결과에서 넘어옴. 띠 없음</span></div>
+</div>
+</body>
+</html>

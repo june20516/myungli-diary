@@ -155,6 +155,76 @@ img{display:block;max-width:100%}
 .first .pencil{width:110px;right:-26px;bottom:-22px;--r:-16deg}
 .acts{display:grid;gap:12px;margin:36px 0 0}
 
+/* 결과지 칸(메모 3절). 칸 제목은 손글씨 작은 글씨, 쪽지마다 다른 문구 소품 */
+.sec{margin:34px 0 0}
+.sec-t{display:block;font:700 18px/1 var(--hand);color:var(--red-deep);margin:0 0 8px}
+.band{display:block;width:max-content;max-width:100%;margin:0 auto 14px;padding:8px 30px 6px;font:700 20px/1.25 var(--hand);text-align:center;--r:-1.5deg;
+  border-style:solid;border-width:0;border-color:transparent;border-image:url(props/tape-coral.webp) 0 64 fill / 0 30px stretch;filter:drop-shadow(0 1px 1px rgb(60 40 20/.12))}
+.one{margin:26px 30px 0;padding:30px 18px 18px;text-align:center;--r:-1.2deg}
+.one .lb{font-size:14px;color:var(--sub)}
+.one b{display:block;font:700 52px/1.1 var(--hand)}
+.one .src{font-size:12px;padding:2px 8px;border-radius:999px;background:rgb(255 255 255/.72)}
+.one .magnet{width:34px;top:-14px;left:calc(50% - 17px)}
+.way{margin:10px 6px 0;padding:34px 30px 24px 22px;--r:-1deg}
+.way h2{margin:0 0 6px;font:700 30px/1.1 var(--hand)}
+.way p{margin:0;font-size:15.5px;line-height:1.6}
+.way .pin{width:26px;top:-12px;right:36px;--r:-10deg}
+.ans-t{margin:18px 0 0;font:700 19px/1 var(--hand)}
+.ans{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.ans li{position:relative;padding:12px 14px 12px 16px;background:#fffef9;border-radius:2px;transform:rotate(var(--r,0deg));
+  box-shadow:0 1px 1px rgb(60 40 20/.12),0 6px 12px -6px rgb(60 40 20/.2);
+  background-image:repeating-linear-gradient(transparent 0 25px,#e9e1f6 25px 26px);background-position:0 9px}
+.ans li:nth-child(1){--r:-.8deg}.ans li:nth-child(2){--r:.6deg}.ans li:nth-child(3){--r:-.4deg}
+.ans .qn{font:700 15px/1 var(--hand);color:var(--red-deep)}
+.ans .qt{display:block;font-size:13.5px;color:var(--sub);line-height:1.45;margin:3px 0 4px}
+.ans .me{position:relative;display:inline-block;font:700 20px/1.25 var(--hand)}
+.ans .me .mark{left:-3px;width:calc(100% + 6px);bottom:-3px;height:9px}
+.ans .mark path{stroke:#9b85e0;stroke-width:2.6}
+.luck{position:relative;margin:10px 4px 0;padding:0 0 18px;background:#fffef9;--r:.8deg;
+  box-shadow:0 2px 3px rgb(60 40 20/.12),0 14px 24px -8px rgb(60 40 20/.22)}
+.luck .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 10px;background:#ffd9cc;
+  font:700 20px/1 var(--hand);border-bottom:2px dashed rgb(229 72 77/.35)}
+.luck .top small{font:400 13px/1 var(--body);color:var(--sub)}
+.luck .rings{position:absolute;top:-9px;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.luck .rings i{width:10px;height:22px;border-radius:6px;background:linear-gradient(90deg,#9a9a9a,#e8e8e8 45%,#8b8b8b);box-shadow:0 1px 1px rgb(0 0 0/.25)}
+.luck .body{padding:14px 16px 0}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cell{padding:10px 10px 9px;border:1.5px dashed #e3b9ab;border-radius:6px;text-align:center}
+.cell .g{display:block;font-size:13px;color:var(--sub)}
+.cell .s{display:block;font:700 22px/1.2 var(--hand);margin:2px 0}
+.cell .to{display:inline-block;font-size:13px;padding:1px 9px;border-radius:999px;background:var(--mint)}
+.dayline{margin:10px 0 0;font-size:14px;color:var(--sub);text-align:center;text-wrap:balance}
+.bars{margin:14px 0 0;display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:4.4em 1fr 3em;align-items:center;gap:8px;font-size:13.5px}
+.bar .tr{position:relative;height:16px;border-radius:3px;background:rgb(43 37 35/.06);overflow:hidden}
+.bar .fl{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--bc,#ffe58a);border-radius:3px}
+.bar .bo{position:absolute;top:0;bottom:0;left:var(--w);width:var(--b);border-radius:0 3px 3px 0;
+  background:repeating-linear-gradient(-45deg,#ff9e8c 0 4px,#ffd2c7 4px 8px)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar .who{font-size:12.5px;color:var(--sub)}
+.legend{display:flex;gap:12px;margin:6px 0 0;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:14px;height:9px;margin-right:4px;vertical-align:middle;border-radius:2px;background:repeating-linear-gradient(-45deg,#ff9e8c 0 3px,#ffd2c7 3px 6px)}
+.why{position:relative;margin:14px 0 0;font:700 21px/1.35 var(--hand);text-wrap:pretty}
+.lib{margin:14px 0 12px;font-size:13.5px;color:var(--sub)}
+.lock{position:relative;margin:10px 4px 0;padding:22px 18px 18px;border:2px dashed #d9c9b4;border-radius:8px;background:rgb(255 254 249/.75);--r:-.6deg}
+.lock .tape{top:-12px;left:calc(50% - 43px);--r:3deg}
+.lock p{margin:0 0 12px;font:700 20px/1.35 var(--hand)}
+.lock label{display:block;font-size:13px;color:var(--sub)}
+.lock input{width:100%;margin:4px 0 14px;padding:8px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;font:700 22px/1.2 var(--hand);color:var(--ink)}
+.lock .now{margin:-2px 0 12px;font-size:13px;color:var(--sub)}
+.pals{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:4px 6px 0}
+.pal{position:relative;display:block;padding:7px 7px 11px;background:#fffef9;text-align:center;text-decoration:none;color:inherit;transform:rotate(var(--r));
+  box-shadow:0 2px 3px rgb(60 40 20/.12),0 10px 18px -8px rgb(60 40 20/.24)}
+.pal img{width:100%;aspect-ratio:1;object-fit:cover}
+.pal span{display:block;margin-top:7px;font:700 17px/1.2 var(--hand)}
+.pal small{display:block;font-size:12px;color:var(--sub)}
+.pal .tape{top:-12px;left:calc(50% - 30px);width:60px;height:22px}
+.pals .pal:nth-child(1){--r:-3deg}.pals .pal:nth-child(2){--r:2.5deg}
+.status{margin:10px 0 0;text-align:center;font-size:13.5px;color:var(--sub);min-height:1em}
+.me-too{margin:10px 8px 0;padding:32px 22px 22px;--r:-1deg}
+.me-too p{margin:0 0 14px;font-size:15.5px}
+.me-too .heart{width:30px;right:18px;top:12px;--r:12deg}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop,.stick,.pop,.slin{opacity:1}.mark path{stroke-dashoffset:0}.stick{opacity:.9}}
 </style>
 </head>
@@ -200,49 +270,11 @@ img{display:block;max-width:100%}
   </div>
 </section>
 
-<section class="view" id="v-result" aria-label="결과">
-  <div class="rhead"><small>2027 새해 결심 테스트</small>
-    <button class="save" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg>이 장 이미지로 저장</button></div>
-  <figure class="photo drop reveal" style="--d:.05s">
-    <img src="results/body-routine.webp" alt="새싹 머리 캐릭터가 요가 매트 위에서 기지개를 켜고, 옆에서 알람 시계가 울리는 그림">
-    <span class="tape ty stick t1"></span><span class="tape tm stick t2"></span>
-  </figure>
-  <section class="note y name drop reveal" style="--d:.35s">
-    <span class="tape tw stick" style="top:-10px;left:30px;--r:-6deg"></span>
-    <div class="kind">몸 × 루틴</div>
-    <h1>아침 6시 스트레칭 장인<svg class="mark" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg></h1>
-    <p>알람보다 먼저 일어나 매트를 펴는 사람</p>
-    <img class="prop pop star" src="props/star.webp" alt="" style="--d:1s">
-  </section>
-  <div class="pair">
-    <section class="note p sq a drop reveal" style="--d:.05s">
-      <img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.45s">
-      <span class="lb">주 결심</span><b>몸</b><span class="src">내 답</span>
-    </section>
-    <section class="note m sq b drop reveal" style="--d:.2s">
-      <img class="prop pop magnet" src="props/magnet.webp" alt="" style="--d:.6s">
-      <span class="lb">곁 결심</span><b>돈</b><span class="src">올해 운</span>
-    </section>
-  </div>
-  <p class="strip drop reveal" style="position:relative;--d:.05s">
-    <span class="tape tl stick t1"></span><span class="tape tk stick t2"></span>
-    스트레칭 한 날마다 동전 하나씩 저금통에
-  </p>
-  <section class="note p first drop reveal" style="--d:.05s">
-    <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s">
-    <span class="lb">1월 첫 주</span>
-    <p>월, 수, 금 같은 시각에 10분 스트레칭</p>
-    <img class="prop drop pencil" src="props/pencil.webp" alt="" style="--d:.7s">
-  </section>
-  <div class="acts drop reveal" style="--d:.1s">
-    <button class="btn" type="button">친구에게 같이 하자고 보내기</button>
-    <button class="btn quiet" type="button" data-go="start">다시 하기</button>
-  </div>
-</section>
+<section class="view" id="v-result" aria-label="결과"></section>
 
 </div>
 <script>
-// 화면 전환(#start #q #wait #result)과 문항 세 개 시연. 판정은 web 몫이라 결과는 고정 예시(몸 × 루틴)
+// 화면 전환(#start #q #wait #result, 결과지 상태는 #result-luck #result-match #result-skip #result-basic #result-friend)과 문항 세 개 시연. 판정은 web 몫이라 결과는 고정 예시(몸 × 루틴)
 {
   const QS = [
     { n: 1, t: '편의점 문 앞에서 비가 갑자기 쏟아진다. 우산은 없다', o: ['비닐우산 하나 사서 쓰고 간다', '금방이니까 그냥 뛰어간다', '비 오는 거리 사진부터 한 장 찍는다', '이참에 옆 카페에 들어가 할 일을 꺼낸다', '우산값이 아까우니 그칠 때까지 기다린다'] },
@@ -293,14 +325,96 @@ img{display:block;max-width:100%}
       }, reduce ? 0 : 520);
     }, 650);
   }
+
+  // 결과지 상태(메모 3절). 기본 위에 근거가 있을 때만 칸을 얹는다. 문장은 모두 자리 채움(writing #1470)
+  const R = {
+    'body-routine': { kind: '몸 × 루틴', name: '아침 6시 스트레칭 장인', line: '알람보다 먼저 일어나 매트를 펴는 사람', first: '월, 수, 금 같은 시각에 10분 스트레칭',
+      alt: '새싹 머리 캐릭터가 요가 매트 위에서 기지개를 켜고, 옆에서 알람 시계가 울리는 그림', pals: ['body-crew', 'mind-routine'] },
+    'money-routine': { kind: '돈 × 루틴', name: '아침 동전 저금러', line: '아침 우유를 마시며 저금통에 동전 하나 넣는 사람', first: '아침마다 같은 시각에 동전 하나, 첫 주는 다섯 개',
+      alt: '새싹 머리 캐릭터가 책상에 앉아 분홍 저금통에 동전을 넣고, 옆에 알람 시계와 우유가 놓인 그림', pals: ['money-crew', 'body-routine'] },
+    'body-crew': { name: '같이 뛰는 러닝 크루', kind: '몸 × 모임' },
+    'mind-routine': { name: '아침 5분 명상러', kind: '마음 × 루틴' },
+    'money-crew': { name: '저금 챌린지 단톡방', kind: '돈 × 모임' },
+  };
+  const WAY = { name: '루틴', text: '정해 둔 때에 조금씩 하는 사람이에요. 큰 결심보다 매일 같은 자리, 같은 순서가 편하고, 한 번 몸에 붙은 일은 잘 놓지 않아요.',
+    ans: [{ q: 10, t: '친구들과 여행 가면 내 몫은', a: '아침에 다 깨우기' }, { q: 12, t: '미용실 의자에 앉았다. "어떻게 해 드릴까요?"', a: '"늘 하던 대로요"' }, { q: 4, t: '마법 학교에 입학했다. 첫 학기에 듣고 싶은 수업', a: '약초 기르기' }] };
+  // 일간 임: 정(丁)은 정재 → 돈, 기(己)는 정관 → 일. 일간 정: 정(丁)은 비견 → 몸, 기(己)는 식신 → 마음
+  const LUCK = {
+    im: { day: '임(壬) 일간', cells: [['정(丁)', '정재', '돈'], ['기(己)', '정관', '일']], dayline: '임수 일간에게 정미년은 재물과 자리가 같이 들어오는 해' },
+    jeong: { day: '정(丁) 일간', cells: [['정(丁)', '비견', '몸'], ['기(己)', '식신', '마음']], dayline: '정화 일간에게 정미년은 내 힘과 여유가 같이 붙는 해' },
+  };
+  const STATES = {
+    result: { st: 'mine', id: 'body-routine', main: ['몸', '내 답'], side: ['돈', '올해 운'], weave: '스트레칭 한 날마다 동전 하나씩 저금통에', luck: 'im',
+      bars: [['몸', '내 대상', .62, 0, '#ffe58a'], ['돈', '운 대상', .41, .1, '#b9ebc8']], why: '답에서 몸이 앞서 주 결심이 되고, 올해 운이 미는 돈은 곁 결심으로 들어왔어요.' },
+    'result-luck': { st: 'mine', id: 'money-routine', main: ['돈', '올해 운'], side: ['몸', '내 답'], weave: '저금한 날엔 엘리베이터 대신 계단으로 한 층', luck: 'im',
+      bars: [['몸', '내 대상', .45, 0, '#ffe58a'], ['돈', '운 대상', .40, .1, '#b9ebc8']], why: '답에선 몸이 조금 앞섰지만, 올해 운이 돈을 밀어 돈이 주 결심이 됐어요. 몸은 곁 결심으로.' },
+    'result-match': { st: 'mine', id: 'body-routine', match: ['몸', '내 답, 올해 운'], weave: '답도 운도 같은 쪽, 올해는 몸 하나만 붙잡아도 충분해요', luck: 'jeong',
+      bars: [['몸', '답과 운', .62, 0, '#ffe58a']], why: '답도 운도 몸을 가리켜요. 곁 결심 없이 하나로 갑니다.' },
+    'result-skip': { st: 'mine', id: 'body-routine', main: ['몸', '내 답'], side: ['공부', '답 2위'], weave: '스트레칭 10분 뒤에 단어 열 개', lock: true },
+    'result-basic': { st: 'basic', id: 'body-routine' },
+    'result-friend': { st: 'friend', id: 'body-routine' },
+  };
+  const UL2 = '<svg class="mark" viewBox="0 0 240 10" preserveAspectRatio="none"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"/></svg>';
+  function renderResult(key) {
+    const S = STATES[key], r = R[S.id], mine = S.st === 'mine';
+    const h = [];
+    h.push(`<div class="rhead"><small>2027 새해 결심 테스트</small>${mine ? '<button class="save" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg>이미지로 저장</button>' : ''}</div>`);
+    if (S.st === 'friend') h.push('<p class="band drop reveal" style="--d:.0s">친구가 보낸 결과예요</p>');
+    // 1 결과
+    h.push(`<figure class="photo drop reveal" style="--d:.05s"><img src="results/${S.id}.webp" alt="${r.alt}"><span class="tape ty stick t1"></span><span class="tape tm stick t2"></span></figure>
+      <section class="note y name drop reveal" style="--d:.35s"><span class="tape tw stick" style="top:-10px;left:30px;--r:-6deg"></span>
+        <div class="kind">${r.kind}</div><h1>${r.name}<svg class="mark" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg></h1>
+        <p>${r.line}</p><img class="prop pop star" src="props/star.webp" alt="" style="--d:1s"></section>`);
+    // 3 두 결심, 4 엮기 (내 결과만: 곁 결심은 답과 생년월일에서 나와 링크로 건너오지 않음)
+    if (mine) {
+      h.push('<div class="sec"><span class="sec-t">올해 붙잡을 결심</span>');
+      if (S.match) h.push(`<section class="note m one drop reveal" style="--d:.05s"><img class="prop pop magnet" src="props/magnet.webp" alt="" style="--d:.45s"><span class="lb">주 결심</span><b>${S.match[0]}</b><span class="src">${S.match[1]}</span></section>`);
+      else h.push(`<div class="pair" style="margin-top:14px">
+        <section class="note p sq a drop reveal" style="--d:.05s"><img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.45s"><span class="lb">주 결심</span><b>${S.main[0]}</b><span class="src">${S.main[1]}</span></section>
+        <section class="note m sq b drop reveal" style="--d:.2s"><img class="prop pop magnet" src="props/magnet.webp" alt="" style="--d:.6s"><span class="lb">곁 결심</span><b>${S.side[0]}</b><span class="src">${S.side[1]}</span></section></div>`);
+      h.push(`<p class="strip drop reveal" style="position:relative;--d:.05s"><span class="tape tl stick t1"></span><span class="tape tk stick t2"></span>${S.weave}</p></div>`);
+    }
+    // 5 1월 첫 주 첫걸음
+    h.push(`<section class="note p first drop reveal" style="--d:.05s"><img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="lb">1월 첫 주 첫걸음</span><p>${r.first}</p><img class="prop drop pencil" src="props/pencil.webp" alt="" style="--d:.7s"></section>`);
+    // 6 지키는 방식 (근거 답은 내 결과만)
+    h.push(`<div class="sec"><span class="sec-t">${mine ? '질문에서 드러난 지키는 방식' : '이 결과의 지키는 방식'}</span>
+      <section class="note l way drop reveal" style="--d:.05s"><img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.4s"><h2>${WAY.name}</h2><p>${WAY.text}</p></section>
+      ${mine ? `<p class="ans-t">이렇게 답했어요</p><ul class="ans">${WAY.ans.map((x, i) => `<li class="drop reveal" style="--d:${.05 + i * .12}s"><span class="qn">Q${x.q}</span><span class="qt">${x.t}</span><span class="me">${x.a}${UL2}</span></li>`).join('')}</ul>` : ''}</div>`);
+    // 7 올해 운이 보탠 것 (내 결과만)
+    if (mine && S.lock) h.push(`<div class="sec"><span class="sec-t">올해 운이 보탠 것</span><section class="lock drop reveal" style="--d:.05s"><span class="tape tw stick"></span>
+      <p>생년월일을 넣으면 올해 운이 미는 결심이 곁 결심으로 들어와요</p><p class="now">지금 곁 결심 '공부'는 답에서 두 번째로 높은 쪽이에요.</p>
+      <label for="bd">생년월일</label><input id="bd" inputmode="numeric" placeholder="1995 03 14" autocomplete="bday">
+      <button class="btn quiet" type="button">운 섞어 다시 보기</button></section></div>`);
+    else if (mine) { const L = LUCK[S.luck];
+      h.push(`<div class="sec"><span class="sec-t">올해 운이 보탠 것</span><section class="luck drop reveal" style="--d:.05s"><div class="rings"><i></i><i></i><i></i><i></i></div>
+        <div class="top"><span>2027 정미년과 나</span><small>${L.day}</small></div><div class="body">
+        <div class="cells">${L.cells.map(c => `<div class="cell"><span class="g">${c[0]}</span><span class="s">${c[1]}</span><span class="to">${c[2]}</span></div>`).join('')}</div>
+        <p class="dayline">${L.dayline}</p>
+        <div class="bars" role="img" aria-label="${S.bars.map(b => `${b[0]} ${b[2].toFixed(2)}${b[3] ? ` 더하기 올해 운 ${b[3]}` : ''}`).join(', ')}">${S.bars.map(b => `<div class="bar"><span>${b[0]}<br><span class="who">${b[1]}</span></span><span class="tr"><span class="fl" style="--w:${b[2] * 100}%;--bc:${b[4]}"></span>${b[3] ? `<span class="bo" style="--w:${b[2] * 100}%;--b:${b[3] * 100}%"></span>` : ''}</span><span class="v">${(b[2] + b[3]).toFixed(2)}</span></div>`).join('')}</div>
+        ${S.bars.some(b => b[3]) ? '<div class="legend"><span><i></i>올해 운 가점 0.1</span></div>' : ''}
+        <p class="why">${S.why}</p>
+        <p class="lib">판정에 쓴 만세력 계산은 공개 라이브러리로 열어 두었어요.</p>
+        <button class="btn" type="button">명리일기 앱에서 내 운 더 보기</button></div></section></div>`); }
+    // 8 같이 할 친구
+    h.push(`<div class="sec"><span class="sec-t">같이 하면 잘 맞는 결심</span><div class="pals">${r.pals.map((id, i) => `<a class="pal drop reveal" style="--d:${.05 + i * .15}s" href="#result-basic"><span class="tape ${i ? 'tm' : 'ty'} stick"></span><img src="results/${id}.webp" alt=""><span>${R[id].name}</span><small>${R[id].kind}</small></a>`).join('')}</div>
+      ${mine ? '<div class="acts" style="margin-top:22px"><button class="btn" type="button">친구에게 같이 하자고 보내기</button></div><p class="status" role="status"></p>' : ''}</div>`);
+    // 기본, 친구가 보냄: 사적인 칸 자리에 나도 해 보기
+    if (!mine) h.push(`<section class="note y me-too drop reveal" style="--d:.05s"><img class="prop pop heart" src="props/heart.webp" alt="" style="--d:.5s"><span class="sec-t">나도 해 보기</span>
+      <p>스무 문항으로 내가 올해 붙잡을 결심과 그걸 지키는 방식을 찾아요. 생년월일은 넣어도 되고 안 넣어도 돼요.</p><button class="btn" type="button" data-go="start">나도 해 보기</button></section>`);
+    // 9 다시 하기 (내 결과만, 49가지 둘러보기 없음)
+    if (mine) h.push('<div class="acts" style="margin-top:28px"><button class="btn quiet" type="button" data-go="start">다시 하기</button></div>');
+    $('#v-result').innerHTML = h.join('');
+  }
   function show(key) {
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${key}`));
+    const view = key.startsWith('result') ? 'result' : key;
+    if (view === 'result') renderResult(STATES[key] ? key : 'result');
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${view}`));
     history.replaceState(null, '', `#${key}`);
     window.scrollTo(0, 0);
     if (key === 'start') { const s = $('#v-start .start'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); setTimeout(() => $('#v-start .hint-u').classList.add('draw'), 1100); }
     if (key === 'q') { qi = 0; renderQ(); }
     if (key === 'wait') setTimeout(() => show('result'), reduce ? 300 : 1900);
-    if (key === 'result') document.querySelectorAll('#v-result .reveal').forEach(el => {
+    if (view === 'result') document.querySelectorAll('#v-result .reveal').forEach(el => {
       el.classList.remove('go'); el.querySelectorAll('.go').forEach(x => x.classList.remove('go'));
       io ? io.observe(el) : el.classList.add('go');
     });
@@ -311,7 +425,7 @@ img{display:block;max-width:100%}
     const go = e.target.closest('[data-go]'); if (go) return show(go.dataset.go);
     const opt = e.target.closest('.opt'); if (opt) choose(opt);
   });
-  const fromHash = () => { const k = location.hash.slice(1); show(['start', 'q', 'wait', 'result'].includes(k) ? k : 'start'); };
+  const fromHash = () => { const k = location.hash.slice(1); show(['start', 'q', 'wait'].includes(k) || STATES[k] ? k : 'start'); };
   window.addEventListener('hashchange', fromHash);
   fromHash();
 }

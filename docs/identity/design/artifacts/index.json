@@ -1362,6 +1362,6 @@
     ],
     "decisions": [],
     "status": "draft",
-    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지(#result)를 해시로 보이고, 실물 스캔 느낌 소품(props/, Stitch 프로젝트 WB2-2 새해 결심 B1 쪽지, 포스트잇과 문구 소품은 마젠타 크로마키로 오림)과 붙고 떼는 움직임(문항은 왼쪽에서 들어와 오른쪽으로 나감)을 넣음. 결과 그림 49장은 web/self-test/new-year-resolution/results/(시안 results는 symlink), 같은 캐릭터로 Stitch 프로젝트 WB2-2 새해 결심 B 포스트잇에서 그림. index.html은 B1 세 틀과 49장 검수판. 1, 2라운드 시안(A 각서, C 벽 달력, B2 메모 패드, B3 스티커 판)과 시험 4장은 git 이력. 문장은 자리 채움(writing #1470). 게시: https://claude.ai/artifact/TtHDza624mERT86cmQUPPM"
+    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(답이 주) #result-luck(운이 주) #result-match(일치) #result-skip(생년월일 없음, 운 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). sheet.html은 여섯 상태 비교, index.html은 결과 그림 49장 검수 도구(artifact db review3). 결과 그림 49장 3:4 확정(사용자 2026-12-03). 문장은 자리 채움(writing #1470)."
   }
 ]
