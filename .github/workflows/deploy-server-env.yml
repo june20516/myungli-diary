@@ -148,7 +148,6 @@ jobs:
           image="${REGION}-docker.pkg.dev/${PROJECT}/myungli/server:${GITHUB_SHA}"
           gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
           docker build \
-            --build-arg GO_VERSION="$(cd server && go list -m -f '{{.GoVersion}}')" \
             --build-arg GO_TAGS="${{ inputs.go_tags }}" \
             -t "$image" server
           docker push "$image"
