@@ -39,7 +39,7 @@
 | App Store 지원 연락처 `support@`로 통일(E14, Play는 끝남 2026-11-24) | 지금 |
 | 랜딩 `myungli-diary.app`과 스토어 웹사이트 주소, `app-ads.txt`(WB1) | I4 전 |
 | 처리방침 열람 목적과 내부 관리계획, 이용약관 제11조(D145 ⑥): 반영 끝(#1377, 2026-11-26), 전문가 검토 권장 | I4 전 |
-| Kakao debug 키 해시 삭제(E9), Google OAuth 브랜드 인증(E11), 보상형 광고 고지와 심사 기준(E19), 원어민 검수(E18, D140), 법적 문서 시행일 | I4 전 |
+| Google OAuth 브랜드 인증(E11, 출시와 별개), 보상형 광고 고지와 심사 기준(E19), 원어민 검수(E18, D140) | I4 전 |
 | Cloud SQL tier와 예산(#903) | I4 2주 전 |
 | AdMob 앱 검토, LINE Published | 출시 직후 |
 
