@@ -66,7 +66,7 @@ go run ./cmd/server ops audit list --env prod --since 2026-12-01 --reason "등�
 
 마지막 줄이 표를 내면 끝입니다(이 확인도 감사 행을 남깁니다). 로그인을 다시 하면 파일을 새로 씁니다. refresh token이 거절되면(비밀번호 변경, 접근 취소 등) 다시 로그인합니다.
 
-⑨ **(prod 권장) IAP 데이터 접근 로그 켜기.** 6절의 "켜는 법"으로 `iap.googleapis.com`과 `iam.googleapis.com`의 데이터 접근 로그를 켭니다. 허용 목록 밖 거절은 `ops_audit`에 `denied` 행으로 남지만(7절), IAP가 앞에서 막은 요청과 `ops_audit`을 건너뛴 접근은 IAP 로그로만 보입니다.
+⑨ **IAP 데이터 접근 로그:** bootstrap `audit.tf`가 켭니다(S172). 허용 목록 밖 거절은 `ops_audit`에 `denied` 행으로 남지만(7절), IAP가 앞에서 막은 요청과 `ops_audit`을 건너뛴 접근은 IAP 로그로만 보입니다.
 
 ## 2. 운영자 등록과 빼기
 

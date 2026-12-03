@@ -36,3 +36,48 @@ server나 엔진을 배포하면 workflow 끝에서 두 가지를 확인합니�
 ```sh
 gcloud run jobs execute server-smoke --wait --region asia-northeast3 --project <프로젝트>
 ```
+
+## Q1 뒤처리 사용자 작업 (S171, S172, #1253)
+
+이 변경을 배포하기 전에 아래를 순서대로 합니다. `<프로젝트>`는 환경마다 다릅니다(staging, prod, load).
+
+| 때 | 작업 |
+| --- | --- |
+| PR 병합 전 | staging `postgres` 삭제, staging `RATE_LIMIT_HASH_KEY` 값 넣기 |
+| PR 병합 전 | bootstrap apply(staging): 감사 로그 설정 |
+| 승격 PR 전 | prod `postgres` 삭제, prod `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(prod) |
+| 다음 부하 측정 전 | load `postgres` 삭제, load `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(load, 감사 로그와 기본 Compute 계정 정리) |
+| 아무 때나 | 조직 정책 `iam.disableServiceAccountKeyCreation`(지휘 요청 Issue로 안내) |
+
+```sh
+gcloud sql users delete postgres --instance=myungli-pg --project=<프로젝트>
+openssl rand -base64 48 | gcloud secrets versions add RATE_LIMIT_HASH_KEY --data-file=- --project=<프로젝트>
+```
+
+* **순서를 어기면 배포가 멈춥니다.** 그 환경의 `postgres`가 남아 있으면 migrate와 `ops-serve` 기동 검사(`CheckLoginRoles`)가 실패합니다(기존 revision은 계속 돌아 서비스는 유지). `RATE_LIMIT_HASH_KEY` 값이 없으면 workflow가 server 배포를 건너뜁니다(load는 다음 부하 측정 전까지).
+* `postgres` 삭제가 그 사용자 소유 객체 때문에 거부되면 아무것도 바뀌지 않습니다. staging에서 먼저 하고 결과를 spec과 이 문서에 적습니다.
+* **비상 DB 접속:** 사람 DB 계정은 두지 않습니다(S170). 꼭 필요하면 `cloudsql.admin`을 가진 주체로 임시 사용자를 만들고, 쓰고 나서 바로 지웁니다. 남아 있는 사용자는 다음 migrate와 `ops-serve` 기동 검사에서 잡히고, 사용자 변경은 bootstrap `audit.tf`의 Cloud SQL `DATA_WRITE` 로그로 추적합니다.
+
+## 비밀 교체 주기
+
+| 비밀 | 주기 | 그 밖에 바꾸는 때 |
+| --- | --- | --- |
+| staging `TEST_LOGIN_SECRET` | 90일 | T1 테스터 구성이 바뀔 때, 유출이 의심될 때 |
+| RevenueCat 연동 서비스 계정 키 | 1년 | 유출이 의심될 때 |
+
+**staging `TEST_LOGIN_SECRET` 교체 (server-Q1-11):**
+1. Secret Manager에 새 버전을 추가합니다.
+2. staging을 다시 배포합니다(환경 변수는 인스턴스 시작 때 정해집니다).
+3. 로컬 원본(`$MYUNGLI_LOCAL_DIR/server/staging/`)과 E2E relay, load 값을 새 값으로 바꿉니다.
+4. 옛 버전을 끕니다.
+
+접근 추적은 bootstrap `audit.tf`의 Secret Manager 읽기 로그로 합니다.
+
+**RevenueCat 연동 키 교체 (server-Q1-9, INFRA-2):** RevenueCat의 Google Play 구매 검증과 실시간 알림 전용이며, 권한(프로젝트 단위 Pub/Sub Editor, Monitoring Viewer)은 RevenueCat 요구라 그대로 둡니다(S172).
+1. 서비스 계정의 새 키를 만듭니다.
+2. RevenueCat에 올립니다.
+3. 콘솔에서 유효한지 확인합니다(반영에 최대 36시간).
+4. 옛 키를 지웁니다.
+5. 내려받은 키 파일을 지웁니다.
+
+조직 정책 `iam.disableServiceAccountKeyCreation`을 켜 두었다면 교체 때만 잠시 풉니다.
