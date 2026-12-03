@@ -171,12 +171,15 @@ bootstrap에 `google_project_iam_audit_config`를 둡니다(세 환경).
 
 ## 6. 사용자 작업 (PR 본문과 runbook에 순서대로)
 
+환경마다 같은 순서입니다. Secret 틀은 Terraform env apply, 곧 병합 뒤 첫 `deploy-server` 실행이 만들므로 그 전에 값을 넣으면 NOT_FOUND입니다. 값이 없는 동안 server 배포는 건너뛰어(기존 revision 유지) 안전합니다.
+
 | 때 | 작업 |
 | --- | --- |
-| PR 병합 전 | staging `postgres` 삭제, staging `RATE_LIMIT_HASH_KEY` 값 넣기 |
-| PR 병합 전 | bootstrap apply(staging): 감사 로그 설정 |
-| 승격 PR 전 | prod `postgres` 삭제, prod `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(prod) |
-| 다음 부하 측정 전 | load `postgres` 삭제, load `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(load, 감사 로그와 기본 Compute 계정 정리) |
+| PR 병합 전 | (가) staging `postgres` 삭제(migrate 전에 필요), bootstrap apply(staging): 감사 로그 설정 |
+| PR 병합 뒤 | (나) 첫 `deploy-server`가 Secret 틀을 만들고 server 배포는 건너뜀 → (다) staging `RATE_LIMIT_HASH_KEY` 값 넣기 → (라) `deploy-server` 다시 실행 |
+| 승격 PR 전 | (가) prod `postgres` 삭제, bootstrap apply(prod) |
+| 승격 뒤 | (나) 첫 prod 배포가 Secret 틀을 만들고 건너뜀 → (다) prod `RATE_LIMIT_HASH_KEY` 값 넣기 → (라) `deploy-server` 다시 실행(승인 필요) |
+| 다음 부하 측정 전 | (가) load `postgres` 삭제, bootstrap apply(load, 감사 로그와 기본 Compute 계정 정리) → (나) `deploy-server`(target `load`)가 Secret 틀을 만들고 건너뜀 → (다) load `RATE_LIMIT_HASH_KEY` 값 넣기 → (라) `deploy-server` 다시 실행 |
 | 아무 때나 | 조직 정책 `iam.disableServiceAccountKeyCreation`(지휘 요청 Issue로 안내) |
 
 ## 7. 시험

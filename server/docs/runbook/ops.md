@@ -241,33 +241,11 @@ gcloud projects remove-iam-policy-binding "$project" \
 | --- | --- | --- |
 | IAM 정책 바꾸기, 서비스 계정 키 만들기 | 관리 활동 | 항상 켜짐(끌 수 없음) |
 | Cloud SQL 연결(`cloudsql.instances.connect`) | 관리 활동 | 항상 켜짐 |
-| 서비스 계정 토큰 발급(`iamcredentials` `GenerateAccessToken`, `GenerateIdToken`) | 데이터 접근(`iam.googleapis.com`으로 켬) | **꺼짐** |
-| Cloud SQL IAM 로그인, Cloud SQL 사용자 만들기와 지우기 | 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) | **꺼짐** |
-| IAP를 거친 요청(실행자 메일, IP, 메서드와 URL, 허용 여부. 본문과 헤더 없음) | 데이터 접근(`iap.googleapis.com`) | **꺼짐** |
+| 서비스 계정 토큰 발급(`iamcredentials` `GenerateAccessToken`, `GenerateIdToken`) | 데이터 접근(`iam.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
+| Cloud SQL IAM 로그인, Cloud SQL 사용자 만들기와 지우기 | 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) | bootstrap `audit.tf`가 켬(S172) |
+| IAP를 거친 요청(실행자 메일, IP, 메서드와 URL, 허용 여부. 본문과 헤더 없음) | 데이터 접근(`iap.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
 
-토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않습니다. 그래서 prod는 아래 둘을 켭니다. IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있습니다. `server-ops`만 IAP를 쓰므로 IAP 로그 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com`의 데이터 접근은 앱 런타임 연결마다 로그인 기록이 생겨 양이 늘므로 지금은 켜지 않고, 사람 DB 사용자 추가는 관리 활동의 연결 기록과 migrate의 역할 검사(아래)로 봅니다.
-
-켜는 법(사람이 실행, 프로젝트 IAM 정책 전체를 다시 쓰므로 `bindings`와 `etag`를 그대로 둡니다):
-
-```sh
-project=<프로젝트>
-gcloud projects get-iam-policy "$project" --format=yaml > "$TMPDIR/policy.yaml"
-# policy.yaml 맨 아래에 다음을 더합니다(이미 auditConfigs가 있으면 그 목록에 항목만 더함).
-# auditConfigs:
-# - auditLogConfigs:
-#   - logType: ADMIN_READ
-#   - logType: DATA_READ
-#   service: iam.googleapis.com
-# - auditLogConfigs:
-#   - logType: ADMIN_READ
-#   - logType: DATA_READ
-#   - logType: DATA_WRITE
-#   service: iap.googleapis.com
-gcloud projects set-iam-policy "$project" "$TMPDIR/policy.yaml"
-rm "$TMPDIR/policy.yaml"
-```
-
-`etag` 충돌이 나면 처음부터 다시 읽습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
+토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않아, bootstrap `audit.tf`(S172)가 세 환경에 `secretmanager.googleapis.com`, `iam.googleapis.com`, `iap.googleapis.com`의 `DATA_READ`와 `cloudsql.googleapis.com`의 `DATA_WRITE`를 켭니다(사용자가 bootstrap을 apply한 뒤 상태). IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있고, `server-ops`만 IAP를 쓰므로 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com` `DATA_WRITE`는 DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인을 남겨 `postgres` 재생성과 사람 DB 사용자 추가를 추적합니다. `cloudsql` `DATA_READ`(쿼리 데이터 접근)는 양이 크고 운영 접근은 `ops_audit`이 남기므로 켜지 않습니다. 로그는 `_Default` 버킷(90일)에 남습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
 
 **폴더와 조직 단위 부여는 배포 검사 밖입니다.** 배포 검사(5절)는 프로젝트 IAM 정책만 읽으므로, 폴더나 조직에서 상속된 빌려 쓰기, IAM 관리, Cloud SQL 관리 역할은 잡지 못합니다. deployer에게 조직 정책을 읽는 권한을 넓히지 않으려고 검사 밖에 두고, 사람(조직 정책을 읽을 수 있는 소유자)이 prod 준비 때와 조직 구성을 바꿀 때 확인합니다.
 
