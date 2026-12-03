@@ -29,6 +29,7 @@ server_settings = {
   APPLE_SERVICES_ID       = "app.myungli.diary.web"
   APPLE_TEAM_ID           = "7JGP3D7B3Z"
   APPLE_WEB_REDIRECT_URI  = "https://api.myungli-diary.app/v1/auth/apple/callback"
+  APP_CHECK_APP_IDS       = "1:21526308173:android:dd6fe025dc59b0753a4304,1:21526308173:ios:5ef83ecb38d4c7ca3a4304"
   APP_LINK_BASE           = "https://api.myungli-diary.app"
   APP_MIN_VERSION_ANDROID = ""
   APP_MIN_VERSION_IOS     = ""

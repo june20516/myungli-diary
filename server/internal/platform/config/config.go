@@ -307,6 +307,9 @@ type AppCheckConfig struct {
 	// ProjectNumber는 Firebase 프로젝트 번호(숫자)입니다. APP_ENV가 local이면 비어 있을 수 있고,
 	// 그때 App Check operation은 검증할 수 없어 503으로 답합니다.
 	ProjectNumber string
+	// AppIDs는 APP_CHECK_APP_IDS(쉼표 목록)로, 토큰의 sub로 허용하는 Firebase 앱 id입니다.
+	// 비어 있으면 App Check 토큰을 모두 거부합니다.
+	AppIDs []string
 }
 
 // LoadAppCheck는 getenv로 App Check 설정을 읽습니다. FIREBASE_PROJECT_NUMBER는 APP_ENV가 local(기본값)이 아니면 필수이고,
@@ -322,7 +325,7 @@ func LoadAppCheck(getenv func(string) string) (AppCheckConfig, error) {
 	case number != "" && strings.Trim(number, "0123456789") != "":
 		return AppCheckConfig{}, errors.New("FIREBASE_PROJECT_NUMBER는 숫자만으로 된 프로젝트 번호여야 합니다")
 	}
-	return AppCheckConfig{ProjectNumber: number}, nil
+	return AppCheckConfig{ProjectNumber: number, AppIDs: splitList(getenv("APP_CHECK_APP_IDS"))}, nil
 }
 
 // minRateLimitHashKeyBytes는 요청 한도 키 HMAC 키의 최소 길이(바이트)입니다. HMAC-SHA256 출력 길이와 같습니다.

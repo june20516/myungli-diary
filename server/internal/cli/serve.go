@@ -163,10 +163,14 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	// 프로젝트 번호가 없으면(APP_ENV=local) 검증기를 두지 않아 App Check operation이 503입니다.
 	var appCheck httpapi.AppCheckVerifier
 	if appCheckCfg.ProjectNumber != "" {
+		if len(appCheckCfg.AppIDs) == 0 {
+			logger.WarnContext(ctx, "APP_CHECK_APP_IDS가 비어 App Check operation을 모두 거부합니다")
+		}
 		verifier, err := provider.NewAppCheck(provider.AppCheckConfig{
 			ProjectNumber: appCheckCfg.ProjectNumber,
 			HTTPClient:    providerHTTP,
 			Clock:         clock.System{},
+			AppIDs:        appCheckCfg.AppIDs,
 		})
 		if err != nil {
 			logger.ErrorContext(ctx, "App Check 검증기 생성 실패", "error", err)

@@ -30,6 +30,8 @@ type AppCheckConfig struct {
 	JWKSURL string
 	// Clock은 exp 판정에 쓰는 시계입니다. nil이면 clock.System을 씁니다.
 	Clock clock.Clock
+	// AppIDs는 허용하는 Firebase 앱 id입니다. 토큰의 sub가 이 목록에 있어야 통과하고, 비어 있으면 모든 토큰을 거부합니다.
+	AppIDs []string
 }
 
 // AppCheck은 Firebase App Check 토큰을 검증합니다. 여러 고루틴에서 함께 써도 안전합니다.
@@ -37,6 +39,7 @@ type AppCheckConfig struct {
 type AppCheck struct {
 	verifier *oidc.IDTokenVerifier
 	audience string
+	appIDs   []string
 }
 
 // NewAppCheck는 cfg로 AppCheck을 만듭니다. ProjectNumber가 비었거나 숫자만이 아니면 오류입니다.
@@ -52,10 +55,10 @@ func NewAppCheck(cfg AppCheckConfig) (*AppCheck, error) {
 		SupportedSigningAlgs: []string{oidc.RS256},
 		Now:                  clk.Now,
 	})
-	return &AppCheck{verifier: verifier, audience: appCheckAudiencePrefix + cfg.ProjectNumber}, nil
+	return &AppCheck{verifier: verifier, audience: appCheckAudiencePrefix + cfg.ProjectNumber, appIDs: slices.Clone(cfg.AppIDs)}, nil
 }
 
-// Verify는 App Check 토큰의 RS256 서명, iss, exp, aud(projects/<프로젝트 번호> 포함)를 확인합니다.
+// Verify는 App Check 토큰의 RS256 서명, iss, exp, aud(projects/<프로젝트 번호> 포함), sub(허용한 앱 id)를 확인합니다.
 // 토큰이 올바르지 않으면 ErrTokenInvalid, JWKS를 받아 오지 못하면 ErrUnavailable로 감쌉니다.
 func (a *AppCheck) Verify(ctx context.Context, token string) error {
 	idToken, err := verifyIDTokenClaims(ctx, a.verifier, "App Check 토큰", token)
@@ -64,6 +67,9 @@ func (a *AppCheck) Verify(ctx context.Context, token string) error {
 	}
 	if !slices.Contains(idToken.Audience, a.audience) {
 		return fmt.Errorf("%w: App Check 토큰: aud에 프로젝트 번호가 없습니다", ErrTokenInvalid)
+	}
+	if !slices.Contains(a.appIDs, idToken.Subject) {
+		return fmt.Errorf("%w: App Check 토큰: 허용하지 않은 앱", ErrTokenInvalid)
 	}
 	return nil
 }

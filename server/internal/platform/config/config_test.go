@@ -3,6 +3,7 @@ package config
 import (
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -394,6 +395,16 @@ func TestLoadAppCheck(t *testing.T) {
 		cfg, err := LoadAppCheck(fakeEnv(map[string]string{"APP_ENV": "prod", "FIREBASE_PROJECT_NUMBER": " 123456789012\n"}))
 		if err != nil || cfg.ProjectNumber != "123456789012" {
 			t.Errorf("LoadAppCheck() = %+v, %v", cfg, err)
+		}
+	})
+	t.Run("APP_CHECK_APP_IDS는 쉼표 목록으로 읽고 비면 빈 목록", func(t *testing.T) {
+		cfg, err := LoadAppCheck(fakeEnv(map[string]string{"APP_CHECK_APP_IDS": " a , b ,"}))
+		if err != nil || !slices.Equal(cfg.AppIDs, []string{"a", "b"}) {
+			t.Errorf("LoadAppCheck() = %+v, %v, want AppIDs [a b]", cfg, err)
+		}
+		cfg, err = LoadAppCheck(fakeEnv(nil))
+		if err != nil || len(cfg.AppIDs) != 0 {
+			t.Errorf("LoadAppCheck() = %+v, %v, want 빈 AppIDs", cfg, err)
 		}
 	})
 }
