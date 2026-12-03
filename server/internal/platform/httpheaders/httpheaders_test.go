@@ -71,3 +71,22 @@ func TestSecure_SupportsFlushThroughResponseController(t *testing.T) {
 	require.NoError(t, flushErr)
 	assert.True(t, rec.Flushed)
 }
+
+func TestSecure_FlushBeforeWriteStillSetsNoStore(t *testing.T) {
+	var flushErr error
+	rec := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		flushErr = http.NewResponseController(w).Flush()
+	})
+	require.NoError(t, flushErr)
+	assert.True(t, rec.Flushed)
+	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+	assert.Equal(t, "nosniff", rec.Header().Get(httpheaders.ContentTypeOptions))
+}
+
+func TestSecure_InformationalStatusDoesNotConsumeCheck(t *testing.T) {
+	rec := serve(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusEarlyHints)
+		w.WriteHeader(http.StatusOK)
+	})
+	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+}
