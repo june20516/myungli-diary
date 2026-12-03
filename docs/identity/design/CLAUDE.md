@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **WB2-2 새해 결심 톤, 결과지 시안, 그림 49장 #1471** (브랜치 `design/wb2-resolution-1471`, draft PR): 톤은 B1 쪽지로 좁혀짐(사용자 2026-12-03). 실물 소품과 움직임을 넣은 눌러 보는 시안(`artifacts/2026-12-02-wb2-resolution/b1.html`)을 게시하고 사용자 확인 대기. 고르면 결과지 시안(상태 셋), 시험 그림 4장, 사용자 확인 뒤 49장, OG 틀.
+* **WB2-2 새해 결심 톤, 결과지 시안, 그림 49장 #1471** (브랜치 `design/wb2-resolution-1471`, draft PR #1474): 톤 B1 쪽지, 결과 그림 49장(3:4) 확정(사용자 2026-12-03). 남은 일: 결과지 시안(상태 셋과 나머지 절), 9:16 공유 그림 틀, OG 틀, 화면 명세를 README에, 결정 행.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
