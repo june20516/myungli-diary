@@ -133,7 +133,7 @@ Cloud Run에서 돌 때(`K_SERVICE` 또는 `CLOUD_RUN_JOB` 환경 변수가 있�
 * `go.mod`에 `toolchain go1.27.4`를 둡니다.
 * `Dockerfile`의 빌드 이미지는 `golang:1.27.4@sha256:<digest>`, 실행 이미지는 distroless `static-debian12:nonroot@sha256:<digest>`로 고정합니다. `GO_VERSION` build arg는 없애고, CI에 `Dockerfile`의 Go 패치 버전과 `go.mod` `toolchain`이 같은지 보는 검사를 둡니다. 배포 workflow가 넘기던 `GO_VERSION`도 지웁니다.
 * server workflow의 `own` 범위에 `govulncheck ./...`(기본 태그와 `-tags staging`)를 더합니다. 도달 가능한 취약점이 있으면 실패합니다.
-* digest 갱신 PR(Dependabot `docker` 생태계, `/server`)은 `.github/dependabot.yml`이 지휘 소유라 `to:root` Issue로 요청합니다. Dependabot 경보 켜기는 저장소 설정이라 같은 Issue에 사용자 작업으로 적습니다.
+* digest 갱신 PR(Dependabot `docker` 생태계, `/server`)은 `.github/dependabot.yml`이 지휘 소유라 `to:root` Issue로 요청합니다. Dependabot 경보는 점검 뒤 켜져 있습니다(2026-12-03 열린 경보는 모두 `web/`이고 server는 0건).
 
 ### 4.10 server-Q1-8, INFRA-3: 데이터 접근 감사 로그
 
@@ -176,7 +176,7 @@ bootstrap에 `google_project_iam_audit_config`를 둡니다(세 환경).
 | PR 병합 전 | bootstrap apply(staging): 감사 로그 설정 |
 | 승격 PR 전 | prod `postgres` 삭제, prod `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(prod) |
 | 다음 부하 측정 전 | load `postgres` 삭제, load `RATE_LIMIT_HASH_KEY` 값 넣기, bootstrap apply(load, 감사 로그와 기본 Compute 계정 정리) |
-| 아무 때나 | Dependabot 경보 켜기, 조직 정책 `iam.disableServiceAccountKeyCreation`(지휘 요청 Issue로 안내) |
+| 아무 때나 | 조직 정책 `iam.disableServiceAccountKeyCreation`(지휘 요청 Issue로 안내) |
 
 ## 7. 시험
 
