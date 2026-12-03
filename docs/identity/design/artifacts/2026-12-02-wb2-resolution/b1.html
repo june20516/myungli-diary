@@ -26,9 +26,9 @@ img{display:block;max-width:100%}
 :focus-visible{outline:2px dashed var(--red);outline-offset:4px}
 
 /* 공용 소품 */
-.note{position:relative;background-repeat:no-repeat;background-size:100% 100%;filter:drop-shadow(0 3px 4px rgb(60 40 20/.14)) drop-shadow(0 10px 14px rgb(60 40 20/.08))}
-.note.y{background-image:url(props/note-yellow.webp)}.note.p{background-image:url(props/note-peach.webp)}
-.note.m{background-image:url(props/note-mint.webp)}.note.l{background-image:url(props/note-lavender.webp)}
+.note{position:relative;border-style:solid;border-width:0;border-color:transparent;border-image-slice:118 fill;border-image-width:64px;border-image-repeat:stretch;filter:drop-shadow(0 2px 3px rgb(60 40 20/.08))}
+.note.y{border-image-source:url(props/note-yellow.webp)}.note.p{border-image-source:url(props/note-peach.webp)}
+.note.m{border-image-source:url(props/note-mint.webp)}.note.l{border-image-source:url(props/note-lavender.webp)}
 .tape{position:absolute;width:86px;height:26px;background-size:100% 100%;opacity:.9;z-index:3;pointer-events:none;mix-blend-mode:multiply}
 .tape.ty{background-image:url(props/tape-yellow.webp)}.tape.tc{background-image:url(props/tape-coral.webp)}
 .tape.tm{background-image:url(props/tape-mint.webp)}.tape.tk{background-image:url(props/tape-kraft.webp)}
@@ -57,9 +57,13 @@ img{display:block;max-width:100%}
 .pop{opacity:0}
 .go .pop,.pop.go{animation:pop .5s var(--spring) var(--d,0s) both}
 @keyframes pop{0%{opacity:0;transform:rotate(var(--r,0deg)) scale(.2)}70%{opacity:1;transform:rotate(var(--r,0deg)) scale(1.18)}100%{opacity:1;transform:rotate(var(--r,0deg)) scale(1)}}
-.peel{animation:peel .5s cubic-bezier(.55,0,.75,.3) var(--d,0s) forwards!important}
-@keyframes peel{0%{transform:rotate(var(--r,0deg));opacity:1}30%{transform:translate(4px,-6px) rotate(calc(var(--r,0deg) + 3deg)) scale(1.02)}
-  100%{transform:translate(-60px,-120px) rotate(calc(var(--r,0deg) - 16deg)) scale(.94);opacity:0}}
+.slin{opacity:0}
+.go .slin{animation:slin .6s var(--spring) var(--d,0s) both}
+@keyframes slin{0%{opacity:0;transform:translateX(-115%) rotate(calc(var(--r,0deg) - 10deg))}
+  60%{opacity:1;transform:translateX(7px) rotate(calc(var(--r,0deg) + 1.4deg))}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.peel{animation:peel .52s cubic-bezier(.55,0,.75,.3) var(--d,0s) forwards!important}
+@keyframes peel{0%{transform:rotate(var(--r,0deg));opacity:1}28%{transform:translate(-5px,-4px) rotate(calc(var(--r,0deg) - 2deg)) scale(1.02)}
+  100%{transform:translate(120%,-24px) rotate(calc(var(--r,0deg) + 14deg)) scale(.96);opacity:0}}
 
 /* 시작 */
 .start{min-height:calc(100dvh - 58px);display:grid;align-content:center;gap:22px}
@@ -72,8 +76,8 @@ img{display:block;max-width:100%}
 .s-y .year{font:700 26px/1 var(--hand);color:var(--red-deep)}
 .s-y h1{margin:2px 0 0;font:700 44px/1.02 var(--hand);letter-spacing:-.01em}
 .start .lede{margin:0;text-align:center;font-size:17px;color:var(--sub)}
-.start .meta{justify-self:center;padding:8px 18px 6px;font:700 20px/1.2 var(--hand);--r:2deg}
-.start .meta.note{background-image:url(props/note-mint.webp)}
+.start .meta{justify-self:center;padding:9px 34px 7px;font:700 21px/1.2 var(--hand);--r:-2deg;border-style:solid;border-width:0;border-color:transparent;
+  border-image:url(props/tape-yellow.webp) 0 64 fill / 0 30px stretch;filter:drop-shadow(0 1px 1px rgb(60 40 20/.12))}
 .start .cap{margin:-8px 0 0;text-align:center;font-size:13.5px;color:var(--sub)}
 .hint-u{left:calc(50% - 80px);width:160px;bottom:40px;height:14px}
 
@@ -87,6 +91,7 @@ img{display:block;max-width:100%}
 .dots .ring{left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px)}
 .prog small{font-size:13px;color:var(--sub);white-space:nowrap}
 .qbox{position:relative}
+#v-q{overflow-x:clip}
 .qnote{padding:34px 22px 26px;min-height:150px;display:grid;align-content:center;--r:-1.5deg}
 .qnote .num{font:700 18px/1 var(--hand);color:var(--red-deep)}
 .qnote h2{margin:6px 0 0;font:700 29px/1.2 var(--hand);text-wrap:balance}
@@ -150,7 +155,7 @@ img{display:block;max-width:100%}
 .first .pencil{width:110px;right:-26px;bottom:-22px;--r:-16deg}
 .acts{display:grid;gap:12px;margin:36px 0 0}
 
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop,.stick,.pop{opacity:1}.mark path{stroke-dashoffset:0}.stick{opacity:.9}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop,.stick,.pop,.slin{opacity:1}.mark path{stroke-dashoffset:0}.stick{opacity:.9}}
 </style>
 </head>
 <body>
@@ -173,7 +178,7 @@ img{display:block;max-width:100%}
       <img class="prop drop" src="props/pencil.webp" alt="" style="width:120px;left:-6px;bottom:-4px;--r:-22deg;--d:1.3s">
     </div>
     <p class="lede drop" style="--d:.7s">올해 내가 붙잡을 결심과, 그걸 지키는 내 방식</p>
-    <span class="meta note drop" style="--d:.82s">스무 문항, 3분이면 끝나요</span>
+    <span class="meta drop" style="--d:.82s">스무 문항, 3분이면 끝나요</span>
     <button class="btn drop" type="button" data-go="q" style="--d:.95s">시작하기</button>
     <p class="cap drop" style="--d:1s">생년월일은 다음 장에서 넣을 수 있어요. 넣지 않아도 돼요.</p>
   </div>
@@ -268,9 +273,9 @@ img{display:block;max-width:100%}
   }
   function renderQ() {
     const q = QS[qi], tape = TAPES[qi % TAPES.length];
-    $('#qbox').innerHTML = `<div class="note y qnote drop" style="--d:0s"><span class="tape ${tape} stick"></span>
+    $('#qbox').innerHTML = `<div class="note y qnote slin" style="--d:0s"><span class="tape ${tape} stick"></span>
       <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="num">Q${q.n}</span><h2>${q.t}</h2></div>
-      <ul class="opts">${q.o.map((t, i) => `<li><button class="opt drop" type="button" style="--d:${.18 + i * .07}s">${t}${UL}${TICK}<img class="prop heart" src="props/heart.webp" alt="" hidden></button></li>`).join('')}</ul>`;
+      <ul class="opts">${q.o.map((t, i) => `<li><button class="opt slin" type="button" style="--d:${.18 + i * .07}s">${t}${UL}${TICK}<img class="prop heart" src="props/heart.webp" alt="" hidden></button></li>`).join('')}</ul>`;
     renderDots();
     requestAnimationFrame(() => $('#qbox').classList.add('go'));
   }
@@ -301,7 +306,7 @@ img{display:block;max-width:100%}
     });
   }
   // 선택지는 붙는 움직임이 끝나면 drop을 떼어 hover와 선택 모습(transition)이 먹게 함
-  document.addEventListener('animationend', e => { if (e.animationName === 'drop' && e.target.classList.contains('opt')) e.target.classList.remove('drop'); });
+  document.addEventListener('animationend', e => { if (e.animationName === 'slin' && e.target.classList.contains('opt')) e.target.classList.remove('slin'); });
   document.addEventListener('click', e => {
     const go = e.target.closest('[data-go]'); if (go) return show(go.dataset.go);
     const opt = e.target.closest('.opt'); if (opt) choose(opt);
