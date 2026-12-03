@@ -355,7 +355,8 @@
           "name": "관계 × 걍생",
           "image": "results/people-easy.webp",
           "stitchScreen": "d0613f641fb146f39fec45ef0ac4ebf8",
-          "stitchProject": "12455379749589938102"
+          "stitchProject": "12455379749589938102",
+          "retouch": "친구 옷 앞을 지나던 이어폰 줄을 지워 깃 안쪽으로 들어가게 함(OpenCV inpaint, 손 보정)"
         }
       ]
     },
