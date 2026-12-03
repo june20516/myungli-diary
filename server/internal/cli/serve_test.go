@@ -252,6 +252,7 @@ func TestRun_ServeRequiresCompleteBillingConfigOutsideLocal(t *testing.T) {
 	env["REVENUECAT_PROJECT_ID"] = "proj_test"
 	env["ENGINE_AUDIENCE"] = "https://engine.example.run.app"
 	env["FIREBASE_PROJECT_NUMBER"] = "123456789012"
+	env["RATE_LIMIT_HASH_KEY"] = strings.Repeat("k", 32)
 	// 결제 설정 검사는 DB 연결보다 먼저이므로 닿지 않는 주소여도 설정 오류로 끝나야 합니다.
 	env["DATABASE_URL"] = "postgres://x@127.0.0.1:1/x"
 	var stdout, stderr bytes.Buffer

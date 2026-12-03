@@ -398,6 +398,48 @@ func TestLoadAppCheck(t *testing.T) {
 	})
 }
 
+func TestLoadRateLimit(t *testing.T) {
+	t.Run("APP_ENV가 local이면 비었을 때 개발용 고정 키", func(t *testing.T) {
+		for _, env := range []map[string]string{nil, {"APP_ENV": "local"}} {
+			cfg, err := LoadRateLimit(fakeEnv(env))
+			if err != nil || string(cfg.HashKey) != localRateLimitHashKey {
+				t.Errorf("LoadRateLimit(%v) = %v, want 개발용 고정 키와 nil 오류", env, err)
+			}
+		}
+		if len(localRateLimitHashKey) < 32 {
+			t.Errorf("개발용 고정 키 길이 = %d, want 32 이상", len(localRateLimitHashKey))
+		}
+	})
+	t.Run("staging·prod에서 비면 오류", func(t *testing.T) {
+		for _, appEnv := range []string{"staging", "prod"} {
+			_, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": appEnv}))
+			if err == nil || !strings.Contains(err.Error(), "RATE_LIMIT_HASH_KEY") {
+				t.Errorf("LoadRateLimit(APP_ENV=%s) error = %v, want RATE_LIMIT_HASH_KEY 오류", appEnv, err)
+			}
+		}
+	})
+	t.Run("31바이트면 오류이고 값은 담지 않음", func(t *testing.T) {
+		short := strings.Repeat("k", 31)
+		for _, appEnv := range []string{"local", "staging"} {
+			_, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": appEnv, "RATE_LIMIT_HASH_KEY": short}))
+			if err == nil || err.Error() != "RATE_LIMIT_HASH_KEY는 32바이트 이상이어야 합니다" {
+				t.Errorf("LoadRateLimit(APP_ENV=%s, 31바이트) error = %v", appEnv, err)
+				continue
+			}
+			if strings.Contains(err.Error(), short) {
+				t.Errorf("오류 문구에 값이 들어 있습니다: %v", err)
+			}
+		}
+	})
+	t.Run("32바이트면 그대로", func(t *testing.T) {
+		key := strings.Repeat("k", 32)
+		cfg, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": "prod", "RATE_LIMIT_HASH_KEY": key}))
+		if err != nil || string(cfg.HashKey) != key {
+			t.Errorf("LoadRateLimit(32바이트) = %v, want 그 값과 nil 오류", err)
+		}
+	})
+}
+
 func TestLoadAppVersions(t *testing.T) {
 	t.Run("비어 있으면 둘 다 0.0.0", func(t *testing.T) {
 		cfg, err := LoadAppVersions(fakeEnv(nil))

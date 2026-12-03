@@ -16,6 +16,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.14.0 (2026-12-03):** 로그인 다섯 operation에 429 rate_limited 추가(#1253)
+
 **1.13.3 (2026-11-17, 설명만, #1264):** `Purchase.productId`(구매 내역)는 스토어 상품 식별자(예 `ad_free_1m`)라고 분명히 했습니다. server는 그동안 RevenueCat 내부 상품 id(`prod…`)를 내보냈고, 이번에 스토어 식별자로 바꿉니다(server S166). 형식은 같은 문자열이고, 이미 나온 구매도 새 값으로 나옵니다. server 상품 목록 밖 상품은 RevenueCat id가 그대로 올 수 있습니다.
 
 **1.13.2 (2026-11-16, 설명만, #1177):** 보상형 광고 한 편으로 여는 근거 열람이 처리한 시각부터 2시간으로 바뀝니다(D132, server S160). `GET /webhooks/admob-ssv` 설명과 `EntitlementSource`의 `rewarded_ad` 설명을 고쳤습니다. 응답 형식은 같고, 이미 부여된 권한은 원래 만료 시각을 그대로 씁니다.

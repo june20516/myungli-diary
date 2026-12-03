@@ -136,6 +136,26 @@ func TestPublicFlow_RateLimitsPreviewPerClient(t *testing.T) {
 	env.postPublic("/v1/preview", body, stubAppCheckValue).requireProblem(t, http.StatusTooManyRequests, "rate_limited")
 }
 
+// 로그인은 App Check가 없어 한도가 첫 관문입니다. 본문이 틀려 400인 요청도 한도를 씁니다.
+func TestPublicFlow_RateLimitsLoginPerClient(t *testing.T) {
+	env, _ := newPublicFlowEnv(t)
+
+	for i := range loginRateLimit {
+		require.Equal(t, http.StatusBadRequest, env.postPublic("/v1/auth/kakao", "{}", "").status, "%d번째 요청", i+1)
+	}
+	env.postPublic("/v1/auth/kakao", "{}", "").requireProblem(t, http.StatusTooManyRequests, "rate_limited")
+}
+
+// 토큰 갱신은 앱을 열 때마다 불러 한도를 걸지 않습니다(spec §4.3).
+func TestPublicFlow_RefreshTokenHasNoLimit(t *testing.T) {
+	env, _ := newPublicFlowEnv(t)
+
+	for i := range loginRateLimit + 1 {
+		status := env.postPublic("/v1/auth/refresh", `{"refreshToken":"unknown-refresh-token"}`, "").status
+		require.NotEqual(t, http.StatusTooManyRequests, status, "%d번째 요청", i+1)
+	}
+}
+
 // 도시 검색과 앱 설정은 인증도 App Check도 필요 없습니다.
 func TestPublicFlow_ReferenceOperationsNeedNoAuth(t *testing.T) {
 	env, _ := newPublicFlowEnv(t)

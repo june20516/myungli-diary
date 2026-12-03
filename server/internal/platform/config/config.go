@@ -325,6 +325,37 @@ func LoadAppCheck(getenv func(string) string) (AppCheckConfig, error) {
 	return AppCheckConfig{ProjectNumber: number}, nil
 }
 
+// minRateLimitHashKeyBytes는 요청 한도 키 HMAC 키의 최소 길이(바이트)입니다. HMAC-SHA256 출력 길이와 같습니다.
+const minRateLimitHashKeyBytes = 32
+
+// localRateLimitHashKey는 APP_ENV가 local일 때 RATE_LIMIT_HASH_KEY가 비면 쓰는 개발용 고정 키입니다.
+// 공개 저장소에 있으므로 배포 환경에서는 쓰지 않습니다.
+const localRateLimitHashKey = "myungli-local-rate-limit-hash-key-not-secret"
+
+// RateLimitConfig는 요청 한도 키를 만드는 설정입니다.
+type RateLimitConfig struct {
+	// HashKey는 클라이언트 IP 묶음을 한도 키로 바꾸는 HMAC-SHA256 키입니다(32바이트 이상).
+	HashKey []byte
+}
+
+// LoadRateLimit은 getenv로 RATE_LIMIT_HASH_KEY를 읽습니다. APP_ENV가 local(기본값)이 아니면 필수이고,
+// local에서 비면 개발용 고정 키를 씁니다. 값이 있으면 32바이트 이상이어야 합니다. 오류에는 변수 이름만 담고 값은 담지 않습니다.
+func LoadRateLimit(getenv func(string) string) (RateLimitConfig, error) {
+	getenv = trimmedEnv(getenv)
+	env := orDefault(getenv("APP_ENV"), defaultEnv)
+	key := getenv("RATE_LIMIT_HASH_KEY")
+
+	switch {
+	case key == "" && env == defaultEnv:
+		return RateLimitConfig{HashKey: []byte(localRateLimitHashKey)}, nil
+	case key == "":
+		return RateLimitConfig{}, errors.New("RATE_LIMIT_HASH_KEY가 필요합니다(APP_ENV가 local일 때만 비워 둘 수 있습니다)")
+	case len(key) < minRateLimitHashKeyBytes:
+		return RateLimitConfig{}, errors.New("RATE_LIMIT_HASH_KEY는 32바이트 이상이어야 합니다")
+	}
+	return RateLimitConfig{HashKey: []byte(key)}, nil
+}
+
 // LoadLegalBusiness는 getenv로 LEGAL_BUSINESS_INFO(법적 문서 사업자 정보 JSON, legal.ParseBusiness 형식)를 읽습니다(D126 ②).
 // 값의 원본은 Secret Manager이고 공개 저장소에는 두지 않습니다(D74, D98). APP_ENV가 local(기본값)이 아니면 필수입니다.
 // local에서 비어 있으면 nil이고, 빈자리가 있는 문서는 준비 중 페이지가 됩니다(legal.Documents.Fill).
