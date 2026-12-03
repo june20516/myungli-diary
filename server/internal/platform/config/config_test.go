@@ -119,6 +119,37 @@ func TestLoad_CollectsAllErrors(t *testing.T) {
 	}
 }
 
+func TestLoad_RequiresAppEnvOnCloudRun(t *testing.T) {
+	tests := []struct {
+		name    string
+		vars    map[string]string
+		wantErr bool
+	}{
+		{name: "서비스에서 APP_ENV 없음", vars: map[string]string{"K_SERVICE": "server"}, wantErr: true},
+		{name: "Job에서 APP_ENV 없음", vars: map[string]string{"CLOUD_RUN_JOB": "server-notify"}, wantErr: true},
+		{name: "공백뿐인 APP_ENV", vars: map[string]string{"K_SERVICE": "server", "APP_ENV": "  "}, wantErr: true},
+		{name: "서비스에서 APP_ENV 있음", vars: map[string]string{"K_SERVICE": "server", "APP_ENV": "prod"}},
+		{name: "Cloud Run 밖에서는 local 기본값", vars: map[string]string{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := Load(fakeEnv(tt.vars))
+			if tt.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "APP_ENV가 필요합니다(Cloud Run에서 실행 중)") {
+					t.Fatalf("Load() error = %v, want APP_ENV required error", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Load() error = %v", err)
+			}
+			if tt.vars["APP_ENV"] == "" && cfg.Env != "local" {
+				t.Errorf("Env = %q, want local", cfg.Env)
+			}
+		})
+	}
+}
+
 func TestRequireDatabase(t *testing.T) {
 	if err := (Config{}).RequireDatabase(); err == nil {
 		t.Error("RequireDatabase() with empty DatabaseURL error = nil, want error")

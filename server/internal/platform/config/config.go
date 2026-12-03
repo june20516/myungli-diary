@@ -62,6 +62,13 @@ func Load(getenv func(string) string) (Config, error) {
 
 	var errs []error
 
+	// 배포 환경에서 APP_ENV가 빠지면 local로 떨어져 검증이 풀리므로 시작을 막습니다.
+	// Cloud Run은 서비스에 K_SERVICE, Job에 CLOUD_RUN_JOB을 넣습니다.
+	onCloudRun := getenv("K_SERVICE") != "" || getenv("CLOUD_RUN_JOB") != ""
+	if strings.TrimSpace(getenv("APP_ENV")) == "" && onCloudRun {
+		errs = append(errs, errors.New("APP_ENV가 필요합니다(Cloud Run에서 실행 중)"))
+	}
+
 	if !validEnvs[cfg.Env] {
 		errs = append(errs, fmt.Errorf("APP_ENV은 local, staging, prod 중 하나여야 합니다: %q", cfg.Env))
 	}
