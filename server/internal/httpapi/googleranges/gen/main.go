@@ -1,6 +1,6 @@
 // 명령 gen은 Google이 공개하는 IP 대역 목록(goog.json, cloud.json)을 받아
 // 상위 디렉터리의 goog.txt, cloud.txt로 씁니다.
-// 실행: go generate ./internal/httpapi/googleranges/
+// 실행: internal/httpapi/googleranges 디렉터리에서 go run ./gen
 package main
 
 import (

@@ -37,8 +37,9 @@ jobs:
           go-version-file: server/go.mod
           cache: false
       - run: |
-          go generate ./internal/httpapi/googleranges/
-          git diff --exit-code -I '^#' -- internal/httpapi/googleranges/
+          cd internal/httpapi/googleranges
+          go run ./gen
+          git diff --exit-code -I '^#' -- .
 
   server:
     if: github.event_name != 'schedule'

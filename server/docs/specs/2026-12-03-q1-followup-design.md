@@ -81,9 +81,9 @@ Q1(T1 전 보안 점검)에서 Critical과 High는 0이었고, 남은 Medium 이
 * 헤더가 없으면(로컬) `RemoteAddr`의 호스트입니다.
 * `TRUSTED_PROXY_HOPS`는 없앱니다(설정, tfvars, `config.LoadTrustedProxyHops`). S135의 값 2는 이 규칙으로 대체합니다.
 
-**대역 목록:** 두 JSON을 `internal/httpapi/googleranges/`에 내장하고, 같은 패키지의 `go generate`가 내려받아 다시 씁니다. 판별 함수는 `IsGoogleService(addr) bool`(goog에 포함, cloud에 미포함) 하나입니다. 목록의 생성 시각을 내장 파일에 함께 둡니다.
+**대역 목록:** 두 JSON을 `internal/httpapi/googleranges/`에 내장하고, 같은 패키지의 생성기(그 디렉터리에서 `go run ./gen`)가 내려받아 다시 씁니다. 네트워크를 쓰고 생성 시각이 매번 바뀌므로 `go:generate` 지시로 두지 않습니다(CI의 `go generate ./...` 차이 검사가 흔들림). 판별 함수는 `IsGoogleService(addr) bool`(goog에 포함, cloud에 미포함) 하나입니다. 목록의 생성 시각을 내장 파일에 함께 둡니다.
 
-**목록 갱신:** server workflow에 주 1회 `schedule` 작업을 더해 `go generate ./internal/httpapi/googleranges/` 뒤 차이가 있으면 실패시킵니다(정기 실행 실패 메일). 갱신은 다음 server PR에서 생성 파일을 커밋합니다.
+**목록 갱신:** server workflow에 주 1회 `schedule` 작업을 더해 그 생성기를 돌린 뒤 머리줄(`#`)을 뺀 차이가 있으면 실패시킵니다(정기 실행 실패 메일). 갱신은 다음 server PR에서 생성 파일을 커밋합니다.
 
 **남는 위험(결정 행에 적음):**
 * Google 자체 대역에서 오는 직접 요청은 맨 오른쪽 값이 Google 대역이라 두 번째 값을 클라이언트 IP로 믿게 됩니다. 비로그인 계산 셋은 이때도 유효한 App Check 토큰이 먼저 필요해 해당하지 않습니다. 로그인 operation(§4.3)은 App Check가 없어 두 가지가 가능합니다. 하나는 한도 회피로, 얻는 것은 제공자 검증 호출의 반복뿐이고 로그인 자체는 제공자 토큰 없이는 되지 않습니다. 다른 하나는 임의 IP를 두 번째 값에 넣어 그 IP의 로그인 한도(분당 60회)를 대신 소진시키는 것으로, 그 IP 뒤의 사용자가 로그인에서 429를 받을 수 있습니다.

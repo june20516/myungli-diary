@@ -2,7 +2,8 @@
 // 목록은 Google이 공개하는 goog.json, cloud.json에서 생성해 내장합니다.
 package googleranges
 
-//go:generate go run ./gen
+// 목록 갱신은 이 디렉터리에서 `go run ./gen`입니다. 네트워크에서 받아 생성 시각이 매번 바뀌므로
+// `go:generate` 지시를 두지 않습니다(CI의 `go generate ./...` 생성 코드 차이 검사에 끼지 않게).
 
 import (
 	"bufio"
