@@ -9,7 +9,7 @@ Q1(T1 전 보안 점검)에서 Critical과 High는 0이었고, 남은 Medium 이
 성공 기준:
 * 아래 §3 표의 모든 항목이 세 끝맺음 중 하나입니다.
 * 운영 경로(운영 CLI → IAP → `server-ops` → connector와 IAM 인증, S170)와 앞으로 그 위에 얹을 어드민 웹(WB3)이 그대로 동작합니다.
-* app에 나가는 계약(REST v1)은 바뀌지 않습니다. 응답 헤더만 더해집니다.
+* app에 나가는 계약(REST v1)은 하위 호환 추가만 합니다: 로그인 다섯 operation에 429 `rate_limited` 응답(1.13.3 → 1.14.0, §4.3)과 공통 응답 헤더입니다.
 * 부하 측정(L1)과 Cloud SQL tier 점검(I4 2주 전)의 순서에 얽히는 변경이 없습니다.
 
 범위 밖: server-Q1-2~4(#1249, S164로 끝남), server-Q1-10(배포 계정 권한, #1402 출시 뒤), server-Q1-14, 15(Info), 엔진 이미지(core, #1255로 끝남), Cloud SQL 비공개 IP 전환(§4.1, 출시 뒤 결정 행으로).
@@ -95,6 +95,7 @@ Q1(T1 전 보안 점검)에서 Critical과 High는 0이었고, 남은 Medium 이
 
 * **대상:** `loginKakao`, `loginApple`, `loginLine`, `loginGoogle`, `completeAppleWebLogin`.
 * **값:** 클라이언트 IP별 분당 60회입니다. 로그인은 설치당 드물게 일어나 통신사 NAT로 여러 사람이 IP 하나를 함께 써도 여유가 있고, 제공자 검증 호출을 반복시키는 남용의 비용은 막습니다. 기존 비로그인 계산 한도(30회)와 키 접두(operation id)가 달라 따로 셉니다.
+* **계약:** 다섯 operation의 응답 목록에 `'429': TooManyRequests`를 더합니다. 계약은 실제로 나는 응답만 적는다는 규칙(S93, `api/contract_test.go`의 `TestContract_ResponsesMatchImplementation`)에 따른 것이고, 그 시험의 "`completeAppleWebLogin`에는 429가 없음" 확인을 "있음"으로 바꿉니다. 하위 호환 추가라 minor를 올리고(1.14.0) `docs/contracts/README.md` 자기 행과 `CHANGELOG.md`를 고칩니다. app은 지금도 `default` 응답으로 받으므로 깨지지 않습니다.
 * **위치:** 기존 `RateLimit`을 operation 목록과 값 묶음 여러 개를 받도록 넓힙니다. 로그인 operation에는 App Check가 없으므로 한도가 첫 관문입니다(본문 검증보다 앞, 비로그인 계산 셋은 지금처럼 App Check 바로 안쪽).
 * **한도를 걸지 않는 것(결정 행에 근거):**
   * `refreshToken`: 앱을 열 때마다 부르므로 NAT 뒤 사용자가 아침 알림 시간에 함께 막힐 수 있습니다. 외부 호출 없이 256비트 토큰의 해시를 색인으로 한 번 찾는 값싼 요청이라 남용의 비용이 작고, 추측으로 맞힐 수 없습니다.
