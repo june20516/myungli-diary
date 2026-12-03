@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>새해 결심 톤 세 안</title>
+<title>새해 결심 결과 그림 검수</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
-/* 시안이 주인공: 조용한 회색 책상 위에 눌러 볼 수 있는 폰 화면. 제목만 B1 손글씨(Gaegu), 본문 Pretendard */
 @font-face { font-family: Pretendard; font-weight: 400; src: url(fonts/pretendard-400.woff2) format("woff2"); }
 @font-face { font-family: Pretendard; font-weight: 600; src: url(fonts/pretendard-600.woff2) format("woff2"); }
 :root{color-scheme:light;--bg:#f1f0ed;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2}
@@ -17,80 +16,227 @@ h1,h2{font-family:Gaegu,cursive;font-weight:700;line-height:1.15;margin:0 0 8px}
 h1{font-size:clamp(34px,4.4vw,48px)}h2{font-size:clamp(28px,3vw,34px)}
 .band>p{margin:0;color:var(--sub);max-width:74ch}
 .band ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:82ch}.band li{margin:5px 0}
-.row{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
-.phone{flex:0 0 auto;scroll-snap-align:start;width:390px;display:grid;gap:8px;align-content:start}
-.phone iframe,.phone .shot{width:390px;height:844px;border:1px solid var(--line);border-radius:30px;background:#f8f4ea;display:block}
-.phone .shot{overflow-y:auto}.phone .shot img{width:100%;display:block}
-.phone b{font-size:15px}.phone span{font-size:14px;color:var(--sub)}
-.again{justify-self:start;font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
-.props{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:14px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
-.props img{height:64px;width:auto;filter:drop-shadow(0 2px 3px rgb(40 30 20/.18))}
-.props .paper{height:64px;width:64px;object-fit:cover;border-radius:6px}
-@media(max-width:700px){.phone,.phone iframe,.phone .shot{width:330px}.phone iframe,.phone .shot{height:714px}}
 .grid49{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:10px;align-items:start;padding:14px max(4vw,16px) 30px;max-width:1240px;margin:0 auto}
 .grid49 .wh{font:700 20px/1 Gaegu,cursive;text-align:center}.grid49 .th{font:700 20px/1 Gaegu,cursive;writing-mode:vertical-rl;justify-self:center;align-self:center}
 .cell{all:unset;cursor:pointer;display:grid;gap:4px;text-align:center}.cell img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-.cell small{font-size:12px;color:var(--sub)}.cell:focus-visible img{outline:2px solid #e5484d;outline-offset:2px}
-dialog.big{border:0;padding:0;background:none;max-width:min(92vw,440px)}dialog.big img{width:100%;border-radius:14px;display:block}dialog.big p{color:#fff;text-align:center;margin:10px 0 0;font:700 22px/1 Gaegu,cursive}
-dialog.big::backdrop{background:rgb(0 0 0/.75)}
+.cell small{font-size:12px;color:var(--sub)}.cell:focus-visible img{outline:2px solid #2f3e5c;outline-offset:2px}
+/* 검수: 칸 테두리 색이 판정, 오른쪽 위 점이 메모 */
+.cell{position:relative;transition:opacity .2s}
+.cell[data-v=ok] img{border:3px solid #3f9b6b}.cell[data-v=redo] img{border:3px solid #e0603f}
+.cell .tag{position:absolute;left:4px;top:4px;font:600 11px/1 Pretendard,sans-serif;padding:4px 6px;border-radius:6px;color:#fff;display:none}
+.cell[data-v=ok] .tag{display:block;background:#3f9b6b}.cell[data-v=redo] .tag{display:block;background:#e0603f}
+.cell[data-note]::after{content:"";position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#f2c94c;box-shadow:0 0 0 2px #fff}
+.cell.dim{opacity:.22}
+.tools{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 0;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg)}
+.tools .count{font-weight:600}.tools .count span{font-weight:400;color:var(--sub)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:14px;border:0;background:none;padding:7px 12px;cursor:pointer;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tools .save{font-size:13px;color:var(--sub);margin-left:auto}
+.btn{font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.summary{max-width:1240px;margin:8px auto 0;padding:0 max(4vw,16px)}.summary textarea{width:100%;height:160px;font:13px/1.5 Pretendard,sans-serif}
+dialog.rv{border:0;padding:0;border-radius:18px;background:#fbfaf7;max-width:min(96vw,860px);width:100%;box-shadow:0 20px 60px rgb(0 0 0/.35)}
+dialog.rv::backdrop{background:rgb(20 16 14/.72)}
+.rv .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.rv figure{margin:0;background:#e9e6e0;display:grid;place-items:center}.rv figure img{width:100%;max-height:86vh;object-fit:contain;display:block}
+.rv .pane{padding:22px 22px 18px;display:grid;gap:14px;align-content:start}
+.rv h3{margin:0;font:700 30px/1.1 Gaegu,cursive}.rv .pos{font-size:13px;color:var(--sub)}
+.rv .verdict{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rv .verdict button{font:600 16px/1 Pretendard,sans-serif;padding:14px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.rv .verdict button kbd{font:500 11px/1 Pretendard,sans-serif;color:var(--sub);margin-left:6px;border:1px solid var(--line);border-radius:4px;padding:2px 4px}
+.rv .verdict [data-set=ok][aria-pressed=true]{background:#3f9b6b;border-color:#3f9b6b;color:#fff}
+.rv .verdict [data-set=redo][aria-pressed=true]{background:#e0603f;border-color:#e0603f;color:#fff}
+.rv .verdict [aria-pressed=true] kbd{color:#fff;border-color:rgb(255 255 255/.5)}
+.rv label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.rv textarea{font:15px/1.5 Pretendard,sans-serif;min-height:150px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);resize:vertical;background:#fff}
+.rv textarea:focus,.rv button:focus-visible,.seg button:focus-visible,.btn:focus-visible{outline:2px solid #2f3e5c;outline-offset:2px}
+.rv .nav{display:flex;gap:8px;align-items:center}.rv .nav .save{font-size:13px;color:var(--sub);margin-left:auto}
+.rv .hint{font-size:12px;color:var(--sub);margin:0}
+@media(max-width:720px){.rv .in{grid-template-columns:1fr}.rv figure img{max-height:52vh}.rv .pane{padding:16px}}
 @media(max-width:800px){.grid49{grid-template-columns:28px repeat(7,minmax(0,1fr));gap:4px}.cell small{display:none}}
 </style>
 </head>
 <body>
-<header class="band">
-<h1>새해 결심 테스트, B1 쪽지</h1>
-<p>B1(쪽지 몇 장)을 실물 소품과 움직임으로 다시 그렸습니다. 크림 종이 위에 진짜 포스트잇, 찢은 마스킹 테이프, 클립, 핀, 자석, 별과 하트 스티커, 몽당연필을 붙였고, 소품은 모두 Stitch로 실물 스캔처럼 그렸고, 포스트잇과 문구 소품은 마젠타 바탕에서 그려 크로마키로 오려 접힌 귀퉁이 아래와 그림자까지 투명하게 했습니다. 쪽지는 네 귀퉁이를 원래 비율로 두고 가운데만 늘립니다. 빨간 마커 낙서(밑줄, 체크, 동그라미)는 그려지는 움직임을 위해 SVG 선입니다. 세 틀은 같은 파일이고, 틀 안에서 직접 눌러 볼 수 있습니다.</p>
-<ul>
-<li><b>시작:</b> 쪽지 넷이 차례로 떨어져 붙고, 안내는 노란 마스킹 테이프 라벨에 손글씨로 쓰고, 테이프가 눌려 붙은 뒤 제목 밑에 마커 줄이 그어집니다. 별과 하트 스티커가 톡 튀어나오고 연필이 굴러 들어옵니다.</li>
-<li><b>문항:</b> 고르면 빨간 마커 밑줄과 체크가 그려지고 하트 스티커가 붙으며 나머지는 옅어집니다. 0.65초 뒤 쪽지가 한 장씩 오른쪽으로 떼어져 사라지고, 다음 문항 쪽지가 왼쪽에서 날아 들어와 붙습니다. 진행 칸은 작은 쪽지이고 지금 칸에 펜 동그라미가 쳐집니다. 시안은 1~3번 문항만 넣었고 3번을 고르면 결과로 갑니다.</li>
-<li><b>기다림:</b> 연필이 쪽지 위를 끄적이고 펜 자국이 생겼다 지워집니다.</li>
-<li><b>결과:</b> 스크롤해 내려가면 그림 사진, 이름 쪽지, 두 결심 쪽지(핀과 자석), 테이프 띠, 첫걸음 쪽지(클립과 연필)가 화면에 들어올 때 차례로 붙습니다. 이름 밑에 마커 줄이 그어집니다.</li>
-<li>움직임 줄이기 설정을 켠 기기에서는 움직임 없이 바로 보입니다. 문장은 모두 자리 채움(writing #1470)이고, 결과지 그림은 아래 49장 중 몸 × 루틴입니다.</li>
-</ul>
-</header>
-
-<div class="row" aria-label="B1 화면">
-  <div class="phone"><iframe id="f-start" src="b1.html#start" title="B1 시작부터"></iframe><b>시작부터</b><button class="again" type="button" data-f="f-start">처음부터 다시</button></div>
-  <div class="phone"><iframe id="f-q" src="b1.html#q" title="B1 문항"></iframe><b>문항</b><button class="again" type="button" data-f="f-q">문항 다시</button></div>
-  <div class="phone"><iframe id="f-r" src="b1.html#result" title="B1 결과지"></iframe><b>결과지(스크롤)</b><button class="again" type="button" data-f="f-r">결과지 다시</button></div>
-</div>
-
 <section aria-labelledby="h-art">
-<div class="band"><h2 id="h-art">결과 그림 49장 검수</h2><p>대상(줄) × 방식(칸)입니다. 누르면 크게 보고, 좌우 화살표로 넘깁니다. 같은 캐릭터(새싹 머리 단발, 민트 후드, 남색 조거 팬츠)가 결과마다 대상의 사물과 방식의 소품을 들고 나옵니다. 실내는 양말만, 바깥은 운동화입니다. 결과지에서는 가운데를 잘라 씁니다.</p>
+<div class="band"><h1 id="h-art">새해 결심 결과 그림 49장 검수</h1><p>대상(줄) × 방식(칸)입니다. 그림을 누르면 크게 열리고, 통과나 다시 그리기를 고르고 고칠 점을 적을 수 있습니다. 적은 내용은 바로 저장되고 Claude가 그대로 읽어 다시 그립니다. 같은 캐릭터(새싹 머리 단발, 민트 후드, 남색 조거 팬츠)가 결과마다 대상의 사물과 방식의 소품을 들고 나옵니다. 실내는 양말만, 바깥은 운동화입니다. 결과지에서는 가운데를 잘라 씁니다.</p>
 <ul><li>방식의 소품: 갓생은 빽빽한 계획표와 스톱워치, 루틴은 알람 시계, 인증은 휴대폰 사진, 기록은 공책, 모임은 친구 둘, 작심삼일은 사흘 지우고 새로 동그라미 친 탁상 달력, 걍생은 늘어진 자세</li>
 <li>책상 장면 여러 장의 위와 아래 끝에 Stitch가 덧붙인 흐린 띠가 있어 종이색으로 채웠습니다. 가장자리가 어색한 장이 있으면 알려 주세요</li></ul></div>
-<div class="grid49"><span></span><span class="wh">갓생</span><span class="wh">루틴</span><span class="wh">인증</span><span class="wh">기록</span><span class="wh">모임</span><span class="wh">작심삼일</span><span class="wh">걍생</span><span class="th">몸</span><button type="button" class="cell" data-id="body-godsaeng" data-name="몸 × 갓생"><img src="results/body-godsaeng.webp" alt="몸 × 갓생" loading="lazy"><small>몸 × 갓생</small></button><button type="button" class="cell" data-id="body-routine" data-name="몸 × 루틴"><img src="results/body-routine.webp" alt="몸 × 루틴" loading="lazy"><small>몸 × 루틴</small></button><button type="button" class="cell" data-id="body-proof" data-name="몸 × 인증"><img src="results/body-proof.webp" alt="몸 × 인증" loading="lazy"><small>몸 × 인증</small></button><button type="button" class="cell" data-id="body-log" data-name="몸 × 기록"><img src="results/body-log.webp" alt="몸 × 기록" loading="lazy"><small>몸 × 기록</small></button><button type="button" class="cell" data-id="body-crew" data-name="몸 × 모임"><img src="results/body-crew.webp" alt="몸 × 모임" loading="lazy"><small>몸 × 모임</small></button><button type="button" class="cell" data-id="body-restart" data-name="몸 × 작심삼일"><img src="results/body-restart.webp" alt="몸 × 작심삼일" loading="lazy"><small>몸 × 작심삼일</small></button><button type="button" class="cell" data-id="body-easy" data-name="몸 × 걍생"><img src="results/body-easy.webp" alt="몸 × 걍생" loading="lazy"><small>몸 × 걍생</small></button><span class="th">돈</span><button type="button" class="cell" data-id="money-godsaeng" data-name="돈 × 갓생"><img src="results/money-godsaeng.webp" alt="돈 × 갓생" loading="lazy"><small>돈 × 갓생</small></button><button type="button" class="cell" data-id="money-routine" data-name="돈 × 루틴"><img src="results/money-routine.webp" alt="돈 × 루틴" loading="lazy"><small>돈 × 루틴</small></button><button type="button" class="cell" data-id="money-proof" data-name="돈 × 인증"><img src="results/money-proof.webp" alt="돈 × 인증" loading="lazy"><small>돈 × 인증</small></button><button type="button" class="cell" data-id="money-log" data-name="돈 × 기록"><img src="results/money-log.webp" alt="돈 × 기록" loading="lazy"><small>돈 × 기록</small></button><button type="button" class="cell" data-id="money-crew" data-name="돈 × 모임"><img src="results/money-crew.webp" alt="돈 × 모임" loading="lazy"><small>돈 × 모임</small></button><button type="button" class="cell" data-id="money-restart" data-name="돈 × 작심삼일"><img src="results/money-restart.webp" alt="돈 × 작심삼일" loading="lazy"><small>돈 × 작심삼일</small></button><button type="button" class="cell" data-id="money-easy" data-name="돈 × 걍생"><img src="results/money-easy.webp" alt="돈 × 걍생" loading="lazy"><small>돈 × 걍생</small></button><span class="th">일</span><button type="button" class="cell" data-id="work-godsaeng" data-name="일 × 갓생"><img src="results/work-godsaeng.webp" alt="일 × 갓생" loading="lazy"><small>일 × 갓생</small></button><button type="button" class="cell" data-id="work-routine" data-name="일 × 루틴"><img src="results/work-routine.webp" alt="일 × 루틴" loading="lazy"><small>일 × 루틴</small></button><button type="button" class="cell" data-id="work-proof" data-name="일 × 인증"><img src="results/work-proof.webp" alt="일 × 인증" loading="lazy"><small>일 × 인증</small></button><button type="button" class="cell" data-id="work-log" data-name="일 × 기록"><img src="results/work-log.webp" alt="일 × 기록" loading="lazy"><small>일 × 기록</small></button><button type="button" class="cell" data-id="work-crew" data-name="일 × 모임"><img src="results/work-crew.webp" alt="일 × 모임" loading="lazy"><small>일 × 모임</small></button><button type="button" class="cell" data-id="work-restart" data-name="일 × 작심삼일"><img src="results/work-restart.webp" alt="일 × 작심삼일" loading="lazy"><small>일 × 작심삼일</small></button><button type="button" class="cell" data-id="work-easy" data-name="일 × 걍생"><img src="results/work-easy.webp" alt="일 × 걍생" loading="lazy"><small>일 × 걍생</small></button><span class="th">공부</span><button type="button" class="cell" data-id="study-godsaeng" data-name="공부 × 갓생"><img src="results/study-godsaeng.webp" alt="공부 × 갓생" loading="lazy"><small>공부 × 갓생</small></button><button type="button" class="cell" data-id="study-routine" data-name="공부 × 루틴"><img src="results/study-routine.webp" alt="공부 × 루틴" loading="lazy"><small>공부 × 루틴</small></button><button type="button" class="cell" data-id="study-proof" data-name="공부 × 인증"><img src="results/study-proof.webp" alt="공부 × 인증" loading="lazy"><small>공부 × 인증</small></button><button type="button" class="cell" data-id="study-log" data-name="공부 × 기록"><img src="results/study-log.webp" alt="공부 × 기록" loading="lazy"><small>공부 × 기록</small></button><button type="button" class="cell" data-id="study-crew" data-name="공부 × 모임"><img src="results/study-crew.webp" alt="공부 × 모임" loading="lazy"><small>공부 × 모임</small></button><button type="button" class="cell" data-id="study-restart" data-name="공부 × 작심삼일"><img src="results/study-restart.webp" alt="공부 × 작심삼일" loading="lazy"><small>공부 × 작심삼일</small></button><button type="button" class="cell" data-id="study-easy" data-name="공부 × 걍생"><img src="results/study-easy.webp" alt="공부 × 걍생" loading="lazy"><small>공부 × 걍생</small></button><span class="th">여행</span><button type="button" class="cell" data-id="travel-godsaeng" data-name="여행 × 갓생"><img src="results/travel-godsaeng.webp" alt="여행 × 갓생" loading="lazy"><small>여행 × 갓생</small></button><button type="button" class="cell" data-id="travel-routine" data-name="여행 × 루틴"><img src="results/travel-routine.webp" alt="여행 × 루틴" loading="lazy"><small>여행 × 루틴</small></button><button type="button" class="cell" data-id="travel-proof" data-name="여행 × 인증"><img src="results/travel-proof.webp" alt="여행 × 인증" loading="lazy"><small>여행 × 인증</small></button><button type="button" class="cell" data-id="travel-log" data-name="여행 × 기록"><img src="results/travel-log.webp" alt="여행 × 기록" loading="lazy"><small>여행 × 기록</small></button><button type="button" class="cell" data-id="travel-crew" data-name="여행 × 모임"><img src="results/travel-crew.webp" alt="여행 × 모임" loading="lazy"><small>여행 × 모임</small></button><button type="button" class="cell" data-id="travel-restart" data-name="여행 × 작심삼일"><img src="results/travel-restart.webp" alt="여행 × 작심삼일" loading="lazy"><small>여행 × 작심삼일</small></button><button type="button" class="cell" data-id="travel-easy" data-name="여행 × 걍생"><img src="results/travel-easy.webp" alt="여행 × 걍생" loading="lazy"><small>여행 × 걍생</small></button><span class="th">관계</span><button type="button" class="cell" data-id="people-godsaeng" data-name="관계 × 갓생"><img src="results/people-godsaeng.webp" alt="관계 × 갓생" loading="lazy"><small>관계 × 갓생</small></button><button type="button" class="cell" data-id="people-routine" data-name="관계 × 루틴"><img src="results/people-routine.webp" alt="관계 × 루틴" loading="lazy"><small>관계 × 루틴</small></button><button type="button" class="cell" data-id="people-proof" data-name="관계 × 인증"><img src="results/people-proof.webp" alt="관계 × 인증" loading="lazy"><small>관계 × 인증</small></button><button type="button" class="cell" data-id="people-log" data-name="관계 × 기록"><img src="results/people-log.webp" alt="관계 × 기록" loading="lazy"><small>관계 × 기록</small></button><button type="button" class="cell" data-id="people-crew" data-name="관계 × 모임"><img src="results/people-crew.webp" alt="관계 × 모임" loading="lazy"><small>관계 × 모임</small></button><button type="button" class="cell" data-id="people-restart" data-name="관계 × 작심삼일"><img src="results/people-restart.webp" alt="관계 × 작심삼일" loading="lazy"><small>관계 × 작심삼일</small></button><button type="button" class="cell" data-id="people-easy" data-name="관계 × 걍생"><img src="results/people-easy.webp" alt="관계 × 걍생" loading="lazy"><small>관계 × 걍생</small></button><span class="th">마음</span><button type="button" class="cell" data-id="mind-godsaeng" data-name="마음 × 갓생"><img src="results/mind-godsaeng.webp" alt="마음 × 갓생" loading="lazy"><small>마음 × 갓생</small></button><button type="button" class="cell" data-id="mind-routine" data-name="마음 × 루틴"><img src="results/mind-routine.webp" alt="마음 × 루틴" loading="lazy"><small>마음 × 루틴</small></button><button type="button" class="cell" data-id="mind-proof" data-name="마음 × 인증"><img src="results/mind-proof.webp" alt="마음 × 인증" loading="lazy"><small>마음 × 인증</small></button><button type="button" class="cell" data-id="mind-log" data-name="마음 × 기록"><img src="results/mind-log.webp" alt="마음 × 기록" loading="lazy"><small>마음 × 기록</small></button><button type="button" class="cell" data-id="mind-crew" data-name="마음 × 모임"><img src="results/mind-crew.webp" alt="마음 × 모임" loading="lazy"><small>마음 × 모임</small></button><button type="button" class="cell" data-id="mind-restart" data-name="마음 × 작심삼일"><img src="results/mind-restart.webp" alt="마음 × 작심삼일" loading="lazy"><small>마음 × 작심삼일</small></button><button type="button" class="cell" data-id="mind-easy" data-name="마음 × 걍생"><img src="results/mind-easy.webp" alt="마음 × 걍생" loading="lazy"><small>마음 × 걍생</small></button></div>
-</section>
-
-<section aria-labelledby="h-props">
-<div class="band"><h2 id="h-props">붙인 소품</h2><p>결과마다 바뀌는 것은 그림 한 장이고, 아래 소품은 모든 결과에서 같이 씁니다. 바탕은 투명하게 지웠고 테이프는 가로로 눕혔습니다.</p></div>
-<div class="props">
-  <img class="paper" src="props/paper.webp" alt="종이 바탕">
-  <img src="props/note-yellow.webp" alt=""><img src="props/note-peach.webp" alt=""><img src="props/note-mint.webp" alt=""><img src="props/note-lavender.webp" alt="">
-  <img src="props/tape-yellow.webp" alt="" style="height:30px"><img src="props/tape-coral.webp" alt="" style="height:30px"><img src="props/tape-mint.webp" alt="" style="height:30px"><img src="props/tape-kraft.webp" alt="" style="height:30px"><img src="props/tape-lavender.webp" alt="" style="height:30px"><img src="props/tape-white.webp" alt="" style="height:30px">
-  <img src="props/clip.webp" alt="" style="height:24px"><img src="props/pin.webp" alt="" style="height:48px"><img src="props/star.webp" alt="" style="height:40px"><img src="props/heart.webp" alt="" style="height:36px"><img src="props/pencil.webp" alt="" style="height:26px"><img src="props/magnet.webp" alt="" style="height:40px">
+<div class="tools" role="region" aria-label="검수 도구">
+<p class="count" id="count" aria-live="polite">0 / 49장 봄</p>
+<div class="seg" role="group" aria-label="걸러 보기"><button type="button" data-f="all" aria-pressed="true">전체</button><button type="button" data-f="todo" aria-pressed="false">아직</button><button type="button" data-f="redo" aria-pressed="false">다시 그리기</button><button type="button" data-f="note" aria-pressed="false">메모 있음</button></div>
+<button type="button" class="btn" id="startTodo">아직 안 본 그림부터</button>
+<button type="button" class="btn" id="copySum">요약 복사</button>
+<span class="save" id="saveState"></span>
 </div>
+<div class="summary" id="sumBox" hidden><textarea readonly aria-label="검수 요약"></textarea></div>
+<div class="grid49"><span></span><span class="wh">갓생</span><span class="wh">루틴</span><span class="wh">인증</span><span class="wh">기록</span><span class="wh">모임</span><span class="wh">작심삼일</span><span class="wh">걍생</span><span class="th">몸</span><button type="button" class="cell" data-id="body-godsaeng" data-name="몸 × 갓생"><i class="tag"></i><img src="results/body-godsaeng.webp" alt="몸 × 갓생" loading="lazy"><small>몸 × 갓생</small></button><button type="button" class="cell" data-id="body-routine" data-name="몸 × 루틴"><i class="tag"></i><img src="results/body-routine.webp" alt="몸 × 루틴" loading="lazy"><small>몸 × 루틴</small></button><button type="button" class="cell" data-id="body-proof" data-name="몸 × 인증"><i class="tag"></i><img src="results/body-proof.webp" alt="몸 × 인증" loading="lazy"><small>몸 × 인증</small></button><button type="button" class="cell" data-id="body-log" data-name="몸 × 기록"><i class="tag"></i><img src="results/body-log.webp" alt="몸 × 기록" loading="lazy"><small>몸 × 기록</small></button><button type="button" class="cell" data-id="body-crew" data-name="몸 × 모임"><i class="tag"></i><img src="results/body-crew.webp" alt="몸 × 모임" loading="lazy"><small>몸 × 모임</small></button><button type="button" class="cell" data-id="body-restart" data-name="몸 × 작심삼일"><i class="tag"></i><img src="results/body-restart.webp" alt="몸 × 작심삼일" loading="lazy"><small>몸 × 작심삼일</small></button><button type="button" class="cell" data-id="body-easy" data-name="몸 × 걍생"><i class="tag"></i><img src="results/body-easy.webp" alt="몸 × 걍생" loading="lazy"><small>몸 × 걍생</small></button><span class="th">돈</span><button type="button" class="cell" data-id="money-godsaeng" data-name="돈 × 갓생"><i class="tag"></i><img src="results/money-godsaeng.webp" alt="돈 × 갓생" loading="lazy"><small>돈 × 갓생</small></button><button type="button" class="cell" data-id="money-routine" data-name="돈 × 루틴"><i class="tag"></i><img src="results/money-routine.webp" alt="돈 × 루틴" loading="lazy"><small>돈 × 루틴</small></button><button type="button" class="cell" data-id="money-proof" data-name="돈 × 인증"><i class="tag"></i><img src="results/money-proof.webp" alt="돈 × 인증" loading="lazy"><small>돈 × 인증</small></button><button type="button" class="cell" data-id="money-log" data-name="돈 × 기록"><i class="tag"></i><img src="results/money-log.webp" alt="돈 × 기록" loading="lazy"><small>돈 × 기록</small></button><button type="button" class="cell" data-id="money-crew" data-name="돈 × 모임"><i class="tag"></i><img src="results/money-crew.webp" alt="돈 × 모임" loading="lazy"><small>돈 × 모임</small></button><button type="button" class="cell" data-id="money-restart" data-name="돈 × 작심삼일"><i class="tag"></i><img src="results/money-restart.webp" alt="돈 × 작심삼일" loading="lazy"><small>돈 × 작심삼일</small></button><button type="button" class="cell" data-id="money-easy" data-name="돈 × 걍생"><i class="tag"></i><img src="results/money-easy.webp" alt="돈 × 걍생" loading="lazy"><small>돈 × 걍생</small></button><span class="th">일</span><button type="button" class="cell" data-id="work-godsaeng" data-name="일 × 갓생"><i class="tag"></i><img src="results/work-godsaeng.webp" alt="일 × 갓생" loading="lazy"><small>일 × 갓생</small></button><button type="button" class="cell" data-id="work-routine" data-name="일 × 루틴"><i class="tag"></i><img src="results/work-routine.webp" alt="일 × 루틴" loading="lazy"><small>일 × 루틴</small></button><button type="button" class="cell" data-id="work-proof" data-name="일 × 인증"><i class="tag"></i><img src="results/work-proof.webp" alt="일 × 인증" loading="lazy"><small>일 × 인증</small></button><button type="button" class="cell" data-id="work-log" data-name="일 × 기록"><i class="tag"></i><img src="results/work-log.webp" alt="일 × 기록" loading="lazy"><small>일 × 기록</small></button><button type="button" class="cell" data-id="work-crew" data-name="일 × 모임"><i class="tag"></i><img src="results/work-crew.webp" alt="일 × 모임" loading="lazy"><small>일 × 모임</small></button><button type="button" class="cell" data-id="work-restart" data-name="일 × 작심삼일"><i class="tag"></i><img src="results/work-restart.webp" alt="일 × 작심삼일" loading="lazy"><small>일 × 작심삼일</small></button><button type="button" class="cell" data-id="work-easy" data-name="일 × 걍생"><i class="tag"></i><img src="results/work-easy.webp" alt="일 × 걍생" loading="lazy"><small>일 × 걍생</small></button><span class="th">공부</span><button type="button" class="cell" data-id="study-godsaeng" data-name="공부 × 갓생"><i class="tag"></i><img src="results/study-godsaeng.webp" alt="공부 × 갓생" loading="lazy"><small>공부 × 갓생</small></button><button type="button" class="cell" data-id="study-routine" data-name="공부 × 루틴"><i class="tag"></i><img src="results/study-routine.webp" alt="공부 × 루틴" loading="lazy"><small>공부 × 루틴</small></button><button type="button" class="cell" data-id="study-proof" data-name="공부 × 인증"><i class="tag"></i><img src="results/study-proof.webp" alt="공부 × 인증" loading="lazy"><small>공부 × 인증</small></button><button type="button" class="cell" data-id="study-log" data-name="공부 × 기록"><i class="tag"></i><img src="results/study-log.webp" alt="공부 × 기록" loading="lazy"><small>공부 × 기록</small></button><button type="button" class="cell" data-id="study-crew" data-name="공부 × 모임"><i class="tag"></i><img src="results/study-crew.webp" alt="공부 × 모임" loading="lazy"><small>공부 × 모임</small></button><button type="button" class="cell" data-id="study-restart" data-name="공부 × 작심삼일"><i class="tag"></i><img src="results/study-restart.webp" alt="공부 × 작심삼일" loading="lazy"><small>공부 × 작심삼일</small></button><button type="button" class="cell" data-id="study-easy" data-name="공부 × 걍생"><i class="tag"></i><img src="results/study-easy.webp" alt="공부 × 걍생" loading="lazy"><small>공부 × 걍생</small></button><span class="th">여행</span><button type="button" class="cell" data-id="travel-godsaeng" data-name="여행 × 갓생"><i class="tag"></i><img src="results/travel-godsaeng.webp" alt="여행 × 갓생" loading="lazy"><small>여행 × 갓생</small></button><button type="button" class="cell" data-id="travel-routine" data-name="여행 × 루틴"><i class="tag"></i><img src="results/travel-routine.webp" alt="여행 × 루틴" loading="lazy"><small>여행 × 루틴</small></button><button type="button" class="cell" data-id="travel-proof" data-name="여행 × 인증"><i class="tag"></i><img src="results/travel-proof.webp" alt="여행 × 인증" loading="lazy"><small>여행 × 인증</small></button><button type="button" class="cell" data-id="travel-log" data-name="여행 × 기록"><i class="tag"></i><img src="results/travel-log.webp" alt="여행 × 기록" loading="lazy"><small>여행 × 기록</small></button><button type="button" class="cell" data-id="travel-crew" data-name="여행 × 모임"><i class="tag"></i><img src="results/travel-crew.webp" alt="여행 × 모임" loading="lazy"><small>여행 × 모임</small></button><button type="button" class="cell" data-id="travel-restart" data-name="여행 × 작심삼일"><i class="tag"></i><img src="results/travel-restart.webp" alt="여행 × 작심삼일" loading="lazy"><small>여행 × 작심삼일</small></button><button type="button" class="cell" data-id="travel-easy" data-name="여행 × 걍생"><i class="tag"></i><img src="results/travel-easy.webp" alt="여행 × 걍생" loading="lazy"><small>여행 × 걍생</small></button><span class="th">관계</span><button type="button" class="cell" data-id="people-godsaeng" data-name="관계 × 갓생"><i class="tag"></i><img src="results/people-godsaeng.webp" alt="관계 × 갓생" loading="lazy"><small>관계 × 갓생</small></button><button type="button" class="cell" data-id="people-routine" data-name="관계 × 루틴"><i class="tag"></i><img src="results/people-routine.webp" alt="관계 × 루틴" loading="lazy"><small>관계 × 루틴</small></button><button type="button" class="cell" data-id="people-proof" data-name="관계 × 인증"><i class="tag"></i><img src="results/people-proof.webp" alt="관계 × 인증" loading="lazy"><small>관계 × 인증</small></button><button type="button" class="cell" data-id="people-log" data-name="관계 × 기록"><i class="tag"></i><img src="results/people-log.webp" alt="관계 × 기록" loading="lazy"><small>관계 × 기록</small></button><button type="button" class="cell" data-id="people-crew" data-name="관계 × 모임"><i class="tag"></i><img src="results/people-crew.webp" alt="관계 × 모임" loading="lazy"><small>관계 × 모임</small></button><button type="button" class="cell" data-id="people-restart" data-name="관계 × 작심삼일"><i class="tag"></i><img src="results/people-restart.webp" alt="관계 × 작심삼일" loading="lazy"><small>관계 × 작심삼일</small></button><button type="button" class="cell" data-id="people-easy" data-name="관계 × 걍생"><i class="tag"></i><img src="results/people-easy.webp" alt="관계 × 걍생" loading="lazy"><small>관계 × 걍생</small></button><span class="th">마음</span><button type="button" class="cell" data-id="mind-godsaeng" data-name="마음 × 갓생"><i class="tag"></i><img src="results/mind-godsaeng.webp" alt="마음 × 갓생" loading="lazy"><small>마음 × 갓생</small></button><button type="button" class="cell" data-id="mind-routine" data-name="마음 × 루틴"><i class="tag"></i><img src="results/mind-routine.webp" alt="마음 × 루틴" loading="lazy"><small>마음 × 루틴</small></button><button type="button" class="cell" data-id="mind-proof" data-name="마음 × 인증"><i class="tag"></i><img src="results/mind-proof.webp" alt="마음 × 인증" loading="lazy"><small>마음 × 인증</small></button><button type="button" class="cell" data-id="mind-log" data-name="마음 × 기록"><i class="tag"></i><img src="results/mind-log.webp" alt="마음 × 기록" loading="lazy"><small>마음 × 기록</small></button><button type="button" class="cell" data-id="mind-crew" data-name="마음 × 모임"><i class="tag"></i><img src="results/mind-crew.webp" alt="마음 × 모임" loading="lazy"><small>마음 × 모임</small></button><button type="button" class="cell" data-id="mind-restart" data-name="마음 × 작심삼일"><i class="tag"></i><img src="results/mind-restart.webp" alt="마음 × 작심삼일" loading="lazy"><small>마음 × 작심삼일</small></button><button type="button" class="cell" data-id="mind-easy" data-name="마음 × 걍생"><i class="tag"></i><img src="results/mind-easy.webp" alt="마음 × 걍생" loading="lazy"><small>마음 × 걍생</small></button></div>
 </section>
 
-<section aria-labelledby="h-side">
-<div class="band"><h2 id="h-side">신년 취미 결과지 첫 화면</h2><p>나란히 공개될 신년 취미(새해 다이어리 한 장: 줄 친 종이, 테이프 사진, 과슈 그림)입니다.</p></div>
-<div class="row"><div class="phone"><div class="shot"><img src="img/hobby-ref.webp" alt="신년 취미 결과지 첫 화면"></div><b>신년 취미(이미 정함)</b></div></div>
-</section>
-<dialog class="big" id="big"><img alt=""><p></p></dialog>
+<dialog class="rv" id="rv" aria-labelledby="rvName"><div class="in">
+<figure><img alt="" id="rvImg"></figure>
+<div class="pane">
+<div><h3 id="rvName"></h3><span class="pos" id="rvPos"></span></div>
+<div class="verdict" role="group" aria-label="판정"><button type="button" data-set="ok" aria-pressed="false">통과<kbd>1</kbd></button><button type="button" data-set="redo" aria-pressed="false">다시 그리기<kbd>2</kbd></button></div>
+<label>고칠 점<textarea id="rvNote" placeholder="예: 신발 벗기기, 책상 위 컵 빼기, 표정을 더 밝게"></textarea></label>
+<div class="nav"><button type="button" class="btn" id="rvPrev">이전</button><button type="button" class="btn" id="rvNext">다음</button><span class="save" id="rvSave"></span></div>
+<p class="hint">좌우 화살표로 넘기고, 1은 통과 뒤 다음 장, 2는 다시 그리기 뒤 메모 칸으로 갑니다. 같은 판정을 한 번 더 누르면 지워집니다. 메모 칸에서 Esc를 누르면 칸에서 나옵니다.</p>
+<button type="button" class="btn" id="rvClose" style="justify-self:start">닫기</button>
+</div></div></dialog>
 <script>
 {
-  const cells=[...document.querySelectorAll('.cell')], dlg=document.getElementById('big'); let i=0;
-  const open=k=>{i=(k+cells.length)%cells.length; dlg.querySelector('img').src=cells[i].querySelector('img').src; dlg.querySelector('p').textContent=cells[i].dataset.name; if(!dlg.open) dlg.showModal();};
-  cells.forEach((c,k)=>c.addEventListener('click',()=>open(k)));
-  dlg.addEventListener('click',()=>dlg.close());
-  document.addEventListener('keydown',e=>{ if(!dlg.open) return; if(e.key==='ArrowRight') open(i+1); if(e.key==='ArrowLeft') open(i-1); });
+  /* 결과 그림 검수: 판정과 메모를 artifact db의 review/<결과 id>에 저장. db가 없으면 이 브라우저(localStorage)에만 */
+  const cells = [...document.querySelectorAll('.cell')];
+  const byId = new Map(cells.map(c => [c.dataset.id, c]));
+  const state = new Map();               // id -> {v:'ok'|'redo'|'', note:''}
+  const dlg = document.getElementById('rv'), img = document.getElementById('rvImg'), note = document.getElementById('rvNote');
+  const nameEl = document.getElementById('rvName'), posEl = document.getElementById('rvPos');
+  const saveTop = document.getElementById('saveState'), saveDlg = document.getElementById('rvSave');
+  let db = null, filter = 'all', cur = -1, noteTimer = 0;
+  const LS = 'wb2-resolution-review';
+
+  const get = id => state.get(id) || { v: '', note: '' };
+  const setSave = t => { saveTop.textContent = t; saveDlg.textContent = t; };
+  const matches = c => {
+    const r = get(c.dataset.id);
+    if (filter === 'todo') return !r.v;
+    if (filter === 'redo') return r.v === 'redo';
+    if (filter === 'note') return !!r.note.trim();
+    return true;
+  };
+  const paint = () => {
+    let seen = 0, redo = 0;
+    for (const c of cells) {
+      const r = get(c.dataset.id);
+      if (r.v) seen++; if (r.v === 'redo') redo++;
+      if (r.v) c.dataset.v = r.v; else delete c.dataset.v;
+      if (r.note.trim()) c.dataset.note = ''; else delete c.dataset.note;
+      c.querySelector('.tag').textContent = r.v === 'ok' ? '통과' : r.v === 'redo' ? '다시' : '';
+      c.classList.toggle('dim', !matches(c));
+      const label = c.dataset.name + (r.v === 'ok' ? ', 통과' : r.v === 'redo' ? ', 다시 그리기' : ', 아직') + (r.note.trim() ? ', 메모 있음' : '');
+      c.setAttribute('aria-label', label);
+    }
+    document.getElementById('count').innerHTML = '';
+    const count = document.getElementById('count');
+    count.append(seen + ' / 49장 봄');
+    const sub = document.createElement('span'); sub.textContent = '  통과 ' + (seen - redo) + ', 다시 그리기 ' + redo; count.append(sub);
+  };
+
+  /* 저장: 문서마다 한 번에 하나씩, 바뀐 것만 */
+  const chains = new Map(), lastSaved = new Map();
+  const persist = id => {
+    const r = get(id), body = JSON.stringify(r);
+    if (lastSaved.get(id) === body) return;
+    lastSaved.set(id, body);
+    if (!db) {
+      try { localStorage.setItem(LS, JSON.stringify(Object.fromEntries(state))); setSave('이 브라우저에만 저장됨'); }
+      catch { setSave('저장 못 함: 요약 복사로 옮겨 주세요'); }
+      return;
+    }
+    setSave('저장 중');
+    const run = () => db.doc('review/' + id).set({ id, name: byId.get(id).dataset.name, verdict: r.v, note: r.note, at: new Date().toISOString() })
+      .then(() => setSave('저장됨'))
+      .catch(e => { lastSaved.delete(id); setSave(e && e.code === 'invalid_argument' ? '쓰기 권한이 없습니다' : '저장 못 함: 다시 고르면 재시도합니다'); });
+    chains.set(id, (chains.get(id) || Promise.resolve()).then(run, run));
+  };
+  const update = (id, patch) => { state.set(id, { ...get(id), ...patch }); paint(); syncDialog(); persist(id); };
+
+  /* 큰 그림과 판정판 */
+  const order = () => cells.filter(matches);
+  const syncDialog = () => {
+    if (cur < 0) return;
+    const c = cells[cur], r = get(c.dataset.id);
+    dlg.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(r.v === b.dataset.set)));
+    if (document.activeElement !== note) note.value = r.note;
+  };
+  const flushNote = () => { clearTimeout(noteTimer); if (cur >= 0) { const id = cells[cur].dataset.id; if (get(id).note !== note.value) update(id, { note: note.value }); } };
+  const open = k => {
+    flushNote();
+    cur = k; const c = cells[k];
+    img.src = c.querySelector('img').src; img.alt = c.dataset.name;
+    nameEl.textContent = c.dataset.name;
+    posEl.textContent = (k + 1) + ' / 49';
+    note.value = get(c.dataset.id).note;
+    syncDialog();
+    if (!dlg.open) dlg.showModal();
+  };
+  const step = d => {
+    const list = order(); if (!list.length) return;
+    let at = list.indexOf(cells[cur]);
+    if (at < 0) { at = d > 0 ? list.findIndex(c => cells.indexOf(c) > cur) : list.findLastIndex(c => cells.indexOf(c) < cur); if (at < 0) at = d > 0 ? 0 : list.length - 1; open(cells.indexOf(list[at])); return; }
+    open(cells.indexOf(list[(at + d + list.length) % list.length]));
+  };
+  const choose = v => {
+    const id = cells[cur].dataset.id; flushNote();
+    const next = get(id).v === v ? '' : v;
+    update(id, { v: next });
+    if (next === 'ok') step(1);
+    if (next === 'redo') note.focus();
+  };
+
+  cells.forEach((c, k) => c.addEventListener('click', () => open(k)));
+  dlg.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => choose(b.dataset.set)));
+  document.getElementById('rvPrev').addEventListener('click', () => step(-1));
+  document.getElementById('rvNext').addEventListener('click', () => step(1));
+  document.getElementById('rvClose').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { flushNote(); if (cur >= 0) cells[cur].focus(); cur = -1; });
+  note.addEventListener('input', () => { clearTimeout(noteTimer); setSave('적는 중'); noteTimer = setTimeout(flushNote, 700); });
+  note.addEventListener('blur', flushNote);
+  note.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); note.blur(); } });
+  document.addEventListener('keydown', e => {
+    if (!dlg.open || e.target === note) return;
+    if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === '1') choose('ok');
+    else if (e.key === '2') { e.preventDefault(); choose('redo'); }
+  });
+
+  /* 걸러 보기, 아직 안 본 그림부터, 요약 */
+  document.querySelectorAll('.seg [data-f]').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.seg [data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    paint();
+  }));
+  document.getElementById('startTodo').addEventListener('click', () => {
+    const k = cells.findIndex(c => !get(c.dataset.id).v); open(k < 0 ? 0 : k);
+  });
+  const summary = () => {
+    const line = c => { const r = get(c.dataset.id); return '- ' + c.dataset.name + ' (' + c.dataset.id + ')' + (r.note.trim() ? ': ' + r.note.trim().replace(/\s*\n\s*/g, ' / ') : ''); };
+    const redo = cells.filter(c => get(c.dataset.id).v === 'redo');
+    const okNote = cells.filter(c => get(c.dataset.id).v === 'ok' && get(c.dataset.id).note.trim());
+    const todo = cells.filter(c => !get(c.dataset.id).v);
+    return ['새해 결심 결과 그림 검수', '', '다시 그리기 ' + redo.length + '장', ...redo.map(line), '', '통과, 메모 있음 ' + okNote.length + '장', ...okNote.map(line), '', '아직 ' + todo.length + '장' + (todo.length ? ': ' + todo.map(c => c.dataset.name).join(', ') : '')].join('\n');
+  };
+  document.getElementById('copySum').addEventListener('click', async () => {
+    const text = summary(), box = document.getElementById('sumBox'), ta = box.querySelector('textarea');
+    ta.value = text; box.hidden = false;
+    try { await navigator.clipboard.writeText(text); setSave('요약을 복사했습니다'); }
+    catch { ta.focus(); ta.select(); setSave('아래 글을 직접 복사해 주세요'); }
+  });
+
+  /* 불러오기: db 우선, 없으면 이 브라우저 기록 */
+  const loadLocal = () => {
+    try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); for (const [id, r] of Object.entries(o)) if (byId.has(id)) { state.set(id, { v: r.v || '', note: r.note || '' }); lastSaved.set(id, JSON.stringify(state.get(id))); } } catch {}
+    paint();
+  };
+  paint();
+  setSave('불러오는 중');
+  (window.claude && claude.use ? claude.use('db') : Promise.resolve(null)).then(d => {
+    db = d;
+    if (!db) { loadLocal(); setSave('이 브라우저에만 저장됩니다'); return; }
+    const timer = setTimeout(() => setSave('저장소에 아직 닿지 않았습니다'), 10000);
+    db.collection('review').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) { clearTimeout(timer); if (!snap.metadata.hasPendingWrites) setSave(saveTop.textContent === '저장 중' ? '저장됨' : (saveTop.textContent === '불러오는 중' || saveTop.textContent === '저장소에 아직 닿지 않았습니다' ? '불러왔습니다' : saveTop.textContent)); }
+      for (const d of snap.docs) {
+        const x = d.data() || {}; if (!byId.has(d.id)) continue;
+        const r = { v: x.verdict === 'ok' || x.verdict === 'redo' ? x.verdict : '', note: typeof x.note === 'string' ? x.note : '' };
+        state.set(d.id, r); lastSaved.set(d.id, JSON.stringify(r));
+      }
+      paint(); syncDialog();
+    }, () => { clearTimeout(timer); loadLocal(); db = null; setSave('저장소를 못 써서 이 브라우저에만 저장합니다'); });
+  });
 }
 
-document.addEventListener('click', e => {
-  const b = e.target.closest('.again'); if (!b) return;
-  const f = document.getElementById(b.dataset.f); const src = f.getAttribute('src');
-  f.src = 'about:blank'; requestAnimationFrame(() => { f.src = src; });
-});
 </script>
 </body>
 </html>
