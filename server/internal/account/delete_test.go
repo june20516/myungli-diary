@@ -227,6 +227,31 @@ func TestDeleteAccountTx_RemovesPersonalData(t *testing.T) {
 	assert.Equal(t, "active", f.statusOf(t, other.id))
 }
 
+func TestDeleteAccountTx_RemovesInquiryRateLimits(t *testing.T) {
+	f := newFixture(t)
+	target := seedAccount(t, f.ctx, f.pool, 0xA1, "target")
+	other := seedAccount(t, f.ctx, f.pool, 0xB2, "other")
+	keys := []string{
+		"createInquiry:" + target.id.String(),
+		"createInquiry:" + other.id.String(),
+		"createPreview:abcdef",
+	}
+	for _, key := range keys {
+		_, err := f.pool.Exec(f.ctx, `INSERT INTO rate_limits (key, window_start, count) VALUES ($1, $2, 1)`, key, testNow)
+		require.NoError(t, err)
+	}
+
+	_, err := deleteInTx(t, f.ctx, f.pool, target.id, testNow.Add(time.Hour))
+	require.NoError(t, err)
+
+	count := func(key string) int {
+		return countRows(t, f.ctx, f.pool, `SELECT count(*) FROM rate_limits WHERE key = $1`, key)
+	}
+	assert.Zero(t, count(keys[0]), "지운 계정의 문의 한도")
+	assert.Equal(t, 1, count(keys[1]), "다른 계정의 문의 한도")
+	assert.Equal(t, 1, count(keys[2]), "문의가 아닌 한도")
+}
+
 func TestDeleteAccountTx_WithoutProfileDeletesNoCache(t *testing.T) {
 	f := newFixture(t)
 	other := seedAccount(t, f.ctx, f.pool, 0xB2, "other")
