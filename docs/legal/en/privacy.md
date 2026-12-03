@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective date: (to be set on confirmation)
+Effective date: December 4, 2026
 
 {{business.name}} (the "Company") processes and protects the personal information of people who use the Myungli Diary app and its services (the "Service") in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.
 
