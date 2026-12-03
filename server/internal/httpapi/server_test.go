@@ -70,6 +70,36 @@ func TestHandler_Healthz(t *testing.T) {
 	if got := strings.TrimSpace(rec.Body.String()); got != `{"status":"ok"}` {
 		t.Errorf("body = %q", got)
 	}
+	if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+		t.Errorf("X-Content-Type-Options = %q", got)
+	}
+	if got := rec.Header().Get("Cache-Control"); got != "no-store" {
+		t.Errorf("Cache-Control = %q", got)
+	}
+}
+
+// 공통 보안 헤더는 바깥 미들웨어라 정상 응답, 404, panic 500 모두에 붙습니다. handler가 정한 Cache-Control은 그대로입니다.
+func TestHandler_SecurityHeaders(t *testing.T) {
+	handler, _ := newTestHandler(t, func(mux *http.ServeMux) {
+		mux.HandleFunc("GET /boom", func(http.ResponseWriter, *http.Request) { panic("boom") })
+		mux.HandleFunc("GET /cached", func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Cache-Control", "public, max-age=300")
+			_, _ = w.Write([]byte("ok"))
+		})
+	})
+	for target, wantCache := range map[string]string{
+		"/boom":    "no-store",
+		"/nothing": "no-store",
+		"/cached":  "public, max-age=300",
+	} {
+		rec := serve(handler, httptest.NewRequestWithContext(t.Context(), http.MethodGet, target, nil))
+		if got := rec.Header().Get("X-Content-Type-Options"); got != "nosniff" {
+			t.Errorf("%s: X-Content-Type-Options = %q", target, got)
+		}
+		if got := rec.Header().Get("Cache-Control"); got != wantCache {
+			t.Errorf("%s: Cache-Control = %q, want %q", target, got, wantCache)
+		}
+	}
 }
 
 // /version은 DB 없이도 이 빌드의 지원 엔진 규칙 버전을 냅니다. 엔진 배포 관문(deploy-engine-env.yml)이 읽습니다(D110).

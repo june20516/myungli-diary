@@ -7,6 +7,7 @@ import (
 
 	"github.com/june20516/myungli-diary/server/internal/ops"
 	"github.com/june20516/myungli-diary/server/internal/platform/clock"
+	"github.com/june20516/myungli-diary/server/internal/platform/httpheaders"
 )
 
 // Deps는 운영 API 핸들러가 쓰는 의존성입니다.
@@ -22,7 +23,7 @@ type Deps struct {
 
 // NewHandler는 운영 API(/ops/v1/...)의 http.Handler를 만듭니다.
 //
-// 처리 순서는 본문 상한(64 KiB), 접근 로그, 메서드(POST만), IAP 검증(401, 키 없음 503),
+// 처리 순서는 보안 헤더(nosniff, Cache-Control 기본값 no-store), 본문 상한(64 KiB), 접근 로그, 메서드(POST만), IAP 검증(401, 키 없음 503),
 // CSRF 검사(403), 허용 목록(403, 목록 읽기 실패 503), 콘텐츠 열람 상한(429, 콘텐츠 세 경로만), 핸들러입니다.
 // 허용 목록 밖 거절만 감사 행(denied)을 남기고 그 밖의 거절은 남기지 않습니다.
 // 메서드를 mux 패턴에 넣지 않고 직접 검사하는 것은 405와 404도 JSON으로 답하려는 것입니다.
@@ -48,5 +49,5 @@ func NewHandler(deps Deps) (http.Handler, error) {
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, newAPIError(http.StatusNotFound, codeNotFound, "없는 경로입니다"))
 	})
-	return limitBody(accessLog(deps.Logger, mux)), nil
+	return httpheaders.Secure(limitBody(accessLog(deps.Logger, mux))), nil
 }

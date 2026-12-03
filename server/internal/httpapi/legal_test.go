@@ -41,6 +41,12 @@ func TestLegalPage_ServesDocumentInRequestedLanguage(t *testing.T) {
 }
 
 // lang이 없거나 모르는 값이면 기본 언어 en입니다.
+func TestLegalPage_KeepsOwnCacheControlWithSecurityHeaders(t *testing.T) {
+	rec := getLegal(t, "/legal/terms?lang=ko")
+	assert.Equal(t, "public, max-age=3600", rec.Header().Get("Cache-Control"))
+	assert.Equal(t, "nosniff", rec.Header().Get("X-Content-Type-Options"))
+}
+
 func TestLegalPage_MissingOrUnknownLangIsEnglish(t *testing.T) {
 	for _, target := range []string{"/legal/privacy", "/legal/privacy?lang=fr", "/legal/privacy?lang=KO"} {
 		rec := getLegal(t, target)

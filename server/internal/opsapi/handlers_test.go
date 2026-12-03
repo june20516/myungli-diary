@@ -313,6 +313,7 @@ func TestHandlers_ResponseHeaders(t *testing.T) {
 	for name, rec := range cases {
 		assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"), name)
 		assert.Equal(t, "application/json", rec.Header().Get("Content-Type"), name)
+		assert.Equal(t, "nosniff", rec.Header().Get("X-Content-Type-Options"), name)
 	}
 }
 
