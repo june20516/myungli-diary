@@ -20,6 +20,7 @@ billing_enabled      = true # AD_FREE_PRODUCT_IDS는 Play, App Store 상품의 <
 support_mail_enabled = true
 
 server_settings = {
+  ADMOB_REWARDED_AD_UNITS = "5621087138,8889414159"
   AD_FREE_PRODUCT_IDS     = "prod2559315a97=ad_free_1m,prod083797223e=ad_free_1m"
   ANDROID_APP_PACKAGE     = "app.myungli.diary"
   ANDROID_CERT_SHA256     = "69:6D:33:B9:F7:41:1A:76:9A:70:23:C3:EC:F0:D6:36:B1:17:33:DC:D7:BC:7D:DB:78:FA:43:9B:4F:B3:9A:93"

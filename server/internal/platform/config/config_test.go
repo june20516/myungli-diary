@@ -480,6 +480,31 @@ func TestLoadAppVersions(t *testing.T) {
 	})
 }
 
+func TestLoadBilling_RewardedAdUnits(t *testing.T) {
+	t.Run("쉼표 목록을 나눠 공백과 빈 항목을 뺀다", func(t *testing.T) {
+		cfg, err := LoadBilling(fakeEnv(map[string]string{"ADMOB_REWARDED_AD_UNITS": "5621087138, 8889414159,"}))
+		if err != nil {
+			t.Fatalf("LoadBilling 오류: %v", err)
+		}
+		if want := []string{"5621087138", "8889414159"}; !slices.Equal(cfg.RewardedAdUnits, want) {
+			t.Errorf("RewardedAdUnits = %v, want %v", cfg.RewardedAdUnits, want)
+		}
+	})
+	t.Run("비어 있어도 통과한다(결제 필수 값이 아님)", func(t *testing.T) {
+		cfg, err := LoadBilling(fakeEnv(map[string]string{"APP_ENV": "staging"}))
+		if err != nil || len(cfg.RewardedAdUnits) != 0 {
+			t.Errorf("LoadBilling = %+v, %v, want 빈 목록과 nil 오류", cfg, err)
+		}
+	})
+	t.Run("숫자가 아닌 항목은 값 없이 오류", func(t *testing.T) {
+		_, err := LoadBilling(fakeEnv(map[string]string{"ADMOB_REWARDED_AD_UNITS": "5621087138,56a"}))
+		want := "ADMOB_REWARDED_AD_UNITS는 숫자 광고 단위 id 목록이어야 합니다"
+		if err == nil || err.Error() != want {
+			t.Errorf("error = %v, want %q", err, want)
+		}
+	})
+}
+
 func TestLoadBilling(t *testing.T) {
 	full := map[string]string{
 		"APP_ENV":                 "staging",

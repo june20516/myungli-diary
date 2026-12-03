@@ -24,6 +24,7 @@ billing_enabled = true
 support_mail_enabled = true
 
 server_settings = {
+  ADMOB_REWARDED_AD_UNITS = "5621087138,8889414159"
   AD_FREE_PRODUCT_IDS     = "prod0bc032dedf=ad_free_1m,prod2559315a97=ad_free_1m,prod083797223e=ad_free_1m"
   ANDROID_APP_PACKAGE     = "app.myungli.diary"
   ANDROID_CERT_SHA256     = "69:6D:33:B9:F7:41:1A:76:9A:70:23:C3:EC:F0:D6:36:B1:17:33:DC:D7:BC:7D:DB:78:FA:43:9B:4F:B3:9A:93,E2:FA:71:8C:F4:CD:F1:4C:E4:7E:C7:38:32:FA:F3:86:D0:E7:BD:EF:5B:E9:EE:CC:E6:8C:CD:DC:60:E0:F5:DE"

@@ -471,8 +471,11 @@ type billingParts struct {
 // 구매 복원과 webhook은 RevenueCat 설정이 모두 있을 때만 조립하고(없으면 local이나 결제 값 없는 staging이며 503·500 경로, #654),
 // AdMob 검증기와 보상 처리는 설정과 무관하게 늘 조립합니다.
 func newBillingParts(cfg config.BillingConfig, pool *pgxpool.Pool, httpClient *http.Client, urls billingURLs, clk clock.Clock, logger *slog.Logger) billingParts {
+	if len(cfg.RewardedAdUnits) == 0 {
+		logger.Warn("ADMOB_REWARDED_AD_UNITS가 비어 보상 콜백을 모두 거부합니다")
+	}
 	parts := billingParts{
-		RewardVerifier: billing.NewRewardVerifier(billing.RewardVerifierConfig{KeysURL: urls.AdMobKeys, HTTPClient: httpClient, Clock: clk}),
+		RewardVerifier: billing.NewRewardVerifier(billing.RewardVerifierConfig{KeysURL: urls.AdMobKeys, HTTPClient: httpClient, Clock: clk, AdUnits: cfg.RewardedAdUnits}),
 		Rewards:        billing.NewRewards(pool, clk, logger),
 	}
 	if !cfg.Configured() {

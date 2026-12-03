@@ -280,6 +280,18 @@ func TestNewBillingParts_WithoutConfigLeavesRevenueCatPartsNil(t *testing.T) {
 	assert.NotNil(t, parts.Rewards)
 }
 
+func TestNewBillingParts_EmptyRewardedAdUnitsWarnsOnce(t *testing.T) {
+	var logs bytes.Buffer
+	logger := slog.New(slog.NewTextHandler(&logs, nil))
+
+	newBillingParts(config.BillingConfig{}, nil, nil, billingURLs{}, clock.System{}, logger)
+	assert.Equal(t, 1, strings.Count(logs.String(), "ADMOB_REWARDED_AD_UNITS가 비어"))
+
+	logs.Reset()
+	newBillingParts(config.BillingConfig{RewardedAdUnits: []string{"1234"}}, nil, nil, billingURLs{}, clock.System{}, logger)
+	assert.Empty(t, logs.String(), "광고 단위가 있으면 경고하지 않습니다")
+}
+
 func TestNewBillingParts_WithConfigAssemblesAll(t *testing.T) {
 	cfg := config.BillingConfig{
 		RevenueCatProjectID: "proj", RevenueCatAPIKey: "key", RevenueCatWebhookAuth: "Bearer x",

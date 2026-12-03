@@ -420,6 +420,9 @@ type BillingConfig struct {
 	// AdFreeProducts는 광고 제거권으로 치는 RevenueCat 상품 id(prod…, 스토어마다 하나, S124)에서 스토어 상품 식별자
 	// (App Store, Play 상품 id, 예 ad_free_1m)로 가는 표입니다(S166). 목록 밖 상품은 무시합니다.
 	AdFreeProducts map[string]string
+	// RewardedAdUnits는 보상을 줄 AdMob 보상형 광고 단위 id(숫자 부분) 허용 목록입니다(ADMOB_REWARDED_AD_UNITS).
+	// 결제 필수 값이 아니며, 비어 있으면 보상 콜백을 모두 거부합니다.
+	RewardedAdUnits []string
 }
 
 // Configured는 결제 동기화에 필요한 네 값이 모두 있는지 알려 줍니다.
@@ -444,7 +447,14 @@ func LoadBilling(getenv func(string) string) (BillingConfig, error) {
 	if err != nil {
 		return BillingConfig{}, fmt.Errorf("AD_FREE_PRODUCT_IDS: %w", err)
 	}
+	rewardedAdUnits := splitList(getenv("ADMOB_REWARDED_AD_UNITS"))
+	for _, adUnit := range rewardedAdUnits {
+		if !isDecimalDigits(adUnit) {
+			return BillingConfig{}, errors.New("ADMOB_REWARDED_AD_UNITS는 숫자 광고 단위 id 목록이어야 합니다")
+		}
+	}
 	cfg := BillingConfig{
+		RewardedAdUnits:       rewardedAdUnits,
 		RevenueCatProjectID:   getenv("REVENUECAT_PROJECT_ID"),
 		RevenueCatAPIKey:      getenv("REVENUECAT_API_KEY"),
 		RevenueCatWebhookAuth: getenv("REVENUECAT_WEBHOOK_AUTH"),
@@ -494,6 +504,19 @@ func parseProducts(raw string) (map[string]string, error) {
 		products[revenueCatID] = storeID
 	}
 	return products, nil
+}
+
+// isDecimalDigits는 value가 비어 있지 않은 10진 숫자만으로 되어 있는지 알려 줍니다.
+func isDecimalDigits(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // splitList는 쉼표 목록을 나눠 앞뒤 공백을 지우고 빈 항목을 뺍니다.

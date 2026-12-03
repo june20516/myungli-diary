@@ -128,7 +128,7 @@ func newRewardFixture(t *testing.T) *rewardFixture {
 	clk := clocktest.New(rewardNow)
 	return &rewardFixture{
 		key: key, server: server, clk: clk,
-		verify: NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clk}),
+		verify: NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clk, AdUnits: []string{"1234"}}),
 	}
 }
 
@@ -211,7 +211,7 @@ func TestReward_실제_AdMob_콘솔_확인_요청이_통과한다(t *testing.T) 
 	body := fmt.Sprintf(`{"keys":[{"keyId":%d,"pem":"","base64":%q}]}`, testRewardKeyID, adMobKey3335741209)
 	server := newRewardKeyServer(t, body)
 	receivedAt := time.UnixMilli(1793659018671).UTC()
-	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clocktest.New(receivedAt)})
+	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clocktest.New(receivedAt), AdUnits: []string{"1234567890"}})
 
 	got, err := verifier.Verify(context.Background(), adMobConsoleQuery)
 	if err != nil {
@@ -467,7 +467,7 @@ func TestReward_EC가_아닌_키_항목은_무시한다(t *testing.T) {
 		testRewardKeyID: &ecKey.PublicKey,
 		99:              &rsaKey.PublicKey,
 	}))
-	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clocktest.New(rewardNow)})
+	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, Clock: clocktest.New(rewardNow), AdUnits: []string{"1234"}})
 
 	message := rewardMessage(rewardTimestampMillis(rewardNow))
 	if _, err := verifier.Verify(context.Background(), signRewardQuery(t, ecKey, testRewardKeyID, message, false)); err != nil {
@@ -548,9 +548,49 @@ func TestReward_키_서버_장애_중에는_호출을_억제한다(t *testing.T)
 func TestReward_Clock이_nil이면_System_시계를_쓴다(t *testing.T) {
 	key := newRewardPrivateKey(t)
 	server := newRewardKeyServer(t, rewardKeysJSON(t, map[uint64]any{testRewardKeyID: &key.PublicKey}))
-	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL})
+	verifier := NewRewardVerifier(RewardVerifierConfig{KeysURL: server.URL, AdUnits: []string{"1234"}})
 	query := signRewardQuery(t, key, testRewardKeyID, rewardMessage(rewardTimestampMillis(time.Now())), false)
 	if _, err := verifier.Verify(context.Background(), query); err != nil {
 		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestReward_허용_목록_밖_광고_단위는_RewardAdUnitError다(t *testing.T) {
+	f := newRewardFixture(t)
+	query := f.signed(t, rewardMessage(rewardTimestampMillis(rewardNow)))
+
+	tests := []struct {
+		name    string
+		adUnits []string
+	}{
+		{"다른 단위만 있음", []string{"9999", "8888"}},
+		{"빈 목록", nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			verify := NewRewardVerifier(RewardVerifierConfig{KeysURL: f.server.URL, Clock: f.clk, AdUnits: tt.adUnits})
+
+			_, err := verify.Verify(context.Background(), query)
+
+			var adUnitErr RewardAdUnitError
+			if !errors.As(err, &adUnitErr) {
+				t.Fatalf("Verify error = %v, want RewardAdUnitError", err)
+			}
+			if adUnitErr.AdUnit != "1234" {
+				t.Errorf("AdUnit = %q, want 1234", adUnitErr.AdUnit)
+			}
+		})
+	}
+}
+
+func TestReward_광고_단위_검사는_서명_검증_뒤다(t *testing.T) {
+	f := newRewardFixture(t)
+	verify := NewRewardVerifier(RewardVerifierConfig{KeysURL: f.server.URL, Clock: f.clk})
+	query := strings.Replace(f.signed(t, rewardMessage(rewardTimestampMillis(rewardNow))), "ad_unit=1234", "ad_unit=7777", 1)
+
+	_, err := verify.Verify(context.Background(), query)
+
+	if !errors.Is(err, ErrRewardSignature) {
+		t.Fatalf("Verify error = %v, want ErrRewardSignature(서명이 틀리면 단위 오류로 알리지 않음)", err)
 	}
 }

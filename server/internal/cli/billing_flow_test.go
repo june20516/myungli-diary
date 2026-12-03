@@ -154,6 +154,7 @@ const (
 	flowWebhookAuth     = "Bearer flow-webhook-secret"
 	flowRewardKeyID     = 3335741209
 	flowRewardTxPrefix  = "tx-flow-"
+	flowRewardAdUnit    = "1234"
 	flowRevenueCatToken = "flow-rc-secret"
 )
 
@@ -221,8 +222,8 @@ func newFakeAdMobKeys(t *testing.T) (*ecdsa.PrivateKey, string) {
 // 서명 대상은 signature, key_id 앞의 쌍을 URL 디코딩한 문자열입니다(#703, S126).
 func signedRewardQuery(t *testing.T, key *ecdsa.PrivateKey, userID, transactionID string, at time.Time) string {
 	t.Helper()
-	message := fmt.Sprintf("ad_network=5450213213286189855&ad_unit=1234&reward_amount=1&reward_item=%%EC%%9D%%BC%%EC%%8B%%9C+%%EB%%B8%%94%%EB%%9D%%BD+%%ED%%95%%B4%%EC%%A0%%9C&timestamp=%d&transaction_id=%s&user_id=%s",
-		at.UnixMilli(), transactionID, userID)
+	message := fmt.Sprintf("ad_network=5450213213286189855&ad_unit=%s&reward_amount=1&reward_item=%%EC%%9D%%BC%%EC%%8B%%9C+%%EB%%B8%%94%%EB%%9D%%BD+%%ED%%95%%B4%%EC%%A0%%9C&timestamp=%d&transaction_id=%s&user_id=%s",
+		flowRewardAdUnit, at.UnixMilli(), transactionID, userID)
 	decoded, err := url.QueryUnescape(message)
 	require.NoError(t, err)
 	digest := sha256.Sum256([]byte(decoded))
@@ -240,6 +241,7 @@ func TestBillingFlow_RestoreWebhookAndRewardedAd(t *testing.T) {
 		RevenueCatAPIKey:      flowRevenueCatToken,
 		RevenueCatWebhookAuth: flowWebhookAuth,
 		AdFreeProducts:        map[string]string{flowProductID: flowStoreProductID},
+		RewardedAdUnits:       []string{flowRewardAdUnit},
 	}
 	var pool *pgxpool.Pool
 	env := newFlowEnvWith(t, func(deps *serverDeps) {
@@ -393,7 +395,7 @@ func TestBillingFlow_WithoutRevenueCatConfig(t *testing.T) {
 	rewardKey, keysURL := newFakeAdMobKeys(t)
 	env := newFlowEnvWith(t, func(deps *serverDeps) {
 		deps.Charts = okCharts{}
-		deps.Billing = newBillingParts(config.BillingConfig{}, deps.Pool, deps.HTTP, billingURLs{AdMobKeys: keysURL}, deps.Clock, deps.Logger)
+		deps.Billing = newBillingParts(config.BillingConfig{RewardedAdUnits: []string{flowRewardAdUnit}}, deps.Pool, deps.HTTP, billingURLs{AdMobKeys: keysURL}, deps.Clock, deps.Logger)
 	})
 	access, accountID := env.signUp("billing-flow-unconfigured")
 
