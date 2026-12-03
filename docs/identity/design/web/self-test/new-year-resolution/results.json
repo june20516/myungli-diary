@@ -256,7 +256,8 @@
           "image": "results/travel-routine.webp",
           "stitchScreen": "9eef37f4c64c4298b6889206aecdc30b",
           "stitchProject": "12455379749589938102",
-          "cropFrom": "종이 위 카드 테두리 안쪽을 3:4로"
+          "cropFrom": "종이 위 카드 테두리 안쪽을 3:4로",
+          "retouch": "눈썹 위 얼룩을 지우고 까만 코를 연한 점으로(tools/face_retouch.py)"
         },
         {
           "id": "travel-proof",
@@ -287,7 +288,8 @@
           "name": "여행 × 작심삼일",
           "image": "results/travel-restart.webp",
           "stitchScreen": "35729a7e57664b3fb67703bec89b20b5",
-          "stitchProject": "12455379749589938102"
+          "stitchProject": "12455379749589938102",
+          "retouch": "눈썹 위 얼룩을 지우고 까만 코를 연한 점으로(tools/face_retouch.py)"
         },
         {
           "id": "travel-easy",
@@ -352,7 +354,7 @@
           "id": "people-easy",
           "name": "관계 × 걍생",
           "image": "results/people-easy.webp",
-          "stitchScreen": "178c71eb598847fdb89b10baca3ffdd4",
+          "stitchScreen": "d0613f641fb146f39fec45ef0ac4ebf8",
           "stitchProject": "12455379749589938102"
         }
       ]
@@ -365,7 +367,7 @@
           "id": "mind-godsaeng",
           "name": "마음 × 갓생",
           "image": "results/mind-godsaeng.webp",
-          "stitchScreen": "d6abbb43794a4a64a49a8ce71d9336e8",
+          "stitchScreen": "da357656dc6a4bfeaff15889ccb0de35",
           "stitchProject": "12455379749589938102"
         },
         {
