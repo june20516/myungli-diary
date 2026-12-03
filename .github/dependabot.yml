@@ -52,3 +52,11 @@ updates:
     ignore:
       - dependency-name: "ghcr.io/astral-sh/uv"
         update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+
+  # server 컨테이너 기반 이미지도 digest로 고정하고 digest와 판 갱신 PR을 받습니다(server Q1 뒤처리, #1482).
+  - package-ecosystem: docker
+    directory: /server
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "chore(server)"
