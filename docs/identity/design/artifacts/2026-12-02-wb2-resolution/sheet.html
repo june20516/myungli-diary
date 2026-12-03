@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새해 결심 결과지 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=swap">
+<style>
+/* 결과지 상태 비교: 폰 화면(390×844)을 나란히 두고 각자 스크롤해 본다 */
+:root{color-scheme:light;--ink:#2b2523;--sub:#625b57;--line:#dcd8d2}
+*{box-sizing:border-box}
+body{margin:0;background:#efede8;color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;word-break:keep-all}
+header{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,44px) max(4vw,16px) 6px}
+h1{margin:0 0 8px;font:700 clamp(32px,4vw,44px)/1.1 Gaegu,cursive}
+header p{margin:0;color:var(--sub);max-width:76ch}
+header ul{margin:10px 0 0;padding-left:18px;color:var(--sub);max-width:84ch}header li{margin:4px 0}
+h2{max-width:1240px;margin:28px auto 0;padding:0 max(4vw,16px);font:700 26px/1.2 Gaegu,cursive}
+.row{display:flex;gap:22px;overflow-x:auto;padding:14px max(4vw,16px) 30px;max-width:1240px;margin:0 auto;scroll-snap-type:x mandatory}
+.ph{flex:0 0 auto;width:390px;display:grid;gap:6px;scroll-snap-align:start}
+.ph iframe{width:390px;height:844px;border:1px solid var(--line);border-radius:30px;background:#f8f4ea}
+.ph b{font-size:15px}.ph span{font-size:13.5px;color:var(--sub)}
+.ph a{font-size:13.5px;color:#c23d42}
+.sh{flex:0 0 auto;display:grid;gap:6px;align-content:start}
+.sh .box{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sh iframe{border:0;transform-origin:0 0;display:block}
+@media(max-width:700px){.ph,.ph iframe{width:330px}.ph iframe{height:714px}}
+</style>
+</head>
+<body>
+<header>
+<h1>새해 결심 결과지, 상태 셋</h1>
+<p>B1 쪽지 톤으로 결과지 칸 9개(메모 3절)와 올해 운이 보탠 것(4절)을 그렸습니다. 폰 화면마다 따로 스크롤하면 쪽지가 하나씩 붙습니다. 문장은 모두 자리 채움이고 writing #1470이 씁니다.</p>
+<ul>
+<li><b>2차(사용자 2026-12-03 검토 반영):</b> "결심" 대신 "신년 목표". 내 답이 고른 목표는 표시 없는 기본, 올해 운이 미는 목표에만 금색 "운 추천" 도장, 답과 운이 같으면 큰 도장과 반짝이로 가장 특별하게. "지키는 방식"은 "실천 스타일". 결과 이름 위 "몸 × 루틴" 조합 태그는 뺌. 다시 하기는 버튼 대신 맨 아래 손글씨 링크.</li>
+<li>쪽지 위 글이 위 접착띠와 오른쪽 아래 말린 귀퉁이에 닿지 않게 여백을 다시 잡고, 글자와 소품의 겹침을 브라우저로 재서 없앴습니다.</li>
+<li>기본 위에 근거가 있을 때만 칸을 얹습니다. 목표 두 칸, 두 목표 같이 하기, 근거 답, 운 칸은 답과 생년월일에서 나와 공유 링크로 건너오지 않으니 내 결과에서만 보입니다.</li>
+<li>문구는 모두 자리 채움이고 writing #1470이 전부 검토합니다. 글 자리마다 상한은 README "결과지 글 자리"에 있습니다.</li>
+</ul>
+</header>
+<h2>내 결과</h2>
+<div class="row">
+  <div class="ph"><iframe src="b1.html#result" title="내 결과, 답이 주"></iframe><b>내 답이 고른 목표 + 운 추천</b><span>목표 몸(내 답), 돈(올해 운). 임 일간</span></div>
+  <div class="ph"><iframe src="b1.html#result-luck" title="내 결과, 운이 주"></iframe><b>운 추천이 결과가 됨</b><span>가점 0.1로 돈이 앞서 결과 그림도 돈</span></div>
+  <div class="ph"><iframe src="b1.html#result-match" title="내 결과, 일치"></iframe><b>답도 운도 같은 목표</b><span>큰 도장과 반짝이, 축하 한 줄. 정 일간</span></div>
+  <div class="ph"><iframe src="b1.html#result-skip" title="내 결과, 생년월일 없음"></iframe><b>생년월일 없음</b><span>두 번째 목표는 답 2위, 운 칸이 입력 권유로 잠김</span></div>
+</div>
+<h2>남의 결과</h2>
+<div class="row">
+  <div class="ph"><iframe src="b1.html#result-friend" title="친구가 보냄"></iframe><b>친구가 보냄</b><span>공유 표시가 있고 내 결과가 아님. 맨 위 띠</span></div>
+  <div class="ph"><iframe src="b1.html#result-basic" title="기본"></iframe><b>기본</b><span>검색이나 다른 결과에서 넘어옴. 띠 없음</span></div>
+</div>
+<h2>공유 그림 (주 결과만)</h2>
+<div class="row">
+  <div class="sh"><div class="box" style="width:324px;height:576px"><iframe src="share.html#save.body-routine" title="이미지 저장" style="width:1080px;height:1920px;transform:scale(.3)"></iframe></div><b>이미지 저장 1080×1920</b><span>테이프 머리, 큰 사진, 이름 쪽지, 출처</span></div>
+  <div class="sh"><div class="box" style="width:324px;height:576px"><iframe src="share.html#save.travel-crew" title="이미지 저장, 긴 이름" style="width:1080px;height:1920px;transform:scale(.3)"></iframe></div><b>가장 긴 글</b><span>이름 두 줄, 한 줄 두 줄</span></div>
+  <div class="sh"><div class="box" style="width:600px;height:315px"><iframe src="share.html#og.body-routine" title="OG" style="width:1200px;height:630px;transform:scale(.5)"></iframe></div><b>OG 1200×630</b><span>왼쪽 사진, 오른쪽 이름 쪽지</span></div>
+</div>
+</body>
+</html>
