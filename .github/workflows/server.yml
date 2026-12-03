@@ -25,7 +25,7 @@ jobs:
   # Google 대역 목록이 바뀌었는지 주 1회 확인합니다.
   # 목록이 바뀌면 실패해 알리고, 다음 server PR에서 생성 파일을 커밋합니다(S171).
   google-ranges:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,7 +41,7 @@ jobs:
           git diff --exit-code -I '^#' -- internal/httpapi/googleranges/
 
   server:
-    if: github.event_name != 'schedule' && github.event_name != 'workflow_dispatch'
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     env:
       # 검사 범위(D81, docs/workflow.md §6.2). inputs.mode가 없는 실행(workflow_dispatch)은 own으로 봅니다.
