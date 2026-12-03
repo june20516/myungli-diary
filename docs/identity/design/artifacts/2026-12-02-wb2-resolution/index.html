@@ -58,10 +58,10 @@ dialog.rv::backdrop{background:rgb(20 16 14/.72)}
 </head>
 <body>
 <section aria-labelledby="h-art">
-<div class="band"><h1 id="h-art">새해 결심 결과 그림 49장 검수, 2차</h1><p>대상(줄) × 방식(칸)입니다. 그림을 누르면 크게 열리고, 통과나 다시 그리기를 고르고 고칠 점을 적을 수 있습니다. 적은 내용은 바로 저장되고 Claude가 그대로 읽어 다시 그립니다.</p>
-<ul><li>비율을 3:4로 바꿨습니다. 9:16으로 그리면 Stitch가 위아래를 덧그려 흐린 잔상이 생겼습니다.</li>
-<li>1차에서 통과한 18장은 9:16 원본 가운데를 3:4로 잘랐습니다. 나머지 31장은 3:4로 새로 그렸습니다.</li>
-<li>새로 그린 31장 중 14장(일 줄 전부, 공부 줄 대부분, 돈 × 기록, 여행 × 갓생, 여행 × 루틴)은 잔상을 피하려고 새 Stitch 프로젝트에서 그려서, 머리가 조금 더 크고 선이 깔끔합니다. 섞여 보이는지도 봐 주세요.</li>
+<div class="band"><h1 id="h-art">새해 결심 결과 그림 49장 검수, 3차</h1><p>대상(줄) × 방식(칸)입니다. 그림을 누르면 크게 열리고, 통과나 다시 그리기를 고르고 고칠 점을 적을 수 있습니다. 적은 내용은 바로 저장되고 Claude가 그대로 읽어 다시 그립니다.</p>
+<ul><li>배경의 사선 줄무늬는 Stitch가 그림을 만들 때 생기는 규칙적인 격자 무늬였습니다(손그림 질감이 아님). 지시로는 없어지지 않아, 49장 모두 빈 벽과 바닥만 고르게 펴는 후처리를 했습니다. 캐릭터와 선, 사물은 건드리지 않았습니다.</li>
+<li>2차에서 다시 그리기로 고른 15장 중 11장은 새로 그렸고, 노이즈만 지적된 4장(돈 × 루틴, 공부 × 갓생, 일 × 걍생, 일 × 작심삼일)은 후처리로 고쳤습니다.</li>
+<li>2차에서 통과한 그림도 바탕이 조금 더 매끈해졌습니다. 어색하면 알려 주세요.</li>
 <li>방식의 소품: 갓생은 계획표와 스톱워치, 루틴은 알람 시계, 인증은 휴대폰 사진, 기록은 공책, 모임은 친구 둘, 작심삼일은 사흘 지우고 새로 동그라미 친 탁상 달력, 걍생은 늘어진 자세</li></ul></div>
 <div class="tools" role="region" aria-label="검수 도구">
 <p class="count" id="count" aria-live="polite">0 / 49장 봄</p>
@@ -94,7 +94,7 @@ dialog.rv::backdrop{background:rgb(20 16 14/.72)}
   const nameEl = document.getElementById('rvName'), posEl = document.getElementById('rvPos');
   const saveTop = document.getElementById('saveState'), saveDlg = document.getElementById('rvSave');
   let db = null, filter = 'all', cur = -1, noteTimer = 0;
-  const LS = 'wb2-resolution-review2';
+  const LS = 'wb2-resolution-review3';
 
   const get = id => state.get(id) || { v: '', note: '' };
   const setSave = t => { saveTop.textContent = t; saveDlg.textContent = t; };
@@ -135,7 +135,7 @@ dialog.rv::backdrop{background:rgb(20 16 14/.72)}
       return;
     }
     setSave('저장 중');
-    const run = () => db.doc('review2/' + id).set({ id, name: byId.get(id).dataset.name, verdict: r.v, note: r.note, at: new Date().toISOString() })
+    const run = () => db.doc('review3/' + id).set({ id, name: byId.get(id).dataset.name, verdict: r.v, note: r.note, at: new Date().toISOString() })
       .then(() => setSave('저장됨'))
       .catch(e => { lastSaved.delete(id); setSave(e && e.code === 'invalid_argument' ? '쓰기 권한이 없습니다' : '저장 못 함: 다시 고르면 재시도합니다'); });
     chains.set(id, (chains.get(id) || Promise.resolve()).then(run, run));
@@ -227,7 +227,7 @@ dialog.rv::backdrop{background:rgb(20 16 14/.72)}
     db = d;
     if (!db) { loadLocal(); setSave('이 브라우저에만 저장됩니다'); return; }
     const timer = setTimeout(() => setSave('저장소에 아직 닿지 않았습니다'), 10000);
-    db.collection('review2').onSnapshot(snap => {
+    db.collection('review3').onSnapshot(snap => {
       if (!snap.metadata.fromCache) { clearTimeout(timer); if (!snap.metadata.hasPendingWrites) setSave(saveTop.textContent === '저장 중' ? '저장됨' : (saveTop.textContent === '불러오는 중' || saveTop.textContent === '저장소에 아직 닿지 않았습니다' ? '불러왔습니다' : saveTop.textContent)); }
       for (const d of snap.docs) {
         const x = d.data() || {}; if (!byId.has(d.id)) continue;
