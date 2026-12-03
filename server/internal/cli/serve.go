@@ -97,10 +97,6 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	if err != nil {
 		return err
 	}
-	proxyHops, err := config.LoadTrustedProxyHops(getenv)
-	if err != nil {
-		return err
-	}
 	appVersions, err := config.LoadAppVersions(getenv)
 	if err != nil {
 		return err
@@ -204,7 +200,6 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		Providers:     providerURLs{},
 		TestLogin:     testLogin,
 		AppCheck:      appCheck,
-		ProxyHops:     proxyHops,
 		AppConfig:     httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
 		LegalBusiness: legalBusiness,
 	})
@@ -395,8 +390,6 @@ type serverDeps struct {
 	Previews httpapi.PreviewService
 	// AppCheck은 비로그인 operation의 App Check 토큰 검증기입니다(provider.AppCheck). 비어 있으면 그 operation은 503입니다.
 	AppCheck httpapi.AppCheckVerifier
-	// ProxyHops는 클라이언트 IP를 X-Forwarded-For 오른쪽에서 몇 번째로 볼지 정합니다(TRUSTED_PROXY_HOPS).
-	ProxyHops int
 	// AppConfig는 getAppConfig가 돌려주는 최소 앱 버전입니다.
 	AppConfig httpapi.AppConfig
 	// LegalBusiness는 법적 문서 빈자리를 채울 사업자 정보입니다(LEGAL_BUSINESS_INFO, D126 ②). nil이면 빈자리가 있는 문서는 준비 중 페이지입니다.
@@ -614,7 +607,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// 계정 합치기는 토큰이 일회용이라 같은 키의 재전송에 저장한 첫 응답(A의 Me)을 돌려줍니다(S111).
 		Idempotency: httpapi.Idempotency(httpapi.NewPgIdempotencyStore(deps.Pool), deps.Clock, deps.Logger, "createSchedule", "createDiary", "mergeAccounts", "registerDevice", "createInquiry"),
 		// 미리보기·시진 확인·음력 변환은 클라이언트 IP별 분당 30회입니다(P6-1). 키는 operation + IP입니다.
-		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.ProxyHops, publicRateLimit, time.Minute, "createPreview", "getBirthHour", "convertLunarDate"),
+		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), publicRateLimit, time.Minute, "createPreview", "getBirthHour", "convertLunarDate"),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
 	if deps.AppCheck != nil {

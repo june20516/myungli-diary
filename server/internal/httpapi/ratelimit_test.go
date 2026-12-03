@@ -45,7 +45,7 @@ func newRateLimitHandler(t *testing.T, limiter httpapi.Limiter, verifier httpapi
 		Validate:     httpapi.ValidateRequests(spec, deps.Logger),
 		Authenticate: authenticateFixedAccount,
 		AppCheck:     httpapi.RequireAppCheck(verifier, deps.Logger),
-		RateLimit:    httpapi.RateLimit(limiter, 1, 30, time.Minute, "getBirthHour", "convertLunarDate"),
+		RateLimit:    httpapi.RateLimit(limiter, 30, time.Minute, "getBirthHour", "convertLunarDate"),
 	}
 	handler := httpapi.NewHandler(deps, func(mux *http.ServeMux) {
 		httpapi.RegisterAPI(mux, httpapi.Unimplemented{}, deps, routes)

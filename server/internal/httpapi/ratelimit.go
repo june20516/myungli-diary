@@ -27,13 +27,13 @@ type Limiter interface {
 // App Check 바로 안쪽에 끼우므로 App Check를 통과하지 못한 요청은 한도를 쓰지 않습니다.
 //
 // 저장소 오류는 panic으로 올려 recoverPanic이 로그(본문 제외)와 500으로 처리하게 합니다.
-func RateLimit(l Limiter, trustedHops int, limit int, window time.Duration, operations ...string) func(op Operation, next http.Handler) http.Handler {
+func RateLimit(l Limiter, limit int, window time.Duration, operations ...string) func(op Operation, next http.Handler) http.Handler {
 	return func(op Operation, next http.Handler) http.Handler {
 		if !slices.Contains(operations, op.ID) {
 			return next
 		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			digest := sha256.Sum256([]byte(limitGroup(ClientIP(r, trustedHops))))
+			digest := sha256.Sum256([]byte(limitGroup(ResolveClientIP(r).IP)))
 			key := op.ID + ":" + hex.EncodeToString(digest[:])
 			allowed, retryAfter, err := l.Allow(r.Context(), key, limit, window)
 			if err != nil {

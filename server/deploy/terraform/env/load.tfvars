@@ -23,7 +23,8 @@ billing_enabled      = false
 support_mail_enabled = false
 
 # 공개 값은 staging과 같습니다. 외부 로그인(Kakao, LINE, Apple, Google)은 테스트 로그인만 쓰므로 불리지 않습니다.
-# 공개 주소는 Firebase Hosting 기본 도메인입니다. TRUSTED_PROXY_HOPS=2는 staging과 같은 Hosting 구조이기 때문입니다(S135).
+# 공개 주소는 Firebase Hosting 기본 도메인입니다.
+# 클라이언트 IP는 X-Forwarded-For 맨 오른쪽이 Google 자체 대역인지로 판별합니다(S171).
 server_settings = {
   AD_FREE_PRODUCT_IDS     = ""
   ANDROID_APP_PACKAGE     = "app.myungli.diary"
@@ -46,5 +47,4 @@ server_settings = {
   SUPPORT_MAIL_FROM       = "명리일기 <noreply@myungli-diary.app>"
   SUPPORT_MAIL_TO         = "support@myungli-diary.app"
   TOKEN_ENCRYPTION_KEY_ID = "tok-load-1"
-  TRUSTED_PROXY_HOPS      = "2"
 }

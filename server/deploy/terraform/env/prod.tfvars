@@ -15,8 +15,7 @@ test_login_enabled   = false
 billing_enabled      = true # AD_FREE_PRODUCT_IDS는 Play, App Store 상품의 <RevenueCat 상품 id>=<스토어 상품 식별자>입니다(S124, S166, E12). RevenueCat 프로젝트는 staging과 같습니다.
 
 # 공개 값만 둡니다(spec §5). 빈 값은 아직 오지 않은 값이고, 필수 값이 비어 있으면 server 배포를 건너뜁니다.
-# TRUSTED_PROXY_HOPS=2: 공개 주소(Firebase Hosting)로 온 요청의 X-Forwarded-For가 [보낸 사람, Hosting]이라 오른쪽 두 번째가
-# 보낸 사람입니다. Hosting은 보낸 사람이 붙인 값을 버리고 새로 씁니다. 직접 주소(run.app)에 남는 위험은 S135에 있습니다.
+# 클라이언트 IP는 X-Forwarded-For 맨 오른쪽이 Google 자체 대역인지로 판별합니다(S171).
 # 문의 메일(S134): Secret RESEND_API_KEY 버전 1이 들어 있습니다(2026-11-16, #1198). 키를 지우면 false로 되돌립니다.
 support_mail_enabled = true
 
@@ -42,5 +41,4 @@ server_settings = {
   SUPPORT_MAIL_FROM       = "명리일기 <noreply@myungli-diary.app>"
   SUPPORT_MAIL_TO         = "support@myungli-diary.app"
   TOKEN_ENCRYPTION_KEY_ID = "tok-2026-1"
-  TRUSTED_PROXY_HOPS      = "2"
 }

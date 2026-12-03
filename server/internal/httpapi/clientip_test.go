@@ -10,23 +10,27 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/httpapi"
 )
 
-func TestClientIP(t *testing.T) {
+func TestResolveClientIP(t *testing.T) {
+	const hostingRemote = "169.254.1.1:5000"
 	tests := []struct {
-		name        string
-		forwarded   []string
-		remoteAddr  string
-		trustedHops int
-		want        string
+		name       string
+		forwarded  []string
+		remoteAddr string
+		wantIP     string
+		wantVia    string
 	}{
-		{"한 홉이면 오른쪽 끝 값(앞의 위조 값 무시)", []string{"1.1.1.1, 203.0.113.7"}, "10.0.0.1:4000", 1, "203.0.113.7"},
-		{"헤더 없으면 RemoteAddr 호스트", nil, "10.0.0.1:4000", 1, "10.0.0.1"},
-		{"홉보다 짧은 헤더면 RemoteAddr", []string{"203.0.113.7"}, "10.0.0.1:4000", 2, "10.0.0.1"},
-		{"두 홉이면 오른쪽에서 둘째", []string{"1.1.1.1, 203.0.113.7, 10.0.0.9"}, "10.0.0.1:4000", 2, "203.0.113.7"},
-		{"홉 0이면 헤더를 믿지 않음", []string{"203.0.113.7"}, "10.0.0.1:4000", 0, "10.0.0.1"},
-		{"헤더가 여러 줄이어도 이은 것처럼", []string{"1.1.1.1", "203.0.113.7"}, "10.0.0.1:4000", 1, "203.0.113.7"},
-		{"IP가 아닌 값이면 RemoteAddr", []string{"garbage"}, "10.0.0.1:4000", 1, "10.0.0.1"},
-		{"IPv6는 정규화", []string{"2001:DB8::1"}, "10.0.0.1:4000", 1, "2001:db8::1"},
-		{"RemoteAddr의 IPv6 호스트", nil, "[2001:db8::2]:4000", 1, "2001:db8::2"},
+		{"Hosting 경유", []string{"203.0.113.5, 66.249.66.1"}, hostingRemote, "203.0.113.5", httpapi.ViaHosting},
+		{"직접 주소, 앞에 붙인 값", []string{"198.51.100.9, 203.0.113.5"}, hostingRemote, "203.0.113.5", httpapi.ViaDirect},
+		{"직접 주소, Google 값을 앞에 붙임", []string{"66.249.66.1, 203.0.113.5"}, hostingRemote, "203.0.113.5", httpapi.ViaDirect},
+		{"헤더 없음", nil, "192.0.2.7:4000", "192.0.2.7", httpapi.ViaDirect},
+		{"값 하나가 Google 대역", []string{"66.249.66.1"}, hostingRemote, "66.249.66.1", httpapi.ViaDirect},
+		{"두 번째가 IP 아님", []string{"garbage, 66.249.66.1"}, hostingRemote, "66.249.66.1", httpapi.ViaDirect},
+		{"맨 오른쪽 IP 아님", []string{"203.0.113.5, garbage"}, "192.0.2.7:4000", "192.0.2.7", httpapi.ViaDirect},
+		{"빈 항목 섞임", []string{"203.0.113.5, ,66.249.66.1"}, hostingRemote, "66.249.66.1", httpapi.ViaDirect},
+		{"여러 줄 헤더", []string{"203.0.113.5", "66.249.66.1"}, hostingRemote, "203.0.113.5", httpapi.ViaHosting},
+		{"mapped Hosting", []string{"203.0.113.5, ::ffff:66.249.66.1"}, hostingRemote, "203.0.113.5", httpapi.ViaHosting},
+		{"IPv6 클라이언트", []string{"2001:db8:1:2::5, 66.249.66.1"}, hostingRemote, "2001:db8:1:2::5", httpapi.ViaHosting},
+		{"cloud 대역 맨 오른쪽", []string{"203.0.113.5, 34.120.0.1"}, hostingRemote, "34.120.0.1", httpapi.ViaDirect},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -35,7 +39,7 @@ func TestClientIP(t *testing.T) {
 			for _, v := range tt.forwarded {
 				req.Header.Add("X-Forwarded-For", v)
 			}
-			assert.Equal(t, tt.want, httpapi.ClientIP(req, tt.trustedHops))
+			assert.Equal(t, httpapi.ClientAddr{IP: tt.wantIP, Via: tt.wantVia}, httpapi.ResolveClientIP(req))
 		})
 	}
 }
