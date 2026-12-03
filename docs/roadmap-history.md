@@ -8,6 +8,7 @@ roadmap.md 마일스톤 표에서 옮긴 끝난 단계의 행 원문입니다.
 
 | ID | 마일스톤 | 담당 | 선행 조건 | 끝나면 열리는 것 | 상태 |
 | --- | --- | --- | --- | --- | --- |
+| T1 | **비공개 테스트:** staging 인프라와 테스트 빌드(TestFlight, Play 비공개 테스트 트랙), Play 새 개인 계정 조건(테스터 12명 이상 14일 연속) | 지휘 + server + app + 사용자 | I1, I2, Q1, O1 | I4 | **완료** (2026-12-03 Play 프로덕션 액세스 승인. 2026-11-18 시작, 12-02 신청, 매일 확인 `tools/play-closed-test` 끝남) |
 | I3 | 통합 3(D139): ① 자동 E2E를 main으로 staging에서 다시 돌리고 커버리지 갱신 ② **prod 리허설**: prod 설정 빌드로 prod server에서 전 과정 1회(실기기) ③ 시스템 경계 실기기 목록 | server + app + 사용자 | I1, I2, W1 | I4 | **완료** (2026-11-25. ① staging E2E 10/12 통과(2 건너뜀은 설계대로)와 커버리지 갱신, ③ 실기기 목록 #1316. ② 빌드 12 prod 설정으로 사용자 실기기 전 과정: 광고 외 모두 확인, sev:1 0. 리허설에서 prod 엔진이 11-07 판에 멈춘 것을 찾아 재배포(D147). Android 테스트 기기로 prod SSV 보상 끝까지 확인. 남은 것 #1345 sev:2, iOS 광고 미확인(테스트 기기 미등록)) |
 | R0 | 제품 결정·엔진 설계 | 지휘 | - | C1 | **완료** |
 | C1 | 엔진 기반: 시각 변환·원국·판정 규칙 (계획 Task 1~13) | core | R0 | C2 | **완료** |
@@ -32,6 +33,10 @@ roadmap.md 마일스톤 표에서 옮긴 끝난 단계의 행 원문입니다.
 | H1 | **기준 문서 정리:** 세션이 읽는 문서(`CLAUDE.md`, 결정 로그, 로드맵, 계약 목록)의 앞쪽은 경과 없는 지금 사실, 경과는 뒤쪽이나 별도 파일로 옮기고 2차 참조로 잇기. 처음 읽는 문서 크기 상한(D131) | 지휘 + 각 단위 | 검수 피드백 회차(`docs/review/`) | Q1 | **완료** (세션 시작 때 읽는 양 53~64% 줄임, [spec](specs/2026-11-13-h1-doc-slimming-design.md) §7) |
 | O1 | **관측:** 앱 크래시(Crashlytics 보고 확인, 심볼 업로드), server와 인프라 알림(5xx, 지연, 인스턴스 상한, DB, Job 실패), 외부 uptime check, 예산 알림. 준비 메모 [`docs/specs/2026-10-30-capacity-observability-design.md`](specs/2026-10-30-capacity-observability-design.md) | 지휘 + server + app | staging 기동(P9) | T1 | **완료** |
 | Q1 | **T1 전 보안 점검:** 인프라, 배포 경로, server, 엔진, app, 로컬 값 전반. 발견 상세는 비공개 저장소에만(D74). 관문: Critical과 High 0. 준비 메모 [`docs/specs/2026-10-30-security-review-design.md`](specs/2026-10-30-security-review-design.md) | 지휘 + 각 단위 + 독립 점검 | 검수 피드백 회차, H1, staging 기동(P9) | T1 | **완료** (2026-11-17. 독립 점검 3갈래와 단위 자기 점검 3: Critical 0, High 0. High 1(INFRA-1)은 D136으로 처리. 고지 불일치는 D137. Medium 이하는 I4 전 #1253~#1255, 상세는 비공개 기록) |
+
+## 진행 순서에서 옮긴 끝난 줄(2026-12-01)
+
+* **WB2 신년 취미 공개(2026-12-01):** 사용자 검토 반영(writing #1452 → #1457, design #1453 → #1458, web #1460, #1462), social 호스팅 E27(#1442: staging과 prod Terraform, Cloudflare CNAME, `WEB_SOCIAL_DEPLOY_ENABLED`), staging 화면 확인, 승격 #1463과 prod 배포. engine prod 배포는 이름만 바꾼 core #1420이라 취소했습니다.
 
 ## 진행 순서에서 옮긴 끝난 줄(2026-11-25)
 

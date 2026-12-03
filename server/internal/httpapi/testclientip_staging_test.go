@@ -35,6 +35,25 @@ func TestTestClientIP_EchoesForwardedFor(t *testing.T) {
 	assert.Equal(t, "169.254.1.1:5555", got.RemoteAddr)
 }
 
+// Hosting을 거친 헤더면 판별한 클라이언트 IP는 보낸 사람이고 근거는 hosting입니다(S171).
+func TestTestClientIP_ReportsResolvedClientIP(t *testing.T) {
+	f := newTestLoginFixture(t)
+	req := testGrantRequest(t, http.MethodGet, testLoginSecret, testClientIPPath, "")
+	req.Header.Add("X-Forwarded-For", "203.0.113.5, 66.249.66.1")
+	req.RemoteAddr = "169.254.1.1:5555"
+
+	rec := serve(f.handler, req)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var got struct {
+		ClientIP string `json:"clientIp"`
+		Via      string `json:"via"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
+	assert.Equal(t, "203.0.113.5", got.ClientIP)
+	assert.Equal(t, "hosting", got.Via)
+}
+
 // 비밀이 없거나 틀리면 404 route.not_found, 맞는 비밀에서 GET이 아니면 405입니다.
 func TestTestClientIP_GuardsSecretAndMethod(t *testing.T) {
 	f := newTestLoginFixture(t)

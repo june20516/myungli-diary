@@ -9,6 +9,8 @@ resource "google_sql_database_instance" "main" {
     tier                        = var.sql_tier
     edition                     = "ENTERPRISE"
     deletion_protection_enabled = var.deletion_protection
+    # connector(IAM 인증)를 거치지 않은 직접 접속을 거부합니다. 바꿀 때 재시작 없음(S172).
+    connector_enforcement = "REQUIRED"
 
     ip_configuration {
       ipv4_enabled = true

@@ -62,6 +62,13 @@ func Load(getenv func(string) string) (Config, error) {
 
 	var errs []error
 
+	// 배포 환경에서 APP_ENV가 빠지면 local로 떨어져 검증이 풀리므로 시작을 막습니다.
+	// Cloud Run은 서비스에 K_SERVICE, Job에 CLOUD_RUN_JOB을 넣습니다.
+	onCloudRun := getenv("K_SERVICE") != "" || getenv("CLOUD_RUN_JOB") != ""
+	if strings.TrimSpace(getenv("APP_ENV")) == "" && onCloudRun {
+		errs = append(errs, errors.New("APP_ENV가 필요합니다(Cloud Run에서 실행 중)"))
+	}
+
 	if !validEnvs[cfg.Env] {
 		errs = append(errs, fmt.Errorf("APP_ENV은 local, staging, prod 중 하나여야 합니다: %q", cfg.Env))
 	}
@@ -307,6 +314,9 @@ type AppCheckConfig struct {
 	// ProjectNumber는 Firebase 프로젝트 번호(숫자)입니다. APP_ENV가 local이면 비어 있을 수 있고,
 	// 그때 App Check operation은 검증할 수 없어 503으로 답합니다.
 	ProjectNumber string
+	// AppIDs는 APP_CHECK_APP_IDS(쉼표 목록)로, 토큰의 sub로 허용하는 Firebase 앱 id입니다.
+	// 비어 있으면 App Check 토큰을 모두 거부합니다.
+	AppIDs []string
 }
 
 // LoadAppCheck는 getenv로 App Check 설정을 읽습니다. FIREBASE_PROJECT_NUMBER는 APP_ENV가 local(기본값)이 아니면 필수이고,
@@ -322,7 +332,38 @@ func LoadAppCheck(getenv func(string) string) (AppCheckConfig, error) {
 	case number != "" && strings.Trim(number, "0123456789") != "":
 		return AppCheckConfig{}, errors.New("FIREBASE_PROJECT_NUMBER는 숫자만으로 된 프로젝트 번호여야 합니다")
 	}
-	return AppCheckConfig{ProjectNumber: number}, nil
+	return AppCheckConfig{ProjectNumber: number, AppIDs: splitList(getenv("APP_CHECK_APP_IDS"))}, nil
+}
+
+// minRateLimitHashKeyBytes는 요청 한도 키 HMAC 키의 최소 길이(바이트)입니다. HMAC-SHA256 출력 길이와 같습니다.
+const minRateLimitHashKeyBytes = 32
+
+// localRateLimitHashKey는 APP_ENV가 local일 때 RATE_LIMIT_HASH_KEY가 비면 쓰는 개발용 고정 키입니다.
+// 공개 저장소에 있으므로 배포 환경에서는 쓰지 않습니다.
+const localRateLimitHashKey = "myungli-local-rate-limit-hash-key-not-secret"
+
+// RateLimitConfig는 요청 한도 키를 만드는 설정입니다.
+type RateLimitConfig struct {
+	// HashKey는 클라이언트 IP 묶음을 한도 키로 바꾸는 HMAC-SHA256 키입니다(32바이트 이상).
+	HashKey []byte
+}
+
+// LoadRateLimit은 getenv로 RATE_LIMIT_HASH_KEY를 읽습니다. APP_ENV가 local(기본값)이 아니면 필수이고,
+// local에서 비면 개발용 고정 키를 씁니다. 값이 있으면 32바이트 이상이어야 합니다. 오류에는 변수 이름만 담고 값은 담지 않습니다.
+func LoadRateLimit(getenv func(string) string) (RateLimitConfig, error) {
+	getenv = trimmedEnv(getenv)
+	env := orDefault(getenv("APP_ENV"), defaultEnv)
+	key := getenv("RATE_LIMIT_HASH_KEY")
+
+	switch {
+	case key == "" && env == defaultEnv:
+		return RateLimitConfig{HashKey: []byte(localRateLimitHashKey)}, nil
+	case key == "":
+		return RateLimitConfig{}, errors.New("RATE_LIMIT_HASH_KEY가 필요합니다(APP_ENV가 local일 때만 비워 둘 수 있습니다)")
+	case len(key) < minRateLimitHashKeyBytes:
+		return RateLimitConfig{}, errors.New("RATE_LIMIT_HASH_KEY는 32바이트 이상이어야 합니다")
+	}
+	return RateLimitConfig{HashKey: []byte(key)}, nil
 }
 
 // LoadLegalBusiness는 getenv로 LEGAL_BUSINESS_INFO(법적 문서 사업자 정보 JSON, legal.ParseBusiness 형식)를 읽습니다(D126 ②).
@@ -343,21 +384,6 @@ func LoadLegalBusiness(getenv func(string) string) (legal.Business, error) {
 		return nil, fmt.Errorf("LEGAL_BUSINESS_INFO: %w", err)
 	}
 	return business, nil
-}
-
-// defaultTrustedProxyHops는 TRUSTED_PROXY_HOPS의 기본값입니다(Cloud Run 앞단 하나).
-const defaultTrustedProxyHops = 1
-
-// LoadTrustedProxyHops는 getenv로 TRUSTED_PROXY_HOPS를 읽습니다. 클라이언트 IP를 X-Forwarded-For의
-// 오른쪽에서 몇 번째 값으로 볼지 정합니다. 실제 프록시 수보다 크거나 0이면 모든 클라이언트가 프록시 주소(RemoteAddr) 하나를
-// 키로 함께 써서 전체가 분당 한도에 묶이니 배포 구성과 맞춰야 합니다. 비어 있으면 1이고 0 이상 정수만 받습니다. 오류에는 변수 이름만 담고 값은 담지 않습니다.
-func LoadTrustedProxyHops(getenv func(string) string) (int, error) {
-	raw := orDefault(trimmedEnv(getenv)("TRUSTED_PROXY_HOPS"), strconv.Itoa(defaultTrustedProxyHops))
-	hops, err := strconv.Atoi(raw)
-	if err != nil || hops < 0 {
-		return 0, errors.New("TRUSTED_PROXY_HOPS는 0 이상의 정수여야 합니다")
-	}
-	return hops, nil
 }
 
 // defaultMinAppVersion은 최소 앱 버전의 기본값입니다(강제 업데이트 없음, P6-10).
@@ -401,6 +427,9 @@ type BillingConfig struct {
 	// AdFreeProducts는 광고 제거권으로 치는 RevenueCat 상품 id(prod…, 스토어마다 하나, S124)에서 스토어 상품 식별자
 	// (App Store, Play 상품 id, 예 ad_free_1m)로 가는 표입니다(S166). 목록 밖 상품은 무시합니다.
 	AdFreeProducts map[string]string
+	// RewardedAdUnits는 보상을 줄 AdMob 보상형 광고 단위 id(숫자 부분) 허용 목록입니다(ADMOB_REWARDED_AD_UNITS).
+	// 결제 필수 값이 아니며, 비어 있으면 보상 콜백을 모두 거부합니다.
+	RewardedAdUnits []string
 }
 
 // Configured는 결제 동기화에 필요한 네 값이 모두 있는지 알려 줍니다.
@@ -425,7 +454,14 @@ func LoadBilling(getenv func(string) string) (BillingConfig, error) {
 	if err != nil {
 		return BillingConfig{}, fmt.Errorf("AD_FREE_PRODUCT_IDS: %w", err)
 	}
+	rewardedAdUnits := splitList(getenv("ADMOB_REWARDED_AD_UNITS"))
+	for _, adUnit := range rewardedAdUnits {
+		if !isDecimalDigits(adUnit) {
+			return BillingConfig{}, errors.New("ADMOB_REWARDED_AD_UNITS는 숫자 광고 단위 id 목록이어야 합니다")
+		}
+	}
 	cfg := BillingConfig{
+		RewardedAdUnits:       rewardedAdUnits,
 		RevenueCatProjectID:   getenv("REVENUECAT_PROJECT_ID"),
 		RevenueCatAPIKey:      getenv("REVENUECAT_API_KEY"),
 		RevenueCatWebhookAuth: getenv("REVENUECAT_WEBHOOK_AUTH"),
@@ -475,6 +511,19 @@ func parseProducts(raw string) (map[string]string, error) {
 		products[revenueCatID] = storeID
 	}
 	return products, nil
+}
+
+// isDecimalDigits는 value가 비어 있지 않은 10진 숫자만으로 되어 있는지 알려 줍니다.
+func isDecimalDigits(value string) bool {
+	if value == "" {
+		return false
+	}
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // splitList는 쉼표 목록을 나눠 앞뒤 공백을 지우고 빈 항목을 뺍니다.

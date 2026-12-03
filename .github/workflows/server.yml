@@ -9,6 +9,8 @@ on:
         type: string
         default: own
   workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
 
 # workflow 단위 concurrency는 두지 않는다. workflow_call로 불리면 호출 측 event·ref로 group이 겹쳐 서로 취소되며, concurrency는 ci-gate가 가진다.
 
@@ -20,7 +22,27 @@ env:
   GOLANGCI_LINT_VERSION: v2.14.0
 
 jobs:
+  # Google 대역 목록이 바뀌었는지 주 1회 확인합니다.
+  # 목록이 바뀌면 실패해 알리고, 다음 server PR에서 생성 파일을 커밋합니다(S171).
+  google-ranges:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: server/go.mod
+          cache: false
+      - run: |
+          cd internal/httpapi/googleranges
+          go run ./gen
+          git diff --exit-code -I '^#' -- .
+
   server:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     env:
       # 검사 범위(D81, docs/workflow.md §6.2). inputs.mode가 없는 실행(workflow_dispatch)은 own으로 봅니다.
@@ -66,6 +88,15 @@ jobs:
       # staging 테스트 로그인(S24)은 build tag staging 파일에만 있어 그 tag로 한 번 더 검사합니다.
       - if: env.OWN == 'true'
         run: go vet -tags staging ./...
+      # 알려진 취약점 검사입니다. staging 태그 파일도 따로 봅니다.
+      - name: govulncheck
+        if: env.OWN == 'true'
+        run: |
+          go tool govulncheck ./...
+          go tool govulncheck -tags staging ./...
+      - name: Dockerfile Go 버전과 toolchain 일치
+        if: env.OWN == 'true'
+        run: test "$(sed -nE 's/^FROM golang:([0-9.]+)@.*/\1/p' Dockerfile)" = "$(sed -n 's/^toolchain go//p' go.mod)"
       # 시드의 원본인 writing 원고를 검사합니다(spec §6.1). 원고가 W1로 다 오기 전까지 --partial입니다(P4-8).
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
@@ -165,7 +196,7 @@ jobs:
           bash deploy/check-ops-sa_test.sh
       - name: 이미지 빌드
         if: env.OWN == 'true'
-        run: docker build --build-arg GO_VERSION="$(go list -m -f '{{.GoVersion}}')" .
+        run: docker build .
       - name: Go 캐시 저장
         # gate로 돈 staging 실행은 계약 패키지만 빌드하므로, 그 캐시가 키를 먼저 차지하지 않게 own에서만 저장합니다.
         if: env.OWN == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/staging'

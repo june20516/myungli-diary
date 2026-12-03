@@ -15,12 +15,12 @@ test_login_enabled   = false
 billing_enabled      = true # AD_FREE_PRODUCT_IDS는 Play, App Store 상품의 <RevenueCat 상품 id>=<스토어 상품 식별자>입니다(S124, S166, E12). RevenueCat 프로젝트는 staging과 같습니다.
 
 # 공개 값만 둡니다(spec §5). 빈 값은 아직 오지 않은 값이고, 필수 값이 비어 있으면 server 배포를 건너뜁니다.
-# TRUSTED_PROXY_HOPS=2: 공개 주소(Firebase Hosting)로 온 요청의 X-Forwarded-For가 [보낸 사람, Hosting]이라 오른쪽 두 번째가
-# 보낸 사람입니다. Hosting은 보낸 사람이 붙인 값을 버리고 새로 씁니다. 직접 주소(run.app)에 남는 위험은 S135에 있습니다.
+# 클라이언트 IP는 X-Forwarded-For 맨 오른쪽이 Google 자체 대역인지로 판별합니다(S171).
 # 문의 메일(S134): Secret RESEND_API_KEY 버전 1이 들어 있습니다(2026-11-16, #1198). 키를 지우면 false로 되돌립니다.
 support_mail_enabled = true
 
 server_settings = {
+  ADMOB_REWARDED_AD_UNITS = "5621087138,8889414159"
   AD_FREE_PRODUCT_IDS     = "prod2559315a97=ad_free_1m,prod083797223e=ad_free_1m"
   ANDROID_APP_PACKAGE     = "app.myungli.diary"
   ANDROID_CERT_SHA256     = "69:6D:33:B9:F7:41:1A:76:9A:70:23:C3:EC:F0:D6:36:B1:17:33:DC:D7:BC:7D:DB:78:FA:43:9B:4F:B3:9A:93"
@@ -30,6 +30,7 @@ server_settings = {
   APPLE_SERVICES_ID       = "app.myungli.diary.web"
   APPLE_TEAM_ID           = "7JGP3D7B3Z"
   APPLE_WEB_REDIRECT_URI  = "https://api.myungli-diary.app/v1/auth/apple/callback"
+  APP_CHECK_APP_IDS       = "1:21526308173:android:dd6fe025dc59b0753a4304,1:21526308173:ios:5ef83ecb38d4c7ca3a4304"
   APP_LINK_BASE           = "https://api.myungli-diary.app"
   APP_MIN_VERSION_ANDROID = ""
   APP_MIN_VERSION_IOS     = ""
@@ -42,5 +43,4 @@ server_settings = {
   SUPPORT_MAIL_FROM       = "명리일기 <noreply@myungli-diary.app>"
   SUPPORT_MAIL_TO         = "support@myungli-diary.app"
   TOKEN_ENCRYPTION_KEY_ID = "tok-2026-1"
-  TRUSTED_PROXY_HOPS      = "2"
 }

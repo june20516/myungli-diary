@@ -1,6 +1,6 @@
 # Terms of Service
 
-Effective date: (to be set on confirmation)
+Effective date: December 4, 2026
 
 ## Article 1 (Purpose)
 

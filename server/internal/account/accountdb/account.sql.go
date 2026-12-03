@@ -120,6 +120,16 @@ func (q *Queries) DeleteIdentitiesByAccount(ctx context.Context, accountID uuid.
 	return err
 }
 
+const deleteInquiryRateLimitsByAccount = `-- name: DeleteInquiryRateLimitsByAccount :exec
+DELETE FROM rate_limits WHERE key = 'createInquiry:' || ($1::uuid)::text
+`
+
+// 접두 'createInquiry:'는 internal/support의 limitKeyPrefix와 같아야 합니다.
+func (q *Queries) DeleteInquiryRateLimitsByAccount(ctx context.Context, accountID uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteInquiryRateLimitsByAccount, accountID)
+	return err
+}
+
 const deleteMergeReceiptsByAccount = `-- name: DeleteMergeReceiptsByAccount :exec
 DELETE FROM account_merge_receipts WHERE account_id = $1
 `

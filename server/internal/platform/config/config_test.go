@@ -3,6 +3,7 @@ package config
 import (
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -115,6 +116,37 @@ func TestLoad_CollectsAllErrors(t *testing.T) {
 		if !strings.Contains(err.Error(), name) {
 			t.Errorf("Load() error = %q, want it to mention %s", err, name)
 		}
+	}
+}
+
+func TestLoad_RequiresAppEnvOnCloudRun(t *testing.T) {
+	tests := []struct {
+		name    string
+		vars    map[string]string
+		wantErr bool
+	}{
+		{name: "서비스에서 APP_ENV 없음", vars: map[string]string{"K_SERVICE": "server"}, wantErr: true},
+		{name: "Job에서 APP_ENV 없음", vars: map[string]string{"CLOUD_RUN_JOB": "server-notify"}, wantErr: true},
+		{name: "공백뿐인 APP_ENV", vars: map[string]string{"K_SERVICE": "server", "APP_ENV": "  "}, wantErr: true},
+		{name: "서비스에서 APP_ENV 있음", vars: map[string]string{"K_SERVICE": "server", "APP_ENV": "prod"}},
+		{name: "Cloud Run 밖에서는 local 기본값", vars: map[string]string{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cfg, err := Load(fakeEnv(tt.vars))
+			if tt.wantErr {
+				if err == nil || !strings.Contains(err.Error(), "APP_ENV가 필요합니다(Cloud Run에서 실행 중)") {
+					t.Fatalf("Load() error = %v, want APP_ENV required error", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Load() error = %v", err)
+			}
+			if tt.vars["APP_ENV"] == "" && cfg.Env != "local" {
+				t.Errorf("Env = %q, want local", cfg.Env)
+			}
+		})
 	}
 }
 
@@ -396,29 +428,56 @@ func TestLoadAppCheck(t *testing.T) {
 			t.Errorf("LoadAppCheck() = %+v, %v", cfg, err)
 		}
 	})
+	t.Run("APP_CHECK_APP_IDS는 쉼표 목록으로 읽고 비면 빈 목록", func(t *testing.T) {
+		cfg, err := LoadAppCheck(fakeEnv(map[string]string{"APP_CHECK_APP_IDS": " a , b ,"}))
+		if err != nil || !slices.Equal(cfg.AppIDs, []string{"a", "b"}) {
+			t.Errorf("LoadAppCheck() = %+v, %v, want AppIDs [a b]", cfg, err)
+		}
+		cfg, err = LoadAppCheck(fakeEnv(nil))
+		if err != nil || len(cfg.AppIDs) != 0 {
+			t.Errorf("LoadAppCheck() = %+v, %v, want 빈 AppIDs", cfg, err)
+		}
+	})
 }
 
-func TestLoadTrustedProxyHops(t *testing.T) {
-	t.Run("비어 있으면 기본 1", func(t *testing.T) {
-		hops, err := LoadTrustedProxyHops(fakeEnv(nil))
-		if err != nil || hops != 1 {
-			t.Errorf("LoadTrustedProxyHops() = %d, %v, want 1, nil", hops, err)
+func TestLoadRateLimit(t *testing.T) {
+	t.Run("APP_ENV가 local이면 비었을 때 개발용 고정 키", func(t *testing.T) {
+		for _, env := range []map[string]string{nil, {"APP_ENV": "local"}} {
+			cfg, err := LoadRateLimit(fakeEnv(env))
+			if err != nil || string(cfg.HashKey) != localRateLimitHashKey {
+				t.Errorf("LoadRateLimit(%v) = %v, want 개발용 고정 키와 nil 오류", env, err)
+			}
+		}
+		if len(localRateLimitHashKey) < 32 {
+			t.Errorf("개발용 고정 키 길이 = %d, want 32 이상", len(localRateLimitHashKey))
 		}
 	})
-	t.Run("0 이상 정수는 그대로", func(t *testing.T) {
-		for raw, want := range map[string]int{"0": 0, "2": 2, " 3\n": 3} {
-			hops, err := LoadTrustedProxyHops(fakeEnv(map[string]string{"TRUSTED_PROXY_HOPS": raw}))
-			if err != nil || hops != want {
-				t.Errorf("LoadTrustedProxyHops(%q) = %d, %v, want %d, nil", raw, hops, err, want)
+	t.Run("staging·prod에서 비면 오류", func(t *testing.T) {
+		for _, appEnv := range []string{"staging", "prod"} {
+			_, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": appEnv}))
+			if err == nil || !strings.Contains(err.Error(), "RATE_LIMIT_HASH_KEY") {
+				t.Errorf("LoadRateLimit(APP_ENV=%s) error = %v, want RATE_LIMIT_HASH_KEY 오류", appEnv, err)
 			}
 		}
 	})
-	t.Run("음수·정수 아님은 오류이고 값은 담지 않음", func(t *testing.T) {
-		for _, raw := range []string{"-1", "1.5", "abc"} {
-			_, err := LoadTrustedProxyHops(fakeEnv(map[string]string{"TRUSTED_PROXY_HOPS": raw}))
-			if err == nil || !strings.Contains(err.Error(), "TRUSTED_PROXY_HOPS") || strings.Contains(err.Error(), raw) {
-				t.Errorf("LoadTrustedProxyHops(%q) error = %v, want 변수 이름만 담은 오류", raw, err)
+	t.Run("31바이트면 오류이고 값은 담지 않음", func(t *testing.T) {
+		short := strings.Repeat("k", 31)
+		for _, appEnv := range []string{"local", "staging"} {
+			_, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": appEnv, "RATE_LIMIT_HASH_KEY": short}))
+			if err == nil || err.Error() != "RATE_LIMIT_HASH_KEY는 32바이트 이상이어야 합니다" {
+				t.Errorf("LoadRateLimit(APP_ENV=%s, 31바이트) error = %v", appEnv, err)
+				continue
 			}
+			if strings.Contains(err.Error(), short) {
+				t.Errorf("오류 문구에 값이 들어 있습니다: %v", err)
+			}
+		}
+	})
+	t.Run("32바이트면 그대로", func(t *testing.T) {
+		key := strings.Repeat("k", 32)
+		cfg, err := LoadRateLimit(fakeEnv(map[string]string{"APP_ENV": "prod", "RATE_LIMIT_HASH_KEY": key}))
+		if err != nil || string(cfg.HashKey) != key {
+			t.Errorf("LoadRateLimit(32바이트) = %v, want 그 값과 nil 오류", err)
 		}
 	})
 }
@@ -448,6 +507,31 @@ func TestLoadAppVersions(t *testing.T) {
 		_, err := LoadAppVersions(fakeEnv(map[string]string{"APP_MIN_VERSION_IOS": "x", "APP_MIN_VERSION_ANDROID": "y"}))
 		if err == nil || !strings.Contains(err.Error(), "APP_MIN_VERSION_IOS") || !strings.Contains(err.Error(), "APP_MIN_VERSION_ANDROID") {
 			t.Errorf("error = %v, want 두 변수 이름", err)
+		}
+	})
+}
+
+func TestLoadBilling_RewardedAdUnits(t *testing.T) {
+	t.Run("쉼표 목록을 나눠 공백과 빈 항목을 뺀다", func(t *testing.T) {
+		cfg, err := LoadBilling(fakeEnv(map[string]string{"ADMOB_REWARDED_AD_UNITS": "5621087138, 8889414159,"}))
+		if err != nil {
+			t.Fatalf("LoadBilling 오류: %v", err)
+		}
+		if want := []string{"5621087138", "8889414159"}; !slices.Equal(cfg.RewardedAdUnits, want) {
+			t.Errorf("RewardedAdUnits = %v, want %v", cfg.RewardedAdUnits, want)
+		}
+	})
+	t.Run("비어 있어도 통과한다(결제 필수 값이 아님)", func(t *testing.T) {
+		cfg, err := LoadBilling(fakeEnv(map[string]string{"APP_ENV": "staging"}))
+		if err != nil || len(cfg.RewardedAdUnits) != 0 {
+			t.Errorf("LoadBilling = %+v, %v, want 빈 목록과 nil 오류", cfg, err)
+		}
+	})
+	t.Run("숫자가 아닌 항목은 값 없이 오류", func(t *testing.T) {
+		_, err := LoadBilling(fakeEnv(map[string]string{"ADMOB_REWARDED_AD_UNITS": "5621087138,56a"}))
+		want := "ADMOB_REWARDED_AD_UNITS는 숫자 광고 단위 id 목록이어야 합니다"
+		if err == nil || err.Error() != want {
+			t.Errorf("error = %v, want %q", err, want)
 		}
 	})
 }

@@ -85,6 +85,10 @@ DELETE FROM devices WHERE account_id = @account_id;
 -- name: DeleteNotificationLogByAccount :exec
 DELETE FROM notification_log WHERE account_id = @account_id;
 
+-- 접두 'createInquiry:'는 internal/support의 limitKeyPrefix와 같아야 합니다.
+-- name: DeleteInquiryRateLimitsByAccount :exec
+DELETE FROM rate_limits WHERE key = 'createInquiry:' || (@account_id::uuid)::text;
+
 -- name: DeleteIdempotencyKeysByAccount :exec
 DELETE FROM idempotency_keys WHERE account_id = @account_id;
 

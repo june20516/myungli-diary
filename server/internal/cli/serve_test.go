@@ -252,6 +252,7 @@ func TestRun_ServeRequiresCompleteBillingConfigOutsideLocal(t *testing.T) {
 	env["REVENUECAT_PROJECT_ID"] = "proj_test"
 	env["ENGINE_AUDIENCE"] = "https://engine.example.run.app"
 	env["FIREBASE_PROJECT_NUMBER"] = "123456789012"
+	env["RATE_LIMIT_HASH_KEY"] = strings.Repeat("k", 32)
 	// 결제 설정 검사는 DB 연결보다 먼저이므로 닿지 않는 주소여도 설정 오류로 끝나야 합니다.
 	env["DATABASE_URL"] = "postgres://x@127.0.0.1:1/x"
 	var stdout, stderr bytes.Buffer
@@ -277,6 +278,18 @@ func TestNewBillingParts_WithoutConfigLeavesRevenueCatPartsNil(t *testing.T) {
 	assert.True(t, parts.Webhooks == nil, "Webhooks는 nil 인터페이스여야 합니다")
 	assert.NotNil(t, parts.RewardVerifier)
 	assert.NotNil(t, parts.Rewards)
+}
+
+func TestNewBillingParts_EmptyRewardedAdUnitsWarnsOnce(t *testing.T) {
+	var logs bytes.Buffer
+	logger := slog.New(slog.NewTextHandler(&logs, nil))
+
+	newBillingParts(config.BillingConfig{}, nil, nil, billingURLs{}, clock.System{}, logger)
+	assert.Equal(t, 1, strings.Count(logs.String(), "ADMOB_REWARDED_AD_UNITS가 비어"))
+
+	logs.Reset()
+	newBillingParts(config.BillingConfig{RewardedAdUnits: []string{"1234"}}, nil, nil, billingURLs{}, clock.System{}, logger)
+	assert.Empty(t, logs.String(), "광고 단위가 있으면 경고하지 않습니다")
 }
 
 func TestNewBillingParts_WithConfigAssemblesAll(t *testing.T) {
