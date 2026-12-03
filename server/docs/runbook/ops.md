@@ -243,9 +243,10 @@ gcloud projects remove-iam-policy-binding "$project" \
 | Cloud SQL 연결(`cloudsql.instances.connect`) | 관리 활동 | 항상 켜짐 |
 | 서비스 계정 토큰 발급(`iamcredentials` `GenerateAccessToken`, `GenerateIdToken`) | 데이터 접근(`iam.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
 | Cloud SQL IAM 로그인, Cloud SQL 사용자 만들기와 지우기 | 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) | bootstrap `audit.tf`가 켬(S172) |
+| Workload Identity Federation 토큰 교환(`sts.googleapis.com`) | 관리 읽기(`sts.googleapis.com` `ADMIN_READ`) | bootstrap `audit.tf`가 켬 |
 | IAP를 거친 요청(실행자 메일, IP, 메서드와 URL, 허용 여부. 본문과 헤더 없음) | 데이터 접근(`iap.googleapis.com` `DATA_READ`) | bootstrap `audit.tf`가 켬(S172) |
 
-토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않아, bootstrap `audit.tf`(S172)가 세 환경에 `secretmanager.googleapis.com`, `iam.googleapis.com`, `iap.googleapis.com`의 `DATA_READ`와 `cloudsql.googleapis.com`의 `DATA_WRITE`를 켭니다(사용자가 bootstrap을 apply한 뒤 상태). IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있고, `server-ops`만 IAP를 쓰므로 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com` `DATA_WRITE`는 DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인을 남겨 `postgres` 재생성과 사람 DB 사용자 추가를 추적합니다. `cloudsql` `DATA_READ`(쿼리 데이터 접근)는 양이 크고 운영 접근은 `ops_audit`이 남기므로 켜지 않습니다. 로그는 `_Default` 버킷(90일)에 남습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
+토큰 발급은 관리 활동이 아니라 데이터 접근 로그라 기본으로 남지 않아, bootstrap `audit.tf`(S172)가 세 환경에 `secretmanager.googleapis.com`, `iam.googleapis.com`, `iap.googleapis.com`(load에는 IAP가 없어 의미 없음)의 `DATA_READ`, `sts.googleapis.com`(Workload Identity Federation 토큰 교환)의 `ADMIN_READ`, `cloudsql.googleapis.com`의 `DATA_WRITE`를 켭니다(사용자가 bootstrap을 apply한 뒤 상태). IAP 기록이 있으면 "운영 API를 불렀는데 `ops_audit` 행이 없는" 경우를 찾을 수 있고, `server-ops`만 IAP를 쓰므로 양은 운영 호출 수만큼입니다. `cloudsql.googleapis.com` `DATA_WRITE`는 DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인을 남겨 `postgres` 재생성과 사람 DB 사용자 추가를 추적합니다. `cloudsql` `DATA_READ`(쿼리 데이터 접근)는 양이 크고 운영 접근은 `ops_audit`이 남기므로 켜지 않습니다. 로그는 `_Default` 버킷(90일)에 남습니다. 확인은 Logs Explorer에서 `protoPayload.serviceName="iamcredentials.googleapis.com"`, `protoPayload.serviceName="iap.googleapis.com"`로 봅니다.
 
 **폴더와 조직 단위 부여는 배포 검사 밖입니다.** 배포 검사(5절)는 프로젝트 IAM 정책만 읽으므로, 폴더나 조직에서 상속된 빌려 쓰기, IAM 관리, Cloud SQL 관리 역할은 잡지 못합니다. deployer에게 조직 정책을 읽는 권한을 넓히지 않으려고 검사 밖에 두고, 사람(조직 정책을 읽을 수 있는 소유자)이 prod 준비 때와 조직 구성을 바꿀 때 확인합니다.
 
@@ -257,21 +258,19 @@ gcloud projects get-ancestors-iam-policy <프로젝트> --format='table(id, type
 
 **deployer는 `server-ops` 계정을 쓸 수 있습니다.** bootstrap이 deployer에 프로젝트 단위 `roles/iam.serviceAccountUser`(모든 서비스와 Job을 각자의 계정으로 배포하는 actAs)를 주므로, 배포 브랜치(staging은 `staging`, prod는 `main`)의 코드가 `server-ops` 계정으로 실행될 수 있습니다. deployer는 그 밖에도 `run.admin`, `cloudsql.admin`, `secretmanager.admin`, `iam.serviceAccountAdmin`, `resourcemanager.projectIamAdmin`을 가져 배포 코드가 운영 경로를 바꿀 수 있습니다(배포 검사는 이 중 `cloudsql.admin`, `iam.serviceAccountAdmin`, `resourcemanager.projectIamAdmin`을 deployer에게만 허용합니다). 이것을 막는 것은 브랜치 보호, PR 리뷰, prod 배포 승인(environment `prod`)입니다. deployer의 `serviceAccountUser`를 서비스 계정 단위 부여로 좁히는 bootstrap 변경은 #1321에 제안으로 남깁니다.
 
-**예상 밖 로그인 사용자가 생기면 배포와 운영 API 기동이 멈춥니다.** migrate가 배포마다, `server-ops`가 인스턴스를 띄울 때마다 두 가지를 확인합니다(S170 개정 ③, ⑨). 사람 DB 계정을 모두 막는 것은 아닙니다(아래 기본 `postgres` 경로).
+**예상 밖 로그인 사용자가 생기면 배포와 운영 API 기동이 멈춥니다.** migrate가 배포마다, `server-ops`가 인스턴스를 띄울 때마다 두 가지를 확인합니다(S170 개정 ③, ⑨). 환경마다 기본 `postgres` 사용자는 지웠고(S172), 다시 생기면 이 검사가 잡습니다.
 
 * 역할 분리: `myungli_ops` 구성원이 `DB_OPS_USER` 하나인지, 런타임이 `myungli_ops`에, `server-ops`가 `myungli_app`에 속하지 않는지
-* 로그인 가능한 role 전체: migrator, `DB_RUNTIME_USER`, `DB_OPS_USER`, Cloud SQL 기본 `postgres`, Cloud SQL 시스템 role(이름이 정확히 같은 것만) 밖의 로그인 role이 없는지
+* 로그인 가능한 role 전체: migrator, `DB_RUNTIME_USER`, `DB_OPS_USER`, Cloud SQL 시스템 role(이름이 정확히 같은 것만) 밖의 로그인 role이 없는지
 
 `gcloud sql users create`로 만든 사용자(`cloudsqlsuperuser`에 속해 `myungli_ops` 없이 표를 읽음)는 `myungli_ops`에 넣지 않아도 다음 migrate가 실패하고, 이미 떠 있는 `server-ops` 인스턴스는 그대로지만 새 인스턴스는 뜨지 않습니다. 오류에는 이름 없이 분류된 개수만 나옵니다(`예상 밖의 로그인 가능한 DB role이 있습니다: N개(cloudsql로 시작하는 이름 A개, 그 밖 B개)`).
 
 진단 절차:
 
 1. **cloudsql로 시작하는 이름(A)이 있으면** 문서에 없는 Cloud SQL 시스템 role일 수 있습니다. Cloud SQL 공식 문서 "About PostgreSQL users and roles"(https://docs.cloud.google.com/sql/docs/postgres/users)의 System roles, System users 목록을 다시 확인하고, 거기에 있으면 `server/internal/platform/postgres/opsrole.go`의 `cloudSQLSystemRoles`에 출처(문서와 확인 날짜)와 함께 이름을 더하는 PR을 만들어 배포합니다. 문서에 없으면 접두만 같은 사용자 계정으로 보고 2번으로 갑니다. 접두로 통째로 허용하지 않습니다.
-2. **그 밖(B)이면** 사람 계정으로 봅니다. `gcloud sql users list --instance <인스턴스> --project <프로젝트>`로 찾습니다(시스템 role은 이 목록에 없습니다). 만든 사람과 경위를 확인한 뒤 `gcloud sql users delete`로 지우고 다시 배포합니다.
+2. **그 밖(B)이면** 사람 계정으로 봅니다. 먼저 `gcloud sql users list --instance=myungli-pg --project <프로젝트>`로 `postgres`가 다시 생겼는지 확인합니다(시스템 role은 이 목록에 없습니다). 만든 사람과 경위를 확인한 뒤 `gcloud sql users delete`로 지우고 다시 배포합니다.
 
-다만 검사는 배포와 기동 시점에만 하므로 그 사이에 만든 사용자의 접근은 막지 못합니다. 사용자 생성(`cloudsql.users.create`)은 관리 활동이 아니라 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) 감사 로그라 지금 설정(위 표, 켜지 않음)에서는 남지 않습니다(Cloud SQL 문서 "Cloud SQL audit logging"). 인스턴스에 승인된 네트워크가 없어(`sql.tf`) 그 사용자는 Cloud SQL connector나 Auth Proxy로 붙어야 하고, 그 연결(`cloudsql.instances.connect`)과 승인된 네트워크 추가(`cloudsql.instances.update`)는 관리 활동이라 항상 남습니다. 서비스 계정 밖 주체의 연결 기록을 봅니다.
-
-**기본 `postgres` 비밀번호를 정해 접속하는 경로는 검사 밖입니다.** `roles/cloudsql.admin`을 가진 주체(owner, deployer)가 `gcloud sql users set-password postgres`로 기본 사용자의 비밀번호를 정하면 Auth Proxy로 붙어 `cloudsqlsuperuser` 권한으로 표를 읽을 수 있습니다. `postgres`는 Cloud SQL이 두는 기본 사용자라 로그인 role 검사가 이름으로 허용하므로 이 경로를 잡지 못하고, 비밀번호 변경(`cloudsql.users.update`)도 데이터 접근 로그(기본 꺼짐)라 남지 않습니다. connector 연결(`cloudsql.instances.connect`) 관리 활동 로그로만 봅니다. 서비스 계정 밖 주체의 연결이 있으면 누가 왜 붙었는지 확인합니다.
+다만 검사는 배포와 기동 시점에만 하므로 그 사이에 만든 사용자의 접근은 막지 못합니다. 사용자 만들기와 변경(`cloudsql.users.create`, `cloudsql.users.update`)은 관리 활동이 아니라 데이터 접근(`cloudsql.googleapis.com` `DATA_WRITE`) 감사 로그이며, bootstrap `audit.tf`가 켜 두어(위 표, S172) 남습니다. 인스턴스에 승인된 네트워크가 없고 직접 접속은 거부되므로(`sql.tf`, connector enforcement) 그 사용자는 Cloud SQL connector나 Auth Proxy로 붙어야 하고, 그 연결(`cloudsql.instances.connect`)과 승인된 네트워크 추가(`cloudsql.instances.update`)는 관리 활동이라 항상 남습니다. 서비스 계정 밖 주체의 연결 기록과 사용자 변경 기록을 함께 봅니다.
 
 **로컬 자격 파일은 평문입니다.** `ops-oauth.json`에는 refresh token과 데스크톱 클라이언트 secret이 평문으로 있습니다. CLI는 파일 권한 600, 소유자, 폴더 권한을 검사하지만 암호화하지 않으므로(macOS Keychain은 쓰지 않음, 지휘 2차 감사 L4) 운영자 컴퓨터의 디스크 암호화(macOS FileVault)를 전제로 합니다. 노트북을 잃어버리면 `gcloud`가 아니라 아래로 토큰을 무효로 합니다.
 

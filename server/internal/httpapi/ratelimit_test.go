@@ -205,6 +205,20 @@ func TestRateLimit_IPv6SharesKeyWithinSlash64(t *testing.T) {
 	assert.NotEqual(t, limiter.keys[0], limiter.keys[2], "다른 /64는 다른 키")
 }
 
+// Hosting을 거친 요청은 XFF 끝이 Hosting 대역이라 오른쪽 두 번째 값이 클라이언트이고, IPv6면 /64로 묶입니다.
+func TestRateLimit_HostingForwardedIPv6SharesLimitWithinSlash64(t *testing.T) {
+	limiter := &fakeLimiter{}
+	handler, _ := newRateLimitHandler(t, limiter, &fakeAppCheck{})
+
+	for i := 1; i <= 30; i++ {
+		rec := serve(handler, rateLimitedRequest(t, "2001:db8:1:2::1, 66.249.66.1"))
+		require.Equal(t, http.StatusNotImplemented, rec.Code, "%d번째 요청은 한도를 지나 핸들러까지 갑니다", i)
+	}
+	rec := serve(handler, rateLimitedRequest(t, "2001:db8:1:2::9, 66.249.66.1"))
+
+	require.Equal(t, http.StatusTooManyRequests, rec.Code, "같은 /64의 다른 주소가 한도를 함께 씁니다, body = %s", rec.Body.String())
+}
+
 func TestRateLimit_DistinctIPv4MappedAddressesUseDistinctKeys(t *testing.T) {
 	limiter := &fakeLimiter{}
 	handler, _ := newRateLimitHandler(t, limiter, &fakeAppCheck{})

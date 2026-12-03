@@ -4,7 +4,8 @@
 # * secretmanager DATA_READ: Secret 값 읽기(누가, 언제)
 # * iam DATA_READ: 서비스 계정 토큰 발급(impersonation, WIF 배포)
 # * cloudsql DATA_WRITE: DB 사용자 만들기, 고치기, 지우기와 IAM DB 로그인
-# * iap DATA_READ: 운영 API 접근
+# * iap DATA_READ: 운영 API 접근(load에는 IAP가 없어 그 환경에서는 의미가 없습니다)
+# * sts ADMIN_READ: Workload Identity Federation 토큰 교환(배포 신원이 언제 어디서 교환됐는지)
 #
 # cloudsql DATA_READ(쿼리 데이터 접근)는 켜지 않습니다. 양이 크고 운영 접근은 ops_audit이 남깁니다.
 locals {
@@ -13,6 +14,7 @@ locals {
     "iam.googleapis.com"           = "DATA_READ"
     "cloudsql.googleapis.com"      = "DATA_WRITE"
     "iap.googleapis.com"           = "DATA_READ"
+    "sts.googleapis.com"           = "ADMIN_READ"
   }
 }
 

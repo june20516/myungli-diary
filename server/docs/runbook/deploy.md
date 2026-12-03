@@ -60,6 +60,10 @@ openssl rand -base64 48 | gcloud secrets versions add RATE_LIMIT_HASH_KEY --data
 * `postgres` 삭제가 그 사용자 소유 객체 때문에 거부되면 아무것도 바뀌지 않습니다. staging에서 먼저 하고 결과를 spec과 이 문서에 적습니다.
 * **비상 DB 접속:** 사람 DB 계정은 두지 않습니다(S170). 꼭 필요하면 `cloudsql.admin`을 가진 주체로 임시 사용자를 만들고, 쓰고 나서 바로 지웁니다. 남아 있는 사용자는 다음 migrate와 `ops-serve` 기동 검사에서 잡히고, 사용자 변경은 bootstrap `audit.tf`의 Cloud SQL `DATA_WRITE` 로그로 추적합니다.
 
+## govulncheck 실패
+
+govulncheck가 새 표준 라이브러리 취약점으로 실패하면 `go.mod`의 `toolchain`과 `Dockerfile`의 golang digest를 함께 올리는 것이 대응입니다. CI가 둘의 Go 버전 일치를 검사합니다.
+
 ## 비밀 교체 주기
 
 | 비밀 | 주기 | 그 밖에 바꾸는 때 |

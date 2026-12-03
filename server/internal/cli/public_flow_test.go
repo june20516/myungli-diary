@@ -156,6 +156,17 @@ func TestPublicFlow_RefreshTokenHasNoLimit(t *testing.T) {
 	}
 }
 
+// 제공자 콜백(RevenueCat webhook)은 보내는 쪽이 제공자 서버라 IP 한도를 걸지 않습니다(S172 미조치 ⓑ).
+// 본문과 인증이 틀려 다른 오류가 나도 429만 아니면 됩니다.
+func TestPublicFlow_ProviderCallbackHasNoLimit(t *testing.T) {
+	env, _ := newPublicFlowEnv(t)
+
+	for i := range loginRateLimit + 1 {
+		status := env.postPublic("/webhooks/revenuecat", `{}`, "").status
+		require.NotEqual(t, http.StatusTooManyRequests, status, "%d번째 요청", i+1)
+	}
+}
+
 // 도시 검색과 앱 설정은 인증도 App Check도 필요 없습니다.
 func TestPublicFlow_ReferenceOperationsNeedNoAuth(t *testing.T) {
 	env, _ := newPublicFlowEnv(t)
