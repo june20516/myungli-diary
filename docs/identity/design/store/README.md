@@ -69,6 +69,16 @@ App Store와 Google Play 등록정보의 스크린샷과 Play 그래픽 이미�
 * 가로 조합 [`logo/lockup.png`](../logo/lockup.png)를 폭 472(높이는 비율대로 약 130)로 가로 세로 가운데에 둡니다.
 * 글은 넣지 않고 세 언어에 같은 한 장을 씁니다. 워드마크는 한글이고, 언어별 앱 이름은 스토어가 글로 보여 줍니다.
 
+## App Store 헤더와 검색 결과 그림
+App Store Connect 제품 페이지의 크리에이티브 자산(헤더, 검색 결과)에 같이 쓰는 공용 그림 한 장입니다(#1495). 파일은 [`appstore-header/<언어>.png`](appstore-header/)이고 도구 `tools/appstore_header.py`가 만듭니다.
+
+* Apple 규격(Creative assets specifications, Universal asset): 5244×2950 PNG, 투명 없음. 핵심 그림은 안전 영역 1402×962(x 1921, y 660) 안에 둡니다. 헤더는 21:9(가운데 5244×2247), 검색 결과는 3:2(가운데 4425×2950)로 잘려서 두 자리에 다 보이는 곳은 가운데 4425×2247입니다.
+* 바탕은 스크린샷 틀과 같은 `gradient.today` 라이트 160°입니다.
+* 가로 조합 [`logo/lockup.png`](../logo/lockup.png)를 폭 1240으로 안전 영역 가운데에 둡니다.
+* 좌우에 스크린샷의 오늘(왼쪽, 5° 기울임)과 달력(오른쪽, −5°) 화면 판을 폭 1000, 위 900에 두고 그림 아래 끝 밖까지 잇습니다. 가운데는 x 1160과 4084로 검색 결과 자르기 안입니다. 그림자는 아래 48, 흐림 110, `rgba(40, 50, 40, 0.14)`입니다.
+* 글은 따로 넣지 않습니다. 화면 판 안 글이 언어마다 달라 ko, en, ja 세 장을 만듭니다. App Store Connect에서 언어마다 올릴 수 없으면 ko를 씁니다.
+* 다시 만들기: 저장소 루트에서 `uv run --with pillow==11.0.0 python docs/identity/design/tools/appstore_header.py <스토어 이미지 폴더>`. 스크린샷을 다시 찍으면 같이 다시 만듭니다.
+
 ## 검사
 저장소 루트에서:
 
