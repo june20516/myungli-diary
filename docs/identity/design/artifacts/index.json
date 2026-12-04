@@ -1365,5 +1365,18 @@
     ],
     "status": "draft",
     "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(답이 주) #result-luck(운이 주) #result-match(일치) #result-skip(생년월일 없음, 운 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). sheet.html은 여섯 상태와 공유 그림 비교, share.html은 공유 그림 틀(#save 1080x1920, #og 1200x630, 주 결과만), index.html은 결과 그림 49장 검수 도구(artifact db review3). 결과 그림 49장 3:4 확정(사용자 2026-12-03). 문장은 자리 채움(writing #1470)."
+  },
+  {
+    "id": "design-appstore-header",
+    "title": "App Store 헤더와 검색 결과 그림 비교(#1495)",
+    "kind": "concept",
+    "file": "2026-12-04-appstore-header/index.html",
+    "source": "2026-12-04-appstore-header/index.html",
+    "date": "2026-12-04",
+    "milestone": "V1",
+    "screens": [],
+    "decisions": [],
+    "status": "final",
+    "note": "Stitch 세 안(책상 일기장, 종이 공예 풍경, 클레이 소품)을 헤더 21:9, 검색 결과 3:2 자르기와 함께 비교. 사용자 2026-12-04 종이 공예 풍경 선택(앞서 스크린샷안과 직접 그린 달력, 오행, 도장안은 탈락). 확정본은 store/appstore-header/. 게시 https://claude.ai/artifact/HY2NusxyAwRzpUCQ4hQqfA"
   }
 ]

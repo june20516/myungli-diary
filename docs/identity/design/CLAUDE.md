@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **App Store 헤더와 검색 결과 그림 #1495** (브랜치 `design/appstore-header-1495`, PR 병합 대기): `store/appstore-header/<언어>.png`, 도구 `tools/appstore_header.py`.
+* **App Store 헤더와 검색 결과 그림 #1495** (브랜치 `design/appstore-header-1495`, PR 병합 대기): `store/appstore-header/appstore-header.png`(Stitch 종이 공예 풍경 + 로고, 세 언어 공통), 도구 `tools/appstore_header.py`.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).

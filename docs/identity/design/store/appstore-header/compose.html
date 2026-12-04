@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>App Store 헤더와 검색 결과 공용 그림</title>
+<!--
+  2622×1475 CSS 픽셀을 배율 2로 찍으면 Apple 공용 그림 5244×2950이 됩니다(tools/appstore_header.py).
+  안전 영역(5244 기준 x 1921, y 660, 1402×962)은 CSS로 x 960.5~1661.5, y 330~811입니다.
+-->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:2622px;height:1475px;overflow:hidden}
+body{position:relative;background:#eef4ef url(source.jpg) center/cover no-repeat}
+.lockup{position:absolute;left:1311px;top:520px;transform:translate(-50%,-50%);display:flex;align-items:center;gap:34px}
+.icon{width:168px;height:168px;border-radius:38px;box-shadow:0 18px 40px rgba(40,50,40,.16)}
+.word{height:112px}
+</style>
+</head>
+<body>
+<div class="lockup"><img class="icon" src="../../logo/icon-large.png" alt=""><img class="word" src="../../logo/wordmark.svg" alt="명리일기"></div>
+</body>
+</html>
