@@ -34,7 +34,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **신년 목표 확정 원고 반영 #1509, #1499와 참여 숫자 자리 #1505** (브랜치 `design/new-year-copy-1509`, V143, V144): 시안과 README 글 자리는 끝남(실측 도구 `tools/self_test_fit.py`). 결과 그림 49장을 새 이름으로 다시 그리는 중(Stitch 원본 `scratchpad`, 지시문 49개는 PR 본문). 그림이 다 모이면 `flat_background.py`, 720×960 webp, `results.json` 화면 id, README "결과 그림"을 갱신합니다.
+* **신년 목표 확정 원고 반영 #1509, #1499와 참여 숫자 자리 #1505** (브랜치 `design/new-year-copy-1509`, V143, V144): 시안과 README 글 자리는 끝남(실측 도구 `tools/self_test_fit.py`). 결과 그림 49장을 새 이름으로 다시 그리는 중(지시문은 Stitch 화면에 남고 화면 id는 `results.json`에 적음). 그림이 다 모이면 `flat_background.py`, 720×960 webp, `results.json` 화면 id, README "결과 그림"을 갱신합니다.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
