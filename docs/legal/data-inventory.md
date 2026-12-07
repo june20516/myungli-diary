@@ -31,6 +31,8 @@
 | 요청 중복 방지 기록 | 같은 요청을 다시 보냈을 때 돌려줄 응답 사본(일기 작성, 일정 작성, 계정 합치기, 기기 등록, 문의 접수. 일기 본문과 프로필이 담길 수 있음) | 24시간 뒤 지움. 계정 삭제 때 지움(D137 ②) | server 멱등 키 |
 | 접속 기록·로그 | server 요청 로그 | 3개월(Cloud Logging 보관 90일, D137 ①, server S164). 통신비밀보호법 시행령 제41조 ②(인터넷 로그기록자료 3개월 이상)는 전기통신사업자(전기통신사업법 제2조 제8호, 소규모 부가통신사업자는 신고한 것으로 봄, 제22조 ⑤)의 수사 협조용 보관 하한입니다. 이 앱이 해당하는지 공식 해석은 확인 못 했으나 3개월 보관은 이미 S113으로 하므로 처리방침에는 이 조항을 근거로 적습니다 | D88 ③, server S113 |
 | 운영 명령 감사 기록 | 표 `ops_audit`: 실행 시각, 실행자(운영자 DB 사용자, Google 계정 메일), 경로, 행위, 대상 계정 id, 열람 목적, 사유, 대상(항목 id와 개수), 변경 전후 값. 일기 본문, 호칭, 출생 정보는 남기지 않음. 운영자가 준 권한 행(출처 `operator`)도 같은 기준 | 2년(개인정보 처리 시스템 접속 기록 기준), `job retention`이 지움. 계정 삭제 때 지우지 않음(계정 id만 있음). 권한 행은 끝난 지 2년 뒤 지움 | D145, server S170, #1376 |
+| 셀프 테스트 참여 집계 | 테스트 id, 결과 id별 참여 수만(개인정보 없음). 브라우저가 보내는 값은 테스트 id와 결과 id뿐이고 생년월일, 사주 값, 답은 보내지 않음. 요청마다 행을 남기지 않고 IP, 시각, 기기 정보를 저장하지 않음 | 개인정보가 아니어서 기간을 따로 정하지 않음(server #1502) | D148, #1502 |
+| 웹 사이트 방문자 | 집계 요청의 server 요청 로그(위 "접속 기록·로그" 행과 같음), 요청 한도용 IP HMAC 값(위 "비로그인 요청 IP" 행과 같음). 브라우저 탭 sessionStorage의 결과 id, 답, 센 표시는 방문자 기기에만 있고 회사가 받지 않음. 쿠키 없음. 사이트 전송 중 Firebase Hosting이 IP를 처리(아래 위탁 표) | 각 행의 기간 | D148, #1506 |
 | 백업 | DB 백업 사본 | 지운 데이터가 백업 보관 기간 7일 동안 남음 | D88 ③, server S113 |
 | 문의 | 답장 받을 메일 주소, 문의 내용, app이 붙인 계정 id, 앱 버전, 기기 정보(OS, 기종) | server는 내용과 주소를 저장하지 않고 메일 발송 서비스(Resend)를 거쳐 문의 메일함(`support@myungli-diary.app`)에 남음. server에 남는 기록은 요청 한도 횟수(`createInquiry:<계정 id>`, 창이 끝난 뒤 하루 안에 지움, 계정 삭제 때 함께 지움, #1482)와 중복 방지 기록(요청 해시, 24시간)뿐. Resend는 메일 본문, 메타데이터, 로그를 30일 보관(모든 요금제). Cloudflare Email Routing은 전달만 하고 메일을 저장하지 않음. 문의 메일함에는 처리 완료 뒤 3년 두고 지움(전자상거래법 시행령 제6조 ① 4호 소비자 불만, 분쟁처리 기록 3년, D126 ③)(처리방침 작성 때, 국외 이전 여부 포함) | D89 ③, D102, server S134, #754 |
 
@@ -44,6 +46,7 @@
 | Firebase Crashlytics | Google(무료 서비스 계약 법인 확인 못 함) | 국가 특정 없음(전 세계) | 계정 id(사용자 식별자), Crashlytics 설치 UUID, Firebase 설치 ID, stack trace, 기기 모델, OS 버전, 루팅 여부 | 90일 뒤 삭제 시작 | firebase.google.com/support/privacy, /terms/data-processing-terms §10.1 |
 | Firebase Cloud Messaging | 위와 같음 | 위와 같음 | Firebase 설치 ID | 삭제 요청까지, 그 뒤 180일 안에 백업까지 삭제 | 위와 같음 |
 | Firebase App Check | 위와 같음 | 위와 같음 | 기기 증명 자료, App Check token | 증명 자료 보관 안 함, token 최대 7일(replay 방지 최대 30일) | 위와 같음 |
+| Firebase Hosting(랜딩, 셀프 테스트 사이트 전송) | 위와 같음 | 국가 특정 없음(전 세계 Google 시설, Global services) | 방문자 IP 주소 | "a few months"(정확한 일수 공개 안 함). 운영자 로그 내보내기는 켜지 않음 | firebase.google.com/support/privacy(Firebase Hosting 행, 2026-12-08 확인), /docs/hosting/web-request-logs-and-metrics |
 | Google AdMob, UMP | Google(계약 당사자 Google Entity) | 국가 특정 없음 | IP 주소, 광고 ID, app set ID, 광고 상호작용, 진단 정보 | 정해진 기간 뒤 삭제 또는 익명화(기간 미공개) | developers.google.com/admob/android/privacy/play-data-disclosure, policies.google.com/privacy |
 | RevenueCat | RevenueCat, Inc. | 미국(AWS) | 계정 id(app user id), 구매 영수증, 구매 token, 기기 종류, OS, 마지막 접속 시각 | 계약 종료까지, 종료 뒤 30일 안 반환 요청 후 삭제 | revenuecat.com/privacy, /dpa |
 | Resend | Plus Five Five, Inc. | 미국 | 문의 답장 주소, 문의 본문 | 30일 | resend.com/legal/privacy-policy, /docs/knowledge-base/account-quotas-and-limits |
