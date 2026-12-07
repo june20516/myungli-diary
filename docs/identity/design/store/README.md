@@ -69,6 +69,17 @@ App Store와 Google Play 등록정보의 스크린샷과 Play 그래픽 이미�
 * 가로 조합 [`logo/lockup.png`](../logo/lockup.png)를 폭 472(높이는 비율대로 약 130)로 가로 세로 가운데에 둡니다.
 * 글은 넣지 않고 세 언어에 같은 한 장을 씁니다. 워드마크는 한글이고, 언어별 앱 이름은 스토어가 글로 보여 줍니다.
 
+## App Store 헤더와 검색 결과 그림
+App Store Connect 제품 페이지의 크리에이티브 자산(헤더, 검색 결과)에 같이 쓰는 공용 그림 한 장입니다(#1495). 파일은 [`appstore-header/appstore-header.png`](appstore-header/appstore-header.png)이고, App Store Connect에서 "검색 결과에 헤더 자산 사용"으로 두 자리에 씁니다.
+
+* Apple 규격(Creative assets specifications, Universal asset): 5244×2950 PNG, 투명 없음. 핵심 그림은 안전 영역 1402×962(x 1921, y 660) 안에 둡니다. 헤더는 21:9(가운데 5244×2247), 검색 결과는 3:2(가운데 4425×2950)로 잘립니다.
+* 바탕은 Stitch 일러스트 [`appstore-header/source.jpg`](appstore-header/source.jpg)(1376×768, 종이 공예 풍경)입니다. 소나무, 해, 언덕, 달과 돌, 강으로 오행을 은근히 담고, 하늘 가운데를 비워 둡니다. Stitch 프로젝트 `1368691405990091979`, 화면 `708c99d9156c4fe4b7b7eb3ba07308c4`.
+* 그 위에 앱 아이콘(168, 모서리 38, 그림자)과 워드마크(높이 112)를 사이 34로 가로로 놓고, 안전 영역 안 하늘 가운데(CSS 1311, 520, 배율 2)에 둡니다. 조합은 [`appstore-header/compose.html`](appstore-header/compose.html)입니다.
+* 그림에 글이 없어 ko, en, ja에 같은 한 장을 씁니다.
+* 원본이 1376 폭이라 5244로 키우면 약 3.8배입니다. iPhone 헤더는 폭 1290 안팎으로 보여 원본 해상도로 충분합니다.
+* 다시 만들기: 저장소 루트에서 `uv run --with playwright --with pillow==11.0.0 python docs/identity/design/tools/appstore_header.py`. 크기, 투명, 로고의 안전 영역을 검사하고, `--check`는 렌더 없이 PNG만 봅니다.
+* 시안 비교(스크린샷안, 책상 일기장, 클레이 소품 탈락)는 `artifacts/2026-12-04-appstore-header/`에 있습니다.
+
 ## 검사
 저장소 루트에서:
 

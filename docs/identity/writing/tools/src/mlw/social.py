@@ -2,7 +2,8 @@
 
 원고는 `social/<테스트>.<lang>.yaml`(결과, 문항, 사주 문구, 화면 문구)이고, 슬롯 체계 밖에 둡니다.
 테스트마다 모양이 달라 슬롯으로 나누지 않고, 공통으로 지킬 것만 검사합니다. 사용자에게 보이는 글의
-금지 문자(D93), 결과 id와 친구 짝 대상, 성향 줄 수(2~3), 친구와 나 칸의 쌍(`pairs`, #1430)입니다. `mlw gen-docs`가 web이 읽을
+금지 문자(D93), 결과 id와 친구 짝 대상, 성향 줄 수(2~3), 친구와 나 칸의 쌍(`pairs`, #1430)입니다.
+신년 목표(#1470)처럼 결과가 대상 × 실천 스타일이면(`targets`, `ways`) 49 조합, 메이트(`mates`), 같이 하기(`weave`) 순서쌍도 봅니다. `mlw gen-docs`가 web이 읽을
 `generated/social/<테스트>/<lang>.json`을 만듭니다. 문항 선택지의 `map`은 검토용 표시라 빼고,
 판정 원본은 신년 취미 메모입니다.
 """
@@ -23,13 +24,20 @@ RULE_BAD_NAME = "social.bad_name"
 RULE_UNKNOWN_KEY = "social.unknown_key"
 RULE_PAIRS = "social.pairs"
 RULE_PAIR_LINE = "social.pair_line"
+RULE_MATE = "social.mate"
+RULE_GRID = "social.grid"
+RULE_WEAVE = "social.weave"
 
 SOCIAL_OUT_DIR = "social"
 FORBIDDEN = re.compile("[—–·]")
 WHY_RANGE = range(2, 4)
 REVIEW_ONLY_KEYS = frozenset({"map"})
 # 항목마다 쓸 수 있는 키. flow mapping(`{text: 가, 나}`)의 쉼표가 값을 끊으면 모르는 키가 생겨 여기서 잡힙니다.
-RESULT_KEYS = frozenset({"id", "category", "name", "scene", "why", "step", "friends"})
+# 신년 목표는 대상(target) × 실천 스타일(way) 결과에 첫걸음(first)과 메이트(mates)를 씁니다.
+RESULT_KEYS = frozenset({"id", "category", "name", "scene", "why", "step", "friends", "target", "way", "first", "mates"})
+TARGET_KEYS = frozenset({"id", "name"})
+WAY_KEYS = frozenset({"id", "name", "style"})
+WEAVE_KEYS = frozenset({"main", "side", "line"})
 FRIEND_KEYS = frozenset({"with", "line"})
 QUESTION_KEYS = frozenset({"text", "options"})
 OPTION_KEYS = frozenset({"text", "map"})
@@ -92,6 +100,9 @@ def _key_problems(data: object) -> Iterator[str]:
             levels.append((f"questions[{index}].options[{option_index}]", option, OPTION_KEYS))
     for index, pair in enumerate(_items(data, "pairs")):
         levels.append((f"pairs[{index}]", pair, PAIR_KEYS))
+    for key, allowed in (("targets", TARGET_KEYS), ("ways", WAY_KEYS), ("weave", WEAVE_KEYS)):
+        for index, item in enumerate(_items(data, key)):
+            levels.append((f"{key}[{index}]", item, allowed))
     for where, item, allowed in levels:
         if not isinstance(item, Mapping):
             continue
@@ -127,7 +138,56 @@ def social_findings(path: Path, data: object) -> list[Finding]:
                 findings.append(
                     error(RULE_FRIEND, f"results[{index}].friends[{friend_index}]: 짝 `{other}`은 다른 결과의 id여야 합니다")
                 )
+        mates = item.get("mates")
+        for mate_index, mate in enumerate(mates if isinstance(mates, list) else []):
+            if mate == item.get("id") or mate not in ids:
+                findings.append(
+                    error(RULE_MATE, f"results[{index}].mates[{mate_index}]: 메이트 `{mate}`은 다른 결과의 id여야 합니다")
+                )
     findings.extend(_pair_findings(data, [item for item in ids if isinstance(item, str)], error))
+    findings.extend(_grid_findings(data, results, error))
+    return findings
+
+
+def _ids_of(data: object, key: str) -> list[str]:
+    return [item["id"] for item in _items(data, key) if isinstance(item, Mapping) and isinstance(item.get("id"), str)]
+
+
+def _grid_findings(
+    data: object, results: list[Mapping[str, object]], error: Callable[[str, str], Finding]
+) -> list[Finding]:
+    """`targets`와 `ways`가 있으면 결과는 `<대상>-<스타일>` 조합이 한 번씩, `weave`는 서로 다른 대상 순서쌍이 한 번씩입니다."""
+    targets, ways = _ids_of(data, "targets"), _ids_of(data, "ways")
+    if not targets or not ways:
+        return []
+    findings: list[Finding] = []
+    seen: set[str] = set()
+    for index, item in enumerate(results):
+        target, way, result_id = item.get("target"), item.get("way"), item.get("id")
+        if target not in targets or way not in ways or result_id != f"{target}-{way}":
+            findings.append(error(RULE_GRID, f"results[{index}]: `{result_id}`는 `<대상>-<스타일>`이고 대상과 스타일이 목록에 있어야 합니다"))
+        elif result_id in seen:
+            findings.append(error(RULE_GRID, f"results[{index}]: `{result_id}`가 두 번 있습니다"))
+        else:
+            seen.add(result_id)
+    missing = [f"{t}-{w}" for t in targets for w in ways if f"{t}-{w}" not in seen]
+    if missing:
+        findings.append(error(RULE_GRID, f"빠진 결과 {len(missing)}개: {', '.join(missing[:5])}"))
+    if isinstance(data, Mapping) and "weave" in data:
+        woven: set[tuple[object, object]] = set()
+        for index, entry in enumerate(_items(data, "weave")):
+            if not isinstance(entry, Mapping):
+                continue
+            key = (entry.get("main"), entry.get("side"))
+            if key[0] not in targets or key[1] not in targets or key[0] == key[1]:
+                findings.append(error(RULE_WEAVE, f"weave[{index}]: `{key[0]}+{key[1]}`는 서로 다른 대상 둘이어야 합니다"))
+            elif key in woven:
+                findings.append(error(RULE_WEAVE, f"weave[{index}]: `{key[0]}+{key[1]}`가 두 번 있습니다"))
+            else:
+                woven.add(key)
+        gaps = [f"{a}+{b}" for a in targets for b in targets if a != b and (a, b) not in woven]
+        if gaps:
+            findings.append(error(RULE_WEAVE, f"빠진 같이 하기 {len(gaps)}개: {', '.join(gaps[:5])}"))
     return findings
 
 

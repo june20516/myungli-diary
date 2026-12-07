@@ -3,7 +3,7 @@ name = "myungli-engine"
 version = "0.2.0"
 description = "명리 엔진: 원국과 일진 판정을 계산하는 상태 없는 gRPC 엔진"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.15"
 dependencies = [
     "lunar-python==1.4.8",
     "grpcio==1.84.0",
