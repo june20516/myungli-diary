@@ -49,7 +49,7 @@ body{color:var(--ink);word-break:keep-all}
 #og{width:1200px;height:630px}
 #og .pol{left:64px;top:52px;width:340px;padding:14px 14px 40px;transform:rotate(-4deg)}
 #og .t1{width:140px;height:40px;left:150px;top:30px;transform:rotate(-8deg)}
-#og .note{left:470px;right:56px;top:108px;border-width:120px;border-image-width:120px;--nm:76px;--ln:31px;transform:rotate(1deg)}
+#og .note{left:470px;right:56px;top:108px;border-width:120px;border-image-width:120px;--nm:70px;--ln:31px;transform:rotate(1deg)}
 #og .note .in{margin:-44px -64px -6px -70px;min-height:200px}
 #og .ln{margin-top:16px}
 #og .star{width:76px;right:44px;top:82px;transform:rotate(12deg)}
@@ -60,38 +60,42 @@ body{color:var(--ink);word-break:keep-all}
 </head>
 <body>
 <div class="f" id="save">
-  <div class="hd">2027년 내 신년 목표</div>
+  <div class="hd"></div>
   <figure class="pol"><img class="art" alt=""></figure>
   <span class="tape ty t1"></span><span class="tape tm t2"></span>
   <div class="note"><div class="in"><div class="nm"></div><div class="ln"></div></div></div>
   <img class="prop star" src="props/star.webp" alt="">
   <img class="prop pencil" src="props/pencil.webp" alt="">
-  <div class="by"><img src="icon.webp" alt="">명리일기</div>
+  <div class="by"><img src="icon.webp" alt=""><span class="src"></span></div>
 </div>
 <div class="f" id="og">
   <figure class="pol"><img class="art" alt=""></figure><span class="tape tc t1"></span>
   <div class="note"><div class="in"><div class="nm"></div><div class="ln"></div></div></div>
   <img class="prop star" src="props/star.webp" alt="">
   <img class="prop pencil" src="props/pencil.webp" alt="">
-  <div class="hd">2027년 내 신년 목표</div>
+  <div class="hd"></div>
   <div class="by"><img src="icon.webp" alt="">명리일기</div>
 </div>
 <script>
-{
-  // 해시 형식: <틀> 또는 <틀>.<결과 id>. 이름과 한 줄은 자리 채움(writing #1470), 없는 결과는 결과 id를 보여 줌
-  const R = {
-    'body-routine': ['아침 6시 스트레칭 장인', '알람보다 먼저 일어나 매트를 펴는 사람'],
-    'money-routine': ['아침 동전 저금러', '아침 우유를 마시며 저금통에 동전 하나 넣는 사람'],
-    'travel-crew': ['주말마다 떠나는 여행 계모임', '단톡방 투표로 다음 여행지를 정하는 사람들'],
-  };
+(async () => {
+  // 해시 형식: <틀> 또는 <틀>.<결과 id>. 문장은 writing 확정 원고(copy.json): 머리 saveHeader, 이름 name, 한 줄 scene,
+  // 저장 그림 출처 imageSource(OG 출처는 앱 이름만). 실측 도구는 window.renderShare(틀, 결과 id)로 그린다
+  const C = await (await fetch('copy.json')).json();
+  const RES = Object.fromEntries(C.results.map(r => [r.id, r]));
   const UL = '<svg viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg>';
+  document.querySelectorAll('.hd').forEach(e => { e.textContent = C.ui.saveHeader; });
+  document.querySelector('#save .src').textContent = C.ui.imageSource;
+  window.renderShare = (frame, id) => {
+    const r = RES[id] || RES['body-routine'];
+    document.querySelectorAll('.f').forEach(f => f.classList.toggle('on', f.id === frame));
+    document.querySelectorAll('.art').forEach(i => { i.src = `results/${r.id}.webp`; });
+    document.querySelectorAll('.nm').forEach(e => { e.innerHTML = ''; e.append(r.name); e.insertAdjacentHTML('beforeend', UL); });
+    document.querySelectorAll('.ln').forEach(e => { e.textContent = r.scene; });
+  };
   const [frame, id = 'body-routine'] = (location.hash.slice(1) || 'save').split('.');
-  const [name, line] = R[id] || [id, ''];
-  document.querySelectorAll('.f').forEach(f => f.classList.toggle('on', f.id === frame));
-  document.querySelectorAll('.art').forEach(i => { i.src = `results/${id}.webp`; });
-  document.querySelectorAll('.nm').forEach(e => { e.innerHTML = ''; e.append(name); e.insertAdjacentHTML('beforeend', UL); });
-  document.querySelectorAll('.ln').forEach(e => { e.textContent = line; });
-}
+  window.renderShare(frame, id);
+  document.documentElement.dataset.ready = '1';
+})();
 </script>
 </body>
 </html>

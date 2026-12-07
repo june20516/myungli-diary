@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>새해 결심 테스트 B1 쪽지</title>
+<title>신년 목표 테스트 B1 쪽지</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
 <style>
 /* B1 쪽지: 크림 종이 위 실물 포스트잇, 마스킹 테이프, 문구 소품. 손으로 붙이고 떼는 움직임.
-   소품은 Stitch로 그린 실물 스캔 느낌 이미지(props/), 마커 낙서는 SVG 선(그려지는 움직임). 문장은 자리 채움 */
+   소품은 Stitch로 그린 실물 스캔 느낌 이미지(props/), 마커 낙서는 SVG 선(그려지는 움직임).
+   문장은 writing 확정 원고(R54, copy.json = writing/generated/social/new-year-resolution/ko.json)를 그대로 읽음 */
 :root{
   --ink:#2b2523; --sub:#6b5f5a; --red:#ff5c5c; --red-deep:#e5484d;
   --butter:#fff3b8; --peach:#ffe2d9; --mint:#dcf5e3; --lav:#ece6fa;
@@ -79,7 +80,6 @@ img{display:block;max-width:100%}
 .start .lede{margin:0;text-align:center;font-size:17px;color:var(--sub)}
 .start .meta{justify-self:center;padding:9px 34px 7px;font:700 21px/1.2 var(--hand);--r:-2deg;border-style:solid;border-width:0;border-color:transparent;
   border-image:url(props/tape-yellow.webp) 0 64 fill / 0 30px stretch;filter:drop-shadow(0 1px 1px rgb(60 40 20/.12))}
-.start .cap{margin:-8px 0 0;text-align:center;font-size:13.5px;color:var(--sub)}
 .hint-u{left:calc(50% - 80px);width:160px;bottom:40px;height:14px}
 
 /* 문항 */
@@ -112,7 +112,6 @@ img{display:block;max-width:100%}
 .opt .heart{width:26px;right:-8px;top:-10px;--r:14deg}
 .opts.chosen .opt:not(.sel){opacity:.45}
 .opt.sel{transform:rotate(var(--r)) translateY(-3px) scale(1.01);box-shadow:0 2px 2px rgb(60 40 20/.14),0 12px 20px -6px rgb(60 40 20/.26)}
-.qfoot{margin:16px 0 0;text-align:center;font-size:13px;color:var(--sub)}
 
 /* 기다림 */
 .wait{min-height:calc(100dvh - 58px);display:grid;place-content:center;gap:18px;text-align:center}
@@ -132,8 +131,9 @@ img{display:block;max-width:100%}
   box-shadow:0 2px 3px rgb(60 40 20/.12),0 14px 24px -8px rgb(60 40 20/.22)}
 .photo img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 50%}
 .photo .t1{top:-12px;left:-22px;--r:-38deg}.photo .t2{top:-10px;right:-24px;--r:34deg}
-.name{margin:-34px 8px 0 26px;padding:40px 30px 58px 22px;--r:1.6deg;z-index:2}
-.name h1{position:relative;display:inline-block;margin:6px 0 6px;font:700 34px/1.12 var(--hand);text-wrap:balance}
+.name{margin:-34px 8px 0 26px;padding:40px 22px 58px 22px;--r:1.6deg;z-index:2}
+/* 결과 이름은 폭 따라 30~34px: 360폭에서도 가장 긴 이름이 두 줄(self_test_fit.py) */
+.name h1{position:relative;display:inline-block;margin:6px 0 6px;font:700 clamp(30px,8.7vw,34px)/1.12 var(--hand);text-wrap:balance}
 .name h1 .mark{left:-4px;width:calc(100% + 10px);bottom:-6px;height:12px}
 .name p{margin:0;font-size:16px}
 .name .star{width:44px;right:16px;top:14px;--r:12deg}
@@ -148,7 +148,7 @@ img{display:block;max-width:100%}
 .strip{margin:28px 0 0;padding:18px 20px;background:#fffef9;--r:-.8deg;font:700 22px/1.3 var(--hand);
   box-shadow:0 1px 2px rgb(60 40 20/.12),0 8px 16px -6px rgb(60 40 20/.18)}
 .strip .t1{top:-12px;left:-18px;--r:-12deg}.strip .t2{bottom:-10px;right:-16px;--r:-10deg}
-.first{margin:30px 26px 0 10px;padding:40px 32px 46px 20px;--r:1.4deg}
+.first{margin:30px 26px 0 10px;padding:40px 32px 58px 20px;--r:1.4deg}
 .first .lb{display:block;font:700 18px/1 var(--hand);color:var(--red-deep);margin-bottom:6px}
 .first p{margin:0;font:700 23px/1.3 var(--hand)}
 .first .clip{width:70px;top:-16px;left:24px;--r:-84deg}
@@ -156,7 +156,7 @@ img{display:block;max-width:100%}
 .acts{display:grid;gap:12px;margin:36px 0 0}
 /* 목표 쪽지: 내 답은 기본, 올해 운만 금색 도장, 일치는 큰 도장과 반짝이 */
 .goal{position:relative;align-content:start!important}
-.goal b{margin-top:0;font-size:48px}
+.goal b{margin-top:2px;font-size:44px;justify-self:start}
 .goal .lb{font-size:13.5px;line-height:1.3;padding-right:18px}
 .goal.lucky .lb{padding-right:46px}
 .goal.lucky{filter:drop-shadow(0 2px 3px rgb(60 40 20/.08)) drop-shadow(0 0 10px rgb(240 190 70/.35))}
@@ -164,7 +164,7 @@ img{display:block;max-width:100%}
   font:700 16px/1.02 var(--hand);color:#a66d0f;background:radial-gradient(circle at 35% 30%,#fff3c4,#f7d77a 70%,#e9bd4f);
   box-shadow:inset 0 0 0 2px #fff6d6,inset 0 0 0 4px #d9a63a,0 2px 4px rgb(120 80 10/.3);--r:12deg;transform:rotate(var(--r))}
 .seal.big{width:84px;height:84px;font-size:20px;top:-34px;right:-18px;--r:-10deg}
-.one.match{padding:46px 22px 62px;text-align:center;--r:-1deg;background:none}
+.one.match{margin:26px 14px 0;padding:46px 22px 62px;text-align:center;--r:-1deg;background:none}
 .one.match .lb{display:block;font:700 20px/1 var(--hand);color:var(--red-deep)}
 .one.match b{font-size:76px;margin:6px 0 4px;color:var(--ink)}
 .one.match{filter:drop-shadow(0 2px 3px rgb(60 40 20/.08)) drop-shadow(0 0 16px rgb(240 190 70/.55))}
@@ -181,6 +181,7 @@ img{display:block;max-width:100%}
 /* 결과지 칸(메모 3절). 칸 제목은 손글씨 작은 글씨, 쪽지마다 다른 문구 소품 */
 .sec{margin:34px 0 0}
 .sec-t{display:block;font:700 18px/1 var(--hand);color:var(--red-deep);margin:0 0 8px}
+.sec-d{margin:-2px 0 14px;font-size:14px;line-height:1.5;color:var(--sub);text-wrap:balance}
 .band{display:block;width:max-content;max-width:100%;margin:0 auto 14px;padding:8px 30px 6px;font:700 20px/1.25 var(--hand);text-align:center;--r:-1.5deg;
   border-style:solid;border-width:0;border-color:transparent;border-image:url(props/tape-coral.webp) 0 64 fill / 0 30px stretch;filter:drop-shadow(0 1px 1px rgb(60 40 20/.12))}
 .one{margin:26px 30px 0;padding:30px 18px 18px;text-align:center;--r:-1.2deg}
@@ -188,7 +189,7 @@ img{display:block;max-width:100%}
 .one b{display:block;font:700 52px/1.1 var(--hand)}
 .one .src{font-size:12px;padding:2px 8px;border-radius:999px;background:rgb(255 255 255/.72)}
 .one .magnet{width:34px;top:-14px;left:calc(50% - 17px)}
-.way{margin:10px 6px 0;padding:40px 34px 48px 22px;--r:-1deg}
+.way{margin:10px 6px 0;padding:40px 34px 58px 22px;--r:-1deg}
 .way h2{margin:0 0 6px;font:700 30px/1.1 var(--hand)}
 .way p{margin:0;font-size:15.5px;line-height:1.6}
 .way .pin{width:26px;top:-12px;right:36px;--r:-10deg}
@@ -229,12 +230,12 @@ img{display:block;max-width:100%}
 .legend i{display:inline-block;width:14px;height:9px;margin-right:4px;vertical-align:middle;border-radius:2px;background:repeating-linear-gradient(-45deg,#ff9e8c 0 3px,#ffd2c7 3px 6px)}
 .why{position:relative;margin:14px 0 0;font:700 21px/1.35 var(--hand);text-wrap:pretty}
 .lib{margin:14px 0 12px;font-size:13.5px;color:var(--sub)}
+.luck .btn{font-size:20px}
 .lock{position:relative;margin:10px 4px 0;padding:22px 18px 18px;border:2px dashed #d9c9b4;border-radius:8px;background:rgb(255 254 249/.75);--r:-.6deg}
 .lock .tape{top:-12px;left:calc(50% - 43px);--r:3deg}
 .lock p{margin:0 0 12px;font:700 20px/1.35 var(--hand)}
 .lock label{display:block;font-size:13px;color:var(--sub)}
 .lock input{width:100%;margin:4px 0 14px;padding:8px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;font:700 22px/1.2 var(--hand);color:var(--ink)}
-.lock .now{margin:-2px 0 12px;font-size:13px;color:var(--sub)}
 .pals{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:4px 6px 0}
 .pal{position:relative;display:block;padding:7px 7px 11px;background:#fffef9;text-align:center;text-decoration:none;color:inherit;transform:rotate(var(--r));
   box-shadow:0 2px 3px rgb(60 40 20/.12),0 10px 18px -8px rgb(60 40 20/.24)}
@@ -247,6 +248,12 @@ img{display:block;max-width:100%}
 .me-too{margin:10px 8px 0;padding:40px 22px 62px;--r:-1deg}
 .me-too p{margin:0 0 14px;font-size:15.5px}
 .me-too .heart{width:30px;right:18px;top:12px;--r:12deg}
+/* 참여 숫자(D148, #1505). 숫자는 결과가 뜬 뒤 따로 받아 붙이고, 없으면(기준 미만, 실패, 2초 넘김) 그리지 않음.
+   어느 쪽이든 다른 칸이 밀리지 않게: 비율은 사진 위 스티커(absolute), 시작 화면 누적 줄은 줄 높이를 늘 비워 둠 */
+.ratio{position:absolute;z-index:4;left:-12px;bottom:52px;max-width:calc(100% - 20px);padding:7px 26px 5px;font:700 18px/1.25 var(--hand);white-space:nowrap;--r:-4deg;
+  border-style:solid;border-width:0;border-color:transparent;border-image:url(props/tape-yellow.webp) 0 64 fill / 0 26px stretch;filter:drop-shadow(0 1px 1px rgb(60 40 20/.14))}
+.count{margin:-8px 0 0;min-height:1.5em;text-align:center;font-size:13.5px;line-height:1.5;color:var(--sub)}
+.me-too .count{margin:10px 0 0;min-height:0}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop,.stick,.pop,.slin{opacity:1}.mark.draw path{stroke-dashoffset:0}.stick{opacity:.9}}
 </style>
@@ -262,31 +269,30 @@ img{display:block;max-width:100%}
       <div class="note p drop s-p" style="--d:.25s"></div>
       <div class="note y drop s-y" style="--d:.38s">
         <span class="tape tc stick" style="top:-10px;left:calc(50% - 43px);--r:-4deg;--d:.38s"></span>
-        <span class="year">2027</span>
-        <h1>새해 결심<br>테스트</h1>
+        <span class="year" data-slot="startYear" data-lines="1" data-ui="startYear"></span>
+        <h1 data-slot="startTitle" data-lines="2" data-ui="startTitle"></h1>
         <svg class="mark hint-u" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg>
       </div>
       <img class="prop pop" src="props/star.webp" alt="" style="width:42px;right:58px;top:52px;--r:10deg;--d:1.05s">
       <img class="prop pop" src="props/heart.webp" alt="" style="width:30px;left:30px;bottom:40px;--r:-14deg;--d:1.2s">
       <img class="prop drop" src="props/pencil.webp" alt="" style="width:120px;left:-6px;bottom:-4px;--r:-22deg;--d:1.3s">
     </div>
-    <p class="lede drop" style="--d:.7s">올해 내가 붙잡을 결심과, 그걸 지키는 내 방식</p>
-    <span class="meta drop" style="--d:.82s">스무 문항, 3분이면 끝나요</span>
-    <button class="btn drop" type="button" data-go="q" style="--d:.95s">시작하기</button>
-    <p class="cap drop" style="--d:1s">생년월일은 다음 장에서 넣을 수 있어요. 넣지 않아도 돼요.</p>
+    <p class="lede drop" style="--d:.7s" data-slot="startDesc" data-lines="2" data-ui="startDesc"></p>
+    <span class="meta drop" style="--d:.82s" data-slot="startMeta" data-lines="1" data-ui="startMeta"></span>
+    <button class="btn drop" type="button" data-go="q" style="--d:.95s" data-slot="startButton" data-lines="1" data-ui="startButton"></button>
+    <p class="count drop" style="--d:1s" id="start-count" data-slot="statTotal" data-lines="1"></p>
   </div>
 </section>
 
 <section class="view" id="v-q" aria-label="문항">
   <div class="prog"><div class="dots" id="dots" role="list" aria-label="진행"></div><small id="count"></small></div>
   <div class="qbox" id="qbox"></div>
-  <p class="qfoot">고르면 바로 다음 쪽지로 넘어가요</p>
 </section>
 
 <section class="view" id="v-wait" aria-label="결과 붙이는 중">
   <div class="wait">
     <div class="note y" style="position:relative">
-      <p>결심 쪽지를<br>쓰는 중</p>
+      <p data-slot="waitText" data-lines="2" data-ui="waitText"></p>
       <svg class="mark scr" viewBox="0 0 120 30" preserveAspectRatio="none"><path pathLength="1" d="M4 20 C 14 6, 22 26, 32 12 S 50 24, 60 10 S 80 26, 92 12 S 110 20, 116 14"/></svg>
       <img class="prop pencil" src="props/pencil.webp" alt="">
     </div>
@@ -297,16 +303,42 @@ img{display:block;max-width:100%}
 
 </div>
 <script>
-// 화면 전환(#start #q #wait #result, 결과지 상태는 #result-luck #result-match #result-skip #result-basic #result-friend)과 문항 세 개 시연. 판정은 web 몫이라 결과는 고정 예시(몸 × 루틴)
-{
-  const QS = [
-    { n: 1, t: '편의점 문 앞에서 비가 갑자기 쏟아진다. 우산은 없다', o: ['비닐우산 하나 사서 쓰고 간다', '금방이니까 그냥 뛰어간다', '비 오는 거리 사진부터 한 장 찍는다', '이참에 옆 카페에 들어가 할 일을 꺼낸다', '우산값이 아까우니 그칠 때까지 기다린다'] },
-    { n: 2, t: '조별 과제에서 나는 주로', o: ['일정표를 짜고 일을 나누는 사람', '다 같이 모은 자료를 보기 좋게 정리하는 사람', '발표를 맡는 사람', '조용해진 단톡방을 살리는 사람', '마감 전날 몰아서 큰 몫을 해내는 사람', '맡은 부분만 조용히 확실하게 하는 사람'] },
-    { n: 3, t: '밖에 있는데 휴대폰 배터리가 10% 남았다', o: ['저전력 모드를 켜고 꼭 필요한 앱만 쓴다', '콘센트 있는 카페를 찾아 들어간다', '신경 쓰지 않고 휴대폰을 그대로 쓴다'] },
-  ];
+// 화면 전환(#start #q #wait #result, 결과지 상태는 #result-luck #result-match #result-skip #result-basic #result-friend)과 문항 세 개 시연.
+// 판정은 web 몫이라 결과는 고정 예시. 해시 뒤 ".<결과 id>"를 붙이면 그 결과로 그림(예: #result-basic.work-proof).
+// 문장은 모두 writing 확정 원고(copy.json). "/"는 줄바꿈 자리, {이름:조사}는 받침에 따라 조사를 고름(W90 ③).
+// 실측 도구(tools/self_test_fit.mjs)는 window.renderState(상태 객체)로 아무 조합이나 그린다.
+(async () => {
+  const C = await (await fetch('copy.json')).json();
+  const U = C.ui;
+  const TARGET = Object.fromEntries(C.targets.map(t => [t.id, t.name]));
+  const WAYS = Object.fromEntries(C.ways.map(w => [w.id, w]));
+  const RES = Object.fromEntries(C.results.map(r => [r.id, r]));
+  const WEAVE = Object.fromEntries(C.weave.map(w => [`${w.main}-${w.side}`, w.line]));
   const TAPES = ['tc', 'tm', 'tk'];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const br = s => esc(s).split('/').join('<br>');
+  // 조사: 받침이 있으면 앞 형태(ㄹ 받침의 으로는 로), 없으면 뒤 형태. 목록 밖 조사는 그대로 붙임(W90 ③)
+  const JOSA = { '으로': ['으로', '로'], '로': ['으로', '로'], '을': ['을', '를'], '를': ['을', '를'], '이': ['이', '가'], '가': ['이', '가'], '은': ['은', '는'], '는': ['은', '는'], '과': ['과', '와'], '와': ['과', '와'] };
+  function josa(word, p) {
+    const pair = JOSA[p]; if (!pair) return word + p;
+    const c = word.charCodeAt(word.length - 1), jong = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0;
+    if (pair[0] === '으로') return word + (jong && jong !== 8 ? '으로' : '로');
+    return word + (jong ? pair[0] : pair[1]);
+  }
+  const fill = (s, v) => s.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, p) => p ? josa(v[k], p) : v[k]);
+  window.fillCopy = fill;
+  // 참여 숫자 문구는 writing #1504 전이라 자리 채움(메모 2026-12-04 3절의 말). 해시 끝 "!nostats"면 숫자 없는 모습
+  const STATS = { ratio: '이 결과는 참여자의 12%', total: '지금까지 12,345명이 참여했어요' };
+  const noStats = () => location.hash.includes('!nostats');
+
+  document.querySelectorAll('[data-ui]').forEach(el => { el.innerHTML = br(U[el.dataset.ui]); });
+  document.title = U.title;
+  const fillStartCount = () => { $('#start-count').textContent = noStats() ? '' : STATS.total; };
+  fillStartCount();
+
+  const QS = C.questions.slice(0, 3).map((q, i) => ({ n: i + 1, t: q.text, o: q.options.map(o => o.text) }));
   const UL = '<svg class="mark uline" viewBox="0 0 240 10" preserveAspectRatio="none"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"/></svg>';
   const TICK = '<svg class="mark tick" viewBox="0 0 26 26"><path pathLength="1" d="M4 14 L11 21 L23 4"/></svg>';
   const RING = '<svg class="mark ring" viewBox="0 0 40 40"><path pathLength="1" d="M20 3 C 33 2, 38 13, 37 21 C 36 32, 26 38, 18 37 C 8 36, 2 28, 3 18 C 4 9, 12 3, 22 4"/></svg>';
@@ -323,14 +355,14 @@ img{display:block;max-width:100%}
   function renderDots() {
     $('#dots').innerHTML = Array.from({ length: 20 }, (_, i) =>
       `<i role="listitem" class="${i < QS[qi].n - 1 ? 'done' : ''} ${i === QS[qi].n - 1 ? 'now' : ''}">${i === QS[qi].n - 1 ? RING : ''}</i>`).join('');
-    $('#count').textContent = `20문항 중 ${QS[qi].n}번째`;
+    $('#count').textContent = fill(U.progress, { n: QS[qi].n });
     requestAnimationFrame(() => $('#dots .ring')?.classList.add('draw'));
   }
   function renderQ() {
     const q = QS[qi], tape = TAPES[qi % TAPES.length];
     $('#qbox').innerHTML = `<div class="note y qnote slin" style="--d:0s"><span class="tape ${tape} stick"></span>
-      <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="num">Q${q.n}</span><h2>${q.t}</h2></div>
-      <ul class="opts">${q.o.map((t, i) => `<li><button class="opt slin" type="button" style="--d:${.18 + i * .07}s">${t}${UL}${TICK}<img class="prop heart" src="props/heart.webp" alt="" hidden></button></li>`).join('')}</ul>`;
+      <img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="num">Q${q.n}</span><h2>${esc(q.t)}</h2></div>
+      <ul class="opts">${q.o.map((t, i) => `<li><button class="opt slin" type="button" style="--d:${.18 + i * .07}s">${esc(t)}${UL}${TICK}<img class="prop heart" src="props/heart.webp" alt="" hidden></button></li>`).join('')}</ul>`;
     renderDots();
     requestAnimationFrame(() => $('#qbox').classList.add('go'));
   }
@@ -350,106 +382,97 @@ img{display:block;max-width:100%}
   }
 
   // 결과지 상태(메모 3절). 기본 위에 근거가 있을 때만 칸을 얹는다.
-  // 문구는 모두 자리 채움이고 writing #1470이 검토, 개선한다(글 자리와 상한은 README "결과지 글 자리").
-  // 용어(사용자 2026-12-03): 결심 → 신년 목표. 내 답이 고른 목표가 기본, 올해 운이 미는 목표만 특별 표시, 일치는 더 특별하게. 지키는 방식 → 실천 스타일
-  const R = {
-    'body-routine': { name: '아침 6시 스트레칭 장인', line: '알람보다 먼저 일어나 매트를 펴는 사람', first: '월, 수, 금 같은 시각에 10분 스트레칭',
-      alt: '새싹 머리 캐릭터가 요가 매트 위에서 기지개를 켜고, 옆에서 알람 시계가 울리는 그림', pals: ['body-crew', 'mind-routine'] },
-    'money-routine': { name: '아침 동전 저금러', line: '아침 우유를 마시며 저금통에 동전 하나 넣는 사람', first: '아침마다 같은 시각에 동전 하나, 첫 주는 다섯 개',
-      alt: '새싹 머리 캐릭터가 책상에 앉아 분홍 저금통에 동전을 넣고, 옆에 알람 시계와 우유가 놓인 그림', pals: ['money-crew', 'body-routine'] },
-    'body-crew': { name: '같이 뛰는 러닝 크루' },
-    'mind-routine': { name: '아침 5분 명상러' },
-    'money-crew': { name: '저금 챌린지 단톡방' },
-  };
-  const WAY = { name: '루틴', text: '정해 둔 때에 조금씩 하는 사람이에요. 큰 다짐보다 매일 같은 자리, 같은 순서가 편하고, 한 번 몸에 붙은 일은 잘 놓지 않아요.',
-    ans: [{ q: 10, t: '친구들과 여행 가면 내 몫은', a: '아침에 다 깨우기' }, { q: 12, t: '미용실 의자에 앉았다. "어떻게 해 드릴까요?"', a: '"늘 하던 대로요"' }, { q: 4, t: '마법 학교에 입학했다. 첫 학기에 듣고 싶은 수업', a: '약초 기르기' }] };
-  // 일간 임: 정(丁)은 정재 → 돈, 기(己)는 정관 → 일. 일간 정: 정(丁)은 비견 → 몸, 기(己)는 식신 → 마음
-  const LUCK = {
-    im: { day: '임(壬) 일간', cells: [['정(丁)', '정재', '돈'], ['기(己)', '정관', '일']], dayline: '임수 일간에게 정미년은 재물과 자리가 같이 들어오는 해' },
-    jeong: { day: '정(丁) 일간', cells: [['정(丁)', '비견', '몸'], ['기(己)', '식신', '마음']], dayline: '정화 일간에게 정미년은 내 힘과 여유가 같이 붙는 해' },
-  };
-  // goals: [대상, 출처] 출처 answer(내 답이 고른 목표, 기본) | luck(올해 운이 미는 목표, 특별) | second(두 번째로 끌린 목표, 기본). 첫 칸이 결과 id의 대상
+  // goals: [[대상 id, 사주 추천이면 true], ...] 첫 장이 1위(결과 id의 대상), 둘째가 2위. 사주 추천 카드만 도장.
+  // why: 갈린 이유 경우(answer | luck | match)와 그 값. bars: [대상 id, 막대 이름 키 또는 null, 응답 점수, 사주 가점, 색]
+  // 일간 임: 정(丁) 정재 → 재력, 기(己) 정관 → 성취. 일간 정: 정(丁) 비견 → 건강, 기(己) 식신 → 마음(메모 4절)
+  const TEN = { '비견': 'body', '겁재': 'people', '식신': 'mind', '상관': 'travel', '편재': 'money', '정재': 'money', '편관': 'work', '정관': 'work', '편인': 'study', '정인': 'study' };
+  const ANSWERS = [[9, 4], [11, 0], [3, 2]]; // [문항 번호(0부터), 고른 선택지] 루틴형 예시
   const STATES = {
-    result: { st: 'mine', id: 'body-routine', goals: [['몸', 'answer'], ['돈', 'luck']], weave: '스트레칭 한 날마다 동전 하나씩 저금통에', luck: 'im',
-      bars: [['몸', '내 답', .62, 0, '#ffe58a'], ['돈', '올해 운', .41, .1, '#b9ebc8']], why: '답에서는 몸이 앞서 신년 목표가 됐고, 올해 운은 돈을 함께 밀어요.' },
-    'result-luck': { st: 'mine', id: 'money-routine', goals: [['돈', 'luck'], ['몸', 'answer']], weave: '저금한 날엔 엘리베이터 대신 계단으로 한 층', luck: 'im',
-      bars: [['몸', '내 답', .45, 0, '#ffe58a'], ['돈', '올해 운', .40, .1, '#b9ebc8']], why: '답에서는 몸이 조금 앞섰지만, 올해 운이 돈을 밀어 돈이 신년 목표가 됐어요.' },
-    'result-match': { st: 'mine', id: 'body-routine', match: '몸', cheer: '올해는 몸이에요. 고민 끝!', luck: 'jeong',
-      bars: [['몸', '답과 운', .62, 0, '#ffe58a']], why: '답도 운도 몸을 가리켜요. 올해는 이 목표 하나에 힘을 모아도 좋아요.' },
-    'result-skip': { st: 'mine', id: 'body-routine', goals: [['몸', 'answer'], ['공부', 'second']], weave: '스트레칭 10분 뒤에 단어 열 개', lock: true },
+    result: { st: 'mine', id: 'body-routine', goals: [['body', false], ['money', true]], luck: 'ren',
+      bars: [['body', 'barAnswer', .62, 0, '#ffe58a'], ['money', 'barLuck', .41, .1, '#b9ebc8']], why: ['answer', { answer: 'body', luck: 'money' }] },
+    'result-luck': { st: 'mine', id: 'money-routine', goals: [['money', true], ['body', false]], luck: 'ren',
+      bars: [['body', 'barAnswer', .45, 0, '#ffe58a'], ['money', 'barLuck', .40, .1, '#b9ebc8']], why: ['luck', { answer: 'body', luck: 'money' }] },
+    'result-match': { st: 'mine', id: 'body-routine', match: 'body', luck: 'ding',
+      bars: [['body', null, .62, 0, '#ffe58a']], why: ['match', { goal: 'body' }] },
+    'result-skip': { st: 'mine', id: 'body-routine', goals: [['body', false], ['study', false]], lock: true },
     'result-basic': { st: 'basic', id: 'body-routine' },
     'result-friend': { st: 'friend', id: 'body-routine' },
   };
-  const GOAL_LB = { answer: '내 답이 고른 목표', luck: '올해 운이 미는 목표', second: '두 번째로 끌린 목표' };
   const UL2 = '<svg class="mark" viewBox="0 0 240 10" preserveAspectRatio="none"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"/></svg>';
   const SPARK = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z"/></svg>';
+  const slot = (name, lines) => `data-slot="${name}" data-lines="${lines}"`;
   function goalCard(g, i) {
-    const lucky = g[1] === 'luck', cls = i ? 'm sq b' : 'p sq a';
+    const lucky = g[1], cls = i ? 'm sq b' : 'p sq a';
     return `<section class="note ${cls} goal ${lucky ? 'lucky' : ''} drop reveal" style="--d:${.05 + i * .15}s">
       <img class="prop pop pin" src="props/${i ? 'magnet' : 'pin'}.webp" alt="" style="--d:${.45 + i * .15}s">
-      ${lucky ? `<span class="seal pop" style="--d:${.75 + i * .15}s" aria-hidden="true">운<br>추천</span>` : ''}
-      <span class="lb">${GOAL_LB[g[1]]}</span><b>${g[0]}</b></section>`;
+      ${lucky ? `<span class="seal pop" style="--d:${.75 + i * .15}s" aria-hidden="true" ${slot('sealLuck', 2)}>${br(U.sealLuck)}</span>` : ''}
+      <span class="lb" ${slot(i ? 'goalRank2' : 'goalRank1', 1)}>${esc(U[i ? 'goalRank2' : 'goalRank1'])}</span><b ${slot('targetName', 1)}>${esc(TARGET[g[0]])}</b></section>`;
   }
-  function renderResult(key) {
-    const S = STATES[key], r = R[S.id], mine = S.st === 'mine';
+  function renderResult(S) {
+    const r = RES[S.id], way = WAYS[r.way], mine = S.st === 'mine';
     const h = [];
-    h.push(`<div class="rhead"><small>2027 새해 결심 테스트</small>${mine ? '<button class="save" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg>이미지로 저장</button>' : ''}</div>`);
-    if (S.st === 'friend') h.push('<p class="band drop reveal" style="--d:.0s">친구가 보낸 결과예요</p>');
+    h.push(`<div class="rhead"><small ${slot('title', 1)}>${esc(U.title)}</small>${mine ? `<button class="save" type="button"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"/></svg><span ${slot('saveImage', 1)}>${esc(U.saveImage)}</span></button>` : ''}</div>`);
+    if (S.st === 'friend') h.push(`<p class="band drop reveal" style="--d:.0s" ${slot('sharedBand', 1)}>${esc(U.sharedBand)}</p>`);
     // 1 결과(대상 × 방식 조합 태그는 두지 않음, 사용자 2026-12-03)
-    h.push(`<figure class="photo drop reveal" style="--d:.05s"><img src="results/${S.id}.webp" alt="${r.alt}"><span class="tape ty stick t1"></span><span class="tape tm stick t2"></span></figure>
+    const st = S.stats === undefined ? (noStats() ? null : STATS) : S.stats;
+    h.push(`<figure class="photo drop reveal" style="--d:.05s"><img src="results/${S.id}.webp" alt="${esc(r.scene)}"><span class="tape ty stick t1"></span><span class="tape tm stick t2"></span>${st ? `<span class="ratio pop" style="--d:.7s" ${slot('statRatio', 1)}>${esc(st.ratio)}</span>` : ''}</figure>
       <section class="note y name drop reveal" style="--d:.35s"><span class="tape tw stick" style="top:-10px;left:30px;--r:-6deg"></span>
-        <h1>${r.name}<svg class="mark" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg></h1>
-        <p>${r.line}</p><img class="prop pop star" src="props/star.webp" alt="" style="--d:1s"></section>`);
-    // 3 신년 목표, 4 두 목표 엮기 (내 결과만: 운과 답 2위는 생년월일과 답에서 나와 링크로 건너오지 않음)
+        <h1 ${slot('results.name', 2)}>${esc(r.name)}<svg class="mark" viewBox="0 0 240 14" preserveAspectRatio="none"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"/></svg></h1>
+        <p ${slot('results.scene', 2)}>${esc(r.scene)}</p><img class="prop pop star" src="props/star.webp" alt="" style="--d:1s"></section>`);
+    // 3 올해의 추천 목표, 4 둘 다 해볼까요 (내 결과만: 사주와 응답 2위는 생년월일과 답에서 나와 링크로 건너오지 않음)
     if (mine) {
-      h.push('<div class="sec"><span class="sec-t">올해 신년 목표</span>');
+      h.push(`<div class="sec"><span class="sec-t" ${slot('goalsTitle', 1)}>${esc(U.goalsTitle)}</span>`);
       if (S.match) h.push(`<section class="note y one match drop reveal" style="--d:.05s"><span class="tape tc stick" style="top:-11px;left:calc(50% - 43px);--r:2deg"></span>
-        <span class="seal big pop" style="--d:.6s" aria-hidden="true">답도<br>운도!</span>${SPARK.replace('class="spark"', 'class="spark s1"')}${SPARK.replace('class="spark"', 'class="spark s2"')}${['s3', 's4', 's5'].map(c => SPARK.replace('class="spark"', `class="spark ${c}"`)).join('')}
-        <span class="lb">답도 운도 같은 목표</span><b>${S.match}</b><p class="cheer">${S.cheer}</p>
+        <span class="seal big pop" style="--d:.6s" aria-hidden="true" ${slot('sealMatch', 2)}>${br(U.sealMatch)}</span>${['s1', 's2', 's3', 's4', 's5'].map(c => SPARK.replace('class="spark"', `class="spark ${c}"`)).join('')}
+        <span class="lb" ${slot('goalMatch', 1)}>${esc(U.goalMatch)}</span><b>${esc(TARGET[S.match])}</b><p class="cheer" ${slot('match', 2)}>${esc(C.match[S.match])}</p>
         <img class="prop pop" src="props/heart.webp" alt="" style="width:30px;left:-10px;bottom:-6px;--r:-12deg;--d:.9s"></section></div>`);
       else h.push(`<div class="pair" style="margin-top:14px">${S.goals.map(goalCard).join('')}</div>
-        <p class="strip drop reveal" style="position:relative;--d:.05s"><span class="tape tl stick t1"></span><span class="tape tk stick t2"></span><span class="sl">두 목표 같이 하기</span>${S.weave}</p></div>`);
+        <p class="strip drop reveal" style="position:relative;--d:.05s"><span class="tape tl stick t1"></span><span class="tape tk stick t2"></span><span class="sl" ${slot('weaveTitle', 1)}>${esc(U.weaveTitle)}</span><span ${slot('weave', 2)}>${esc(WEAVE[`${S.goals[0][0]}-${S.goals[1][0]}`])}</span></p></div>`);
     }
-    // 5 1월 첫 주 첫걸음
-    h.push(`<section class="note p first drop reveal" style="--d:.05s"><img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="lb">1월 첫 주 첫걸음</span><p>${r.first}</p><img class="prop drop pencil" src="props/pencil.webp" alt="" style="--d:.7s"></section>`);
+    // 5 1월 첫 주
+    h.push(`<section class="note p first drop reveal" style="--d:.05s"><img class="prop pop clip" src="props/clip.webp" alt="" style="--d:.5s"><span class="lb" ${slot('firstTitle', 1)}>${esc(U.firstTitle)}</span><p ${slot('results.first', 2)}>${esc(r.first)}</p><img class="prop drop pencil" src="props/pencil.webp" alt="" style="--d:.7s"></section>`);
     // 6 실천 스타일 (근거 답은 내 결과만)
-    h.push(`<div class="sec"><span class="sec-t">${mine ? '내 실천 스타일' : '이 결과의 실천 스타일'}</span>
-      <section class="note l way drop reveal" style="--d:.05s"><img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.4s"><h2>${WAY.name}</h2><p>${WAY.text}</p></section>
-      ${mine ? `<p class="ans-t">이렇게 답했어요</p><ul class="ans">${WAY.ans.map((x, i) => `<li class="drop reveal" style="--d:${.05 + i * .12}s"><span class="qn">Q${x.q}</span><span class="qt">${x.t}</span><span class="me">${x.a}${UL2}</span></li>`).join('')}</ul>` : ''}</div>`);
-    // 7 올해 운이 보탠 것 (내 결과만)
-    if (mine && S.lock) h.push(`<div class="sec"><span class="sec-t">올해 운이 보탠 것</span><section class="lock drop reveal" style="--d:.05s"><span class="tape tw stick"></span>
-      <p>생년월일을 넣으면 올해 운이 미는 목표가 함께 보여요</p><p class="now">지금 두 번째 칸의 공부는 답에서 두 번째로 끌린 목표예요.</p>
+    h.push(`<div class="sec"><span class="sec-t" ${slot(mine ? 'styleTitleMine' : 'styleTitleOther', 1)}>${esc(mine ? U.styleTitleMine : U.styleTitleOther)}</span>
+      <section class="note l way drop reveal" style="--d:.05s"><img class="prop pop pin" src="props/pin.webp" alt="" style="--d:.4s"><h2 ${slot('ways.name', 1)}>${esc(way.name)}</h2><p ${slot('ways.style', 4)}>${esc(way.style)}</p></section>
+      ${mine ? `<p class="ans-t" ${slot('answersTitle', 1)}>${esc(U.answersTitle)}</p><ul class="ans">${(S.answers || ANSWERS).map(([q, o], i) => `<li class="drop reveal" style="--d:${.05 + i * .12}s"><span class="qn">Q${q + 1}</span><span class="qt" ${slot('questions.text', 3)}>${esc(C.questions[q].text)}</span><span class="me" ${slot('questions.options', 2)}>${esc(C.questions[q].options[o].text)}${UL2}</span></li>`).join('')}</ul>` : ''}</div>`);
+    // 7 사주로 본 나의 2027 (내 결과만)
+    if (mine && S.lock) h.push(`<div class="sec"><span class="sec-t" ${slot('luckTitle', 1)}>${esc(U.luckTitle)}</span><section class="lock drop reveal" style="--d:.05s"><span class="tape tw stick"></span>
+      <p ${slot('lockTitle', 2)}>${esc(U.lockTitle)}</p>
       <label for="bd">생년월일</label><input id="bd" inputmode="numeric" placeholder="1995 03 14" autocomplete="bday">
-      <button class="btn quiet" type="button">운 섞어 다시 보기</button></section></div>`);
-    else if (mine) { const L = LUCK[S.luck];
-      h.push(`<div class="sec"><span class="sec-t">올해 운이 보탠 것</span><section class="luck drop reveal" style="--d:.05s"><div class="rings"><i></i><i></i><i></i><i></i></div>
-        <div class="top"><span>2027 정미년과 나</span><small>${L.day}</small></div><div class="body">
-        <div class="cells">${L.cells.map(c => `<div class="cell"><span class="g">${c[0]}</span><span class="s">${c[1]}</span><span class="to">${c[2]}</span></div>`).join('')}</div>
-        <p class="dayline">${L.dayline}</p>
-        <div class="bars" role="img" aria-label="${S.bars.map(b => `${b[0]} ${b[2].toFixed(2)}${b[3] ? ` 더하기 올해 운 ${b[3]}` : ''}`).join(', ')}">${S.bars.map(b => `<div class="bar"><span>${b[0]}<br><span class="who">${b[1]}</span></span><span class="tr"><span class="fl" style="--w:${b[2] * 100}%;--bc:${b[4]}"></span>${b[3] ? `<span class="bo" style="--w:${b[2] * 100}%;--b:${b[3] * 100}%"></span>` : ''}</span><span class="v">${(b[2] + b[3]).toFixed(2)}</span></div>`).join('')}</div>
-        ${S.bars.some(b => b[3]) ? '<div class="legend"><span><i></i>올해 운이 더한 0.1</span></div>' : ''}
-        <p class="why">${S.why}</p>
-        <p class="lib">판정에 쓴 만세력 계산은 공개 라이브러리로 열어 두었어요.</p>
-        <button class="btn" type="button">명리일기 앱에서 내 운 더 보기</button></div></section></div>`); }
-    // 8 같이 할 친구 (공유는 내 결과의 주 버튼 하나)
-    h.push(`<div class="sec"><span class="sec-t">같이 하면 잘 맞는 목표</span><div class="pals">${r.pals.map((id, i) => `<a class="pal drop reveal" style="--d:${.05 + i * .15}s" href="#result-basic"><span class="tape ${i ? 'tm' : 'ty'} stick"></span><img src="results/${id}.webp" alt=""><span>${R[id].name}</span></a>`).join('')}</div>
-      ${mine ? '<div class="acts" style="margin-top:22px"><button class="btn" type="button">친구에게 같이 하자고 보내기</button></div><p class="status" role="status"></p>' : ''}</div>`);
+      <button class="btn quiet" type="button" ${slot('lockButton', 1)}>${esc(U.lockButton)}</button></section></div>`);
+    else if (mine) { const Y = C.year[S.luck], v = Object.fromEntries(Object.entries(S.why[1]).map(([k, t]) => [k, TARGET[t]]));
+      h.push(`<div class="sec"><span class="sec-t" ${slot('luckTitle', 1)}>${esc(U.luckTitle)}</span><section class="luck drop reveal" style="--d:.05s"><div class="rings"><i></i><i></i><i></i><i></i></div>
+        <div class="top"><span ${slot('yearTitle', 1)}>${esc(U.yearTitle)}</span><small ${slot('dayLabel', 1)}>${esc(fill(U.dayLabel, { stem: Y.stem }))}</small></div><div class="body">
+        <div class="cells">${[['정(丁)', Y.ding], ['기(己)', Y.ji]].map(c => `<div class="cell"><span class="g">${c[0]}</span><span class="s">${c[1]}</span><span class="to">${esc(TARGET[TEN[c[1]]])}</span></div>`).join('')}</div>
+        <p class="dayline" ${slot('year.text', 3)}>${br(Y.text)}</p>
+        <div class="bars" role="img" aria-label="${S.bars.map(b => `${TARGET[b[0]]} ${b[2].toFixed(2)}${b[3] ? ` 더하기 ${U.barLegend} ${b[3]}` : ''}`).join(', ')}">${S.bars.map(b => `<div class="bar"><span>${esc(TARGET[b[0]])}${b[1] ? `<br><span class="who" ${slot(b[1], 1)}>${esc(U[b[1]])}</span>` : ''}</span><span class="tr"><span class="fl" style="--w:${b[2] * 100}%;--bc:${b[4]}"></span>${b[3] ? `<span class="bo" style="--w:${b[2] * 100}%;--b:${b[3] * 100}%"></span>` : ''}</span><span class="v">${(b[2] + b[3]).toFixed(2)}</span></div>`).join('')}</div>
+        ${S.bars.some(b => b[3]) ? `<div class="legend"><span ${slot('barLegend', 1)}><i></i>${esc(U.barLegend)}</span></div>` : ''}
+        <p class="why" ${slot('why', 3)}>${esc(fill(C.why[S.why[0]], v))}</p>
+        <p class="lib" ${slot('sajuNotice', 2)}>${esc(U.sajuNotice)}</p>
+        <button class="btn" type="button" ${slot('appButton', 1)}>${esc(U.appButton)}</button></div></section></div>`); }
+    // 8 메이트 (공유는 내 결과의 주 버튼 하나)
+    h.push(`<div class="sec"><span class="sec-t" ${slot('friendsTitle', 1)}>${esc(U.friendsTitle)}</span><p class="sec-d" ${slot('friendsDesc', 2)}>${esc(U.friendsDesc)}</p><div class="pals">${r.mates.map((id, i) => `<a class="pal drop reveal" style="--d:${.05 + i * .15}s" href="#result-basic.${id}"><span class="tape ${i ? 'tm' : 'ty'} stick"></span><img src="results/${id}.webp" alt=""><span ${slot('mates.name', 3)}>${esc(RES[id].name)}</span></a>`).join('')}</div>
+      ${mine ? `<div class="acts" style="margin-top:22px"><button class="btn" type="button" ${slot('shareButton', 1)}>${esc(U.shareButton)}</button></div><p class="status" role="status"></p>` : ''}</div>`);
     // 기본, 친구가 보냄: 사적인 칸 자리에 나도 해 보기
-    if (!mine) h.push(`<section class="note y me-too drop reveal" style="--d:.05s"><img class="prop pop heart" src="props/heart.webp" alt="" style="--d:.5s"><span class="sec-t">나도 해 보기</span>
-      <p>스무 문항으로 올해 내 신년 목표와 실천 스타일을 찾아요. 생년월일은 넣어도 되고 안 넣어도 돼요.</p><button class="btn" type="button" data-go="start">나도 해 보기</button></section>`);
-    // 9 다시 하기 (내 결과만): 버튼 두 개가 위아래로 떨어져 보이지 않게, 맨 아래 손글씨 링크로
-    if (mine) h.push(`<p class="again"><button type="button" data-go="start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 6.5A6.5 6.5 0 1 0 16.5 11"/><path d="M16 2.5v4.5h-4.5"/></svg>처음부터 다시 해 보기${UL2}</button></p>`);
+    if (!mine) h.push(`<section class="note y me-too drop reveal" style="--d:.05s"><img class="prop pop heart" src="props/heart.webp" alt="" style="--d:.5s"><span class="sec-t" ${slot('meTooTitle', 1)}>${esc(U.meTooTitle)}</span>
+      <p ${slot('meTooText', 3)}>${esc(U.meTooText)}</p><button class="btn" type="button" data-go="start" ${slot('meTooButton', 1)}>${esc(U.meTooButton)}</button>${st ? `<p class="count" ${slot('statTotal', 1)}>${esc(st.total)}</p>` : ''}</section>`);
+    // 9 다시 하기 (내 결과만): 맨 아래 손글씨 링크
+    if (mine) h.push(`<p class="again"><button type="button" data-go="start"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 6.5A6.5 6.5 0 1 0 16.5 11"/><path d="M16 2.5v4.5h-4.5"/></svg><span ${slot('retry', 1)}>${esc(U.retry)}</span>${UL2}</button></p>`);
     $('#v-result').innerHTML = h.join('');
   }
+  window.renderState = S => { renderResult(S); document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-result')); };
+  window.COPY = C;
+
   function show(key) {
-    const view = key.startsWith('result') ? 'result' : key;
-    if (view === 'result') renderResult(STATES[key] ? key : 'result');
+    const [base, rid] = key.split('!')[0].split('.');
+    const view = base.startsWith('result') ? 'result' : base;
+    if (view === 'result') { const S = { ...(STATES[base] || STATES.result) }; if (RES[rid]) S.id = rid; renderResult(S); }
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `v-${view}`));
     history.replaceState(null, '', `#${key}`);
     window.scrollTo(0, 0);
-    if (key === 'start') { const s = $('#v-start .start'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); setTimeout(() => $('#v-start .hint-u').classList.add('draw'), 1100); }
-    if (key === 'q') { qi = 0; renderQ(); }
-    if (key === 'wait') setTimeout(() => show('result'), reduce ? 300 : 1900);
+    if (base === 'start') { fillStartCount(); const s = $('#v-start .start'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); setTimeout(() => $('#v-start .hint-u').classList.add('draw'), 1100); }
+    if (base === 'q') { qi = 0; renderQ(); }
+    if (base === 'wait') setTimeout(() => show('result'), reduce ? 300 : 1900);
     if (view === 'result') document.querySelectorAll('#v-result .reveal').forEach(el => {
       el.classList.remove('go'); el.querySelectorAll('.go').forEach(x => x.classList.remove('go'));
       io ? io.observe(el) : el.classList.add('go');
@@ -461,10 +484,11 @@ img{display:block;max-width:100%}
     const go = e.target.closest('[data-go]'); if (go) return show(go.dataset.go);
     const opt = e.target.closest('.opt'); if (opt) choose(opt);
   });
-  const fromHash = () => { const k = location.hash.slice(1); show(['start', 'q', 'wait'].includes(k) || STATES[k] ? k : 'start'); };
+  const fromHash = () => { const k = location.hash.slice(1), base = k.split('!')[0].split('.')[0]; show(['start', 'q', 'wait'].includes(base) || STATES[base] ? k : 'start'); };
   window.addEventListener('hashchange', fromHash);
   fromHash();
-}
+  document.documentElement.dataset.ready = '1';
+})();
 </script>
 </body>
 </html>
