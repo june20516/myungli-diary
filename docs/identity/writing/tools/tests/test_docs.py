@@ -27,6 +27,7 @@ FILES = {
     "web/en.json",
     "web/ja.json",
     "social/new-year-hobby/ko.json",
+    "social/new-year-resolution/ko.json",
 }
 
 

@@ -909,5 +909,19 @@
     ],
     "status": "chosen",
     "note": "비공개 검토 페이지 3회차, 9, 11, 12번 대응 바뀜(설계 메모 2절과 web 대응표 반영 요청), 원고 social/new-year-hobby.ko.yaml questions"
+  },
+  {
+    "id": "round-R54",
+    "title": "라운드 R54: WB2-2 신년 목표 테스트 문장 전부 (W90)",
+    "kind": "copy-sample",
+    "file": "2026-12-07-round-R54.md",
+    "date": "2026-12-07",
+    "milestone": "WB2",
+    "screens": [],
+    "decisions": [
+      "W90"
+    ],
+    "status": "chosen",
+    "note": "비공개 검토 페이지 1차, 2차, 일괄 검토. 검사표와 맥락 없는 검토자 대조를 거쳐 올림. 원고 social/new-year-resolution.ko.yaml"
   }
 ]
