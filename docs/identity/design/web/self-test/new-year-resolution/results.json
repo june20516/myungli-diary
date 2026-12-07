@@ -108,15 +108,16 @@
           "id": "money-restart",
           "name": "짠테크 챌린지 도장 깨기",
           "image": "results/money-restart.webp",
-          "stitchScreen": "13a98d834b3b4922ae70dbe1f00a5aec",
+          "stitchScreen": "b2267bdba18b4a7a87266bccb57a3b80",
           "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-easy",
           "name": "잔돈 모아 연말에 나에게 선물",
           "image": "results/money-easy.webp",
-          "stitchScreen": "1d600e2f9ff34e46b3ffacbb6c079030",
-          "stitchProject": "4404271582795665160"
+          "stitchScreen": "1ea9689bca804746875089efdcef910d",
+          "stitchProject": "4404271582795665160",
+          "retouch": "천장에서 새싹까지 내려온 가는 세로선을 지움(OpenCV inpaint)"
         }
       ]
     },
@@ -204,7 +205,7 @@
           "id": "study-log",
           "name": "필사 노트 한 권 채우기",
           "image": "results/study-log.webp",
-          "stitchScreen": "1b55df874d24467391ea7cb5822fde99",
+          "stitchScreen": "a97faaf0fce34d93a2079051774c924e",
           "stitchProject": "4404271582795665160"
         },
         {
@@ -274,9 +275,9 @@
           "id": "travel-restart",
           "name": "일단 여권부터 만들기",
           "image": "results/travel-restart.webp",
-          "stitchScreen": "7228747f57a24ffc8a7e4974c9f30ac1",
+          "stitchScreen": "5b554f1bfc5b4abf9226baed711607ac",
           "stitchProject": "4404271582795665160",
-          "retouch": "눈썹 위 얼룩을 지우고 까만 코를 연한 점으로(tools/face_retouch.py)"
+          "retouch": "여권 표지의 PASSPORT 글자를 지움(OpenCV inpaint)"
         },
         {
           "id": "travel-easy",
@@ -401,7 +402,7 @@
     }
   ],
   "stitchProjects": {
-    "4404271582795665160": "WB2-2 신년 목표 결과 그림 R54 차례 1 (42장, 짧은 지시문, 앞 그림을 캐릭터 참조로, 사용자 1차 검수 뒤 13장 다시 그림)",
+    "4404271582795665160": "WB2-2 신년 목표 결과 그림 R54 차례 1 (42장, 짧은 지시문, 앞 그림을 캐릭터 참조로, 사용자 검수 뒤 17장 다시 그림)",
     "9429256684886533732": "R54 묶음 2 (2장)",
     "9336790094363878711": "R54 묶음 3 (3장)",
     "12414118105379106230": "R54 묶음 4 (2장)"
