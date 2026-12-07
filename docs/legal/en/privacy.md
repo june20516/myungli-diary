@@ -4,6 +4,8 @@ Effective date: December 8, 2026
 
 {{business.name}} (the "Company") processes and protects the personal information of people who use the Myungli Diary app, its websites (`myungli-diary.app`, `social.myungli-diary.app`), and its services (the "Service") in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.
 
+> If you have only visited our websites (the app introduction page or the self-tests), see ["Website visitors" in Section 2](#web-visitors).
+
 ## 1. Purposes of Processing Personal Information
 
 The Company processes personal information only for the purposes below. If a purpose changes, the Company will give advance notice as required by law and obtain consent where necessary.
@@ -47,7 +49,7 @@ From the sign-in method the user chooses among Kakao, LINE, Google, and Apple, t
 | Rewarded ad viewing records (account id, time) | Providing rewards, preventing fraudulent receipt |
 | IP address and installation id of requests sent without signing in (only an irreversibly transformed value is kept) | Request limits, preventing repeated use of the first reading |
 
-### Website visitors
+### Website visitors {#web-visitors}
 
 The websites (the app introduction page and the self tests) are used without signing up or signing in. The date of birth and answers entered in a self test are used only inside the visitor's browser and are not sent to the Company. When a self test is finished, only the test and the kind of result are sent to the server to count participants per result, and the counts remain only as numbers that do not show who took part. The following information is generated when a site is opened and when participation counts are sent or fetched.
 
