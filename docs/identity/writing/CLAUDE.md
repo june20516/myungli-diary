@@ -82,7 +82,8 @@
 ## 현재 상태
 * 계약 버전과 상태는 [`docs/contracts/README.md`](../../contracts/README.md)를 봅니다. 이 파일에는 버전을 적지 않습니다.
 * 여기에는 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, `decisions.md`, git에 있습니다.
-* **진행 중:** WB2-1 신년 취미 ui 문구(`whyTitle`, `saveImage`, 진행 칸 동그라미 `progressBirthLabel`, `sendLink` 삭제, #1452)는 브랜치 `writing/wb2-hobby-ui-1452`, PR #1457. web #1460 병합 뒤 병합.
+* **진행 중:** WB2-2 신년 목표 테스트 문장 전부(#1470, R54, W90)는 브랜치 `writing/wb2-resolution-1470`. 병합 뒤 web #1472가 생성물을 씁니다.
+* WB2-1 신년 취미 ui 문구(`whyTitle`, `saveImage`, 진행 칸 동그라미 `progressBirthLabel`, `sendLink` 삭제, #1452)는 브랜치 `writing/wb2-hobby-ui-1452`, PR #1457. web #1460 병합 뒤 병합.
 
 ## 다음 할 일
 1. **열린 `drift` Issue가 있으면 먼저 맞춥니다**(`gh issue list --label drift --label to:writing`, `docs/workflow.md` §6.1).

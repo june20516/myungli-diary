@@ -1,0 +1,674 @@
+# WB2-2 신년 목표 테스트 문장 원고 (#1470, 라운드 R54)
+# 설계: docs/specs/2026-12-01-wb2-new-year-resolution-design.md (판정 2절, 결과지 3절, 사주 칸 4절, 문장 6절)
+# 검토: 사용자가 다듬기 도구(비공개 페이지)에서 모든 줄을 확정했습니다(2026-12-03~07).
+# 표기: "/"는 화면 줄바꿈 자리입니다. {이름:조사}는 web이 이름의 받침에 따라 조사를 고르는 자리입니다
+#   (을/를, 이/가, 은/는, 과/와, 으로/로. 그 밖의 조사 "에", "도"는 그대로 붙임). {n}, {stem}, {name}은 값만 넣습니다.
+
+# 대상 7. id는 메모 판정의 내부 이름이고 name은 화면 이름입니다(사용자 2026-12-04, #1497).
+targets:
+  - {id: body, name: "건강"}
+  - {id: money, name: "재력"}
+  - {id: work, name: "성취"}
+  - {id: study, name: "성장"}
+  - {id: travel, name: "여행"}
+  - {id: people, name: "관계"}
+  - {id: mind, name: "마음"}
+
+# 실천 스타일 7. style은 실천 스타일 칸 설명(본문 15.5px, 72자 안팎)입니다.
+ways:
+  - id: godsaeng
+    name: "갓생러"
+    style: "시간표를 촘촘히 짜 두면 오히려 힘이 나는 사람이에요. 해치운 칸에 체크할 때 제일 신나요."
+  - id: routine
+    name: "루틴형"
+    style: "조금이라도 정해 둔 때에 하는 사람이에요. 큰 다짐보다 매일 같은 자리, 같은 순서를 지키다 보면 어느새 목표 앞에 다가가 있어요."
+  - id: proof
+    name: "인증러"
+    style: "남에게 보여줄 때 더 꾸준해지는 사람이에요. 오늘 올린 사진 한 장이 내일도 하게 만드는 약속이 돼요."
+  - id: log
+    name: "기록형"
+    style: "적어 둔 기록이 쌓일 때 힘이 나는 사람이에요. 남들은 몰라도 내 공책은 다 알아요."
+  - id: crew
+    name: "모임러"
+    style: "함께 하는 사람에게 에너지를 얻는 사람이에요. 약속 시간이 잡히면 몸이 먼저 움직이죠."
+  - id: restart
+    name: "작심삼삼삼일형"
+    style: "몇 번이든 다시 마음먹는 사람이에요. 사흘씩 이어 붙인 날이 모이면 한 달이 돼요."
+  - id: easy
+    name: "걍생러"
+    style: "힘을 빼야 멀리 갈 수 있는 사람이에요. 남의 속도에 조급해하지 않고 내 속도를 지키면 성공할 수 있어요."
+
+# 결과 49 = 대상 × 실천 스타일, id는 <대상>-<스타일>.
+# name: 1년 목표 한 줄(16자), scene: 그 목표를 이룬 순간(32자), first: 1월 첫 주 첫걸음(24자).
+# mates: 메이트 결과 2개. 실천 스타일이 같고 대상이 짝 목표(메모 짝 목표 표)인 결과입니다.
+results:
+  - id: body-godsaeng
+    target: body
+    way: godsaeng
+    name: "하프 마라톤 완주하기"
+    scene: "5km부터 매달 거리를 늘린 훈련표 덕에 하프 마라톤 첫 완주!"
+    first: "동네 공원에서 5km 기록 재 보기"
+    mates: [mind-godsaeng, people-godsaeng]
+  - id: body-routine
+    target: body
+    way: routine
+    name: "매일 스트레칭으로 다리 찢기 성공"
+    scene: "뻣뻣함은 끝났다. 거울 앞, 완벽한 180도의 나"
+    first: "알람 옆에 요가 매트 펴 두기"
+    mates: [mind-routine, people-routine]
+  - id: body-proof
+    target: body
+    way: proof
+    name: "바디프로필 찍기"
+    scene: "프로필 사진 바꾸자마자 쏟아진 \"🔥\""
+    first: "오늘부터 눈바디 사진 기록 시작하기"
+    mates: [mind-proof, people-proof]
+  - id: body-log
+    target: body
+    way: log
+    name: "운동 일지 100칸 채우기"
+    scene: "정갈하게 채워진 100칸의 체크 표시"
+    first: "운동 일지 첫 장에 오늘 한 운동 적기"
+    mates: [mind-log, people-log]
+  - id: body-crew
+    target: body
+    way: crew
+    name: "러닝 크루와 주 1회 달리기"
+    scene: "\"한 바퀴만 더!\" 서로 외쳐 주다 보니 10km도 거뜬"
+    first: "동네 러닝 크루 번개 신청하기"
+    mates: [mind-crew, people-crew]
+  - id: body-restart
+    target: body
+    way: restart
+    name: "인생 운동 찾을 때까지 찍먹"
+    scene: "열 번째 체험 수업에서 운명 같은 내 운동을 만났다"
+    first: "운동 체험 수업 하나 예약하기"
+    mates: [mind-restart, people-restart]
+  - id: body-easy
+    target: body
+    way: easy
+    name: "기지개 켠 김에 누워서 스트레칭"
+    scene: "알람보다 먼저 개운하게 눈 뜨는 몸이 됐다"
+    first: "알람 끄고 누운 채로 기지개 한 번"
+    mates: [mind-easy, people-easy]
+  - id: money-godsaeng
+    target: money
+    way: godsaeng
+    name: "월급 통장 다섯 개로 쪼개서 관리"
+    scene: "월급날, 다섯 통장으로 착착 나뉘는 돈"
+    first: "통장 다섯 개 이름부터 지어 보기"
+    mates: [work-godsaeng, travel-godsaeng]
+  - id: money-routine
+    target: money
+    way: routine
+    name: "하루 커피값 아껴 비상금 만들기"
+    scene: "매일 아낀 커피값이 모여 비상금 100만 원 돌파!"
+    first: "텀블러 챙겨 커피값 한 번 아끼기"
+    mates: [work-routine, travel-routine]
+  - id: money-proof
+    target: money
+    way: proof
+    name: "중고 거래 매너 온도 50도 찍기"
+    scene: "매너 온도 50도! 올리는 물건마다 채팅이 줄줄이"
+    first: "안 쓰는 물건 하나 찍어서 올리기"
+    mates: [work-proof, travel-proof]
+  - id: money-log
+    target: money
+    way: log
+    name: "가계부로 새는 돈 구멍 찾기"
+    scene: "범인은 새벽 배달! 가계부로 찾아낸 구멍을 막았다"
+    first: "어제 쓴 돈 가계부 앱에 적기"
+    mates: [work-log, travel-log]
+  - id: money-crew
+    target: money
+    way: crew
+    name: "친구들과 여행 적금 만기 채우기"
+    scene: "같이 부은 적금으로 오션뷰 숙소까지 예약 완료"
+    first: "단톡방에 여행 적금 제안하기"
+    mates: [work-crew, travel-crew]
+  - id: money-restart
+    target: money
+    way: restart
+    name: "짠테크 챌린지 도장 깨기"
+    scene: "열두 번째 챌린지 성공 알림에 자축의 박수"
+    first: "일주일 모닝 커피값 안 쓰기 챌린지"
+    mates: [work-restart, travel-restart]
+  - id: money-easy
+    target: money
+    way: easy
+    name: "잔돈 모아 연말에 나에게 선물"
+    scene: "잔돈만 넣은 저금통으로 갖고 싶던 향수까지 샀다"
+    first: "저금통 하나 책상 위에 두기"
+    mates: [work-easy, travel-easy]
+  - id: work-godsaeng
+    target: work
+    way: godsaeng
+    name: "내 이름 건 프로젝트 성공시키기"
+    scene: "누가 물어도 망설임 없이 '내가 해냈다' 말하는 순간"
+    first: "팀장님께 맡고 싶은 일 먼저 제안하기"
+    mates: [study-godsaeng, money-godsaeng]
+  - id: work-routine
+    target: work
+    way: routine
+    name: "매일 아침 할 일 세 줄 쓰기"
+    scene: "고과 평가 등급이 치고 올라가기 시작했다"
+    first: "출근하자마자 오늘 할 일 세 줄 적기"
+    mates: [study-routine, money-routine]
+  - id: work-proof
+    target: work
+    way: proof
+    name: "내 성과 발표 PT 해보기"
+    scene: "발표 후 내려오는 걸음 뒤로 쏟아지는 박수갈채 소리"
+    first: "발표하고 싶은 프로젝트 하나 고르기"
+    mates: [study-proof, money-proof]
+  - id: work-log
+    target: work
+    way: log
+    name: "업무 일지로 연봉 협상 준비"
+    scene: "업무 일지 한 권 들고 연봉 협상 자리에 당당하게"
+    first: "작년에 낸 성과를 숫자로 정리해 두기"
+    mates: [study-log, money-log]
+  - id: work-crew
+    target: work
+    way: crew
+    name: "사내 스터디 만들어 이끌기"
+    scene: "내가 이끈 스터디 아이디어가 정식 프로젝트로 채택됐다!"
+    first: "함께할 공부 동료 모집하기"
+    mates: [study-crew, money-crew]
+  - id: work-restart
+    target: work
+    way: restart
+    name: "매달 새 AI 툴로 내 일 줄이기"
+    scene: "AI 툴 열두 개 써 보고 찾아낸 칼퇴의 비결"
+    first: "써 보고 싶던 AI 툴 하나 가입하기"
+    mates: [study-restart, money-restart]
+  - id: work-easy
+    target: work
+    way: easy
+    name: "야근 없이 마감 다 지키기"
+    scene: "야근 0일, 마감 100%! 저녁 있는 삶을 이루었다"
+    first: "이번 주 마감 날짜 달력에 적기"
+    mates: [study-easy, money-easy]
+  - id: study-godsaeng
+    target: study
+    way: godsaeng
+    name: "자격증 두 개 따기"
+    scene: "출퇴근길까지 쪼개 쓴 계획표로 자격증 두 개, 나 좀 대단한데?"
+    first: "시험 일정 확인하고 접수 날짜 적기"
+    mates: [work-godsaeng, mind-godsaeng]
+  - id: study-routine
+    target: study
+    way: routine
+    name: "출근길 영어 단어 열 개"
+    scene: "출근길에 늘 보던 영어 원서가 이제 술술 읽힌다"
+    first: "단어 앱 깔고 오늘 열 개 외우기"
+    mates: [work-routine, mind-routine]
+  - id: study-proof
+    target: study
+    way: proof
+    name: "공부한 내용 블로그에 연재"
+    scene: "내 글에 처음 달린 소중한 댓글, \"덕분에 이해했어요\""
+    first: "블로그 만들고 첫 글 제목 정하기"
+    mates: [work-proof, mind-proof]
+  - id: study-log
+    target: study
+    way: log
+    name: "필사 노트 한 권 채우기"
+    scene: "좋아하는 문장으로 꽉 채운 필사 노트, 펼칠 때마다 뿌듯하다"
+    first: "필사할 첫 책 한 권 고르기"
+    mates: [work-log, mind-log]
+  - id: study-crew
+    target: study
+    way: crew
+    name: "스터디에서 원서 한 권 끝내기"
+    scene: "매주 수다 반 공부 반, 어느새 원서 한 권을 다 읽었다"
+    first: "같이 읽을 원서 스터디 찾아보기"
+    mates: [work-crew, mind-crew]
+  - id: study-restart
+    target: study
+    way: restart
+    name: "원데이 클래스 열두 개 도장 깨기"
+    scene: "도자기, 향수, 가죽 공방까지 열두 클래스 완주"
+    first: "이번 달 원데이 클래스 하나 예약하기"
+    mates: [work-restart, mind-restart]
+  - id: study-easy
+    target: study
+    way: easy
+    name: "재밌는 책만 골라 스무 권 읽기"
+    scene: "스무 번째 책을 덮으며, 올해도 재밌었다"
+    first: "읽고 싶던 책 한 권 장바구니에 담기"
+    mates: [work-easy, mind-easy]
+  - id: travel-godsaeng
+    target: travel
+    way: godsaeng
+    name: "버킷리스트 여행지 하나 지우기"
+    scene: "사진으로만 보던 풍경 앞에 내가 서 있다"
+    first: "버킷리스트 여행지 항공권 가격 찾아보기"
+    mates: [money-godsaeng, people-godsaeng]
+  - id: travel-routine
+    target: travel
+    way: routine
+    name: "나만의 단골 여행지 만들기"
+    scene: "지도 앱 없이도 맛집까지 척척, 제2의 고향이 생겼다"
+    first: "다시 가고 싶은 여행지 한 곳 정하기"
+    mates: [money-routine, people-routine]
+  - id: travel-proof
+    target: travel
+    way: proof
+    name: "여행 브이로그 한 편 완성하기"
+    scene: "여행지 이름을 검색하면 내 첫 브이로그가 맨 위에 뜬다"
+    first: "휴대폰으로 오늘 하루 1분 찍어 보기"
+    mates: [money-proof, people-proof]
+  - id: travel-log
+    target: travel
+    way: log
+    name: "여행 일기장 한 권 채우기"
+    scene: "올해 내가 걸은 세상이 담긴, 티켓과 잉크로 두툼해진 노트"
+    first: "일기장 첫 장에 올해 가 볼 도시 후보 적기"
+    mates: [money-log, people-log]
+  - id: travel-crew
+    target: travel
+    way: crew
+    name: "친구들과 해외여행 도전"
+    scene: "공항에서 찍은 단체 사진, 우리 진짜 해외 간다"
+    first: "단톡방에 \"우리 해외 한 번 가자\" 던지기"
+    mates: [money-crew, people-crew]
+  - id: travel-restart
+    target: travel
+    way: restart
+    name: "일단 여권부터 만들기"
+    scene: "다시 맘먹길 잘했다! 새 여권 들고 항공권 검색 중"
+    first: "여권 사진 찍으러 가기"
+    mates: [money-restart, people-restart]
+  - id: travel-easy
+    target: travel
+    way: easy
+    name: "호캉스로 제대로 쉬어 보기"
+    scene: "체크아웃 직전까지 뒹굴뒹굴, 이게 진짜 휴가"
+    first: "가 보고 싶은 호텔 하나 찜해 두기"
+    mates: [money-easy, people-easy]
+  - id: people-godsaeng
+    target: people
+    way: godsaeng
+    name: "친구 생일 파티 직접 기획하기"
+    scene: "갖고 싶다던 선물부터 좋아하는 케이크까지, 친구 취향 저격"
+    first: "다음 생일인 친구 날짜 확인하기"
+    mates: [travel-godsaeng, body-godsaeng]
+  - id: people-routine
+    target: people
+    way: routine
+    name: "우리만의 연례행사 만들기"
+    scene: "공지 올리기도 전에 다들 휴가 냈다! 우리 연말 캠핑"
+    first: "지난 모임 사진 보내며 다음 약속 잡기"
+    mates: [travel-routine, body-routine]
+  - id: people-proof
+    target: people
+    way: proof
+    name: "모일 때마다 인생네컷 수집"
+    scene: "인생네컷 올리니 \"다음엔 나도 불러\" 하는 친구가 늘었다"
+    first: "약속 장소가 정해지면 포토부스 찾아두기"
+    mates: [travel-proof, body-proof]
+  - id: people-log
+    target: people
+    way: log
+    name: "친구 생일 달력 만들기"
+    scene: "친구 생일 축하는 늘 내가 1등"
+    first: "단톡방 친구들 생일 날짜 모으기"
+    mates: [travel-log, body-log]
+  - id: people-crew
+    target: people
+    way: crew
+    name: "동호회 운영진 맡기"
+    scene: "내가 운영진 된 뒤로 정모 참석률 100% 달성!"
+    first: "관심 있는 동호회 정모 하나 신청하기"
+    mates: [travel-crew, body-crew]
+  - id: people-restart
+    target: people
+    way: restart
+    name: "멀어진 친구에게 다시 연락하기"
+    scene: "썼다 지웠다 하다 보낸 메시지에 바로 \"밥 먹자!\""
+    first: "연락 뜸했던 친구에게 \"잘 지내?\" 보내기"
+    mates: [travel-restart, body-restart]
+  - id: people-easy
+    target: people
+    way: easy
+    name: "늦어서 미안해도 답장은 꼭 하기"
+    scene: "부담을 버렸더니 더 편안한 관계가 늘었다"
+    first: "밀린 메시지 하나에 답장하기"
+    mates: [travel-easy, body-easy]
+  - id: mind-godsaeng
+    target: mind
+    way: godsaeng
+    name: "밤 10시부터 휴대폰 안 보기"
+    scene: "스크린 타임 반토막! 대신 읽은 책이 열 권"
+    first: "오늘 밤 10시 알람 맞추기"
+    mates: [body-godsaeng, study-godsaeng]
+  - id: mind-routine
+    target: mind
+    way: routine
+    name: "밤 11시 꿀잠 루틴 만들기"
+    scene: "밤 11시에 누우면 금세 잠들어 뒤척이던 날들이 옛말이 됐다"
+    first: "밤 11시에 불 끄고 누워 보기"
+    mates: [body-routine, study-routine]
+  - id: mind-proof
+    target: mind
+    way: proof
+    name: "온라인 발행물 작가 되기"
+    scene: "새 글을 기다리는 구독자가 100명이나 생겼다"
+    first: "글쓰기 플랫폼에 작가 신청하기"
+    mates: [body-proof, study-proof]
+  - id: mind-log
+    target: mind
+    way: log
+    name: "감정 일기 365칸 채우기"
+    scene: "1년 동안 쓴 감정 일기, 웃는 날이 훨씬 많았다"
+    first: "오늘 기분 한 줄 적어 보기"
+    mates: [body-log, study-log]
+  - id: mind-crew
+    target: mind
+    way: crew
+    name: "템플스테이 다녀오기"
+    scene: "새벽 예불도 발우공양도 친구랑 하니 수학여행처럼 재밌었다"
+    first: "같이 갈 친구와 템플스테이 날짜 고르기"
+    mates: [body-crew, study-crew]
+  - id: mind-restart
+    target: mind
+    way: restart
+    name: "N회차 SNS 끊기 선언"
+    scene: "또 지우고 또 지운 끝에 SNS 없는 하루가 편해졌다"
+    first: "SNS 앱 하나 홈 화면에서 빼기"
+    mates: [body-restart, study-restart]
+  - id: mind-easy
+    target: mind
+    way: easy
+    name: "주말 하루는 온전히 나를 위해"
+    scene: "일요일 낮잠이 더는 미안하지 않다"
+    first: "이번 주 일요일 일정 비워 두기"
+    mates: [body-easy, study-easy]
+
+# 같이 하기: 1위 목표(main)를 하며 2위 목표(side)도 챙기는 한 줄(30자). 서로 다른 대상 순서쌍 42개.
+weave:
+  - {main: body, side: money, line: "걸어서 출근한 날은 아낀 버스비를 적금 통장에 넣기"}
+  - {main: money, side: body, line: "점심 도시락으로 식비 아끼고 건강도 챙기기"}
+  - {main: work, side: study, line: "업무와 밀접한 자격증 하나, 점심시간 30분씩"}
+  - {main: travel, side: money, line: "여행 적금 통장에 갈 곳 이름 붙이기"}
+  - {main: people, side: body, line: "친구와 주말 아침 러닝 약속"}
+  - {main: mind, side: work, line: "점심 먹고 20분 산책, 오후 집중력은 덤"}
+  - {main: study, side: travel, line: "여행 갈 국가 언어로 문장 열 개 외우기"}
+  - {main: money, side: mind, line: "완벽 정리된 가계부를 덮으며 좋아하는 차 한 잔"}
+  - {main: body, side: work, line: "출근 전 30분 운동, 맑은 머리로 오전 업무 먼저 끝내기"}
+  - {main: body, side: study, line: "러닝머신 위에서 강의 한 편 듣기"}
+  - {main: body, side: travel, line: "주말마다 안 가 본 동네 둘레길 걸어 보기"}
+  - {main: body, side: people, line: "동호회 배드민턴으로 땀도 내고 친구도 얻기"}
+  - {main: body, side: mind, line: "자기 전 10분 스트레칭으로 꿀잠까지"}
+  - {main: money, side: work, line: "성과급 목표 세워 일하고 받으면 바로 적금에 넣기"}
+  - {main: money, side: study, line: "재테크 책 한 권으로 돈 공부 시작"}
+  - {main: money, side: travel, line: "항공권 특가 알림 켜 두고 쌀 때 바로 예약"}
+  - {main: money, side: people, line: "친구들과 무지출 챌린지 하며 서로 응원하기"}
+  - {main: work, side: body, line: "업무에 집중해서 정시 퇴근하고 저녁엔 헬스장"}
+  - {main: work, side: money, line: "사내 아이디어 공모에 내고 포상금까지 노리기"}
+  - {main: work, side: travel, line: "프로젝트 끝나면 나에게 주는 여행 휴가"}
+  - {main: work, side: people, line: "다른 팀과 협업 프로젝트 맡아 성과도 내고 인맥도 넓히기"}
+  - {main: work, side: mind, line: "중요한 발표 전날엔 리허설 한 번 하고 푹 자기"}
+  - {main: study, side: body, line: "공부 50분, 스트레칭 10분으로 생활 리듬 지키기"}
+  - {main: study, side: money, line: "내일배움카드로 듣고 싶던 강의 신청하기"}
+  - {main: study, side: work, line: "엑셀 활용법 배우고 반복 업무 하나 자동화하기"}
+  - {main: study, side: people, line: "막힐 때 혼자 앓기보다 동료에게 묻고 커피 한 잔 사기"}
+  - {main: study, side: mind, line: "주말 오전엔 좋아하는 카페에서 혼자 공부하기"}
+  - {main: travel, side: body, line: "여행지에서 하루 2만 보 걷기"}
+  - {main: travel, side: work, line: "연차 날짜부터 잡고 마감은 미리 끝내기"}
+  - {main: travel, side: study, line: "떠나기 전 여행지 역사 공부하고 현지 박물관 해설 듣기"}
+  - {main: travel, side: people, line: "다른 도시 사는 친구 보러 여행 가서 단골집 같이 돌기"}
+  - {main: travel, side: mind, line: "온천 마을로 떠나 뜨끈하게 몸 담그고 머리 비우기"}
+  - {main: people, side: money, line: "친구와 대용량으로 장 봐서 반씩 나눠 수다도 떨고 돈도 아끼기"}
+  - {main: people, side: work, line: "신입 동료 적응 도와주고 팀에서 믿음직한 선배 되기"}
+  - {main: people, side: study, line: "친구와 같은 책 읽고 수다 떨기"}
+  - {main: people, side: travel, line: "친구들과 1박 2일 근교 여행"}
+  - {main: people, side: mind, line: "고마운 사람에게 손편지 한 장"}
+  - {main: mind, side: body, line: "명상 앱 호흡 5분 뒤에 스쿼트 20개로 하루 시작"}
+  - {main: mind, side: money, line: "충동구매 전에 하룻밤 자고 결정하기"}
+  - {main: mind, side: study, line: "잠들기 전 시 한 편 읽기"}
+  - {main: mind, side: travel, line: "혼자 떠나는 당일치기 기차 여행"}
+  - {main: mind, side: people, line: "주말 저녁엔 마음 편한 친구 불러 집밥 먹기"}
+
+# 응답과 사주가 같은 목표일 때 올해의 원픽 쪽지 안 축하 줄(26자). 키는 대상 id.
+match:
+  body: "올해는 건강 하나만 챙겨도 충분해요"
+  money: "올해는 통장이 두둑해지는 해! 적금부터 들어 볼까요?"
+  work: "올해는 일에서 인정받는 해! 성과로 보여 주자고요"
+  study: "올해는 배움의 해로! 책부터 펴봐요"
+  travel: "올해는 어디라도 떠나봐요! 날짜부터 잡을까요?"
+  people: "올해는 사람을 챙기고 이어지는 해예요"
+  mind: "올해는 나를 아끼고 돌보는 해예요"
+
+# 갈린 이유 세 경우(사주 칸 막대 아래, 32자). match: 일치, answer: 응답이 1위이고 사주 추천이 2위, luck: 사주 추천이 1위.
+why:
+  match: "내 응답의 추천과 사주의 추천이 {goal:으로} 일치해요!"
+  answer: "내 응답에서는 {answer:으로} 결정됐고, 사주에선 {luck:도} 함께 추천해요."
+  luck: "내 응답은 {answer:에} 가까웠지만, 사주를 고려해 {luck:으로} 추천했어요."
+
+# 2027 정미년과 나: 일간 10. ding, ji는 정(丁)과 기(己)가 그 일간에게 무엇인지(십성)이고 text가 화면 한 줄입니다(core #1469).
+year:
+  jia: {stem: "갑(甲)", ding: "상관", ji: "정재", text: "갑목 일간인 나에게 정미년은/익숙한 틀 밖으로 나서고 차곡차곡 모으는 해"}
+  yi: {stem: "을(乙)", ding: "식신", ji: "편재", text: "을목 일간인 나에게 정미년은/즐길 거리가 늘고 돈 들어올 길도 넓어지는 해"}
+  bing: {stem: "병(丙)", ding: "겁재", ji: "상관", text: "병화 일간인 나에게 정미년은/가까운 사람과 겨루고 어울리며 새로운 일에 도전하는 해"}
+  ding: {stem: "정(丁)", ding: "비견", ji: "식신", text: "정화 일간인 나에게 정미년은/힘이 차오르고 마음에 여유가 생기는 해"}
+  wu: {stem: "무(戊)", ding: "정인", ji: "겁재", text: "무토 일간인 나에게 정미년은/배움이 쌓이고 좋은 경쟁 상대 덕에 성장하는 해"}
+  ji: {stem: "기(己)", ding: "편인", ji: "비견", text: "기토 일간인 나에게 정미년은/새로운 공부에 끌리고 자신감이 붙는 해"}
+  geng: {stem: "경(庚)", ding: "정관", ji: "정인", text: "경금 일간인 나에게 정미년은/일에서 인정받고 배운 것이 실력이 되는 해"}
+  xin: {stem: "신(辛)", ding: "편관", ji: "편인", text: "신금 일간인 나에게 정미년은/버티며 익힌 실력으로 큰일을 보란 듯이 해내는 해"}
+  ren: {stem: "임(壬)", ding: "정재", ji: "정관", text: "임수 일간인 나에게 정미년은/재물과 자리가 같이 들어오는 해"}
+  gui: {stem: "계(癸)", ding: "편재", ji: "편관", text: "계수 일간인 나에게 정미년은/돈 굴릴 기회가 많고 일의 무게도 커지는 해"}
+
+# 문항 20. 장면, 선택지 뜻, 점수는 메모 2절 표가 원본이고 map은 검토용 표시입니다. 순서는 고정(동점 처리).
+questions:
+  - text: "편의점 문 앞에서 비가 갑자기 쏟아지는데 우산이 없다"
+    options:
+      - {text: "비닐우산 하나 사서 쓰고 간다", map: "걍생 1"}
+      - {text: "집까지 금방이니 그냥 뛰어간다", map: "몸 1, 갓생 1"}
+      - {text: "비 오는 거리 사진부터 한 장 찍는다", map: "인증 2"}
+      - {text: "이참에 옆 카페에 들어가 밀린 일을 한다", map: "일 2, 갓생 2"}
+      - {text: "우산값이 아까우니 조금 기다려본다", map: "돈 2, 걍생 1"}
+  - text: "조별 과제에서 내 포지션은 주로.."
+    options:
+      - {text: "일정표를 짜고 일을 나누는 리더", map: "일 2, 갓생 1"}
+      - {text: "흩어진 자료를 한 파일로 모으는 정리왕", map: "공부 1, 기록 2"}
+      - {text: "마이크 잡고 발표까지 책임지는 사람", map: "일 1, 인증 2"}
+      - {text: "단톡방 텐션을 올려주는 흥부자", map: "관계 2, 모임 2"}
+      - {text: "마감 전날 몰아서 큰 몫을 해내는 히어로", map: "일 1, 작심삼일 2"}
+      - {text: "맡은 부분만 조용히, 하지만 확실하게 하는 사람", map: "걍생 2"}
+  - text: "밖에 있는데 휴대폰 배터리가 10% 남았다"
+    options:
+      - {text: "저전력 모드를 켜고 꼭 필요한 앱만 쓴다", map: "돈 1, 루틴 1"}
+      - {text: "콘센트 있는 카페를 찾아 들어간다", map: "걍생 1"}
+      - {text: "꺼지면 어쩔 수 없지, 신경 쓰지 않는다", map: "걍생 2"}
+  - text: "마법 학교에 입학했다. 첫 학기에 꼭 듣고 싶은 수업은.."
+    options:
+      - {text: "빗자루 비행의 이해", map: "여행 2"}
+      - {text: "변신술 개론", map: "작심삼일 2"}
+      - {text: "약초학", map: "몸 1, 루틴 2"}
+      - {text: "마법 생물학", map: "관계 2, 마음 1"}
+      - {text: "마법 약 조제학 기초", map: "공부 2"}
+      - {text: "실전 마법 결투", map: "몸 2, 갓생 1"}
+      - {text: "기초 순간 이동", map: "여행 1, 걍생 1"}
+  - text: "주말 오후 집콕 중, 첫눈이 내린다"
+    options:
+      - {text: "바로 옷 입고 나가 걷는다", map: "몸 1, 여행 1"}
+      - {text: "창가에 자리를 잡고 따뜻한 차를 마신다", map: "마음 2, 걍생 1"}
+      - {text: "친구한테 \"첫눈이다\" 하고 연락한다", map: "관계 2, 모임 1"}
+      - {text: "창밖을 한 번 보고 하던 일로 돌아간다", map: "일 1, 루틴 2"}
+  - text: "친구들과 노래방에 갔다. 내 역할은.."
+    options:
+      - {text: "첫 곡 스타트를 끊는 사람", map: "작심삼일 2"}
+      - {text: "탬버린과 리액션 담당", map: "관계 1, 모임 2"}
+      - {text: "예약 목록을 보고 리모콘 분배를 담당", map: "기록 2"}
+      - {text: "떼창 노래 유도하는 사람", map: "관계 1, 모임 2"}
+      - {text: "고음 노래 챌린저", map: "갓생 2"}
+      - {text: "노래 부르기보다 음료와 간식을 챙기는 사람", map: "관계 2, 걍생 1"}
+      - {text: "사장님께 서비스 시간을 받아 오는 사람", map: "돈 2, 관계 1"}
+  - text: "내 휴대폰 홈 화면의 상태는.."
+    options:
+      - {text: "폴더별로 정리한 깔끔한 화면", map: "기록 1, 루틴 1"}
+      - {text: "각종 앱들로 빈틈없이 꽉 찬 화면", map: "작심삼일 2"}
+      - {text: "일정과 날씨 위젯이 배치된 화면", map: "일 1, 루틴 2"}
+      - {text: "걸음 수 위젯이 가장 잘 보이는 화면", map: "몸 2, 기록 1"}
+      - {text: "앱은 몇 개만 두고 배경 사진이 돋보이는 화면", map: "마음 2"}
+      - {text: "거의 처음 샀을 때 그대로인 화면", map: "걍생 2"}
+  - text: "저녁 8시, 동네가 통째로 정전됐다. 복구까지 한 시간쯤 걸린다는데, 휴대폰 데이터도 다 써서 인터넷도 안 된다"
+    options:
+      - {text: "손전등을 켜고 집 안 상태부터 살핀다", map: "루틴 1"}
+      - {text: "캔들을 켜고 잔잔한 음악을 튼다", map: "마음 2, 걍생 1"}
+      - {text: "현관 밖에 나온 이웃들과 이야기한다", map: "관계 2, 모임 1"}
+      - {text: "이참에 밖에 나가 동네를 한 바퀴 걷는다", map: "몸 2"}
+      - {text: "불 켜진 옆 동네 카페로 옮겨 하던 일을 한다", map: "일 2, 갓생 2"}
+      - {text: "평소보다 일찍 잔다", map: "몸 1, 걍생 2"}
+  - text: "드디어 좀비 사태가 터졌다. 나의 생존법은.."
+    options:
+      - {text: "필요한 물건 목록부터 적는다", map: "기록 2"}
+      - {text: "일단 체력을 믿고 뛴다", map: "몸 2, 갓생 1"}
+      - {text: "사람들을 모아 팀을 만든다", map: "관계 1, 모임 2"}
+      - {text: "지도를 들고 안전한 곳을 찾아 떠난다", map: "여행 2, 작심삼일 1"}
+      - {text: "좀비 움직임을 지켜보며 규칙을 찾는다", map: "공부 2, 기록 1"}
+      - {text: "생존 방송을 켜고 상황을 중계한다", map: "인증 2"}
+      - {text: "숨어서 언젠가 끝나기를 기다린다", map: "마음 1, 걍생 2"}
+  - text: "친구들과 여행을 떠날 때 내 역할은.."
+    options:
+      - {text: "왕복 운전도 거뜬한 모범 기사", map: "갓생 1"}
+      - {text: "맛집과 명소를 지도에 핀으로 찍어 두는 가이드", map: "여행 2, 기록 1"}
+      - {text: "인생샷 건져 주는 전속 사진 작가", map: "여행 1, 인증 2"}
+      - {text: "영수증 모아 N분의 1까지 깔끔하게 처리하는 총무", map: "돈 2, 모임 1"}
+      - {text: "아침마다 모두를 깨우는 인간 알람", map: "루틴 2"}
+      - {text: "계획은 친구들 몫, 나는 분위기 메이커", map: "관계 2, 걍생 1"}
+  - text: "퇴근 지하철, 40분은 서서 가야 한다. 이 시간에 나는.."
+    options:
+      - {text: "듣던 강의를 이어 듣는다", map: "공부 2, 루틴 2"}
+      - {text: "내일 할 일을 미리 정리한다", map: "일 2, 기록 1"}
+      - {text: "단톡방에 밀린 답장을 한다", map: "관계 2"}
+      - {text: "지도 앱에 저장해 둔 곳들을 구경한다", map: "여행 2"}
+      - {text: "아무것도 안 하고 눈을 감고 간다", map: "마음 2, 걍생 1"}
+      - {text: "손잡이를 잡고 몰래 카프 레이즈를 한다", map: "몸 2, 갓생 1"}
+      - {text: "포인트 앱 출석 체크로 적립금을 모은다", map: "돈 2, 루틴 1"}
+      - {text: "운동 앱 걸음 수 챌린지에 오늘 기록을 인증한다", map: "몸 1, 인증 2"}
+      - {text: "새로 받은 언어 앱의 첫 강의를 들어 본다", map: "공부 1, 작심삼일 2"}
+  - text: "미용실 의자에 앉았다. \"어떻게 해 드릴까요?\"라는 질문에 나는.."
+    options:
+      - {text: "늘 하던 대로 해주세요", map: "루틴 2"}
+      - {text: "(저장해 둔 사진을 보여 준다)", map: "기록 1"}
+      - {text: "알아서 예쁘게 부탁드립니다", map: "걍생 2"}
+      - {text: "스타일을 좀 확 바꿔보고 싶은데요", map: "작심삼일 2"}
+      - {text: "손질하기 편하게 해 주세요", map: "루틴 1, 걍생 1"}
+      - {text: "다음 커트까지 오래 가게 짧게 해 주세요", map: "돈 2"}
+  - text: "조선 시대에 태어났다면 내 직업은 아마.."
+    options:
+      - {text: "무과에 급제한 무관", map: "몸 2, 갓생 1"}
+      - {text: "장부를 꼼꼼하게 관리하는 거상", map: "돈 2, 기록 1"}
+      - {text: "과거 시험 준비하는 선비", map: "공부 2, 루틴 1"}
+      - {text: "전국을 떠도는 보부상", map: "여행 2"}
+      - {text: "마을 잔치를 도맡는 주막 주인", map: "관계 2, 모임 1"}
+      - {text: "임금의 하루를 빠짐없이 적는 사관", map: "일 1, 기록 2"}
+      - {text: "정자에서 시를 짓는 한량", map: "마음 2, 걍생 1"}
+      - {text: "장터마다 사람을 모으는 광대", map: "관계 1, 인증 2"}
+  - text: "찐친들 단톡방에서 나의 역할은.."
+    options:
+      - {text: "약속 날짜와 장소를 정리해 공지하는 사람", map: "모임 2"}
+      - {text: "모임 끝나면 사진을 한꺼번에 올리는 사람", map: "관계 1, 인증 2"}
+      - {text: "누가 뭘 올리든 제일 먼저 반응하는 사람", map: "관계 2"}
+      - {text: "쭉 읽다가 꼭 필요할 때 답하는 사람", map: "걍생 2"}
+      - {text: "\"오늘 저녁 ㄱㄱ?\" 하고 갑자기 부르는 사람", map: "관계 1, 작심삼일 2"}
+      - {text: "쓸 만한 정보나 기사 링크를 올리는 사람", map: "공부 2"}
+      - {text: "할인 정보와 최저가 링크를 올리는 사람", map: "돈 2"}
+      - {text: "3년 전 대화도 캡처로 찾아오는 사람", map: "관계 1, 기록 2"}
+  - text: "재밌게 본 영화가 끝나고 크레디트가 올라가고 있다"
+    options:
+      - {text: "끝까지 앉아 쿠키 영상을 기다린다", map: "루틴 1"}
+      - {text: "해석 글과 숨은 장면부터 찾아본다", map: "공부 2"}
+      - {text: "관심 있을 친구한테 강력 추천 메시지를 보낸다", map: "관계 1, 인증 1"}
+      - {text: "엔딩곡 제목을 찾아 저장해 둔다", map: "마음 1, 기록 1"}
+      - {text: "크레디트를 보며 한 줄 후기를 올린다", map: "인증 2"}
+  - text: "오랜만에 만난 친구가 \"나 요즘 너무 지쳤어\"라고 말할 때 나는.."
+    options:
+      - {text: "\"맛있는 거 먹으러 가자\"", map: "관계 2, 모임 1"}
+      - {text: "\"같이 좀 걷자\"", map: "몸 2, 모임 1"}
+      - {text: "\"주말에 어디 다녀오자\"", map: "여행 2, 작심삼일 1"}
+      - {text: "\"비슷한 일 있었는데, 나는 이랬어\"", map: "관계 1, 마음 1"}
+      - {text: "\"뭐부터 꼬였을까?\"", map: "일 1, 기록 1"}
+      - {text: "\"일단 오늘은 푹 자\"", map: "마음 2, 걍생 1"}
+  - text: "무인도에서 한 달 휴가! 숙소와 식사는 다 준비돼 있다. 하나만 더 챙길 수 있다면.."
+    options:
+      - {text: "벼르던 두꺼운 책", map: "공부 2"}
+      - {text: "두툼한 노트와 펜", map: "기록 2"}
+      - {text: "입문자용 서핑보드", map: "몸 1, 갓생 1"}
+      - {text: "제일 친한 친구 한 명", map: "관계 2, 모임 1"}
+      - {text: "러닝화", map: "몸 2"}
+      - {text: "필름 카메라", map: "여행 1, 인증 1"}
+      - {text: "낚싯대와 접이식 의자", map: "마음 1, 걍생 2"}
+  - text: "아침에 회사나 학교에 도착해 자리에 앉으면 제일 먼저.."
+    options:
+      - {text: "어제 적어 둔 할 일 목록부터 펼친다", map: "일 2, 기록 1"}
+      - {text: "책상 위 작은 화분에 물부터 준다", map: "마음 2"}
+      - {text: "옆자리 사람들과 간식부터 나눈다", map: "관계 2, 모임 1"}
+      - {text: "탁상 달력에 오늘 일정을 체크한다", map: "일 1, 루틴 2"}
+      - {text: "큰 물병을 채우고 영양제를 챙겨 먹는다", map: "몸 2, 루틴 1"}
+      - {text: "읽던 책을 몇 쪽 넘긴다", map: "공부 2"}
+      - {text: "일단 의자에 기대 숨부터 돌린다", map: "걍생 1"}
+  - text: "친구들이 처음 보는 보드게임을 꺼냈다. 규칙이 꽤 복잡하다"
+    options:
+      - {text: "일단 한 판 해 보면서 익히자고 한다", map: "작심삼일 2"}
+      - {text: "규칙서를 넘겨받아 직접 읽는다", map: "공부 1, 기록 1"}
+      - {text: "이기는 방법부터 확인한다", map: "갓생 2"}
+      - {text: "첫 판은 남들이 하는 모습을 지켜보겠다고 한다", map: "걍생 2"}
+  - text: "내 휴대폰 메모장에 제일 많은 메모"
+    options:
+      - {text: "할 일 목록", map: "일 2, 루틴 1"}
+      - {text: "가고 싶은 곳", map: "여행 2"}
+      - {text: "사고 싶은 물건", map: "돈 2"}
+      - {text: "떠오른 생각이나 문장", map: "마음 2, 기록 1"}
+      - {text: "운동 기록", map: "몸 2, 기록 2"}
+      - {text: "맛집 이름", map: "여행 1, 관계 1"}
+      - {text: "비밀번호 힌트", map: "없음"}
+      - {text: "배우고 싶은 것", map: "공부 2, 작심삼일 1"}
+
+# 화면 문구. 자리와 상한은 design README(docs/identity/design/web/self-test/new-year-resolution/README.md).
+# 생년월일 입력 화면의 나머지 문구(라벨, 오류, 저장 안내)는 신년 취미 원고와 같습니다.
+ui:
+  title: "2027 신년 목표 테스트"
+  startYear: "2027정미년"
+  startTitle: "신년 목표/추천 받기"
+  startDesc: "2027년 달성할 목표 하나와/나의 실천 스타일을 알아볼까요?"
+  startMeta: "총 20개 문항, 약 3분"
+  startButton: "시작하기"
+  birthIntro: "생년월일을 입력하면 나의 사주에 맞는 목표도 추천받을 수 있어요."
+  progress: "20문항 중 {n}번째"
+  waitText: "신년 목표/계산 중"
+  saveImage: "이미지로 저장"
+  sharedBand: "친구가 보낸 결과예요"
+  goalsTitle: "올해의 추천 목표"
+  goalRank1: "1위"
+  goalRank2: "2위"
+  sealLuck: "사주/추천"
+  goalMatch: "올해의 원픽"
+  sealMatch: "사주/추천"
+  weaveTitle: "둘 다 해볼까요?"
+  firstTitle: "1월 첫 주부터 시도해보기"
+  styleTitleMine: "내 실천 스타일"
+  styleTitleOther: "이 결과의 실천 스타일"
+  answersTitle: "이렇게 답했어요"
+  luckTitle: "사주로 본 나의 2027"
+  yearTitle: "정미년과 나"
+  dayLabel: "{stem} 일간"
+  barAnswer: "내 응답"
+  barLuck: "내 사주"
+  barLegend: "사주 정보 보정치"
+  sajuNotice: "공개 라이브러리로 계산해 명리일기 앱 결과와 다를 수 있습니다."
+  appButton: "명리일기 앱에서 내 사주 더 보기"
+  lockTitle: "생년월일을 입력하면 나의 사주에 맞는 목표도 추천받을 수 있어요."
+  lockButton: "사주를 반영해 다시 보기"
+  friendsTitle: "올해 같이 하면 좋은 메이트"
+  friendsDesc: "실천 스타일이 같고, 서로의 목표에 힘이 되는 관계예요"
+  shareButton: "친구에게 메이트 신청하기"
+  shareText: "2027 내 신년 목표는 {name}. 같이 해 볼래요?"
+  meTooTitle: "나도 해 보기"
+  meTooText: "스무 문항으로 올해 내 신년 목표와 실천 스타일을 찾아요. 생년월일은 넣지 않아도 돼요."
+  meTooButton: "나도 해 보기"
+  retry: "처음부터 다시 해 보기"
+  saveHeader: "2027년 내 신년 목표"

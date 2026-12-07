@@ -7,10 +7,13 @@ from mlw import paths
 from mlw.social import (
     RULE_BAD_NAME,
     RULE_FRIEND,
+    RULE_GRID,
+    RULE_MATE,
     RULE_PAIR_LINE,
     RULE_PAIRS,
     RULE_PUNCT,
     RULE_UNKNOWN_KEY,
+    RULE_WEAVE,
     RULE_WHY_COUNT,
     load_social,
     render_social,
@@ -200,3 +203,69 @@ def test_pair_unknown_key_is_error() -> None:
 def test_render_keeps_pairs() -> None:
     page = json.loads(render_social(with_pairs()))
     assert page["pairs"][1] == {"a": "a", "b": "b", "case": "12", "line": "a와 b로 해요."}
+
+
+# 신년 목표(WB2-2, #1470): 결과 = 대상 × 실천 스타일, 메이트, 같이 하기(1위 + 2위 대상 쌍)
+def grid(targets: list[str], ways: list[str]) -> dict[str, object]:
+    """대상 × 스타일 결과가 모두 있고, 메이트는 같은 스타일의 다른 결과, 같이 하기는 모든 순서쌍인 원고입니다."""
+    results = [
+        {
+            "id": f"{t}-{w}",
+            "target": t,
+            "way": w,
+            "name": f"{t} {w}",
+            "scene": "장면",
+            "first": "첫걸음",
+            "mates": [f"{o}-{w}" for o in targets if o != t][:2],
+        }
+        for t in targets
+        for w in ways
+    ]
+    return {
+        "targets": [{"id": t, "name": t} for t in targets],
+        "ways": [{"id": w, "name": w, "style": "설명"} for w in ways],
+        "results": results,
+        "weave": [{"main": a, "side": b, "line": f"{a} 하며 {b}"} for a in targets for b in targets if a != b],
+        "ui": {"title": "제목"},
+    }
+
+
+GRID = grid(["body", "money", "mind"], ["easy", "crew"])
+
+
+def test_complete_grid_has_no_findings() -> None:
+    assert social_findings(PATH, GRID) == []
+
+
+def test_mate_must_point_to_other_existing_result() -> None:
+    bad = grid(["body", "money", "mind"], ["easy", "crew"])
+    bad["results"][0]["mates"] = ["body-easy", "nope"]  # type: ignore[index]
+    assert rules_of(social_findings(PATH, bad)) == [RULE_MATE, RULE_MATE]
+
+
+def test_grid_result_id_and_coverage() -> None:
+    bad = grid(["body", "money", "mind"], ["easy", "crew"])
+    results = bad["results"]  # type: ignore[assignment]
+    results[1]["id"] = "body-wrong"  # type: ignore[index]
+    del results[-1]  # type: ignore[attr-defined]
+    findings = social_findings(PATH, bad)
+    assert set(rules_of(findings)) == {RULE_GRID, RULE_MATE}
+    messages = " ".join(f.message for f in findings if f.rule_id == RULE_GRID)
+    assert "body-wrong" in messages and "mind-crew" in messages
+
+
+def test_weave_must_cover_each_ordered_pair_once() -> None:
+    bad = grid(["body", "money", "mind"], ["easy", "crew"])
+    weave = bad["weave"]  # type: ignore[assignment]
+    weave.append({"main": "body", "side": "body", "line": "같음"})  # type: ignore[attr-defined]
+    weave.append(dict(weave[0]))  # type: ignore[index, attr-defined]
+    del weave[1]  # type: ignore[attr-defined]
+    findings = social_findings(PATH, bad)
+    assert rules_of(findings) == [RULE_WEAVE, RULE_WEAVE, RULE_WEAVE]
+
+
+def test_grid_section_unknown_key_is_error() -> None:
+    bad = grid(["body", "money"], ["easy"])
+    bad["ways"][0]["extra"] = "x"  # type: ignore[index]
+    bad["weave"][0]["note"] = "x"  # type: ignore[index]
+    assert rules_of(social_findings(PATH, bad)) == [RULE_UNKNOWN_KEY, RULE_UNKNOWN_KEY]
