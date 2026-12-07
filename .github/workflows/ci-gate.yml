@@ -124,10 +124,11 @@ jobs:
           unit core "$core_changed" '^core/|^proto/' ''
           # server가 쓰는 계약: proto, 메시지 키·매개변수, IA(시드 CI의 `mlw check`가 IA 대조까지 함),
           # writing 원고·슬롯 명세·조사 규칙과 그 검사기(seed/convert와 `mlw check`가 읽는 content·slots·rules·tools),
-          # 법적 문서 원문(`go generate ./legal/`이 내장 파일로 바꿈, D80·#341).
+          # 법적 문서 원문(`go generate ./legal/`이 내장 파일로 바꿈, D80·#341),
+          # 그 페이지에 내장하는 design 스타일과 워드마크(`legal.css`, `logo/wordmark.svg`, server S174, #1531).
           # code_changed는 .md를 빼므로, server가 읽는 법적 문서 원문(docs/legal/<언어>/*.md)은 다시 넣습니다.
           server_changed=$( { echo "$code_changed"; echo "$changed" | grep -E '^docs/legal/[^/]+/' || true; } | grep -v '^$' || true)
-          unit server "$server_changed" '^server/' '^proto/|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^docs/identity/writing/(content|slots|rules|tools)/|^docs/ia/screens\.json$|^docs/legal/[^/]+/'
+          unit server "$server_changed" '^server/' '^proto/|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^docs/identity/writing/(content|slots|rules|tools)/|^docs/ia/screens\.json$|^docs/legal/[^/]+/|^docs/identity/design/web/legal/legal\.css$|^docs/identity/design/logo/wordmark\.svg$'
           # app이 쓰는 계약: REST, IA, 디자인 토큰·컴포넌트, 슬롯 명세와 ARB 검사기(#85).
           unit app "$code_changed" '^app/' '^server/api/openapi\.yaml$|^docs/ia/screens\.json$|^docs/identity/design/(tokens|components|store|logo)/|^docs/identity/writing/(slots|tools|generated/store|generated/arb)/'
           # writing 검사기가 읽는 계약: IA, 메시지 키·매개변수, proto(#144), design 글자 수 상한 표(슬롯 max_length 대조, W26).
@@ -141,7 +142,7 @@ jobs:
           # web이 쓰는 계약: 디자인 토큰, 웹 IA(site.json, D146), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342).
           unit web "$code_changed" '^web/' '^docs/identity/design/(tokens|web|logo)/|^docs/ia/site\.json$|^docs/identity/writing/generated/(web|store|social)/|^core/manseryeok_cases\.json$'
           # drift Issue 본문에 적을 계약 파일 목록입니다.
-          contracts=$(echo "$changed" | grep -E '^server/api/openapi\.yaml$|^docs/ia/screens\.json$|^docs/identity/design/(tokens|components|store)/|^docs/identity/writing/(content|slots|rules|tools|generated/(store|social))/|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^proto/|^docs/identity/design/lengths\.md$|^docs/legal/[^/]+/|^core/manseryeok_cases\.json$' | head -20 | tr '\n' ' ')
+          contracts=$(echo "$changed" | grep -E '^server/api/openapi\.yaml$|^docs/ia/screens\.json$|^docs/identity/design/(tokens|components|store)/|^docs/identity/writing/(content|slots|rules|tools|generated/(store|social))/|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^proto/|^docs/identity/design/lengths\.md$|^docs/legal/[^/]+/|^docs/identity/design/web/legal/legal\.css$|^docs/identity/design/logo/wordmark\.svg$|^core/manseryeok_cases\.json$' | head -20 | tr '\n' ' ')
           echo "contracts=$contracts" >> "$GITHUB_OUTPUT"
 
   docs:
