@@ -18,6 +18,15 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.15-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e
+# 임시 예외(core C49, #1513): 기반 이미지의 openssl 3.5.9에 High 취약점(CVE-2026-107493)이 있어
+# 고친 판(DSA-6682-1)을 판 고정으로 올린다. 상류 digest가 3.5.10 이상을 담으면 이 줄을 뺀다(#1513).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        openssl=3.5.10-1~deb13u1 \
+        libssl3t64=3.5.10-1~deb13u1 \
+        openssl-provider-legacy=3.5.10-1~deb13u1 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 --no-create-home engine
 COPY --from=builder /app/.venv /app/.venv
 ENV PATH="/app/.venv/bin:${PATH}" \

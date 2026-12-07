@@ -44,7 +44,7 @@
 | 원전 근거 자료 | `core/docs/references/` |
 | 만세력 대조 정답 기준 (#1413) | `core/docs/manseryeok-cases.md` |
 | 계산 규칙 지도 (#988, 규칙을 바꾸면 함께 고침) | `core/docs/rules-map/rules_map.toml` → `core/rules_map.json` |
-| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C48, 번호 `C1`부터) |
+| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C49, 번호 `C1`부터) |
 | 대체된 core 결정의 원문 | `core/docs/decisions-history.md` |
 | 위키 검토 이력 | `core/docs/engine-logic-wiki-review.md` |
 | 관련 루트 결정 | `docs/decisions.md`의 D5~D10, D13~D14, D19~D21, D24~D27, D29~D32, D34, D41, D56, D58, D60, D63, D65, D71, D73, D74, D78, D108, D124, D125, D130, D136, D141, D144, D147 |
@@ -62,7 +62,7 @@
 
 ## 현재 상태
 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(D131 ③).
-* `core/1468-python-3-15`, #1512(Python 3.15와 uv 0.13.13, C48): `core-image-scan`이 기반 이미지 openssl High(CVE-2026-107493)로 실패합니다. 처리 방식은 지휘 결정 대기(#1513)이고, 정해지면 이 PR이나 별도 PR로 반영합니다.
+* `core/1468-python-3-15`, #1512(Python 3.15와 uv 0.13.13, C48, openssl 임시 판 고정 C49): 사용자 병합 대기. C49 줄은 상류 python 이미지 digest가 openssl 3.5.10 이상을 담으면 그 Dependabot PR에서 뺍니다(#1513).
 
 ## 다음 할 일
 1. 새 작업은 `docs/workflow.md` §6대로 `origin/staging`에서 새 브랜치로 시작하고, PR은 기본 브랜치 `staging`으로 냅니다(D141).
