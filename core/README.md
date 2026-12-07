@@ -6,7 +6,7 @@
 * 설계: [`docs/specs/2026-10-10-myungli-engine-design.md`](docs/specs/2026-10-10-myungli-engine-design.md)
 * 연산 로직 위키(v1.7): [`docs/engine-logic-wiki.md`](docs/engine-logic-wiki.md)
 * core 결정 로그: [`docs/decisions.md`](docs/decisions.md)
-* 필요한 도구: [uv](https://docs.astral.sh/uv/)(Python 3.13), proto 검사에 [buf](https://buf.build/)
+* 필요한 도구: [uv](https://docs.astral.sh/uv/)(0.13 이상, Python 3.15), proto 검사에 [buf](https://buf.build/)
 
 ## 설치와 실행
 
