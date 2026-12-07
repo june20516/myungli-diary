@@ -639,8 +639,18 @@ ui:
   startButton: "시작하기"
   birthIntro: "생년월일을 입력하면 나의 사주에 맞는 목표도 추천받을 수 있어요."
   progress: "20문항 중 {n}번째"
+  # 진행 칸 맨 앞 동그라미(생년월일 화면으로 돌아감)의 aria-label. 화면에는 글자 없음
+  progressBirthLabel: "생년월일 고치기"
+  back: "이전"
   waitText: "신년 목표/계산 중"
   saveImage: "이미지로 저장"
+  # 저장과 공유 알림. 실패 안내 중 링크 실패는 공적 안내라 합니다체(신년 취미와 같음)
+  savedNotice: "이미지를 저장했어요."
+  linkCopiedNotice: "링크를 복사했어요."
+  saveFailed: "이미지를 만들지 못했어요. 다시 눌러 주세요."
+  linkFailed: "링크를 복사하지 못했습니다. 주소창의 주소를 복사해 보내 주세요."
+  # 이미지 저장 그림 아래 출처
+  imageSource: "명리일기 2027 신년 목표 테스트"
   sharedBand: "친구가 보낸 결과예요"
   goalsTitle: "올해의 추천 목표"
   goalRank1: "1위"
