@@ -17,57 +17,50 @@
           "id": "body-godsaeng",
           "name": "하프 마라톤 완주하기",
           "image": "results/body-godsaeng.webp",
-          "stitchScreen": "e05af6be1100498d841948f50f018b50",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "108ac58b65c844bd80a866798b7de2e0",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-routine",
           "name": "매일 스트레칭으로 다리 찢기 성공",
           "image": "results/body-routine.webp",
-          "stitchScreen": "9b2b62ca1a6648ff95fcbaccf992a108",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "ac7ab45d813d46d7892b14b09f7f27c2",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-proof",
           "name": "바디프로필 찍기",
           "image": "results/body-proof.webp",
-          "stitchScreen": "e9bce6e372904544b37d127c54531da2",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "ba1925ba74134e17a432639667ac4308",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-log",
           "name": "운동 일지 100칸 채우기",
           "image": "results/body-log.webp",
-          "stitchScreen": "bb6cf727b277494d8603fc8959206d0e",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "cda80025eea54f948412f7808e15c749",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-crew",
           "name": "러닝 크루와 주 1회 달리기",
           "image": "results/body-crew.webp",
-          "stitchScreen": "880c3ea9f237488bbc924f0b3ae89f2d",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "d98b7038b58b4ca6a4d4c23ca389090b",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-restart",
           "name": "인생 운동 찾을 때까지 찍먹",
           "image": "results/body-restart.webp",
-          "stitchScreen": "7f783d4622cc495cb4077b8755e272c4",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "a38c256465874f8d88b2c313b9290bda",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "body-easy",
           "name": "기지개 켠 김에 누워서 스트레칭",
           "image": "results/body-easy.webp",
-          "stitchScreen": "ce7485cdd4534ddab6c906822de80f82",
-          "stitchProject": "12455379749589938102",
-          "cropFrom": "종이 위 카드 테두리 안쪽을 3:4로"
+          "stitchScreen": "b1781d9d9482433bab6709ed3d2efc74",
+          "stitchProject": "4404271582795665160"
         }
       ]
     },
@@ -79,52 +72,50 @@
           "id": "money-godsaeng",
           "name": "월급 통장 다섯 개로 쪼개서 관리",
           "image": "results/money-godsaeng.webp",
-          "stitchScreen": "c23e03d4974d4572a0010524db0631e8",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "5ee9231635364136835cccf3c093f1e1",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-routine",
           "name": "하루 커피값 아껴 비상금 만들기",
           "image": "results/money-routine.webp",
-          "stitchScreen": "7dcabb5e64b649bfb4447f168c47a3c3",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "cea438f4beb44bae9d58bd07241a2fda",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-proof",
           "name": "중고 거래 매너 온도 50도 찍기",
           "image": "results/money-proof.webp",
-          "stitchScreen": "973b1d0930e04bbb9368096f0e1c444c",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "ef30518a88674c5a9a732ffc3c5a350e",
+          "stitchProject": "4442078741085893145"
         },
         {
           "id": "money-log",
           "name": "가계부로 새는 돈 구멍 찾기",
           "image": "results/money-log.webp",
-          "stitchScreen": "8495f91ca5ad4ccab81bd9305bfb7395",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "c2d3c6b0a8f34430b9e7c9df92f3a700",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-crew",
           "name": "친구들과 여행 적금 만기 채우기",
           "image": "results/money-crew.webp",
-          "stitchScreen": "43efef7dc34b480b89da506afbb7f784",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "ba44d88ef8ca46ed81bccf4cb0f4a6a0",
+          "stitchProject": "4442078741085893145"
         },
         {
           "id": "money-restart",
           "name": "짠테크 챌린지 도장 깨기",
           "image": "results/money-restart.webp",
-          "stitchScreen": "0ba282b2a04f4395820743de3a142191",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "13a98d834b3b4922ae70dbe1f00a5aec",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-easy",
           "name": "잔돈 모아 연말에 나에게 선물",
           "image": "results/money-easy.webp",
-          "stitchScreen": "be5517ff052c4f0c86f39658a7ed6116",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "1d600e2f9ff34e46b3ffacbb6c079030",
+          "stitchProject": "4404271582795665160"
         }
       ]
     },
@@ -136,51 +127,50 @@
           "id": "work-godsaeng",
           "name": "내 이름 건 프로젝트 성공시키기",
           "image": "results/work-godsaeng.webp",
-          "stitchScreen": "d90518cf0b8143119654fc4e7342e31b",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "8e837ba20e5c4b48b880462090b12a27",
+          "stitchProject": "9429256684886533732"
         },
         {
           "id": "work-routine",
           "name": "매일 아침 할 일 세 줄 쓰기",
           "image": "results/work-routine.webp",
-          "stitchScreen": "e843e62dc22d4f32a20467e59c9de91d",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "1047228e1d174a34bc652f1e6d9b16bb",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "work-proof",
           "name": "내 성과 발표 PT 해보기",
           "image": "results/work-proof.webp",
-          "stitchScreen": "0bd101a934ca4931826a34bc4937b4b0",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "1b7e5ff5a329489189b23eaf3c897f6b",
+          "stitchProject": "9429256684886533732"
         },
         {
           "id": "work-log",
           "name": "업무 일지로 연봉 협상 준비",
           "image": "results/work-log.webp",
-          "stitchScreen": "93bcdf0aa9b84fccabe481898016ad2a",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "683295da1b234b8ca6345a2817ee19f0",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "work-crew",
           "name": "사내 스터디 만들어 이끌기",
           "image": "results/work-crew.webp",
-          "stitchScreen": "9329418fee7a493499f75f7ae12e94ab",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "61cb5f48c6dc4fc690c38c2360b113a6",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "work-restart",
           "name": "매달 새 AI 툴로 내 일 줄이기",
           "image": "results/work-restart.webp",
-          "stitchScreen": "2659646585c6454d9fd40df8ca4392e7",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "276ee951f76e4b2d9ae6cbca48ea4947",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "work-easy",
           "name": "야근 없이 마감 다 지키기",
           "image": "results/work-easy.webp",
-          "stitchScreen": "70e7a6e1fb0f48a2bd375626444e6c1e",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "3d689c1030384ff88120fbbb11daa340",
+          "stitchProject": "4404271582795665160"
         }
       ]
     },
@@ -192,50 +182,50 @@
           "id": "study-godsaeng",
           "name": "자격증 두 개 따기",
           "image": "results/study-godsaeng.webp",
-          "stitchScreen": "285578a8fc4a4fb0bacbb856ef2d6ccd",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "cd97b838c98e43009fdcb644e9c43720",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-routine",
           "name": "출근길 영어 단어 열 개",
           "image": "results/study-routine.webp",
-          "stitchScreen": "7c79fec1c92e4cd7b162de59fa3babcc",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "0d17c64f763b4b7abc566ff4e52080b2",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-proof",
           "name": "공부한 내용 블로그에 연재",
           "image": "results/study-proof.webp",
-          "stitchScreen": "154f93ce76ce48e4a8f31856c926a48d",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "90da1b26a919435593065e176ddfb335",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-log",
           "name": "필사 노트 한 권 채우기",
           "image": "results/study-log.webp",
-          "stitchScreen": "86d6d66b6e8b4427a31d4ffe83d7cb53",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "1b55df874d24467391ea7cb5822fde99",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-crew",
           "name": "스터디에서 원서 한 권 끝내기",
           "image": "results/study-crew.webp",
-          "stitchScreen": "6af8e1d1f5354ff4ba7a7cdb15c8ef35",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "492a36a021124460899fd081c2f8d199",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-restart",
           "name": "원데이 클래스 열두 개 도장 깨기",
           "image": "results/study-restart.webp",
-          "stitchScreen": "f324c0619da24ce9b5b9c2cb6d64b515",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "83c5bd54aa9b4d44bff4917bbda768fe",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "study-easy",
           "name": "재밌는 책만 골라 스무 권 읽기",
           "image": "results/study-easy.webp",
-          "stitchScreen": "7aa29c86243d4fc4ae7fc790201f2b71",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "d66e5dcad849416886b58ebb6682a944",
+          "stitchProject": "4404271582795665160"
         }
       ]
     },
@@ -247,57 +237,52 @@
           "id": "travel-godsaeng",
           "name": "버킷리스트 여행지 하나 지우기",
           "image": "results/travel-godsaeng.webp",
-          "stitchScreen": "4be99c332fb448da8c379128946b0a28",
-          "stitchProject": "5865276836037232005"
+          "stitchScreen": "4159fc8cdf204463a1f8a928ab013765",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "travel-routine",
           "name": "나만의 단골 여행지 만들기",
           "image": "results/travel-routine.webp",
-          "stitchScreen": "9eef37f4c64c4298b6889206aecdc30b",
-          "stitchProject": "12455379749589938102",
-          "cropFrom": "종이 위 카드 테두리 안쪽을 3:4로",
+          "stitchScreen": "119d098a7e0147f48397139db33ee8da",
+          "stitchProject": "4404271582795665160",
           "retouch": "눈썹 위 얼룩을 지우고 까만 코를 연한 점으로(tools/face_retouch.py)"
         },
         {
           "id": "travel-proof",
           "name": "여행 브이로그 한 편 완성하기",
           "image": "results/travel-proof.webp",
-          "stitchScreen": "79b74ef61d544f09b9511ef260f1c54b",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "8601a0ee1ae74bc7b9faa52866f66fc8",
+          "stitchProject": "9336790094363878711"
         },
         {
           "id": "travel-log",
           "name": "여행 일기장 한 권 채우기",
           "image": "results/travel-log.webp",
-          "stitchScreen": "39495089e6a041a683dbd95de1b50f37",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "11e2a47d9244491fbbbfe25895473f4b",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "travel-crew",
           "name": "친구들과 해외여행 도전",
           "image": "results/travel-crew.webp",
-          "stitchScreen": "94641fcb8006493e8b1d785536f2875c",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "1986915d0ee1494494d7c8eec72d2e6b",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "travel-restart",
           "name": "일단 여권부터 만들기",
           "image": "results/travel-restart.webp",
-          "stitchScreen": "35729a7e57664b3fb67703bec89b20b5",
-          "stitchProject": "12455379749589938102",
+          "stitchScreen": "7228747f57a24ffc8a7e4974c9f30ac1",
+          "stitchProject": "4404271582795665160",
           "retouch": "눈썹 위 얼룩을 지우고 까만 코를 연한 점으로(tools/face_retouch.py)"
         },
         {
           "id": "travel-easy",
           "name": "호캉스로 제대로 쉬어 보기",
           "image": "results/travel-easy.webp",
-          "stitchScreen": "9429df65897a4c719beee54270317c12",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "2f8d7682b9cc4738b8cd154735655ca4",
+          "stitchProject": "9336790094363878711"
         }
       ]
     },
@@ -309,53 +294,50 @@
           "id": "people-godsaeng",
           "name": "친구 생일 파티 직접 기획하기",
           "image": "results/people-godsaeng.webp",
-          "stitchScreen": "c8f88a4c12114b00a45c75e66467e306",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "730d21e67636463b862623c7fc250ab4",
+          "stitchProject": "9336790094363878711"
         },
         {
           "id": "people-routine",
           "name": "우리만의 연례행사 만들기",
           "image": "results/people-routine.webp",
-          "stitchScreen": "06f2da43a5324126bb3b8a43543989b2",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "a222c2a6df4e486e8c0a8180c5ad47fb",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "people-proof",
           "name": "모일 때마다 인생네컷 수집",
           "image": "results/people-proof.webp",
-          "stitchScreen": "6c52ea2a74f440a4961ad44d93035ee4",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "c6d248ef725441bb969592720f27ca46",
+          "stitchProject": "12414118105379106230"
         },
         {
           "id": "people-log",
           "name": "친구 생일 달력 만들기",
           "image": "results/people-log.webp",
-          "stitchScreen": "729c80e405f940b7804d4832e90df6b3",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "3e7e96bab18648d9a681b455306eb4f2",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "people-crew",
           "name": "동호회 운영진 맡기",
           "image": "results/people-crew.webp",
-          "stitchScreen": "cedf395073d24af381124a3012882cb8",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "d862aea676d34127b3a3ea2e480ea6d6",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "people-restart",
           "name": "멀어진 친구에게 다시 연락하기",
           "image": "results/people-restart.webp",
-          "stitchScreen": "187a5e7bc1134fd48b5bffe20d2328e4",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "e4433b499e7741cbb95362186b9858c6",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "people-easy",
           "name": "늦어서 미안해도 답장은 꼭 하기",
           "image": "results/people-easy.webp",
-          "stitchScreen": "d0613f641fb146f39fec45ef0ac4ebf8",
-          "stitchProject": "12455379749589938102",
+          "stitchScreen": "02e4e18eab59496c981cdebcc65cf54d",
+          "stitchProject": "4404271582795665160",
           "retouch": "친구 옷 앞을 지나던 이어폰 줄을 지워 깃 안쪽으로 들어가게 함(OpenCV inpaint, 손 보정)"
         }
       ]
@@ -368,60 +350,60 @@
           "id": "mind-godsaeng",
           "name": "밤 10시부터 휴대폰 안 보기",
           "image": "results/mind-godsaeng.webp",
-          "stitchScreen": "da357656dc6a4bfeaff15889ccb0de35",
-          "stitchProject": "12455379749589938102"
+          "stitchScreen": "2b9485c6a0be4b3f89a9f7cc50a0793b",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "mind-routine",
           "name": "밤 11시 꿀잠 루틴 만들기",
           "image": "results/mind-routine.webp",
-          "stitchScreen": "bd83c6196b1545fa8466aca7636719ba",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "2f4684cee0c141729c6fd389abc01242",
+          "stitchProject": "12414118105379106230"
         },
         {
           "id": "mind-proof",
           "name": "온라인 발행물 작가 되기",
           "image": "results/mind-proof.webp",
-          "stitchScreen": "ccb64b079916456bbd4225acf78fd501",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "b791c96211c141059a9e90eacad38a93",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "mind-log",
           "name": "감정 일기 365칸 채우기",
           "image": "results/mind-log.webp",
-          "stitchScreen": "5b0f56e0e12b48e4a0a1a92c0161eb06",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "2928f5880e79479ebf9c372bc1176c31",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "mind-crew",
           "name": "템플스테이 다녀오기",
           "image": "results/mind-crew.webp",
-          "stitchScreen": "14036c30e6804a96bd6619da9719599b",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "62d240bd5b8a42e8afe5ac1263c75815",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "mind-restart",
           "name": "N회차 SNS 끊기 선언",
           "image": "results/mind-restart.webp",
-          "stitchScreen": "e14feea967cb460a9caba046f758923f",
-          "stitchProject": "1361103468773979510"
+          "stitchScreen": "fb58b2765d5e4253ad228c5b791c1cac",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "mind-easy",
           "name": "주말 하루는 온전히 나를 위해",
           "image": "results/mind-easy.webp",
-          "stitchScreen": "2d6d34a74c7d49f0b8a2df5475d680fa",
-          "stitchProject": "1361103468773979510",
-          "cropFrom": "9:16 원본 가운데 3:4"
+          "stitchScreen": "4e9a46cae09642b49401b3f3fa5f291c",
+          "stitchProject": "12414118105379106230"
         }
       ]
     }
   ],
   "stitchProjects": {
-    "1361103468773979510": "WB2-2 새해 결심 B 포스트잇 (9:16에서 자른 그림과 3:4 첫 묶음)",
-    "5865276836037232005": "WB2-2 새해 결심 결과 그림 3:4 (참조가 쌓이지 않은 새 프로젝트)",
-    "12455379749589938102": "WB2-2 새해 결심 결과 그림 3:4 (3차, 2차 검수 뒤 다시 그림)"
+    "4404271582795665160": "WB2-2 신년 목표 결과 그림 R54 차례 1 (39장, 짧은 지시문, 앞 그림을 캐릭터 참조로)",
+    "4442078741085893145": "R54 묶음 1 (2장)",
+    "9429256684886533732": "R54 묶음 2 (2장)",
+    "9336790094363878711": "R54 묶음 3 (3장)",
+    "12414118105379106230": "R54 묶음 4 (3장)"
   },
   "names": "writing 확정 원고(R54, W90) generated/social/new-year-resolution/ko.json의 targets[].name, results[].name"
 }
