@@ -43,7 +43,7 @@ gcloud run jobs execute server-smoke --wait --region asia-northeast3 --project <
 
 | 때 | 작업 |
 | --- | --- |
-| 병합 전(prod는 승격 PR 전, load는 다음 부하 측정 배포 전) | (가) `postgres` 사용자 삭제(migrate 전에 필요). bootstrap apply(감사 로그, load는 기본 Compute 계정 정리)도 이때 합니다 |
+| 병합 전(prod는 승격 PR 전, load는 다음 부하 측정 배포 전) | (가) `postgres` 사용자 삭제(migrate 전에 필요, load는 배포 workflow가 migrate 직전에 지우므로 할 일 없음). bootstrap apply(감사 로그, load는 기본 Compute 계정 정리)도 이때 합니다 |
 | 병합 뒤 첫 배포(prod는 승격 뒤, load는 부하 측정 배포) | (나) 첫 `deploy-server` 실행이 Secret 틀을 만들고 server 배포는 값이 없어 건너뜁니다(기존 revision이 계속 서비스하는 안전한 기본 동작) |
 | (나) 뒤 | (다) `RATE_LIMIT_HASH_KEY` 값 넣기 |
 | (다) 뒤 | (라) `deploy-server`를 다시 실행해 새 revision이 값을 읽게 합니다 |
@@ -57,6 +57,7 @@ openssl rand -base64 48 | gcloud secrets versions add RATE_LIMIT_HASH_KEY --data
 ```
 
 * **순서를 어기면 배포가 멈춥니다.** 그 환경의 `postgres`가 남아 있으면 migrate와 `ops-serve` 기동 검사(`CheckLoginRoles`)가 실패합니다(기존 revision은 계속 돌아 서비스는 유지). `RATE_LIMIT_HASH_KEY` 값이 없으면 workflow가 server 배포를 건너뜁니다.
+* load는 측정 회차마다 Cloud SQL을 새로 만들고, Cloud SQL은 새 인스턴스에 기본 `postgres` 사용자를 자동으로 둡니다. 그래서 `deploy-server-env.yml`이 load에서만 migrate 직전에 `postgres`를 지웁니다(S172 ①). staging과 prod는 인스턴스를 유지하므로 다시 생기면 검사에서 멈추게 둡니다.
 * `postgres` 삭제가 그 사용자 소유 객체 때문에 거부되면 아무것도 바뀌지 않습니다. staging에서 먼저 하고 결과를 spec과 이 문서에 적습니다.
 * **비상 DB 접속:** 사람 DB 계정은 두지 않습니다(S170). 꼭 필요하면 `cloudsql.admin`을 가진 주체로 임시 사용자를 만들고, 쓰고 나서 바로 지웁니다. 남아 있는 사용자는 다음 migrate와 `ops-serve` 기동 검사에서 잡히고, 사용자 변경은 bootstrap `audit.tf`의 Cloud SQL `DATA_WRITE` 로그로 추적합니다.
 
