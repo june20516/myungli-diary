@@ -258,7 +258,7 @@ gcloud projects get-ancestors-iam-policy <프로젝트> --format='table(id, type
 
 **deployer는 `server-ops` 계정을 쓸 수 있습니다.** bootstrap이 deployer에 프로젝트 단위 `roles/iam.serviceAccountUser`(모든 서비스와 Job을 각자의 계정으로 배포하는 actAs)를 주므로, 배포 브랜치(staging은 `staging`, prod는 `main`)의 코드가 `server-ops` 계정으로 실행될 수 있습니다. deployer는 그 밖에도 `run.admin`, `cloudsql.admin`, `secretmanager.admin`, `iam.serviceAccountAdmin`, `resourcemanager.projectIamAdmin`을 가져 배포 코드가 운영 경로를 바꿀 수 있습니다(배포 검사는 이 중 `cloudsql.admin`, `iam.serviceAccountAdmin`, `resourcemanager.projectIamAdmin`을 deployer에게만 허용합니다). 이것을 막는 것은 브랜치 보호, PR 리뷰, prod 배포 승인(environment `prod`)입니다. deployer의 `serviceAccountUser`를 서비스 계정 단위 부여로 좁히는 bootstrap 변경은 #1321에 제안으로 남깁니다.
 
-**예상 밖 로그인 사용자가 생기면 배포와 운영 API 기동이 멈춥니다.** migrate가 배포마다, `server-ops`가 인스턴스를 띄울 때마다 두 가지를 확인합니다(S170 개정 ③, ⑨). 환경마다 기본 `postgres` 사용자는 지웠고(S172), 다시 생기면 이 검사가 잡습니다.
+**예상 밖 로그인 사용자가 생기면 배포와 운영 API 기동이 멈춥니다.** migrate가 배포마다, `server-ops`가 인스턴스를 띄울 때마다 두 가지를 확인합니다(S170 개정 ③, ⑨). 환경마다 기본 `postgres` 사용자는 지웠고(S172), 다시 생기면 이 검사가 잡습니다. load만은 측정 회차마다 인스턴스를 새로 만들어 Cloud SQL이 `postgres`를 다시 두므로, 배포 workflow가 migrate 직전에 지웁니다.
 
 * 역할 분리: `myungli_ops` 구성원이 `DB_OPS_USER` 하나인지, 런타임이 `myungli_ops`에, `server-ops`가 `myungli_app`에 속하지 않는지
 * 로그인 가능한 role 전체: migrator, `DB_RUNTIME_USER`, `DB_OPS_USER`, Cloud SQL 시스템 role(이름이 정확히 같은 것만) 밖의 로그인 role이 없는지
