@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>개인정보 처리방침</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/ko/"><svg role="img" aria-label="명리일기" xmlns="http://www.w3.org/2000/svg" viewBox="84.5 -840 3305.5 925">
+  <title>명리일기</title>
+  <g fill="currentColor">
+    <path transform="translate(0 0) scale(1 -1)" d="M118 375Q116 375 113.0 376.0Q110 377 110 382Q110 383 110 386Q110 392 110.0 406.0Q110 420 109.5 448.0Q109 476 107.5 524.0Q106 572 103 648Q102 675 97.5 702.5Q93 730 87 738Q83 744 85.5 749.0Q88 754 95 753Q111 752 127.5 751.5Q144 751 160 751Q195 751 234.0 752.5Q273 754 309.5 756.0Q346 758 373.5 760.0Q401 762 413 764Q415 764 417 765Q424 766 429 765L481 755Q488 753 487 743Q485 729 483.0 708.5Q481 688 480.0 669.5Q479 651 478 642Q475 581 473.0 520.0Q471 459 469 399Q469 385 454 386Q444 387 418.0 387.0Q392 387 356.5 386.0Q321 385 283.5 383.5Q246 382 213.0 381.0Q180 380 159 379Q149 378 135.0 376.5Q121 375 118 375ZM540 -85Q477 -85 428.5 -62.5Q380 -40 352.5 -1.0Q325 38 325 89Q325 138 355.0 178.0Q385 218 435.0 241.5Q485 265 544 265Q604 265 653.5 245.5Q703 226 732.5 187.5Q762 149 760 93Q759 41 729.5 1.0Q700 -39 650.5 -62.0Q601 -85 540 -85ZM168 433Q185 433 218.5 433.5Q252 434 290.0 435.5Q328 437 361.5 438.5Q395 440 412 442L415 700Q415 710 406 710L163 701ZM542 -33Q605 -31 648.5 1.0Q692 33 694 94Q696 134 675.5 161.0Q655 188 620.5 202.5Q586 217 543 217Q500 216 465.5 199.5Q431 183 410.0 155.0Q389 127 389 90Q389 52 409.5 24.5Q430 -3 464.5 -18.0Q499 -33 542 -33ZM692 279Q688 279 688 284V449L622 446Q598 445 569.0 443.0Q540 441 516 439Q505 438 502.5 440.5Q500 443 498 449L492 489Q490 498 499 496Q516 494 549.5 493.0Q583 492 620.5 493.0Q658 494 688 496V637L632 635Q608 634 579.0 632.0Q550 630 526 628Q515 627 512.0 629.0Q509 631 508 638L502 678Q500 687 509 685Q525 683 556.0 681.5Q587 680 623.0 681.0Q659 682 688 684V718Q688 756 685.5 788.0Q683 820 678 830Q676 835 678.5 837.5Q681 840 685 840Q696 840 715.0 840.0Q734 840 750 839Q755 839 755 831Q752 794 751.5 766.5Q751 739 751 703V304Q751 289 749.5 286.0Q748 283 743 282Z"/>
+    <path transform="translate(900 0) scale(1 -1)" d="M156 198Q134 199 122.0 220.0Q110 241 110 273V419Q110 439 109.0 462.0Q108 485 101 505Q96 517 110 515Q122 514 153.5 514.0Q185 514 225.0 515.0Q265 516 304.0 517.5Q343 519 370.5 521.5Q398 524 402 526Q405 547 408.0 579.0Q411 611 414.5 643.5Q418 676 419 697Q419 703 414 703Q371 703 325.5 700.5Q280 698 238 696Q214 694 186.0 692.0Q158 690 134 688Q123 687 120.5 689.5Q118 692 116 698L105 738Q104 740 106.0 742.5Q108 745 111 744Q118 743 146.5 743.0Q175 743 214.5 744.0Q254 745 295.5 747.5Q337 750 372.0 752.5Q407 755 425 759Q430 761 433.0 760.5Q436 760 438 760Q440 759 441 759L488 747Q496 745 494 740Q493 732 490.0 715.5Q487 699 484.0 682.0Q481 665 479 654L456 482Q455 473 446 473Q435 473 408.0 472.0Q381 471 346.0 470.0Q311 469 276.0 467.0Q241 465 213.0 463.5Q185 462 173 461V278Q173 268 176.5 264.5Q180 261 185 260Q215 258 269.0 262.5Q323 267 386.0 278.0Q449 289 509.5 305.0Q570 321 613 343Q623 347 624 341L626 327L629 305Q629 300 627.5 296.5Q626 293 619 290Q586 275 530.5 259.5Q475 244 408.5 230.5Q342 217 276.0 208.0Q210 199 156 198ZM667 -10Q663 -10 663 -5V717Q663 755 660.5 787.5Q658 820 653 830Q651 835 653.5 837.5Q656 840 660 840Q666 840 680.5 839.5Q695 839 709.0 838.5Q723 838 725 838Q730 838 730 830Q727 793 726.5 765.5Q726 738 726 702V15Q726 0 724.5 -3.0Q723 -6 718 -7Z"/>
+    <path transform="translate(1770 0) scale(1 -1)" d="M279 411Q222 410 174.5 432.5Q127 455 98.5 497.0Q70 539 70 594Q70 648 99.0 690.5Q128 733 175.5 758.5Q223 784 280 785Q338 787 385.5 765.5Q433 744 461.5 702.5Q490 661 490 602Q490 549 461.0 506.0Q432 463 384.0 438.0Q336 413 279 411ZM334 -60Q303 -59 285.0 -39.0Q267 -19 267 24V75Q267 91 265.0 107.0Q263 123 256 136Q254 140 256.0 144.0Q258 148 265 148Q291 147 332.0 146.5Q373 146 422.0 146.0Q471 146 519.5 147.5Q568 149 608.5 151.0Q649 153 673 157L676 243Q676 244 676 246Q676 251 675.0 252.5Q674 254 666 254Q644 254 603.0 253.0Q562 252 515.5 250.5Q469 249 427.0 247.5Q385 246 359 244L282 239Q271 238 268.0 241.5Q265 245 263 252L257 289Q255 297 265 296Q282 295 317.5 294.0Q353 293 399.5 293.5Q446 294 496.0 296.0Q546 298 592.0 301.0Q638 304 672 309Q674 309 676 310Q683 311 687 310L738 302Q743 301 743.5 298.5Q744 296 744 294Q744 293 744 293Q739 248 736.0 208.0Q733 168 730 123Q729 112 724.0 109.5Q719 107 714 107Q681 107 632.0 106.0Q583 105 528.5 104.0Q474 103 422.0 101.5Q370 100 330 99V28Q330 5 334.5 -1.5Q339 -8 356 -9Q421 -11 494.0 -10.0Q567 -9 632 -5Q673 -3 707.0 1.0Q741 5 767 12Q777 14 780.0 11.0Q783 8 784 3L790 -39Q791 -44 787.0 -48.0Q783 -52 769 -52Q699 -52 623.0 -53.5Q547 -55 473.5 -56.5Q400 -58 334 -60ZM280 461Q341 463 382.0 501.0Q423 539 423 602Q423 671 381.5 704.0Q340 737 279 735Q219 733 177.0 695.0Q135 657 135 595Q135 529 177.5 494.0Q220 459 280 461ZM682 361Q678 361 678 366V718Q678 756 675.5 788.0Q673 820 668 830Q666 835 668.5 837.5Q671 840 675 840Q683 840 702.5 840.0Q722 840 740 839Q745 839 745 831Q742 794 741.5 766.5Q741 739 741 703V386Q741 371 739.5 368.0Q738 365 733 364Z"/>
+    <path transform="translate(2660 0) scale(1 -1)" d="M71 152 47 174Q43 178 50 184Q100 210 151.5 251.5Q203 293 250.5 344.5Q298 396 337.0 452.0Q376 508 401.0 564.5Q426 621 432 672Q434 683 423 683L217 671L113 662Q103 661 100.0 664.5Q97 668 95 673Q94 674 94 675Q90 686 88.0 693.5Q86 701 82 718Q81 720 83.0 723.0Q85 726 90 725Q134 721 191.0 721.5Q248 722 305.5 725.5Q363 729 407 734Q419 735 433.0 738.0Q447 741 447 741Q447 741 447 741Q452 743 458 741L513 723Q521 719 520 710L497 636Q483 592 451.5 531.0Q420 470 371.0 402.5Q322 335 255.0 270.0Q188 205 103 152Q95 147 87.0 146.0Q79 145 71 152ZM667 -10Q663 -10 663 -5V717Q663 755 660.5 787.5Q658 820 653 830Q651 835 653.5 837.5Q656 840 660 840Q666 840 680.5 839.5Q695 839 709.0 838.5Q723 838 725 838Q730 838 730 830Q727 793 726.5 765.5Q726 738 726 702V15Q726 0 724.5 -3.0Q723 -6 718 -7Z"/>
+  </g>
+</svg></a></div></header>
+<main class="col doc">
+<h1>개인정보 처리방침</h1>
+<p>시행일: 2026년 12월 8일</p>
+<p>(사업자명)(이하 &quot;회사&quot;)는 명리일기 앱과 웹 사이트(<code>myungli-diary.app</code>, <code>social.myungli-diary.app</code>), 그 서비스(이하 &quot;서비스&quot;)를 이용하는 분의 개인정보를 「개인정보 보호법」 등 관련 법령에 따라 처리하고 보호합니다. 이 방침은 회사가 어떤 개인정보를 왜 처리하고, 얼마 동안 두며, 이용자가 어떤 권리를 가지는지 알려 드립니다.</p>
+<blockquote>
+<p>웹 사이트(앱 소개 페이지와 셀프 테스트)만 방문하셨다면 <a href="#web-visitors">2항의 &quot;웹 사이트 방문자&quot; 칸</a>을 보시면 됩니다.</p>
+</blockquote>
+<h2>1. 개인정보를 처리하는 목적</h2>
+<p>회사는 아래 목적으로만 개인정보를 처리하고, 목적이 바뀌면 법령에 따라 미리 알리고 필요한 경우 동의를 받습니다.</p>
+<ol>
+<li><strong>회원 가입과 계정 관리:</strong> 가입 의사 확인, 본인 식별, 로그인 유지, 여러 로그인 수단의 연결과 계정 합치기, 탈퇴 처리</li>
+<li><strong>서비스 제공:</strong> 사주와 그날의 운세 계산, 일기와 일정 저장, 오늘의 질문과 문장 제공, 아침 알림 발송</li>
+<li><strong>유료 서비스 제공:</strong> 광고 제거권 구매 확인, 사용 기간 관리, 구매 복원과 환불, 결제 오류 처리</li>
+<li><strong>광고:</strong> 무료 이용자에게 광고를 보이고, 보상형 광고를 본 대가로 근거 보기를 열어 줌</li>
+<li><strong>문의 응대:</strong> 문의 확인, 답장, 처리 기록</li>
+<li><strong>서비스 안정과 부정 이용 방지:</strong> 비정상 종료 원인 분석, 요청 한도 관리, 첫 풀이 반복 이용과 보상 부정 수령 방지, 보안 사고 대응, 서비스 장애와 데이터 사고 대응, 이용약관과 운영 정책 위반 확인과 조치, 법령에 따른 요청 대응</li>
+</ol>
+<h2>2. 처리하는 개인정보 항목</h2>
+<p>앱 이용자에게는 아래 처음 세 칸이 해당합니다. 웹 사이트만 방문하는 분에게는 맨 아래 &quot;웹 사이트 방문자&quot; 칸만 해당합니다.</p>
+<h3>이용자가 입력하는 정보</h3>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>항목</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+구분">사주 정보(필수)</td>
+<td data-label="항목">생년월일, 양력 또는 음력과 윤달 여부, 태어난 시간(모르면 입력하지 않음), 성별, 출생 시간대</td>
+</tr>
+<tr>
+<td data-label="
+
+구분">사주 정보(선택)</td>
+<td data-label="항목">출생 도시(입력한 경우에만)</td>
+</tr>
+<tr>
+<td data-label="
+
+구분">프로필(필수)</td>
+<td data-label="항목">호칭</td>
+</tr>
+<tr>
+<td data-label="
+
+구분">설정</td>
+<td data-label="항목">앱 언어, 현재 시간대, 아침 알림 시각과 받을지 여부</td>
+</tr>
+<tr>
+<td data-label="
+
+구분">기록</td>
+<td data-label="항목">일기 본문, 일정, 문장에 남긴 반응, 작성과 수정 시각</td>
+</tr>
+<tr>
+<td data-label="
+
+구분">문의</td>
+<td data-label="항목">답장 받을 메일 주소, 문의 내용</td>
+</tr>
+</tbody>
+</table>
+<h3>로그인할 때 받는 정보</h3>
+<p>카카오, LINE, Google, Apple 가운데 이용자가 고른 로그인 수단에서 그 수단의 사용자 식별자를 받습니다. 이름, 메일 주소, 전화번호, 프로필 사진은 받지 않습니다. Apple로 로그인하면 Apple이 발급한 refresh token을 함께 보관합니다.</p>
+<h3>서비스를 이용하면서 자동으로 생기는 정보</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+항목">계정 id, 접속 기록(서버 요청 로그), 로그인 유지 token</td>
+<td data-label="쓰는 곳">로그인 유지, 보안</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">기기 정보(OS, 기종), 앱 버전</td>
+<td data-label="쓰는 곳">문의 응대, 비정상 종료 분석</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">알림용 기기 token(FCM 토큰)</td>
+<td data-label="쓰는 곳">아침 알림 발송</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">비정상 종료 기록(일기 본문, 사주 정보, 호칭은 담지 않음)</td>
+<td data-label="쓰는 곳">오류 수정</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">광고 식별자, 광고 동의 여부</td>
+<td data-label="쓰는 곳">광고 표시</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">구매 기록(상품, 구매와 환불 시각, 스토어 영수증)</td>
+<td data-label="쓰는 곳">유료 서비스 제공</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">보상형 광고 시청 기록(계정 id, 시각)</td>
+<td data-label="쓰는 곳">보상 제공, 부정 수령 방지</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">로그인 없이 보낸 요청의 IP 주소와 설치 id(복원할 수 없게 바꾼 값만 보관)</td>
+<td data-label="쓰는 곳">요청 한도, 첫 풀이 반복 이용 방지</td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-visitors">웹 사이트 방문자</h3>
+<p>웹 사이트(앱 소개 페이지와 셀프 테스트)는 가입이나 로그인 없이 씁니다. 셀프 테스트에 넣은 생년월일과 답은 방문자의 브라우저 안에서만 쓰고 회사로 보내지 않습니다. 셀프 테스트를 마치면 결과별 참여 수를 세기 위해 테스트와 결과의 종류만 서버로 보내며, 참여 수는 누가 참여했는지 알 수 없는 숫자로만 남습니다. 사이트를 열 때와 참여 수를 보내거나 받아 올 때 아래 정보가 생깁니다.</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>쓰는 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+항목">접속 기록(서버 요청 로그: IP 주소, 브라우저 정보, 요청 시각)</td>
+<td data-label="쓰는 곳">보안, 장애 대응</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">IP 주소(복원할 수 없게 바꾼 값만 보관)</td>
+<td data-label="쓰는 곳">요청 한도</td>
+</tr>
+<tr>
+<td data-label="
+
+항목">IP 주소(사이트를 전송하는 Firebase Hosting이 처리, 6항과 7항)</td>
+<td data-label="쓰는 곳">사이트 전송, 비정상 접속 차단</td>
+</tr>
+</tbody>
+</table>
+<p>웹 사이트 방문자의 정보는 동의를 받지 않고 처리합니다. 근거는 서비스를 안전하게 운영하기 위한 회사의 정당한 이익(「개인정보 보호법」 제15조 제1항 제6호)이고, 접속 기록의 보관 기간은 3항의 「통신비밀보호법」 기준을 따릅니다.</p>
+<h2>3. 보유와 이용 기간</h2>
+<p>회사는 목적을 이루면 개인정보를 바로 파기합니다. 다만 아래 정보는 적힌 기간 동안 둡니다.</p>
+<table>
+<thead>
+<tr>
+<th>정보</th>
+<th>기간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+정보">사주 정보, 프로필, 설정, 로그인 수단 연결</td>
+<td data-label="기간">탈퇴할 때까지(탈퇴하면 바로 파기)</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">일기와 일정</td>
+<td data-label="기간">이용자가 지우면 30일 뒤 내용을 파기, 탈퇴하면 바로 파기</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">그날의 질문, 태그, 날의 성격 기록</td>
+<td data-label="기간">탈퇴할 때까지</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">문장 반응</td>
+<td data-label="기간">탈퇴할 때까지(탈퇴 뒤에는 누구의 것인지 알 수 없는 문장별 집계만 남음)</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">약관 동의 기록</td>
+<td data-label="기간">탈퇴할 때까지</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">사주 계산 결과(서버 캐시)</td>
+<td data-label="기간">만든 뒤 30일</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">알림용 기기 token</td>
+<td data-label="기간">탈퇴할 때까지. 로그아웃 등으로 쓰지 않게 된 기기는 30일 뒤 파기</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">아침 알림 발송 기록</td>
+<td data-label="기간">30일</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">로그인 유지 token</td>
+<td data-label="기간">만료될 때까지(일부는 만료 뒤 1일)</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">로그인 없이 보낸 요청의 IP 주소(변환 값)</td>
+<td data-label="기간">최대 1일</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">첫 풀이 설치 id(변환 값)</td>
+<td data-label="기간">1년</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">보상형 광고 시청 기록</td>
+<td data-label="기간">1년(탈퇴와 상관없이, 부정 수령 방지)</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">문의 메일</td>
+<td data-label="기간">처리 완료 뒤 3년</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">운영자 처리 기록(계정 id, 처리한 일과 시각)</td>
+<td data-label="기간">2년(탈퇴와 상관없이)</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">서버 백업</td>
+<td data-label="기간">7일(파기한 정보도 이 기간 동안 백업 사본에 남은 뒤 지워짐)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>법령에 따라 보관하는 정보</strong></p>
+<table>
+<thead>
+<tr>
+<th>정보</th>
+<th>기간</th>
+<th>근거</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+정보">대금결제와 재화 공급에 관한 기록(광고 제거권 구매와 환불)</td>
+<td data-label="기간">5년</td>
+<td data-label="근거">「전자상거래 등에서의 소비자보호에 관한 법률」</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">소비자 불만 또는 분쟁 처리에 관한 기록</td>
+<td data-label="기간">3년</td>
+<td data-label="근거">「전자상거래 등에서의 소비자보호에 관한 법률」</td>
+</tr>
+<tr>
+<td data-label="
+
+정보">서비스 접속 기록</td>
+<td data-label="기간">3개월</td>
+<td data-label="근거">「통신비밀보호법」</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 개인정보의 파기 절차와 방법</h2>
+<p>보유 기간이 끝나거나 목적을 이룬 개인정보는 지체 없이 파기합니다. 전자 파일은 복구할 수 없는 방법으로 지우고, 종이 문서는 만들지 않습니다. 법령에 따라 보관해야 하는 정보는 다른 정보와 나누어 두고, 그 기간이 끝나면 파기합니다.</p>
+<h2>5. 개인정보의 제3자 제공</h2>
+<p>회사는 이용자의 개인정보를 제3자에게 제공하지 않습니다. 다만 법령에 근거가 있거나 수사기관이 법령에 정한 절차에 따라 요청하는 경우는 예외입니다.</p>
+<p>광고는 Google AdMob이 앱 안에서 직접 광고 식별자 등을 받아 처리합니다. Google은 이 정보를 자기 책임으로 처리하며, 자세한 내용은 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>에 있습니다. 광고 식별자를 거부하는 방법은 8항에 있습니다.</p>
+<h2>6. 개인정보 처리의 위탁</h2>
+<p>회사는 서비스 제공을 위해 아래와 같이 개인정보 처리를 맡깁니다.</p>
+<table>
+<thead>
+<tr>
+<th>받는 곳</th>
+<th>맡기는 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+받는 곳">Google Cloud Korea LLC</td>
+<td data-label="맡기는 일">서버와 데이터베이스 운영(서울 리전)</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳">Google LLC 등(Firebase)</td>
+<td data-label="맡기는 일">비정상 종료 보고, 알림 발송, 앱 무결성 확인, 웹 사이트 전송</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳">RevenueCat, Inc.</td>
+<td data-label="맡기는 일">앱 내 구매 확인과 구매 기록 관리</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳">Plus Five Five, Inc.(Resend)</td>
+<td data-label="맡기는 일">문의 메일 전달</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳">Cloudflare, Inc.</td>
+<td data-label="맡기는 일">문의 메일 수신 주소 전달</td>
+</tr>
+</tbody>
+</table>
+<h2>7. 개인정보의 국외 이전</h2>
+<p>회사는 서비스 제공 계약을 이행하기 위해 아래와 같이 개인정보를 국외에서 처리하도록 맡깁니다(「개인정보 보호법」 제28조의8 제1항 제3호). 앱과 웹 사이트를 쓰는 동안 네트워크로 그때그때 전송됩니다.</p>
+<table>
+<thead>
+<tr>
+<th>받는 곳(연락처)</th>
+<th>이전 국가</th>
+<th>이전 항목</th>
+<th>목적</th>
+<th>보유 기간</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+받는 곳(연락처)">Google LLC 등(Firebase, <a href="https://firebase.google.com/support/privacy">문의</a>)</td>
+<td data-label="이전 국가">미국 등 Google이 시설을 둔 국가</td>
+<td data-label="이전 항목">계정 id, 기기 정보, Firebase 설치 ID, 비정상 종료 기록, 알림용 기기 token, 앱 무결성 확인 자료, 웹 사이트 방문자의 IP 주소</td>
+<td data-label="목적">비정상 종료 분석, 알림 발송, 앱 무결성 확인, 웹 사이트 전송</td>
+<td data-label="보유 기간">비정상 종료 기록 90일, 알림용 기기 token은 회사가 지울 때까지, 웹 사이트 방문자의 IP 주소는 Google 정책에 따라 몇 개월</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳(연락처)">RevenueCat, Inc.(<a href="https://www.revenuecat.com/privacy/">문의</a>)</td>
+<td data-label="이전 국가">미국</td>
+<td data-label="이전 항목">계정 id, 스토어 구매 영수증과 구매 token, 기기 종류, OS</td>
+<td data-label="목적">구매 확인</td>
+<td data-label="보유 기간">위탁 계약이 끝날 때까지</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳(연락처)">Plus Five Five, Inc.(Resend, <a href="https://resend.com/legal/privacy-policy">문의</a>)</td>
+<td data-label="이전 국가">미국</td>
+<td data-label="이전 항목">문의 메일 주소, 문의 내용, 계정 id, 앱 버전, 기기 정보</td>
+<td data-label="목적">문의 메일 전달</td>
+<td data-label="보유 기간">30일</td>
+</tr>
+<tr>
+<td data-label="
+
+받는 곳(연락처)">Cloudflare, Inc.(<a href="https://www.cloudflare.com/privacypolicy/">문의</a>)</td>
+<td data-label="이전 국가">미국 등</td>
+<td data-label="이전 항목">문의 메일</td>
+<td data-label="목적">문의 메일 전달(저장하지 않음)</td>
+<td data-label="보유 기간">저장하지 않음</td>
+</tr>
+</tbody>
+</table>
+<p>국외 이전을 거부하려면 아래 보호책임자에게 메일로 알려 주세요. 다만 위 처리는 서비스 제공에 필요해, 거부하면 서비스 전체 또는 해당 기능(구매, 문의, 알림)을 이용할 수 없습니다. 아침 알림은 앱 설정에서 언제든 끌 수 있습니다.</p>
+<h2>8. 자동 수집 장치와 거부 방법</h2>
+<p>앱과 웹 사이트는 쿠키를 쓰지 않습니다. 셀프 테스트는 새로 고침해도 결과를 이어 보도록 브라우저 탭 저장소(sessionStorage)에 결과 종류와 답을 두고, 참여 수를 두 번 세지 않도록 센 표시를 함께 둡니다. 생년월일은 두지 않으며, 탭을 닫으면 모두 지워집니다.</p>
+<p>앱은 광고를 위해 기기의 광고 식별자를 씁니다. 광고 식별자는 아래처럼 끄거나 초기화할 수 있습니다.</p>
+<ul>
+<li><strong>iPhone:</strong> 앱이 추적 허가를 물을 때 &quot;앱에 추적 금지 요청&quot;을 고르거나, 설정 &gt; 개인정보 보호 및 보안 &gt; 추적에서 끕니다.</li>
+<li><strong>Android:</strong> 설정 &gt; 보안 및 개인정보 보호(기기마다 이름이 다름) &gt; 광고에서 광고 ID를 삭제합니다.</li>
+</ul>
+<p>광고 식별자를 거부해도 광고는 나오지만 맞춤 광고가 아닌 광고가 나옵니다.</p>
+<h2>9. 이용자의 권리와 행사 방법</h2>
+<p>이용자는 언제든지 자신의 개인정보를 열람, 정정, 삭제하고 처리 정지를 요구할 수 있습니다.</p>
+<ul>
+<li><strong>앱에서 직접:</strong> 나 탭 정보 수정에서 사주 정보와 호칭을 고치고, 일기와 일정을 하나씩 지우고, 설정에서 알림을 끄고, 설정 &gt; 계정 삭제로 탈퇴할 수 있습니다. 탈퇴하면 3항의 법령 보관 정보를 빼고 바로 파기합니다.</li>
+<li><strong>문의로:</strong> 앱의 문의하기나 아래 보호책임자 메일로 요청하면 지체 없이 처리합니다. 계정이 없는 웹 사이트 방문자도 메일로 요청할 수 있습니다.</li>
+<li><strong>로그인 수단의 연결 기록:</strong> 카카오와 Apple은 탈퇴하거나 연결을 끊을 때 회사가 그 서비스의 허가도 취소합니다. LINE과 Google은 각 계정 설정의 연결된 앱 목록에 기록이 남을 수 있으며, 이용자가 그 화면에서 직접 지울 수 있습니다.</li>
+</ul>
+<p>법정대리인이나 위임을 받은 사람도 권리를 행사할 수 있습니다. 이때는 위임 사실을 확인할 수 있는 자료를 함께 보내 주세요.</p>
+<h2>10. 만 14세 미만 아동의 개인정보</h2>
+<p>앱은 만 14세 이상만 이용할 수 있습니다. 회사는 만 14세 미만 아동의 개인정보를 알고서 받지 않으며, 받은 사실을 알게 되면 바로 파기합니다. 웹 사이트는 가입 없이 쓰고 나이를 묻지 않으며, 2항의 웹 사이트 방문자 정보 외에는 받지 않습니다.</p>
+<h2>11. 개인정보의 안전성 확보 조치</h2>
+<p>회사는 개인정보를 안전하게 지키기 위해 아래 조치를 합니다.</p>
+<ul>
+<li>앱, 웹 사이트와 서버 사이의 모든 통신을 암호화하고(HTTPS), 데이터베이스와 백업은 암호화된 상태로 저장됩니다.</li>
+<li>서비스 프로그램은 데이터를 읽고 쓰는 권한만 가지며, 데이터베이스 구조 변경과 운영 설정은 따로 나눈 권한으로만 할 수 있습니다. 운영 설정의 변경 기록은 남습니다.</li>
+<li>내부 관리계획에 따라 개인정보에 접근할 수 있는 사람과 권한을 최소한으로 두고, 접근한 기록을 남깁니다.</li>
+<li>IP 주소와 설치 id처럼 오래 둘 필요가 없는 식별자는 복원할 수 없는 값으로 바꿔 보관합니다.</li>
+<li>서버 요청 기록에는 요청의 경로 형식만 남기고 내용은 남기지 않으며, 비정상 종료 보고에는 일기 본문, 사주 정보, 호칭을 담지 않습니다.</li>
+</ul>
+<h2>12. 개인정보 보호책임자</h2>
+<p>개인정보 처리에 관한 문의, 불만, 피해 구제는 아래로 연락해 주세요.</p>
+<ul>
+<li>개인정보 보호책임자: (대표자)(대표)</li>
+<li>메일: <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a></li>
+</ul>
+<h2>13. 권익 침해 구제 방법</h2>
+<p>개인정보 침해에 대한 상담이나 분쟁 해결이 필요하면 아래 기관에 문의할 수 있습니다.</p>
+<ul>
+<li>개인정보분쟁조정위원회: 국번 없이 1833-6972, <a href="http://www.kopico.go.kr">www.kopico.go.kr</a></li>
+<li>개인정보침해신고센터: 국번 없이 118, privacy.kisa.or.kr</li>
+<li>대검찰청: 국번 없이 1301, <a href="http://www.spo.go.kr">www.spo.go.kr</a></li>
+<li>경찰청: 국번 없이 182, ecrm.police.go.kr</li>
+</ul>
+<h2>14. 사업자 정보</h2>
+<ul>
+<li>상호: (사업자명)</li>
+<li>대표자: (대표자)</li>
+<li>사업장 주소: (사업장 주소)</li>
+<li>사업자등록번호: (사업자등록번호)</li>
+<li>통신판매업 신고번호: (통신판매업 신고번호)</li>
+</ul>
+<h2>15. 이 방침의 변경</h2>
+<p>이 방침을 바꾸면 시행 7일 전부터 앱 공지와 이 방침을 싣는 웹 페이지로 알립니다. 이용자 권리에 중요한 변경은 30일 전부터 알립니다.</p>
+<p>이전 방침: <a href="https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/ko/privacy.md">2026년 12월 4일 ~ 12월 7일 적용</a></p>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=ko">이용약관</a><a href="/legal/privacy?lang=ko" aria-current="page">개인정보 처리방침</a><a href="/support?lang=ko">문의와 지원</a></nav><p><a href="/legal/privacy?lang=ko" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="/legal/privacy?lang=en" lang="en" hreflang="en">English</a><a href="/legal/privacy?lang=ja" lang="ja" hreflang="ja">日本語</a></p></div></footer>
+</body>
+</html>

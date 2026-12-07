@@ -1378,5 +1378,20 @@
     "decisions": [],
     "status": "chosen",
     "note": "Stitch 세 안(책상 일기장, 종이 공예 풍경, 클레이 소품)을 헤더 21:9, 검색 결과 3:2 자르기와 함께 비교. 사용자 2026-12-04 종이 공예 풍경 선택(앞서 스크린샷안과 직접 그린 달력, 오행, 도장안은 탈락). 확정본은 store/appstore-header/. 게시 https://claude.ai/artifact/HY2NusxyAwRzpUCQ4hQqfA"
+  },
+  {
+    "id": "design-web-legal",
+    "title": "법적 문서와 지원 페이지 시안(#1518)",
+    "kind": "spec-mockup",
+    "file": "2026-12-08-web-legal/privacy-ko.html",
+    "source": "2026-12-08-web-legal/build.py",
+    "date": "2026-12-08",
+    "milestone": "WB1",
+    "screens": [],
+    "decisions": [
+      "V145"
+    ],
+    "status": "chosen",
+    "note": "세 언어 처리방침, 이용약관, 지원 페이지 9장. server 변환기 출력에 명세 틀을 얹고 web/legal/legal.css를 넣음. 바로 가기 상자 글은 가안(원문은 지휘)."
   }
 ]
