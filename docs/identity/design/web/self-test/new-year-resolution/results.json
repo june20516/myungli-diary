@@ -24,8 +24,9 @@
           "id": "body-routine",
           "name": "매일 스트레칭으로 다리 찢기 성공",
           "image": "results/body-routine.webp",
-          "stitchScreen": "ac7ab45d813d46d7892b14b09f7f27c2",
-          "stitchProject": "4404271582795665160"
+          "stitchScreen": "fa04039e1dcc4ea19fc5b7614d64f99a",
+          "stitchProject": "4404271582795665160",
+          "retouch": "매트 이음선을 지워 한 장으로 이음(OpenCV inpaint)"
         },
         {
           "id": "body-proof",
@@ -79,29 +80,29 @@
           "id": "money-routine",
           "name": "하루 커피값 아껴 비상금 만들기",
           "image": "results/money-routine.webp",
-          "stitchScreen": "cea438f4beb44bae9d58bd07241a2fda",
+          "stitchScreen": "b848ba03afba42e0926bda585c841886",
           "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-proof",
           "name": "중고 거래 매너 온도 50도 찍기",
           "image": "results/money-proof.webp",
-          "stitchScreen": "ef30518a88674c5a9a732ffc3c5a350e",
-          "stitchProject": "4442078741085893145"
+          "stitchScreen": "2a6a3dd5304b4d3c819c7aee0699ebca",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-log",
           "name": "가계부로 새는 돈 구멍 찾기",
           "image": "results/money-log.webp",
-          "stitchScreen": "c2d3c6b0a8f34430b9e7c9df92f3a700",
+          "stitchScreen": "d3b0373215d34b04949d3ec806b651a6",
           "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-crew",
           "name": "친구들과 여행 적금 만기 채우기",
           "image": "results/money-crew.webp",
-          "stitchScreen": "ba44d88ef8ca46ed81bccf4cb0f4a6a0",
-          "stitchProject": "4442078741085893145"
+          "stitchScreen": "ab000f0182f3441ba483e699c9af9003",
+          "stitchProject": "4404271582795665160"
         },
         {
           "id": "money-restart",
@@ -182,7 +183,7 @@
           "id": "study-godsaeng",
           "name": "자격증 두 개 따기",
           "image": "results/study-godsaeng.webp",
-          "stitchScreen": "cd97b838c98e43009fdcb644e9c43720",
+          "stitchScreen": "9891c8767b604269a1bd4a64c7daa06c",
           "stitchProject": "4404271582795665160"
         },
         {
@@ -196,7 +197,7 @@
           "id": "study-proof",
           "name": "공부한 내용 블로그에 연재",
           "image": "results/study-proof.webp",
-          "stitchScreen": "90da1b26a919435593065e176ddfb335",
+          "stitchScreen": "10ea7672a37d4803be0190bed955e653",
           "stitchProject": "4404271582795665160"
         },
         {
@@ -259,7 +260,7 @@
           "id": "travel-log",
           "name": "여행 일기장 한 권 채우기",
           "image": "results/travel-log.webp",
-          "stitchScreen": "11e2a47d9244491fbbbfe25895473f4b",
+          "stitchScreen": "50715595d73745de8ece56caebc86e69",
           "stitchProject": "4404271582795665160"
         },
         {
@@ -329,16 +330,15 @@
           "id": "people-restart",
           "name": "멀어진 친구에게 다시 연락하기",
           "image": "results/people-restart.webp",
-          "stitchScreen": "e4433b499e7741cbb95362186b9858c6",
+          "stitchScreen": "982b2671c9f843d08d72eba20a711d6b",
           "stitchProject": "4404271582795665160"
         },
         {
           "id": "people-easy",
           "name": "늦어서 미안해도 답장은 꼭 하기",
           "image": "results/people-easy.webp",
-          "stitchScreen": "02e4e18eab59496c981cdebcc65cf54d",
-          "stitchProject": "4404271582795665160",
-          "retouch": "친구 옷 앞을 지나던 이어폰 줄을 지워 깃 안쪽으로 들어가게 함(OpenCV inpaint, 손 보정)"
+          "stitchScreen": "2e579b7530214b339319ad0c8ba2726b",
+          "stitchProject": "4404271582795665160"
         }
       ]
     },
@@ -350,15 +350,17 @@
           "id": "mind-godsaeng",
           "name": "밤 10시부터 휴대폰 안 보기",
           "image": "results/mind-godsaeng.webp",
-          "stitchScreen": "2b9485c6a0be4b3f89a9f7cc50a0793b",
-          "stitchProject": "4404271582795665160"
+          "stitchScreen": "97105f8387d54328a2534bfa5a4661ef",
+          "stitchProject": "4404271582795665160",
+          "retouch": "천장에서 새싹까지 내려온 가는 세로선을 지움(OpenCV inpaint)"
         },
         {
           "id": "mind-routine",
           "name": "밤 11시 꿀잠 루틴 만들기",
           "image": "results/mind-routine.webp",
-          "stitchScreen": "2f4684cee0c141729c6fd389abc01242",
-          "stitchProject": "12414118105379106230"
+          "stitchScreen": "ab502f94e0ec4577b310987735266ea5",
+          "stitchProject": "4404271582795665160",
+          "retouch": "천장에서 새싹까지 내려온 가는 세로선을 지움(OpenCV inpaint)"
         },
         {
           "id": "mind-proof",
@@ -378,7 +380,7 @@
           "id": "mind-crew",
           "name": "템플스테이 다녀오기",
           "image": "results/mind-crew.webp",
-          "stitchScreen": "62d240bd5b8a42e8afe5ac1263c75815",
+          "stitchScreen": "22168d52f8c443039348eb11a1969648",
           "stitchProject": "4404271582795665160"
         },
         {
@@ -399,11 +401,10 @@
     }
   ],
   "stitchProjects": {
-    "4404271582795665160": "WB2-2 신년 목표 결과 그림 R54 차례 1 (39장, 짧은 지시문, 앞 그림을 캐릭터 참조로)",
-    "4442078741085893145": "R54 묶음 1 (2장)",
+    "4404271582795665160": "WB2-2 신년 목표 결과 그림 R54 차례 1 (42장, 짧은 지시문, 앞 그림을 캐릭터 참조로, 사용자 1차 검수 뒤 13장 다시 그림)",
     "9429256684886533732": "R54 묶음 2 (2장)",
     "9336790094363878711": "R54 묶음 3 (3장)",
-    "12414118105379106230": "R54 묶음 4 (3장)"
+    "12414118105379106230": "R54 묶음 4 (2장)"
   },
   "names": "writing 확정 원고(R54, W90) generated/social/new-year-resolution/ko.json의 targets[].name, results[].name"
 }
