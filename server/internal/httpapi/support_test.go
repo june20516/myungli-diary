@@ -14,12 +14,13 @@ import (
 	"github.com/june20516/myungli-diary/server/seed"
 )
 
-// supportTemplates는 system.support 원고 열 개를 가진 lang의 문장 틀입니다. 문구 앞에 prefix를 붙이고, omit 키는 뺍니다.
+// supportTemplates는 system.support 원고 열두 개(공용 틀 글자 둘 포함)를 가진 lang의 문장 틀입니다. 문구 앞에 prefix를 붙이고, omit 키는 뺍니다.
 func supportTemplates(lang, prefix string, omit ...string) fakeTemplates {
 	bodies := map[string]string{}
 	for _, key := range []string{
 		"support.title", "support.contact.head", "support.contact.body", "support.delete.head", "support.delete.body",
 		"support.delete.link", "support.legal.head", "support.legal.privacy", "support.legal.terms",
+		"support.brand", "support.nav.support",
 	} {
 		bodies["system.support/"+key] = prefix + " " + key
 	}
@@ -83,7 +84,7 @@ func TestSupportPage_RendersSectionsAndLinks(t *testing.T) {
 		last = at
 	}
 	assert.NotContains(t, body, "<b>", "원고 글자는 이스케이프")
-	assert.Equal(t, 4, strings.Count(body, "<a href="), "링크는 메일, 처리방침 둘, 약관뿐")
+	assert.Equal(t, 4, strings.Count(mainOf(t, body), "<a href="), "본문 링크는 메일, 처리방침 둘, 약관뿐")
 	header := rec.Header()
 	assert.Equal(t, "text/html; charset=utf-8", header.Get("Content-Type"))
 	assert.Equal(t, "public, max-age=3600", header.Get("Cache-Control"))
@@ -146,10 +147,11 @@ func TestSupportPage_EmbeddedSeedRendersAllLanguages(t *testing.T) {
 
 		require.Equal(t, http.StatusOK, rec.Code, lang)
 		body := rec.Body.String()
-		assert.Contains(t, body, `<a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a>`, lang)
-		assert.Equal(t, 2, strings.Count(body, `href="/legal/privacy?lang=`+lang+`"`), lang)
-		assert.Contains(t, body, `href="/legal/terms?lang=`+lang+`"`, lang)
-		main := body[strings.Index(body, "<main>"):]
+		main := mainOf(t, body)
+		assert.Contains(t, main, `<a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a>`, lang)
+		assert.Equal(t, 2, strings.Count(main, `href="/legal/privacy?lang=`+lang+`"`), lang)
+		assert.Contains(t, main, `href="/legal/terms?lang=`+lang+`"`, lang)
 		assert.NotContains(t, main, "{", "남은 자리표시자 없음: "+lang)
+		assert.Contains(t, body, `<nav><a href="/legal/terms?lang=`+lang+`">`, "아래쪽 문서 링크(공용 틀 원고): "+lang)
 	}
 }
