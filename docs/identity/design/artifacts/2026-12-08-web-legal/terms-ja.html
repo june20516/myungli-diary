@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>利用規約</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/ja/"><span>命理日記</span></a></div></header>
+<main class="col doc">
+<h1>利用規約</h1>
+<p>施行日:2026年12月4日</p>
+<h2>第1条（目的）</h2>
+<p>この規約は、(사업자명)（以下「当社」）が提供する命理日記アプリとそのサービス（以下「本サービス」）を利用するにあたって必要な、当社と利用者の権利、義務、責任および利用条件を定めます。</p>
+<h2>第2条（用語）</h2>
+<ol>
+<li><strong>利用者:</strong> この規約に同意し、アカウントを作成して本サービスを利用する方</li>
+<li><strong>アカウント:</strong> 利用者がカカオ、LINE、Google、Appleのうち一つ以上のログイン方法で作成した命理日記のアカウント</li>
+<li><strong>命式情報:</strong> 利用者が四柱推命の命式のために入力した生年月日、生まれた時刻、性別、出生時のタイムゾーンおよび出生地の都市</li>
+<li><strong>記録:</strong> 利用者が本サービスに残した日記、予定、反応</li>
+<li><strong>広告除去パス:</strong> 定められた期間、広告を表示せず、根拠と解釈をすべて開放する有料商品</li>
+</ol>
+<h2>第3条（規約の掲示と変更）</h2>
+<ol>
+<li>当社は、この規約をアプリの設定画面と登録画面で確認できるようにします。</li>
+<li>当社は、関係法令に違反しない範囲で規約を変更できます。変更する場合は、変更内容と施行日を施行の7日前からアプリでお知らせし、利用者に不利な変更は30日前からお知らせします。</li>
+<li>利用者は、変更後の規約に同意しない場合、アカウントを削除して利用契約を終了できます。</li>
+</ol>
+<h2>第4条（利用契約と登録の条件）</h2>
+<ol>
+<li>利用契約は、利用者がログイン方法でアカウントを作成し、この規約とプライバシーポリシーに同意したときに成立します。</li>
+<li>本サービスは満14歳以上の方のみ利用できます。満14歳未満の方は登録できず、当社は満14歳未満の方が登録した事実を知った場合、アカウントを削除できます。</li>
+<li>他人のログイン方法や情報を不正に使って登録することはできません。</li>
+</ol>
+<h2>第5条（本サービスの内容）</h2>
+<ol>
+<li>当社は、利用者が入力した命式情報をもとに、命式の読み解き、その日の運勢と気、カレンダーの日ごとの吉凶、今日の質問、日記と予定の記録、朝の通知などのサービスを提供します。</li>
+<li>本サービスの読み解きと運勢は、伝統的な命理学の解釈に基づく参考情報です。未来の出来事を予測したり結果を保証したりするものではなく、健康、法律、金融、投資などの専門的な判断に代わるものではありません。本サービスを参考に下した決定とその結果は、利用者の判断によるものとします。</li>
+<li>当社は、運営上または技術上必要な場合は本サービスの内容を変更でき、利用者にとって重要な変更は事前にアプリでお知らせします。</li>
+</ol>
+<h2>第6条（本サービスの中断）</h2>
+<p>当社は、設備の点検、交換、故障、通信障害や天災地変など、やむを得ない事由がある場合、本サービスを一時的に停止できます。事前にお知らせできる場合は事前に、できない場合は事後にお知らせします。</p>
+<h2>第7条（広告）</h2>
+<ol>
+<li>当社は、広告除去パスを持たない利用者に対し、本サービスの画面に広告を表示できます。</li>
+<li>利用者は、リワード広告を最後まで視聴すると、根拠と解釈を開くことができます。開いた内容は、広告を最後まで視聴した時点から2時間見られます。</li>
+<li>広告主が広告で提供する商品やサービスに関する取引は利用者と広告主の間のことであり、当社はその取引について責任を負いません。</li>
+</ol>
+<h2>第8条（広告除去パス）</h2>
+<ol>
+<li>広告除去パスは、購入時から1か月間、広告を表示せず、根拠と解釈をすべて開放します。自動で再度課金されることはありません。</li>
+<li>広告除去パスは、購入時にログインしていたアカウントに紐づきます。同じストアアカウントを使っていても、別の命理日記アカウントには移りません。ただし、利用者が二つのアカウントを統合した場合は、統合されるアカウントの残り期間が、残るアカウントに引き継がれて加算されます。</li>
+<li>決済はApple App StoreまたはGoogle Playの決済で行われ、価格と利用期間は購入画面に表示します。</li>
+<li>端末を替えたりアプリを再インストールしたりした場合は、同じアカウントでログインして購入を復元できます。</li>
+</ol>
+<h2>第9条（申込みの撤回と返金）</h2>
+<ol>
+<li>有料商品のうち、購入と同時に提供が始まるデジタルコンテンツ（広告除去パスのように購入してすぐに適用される商品）は、電子商取引等における消費者保護に関する法律（「전자상거래 등에서의 소비자보호에 관한 법률」）第17条第2項第5号により、提供が始まった後は申込みの撤回が制限されることがあります。当社は購入画面でこのことをお知らせします。購入と同時に提供が始まらない商品は、関係法令に従って申込みを撤回できます。</li>
+<li>ただし、商品に欠陥がある場合や、表示、広告と異なって提供された場合は、その事実を知った日から30日、提供を受けた日から3か月以内に申込みを撤回できます。</li>
+<li>返金は、決済したストア（Apple App StoreまたはGoogle Play）の返金手続きで申請します。ストアが返金した場合、当社はその購入で提供した利用権限（広告除去パスは残りの利用期間）を回収します。</li>
+<li>返金の申請や決済の問題は、アプリのお問い合わせからもお知らせいただければ、確認をお手伝いします。</li>
+</ol>
+<h2>第10条（利用者の義務）</h2>
+<ol>
+<li>利用者は、命式情報を事実のとおりに入力します。他人の命式情報を入力する場合は、その方の同意を得なければなりません。</li>
+<li>利用者は、次の行為をしてはなりません。
+<ul>
+<li>他人のアカウントやログイン方法を使う行為</li>
+<li>本サービスを不正な方法で利用したり、自動化された手段で大量のリクエストを送ったりする行為</li>
+<li>リワード広告のリワードや決済を不正な方法で受け取る行為</li>
+<li>本サービスやサーバーの正常な運営を妨げる行為</li>
+<li>本サービスの読み解き、文章、デザインを当社の許可なく複製し、営利目的で使う行為</li>
+</ul>
+</li>
+</ol>
+<h2>第11条（記録と権利）</h2>
+<ol>
+<li>利用者が書いた日記と予定の権利は利用者にあります。当社は、本サービスの提供に必要な範囲でのみ保存および処理し、他人に公開しません。</li>
+<li>本サービスの読み解き、文章、デザイン、アプリに関する権利は当社にあります。</li>
+<li>当社は、サービス障害の復旧、本規約への違反の確認、法令に基づく要請への対応に必要な範囲で、利用者の記録を確認できます。</li>
+</ol>
+<h2>第12条（アカウントの削除と利用の制限）</h2>
+<ol>
+<li>利用者は、いつでもアプリの設定でアカウントを削除できます。アカウントを削除すると、プライバシーポリシーに従って情報を消去し、残りの広告除去パスの期間もあわせて失われます。</li>
+<li>当社は、利用者が第10条に違反した場合、その程度に応じて本サービスの利用を制限し、またはアカウントを削除できます。この場合は理由をお知らせし、利用者はお問い合わせから異議を申し立てることができます。</li>
+</ol>
+<h2>第13条（当社の責任の制限）</h2>
+<ol>
+<li>当社は、第6条の事由により本サービスを提供できない場合、当社に故意または過失がなければ責任を負いません。</li>
+<li>当社は、利用者の責めに帰すべき事由による本サービスの利用障害について責任を負いません。</li>
+<li>当社は、第5条第2項に従い、本サービスの読み解きを参考に利用者が下した決定の結果について責任を負いません。</li>
+<li>無料で提供するサービスで生じた損害について、当社は、当社に故意または重大な過失がなければ責任を負いません。</li>
+</ol>
+<h2>第14条（紛争の解決）</h2>
+<ol>
+<li>本サービスの利用に関して問題が生じた場合は、アプリのお問い合わせまたはsupport@myungli-diary.appまでお知らせください。当社は、受け付けた内容を遅滞なく確認して回答し、すぐに対応することが難しい場合は、理由と対応の予定をお知らせします。</li>
+<li>この規約と本サービスの利用に関する紛争は大韓民国の法律に従い、訴訟は民事訴訟法（「민사소송법」）に基づく管轄裁判所に提起します。</li>
+</ol>
+<h2>事業者情報</h2>
+<ul>
+<li>商号: (사업자명)</li>
+<li>代表者: (대표자)</li>
+<li>事業所の所在地: (사업장 주소)</li>
+<li>事業者登録番号: (사업자등록번호)</li>
+<li>通信販売業申告番号: (통신판매업 신고번호)</li>
+<li>お問い合わせ: <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a></li>
+</ul>
+<h2>附則</h2>
+<p>この規約は、施行日から適用します。</p>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=ja" aria-current="page">利用規約</a><a href="/legal/privacy?lang=ja">プライバシーポリシー</a><a href="/support?lang=ja">お問い合わせとサポート</a></nav><p><a href="/legal/terms?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/legal/terms?lang=en" lang="en" hreflang="en">English</a><a href="/legal/terms?lang=ja" lang="ja" hreflang="ja" aria-current="true">日本語</a></p></div></footer>
+</body>
+</html>
