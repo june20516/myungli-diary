@@ -1351,7 +1351,7 @@
   },
   {
     "id": "design-wb2-resolution",
-    "title": "WB2-2 새해 결심 테스트 B1 쪽지 시안(#1471)",
+    "title": "WB2-2 신년 목표 테스트 B1 쪽지 시안(#1471)",
     "kind": "concept",
     "file": "2026-12-02-wb2-resolution/index.html",
     "source": "2026-12-02-wb2-resolution/index.html",
@@ -1364,7 +1364,7 @@
       "V142"
     ],
     "status": "draft",
-    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q, 메모 2절 1~3번 시연), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(답이 주) #result-luck(운이 주) #result-match(일치) #result-skip(생년월일 없음, 운 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). sheet.html은 여섯 상태와 공유 그림 비교, share.html은 공유 그림 틀(#save 1080x1920, #og 1200x630, 주 결과만), index.html은 결과 그림 49장 검수 도구(artifact db review3). 결과 그림 49장 3:4 확정(사용자 2026-12-03). 문장은 자리 채움(writing #1470)."
+    "note": "톤은 B1 쪽지(사용자 2026-12-03). b1.html 한 파일이 시작(#start), 문항(#q), 기다림(#wait), 결과지 상태를 해시로 보여 줌: 내 결과 #result(응답이 1위) #result-luck(사주가 1위) #result-match(일치) #result-skip(생년월일 없음, 사주 칸 잠김), 남의 결과 #result-friend(친구가 보냄 띠) #result-basic(기본). 해시 뒤 .<결과 id>로 그 결과, 끝에 !nostats면 참여 숫자 없는 모습. 문장은 writing 확정 원고(R54)를 copy.json(generated ko.json 링크)에서 읽음(V143). 참여 숫자 자리(V144). sheet.html은 상태와 공유 그림 비교, share.html은 공유 그림 틀(#save 1080x1920, #og 1200x630). index.html은 결과 그림 검수 도구. 글 자리 실측은 tools/self_test_fit.py."
   },
   {
     "id": "design-appstore-header",
