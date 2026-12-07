@@ -34,7 +34,7 @@
 ## 2. 아키텍처
 
 ### 2.1. 실행 형태
-* Python 3.13, 상태 없는 gRPC 서버(`grpcio`). DB를 쓰지 않습니다.
+* Python 3.15(C48), 상태 없는 gRPC 서버(`grpcio`). DB를 쓰지 않습니다.
 * 외부 계산 의존성은 `lunar-python`(MIT) 하나이며, `calendar_core` 안에서만 import합니다(D9).
 * 표준 라이브러리 `zoneinfo`로 시간대 이력과 서머타임을 처리합니다(D5).
 
