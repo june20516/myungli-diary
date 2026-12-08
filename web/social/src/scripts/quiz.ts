@@ -3,15 +3,13 @@
 import { weakestElement } from "@myungli/saju";
 import { judge, parseFriend } from "@myungli/quiz";
 import { testRoutes } from "../config/routes.ts";
-import { CLIENT_DATA_ID, TEST_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
-import { MODEL } from "../tests/new-year-hobby/model.ts";
+import { CLIENT_DATA_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
+import { hobbyModel, rootTestId } from "../tests/new-year-hobby/variants.ts";
 import { fillCopy } from "../text/josa.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { bindQuizFlow } from "./quiz-flow.ts";
 import { showQuizStats } from "./quiz-stats.ts";
 import { saveTabRecord, setSession } from "./session.ts";
-
-const { sharedResultPath } = testRoutes(TEST_ID);
 
 /** 형광펜 0.3초 + 다 그은 뒤 쉬는 0.35초. */
 const NEXT_QUESTION_MS = 650;
@@ -19,9 +17,12 @@ const WAIT_MS = 1000;
 
 export function bindQuiz(root: HTMLElement): void {
   const data = readClientData<HobbyClientData>(CLIENT_DATA_ID);
+  const testId = rootTestId(root);
+  const model = hobbyModel(testId);
+  const { sharedResultPath } = testRoutes(testId);
   const knownIds = new Set(data.results.map((result) => result.id));
   const friend = parseFriend(location.search, knownIds);
-  void showQuizStats(root, TEST_ID);
+  void showQuizStats(root, testId);
 
   bindQuizFlow(root, {
     nextQuestionMs: NEXT_QUESTION_MS,
@@ -29,9 +30,9 @@ export function bindQuiz(root: HTMLElement): void {
     progressText: (n) => fillCopy(uiText(data, "progress"), { n }),
     finish(answers, chart) {
       const lacking = chart ? weakestElement(chart.elements) : null;
-      const { resultId } = judge(MODEL, answers, lacking);
-      setSession({ testId: TEST_ID, answers, chart, resultId });
-      saveTabRecord(TEST_ID, { resultId, answers });
+      const { resultId } = judge(model, answers, lacking);
+      setSession({ testId, answers, chart, resultId });
+      saveTabRecord(testId, { resultId, answers });
       const image = root.querySelector<HTMLImageElement>("[data-wait-image]");
       if (image) image.src = resultById(data, resultId).image;
       // 주소창을 복사해 보내도 받은 쪽이 친구가 보낸 결과로 보도록 공유 표시를 붙입니다(메모 3절).

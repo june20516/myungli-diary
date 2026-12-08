@@ -5,6 +5,9 @@
 /** 막대와 겹치면 안 되는 결과지 안 요소(신년 목표: 7칸 앱 버튼, 공유, 나도 해 보기, 잠긴 칸의 생년월일 칸과 다시 보기 버튼). */
 export const RESOLUTION_BAR_AVOID = ".luck a.press, [data-share], .me-too a.press, .lock [data-birth], [data-rejudge]";
 
+/** 신년 취미: 7칸 앱 버튼, 공유, 나도 해 보기, 생년월일 건너뜀 칸의 생년월일 칸과 다시 보기 버튼. */
+export const HOBBY_BAR_AVOID = '[data-when="birth"] a.btn.app, [data-share], [data-visitor-start], [data-when="nobirth"] [data-birth], [data-rejudge]';
+
 export function bindAppBar(bar: HTMLElement, root: HTMLElement, avoidSelector: string): void {
   const visible = new Set<Element>();
   let typing = false;

@@ -1,0 +1,496 @@
+---
+// 결과지(메모 3절, design 명세 "결과지" 1~8칸). 정적 HTML은 기본 상태이고(JS 없이도 결과와 "나도 해 보기"가 보임),
+// 브라우저 스크립트가 근거가 있을 때만 친구가 보냄(공유 표시), 내 결과(페이지 메모리와 이 탭 기록), 친구와 나, 사주 칸을 얹습니다.
+// v1과 v2(AQ1)가 함께 쓰는 페이지 본문입니다. 루트의 data-test-id로 브라우저 스크립트가 점수표를 고르고, v2만 하단 앱 막대를 둡니다(AQ1-DS1).
+import Base from "../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../fonts.ts";
+import BirthFields from "../BirthFields.astro";
+import AppBar from "../AppBar.astro";
+import { appIconSrc } from "../../data/app-icon.ts";
+import { testRoutes } from "../../config/routes.ts";
+import { socialConfig } from "../../config/site.ts";
+import { CLIENT_DATA_ID } from "../../tests/new-year-hobby/client-data.ts";
+import { resultImage } from "../../tests/new-year-hobby/images.ts";
+import { loadNewYearHobby } from "../../tests/new-year-hobby/load.ts";
+import { scriptJson } from "../../data/script-json.ts";
+import { clientData } from "../../tests/new-year-hobby/page-data.ts";
+import type { ResultPage } from "../../tests/types.ts";
+import { hasAppBar, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
+
+interface Props {
+  testId: HobbyTestId;
+  result: ResultPage;
+}
+
+const { testId, result } = Astro.props;
+const { testPath, resultPath, ogPath } = testRoutes(testId);
+const content = loadNewYearHobby(testId);
+const { ui } = content;
+const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+const friends = result.friends.map((friend) => {
+  const entry = byId.get(friend.with);
+  if (!entry) throw new Error(`${result.id}의 친구 ${friend.with}가 없음`);
+  return entry;
+});
+const image = resultImage(result.id);
+const appLink = socialConfig.appLink(testId);
+const data = clientData(result.id, testId);
+const appBar = hasAppBar(testId);
+const appIcon = appBar ? await appIconSrc(28) : undefined;
+/** 궁합 숫자 앞뒤 글(writing `pairPercent` "{n}%"). 뒤 글("%")은 design대로 작게 씁니다. */
+const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
+---
+
+<Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.hobbyResult}>
+  <main class="page" data-result-page data-test-id={testId} data-result-id={result.id} data-test-path={testPath}>
+    <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
+    <div class="head">
+      <b>{ui.resultHeader}</b><span class="tag">{ui.headerTag}</span>
+      <button class="mini" type="button" data-when="mine" hidden data-save-image>{ui.saveImage}</button>
+    </div>
+    <p class="band" data-when="shared" hidden>{ui.sharedBand}</p>
+
+    <figure class="bigpol">
+      <span class="tape"></span>
+      <!-- 그림 왼쪽 아래 참여 비율 스티커(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. -->
+      <div class="bigpol-photo">
+        <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
+        <p class="stat-share" data-result-share data-template={ui.statShare} data-rare={ui.statShareRare} data-fit-min="13" hidden></p>
+      </div>
+      <figcaption><small>{result.groupName}</small><b>{result.name}</b><span>{result.scene}</span></figcaption>
+    </figure>
+    <p class="sr">{ui.resultLabel}</p>
+    <p class="small status" role="status" data-save-status></p>
+
+    <section class="sec" data-when="friend" hidden>
+      <h2>{ui.pairTitle}</h2>
+      <div class="pols duo">
+        <a class="pol" data-friend-link><img alt="" data-friend-image /><b data-friend-name></b></a>
+        <span class="pol"><img src={image.src} alt="" /><b data-my-name></b></span>
+      </div>
+      <p class="match" data-match>
+        <small>{ui.pairLabel}</small>
+        <span class="row" aria-hidden="true"><b>{percentBefore}<span data-percent></span><span class="unit">{percentAfter}</span></b><em class="scale"><span data-scale-text></span> <span data-scale-emoji></span></em></span>
+        <span class="sr" data-match-sr></span>
+      </p>
+      <p class="line duo-line" data-pair-line></p>
+    </section>
+
+    <section class="sec">
+      <h2>{ui.whyTitle}</h2>
+      <ul class="notes" data-why>
+        {result.why.map((line) => <li>{line}</li>)}
+        <li class="saju-li" data-when="birth" data-saju-why hidden></li>
+      </ul>
+    </section>
+
+    <section class="sec">
+      <h2>{ui.stepTitle}</h2>
+      <p class="line">{result.step}</p>
+    </section>
+
+    <section class="sec">
+      <h2>{ui.friendsTitle}</h2>
+      <div class="pols">
+        {
+          friends.map((friend, index) => {
+            const friendImage = resultImage(friend.id);
+            return (
+              <a class="pol" href={resultPath(friend.id)}>
+                <img src={friendImage.src} alt="" loading="lazy" />
+                <b>{friend.name}</b>
+                <span class="pol-line">{result.friends[index]?.line}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+      <div class="acts" style="margin-top: var(--space-16)" data-when="mine" hidden>
+        <button class="btn primary" type="button" data-share>{ui.shareButton}</button>
+        <p class="small status" role="status" data-share-status></p>
+      </div>
+    </section>
+
+    <section class="sec" data-when="birth" hidden>
+      <h2 tabindex="-1">{ui.sajuTitle}</h2>
+      <p class="small">{ui.elementsTitle}</p>
+      <div class="stamps" role="img" data-stamps></div>
+      <p class="line" data-saju-line></p>
+      <div class="bonus" data-bonus hidden>
+        <a class="pol" data-bonus-link><img alt="" data-bonus-image /><b data-bonus-name></b></a>
+        <span class="chip" data-bonus-chip>{ui.bonusChip}</span>
+      </div>
+      <div class="year"><small>{ui.yearTitle}</small><p class="line" data-year-line></p></div>
+      <p class="small">{ui.sajuNotice}</p>
+      {
+        appIcon === undefined ? (
+          <a class="btn primary" href={appLink}>{ui.appButton}</a>
+        ) : (
+          <a class="btn app" href={appLink}>
+            <img class="app-icon" src={appIcon} width="28" height="28" alt="" />
+            {ui.appButton}
+          </a>
+        )
+      }
+    </section>
+
+    <section class="sec" data-when="nobirth" hidden>
+      <h2>{ui.sajuTitle}</h2>
+      <p class="line">{ui.noBirth}</p>
+      <BirthFields prefix="again" copy={ui} />
+      <button class="btn outline" type="button" data-rejudge>{ui.noBirthButton}</button>
+    </section>
+
+    <section class="sec" data-when="start">
+      <p class="line">{ui.sharedVisitor}</p>
+      <p class="small">{ui.birthPrivacy}</p>
+      <div class="acts"><a class="btn primary" href={testPath} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
+    </section>
+
+    <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}>{ui.retry}</a></div>
+  </main>
+  {appBar && <AppBar href={appLink} text={ui.appButton} theme="hobby" />}
+  <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
+</Base>
+
+<style>
+  .band {
+    margin: var(--space-8) 0 0;
+    padding: var(--space-8) var(--space-12);
+    background: var(--color-gold-50);
+    border: 1px solid var(--color-gold-200);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family-sentence);
+    font-size: 16px;
+    line-height: 1.5;
+    transform: rotate(-0.8deg);
+    box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
+  }
+  .bigpol {
+    position: relative;
+    width: 92%;
+    margin: var(--space-16) auto 0;
+    padding: 12px 12px 0;
+    background: #fff;
+    box-shadow: var(--shadow-raised);
+    transform: rotate(-1.5deg);
+  }
+  .bigpol img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: 50% 35%;
+  }
+  /* 참여 비율 스티커: 척도 스티커와 같은 재료, 그림 아래 끝에서 위로 14, 폴라로이드 왼쪽에서 −8(안쪽 12를 빼 −20). */
+  .bigpol-photo {
+    position: relative;
+  }
+  .stat-share {
+    position: absolute;
+    left: -20px;
+    bottom: 14px;
+    margin: 0;
+    padding: 2px 8px;
+    font-family: var(--font-family-sentence);
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-neutral-900);
+    background: var(--color-gold-50);
+    border: 1px solid var(--color-gold-200);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
+    transform: rotate(-3deg);
+    animation: stat-grow 0.3s ease-out;
+  }
+  @keyframes stat-grow {
+    from {
+      opacity: 0;
+      transform: rotate(-3deg) scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stat-share {
+      animation: none;
+    }
+  }
+  .stat-count {
+    margin: 0;
+    font-size: var(--type-caption-md-font-size);
+    line-height: var(--rule);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+  .bigpol .tape {
+    left: 50%;
+    margin-left: -44px;
+    top: -14px;
+    transform: rotate(-3deg);
+  }
+  .bigpol figcaption {
+    padding: var(--space-12) var(--space-4) var(--space-20);
+    color: var(--color-neutral-900);
+  }
+  .bigpol small {
+    font-size: var(--type-caption-md-font-size);
+    color: var(--color-coral-600);
+    font-weight: 600;
+  }
+  .bigpol b {
+    display: block;
+    font-family: var(--font-family-sentence);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.2;
+  }
+  .bigpol span {
+    display: block;
+    font-family: var(--font-family-sentence);
+    font-size: 17px;
+    line-height: 1.5;
+    margin-top: var(--space-4);
+  }
+  .head:has([data-save-image]:not([hidden])) .tag {
+    display: none;
+  }
+  .mini {
+    all: unset;
+    cursor: pointer;
+    align-self: center;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    box-shadow: inset 0 0 0 1.5px var(--color-action-primary);
+    color: var(--color-action-primary);
+    font-family: var(--font-family-ui);
+    font-size: var(--type-caption-md-font-size);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mini:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+    outline-offset: 2px;
+  }
+  .mini[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .status {
+    text-align: center;
+  }
+  .status:empty {
+    margin: 0;
+  }
+  .pols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-20);
+    margin: var(--space-12) 0 var(--space-16);
+  }
+  .pol {
+    display: block;
+    background: #fff;
+    padding: 6px 6px 10px;
+    box-shadow: var(--shadow-raised);
+    text-decoration: none;
+    color: var(--color-neutral-900);
+    text-align: center;
+  }
+  .pols .pol:nth-child(1) {
+    transform: rotate(-3deg);
+  }
+  .pols .pol:nth-child(2) {
+    transform: rotate(2.5deg);
+  }
+  .pol img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .pol b {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-family-sentence);
+    font-weight: 400;
+    font-size: 17px;
+  }
+  .pol-line {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--type-caption-md-font-size);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+  .pols.duo {
+    margin-bottom: 0;
+  }
+  .match {
+    margin: var(--space-8) 0 0;
+    display: grid;
+    justify-items: center;
+  }
+  .match small {
+    font-size: var(--type-label-md-font-size);
+    color: var(--color-text-secondary);
+    line-height: var(--rule);
+  }
+  .match .row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-8);
+    max-width: 100%;
+  }
+  .match b {
+    font-family: var(--font-family-sentence);
+    font-weight: 400;
+    font-size: 64px;
+    line-height: calc(var(--rule) * 2);
+    color: var(--color-action-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .match .unit {
+    font-size: 28px;
+    margin-left: 2px;
+  }
+  .match .scale {
+    padding: 2px 8px;
+    font-style: normal;
+    font-family: var(--font-family-sentence);
+    font-size: var(--scale-size, 16px);
+    line-height: 1.5;
+    white-space: nowrap;
+    background: var(--color-gold-50);
+    border: 1px solid var(--color-gold-200);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
+    transform: rotate(-3deg);
+  }
+  .duo-line {
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* 사주 줄: 종이 위 오행 글자색(glyph)과, 그 기운 바탕을 채운 작은 도장 점. fg와 swatch는 도장 바탕 위 색이라 흰 종이에서 안 보일 수 있습니다. */
+  .notes li.saju-li {
+    color: var(--saju-glyph);
+  }
+  .notes li.saju-li::before {
+    left: -18px;
+    top: 12px;
+    width: 10px;
+    height: 10px;
+    background: var(--saju-bg);
+    box-shadow: inset 0 0 0 1.5px var(--saju-glyph);
+  }
+  .stamps {
+    display: flex;
+    gap: var(--space-12);
+    margin: var(--space-16) 0 var(--space-12);
+    padding-left: 4px;
+  }
+  .stamps :global(.stamp) {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    line-height: 1.1;
+    font-family: var(--font-family-sentence);
+    border: 2px solid currentColor;
+  }
+  .stamps :global(.stamp small) {
+    display: block;
+    font-size: 11px;
+    font-family: var(--font-family-ui);
+  }
+  .stamps :global(.stamp.low::after) {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 2px solid var(--color-coral-500);
+    border-radius: 50%;
+    transform: rotate(-8deg) scale(1.04, 0.96);
+  }
+  .sec :global(.circle) {
+    position: relative;
+    display: inline-block;
+    padding: 0 6px;
+  }
+  .sec :global(.circle::after) {
+    content: "";
+    position: absolute;
+    inset: -4px -6px;
+    border: 2px solid var(--color-coral-500);
+    border-radius: 50%;
+    transform: rotate(-4deg);
+  }
+  .bonus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-20);
+    align-items: center;
+    margin: var(--space-12) 0;
+  }
+  .bonus .pol {
+    transform: rotate(-3deg);
+  }
+  .chip {
+    justify-self: start;
+    padding: 2px 8px;
+    font-size: var(--type-caption-md-font-size);
+    font-weight: 600;
+    color: var(--color-coral-600);
+    border: 1px solid var(--color-coral-300);
+    border-radius: var(--radius-full);
+  }
+  .year {
+    margin-top: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border: 1.5px dashed var(--color-gold-500);
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.7);
+  }
+  .year small {
+    display: block;
+    color: var(--color-gold-700);
+    font-size: var(--type-caption-md-font-size);
+    font-weight: 600;
+  }
+  .year .line {
+    margin: 0;
+  }
+  h2[tabindex="-1"]:focus {
+    outline: none;
+  }
+  [data-when="nobirth"] .btn {
+    margin-top: var(--space-12);
+  }
+  /* v2 7칸 앱 버튼(design 앱 유도 버튼 명세 "7칸 안 앱 버튼"): 먹색 바탕과 앱 아이콘으로 다른 주 버튼과 구분합니다. 이 페이지는 라이트 고정이라 값 토큰을 씁니다. */
+  .btn.app {
+    gap: 10px;
+    background: var(--color-neutral-900);
+    color: var(--color-white);
+  }
+  .btn.app .app-icon {
+    flex: none;
+    border-radius: 6px;
+  }
+</style>
+
+<script>
+  import { HOBBY_BAR_AVOID, bindAppBar } from "../../scripts/app-bar.ts";
+  import { bindResult } from "../../scripts/result.ts";
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-result-page]");
+    if (!root) return;
+    bindResult(root);
+    const bar = document.querySelector<HTMLElement>("[data-app-bar]");
+    if (bar) bindAppBar(bar, root, HOBBY_BAR_AVOID);
+  });
+</script>

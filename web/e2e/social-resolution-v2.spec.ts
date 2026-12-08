@@ -1,13 +1,14 @@
 // social 신년 목표 v2(AQ1): v1과 같은 화면에 문항만 줄인 v2의 흐름(점수표, 탭 기록, 참여 집계 id)과
 // v2 앱 유도 버튼(하단 앱 막대, 먹색 7칸 앱 버튼, design 앱 유도 버튼 명세)을 봅니다. v1에는 앱 막대가 없어야 합니다(E6).
 // Endstate E4: 휴대폰(412x915) 결과 첫 화면에서 스크롤 없이 막대가 다 보이고, 글 대비 4.5:1 이상, 누름 영역 44px 이상.
-import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
+import { expect, test, type Request } from "@playwright/test";
 import { computeChart } from "@myungli/saju";
 import { testRoutes } from "../social/src/config/routes.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
 import { MODEL_V2 } from "../social/src/tests/new-year-resolution/model.ts";
 import { TEST_ID_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
+import { PHONE, answerAll, expectBarOnFirstScreen } from "./app-bar.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 import { quizApiRequests, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
@@ -15,8 +16,6 @@ const { testPath, resultPath, sharedResultPath } = testRoutes(TEST_ID_V2);
 const UI = loadNewYearResolution(TEST_ID_V2).ui;
 const APP_LINK = `https://myungli-diary.app/get?c=${TEST_ID_V2}`;
 const ANSWERS = MODEL_V2.questions.map((choices, index) => index % choices.length);
-/** 휴대폰 결과 첫 화면(E4). Pixel 7 기기 값과 같습니다. */
-const PHONE = { width: 412, height: 915 } as const;
 
 test.setTimeout(60_000);
 
@@ -28,46 +27,6 @@ function birthChart() {
   const chart = computeChart({ calendar: "solar", year: 1998, month: 5, day: 4, isLeapMonth: false, time: { hour: 20, minute: 6 } });
   if (!chart.ok) throw new Error(chart.error);
   return chart.chart;
-}
-
-async function answerAll(page: Page, answers: readonly number[]): Promise<void> {
-  for (const [index, answer] of answers.entries()) {
-    const question = page.locator(`[data-question="${index}"]`);
-    await expect(question).toBeVisible();
-    await question.locator(`[data-option="${answer}"]`).click();
-  }
-}
-
-/** WCAG 상대 휘도 대비(rgb() 글자색과 바탕색). */
-function contrast(foreground: string, background: string): number {
-  const luminance = (css: string): number => {
-    const channels = css.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-    if (channels?.length !== 3) throw new Error(`색 ${css}`);
-    const [r = 0, g = 0, b = 0] = channels.map((value) => {
-      const c = value / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
-}
-
-/** E4: 스크롤 0에서 막대가 첫 화면 안에 다 보이고, 대비 4.5 이상, 높이 44 이상. */
-async function expectBarOnFirstScreen(page: Page, bar: Locator): Promise<void> {
-  await expect(bar).toBeVisible({ timeout: 1_200 });
-  // 올라오는 움직임(0.85초 늦춤 + 0.3초)이 끝난 자리에서 잽니다.
-  await expect.poll(() => bar.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
-  const measured = await bar.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const style = getComputedStyle(element);
-    return { top: rect.top, bottom: rect.bottom, height: rect.height, scrollY: window.scrollY, color: style.color, background: style.backgroundColor };
-  });
-  expect(measured.scrollY).toBe(0);
-  expect(measured.top).toBeGreaterThanOrEqual(0);
-  expect(measured.bottom).toBeLessThanOrEqual(PHONE.height);
-  expect(measured.height).toBeGreaterThanOrEqual(44);
-  expect(contrast(measured.color, measured.background)).toBeGreaterThanOrEqual(4.5);
 }
 
 test.describe("앱 막대(E4)", () => {
