@@ -119,6 +119,7 @@ abstract final class SlotIds {
       'system-apple-return.page.open';
   static const String systemAppleReturnPageInstall =
       'system-apple-return.page.install';
+  static const String systemSupportHeaderBrand = 'system-support.header.brand';
   static const String systemSupportPageTitle = 'system-support.page.title';
   static const String systemSupportContactHead = 'system-support.contact.head';
   static const String systemSupportContactBody = 'system-support.contact.body';
@@ -130,6 +131,7 @@ abstract final class SlotIds {
   static const String systemSupportLegalPrivacy =
       'system-support.legal.privacy';
   static const String systemSupportLegalTerms = 'system-support.legal.terms';
+  static const String systemSupportNavSupport = 'system-support.nav.support';
   static const String todayBarTitle = 'today.bar.title';
   static const String todayDateSolar = 'today.date.solar';
   static const String todayDateLunar = 'today.date.lunar';

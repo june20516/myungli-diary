@@ -53,6 +53,8 @@ import 'package:myungli_diary/core/api/gen/model/profile_input.dart';
 import 'package:myungli_diary/core/api/gen/model/profile_patch.dart';
 import 'package:myungli_diary/core/api/gen/model/profile_response.dart';
 import 'package:myungli_diary/core/api/gen/model/purchase_list.dart';
+import 'package:myungli_diary/core/api/gen/model/quiz_participation_request.dart';
+import 'package:myungli_diary/core/api/gen/model/quiz_stats.dart';
 import 'package:myungli_diary/core/api/gen/model/reaction_input.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/schedule.dart';
@@ -2183,6 +2185,83 @@ class DefaultApi {
     );
   }
 
+  /// 셀프 테스트 참여 집계 조회
+  /// 테스트의 결과별 참여 수와 합계입니다. 서버 메모리 스냅샷이라 DB를 거의 건드리지 않습니다. social 사이트가 같은 출처 rewrite (&#x60;/v1/quizzes/_**&#x60;, web &#x60;firebase.json&#x60;)로 부릅니다. 로그인과 App Check가 없고, 읽기에는 IP 한도가 없습니다. 1.15.0에서 더했습니다. * &#x60;results&#x60;는 허용 목록의 결과 전부이고 목록 순서입니다(0 포함). &#x60;total&#x60;은 그 합입니다. * &#x60;displayThreshold&#x60;는 숫자를 보여 줄 최소 &#x60;total&#x60;입니다. server가 정하는 값이라 바뀔 수 있고, 호출하는 쪽은 상수로 박지 않고 이 값을 읽습니다. * 응답은 &#x60;Cache-Control: public, max-age&#x3D;60&#x60;입니다. * &#x60;quizId&#x60; 형식이 틀리면 400 &#x60;request.invalid&#x60;, 형식이 맞아도 허용 목록에 없으면 404 &#x60;quiz.not_found&#x60;입니다. 집계를 아직 읽지 못했으면 503 &#x60;service.unavailable&#x60;입니다.
+  ///
+  /// Parameters:
+  /// * [quizId] - 셀프 테스트 id. 서버의 허용 목록에 있는 값만 받습니다.
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [QuizStats] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<QuizStats>> getQuizStats({
+    required String quizId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/quizzes/{quizId}/stats'.replaceAll(
+      '{'
+      r'quizId'
+      '}',
+      quizId.toString(),
+    );
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    QuizStats? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<QuizStats, QuizStats>(
+              rawData,
+              'QuizStats',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<QuizStats>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// server 빌드가 다루는 엔진 규칙 버전
   /// 엔진 배포 workflow가 배포 직전에 그 환경의 이 값을 읽고, 배포할 엔진의 &#x60;ruleset_version&#x60;이 더 높으면 배포하지 않습니다(D110). DB와 엔진에 기대지 않아, Cloud SQL이 없는 부하 환경에서도 200입니다. app은 쓰지 않습니다. 1.5.0에서 더했습니다.
   ///
@@ -3418,6 +3497,70 @@ class DefaultApi {
 
     try {
       _bodyData = jsonEncode(reactionInput);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
+  /// 셀프 테스트 참여 기록
+  /// WB2 셀프 테스트(social 사이트)의 결과 하나를 참여 집계에 더합니다. app이 부르는 경로가 아니라 social 사이트가 같은 출처 rewrite (&#x60;/v1/quizzes/_**&#x60;, web &#x60;firebase.json&#x60;)로 부릅니다. 로그인과 App Check가 없습니다. 1.15.0에서 더했습니다. * &#x60;quizId&#x60; 형식이 틀리면 400 &#x60;request.invalid&#x60;입니다. 형식이 맞아도 서버의 허용 목록에 없으면 404 &#x60;quiz.not_found&#x60;입니다. * 본문이 없거나 &#x60;resultId&#x60;가 빠지거나 문자열이 아니면 400 &#x60;request.invalid&#x60;, 본문이 깨진 JSON이면 400 &#x60;request.malformed&#x60;입니다.   &#x60;resultId&#x60;가 그 테스트의 결과 목록에 없거나 형식이 틀려도 400 &#x60;request.invalid&#x60;입니다. * 집계기가 조립되지 않았으면 503 &#x60;service.unavailable&#x60;입니다. * 클라이언트 IP별 분당 10회를 넘으면 429 &#x60;rate_limited&#x60;이고 &#x60;Retry-After&#x60;를 따릅니다. 한도는 형식과 허용 목록 검사보다 먼저 셉니다.
+  ///
+  /// Parameters:
+  /// * [quizId] - 셀프 테스트 id. 서버의 허용 목록에 있는 값만 받습니다.
+  /// * [quizParticipationRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> recordQuizParticipation({
+    required String quizId,
+    required QuizParticipationRequest quizParticipationRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/quizzes/{quizId}/participations'.replaceAll(
+      '{'
+      r'quizId'
+      '}',
+      quizId.toString(),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(quizParticipationRequest);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _options.compose(_dio.options, _path),

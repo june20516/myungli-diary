@@ -96,6 +96,18 @@ const List<ApiRoute> apiRoutes = [
   ApiRoute('GET', '/v1/cities', 'listCities', requiresBearer: false),
   ApiRoute('POST', '/v1/support/inquiries', 'createInquiry'),
   ApiRoute('GET', '/v1/app-config', 'getAppConfig', requiresBearer: false),
+  ApiRoute(
+    'POST',
+    '/v1/quizzes/{quizId}/participations',
+    'recordQuizParticipation',
+    requiresBearer: false,
+  ),
+  ApiRoute(
+    'GET',
+    '/v1/quizzes/{quizId}/stats',
+    'getQuizStats',
+    requiresBearer: false,
+  ),
   ApiRoute('GET', '/health', 'checkHealth', requiresBearer: false),
   ApiRoute('GET', '/version', 'getServerVersion', requiresBearer: false),
   ApiRoute('GET', '/healthz', 'getHealth', requiresBearer: false),

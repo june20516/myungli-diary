@@ -75,11 +75,11 @@ gh api repos/june20516/myungli-diary/actions/jobs/$jid/logs | grep -cE "에뮬�
 고정을 풀 수 있는 때를 매주 확인합니다(사용자 결정 2026-11-24, 업스트림 신고는 하지 않음).
 
 * **실행:** `app.yml` schedule `0 19 * * 0`(월요일 04:00 KST). 고정 없이 최신 에뮬레이터, `-gpu software`로 real 진단 3번.
-  job 이름에 `emu latest`가 붙고, 실패해도 실행 전체는 실패로 표시하지 않습니다(`continue-on-error`).
+  job 이름 뒤 matrix 값에 `latest`가 붙고(예: `e2e-android (real, 34, 1, latest, software)`, #1464 전에는 `emu latest`), 실패해도 실행 전체는 실패로 표시하지 않습니다(`continue-on-error`).
 * **확인 명령:**
   ```sh
   gh run list -R june20516/myungli-diary -w app.yml --event schedule --limit 8 --json databaseId,createdAt -q '.[]|"\(.databaseId) \(.createdAt)"'
-  gh run view <run> -R june20516/myungli-diary --json jobs -q '.jobs[]|select(.name|test("emu latest"))|"\(.name) \(.conclusion)"'
+  gh run view <run> -R june20516/myungli-diary --json jobs -q '.jobs[]|select(.name|test("latest"))|"\(.name) \(.conclusion)"'
   ```
 * **판정:** 3번 모두 success면 그 job 로그의 `emu-crash-<버전>`으로 버전을 적고, 고정을 그 버전(또는 고정 없음)과
   `-gpu software`로 옮기는 PR을 만듭니다. 그 PR 뒤에도 위 판단 계획(연속 3번)을 다시 씁니다. 하나라도 실패면 고정을 유지합니다.
