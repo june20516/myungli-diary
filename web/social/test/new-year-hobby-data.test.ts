@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
 import { STEM_PINYIN, tenGod, type Element, type Stem, type TenGod } from "@myungli/saju";
-import { compatibility, compatibilityBand, compatibilityBeforeJitter, pairKey, type Axis } from "@myungli/self-test";
+import { compatibility, compatibilityBand, compatibilityBeforeJitter, pairKey, type Axis } from "@myungli/quiz";
 import { findD93 } from "@myungli/site-kit";
 import { NEW_YEAR_HOBBY_SPEC_PATH } from "../src/config/paths.ts";
 import { loadNewYearHobby, rawSources } from "../src/tests/new-year-hobby/load.ts";

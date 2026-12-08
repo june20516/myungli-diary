@@ -33,10 +33,10 @@ describe("firebase.json Hosting", () => {
     expect(relative(PROJECT_DIR, normalize(join(PROJECT_DIR, publicDir)))).not.toContain("..");
   });
 
-  // 참여 집계를 같은 출처로 부르려는 경로(#1503). 빠지면 social 페이지의 /v1/self-tests/ 호출이 404 HTML로 갑니다.
-  test("social이 /v1/self-tests/**를 server Cloud Run으로 넘김", () => {
+  // 참여 집계를 같은 출처로 부르려는 경로(#1503). 빠지면 social 페이지의 /v1/quizzes/ 호출이 404 HTML로 갑니다.
+  test("social이 /v1/quizzes/**를 server Cloud Run으로 넘김", () => {
     const social = hostingSites().find((site) => site.target === "social");
-    expect(social?.rewrites).toEqual([{ source: "/v1/self-tests/**", run: { serviceId: "server", region: "asia-northeast3" } }]);
+    expect(social?.rewrites).toEqual([{ source: "/v1/quizzes/**", run: { serviceId: "server", region: "asia-northeast3" } }]);
   });
 
   test(".firebaserc가 모든 프로젝트에 두 target을 정함", () => {

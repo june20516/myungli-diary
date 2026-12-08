@@ -4,11 +4,11 @@
 
 **Goal:** 공용 사주 모듈을 만들어 엔진 정답과 대조하고(#1414), 그 위에 신년 취미 테스트(시작, 생년월일, 문항, 사주를 섞은 판정, 결과 대기, 결과지 상태 넷, 이미지 저장, 결과 49개 정적 페이지와 OG, 친구 링크)를 writing과 design 생성물로 `social` staging까지 올립니다(#1418).
 
-**Architecture:** 두 사이트가 같이 쓰는 빌드 도구는 `packages/site-kit`, 사주 계산은 `packages/saju`(라이브러리는 이 안에서만 부르고 밖에는 자기 타입만 냄), 판정과 친구 링크 해석은 `packages/self-test`(의존성 없음)에 둡니다. 신년 취미의 대응(점수, 신호, 축, 오행)은 web 데이터 파일, 문장은 writing 생성물, 결과 id와 그림은 design `results.json`에서 읽고 셋을 테스트로 맞춥니다. `social/`은 ko 한정 Astro 정적 사이트입니다. 결과 페이지는 JS 없이 열리고, 생년월일과 답에 달린 칸만 브라우저에서 그립니다.
+**Architecture:** 두 사이트가 같이 쓰는 빌드 도구는 `packages/site-kit`, 사주 계산은 `packages/saju`(라이브러리는 이 안에서만 부르고 밖에는 자기 타입만 냄), 판정과 친구 링크 해석은 `packages/quiz`(의존성 없음)에 둡니다. 신년 취미의 대응(점수, 신호, 축, 오행)은 web 데이터 파일, 문장은 writing 생성물, 결과 id와 그림은 design `results.json`에서 읽고 셋을 테스트로 맞춥니다. `social/`은 ko 한정 Astro 정적 사이트입니다. 결과 페이지는 JS 없이 열리고, 생년월일과 답에 달린 칸만 브라우저에서 그립니다.
 
 **Tech Stack:** Astro 7(정적, ClientRouter), TypeScript, Vitest, Playwright, Firebase Hosting 다중 사이트(target `landing`, `social`), Terraform(google-beta), 사주 라이브러리 1개(Task 1에서 고름).
 
-**Spec:** 통합 메모 `docs/specs/2026-11-30-wb2-self-test-program-design.md`, 신년 취미 메모 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`, design 명세 `docs/identity/design/web/self-test/new-year-hobby/README.md`(V139, 친구 칸 V140), 친구 쌍 브리프 `docs/specs/2026-11-30-wb2-new-year-hobby-friend-pair-brief.md`, writing 생성물 `docs/identity/writing/generated/social/new-year-hobby/ko.json`(W87), core 계산 기준 `core/docs/manseryeok-cases.md`(C47), 요청 #1418 #1414
+**Spec:** 통합 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`, 신년 취미 메모 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`, design 명세 `docs/identity/design/web/quiz/new-year-hobby/README.md`(V139, 친구 칸 V140), 친구 쌍 브리프 `docs/specs/2026-11-30-wb2-new-year-hobby-friend-pair-brief.md`, writing 생성물 `docs/identity/writing/generated/social/new-year-hobby/ko.json`(W87), core 계산 기준 `core/docs/manseryeok-cases.md`(C47), 요청 #1418 #1414
 
 ## PR
 | PR | Task | 닫는 것 |
@@ -42,7 +42,7 @@
 | 데이터 세 곳 맞추기 | 결과 id, 순서, 대분류, 이름이 web 대응표, writing, design 셋에서 같아야 함(테스트). 문항 수와 선택지 수가 대응표와 writing에서 같아야 함 | 출처가 셋 |
 | 생년월일과 답이 사는 곳 | `social/src/scripts/session.ts` 모듈 변수. 시작부터 결과지까지 Astro `<ClientRouter />`로 옮겨 문서를 새로 읽지 않음 | "페이지 메모리에만" |
 | 생년월일 건너뜀 → "사주 더해서 다시 보기" | 메모리의 답으로 다시 판정하고 결과가 바뀌면 새 결과 주소로 이동 | 메모 3절 |
-| 궁합 퍼센트 | 빌드 때 1,225쌍 표를 만들지 않고 브라우저에서 계산(원점수 49개 결과 축만 있으면 됨, `packages/self-test`). 빌드 테스트가 1,225쌍 전부를 같은 함수로 셈 | 표 파일이 필요 없음 |
+| 궁합 퍼센트 | 빌드 때 1,225쌍 표를 만들지 않고 브라우저에서 계산(원점수 49개 결과 축만 있으면 됨, `packages/quiz`). 빌드 테스트가 1,225쌍 전부를 같은 함수로 셈 | 표 파일이 필요 없음 |
 | 이미지 저장 | canvas 1080x1920, 글꼴과 그림을 다 불러온 뒤, Web Share(파일) 안 되면 내려받기 | design 명세 |
 | 사이트 폴더, 주소 | `web/social`. `/`, `/test/new-year-hobby/`, `/test/new-year-hobby/result/<id>/`, `.../og.png` | 메모 3절 |
 | 도메인, 사이트 id | staging `social.staging.myungli-diary.app`(`myungli-diary-staging-social`), prod `social.myungli-diary.app`(`myungli-diary-social`) | 랜딩 규칙 |
@@ -61,7 +61,7 @@
 * 저장 이미지와 OG에 사주와 생년월일을 넣지 않음
 * 사용자에게 보이는 글에 U+2014, U+2013, U+00B7 없음(D93). 문장은 writing 생성물만, web이 지어 넣지 않음
 * 판정 대응(점수, 신호)은 메모 2절 표 그대로
-* `packages/self-test`, `packages/saju`는 Node API를 쓰지 않음(브라우저 번들)
+* `packages/quiz`, `packages/saju`는 Node API를 쓰지 않음(브라우저 번들)
 * 테스트 쪽 코드는 사주 라이브러리 이름을 import하지 않음
 * 다크 없음(`color-scheme: light`), 종이 최대 폭 480
 * 포트: 에뮬레이터 landing 47291, social 47296(에뮬레이터가 hub 47292, logging 47293을 피해 고름, 출력으로 확인)
@@ -113,10 +113,10 @@
 - [ ] 전체 검사 통과, `site/dist` 파일 목록이 옮기기 전과 같음
 - [ ] Commit `refactor(web): 두 사이트가 같이 쓰는 빌드 도구를 site-kit으로`
 
-### Task 3: 판정 틀 `packages/self-test`
+### Task 3: 판정 틀 `packages/quiz`
 
 **Files:**
-- Create: `packages/self-test/src/{types.ts,score.ts,friend.ts,random.ts,index.ts}`, `packages/self-test/test/{score,friend,random}.test.ts`
+- Create: `packages/quiz/src/{types.ts,score.ts,friend.ts,random.ts,index.ts}`, `packages/quiz/test/{score,friend,random}.test.ts`
 
 **Interfaces:**
 - Consumes: `Element`(타입만)
@@ -148,7 +148,7 @@
 
 **Interfaces:**
 - Consumes: Task 3 타입과 `simulate`, Task 1 `Stem`, `Element`
-- Produces: `loadNewYearHobby(): SelfTestDefinition`(writing 생성물, design `results.json`, `mapping.ts`를 합침). `SelfTestDefinition { id; ui: Record<string, string>; model: ScoringModel; questions: readonly { text; options: readonly string[] }[]; groups: readonly { id; name }[]; results: readonly ResultPage[]; saju: { why; filled; stronger: Record<Element, string>; year: Record<Stem, string> } }`, `ResultPage { id; group; name; scene; why: readonly string[]; step; friends: readonly { with: string; line: string }[]; image: string }`
+- Produces: `loadNewYearHobby(): QuizDefinition`(writing 생성물, design `results.json`, `mapping.ts`를 합침). `QuizDefinition { id; ui: Record<string, string>; model: ScoringModel; questions: readonly { text; options: readonly string[] }[]; groups: readonly { id; name }[]; results: readonly ResultPage[]; saju: { why; filled; stronger: Record<Element, string>; year: Record<Stem, string> } }`, `ResultPage { id; group; name; scene; why: readonly string[]; step; friends: readonly { with: string; line: string }[]; image: string }`
 
 - [ ] 실패하는 데이터 테스트: 결과 49개, 대분류마다 7개, 결과 id와 순서, 대분류, 이름이 `mapping.ts`, writing, design 셋에서 같음, 축 값과 오행이 메모 1절 표와 같음(49줄 fixture), 문항 13개와 선택지 수(7, 4, 5, 5, 6, 5, 3, 3, 2, 5, 2, 2, 7)가 대응표와 writing에서 같음, 표본 대응 셋(1-1 `{leisure:2}` 밖 1, 6-2 `{food:1, social:1}` 비용 0.5 경험, 3-5 신호 없음), `friends[].with`가 아는 id이고 자기 아님, `saju.year` 10개와 `ten_god`이 `tenGod(stem, 丁)`과 같음, 그림 49장이 있음, `pairs`가 1,225개이고 49개 결과의 순서 없는 쌍(같은 결과 포함)을 하나씩 빠짐없이 덮으며 `a`가 1절 순서로 `b`보다 앞이거나 같음, 모든 문장 D93 없음. 궁합: 흔들림 전 예시 여섯 쌍(뜨개질과 뜨개질 96, 러닝과 등산 92, 코딩과 베이킹 81, 보드게임과 필사 39, 와인과 요리 26, 스키와 뜨개질 9), 흔들림 뒤 1,225쌍 구간 수 220, 305, 393, 307(1~24부터), 순서를 바꿔도 같은 값
 - [ ] 실패하는 시뮬레이션 테스트(seed 20261130, 20만 회, 사주 없음과 있음 각각): 49개 모두 나옴, 대분류 13.3%~15.3%, 결과 1.5%~2.6%. 사주 있음 `changedRate` 30%~40%, `bonusCounts`에 49개 모두 나옴

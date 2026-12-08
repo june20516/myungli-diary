@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ELEMENTS, STEM_PINYIN, type StemPinyin } from "@myungli/saju";
-import { DESIGN_SELF_TEST_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
+import { DESIGN_QUIZ_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
 import { asArray, asObject, asString, asStringRecord, type Json } from "../../data/read.ts";
 import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../types.ts";
 import { GROUPS, RESULTS } from "./mapping.ts";
@@ -107,7 +107,7 @@ let cached: NewYearHobbyContent | undefined;
 export function loadNewYearHobby(): NewYearHobbyContent {
   if (cached) return cached;
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
 
   const categories = asArray(design.categories, "design.categories").map((category, index) => {
@@ -204,7 +204,7 @@ export function rawSources(): {
   readonly design: readonly { readonly group: string; readonly groupName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly category: string; readonly id: string; readonly name: string }[];
 } {
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
   return {
