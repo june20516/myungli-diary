@@ -1,0 +1,45 @@
+---
+// 신년 목표 결과지(메모 3절, design 신년 목표 명세 "결과지"). 정적 HTML은 기본 상태입니다(JS 없이 결과, 1월 첫 주, 실천 스타일, 메이트, 나도 해 보기).
+// 내 결과와 친구가 보냄 상태의 칸은 브라우저 스크립트가 근거가 있을 때만 얹습니다(결과지 상태 작업).
+import type { GetStaticPaths } from "astro";
+import Base from "../../../../../layouts/Base.astro";
+import FirstStep from "../../../../../components/resolution/FirstStep.astro";
+import Mates from "../../../../../components/resolution/Mates.astro";
+import MeToo from "../../../../../components/resolution/MeToo.astro";
+import ResultCard from "../../../../../components/resolution/ResultCard.astro";
+import StyleCard from "../../../../../components/resolution/StyleCard.astro";
+import { testRoutes } from "../../../../../config/routes.ts";
+import { TEST_ID } from "../../../../../tests/new-year-resolution/client-data.ts";
+import { loadNewYearResolution, type ResolutionResult } from "../../../../../tests/new-year-resolution/load.ts";
+import "../../../../../styles/resolution.css";
+
+export const getStaticPaths = (() => loadNewYearResolution().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;
+
+interface Props {
+  result: ResolutionResult;
+}
+
+const { result } = Astro.props;
+const { testPath, resultPath, ogPath } = testRoutes(TEST_ID);
+const content = loadNewYearResolution();
+const { ui } = content;
+const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+const mate = (id: string) => {
+  const entry = byId.get(id);
+  if (!entry) throw new Error(`${result.id}의 메이트 ${id}가 없음`);
+  return { id, name: entry.name, href: resultPath(id) };
+};
+const way = content.ways.find((entry) => entry.id === result.way);
+if (!way) throw new Error(`${result.id}의 방식 ${result.way}가 없음`);
+---
+
+<Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
+  <main class="resolution" data-resolution-result data-result-id={result.id}>
+    <p class="result-head">{ui.title}</p>
+    <ResultCard result={result} />
+    <FirstStep title={ui.firstTitle} line={result.first} />
+    <StyleCard title={ui.styleTitleOther} name={way.name} style={way.style} />
+    <Mates title={ui.friendsTitle} desc={ui.friendsDesc} mates={[mate(result.mates[0]), mate(result.mates[1])]} />
+    <MeToo title={ui.meTooTitle} text={ui.meTooText} button={ui.meTooButton} href={testPath} />
+  </main>
+</Base>

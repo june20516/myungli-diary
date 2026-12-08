@@ -1,0 +1,21 @@
+---
+// 쪽지 한 장: design 쪽지 그림(note-<색>.webp)을 9칸으로 늘립니다(slice와 테두리 폭은 draw/note.ts, 저장 그림과 같은 값).
+// 위 접착띠와 오른쪽 아래 말린 귀퉁이에 글이 닿지 않게 안쪽 여백은 쓰는 쪽 클래스가 정합니다(design 명세 "공통").
+import { NOTE_PROP_BORDER, NOTE_SLICE, type NoteColor } from "../../draw/note.ts";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  color: NoteColor;
+  /** 기울기(도). */
+  tilt?: number;
+  class?: string;
+  as?: "section" | "div";
+}
+
+const { color, tilt = 0, class: className, as: Tag = "div" } = Astro.props;
+const image = propImage(`note-${color}`);
+---
+
+<Tag class:list={["note", className]} style={`border-image: url(${image.src}) ${NOTE_SLICE} fill / ${NOTE_PROP_BORDER}px stretch; --r: ${tilt}deg`}>
+  <slot />
+</Tag>

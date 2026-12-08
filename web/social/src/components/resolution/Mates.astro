@@ -1,0 +1,40 @@
+---
+// 결과지 8칸: 메이트 두 결과(폴라로이드, 누르면 그 결과 페이지). 결과지 안 링크라 공유 표시를 붙이지 않습니다.
+import Tape from "./Tape.astro";
+import { resultImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Mate {
+  readonly id: string;
+  readonly name: string;
+  readonly href: string;
+}
+
+interface Props {
+  title: string;
+  desc: string;
+  mates: readonly [Mate, Mate];
+}
+
+const { title, desc, mates } = Astro.props;
+const TAPES = ["yellow", "mint"] as const;
+---
+
+<section class="block">
+  <h2 class="block-title">{title}</h2>
+  <p class="block-desc">{desc}</p>
+  <div class="pals">
+    {
+      mates.map((mate, index) => {
+        const image = resultImage(mate.id);
+        return (
+          <a class="pal" href={mate.href}>
+            <Tape color={TAPES[index] ?? "yellow"} class="pal-tape" />
+            <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" />
+            <span>{mate.name}</span>
+          </a>
+        );
+      })
+    }
+  </div>
+  <slot />
+</section>

@@ -1,0 +1,18 @@
+---
+// 마스킹 테이프 한 조각(장식). 자리와 크기는 쓰는 쪽 클래스가 정합니다.
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+type TapeColor = "yellow" | "coral" | "mint" | "lavender" | "kraft" | "white";
+
+interface Props {
+  color: TapeColor;
+  /** 기울기(도). */
+  tilt?: number;
+  class?: string;
+}
+
+const { color, tilt = 0, class: className } = Astro.props;
+const image = propImage(`tape-${color}`);
+---
+
+<span class:list={["tape-piece", { "tape-white": color === "white" }, className]} style={`background-image: url(${image.src}); --r: ${tilt}deg`} aria-hidden="true"></span>

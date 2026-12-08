@@ -1,0 +1,25 @@
+---
+// 결과지 6칸: 실천 스타일(연보라 쪽지와 핀). 제목은 남의 결과면 styleTitleOther, 내 결과면 styleTitleMine.
+// 내 결과의 근거 답은 slot으로 쪽지 아래에 얹습니다.
+import Note from "./Note.astro";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  title: string;
+  name: string;
+  style: string;
+}
+
+const { title, name, style } = Astro.props;
+const pin = propImage("pin");
+---
+
+<section class="block">
+  <h2 class="block-title">{title}</h2>
+  <Note color="lavender" tilt={-1} class="way">
+    <img class="prop way-pin" src={pin.src} alt="" style="--r: -10deg" />
+    <h3>{name}</h3>
+    <p>{style}</p>
+  </Note>
+  <slot />
+</section>

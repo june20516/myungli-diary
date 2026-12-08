@@ -1,0 +1,23 @@
+---
+// 기본, 친구가 보냄 상태의 마지막 칸: 나도 해 보기(노랑 쪽지, 하트) → 테스트 시작.
+// 누적 참여자 줄은 #1503에서 버튼 아래에 얹습니다.
+import Note from "./Note.astro";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  title: string;
+  text: string;
+  button: string;
+  href: string;
+}
+
+const { title, text, button, href } = Astro.props;
+const heart = propImage("heart");
+---
+
+<Note color="yellow" tilt={-1} class="me-too" as="section">
+  <img class="prop me-too-heart" src={heart.src} alt="" style="--r: 12deg" />
+  <h2 class="block-title">{title}</h2>
+  <p>{text}</p>
+  <a class="press" href={href}>{button}</a>
+</Note>

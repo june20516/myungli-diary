@@ -2,6 +2,8 @@
 import { TEST_ID as NEW_YEAR_HOBBY_ID } from "./new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "./new-year-hobby/load.ts";
 import { RESULTS } from "./new-year-hobby/mapping.ts";
+import { TEST_ID as NEW_YEAR_RESOLUTION_ID } from "./new-year-resolution/client-data.ts";
+import { loadNewYearResolution } from "./new-year-resolution/load.ts";
 
 export interface SocialTest {
   readonly id: string;
@@ -25,6 +27,22 @@ function newYearHobbyTexts(): string[] {
   ];
 }
 
+function newYearResolutionTexts(): string[] {
+  const content = loadNewYearResolution();
+  return [
+    ...Object.values(content.ui),
+    ...content.targets.map((target) => target.name),
+    ...content.ways.flatMap((way) => [way.name, way.style]),
+    ...content.results.flatMap((result) => [result.name, result.scene, result.first]),
+    ...Object.values(content.weave),
+    ...Object.values(content.match),
+    ...Object.values(content.why),
+    ...Object.values(content.year).flatMap((line) => [line.stem, line.ding, line.ji, line.text]),
+    ...content.questions.flatMap((question) => [question.text, ...question.options]),
+  ];
+}
+
 export const TESTS: readonly SocialTest[] = [
   { id: NEW_YEAR_HOBBY_ID, resultIds: RESULTS.map((result) => result.id), texts: newYearHobbyTexts },
+  { id: NEW_YEAR_RESOLUTION_ID, resultIds: loadNewYearResolution().results.map((result) => result.id), texts: newYearResolutionTexts },
 ];

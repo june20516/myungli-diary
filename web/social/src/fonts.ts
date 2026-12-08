@@ -8,6 +8,8 @@ const FACES: readonly WebFace[] = [
   { family: "Pretendard", weight: 500, source: FONTS.medium },
   { family: "Pretendard", weight: 600, source: FONTS.semiBold },
   { family: "Gowun Dodum", weight: 400, source: FONTS.gowunDodum },
+  // 신년 목표 손글씨(design 신년 목표 명세 "공통")
+  { family: "Gaegu", weight: 700, source: FONTS.gaeguBold },
 ];
 
 /** 브라우저가 채우는 숫자, 날짜, 퍼센트 등: 출력 가능한 ASCII 전부. */

@@ -1,0 +1,29 @@
+---
+// 결과지 1칸: 폴라로이드와 겹친 이름 쪽지(design 명세 "결과지" 1). 대상 x 방식 조합은 쓰지 않습니다.
+// 참여 비율 스티커는 #1503에서 사진 위에 얹습니다.
+import Note from "./Note.astro";
+import Polaroid from "./Polaroid.astro";
+import Tape from "./Tape.astro";
+import { propImage, resultImage } from "../../tests/new-year-resolution/images.ts";
+import type { ResolutionResult } from "../../tests/new-year-resolution/load.ts";
+
+interface Props {
+  result: ResolutionResult;
+}
+
+const { result } = Astro.props;
+const star = propImage("star");
+---
+
+<Polaroid class="result-photo" image={resultImage(result.id)} alt={result.scene} tilt={-2.2}>
+  <Tape color="yellow" tilt={-38} class="result-tape-left" />
+  <Tape color="mint" tilt={34} class="result-tape-right" />
+</Polaroid>
+<Note color="yellow" tilt={1.6} class="result-name" as="section">
+  <Tape color="white" tilt={-6} class="result-name-tape" />
+  <h1>
+    {result.name}<svg class="marker" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path></svg>
+  </h1>
+  <p>{result.scene}</p>
+  <img class="prop result-star" src={star.src} alt="" style="--r: 12deg" />
+</Note>

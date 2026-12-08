@@ -1,0 +1,303 @@
+/* 신년 목표 결과지(design 신년 목표 명세 "화면", 톤 B1 쪽지, 시안 b1.html). 수치는 시안 CSS 그대로입니다.
+   신년 취미의 paper.css가 모든 페이지에 깔리므로, 같은 이름의 클래스(page, head, sec, btn, tape, photo 등)를 쓰지 않고 .resolution 아래에만 둡니다.
+   움직임(떨어져 붙음, 테이프, 칸이 차례로)은 결과지 상태 작업에서 얹습니다. 지금은 붙은 뒤 모습만 그립니다. */
+body:has(> .resolution) {
+  color: #2b2523;
+  background: #f8f4ea url("@design/web/self-test/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
+  font: 16px/1.55 var(--body);
+  word-break: keep-all;
+  overflow-x: hidden;
+}
+.resolution {
+  --ink: #2b2523;
+  --sub: #6b5f5a;
+  --red: #ff5c5c;
+  --red-deep: #e5484d;
+  --hand: "Gaegu", cursive;
+  --body: "Gowun Dodum", system-ui, sans-serif;
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 18px 18px 40px;
+  color: var(--ink);
+  font-family: var(--body);
+}
+.resolution :focus-visible {
+  outline: 2px dashed var(--red);
+  outline-offset: 4px;
+}
+
+/* 공용 소품: 쪽지(9칸은 Note.astro), 테이프, 문구 소품, 마커 선, 주 버튼 */
+.resolution .note {
+  position: relative;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  filter: drop-shadow(0 2px 3px rgb(60 40 20 / 0.08));
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .tape-piece {
+  position: absolute;
+  z-index: 3;
+  width: 86px;
+  height: 26px;
+  background-size: 100% 100%;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .tape-piece.tape-white {
+  mix-blend-mode: normal;
+  opacity: 0.8;
+}
+.resolution .prop {
+  position: absolute;
+  z-index: 4;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(40 30 20 / 0.25));
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .marker {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.resolution .marker path {
+  fill: none;
+  stroke: var(--red-deep);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resolution .press {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+  background: var(--red);
+  color: #fff;
+  font: 700 22px/1 var(--hand);
+  text-decoration: none;
+  box-shadow:
+    0 3px 0 var(--red-deep),
+    0 8px 18px rgb(229 72 77 / 0.28);
+  transition:
+    transform 0.15s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.15s;
+}
+.resolution .press:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow:
+    0 0 0 var(--red-deep),
+    0 4px 10px rgb(229 72 77 / 0.2);
+}
+
+/* 머리 */
+.resolution .result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 12px;
+  font: 700 17px/1 var(--hand);
+  color: var(--sub);
+}
+
+/* 칸 */
+.resolution .block {
+  margin: 34px 0 0;
+}
+.resolution .block-title {
+  display: block;
+  margin: 0 0 8px;
+  font: 700 18px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .block-desc {
+  margin: -2px 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sub);
+  text-wrap: balance;
+}
+
+/* 1 결과: 폴라로이드와 겹친 이름 쪽지 */
+.resolution .polaroid {
+  position: relative;
+  margin: 0;
+  background: #fffef9;
+  box-shadow:
+    0 2px 3px rgb(60 40 20 / 0.12),
+    0 14px 24px -8px rgb(60 40 20 / 0.22);
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .result-photo {
+  width: 86%;
+  margin: 8px auto 0;
+  padding: 10px 10px 30px;
+}
+.resolution .result-photo img {
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.resolution .result-tape-left {
+  top: -12px;
+  left: -22px;
+}
+.resolution .result-tape-right {
+  top: -10px;
+  right: -24px;
+}
+.resolution .result-name {
+  z-index: 2;
+  margin: -34px 8px 0 26px;
+  padding: 40px 22px 58px;
+}
+.resolution .result-name-tape {
+  top: -10px;
+  left: 30px;
+}
+/* 결과 이름은 폭 따라 30~34px: 360폭에서도 가장 긴 이름이 두 줄(design self_test_fit.py) */
+.resolution .result-name h1 {
+  position: relative;
+  display: inline-block;
+  margin: 6px 0;
+  font: 700 clamp(30px, 8.7vw, 34px) / 1.12 var(--hand);
+  text-wrap: balance;
+}
+.resolution .result-name h1 .marker {
+  left: -4px;
+  bottom: -6px;
+  width: calc(100% + 10px);
+  height: 12px;
+}
+.resolution .result-name p {
+  margin: 0;
+  font-size: 16px;
+}
+.resolution .result-star {
+  top: 14px;
+  right: 16px;
+  width: 44px;
+}
+
+/* 5 1월 첫 주 */
+.resolution .first-step {
+  margin: 30px 26px 0 10px;
+  padding: 40px 32px 58px 20px;
+}
+.resolution .first-title {
+  display: block;
+  margin: 0 0 6px;
+  font: 700 18px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .first-step p {
+  margin: 0;
+  font: 700 23px/1.3 var(--hand);
+}
+.resolution .first-clip {
+  top: -16px;
+  left: 24px;
+  width: 70px;
+}
+.resolution .first-pencil {
+  right: -26px;
+  bottom: -22px;
+  width: 110px;
+}
+
+/* 6 실천 스타일 */
+.resolution .way {
+  margin: 10px 6px 0;
+  padding: 40px 34px 58px 22px;
+}
+.resolution .way h3 {
+  margin: 0 0 6px;
+  font: 700 30px/1.1 var(--hand);
+}
+.resolution .way p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.resolution .way-pin {
+  top: -12px;
+  right: 36px;
+  width: 26px;
+}
+
+/* 8 메이트 */
+.resolution .pals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 4px 6px 0;
+}
+.resolution .pal {
+  position: relative;
+  display: block;
+  padding: 7px 7px 11px;
+  background: #fffef9;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  box-shadow:
+    0 2px 3px rgb(60 40 20 / 0.12),
+    0 10px 18px -8px rgb(60 40 20 / 0.24);
+  transform: rotate(var(--r));
+}
+.resolution .pal:nth-child(1) {
+  --r: -3deg;
+}
+.resolution .pal:nth-child(2) {
+  --r: 2.5deg;
+}
+.resolution .pal img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.resolution .pal span {
+  display: block;
+  margin-top: 7px;
+  font: 700 17px/1.2 var(--hand);
+}
+.resolution .pal-tape {
+  top: -12px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 22px;
+  --r: 0deg;
+}
+
+/* 나도 해 보기 */
+.resolution .me-too {
+  margin: 10px 8px 0;
+  padding: 40px 22px 62px;
+}
+.resolution .me-too p {
+  margin: 0 0 14px;
+  font-size: 15.5px;
+}
+.resolution .me-too-heart {
+  top: 12px;
+  right: 18px;
+  width: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resolution *,
+  .resolution *::before,
+  .resolution *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
