@@ -1,7 +1,7 @@
 // 신년 취미 보정값을 다시 맞춰 src/tests/new-year-hobby/calibration.ts에 씁니다.
 // 실행: pnpm --filter social calibrate. 시뮬레이션 테스트(seed 20261130)와 다른 seed로 맞춰 과적합을 피합니다.
 import { writeFileSync } from "node:fs";
-import { calibrate, simulate } from "@myungli/self-test";
+import { calibrate, simulate } from "@myungli/quiz";
 import { SAJU_BONUS } from "../src/tests/new-year-hobby/calibration.ts";
 import { MODEL } from "../src/tests/new-year-hobby/model.ts";
 
@@ -35,7 +35,7 @@ const entries = (record: Readonly<Record<string, number>>): string =>
 writeFileSync(
   OUT,
   `// 보정값과 사주 가점. \`pnpm --filter social calibrate\`가 무작위 응답 시뮬레이션으로 다시 씁니다(메모 2절 4, 5).
-import type { Calibration } from "@myungli/self-test";
+import type { Calibration } from "@myungli/quiz";
 
 export const SAJU_BONUS = { group: ${SAJU_BONUS.group}, result: ${SAJU_BONUS.result} } as const;
 

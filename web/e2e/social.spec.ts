@@ -1,7 +1,7 @@
 // social 신년 취미 테스트(#1418). 생년월일이 브라우저 밖이나 저장소로 나가지 않는지, 결과지 상태가 맞는지 봅니다.
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { computeChart, weakestElement } from "@myungli/saju";
-import { judge } from "@myungli/self-test";
+import { judge } from "@myungli/quiz";
 import { TEST_PATH, resultPath, sharedResultPath } from "../social/src/config/routes.ts";
 import { appLink } from "../social/src/config/site.ts";
 import { TEST_ID, loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
