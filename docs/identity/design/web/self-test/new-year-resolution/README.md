@@ -99,11 +99,11 @@
 ### 공통
 | 항목 | 값 |
 | --- | --- |
-| 바탕 | `#f8f4ea` 위에 `props/paper.webp` 512px 반복 |
+| 바탕 | `#f8f4ea` 위에 [`props/paper.webp`](props/paper.webp) 512px 반복 |
 | 글꼴 | 제목과 손글씨 Gaegu 700, 본문 고운돋움(Gowun Dodum) 400 |
 | 색 | 글 `#2b2523`, 보조 `#6b5f5a`, 빨강 `#ff5c5c`(버튼), 진한 빨강 `#e5484d`(마커, 칸 제목) |
 | 폭 | 최대 430, 안쪽 18 |
-| 소품 | `props/` webp(투명): 쪽지 넷(노랑, 복숭아, 민트, 연보라), 테이프 여섯, 클립, 핀, 자석, 별, 하트, 연필, 종이 |
+| 소품 | 이 폴더의 [`props/`](props/) webp 17장(바탕 종이 말고는 투명): 종이 `paper`, 쪽지 `note-yellow`, `note-peach`, `note-mint`, `note-lavender`, 테이프 `tape-yellow`, `tape-coral`, `tape-mint`, `tape-lavender`, `tape-kraft`, `tape-white`, 소품 `clip`, `pin`, `magnet`, `star`, `heart`, `pencil`. web은 여기서 읽고, 시안(`artifacts/2026-12-02-wb2-resolution/props`)은 이 폴더로 가는 링크입니다 |
 | 쪽지 | `border-image` 9칸(`slice 118 fill`, 폭 64px). **위 접착띠 약 36px, 오른쪽 아래 말린 귀퉁이 약 56×56에 글과 버튼을 두지 않습니다.** 쪽지를 크게 늘이면 두 영역도 같은 비율로 커집니다(폭 150px이면 84, 131) |
 | 주 버튼 | 높이 54 이상, 모서리 16, 빨강 바탕 흰 글 Gaegu 22px, 아래 3px 진한 빨강 그림자(누르면 눌림) |
 | 마커 선 | SVG 선을 그리는 움직임. 그리기 전에는 투명하게 두고(둥근 선 끝이 점으로 남지 않게) 그릴 때만 보이게 합니다 |
