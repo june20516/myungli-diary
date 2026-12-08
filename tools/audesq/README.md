@@ -55,7 +55,7 @@
 * 끝: Endstate를 확인 방법대로 확인해 Landed를 남기고, Debrief를 게시하고, Ledger를 닫습니다.
 
 ### 3.2 단위 세션
-* Muster대로 이 문서와 Ledger를 읽고, `tools/audesq/unit-watch.sh <단위>`를 Monitor로 띄웁니다(만료마다 다시). 맥락이 요약된 뒤에도 Ledger를 다시 읽어 이어 갑니다.
+* Muster대로 이 문서와 Ledger를 읽고, `tools/audesq/unit-watch.sh <단위> AQn`을 Monitor로 띄웁니다(만료마다 다시). 맥락이 요약되면 §9 순서로 되살립니다.
 * 자기 Issue를 처리하고 PR을 올립니다. PR에는 `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙입니다. 병합은 지휘가 합니다.
 * 자기 단위 안에서 끝나는 판단은 **Field ruling**으로 직접 내리고 Ledger에 남깁니다.
 * 다른 단위에 걸치거나 기존 결정을 넘는 판단은 **Uplink**로 남기고 Command ruling을 따릅니다. 기다리는 동안 막히지 않은 다른 일을 합니다.
@@ -97,7 +97,7 @@ Palate: 예 | 아니오
 ## 6. 감시와 Stall
 
 * 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn`(5분마다 마지막 진척 시각 확인). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
-* 단위: `tools/audesq/unit-watch.sh <단위>`(3분). 자기 앞 Sortie Issue, 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
+* 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 앞 Sortie Issue, 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
 ## 7. Debrief
@@ -112,14 +112,27 @@ Palate: 예 | 아니오
 
 ## 8. Muster (사용자가 붙여 넣는 글)
 
-지휘가 Sortie마다 `<단위>`, `AQ<번호>`, `<n>`(Ledger 번호)을 채워 드립니다. 단위 worktree(`../myungli-diary-<단위>`, web은 본 저장소 `web/`)에서 세션을 열고 붙여 넣습니다.
+지휘가 Sortie마다 `<단위>`, `AQ<번호>`, `<n>`(Ledger 번호)을 채워 드립니다. 단위 worktree(`../myungli-diary-<단위>`)에서 세션을 열고 붙여 넣습니다.
 
 ```
-AUDESQ Sortie AQ<번호>에 참여합니다. Ledger는 #<n>입니다.
-1. git fetch origin && git merge origin/staging 뒤 tools/audesq/README.md와 Ledger #<n>을 끝까지 읽습니다. README §1 용어는 고유 명사로만 씁니다.
-2. tools/audesq/unit-watch.sh <단위> "$TMPDIR/audesq-<단위>"를 Monitor(30분)로 띄우고, 만료될 때마다 다시 띄웁니다.
-3. 자기 앞 Sortie Issue를 처리합니다. PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다.
+AUDESQ Sortie AQ<번호>에 <단위>로 참여합니다. Ledger는 #<n>입니다.
+1. git fetch origin && git switch --detach origin/staging 뒤 tools/audesq/README.md와 Ledger #<n>을 끝까지 읽습니다. README §1 용어는 고유 명사로만 씁니다.
+2. tools/audesq/unit-watch.sh <단위> AQ<번호> "$TMPDIR/audesq-<단위>"를 Monitor(30분, 설명 "AUDESQ AQ<번호> <단위> 감시: 만료되면 다시 띄우고 README §9를 따름")로 띄우고, 만료될 때마다 다시 띄웁니다.
+3. 자기 앞 Sortie Issue를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다.
 4. 판단은 README §5 형식의 Ruling으로 Ledger에 남깁니다. 다른 단위나 기존 결정을 넘는 판단은 Uplink로 남기고 Command ruling을 따릅니다.
-5. Ledger가 닫힐 때까지 다른 일은 하지 않습니다. 맥락이 요약되면 Ledger를 다시 읽고 이어 갑니다.
+5. Ledger가 닫힐 때까지 다른 일은 하지 않습니다. 맥락이 요약되면 README §9 순서로 되살립니다. 이 Muster는 요약 뒤에도 그대로 지킵니다.
 준비가 끝나면 "Mustered"라고만 말하고 기다립니다.
 ```
+
+## 9. 맥락 요약(auto compact) 뒤 되살리기
+
+Sortie 중 세션 맥락이 요약돼도 Sortie는 그대로 갑니다. 상태는 대화가 아니라 GitHub에 있으므로, 요약 뒤에는 기억 대신 아래를 다시 읽고 이어 갑니다.
+
+1. 이 README(특히 §1 용어, §5 형식).
+2. Ledger: Charter와 모든 Ruling. 자기에게 온 Command ruling이 있는지.
+3. 자기 앞 Sortie Issue(`gh issue list --label audesq:AQ<번호> --label to:<단위> --state all`)와 그 체크 목록 코멘트: 어디까지 했는지.
+4. 자기 PR(`gh pr list --label audesq:AQ<번호> --state all`)의 검사와 리뷰.
+5. 감시가 떠 있는지 보고, 없으면 §8의 2번대로 다시 띄웁니다.
+
+* 단위 감시는 띄울 때마다(약 30분마다) 되살리기 안내 줄을 내므로, 요약으로 Sortie 참여 사실을 잃어도 그 줄에서 다시 시작할 수 있습니다.
+* 지휘도 같습니다: Ledger, 열린 Sortie Issue와 PR, `stall-watch.sh`를 다시 확인합니다.
