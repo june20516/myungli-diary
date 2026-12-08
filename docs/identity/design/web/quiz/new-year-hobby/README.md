@@ -1,6 +1,6 @@
 # 셀프 테스트 1: 신년 취미 (WB2-1, #1417)
 
-`social.myungli-diary.app`의 신년 취미 테스트를 web이 구현하는 기준입니다(#1418). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-self-test-program-design.md`(공통)와 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`(신년 취미)이고, 문장은 writing #1416 원고를 씁니다.
+`social.myungli-diary.app`의 신년 취미 테스트를 web이 구현하는 기준입니다(#1418). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`(신년 취미)이고, 문장은 writing #1416 원고를 씁니다.
 
 * 시안: [`artifacts/2026-11-30-wb2-hobby/`](../../../artifacts/2026-11-30-wb2-hobby/)(`a-diary.html` 화면을 해시로, `share.html` 공유 그림, `index.html` 비교판). 시안 기록 `design-wb2-hobby`.
 * 시안과 이 문서가 다르면 이 문서가 기준입니다. 시안 안의 문장은 모두 자리 문구입니다.

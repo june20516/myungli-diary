@@ -5,7 +5,7 @@
 원고의 모든 값(결과 49, 같이 하기 42, 축하 7, 갈린 이유 49, 일간 10, 문항 20)을 한 번씩 그린다.
 
 사용(저장소 루트, 글꼴을 Google Fonts에서 받으므로 인터넷 필요):
-  uv run --with playwright python docs/identity/design/tools/self_test_fit.py [--width 360 --width 390] [--json 결과.json]
+  uv run --with playwright python docs/identity/design/tools/quiz_fit.py [--width 360 --width 390] [--json 결과.json]
 넘친 자리가 있으면 종료 코드 1.
 """
 from __future__ import annotations
