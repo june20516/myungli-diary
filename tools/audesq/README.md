@@ -51,6 +51,7 @@
 
 ### 3.1 지휘
 * 감시: `tools/repo-watch/watch.sh`와 함께 `tools/audesq/stall-watch.sh AQn`을 Monitor로 띄웁니다(만료마다 다시).
+* drift 편입: 계약을 바꾼 AQ PR 때문에 ci-gate가 자동으로 연 drift Issue는 `stall-watch.sh`가 `audesq`, `audesq:AQn` 라벨과 머리 줄을 붙여 Frago로 편입합니다(원인 PR에서 정해지는 자동 Baton). 맞춘 PR은 drift 규칙대로 `Closes`가 아니라 `참고 #<drift>`를 적고, drift는 자동으로 닫힙니다. 같은 일을 맡은 Frago를 지휘가 따로 냈으면 그 Frago는 `Closes`, drift는 `참고`로 같은 PR에 적습니다.
 * Frago: 단위별 일을 `to:<단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨 Issue로 냅니다. H-hour 때 한 번에 정하지 않아도 되고, 진행 중 새 일이 생기면 그때 냅니다. 다른 단위가 이어 받을 것(후보, 원고, 계약 변경 등)이 있는 Frago에는 받는 곳(받는 단위의 Frago 번호, 없으면 "Baton으로 새 Frago")을 적습니다.
 * Baton 확인: 코멘트 감시로 모든 Frago를 보고, Baton이 Charter 범위를 넘거나 판단이 섞였으면 Command ruling으로 바로잡습니다.
 * Command ruling: Uplink, 둘 이상 단위에 걸친 판단, 기존 결정(D·C·S·A·W·V)을 넘는 판단을 내리고 Ruling으로 남깁니다. 기존 결정을 바꾸면 결정 로그에도 반영합니다.
@@ -100,7 +101,7 @@ Palate: 예 | 아니오
 
 ## 6. 감시와 Stall
 
-* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn`(5분마다 마지막 진척 시각 확인). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
+* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn`(5분마다 마지막 진척 시각 확인과 drift 편입, 편입하면 한 줄 알림). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
 * 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 Frago(Baton으로 온 코멘트와 새 Frago 포함), 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
