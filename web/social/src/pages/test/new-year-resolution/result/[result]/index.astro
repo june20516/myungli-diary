@@ -1,0 +1,103 @@
+---
+// 신년 목표 결과지(메모 3절, design 신년 목표 명세 "결과지"). 정적 HTML은 기본 상태입니다(JS 없이 결과, 1월 첫 주, 실천 스타일, 메이트, 나도 해 보기).
+// 브라우저 스크립트가 근거가 있을 때만 친구가 보냄(공유 표시) 띠, 또는 내 결과(페이지 메모리와 이 탭 기록)의 칸을 얹습니다:
+// 머리 이미지 저장, 3 추천 목표, 4 같이 하기, 6 근거 답, 7 사주 칸이나 잠긴 칸, 8 메이트 신청, 9 다시 하기.
+// 응답과 생년월일에서 나오는 글(같이 하기, 축하 줄, 정미년 풀이, 문항과 답)은 정적 HTML에 넣지 않습니다(빌드 검사 privateTexts).
+import type { GetStaticPaths } from "astro";
+import Base from "../../../../../layouts/Base.astro";
+import Evidence from "../../../../../components/resolution/Evidence.astro";
+import FirstStep from "../../../../../components/resolution/FirstStep.astro";
+import Goals from "../../../../../components/resolution/Goals.astro";
+import Locked from "../../../../../components/resolution/Locked.astro";
+import Luck from "../../../../../components/resolution/Luck.astro";
+import Mates from "../../../../../components/resolution/Mates.astro";
+import MeToo from "../../../../../components/resolution/MeToo.astro";
+import ResultCard from "../../../../../components/resolution/ResultCard.astro";
+import SharedBand from "../../../../../components/resolution/SharedBand.astro";
+import StyleCard from "../../../../../components/resolution/StyleCard.astro";
+import Weave from "../../../../../components/resolution/Weave.astro";
+import { testRoutes } from "../../../../../config/routes.ts";
+import { scriptJson } from "../../../../../data/script-json.ts";
+import { socialConfig } from "../../../../../config/site.ts";
+import { RESOLUTION_DATA_ID, TEST_ID } from "../../../../../tests/new-year-resolution/client-data.ts";
+import { loadNewYearResolution, type ResolutionResult } from "../../../../../tests/new-year-resolution/load.ts";
+import { resolutionResultData } from "../../../../../tests/new-year-resolution/page-data.ts";
+import "../../../../../styles/resolution.css";
+
+export const getStaticPaths = (() => loadNewYearResolution().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;
+
+interface Props {
+  result: ResolutionResult;
+}
+
+const { result } = Astro.props;
+const { testPath, resultPath, ogPath } = testRoutes(TEST_ID);
+const content = loadNewYearResolution();
+const { ui } = content;
+const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+const mate = (id: string) => {
+  const entry = byId.get(id);
+  if (!entry) throw new Error(`${result.id}의 메이트 ${id}가 없음`);
+  return { id, name: entry.name, href: resultPath(id) };
+};
+const way = content.ways.find((entry) => entry.id === result.way);
+if (!way) throw new Error(`${result.id}의 방식 ${result.way}가 없음`);
+const data = resolutionResultData(result.id);
+---
+
+<Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
+  <main class="resolution" data-resolution-result data-result-id={result.id}>
+    <div class="result-head">
+      <p>{ui.title}</p>
+      <button class="save-mini" type="button" data-when="mine" hidden data-save-image>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 2v8m-3.5-3L8 10.5 11.5 7M3 13h10"></path></svg>
+        {ui.saveImage}
+      </button>
+    </div>
+    <SharedBand text={ui.sharedBand} />
+    <ResultCard result={result} />
+    <p class="status" role="status" data-when="mine" hidden data-save-status></p>
+    <Goals title={ui.goalsTitle} rank1={ui.goalRank1} rank2={ui.goalRank2} sealLuck={ui.sealLuck} matchLabel={ui.goalMatch} sealMatch={ui.sealMatch}>
+      <Weave title={ui.weaveTitle} />
+    </Goals>
+    <FirstStep title={ui.firstTitle} line={result.first} />
+    <StyleCard title={ui.styleTitleOther} name={way.name} style={way.style}>
+      <Evidence title={ui.answersTitle} />
+    </StyleCard>
+    <Luck
+      title={ui.luckTitle}
+      yearTitle={ui.yearTitle}
+      stems={[content.year.ding.stem, content.year.ji.stem]}
+      legend={ui.barLegend}
+      notice={ui.sajuNotice}
+      appButton={ui.appButton}
+      appLink={socialConfig.appLink(TEST_ID)}
+    >
+      <Locked title={ui.lockTitle} button={ui.lockButton} copy={ui} />
+    </Luck>
+    <Mates title={ui.friendsTitle} desc={ui.friendsDesc} mates={[mate(result.mates[0]), mate(result.mates[1])]}>
+      <div class="share" data-when="mine" hidden>
+        <button class="press" type="button" data-share>{ui.shareButton}</button>
+        <p class="status" role="status" data-share-status></p>
+      </div>
+    </Mates>
+    <MeToo title={ui.meTooTitle} text={ui.meTooText} button={ui.meTooButton} href={testPath} />
+    <p class="again" data-when="mine" hidden>
+      <a href={testPath}>
+        <svg class="again-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 6.5A6.5 6.5 0 1 0 16.5 11"></path><path d="M16 2.5v4.5h-4.5"></path></svg>
+        {ui.retry}
+        <svg class="marker again-line" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"></path></svg>
+      </a>
+    </p>
+  </main>
+  <script type="application/json" id={RESOLUTION_DATA_ID} set:html={scriptJson(data)} />
+</Base>
+
+<script>
+  import { bindResolutionResult } from "../../../../../scripts/resolution/result.ts";
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-resolution-result]");
+    if (root) bindResolutionResult(root);
+  });
+</script>

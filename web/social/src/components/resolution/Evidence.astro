@@ -1,0 +1,13 @@
+---
+// 결과지 6칸 아래(내 결과만): "이렇게 답했어요"와 줄 노트 카드. 실천 스타일에 점수를 가장 크게 보탠 내 답 1~3개(문항 번호, 문항, 내 답)를 브라우저가 채웁니다.
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="evidence" data-when="mine" hidden>
+  <p class="evidence-title">{title}</p>
+  <ul class="evidence-list" data-evidence></ul>
+</div>

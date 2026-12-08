@@ -3,13 +3,15 @@
 // 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
 import Base from "../../../layouts/Base.astro";
 import BirthFields from "../../../components/BirthFields.astro";
-import { TEST_PATH } from "../../../config/routes.ts";
-import { CLIENT_DATA_ID } from "../../../tests/new-year-hobby/client-data.ts";
+import { testRoutes } from "../../../config/routes.ts";
+import { CLIENT_DATA_ID, TEST_ID } from "../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../tests/new-year-hobby/load.ts";
-import { fill } from "../../../text/fill.ts";
-import { clientData, scriptJson } from "../../../tests/new-year-hobby/page-data.ts";
+import { fillCopy } from "../../../text/josa.ts";
+import { scriptJson } from "../../../data/script-json.ts";
+import { clientData } from "../../../tests/new-year-hobby/page-data.ts";
 
+const { testPath } = testRoutes(TEST_ID);
 const content = loadNewYearHobby();
 const { ui } = content;
 /** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
@@ -17,7 +19,7 @@ const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null);
 ---
 
-<Base title={ui.title} description={ui.startDesc} path={TEST_PATH}>
+<Base title={ui.title} description={ui.startDesc} path={testPath}>
   <div data-hobby-test>
     <main class="page" data-view="start">
       <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
@@ -27,6 +29,8 @@ const data = clientData(null);
       </div>
       <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
       <p class="line">{ui.startDesc}</p>
+      <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). -->
+      <noscript><p class="line">{ui.noScript}</p></noscript>
       <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
     </main>
 
@@ -34,7 +38,7 @@ const data = clientData(null);
       <div class="head nav"><button class="back" type="button" data-go="start">{ui.back}</button><span>{ui.headerTag}</span></div>
       <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
       <p class="line">{ui.birthIntro}</p>
-      <div class="sec"><BirthFields prefix="about" ui={ui} /></div>
+      <div class="sec"><BirthFields prefix="about" copy={ui} /></div>
       <div class="acts">
         <button class="btn primary" type="button" data-about-next>{ui.aboutNext}</button>
         <button class="btn quiet" type="button" data-about-skip>{ui.aboutSkip}</button>
@@ -49,7 +53,7 @@ const data = clientData(null);
           <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>
           {
             content.questions.map((_, index) => (
-              <button type="button" data-q-jump={index} aria-label={fill(ui.progress, { n: index + 1 })} disabled>
+              <button type="button" data-q-jump={index} aria-label={fillCopy(ui.progress, { n: index + 1 })} disabled>
                 <i></i>
               </button>
             ))

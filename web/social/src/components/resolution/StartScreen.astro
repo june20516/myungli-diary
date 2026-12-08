@@ -1,0 +1,45 @@
+---
+// 신년 목표 시작(design 신년 목표 명세 "시작", 시안 b1.html #start): 쪽지 네 장이 겹쳐 떨어지고 맨 위 노랑 쪽지에 윗줄과 제목,
+// 소개, 테이프 라벨, 주 버튼, 그 아래 누적 참여자 줄 자리(줄 높이 1.5em을 늘 비워 둠, 숫자는 #1503). 별, 하트, 연필이 마지막에 붙습니다.
+import Note from "./Note.astro";
+import SlashText from "./SlashText.astro";
+import Tape from "./Tape.astro";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  year: string;
+  title: string;
+  desc: string;
+  meta: string;
+  button: string;
+  noScript: string;
+}
+
+const { year, title, desc, meta, button, noScript } = Astro.props;
+---
+
+<main class="rstart" data-view="start">
+  <div class="rstart-stack">
+    <Note color="lavender" tilt={-8} class="drop rstart-l" />
+    <Note color="mint" tilt={7} class="drop rstart-m" />
+    <Note color="peach" tilt={-4} class="drop rstart-p" />
+    <Note color="yellow" tilt={-2} class="drop rstart-y">
+      <Tape color="coral" tilt={-4} class="stick rstart-tape" />
+      <span class="rstart-year">{year}</span>
+      <h1 tabindex="-1" data-focus><SlashText text={title} /></h1>
+      <svg class="marker draws rstart-underline" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
+        <path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path>
+      </svg>
+    </Note>
+    <img class="prop pop rstart-star" src={propImage("star").src} alt="" />
+    <img class="prop pop rstart-heart" src={propImage("heart").src} alt="" />
+    <img class="prop drop rstart-pencil" src={propImage("pencil").src} alt="" />
+  </div>
+  <p class="drop rstart-desc"><SlashText text={desc} /></p>
+  <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). 등장 효과(drop) 없이 바로 보입니다. -->
+  <noscript><p class="rstart-desc">{noScript}</p></noscript>
+  <span class="drop rstart-meta" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 30px stretch`}>{meta}</span>
+  <button class="press drop rstart-go" type="button" data-go="about">{button}</button>
+  <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 늦게 붙어도 화면이 반 줄 올라가지 않게 높이만 늘 비워 둡니다. -->
+  <p class="drop rstart-count" data-participant-count></p>
+</main>

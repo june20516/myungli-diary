@@ -5,8 +5,8 @@ import { describe, expect, test } from "vitest";
 import { LANGS } from "../src/config/lang.ts";
 import { siteSlotIds, loadCopy } from "../src/copy/load.ts";
 
-/** web-landing 12개와 web-not-found 4개. */
-const SLOT_COUNT = 16;
+/** web-landing 13개(상표 고지 줄 포함)와 web-not-found 4개. */
+const SLOT_COUNT = 17;
 const SHOT_ALT = "web-landing.shots.alt";
 
 function writingDirWith(lang: string, entries: unknown): string {
@@ -26,7 +26,7 @@ function loadWith(entries: unknown) {
 }
 
 describe("loadCopy", () => {
-  test("IA에 사이트 슬롯이 16개(랜딩 12, 404 4)", () => {
+  test("IA에 사이트 슬롯이 17개(랜딩 13, 404 4)", () => {
     expect(siteSlotIds()).toHaveLength(SLOT_COUNT);
   });
 
@@ -108,9 +108,9 @@ describe("loadCopy", () => {
     expect(texts).toContain(copy.appName);
   });
 
-  test("optionalText는 원고에 있는 슬롯이면 문장, 없는 슬롯이면 undefined", () => {
-    const copy = loadWith(completeEntries());
-    expect(copy.optionalText("web-landing.hero.tagline")).toBe("문구 web-landing.hero.tagline");
-    expect(copy.optionalText("web-landing.footer.trademark")).toBeUndefined();
+  test("상표 고지 슬롯이 빠지면 오류", () => {
+    const entries = completeEntries();
+    delete entries["web-landing.footer.trademark"];
+    expect(() => loadWith(entries)).toThrow(/missing: web-landing\.footer\.trademark/);
   });
 });

@@ -20,4 +20,5 @@ export interface HobbyClientData {
   readonly pairLines: Readonly<Record<string, string>>;
 }
 
+export const TEST_ID = "new-year-hobby";
 export const CLIENT_DATA_ID = "hobby-data";
