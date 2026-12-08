@@ -68,7 +68,7 @@
 | system-apple-return.page.body | content | system.apple_return |
 | system-apple-return.page.open | content | system.apple_return |
 | system-apple-return.page.install | content | system.apple_return |
-| system-support.brand | content | system.support |
+| system-support.header.brand | content | system.support |
 | system-support.page.title | content | system.support |
 | system-support.contact.head | content | system.support |
 | system-support.contact.body | content | system.support |
