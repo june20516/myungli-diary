@@ -3,14 +3,14 @@ import { parse, type HTMLElement } from "node-html-parser";
 import { describe, expect, test } from "vitest";
 import StoreSlot from "../src/components/StoreSlot.astro";
 import { LANGS } from "../src/config/lang.ts";
-import type { Release } from "../src/config/site.ts";
+import { SITE_SETTINGS, type Release, type StoreLinks } from "../src/config/site.ts";
 import { loadCopy } from "../src/copy/load.ts";
 
 const STORES = { apple: "https://apps.apple.com/app/id1", google: "https://play.google.com/store/apps/details?id=x" };
 
-async function render(lang: (typeof LANGS)[number], release: Release) {
+async function render(lang: (typeof LANGS)[number], release: Release, stores: StoreLinks = STORES) {
   const container = await AstroContainer.create();
-  const html = await container.renderToString(StoreSlot, { props: { copy: loadCopy(lang), release, stores: STORES } });
+  const html = await container.renderToString(StoreSlot, { props: { copy: loadCopy(lang), release, stores } });
   return parse(html);
 }
 
@@ -33,5 +33,17 @@ describe("StoreSlot", () => {
     expect(sources[0]).toMatch(new RegExp(`apple-${lang}.*\\.svg`));
     expect(sources[1]).toMatch(new RegExp(`google-${lang}.*\\.png`));
     for (const link of links) expect(link.querySelector("img")?.getAttribute("height")).toBe("48");
+  });
+
+  test("지금 설정(출시 전)으로는 스토어 주소가 HTML에 없음", async () => {
+    const container = await AstroContainer.create();
+    const html = await container.renderToString(StoreSlot, { props: { copy: loadCopy("ko"), release: SITE_SETTINGS.release, stores: SITE_SETTINGS.stores } });
+    expect(html).not.toContain(SITE_SETTINGS.stores.apple);
+    expect(html).not.toContain(SITE_SETTINGS.stores.google);
+  });
+
+  test("release만 live로 바꾸면 배지가 미리 넣은 두 스토어 주소로 감", async () => {
+    const root = await render("ko", "live", SITE_SETTINGS.stores);
+    expect(root.querySelectorAll("a.badge").map((link: HTMLElement) => link.getAttribute("href"))).toEqual([SITE_SETTINGS.stores.apple, SITE_SETTINGS.stores.google]);
   });
 });

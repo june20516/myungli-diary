@@ -44,6 +44,7 @@
 * social(WB2): `social/`. 테스트마다 대응표 `src/tests/<테스트>/mapping.ts`(지휘 메모 표가 원본이고 테스트가 메모 표를 직접 읽어 대조), 보정값 `calibration.ts`(`pnpm --filter social calibrate`로 다시 맞춤), 허용 목록 계약 파일은 `pnpm --filter social gen-quiz-results`로 다시 만듦(테스트가 대조), 화면은 `src/pages/test/<테스트>/`. 판정과 궁합, 보정은 `packages/quiz`. 생년월일은 페이지 메모리에만(`src/scripts/session.ts`), 탭 sessionStorage에는 결과 id와 답만.
 * WB2-1 plan: [`docs/plans/2026-11-30-wb2-new-year-hobby-1.md`](docs/plans/2026-11-30-wb2-new-year-hobby-1.md)
 * 파비콘: `packages/site-kit/src/icons.ts`(두 사이트 공용). 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").
+* 앱 받기 한 주소 `/get`(D150): 랜딩 `site/src/pages/get/`, 판별과 주소 만들기는 순수 함수 `site/src/get/target.ts`(iPhone, iPad와 Macintosh UA에 터치 점 둘 이상은 App Store, Android는 Google Play, 그 밖과 출시 전, 스크립트 꺼짐은 랜딩 `/`). 캠페인 값 `c`는 `[a-z0-9-]` 30자 이하만 받아 App Store `pt`(`site.ts` provider token), `ct`, `mt=8`과 Play `referrer`의 `utm_campaign`으로 옮깁니다. social 앱 버튼은 `appLink(테스트 id)`가 `/get?c=<테스트 id>`를 냅니다.
 * 스토어 배지: `site/src/assets/badges/`. Apple은 `toolbox.marketingtools.apple.com` 검은 배지 SVG 그대로, Google은 `play.google.com/intl/en_us/badges/` PNG의 바깥 투명 여백만 잘라 냄. 바꾸면 `site/src/assets/badges.ts` 크기 표도 고칩니다(테스트가 대조).
 * WB1 준비 메모: [`docs/specs/2026-11-25-web-landing-design.md`](../docs/specs/2026-11-25-web-landing-design.md)
 * 지휘 plan: [`docs/plans/2026-11-25-web-landing.md`](../docs/plans/2026-11-25-web-landing.md)(web 몫은 Task 3 Step 3)
@@ -66,4 +67,4 @@
 ## 다음 할 일
 1. **staging 배포 확인:** `deploy-web`이 staging에서 돈 뒤 `https://staging.myungli-diary.app/`(세 언어, `app-ads.txt`, OG, 글꼴, 언어별 404, 파비콘)를 확인합니다. 404는 `Accept-Language`를 바꿔 봅니다. 에뮬레이터는 첫 언어가 지원 밖이면(`de,ko;q=0.5`) 둘째 언어 대신 en을 냈는데, 문서는 품질 값 순서대로 찾는다고 해 실제 Hosting 동작을 확인합니다. 절차는 [`deploy/README.md`](deploy/README.md). prod 승격(지휘) 뒤 `myungli-diary.app`이 열리면 #1331의 끝나는 조건입니다.
 2. **원어민 검수(E18):** writing이 en, ja 원고를 바꾸면 같은 경로라 빌드만 다시 하면 됩니다. 줄 수가 크게 바뀌면 390, 1280 폭 화면을 다시 봅니다.
-3. 출시 때 `site/src/config/site.ts`의 `release`를 `live`로, 두 스토어 주소를 넣습니다. Apple 상표 고지 줄 슬롯(지휘가 출시 무렵 더함)을 아래쪽 링크 묶음 아래에 둡니다(V137 "스토어 자리").
+3. 출시 때 `site/src/config/site.ts`의 `release`만 `live`로 바꿉니다(스토어 주소와 상표 줄 자리는 들어 있음). 상표 줄 원고(`web-landing.footer.trademark`, writing #1556)가 staging에 들어오기 전에 `live`로 바꾸면 빌드가 멈춥니다.

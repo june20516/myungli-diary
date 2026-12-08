@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { checkDist } from "../src/check/dist.ts";
+import { SITE_SETTINGS, type SiteSettings } from "../src/config/site.ts";
 
 const ORIGIN = "https://staging.myungli-diary.app";
 
@@ -18,6 +19,12 @@ function page(lang: string, body: string, ogImage = `${ORIGIN}/${lang}/og.png`, 
 
 function notFoundPage(lang: string): string {
   return `<!doctype html><html lang="${lang}"><head><title>없음</title></head><body><h1>없음</h1><a href="/${lang}/">첫 화면</a></body></html>`;
+}
+
+const SETTINGS_JSON = '{"release":"soon","stores":{"apple":"","google":""},"appStoreProviderToken":""}';
+
+function getPage({ robots = "noindex", refresh = "0; url=/", head = "", body = "" } = {}): string {
+  return `<!doctype html><html lang="en"><head><meta name="robots" content="${robots}"><noscript><meta http-equiv="refresh" content="${refresh}"></noscript><script type="application/json" id="get-settings">${SETTINGS_JSON}</script>${head}</head><body><script type="module">location.replace("/");</script>${body}</body></html>`;
 }
 
 function makeDist(overrides: Record<string, string | null> = {}): string {
@@ -38,6 +45,7 @@ function makeDist(overrides: Record<string, string | null> = {}): string {
     "i18n/ko_ALL/404.html": notFoundPage("ko"),
     "i18n/en_ALL/404.html": notFoundPage("en"),
     "i18n/ja_ALL/404.html": notFoundPage("ja"),
+    "get/index.html": getPage(),
     ...overrides,
   };
   for (const [name, content] of Object.entries(files)) {
@@ -122,5 +130,79 @@ describe("checkDist", () => {
 
   test("화면 사진 alt가 비면 문제", () => {
     expect(checkDist(makeDist({ "en/index.html": page("en", "", undefined, shotImages(undefined, ["today"])) }), ORIGIN)).toContain("화면 사진 alt가 비어 있음: en/index.html (today)");
+  });
+
+  describe("출시 상태", () => {
+    const LIVE: SiteSettings = { ...SITE_SETTINGS, release: "live" };
+    const trademark = '<p class="trademark" data-trademark>상표 고지</p>';
+    const liveDist = () =>
+      makeDist(Object.fromEntries(["ko", "en", "ja"].map((lang) => [`${lang}/index.html`, page(lang, `<a href="${SITE_SETTINGS.stores.apple}">배지</a>${trademark}`)])));
+
+    test("지금 설정은 출시 전이고 두 스토어 주소가 들어 있음", () => {
+      expect(SITE_SETTINGS.release).toBe("soon");
+      expect(SITE_SETTINGS.stores.apple).not.toBe("");
+      expect(SITE_SETTINGS.stores.google).not.toBe("");
+    });
+
+    test.each(["apple", "google"] as const)("출시 전에 HTML에 %s 스토어 주소가 있으면 문제", (store) => {
+      const url = SITE_SETTINGS.stores[store];
+      const problems = checkDist(makeDist({ "ko/index.html": page("ko", `<script>const a = "${url}";</script>`) }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toContain(`출시 전인데 스토어 값이 있음: ko/index.html (${url})`);
+    });
+
+    test("출시 전에 JS 묶음에 스토어 주소가 있으면 문제", () => {
+      const url = SITE_SETTINGS.stores.google;
+      const problems = checkDist(makeDist({ "_astro/get.abc.js": `location.replace("${url}")` }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toEqual([`출시 전인데 스토어 값이 있음: _astro/get.abc.js (${url})`]);
+    });
+
+    test("출시 전에 JSON에 provider token이 있으면 문제", () => {
+      const token = SITE_SETTINGS.appStoreProviderToken;
+      const problems = checkDist(makeDist({ "data/settings.json": `{"appStoreProviderToken":"${token}"}` }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toEqual([`출시 전인데 스토어 값이 있음: data/settings.json (${token})`]);
+    });
+
+    test("출시 전에도 HTML, JS, JSON이 아닌 파일은 보지 않음", () => {
+      expect(checkDist(makeDist({ "notes.txt": SITE_SETTINGS.stores.apple }), ORIGIN, SITE_SETTINGS)).toEqual([]);
+    });
+
+    test("출시 뒤에는 JS에 스토어 주소와 token이 있어도 됨", () => {
+      const dir = liveDist();
+      writeFileSync(join(dir, "get.js"), `"${SITE_SETTINGS.stores.apple}?pt=${SITE_SETTINGS.appStoreProviderToken}"`);
+      expect(checkDist(dir, ORIGIN, LIVE)).toEqual([]);
+    });
+
+    test("출시 전에 상표 고지 줄이 있으면 문제", () => {
+      expect(checkDist(makeDist({ "en/index.html": page("en", trademark) }), ORIGIN, SITE_SETTINGS)).toContain("출시 전인데 상표 고지 줄이 있음: en/index.html");
+    });
+
+    test("출시 뒤에는 스토어 주소와 언어 페이지마다 상표 고지 줄", () => {
+      expect(checkDist(liveDist(), ORIGIN, LIVE)).toEqual([]);
+    });
+
+    test("출시 뒤인데 언어 페이지에 상표 고지 줄이 없으면 문제", () => {
+      const dir = liveDist();
+      writeFileSync(join(dir, "ja/index.html"), page("ja", ""));
+      expect(checkDist(dir, ORIGIN, LIVE)).toEqual(["출시 뒤인데 상표 고지 줄이 하나가 아님: ja/index.html"]);
+    });
+  });
+
+  describe("앱 받기 /get", () => {
+    test("없으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": null }), ORIGIN)).toContain("파일 없음: get/index.html");
+    });
+
+    test("noindex가 없으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ robots: "index" }) }), ORIGIN)).toContain("noindex가 없음: get/index.html");
+    });
+
+    test("스크립트가 꺼졌을 때 랜딩이 아닌 곳으로 가면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ refresh: "0; url=/ko/" }) }), ORIGIN)).toContain("스크립트가 꺼졌을 때 랜딩으로 가지 않음: get/index.html (0; url=/ko/)");
+    });
+
+    test("제목이나 본문 글이 있으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ head: "<title>앱 받기</title>" }) }), ORIGIN)).toContain("보이는 글이 있음: get/index.html");
+      expect(checkDist(makeDist({ "get/index.html": getPage({ body: "<p>잠시만요</p>" }) }), ORIGIN)).toContain("보이는 글이 있음: get/index.html");
+    });
   });
 });

@@ -18,6 +18,8 @@ export interface Copy {
   readonly appName: string;
   /** 슬롯의 문장. 키가 하나인 슬롯은 key를 생략합니다. */
   text(slotId: string, key?: string): string;
+  /** 키가 하나인 슬롯의 문장. IA와 원고에 그 슬롯이 아직 없으면 undefined(출시 무렵 더해지는 슬롯). */
+  optionalText(slotId: string): string | undefined;
   /** 슬롯의 키, 원고 순서대로. */
   keys(slotId: string): readonly string[];
   /** 앱 이름과 모든 문장(글꼴 부분 집합에 씀). */
@@ -109,20 +111,23 @@ export function loadCopy(lang: Lang, options: LoadCopyOptions = {}): Copy {
     return texts;
   };
 
+  const text = (slotId: string, key?: string): string => {
+    const texts = slotTexts(slotId);
+    if (key === undefined) {
+      if (texts.size !== 1) throw new Error(`${slotId}은 키가 ${texts.size}개라 키를 골라야 함`);
+      const [only] = texts.values();
+      return only ?? "";
+    }
+    const found = texts.get(key);
+    if (found === undefined) throw new Error(`원고 ${slotId}에 없는 키: ${key}`);
+    return found;
+  };
+
   return {
     lang,
     appName,
-    text(slotId, key) {
-      const texts = slotTexts(slotId);
-      if (key === undefined) {
-        if (texts.size !== 1) throw new Error(`${slotId}은 키가 ${texts.size}개라 키를 골라야 함`);
-        const [only] = texts.values();
-        return only ?? "";
-      }
-      const text = texts.get(key);
-      if (text === undefined) throw new Error(`원고 ${slotId}에 없는 키: ${key}`);
-      return text;
-    },
+    text,
+    optionalText: (slotId) => (slots.has(slotId) ? text(slotId) : undefined),
     keys: (slotId) => [...slotTexts(slotId).keys()],
     allTexts: () => [appName, ...[...slots.values()].flatMap((texts) => [...texts.values()])],
   };
