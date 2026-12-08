@@ -1,10 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { loadNewYearResolution } from "../src/tests/new-year-resolution/load.ts";
-import { SAVE_PROPS, balancedLines, drawResolutionSaveImage, type SaveContext, type SaveEnv } from "../src/scripts/resolution/save-image.ts";
+import { balancedLines, drawResolutionSaveImage, type SaveContext, type SaveEnv } from "../src/scripts/resolution/save-image.ts";
+import { SAVE_PROPS, type SavePropName } from "../src/tests/new-year-resolution/save-props.ts";
 
 const content = loadNewYearResolution();
 const ui = { saveHeader: content.ui.saveHeader, imageSource: content.ui.imageSource };
-const props = Object.fromEntries(SAVE_PROPS.map((name) => [name, `/props/${name}.webp`])) as Record<(typeof SAVE_PROPS)[number], string>;
+const props = Object.fromEntries(SAVE_PROPS.map((name) => [name, `/props/${name}.webp`])) as Record<SavePropName, string>;
 
 /** 그리기를 기록만 하는 canvas. 글 폭은 글자 수 × 글꼴 크기의 0.8로(한글 손글씨 실측에 가까운 값) 셉니다. */
 function recordingEnv() {

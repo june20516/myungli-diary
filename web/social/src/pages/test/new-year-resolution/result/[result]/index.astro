@@ -21,7 +21,7 @@ import { scriptJson } from "../../../../../data/script-json.ts";
 import { socialConfig } from "../../../../../config/site.ts";
 import { RESOLUTION_DATA_ID, TEST_ID } from "../../../../../tests/new-year-resolution/client-data.ts";
 import { loadNewYearResolution, type ResolutionResult } from "../../../../../tests/new-year-resolution/load.ts";
-import { resolutionClientData } from "../../../../../tests/new-year-resolution/page-data.ts";
+import { resolutionResultData } from "../../../../../tests/new-year-resolution/page-data.ts";
 import "../../../../../styles/resolution.css";
 
 export const getStaticPaths = (() => loadNewYearResolution().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;
@@ -42,7 +42,7 @@ const mate = (id: string) => {
 };
 const way = content.ways.find((entry) => entry.id === result.way);
 if (!way) throw new Error(`${result.id}의 방식 ${result.way}가 없음`);
-const data = resolutionClientData(result.id);
+const data = resolutionResultData(result.id);
 ---
 
 <Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>

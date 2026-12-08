@@ -312,6 +312,28 @@ test.describe("결과지: 내 결과(문항을 풀고 도착)", () => {
       await expect(page.locator("[data-luck-target]")).toHaveText(yearLuck(chart.dayStem).targets.map(targetName));
       await expect(page.locator("[data-year-text]")).toHaveText(slashLines(year.text).join(""));
       await expect(page.locator("[data-bars] .bar")).toHaveCount(view.bars.length);
+      await expect(page.locator("[data-bars] .bar-value")).toHaveText(view.bars.map((bar) => (bar.answer + bar.bonus).toFixed(2)));
+      await expect(page.locator("[data-bars] .bar-bonus")).toHaveCount(view.bars.filter((bar) => bar.bonus > 0).length);
+      // 막대 길이: 응답 점수만큼 채우고, 사주 가점은 그 끝에서 가점만큼 덧칠
+      const drawn = await page.locator("[data-bars] .bar-track").evaluateAll((tracks) =>
+        tracks.map((track) => {
+          const box = track.getBoundingClientRect();
+          const part = (selector: string) => {
+            const rect = track.querySelector(selector)?.getBoundingClientRect();
+            return rect ? { left: (rect.left - box.left) / box.width, width: rect.width / box.width } : null;
+          };
+          return { fill: part(".bar-fill"), bonus: part(".bar-bonus") };
+        }),
+      );
+      for (const [index, bar] of view.bars.entries()) {
+        expect(drawn[index]?.fill?.width).toBeCloseTo(bar.answer, 2);
+        if (bar.bonus > 0) {
+          expect(drawn[index]?.bonus?.left).toBeCloseTo(bar.answer, 2);
+          expect(drawn[index]?.bonus?.width).toBeCloseTo(bar.bonus, 2);
+        } else {
+          expect(drawn[index]?.bonus).toBeNull();
+        }
+      }
       await expect(page.locator("[data-bar-legend]")).toBeVisible({ visible: goalCase !== "match" });
       await expect(page.locator("[data-why]")).toHaveText(view.whyLine ?? "");
     });
@@ -348,6 +370,27 @@ test.describe("결과지: 새로 고침과 잠긴 칸", () => {
     const name = (id: string) => CONTENT.targets.find((target) => target.id === id)?.name ?? "";
     await expect(page.locator("[data-goal-name]")).toHaveText([name(luck.main), name(answersOnly.main)]);
     await expect(page.locator("[data-goal-seal]:visible")).toHaveCount(0);
+
+    // 같은 생년월일로 다시 판정하면 결과가 같아 그 자리에서 도장과 사주 칸
+    await page.locator("#again-date").fill(CASE_BIRTHS.luck);
+    await page.locator("[data-rejudge]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(luck.resultId)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine", "pair"]);
+    await expect(page.locator("[data-luck-title]")).toBeFocused();
+    await expect(page.locator("[data-goal-name]")).toHaveText([name(luck.main), name(luck.side ?? "")]);
+    await expect(page.locator("[data-goal='0'] [data-goal-seal]")).toBeVisible();
+    await expect(page.locator("[data-goal='1'] [data-goal-seal]")).toBeHidden();
+    await expect(page.locator("[data-why]")).toHaveText(resolutionView(luck, CONTENT).whyLine ?? "");
+  });
+
+  test("탭 기록의 결과 id와 답이 맞지 않으면(조작) 기본", async ({ page }) => {
+    const answersOnly = judgeResolution(CASE_ANSWERS, null);
+    const otherWay = MODEL.ways.find((way) => way !== answersOnly.way) ?? "";
+    const tampered = `${answersOnly.main}-${otherWay}`;
+    await withTabRecord(page, { resultId: tampered, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(tampered));
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+    await expect(page.locator("[data-save-image]")).toBeHidden();
   });
 
   test("잠긴 칸에 생년월일을 넣어 결과가 바뀌면 새 주소의 내 결과(사주 칸), 뒤로 가면 앞 결과는 기본", async ({ page }) => {
@@ -411,6 +454,34 @@ test.describe("결과지: 저장과 보내기", () => {
     expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
     await expect(page.locator("[data-save-status]")).toHaveText(UI.savedNotice);
+  });
+
+  test("공유 시트가 파일을 받으면 PNG 파일을 넘기고 저장 알림", async ({ page }) => {
+    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+    await page.addInitScript(() => {
+      const shared: { name: string; type: string; size: number }[] = [];
+      Object.assign(window, { sharedFiles: shared });
+      Object.defineProperty(navigator, "canShare", { value: (data: ShareData) => (data.files?.length ?? 0) > 0, configurable: true });
+      Object.defineProperty(navigator, "share", {
+        value: async (data: ShareData) => {
+          for (const file of data.files ?? []) shared.push({ name: file.name, type: file.type, size: file.size });
+        },
+        configurable: true,
+      });
+    });
+    await withTabRecord(page, { resultId, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(resultId));
+    let downloaded = false;
+    page.on("download", () => {
+      downloaded = true;
+    });
+    await page.locator("[data-save-image]").click();
+    await expect(page.locator("[data-save-status]")).toHaveText(UI.savedNotice);
+    const files = await page.evaluate(() => (window as unknown as { sharedFiles: { name: string; type: string; size: number }[] }).sharedFiles);
+    expect(files).toHaveLength(1);
+    expect(files[0]).toMatchObject({ name: `2027-${resultId}.png`, type: "image/png" });
+    expect(files[0]?.size).toBeGreaterThan(0);
+    expect(downloaded).toBe(false);
   });
 
   test("메이트 신청이 복사하는 글은 shareText와 공유 표시 주소, 안 되면 실패 알림", async ({ page, context }) => {

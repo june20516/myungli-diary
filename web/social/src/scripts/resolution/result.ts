@@ -4,16 +4,16 @@
 // 생년월일과 사주 값(일간, 운 대상, 판정 경우)은 화면에만 쓰고 주소, 저장소, 로그, 네트워크에 넣지 않습니다.
 import { navigate } from "astro:transitions/client";
 import { STEM_PINYIN, type Chart } from "@myungli/saju";
-import { wayEvidence } from "@myungli/self-test";
+import { wayEvidence, type GoalJudgement } from "@myungli/self-test";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
-import { RESOLUTION_DATA_ID, TEST_ID, type ClientResult, type ResolutionClientData } from "../../tests/new-year-resolution/client-data.ts";
+import { RESOLUTION_DATA_ID, TEST_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
 import { MODEL } from "../../tests/new-year-resolution/model.ts";
-import { alignToPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
+import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
-import { readClientData } from "../client-data.ts";
+import { readClientData, uiText } from "../client-data.ts";
 import { bindSaveImage, bindShareLink, required, showStates } from "../result-actions.ts";
 import { resolveResultState } from "../result-state.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "../session.ts";
@@ -27,26 +27,9 @@ const BAR_COLOR = { answer: "#ffe58a", luck: "#b9ebc8" } as const;
 /** 근거 답 카드 늦춤 간격(초, 시안). */
 const EVIDENCE_STEP_S = 0.12;
 
-function uiText(data: ResolutionClientData, key: string): string {
-  const text = data.ui[key];
-  if (text === undefined) throw new Error(`writing ui.${key}가 없음`);
-  return text;
-}
-
-function resultById(data: ResolutionClientData, id: string): ClientResult {
-  const result = data.results.find((entry) => entry.id === id);
-  if (!result) throw new Error(`모르는 결과 ${id}`);
-  return result;
-}
-
-/** 원고의 빗금(/) 자리에서 줄을 바꿉니다. */
-function slashFragment(text: string): DocumentFragment {
-  const fragment = document.createDocumentFragment();
-  slashLines(text).forEach((line, index) => {
-    if (index > 0) fragment.append(document.createElement("br"));
-    fragment.append(line);
-  });
-  return fragment;
+/** 원고의 빗금(/) 자리에서 줄을 바꿉니다. 줄마다 따로 감싸 좁은 화면에서도 줄 안에서 고르게 접힙니다. */
+function slashBlocks(text: string): HTMLElement[] {
+  return slashLines(text).map((line) => element("span", "slash-line", line));
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
@@ -90,7 +73,7 @@ function renderGoals(root: HTMLElement, view: ResolutionView): void {
   required(root, "[data-weave-line]").textContent = view.weaveLine ?? "";
 }
 
-function renderEvidence(root: HTMLElement, data: ResolutionClientData, answers: readonly number[], way: string): void {
+function renderEvidence(root: HTMLElement, data: ResolutionResultData, answers: readonly number[], way: string): void {
   const cards = wayEvidence(MODEL, answers, way).map((evidence, index) => {
     const question = data.questions[evidence.question];
     const option = question?.options[evidence.option];
@@ -105,7 +88,7 @@ function renderEvidence(root: HTMLElement, data: ResolutionClientData, answers: 
   required(root, "[data-evidence]").replaceChildren(...cards);
 }
 
-function barRow(data: ResolutionClientData, bar: BarView): HTMLElement {
+function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
   const row = element("div", "bar");
   const label = element("span", "bar-name", bar.target.name);
   if (bar.who !== null) {
@@ -127,7 +110,7 @@ function barRow(data: ResolutionClientData, bar: BarView): HTMLElement {
   return row;
 }
 
-function renderLuck(root: HTMLElement, data: ResolutionClientData, chart: Chart, view: ResolutionView): void {
+function renderLuck(root: HTMLElement, data: ResolutionResultData, chart: Chart, view: ResolutionView): void {
   const year = data.year[STEM_PINYIN[chart.dayStem]];
   const { targets } = yearLuck(chart.dayStem);
   const targetName = (id: string): string => data.targets.find((target) => target.id === id)?.name ?? "";
@@ -137,7 +120,7 @@ function renderLuck(root: HTMLElement, data: ResolutionClientData, chart: Chart,
     required(cell, "[data-ten-god]").textContent = tenGod;
     required(cell, "[data-luck-target]").textContent = targetName(targets[index] ?? "");
   });
-  required(root, "[data-year-text]").replaceChildren(slashFragment(year.text));
+  required(root, "[data-year-text]").replaceChildren(...slashBlocks(year.text));
   required(root, "[data-bars]").replaceChildren(...view.bars.map((bar) => barRow(data, bar)));
   required(root, "[data-bar-legend]").hidden = !view.bars.some((bar) => bar.bonus > 0);
   required(root, "[data-why]").textContent = view.whyLine ?? "";
@@ -148,9 +131,9 @@ const validAnswers = (answers: readonly number[]): boolean =>
   answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.length ?? 0));
 
 export function bindResolutionResult(root: HTMLElement): void {
-  const data = readClientData<ResolutionClientData>(RESOLUTION_DATA_ID);
-  const pageId = root.dataset.resultId ?? "";
-  const page = resultById(data, pageId);
+  const data = readClientData<ResolutionResultData>(RESOLUTION_DATA_ID);
+  const { page } = data;
+  const pageId = page.id;
   const reveal = startReveal(root);
 
   const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), pageId, hasShareMark(location.search));
@@ -159,18 +142,24 @@ export function bindResolutionResult(root: HTMLElement): void {
     return;
   }
   const { answers } = state;
-  const render = (chart: Chart | null): void => {
-    const judgement = alignToPage(judgeResolution(answers, chart), page.target);
+  // 이 페이지 결과와 맞지 않는 답(조작된 탭 기록 등)이면 기본 상태로 둡니다.
+  const pageJudgement = (chart: Chart | null) => judgementForPage(judgeResolution(answers, chart), page);
+  const first = pageJudgement(state.chart);
+  if (first === null) {
+    showStates(root, { start: true });
+    return;
+  }
+  const render = (chart: Chart | null, judgement: GoalJudgement): void => {
     const view = resolutionView(judgement, data);
     showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, match: view.goals.kind === "match", pair: view.goals.kind === "pair" });
     required(root, "[data-style-title]").textContent = uiText(data, "styleTitleMine");
     renderGoals(root, view);
-    renderEvidence(root, data, answers, page.way);
+    renderEvidence(root, data, answers, judgement.way);
     if (chart !== null) renderLuck(root, data, chart, view);
     // 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
     reveal(required(root, "[data-evidence]"));
   };
-  render(state.chart);
+  render(state.chart, first);
 
   const lock = required(root, "[data-when='nobirth']");
   bindBirthFields(lock);
@@ -180,11 +169,12 @@ export function bindResolutionResult(root: HTMLElement): void {
       if (reading.kind === "empty") required(lock, "[data-birth='date']").focus();
       return;
     }
-    const { resultId } = judgeResolution(answers, reading.chart);
+    const judgement = judgeResolution(answers, reading.chart);
+    const { resultId } = judgement;
     setSession({ answers, chart: reading.chart, resultId });
     saveTabRecord(TEST_ID, { resultId, answers });
     if (resultId === pageId) {
-      render(reading.chart);
+      render(reading.chart, judgement);
       // 누른 버튼이 사라지므로 사주 칸 제목으로 초점을 옮깁니다.
       required(root, "[data-luck-title]").focus();
       return;

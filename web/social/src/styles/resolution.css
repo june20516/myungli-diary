@@ -623,6 +623,10 @@ body:has(> .resolution) {
   font-size: 14px;
   color: var(--sub);
   text-align: center;
+}
+/* 빗금 줄마다 따로 고르게 접습니다(<br> 사이에서는 balance가 줄별로 걸리지 않음). */
+.resolution .luck-year .slash-line {
+  display: block;
   text-wrap: balance;
 }
 .resolution .bars {

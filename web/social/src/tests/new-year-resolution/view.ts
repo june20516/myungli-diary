@@ -2,10 +2,10 @@
 // 브라우저와 단위 테스트가 함께 씁니다(Node API 없음). 문장은 모두 writing 생성물이고 조사만 채웁니다.
 import type { GoalJudgement } from "@myungli/self-test";
 import { fillCopy } from "../../text/josa.ts";
-import type { ResolutionClientData } from "./client-data.ts";
+import type { ResolutionResultData } from "./client-data.ts";
 import { MODEL } from "./model.ts";
 
-export type ViewContent = Pick<ResolutionClientData, "targets" | "weave" | "match" | "why">;
+export type ViewContent = Pick<ResolutionResultData, "targets" | "weave" | "match" | "why">;
 
 export interface TargetView {
   readonly id: string;
@@ -101,4 +101,12 @@ export function resolutionView(judgement: GoalJudgement, content: ViewContent): 
 export function alignToPage(judgement: GoalJudgement, pageTarget: string): GoalJudgement {
   if (judgement.goalCase !== "none" || judgement.main === pageTarget) return judgement;
   return { ...judgement, main: pageTarget, side: judgement.main, resultId: `${pageTarget}-${judgement.way}` };
+}
+
+/**
+ * 이 결과 페이지의 내 결과로 볼 판정. 페이지 대상에 맞춘 뒤에도 결과 id가 페이지와 다르면(탭 기록 조작 등) null이고, 화면은 기본 상태로 둡니다.
+ */
+export function judgementForPage(judgement: GoalJudgement, page: { readonly id: string; readonly target: string }): GoalJudgement | null {
+  const aligned = alignToPage(judgement, page.target);
+  return aligned.resultId === page.id ? aligned : null;
 }

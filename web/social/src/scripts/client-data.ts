@@ -1,5 +1,4 @@
-// 페이지에 실린 브라우저 데이터 읽기.
-import type { ClientResult, HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
+// 페이지에 실린 브라우저 데이터 읽기(테스트마다 같은 함수).
 
 /** 빌드가 `<script type="application/json" id=...>`로 실은 데이터를 읽습니다. */
 export function readClientData<T>(elementId: string): T {
@@ -8,13 +7,13 @@ export function readClientData<T>(elementId: string): T {
   return JSON.parse(text) as T;
 }
 
-export function resultById(data: HobbyClientData, id: string): ClientResult {
+export function resultById<R extends { readonly id: string }>(data: { readonly results: readonly R[] }, id: string): R {
   const result = data.results.find((entry) => entry.id === id);
   if (!result) throw new Error(`모르는 결과 ${id}`);
   return result;
 }
 
-export function uiText(data: HobbyClientData, key: string): string {
+export function uiText(data: { readonly ui: Readonly<Record<string, string>> }, key: string): string {
   const text = data.ui[key];
   if (text === undefined) throw new Error(`writing ui.${key}가 없음`);
   return text;

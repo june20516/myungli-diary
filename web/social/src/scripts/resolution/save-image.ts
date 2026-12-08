@@ -4,14 +4,12 @@
 // 이모지(원고의 🔥 등)는 화면처럼 기기 이모지 글꼴에 맡깁니다(canvas 글자 대체).
 import { nineSliceRects } from "../../draw/nine-slice.ts";
 import { NOTE_SLICE } from "../../draw/note.ts";
+import { SAVE_PROPS, type SavePropName } from "../../tests/new-year-resolution/save-props.ts";
 import { wrapText } from "../save-image.ts";
 
 export const RESOLUTION_SAVE_WIDTH = 1080;
 export const RESOLUTION_SAVE_HEIGHT = 1920;
 
-/** 저장 그림이 쓰는 소품(design props). 앱 아이콘은 사이트 아이콘. */
-export const SAVE_PROPS = ["paper", "note-yellow", "tape-yellow", "tape-mint", "star", "pencil", "icon"] as const;
-export type SavePropName = (typeof SAVE_PROPS)[number];
 
 export interface SaveResult {
   readonly name: string;

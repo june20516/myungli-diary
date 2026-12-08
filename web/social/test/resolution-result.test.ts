@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { GoalCase, GoalJudgement } from "@myungli/self-test";
 import { loadNewYearResolution } from "../src/tests/new-year-resolution/load.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
-import { alignToPage, resolutionView } from "../src/tests/new-year-resolution/view.ts";
+import { alignToPage, judgementForPage, resolutionView } from "../src/tests/new-year-resolution/view.ts";
 
 const content = loadNewYearResolution();
 const name = (id: string): string => content.targets.find((target) => target.id === id)?.name ?? "";
@@ -90,5 +90,20 @@ describe("alignToPage(새로 고침: 메모리에 생년월일 없이 탭 기록
   test("생년월일이 있는 판정은 건드리지 않음", () => {
     const withBirth = judgement("luck", "work", "body", "body", "work");
     expect(alignToPage(withBirth, "body")).toBe(withBirth);
+  });
+});
+
+describe("judgementForPage(이 페이지 결과로 볼 판정, 아니면 기본 상태)", () => {
+  test("답만의 1위를 페이지 대상으로 맞춘 결과 id가 페이지와 같으면 맞춘 판정", () => {
+    const aligned = judgementForPage(judgement("none", "body", "money", "body", null), { id: "work-routine", target: "work" });
+    expect([aligned?.main, aligned?.side, aligned?.resultId]).toEqual(["work", "body", "work-routine"]);
+  });
+
+  test("방식이 페이지와 다르면(조작된 탭 기록) null", () => {
+    expect(judgementForPage(judgement("none", "body", "money", "body", null), { id: "body-crew", target: "body" })).toBeNull();
+  });
+
+  test("생년월일로 다시 판정한 결과 id가 페이지와 다르면 null", () => {
+    expect(judgementForPage(judgement("luck", "work", "body", "body", "work"), { id: "body-routine", target: "body" })).toBeNull();
   });
 });
