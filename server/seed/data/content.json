@@ -1,5 +1,5 @@
 {
-  "version": "5a6968fe6bcffde5",
+  "version": "70dcd7bad1ca94d8",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -16640,6 +16640,27 @@
     },
     {
       "slot": "system.support",
+      "key": "support.brand",
+      "variant": "single",
+      "lang": "en",
+      "body": "Myungli Diary"
+    },
+    {
+      "slot": "system.support",
+      "key": "support.brand",
+      "variant": "single",
+      "lang": "ja",
+      "body": "命理日記"
+    },
+    {
+      "slot": "system.support",
+      "key": "support.brand",
+      "variant": "single",
+      "lang": "ko",
+      "body": "명리일기"
+    },
+    {
+      "slot": "system.support",
       "key": "support.contact.body",
       "variant": "single",
       "lang": "en",
@@ -16826,6 +16847,27 @@
       "variant": "single",
       "lang": "ko",
       "body": "이용약관"
+    },
+    {
+      "slot": "system.support",
+      "key": "support.nav.support",
+      "variant": "single",
+      "lang": "en",
+      "body": "Help and Support"
+    },
+    {
+      "slot": "system.support",
+      "key": "support.nav.support",
+      "variant": "single",
+      "lang": "ja",
+      "body": "お問い合わせとサポート"
+    },
+    {
+      "slot": "system.support",
+      "key": "support.nav.support",
+      "variant": "single",
+      "lang": "ko",
+      "body": "문의와 지원"
     },
     {
       "slot": "system.support",
