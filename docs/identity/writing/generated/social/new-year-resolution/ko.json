@@ -1483,6 +1483,9 @@
     "meTooText": "스무 문항으로 올해 내 신년 목표와 실천 스타일을 찾아요. 생년월일은 넣지 않아도 돼요.",
     "meTooButton": "나도 해 보기",
     "retry": "처음부터 다시 해 보기",
-    "saveHeader": "2027년 내 신년 목표"
+    "saveHeader": "2027년 내 신년 목표",
+    "statShare": "이 결과는 참여자의 {n}%",
+    "statShareRare": "이 결과는 참여자의 1% 미만",
+    "statCount": "지금까지 {n}명이 참여했어요"
   }
 }
