@@ -18,8 +18,6 @@ export interface Copy {
   readonly appName: string;
   /** 슬롯의 문장. 키가 하나인 슬롯은 key를 생략합니다. */
   text(slotId: string, key?: string): string;
-  /** 키가 하나인 슬롯의 문장. IA와 원고에 그 슬롯이 아직 없으면 undefined(출시 무렵 더해지는 슬롯). */
-  optionalText(slotId: string): string | undefined;
   /** 슬롯의 키, 원고 순서대로. */
   keys(slotId: string): readonly string[];
   /** 앱 이름과 모든 문장(글꼴 부분 집합에 씀). */
@@ -127,7 +125,6 @@ export function loadCopy(lang: Lang, options: LoadCopyOptions = {}): Copy {
     lang,
     appName,
     text,
-    optionalText: (slotId) => (slots.has(slotId) ? text(slotId) : undefined),
     keys: (slotId) => [...slotTexts(slotId).keys()],
     allTexts: () => [appName, ...[...slots.values()].flatMap((texts) => [...texts.values()])],
   };
