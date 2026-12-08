@@ -1116,10 +1116,15 @@
    "tab": null,
    "presentation": "system",
    "auth": "any",
-   "purpose": "스토어 지원 URL로 쓰는 웹 페이지입니다(D134). server가 `/support?lang=ko|en|ja`로 내주며 로그인 없이 열립니다. 문의 방법, 문의 메일 주소, 계정 삭제 방법, 약관과 정책 링크를 담습니다",
+   "purpose": "스토어 지원 URL로 쓰는 웹 페이지입니다(D134). server가 `/support?lang=ko|en|ja`로 내주며 로그인 없이 열립니다. 문의 방법, 문의 메일 주소, 계정 삭제 방법, 약관과 정책 링크를 담습니다. 머리 띠와 아래쪽 줄은 법적 문서 페이지(`/legal/terms`, `/legal/privacy`)와 같은 틀을 씁니다(design V145, server S174)",
    "depths": [],
    "states": [],
    "slots": [
+    {
+     "id": "system-support.header.brand",
+     "source": "content",
+     "role": "머리 띠 이름(앱 이름). ko는 워드마크 그림의 대체 글로 쓰고 en, ja는 글자로 보임. 법적 문서 페이지도 같은 글"
+    },
     {
      "id": "system-support.page.title",
      "source": "content",
@@ -1169,6 +1174,11 @@
      "id": "system-support.legal.terms",
      "source": "content",
      "role": "이용약관 링크 글자(/legal/terms, 같은 언어)"
+    },
+    {
+     "id": "system-support.nav.support",
+     "source": "content",
+     "role": "아래쪽 줄의 지원 페이지 링크 글자(랜딩 아래쪽 지원 링크와 같은 글). 법적 문서 페이지도 같은 글"
     }
    ],
    "components": [],
