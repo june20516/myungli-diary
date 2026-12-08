@@ -36,7 +36,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
-  <main class="page" data-result-page data-result-id={result.id} data-test-path={testPath} data-app-link={socialConfig.appLink}>
+  <main class="page" data-result-page data-result-id={result.id} data-test-path={testPath}>
     <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
     <div class="head">
       <b>{ui.resultHeader}</b><span class="tag">{ui.headerTag}</span>

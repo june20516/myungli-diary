@@ -156,7 +156,8 @@ export function bindResult(root: HTMLElement): void {
     const here = new URL(location.href);
     here.searchParams.delete(SHARE_PARAM);
     history.replaceState(history.state, "", here);
-    void navigate(sharedResultPath(resultId, friendId));
+    const path = sharedResultPath(resultId, friendId);
+    navigate(path).catch(() => window.location.assign(path));
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
