@@ -600,6 +600,7 @@ func TestServeAndClose_ClosesAfterServeEnds(t *testing.T) {
 	assert.NoError(t, closer.ctxErr)
 	assert.True(t, closer.hasDL)
 	assert.LessOrEqual(t, closer.remaining, selfTestCloseTimeout)
+	assert.Positive(t, closer.remaining)
 }
 
 func TestServeAndClose_ClosesWhenServeFails(t *testing.T) {

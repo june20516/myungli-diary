@@ -66,7 +66,7 @@ const (
 	// selfTestRateLimit은 셀프 테스트 참여 기록의 클라이언트 IP별 분당 허용 횟수입니다.
 	selfTestRateLimit = 10
 	// selfTestCloseTimeout은 종료 때 모인 참여 수를 마지막으로 반영하는 DB 호출의 상한입니다.
-	// Shutdown 8초 + Close 1초 < Cloud Run 10초입니다. Shutdown이 끝나면 요청이 없으므로 Close가 진행 중 flush를 기다릴 일은 보통 없습니다.
+	// Shutdown 8초 + Close 1초 < Cloud Run 10초입니다(serveAndClose 참고).
 	selfTestCloseTimeout = time.Second
 )
 

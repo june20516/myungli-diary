@@ -16,7 +16,7 @@
 
 ## REST API (앱 ↔ 서버)
 
-**1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordSelfTestParticipation`(`POST /v1/self-tests/{testId}/participations`, 204)과 `getSelfTestStats`(`GET /v1/self-tests/{testId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/self-tests/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `self_test.not_found`(404). 스키마 `SelfTestParticipationRequest`, `SelfTestStats`, `SelfTestResultCount`. 추가만이라 하위 호환입니다.
+**1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordSelfTestParticipation`(`POST /v1/self-tests/{testId}/participations`, 204)과 `getSelfTestStats`(`GET /v1/self-tests/{testId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/self-tests/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `self_test.not_found`(404). `testId` 형식이 틀리면 400 `request.invalid`, 쓰기는 집계기가 없으면 503. 스키마 `SelfTestParticipationRequest`, `SelfTestStats`, `SelfTestResultCount`. 추가만이라 하위 호환입니다.
 
 **1.14.0 (2026-12-03):** 로그인 다섯 operation에 429 rate_limited 추가(#1253)
 
