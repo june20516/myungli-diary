@@ -4,7 +4,9 @@
 import "@myungli/tokens/tokens.css";
 import "../styles/paper.css";
 import { ClientRouter } from "astro:transitions";
-import { FAVICON_ICO_SIZES, PNG_ICONS, fontFaceCss } from "@myungli/site-kit";
+import { parse } from "node-html-parser";
+import { FAVICON_ICO_SIZES, PNG_ICONS, firstScreenFontCss, firstScreenFonts, glyphText, openingText, restFontsLoaderScript, webFontCss, type FontRef } from "@myungli/site-kit";
+import { SOCIAL_FONT_PREFIX } from "../font-faces.ts";
 import { socialConfig } from "../config/site.ts";
 import { socialFonts } from "../fonts.ts";
 
@@ -17,11 +19,29 @@ interface Props {
   path?: string;
   /** 1200x630 OG 그림 경로. 없으면 og:image를 내지 않습니다. */
   ogImagePath?: string;
+  /**
+   * 첫 화면 글자가 쓰는 글꼴 면(fonts.ts FIRST_SCREEN_FONTS). 면마다 이 페이지가 열릴 때 보이는 글자만 담은 첫 화면 글꼴을 만들어 CSS를 읽기 전에
+   * 받기 시작하고, load 뒤에는 그 면의 사이트 전체 글꼴을 받아 둡니다(#1576). 없으면 둘 다 하지 않습니다.
+   */
+  preloadFonts?: readonly FontRef[];
 }
 
-const { title, ogTitle = title, description, path, ogImagePath } = Astro.props;
+const { title, ogTitle = title, description, path, ogImagePath, preloadFonts = [] } = Astro.props;
 const absolute = (pathname: string) => `${socialConfig.origin}${pathname}`;
-const fontCss = fontFaceCss(await socialFonts());
+const fonts = await socialFonts();
+/** 스크립트가 첫 화면에 채우는 글: 참여 수와 비율 줄의 문구 틀(quiz-stats.ts)과 숫자. */
+const SCRIPT_TEXT_ATTRIBUTES = ["data-template", "data-rare"];
+const SCRIPT_DIGITS = "0123456789,.%";
+// 본문을 먼저 그려 열 때 보이는 글자를 셉니다. 개발 서버는 첫 화면 글꼴 파일을 만들지 않으므로(빌드 끝에 만듦) 사이트 전체 글꼴만 씁니다.
+const body = await Astro.slots.render("default");
+const openingChars = glyphText([openingText(parse(body), SCRIPT_TEXT_ATTRIBUTES), SCRIPT_DIGITS]);
+// 첫 화면 글꼴은 모든 면에 둡니다. 글자를 그리지 않는 면도 줄 높이를 재려고 띄어쓰기를 맡은 면을 받기 때문입니다(body의 Pretendard 400이
+// 큰 사이트 전체 글꼴을 받던 것, #1576 측정). preload는 첫 화면 글자가 쓰는 면만 합니다.
+const firstFonts = import.meta.env.DEV || preloadFonts.length === 0 ? [] : firstScreenFonts(fonts, fonts, openingChars, SOCIAL_FONT_PREFIX);
+const isPreloaded = (font: FontRef) => preloadFonts.some((ref) => ref.family === font.family && ref.weight === font.weight);
+// 사이트 전체 글꼴은 면마다 80~220KB여서 느린 첫 방문에서는 3초를 넘깁니다(#1576 측정). fallback이면 그 글자(문항 등)에 손글씨가 끝내 나오지
+// 않아 swap으로 둡니다. 대체 글꼴 크기 보정으로 바뀌어도 줄은 움직이지 않습니다. 첫 화면 글꼴은 그 뒤에 두어야 그 글자에서 먼저 고릅니다.
+const fontCss = [webFontCss(fonts, "ko", "swap"), firstScreenFontCss(firstFonts)].join("\n");
 ---
 
 <!doctype html>
@@ -29,6 +49,7 @@ const fontCss = fontFaceCss(await socialFonts());
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {firstFonts.filter(isPreloaded).map((font) => <link rel="preload" href={font.url} as="font" type="font/woff2" crossorigin />)}
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -53,9 +74,10 @@ const fontCss = fontFaceCss(await socialFonts());
     }
     <meta property="og:locale" content="ko_KR" />
     <style set:html={fontCss}></style>
+    {firstFonts.length > 0 && <script is:inline set:html={restFontsLoaderScript(preloadFonts)} />}
     <ClientRouter fallback="swap" />
   </head>
   <body>
-    <slot />
+    <Fragment set:html={body} />
   </body>
 </html>

@@ -19,8 +19,9 @@ html:has(> body > .resolution) {
   --sub: #6b5f5a;
   --red: #ff5c5c;
   --red-deep: #e5484d;
-  --hand: "Gaegu", cursive;
-  --body: "Gowun Dodum", system-ui, sans-serif;
+  /* 웹 글꼴과 크기를 맞춘 대체 글꼴(--font-stack-*, Base의 글꼴 CSS가 냄, #1576). */
+  --hand: var(--font-stack-gaegu), cursive;
+  --body: var(--font-stack-gowun-dodum), system-ui, sans-serif;
   --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
   --soft: cubic-bezier(0.33, 1, 0.68, 1);
   position: relative;

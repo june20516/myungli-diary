@@ -2,6 +2,7 @@ import { expect, test, type Browser, type BrowserContext } from "@playwright/tes
 import { SITE_SETTINGS, createSiteConfig } from "../site/src/config/site.ts";
 import { settingsJson } from "../site/src/get/target.ts";
 import { loadCopy } from "../site/src/copy/load.ts";
+import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive } from "./fonts.ts";
 import { BASE_URL } from "./playwright.config.ts";
 
 const LANGS = ["ko", "en", "ja"] as const;
@@ -159,6 +160,30 @@ test("글꼴 파일은 woff2이고 immutable", async ({ page, request }) => {
   const response = await request.get(fontPath ?? "");
   expect(response.status()).toBe(200);
   expect(response.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+});
+
+test.describe("첫 화면 글꼴(#1576)", () => {
+  for (const lang of LANGS) {
+    test(`/${lang}/ 412px 첫 화면 글자의 웹 글꼴을 모두, 그것만 preload`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
+      await expectFirstScreenFontsPreloaded(await context.newPage(), `/${lang}/`, true);
+      await context.close();
+    });
+
+    test(`/${lang}/ 1280px 첫 화면 글자의 웹 글꼴도 모두 preload`, async ({ page }) => {
+      await expectFirstScreenFontsPreloaded(page, `/${lang}/`, false);
+    });
+  }
+
+  test("글꼴이 늦게 와도 한 줄 소개, 소개, 스토어 줄이 움직이지 않음(대체 글꼴 크기 보정)", async ({ page }) => {
+    await expectNoShiftWhenFontsArrive(page, "/ko/", "h1.tagline", ["p.body", ".store"]);
+  });
+
+  test("412px에서도 움직이지 않음", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
+    await expectNoShiftWhenFontsArrive(await context.newPage(), "/ko/", "h1.tagline", ["p.body", ".store"]);
+    await context.close();
+  });
 });
 
 test.describe("캐시 헤더", () => {

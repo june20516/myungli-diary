@@ -3,6 +3,7 @@
 // 브라우저 스크립트가 근거가 있을 때만 친구가 보냄(공유 표시), 내 결과(페이지 메모리와 이 탭 기록), 친구와 나, 사주 칸을 얹습니다.
 import type { GetStaticPaths } from "astro";
 import Base from "../../../../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../../../../fonts.ts";
 import BirthFields from "../../../../../components/BirthFields.astro";
 import { testRoutes } from "../../../../../config/routes.ts";
 import { socialConfig } from "../../../../../config/site.ts";
@@ -36,7 +37,7 @@ const data = clientData(result.id);
 const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 ---
 
-<Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
+<Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.hobbyResult}>
   <main class="page" data-result-page data-result-id={result.id} data-test-path={testPath}>
     <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
     <div class="head">

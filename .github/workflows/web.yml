@@ -100,6 +100,10 @@ jobs:
       - name: Playwright 브라우저 설치
         if: env.OWN == 'true'
         run: pnpm exec playwright install --with-deps chromium
+      # 대체 글꼴 크기 보정 e2e(#1576)는 한국어 기본 글꼴이 Noto Sans CJK KR(Android와 같은 글꼴)이어야 봅니다. Playwright 의존성에는 없습니다.
+      - name: Noto Sans CJK 설치
+        if: env.OWN == 'true'
+        run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: 빌드, 빌드 뒤 검사, Playwright(Hosting 에뮬레이터)
         if: env.OWN == 'true'
         run: pnpm e2e

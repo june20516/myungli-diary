@@ -7,10 +7,12 @@
     "./check": "./src/check.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "measure-fallback": "node scripts/measure-fallback-fonts.ts"
   },
   "dependencies": {
     "@myungli/tokens": "workspace:*",
+    "fontkitten": "1.0.3",
     "node-html-parser": "9.0.7"
   },
   "peerDependencies": {
