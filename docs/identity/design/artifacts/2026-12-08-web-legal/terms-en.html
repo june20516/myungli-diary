@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terms of Service</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/en/"><span>Myungli Diary</span></a></div></header>
+<main class="col doc">
+<h1>Terms of Service</h1>
+<p>Effective date: December 4, 2026</p>
+<h2>Article 1 (Purpose)</h2>
+<p>These Terms set out the rights, obligations, and responsibilities of (사업자명) (the &quot;Company&quot;) and users, and the conditions of use, for using the Myungli Diary app and its services (the &quot;Service&quot;) provided by the Company.</p>
+<h2>Article 2 (Definitions)</h2>
+<ol>
+<li><strong>User:</strong> a person who agrees to these Terms, creates an account, and uses the Service</li>
+<li><strong>Account:</strong> a Myungli Diary account the user creates with one or more sign-in methods among Kakao, LINE, Google, and Apple</li>
+<li><strong>Saju information:</strong> the date of birth, time of birth, gender, time zone of birth, and city of birth entered by the user for their saju (Four Pillars)</li>
+<li><strong>Records:</strong> diary entries, schedules, and reactions the user leaves in the Service</li>
+<li><strong>Ad-free pass:</strong> a paid product that hides ads and unlocks all of the basis and interpretation for a set period</li>
+</ol>
+<h2>Article 3 (Posting and Amendment of the Terms)</h2>
+<ol>
+<li>The Company makes these Terms viewable in the app's Settings screen and sign-up screen.</li>
+<li>The Company may amend these Terms to the extent that it does not violate applicable laws. When amending them, the Company will announce the changes and the effective date in the app starting 7 days before they take effect, and will announce changes that are unfavorable to users starting 30 days in advance.</li>
+<li>If a user does not agree to the amended Terms, the user may end the service agreement by deleting their account.</li>
+</ol>
+<h2>Article 4 (Service Agreement and Eligibility)</h2>
+<ol>
+<li>The service agreement is formed when the user creates an account with a sign-in method and agrees to these Terms and the Privacy Policy.</li>
+<li>The Service is available only to people aged 14 or older. People under 14 may not sign up, and if the Company learns that a person under 14 has signed up, it may delete the account.</li>
+<li>No one may sign up using another person's sign-in method or information without authorization.</li>
+</ol>
+<h2>Article 5 (Content of the Service)</h2>
+<ol>
+<li>Based on the saju information the user enters, the Company provides services such as saju readings, the fortune and energy of each day, good and bad luck for each day on the calendar, today's question, diary and schedule records, and morning notifications.</li>
+<li>The readings and fortunes in the Service are reference information based on interpretations of traditional myungli studies. They do not predict future events or guarantee outcomes, and they do not replace professional judgment on matters such as health, law, finance, or investment. Decisions made with reference to the Service and their results are at the user's own judgment.</li>
+<li>The Company may change the content of the Service when necessary for operational or technical reasons, and will announce changes that are important to users in the app in advance.</li>
+</ol>
+<h2>Article 6 (Suspension of the Service)</h2>
+<p>The Company may temporarily suspend the Service when there is an unavoidable reason, such as equipment inspection, replacement, or failure, a communication outage, or a natural disaster. The Company will give notice in advance if it can, and afterward if it cannot.</p>
+<h2>Article 7 (Advertising)</h2>
+<ol>
+<li>The Company may show ads on Service screens to users who do not have an ad-free pass.</li>
+<li>Users can unlock the basis and interpretation by watching a rewarded ad to the end. The unlocked content can be viewed for 2 hours from when the ad is watched to the end.</li>
+<li>Transactions related to products or services offered by advertisers in ads are between the user and the advertiser, and the Company is not responsible for such transactions.</li>
+</ol>
+<h2>Article 8 (Ad-free Pass)</h2>
+<ol>
+<li>The ad-free pass hides ads and unlocks all of the basis and interpretation for 1 month from the time of purchase. It does not renew automatically.</li>
+<li>The ad-free pass is tied to the account signed in at the time of purchase. It does not transfer to a different Myungli Diary account, even if the same store account is used. However, if the user merges two accounts, the remaining period of the account being merged is added to the account that remains.</li>
+<li>Payment is made through Apple App Store or Google Play billing, and the price and period of use are shown on the purchase screen.</li>
+<li>If the user changes devices or reinstalls the app, the user can restore the purchase by signing in with the same account.</li>
+</ol>
+<h2>Article 9 (Withdrawal of Subscription and Refunds)</h2>
+<ol>
+<li>Among paid products, digital content whose provision begins at the time of purchase (products that take effect immediately upon purchase, such as the ad-free pass) may be subject to restrictions on withdrawal of subscription once provision has begun, under Article 17(2)5 of the Act on the Consumer Protection in Electronic Commerce, etc. (「전자상거래 등에서의 소비자보호에 관한 법률」). The Company informs users of this on the purchase screen. Products whose provision does not begin at the time of purchase may be withdrawn in accordance with the relevant laws.</li>
+<li>However, if the product is defective or is provided differently from its labeling or advertising, the user may withdraw the subscription within 30 days from the date the user became aware of that fact, and within 3 months from the date of provision.</li>
+<li>Refunds are requested through the refund procedure of the store where payment was made (Apple App Store or Google Play). If the store issues a refund, the Company withdraws the usage rights provided through that purchase (for the ad-free pass, the remaining period of use).</li>
+<li>If the user also reports a refund request or a payment problem through Contact us in the app, the Company will help check it.</li>
+</ol>
+<h2>Article 10 (User Obligations)</h2>
+<ol>
+<li>The user enters saju information truthfully. When entering another person's saju information, the user must obtain that person's consent.</li>
+<li>The user must not engage in the following acts.
+<ul>
+<li>Using another person's account or sign-in method</li>
+<li>Using the Service by abnormal means, or sending large volumes of requests by automated means</li>
+<li>Obtaining rewarded ad rewards or payments by fraudulent means</li>
+<li>Interfering with the normal operation of the Service or its servers</li>
+<li>Copying the Service's readings, sentences, or designs without the Company's permission and using them for commercial purposes</li>
+</ul>
+</li>
+</ol>
+<h2>Article 11 (Records and Rights)</h2>
+<ol>
+<li>Rights to the diary entries and schedules the user writes belong to the user. The Company stores and processes them only to the extent necessary to provide the Service and does not disclose them to others.</li>
+<li>Rights to the Service's readings, sentences, designs, and the app belong to the Company.</li>
+<li>The Company may check the user's records to the extent necessary to recover from service outages, confirm violations of these Terms, and respond to requests under applicable law.</li>
+</ol>
+<h2>Article 12 (Account Deletion and Restriction of Use)</h2>
+<ol>
+<li>The user may delete their account at any time in the app's Settings. When the account is deleted, information is erased in accordance with the Privacy Policy, and any remaining ad-free pass period is also forfeited.</li>
+<li>If the user violates Article 10, the Company may restrict use of the Service or delete the account depending on the severity. In that case, the Company will give the reason, and the user may raise an objection through Contact us.</li>
+</ol>
+<h2>Article 13 (Limitation of the Company's Liability)</h2>
+<ol>
+<li>The Company is not liable when it cannot provide the Service for the reasons in Article 6, unless there is intent or negligence on the Company's part.</li>
+<li>The Company is not liable for disruptions to use of the Service caused by the user's fault.</li>
+<li>In accordance with Article 5(2), the Company is not liable for the results of decisions the user makes with reference to the Service's readings.</li>
+<li>The Company is not liable for damage arising from services provided free of charge, unless there is intent or gross negligence on the Company's part.</li>
+</ol>
+<h2>Article 14 (Dispute Resolution)</h2>
+<ol>
+<li>If a problem arises in connection with use of the Service, please let us know through Contact us in the app or at <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a>. The Company will check what it receives and respond without delay, and if it is difficult to resolve right away, will inform the user of the reason and the handling schedule.</li>
+<li>Disputes concerning these Terms and the use of the Service are governed by the laws of the Republic of Korea, and lawsuits shall be filed with the court having jurisdiction under the Civil Procedure Act (「민사소송법」).</li>
+</ol>
+<h2>Business Information</h2>
+<ul>
+<li>Business name: (사업자명)</li>
+<li>Representative: (대표자)</li>
+<li>Business address: (사업장 주소)</li>
+<li>Business registration number: (사업자등록번호)</li>
+<li>Mail-order business report number: (통신판매업 신고번호)</li>
+<li>Contact: <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a></li>
+</ul>
+<h2>Addendum</h2>
+<p>These Terms apply from the effective date.</p>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=en" aria-current="page">Terms of Service</a><a href="/legal/privacy?lang=en">Privacy Policy</a><a href="/support?lang=en">Help and Support</a></nav><p><a href="/legal/terms?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/legal/terms?lang=en" lang="en" hreflang="en" aria-current="true">English</a><a href="/legal/terms?lang=ja" lang="ja" hreflang="ja">日本語</a></p></div></footer>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>プライバシーポリシー</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/ja/"><span>命理日記</span></a></div></header>
+<main class="col doc">
+<h1>プライバシーポリシー</h1>
+<p>施行日:2026年12月8日</p>
+<p>(사업자명)（以下「当社」）は、命理日記アプリとウェブサイト（<code>myungli-diary.app</code>、<code>social.myungli-diary.app</code>）、そのサービス（以下「本サービス」）を利用する方の個人情報を、個人情報保護法（「개인정보 보호법」）などの関係法令に従って取り扱い、保護します。このポリシーでは、当社がどのような個人情報をなぜ取り扱い、どのくらいの期間保管し、利用者がどのような権利を持つかをお知らせします。</p>
+<blockquote>
+<p>ウェブサイト（アプリ紹介ページとセルフテスト）だけを訪問された方は、<a href="#web-visitors">2項の「ウェブサイトの訪問者」</a>をご覧ください。</p>
+</blockquote>
+<h2>1. 個人情報を取り扱う目的</h2>
+<p>当社は、以下の目的に限って個人情報を取り扱い、目的が変わる場合は法令に従って事前にお知らせし、必要な場合は同意をいただきます。</p>
+<ol>
+<li><strong>会員登録とアカウント管理:</strong> 登録の意思確認、本人の識別、ログイン状態の維持、複数のログイン方法の連携とアカウントの統合、退会の処理</li>
+<li><strong>本サービスの提供:</strong> 四柱推命の命式とその日の運勢の計算、日記と予定の保存、今日の質問と文章の提供、朝の通知の送信</li>
+<li><strong>有料サービスの提供:</strong> 広告除去パスの購入確認、利用期間の管理、購入の復元と返金、決済エラーの処理</li>
+<li><strong>広告:</strong> 無料の利用者に広告を表示し、リワード広告を視聴した対価として根拠の表示を開放すること</li>
+<li><strong>お問い合わせへの対応:</strong> お問い合わせの確認、返信、対応記録</li>
+<li><strong>サービスの安定と不正利用の防止:</strong> 異常終了の原因分析、リクエスト上限の管理、初回の読み解きの繰り返し利用とリワードの不正受領の防止、セキュリティ事故への対応、サービス障害とデータ事故への対応、利用規約と運営ポリシーへの違反の確認と対処、法令に基づく要請への対応</li>
+</ol>
+<h2>2. 取り扱う個人情報の項目</h2>
+<p>アプリの利用者には、以下の最初の三つが該当します。ウェブサイトだけを訪問する方には、最後の「ウェブサイトの訪問者」だけが該当します。</p>
+<h3>利用者が入力する情報</h3>
+<table>
+<thead>
+<tr>
+<th>区分</th>
+<th>項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+区分">命式情報（必須）</td>
+<td data-label="項目">生年月日、新暦か旧暦かと閏月かどうか、生まれた時刻（わからない場合は入力しません）、性別、出生時のタイムゾーン</td>
+</tr>
+<tr>
+<td data-label="
+
+区分">命式情報（任意）</td>
+<td data-label="項目">出生地の都市（入力した場合のみ）</td>
+</tr>
+<tr>
+<td data-label="
+
+区分">プロフィール（必須）</td>
+<td data-label="項目">呼び名</td>
+</tr>
+<tr>
+<td data-label="
+
+区分">設定</td>
+<td data-label="項目">アプリの言語、現在のタイムゾーン、朝の通知の時刻と受け取るかどうか</td>
+</tr>
+<tr>
+<td data-label="
+
+区分">記録</td>
+<td data-label="項目">日記の本文、予定、文章に残した反応、作成と変更の日時</td>
+</tr>
+<tr>
+<td data-label="
+
+区分">お問い合わせ</td>
+<td data-label="項目">返信を受け取るメールアドレス、お問い合わせ内容</td>
+</tr>
+</tbody>
+</table>
+<h3>ログイン時に受け取る情報</h3>
+<p>カカオ、LINE、Google、Appleのうち利用者が選んだログイン方法から、その方法のユーザー識別子を受け取ります。氏名、メールアドレス、電話番号、プロフィール写真は受け取りません。Appleでログインした場合は、Appleが発行したrefresh tokenをあわせて保管します。</p>
+<h3>本サービスの利用中に自動的に生成される情報</h3>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>利用目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+項目">アカウントid、アクセス記録（サーバーのリクエストログ）、ログイン維持用token</td>
+<td data-label="利用目的">ログイン状態の維持、セキュリティ</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">端末情報（OS、機種）、アプリのバージョン</td>
+<td data-label="利用目的">お問い合わせへの対応、異常終了の分析</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">通知用の端末token（FCMトークン）</td>
+<td data-label="利用目的">朝の通知の送信</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">異常終了の記録（日記の本文、命式情報、呼び名は含みません）</td>
+<td data-label="利用目的">不具合の修正</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">広告識別子、広告への同意状況</td>
+<td data-label="利用目的">広告の表示</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">購入記録（商品、購入と返金の日時、ストアのレシート）</td>
+<td data-label="利用目的">有料サービスの提供</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">リワード広告の視聴記録（アカウントid、日時）</td>
+<td data-label="利用目的">リワードの提供、不正受領の防止</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">ログインせずに送られたリクエストのIPアドレスとインストールid（復元できない形に変換した値のみ保管）</td>
+<td data-label="利用目的">リクエスト上限、初回の読み解きの繰り返し利用の防止</td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-visitors">ウェブサイトの訪問者</h3>
+<p>ウェブサイト（アプリの紹介ページとセルフテスト）は、会員登録やログインなしで利用します。セルフテストに入力した生年月日と回答は、訪問者のブラウザの中だけで使い、当社には送りません。セルフテストを終えると、結果ごとの参加数を数えるため、テストと結果の種類だけをサーバーに送ります。参加数は、誰が参加したか分からない数字としてのみ残ります。サイトを開くときと、参加数を送ったり受け取ったりするときに、以下の情報が生じます。</p>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>利用目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+項目">アクセス記録（サーバーのリクエストログ：IPアドレス、ブラウザ情報、リクエスト時刻）</td>
+<td data-label="利用目的">セキュリティ、障害対応</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">IPアドレス（復元できない形に変換した値のみ保管）</td>
+<td data-label="利用目的">リクエスト上限</td>
+</tr>
+<tr>
+<td data-label="
+
+項目">IPアドレス（サイトを配信するFirebase Hostingが取り扱い、6項と7項）</td>
+<td data-label="利用目的">サイトの配信、不正なアクセスの遮断</td>
+</tr>
+</tbody>
+</table>
+<p>ウェブサイトの訪問者の情報は、同意を得ずに取り扱います。根拠は、本サービスを安全に運営するための当社の正当な利益（個人情報保護法第15条第1項第6号）であり、アクセス記録の保管期間は3項の通信秘密保護法の基準に従います。</p>
+<h2>3. 保管と利用の期間</h2>
+<p>当社は、目的を達成した個人情報を直ちに破棄します。ただし、以下の情報は記載の期間保管します。</p>
+<table>
+<thead>
+<tr>
+<th>情報</th>
+<th>期間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+情報">命式情報、プロフィール、設定、ログイン方法の連携</td>
+<td data-label="期間">退会するまで（退会すると直ちに破棄）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">日記と予定</td>
+<td data-label="期間">利用者が削除すると30日後に内容を破棄、退会すると直ちに破棄</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">その日の質問、タグ、日の性格の記録</td>
+<td data-label="期間">退会するまで</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">文章への反応</td>
+<td data-label="期間">退会するまで（退会後は、誰のものか特定できない文章ごとの集計のみが残ります）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">規約への同意の記録</td>
+<td data-label="期間">退会するまで</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">命式の計算結果（サーバーのキャッシュ）</td>
+<td data-label="期間">作成から30日</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">通知用の端末token</td>
+<td data-label="期間">退会するまで。ログアウトなどで使われなくなった端末は30日後に破棄</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">朝の通知の送信記録</td>
+<td data-label="期間">30日</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">ログイン維持用token</td>
+<td data-label="期間">有効期限が切れるまで（一部は期限切れから1日）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">ログインせずに送られたリクエストのIPアドレス（変換した値）</td>
+<td data-label="期間">最大1日</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">初回の読み解きのインストールid（変換した値）</td>
+<td data-label="期間">1年</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">リワード広告の視聴記録</td>
+<td data-label="期間">1年（退会にかかわらず、不正受領の防止のため）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">お問い合わせのメール</td>
+<td data-label="期間">対応完了から3年</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">運営者の対応記録（アカウントid、対応した内容と日時）</td>
+<td data-label="期間">2年（退会にかかわらず）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">サーバーのバックアップ</td>
+<td data-label="期間">7日（破棄した情報も、この期間はバックアップのコピーに残った後に消去されます）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>法令に基づいて保管する情報</strong></p>
+<table>
+<thead>
+<tr>
+<th>情報</th>
+<th>期間</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+情報">代金の決済と財貨の供給に関する記録（広告除去パスの購入と返金）</td>
+<td data-label="期間">5年</td>
+<td data-label="根拠">電子商取引等における消費者保護に関する法律（「전자상거래 등에서의 소비자보호에 관한 법률」）</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">消費者の苦情または紛争の処理に関する記録</td>
+<td data-label="期間">3年</td>
+<td data-label="根拠">電子商取引等における消費者保護に関する法律</td>
+</tr>
+<tr>
+<td data-label="
+
+情報">本サービスへのアクセス記録</td>
+<td data-label="期間">3か月</td>
+<td data-label="根拠">通信秘密保護法（「통신비밀보호법」）</td>
+</tr>
+</tbody>
+</table>
+<h2>4. 個人情報の破棄の手順と方法</h2>
+<p>保管期間が終わった個人情報や目的を達成した個人情報は、遅滞なく破棄します。電子ファイルは復元できない方法で消去し、紙の書類は作成しません。法令に基づいて保管しなければならない情報は、他の情報と分けて保管し、その期間が終わると破棄します。</p>
+<h2>5. 個人情報の第三者提供</h2>
+<p>当社は、利用者の個人情報を第三者に提供しません。ただし、法令に根拠がある場合や、捜査機関が法令に定める手続きに従って求める場合は例外とします。</p>
+<p>広告については、Google AdMobがアプリ内で直接、広告識別子などを受け取って取り扱います。Googleはこの情報を自らの責任で取り扱い、詳しくは<a href="https://policies.google.com/privacy">Googleプライバシーポリシー</a>に記載されています。広告識別子を拒否する方法は8項に記載しています。</p>
+<h2>6. 個人情報の取り扱いの委託</h2>
+<p>当社は、本サービスの提供のため、以下のとおり個人情報の取り扱いを委託します。</p>
+<table>
+<thead>
+<tr>
+<th>委託先</th>
+<th>委託する業務</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+委託先">Google Cloud Korea LLC</td>
+<td data-label="委託する業務">サーバーとデータベースの運用（ソウルリージョン）</td>
+</tr>
+<tr>
+<td data-label="
+
+委託先">Google LLCなど（Firebase）</td>
+<td data-label="委託する業務">異常終了の報告、通知の送信、アプリの整合性の確認、ウェブサイトの配信</td>
+</tr>
+<tr>
+<td data-label="
+
+委託先">RevenueCat, Inc.</td>
+<td data-label="委託する業務">アプリ内購入の確認と購入記録の管理</td>
+</tr>
+<tr>
+<td data-label="
+
+委託先">Plus Five Five, Inc.（Resend）</td>
+<td data-label="委託する業務">お問い合わせメールの配信</td>
+</tr>
+<tr>
+<td data-label="
+
+委託先">Cloudflare, Inc.</td>
+<td data-label="委託する業務">お問い合わせメールの受信アドレスの転送</td>
+</tr>
+</tbody>
+</table>
+<h2>7. 個人情報の国外移転</h2>
+<p>当社は、本サービスの提供契約を履行するため、以下のとおり個人情報の取り扱いを国外に委託します（個人情報保護法第28条の8第1項第3号）。アプリとウェブサイトの利用中に、ネットワークを通じて随時送信されます。</p>
+<table>
+<thead>
+<tr>
+<th>移転先（連絡先）</th>
+<th>移転先の国</th>
+<th>移転する項目</th>
+<th>目的</th>
+<th>保管期間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+移転先（連絡先）">Google LLCなど（Firebase、<a href="https://firebase.google.com/support/privacy">お問い合わせ</a>）</td>
+<td data-label="移転先の国">米国など、Googleが施設を置く国</td>
+<td data-label="移転する項目">アカウントID、端末情報、FirebaseインストールID、異常終了の記録、通知用の端末token、アプリの整合性確認の資料、ウェブサイトの訪問者のIPアドレス</td>
+<td data-label="目的">異常終了の分析、通知の送信、アプリの整合性の確認、ウェブサイトの配信</td>
+<td data-label="保管期間">異常終了の記録は90日、通知用の端末tokenは当社が削除するまで、ウェブサイトの訪問者のIPアドレスはGoogleのポリシーに従い数か月</td>
+</tr>
+<tr>
+<td data-label="
+
+移転先（連絡先）">RevenueCat, Inc.（<a href="https://www.revenuecat.com/privacy/">お問い合わせ</a>）</td>
+<td data-label="移転先の国">米国</td>
+<td data-label="移転する項目">アカウントid、ストアの購入レシートと購入token、端末の種類、OS</td>
+<td data-label="目的">購入の確認</td>
+<td data-label="保管期間">委託契約が終わるまで</td>
+</tr>
+<tr>
+<td data-label="
+
+移転先（連絡先）">Plus Five Five, Inc.（Resend、<a href="https://resend.com/legal/privacy-policy">お問い合わせ</a>）</td>
+<td data-label="移転先の国">米国</td>
+<td data-label="移転する項目">お問い合わせのメールアドレス、お問い合わせ内容、アカウントid、アプリのバージョン、端末情報</td>
+<td data-label="目的">お問い合わせメールの配信</td>
+<td data-label="保管期間">30日</td>
+</tr>
+<tr>
+<td data-label="
+
+移転先（連絡先）">Cloudflare, Inc.（<a href="https://www.cloudflare.com/privacypolicy/">お問い合わせ</a>）</td>
+<td data-label="移転先の国">米国など</td>
+<td data-label="移転する項目">お問い合わせのメール</td>
+<td data-label="目的">お問い合わせメールの配信（保存しません）</td>
+<td data-label="保管期間">保存しません</td>
+</tr>
+</tbody>
+</table>
+<p>国外移転を拒否する場合は、下記の保護責任者にメールでお知らせください。ただし、上記の取り扱いは本サービスの提供に必要なため、拒否すると本サービス全体または該当する機能（購入、お問い合わせ、通知）を利用できません。朝の通知は、アプリの設定でいつでもオフにできます。</p>
+<h2>8. 自動収集の仕組みと拒否の方法</h2>
+<p>アプリとウェブサイトはCookieを使用しません。セルフテストは、再読み込みしても結果を続けて見られるよう、ブラウザのタブの保存領域（sessionStorage）に結果の種類と回答を置き、参加数を二重に数えないための印も一緒に置きます。生年月日は置かず、タブを閉じるとすべて消去されます。</p>
+<p>アプリは広告のために端末の広告識別子を使用します。広告識別子は、以下のようにオフにしたりリセットしたりできます。</p>
+<ul>
+<li><strong>iPhone:</strong> アプリがトラッキングの許可を求めたときに「Appにトラッキングしないように要求」を選ぶか、設定 &gt; プライバシーとセキュリティ &gt; トラッキングでオフにします。</li>
+<li><strong>Android:</strong> 設定 &gt; セキュリティとプライバシー（端末によって名称が異なります） &gt; 広告で、広告IDを削除します。</li>
+</ul>
+<p>広告識別子を拒否しても広告は表示されますが、パーソナライズされていない広告が表示されます。</p>
+<h2>9. 利用者の権利と行使の方法</h2>
+<p>利用者は、いつでも自分の個人情報の閲覧、訂正、削除、取り扱いの停止を求めることができます。</p>
+<ul>
+<li><strong>アプリで直接:</strong> マイページタブの情報の変更で命式情報と呼び名を変更し、日記と予定を一件ずつ削除し、設定で通知をオフにし、設定 &gt; アカウント削除で退会できます。退会すると、3項の法令に基づいて保管する情報を除き、直ちに破棄します。</li>
+<li><strong>お問い合わせで:</strong> アプリのお問い合わせ、または下記の保護責任者へのメールでご依頼いただければ、遅滞なく対応します。アカウントのないウェブサイトの訪問者も、メールでご依頼いただけます。</li>
+<li><strong>ログイン方法の連携記録:</strong> カカオとAppleは、退会または連携の解除の際に、当社がそのサービスの許可も取り消します。LINEとGoogleは、各アカウント設定の連携済みアプリの一覧に記録が残ることがあり、利用者がその画面で直接削除できます。</li>
+</ul>
+<p>法定代理人や委任を受けた方も権利を行使できます。その場合は、委任の事実を確認できる資料をあわせてお送りください。</p>
+<h2>10. 14歳未満の児童の個人情報</h2>
+<p>アプリは満14歳以上の方のみ利用できます。当社は、満14歳未満の児童の個人情報をそれと知りながら取得することはなく、取得した事実を知った場合は直ちに破棄します。ウェブサイトは会員登録なしで利用し、年齢を尋ねず、2項のウェブサイトの訪問者の情報のほかは受け取りません。</p>
+<h2>11. 個人情報の安全確保のための措置</h2>
+<p>当社は、個人情報を安全に守るため、以下の措置を講じます。</p>
+<ul>
+<li>アプリ、ウェブサイトとサーバー間のすべての通信を暗号化し（HTTPS）、データベースとバックアップは暗号化された状態で保存されます。</li>
+<li>サービスのプログラムはデータを読み書きする権限のみを持ち、データベースの構造変更と運用設定は、別に分けた権限でのみ行えます。運用設定の変更記録は残ります。</li>
+<li>内部管理計画に基づき、個人情報にアクセスできる人と権限を最小限にし、アクセスの記録を残します。</li>
+<li>IPアドレスやインストールidのように長く保管する必要のない識別子は、復元できない値に変換して保管します。</li>
+<li>サーバーのリクエスト記録にはリクエストのパスの形式のみを残して内容は残さず、異常終了の報告には日記の本文、命式情報、呼び名を含めません。</li>
+</ul>
+<h2>12. 個人情報保護責任者</h2>
+<p>個人情報の取り扱いに関するお問い合わせ、苦情、被害の救済については、以下までご連絡ください。</p>
+<ul>
+<li>個人情報保護責任者: (대표자)（代表）</li>
+<li>メール: <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a></li>
+</ul>
+<h2>13. 権利侵害の救済方法</h2>
+<p>個人情報の侵害に関する相談や紛争の解決が必要な場合は、以下の機関にお問い合わせいただけます。</p>
+<ul>
+<li>個人情報紛争調停委員会（개인정보분쟁조정위원회）: 局番なしで1833-6972、www.kopico.go.kr</li>
+<li>個人情報侵害申告センター（개인정보침해신고센터）: 局番なしで118、privacy.kisa.or.kr</li>
+<li>大検察庁（대검찰청）: 局番なしで1301、www.spo.go.kr</li>
+<li>警察庁（경찰청）: 局番なしで182、ecrm.police.go.kr</li>
+</ul>
+<h2>14. 事業者情報</h2>
+<ul>
+<li>商号: (사업자명)</li>
+<li>代表者: (대표자)</li>
+<li>事業所の所在地: (사업장 주소)</li>
+<li>事業者登録番号: (사업자등록번호)</li>
+<li>通信販売業申告番号: (통신판매업 신고번호)</li>
+</ul>
+<h2>15. このポリシーの変更</h2>
+<p>このポリシーを変更する場合は、施行の7日前からアプリ内のお知らせと、このポリシーを掲載するウェブページで告知します。利用者の権利に関わる重要な変更は、30日前から告知します。</p>
+<p>以前のポリシー：<a href="https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/ja/privacy.md">2026年12月4日～12月7日に適用</a></p>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=ja">利用規約</a><a href="/legal/privacy?lang=ja" aria-current="page">プライバシーポリシー</a><a href="/support?lang=ja">お問い合わせとサポート</a></nav><p><a href="/legal/privacy?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/legal/privacy?lang=en" lang="en" hreflang="en">English</a><a href="/legal/privacy?lang=ja" lang="ja" hreflang="ja" aria-current="true">日本語</a></p></div></footer>
+</body>
+</html>

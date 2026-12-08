@@ -28,9 +28,11 @@ commands:
   revoke --account <uuid> --grant <id> --reason <s> [--json]
   content diary|schedule --account <uuid> (--date YYYY-MM-DD 또는 --id <uuid>) --purpose <p> --reason <s> [--json]
   content profile --account <uuid> --purpose <p> --reason <s> [--json]
-  audit list (--account <uuid> 또는 --since YYYY-MM-DD, 둘 다 주면 AND) [--limit n] --reason <s> [--json]
+  audit list (--account <uuid> 또는 --since <날짜나 시각>, 둘 다 주면 AND) [--limit n] --reason <s> [--json]
 
-login 외 명령은 모두 --env staging|prod가 필요하고, 먼저 그 환경으로 login해 두어야 합니다.`
+login 외 명령은 모두 --env staging|prod가 필요하고, 먼저 그 환경으로 login해 두어야 합니다.
+--since YYYY-MM-DD는 이 컴퓨터 시간대의 그날 0시부터이고, RFC 3339 시각(오프셋 포함)도 받습니다.
+표의 시각은 이 컴퓨터 시간대로 보이고(오프셋 포함), --json은 UTC입니다.`
 
 // 감사 기록 조회 --limit의 범위입니다. ops.AuditFilter의 한도와 같습니다.
 const (
@@ -347,7 +349,7 @@ func parseOpsAudit(args []string) (opsCommand, error) {
 	}
 	f := newOpsFlags("audit list")
 	account := f.fs.String("account", "", "계정 id")
-	since := f.fs.String("since", "", "시작 날짜 YYYY-MM-DD(UTC)")
+	since := f.fs.String("since", "", "시작 날짜 YYYY-MM-DD(이 컴퓨터 시간대 0시) 또는 RFC 3339 시각")
 	limit := f.fs.Int("limit", 0, "최대 건수(1~1000, 기본 100)")
 	reason, err := f.parse(args[1:])
 	if err != nil {
@@ -366,11 +368,11 @@ func parseOpsAudit(args []string) (opsCommand, error) {
 		request.AccountID = accountID.String()
 	}
 	if f.isSet("since") {
-		parsed, err := time.Parse(time.DateOnly, *since)
+		start, err := parseSince(*since, time.Local)
 		if err != nil {
-			return opsCommand{}, usageErrorf("ops audit list: --since는 YYYY-MM-DD여야 합니다")
+			return opsCommand{}, usageErrorf("ops audit list: --since는 YYYY-MM-DD나 RFC 3339 시각이어야 합니다")
 		}
-		request.Since = parsed.Format(time.DateOnly)
+		request.Since = start.Format(time.RFC3339)
 	}
 	if f.isSet("limit") {
 		if *limit < 1 || *limit > opsMaxLimit {
@@ -379,4 +381,13 @@ func parseOpsAudit(args []string) (opsCommand, error) {
 		request.Limit = *limit
 	}
 	return opsCommand{env: *f.env, action: opsRequest("/ops/v1/audit:list", request, *f.json, printAuditRecords)}, nil
+}
+
+// parseSince는 --since 값을 시각으로 바꿉니다. 날짜만 오면 location(명령에서는 이 컴퓨터 시간대)의 그날 0시로 봅니다.
+// 운영자가 보는 "오늘"과 조회 시작이 어긋나지 않게 하려는 것입니다(S173, #1411). 서버에는 오프셋이 붙은 시각으로 보냅니다.
+func parseSince(value string, location *time.Location) (time.Time, error) {
+	if instant, err := time.Parse(time.RFC3339, value); err == nil {
+		return instant, nil
+	}
+	return time.ParseInLocation(time.DateOnly, value, location)
 }

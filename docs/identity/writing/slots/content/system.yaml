@@ -29,12 +29,12 @@
     screen_reader: 제목, 본문, 링크 순서로 읽습니다.
 
 - id: system.support
-  where: 스토어 지원 URL로 쓰는 지원 페이지(GET /support?lang=<언어>, server #1217, D134)
-  ia: [system-support.page.title, system-support.contact.head, system-support.contact.body, system-support.email.body, system-support.delete.head, system-support.delete.body, system-support.delete.link, system-support.legal.head, system-support.legal.privacy, system-support.legal.terms]
+  where: 스토어 지원 URL로 쓰는 지원 페이지(GET /support?lang=<언어>, server #1217, D134)와, 같은 server가 내는 지원, 법적 문서 페이지의 머리 띠와 아래쪽 줄(design #1518, #1524)
+  ia: [system-support.header.brand, system-support.page.title, system-support.contact.head, system-support.contact.body, system-support.email.body, system-support.delete.head, system-support.delete.body, system-support.delete.link, system-support.legal.head, system-support.legal.privacy, system-support.legal.terms, system-support.nav.support]
   select: "IA 슬롯 system-support.<자리> → 키 support.<자리>(page.title → support.title). email.body의 {email}은 server가 mailto 링크로 감쌉니다"
   purpose: guide
   user_state: 스토어에서 지원 링크를 눌렀거나 앱을 쓸 수 없어 도움을 찾습니다. 어디로 문의하는지, 계정을 어떻게 지우는지만 알면 됩니다.
-  structure: 제목, 세 절(문의하기, 계정 삭제, 약관과 정책). 절마다 앱 안 경로를 한 문장으로, 링크 글자는 가는 곳의 이름입니다. 공적 안내라 합니다체이고, 자주 묻는 질문은 두지 않습니다(MVP).
+  structure: 제목, 세 절(문의하기, 계정 삭제, 약관과 정책). 절마다 앱 안 경로를 한 문장으로, 링크 글자는 가는 곳의 이름입니다. 공적 안내라 합니다체이고, 자주 묻는 질문은 두지 않습니다(MVP). 머리 띠 이름 support.brand는 앱 이름이고(ko는 워드마크 그림의 대체 글), 아래쪽 링크 support.nav.support는 랜딩 footerSupport와 같은 글입니다. 아래쪽 줄의 약관 링크는 support.legal.*를 다시 씁니다.
   tone: {진지: 4, 격식: 4, 존중: 4, 담백: 5}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -49,6 +49,8 @@
     - support.legal.head
     - support.legal.privacy
     - support.legal.terms
+    - support.brand
+    - support.nav.support
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:

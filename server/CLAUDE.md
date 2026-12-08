@@ -51,13 +51,13 @@ CI는 `.github/workflows/server.yml`이고, `ci-gate`가 넘기는 `mode`로 범
 병합된 일의 경과는 적지 않습니다(PR 본문, 결정 행, git에 있음). 여기에는 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 두고 병합하면 지웁니다(`docs/workflow.md` §3 마무리).
 
 * 기준 문서: spec [`docs/specs/2026-10-11-server-mvp-design.md`](docs/specs/2026-10-11-server-mvp-design.md), 결정 [`docs/decisions.md`](docs/decisions.md)(대체된 결정의 원문은 [`docs/decisions-history.md`](docs/decisions-history.md)). 구현 단계 P1~P9의 계획은 `docs/plans/`에 있습니다.
-* **진행 중:** `server/1253-q1-followup`(#1253 Q1 뒤처리, S171, S172) PR 검토 중. 병합하면 이 줄을 지웁니다. 병합 전 사용자 작업(`postgres` 삭제, `RATE_LIMIT_HASH_KEY` 값, bootstrap apply)은 [`docs/runbook/deploy.md`](docs/runbook/deploy.md)의 "Q1 뒤처리 사용자 작업"입니다.
+* **진행 중:** `server/1519-legal-pages`(#1519 법적 문서와 지원 페이지 공용 틀, S174) draft PR. writing #1524(`system.support`의 `support.brand`, `support.nav.support`)가 들어오면 staging을 병합해 내장 시드 테스트를 통과시키고 draft를 풉니다. 병합하면 이 줄을 지웁니다.
 * 엔진 서비스의 컨테이너 이미지는 core가 `core/`만으로 빌드되게 맞춥니다(D33, D56). 엔진 쪽 요구(포트, 헬스 체크 등)는 요청함으로 주고받습니다.
 
 ## 다음 할 일
 1. P8 끝. staging에서 app 실제 FCM adapter(#603)와 함께 알림 하나가 오고 누르면 `today`로 가는지 확인합니다.
 2. **REST v1은 freeze(S3, 1.0.0)입니다.** 계약은 하위 호환 추가만 하고(S93), 점검 목록의 "freeze 뒤 할 일"(계산 기준 값, 날짜 기록 읽기, 구매 종류, 예시)을 P8과 함께 minor·patch로 넣습니다.
-3. 법적 문서 원문(ko, en, ja의 이용약관과 처리방침, #1120)이 내장됐습니다. 원문이 바뀌면 drift Issue로 옵니다. `go generate ./legal/`로 내장 문서를 다시 만듭니다.
+3. 법적 문서 원문(ko, en, ja의 이용약관과 처리방침, #1120)이 내장됐습니다. 원문이 바뀌면 drift Issue로 옵니다. `go generate ./legal/`로 내장 문서를 다시 만듭니다. 같은 명령이 design의 페이지 스타일과 워드마크도 다시 가져옵니다(S174).
 4. writing W1 원고가 다 오면 시드 CI의 `--partial`을 빼고 변환 도구에 `-strict`를 켭니다(S38).
 5. P9 남은 일: 사용자 준비(bootstrap, GitHub 변수와 environment, Secret 값, `deploy/terraform/README.md`)와 남은 tfvars 값을 받으면 tfvars PR로 채웁니다. staging 첫 배포에서 엔진 비공개 DNS 경로와 h2c·probe(#79), Cloud SQL IAM 연결, `job retention`의 엔진 호출(S120, Job도 같은 env로 `ENGINE_ADDR`를 받음), 두 결정 행의 확인 항목(S117 프록시 홉·`assetlinks.json`·Apple 복귀, S118 Play 테스트 구매)을 확인하고, 확인되면 #79를 닫습니다. 클라이언트 IP 판별은 S171 규칙입니다(`TRUSTED_PROXY_HOPS`는 없앰, S135). 남은 P9: OpenTelemetry. 로그 제외 필터는 S136, 알림 발송 Job은 P8-4, migration 전용 계정 분리는 S137로 끝났습니다.
 6. **엔진 배포 순서(S139):** 엔진 규칙 버전을 올리는 PR은 병합 뒤 deploy-server가 staging에 나간 다음 `deploy-engine`을 staging 브랜치에서 dispatch로 돌립니다. 관문이 server `/version`을 보고 통과시킵니다. prod는 `staging → main` 승격 때 나갑니다(D136).

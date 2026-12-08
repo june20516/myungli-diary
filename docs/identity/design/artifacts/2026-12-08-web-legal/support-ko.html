@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>명리일기 문의와 지원</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/ko/"><svg role="img" aria-label="명리일기" xmlns="http://www.w3.org/2000/svg" viewBox="84.5 -840 3305.5 925">
+  <title>명리일기</title>
+  <g fill="currentColor">
+    <path transform="translate(0 0) scale(1 -1)" d="M118 375Q116 375 113.0 376.0Q110 377 110 382Q110 383 110 386Q110 392 110.0 406.0Q110 420 109.5 448.0Q109 476 107.5 524.0Q106 572 103 648Q102 675 97.5 702.5Q93 730 87 738Q83 744 85.5 749.0Q88 754 95 753Q111 752 127.5 751.5Q144 751 160 751Q195 751 234.0 752.5Q273 754 309.5 756.0Q346 758 373.5 760.0Q401 762 413 764Q415 764 417 765Q424 766 429 765L481 755Q488 753 487 743Q485 729 483.0 708.5Q481 688 480.0 669.5Q479 651 478 642Q475 581 473.0 520.0Q471 459 469 399Q469 385 454 386Q444 387 418.0 387.0Q392 387 356.5 386.0Q321 385 283.5 383.5Q246 382 213.0 381.0Q180 380 159 379Q149 378 135.0 376.5Q121 375 118 375ZM540 -85Q477 -85 428.5 -62.5Q380 -40 352.5 -1.0Q325 38 325 89Q325 138 355.0 178.0Q385 218 435.0 241.5Q485 265 544 265Q604 265 653.5 245.5Q703 226 732.5 187.5Q762 149 760 93Q759 41 729.5 1.0Q700 -39 650.5 -62.0Q601 -85 540 -85ZM168 433Q185 433 218.5 433.5Q252 434 290.0 435.5Q328 437 361.5 438.5Q395 440 412 442L415 700Q415 710 406 710L163 701ZM542 -33Q605 -31 648.5 1.0Q692 33 694 94Q696 134 675.5 161.0Q655 188 620.5 202.5Q586 217 543 217Q500 216 465.5 199.5Q431 183 410.0 155.0Q389 127 389 90Q389 52 409.5 24.5Q430 -3 464.5 -18.0Q499 -33 542 -33ZM692 279Q688 279 688 284V449L622 446Q598 445 569.0 443.0Q540 441 516 439Q505 438 502.5 440.5Q500 443 498 449L492 489Q490 498 499 496Q516 494 549.5 493.0Q583 492 620.5 493.0Q658 494 688 496V637L632 635Q608 634 579.0 632.0Q550 630 526 628Q515 627 512.0 629.0Q509 631 508 638L502 678Q500 687 509 685Q525 683 556.0 681.5Q587 680 623.0 681.0Q659 682 688 684V718Q688 756 685.5 788.0Q683 820 678 830Q676 835 678.5 837.5Q681 840 685 840Q696 840 715.0 840.0Q734 840 750 839Q755 839 755 831Q752 794 751.5 766.5Q751 739 751 703V304Q751 289 749.5 286.0Q748 283 743 282Z"/>
+    <path transform="translate(900 0) scale(1 -1)" d="M156 198Q134 199 122.0 220.0Q110 241 110 273V419Q110 439 109.0 462.0Q108 485 101 505Q96 517 110 515Q122 514 153.5 514.0Q185 514 225.0 515.0Q265 516 304.0 517.5Q343 519 370.5 521.5Q398 524 402 526Q405 547 408.0 579.0Q411 611 414.5 643.5Q418 676 419 697Q419 703 414 703Q371 703 325.5 700.5Q280 698 238 696Q214 694 186.0 692.0Q158 690 134 688Q123 687 120.5 689.5Q118 692 116 698L105 738Q104 740 106.0 742.5Q108 745 111 744Q118 743 146.5 743.0Q175 743 214.5 744.0Q254 745 295.5 747.5Q337 750 372.0 752.5Q407 755 425 759Q430 761 433.0 760.5Q436 760 438 760Q440 759 441 759L488 747Q496 745 494 740Q493 732 490.0 715.5Q487 699 484.0 682.0Q481 665 479 654L456 482Q455 473 446 473Q435 473 408.0 472.0Q381 471 346.0 470.0Q311 469 276.0 467.0Q241 465 213.0 463.5Q185 462 173 461V278Q173 268 176.5 264.5Q180 261 185 260Q215 258 269.0 262.5Q323 267 386.0 278.0Q449 289 509.5 305.0Q570 321 613 343Q623 347 624 341L626 327L629 305Q629 300 627.5 296.5Q626 293 619 290Q586 275 530.5 259.5Q475 244 408.5 230.5Q342 217 276.0 208.0Q210 199 156 198ZM667 -10Q663 -10 663 -5V717Q663 755 660.5 787.5Q658 820 653 830Q651 835 653.5 837.5Q656 840 660 840Q666 840 680.5 839.5Q695 839 709.0 838.5Q723 838 725 838Q730 838 730 830Q727 793 726.5 765.5Q726 738 726 702V15Q726 0 724.5 -3.0Q723 -6 718 -7Z"/>
+    <path transform="translate(1770 0) scale(1 -1)" d="M279 411Q222 410 174.5 432.5Q127 455 98.5 497.0Q70 539 70 594Q70 648 99.0 690.5Q128 733 175.5 758.5Q223 784 280 785Q338 787 385.5 765.5Q433 744 461.5 702.5Q490 661 490 602Q490 549 461.0 506.0Q432 463 384.0 438.0Q336 413 279 411ZM334 -60Q303 -59 285.0 -39.0Q267 -19 267 24V75Q267 91 265.0 107.0Q263 123 256 136Q254 140 256.0 144.0Q258 148 265 148Q291 147 332.0 146.5Q373 146 422.0 146.0Q471 146 519.5 147.5Q568 149 608.5 151.0Q649 153 673 157L676 243Q676 244 676 246Q676 251 675.0 252.5Q674 254 666 254Q644 254 603.0 253.0Q562 252 515.5 250.5Q469 249 427.0 247.5Q385 246 359 244L282 239Q271 238 268.0 241.5Q265 245 263 252L257 289Q255 297 265 296Q282 295 317.5 294.0Q353 293 399.5 293.5Q446 294 496.0 296.0Q546 298 592.0 301.0Q638 304 672 309Q674 309 676 310Q683 311 687 310L738 302Q743 301 743.5 298.5Q744 296 744 294Q744 293 744 293Q739 248 736.0 208.0Q733 168 730 123Q729 112 724.0 109.5Q719 107 714 107Q681 107 632.0 106.0Q583 105 528.5 104.0Q474 103 422.0 101.5Q370 100 330 99V28Q330 5 334.5 -1.5Q339 -8 356 -9Q421 -11 494.0 -10.0Q567 -9 632 -5Q673 -3 707.0 1.0Q741 5 767 12Q777 14 780.0 11.0Q783 8 784 3L790 -39Q791 -44 787.0 -48.0Q783 -52 769 -52Q699 -52 623.0 -53.5Q547 -55 473.5 -56.5Q400 -58 334 -60ZM280 461Q341 463 382.0 501.0Q423 539 423 602Q423 671 381.5 704.0Q340 737 279 735Q219 733 177.0 695.0Q135 657 135 595Q135 529 177.5 494.0Q220 459 280 461ZM682 361Q678 361 678 366V718Q678 756 675.5 788.0Q673 820 668 830Q666 835 668.5 837.5Q671 840 675 840Q683 840 702.5 840.0Q722 840 740 839Q745 839 745 831Q742 794 741.5 766.5Q741 739 741 703V386Q741 371 739.5 368.0Q738 365 733 364Z"/>
+    <path transform="translate(2660 0) scale(1 -1)" d="M71 152 47 174Q43 178 50 184Q100 210 151.5 251.5Q203 293 250.5 344.5Q298 396 337.0 452.0Q376 508 401.0 564.5Q426 621 432 672Q434 683 423 683L217 671L113 662Q103 661 100.0 664.5Q97 668 95 673Q94 674 94 675Q90 686 88.0 693.5Q86 701 82 718Q81 720 83.0 723.0Q85 726 90 725Q134 721 191.0 721.5Q248 722 305.5 725.5Q363 729 407 734Q419 735 433.0 738.0Q447 741 447 741Q447 741 447 741Q452 743 458 741L513 723Q521 719 520 710L497 636Q483 592 451.5 531.0Q420 470 371.0 402.5Q322 335 255.0 270.0Q188 205 103 152Q95 147 87.0 146.0Q79 145 71 152ZM667 -10Q663 -10 663 -5V717Q663 755 660.5 787.5Q658 820 653 830Q651 835 653.5 837.5Q656 840 660 840Q666 840 680.5 839.5Q695 839 709.0 838.5Q723 838 725 838Q730 838 730 830Q727 793 726.5 765.5Q726 738 726 702V15Q726 0 724.5 -3.0Q723 -6 718 -7Z"/>
+  </g>
+</svg></a></div></header>
+<main class="col doc">
+<h1>명리일기 문의와 지원</h1>
+<h2>문의하기</h2>
+<p>앱에서 나 탭 &gt; 설정 &gt; 문의하기로 문의를 보낼 수 있습니다. 답장 받을 메일 주소를 적어 주시면 그 주소로 답해 드립니다.</p>
+<p>앱을 열 수 없거나 로그인할 수 없을 때는 <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a>로 메일을 보내 주세요.</p>
+<h2>계정 삭제</h2>
+<p>앱에서 나 탭 &gt; 설정 &gt; 계정 삭제로 계정을 지울 수 있습니다. 지운 계정은 되돌릴 수 없습니다.</p>
+<p><a href="/legal/privacy?lang=ko">지워지는 정보와 따로 보관하는 정보 보기(개인정보 처리방침 9항)</a></p>
+<h2>약관과 정책</h2>
+<ul>
+<li><a href="/legal/privacy?lang=ko">개인정보 처리방침</a></li>
+<li><a href="/legal/terms?lang=ko">이용약관</a></li>
+</ul>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=ko">이용약관</a><a href="/legal/privacy?lang=ko">개인정보 처리방침</a><a href="/support?lang=ko" aria-current="page">문의와 지원</a></nav><p><a href="/support?lang=ko" lang="ko" hreflang="ko" aria-current="true">한국어</a><a href="/support?lang=en" lang="en" hreflang="en">English</a><a href="/support?lang=ja" lang="ja" hreflang="ja">日本語</a></p></div></footer>
+</body>
+</html>

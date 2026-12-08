@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacy Policy</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/en/"><span>Myungli Diary</span></a></div></header>
+<main class="col doc">
+<h1>Privacy Policy</h1>
+<p>Effective date: December 8, 2026</p>
+<p>(사업자명) (the &quot;Company&quot;) processes and protects the personal information of people who use the Myungli Diary app, its websites (<code>myungli-diary.app</code>, <code>social.myungli-diary.app</code>), and its services (the &quot;Service&quot;) in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.</p>
+<blockquote>
+<p>If you have only visited our websites (the app introduction page or the self-tests), see <a href="#web-visitors">&quot;Website visitors&quot; in Section 2</a>.</p>
+</blockquote>
+<h2>1. Purposes of Processing Personal Information</h2>
+<p>The Company processes personal information only for the purposes below. If a purpose changes, the Company will give advance notice as required by law and obtain consent where necessary.</p>
+<ol>
+<li><strong>Sign-up and account management:</strong> confirming the intent to sign up, identifying the user, keeping the user signed in, linking multiple sign-in methods and merging accounts, and processing account deletion</li>
+<li><strong>Providing the Service:</strong> calculating the user's saju (Four Pillars) and the fortune of each day, saving diary entries and schedules, providing today's question and sentences, and sending morning notifications</li>
+<li><strong>Providing paid services:</strong> verifying ad-free pass purchases, managing the period of use, handling purchase restoration and refunds, and resolving payment errors</li>
+<li><strong>Advertising:</strong> showing ads to free users, and unlocking the basis view in return for watching a rewarded ad</li>
+<li><strong>Responding to inquiries:</strong> reviewing inquiries, replying, and keeping records of handling</li>
+<li><strong>Service stability and abuse prevention:</strong> analyzing the causes of crashes, managing request limits, preventing repeated use of the first reading and fraudulent receipt of rewards, responding to security incidents, responding to service outages and data incidents, checking and acting on violations of the Terms of Service and operating policies, and responding to requests under applicable law</li>
+</ol>
+<h2>2. Personal Information Processed</h2>
+<p>The first three parts below apply to app users. If you only visit the websites, only the last part, &quot;Website visitors&quot;, applies to you.</p>
+<h3>Information the user enters</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Items</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Category">Saju information (required)</td>
+<td data-label="Items">Date of birth, solar or lunar calendar and whether it is a leap month, time of birth (left blank if unknown), gender, time zone of birth</td>
+</tr>
+<tr>
+<td data-label="
+
+Category">Saju information (optional)</td>
+<td data-label="Items">City of birth (only if entered)</td>
+</tr>
+<tr>
+<td data-label="
+
+Category">Profile (required)</td>
+<td data-label="Items">Name</td>
+</tr>
+<tr>
+<td data-label="
+
+Category">Settings</td>
+<td data-label="Items">App language, current time zone, morning notification time and whether to receive it</td>
+</tr>
+<tr>
+<td data-label="
+
+Category">Records</td>
+<td data-label="Items">Diary text, schedules, reactions left on sentences, times of writing and editing</td>
+</tr>
+<tr>
+<td data-label="
+
+Category">Inquiries</td>
+<td data-label="Items">Email address for replies, content of the inquiry</td>
+</tr>
+</tbody>
+</table>
+<h3>Information received at sign-in</h3>
+<p>From the sign-in method the user chooses among Kakao, LINE, Google, and Apple, the Company receives that method's user identifier. The Company does not receive the user's name, email address, phone number, or profile photo. When the user signs in with Apple, the Company also keeps the refresh token issued by Apple.</p>
+<h3>Information generated automatically while using the Service</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Item">Account id, access records (server request logs), sign-in token</td>
+<td data-label="Used for">Keeping the user signed in, security</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Device information (OS, model), app version</td>
+<td data-label="Used for">Responding to inquiries, crash analysis</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Device token for notifications (FCM token)</td>
+<td data-label="Used for">Sending morning notifications</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Crash records (do not include diary text, saju information, or name)</td>
+<td data-label="Used for">Fixing errors</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Advertising identifier, ad consent status</td>
+<td data-label="Used for">Showing ads</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Purchase records (product, purchase and refund times, store receipt)</td>
+<td data-label="Used for">Providing paid services</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">Rewarded ad viewing records (account id, time)</td>
+<td data-label="Used for">Providing rewards, preventing fraudulent receipt</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">IP address and installation id of requests sent without signing in (only an irreversibly transformed value is kept)</td>
+<td data-label="Used for">Request limits, preventing repeated use of the first reading</td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-visitors">Website visitors</h3>
+<p>The websites (the app introduction page and the self tests) are used without signing up or signing in. The date of birth and answers entered in a self test are used only inside the visitor's browser and are not sent to the Company. When a self test is finished, only the test and the kind of result are sent to the server to count participants per result, and the counts remain only as numbers that do not show who took part. The following information is generated when a site is opened and when participation counts are sent or fetched.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Item">Access records (server request logs: IP address, browser information, request time)</td>
+<td data-label="Used for">Security, outage response</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">IP address (only an irreversibly transformed value is kept)</td>
+<td data-label="Used for">Request limits</td>
+</tr>
+<tr>
+<td data-label="
+
+Item">IP address (processed by Firebase Hosting, which delivers the sites; Sections 6 and 7)</td>
+<td data-label="Used for">Delivering the sites, blocking abnormal access</td>
+</tr>
+</tbody>
+</table>
+<p>Website visitor information is processed without consent. The basis is the Company's legitimate interest in operating the Service safely (Article 15(1)6 of the Personal Information Protection Act), and access records are kept for the period under the Protection of Communications Secrets Act given in Section 3.</p>
+<h2>3. Retention and Use Period</h2>
+<p>The Company destroys personal information as soon as its purpose has been achieved. However, the information below is kept for the period stated.</p>
+<table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Period</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Information">Saju information, profile, settings, sign-in method links</td>
+<td data-label="Period">Until account deletion (destroyed immediately upon deletion)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Diary entries and schedules</td>
+<td data-label="Period">Content is destroyed 30 days after the user deletes it, or immediately upon account deletion</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Records of the day's question, tags, and the day's character</td>
+<td data-label="Period">Until account deletion</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Sentence reactions</td>
+<td data-label="Period">Until account deletion (after deletion, only per-sentence totals that cannot be traced to anyone remain)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Terms agreement records</td>
+<td data-label="Period">Until account deletion</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Saju calculation results (server cache)</td>
+<td data-label="Period">30 days after creation</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Device token for notifications</td>
+<td data-label="Period">Until account deletion. For devices no longer in use, such as after signing out, destroyed after 30 days</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Morning notification sending records</td>
+<td data-label="Period">30 days</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Sign-in token</td>
+<td data-label="Period">Until it expires (some for 1 day after expiry)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">IP address of requests sent without signing in (transformed value)</td>
+<td data-label="Period">Up to 1 day</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">First reading installation id (transformed value)</td>
+<td data-label="Period">1 year</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Rewarded ad viewing records</td>
+<td data-label="Period">1 year (regardless of account deletion, to prevent fraudulent receipt)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Inquiry emails</td>
+<td data-label="Period">3 years after handling is complete</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Operator handling records (account id, what was handled and when)</td>
+<td data-label="Period">2 years (regardless of account deletion)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Server backups</td>
+<td data-label="Period">7 days (destroyed information also remains in backup copies for this period before being erased)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Information kept as required by law</strong></p>
+<table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Period</th>
+<th>Basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Information">Records of payment and supply of goods (ad-free pass purchases and refunds)</td>
+<td data-label="Period">5 years</td>
+<td data-label="Basis">Act on the Consumer Protection in Electronic Commerce, etc. (「전자상거래 등에서의 소비자보호에 관한 법률」)</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Records of consumer complaints or dispute handling</td>
+<td data-label="Period">3 years</td>
+<td data-label="Basis">Act on the Consumer Protection in Electronic Commerce, etc.</td>
+</tr>
+<tr>
+<td data-label="
+
+Information">Records of access to the Service</td>
+<td data-label="Period">3 months</td>
+<td data-label="Basis">Protection of Communications Secrets Act (「통신비밀보호법」)</td>
+</tr>
+</tbody>
+</table>
+<h2>4. Procedure and Method of Destroying Personal Information</h2>
+<p>Personal information whose retention period has ended or whose purpose has been achieved is destroyed without delay. Electronic files are erased by a method that makes recovery impossible, and no paper documents are created. Information that must be kept by law is stored separately from other information and destroyed when that period ends.</p>
+<h2>5. Provision of Personal Information to Third Parties</h2>
+<p>The Company does not provide users' personal information to third parties. The exceptions are cases with a basis in law, or where an investigative agency requests it following the procedure set by law.</p>
+<p>For ads, Google AdMob receives and processes the advertising identifier and other information directly within the app. Google processes this information under its own responsibility, and details are in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. How to refuse the advertising identifier is described in Section 8.</p>
+<h2>6. Entrustment of Personal Information Processing</h2>
+<p>To provide the Service, the Company entrusts the processing of personal information as follows.</p>
+<table>
+<thead>
+<tr>
+<th>Recipient</th>
+<th>Entrusted task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Recipient">Google Cloud Korea LLC</td>
+<td data-label="Entrusted task">Operating servers and databases (Seoul region)</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient">Google LLC and affiliates (Firebase)</td>
+<td data-label="Entrusted task">Crash reporting, sending notifications, app integrity checks, delivering the websites</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient">RevenueCat, Inc.</td>
+<td data-label="Entrusted task">Verifying in-app purchases and managing purchase records</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient">Plus Five Five, Inc. (Resend)</td>
+<td data-label="Entrusted task">Delivering inquiry emails</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient">Cloudflare, Inc.</td>
+<td data-label="Entrusted task">Forwarding the address that receives inquiry emails</td>
+</tr>
+</tbody>
+</table>
+<h2>7. Transfer of Personal Information Overseas</h2>
+<p>To perform the contract for providing the Service, the Company entrusts the processing of personal information overseas as follows (Article 28-8(1)3 of the Personal Information Protection Act). The information is transmitted over the network as needed while the app or the websites are in use.</p>
+<table>
+<thead>
+<tr>
+<th>Recipient (contact)</th>
+<th>Destination country</th>
+<th>Items transferred</th>
+<th>Purpose</th>
+<th>Retention period</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="
+
+Recipient (contact)">Google LLC and affiliates (Firebase, <a href="https://firebase.google.com/support/privacy">contact</a>)</td>
+<td data-label="Destination country">The United States and other countries where Google has facilities</td>
+<td data-label="Items transferred">Account ID, device information, Firebase installation ID, crash records, device token for notifications, app integrity check data, IP addresses of website visitors</td>
+<td data-label="Purpose">Crash analysis, sending notifications, app integrity checks, delivering the websites</td>
+<td data-label="Retention period">Crash records 90 days; device token for notifications until the Company deletes it; IP addresses of website visitors for a few months under Google's policy</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient (contact)">RevenueCat, Inc. (<a href="https://www.revenuecat.com/privacy/">contact</a>)</td>
+<td data-label="Destination country">The United States</td>
+<td data-label="Items transferred">Account id, store purchase receipt and purchase token, device type, OS</td>
+<td data-label="Purpose">Verifying purchases</td>
+<td data-label="Retention period">Until the entrustment contract ends</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient (contact)">Plus Five Five, Inc. (Resend, <a href="https://resend.com/legal/privacy-policy">contact</a>)</td>
+<td data-label="Destination country">The United States</td>
+<td data-label="Items transferred">Inquiry email address, content of the inquiry, account id, app version, device information</td>
+<td data-label="Purpose">Delivering inquiry emails</td>
+<td data-label="Retention period">30 days</td>
+</tr>
+<tr>
+<td data-label="
+
+Recipient (contact)">Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">contact</a>)</td>
+<td data-label="Destination country">The United States and others</td>
+<td data-label="Items transferred">Inquiry emails</td>
+<td data-label="Purpose">Delivering inquiry emails (not stored)</td>
+<td data-label="Retention period">Not stored</td>
+</tr>
+</tbody>
+</table>
+<p>To refuse the overseas transfer, please notify the privacy officer below by email. However, because the processing above is necessary to provide the Service, if you refuse, you will not be able to use the Service as a whole or the relevant features (purchases, inquiries, notifications). Morning notifications can be turned off at any time in the app settings.</p>
+<h2>8. Automatic Collection Tools and How to Refuse Them</h2>
+<p>The app and the websites do not use cookies. So that a result can still be seen after reloading, the self tests keep the kind of result and the answers in the browser tab's storage (sessionStorage), together with a mark that keeps the same participation from being counted twice. The date of birth is not kept there, and everything is erased when the tab is closed.</p>
+<p>The app uses the device's advertising identifier for ads. You can turn off or reset the advertising identifier as follows.</p>
+<ul>
+<li><strong>iPhone:</strong> When the app asks for permission to track, choose &quot;Ask App Not to Track&quot;, or turn it off in Settings &gt; Privacy &amp; Security &gt; Tracking.</li>
+<li><strong>Android:</strong> Delete the advertising ID in Settings &gt; Security &amp; privacy (the name differs by device) &gt; Ads.</li>
+</ul>
+<p>If you refuse the advertising identifier, ads will still appear, but they will not be personalized.</p>
+<h2>9. Users' Rights and How to Exercise Them</h2>
+<p>Users may at any time request access to, correction of, or deletion of their personal information, or request that its processing be suspended.</p>
+<ul>
+<li><strong>Directly in the app:</strong> You can change your saju information and name in Edit details on the Me tab, delete diary entries and schedules one by one, turn off notifications in Settings, and delete your account in Settings &gt; Delete account. When you delete your account, your information is destroyed immediately, except the information kept by law as described in Section 3.</li>
+<li><strong>By inquiry:</strong> If you make a request through Contact us in the app or by emailing the privacy officer below, it will be handled without delay. Website visitors, who have no account, can also make requests by email.</li>
+<li><strong>Link records of sign-in methods:</strong> For Kakao and Apple, when you delete your account or unlink a method, the Company also revokes its authorization for that service. For LINE and Google, a record may remain in the list of connected apps in each account's settings, and you can remove it yourself on that screen.</li>
+</ul>
+<p>A legal representative or a person you have authorized may also exercise these rights. In that case, please also send materials that confirm the authorization.</p>
+<h2>10. Personal Information of Children Under 14</h2>
+<p>The app is available only to people aged 14 or older. The Company does not knowingly collect personal information from children under 14, and if it learns that it has collected such information, it destroys it immediately. The websites are used without signing up, do not ask for age, and receive nothing beyond the website visitor information in Section 2.</p>
+<h2>11. Measures to Ensure the Security of Personal Information</h2>
+<p>The Company takes the following measures to keep personal information secure.</p>
+<ul>
+<li>All communication between the app or the websites and the servers is encrypted (HTTPS), and databases and backups are stored in encrypted form.</li>
+<li>The service program has only permission to read and write data; changes to the database structure and operational settings can be made only with separately held permissions. Changes to operational settings are logged.</li>
+<li>Under an internal management plan, the people and permissions that can access personal information are kept to a minimum, and records of access are kept.</li>
+<li>Identifiers that do not need to be kept for long, such as IP addresses and installation ids, are stored as values that cannot be restored.</li>
+<li>Server request records keep only the path format of each request, not its content, and crash reports do not include diary text, saju information, or name.</li>
+</ul>
+<h2>12. Privacy Officer</h2>
+<p>For inquiries, complaints, or remedies for damages related to the processing of personal information, please contact the following.</p>
+<ul>
+<li>Privacy officer: (대표자) (Representative)</li>
+<li>Email: <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a></li>
+</ul>
+<h2>13. Remedies for Infringement of Rights</h2>
+<p>If you need counseling or dispute resolution regarding infringement of personal information, you may contact the following organizations.</p>
+<ul>
+<li>Personal Information Dispute Mediation Committee (개인정보분쟁조정위원회): 1833-6972 (no area code needed), <a href="http://www.kopico.go.kr">www.kopico.go.kr</a></li>
+<li>Personal Information Infringement Report Center (개인정보침해신고센터): 118 (no area code needed), privacy.kisa.or.kr</li>
+<li>Supreme Prosecutors' Office (대검찰청): 1301 (no area code needed), <a href="http://www.spo.go.kr">www.spo.go.kr</a></li>
+<li>Korean National Police Agency (경찰청): 182 (no area code needed), ecrm.police.go.kr</li>
+</ul>
+<h2>14. Business Information</h2>
+<ul>
+<li>Business name: (사업자명)</li>
+<li>Representative: (대표자)</li>
+<li>Business address: (사업장 주소)</li>
+<li>Business registration number: (사업자등록번호)</li>
+<li>Mail-order business report number: (통신판매업 신고번호)</li>
+</ul>
+<h2>15. Changes to This Policy</h2>
+<p>If this policy changes, the Company will announce it in the app and on the web page that carries this policy starting 7 days before it takes effect. Changes that are important to users' rights will be announced starting 30 days in advance.</p>
+<p>Previous policy: <a href="https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/en/privacy.md">in effect December 4 to December 7, 2026</a></p>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=en">Terms of Service</a><a href="/legal/privacy?lang=en" aria-current="page">Privacy Policy</a><a href="/support?lang=en">Help and Support</a></nav><p><a href="/legal/privacy?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/legal/privacy?lang=en" lang="en" hreflang="en" aria-current="true">English</a><a href="/legal/privacy?lang=ja" lang="ja" hreflang="ja">日本語</a></p></div></footer>
+</body>
+</html>
