@@ -387,7 +387,7 @@ func TestHandlers_InputErrors(t *testing.T) {
 		{"일정 id 형식", "/ops/v1/content:schedule", map[string]any{"accountId": id, "id": "x", "purpose": "inquiry", "reason": secretReason}},
 		{"프로필 목적", "/ops/v1/content:profile", map[string]any{"accountId": id, "purpose": "curiosity", "reason": secretReason}},
 		{"감사 조건 없음", "/ops/v1/audit:list", map[string]any{"reason": secretReason}},
-		{"since 형식", "/ops/v1/audit:list", map[string]any{"since": "2026-11-20T00:00:00Z", "reason": secretReason}},
+		{"since 형식", "/ops/v1/audit:list", map[string]any{"since": "11/20", "reason": secretReason}},
 		{"limit 음수", "/ops/v1/audit:list", map[string]any{"accountId": id, "limit": -1, "reason": secretReason}},
 		{"limit 범위", "/ops/v1/audit:list", map[string]any{"accountId": id, "limit": 1001, "reason": secretReason}},
 	}
@@ -600,6 +600,20 @@ func TestHandlers_AuditList(t *testing.T) {
 	since := env.post(t, "/ops/v1/audit:list", jsonBody(t, map[string]any{"since": "2020-01-01", "reason": secretReason}))
 	require.Equal(t, http.StatusOK, since.Code, since.Body.String())
 	assert.True(t, strings.HasPrefix(since.Body.String(), "["), "빈 결과도 JSON 배열이어야 합니다")
+
+	// 클라이언트가 보내는 운영자 시간대 0시(S173). 방금 남긴 기록이 보여야 합니다.
+	today := time.Now().In(time.FixedZone("KST", 9*60*60))
+	startOfDay := time.Date(today.Year(), today.Month(), today.Day(), 0, 0, 0, 0, today.Location()).Format(time.RFC3339)
+	byInstant := env.post(t, "/ops/v1/audit:list", jsonBody(t, map[string]any{"accountId": account, "since": startOfDay, "reason": secretReason}))
+	require.Equal(t, http.StatusOK, byInstant.Code, byInstant.Body.String())
+	var recent []map[string]any
+	require.NoError(t, json.Unmarshal(byInstant.Body.Bytes(), &recent))
+	assert.NotEmpty(t, recent, "운영자 시간대 0시 이후의 기록이 보여야 합니다")
+
+	future := time.Now().Add(time.Hour).Format(time.RFC3339)
+	none := env.post(t, "/ops/v1/audit:list", jsonBody(t, map[string]any{"accountId": account, "since": future, "reason": secretReason}))
+	require.Equal(t, http.StatusOK, none.Code, none.Body.String())
+	assert.Equal(t, "[]", strings.TrimSpace(none.Body.String()))
 }
 
 func TestHandlers_InternalErrorIsOpaque(t *testing.T) {
