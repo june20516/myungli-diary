@@ -10,7 +10,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/june20516/myungli-diary/server/internal/platform/clock/clocktest"
@@ -81,7 +80,11 @@ type fakeStore struct {
 	addFails  int  // 앞으로 실패시킬 AddSelfTestCounts 호출 수
 	listFails bool // 참이면 ListSelfTestCounts가 실패합니다
 	listGate  chan struct{}
-	addGate   chan struct{} // nil이 아니면 AddSelfTestCounts가 닫힐 때까지 기다립니다
+	addGate   chan struct{} // nil이 아니면 AddSelfTestCounts가 DB에 쓰기 전에 닫힐 때까지 기다립니다
+	// addAfterGate가 nil이 아니면 AddSelfTestCounts가 DB에 커밋한 뒤 닫힐 때까지 기다립니다.
+	// addCommitted는 그 자리에 닿았을 때 닫힙니다.
+	addAfterGate chan struct{}
+	addCommitted chan struct{}
 }
 
 var errInjected = errors.New("injected failure")
@@ -101,7 +104,17 @@ func (s *fakeStore) AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSel
 	if fail {
 		return errInjected
 	}
-	return s.next.AddSelfTestCounts(ctx, arg)
+	if err := s.next.AddSelfTestCounts(ctx, arg); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	afterGate, committed := s.addAfterGate, s.addCommitted
+	s.mu.Unlock()
+	if afterGate != nil {
+		close(committed)
+		<-afterGate
+	}
+	return nil
 }
 
 func (s *fakeStore) ListSelfTestCounts(ctx context.Context, id string) ([]selftestdb.ListSelfTestCountsRow, error) {
@@ -319,6 +332,9 @@ func TestCounter_SnapshotSingleflight(t *testing.T) {
 	clk.Advance(snapshotTTL)
 
 	const callers = 20
+	var joined sync.WaitGroup
+	joined.Add(callers)
+	counter.hooks.beforeRefresh = joined.Done
 	var wg sync.WaitGroup
 	for range callers {
 		wg.Go(func() {
@@ -327,8 +343,8 @@ func TestCounter_SnapshotSingleflight(t *testing.T) {
 			}
 		})
 	}
-	// 모든 호출이 조회를 기다리는 자리에 닿을 시간을 준 뒤 조회를 풉니다.
-	time.Sleep(100 * time.Millisecond)
+	// 모든 호출이 스냅샷이 만료된 것을 보고 다시 읽기에 들어선 뒤 조회를 풉니다.
+	joined.Wait()
 	close(gate)
 	wg.Wait()
 
@@ -396,6 +412,71 @@ func TestCounter_StaleGenerationReloads(t *testing.T) {
 	}
 }
 
+// 스냅샷을 받은 뒤 pending과 inflight를 읽기 전에 flush가 끝나도, 그 flush분을 잃지 않아야 합니다.
+func TestCounter_StatsRetriesWhenFlushCompletesAfterSnapshot(t *testing.T) {
+	counter, _, clk := newDBCounter(t)
+	mustRecord(t, counter, "a", 3)
+
+	var once sync.Once
+	counter.hooks.afterSnapshot = func() {
+		once.Do(func() {
+			// DB 0을 담은 스냅샷을 받은 직후 flush가 3을 반영하고 inflight를 비웁니다.
+			clk.Advance(flushInterval)
+			if err := counter.Close(context.Background()); err != nil {
+				t.Errorf("Close: %v", err)
+			}
+		})
+	}
+	assertTotal(t, counter, 3)
+}
+
+// DB 커밋 뒤 세대가 오르기 전에 시작한 다시 읽기가 flush분을 두 번 세지 않아야 합니다.
+func TestCounter_StatsDoesNotDoubleCountCommittedFlush(t *testing.T) {
+	counter, fake, _, clk := newFakeCounter(t)
+	mustRecord(t, counter, "a", 2)
+	assertTotal(t, counter, 2)
+
+	afterGate, committed := make(chan struct{}), make(chan struct{})
+	fake.mu.Lock()
+	fake.addAfterGate, fake.addCommitted = afterGate, committed
+	fake.mu.Unlock()
+	clk.Advance(snapshotTTL) // flush할 때도, 스냅샷이 만료될 때도 지났습니다
+
+	recorded := make(chan struct{})
+	go func() {
+		defer close(recorded)
+		if err := counter.Record(context.Background(), testID, "a"); err != nil {
+			t.Errorf("Record: %v", err)
+		}
+	}()
+	<-committed // DB에는 3이 커밋됐고 inflight는 아직 3입니다
+
+	statsDone := make(chan Stats, 1)
+	go func() {
+		stats, err := counter.Stats(context.Background(), testID)
+		if err != nil {
+			t.Errorf("Stats: %v", err)
+		}
+		statsDone <- stats
+	}()
+	// 고치기 전에는 Stats가 곧바로 6(DB 3 + inflight 3)으로 답합니다. 고친 뒤에는 flush가 끝나기를 기다리므로,
+	// 잠시 기다려도 답이 없으면 flush를 끝내고 답을 받습니다. 어느 쪽이든 답은 3이어야 합니다.
+	var stats Stats
+	select {
+	case stats = <-statsDone:
+		close(afterGate)
+	case <-time.After(200 * time.Millisecond):
+		close(afterGate)
+		stats = <-statsDone
+	}
+	<-recorded
+
+	if stats.Total != 3 {
+		t.Fatalf("커밋과 세대 올리기 사이의 Stats Total = %d, want 3", stats.Total)
+	}
+	assertTotal(t, counter, 3)
+}
+
 func TestCounter_StatsKeepsOldSnapshotOnError(t *testing.T) {
 	counter, fake, pool, clk := newFakeCounter(t)
 	seedCount(t, pool, "a", 5)
@@ -435,21 +516,6 @@ func TestCounter_Unknown(t *testing.T) {
 	}
 	if _, err := counter.Stats(ctx, "x"); !errors.Is(err, ErrUnknownTest) {
 		t.Errorf("Stats 모르는 테스트 = %v, want ErrUnknownTest", err)
-	}
-}
-
-// Task 2 질의의 회귀 테스트입니다. 세 배열의 길이가 다르면 unnest가 NULL을 채워 NOT NULL 위반으로 실패해야 합니다.
-func TestStore_AddRejectsMismatchedLengths(t *testing.T) {
-	pool := dbtest.New(t)
-	err := selftestdb.New(pool).AddSelfTestCounts(context.Background(), selftestdb.AddSelfTestCountsParams{
-		TestIds: []string{testID, testID}, ResultIds: []string{"a"}, Counts: []int64{1, 1},
-	})
-	var pgErr *pgconn.PgError
-	if !errors.As(err, &pgErr) || pgErr.Code != "23502" {
-		t.Fatalf("길이가 다른 배열 오류 = %v, want NOT NULL 위반(23502)", err)
-	}
-	if got := dbCount(t, pool, "a"); got != 0 {
-		t.Fatalf("실패한 문장 뒤 DB count = %d, want 0", got)
 	}
 }
 

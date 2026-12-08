@@ -65,14 +65,27 @@ type countKey struct {
 	resultID string
 }
 
-// snapshot은 한 테스트의 DB 합계(결과 id → 수)와 읽은 시각, 조회를 시작할 때의 세대입니다. 만든 뒤에는 고치지 않습니다.
+// snapshot은 한 테스트의 DB 합계(결과 id → 수)와 읽은 시각, 조회할 때의 세대입니다. 만든 뒤에는 고치지 않습니다.
 type snapshot struct {
 	counts     map[string]int64
 	readAt     time.Time
 	generation uint64
 }
 
+// refreshResult는 테스트별로 묶인 다시 읽기의 결과입니다. 함께 기다린 요청이 모두 같은 값을 받습니다.
+type refreshResult struct {
+	snap snapshot
+	// fallback은 다시 읽기가 실패해 이전 스냅샷으로 답한다는 뜻입니다.
+	fallback bool
+}
+
+// maxStatsAttempts는 스냅샷과 메모리 수의 세대가 어긋날 때 Stats가 스냅샷부터 다시 하는 최대 횟수입니다.
+// 어긋나려면 시도마다 flush가 하나씩 끝나야 하는데 flush는 10초에 한 번이라, 셋을 넘는 일은 사실상 없습니다.
+const maxStatsAttempts = 3
+
 // Counter는 셀프 테스트 참여 수를 모으고 읽는 인스턴스 단위 집계기입니다. 여러 고루틴에서 함께 써도 됩니다.
+//
+// 잠금 순서는 flushMu → dbMu → mu이고, 거꾸로 잡지 않습니다. mu는 짧게만 잡고 그 안에서 다른 잠금을 잡지 않습니다.
 type Counter struct {
 	store  store
 	allow  allowlist.Allowlist
@@ -81,6 +94,11 @@ type Counter struct {
 
 	// flushMu는 flush를 동시에 하나만 돌게 합니다. 요청 안 flush는 TryLock으로 건너뛰고, Close는 기다립니다.
 	flushMu sync.Mutex
+
+	// dbMu는 flush의 "DB 쓰기 → inflight 비우기 → 세대 올리기"(쓰기 잠금)와 스냅샷 조회(읽기 잠금)가 겹치지 않게 합니다.
+	// 그래서 스냅샷은 늘 자기 세대와 맞는 DB 합계를 담습니다. 커밋됐지만 세대가 안 오른 구간을 읽어
+	// 같은 수를 스냅샷과 inflight에서 두 번 세는 일이 없습니다. 대가로 다시 읽기가 진행 중 flush를 최대 dbTimeout 기다립니다.
+	dbMu sync.RWMutex
 
 	// mu는 아래 필드를 지킵니다. DB 호출 동안에는 잡지 않습니다.
 	mu sync.Mutex
@@ -95,6 +113,16 @@ type Counter struct {
 
 	// refreshes는 테스트별 스냅샷 다시 읽기를 동시에 하나로 묶습니다.
 	refreshes singleflight.Group
+
+	hooks testHooks
+}
+
+// testHooks는 테스트가 경합 지점을 재현하려고 끼우는 함수입니다. 운영에서는 비어 있습니다.
+type testHooks struct {
+	// beforeRefresh는 스냅샷이 신선하지 않아 다시 읽기에 들어서기 직전에 불립니다.
+	beforeRefresh func()
+	// afterSnapshot은 Stats가 스냅샷을 받은 뒤 메모리 수를 읽기 전에 불립니다.
+	afterSnapshot func()
 }
 
 // NewCounter는 pool로 DB에 쓰고 읽는 집계기를 만듭니다. 마지막 flush 시각은 만든 시각에서 시작합니다.
@@ -134,8 +162,8 @@ func (c *Counter) Record(ctx context.Context, testID, resultID string) error {
 	return nil
 }
 
-// Stats는 한 테스트의 집계를 돌려줍니다. 스냅샷이 만료되었으면 다시 읽고, 실패하면 이전 스냅샷으로 답합니다.
-// 이전 스냅샷도 없으면 오류를 돌려줍니다.
+// Stats는 한 테스트의 집계를 돌려줍니다. 스냅샷이 만료되었거나 세대가 낡았으면 다시 읽고,
+// 실패하면 이전 스냅샷으로 답합니다. 이전 스냅샷도 없으면 오류를 돌려줍니다.
 func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
 	if !c.allow.Has(testID) {
 		return Stats{}, ErrUnknownTest
@@ -143,29 +171,43 @@ func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
 
 	c.maybeFlush(ctx)
 
-	snap, err := c.currentSnapshot(ctx, testID)
-	if err != nil {
-		return Stats{}, err
-	}
-
 	resultIDs := c.allow.Results(testID)
+	for attempt := 1; ; attempt++ {
+		refreshed, err := c.currentSnapshot(ctx, testID)
+		if err != nil {
+			return Stats{}, err
+		}
+		callHook(c.hooks.afterSnapshot)
+
+		c.mu.Lock()
+		// 스냅샷을 받은 뒤 flush가 끝났으면 inflight는 비었는데 스냅샷은 그 수를 모릅니다. 스냅샷부터 다시 합니다.
+		// 다시 읽기가 실패해 이전 스냅샷으로 답할 때는 확인하지 않습니다(이 경우의 잠시 감소는 받아들입니다).
+		consistent := refreshed.fallback || refreshed.snap.generation == c.generations[testID]
+		if !consistent && attempt < maxStatsAttempts {
+			c.mu.Unlock()
+			continue
+		}
+		stats := c.sumLocked(testID, resultIDs, refreshed.snap)
+		c.mu.Unlock()
+		return stats, nil
+	}
+}
+
+// sumLocked는 스냅샷에 이 인스턴스의 pending과 inflight를 더해 허용 목록 순서로 셉니다. c.mu를 잡은 채로 부릅니다.
+func (c *Counter) sumLocked(testID string, resultIDs []string, snap snapshot) Stats {
 	results := make([]ResultCount, 0, len(resultIDs))
 	var total int64
-
-	c.mu.Lock()
 	for _, resultID := range resultIDs {
 		key := countKey{testID: testID, resultID: resultID}
 		count := snap.counts[resultID] + c.pending[key] + c.inflight[key]
 		results = append(results, ResultCount{ID: resultID, Count: count})
 		total += count
 	}
-	c.mu.Unlock()
-
-	return Stats{Total: total, DisplayThreshold: DisplayThreshold, Results: results}, nil
+	return Stats{Total: total, DisplayThreshold: DisplayThreshold, Results: results}
 }
 
 // Close는 남은 수를 모두 flush합니다. 진행 중인 flush가 있으면 끝나기를 기다립니다.
-// 실패하면 수를 메모리에 되돌려 놓고 오류를 돌려줍니다. 상한은 호출자가 ctx로 정합니다.
+// 상한은 호출자 ctx가 정합니다(종료 때 1초). 실패하면 수를 메모리에 되돌려 놓고 오류를 돌려줍니다.
 func (c *Counter) Close(ctx context.Context) error {
 	c.flushMu.Lock()
 	defer c.flushMu.Unlock()
@@ -200,7 +242,8 @@ func (c *Counter) maybeFlush(ctx context.Context) {
 	flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dbTimeout)
 	defer cancel()
 	if err := c.writeBatch(flushCtx, batch); err != nil {
-		c.logger.WarnContext(ctx, "셀프 테스트 집계 flush 실패, 다음 flush에 다시 더함", "error", err)
+		// 요청 ctx를 넘기지 않아 이 로그가 trace id로 요청 로그(IP 포함)와 이어지지 않게 합니다.
+		c.logger.WarnContext(context.Background(), "셀프 테스트 집계 flush 실패, 다음 flush에 다시 더함", "error", err)
 	}
 }
 
@@ -213,8 +256,7 @@ func (c *Counter) takePendingLocked() map[countKey]int64 {
 }
 
 // writeBatch는 떼어 낸 수를 한 문장으로 DB에 더합니다. 한 문장은 그 자체로 한 트랜잭션이라 BEGIN을 따로 쓰지 않습니다.
-// 성공하면 inflight를 비우고 들어 있던 테스트들의 세대를 같은 잠금 안에서 올립니다.
-// 실패하면 떼어 낸 수를 pending에 다시 더합니다. 어느 쪽이든 inflight와 pending 합은 잠금 밖에서 줄어 보이지 않습니다.
+// dbMu 쓰기 잠금 안에서 DB 쓰기, inflight 비우기, 세대 올리기(성공) 또는 pending으로 되돌리기(실패)를 마칩니다.
 func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) error {
 	if len(batch) == 0 {
 		return nil
@@ -231,12 +273,16 @@ func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) erro
 		params.Counts = append(params.Counts, count)
 	}
 
+	c.dbMu.Lock()
+	defer c.dbMu.Unlock()
+
 	err := c.store.AddSelfTestCounts(ctx, params)
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.inflight = make(map[countKey]int64)
 	if err != nil {
+		// 상한에 걸려 오류가 났지만 DB에는 이미 커밋된 경우 되돌린 수가 다음 flush에 또 더해집니다(at-least-once 한계).
 		for key, count := range batch {
 			c.pending[key] += count
 		}
@@ -253,43 +299,46 @@ func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) erro
 }
 
 // currentSnapshot은 테스트의 스냅샷을 돌려줍니다. 없거나 만료되었거나 세대가 낡았으면 다시 읽고(테스트당 동시에 하나),
-// 다시 읽기가 실패하면 이전 스냅샷을, 그것도 없으면 오류를 돌려줍니다.
-// 이전 스냅샷의 세대가 낡았으면 그 스냅샷은 방금 flush한 수를 모를 수 있어, 이 경우에만 수가 잠시 줄어 보일 수 있습니다.
-func (c *Counter) currentSnapshot(ctx context.Context, testID string) (snapshot, error) {
+// 다시 읽기가 실패하면 이전 스냅샷을 fallback으로, 그것도 없으면 오류를 돌려줍니다.
+// fallback 스냅샷의 세대가 낡았으면 방금 flush한 수를 모를 수 있어, 이 경우에만 수가 잠시 줄어 보일 수 있습니다.
+func (c *Counter) currentSnapshot(ctx context.Context, testID string) (refreshResult, error) {
 	if snap, fresh := c.cachedSnapshot(testID); fresh {
-		return snap, nil
+		return refreshResult{snap: snap}, nil
 	}
 
+	callHook(c.hooks.beforeRefresh)
 	result, err, _ := c.refreshes.Do(testID, func() (any, error) {
 		// 앞선 다시 읽기가 막 끝났을 수 있으니 한 번 더 확인합니다.
 		if snap, fresh := c.cachedSnapshot(testID); fresh {
-			return snap, nil
+			return refreshResult{snap: snap}, nil
 		}
 		snap, err := c.readSnapshot(ctx, testID)
-		if err == nil && snap.generation != c.currentGeneration(testID) {
-			// 조회 도중 flush가 끝나 inflight가 비었으면 이 결과는 그 수를 모를 수 있으니 한 번 더 읽습니다.
-			// flush는 10초에 한 번이라 두 번째 조회 도중 또 끝나는 일은 드물고, 그래도 낡았으면 다음 Stats가 다시 읽습니다.
-			snap, err = c.readSnapshot(ctx, testID)
+		if err == nil {
+			return refreshResult{snap: snap}, nil
 		}
-		return snap, err
+		old, ok := c.storedSnapshot(testID)
+		if !ok {
+			return nil, err
+		}
+		// 묶인 요청 수와 상관없이 다시 읽기 한 번에 경고 하나만 남깁니다. 요청 ctx는 넘기지 않습니다.
+		c.logger.WarnContext(context.Background(), "셀프 테스트 집계 스냅샷 다시 읽기 실패, 이전 스냅샷으로 답함", "test_id", testID, "error", err)
+		return refreshResult{snap: old, fallback: true}, nil
 	})
-	if err == nil {
-		return result.(snapshot), nil
+	if err != nil {
+		return refreshResult{}, err
 	}
-
-	if old, ok := c.storedSnapshot(testID); ok {
-		c.logger.WarnContext(ctx, "셀프 테스트 집계 스냅샷 다시 읽기 실패, 이전 스냅샷으로 답함", "test_id", testID, "error", err)
-		return old, nil
-	}
-	return snapshot{}, err
+	return result.(refreshResult), nil
 }
 
 // readSnapshot은 DB 합계를 읽어 스냅샷으로 저장합니다. 함께 기다리는 요청이 있어 요청 ctx의 취소를 끊고 dbTimeout 상한을 둡니다.
+// dbMu 읽기 잠금 안에서 세대를 기록하고 조회하므로, 조회 도중 flush가 끝나 세대가 바뀌는 일이 없습니다.
 func (c *Counter) readSnapshot(ctx context.Context, testID string) (snapshot, error) {
 	readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dbTimeout)
 	defer cancel()
 
-	// 세대는 조회를 시작하기 전에 기록합니다. 조회 도중 flush가 끝나면 이 스냅샷은 낡은 세대로 남아 다시 읽힙니다.
+	c.dbMu.RLock()
+	defer c.dbMu.RUnlock()
+
 	generation := c.currentGeneration(testID)
 	rows, err := c.store.ListSelfTestCounts(readCtx, testID)
 	if err != nil {
@@ -331,4 +380,10 @@ func (c *Counter) storedSnapshot(testID string) (snapshot, bool) {
 	defer c.mu.Unlock()
 	snap, ok := c.snapshots[testID]
 	return snap, ok
+}
+
+func callHook(hook func()) {
+	if hook != nil {
+		hook()
+	}
 }
