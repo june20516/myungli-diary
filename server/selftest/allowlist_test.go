@@ -42,6 +42,9 @@ func TestParse_Rejects(t *testing.T) {
 		{"tests 없음", `{}`},
 		{"모르는 최상위 키", `{"tests": {}, "extra": 1}`},
 		{"JSON 아님", `not json`},
+		{"뒤에 붙은 쓰레기", `{"tests": {}} xyz`},
+		{"뒤에 붙은 두 번째 값", `{"tests": {}} {"tests": {}}`},
+		{"테스트 id 중복", `{"tests": {"t": ["a"], "t": ["b"]}}`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -87,5 +90,19 @@ func TestMarshal_RoundTrip(t *testing.T) {
 func TestLoad_EmbeddedFileIsValid(t *testing.T) {
 	if _, err := Load(); err != nil {
 		t.Fatalf("Load 오류: %v", err)
+	}
+}
+
+func TestAllowlist_ResultsReturnsCopy(t *testing.T) {
+	list, err := Parse([]byte(`{"tests": {"t": ["a", "b"]}}`))
+	if err != nil {
+		t.Fatalf("Parse 오류: %v", err)
+	}
+	list.Results("t")[0] = "x"
+	if got, want := list.Results("t"), []string{"a", "b"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Results = %v, 기대 %v", got, want)
+	}
+	if list.Allowed("t", "x") {
+		t.Error("돌려받은 슬라이스를 고쳐 허용 목록이 바뀌었습니다")
 	}
 }
