@@ -112,7 +112,7 @@ func TestLoad_EmbeddedHasPublishedQuizzes(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load 오류: %v", err)
 	}
-	wantCounts := map[string]int{"new-year-hobby": 49, "new-year-resolution": 49, "new-year-resolution-v2": 49}
+	wantCounts := map[string]int{"new-year-hobby": 49, "new-year-resolution": 49, "new-year-resolution-v2": 49, "new-year-hobby-v2": 49}
 	for quizID, want := range wantCounts {
 		if !list.Has(quizID) {
 			t.Errorf("%q가 내장 허용 목록에 없습니다", quizID)
