@@ -339,3 +339,9 @@ type Schedule struct {
 	DeletedAt       *time.Time
 	ContentPurgedAt *time.Time
 }
+
+type SelfTestCount struct {
+	TestID   string
+	ResultID string
+	Count    int64
+}
