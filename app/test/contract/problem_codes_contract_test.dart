@@ -19,8 +19,11 @@ import '../../tool/common/openapi_spec.dart';
 ///   것과 같아 사용자에게 알리지 않습니다(결정 A66).
 /// * `diary.guide_invalid`는 고른 오늘의 질문이 그날 후보에 없을 때입니다. 앱은 오늘 풀이를 다시
 ///   읽고 일반 저장 실패 문구를 보이므로 이 code 전용 문구를 두지 않습니다(A115, DS1 일기 쓰기).
+/// * `quiz.not_found`는 셀프 테스트 집계(`recordQuizParticipation`, `getQuizStats`, S175)에서만
+///   나옵니다. 이 API는 web social 사이트가 부르고 app은 부르지 않습니다.
 const _notUserFacing = {
   'diary.guide_invalid',
+  'quiz.not_found',
   'reward.invalid_signature',
   'reward.expired',
   'device.not_found',
