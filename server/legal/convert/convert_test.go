@@ -46,7 +46,7 @@ func TestRun_ConvertsExistingDocuments(t *testing.T) {
 	assert.Equal(t, legal.Terms, ko.Name)
 	assert.Equal(t, "이용약관 명리일기", ko.Title, "꾸밈은 글자만 남김")
 	assert.Contains(t, ko.HTML, "<table>")
-	assert.Contains(t, ko.HTML, "<td>생년월일</td>")
+	assert.Contains(t, ko.HTML, `<td data-label="내용">생년월일</td>`)
 	assert.NotContains(t, ko.HTML, "<script>", "raw HTML은 걸러 냄")
 	en := docs[1]
 	assert.Equal(t, "en", en.Lang)
@@ -76,10 +76,40 @@ func TestConvert_KeepsBusinessPlaceholders(t *testing.T) {
 	} {
 		assert.Contains(t, doc.HTML, placeholder)
 	}
-	assert.Contains(t, doc.HTML, "<td>{{business.address}}</td>")
+	assert.Contains(t, doc.HTML, `<td data-label="주소">{{business.address}}</td>`)
+}
+
+// 제목의 {#id}는 그 id로 나오고, 표기가 없는 제목에는 id를 만들지 않습니다(V145 웹 사이트 방문자 바로 가기).
+func TestConvert_HeadingIDFromAttribute(t *testing.T) {
+	source := "# 개인정보 처리방침\n\n> [2항의 칸](#web-visitors)\n\n## 2. 항목\n\n### 웹 사이트 방문자 {#web-visitors}\n\n본문\n"
+	doc, err := convert.Convert("ko", legal.Privacy, []byte(source))
+	require.NoError(t, err)
+	assert.Contains(t, doc.HTML, `<h3 id="web-visitors">웹 사이트 방문자</h3>`)
+	assert.Contains(t, doc.HTML, "<h1>개인정보 처리방침</h1>")
+	assert.Contains(t, doc.HTML, "<h2>2. 항목</h2>")
+	assert.Contains(t, doc.HTML, `<a href="#web-visitors">`)
+}
+
+// 좁은 폭에서 표를 카드로 쌓을 때 쓰도록 본문 칸마다 같은 열 머리 칸 글자를 data-label로 붙입니다(V145).
+// 머리 칸의 꾸밈은 글자만 남기고 속성 값으로 이스케이프합니다.
+func TestConvert_TableCellsCarryHeaderLabel(t *testing.T) {
+	source := "# 처리방침\n\n| 받는 자 | **이전** 국가 | \"연락\" & 처 |\n| --- | --- | --- |\n| Google | 미국 | a |\n| Sentry | 미국 |\n"
+	doc, err := convert.Convert("ko", legal.Privacy, []byte(source))
+	require.NoError(t, err)
+	assert.Contains(t, doc.HTML, "<th>받는 자</th>", "머리 칸에는 붙이지 않음")
+	assert.Contains(t, doc.HTML, `<td data-label="받는 자">Google</td>`)
+	assert.Contains(t, doc.HTML, `<td data-label="이전 국가">미국</td>`)
+	assert.Contains(t, doc.HTML, `<td data-label="&quot;연락&quot; &amp; 처">a</td>`)
+	assert.Contains(t, doc.HTML, `<td data-label="받는 자">Sentry</td>`, "칸이 모자란 줄도 같은 열 머리 글자")
 }
 
 func TestRun_Rejects(t *testing.T) {
+	t.Run("제목에 id 밖의 속성", func(t *testing.T) {
+		dir := t.TempDir()
+		write(t, dir, "ko/privacy.md", "# 처리방침\n\n## 항목 {.wide onclick=\"x\"}\n")
+		_, err := convert.Run(dir)
+		assert.ErrorContains(t, err, "제목 속성은 id만")
+	})
 	t.Run("모르는 빈자리 표기", func(t *testing.T) {
 		dir := t.TempDir()
 		write(t, dir, "ko/terms.md", "# 약관\n\n{{business.phone}}\n")
