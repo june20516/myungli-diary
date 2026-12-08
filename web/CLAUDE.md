@@ -25,10 +25,11 @@
 | 디자인 토큰 (`docs/identity/design/tokens/`) | **사용** | design |
 | 웹 원고 생성물 (`docs/identity/writing/generated/web/<언어>.json`, #1329) | **사용** | writing |
 | 웹 화면 명세와 화면 사진 (`docs/identity/design/web/`, V137) | **사용** | design |
-| 셀프 테스트 화면 명세, 결과 목록과 그림 (`docs/identity/design/web/self-test/<테스트>/`, V139, V140) | **사용** | design |
+| 셀프 테스트 화면 명세, 결과 목록과 그림 (`docs/identity/design/web/quiz/<테스트>/`, V139, V140) | **사용** | design |
 | social 원고 생성물 (`docs/identity/writing/generated/social/<테스트>/ko.json`, W87) | **사용** | writing |
 | 만세력 대조 정답 (`core/manseryeok_cases.json`, 계산 기준 `core/docs/manseryeok-cases.md`, #1413) | **사용** | core |
 | 스토어 등록정보 문구 (`docs/identity/writing/generated/store/listing.json`, OG 앱 이름) | **사용** | writing |
+| 셀프 테스트 결과 허용 목록 (`web/social/contracts/quiz-results.json`, #1503) | **제공** | server |
 
 계약 버전과 상태는 [`docs/contracts/README.md`](../docs/contracts/README.md)를 봅니다. 이 파일에는 버전을 적지 않습니다.
 
@@ -36,14 +37,14 @@
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번).
 
 * **WB2-2 신년 목표(#1472):** PR 검토와 staging 확인 중입니다.
-* **대기:** `<noscript>` 안내 문장 writing 요청 #1542(받으면 두 테스트 시작 페이지에 넣음). #1503 참여 숫자(server #1502 API와 허용 목록 PR #1544 뒤).
+* **대기:** `<noscript>` 안내 문장 writing 요청 #1542(받으면 두 테스트 시작 페이지에 넣음). #1503 참여 숫자(허용 목록 PR #1544는 병합됨, server #1502 API만 남음). 앱 버튼 `/get?c=`(#1545)는 PR #1559에서 진행 중이라, 이 브랜치의 신년 목표 앱 버튼은 그 PR이 병합된 뒤 맞춤.
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 
 ## 기준 문서와 도구
 * 랜딩 화면 기준: design 명세 [`docs/identity/design/web/README.md`](../docs/identity/design/web/README.md)(V137). design 원본(로고, 화면 사진)은 복사하지 않고 별칭 `@design/`으로 그 자리에서 읽습니다.
 * 글꼴: 원본 주소와 sha256은 `packages/site-kit/src/fonts/source.ts`(design `tools/fonts.py`와 같은 주소), 부분 집합 만들기는 `packages/site-kit/src/fonts/subset.ts`, 랜딩 언어별 글꼴 묶음은 `site/src/fonts/web.ts`. 원본은 `web/.cache/fonts/`에 받습니다.
 * 사주 계산: `packages/saju`(`@myungli/saju`). 라이브러리 `@fullstackfamily/manseryeok`는 `src/calendar.ts`에서만 부릅니다(12절 시각, 한국 음력). 서울 법정 시각과 경도 보정, 간지, 오행 분포는 모듈이 직접 셉니다. 엔진 정답 대조는 `test/conformance.test.ts`이고 어긋난 사례는 `test/known-differences.json`(지금 없음). 받는 출생일은 1912~2050년(#1414).
-* social(WB2): `social/`. 테스트마다 대응표 `src/tests/<테스트>/mapping.ts`(지휘 메모 표가 원본이고 테스트가 메모 표를 직접 읽어 대조), 보정값 `calibration.ts`(`pnpm --filter social calibrate`로 다시 맞춤), 화면은 `src/pages/test/<테스트>/`. 판정과 궁합, 보정은 `packages/self-test`. 생년월일은 페이지 메모리에만(`src/scripts/session.ts`), 탭 sessionStorage에는 결과 id와 답만. 테스트 목록은 `social/src/tests/registry.ts`. OG 이모지는 `social/src/og/emoji.ts`가 Noto Emoji 고정 commit과 sha256으로 받아 `web/.cache/emoji`에 두고, 표에 없는 이모지는 테스트가 막습니다.
+* social(WB2): `social/`. 테스트마다 대응표 `src/tests/<테스트>/mapping.ts`(지휘 메모 표가 원본이고 테스트가 메모 표를 직접 읽어 대조), 보정값 `calibration.ts`(`pnpm --filter social calibrate`로 다시 맞춤), 허용 목록 계약 파일은 `pnpm --filter social gen-quiz-results`로 다시 만듦(테스트가 대조), 화면은 `src/pages/test/<테스트>/`. 판정과 궁합, 보정은 `packages/quiz`. 생년월일은 페이지 메모리에만(`src/scripts/session.ts`), 탭 sessionStorage에는 결과 id와 답만. 테스트 목록은 `social/src/tests/registry.ts`. OG 이모지는 `social/src/og/emoji.ts`가 Noto Emoji 고정 commit과 sha256으로 받아 `web/.cache/emoji`에 두고, 표에 없는 이모지는 테스트가 막습니다.
 * WB2-1 plan: [`docs/plans/2026-11-30-wb2-new-year-hobby-1.md`](docs/plans/2026-11-30-wb2-new-year-hobby-1.md)
 * WB2-2 plan: [`docs/plans/2026-12-08-wb2-new-year-resolution.md`](docs/plans/2026-12-08-wb2-new-year-resolution.md)
 * 파비콘: `packages/site-kit/src/icons.ts`(두 사이트 공용). 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").

@@ -1,6 +1,6 @@
 // 판정 결과를 결과지 칸(3 추천 목표, 4 같이 하기, 7 막대와 갈린 이유)으로 바꿉니다(메모 3절, 4절, design 신년 목표 명세 "결과지").
 // 브라우저와 단위 테스트가 함께 씁니다(Node API 없음). 문장은 모두 writing 생성물이고 조사만 채웁니다.
-import type { GoalJudgement } from "@myungli/self-test";
+import type { GoalJudgement } from "@myungli/quiz";
 import { fillCopy } from "../../text/josa.ts";
 import type { ResolutionResultData } from "./client-data.ts";
 import { MODEL } from "./model.ts";

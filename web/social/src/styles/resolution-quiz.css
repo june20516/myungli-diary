@@ -293,7 +293,7 @@
   padding: 15px 44px 15px 18px;
   border: 0;
   border-radius: 3px;
-  background: var(--c) url("@design/web/self-test/new-year-resolution/props/paper.webp") center / 400px;
+  background: var(--c) url("@design/web/quiz/new-year-resolution/props/paper.webp") center / 400px;
   background-blend-mode: multiply;
   font: 16.5px/1.4 var(--body);
   color: var(--ink);

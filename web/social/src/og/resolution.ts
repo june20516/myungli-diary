@@ -6,7 +6,7 @@ import { join } from "node:path";
 import satori from "satori";
 import sharp, { type OverlayOptions } from "sharp";
 import { DESIGN_LOGO_DIR, FONTS, ensureFonts, findD93, svgToPng } from "@myungli/site-kit";
-import { DESIGN_SELF_TEST_DIR } from "../config/paths.ts";
+import { DESIGN_QUIZ_DIR } from "../config/paths.ts";
 import { loadAppName } from "../copy/app-name.ts";
 import { nineSliceRects } from "../draw/nine-slice.ts";
 import { emojiDataUrl, missingEmoji } from "./emoji.ts";
@@ -15,7 +15,7 @@ import { TEST_ID } from "../tests/new-year-resolution/client-data.ts";
 import type { ResolutionResult } from "../tests/new-year-resolution/load.ts";
 import { OG_HEIGHT, OG_WIDTH, node, pngDataUrl, type Node } from "./render.ts";
 
-const PROPS_DIR = join(DESIGN_SELF_TEST_DIR, TEST_ID, "props");
+const PROPS_DIR = join(DESIGN_QUIZ_DIR, TEST_ID, "props");
 const propPath = (name: string): string => join(PROPS_DIR, `${name}.webp`);
 
 const COLORS = { paper: "#f8f4ea", ink: "#2b2523", sub: "#6b5f5a", redDeep: "#e5484d", photo: "#fffef9" };

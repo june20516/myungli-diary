@@ -1,7 +1,7 @@
 // 결과지 상태별 칸(메모 3절, 3-1절, 4절): 기본 위에 친구가 보냄, 또는 내 결과(생년월일 건너뜀과 새로 고침이면 사주 칸이 입력 권유)와 친구와 나를 얹습니다.
 import { navigate } from "astro:transitions/client";
 import { ELEMENTS, STEM_PINYIN, weakestElement, type Chart, type Element } from "@myungli/saju";
-import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/self-test";
+import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../config/routes.ts";
 import { CLIENT_DATA_ID, TEST_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";

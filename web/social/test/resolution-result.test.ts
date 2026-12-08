@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { GoalCase, GoalJudgement } from "@myungli/self-test";
+import type { GoalCase, GoalJudgement } from "@myungli/quiz";
 import { loadNewYearResolution } from "../src/tests/new-year-resolution/load.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
 import { alignToPage, judgementForPage, resolutionView } from "../src/tests/new-year-resolution/view.ts";

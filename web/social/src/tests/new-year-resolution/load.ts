@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { STEM_PINYIN, type StemPinyin } from "@myungli/saju";
-import { DESIGN_SELF_TEST_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
+import { DESIGN_QUIZ_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
 import { asArray, asObject, asString, type Json } from "../../data/read.ts";
 import { TEST_ID } from "./client-data.ts";
 import { TARGETS, WAYS } from "./mapping.ts";
@@ -127,7 +127,7 @@ let cached: ResolutionContent | undefined;
 export function loadNewYearResolution(): ResolutionContent {
   if (cached) return cached;
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
 
   const designImages = new Map(
@@ -201,7 +201,7 @@ export function rawSources(): {
   readonly design: readonly { readonly target: string; readonly targetName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly target: string; readonly way: string; readonly id: string; readonly name: string }[];
 } {
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
   return {

@@ -4,11 +4,11 @@
 
 **Goal:** 신년 목표 테스트(시작, 생년월일, 20문항, 주 목표와 곁 목표 판정, 결과 대기, 결과지 상태 셋, 이미지 저장, 결과 49개 정적 페이지와 OG)를 writing과 design 생성물로 `social` staging까지 올립니다(#1472).
 
-**Architecture:** 신년 취미가 만든 공용 부분(사주 모듈, site-kit, 생년월일 칸, 세션, 결과지 상태, 공유)을 테스트 id로 갈라 다시 씁니다. 판정은 신년 취미의 `score.ts`와 맞지 않아(복합 점수, 최대 점수로 나누기, 곁 목표) `packages/self-test/src/goal.ts`를 새로 둡니다. 점수표와 십성 대응은 web 데이터 파일, 문장은 writing 생성물, 결과 id와 그림과 소품은 design 폴더에서 읽고 테스트로 셋을 맞춥니다. 결과 페이지는 JS 없이 주 결과를 보이고, 응답과 생년월일에서 나온 칸만 브라우저에서 그립니다.
+**Architecture:** 신년 취미가 만든 공용 부분(사주 모듈, site-kit, 생년월일 칸, 세션, 결과지 상태, 공유)을 테스트 id로 갈라 다시 씁니다. 판정은 신년 취미의 `score.ts`와 맞지 않아(복합 점수, 최대 점수로 나누기, 곁 목표) `packages/quiz/src/goal.ts`를 새로 둡니다. 점수표와 십성 대응은 web 데이터 파일, 문장은 writing 생성물, 결과 id와 그림과 소품은 design 폴더에서 읽고 테스트로 셋을 맞춥니다. 결과 페이지는 JS 없이 주 결과를 보이고, 응답과 생년월일에서 나온 칸만 브라우저에서 그립니다.
 
 **Tech Stack:** Astro 7(정적, ClientRouter), TypeScript, Vitest, Playwright, satori와 sharp(OG), canvas(저장 그림).
 
-**Spec:** 메모 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(1~4절), 틀 메모 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`, 공통 메모 `docs/specs/2026-11-30-wb2-self-test-program-design.md`, design 명세 `docs/identity/design/web/self-test/new-year-resolution/README.md`(V142, V143, V144), 시안 `docs/identity/design/artifacts/2026-12-02-wb2-resolution/b1.html`, `share.html`, writing 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`(W90), 요청 #1472와 그 코멘트 둘
+**Spec:** 메모 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(1~4절), 틀 메모 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`, 공통 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`, design 명세 `docs/identity/design/web/quiz/new-year-resolution/README.md`(V142, V143, V144), 시안 `docs/identity/design/artifacts/2026-12-02-wb2-resolution/b1.html`, `share.html`, writing 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`(W90), 요청 #1472와 그 코멘트 둘
 
 ## PR
 | PR | Task | 닫는 것 |
@@ -23,7 +23,7 @@
 | 생성물 `ui`에 생년월일 장 키가 `birthIntro`, `progressBirthLabel`뿐. 신년 취미 장의 나머지 14키는 writing에 요청함 | #1528 |
 | 참여 숫자 문구는 writing #1504, API는 server #1502. 붙이는 일은 web #1503 | 이슈 |
 | design 결과: `results.json`(대상 7 × 결과 7, 그림 경로), `results/<id>.webp` 720×960 49장 | `results.json` |
-| 소품 webp 17장은 지금 시안 폴더 `artifacts/2026-12-02-wb2-resolution/props/`에만 있음. 계약 폴더 `self-test/new-year-resolution/props/`로 옮기기를 design에 요청함 | #1527 |
+| 소품 webp 17장은 지금 시안 폴더 `artifacts/2026-12-02-wb2-resolution/props/`에만 있음. 계약 폴더 `quiz/new-year-resolution/props/`로 옮기기를 design에 요청함 | #1527 |
 | 조사 규칙(시안 `josa()`): 받침이 있으면 앞 형태, ㄹ 받침의 으로는 로, 없으면 뒤 형태. 짝 표는 으로/로, 을/를, 이/가, 은/는, 과/와. 목록 밖 조사(도, 에)는 그대로 붙임. `/`는 줄바꿈 | 시안 318~330행 |
 | 글꼴: Gaegu 700(손글씨), 고운돋움 400(본문). Gaegu-Bold 원본 `google/fonts@16680f8688ffcd467d2eb2146a9ce0343404581d/ofl/gaegu/Gaegu-Bold.ttf` sha256 `cc38a4af9506a45254d1ce07c589ec473d9e5f0be319e5a77b17c214903f8c1c`. 고운돋움은 site-kit에 이미 있음 | 명세 공통, 2026-12-08 내려받아 확인 |
 | `tenGod(of, other)`는 `TEN_GODS` 값(`BIGYEON`, `GEOPJAE` 등)을 돌려줌 | `packages/saju/src` |
@@ -34,7 +34,7 @@
 | 항목 | 값 | 이유 |
 | --- | --- | --- |
 | 공용 부분 가르기 | `routes`, 탭 기록 키, 페이지 데이터 읽기, 빌드 검사, 글꼴 글자 모음을 테스트 id를 받게 바꿈. 신년 취미 동작과 산출물은 그대로 | 두 테스트, 이후 테스트도 같은 틀 |
-| 판정 코드 자리 | `packages/self-test/src/goal.ts`(의존성 없음, 브라우저와 빌드 테스트가 같이 씀) | 신년 취미 `judge`와 같은 자리, 다른 모델 |
+| 판정 코드 자리 | `packages/quiz/src/goal.ts`(의존성 없음, 브라우저와 빌드 테스트가 같이 씀) | 신년 취미 `judge`와 같은 자리, 다른 모델 |
 | 최대 점수 | 점수표에서 문항마다 값별 최고 점수를 더해 셈. 테스트가 메모 표(몸 22 ~ 걍생 27)와 같은지 봄 | 표를 손으로 옮기지 않음 |
 | 점수표 원본 | `mapping.ts`. 데이터 테스트가 메모 2절 문항 표 20개를 읽어 같은지 봄 | 신년 취미 대응표 테스트와 같은 방식 |
 | 동점 | 그 값이 처음 점수를 받은 문항(고른 답 기준)이 앞인 값. 아무 문항에서도 점수를 받지 않은 값끼리는 메모 1절 표 순서이고, 점수를 받은 값 뒤 | 메모 판정 2, 3. 0점 값 순서는 메모가 말하지 않아 표 순서로 |
@@ -55,7 +55,7 @@
 * 공유 링크, OG, 저장 그림에는 주 결과(그림, 이름, 한 줄)만. 곁 목표, 같이 하기 줄, 근거 답, 사주 칸은 넣지 않음
 * 사용자에게 보이는 글에 U+2014, U+2013, U+00B7 없음(D93). 문장은 writing 생성물만, web이 짓지 않음. 화면에 "결심", 대상 × 방식 조합 태그를 쓰지 않음
 * 점수, 최대 점수, 사주 가점 0.1, 십성 → 대상 표는 메모 2절 그대로. 보정값 없음
-* `packages/self-test`는 Node API를 쓰지 않음
+* `packages/quiz`는 Node API를 쓰지 않음
 * 라이트 고정, 폭 최대 430, 안쪽 18, 390×844 첫 화면에 사진과 이름 쪽지가 다 들어옴
 * 쪽지 위 접착띠와 오른쪽 아래 말린 귀퉁이에 글과 버튼을 두지 않음
 * `prefers-reduced-motion`이면 움직임 없이 바로 보임
@@ -96,8 +96,8 @@
 ### Task 2: 목표 판정 `goal.ts`
 
 **Files:**
-- Create: `packages/self-test/src/goal.ts`, `packages/self-test/test/goal.test.ts`
-- Modify: `packages/self-test/src/index.ts`
+- Create: `packages/quiz/src/goal.ts`, `packages/quiz/test/goal.test.ts`
+- Modify: `packages/quiz/src/index.ts`
 
 **Interfaces:**
 - Produces:

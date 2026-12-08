@@ -1,5 +1,5 @@
 // 주소 규칙(메모 3절). 브라우저 스크립트도 쓰므로 Node API를 쓰지 않습니다.
-import { FRIEND_PARAM } from "@myungli/self-test";
+import { FRIEND_PARAM } from "@myungli/quiz";
 
 /**
  * 공유 표시(메모 3절, D144 ② 추적 값). 링크 보내기와 "친구야 같이할래?"가 보내는 주소, 테스트를 마쳐 가는 내 결과 주소에 붙여

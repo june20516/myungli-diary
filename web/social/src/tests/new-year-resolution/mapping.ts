@@ -1,7 +1,7 @@
 // 신년 목표 점수표(신년 목표 메모 1절 값 id, 2절 문항 표 20개, 십성 → 대상 표). 문장은 writing 생성물, 결과 이름과 그림은 design에서 옵니다.
 // 브라우저에서도 판정에 쓰므로 Node API를 쓰지 않습니다.
 import type { TenGod } from "@myungli/saju";
-import type { GoalChoice } from "@myungli/self-test";
+import type { GoalChoice } from "@myungli/quiz";
 
 /** 대상 7(메모 1절 순서). 화면 이름은 writing `targets`. */
 export const TARGETS = ["body", "money", "work", "study", "travel", "people", "mind"] as const;

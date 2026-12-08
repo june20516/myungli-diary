@@ -1,7 +1,7 @@
 // 신년 취미 대응표(신년 취미 메모 1절 결과 49개, 2절 문항 대응). 문장은 writing 생성물, 결과 이름과 그림은 design에서 옵니다.
 // 브라우저에서도 판정에 쓰므로 Node API를 쓰지 않습니다.
 import type { Element } from "@myungli/saju";
-import type { Axis, ChoiceMapping, QuestionMapping, ResultProfile } from "@myungli/self-test";
+import type { Axis, ChoiceMapping, QuestionMapping, ResultProfile } from "@myungli/quiz";
 
 /** 대분류 id는 design `results.json` categories[].id, 순서도 같습니다. */
 export const GROUPS = ["leisure", "sports", "martial-arts", "social", "craft", "food", "self-growth"] as const;

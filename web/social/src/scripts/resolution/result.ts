@@ -4,7 +4,7 @@
 // 생년월일과 사주 값(일간, 운 대상, 판정 경우)은 화면에만 쓰고 주소, 저장소, 로그, 네트워크에 넣지 않습니다.
 import { navigate } from "astro:transitions/client";
 import { STEM_PINYIN, type Chart } from "@myungli/saju";
-import { wayEvidence, type GoalJudgement } from "@myungli/self-test";
+import { wayEvidence, type GoalJudgement } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
 import { RESOLUTION_DATA_ID, TEST_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";

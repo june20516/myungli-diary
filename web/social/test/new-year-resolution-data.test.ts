@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
 import { STEM_PINYIN, TEN_GODS, type Stem } from "@myungli/saju";
-import { goalMaxScores, type GoalChoice } from "@myungli/self-test";
+import { goalMaxScores, type GoalChoice } from "@myungli/quiz";
 import { findD93 } from "@myungli/site-kit";
 import { NEW_YEAR_RESOLUTION_SPEC_PATH } from "../src/config/paths.ts";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";

@@ -1,7 +1,7 @@
 // 신년 목표 화면 진행의 순수 부분: 판정 연결(생년월일 → 올해 운 대상)과 진행 칸 규칙(테스트 공용).
 import { describe, expect, it } from "vitest";
 import { computeChart } from "@myungli/saju";
-import { judgeGoal } from "@myungli/self-test";
+import { judgeGoal } from "@myungli/quiz";
 import { canJumpTo, firstUnanswered, rovingTarget } from "../src/scripts/quiz-flow.ts";
 import { judgeResolution } from "../src/tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";

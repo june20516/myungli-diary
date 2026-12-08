@@ -3,7 +3,7 @@
 // 결과도 축 거리(L1)가 정확히 같아지는 짝이 있어(예: 여행과 서핑은 같이 0.5 이상, 비용 0.5 이하에서 늘 같음)
 // 그 몫이 보정값으로 나뉘지 않고 한쪽으로 갑니다. 그래서 결과 위 끝은 R53 대응에서 낼 수 있는 값에 맞춥니다(#1445 보고).
 import { describe, expect, test } from "vitest";
-import { simulate, type SimulationResult } from "@myungli/self-test";
+import { simulate, type SimulationResult } from "@myungli/quiz";
 import { MODEL } from "../src/tests/new-year-hobby/model.ts";
 
 const RUNS = 200_000;

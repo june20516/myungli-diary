@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { STEM_PINYIN, computeChart } from "@myungli/saju";
-import { wayEvidence } from "@myungli/self-test";
+import { wayEvidence } from "@myungli/quiz";
 import { testRoutes } from "../social/src/config/routes.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";

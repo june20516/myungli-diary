@@ -2,7 +2,7 @@
 // 결과 분포는 맞출 대상이 아니라(메모 2절 판정 7) 도달만 고정합니다.
 import { describe, expect, test } from "vitest";
 import { STEMS } from "@myungli/saju";
-import { judgeGoal, mulberry32, type GoalCase } from "@myungli/self-test";
+import { judgeGoal, mulberry32, type GoalCase } from "@myungli/quiz";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { TARGETS, WAYS } from "../src/tests/new-year-resolution/mapping.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";

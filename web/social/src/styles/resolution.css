@@ -3,7 +3,7 @@
    아래 "움직임"의 키프레임과 생년월일 칸 모양은 시작, 문항 화면(resolution-quiz.css)과 함께 씁니다. */
 body:has(> .resolution) {
   color: #2b2523;
-  background: #f8f4ea url("@design/web/self-test/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
+  background: #f8f4ea url("@design/web/quiz/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
   font: 16px/1.55 var(--body);
   word-break: keep-all;
   overflow-x: hidden;
@@ -229,7 +229,7 @@ body:has(> .resolution) {
   top: -10px;
   left: 30px;
 }
-/* 결과 이름은 폭 따라 30~34px: 360폭에서도 가장 긴 이름이 두 줄(design self_test_fit.py) */
+/* 결과 이름은 폭 따라 30~34px: 360폭에서도 가장 긴 이름이 두 줄(design quiz_fit.py) */
 .resolution .result-name h1 {
   position: relative;
   display: inline-block;
