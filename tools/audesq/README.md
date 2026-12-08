@@ -73,7 +73,7 @@
 
 Debrief가 읽으므로 표지와 칸 이름을 그대로 씁니다.
 
-**H-hour와 Landed 표지:** 코멘트 첫 줄에 `<!-- audesq-h-hour -->` 또는 `<!-- audesq-landed -->`. 코멘트 시각이 그 시각입니다. Landed에는 Endstate 확인 결과를 함께 적습니다.
+**H-hour와 Landed 표지:** 코멘트 첫 줄에 `<!-- audesq-h-hour -->` 또는 `<!-- audesq-landed -->`. 코멘트 시각이 그 시각입니다. Landed에는 맨 앞에 `## 결과 보기`(사용자가 결과를 직접 열어 볼 주소 표: 새로 생긴 화면, 결과 예시, 비교용 기존 화면, API와, 무엇을 보면 되는지 확인 방법 목록)를 두고, 이어서 Endstate 확인 결과를 적습니다. Debrief는 이 절을 첫 화면 바로 아래에 보입니다.
 
 **Ruling:** 코멘트 하나가 Ruling 하나입니다.
 
@@ -104,11 +104,12 @@ Palate: 예 | 아니오
 
 `report/`가 Ledger와 GitHub 기록을 모아 비공개 아티팩트로 게시합니다(`report/README.md`). 진행 중에도 다시 게시할 수 있습니다. 담는 것:
 
-1. Charter와 Endstate 확인 방법
-2. Deviation이 있는 Ruling(Concession, Upgrade, Sharpening별)과 이유
-3. 흐름도: 단위별 노선, 시간 축 위의 Issue, PR, Ruling과 인과 화살표(Cytoscape.js, ELK). Palate는 표시만 다르게
-4. H-hour와 Landed 시각, 걸린 시간
-5. 병목: 단위별 Issue에서 PR까지, PR에서 병합까지, 검사 시간, Uplink에서 Command ruling까지 기다린 시간, 진척이 없던 가장 긴 구간
+1. 결과 보기: 결과를 직접 열어 볼 주소와 확인 방법(Landed 코멘트, 첫 화면 바로 아래)
+2. Charter와 Endstate 확인 방법
+3. Deviation이 있는 Ruling(Concession, Upgrade, Sharpening별)과 이유
+4. 흐름도: 단위별 노선, 시간 축 위의 Issue, PR, Ruling과 인과 화살표(Cytoscape.js, ELK). Palate는 표시만 다르게
+5. H-hour와 Landed 시각, 걸린 시간
+6. 병목: 단위별 Issue에서 PR까지, PR에서 병합까지, 검사 시간, Uplink에서 Command ruling까지 기다린 시간, 진척이 없던 가장 긴 구간
 
 ## 8. Muster (사용자가 붙여 넣는 글)
 
