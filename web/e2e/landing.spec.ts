@@ -208,3 +208,54 @@ test("prod가 아닌 origin은 검색 색인을 막음", async ({ page, request 
   await page.goto("/en/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 });
+
+// 앱 받기 한 주소(D150, #1545). 지금 설정은 출시 전(release: soon)이라 기기와 상관없이 랜딩으로 갑니다.
+// 출시 뒤의 기기별 스토어 주소는 단위 테스트(site/test/get-target.test.ts)가 봅니다.
+test.describe("앱 받기 /get", () => {
+  const DEVICES = [
+    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1", true],
+    ["iPadOS", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15", true],
+    ["Android", "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36", true],
+    ["데스크톱", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", false],
+  ] as const;
+
+  for (const [name, userAgent, hasTouch] of DEVICES) {
+    test(`출시 전 ${name}: 랜딩으로, 외부 요청과 쿠키 없음`, async ({ browser }) => {
+      const context = await browser.newContext({ userAgent, hasTouch, locale: "en-US" });
+      const page = await context.newPage();
+      const outside: string[] = [];
+      page.on("request", (request) => {
+        if (!request.url().startsWith(BASE_URL)) outside.push(request.url());
+      });
+      await page.goto("/get?c=new-year-hobby");
+      await expect(page).toHaveURL(`${BASE_URL}/en/`);
+      expect(outside).toEqual([]);
+      expect(await context.cookies()).toEqual([]);
+      await context.close();
+    });
+  }
+
+  test("스크립트가 꺼져 있으면 meta refresh로 랜딩", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/get/?c=new-year-hobby");
+    await expect(page).toHaveURL(`${BASE_URL}/`);
+    await expect(page.locator("main a[href='/en/']")).toBeVisible();
+    await context.close();
+  });
+
+  test("빗금 없는 /get은 쿼리를 지닌 채 /get/로", async ({ request }) => {
+    const response = await request.get("/get?c=new-year-hobby", { maxRedirects: 0 });
+    expect([301, 302]).toContain(response.status());
+    expect(response.headers()["location"]).toMatch(/\/get\/\?c=new-year-hobby$/);
+  });
+
+  test("noindex이고 보이는 글이 없으며 HTML은 no-cache", async ({ request }) => {
+    const response = await request.get("/get/", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toBe("no-cache");
+    const html = await response.text();
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).not.toContain("<title>");
+  });
+});

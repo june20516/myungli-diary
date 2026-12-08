@@ -1,0 +1,27 @@
+---
+// 앱 받기 한 주소 /get(D150, #1545). 보이는 글 없이 기기별 스토어로 바로 보냅니다(판별과 주소는 src/get/target.ts).
+// 스크립트가 꺼져 있으면 noscript 안 meta refresh로 랜딩. 쿠키, 저장소, 외부 요청, 분석 없음. 검색 색인은 언제나 막습니다.
+// Hosting에 CSP가 없어(firebase.json) 다른 페이지처럼 Astro가 인라인으로 넣는 스크립트를 씁니다.
+import { siteConfig } from "../../config/site.ts";
+import { LANDING_PATH, settingsJson } from "../../get/target.ts";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <noscript><meta http-equiv="refresh" content={`0; url=${LANDING_PATH}`} /></noscript>
+    <script type="application/json" id="get-settings" set:html={settingsJson(siteConfig)} />
+  </head>
+  <body>
+    <script>
+      import { LANDING_PATH, getTarget, parseGetSettings } from "../../get/target.ts";
+
+      const settings = parseGetSettings(document.getElementById("get-settings")?.textContent ?? "");
+      const hints = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints };
+      location.replace(settings === undefined ? LANDING_PATH : getTarget(settings, hints, location.search));
+    </script>
+  </body>
+</html>

@@ -11,6 +11,11 @@ export interface StoreLinks {
 export interface SiteSettings {
   readonly release: Release;
   readonly stores: StoreLinks;
+  /**
+   * App Store Connect 캠페인 링크의 provider token(pt, E28, 공개 값). /get이 캠페인 값과 함께 App Store 주소에 붙입니다(D150 ③).
+   * 비면 붙이지 않습니다.
+   */
+  readonly appStoreProviderToken: string;
 }
 
 export interface SiteConfig extends SiteSettings {
@@ -34,6 +39,7 @@ export const SITE_SETTINGS: SiteSettings = {
     apple: "https://apps.apple.com/app/id6829967838",
     google: "https://play.google.com/store/apps/details?id=app.myungli.diary",
   },
+  appStoreProviderToken: "126895641",
 };
 
 /** prod 랜딩 origin. 이 origin으로 빌드할 때만 검색 색인을 허용합니다. */

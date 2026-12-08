@@ -44,6 +44,7 @@
 * social(WB2): `social/`. 테스트마다 대응표 `src/tests/<테스트>/mapping.ts`(지휘 메모 표가 원본이고 테스트가 메모 표를 직접 읽어 대조), 보정값 `calibration.ts`(`pnpm --filter social calibrate`로 다시 맞춤), 허용 목록 계약 파일은 `pnpm --filter social gen-self-test-results`로 다시 만듦(테스트가 대조), 화면은 `src/pages/test/<테스트>/`. 판정과 궁합, 보정은 `packages/self-test`. 생년월일은 페이지 메모리에만(`src/scripts/session.ts`), 탭 sessionStorage에는 결과 id와 답만.
 * WB2-1 plan: [`docs/plans/2026-11-30-wb2-new-year-hobby-1.md`](docs/plans/2026-11-30-wb2-new-year-hobby-1.md)
 * 파비콘: `packages/site-kit/src/icons.ts`(두 사이트 공용). 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").
+* 앱 받기 한 주소 `/get`(D150): 랜딩 `site/src/pages/get/`, 판별과 주소 만들기는 순수 함수 `site/src/get/target.ts`(iPhone, iPad와 Macintosh UA에 터치 점 둘 이상은 App Store, Android는 Google Play, 그 밖과 출시 전, 스크립트 꺼짐은 랜딩 `/`). 캠페인 값 `c`는 `[a-z0-9-]` 30자 이하만 받아 App Store `pt`(`site.ts` provider token), `ct`, `mt=8`과 Play `referrer`의 `utm_campaign`으로 옮깁니다. social 앱 버튼은 `appLink(테스트 id)`가 `/get?c=<테스트 id>`를 냅니다.
 * 스토어 배지: `site/src/assets/badges/`. Apple은 `toolbox.marketingtools.apple.com` 검은 배지 SVG 그대로, Google은 `play.google.com/intl/en_us/badges/` PNG의 바깥 투명 여백만 잘라 냄. 바꾸면 `site/src/assets/badges.ts` 크기 표도 고칩니다(테스트가 대조).
 * WB1 준비 메모: [`docs/specs/2026-11-25-web-landing-design.md`](../docs/specs/2026-11-25-web-landing-design.md)
 * 지휘 plan: [`docs/plans/2026-11-25-web-landing.md`](../docs/plans/2026-11-25-web-landing.md)(web 몫은 Task 3 Step 3)

@@ -23,7 +23,7 @@ describe("createSiteConfig", () => {
   });
 
   test("출시 뒤인데 스토어 주소가 비면 오류", () => {
-    expect(() => createSiteConfig({}, { release: "live", stores: { apple: "", google: "" } })).toThrow(/스토어 주소/);
+    expect(() => createSiteConfig({}, { ...SITE_SETTINGS, release: "live", stores: { apple: "", google: "" } })).toThrow(/스토어 주소/);
   });
 
   test("출시 전 기본값은 곧 출시", () => {
@@ -36,6 +36,10 @@ describe("createSiteConfig", () => {
       google: "https://play.google.com/store/apps/details?id=app.myungli.diary",
     });
     expect(createSiteConfig({}, { ...SITE_SETTINGS, release: "live" }).release).toBe("live");
+  });
+
+  test("App Store provider token(E28, 공개 값)", () => {
+    expect(createSiteConfig({}).appStoreProviderToken).toBe("126895641");
   });
 });
 

@@ -21,6 +21,12 @@ function notFoundPage(lang: string): string {
   return `<!doctype html><html lang="${lang}"><head><title>없음</title></head><body><h1>없음</h1><a href="/${lang}/">첫 화면</a></body></html>`;
 }
 
+const SETTINGS_JSON = '{"release":"soon","stores":{"apple":"","google":""},"appStoreProviderToken":""}';
+
+function getPage({ robots = "noindex", refresh = "0; url=/", head = "", body = "" } = {}): string {
+  return `<!doctype html><html lang="en"><head><meta name="robots" content="${robots}"><noscript><meta http-equiv="refresh" content="${refresh}"></noscript><script type="application/json" id="get-settings">${SETTINGS_JSON}</script>${head}</head><body><script type="module">location.replace("/");</script>${body}</body></html>`;
+}
+
 function makeDist(overrides: Record<string, string | null> = {}): string {
   const dir = mkdtempSync(join(tmpdir(), "dist-"));
   const files: Record<string, string | null> = {
@@ -39,6 +45,7 @@ function makeDist(overrides: Record<string, string | null> = {}): string {
     "i18n/ko_ALL/404.html": notFoundPage("ko"),
     "i18n/en_ALL/404.html": notFoundPage("en"),
     "i18n/ja_ALL/404.html": notFoundPage("ja"),
+    "get/index.html": getPage(),
     ...overrides,
   };
   for (const [name, content] of Object.entries(files)) {
@@ -155,6 +162,25 @@ describe("checkDist", () => {
       const dir = liveDist();
       writeFileSync(join(dir, "ja/index.html"), page("ja", ""));
       expect(checkDist(dir, ORIGIN, LIVE)).toEqual(["출시 뒤인데 상표 고지 줄이 하나가 아님: ja/index.html"]);
+    });
+  });
+
+  describe("앱 받기 /get", () => {
+    test("없으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": null }), ORIGIN)).toContain("파일 없음: get/index.html");
+    });
+
+    test("noindex가 없으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ robots: "index" }) }), ORIGIN)).toContain("noindex가 없음: get/index.html");
+    });
+
+    test("스크립트가 꺼졌을 때 랜딩이 아닌 곳으로 가면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ refresh: "0; url=/ko/" }) }), ORIGIN)).toContain("스크립트가 꺼졌을 때 랜딩으로 가지 않음: get/index.html (0; url=/ko/)");
+    });
+
+    test("제목이나 본문 글이 있으면 문제", () => {
+      expect(checkDist(makeDist({ "get/index.html": getPage({ head: "<title>앱 받기</title>" }) }), ORIGIN)).toContain("보이는 글이 있음: get/index.html");
+      expect(checkDist(makeDist({ "get/index.html": getPage({ body: "<p>잠시만요</p>" }) }), ORIGIN)).toContain("보이는 글이 있음: get/index.html");
     });
   });
 });
