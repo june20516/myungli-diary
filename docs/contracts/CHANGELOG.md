@@ -16,6 +16,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordSelfTestParticipation`(`POST /v1/self-tests/{testId}/participations`, 204)과 `getSelfTestStats`(`GET /v1/self-tests/{testId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/self-tests/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `self_test.not_found`(404). 스키마 `SelfTestParticipationRequest`, `SelfTestStats`, `SelfTestResultCount`. 추가만이라 하위 호환입니다.
+
 **1.14.0 (2026-12-03):** 로그인 다섯 operation에 429 rate_limited 추가(#1253)
 
 **1.13.3 (2026-11-17, 설명만, #1264):** `Purchase.productId`(구매 내역)는 스토어 상품 식별자(예 `ad_free_1m`)라고 분명히 했습니다. server는 그동안 RevenueCat 내부 상품 id(`prod…`)를 내보냈고, 이번에 스토어 식별자로 바꿉니다(server S166). 형식은 같은 문자열이고, 이미 나온 구매도 새 값으로 나옵니다. server 상품 목록 밖 상품은 RevenueCat id가 그대로 올 수 있습니다.

@@ -497,11 +497,13 @@ var minimalRequests = map[string]operationRequest{
 	"revenuecatWebhook": {http.MethodPost, "/webhooks/revenuecat", contentTypeJSON, `{"event":{"type":"TEST"}}`},
 	"admobRewardCallback": {http.MethodGet,
 		"/webhooks/admob-ssv?ad_network=1&key_id=3335741209&signature=MEUCIQ&timestamp=1507770365237823&transaction_id=18fa792de1bca816048293fc71035638", "", ""},
-	"listCities":       {http.MethodGet, "/v1/cities?q=Seoul", "", ""},
-	"getAppConfig":     {http.MethodGet, "/v1/app-config", "", ""},
-	"checkHealth":      {http.MethodGet, "/health", "", ""},
-	"getHealth":        {http.MethodGet, "/healthz", "", ""},
-	"getServerVersion": {http.MethodGet, "/version", "", ""},
+	"listCities":                  {http.MethodGet, "/v1/cities?q=Seoul", "", ""},
+	"getAppConfig":                {http.MethodGet, "/v1/app-config", "", ""},
+	"checkHealth":                 {http.MethodGet, "/health", "", ""},
+	"getHealth":                   {http.MethodGet, "/healthz", "", ""},
+	"getServerVersion":            {http.MethodGet, "/version", "", ""},
+	"recordSelfTestParticipation": {http.MethodPost, "/v1/self-tests/hiking-test/participations", contentTypeJSON, `{"resultId":"hiking"}`},
+	"getSelfTestStats":            {http.MethodGet, "/v1/self-tests/hiking-test/stats", "", ""},
 }
 
 func TestAPI_EveryOperationIsRouted(t *testing.T) {
