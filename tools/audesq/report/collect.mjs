@@ -1,4 +1,4 @@
-// AUDESQ 결과 페이지 데이터 수집: 추적 Issue(최초 설정, 시작과 끝 표지, 결정 기록), AQ 라벨 Issue와 PR, PR 검사 시간을 모아 data.json으로 씁니다.
+// AUDESQ Debrief 데이터 수집: Ledger(Charter, H-hour와 Landed 표지, Ruling), Sortie 라벨 Issue와 PR, PR 검사 시간을 모아 data.json으로 씁니다.
 // 사용: node tools/audesq/report/collect.mjs AQ1 <출력 폴더>   (gh 로그인 필요, 쓰기 없음)
 import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
@@ -19,16 +19,16 @@ function gh(args) {
 }
 
 /** "번호: 값" 줄들을 칸 객체로 읽습니다. 칸 이름은 README §5와 같습니다. */
-function parseDecision(body) {
+function parseRuling(body) {
   const field = (name) => body.match(new RegExp(`^\\s*${name}:\\s*(.*)$`, "m"))?.[1].trim() ?? "";
   const refs = (text) => [...text.matchAll(/AQ\d+-[A-Z]+\d+|#\d+/g)].map((m) => m[0]);
   return {
     id: field("번호"),
     by: field("누가"),
-    mode: field("방식"),
-    answers: field("답하는 요청"),
-    drift: field("최초 대비") || "없음",
-    taste: field("취향") === "예",
+    type: field("종류"),
+    answers: field("답하는 Uplink"),
+    deviation: field("Deviation") || "없음",
+    palate: field("Palate") === "예",
     causes: refs(field("원인")),
     what: field("무엇"),
     why: field("근거"),
@@ -52,18 +52,18 @@ function checkSpan(rollup) {
   return Math.round((end - start) / 1000);
 }
 
-const track = gh(["issue", "list", "--label", "audesq:track", "--label", `audesq:${aq}`, "--state", "all", "--limit", "1",
+const track = gh(["issue", "list", "--label", "audesq:ledger", "--label", `audesq:${aq}`, "--state", "all", "--limit", "1",
   "--json", "number"])[0];
 if (!track) {
-  console.error(`${aq} 추적 Issue(라벨 audesq:track, audesq:${aq})가 없습니다.`);
+  console.error(`${aq} Ledger(라벨 audesq:ledger, audesq:${aq})가 없습니다.`);
   process.exit(1);
 }
 const trackFull = gh(["issue", "view", String(track.number), "--json", "number,title,body,url,createdAt,closedAt,comments"]);
 const marker = (name) => trackFull.comments.find((c) => c.body.includes(`<!-- audesq-${name} -->`));
 
-const decisions = trackFull.comments
-  .filter((c) => c.body.includes("<!-- audesq-decision -->"))
-  .map((c) => ({ ...parseDecision(c.body), at: c.createdAt, url: c.url }));
+const rulings = trackFull.comments
+  .filter((c) => c.body.includes("<!-- audesq-ruling -->"))
+  .map((c) => ({ ...parseRuling(c.body), at: c.createdAt, url: c.url }));
 
 const issues = gh(["issue", "list", "--label", `audesq:${aq}`, "--state", "all", "--limit", "200",
   "--json", "number,title,url,labels,createdAt,closedAt,state"])
@@ -83,13 +83,13 @@ const data = {
   collectedAt: new Date().toISOString(),
   track: { number: trackFull.number, title: trackFull.title, url: trackFull.url, body: trackFull.body,
     createdAt: trackFull.createdAt, closedAt: trackFull.closedAt },
-  startAt: marker("start")?.createdAt ?? trackFull.createdAt,
-  endAt: marker("end")?.createdAt ?? trackFull.closedAt,
-  decisions,
+  hHourAt: marker("h-hour")?.createdAt ?? trackFull.createdAt,
+  landedAt: marker("landed")?.createdAt ?? trackFull.closedAt,
+  rulings,
   items: [...issues, ...prs].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
 };
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "data.json"), JSON.stringify(data, null, 1));
 copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "index.html"), join(outDir, "index.html"));
-console.log(`${aq}: 결정 ${decisions.length}, Issue ${issues.length}, PR ${prs.length} → ${outDir}`);
+console.log(`${aq}: Ruling ${rulings.length}, Issue ${issues.length}, PR ${prs.length} → ${outDir}`);

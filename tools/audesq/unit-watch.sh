@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUDESQ 단위 감시: 3분마다 자기 앞 AQ Issue, 자기 PR(검사와 리뷰), 추적 Issue의 새 코멘트를 비교해 바뀐 것만 한 줄씩 출력합니다.
+# AUDESQ 단위 감시: 3분마다 자기 앞 Sortie Issue, 자기 PR(검사와 리뷰), Ledger의 새 코멘트를 비교해 바뀐 것만 한 줄씩 출력합니다.
 # 출력 한 줄이 단위 세션의 알림 하나가 됩니다. 사용: unit-watch.sh <단위> <상태 폴더>  예: unit-watch.sh web "$TMPDIR/audesq-web"
 # 단위 이름은 라벨 to:<단위>와 브랜치 앞머리 <단위>/에 씁니다(root, core, server, app, web, writing, design).
 set -u
@@ -15,10 +15,10 @@ gh_t() { perl -e 'alarm shift @ARGV; exec @ARGV' 90 gh "$@"; }
 snapshot() {
   local out
   out=$({
-    # 자기 앞 Issue와 추적 Issue. 코멘트 수가 바뀌면 새 줄이 됩니다.
+    # 자기 앞 Issue와 Ledger. 코멘트 수가 바뀌면 새 줄이 됩니다.
     gh_t issue list -R "$REPO" --label audesq --state all --limit 50 \
       --json number,state,title,labels,comments \
-      --jq ".[] | select([.labels[].name] | (index(\"to:$UNIT\") or index(\"audesq:track\"))) |
+      --jq ".[] | select([.labels[].name] | (index(\"to:$UNIT\") or index(\"audesq:ledger\"))) |
             \"Issue #\(.number) \(.state) 코멘트 \(.comments | length) \(.title)\"" &&
     # 자기 PR. 검사 묶음 상태와 리뷰, 코멘트 수.
     gh_t pr list -R "$REPO" --label audesq --state all --limit 30 \
