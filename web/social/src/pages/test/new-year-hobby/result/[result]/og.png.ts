@@ -1,15 +1,7 @@
-// 결과마다 링크 미리보기 그림(1200x630). 출처 글은 design 명세의 "2027 신년 취미 테스트" 자리이고 문장은 writing ui.title입니다.
-import type { APIRoute, GetStaticPaths } from "astro";
-import { cachedPng } from "../../../../../og/cache.ts";
-import { renderResultOg, type OgResult } from "../../../../../og/render.ts";
-import { loadNewYearHobby } from "../../../../../tests/new-year-hobby/load.ts";
-import type { ResultPage } from "../../../../../tests/types.ts";
+// 결과마다 링크 미리보기 그림(1200x630). 만드는 방법은 v1과 v2가 같습니다(hobbyOgRoute).
+import type { GetStaticPaths } from "astro";
+import { TEST_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
+import { hobbyOgRoute, hobbyResultPaths } from "../../../../../tests/new-year-hobby/pages.ts";
 
-export const getStaticPaths: GetStaticPaths = () => loadNewYearHobby().results.map((result) => ({ params: { result: result.id }, props: { result } }));
-
-export const GET: APIRoute<{ result: ResultPage }> = async ({ props }) => {
-  const { result } = props;
-  const og: OgResult = { groupName: result.groupName, name: result.name, scene: result.scene, imagePath: result.imagePath, source: loadNewYearHobby().ui.title };
-  const png = await cachedPng(og, [og.imagePath], () => renderResultOg(og));
-  return new Response(png, { headers: { "Content-Type": "image/png" } });
-};
+export const getStaticPaths: GetStaticPaths = () => hobbyResultPaths(TEST_ID);
+export const GET = hobbyOgRoute(TEST_ID);

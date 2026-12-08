@@ -17,6 +17,7 @@ const QUIZZES = [
   { id: "new-year-hobby", designId: "new-year-hobby", groupKey: "categories" },
   { id: "new-year-resolution", designId: "new-year-resolution", groupKey: "targets" },
   { id: "new-year-resolution-v2", designId: "new-year-resolution", groupKey: "targets" },
+  { id: "new-year-hobby-v2", designId: "new-year-hobby", groupKey: "categories" },
 ] as const;
 
 function readResultIds(designId: string, groupKey: string): string[] {

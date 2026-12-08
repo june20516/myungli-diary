@@ -2,9 +2,10 @@
 import type { HobbyClientData } from "./client-data.ts";
 import { resultImage } from "./images.ts";
 import { loadNewYearHobby } from "./load.ts";
+import type { HobbyTestId } from "./variants.ts";
 
-export function clientData(pageResultId: string | null): HobbyClientData {
-  const content = loadNewYearHobby();
+export function clientData(pageResultId: string | null, testId: HobbyTestId): HobbyClientData {
+  const content = loadNewYearHobby(testId);
   const pairLines: Record<string, string> = {};
   if (pageResultId !== null) {
     for (const pair of content.pairs) {

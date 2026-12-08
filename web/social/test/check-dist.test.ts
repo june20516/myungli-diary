@@ -127,13 +127,14 @@ describe("checkSocialDist", () => {
 });
 
 describe("registry의 테스트를 빌드 검사가 돎", () => {
-  test("신년 취미, 신년 목표와 v2(결과 49개씩) 결과 페이지와 OG를 모두 요구함", () => {
-    expect(SOCIAL_TESTS.map((test) => test.id)).toEqual(["new-year-hobby", "new-year-resolution", "new-year-resolution-v2"]);
+  test("신년 취미, 신년 목표와 각 v2(결과 49개씩) 결과 페이지와 OG를 모두 요구함", () => {
+    const ids = ["new-year-hobby", "new-year-hobby-v2", "new-year-resolution", "new-year-resolution-v2"];
+    expect(SOCIAL_TESTS.map((test) => test.id)).toEqual(ids);
     const required = requiredSocialFiles(SOCIAL_TESTS);
-    for (const testId of ["new-year-resolution", "new-year-resolution-v2"]) {
-      const resolution = SOCIAL_TESTS.find((test) => test.id === testId);
-      expect(resolution?.resultIds).toHaveLength(49);
-      for (const id of resolution?.resultIds ?? []) {
+    for (const testId of ids) {
+      const socialTest = SOCIAL_TESTS.find((test) => test.id === testId);
+      expect(socialTest?.resultIds).toHaveLength(49);
+      for (const id of socialTest?.resultIds ?? []) {
         expect(required).toContain(`test/${testId}/result/${id}/index.html`);
         expect(required).toContain(`test/${testId}/result/${id}/og.png`);
       }

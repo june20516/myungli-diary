@@ -1,0 +1,18 @@
+---
+// 신년 취미 v2 결과지. 본문은 v1과 v2가 함께 씁니다(ResultPage).
+import type { GetStaticPaths } from "astro";
+// 하단 앱 막대 모양(v2만, AppBar.astro 머리 주석).
+import "../../../../../styles/app-bar.css";
+import ResultPage from "../../../../../components/hobby/ResultPage.astro";
+import { TEST_ID_V2 } from "../../../../../tests/new-year-hobby/variants.ts";
+import { hobbyResultPaths } from "../../../../../tests/new-year-hobby/pages.ts";
+import type { ResultPage as Result } from "../../../../../tests/types.ts";
+
+export const getStaticPaths = (() => hobbyResultPaths(TEST_ID_V2)) satisfies GetStaticPaths;
+
+interface Props {
+  result: Result;
+}
+---
+
+<ResultPage testId={TEST_ID_V2} result={Astro.props.result} />
