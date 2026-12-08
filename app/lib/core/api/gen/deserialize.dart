@@ -82,6 +82,9 @@ import 'package:myungli_diary/core/api/gen/model/profile_response.dart';
 import 'package:myungli_diary/core/api/gen/model/purchase.dart';
 import 'package:myungli_diary/core/api/gen/model/purchase_list.dart';
 import 'package:myungli_diary/core/api/gen/model/purchase_period.dart';
+import 'package:myungli_diary/core/api/gen/model/quiz_participation_request.dart';
+import 'package:myungli_diary/core/api/gen/model/quiz_result_count.dart';
+import 'package:myungli_diary/core/api/gen/model/quiz_stats.dart';
 import 'package:myungli_diary/core/api/gen/model/reaction_input.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/relation.dart';
@@ -339,6 +342,14 @@ ReturnType deserialize<ReturnType, BaseType>(
       return PurchasePeriod.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'PurchaseStatus':
+    case 'QuizParticipationRequest':
+      return QuizParticipationRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'QuizResultCount':
+      return QuizResultCount.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'QuizStats':
+      return QuizStats.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReactionInput':
       return ReactionInput.fromJson(value as Map<String, dynamic>)
           as ReturnType;

@@ -2,7 +2,7 @@
 
 메모 승인(사용자 2026-12-04). 셀프 테스트 결과지에 "이 결과는 참여자의 몇 %", 시작 화면이나 결과지에 "지금까지 몇 명 참여"를 보여 주기 위한 집계입니다(사용자 2026-12-04, D148).
 
-* 상위 메모: [`2026-11-30-wb2-self-test-program-design.md`](2026-11-30-wb2-self-test-program-design.md)
+* 상위 메모: [`2026-11-30-wb2-quiz-program-design.md`](2026-11-30-wb2-quiz-program-design.md)
 * 적용: 공개된 신년 취미와 만들고 있는 신년 목표(#1472)부터, 이후 테스트 모두
 
 ## 1. 정한 것 (사용자 2026-12-04)
@@ -33,7 +33,7 @@
 * 받기가 실패하거나 느리면(예: 2초) 칸을 그리지 않습니다. 결과 화면 첫 그림은 숫자를 기다리지 않습니다.
 
 ### 조작 막기
-* server가 테스트별 허용 결과 id 목록을 갖고, 목록에 없는 id는 거절합니다(목록은 web 결과 목록 `results.json`에서 만듦, 새 테스트 공개 때 함께 갱신).
+* server가 테스트별 허용 결과 id 목록을 갖고, 목록에 없는 id는 거절합니다. 목록은 web이 공개한 테스트만 한 형식으로 내는 계약 파일 `web/social/contracts/quiz-results.json`이고(design `results.json`은 테스트마다 형태가 달라 server가 직접 읽지 않음, #1533), server가 `go generate`로 내장합니다. web이 이 파일을 바꾸면 server drift가 열려 server가 갱신해 배포합니다.
 * 요청 한도: IP별(기존 HMAC 한도 키, S171) 분당 몇 회. 값은 server가 정합니다.
 * 공개 사이트라 App Check는 쓰지 않습니다. 조작이 보이면 그때 reCAPTCHA 계열을 검토합니다.
 

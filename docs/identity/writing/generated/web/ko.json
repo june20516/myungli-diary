@@ -37,6 +37,9 @@
   "web-landing.footer.support": {
     "footerSupport": "문의와 지원"
   },
+  "web-landing.footer.trademark": {
+    "footerTrademark": "Apple 및 Apple 로고는 미국과 그 밖의 국가에서 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 마크입니다. Google Play 및 Google Play 로고는 Google LLC의 상표입니다."
+  },
   "web-landing.lang.label": {
     "langLabel": "언어"
   },

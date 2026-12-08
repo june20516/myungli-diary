@@ -16,6 +16,7 @@
 - {slot: web-landing.footer.terms, key: footerTerms, text: "Terms of Service"}
 - {slot: web-landing.footer.privacy, key: footerPrivacy, text: "Privacy Policy"}
 - {slot: web-landing.footer.support, key: footerSupport, text: "Help and Support"}
+- {slot: web-landing.footer.trademark, key: footerTrademark, text: "Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google Play and the Google Play logo are trademarks of Google LLC."}
 - {slot: web-landing.lang.label, key: langLabel, text: "Language"}
 # 404 페이지(#1358). 슬롯은 slots/web/not-found.yaml입니다.
 - {slot: web-not-found.meta.title, key: notFoundMetaTitle, text: "Page not found | Myungli Diary"}

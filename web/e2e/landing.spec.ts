@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
-import { createSiteConfig } from "../site/src/config/site.ts";
+import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
+import { SITE_SETTINGS, createSiteConfig } from "../site/src/config/site.ts";
+import { settingsJson } from "../site/src/get/target.ts";
 import { loadCopy } from "../site/src/copy/load.ts";
 import { BASE_URL } from "./playwright.config.ts";
 
@@ -80,11 +81,21 @@ test("언어 바꾸기로 /ko/에서 /ja/로", async ({ page }) => {
   await expect(page.locator('footer nav a[aria-current="page"]')).toHaveAttribute("hreflang", "ja");
 });
 
-test("출시 전에는 안내 알약 하나, 스토어 링크가 없음", async ({ page }) => {
-  await page.goto("/en/");
-  await expect(page.locator(".store .soon")).toHaveCount(1);
-  await expect(page.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')).toHaveCount(0);
-});
+// 출시 뒤(release: live, #1571). 출시 전 알약과 주소 숨김은 단위 테스트(store-slot, check-dist)가 soon 설정으로 봅니다.
+for (const lang of ["ko", "en", "ja"] as const) {
+  test(`출시 뒤 ${lang}: 두 스토어 배지와 상표 고지 줄, 곧 출시 알약 없음`, async ({ page }) => {
+    const { stores } = createSiteConfig({});
+    await page.goto(`/${lang}/`);
+    await expect(page.locator(".store .soon")).toHaveCount(0);
+    const badges = page.locator("a.badge");
+    await expect(badges).toHaveCount(2);
+    expect(await badges.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([stores.apple, stores.google]);
+    for (const badge of await badges.all()) await expect(badge.locator("img")).toBeVisible();
+    const trademark = page.locator("[data-trademark]");
+    await expect(trademark).toHaveCount(1);
+    await expect(trademark).toHaveText(loadCopy(lang).text("web-landing.footer.trademark"));
+  });
+}
 
 test("법적 문서와 지원 링크는 server 주소에 그 언어", async ({ page }) => {
   await page.goto("/ja/");
@@ -200,4 +211,104 @@ test("prod가 아닌 origin은 검색 색인을 막음", async ({ page, request 
   expect((await (await request.get("/robots.txt")).text()).trim()).toBe("User-agent: *\nDisallow: /");
   await page.goto("/en/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+});
+
+// 앱 받기 한 주소(D150, #1545). 지금 설정은 출시 뒤(release: live)라 기기별 스토어로 갑니다. 스토어 이동은 가로채 주소만 확인합니다(밖으로 나가지 않음).
+// 출시 전 동작은 /get/ 응답의 설정 JSON을 soon 설정으로 바꿔 넣고 봅니다.
+test.describe("앱 받기 /get", () => {
+  const CAMPAIGN = "new-year-hobby";
+  const { stores, appStoreProviderToken } = SITE_SETTINGS;
+  const APP_STORE = `${stores.apple}?pt=${appStoreProviderToken}&ct=${CAMPAIGN}&mt=8`;
+  const PLAY = `${stores.google}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb%26utm_campaign%3D${CAMPAIGN}`;
+  const LANDING = `${BASE_URL}/en/`;
+  const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
+  /** 이름, UA, 터치 점 수(navigator.maxTouchPoints), 출시 뒤 갈 곳. */
+  const DEVICES = [
+    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1", 5, APP_STORE],
+    ["iPadOS(Macintosh UA와 터치)", MAC_UA, 5, APP_STORE],
+    ["Android", "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36", 5, PLAY],
+    ["Mac(터치 없음)", MAC_UA, 0, LANDING],
+    ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", 0, LANDING],
+  ] as const;
+
+  async function deviceContext(browser: Browser, userAgent: string, maxTouchPoints: number): Promise<BrowserContext> {
+    const context = await browser.newContext({ userAgent, hasTouch: maxTouchPoints > 0, locale: "en-US" });
+    // Chromium 터치 에뮬레이션의 터치 점 수는 1이라 기기 값으로 덮습니다(iPadOS 판별이 이 값을 봄).
+    await context.addInitScript((points: number) => {
+      Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => points });
+    }, maxTouchPoints);
+    return context;
+  }
+
+  /** 밖으로 나가는 요청. 스토어 페이지는 가로채 빈 페이지로 답합니다. */
+  async function recordOutside(context: BrowserContext): Promise<string[]> {
+    const outside: string[] = [];
+    await context.route(
+      (url) => url.origin !== BASE_URL,
+      (route) => {
+        outside.push(route.request().url());
+        return route.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><html></html>" });
+      },
+    );
+    return outside;
+  }
+
+  for (const [name, userAgent, maxTouchPoints, expected] of DEVICES) {
+    test(`출시 뒤 ${name} → ${expected === LANDING ? "랜딩" : new URL(expected).host}`, async ({ browser }) => {
+      const context = await deviceContext(browser, userAgent, maxTouchPoints);
+      const outside = await recordOutside(context);
+      const page = await context.newPage();
+      await page.goto(`/get?c=${CAMPAIGN}`);
+      await expect(page).toHaveURL(expected);
+      expect(outside).toEqual(expected === LANDING ? [] : [expected]);
+      expect(await context.cookies()).toEqual([]);
+      await context.close();
+    });
+  }
+
+  for (const [name, userAgent, maxTouchPoints] of DEVICES) {
+    test(`출시 전(설정 JSON을 soon으로 바꿈)에는 모든 기기가 랜딩: ${name}, 외부 요청 없음`, async ({ browser }) => {
+      const context = await deviceContext(browser, userAgent, maxTouchPoints);
+      const outside = await recordOutside(context);
+      const liveJson = settingsJson(SITE_SETTINGS);
+      await context.route(
+        (url) => url.origin === BASE_URL && url.pathname === "/get/",
+        async (route) => {
+          const response = await route.fetch();
+          const html = await response.text();
+          expect(html).toContain(liveJson);
+          await route.fulfill({ response, body: html.replace(liveJson, settingsJson({ ...SITE_SETTINGS, release: "soon" })) });
+        },
+      );
+      const page = await context.newPage();
+      await page.goto(`/get/?c=${CAMPAIGN}`);
+      await expect(page).toHaveURL(LANDING);
+      expect(outside).toEqual([]);
+      await context.close();
+    });
+  }
+
+  test("스크립트가 꺼져 있으면 meta refresh로 랜딩", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/get/?c=new-year-hobby");
+    await expect(page).toHaveURL(`${BASE_URL}/`);
+    await expect(page.locator("main a[href='/en/']")).toBeVisible();
+    await context.close();
+  });
+
+  test("빗금 없는 /get은 쿼리를 지닌 채 /get/로", async ({ request }) => {
+    const response = await request.get("/get?c=new-year-hobby", { maxRedirects: 0 });
+    expect([301, 302]).toContain(response.status());
+    expect(response.headers()["location"]).toMatch(/\/get\/\?c=new-year-hobby$/);
+  });
+
+  test("noindex이고 보이는 글이 없으며 HTML은 no-cache", async ({ request }) => {
+    const response = await request.get("/get/", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toBe("no-cache");
+    const html = await response.text();
+    expect(html).toContain('<meta name="robots" content="noindex">');
+    expect(html).not.toContain("<title>");
+  });
 });

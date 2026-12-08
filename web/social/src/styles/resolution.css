@@ -1,0 +1,985 @@
+/* 신년 목표 결과지(design 신년 목표 명세 "화면", 톤 B1 쪽지, 시안 b1.html). 수치는 시안 CSS 그대로입니다.
+   신년 취미의 paper.css가 모든 페이지에 깔리므로, 같은 이름의 클래스(page, head, sec, btn, tape, photo 등)를 쓰지 않고 .resolution 아래에만 둡니다.
+   아래 "움직임"의 키프레임과 생년월일 칸 모양은 시작, 문항 화면(resolution-quiz.css)과 함께 씁니다. */
+body:has(> .resolution) {
+  color: #2b2523;
+  background: #f8f4ea url("@design/web/quiz/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
+  font: 16px/1.55 var(--body);
+  word-break: keep-all;
+  /* 기울어진 사진, 테이프, 소품이 화면 밖으로 나가도 문서가 넓어지지 않게 body 자신이 자릅니다.
+     body의 overflow는 viewport로 넘어가 적용되는데, 휴대폰 Chrome은 그때도 layout viewport를 넓혀
+     결과지가 옆으로 밀리거나 축소됩니다. html에 값을 두면 넘어가지 않고 body에 그대로 걸립니다. */
+  overflow-x: clip;
+}
+html:has(> body > .resolution) {
+  overflow-x: hidden;
+}
+.resolution {
+  --ink: #2b2523;
+  --sub: #6b5f5a;
+  --red: #ff5c5c;
+  --red-deep: #e5484d;
+  --hand: "Gaegu", cursive;
+  --body: "Gowun Dodum", system-ui, sans-serif;
+  --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --soft: cubic-bezier(0.33, 1, 0.68, 1);
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 18px 18px 40px;
+  color: var(--ink);
+  font-family: var(--body);
+}
+.resolution :focus-visible {
+  outline: 2px dashed var(--red);
+  outline-offset: 4px;
+}
+
+/* 공용 소품: 쪽지(9칸은 Note.astro), 테이프, 문구 소품, 마커 선, 주 버튼 */
+.resolution .note {
+  position: relative;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  filter: drop-shadow(0 2px 3px rgb(60 40 20 / 0.08));
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .tape-piece {
+  position: absolute;
+  z-index: 3;
+  width: 86px;
+  height: 26px;
+  background-size: 100% 100%;
+  opacity: 0.9;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .tape-piece.tape-white {
+  mix-blend-mode: normal;
+  opacity: 0.8;
+}
+.resolution .prop {
+  position: absolute;
+  z-index: 4;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgb(40 30 20 / 0.25));
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .marker {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.resolution .marker path {
+  fill: none;
+  stroke: var(--red-deep);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resolution .press {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  border-radius: 16px;
+  background: var(--red);
+  color: #fff;
+  font: 700 22px/1 var(--hand);
+  text-decoration: none;
+  box-shadow:
+    0 3px 0 var(--red-deep),
+    0 8px 18px rgb(229 72 77 / 0.28);
+  transition:
+    transform 0.15s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.15s;
+}
+.resolution button.press {
+  border: 0;
+  cursor: pointer;
+}
+.resolution .press.quiet {
+  background: #fffdf7;
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow:
+    0 2px 0 #e5dccd,
+    0 6px 14px rgb(60 40 20 / 0.08);
+}
+.resolution .press:active {
+  transform: translateY(3px) scale(0.99);
+  box-shadow:
+    0 0 0 var(--red-deep),
+    0 4px 10px rgb(229 72 77 / 0.2);
+}
+
+/* 머리: 왼쪽 테스트 이름, 오른쪽(내 결과만) 흰 알약 저장 버튼 */
+.resolution .result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 34px;
+  margin: 0 0 12px;
+}
+.resolution .result-head p {
+  margin: 0;
+  font: 700 17px/1 var(--hand);
+  color: var(--sub);
+}
+.resolution .save-mini {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #fffdf7;
+  color: var(--ink);
+  font: 13px/1.2 var(--body);
+  cursor: pointer;
+  box-shadow:
+    0 1px 2px rgb(60 40 20 / 0.14),
+    0 4px 10px rgb(60 40 20 / 0.08);
+  transition: transform 0.15s;
+}
+.resolution .save-mini:active {
+  transform: scale(0.96);
+}
+.resolution .save-mini:disabled {
+  opacity: 0.6;
+}
+.resolution .status {
+  min-height: 1em;
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--sub);
+  text-align: center;
+}
+
+/* 친구가 보냄 띠(산호 테이프 라벨) */
+.resolution .band {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 14px;
+  padding: 8px 30px 6px;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  font: 700 20px/1.25 var(--hand);
+  text-align: center;
+  filter: drop-shadow(0 1px 1px rgb(60 40 20 / 0.12));
+  transform: rotate(var(--r));
+  --r: -1.5deg;
+}
+
+/* 칸 */
+.resolution .block {
+  margin: 34px 0 0;
+}
+.resolution .block-title {
+  display: block;
+  margin: 0 0 8px;
+  font: 700 18px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .block-desc {
+  margin: -2px 0 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sub);
+  text-wrap: balance;
+}
+
+/* 1 결과: 폴라로이드와 겹친 이름 쪽지 */
+.resolution .polaroid {
+  position: relative;
+  margin: 0;
+  background: #fffef9;
+  box-shadow:
+    0 2px 3px rgb(60 40 20 / 0.12),
+    0 14px 24px -8px rgb(60 40 20 / 0.22);
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .result-photo {
+  --d: 0.05s;
+  width: 86%;
+  margin: 8px auto 0;
+  padding: 10px 10px 30px;
+}
+.resolution .result-photo img {
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.resolution .result-tape-left {
+  top: -12px;
+  left: -22px;
+}
+.resolution .result-tape-right {
+  top: -10px;
+  right: -24px;
+}
+.resolution .result-name {
+  z-index: 2;
+  margin: -34px 8px 0 26px;
+  padding: 40px 22px 58px;
+}
+.resolution .result-name-tape {
+  top: -10px;
+  left: 30px;
+}
+/* 결과 이름은 폭 따라 30~34px: 360폭에서도 가장 긴 이름이 두 줄(design quiz_fit.py) */
+.resolution .result-name h1 {
+  position: relative;
+  display: inline-block;
+  margin: 6px 0;
+  font: 700 clamp(30px, 8.7vw, 34px) / 1.12 var(--hand);
+  text-wrap: balance;
+}
+.resolution .result-name h1 .marker {
+  left: -4px;
+  bottom: -6px;
+  width: calc(100% + 10px);
+  height: 12px;
+}
+.resolution .result-name p {
+  margin: 0;
+  font-size: 16px;
+}
+.resolution .result-star {
+  top: 14px;
+  right: 16px;
+  width: 44px;
+}
+
+/* 3 올해의 추천 목표: 1위, 2위 정사각 쪽지. 사주 추천 카드만 금색 도장과 금빛 번짐 */
+.resolution .goal-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 14px 4px 0;
+}
+.resolution .goal {
+  display: grid;
+  align-content: start;
+  aspect-ratio: 1;
+  padding: 40px 14px 18px;
+}
+.resolution .goal.lucky {
+  filter: drop-shadow(0 2px 3px rgb(60 40 20 / 0.08)) drop-shadow(0 0 10px rgb(240 190 70 / 0.35));
+}
+.resolution .goal-rank {
+  padding-right: 18px;
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: var(--sub);
+}
+.resolution .goal.lucky .goal-rank {
+  padding-right: 46px;
+}
+.resolution .goal b {
+  justify-self: start;
+  margin-top: 2px;
+  font: 700 44px/1 var(--hand);
+}
+.resolution .goal-pin {
+  top: -12px;
+  left: calc(50% - 13px);
+  width: 26px;
+  --r: 8deg;
+}
+.resolution .goal-magnet {
+  top: -14px;
+  left: calc(50% - 17px);
+  width: 34px;
+  --r: 8deg;
+}
+.resolution .seal {
+  position: absolute;
+  z-index: 5;
+  top: -16px;
+  right: -12px;
+  display: grid;
+  place-content: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #f7d77a 70%, #e9bd4f);
+  color: #a66d0f;
+  font: 700 16px/1.02 var(--hand);
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 2px #fff6d6,
+    inset 0 0 0 4px #d9a63a,
+    0 2px 4px rgb(120 80 10 / 0.3);
+  transform: rotate(var(--r));
+  --r: 12deg;
+}
+.resolution .seal-big {
+  top: -34px;
+  right: -18px;
+  width: 84px;
+  height: 84px;
+  font-size: 20px;
+  --r: -10deg;
+}
+/* 일치: 넓은 노랑 쪽지 한 장, 큰 도장, 반짝이 다섯, 축하 줄 */
+.resolution .goal-match {
+  margin: 26px 14px 0;
+  padding: 46px 22px 62px;
+  text-align: center;
+  filter: drop-shadow(0 2px 3px rgb(60 40 20 / 0.08)) drop-shadow(0 0 16px rgb(240 190 70 / 0.55));
+}
+.resolution .goal-match-tape {
+  top: -11px;
+  left: calc(50% - 43px);
+}
+.resolution .goal-match-label {
+  display: block;
+  font: 700 20px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .goal-match b {
+  display: block;
+  margin: 6px 0 4px;
+  font: 700 76px/1.1 var(--hand);
+}
+.resolution .goal-cheer {
+  margin: 0;
+  font: 700 23px/1.3 var(--hand);
+}
+.resolution .goal-match-heart {
+  left: -10px;
+  bottom: -6px;
+  width: 30px;
+  --r: -12deg;
+}
+.resolution .spark {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  fill: #f2c14e;
+  animation: res-twinkle 1.6s ease-in-out infinite;
+}
+.resolution .spark.s1 {
+  left: 18px;
+  top: 96px;
+  width: 22px;
+  height: 22px;
+}
+.resolution .spark.s2 {
+  left: 64px;
+  top: 96px;
+  width: 12px;
+  height: 12px;
+  animation-delay: 0.4s;
+}
+.resolution .spark.s3 {
+  right: 40px;
+  top: 112px;
+  width: 16px;
+  height: 16px;
+  animation-delay: 0.8s;
+}
+.resolution .spark.s4 {
+  right: 28px;
+  top: 84px;
+  width: 11px;
+  height: 11px;
+  animation-delay: 1.1s;
+}
+.resolution .spark.s5 {
+  left: 40px;
+  top: 138px;
+  width: 14px;
+  height: 14px;
+  animation-delay: 0.6s;
+}
+@keyframes res-twinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.7) rotate(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
+  }
+}
+
+/* 4 둘 다 해볼까요: 흰 띠 쪽지, 양 끝 테이프 */
+.resolution .strip {
+  position: relative;
+  margin: 28px 0 0;
+  padding: 18px 20px;
+  background: #fffef9;
+  font: 700 22px/1.3 var(--hand);
+  box-shadow:
+    0 1px 2px rgb(60 40 20 / 0.12),
+    0 8px 16px -6px rgb(60 40 20 / 0.18);
+  transform: rotate(var(--r));
+  --r: -0.8deg;
+  --d: 0.05s;
+}
+.resolution .strip-tape-start {
+  top: -12px;
+  left: -18px;
+}
+.resolution .strip-tape-end {
+  right: -16px;
+  bottom: -10px;
+}
+.resolution .strip-title {
+  display: block;
+  margin-bottom: 6px;
+  font: 700 15px/1 var(--hand);
+  color: var(--red-deep);
+}
+
+/* 5 1월 첫 주 */
+.resolution .first-step {
+  margin: 30px 26px 0 10px;
+  padding: 40px 32px 58px 20px;
+}
+.resolution .first-title {
+  display: block;
+  margin: 0 0 6px;
+  font: 700 18px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .first-step p {
+  margin: 0;
+  font: 700 23px/1.3 var(--hand);
+}
+.resolution .first-clip {
+  top: -16px;
+  left: 24px;
+  width: 70px;
+}
+.resolution .first-pencil {
+  right: -26px;
+  bottom: -22px;
+  width: 110px;
+}
+
+/* 6 실천 스타일 */
+.resolution .way {
+  margin: 10px 6px 0;
+  padding: 40px 34px 58px 22px;
+}
+.resolution .way h3 {
+  margin: 0 0 6px;
+  font: 700 30px/1.1 var(--hand);
+}
+.resolution .way p {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.resolution .way-pin {
+  top: -12px;
+  right: 36px;
+  width: 26px;
+}
+
+/* 6 근거 답(내 결과만): 줄 노트 카드, 내 답에 연보라 마커 밑줄 */
+.resolution .evidence-title {
+  margin: 18px 0 0;
+  font: 700 19px/1 var(--hand);
+}
+.resolution .evidence-list {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.resolution .evidence-list li {
+  position: relative;
+  padding: 12px 14px 12px 16px;
+  border-radius: 2px;
+  background: #fffef9 repeating-linear-gradient(transparent 0 25px, #e9e1f6 25px 26px) 0 9px;
+  box-shadow:
+    0 1px 1px rgb(60 40 20 / 0.12),
+    0 6px 12px -6px rgb(60 40 20 / 0.2);
+  transform: rotate(var(--r, 0deg));
+}
+.resolution .evidence-list li:nth-child(1) {
+  --r: -0.8deg;
+}
+.resolution .evidence-list li:nth-child(2) {
+  --r: 0.6deg;
+}
+.resolution .evidence-list li:nth-child(3) {
+  --r: -0.4deg;
+}
+.resolution .evidence-number {
+  font: 700 15px/1 var(--hand);
+  color: var(--red-deep);
+}
+.resolution .evidence-question {
+  display: block;
+  margin: 3px 0 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--sub);
+}
+.resolution .evidence-answer {
+  position: relative;
+  display: inline-block;
+  font: 700 20px/1.25 var(--hand);
+}
+.resolution .evidence-line {
+  left: -3px;
+  bottom: -3px;
+  width: calc(100% + 6px);
+  height: 9px;
+  --d: 0.5s;
+}
+.resolution .evidence-line path {
+  stroke: #9b85e0;
+  stroke-width: 2.6;
+}
+
+/* 7 사주로 본 나의 2027: 탁상 달력 한 장 */
+.resolution .block-title[tabindex="-1"]:focus {
+  outline: none;
+}
+.resolution .luck {
+  position: relative;
+  margin: 10px 4px 0;
+  padding: 0 0 18px;
+  background: #fffef9;
+  box-shadow:
+    0 2px 3px rgb(60 40 20 / 0.12),
+    0 14px 24px -8px rgb(60 40 20 / 0.22);
+  transform: rotate(var(--r));
+  --r: 0.8deg;
+  --d: 0.05s;
+}
+.resolution .luck-rings {
+  position: absolute;
+  top: -9px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.resolution .luck-rings i {
+  width: 10px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #9a9a9a, #e8e8e8 45%, #8b8b8b);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+.resolution .luck-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px 10px;
+  border-bottom: 2px dashed rgb(229 72 77 / 0.35);
+  background: #ffd9cc;
+  font: 700 20px/1 var(--hand);
+}
+.resolution .luck-top small {
+  font: 13px/1 var(--body);
+  color: var(--sub);
+}
+.resolution .luck-body {
+  padding: 14px 16px 0;
+}
+.resolution .luck-cells {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.resolution .luck-cell {
+  padding: 10px 10px 9px;
+  border: 1.5px dashed #e3b9ab;
+  border-radius: 6px;
+  text-align: center;
+}
+.resolution .luck-stem {
+  display: block;
+  font-size: 13px;
+  color: var(--sub);
+}
+.resolution .luck-god {
+  display: block;
+  margin: 2px 0;
+  font: 700 22px/1.2 var(--hand);
+}
+.resolution .luck-target {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #dcf5e3;
+  font-size: 13px;
+}
+.resolution .luck-year {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--sub);
+  text-align: center;
+}
+/* 빗금 줄마다 따로 고르게 접습니다(<br> 사이에서는 balance가 줄별로 걸리지 않음). */
+.resolution .luck-year .slash-line {
+  display: block;
+  text-wrap: balance;
+}
+.resolution .bars {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+}
+.resolution .bar {
+  display: grid;
+  grid-template-columns: 4.4em 1fr 3em;
+  gap: 8px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.resolution .bar-who {
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.resolution .bar-track {
+  position: relative;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(43 37 35 / 0.06);
+}
+.resolution .bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--w);
+  border-radius: 3px;
+  background: var(--bc);
+}
+.resolution .bar-bonus {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--w);
+  width: var(--b);
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(-45deg, #ff9e8c 0 4px, #ffd2c7 4px 8px);
+}
+.resolution .bar-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.resolution .legend {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--sub);
+}
+.resolution .legend i {
+  display: inline-block;
+  width: 14px;
+  height: 9px;
+  margin-right: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, #ff9e8c 0 3px, #ffd2c7 3px 6px);
+  vertical-align: middle;
+}
+.resolution .why {
+  margin: 14px 0 0;
+  font: 700 21px/1.35 var(--hand);
+  text-wrap: pretty;
+}
+.resolution .lib {
+  margin: 14px 0 12px;
+  font-size: 13.5px;
+  color: var(--sub);
+}
+.resolution .luck .press {
+  font-size: 20px;
+}
+
+/* 7 잠김: 점선 반투명 쪽지, 위 흰 테이프 */
+.resolution .lock {
+  position: relative;
+  margin: 10px 4px 0;
+  padding: 22px 18px 18px;
+  border: 2px dashed #d9c9b4;
+  border-radius: 8px;
+  background: rgb(255 254 249 / 0.75);
+  transform: rotate(var(--r));
+  --r: -0.6deg;
+  --d: 0.05s;
+}
+.resolution .lock-tape {
+  top: -12px;
+  left: calc(50% - 43px);
+}
+.resolution .lock-title {
+  margin: 0 0 12px;
+  font: 700 20px/1.35 var(--hand);
+}
+.resolution .lock .press {
+  margin-top: 14px;
+}
+
+/* 생년월일 칸(시작 화면 생년월일 장과 잠긴 칸이 같이 씀): 밑줄 입력 손글씨 */
+.resolution .birth {
+  display: grid;
+  gap: 4px;
+}
+.resolution .fillrow {
+  gap: 10px;
+  align-items: end;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sub);
+}
+.resolution .fillrow input[type="text"],
+.resolution .fillrow input[type="time"] {
+  height: auto;
+  padding: 8px 2px;
+  border-bottom: 2px solid var(--ink);
+  font: 700 22px/1.2 var(--hand);
+  color: var(--ink);
+}
+.resolution .fillrow input[aria-invalid="true"] {
+  border-bottom-color: var(--red-deep);
+}
+.resolution .birth-error {
+  font-size: 13px;
+  color: var(--red-deep);
+}
+.resolution .choices {
+  font-size: 15px;
+  color: var(--ink);
+}
+.resolution .choices input {
+  accent-color: var(--red-deep);
+}
+.resolution .birth .small {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--sub);
+}
+
+/* 8 메이트 */
+.resolution .pals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 4px 6px 0;
+}
+.resolution .pal {
+  position: relative;
+  display: block;
+  padding: 7px 7px 11px;
+  background: #fffef9;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  box-shadow:
+    0 2px 3px rgb(60 40 20 / 0.12),
+    0 10px 18px -8px rgb(60 40 20 / 0.24);
+  transform: rotate(var(--r));
+}
+.resolution .pal:nth-child(1) {
+  --r: -3deg;
+}
+.resolution .pal:nth-child(2) {
+  --r: 2.5deg;
+}
+.resolution .pal img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.resolution .pal span {
+  display: block;
+  margin-top: 7px;
+  font: 700 17px/1.2 var(--hand);
+}
+.resolution .pal-tape {
+  top: -12px;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 22px;
+  --r: 0deg;
+}
+
+/* 나도 해 보기 */
+.resolution .me-too {
+  margin: 10px 8px 0;
+  padding: 40px 22px 62px;
+}
+.resolution .me-too p {
+  margin: 0 0 14px;
+  font-size: 15.5px;
+}
+.resolution .me-too-heart {
+  top: 12px;
+  right: 18px;
+  width: 30px;
+}
+
+/* 8 메이트 신청(내 결과만) */
+.resolution .share {
+  margin-top: 22px;
+}
+
+/* 9 다시 하기(내 결과만): 맨 아래 가운데 손글씨 링크 */
+.resolution .again {
+  margin: 34px 0 4px;
+  text-align: center;
+}
+.resolution .again a {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 4px;
+  color: var(--sub);
+  font: 700 19px/1 var(--hand);
+  text-decoration: none;
+}
+.resolution .again-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resolution .again-line {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 8px;
+}
+.resolution .again-line path {
+  stroke: #c9bfb3;
+  stroke-width: 2.4;
+}
+
+/* 움직임(시안 값). --r 기울기, --d 늦춤, --dx 옆에서 떨어지는 거리. 끝 모습이 요소의 원래 모습과 같아
+   채움을 backwards로 두면 움직임이 꺼져도(움직임 줄이기) 붙은 모습 그대로 보입니다. */
+@keyframes res-drop {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -46px) rotate(calc(var(--r, 0deg) - 9deg)) scale(1.07);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(0, 5px) rotate(calc(var(--r, 0deg) + 1.2deg)) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+@keyframes res-stick {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scale(1.35);
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(var(--r, 0deg)) scale(1);
+  }
+}
+@keyframes res-pop {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scale(1);
+  }
+}
+/* 마커 선: 그리기 전(늦춤 동안)에는 투명하게 두어 둥근 선 끝이 점으로 남지 않게 합니다(design 명세 "공통"). */
+@keyframes res-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.resolution .drop {
+  animation: res-drop 0.62s var(--spring) var(--d, 0s) backwards;
+}
+.resolution .stick {
+  animation: res-stick 0.34s var(--soft) calc(var(--d, 0s) + 0.38s) backwards;
+}
+.resolution .pop {
+  animation: res-pop 0.5s var(--spring) var(--d, 0s) backwards;
+}
+.resolution .marker.draws path {
+  stroke-dasharray: 1;
+  animation: res-draw 0.42s var(--soft) var(--d, 0s) both;
+}
+.resolution .marker.draws path + path {
+  animation-delay: calc(var(--d, 0s) + 0.18s);
+}
+
+/* 결과지 칸은 화면에 들어올 때(.go) 붙습니다(scripts/resolution/reveal.ts). 그 전에는 움직임을 떼고 숨겨 두어,
+   .go가 붙으면 움직임이 처음부터 돕니다. 스크립트가 붙을 때 이미 화면 안에 있던 칸은 바로 .go라 끊기지 않습니다. */
+.resolution[data-reveal] .reveal:not(.go),
+.resolution[data-reveal] .reveal:not(.go) :is(.drop, .stick, .pop, .marker.draws path) {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resolution *,
+  .resolution *::before,
+  .resolution *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 참여 숫자(D148, design "참여 숫자", 시안 b1.html .ratio, .me-too .count). 숫자가 없으면 숨김이라 다른 칸이 움직이지 않습니다. */
+.resolution .result-share {
+  position: absolute;
+  z-index: 4;
+  left: -12px;
+  bottom: 52px;
+  max-width: calc(100% - 20px);
+  padding: 7px 26px 5px;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  font: 700 18px/1.25 var(--hand);
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 1px rgb(60 40 20 / 0.14));
+  transform: rotate(var(--r));
+  --r: -4deg;
+}
+.resolution .me-too .me-too-count {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--sub);
+  text-align: center;
+}

@@ -16,6 +16,10 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.15.1 (2026-12-08, 설명과 값):** 오류 응답 `type`의 도메인을 실제 API 도메인으로 바꿨습니다(#1569). `https://api.myungli.app/problems/<code>` → `https://api.myungli-diary.app/problems/<code>`, server S176. `code`와 응답 모양은 같고, app은 계약대로 `code`로만 구분하므로 동작이 바뀌지 않습니다. app은 생성 코드만 따라잡습니다.
+
+**1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordQuizParticipation`(`POST /v1/quizzes/{quizId}/participations`, 204)과 `getQuizStats`(`GET /v1/quizzes/{quizId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/quizzes/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `quiz.not_found`(404). `quizId` 형식이 틀리면 400 `request.invalid`, 쓰기는 집계기가 없으면 503. 스키마 `QuizParticipationRequest`, `QuizStats`, `QuizResultCount`. 추가만이라 하위 호환입니다.
+
 **1.14.0 (2026-12-03):** 로그인 다섯 operation에 429 rate_limited 추가(#1253)
 
 **1.13.3 (2026-11-17, 설명만, #1264):** `Purchase.productId`(구매 내역)는 스토어 상품 식별자(예 `ad_free_1m`)라고 분명히 했습니다. server는 그동안 RevenueCat 내부 상품 id(`prod…`)를 내보냈고, 이번에 스토어 식별자로 바꿉니다(server S166). 형식은 같은 문자열이고, 이미 나온 구매도 새 값으로 나옵니다. server 상품 목록 밖 상품은 RevenueCat id가 그대로 올 수 있습니다.
@@ -127,6 +131,12 @@
 ## 스토어 등록정보 문구
 
 **2026-11-16 (writing #1208, #1201, D133):** 처음 판. ko는 라운드 R49 확정, en과 ja는 원어민 검수(E18) 전 초안. 슬롯 `store.app-name`, `store.subtitle`, `store.promotional-text`, `store.keywords`(100바이트), `store.short-description`, `store.description`, `store.screenshot.caption`(design 스토어 이미지 명세 장면 id 6개, 줄마다 상한, 두 줄). 계약 목록에는 지휘가 root PR로 올렸습니다.
+
+## 셀프 테스트 결과 허용 목록
+
+**2.0.0 (2026-12-08, web #1550, D151):** 하위 호환이 깨지는 변경. 파일 경로가 `web/social/contracts/quiz-results.json`으로, 최상위 키가 `tests`에서 `quizzes`로 바뀌었고, social `firebase.json` rewrite가 `/v1/self-tests/**`에서 `/v1/quizzes/**`로 바뀌었습니다. 쓰는 쪽 server가 아직 배포 전이라 옛 경로와 키는 남기지 않습니다. 테스트 id와 결과 id 값, 공개 주소 `/test/<테스트>/`는 그대로입니다.
+
+**1.0.0 (2026-12-08, web #1503):** 처음 판. `web/social/contracts/self-test-results.json`은 `{ "tests": { "<테스트 id>": ["<결과 id>", ...] } }`입니다. 신년 취미(`new-year-hobby`)와 신년 목표(`new-year-resolution`) 각 49개를 design `results.json` 순서로 담습니다. 신년 목표는 공개 전이지만 새 테스트 공개 순서(계약 파일 병합, server 반영, 테스트 공개)에 맞춰 먼저 넣었습니다. social `firebase.json`에 `/v1/self-tests/**` rewrite(server Cloud Run)를 더했습니다.
 
 ## 웹 페이지 문구 (랜딩)
 

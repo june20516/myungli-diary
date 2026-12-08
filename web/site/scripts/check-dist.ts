@@ -4,7 +4,7 @@ import { checkDist } from "../src/check/dist.ts";
 import { siteConfig } from "../src/config/site.ts";
 
 const distDir = fileURLToPath(new URL("../dist/", import.meta.url));
-const problems = checkDist(distDir, siteConfig.origin);
+const problems = checkDist(distDir, siteConfig.origin, siteConfig);
 if (problems.length > 0) {
   console.error(`check-dist: 문제 ${problems.length}개\n${problems.join("\n")}`);
   process.exit(1);

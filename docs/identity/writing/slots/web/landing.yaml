@@ -220,6 +220,25 @@
     truncation: "줄바꿈으로 감쌉니다."
     screen_reader: "링크 이름으로 읽습니다."
 
+- id: web-landing.footer.trademark
+  where: "web-landing: 아래쪽 링크 묶음 아래 스토어 배지 상표 고지(release live일 때만, design V137 스토어 자리, #1556)"
+  ia: [web-landing.footer.trademark]
+  purpose: info
+  user_state: "법적 고지를 찾는 사람만 읽습니다. 대부분은 지나칩니다."
+  structure: "Apple 배지 지침의 미국 밖 배포용 고지 서식과 Google Play 상표 고지. 배지에 든 상표(Apple, Apple 로고, App Store, Google Play, Google Play 로고)를 모두 적습니다. 상표 이름은 번역하지 않고 고지 문장만 번역합니다(Apple 지침). 공적 고지라 합니다체."
+  tone: {진지: 5, 격식: 5, 존중: 3, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - footerTrademark
+  examples:
+    good:
+      - {lang: ko, key: footerTrademark, text: "Apple 및 Apple 로고는 미국과 그 밖의 국가에서 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 마크입니다. Google Play 및 Google Play 로고는 Google LLC의 상표입니다.", why: "두 회사 고지 서식, 상표 이름은 원어", source: writing}
+    bad:
+      - {lang: ko, text: "앱스토어와 구글 플레이는 각 회사의 상표입니다.", why: "상표 이름을 옮겨 적고 권리자를 밝히지 않음", source: writing}
+  a11y:
+    truncation: "줄바꿈으로 감쌉니다."
+    screen_reader: "문장 그대로 읽습니다."
+
 - id: web-landing.lang.label
   where: "web-landing: 언어 바꾸기 묶음의 접근성 이름"
   ia: [web-landing.lang.label]

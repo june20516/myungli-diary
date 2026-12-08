@@ -11,6 +11,11 @@ export interface StoreLinks {
 export interface SiteSettings {
   readonly release: Release;
   readonly stores: StoreLinks;
+  /**
+   * App Store Connect 캠페인 링크의 provider token(pt, E28, 공개 값). /get이 캠페인 값과 함께 App Store 주소에 붙입니다(D150 ③).
+   * 비면 붙이지 않습니다.
+   */
+  readonly appStoreProviderToken: string;
 }
 
 export interface SiteConfig extends SiteSettings {
@@ -23,10 +28,18 @@ export interface SiteConfig extends SiteSettings {
   readonly indexable: boolean;
 }
 
-/** 출시 때 release를 "live"로, stores에 두 스토어 주소를 넣습니다. */
+/**
+ * 두 스토어 공개가 끝나 "live"입니다(#1571, 2026-12-08). "soon"이면 스토어 주소를 화면과 HTML에 쓰지 않고 /get은 랜딩으로 보냅니다
+ * (출시 전 공개 스토어 페이지는 "찾을 수 없음", #1543, D150 ⑤). apple은 App Store Connect Apple ID(app store_launcher.dart),
+ * google은 E8 ANDROID_STORE_URL(server prod.tfvars)과 같은 값입니다.
+ */
 export const SITE_SETTINGS: SiteSettings = {
-  release: "soon",
-  stores: { apple: "", google: "" },
+  release: "live",
+  stores: {
+    apple: "https://apps.apple.com/app/id6829967838",
+    google: "https://play.google.com/store/apps/details?id=app.myungli.diary",
+  },
+  appStoreProviderToken: "126895641",
 };
 
 /** prod 랜딩 origin. 이 origin으로 빌드할 때만 검색 색인을 허용합니다. */

@@ -31,28 +31,31 @@ var expectedOperationIDs = []string{
 	"getEntitlements", "restorePurchases", "revenuecatWebhook", "admobRewardCallback",
 	"listCities", "getAppConfig", "checkHealth", "getHealth", "getServerVersion",
 	"loginLine", "loginGoogle", "listIdentities", "linkIdentity", "unlinkIdentity", "previewMerge", "mergeAccounts", "listPurchases",
+	"recordQuizParticipation", "getQuizStats",
 }
 
 // securityOverrides는 최상위 bearerAuth를 덮어쓰는 operation과 그 security scheme 이름입니다.
 // 빈 목록은 인증 없음(security: [])입니다.
 var securityOverrides = map[string][]string{
-	"loginKakao":            {},
-	"loginApple":            {},
-	"loginLine":             {},
-	"loginGoogle":           {},
-	"appleCallback":         {},
-	"completeAppleWebLogin": {},
-	"refreshToken":          {},
-	"revenuecatWebhook":     {},
-	"admobRewardCallback":   {},
-	"listCities":            {},
-	"getAppConfig":          {},
-	"checkHealth":           {},
-	"getHealth":             {},
-	"getServerVersion":      {},
-	"createPreview":         {"appCheck"},
-	"getBirthHour":          {"appCheck"},
-	"convertLunarDate":      {"appCheck"},
+	"loginKakao":                  {},
+	"loginApple":                  {},
+	"loginLine":                   {},
+	"loginGoogle":                 {},
+	"appleCallback":               {},
+	"completeAppleWebLogin":       {},
+	"refreshToken":                {},
+	"revenuecatWebhook":           {},
+	"admobRewardCallback":         {},
+	"listCities":                  {},
+	"getAppConfig":                {},
+	"checkHealth":                 {},
+	"getHealth":                   {},
+	"getServerVersion":            {},
+	"recordQuizParticipation": {},
+	"getQuizStats":            {},
+	"createPreview":               {"appCheck"},
+	"getBirthHour":                {"appCheck"},
+	"convertLunarDate":            {"appCheck"},
 }
 
 func loadDoc(t *testing.T) *openapi3.T {
@@ -692,8 +695,8 @@ func TestContract_ProblemCodesSurviveLoad(t *testing.T) {
 // 1.5.0의 LuckLevel very_good은 출시 전이라 닫힌 enum에 값을 더한 예외입니다(S138).
 func TestContract_VersionIsFrozen(t *testing.T) {
 	doc := loadDoc(t)
-	if doc.Info.Version != "1.14.0" {
-		t.Errorf("info.version = %q, want 1.14.0", doc.Info.Version)
+	if doc.Info.Version != "1.15.1" {
+		t.Errorf("info.version = %q, want 1.15.1", doc.Info.Version)
 	}
 }
 

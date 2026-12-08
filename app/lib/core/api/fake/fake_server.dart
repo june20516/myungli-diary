@@ -34,7 +34,7 @@ final fakeServerInterceptorProvider = Provider<Interceptor?>((ref) {
   );
 });
 
-const _problemType = 'https://api.myungli.app/problems';
+const _problemType = 'https://api.myungli-diary.app/problems';
 const _fakeTraceId = 'fake-server';
 
 /// 요청을 `fixtures/<시나리오>/` JSON으로 답하는 대역 서버입니다.

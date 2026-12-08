@@ -4,12 +4,13 @@
 import type { GetStaticPaths } from "astro";
 import Base from "../../../../../layouts/Base.astro";
 import BirthFields from "../../../../../components/BirthFields.astro";
-import { TEST_PATH, ogPath, resultPath } from "../../../../../config/routes.ts";
+import { testRoutes } from "../../../../../config/routes.ts";
 import { socialConfig } from "../../../../../config/site.ts";
-import { CLIENT_DATA_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
+import { CLIENT_DATA_ID, TEST_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../../../tests/new-year-hobby/load.ts";
-import { clientData, scriptJson } from "../../../../../tests/new-year-hobby/page-data.ts";
+import { scriptJson } from "../../../../../data/script-json.ts";
+import { clientData } from "../../../../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../../../../tests/types.ts";
 
 export const getStaticPaths = (() => loadNewYearHobby().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;
@@ -19,6 +20,7 @@ interface Props {
 }
 
 const { result } = Astro.props;
+const { testPath, resultPath, ogPath } = testRoutes(TEST_ID);
 const content = loadNewYearHobby();
 const { ui } = content;
 const byId = new Map(content.results.map((entry) => [entry.id, entry]));
@@ -28,13 +30,14 @@ const friends = result.friends.map((friend) => {
   return entry;
 });
 const image = resultImage(result.id);
+const appLink = socialConfig.appLink(TEST_ID);
 const data = clientData(result.id);
 /** 궁합 숫자 앞뒤 글(writing `pairPercent` "{n}%"). 뒤 글("%")은 design대로 작게 씁니다. */
 const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
-  <main class="page" data-result-page data-result-id={result.id} data-test-path={TEST_PATH} data-app-link={socialConfig.appLink}>
+  <main class="page" data-result-page data-result-id={result.id} data-test-path={testPath}>
     <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
     <div class="head">
       <b>{ui.resultHeader}</b><span class="tag">{ui.headerTag}</span>
@@ -44,7 +47,11 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 
     <figure class="bigpol">
       <span class="tape"></span>
-      <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
+      <!-- 그림 왼쪽 아래 참여 비율 스티커(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. -->
+      <div class="bigpol-photo">
+        <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
+        <p class="stat-share" data-result-share data-template={ui.statShare} data-rare={ui.statShareRare} data-fit-min="13" hidden></p>
+      </div>
       <figcaption><small>{result.groupName}</small><b>{result.name}</b><span>{result.scene}</span></figcaption>
     </figure>
     <p class="sr">{ui.resultLabel}</p>
@@ -110,23 +117,24 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       </div>
       <div class="year"><small>{ui.yearTitle}</small><p class="line" data-year-line></p></div>
       <p class="small">{ui.sajuNotice}</p>
-      <a class="btn primary" href={socialConfig.appLink}>{ui.appButton}</a>
+      <a class="btn primary" href={appLink}>{ui.appButton}</a>
     </section>
 
     <section class="sec" data-when="nobirth" hidden>
       <h2>{ui.sajuTitle}</h2>
       <p class="line">{ui.noBirth}</p>
-      <BirthFields prefix="again" ui={ui} />
+      <BirthFields prefix="again" copy={ui} />
       <button class="btn outline" type="button" data-rejudge>{ui.noBirthButton}</button>
     </section>
 
     <section class="sec" data-when="start">
       <p class="line">{ui.sharedVisitor}</p>
       <p class="small">{ui.birthPrivacy}</p>
-      <div class="acts"><a class="btn primary" href={TEST_PATH} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <div class="acts"><a class="btn primary" href={testPath} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
     </section>
 
-    <div class="acts" data-when="mine" hidden><a class="btn quiet" href={TEST_PATH}>{ui.retry}</a></div>
+    <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}>{ui.retry}</a></div>
   </main>
   <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
 </Base>
@@ -159,6 +167,46 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
     aspect-ratio: 3 / 4;
     object-fit: cover;
     object-position: 50% 35%;
+  }
+  /* 참여 비율 스티커: 척도 스티커와 같은 재료, 그림 아래 끝에서 위로 14, 폴라로이드 왼쪽에서 −8(안쪽 12를 빼 −20). */
+  .bigpol-photo {
+    position: relative;
+  }
+  .stat-share {
+    position: absolute;
+    left: -20px;
+    bottom: 14px;
+    margin: 0;
+    padding: 2px 8px;
+    font-family: var(--font-family-sentence);
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-neutral-900);
+    background: var(--color-gold-50);
+    border: 1px solid var(--color-gold-200);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
+    transform: rotate(-3deg);
+    animation: stat-grow 0.3s ease-out;
+  }
+  @keyframes stat-grow {
+    from {
+      opacity: 0;
+      transform: rotate(-3deg) scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stat-share {
+      animation: none;
+    }
+  }
+  .stat-count {
+    margin: 0;
+    font-size: var(--type-caption-md-font-size);
+    line-height: var(--rule);
+    color: var(--color-text-secondary);
+    text-align: center;
   }
   .bigpol .tape {
     left: 50%;

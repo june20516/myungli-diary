@@ -8,7 +8,6 @@ import (
 	"html/template"
 	"log/slog"
 	"net/http"
-	"net/url"
 	"strings"
 
 	"github.com/june20516/myungli-diary/server/internal/content"
@@ -23,23 +22,13 @@ const supportPath = "/support"
 // supportMail은 지원 페이지가 안내하는 문의 메일 주소입니다(E14). 원고의 {email} 자리에 넣고 mailto 링크로 감쌉니다.
 const supportMail = "support@myungli-diary.app"
 
-// supportSlot은 지원 페이지 문구의 writing 슬롯입니다(D66, W81). 키는 supportTexts의 열 개입니다.
+// supportSlot은 지원 페이지 문구의 writing 슬롯입니다(D66, W81). 키는 supportTexts의 열 개와 공용 틀 글자 두 개(#1524)입니다.
 const supportSlot = "system.support"
 
-// supportPageTemplate은 지원 페이지입니다. 제목과 세 절(문의하기, 계정 삭제, 약관과 정책) 순서이고 스크립트가 없습니다.
-// 링크는 같은 언어의 처리방침, 약관 페이지와 문의 메일뿐입니다(D134 ②). 모양은 법적 문서 페이지와 같습니다.
+// supportBodyTemplate은 지원 페이지의 본문입니다. 제목과 세 절(문의하기, 계정 삭제, 약관과 정책) 순서이고, 공용 틀(page.go)에 넣습니다.
+// 링크는 같은 언어의 처리방침, 약관 페이지와 문의 메일뿐입니다(D134 ②).
 // html/template이 문구를 이스케이프하고, Email만 mailto 링크를 담은 조각입니다(supportEmailHTML).
-var supportPageTemplate = template.Must(template.New("support").Parse(`<!doctype html>
-<html lang="{{.Lang}}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{.Title}}</title>
-<style>body{font-family:sans-serif;margin:0 auto;padding:1.5rem 1rem;max-width:44rem;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}</style>
-</head>
-<body>
-<main>
-<h1>{{.Title}}</h1>
+var supportBodyTemplate = template.Must(template.New("support").Parse(`<h1>{{.Title}}</h1>
 <h2>{{.ContactHead}}</h2>
 <p>{{.ContactBody}}</p>
 <p>{{.Email}}</p>
@@ -51,21 +40,20 @@ var supportPageTemplate = template.Must(template.New("support").Parse(`<!doctype
 <li><a href="{{.PrivacyURL}}">{{.Privacy}}</a></li>
 <li><a href="{{.TermsURL}}">{{.Terms}}</a></li>
 </ul>
-</main>
-</body>
-</html>
 `))
 
 // supportTexts는 지원 페이지 한 언어의 문구입니다. 한 페이지 안에서 언어가 섞이지 않도록 통째로 고릅니다.
+// 법적 문서 페이지도 머리 띠와 아래쪽 글자(chrome)를 여기서 가져갑니다.
 type supportTexts struct {
 	Title, ContactHead, ContactBody, DeleteHead, DeleteBody, DeleteLink, LegalHead, Privacy, Terms string
 	// Email은 support.email.body를 렌더해 메일 주소를 mailto 링크로 감싼 HTML 조각입니다.
 	Email template.HTML
+	// chrome은 공용 틀의 머리 띠 이름과 아래쪽 링크 글자입니다. 이용약관과 처리방침 링크는 위 Terms, Privacy와 같은 글입니다.
+	chrome pageChromeTexts
 }
 
-// supportPageData는 지원 페이지 template의 값입니다.
-type supportPageData struct {
-	Lang                 string
+// supportBodyData는 supportBodyTemplate의 값입니다.
+type supportBodyData struct {
 	PrivacyURL, TermsURL string
 	supportTexts
 }
@@ -84,40 +72,33 @@ func (a *API) supportRoute() staticRoute {
 // serveSupportPage는 지원 페이지를 query lang(ko·en·ja, 없거나 모르는 값이면 기본 언어 en)으로 내줍니다.
 // 그 언어의 원고를 렌더하지 못하면 다른 언어로 대신하지 않고 404 준비 중 페이지입니다(법적 문서 페이지와 같은 규칙).
 func (a *API) serveSupportPage(logger *slog.Logger, w http.ResponseWriter, r *http.Request) {
-	lang := r.URL.Query().Get("lang")
-	if !supportedLanguages[lang] {
-		lang = defaultLanguage
-	}
+	lang := requestLanguage(r)
+	p := page{Path: supportPath, Current: pageSupport, Lang: lang, Status: http.StatusOK}
 	texts, err := a.renderSupportTexts(r.Context(), lang)
 	if err != nil {
 		logger.WarnContext(r.Context(), "지원 페이지 원고가 없어 준비 중 페이지를 내줍니다", "lang", lang, "error", err.Error())
-		serveLegalPage(a.Legal, supportPendingName, logger, w, r)
+		pending := legalPendingTexts[lang]
+		p.Status, p.Title, p.Body = http.StatusNotFound, pending.title, pendingBody(pending.title, pending.body)
+		writePage(logger, w, r, p)
 		return
 	}
 
 	var body bytes.Buffer
-	data := supportPageData{
-		Lang:         lang,
-		PrivacyURL:   legalPath(legal.Privacy) + "?" + url.Values{"lang": {lang}}.Encode(),
-		TermsURL:     legalPath(legal.Terms) + "?" + url.Values{"lang": {lang}}.Encode(),
+	data := supportBodyData{
+		PrivacyURL:   pageURL(legalPath(legal.Privacy), lang),
+		TermsURL:     pageURL(legalPath(legal.Terms), lang),
 		supportTexts: texts,
 	}
-	if err := supportPageTemplate.Execute(&body, data); err != nil {
+	if err := supportBodyTemplate.Execute(&body, data); err != nil {
 		logHandlerError(r.Context(), logger, err)
 		problem.Write(w, r, problem.Internal.Problem("Internal server error"))
 		return
 	}
-	header := w.Header()
-	header.Set("Content-Type", "text/html; charset=utf-8")
-	header.Set("Cache-Control", "public, max-age=3600")
-	header.Set("X-Content-Type-Options", "nosniff")
-	header.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-	w.WriteHeader(http.StatusOK)
-	writeBody(logger, w, r, body.Bytes())
+	p.Title = texts.Title
+	p.Body = template.HTML(body.String()) //nolint:gosec // html/template이 이스케이프한 본문입니다.
+	p.Chrome = &texts.chrome
+	writePage(logger, w, r, p)
 }
-
-// supportPendingName은 준비 중 페이지를 내줄 때 쓰는 문서 이름입니다. 법적 문서에 없는 이름이라 늘 404 준비 중 안내가 됩니다.
-const supportPendingName = "support"
 
 // renderSupportTexts는 활성 시드의 system.support 원고를 lang으로 렌더한 문구입니다.
 // 활성 시드나 원고가 없거나 하나라도 렌더하지 못하면 오류입니다.
@@ -161,6 +142,8 @@ func (a *API) renderSupportTexts(ctx context.Context, lang string) (supportTexts
 		{"support.legal.head", &texts.LegalHead},
 		{"support.legal.privacy", &texts.Privacy},
 		{"support.legal.terms", &texts.Terms},
+		{"support.brand", &texts.chrome.Brand},
+		{"support.nav.support", &texts.chrome.Support},
 	} {
 		if *field.dst, err = renderText(field.key, nil); err != nil {
 			return supportTexts{}, err
@@ -171,6 +154,7 @@ func (a *API) renderSupportTexts(ctx context.Context, lang string) (supportTexts
 		return supportTexts{}, err
 	}
 	texts.Email = supportEmailHTML(email)
+	texts.chrome.Terms, texts.chrome.Privacy = texts.Terms, texts.Privacy
 	return texts, nil
 }
 

@@ -118,7 +118,7 @@ void main() {
         status: 503,
         headers: {'content-type': 'application/problem+json'},
         body: jsonEncode({
-          'type': 'https://api.myungli.app/problems/service.unavailable',
+          'type': 'https://api.myungli-diary.app/problems/service.unavailable',
           'title': 'x',
           'status': 503,
           'code': 'service.unavailable',

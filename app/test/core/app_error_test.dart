@@ -55,7 +55,7 @@ void main() {
     test('422 problem 본문은 ProblemError로 파싱', () {
       final error = appErrorFrom(
         _badResponse(422, {
-          'type': 'https://api.myungli.app/problems/request.inconsistent',
+          'type': 'https://api.myungli-diary.app/problems/request.inconsistent',
           'title': 'Inconsistent request',
           'status': 422,
           'code': 'request.inconsistent',

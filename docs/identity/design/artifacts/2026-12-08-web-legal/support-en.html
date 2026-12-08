@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Myungli Diary Help and Support</title>
+<style>
+/* tools/legal_css.py가 tokens/에서 만든 파일입니다. 손으로 고치지 않습니다(#1518, V145). */
+
+:root {
+  color-scheme: light dark;
+  --column: 42rem;
+  --gutter: max(20px, 5vw);
+  --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --color-bg-base: #f7f7f6;
+  --color-bg-sheet: #ffffff;
+  --color-text-primary: #2b2b2a;
+  --color-text-secondary: #5b5b57;
+  --color-line: #dededc;
+  --color-action-primary: #47634c;
+  --gradient-today: #eef4ef 0%, #fbefee 100%;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --border-width-hairline: 0.5px;
+  --type-title-size: 20px;
+  --type-title-weight: 600;
+  --type-title-letter-spacing: -0.4px;
+  --type-label-md-size: 13px;
+  --type-label-md-weight: 500;
+  --type-label-md-letter-spacing: -0.26px;
+  --type-label-lg-size: 14px;
+  --type-label-lg-weight: 600;
+  --type-label-lg-letter-spacing: -0.28px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-base: #1b1b1a;
+    --color-bg-sheet: #2b2b2a;
+    --color-text-primary: #eeeeed;
+    --color-text-secondary: #ababa7;
+    --color-line: #424340;
+    --color-action-primary: #b8cebc;
+    --gradient-today: #162017 0%, #271818 100%;
+  }
+}
+
+:root:lang(en) { --font-legal: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", system-ui, sans-serif; }
+
+:root:lang(ja) { --font-legal: "Pretendard JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic UI", Meiryo, system-ui, sans-serif; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg-base); color: var(--color-text-primary); overflow-x: clip;
+  font-family: var(--font-legal); font-size: 16px; line-height: 1.75; font-synthesis: none;
+}
+:root:lang(en) body { line-height: 1.6; }
+:root:lang(ko) body { word-break: keep-all; overflow-wrap: break-word; }
+:root:lang(ja) body { word-break: auto-phrase; overflow-wrap: break-word; }
+:focus-visible { outline: 2px solid var(--color-action-primary); outline-offset: 3px; border-radius: var(--radius-xs); }
+.col { width: min(100% - 2 * var(--gutter), var(--column)); margin-inline: auto; }
+
+/* 머리 띠: 랜딩 바탕 띠와 같은 그라데이션, 이름은 랜딩으로 가는 링크 */
+.band { background: linear-gradient(160deg, var(--gradient-today)); padding-block: var(--space-20); }
+.brand { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: none; }
+.brand svg { display: block; height: 24px; width: auto; fill: currentColor; }
+.brand span {
+  font-size: var(--type-title-size); font-weight: var(--type-title-weight);
+  letter-spacing: var(--type-title-letter-spacing); line-height: 1;
+}
+
+/* 본문 */
+.doc { padding-block: var(--space-32) var(--space-24); }
+.doc h1 {
+  margin: 0; font-size: 30px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance;
+}
+.doc > h1:first-child + p { margin-top: var(--space-8); font-size: 14px; color: var(--color-text-secondary); }
+.doc h2 {
+  margin: var(--space-48) 0 var(--space-12); padding-top: var(--space-24); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 20px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance;
+}
+.doc h3 { margin: 28px 0 var(--space-8); font-size: 17px; line-height: 1.45; font-weight: 600; }
+.doc h2, .doc h3 { scroll-margin-top: var(--space-16); }
+.doc :is(h2, h3):target {
+  background: linear-gradient(160deg, var(--gradient-today)); border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-8)); padding-inline: var(--space-8);
+}
+.doc p { margin: var(--space-12) 0; }
+.doc :is(ul, ol) { margin: var(--space-12) 0; padding-left: 1.5em; }
+.doc li { margin: 6px 0; }
+.doc li::marker { color: var(--color-text-secondary); }
+.doc strong { font-weight: 600; }
+.doc a { color: var(--color-action-primary); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-thickness: 2px; }
+.doc code {
+  font: inherit; font-size: 0.94em; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+
+/* 바로 가기 상자: 원문의 > 인용은 이 용도로만 씁니다 */
+.doc blockquote {
+  margin: var(--space-24) 0; padding: 14px var(--space-16); border-radius: var(--radius-md);
+  background: var(--color-bg-sheet); border: var(--border-width-hairline) solid var(--color-line);
+}
+.doc blockquote p { margin: 0; }
+.doc blockquote a { font-weight: 600; }
+
+/* 표 */
+.doc table { width: 100%; border-collapse: collapse; margin: var(--space-16) 0 var(--space-20); font-size: 15px; line-height: 1.6; }
+:root:lang(en) .doc table { line-height: 1.5; }
+/* 표 칸은 좁아 구절 단위로만 끊으면 넘칩니다. ja는 글자 사이, en은 하이픈으로 끊습니다 */
+:root:lang(ja) .doc table { word-break: normal; }
+:root:lang(en) .doc table { hyphens: auto; }
+.doc :is(th, td) {
+  padding: 10px var(--space-12); text-align: left; vertical-align: top; overflow-wrap: break-word;
+  border-bottom: var(--border-width-hairline) solid var(--color-line);
+}
+.doc :is(th, td):first-child { min-width: 7.5em; }
+.doc th {
+  background: var(--color-bg-sheet); border-top: var(--border-width-hairline) solid var(--color-line);
+  font-size: 14px; font-weight: 600; color: var(--color-text-secondary);
+}
+
+/* 아래쪽: 랜딩 아래쪽과 같은 링크 줄과 언어 바꾸기 */
+.foot { margin-top: var(--space-48); border-top: var(--border-width-hairline) solid var(--color-line); }
+.foot .col { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-16) var(--space-32); padding-block: var(--space-16) var(--space-32); }
+.foot :is(nav, p) { display: flex; flex-wrap: wrap; margin: 0; margin-inline: calc(-1 * var(--space-8)); }
+.foot a {
+  display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-8);
+  font-size: var(--type-label-md-size); font-weight: var(--type-label-md-weight); letter-spacing: var(--type-label-md-letter-spacing);
+  color: var(--color-text-secondary); text-decoration: none;
+}
+.foot a:hover { color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 3px; }
+.foot a[aria-current] { color: var(--color-action-primary); font-weight: var(--type-label-lg-weight); }
+
+/* 좁음(≤600) */
+@media (max-width: 600px) {
+  .band { padding-block: var(--space-12); }
+  .doc { padding-block: var(--space-24) var(--space-16); }
+  .doc h1 { font-size: 26px; }
+  .doc h2 { margin-top: 40px; padding-top: var(--space-20); font-size: 19px; }
+  .foot .col { flex-direction: column; align-items: flex-start; gap: 0; }
+}
+
+@media (max-width: 600px) {
+  .doc table:has(th:nth-child(3)) thead { display: none; }
+  .doc table:has(th:nth-child(3)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(3)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(3)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(3)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(3)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(3)) td:first-child::before { content: none; }
+}
+
+@media (max-width: 760px) {
+  .doc table:has(th:nth-child(5)) thead { display: none; }
+  .doc table:has(th:nth-child(5)) :is(tbody, tr) { display: block; }
+  .doc table:has(th:nth-child(5)) tr { padding: var(--space-12) 0; border-bottom: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) tr:first-child { border-top: var(--border-width-hairline) solid var(--color-line); }
+  .doc table:has(th:nth-child(5)) td { display: grid; grid-template-columns: 6.5em 1fr; gap: var(--space-12); padding: var(--space-4) 0; border: 0; min-width: 0; }
+  .doc table:has(th:nth-child(5)) td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--color-text-secondary); }
+  .doc table:has(th:nth-child(5)) td:first-child { display: block; padding-bottom: 6px; font-size: 16px; font-weight: 600; }
+  .doc table:has(th:nth-child(5)) td:first-child::before { content: none; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="col"><a class="brand" href="https://myungli-diary.app/en/"><span>Myungli Diary</span></a></div></header>
+<main class="col doc">
+<h1>Myungli Diary Help and Support</h1>
+<h2>Contact us</h2>
+<p>In the app, go to Me &gt; Settings &gt; Contact us to send us a message. Enter the email address where you&#x27;d like a reply, and we&#x27;ll answer there.</p>
+<p>If you can&#x27;t open the app or sign in, email us at <a href="mailto:support@myungli-diary.app">support@myungli-diary.app</a>.</p>
+<h2>Delete your account</h2>
+<p>In the app, go to Me &gt; Settings &gt; Delete account to delete your account. A deleted account can&#x27;t be restored.</p>
+<p><a href="/legal/privacy?lang=en">What we delete and what we keep (Privacy Policy, section 9)</a></p>
+<h2>Terms and policies</h2>
+<ul>
+<li><a href="/legal/privacy?lang=en">Privacy Policy</a></li>
+<li><a href="/legal/terms?lang=en">Terms of Service</a></li>
+</ul>
+</main>
+<footer class="foot"><div class="col"><nav><a href="/legal/terms?lang=en">Terms of Service</a><a href="/legal/privacy?lang=en">Privacy Policy</a><a href="/support?lang=en" aria-current="page">Help and Support</a></nav><p><a href="/support?lang=ko" lang="ko" hreflang="ko">한국어</a><a href="/support?lang=en" lang="en" hreflang="en" aria-current="true">English</a><a href="/support?lang=ja" lang="ja" hreflang="ja">日本語</a></p></div></footer>
+</body>
+</html>

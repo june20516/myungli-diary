@@ -31,7 +31,7 @@ void main() {
   group('Problem', () {
     test('errors가 비어 있어도 읽힌다', () {
       final problem = Problem.fromJson(const {
-        'type': 'https://api.myungli.app/problems/request.invalid',
+        'type': 'https://api.myungli-diary.app/problems/request.invalid',
         'title': 'Invalid request',
         'status': 400,
         'code': 'request.invalid',
@@ -44,7 +44,7 @@ void main() {
 
     test('errors가 없어도 읽힌다', () {
       final problem = Problem.fromJson(const {
-        'type': 'https://api.myungli.app/problems/auth.unauthorized',
+        'type': 'https://api.myungli-diary.app/problems/auth.unauthorized',
         'title': 'Unauthorized',
         'status': 401,
         'code': 'auth.unauthorized',

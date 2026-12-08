@@ -1,0 +1,60 @@
+---
+// 결과지 3칸: 올해의 추천 목표(내 결과만). 1위와 2위 정사각 쪽지 두 장(첫 장 핀, 둘째 자석), 사주가 추천한 카드에만 금색 도장.
+// 응답과 사주가 같으면(일치) 넓은 노랑 쪽지 한 장에 큰 도장, 반짝이 다섯, 축하 줄. 대상 이름과 축하 줄은 판정 뒤 브라우저가 채웁니다.
+// 4칸 같이 하기(Weave)는 slot으로 이 칸 아래에 둡니다.
+import Note from "./Note.astro";
+import SlashText from "./SlashText.astro";
+import Tape from "./Tape.astro";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  title: string;
+  rank1: string;
+  rank2: string;
+  sealLuck: string;
+  matchLabel: string;
+  sealMatch: string;
+}
+
+const { title, rank1, rank2, sealLuck, matchLabel, sealMatch } = Astro.props;
+/** 시안 b1.html goalCard: 첫 장 복숭아 −3도와 핀, 둘째 민트 2.5도와 자석. 늦춤은 0.15초 차이. */
+const cards = [
+  { rank: rank1, color: "peach", tilt: -3, prop: "pin", delay: 0.05 },
+  { rank: rank2, color: "mint", tilt: 2.5, prop: "magnet", delay: 0.2 },
+] as const;
+const SPARKS = ["s1", "s2", "s3", "s4", "s5"];
+---
+
+<section class="block goals" data-when="mine" hidden>
+  <h2 class="block-title">{title}</h2>
+  <div class="goal-pair" data-when="pair" hidden>
+    {
+      cards.map((card, index) => (
+        <Note color={card.color} tilt={card.tilt} class="goal drop reveal" style={`--d: ${card.delay}s`} data-goal={String(index)}>
+          <img class={`prop pop goal-${card.prop}`} src={propImage(card.prop).src} alt="" style={`--d: ${(card.delay + 0.4).toFixed(2)}s`} />
+          <span class="goal-rank">{card.rank}</span>
+          <b data-goal-name></b>
+          <span class="seal pop" data-goal-seal hidden style={`--d: ${(card.delay + 0.7).toFixed(2)}s`}>
+            <SlashText text={sealLuck} />
+          </span>
+        </Note>
+      ))
+    }
+  </div>
+  <Note color="yellow" tilt={-1} class="goal-match drop reveal" style="--d: 0.05s" data-when="match" hidden>
+    <Tape color="coral" tilt={2} class="stick goal-match-tape" />
+    <span class="seal seal-big pop" style="--d: 0.6s"><SlashText text={sealMatch} /></span>
+    {
+      SPARKS.map((spark) => (
+        <svg class={`spark ${spark}`} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z" />
+        </svg>
+      ))
+    }
+    <span class="goal-match-label">{matchLabel}</span>
+    <b data-match-name></b>
+    <p class="goal-cheer" data-match-line></p>
+    <img class="prop pop goal-match-heart" src={propImage("heart").src} alt="" style="--d: 0.9s" />
+  </Note>
+  <slot />
+</section>

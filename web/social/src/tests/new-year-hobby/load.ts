@@ -2,12 +2,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ELEMENTS, STEM_PINYIN, type StemPinyin } from "@myungli/saju";
-import { DESIGN_SELF_TEST_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
+import { DESIGN_QUIZ_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
 import { asArray, asObject, asString, asStringRecord, type Json } from "../../data/read.ts";
 import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../types.ts";
+import { TEST_ID } from "./client-data.ts";
 import { GROUPS, RESULTS } from "./mapping.ts";
 
-export const TEST_ID = "new-year-hobby";
 
 /** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [
@@ -15,6 +15,7 @@ export const UI_KEYS = [
   "headerTag",
   "startDesc",
   "startButton",
+  "noScript",
   "aboutTitle",
   "birthIntro",
   "birthLabel",
@@ -73,6 +74,10 @@ export const UI_KEYS = [
   "sharedVisitor",
   "sharedVisitorButton",
   "retry",
+  // 참여 집계(D148, writing #1504): 결과 비율 스티커와 누적 참여자 줄
+  "statShare",
+  "statShareRare",
+  "statCount",
 ] as const;
 export type UiKey = (typeof UI_KEYS)[number];
 export type UiCopy = Readonly<Record<UiKey, string>>;
@@ -107,7 +112,7 @@ let cached: NewYearHobbyContent | undefined;
 export function loadNewYearHobby(): NewYearHobbyContent {
   if (cached) return cached;
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
 
   const categories = asArray(design.categories, "design.categories").map((category, index) => {
@@ -204,7 +209,7 @@ export function rawSources(): {
   readonly design: readonly { readonly group: string; readonly groupName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly category: string; readonly id: string; readonly name: string }[];
 } {
-  const designDir = join(DESIGN_SELF_TEST_DIR, TEST_ID);
+  const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
   return {

@@ -37,10 +37,12 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/platform/logging"
 	"github.com/june20516/myungli-diary/server/internal/preview"
 	"github.com/june20516/myungli-diary/server/internal/profile"
+	"github.com/june20516/myungli-diary/server/internal/quizstats"
 	"github.com/june20516/myungli-diary/server/internal/ratelimit"
 	"github.com/june20516/myungli-diary/server/internal/schedule"
 	"github.com/june20516/myungli-diary/server/internal/support"
 	"github.com/june20516/myungli-diary/server/legal"
+	"github.com/june20516/myungli-diary/server/quiz"
 )
 
 const (
@@ -61,6 +63,11 @@ const (
 	publicRateLimit = 30
 	// loginRateLimit은 로그인 operation의 클라이언트 IP별 분당 허용 횟수입니다(spec §4.3).
 	loginRateLimit = 60
+	// quizRateLimit은 셀프 테스트 참여 기록의 클라이언트 IP별 분당 허용 횟수입니다.
+	quizRateLimit = 10
+	// quizCloseTimeout은 종료 때 모인 참여 수를 마지막으로 반영하는 DB 호출의 상한입니다.
+	// Shutdown 8초 + Close 1초 < Cloud Run 10초입니다(serveAndClose 참고).
+	quizCloseTimeout = time.Second
 )
 
 // runServe는 HTTP 서버를 시작하고 ctx가 취소되면 처리 중인 요청을 마친 뒤 종료합니다.
@@ -190,8 +197,16 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		logger.WarnContext(ctx, "문의 메일 설정이 없어 문의 접수를 끈 채 시작합니다", "env", cfg.Env)
 	}
 
+	allowlist, err := quiz.Load()
+	if err != nil {
+		logger.ErrorContext(ctx, "셀프 테스트 허용 목록 읽기 실패", "error", err)
+		return &loggedError{err: err}
+	}
+	quizzes := quizstats.NewCounter(pool, allowlist, clock.System{}, logger)
+
 	handler, err := newServer(settings, serverDeps{
 		Pool:         pool,
+		Quizzes:      quizzes,
 		Charts:       fortuneService,
 		Lunar:        engineClient,
 		BirthHour:    engineClient,
@@ -213,6 +228,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		RateLimitHashKey: rateLimitCfg.HashKey,
 		AppConfig:        httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
 		LegalBusiness:    legalBusiness,
+		NoIndex:          noIndexFor(cfg.Env),
 	})
 	if err != nil {
 		logger.ErrorContext(ctx, "서버 조립 실패", "error", err)
@@ -232,7 +248,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		engineMode = "TLS"
 	}
 	logger.InfoContext(ctx, "서버 시작", "port", cfg.Port, "env", cfg.Env, "engine", engineMode)
-	if err := serveHTTP(ctx, listener, handler, logger); err != nil {
+	if err := serveAndClose(ctx, listener, handler, logger, quizzes); err != nil {
 		logger.ErrorContext(ctx, "서버 종료 오류", "error", err)
 		return &loggedError{err: err}
 	}
@@ -389,6 +405,8 @@ type providerURLs struct {
 
 // serverDeps는 newServer가 바깥에서 받는 의존성입니다.
 type serverDeps struct {
+	// Quizzes는 셀프 테스트 참여 집계입니다. 비워 두면 셀프 테스트 operation이 503입니다.
+	Quizzes httpapi.QuizCounter
 	// Pool은 서비스와 헬스 체크가 쓰는 DB 연결입니다.
 	Pool *pgxpool.Pool
 	// Charts는 프로필 저장 때 출생 정보를 엔진으로 검증하는 의존성입니다(fortune.Service).
@@ -428,6 +446,13 @@ type serverDeps struct {
 	TestLogin testLoginSettings
 	// Support는 문의 메일(S134)의 받는 곳과 발송 서비스입니다. To가 비면 문의 접수를 조립하지 않아 503입니다.
 	Support supportMail
+	// NoIndex는 응답을 검색에서 막습니다(X-Robots-Tag, robots.txt). noIndexFor(APP_ENV)로 정합니다.
+	NoIndex bool
+}
+
+// noIndexFor는 env의 응답을 검색에서 막을지 돌려줍니다. prod만 검색을 허용합니다(#1575, S177).
+func noIndexFor(env string) bool {
+	return env != "prod"
 }
 
 // supportMail은 문의 메일의 받는 곳과 발송 서비스입니다. Mailer가 nil이면 발송 설정이 없는 것입니다.
@@ -614,7 +639,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 	if len(dropped) > 0 {
 		deps.Logger.Warn("사업자 정보가 없어 법적 문서를 준비 중으로 둡니다", "documents", dropped)
 	}
-	httpDeps := httpapi.Deps{Logger: deps.Logger, Clock: deps.Clock, DB: deps.Pool}
+	httpDeps := httpapi.Deps{Logger: deps.Logger, Clock: deps.Clock, DB: deps.Pool, NoIndex: deps.NoIndex}
 	routes := httpapi.Routes{
 		Spec:         spec,
 		Validate:     httpapi.ValidateRequests(spec, deps.Logger),
@@ -627,10 +652,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// revenuecatWebhook과 admobRewardCallback은 보내는 쪽이 제공자 서버라 걸지 않고, 인증을 먼저 합니다.
 		// appleCallback도 걸지 않습니다. 브라우저 form_post 콜백이라 429 JSON을 주면 웹 로그인 흐름이 깨지고,
 		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 App Link로의 303입니다(state가 없을 때만 계약 검증이 400).
-		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey,
-			httpapi.LimitRule{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
-			httpapi.LimitRule{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
-		),
+		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey, rateLimitRules()...),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
 	if deps.AppCheck != nil {
@@ -652,6 +674,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		AppLink:   settings.appLink,
 		AppConfig: deps.AppConfig,
 		Legal:     legalDocs,
+		Quizzes:   deps.Quizzes,
 	}
 	// Previews가 없으면 미리보기를 조립하지 않아 503입니다(Readings·Contents와 같은 관례).
 	if deps.Previews != nil {
@@ -678,6 +701,26 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 	return httpapi.NewHandler(httpDeps, func(mux *http.ServeMux) {
 		httpapi.RegisterAPI(mux, api, httpDeps, routes)
 	}), nil
+}
+
+// closer는 종료 때 마지막으로 정리할 대상입니다(셀프 테스트 집계기).
+type closer interface {
+	Close(ctx context.Context) error
+}
+
+// serveAndClose는 serveHTTP가 끝난 뒤(성공, 실패 모두) 집계기에 모인 수를 마지막으로 반영합니다.
+// Shutdown 8초 + Close 1초 < Cloud Run 10초입니다. Shutdown이 끝나면 요청이 없으므로 Close가 진행 중 flush를 기다릴 일은 보통 없습니다.
+// Close 오류는 경고만 남기고, 반환값은 serveHTTP 결과 그대로입니다.
+func serveAndClose(ctx context.Context, listener net.Listener, handler http.Handler, logger *slog.Logger, c closer) error {
+	serveErr := serveHTTP(ctx, listener, handler, logger)
+
+	// ctx는 이미 취소됐을 수 있으므로 Close 제한 시간은 새 ctx에서 시작합니다.
+	closeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), quizCloseTimeout)
+	defer cancel()
+	if err := c.Close(closeCtx); err != nil {
+		logger.WarnContext(closeCtx, "셀프 테스트 집계 마지막 반영 실패", "error", err)
+	}
+	return serveErr
 }
 
 // serveHTTP는 listener로 handler를 서비스합니다.
@@ -715,4 +758,13 @@ func serveHTTP(ctx context.Context, listener net.Listener, handler http.Handler,
 		return fmt.Errorf("serve: %w", err)
 	}
 	return nil
+}
+
+// rateLimitRules는 클라이언트 IP별 한도 규칙입니다. Operations의 이름은 계약의 operationId와 같아야 하며 테스트가 고정합니다.
+func rateLimitRules() []httpapi.LimitRule {
+	return []httpapi.LimitRule{
+		{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
+		{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
+		{Limit: quizRateLimit, Window: time.Minute, Operations: []string{"recordQuizParticipation"}},
+	}
 }

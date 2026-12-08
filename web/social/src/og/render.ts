@@ -27,13 +27,14 @@ function tokenHex(name: string): string {
   return hex;
 }
 
-async function pngDataUrl(path: string, width: number): Promise<string> {
+/** 그림 파일을 폭 width PNG data URL로(satori 입력). */
+export async function pngDataUrl(path: string, width: number): Promise<string> {
   const png = await sharp(readFileSync(path)).resize({ width }).png().toBuffer();
   return `data:image/png;base64,${png.toString("base64")}`;
 }
 
-type Node = { type: string; key: string | null; props: Record<string, unknown> };
-const node = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({
+export type Node = { type: string; key: string | null; props: Record<string, unknown> };
+export const node = (type: string, style: Record<string, unknown>, children?: unknown, extra: Record<string, unknown> = {}): Node => ({
   type,
   key: null,
   props: { style, ...(children === undefined ? {} : { children }), ...extra },

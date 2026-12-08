@@ -235,3 +235,11 @@ func (Unimplemented) PreviewMerge(context.Context, gen.PreviewMergeRequestObject
 func (Unimplemented) MergeAccounts(context.Context, gen.MergeAccountsRequestObject) (gen.MergeAccountsResponseObject, error) {
 	return nil, ErrNotImplemented
 }
+
+func (Unimplemented) RecordQuizParticipation(context.Context, gen.RecordQuizParticipationRequestObject) (gen.RecordQuizParticipationResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) GetQuizStats(context.Context, gen.GetQuizStatsRequestObject) (gen.GetQuizStatsResponseObject, error) {
+	return nil, ErrNotImplemented
+}

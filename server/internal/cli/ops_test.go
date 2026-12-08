@@ -232,3 +232,24 @@ func TestOps_AuditListShowsDeniedRows(t *testing.T) {
 		assert.Contains(t, out, want)
 	}
 }
+
+// 한국 새벽에 "오늘" 날짜로 조회하면 그날 한국 0시부터여야 합니다(S173, #1411).
+func TestParseSince_DateIsStartOfDayInLocation(t *testing.T) {
+	kst := time.FixedZone("KST", 9*60*60)
+
+	start, err := parseSince("2026-11-27", kst)
+	require.NoError(t, err)
+	assert.Equal(t, "2026-11-27T00:00:00+09:00", start.Format(time.RFC3339))
+	assert.Equal(t, "2026-11-26T15:00:00Z", start.UTC().Format(time.RFC3339))
+}
+
+func TestParseSince_AcceptsRFC3339AsIs(t *testing.T) {
+	kst := time.FixedZone("KST", 9*60*60)
+
+	start, err := parseSince("2026-11-27T01:30:00Z", kst)
+	require.NoError(t, err)
+	assert.Equal(t, "2026-11-27T01:30:00Z", start.UTC().Format(time.RFC3339))
+
+	_, err = parseSince("11/27", kst)
+	assert.Error(t, err)
+}

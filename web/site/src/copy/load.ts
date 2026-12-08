@@ -109,20 +109,22 @@ export function loadCopy(lang: Lang, options: LoadCopyOptions = {}): Copy {
     return texts;
   };
 
+  const text = (slotId: string, key?: string): string => {
+    const texts = slotTexts(slotId);
+    if (key === undefined) {
+      if (texts.size !== 1) throw new Error(`${slotId}은 키가 ${texts.size}개라 키를 골라야 함`);
+      const [only] = texts.values();
+      return only ?? "";
+    }
+    const found = texts.get(key);
+    if (found === undefined) throw new Error(`원고 ${slotId}에 없는 키: ${key}`);
+    return found;
+  };
+
   return {
     lang,
     appName,
-    text(slotId, key) {
-      const texts = slotTexts(slotId);
-      if (key === undefined) {
-        if (texts.size !== 1) throw new Error(`${slotId}은 키가 ${texts.size}개라 키를 골라야 함`);
-        const [only] = texts.values();
-        return only ?? "";
-      }
-      const text = texts.get(key);
-      if (text === undefined) throw new Error(`원고 ${slotId}에 없는 키: ${key}`);
-      return text;
-    },
+    text,
     keys: (slotId) => [...slotTexts(slotId).keys()],
     allTexts: () => [appName, ...[...slots.values()].flatMap((texts) => [...texts.values()])],
   };

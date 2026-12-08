@@ -71,7 +71,7 @@ class _FakeAppCheck implements AppCheckTokenSource {
 const Map<String, Object?> _expiredProblem = {
   'status': 401,
   'body': {
-    'type': 'https://api.myungli.app/problems/auth.token_expired',
+    'type': 'https://api.myungli-diary.app/problems/auth.token_expired',
     'title': 'Token expired',
     'status': 401,
     'code': 'auth.token_expired',
@@ -186,7 +186,7 @@ void main() {
       'fixtures/s/getMe.json': jsonEncode({
         'status': 401,
         'body': {
-          'type': 'https://api.myungli.app/problems/auth.token_invalid',
+          'type': 'https://api.myungli-diary.app/problems/auth.token_invalid',
           'title': 'Invalid token',
           'status': 401,
           'code': 'auth.token_invalid',
@@ -343,7 +343,8 @@ void main() {
       'body': status == 200
           ? {'profile': profile, 'warnings': <Object?>[]}
           : {
-              'type': 'https://api.myungli.app/problems/server.unavailable',
+              'type':
+                  'https://api.myungli-diary.app/problems/server.unavailable',
               'title': 'x',
               'status': status,
               'code': 'server.unavailable',

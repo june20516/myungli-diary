@@ -201,7 +201,7 @@ void main() {
 
     test('Problem.code는 enum이 아닌 string이라 모르는 code도 그대로 읽는다', () {
       final problem = Problem.fromJson({
-        'type': 'https://api.myungli.app/problems/$_unknown',
+        'type': 'https://api.myungli-diary.app/problems/$_unknown',
         'title': 'New',
         'status': 409,
         'code': 'future.code',

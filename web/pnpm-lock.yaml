@@ -193,12 +193,12 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.15.0(supports-color@7.2.0))
+      '@myungli/quiz':
+        specifier: workspace:*
+        version: link:packages/quiz
       '@myungli/saju':
         specifier: workspace:*
         version: link:packages/saju
-      '@myungli/self-test':
-        specifier: workspace:*
-        version: link:packages/self-test
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
@@ -227,17 +227,17 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@26.6.7)(vite@8.3.8(@types/node@26.6.7)(yaml@2.9.1))
 
+  packages/quiz:
+    dependencies:
+      '@myungli/saju':
+        specifier: workspace:*
+        version: link:../saju
+
   packages/saju:
     dependencies:
       '@fullstackfamily/manseryeok':
         specifier: 1.3.0
         version: 1.3.0
-
-  packages/self-test:
-    dependencies:
-      '@myungli/saju':
-        specifier: workspace:*
-        version: link:../saju
 
   packages/site-kit:
     dependencies:
@@ -302,12 +302,12 @@ importers:
 
   social:
     dependencies:
+      '@myungli/quiz':
+        specifier: workspace:*
+        version: link:../packages/quiz
       '@myungli/saju':
         specifier: workspace:*
         version: link:../packages/saju
-      '@myungli/self-test':
-        specifier: workspace:*
-        version: link:../packages/self-test
       '@myungli/site-kit':
         specifier: workspace:*
         version: link:../packages/site-kit
@@ -3376,8 +3376,8 @@ packages:
     resolution: {integrity: sha512-OqbOk5oEQeAZ8WXWydlu9HJjz9WVdEIvamMCcXmuqUYjTknH/sqsWvhQ3vgwKFRR1HpjvNBKQ37nbJgYzGqGcg==}
     engines: {node: '>=6'}
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
     engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
@@ -5165,7 +5165,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@7.2.0)
-      minimatch: 11.0.9
+      minimatch: 11.0.10
     transitivePeerDependencies:
       - supports-color
 
@@ -5961,7 +5961,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3(supports-color@7.2.0)
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -6934,7 +6934,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       natural-compare: 1.4.0
       optionator: 0.9.4
     transitivePeerDependencies:
@@ -7419,7 +7419,7 @@ snapshots:
 
   glob@14.0.6:
     dependencies:
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -8022,7 +8022,7 @@ snapshots:
 
   mimic-fn@2.1.0: {}
 
-  minimatch@11.0.9:
+  minimatch@11.0.10:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.0

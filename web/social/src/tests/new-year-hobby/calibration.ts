@@ -1,5 +1,5 @@
 // 보정값과 사주 가점. `pnpm --filter social calibrate`가 무작위 응답 시뮬레이션으로 다시 씁니다(메모 2절 4, 5).
-import type { Calibration } from "@myungli/self-test";
+import type { Calibration } from "@myungli/quiz";
 
 export const SAJU_BONUS = { group: 2, result: 0.8 } as const;
 
