@@ -4,6 +4,7 @@
 // 읽기는 테스트별로 60초 동안 쓰는 DB 합계 스냅샷에 이 인스턴스의 미반영분(모인 수와 flush 중인 수)을 더해 답합니다.
 // flush가 성공하면 그 테스트의 세대(generation)를 올려 스냅샷을 낡은 것으로 만들고, 다음 읽기가 DB에서 다시 가져옵니다.
 // 그래서 같은 인스턴스에서 수가 줄어 보이지 않고, 다른 인스턴스분만 최대 10초 늦게 보입니다.
+// 예외는 하나입니다. 다시 읽기가 실패해 이전 스냅샷으로 답할 때 그 스냅샷이 방금 flush한 수를 모르면 잠시 줄어 보일 수 있습니다.
 package selftest
 
 import (
@@ -78,10 +79,6 @@ type refreshResult struct {
 	// fallback은 다시 읽기가 실패해 이전 스냅샷으로 답한다는 뜻입니다.
 	fallback bool
 }
-
-// maxStatsAttempts는 스냅샷과 메모리 수의 세대가 어긋날 때 Stats가 스냅샷부터 다시 하는 최대 횟수입니다.
-// 어긋나려면 시도마다 flush가 하나씩 끝나야 하는데 flush는 10초에 한 번이라, 셋을 넘는 일은 사실상 없습니다.
-const maxStatsAttempts = 3
 
 // Counter는 셀프 테스트 참여 수를 모으고 읽는 인스턴스 단위 집계기입니다. 여러 고루틴에서 함께 써도 됩니다.
 //
@@ -172,7 +169,9 @@ func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
 	c.maybeFlush(ctx)
 
 	resultIDs := c.allow.Results(testID)
-	for attempt := 1; ; attempt++ {
+	// 세대가 어긋나 다시 하려면 그 사이에 flush가 하나 끝나 세대가 올라야 합니다. flush는 마지막 시도 뒤
+	// flushInterval(10초)이 지나야 다시 돌므로 어긋남은 곧 멈추고, 이 반복은 상한 없이도 저절로 끝납니다.
+	for {
 		refreshed, err := c.currentSnapshot(ctx, testID)
 		if err != nil {
 			return Stats{}, err
@@ -183,7 +182,7 @@ func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
 		// 스냅샷을 받은 뒤 flush가 끝났으면 inflight는 비었는데 스냅샷은 그 수를 모릅니다. 스냅샷부터 다시 합니다.
 		// 다시 읽기가 실패해 이전 스냅샷으로 답할 때는 확인하지 않습니다(이 경우의 잠시 감소는 받아들입니다).
 		consistent := refreshed.fallback || refreshed.snap.generation == c.generations[testID]
-		if !consistent && attempt < maxStatsAttempts {
+		if !consistent {
 			c.mu.Unlock()
 			continue
 		}
@@ -207,7 +206,8 @@ func (c *Counter) sumLocked(testID string, resultIDs []string, snap snapshot) St
 }
 
 // Close는 남은 수를 모두 flush합니다. 진행 중인 flush가 있으면 끝나기를 기다립니다.
-// 상한은 호출자 ctx가 정합니다(종료 때 1초). 실패하면 수를 메모리에 되돌려 놓고 오류를 돌려줍니다.
+// DB 호출의 상한은 호출자 ctx가 정하지만(종료 때 1초), 진행 중인 flush나 스냅샷 조회가 끝나기를 먼저 최대 2초 기다릴 수 있습니다.
+// 실패하면 수를 메모리에 되돌려 놓고 오류를 돌려줍니다.
 func (c *Counter) Close(ctx context.Context) error {
 	c.flushMu.Lock()
 	defer c.flushMu.Unlock()
