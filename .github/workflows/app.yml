@@ -219,7 +219,9 @@ jobs:
     if: >-
       (github.workflow == 'app' && github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix)
       || (github.workflow != 'app' && (inputs.mode || 'own') == 'own')
-    name: tests (${{ matrix.shard }}/3)
+    # 이름에 matrix 식을 쓰지 않는다. 건너뛴 실행에서는 matrix가 펼쳐지지 않아 식이 글자 그대로
+    # 보인다(#1464). GitHub가 matrix 값을 뒤에 붙인다(예: tests (1)).
+    name: tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -259,7 +261,10 @@ jobs:
         (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))
       || (github.workflow != 'app' && inputs.run_e2e == true)
     # 진단 입력이 없으면 항목 하나(API 34, 전체 E2E)라 지금까지와 같다. 있으면 항목마다 job 하나다.
-    name: ${{ matrix.variant && format('e2e-diag ({0}, API {1}{2}{3}{4})', matrix.variant, matrix.api, matrix.animations && ', anim' || '', matrix.emulator_build && format(', emu {0}', matrix.emulator_build) || '', matrix.rep && format(' rep {0}', matrix.rep) || '') || 'e2e-android' }}
+    # 이름은 고정하고 GitHub가 붙이는 matrix 값으로 항목을 구분한다(#1464). include 항목의 값이 적힌
+    # 순서대로 붙는다(예: e2e-android (real, 34, 1, latest, software)). 이름에 matrix 식을 쓰면
+    # 건너뛴 실행에서 식이 글자 그대로 보인다.
+    name: e2e-android
     # 최신 에뮬레이터 감시 항목은 고장이 이어지는 동안 매주 실패하므로 실행 전체를 실패로 만들지 않는다.
     # job 결과(failure/success)로 판단한다(app/docs/plans/2026-11-24-e2e-emulator-gpu.md).
     continue-on-error: ${{ matrix.emulator_build == 'latest' }}
