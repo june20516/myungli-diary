@@ -50,6 +50,20 @@ describe("renderResolutionOg", () => {
     expect(new Set(drawnTexts)).toEqual(new Set([content.ui.saveHeader, result.name, result.scene, loadAppName()]));
   }, 60_000);
 
+  test("이모지 장면(body-proof)도 1200x630 PNG로 그림", async () => {
+    const content = loadNewYearResolution();
+    const result = content.results.find((entry) => entry.id === "body-proof");
+    if (!result) throw new Error("body-proof");
+    const meta = await sharp(await renderResolutionOg(result, content.ui.saveHeader)).metadata();
+    expect([meta.width, meta.height]).toEqual([1200, 630]);
+  }, 60_000);
+
+  test("Noto Emoji 표에 없는 이모지는 그리지 않음", async () => {
+    const result = loadNewYearResolution().results[0];
+    if (!result) throw new Error("결과 없음");
+    await expect(renderResolutionOg({ ...result, scene: "새 이모지 🦄" }, "2027")).rejects.toThrow(/1f984/);
+  });
+
   test("D93 문자가 든 글은 그리지 않음", async () => {
     const result = loadNewYearResolution().results[0];
     if (!result) throw new Error("결과 없음");

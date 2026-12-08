@@ -9,6 +9,7 @@ import { DESIGN_LOGO_DIR, FONTS, ensureFonts, findD93, svgToPng } from "@myungli
 import { DESIGN_SELF_TEST_DIR } from "../config/paths.ts";
 import { loadAppName } from "../copy/app-name.ts";
 import { nineSliceRects } from "../draw/nine-slice.ts";
+import { emojiDataUrl, missingEmoji } from "./emoji.ts";
 import { NOTE_SLICE } from "../draw/note.ts";
 import { TEST_ID } from "../tests/new-year-resolution/client-data.ts";
 import type { ResolutionResult } from "../tests/new-year-resolution/load.ts";
@@ -117,6 +118,8 @@ export async function renderResolutionOg(result: OgText, saveHeader: string): Pr
   for (const text of [saveHeader, result.name, result.scene, appName]) {
     if (findD93(text).length > 0) throw new Error(`D93 문자가 든 OG 글: ${text}`);
   }
+  const missing = missingEmoji([saveHeader, result.name, result.scene, appName]);
+  if (missing.length > 0) throw new Error(`Noto Emoji 표에 없는 이모지(og/emoji.ts에 더하기): ${missing.join(", ")}`);
   const fonts = await ensureFonts([FONTS.gaeguBold, FONTS.gowunDodum]);
   const font = (name: string): Buffer => {
     const data = fonts.get(name);
@@ -128,7 +131,12 @@ export async function renderResolutionOg(result: OgText, saveHeader: string): Pr
     { name: BODY, data: font(FONTS.gowunDodum.name), weight: 400 as const, style: "normal" as const },
   ];
   const draw = async (tree: Node, size: { width: number; height?: number }): Promise<Buffer> => {
-    const svg = await satori(tree as unknown as Parameters<typeof satori>[0], { ...size, fonts: satoriFonts });
+    const svg = await satori(tree as unknown as Parameters<typeof satori>[0], {
+      ...size,
+      fonts: satoriFonts,
+      // 글꼴에 없는 이모지는 Noto Emoji 그림으로. 그 밖의 언어 글꼴은 더하지 않습니다.
+      loadAdditionalAsset: async (languageCode, segment) => (languageCode === "emoji" ? emojiDataUrl(segment) : []),
+    });
     return Buffer.from(svgToPng(svg, size.width));
   };
 
