@@ -30,6 +30,11 @@ export const FONTS = {
     url: `${GOOGLE_FONTS}/16a2143d6f6d3a722f4c1bd96a76a637b952c412/ofl/gowundodum/GowunDodum-Regular.ttf`,
     sha256: "a6e457933227483a11758fd0947bc74422a106d46f0bf057fdaa5af94a30067d",
   },
+  gaeguBold: {
+    name: "Gaegu-Bold.ttf",
+    url: `${GOOGLE_FONTS}/16680f8688ffcd467d2eb2146a9ce0343404581d/ofl/gaegu/Gaegu-Bold.ttf`,
+    sha256: "cc38a4af9506a45254d1ce07c589ec473d9e5f0be319e5a77b17c214903f8c1c",
+  },
   zenMaruGothic: {
     name: "ZenMaruGothic-Regular.ttf",
     url: `${GOOGLE_FONTS}/633bf7f8bd80897a8c2680385c53fb0ac4399f6e/ofl/zenmarugothic/ZenMaruGothic-Regular.ttf`,

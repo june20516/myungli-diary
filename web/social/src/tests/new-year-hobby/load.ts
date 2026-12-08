@@ -5,9 +5,9 @@ import { ELEMENTS, STEM_PINYIN, type StemPinyin } from "@myungli/saju";
 import { DESIGN_SELF_TEST_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
 import { asArray, asObject, asString, asStringRecord, type Json } from "../../data/read.ts";
 import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../types.ts";
+import { TEST_ID } from "./client-data.ts";
 import { GROUPS, RESULTS } from "./mapping.ts";
 
-export const TEST_ID = "new-year-hobby";
 
 /** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [

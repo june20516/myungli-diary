@@ -3,12 +3,15 @@
 import { navigate } from "astro:transitions/client";
 import { weakestElement, type Chart } from "@myungli/saju";
 import { judge, parseFriend } from "@myungli/self-test";
-import { sharedResultPath } from "../config/routes.ts";
+import { testRoutes } from "../config/routes.ts";
+import { CLIENT_DATA_ID, TEST_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
-import { fill } from "../text/fill.ts";
+import { fillCopy } from "../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { saveTabRecord, setSession } from "./session.ts";
+
+const { sharedResultPath } = testRoutes(TEST_ID);
 
 /** 형광펜 0.3초 + 다 그은 뒤 쉬는 0.35초. */
 const NEXT_QUESTION_MS = 650;
@@ -17,7 +20,7 @@ const WAIT_MS = 1000;
 type View = "start" | "about" | "q" | "wait";
 
 export function bindQuiz(root: HTMLElement): void {
-  const data = readClientData();
+  const data = readClientData<HobbyClientData>(CLIENT_DATA_ID);
   const knownIds = new Set(data.results.map((result) => result.id));
   const friend = parseFriend(location.search, knownIds);
   const views = [...root.querySelectorAll<HTMLElement>("[data-view]")];
@@ -60,7 +63,7 @@ export function bindQuiz(root: HTMLElement): void {
       if (boxIndex === index) box.setAttribute("aria-current", "step");
       else box.removeAttribute("aria-current");
     });
-    progressText.textContent = fill(uiText(data, "progress"), { n: index + 1 });
+    progressText.textContent = fillCopy(uiText(data, "progress"), { n: index + 1 });
     show("q");
     // 새 문항 제목으로 초점을 옮겨 화면 읽기 도구가 읽게 합니다(제목은 초점 테두리 없음).
     questions[index]?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
@@ -73,7 +76,7 @@ export function bindQuiz(root: HTMLElement): void {
     const lacking = chart ? weakestElement(chart.elements) : null;
     const { resultId } = judge(MODEL, answers, lacking);
     setSession({ answers, chart, resultId });
-    saveTabRecord({ resultId, answers });
+    saveTabRecord(TEST_ID, { resultId, answers });
     const image = root.querySelector<HTMLImageElement>("[data-wait-image]");
     if (image) image.src = resultById(data, resultId).image;
     show("wait");

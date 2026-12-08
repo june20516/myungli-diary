@@ -29,22 +29,23 @@ export interface TabRecord {
   readonly answers: readonly number[];
 }
 
-const TAB_KEY = "myungli-social:new-year-hobby";
+/** 테스트마다 따로 둡니다. */
+const tabKey = (testId: string): string => `myungli-social:${testId}`;
 
 /** 이 탭 기록. 저장소를 쓸 수 없는 브라우저면 조용히 건너뜁니다(그때 새로 고침은 공유로 열어 봄과 같아짐). */
-export function saveTabRecord(record: TabRecord, storage: Storage | undefined = globalThis.sessionStorage): void {
+export function saveTabRecord(testId: string, record: TabRecord, storage: Storage | undefined = globalThis.sessionStorage): void {
   try {
-    storage?.setItem(TAB_KEY, JSON.stringify({ resultId: record.resultId, answers: record.answers }));
+    storage?.setItem(tabKey(testId), JSON.stringify({ resultId: record.resultId, answers: record.answers }));
   } catch {
     // 사생활 모드 등에서 막힘
   }
 }
 
 /** 탭 기록. 답이 지금 문항과 맞지 않으면(배포로 문항이 바뀐 뒤 등) isValidAnswers로 걸러 없음으로 봅니다. */
-export function readTabRecord(isValidAnswers: (answers: readonly number[]) => boolean, storage: Storage | undefined = globalThis.sessionStorage): TabRecord | null {
+export function readTabRecord(testId: string, isValidAnswers: (answers: readonly number[]) => boolean, storage: Storage | undefined = globalThis.sessionStorage): TabRecord | null {
   let raw: string | null;
   try {
-    raw = storage?.getItem(TAB_KEY) ?? null;
+    raw = storage?.getItem(tabKey(testId)) ?? null;
   } catch {
     return null;
   }

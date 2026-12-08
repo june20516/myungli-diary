@@ -23,24 +23,40 @@ function fixture(files: Readonly<Record<string, string | Uint8Array>>): string {
   return dir;
 }
 
+const TESTS = [{ id: "new-year-hobby", resultIds: ["hiking"] }];
 const page = (body: string, og = "") => `<!doctype html><html><head>${og}</head><body>${body}</body></html>`;
 
 function complete(): Record<string, string | Uint8Array> {
   const files: Record<string, string | Uint8Array> = {};
-  for (const name of requiredSocialFiles(["hiking"])) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
+  for (const name of requiredSocialFiles(TESTS)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
   files["test/new-year-hobby/result/hiking/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-hobby/result/hiking/og.png">`);
   return files;
 }
 
 describe("checkSocialDist", () => {
   test("다 있으면 문제 없음", () => {
-    expect(checkSocialDist(fixture(complete()), ORIGIN, ["hiking"])).toEqual([]);
+    expect(checkSocialDist(fixture(complete()), ORIGIN, TESTS)).toEqual([]);
   });
 
   test("결과 페이지와 OG 누락", () => {
     const files = complete();
     delete files["test/new-year-hobby/result/hiking/og.png"];
-    expect(checkSocialDist(fixture(files), ORIGIN, ["hiking"])).toContain("파일 없음: test/new-year-hobby/result/hiking/og.png");
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toContain("파일 없음: test/new-year-hobby/result/hiking/og.png");
+  });
+
+  test("테스트마다 결과 페이지와 OG 누락을 각각 알림", () => {
+    const two = [...TESTS, { id: "new-year-resolution", resultIds: ["body-proof"] }];
+    const files: Record<string, string | Uint8Array> = {};
+    for (const name of requiredSocialFiles(two)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
+    files["test/new-year-hobby/result/hiking/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-hobby/result/hiking/og.png">`);
+    files["test/new-year-resolution/result/body-proof/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-resolution/result/body-proof/og.png">`);
+    expect(checkSocialDist(fixture(files), ORIGIN, two)).toEqual([]);
+    delete files["test/new-year-resolution/result/body-proof/index.html"];
+    delete files["test/new-year-hobby/result/hiking/og.png"];
+    const problems = checkSocialDist(fixture(files), ORIGIN, two);
+    expect(problems).toContain("파일 없음: test/new-year-resolution/result/body-proof/index.html");
+    expect(problems).toContain("파일 없음: test/new-year-hobby/result/hiking/og.png");
+    expect(problems).not.toContain("파일 없음: test/new-year-hobby/result/hiking/index.html");
   });
 
   test("D93, 깨진 링크, og:image 다름, OG 크기", () => {
@@ -50,7 +66,7 @@ describe("checkSocialDist", () => {
     const wrongSize = PNG_1200x630.slice();
     new DataView(wrongSize.buffer).setUint32(20, 600);
     files["test/new-year-hobby/result/hiking/og.png"] = wrongSize;
-    const problems = checkSocialDist(fixture(files), ORIGIN, ["hiking"]);
+    const problems = checkSocialDist(fixture(files), ORIGIN, TESTS);
     expect(problems.some((problem) => problem.startsWith('D93 "·": 404.html'))).toBe(true);
     expect(problems).toContain("깨진 링크: 404.html → /nope/");
     expect(problems.some((problem) => problem.startsWith("og:image가"))).toBe(true);
@@ -61,6 +77,6 @@ describe("checkSocialDist", () => {
   test("잘린 PNG", () => {
     const files = complete();
     files["test/new-year-hobby/result/hiking/og.png"] = PNG_1200x630.slice(0, 16);
-    expect(checkSocialDist(fixture(files), ORIGIN, ["hiking"])).toContain("PNG가 아님: /test/new-year-hobby/result/hiking/og.png");
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toContain("PNG가 아님: /test/new-year-hobby/result/hiking/og.png");
   });
 });

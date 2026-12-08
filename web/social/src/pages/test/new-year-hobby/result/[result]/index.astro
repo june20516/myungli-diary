@@ -4,9 +4,9 @@
 import type { GetStaticPaths } from "astro";
 import Base from "../../../../../layouts/Base.astro";
 import BirthFields from "../../../../../components/BirthFields.astro";
-import { TEST_PATH, ogPath, resultPath } from "../../../../../config/routes.ts";
+import { testRoutes } from "../../../../../config/routes.ts";
 import { socialConfig } from "../../../../../config/site.ts";
-import { CLIENT_DATA_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
+import { CLIENT_DATA_ID, TEST_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../../../tests/new-year-hobby/load.ts";
 import { clientData, scriptJson } from "../../../../../tests/new-year-hobby/page-data.ts";
@@ -19,6 +19,7 @@ interface Props {
 }
 
 const { result } = Astro.props;
+const { testPath, resultPath, ogPath } = testRoutes(TEST_ID);
 const content = loadNewYearHobby();
 const { ui } = content;
 const byId = new Map(content.results.map((entry) => [entry.id, entry]));
@@ -34,7 +35,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
-  <main class="page" data-result-page data-result-id={result.id} data-test-path={TEST_PATH} data-app-link={socialConfig.appLink}>
+  <main class="page" data-result-page data-result-id={result.id} data-test-path={testPath} data-app-link={socialConfig.appLink}>
     <!-- 내 결과면 머리 오른쪽 안내 대신 작은 저장 버튼(사용자 2026-12-01) -->
     <div class="head">
       <b>{ui.resultHeader}</b><span class="tag">{ui.headerTag}</span>
@@ -123,10 +124,10 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
     <section class="sec" data-when="start">
       <p class="line">{ui.sharedVisitor}</p>
       <p class="small">{ui.birthPrivacy}</p>
-      <div class="acts"><a class="btn primary" href={TEST_PATH} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <div class="acts"><a class="btn primary" href={testPath} data-visitor-start>{ui.sharedVisitorButton}</a></div>
     </section>
 
-    <div class="acts" data-when="mine" hidden><a class="btn quiet" href={TEST_PATH}>{ui.retry}</a></div>
+    <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}>{ui.retry}</a></div>
   </main>
   <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
 </Base>

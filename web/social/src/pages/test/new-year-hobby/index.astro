@@ -3,13 +3,14 @@
 // 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
 import Base from "../../../layouts/Base.astro";
 import BirthFields from "../../../components/BirthFields.astro";
-import { TEST_PATH } from "../../../config/routes.ts";
-import { CLIENT_DATA_ID } from "../../../tests/new-year-hobby/client-data.ts";
+import { testRoutes } from "../../../config/routes.ts";
+import { CLIENT_DATA_ID, TEST_ID } from "../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../tests/new-year-hobby/load.ts";
-import { fill } from "../../../text/fill.ts";
+import { fillCopy } from "../../../text/josa.ts";
 import { clientData, scriptJson } from "../../../tests/new-year-hobby/page-data.ts";
 
+const { testPath } = testRoutes(TEST_ID);
 const content = loadNewYearHobby();
 const { ui } = content;
 /** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
@@ -17,7 +18,7 @@ const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null);
 ---
 
-<Base title={ui.title} description={ui.startDesc} path={TEST_PATH}>
+<Base title={ui.title} description={ui.startDesc} path={testPath}>
   <div data-hobby-test>
     <main class="page" data-view="start">
       <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
@@ -49,7 +50,7 @@ const data = clientData(null);
           <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>
           {
             content.questions.map((_, index) => (
-              <button type="button" data-q-jump={index} aria-label={fill(ui.progress, { n: index + 1 })} disabled>
+              <button type="button" data-q-jump={index} aria-label={fillCopy(ui.progress, { n: index + 1 })} disabled>
                 <i></i>
               </button>
             ))

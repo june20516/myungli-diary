@@ -2,11 +2,12 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { computeChart, weakestElement } from "@myungli/saju";
 import { judge } from "@myungli/self-test";
-import { TEST_PATH, resultPath, sharedResultPath } from "../social/src/config/routes.ts";
+import { testRoutes } from "../social/src/config/routes.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 
+const { testPath: TEST_PATH, resultPath, sharedResultPath } = testRoutes("new-year-hobby");
 const UI = loadNewYearHobby().ui;
 const QUESTION_COUNT = MODEL.questions.length;
 /** 생년월일 1998-05-04 20:06이 어떤 꼴로든 새는지 찾는 조각. */
