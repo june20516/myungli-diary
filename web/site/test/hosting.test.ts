@@ -10,6 +10,7 @@ const PROJECT_DIR = dirname(FIREBASE_JSON);
 interface HostingSite {
   readonly target: string;
   readonly public: string;
+  readonly rewrites?: readonly { readonly source: string; readonly run?: { readonly serviceId: string; readonly region: string } }[];
 }
 
 function hostingSites(): HostingSite[] {
@@ -30,6 +31,12 @@ describe("firebase.json Hosting", () => {
   test.each(hostingSites().map((site) => [site.target, site.public] as const))("%s public이 프로젝트 폴더 안", (_target, publicDir) => {
     expect(isAbsolute(publicDir)).toBe(false);
     expect(relative(PROJECT_DIR, normalize(join(PROJECT_DIR, publicDir)))).not.toContain("..");
+  });
+
+  // 참여 집계를 같은 출처로 부르려는 경로(#1503). 빠지면 social 페이지의 /v1/self-tests/ 호출이 404 HTML로 갑니다.
+  test("social이 /v1/self-tests/**를 server Cloud Run으로 넘김", () => {
+    const social = hostingSites().find((site) => site.target === "social");
+    expect(social?.rewrites).toEqual([{ source: "/v1/self-tests/**", run: { serviceId: "server", region: "asia-northeast3" } }]);
   });
 
   test(".firebaserc가 모든 프로젝트에 두 target을 정함", () => {
