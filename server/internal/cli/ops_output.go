@@ -15,7 +15,8 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/ops"
 )
 
-// 운영 명령의 출력입니다. 모두 stdout에만 씁니다. 시각은 UTC RFC 3339, 값이 없으면 "-"입니다.
+// 운영 명령의 출력입니다. 모두 stdout에만 씁니다. 표의 시각은 이 컴퓨터 시간대의 RFC 3339(오프셋 포함)로,
+// --since 날짜를 해석하는 기준과 같습니다(S173). --json은 서버 응답 그대로라 UTC입니다. 값이 없으면 "-"입니다.
 
 const opsEmpty = "-"
 
@@ -83,7 +84,7 @@ func isBidiControl(r rune) bool {
 	return r == '\u061C' || r == '\u200E' || r == '\u200F' || (r >= '\u202A' && r <= '\u202E') || (r >= '\u2066' && r <= '\u2069')
 }
 
-func formatTime(t time.Time) string { return t.UTC().Format(time.RFC3339) }
+func formatTime(t time.Time) string { return t.In(time.Local).Format(time.RFC3339) }
 
 func formatTimePtr(t *time.Time) string {
 	if t == nil {

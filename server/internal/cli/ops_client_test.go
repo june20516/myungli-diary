@@ -246,7 +246,7 @@ func TestOpsClient_Commands(t *testing.T) {
 		},
 		{
 			name: "audit list", args: []string{"audit", "list", "--account", account.String(), "--since", "2026-11-01", "--limit", "5"},
-			path: "/ops/v1/audit:list", body: map[string]any{"accountId": account.String(), "since": "2026-11-01", "limit": float64(5), "reason": opsReason},
+			path: "/ops/v1/audit:list", body: map[string]any{"accountId": account.String(), "since": time.Date(2026, 11, 1, 0, 0, 0, 0, time.Local).Format(time.RFC3339), "limit": float64(5), "reason": opsReason},
 			response: records, print: func(w io.Writer) error { return printAuditRecords(w, records) },
 		},
 	}

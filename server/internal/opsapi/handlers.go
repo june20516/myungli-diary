@@ -277,11 +277,20 @@ func listAudit(ctx context.Context, svc *ops.Service, actor ops.Actor, body []by
 		filter.AccountID = &accountID
 	}
 	if req.Since != "" {
-		since, err := time.Parse(time.DateOnly, req.Since)
+		since, err := parseSince(req.Since)
 		if err != nil {
-			return nil, inputErrorf("since는 YYYY-MM-DD(UTC)여야 합니다")
+			return nil, inputErrorf("since는 RFC 3339 시각이나 YYYY-MM-DD(UTC)여야 합니다")
 		}
 		filter.Since = &since
 	}
 	return svc.AuditList(ctx, actor, filter, req.Reason)
+}
+
+// parseSince는 감사 기록 조회의 시작 시각을 읽습니다. 클라이언트는 운영자 시간대의 0시를 오프셋이 붙은
+// RFC 3339로 보냅니다(S173). 날짜만 오면 그 시각 해석을 하기 전의 클라이언트로 보고 UTC 0시로 읽습니다.
+func parseSince(value string) (time.Time, error) {
+	if instant, err := time.Parse(time.RFC3339, value); err == nil {
+		return instant, nil
+	}
+	return time.Parse(time.DateOnly, value)
 }
