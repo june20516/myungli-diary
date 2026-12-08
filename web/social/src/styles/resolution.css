@@ -952,3 +952,28 @@ body:has(> .resolution) {
     transition: none !important;
   }
 }
+
+/* 참여 숫자(D148, design "참여 숫자", 시안 b1.html .ratio, .me-too .count). 숫자가 없으면 숨김이라 다른 칸이 움직이지 않습니다. */
+.resolution .result-share {
+  position: absolute;
+  z-index: 4;
+  left: -12px;
+  bottom: 52px;
+  max-width: calc(100% - 20px);
+  padding: 7px 26px 5px;
+  border-style: solid;
+  border-width: 0;
+  border-color: transparent;
+  font: 700 18px/1.25 var(--hand);
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 1px rgb(60 40 20 / 0.14));
+  transform: rotate(var(--r));
+  --r: -4deg;
+}
+.resolution .me-too .me-too-count {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--sub);
+  text-align: center;
+}

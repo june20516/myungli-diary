@@ -6,6 +6,7 @@ import { TEST_ID } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { fillCopy } from "../../text/josa.ts";
 import { bindQuizFlow } from "../quiz-flow.ts";
+import { showQuizStats } from "../quiz-stats.ts";
 import { saveTabRecord, setSession } from "../session.ts";
 
 const { sharedResultPath } = testRoutes(TEST_ID);
@@ -39,6 +40,7 @@ export function bindResolutionQuiz(root: HTMLElement): void {
   const template = root.querySelector<HTMLElement>("[data-q-progress]")?.dataset.template;
   if (template === undefined) throw new Error("진행 줄 문구가 없음");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  void showQuizStats(root, TEST_ID);
 
   bindQuizFlow(root, {
     nextQuestionMs: NEXT_QUESTION_MS,

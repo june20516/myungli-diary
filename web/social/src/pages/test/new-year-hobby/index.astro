@@ -30,6 +30,8 @@ const data = clientData(null);
       <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
       <p class="line">{ui.startDesc}</p>
       <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
+      <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. 맨 아래 줄이라 늦게 붙어도 위가 밀리지 않습니다. -->
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
     </main>
 
     <main class="page" data-view="about" hidden>
@@ -90,6 +92,13 @@ const data = clientData(null);
 <style>
   [tabindex="-1"]:focus {
     outline: none;
+  }
+  .stat-count {
+    margin: 0;
+    font-size: var(--type-caption-md-font-size);
+    line-height: var(--rule);
+    color: var(--color-text-secondary);
+    text-align: center;
   }
   .qprog {
     display: flex;

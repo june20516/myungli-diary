@@ -1,6 +1,6 @@
 ---
 // 기본, 친구가 보냄 상태의 마지막 칸: 나도 해 보기(노랑 쪽지, 하트) → 테스트 시작.
-// 누적 참여자 줄은 #1503에서 버튼 아래에 얹습니다.
+// 버튼 아래 누적 참여자 줄: 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다(마지막 칸이라 늦게 붙어도 위가 밀리지 않음).
 import Note from "./Note.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
 
@@ -9,9 +9,11 @@ interface Props {
   text: string;
   button: string;
   href: string;
+  /** 누적 참여자 줄 문구 틀(writing `statCount`). */
+  count: string;
 }
 
-const { title, text, button, href } = Astro.props;
+const { title, text, button, href, count } = Astro.props;
 const heart = propImage("heart");
 ---
 
@@ -20,4 +22,5 @@ const heart = propImage("heart");
   <h2 class="block-title">{title}</h2>
   <p>{text}</p>
   <a class="press" href={href}>{button}</a>
+  <p class="me-too-count" data-participant-count data-template={count} hidden></p>
 </Note>

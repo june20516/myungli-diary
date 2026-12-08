@@ -7,7 +7,9 @@ import { appLink } from "../social/src/config/site.ts";
 import { TEST_ID } from "../social/src/tests/new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
+import { fillCopy } from "../social/src/text/josa.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
+import { gotoAfterStats, quizApiRequests, shownStats, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
 const { testPath: TEST_PATH, resultPath, sharedResultPath } = testRoutes("new-year-hobby");
 const UI = loadNewYearHobby().ui;
@@ -27,6 +29,11 @@ function requestCarriesBirth(request: Request): boolean {
   const isAsset = url.pathname.startsWith("/_astro/") || url.pathname.startsWith("/fonts/");
   return birthLeaks(`${url.search}${url.hash}${isAsset ? "" : url.pathname}`) || birthLeaks(request.postData() ?? "");
 }
+
+// 에뮬레이터에는 server가 없어 참여 집계 API는 기본으로 실패(503)를 줍니다. 숫자를 보는 테스트만 page에 성공 응답을 겁니다.
+test.beforeEach(async ({ context }) => {
+  await stubQuizApi(context, null);
+});
 
 async function startTest(page: Page, query = ""): Promise<void> {
   await page.goto(`${TEST_PATH}${query}`);
@@ -149,6 +156,9 @@ test.describe("생년월일 넣음", () => {
     const values = Object.values(chart.chart.elements).map((weight) => (Math.round(weight * 10 + 1e-9) / 10).toFixed(1));
     await expect(page.locator("[data-stamps] .stamp small")).toHaveText(values);
 
+    // 참여 집계: 자기 결과를 처음 볼 때 쓰기 한 번, 보내는 값은 테스트 id(주소)와 결과 id(본문)뿐(D148).
+    await expect.poll(() => quizApiRequests(requests).filter((request) => request.method() === "POST").length).toBe(1);
+    expect(unexpectedQuizRequests(requests, TEST_ID, expected)).toEqual([]);
     expect(requests.length).toBeGreaterThan(0);
     expect(requests.filter(requestCarriesBirth).map((request) => request.url())).toEqual([]);
     expect(birthLeaks(page.url())).toBe(false);
@@ -159,7 +169,7 @@ test.describe("생년월일 넣음", () => {
     }));
     expect(stored.local).toBe("{}");
     expect(birthLeaks(stored.session)).toBe(false);
-    expect(JSON.parse(stored.session)).toEqual({ "myungli-social:new-year-hobby": JSON.stringify({ resultId: expected, answers }) });
+    expect(JSON.parse(stored.session)).toEqual({ "myungli-social:new-year-hobby": JSON.stringify({ resultId: expected, answers }), "myungli-social:new-year-hobby:counted": "1" });
     expect(stored.databases).toBe(0);
     expect(await context.cookies()).toEqual([]);
   });
@@ -263,6 +273,42 @@ test.describe("결과지 상태는 기본 위에 얹음", () => {
     await expect(page.locator("[data-save-image]")).toBeHidden();
     await page.locator("[data-visitor-start]").click();
     await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}?with=coding`);
+  });
+});
+
+test.describe("참여 숫자(D148)", () => {
+  const RESULT_IDS = loadNewYearHobby().results.map((result) => result.id);
+  const COUNT = fillCopy(UI.statCount, { n: "123,456" });
+
+  test("집계가 표시 기준을 넘으면 시작 화면 누적 줄, 결과 비율 스티커(반올림, 1% 미만), 나도 해 보기 아래 누적 줄", async ({ page }) => {
+    await stubQuizApi(page, shownStats(RESULT_IDS, "hiking", "camping"));
+    await page.goto(TEST_PATH);
+    await expect(page.locator("[data-view='start'] [data-participant-count]")).toHaveText(COUNT);
+
+    await page.goto(sharedResultPath("hiking"));
+    await expect(page.locator("[data-result-share]")).toHaveText(fillCopy(UI.statShare, { n: 10 }));
+    await expect(page.locator("[data-when='start'] [data-participant-count]")).toHaveText(COUNT);
+    await page.goto(resultPath("camping"));
+    await expect(page.locator("[data-result-share]")).toHaveText(UI.statShareRare);
+  });
+
+  test("받기가 실패하거나 표시 기준 미만이면 칸을 그리지 않음(쓰기 실패도 화면은 그대로)", async ({ page }) => {
+    await gotoAfterStats(page, TEST_PATH);
+    await expect(page.locator("[data-view='start'] [data-participant-count]")).toBeHidden();
+    await page.locator("[data-go='about']").click();
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, FIRST_ANSWERS);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth"]);
+    await expect(page.locator("[data-result-share]")).toBeHidden();
+
+    // 내 결과가 아닌 다른 결과를 친구가 보낸 주소로 엽니다.
+    const mine = judge(MODEL, FIRST_ANSWERS, null).resultId;
+    const other = RESULT_IDS.find((id) => id !== mine) ?? "";
+    await stubQuizApi(page, { total: 999, displayThreshold: 1000, results: RESULT_IDS.map((id) => ({ id, count: id === other ? 999 : 0 })) });
+    await gotoAfterStats(page, sharedResultPath(other));
+    await expect.poll(() => visibleStates(page)).toEqual(["shared", "start"]);
+    await expect(page.locator("[data-result-share]")).toBeHidden();
+    await expect(page.locator("[data-when='start'] [data-participant-count]")).toBeHidden();
   });
 });
 
