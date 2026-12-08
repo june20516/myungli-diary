@@ -5,6 +5,7 @@
 // 응답과 생년월일에서 나오는 글(같이 하기, 축하 줄, 정미년 풀이, 문항과 답)은 정적 HTML에 넣지 않습니다(빌드 검사 privateTexts).
 import type { GetStaticPaths } from "astro";
 import Base from "../../../../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../../../../fonts.ts";
 import Evidence from "../../../../../components/resolution/Evidence.astro";
 import FirstStep from "../../../../../components/resolution/FirstStep.astro";
 import Goals from "../../../../../components/resolution/Goals.astro";
@@ -45,7 +46,7 @@ if (!way) throw new Error(`${result.id}의 방식 ${result.way}가 없음`);
 const data = resolutionResultData(result.id);
 ---
 
-<Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)}>
+<Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <main class="resolution" data-resolution-result data-result-id={result.id}>
     <div class="result-head">
       <p>{ui.title}</p>

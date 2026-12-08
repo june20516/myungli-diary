@@ -3,6 +3,7 @@
 // 한 문서 안에서 화면을 바꾸고, 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
 // 생년월일 장의 칸과 진행 규칙은 신년 취미와 같습니다(BirthFields, scripts/quiz-flow.ts).
 import Base from "../../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../../fonts.ts";
 import BirthFields from "../../../components/BirthFields.astro";
 import Note from "../../../components/resolution/Note.astro";
 import QuestionScreen from "../../../components/resolution/QuestionScreen.astro";
@@ -20,7 +21,7 @@ const content = loadNewYearResolution();
 const { ui } = content;
 ---
 
-<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath}>
+<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <div class="resolution" data-resolution-test>
     <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} noScript={ui.noScript} count={ui.statCount} />
 

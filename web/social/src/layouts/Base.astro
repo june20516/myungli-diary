@@ -4,7 +4,7 @@
 import "@myungli/tokens/tokens.css";
 import "../styles/paper.css";
 import { ClientRouter } from "astro:transitions";
-import { FAVICON_ICO_SIZES, PNG_ICONS, fontFaceCss } from "@myungli/site-kit";
+import { FAVICON_ICO_SIZES, PNG_ICONS, fontPreloadHrefs, webFontCss, type FontRef } from "@myungli/site-kit";
 import { socialConfig } from "../config/site.ts";
 import { socialFonts } from "../fonts.ts";
 
@@ -17,11 +17,17 @@ interface Props {
   path?: string;
   /** 1200x630 OG 그림 경로. 없으면 og:image를 내지 않습니다. */
   ogImagePath?: string;
+  /** 첫 화면 글자가 쓰는 글꼴 면(fonts.ts FIRST_SCREEN_FONTS). CSS를 읽기 전에 받기 시작합니다(#1576). 없으면 preload하지 않습니다. */
+  preloadFonts?: readonly FontRef[];
 }
 
-const { title, ogTitle = title, description, path, ogImagePath } = Astro.props;
+const { title, ogTitle = title, description, path, ogImagePath, preloadFonts = [] } = Astro.props;
 const absolute = (pathname: string) => `${socialConfig.origin}${pathname}`;
-const fontCss = fontFaceCss(await socialFonts());
+const fonts = await socialFonts();
+// social 글꼴은 사이트 전체 글자라 면마다 80~220KB여서 느린 첫 방문에서는 3초를 넘깁니다(#1576 측정). fallback이면 공유 링크로 연 결과지에
+// 손글씨가 끝내 나오지 않아 swap으로 둡니다. 대체 글꼴 크기 보정으로 바뀌어도 줄은 움직이지 않습니다.
+const fontCss = webFontCss(fonts, "ko", "swap");
+const fontPreloads = fontPreloadHrefs(fonts, preloadFonts);
 ---
 
 <!doctype html>
@@ -29,6 +35,7 @@ const fontCss = fontFaceCss(await socialFonts());
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
     <meta name="description" content={description} />

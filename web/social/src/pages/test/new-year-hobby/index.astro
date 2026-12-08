@@ -2,6 +2,7 @@
 // 신년 취미 테스트: 시작, 먼저 나에 대해, 문항 13개, 결과 대기(design 명세 "화면"). 한 문서 안에서 화면을 바꾸고,
 // 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
 import Base from "../../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../../fonts.ts";
 import BirthFields from "../../../components/BirthFields.astro";
 import { testRoutes } from "../../../config/routes.ts";
 import { CLIENT_DATA_ID, TEST_ID } from "../../../tests/new-year-hobby/client-data.ts";
@@ -19,7 +20,7 @@ const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null);
 ---
 
-<Base title={ui.title} description={ui.startDesc} path={testPath}>
+<Base title={ui.title} description={ui.startDesc} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
   <div data-hobby-test>
     <main class="page" data-view="start">
       <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
