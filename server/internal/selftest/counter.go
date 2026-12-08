@@ -1,7 +1,9 @@
 // Package selftest는 셀프 테스트 결과의 참여 수를 모으고 읽습니다.
 //
 // 쓰기는 인스턴스 메모리에 모았다가 10초마다 요청 안에서 DB에 더하고(flush),
-// 읽기는 테스트별로 60초 동안 쓰는 DB 합계 스냅샷에 이 인스턴스의 미반영분을 더해 답합니다.
+// 읽기는 테스트별로 60초 동안 쓰는 DB 합계 스냅샷에 이 인스턴스의 미반영분(모인 수와 flush 중인 수)을 더해 답합니다.
+// flush가 성공하면 그 테스트의 세대(generation)를 올려 스냅샷을 낡은 것으로 만들고, 다음 읽기가 DB에서 다시 가져옵니다.
+// 그래서 같은 인스턴스에서 수가 줄어 보이지 않고, 다른 인스턴스분만 최대 10초 늦게 보입니다.
 package selftest
 
 import (
@@ -63,10 +65,11 @@ type countKey struct {
 	resultID string
 }
 
-// snapshot은 한 테스트의 DB 합계(결과 id → 수)와 읽은 시각입니다. 만든 뒤에는 고치지 않습니다.
+// snapshot은 한 테스트의 DB 합계(결과 id → 수)와 읽은 시각, 조회를 시작할 때의 세대입니다. 만든 뒤에는 고치지 않습니다.
 type snapshot struct {
-	counts map[string]int64
-	readAt time.Time
+	counts     map[string]int64
+	readAt     time.Time
+	generation uint64
 }
 
 // Counter는 셀프 테스트 참여 수를 모으고 읽는 인스턴스 단위 집계기입니다. 여러 고루틴에서 함께 써도 됩니다.
@@ -80,10 +83,15 @@ type Counter struct {
 	flushMu sync.Mutex
 
 	// mu는 아래 필드를 지킵니다. DB 호출 동안에는 잡지 않습니다.
-	mu        sync.Mutex
-	pending   map[countKey]int64
+	mu sync.Mutex
+	// pending은 아직 flush에 넘기지 않은 수입니다.
+	pending map[countKey]int64
+	// inflight는 진행 중인 flush가 떼어 내 DB 반영을 기다리는 수입니다. flush는 하나만 돌므로 map 하나면 됩니다.
+	inflight  map[countKey]int64
 	lastFlush time.Time
 	snapshots map[string]snapshot
+	// generations는 테스트별 세대입니다. 그 테스트의 수를 담은 flush가 성공할 때마다 1 오릅니다.
+	generations map[string]uint64
 
 	// refreshes는 테스트별 스냅샷 다시 읽기를 동시에 하나로 묶습니다.
 	refreshes singleflight.Group
@@ -96,13 +104,15 @@ func NewCounter(pool *pgxpool.Pool, allow allowlist.Allowlist, clk clock.Clock, 
 
 func newCounter(s store, allow allowlist.Allowlist, clk clock.Clock, logger *slog.Logger) *Counter {
 	return &Counter{
-		store:     s,
-		allow:     allow,
-		clk:       clk,
-		logger:    logger,
-		pending:   make(map[countKey]int64),
-		lastFlush: clk.Now(),
-		snapshots: make(map[string]snapshot),
+		store:       s,
+		allow:       allow,
+		clk:         clk,
+		logger:      logger,
+		pending:     make(map[countKey]int64),
+		inflight:    make(map[countKey]int64),
+		lastFlush:   clk.Now(),
+		snapshots:   make(map[string]snapshot),
+		generations: make(map[string]uint64),
 	}
 }
 
@@ -144,7 +154,8 @@ func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
 
 	c.mu.Lock()
 	for _, resultID := range resultIDs {
-		count := snap.counts[resultID] + c.pending[countKey{testID: testID, resultID: resultID}]
+		key := countKey{testID: testID, resultID: resultID}
+		count := snap.counts[resultID] + c.pending[key] + c.inflight[key]
 		results = append(results, ResultCount{ID: resultID, Count: count})
 		total += count
 	}
@@ -193,15 +204,17 @@ func (c *Counter) maybeFlush(ctx context.Context) {
 	}
 }
 
-// takePendingLocked는 메모리에 모인 수를 떼어 내고 빈 map으로 바꿉니다. c.mu를 잡은 채로 부릅니다.
+// takePendingLocked는 메모리에 모인 수를 떼어 inflight로 옮기고 pending을 빈 map으로 바꿉니다. c.mu를 잡은 채로 부릅니다.
 func (c *Counter) takePendingLocked() map[countKey]int64 {
 	batch := c.pending
 	c.pending = make(map[countKey]int64)
+	c.inflight = batch
 	return batch
 }
 
 // writeBatch는 떼어 낸 수를 한 문장으로 DB에 더합니다. 한 문장은 그 자체로 한 트랜잭션이라 BEGIN을 따로 쓰지 않습니다.
-// 실패하면 떼어 낸 수를 메모리에 다시 더합니다.
+// 성공하면 inflight를 비우고 들어 있던 테스트들의 세대를 같은 잠금 안에서 올립니다.
+// 실패하면 떼어 낸 수를 pending에 다시 더합니다. 어느 쪽이든 inflight와 pending 합은 잠금 밖에서 줄어 보이지 않습니다.
 func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) error {
 	if len(batch) == 0 {
 		return nil
@@ -218,19 +231,30 @@ func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) erro
 		params.Counts = append(params.Counts, count)
 	}
 
-	if err := c.store.AddSelfTestCounts(ctx, params); err != nil {
-		c.mu.Lock()
+	err := c.store.AddSelfTestCounts(ctx, params)
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.inflight = make(map[countKey]int64)
+	if err != nil {
 		for key, count := range batch {
 			c.pending[key] += count
 		}
-		c.mu.Unlock()
 		return fmt.Errorf("셀프 테스트 집계 더하기: %w", err)
+	}
+	flushedTests := make(map[string]bool)
+	for key := range batch {
+		flushedTests[key.testID] = true
+	}
+	for flushedTestID := range flushedTests {
+		c.generations[flushedTestID]++
 	}
 	return nil
 }
 
-// currentSnapshot은 테스트의 스냅샷을 돌려줍니다. 없거나 만료되었으면 다시 읽고(테스트당 동시에 하나),
+// currentSnapshot은 테스트의 스냅샷을 돌려줍니다. 없거나 만료되었거나 세대가 낡았으면 다시 읽고(테스트당 동시에 하나),
 // 다시 읽기가 실패하면 이전 스냅샷을, 그것도 없으면 오류를 돌려줍니다.
+// 이전 스냅샷의 세대가 낡았으면 그 스냅샷은 방금 flush한 수를 모를 수 있어, 이 경우에만 수가 잠시 줄어 보일 수 있습니다.
 func (c *Counter) currentSnapshot(ctx context.Context, testID string) (snapshot, error) {
 	if snap, fresh := c.cachedSnapshot(testID); fresh {
 		return snap, nil
@@ -241,7 +265,13 @@ func (c *Counter) currentSnapshot(ctx context.Context, testID string) (snapshot,
 		if snap, fresh := c.cachedSnapshot(testID); fresh {
 			return snap, nil
 		}
-		return c.readSnapshot(ctx, testID)
+		snap, err := c.readSnapshot(ctx, testID)
+		if err == nil && snap.generation != c.currentGeneration(testID) {
+			// 조회 도중 flush가 끝나 inflight가 비었으면 이 결과는 그 수를 모를 수 있으니 한 번 더 읽습니다.
+			// flush는 10초에 한 번이라 두 번째 조회 도중 또 끝나는 일은 드물고, 그래도 낡았으면 다음 Stats가 다시 읽습니다.
+			snap, err = c.readSnapshot(ctx, testID)
+		}
+		return snap, err
 	})
 	if err == nil {
 		return result.(snapshot), nil
@@ -259,6 +289,8 @@ func (c *Counter) readSnapshot(ctx context.Context, testID string) (snapshot, er
 	readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dbTimeout)
 	defer cancel()
 
+	// 세대는 조회를 시작하기 전에 기록합니다. 조회 도중 flush가 끝나면 이 스냅샷은 낡은 세대로 남아 다시 읽힙니다.
+	generation := c.currentGeneration(testID)
 	rows, err := c.store.ListSelfTestCounts(readCtx, testID)
 	if err != nil {
 		return snapshot{}, fmt.Errorf("셀프 테스트 집계 읽기: %w", err)
@@ -268,7 +300,7 @@ func (c *Counter) readSnapshot(ctx context.Context, testID string) (snapshot, er
 	for _, row := range rows {
 		counts[row.ResultID] = row.Count
 	}
-	snap := snapshot{counts: counts, readAt: c.clk.Now()}
+	snap := snapshot{counts: counts, readAt: c.clk.Now(), generation: generation}
 
 	c.mu.Lock()
 	c.snapshots[testID] = snap
@@ -276,13 +308,22 @@ func (c *Counter) readSnapshot(ctx context.Context, testID string) (snapshot, er
 	return snap, nil
 }
 
-// cachedSnapshot은 저장된 스냅샷과 그것이 아직 만료되지 않았는지를 돌려줍니다.
+// cachedSnapshot은 저장된 스냅샷과 그것이 신선한지(읽은 지 snapshotTTL 미만이고 세대가 현재와 같은지)를 돌려줍니다.
 func (c *Counter) cachedSnapshot(testID string) (snapshot, bool) {
-	snap, ok := c.storedSnapshot(testID)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	snap, ok := c.snapshots[testID]
 	if !ok {
 		return snapshot{}, false
 	}
-	return snap, c.clk.Now().Sub(snap.readAt) < snapshotTTL
+	fresh := c.clk.Now().Sub(snap.readAt) < snapshotTTL && snap.generation == c.generations[testID]
+	return snap, fresh
+}
+
+func (c *Counter) currentGeneration(testID string) uint64 {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.generations[testID]
 }
 
 func (c *Counter) storedSnapshot(testID string) (snapshot, bool) {

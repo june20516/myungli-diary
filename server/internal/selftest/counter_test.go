@@ -81,6 +81,7 @@ type fakeStore struct {
 	addFails  int  // 앞으로 실패시킬 AddSelfTestCounts 호출 수
 	listFails bool // 참이면 ListSelfTestCounts가 실패합니다
 	listGate  chan struct{}
+	addGate   chan struct{} // nil이 아니면 AddSelfTestCounts가 닫힐 때까지 기다립니다
 }
 
 var errInjected = errors.New("injected failure")
@@ -92,7 +93,11 @@ func (s *fakeStore) AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSel
 	if fail {
 		s.addFails--
 	}
+	gate := s.addGate
 	s.mu.Unlock()
+	if gate != nil {
+		<-gate
+	}
 	if fail {
 		return errInjected
 	}
@@ -329,6 +334,65 @@ func TestCounter_SnapshotSingleflight(t *testing.T) {
 
 	if got := fake.listCalls.Load(); got != 2 {
 		t.Fatalf("만료 뒤 동시 Stats %d개의 조회 수 = %d, want 1", callers, got-1)
+	}
+}
+
+func TestCounter_StatsNeverDecreasesAcrossFlush(t *testing.T) {
+	counter, _, clk := newDBCounter(t)
+
+	mustRecord(t, counter, "a", 3)
+	assertTotal(t, counter, 3)
+
+	clk.Advance(flushInterval)
+	mustRecord(t, counter, "a", 1) // 4가 DB로 flush됩니다
+	assertTotal(t, counter, 4)
+}
+
+func TestCounter_StatsCountsInflightDuringFlush(t *testing.T) {
+	counter, fake, _, clk := newFakeCounter(t)
+	mustRecord(t, counter, "a", 2)
+	assertTotal(t, counter, 2)
+
+	gate := make(chan struct{})
+	fake.mu.Lock()
+	fake.addGate = gate
+	fake.mu.Unlock()
+	clk.Advance(flushInterval)
+
+	recorded := make(chan struct{})
+	go func() {
+		defer close(recorded)
+		if err := counter.Record(context.Background(), testID, "a"); err != nil {
+			t.Errorf("Record: %v", err)
+		}
+	}()
+	for fake.addCalls.Load() == 0 {
+		time.Sleep(time.Millisecond)
+	}
+
+	// flush가 DB 반영을 기다리는 동안에도 떼어 낸 3이 보여야 합니다.
+	assertTotal(t, counter, 3)
+
+	close(gate)
+	<-recorded
+	assertTotal(t, counter, 3)
+}
+
+func TestCounter_StaleGenerationReloads(t *testing.T) {
+	counter, fake, _, clk := newFakeCounter(t)
+	assertTotal(t, counter, 0)
+
+	mustRecord(t, counter, "a", 1)
+	clk.Advance(flushInterval)
+	mustRecord(t, counter, "a", 1) // flush 성공으로 세대가 오릅니다
+
+	assertTotal(t, counter, 2)
+	if got := fake.listCalls.Load(); got != 2 {
+		t.Fatalf("세대가 낡은 스냅샷의 조회 수 = %d, want 2(60초 전이라도 다시 읽기)", got)
+	}
+	assertTotal(t, counter, 2)
+	if got := fake.listCalls.Load(); got != 2 {
+		t.Fatalf("새 세대 스냅샷의 조회 수 = %d, want 2(다시 읽지 않음)", got)
 	}
 }
 
