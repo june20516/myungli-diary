@@ -10,13 +10,11 @@ import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { loadNewYearResolution, rawSources } from "../src/tests/new-year-resolution/load.ts";
 import { QUESTIONS, TARGETS, TEN_GOD_LABEL, TEN_GOD_TARGET, WAYS } from "../src/tests/new-year-resolution/mapping.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
+import { TARGET_KO, WAY_KO, parseScore } from "./resolution-score.ts";
 
 const content = loadNewYearResolution();
 const spec = readFileSync(NEW_YEAR_RESOLUTION_SPEC_PATH, "utf8");
 
-/** 메모가 쓰는 값 이름 → 1절 id. */
-const TARGET_KO: Readonly<Record<string, string>> = { 몸: "body", 돈: "money", 일: "work", 공부: "study", 여행: "travel", 관계: "people", 마음: "mind" };
-const WAY_KO: Readonly<Record<string, string>> = { 갓생: "godsaeng", 루틴: "routine", 인증: "proof", 기록: "log", 모임: "crew", 작심삼일: "restart", 걍생: "easy" };
 const STEM_KO: Readonly<Record<string, Stem>> = { 갑: "甲", 을: "乙", 병: "丙", 정: "丁", 무: "戊", 기: "己", 경: "庚", 신: "辛", 임: "壬", 계: "癸" };
 
 /** 메모의 두 제목 사이 표 행(머리 행과 구분 행 뺌). */
@@ -40,22 +38,6 @@ describe("값과 id(메모 1절)", () => {
 });
 
 describe("점수표와 메모 2절 문항 표", () => {
-  /** "일 2, 갓생 1" → 대상과 방식 점수. "없음"은 빈 값. */
-  function parseScore(cell: string): GoalChoice {
-    const targets: Record<string, number> = {};
-    const ways: Record<string, number> = {};
-    if (cell === "없음") return { targets, ways };
-    for (const item of cell.split(", ")) {
-      const [name = "", points = ""] = item.split(" ");
-      const target = TARGET_KO[name];
-      const way = WAY_KO[name];
-      if (target !== undefined) targets[target] = Number(points);
-      else if (way !== undefined) ways[way] = Number(points);
-      else throw new Error(`값 이름 ${item}`);
-    }
-    return { targets, ways };
-  }
-
   const sectionStart = spec.indexOf("### 문항");
   const sectionEnd = spec.indexOf("**값별 판단 기회");
   const questions: GoalChoice[][] = [];

@@ -4,12 +4,12 @@
 // 생년월일과 사주 값(일간, 운 대상, 판정 경우)은 화면에만 쓰고 주소, 저장소, 로그, 네트워크에 넣지 않습니다.
 import { navigate } from "astro:transitions/client";
 import { STEM_PINYIN, type Chart } from "@myungli/saju";
-import { wayEvidence, type GoalJudgement } from "@myungli/quiz";
+import { wayEvidence, type GoalJudgement, type GoalModel } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
-import { RESOLUTION_DATA_ID, TEST_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
+import { RESOLUTION_DATA_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
-import { MODEL } from "../../tests/new-year-resolution/model.ts";
+import { resolutionModel, rootTestId } from "../../tests/new-year-resolution/variants.ts";
 import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
@@ -20,8 +20,6 @@ import { resolveResultState } from "../result-state.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "../session.ts";
 import { startReveal } from "./reveal.ts";
 import { browserSaveEnv, drawResolutionSaveImage } from "./save-image.ts";
-
-const { sharedResultPath } = testRoutes(TEST_ID);
 
 /** 막대 색(시안): 응답 노랑, 사주 민트. */
 const BAR_COLOR = { answer: "#ffe58a", luck: "#b9ebc8" } as const;
@@ -74,8 +72,8 @@ function renderGoals(root: HTMLElement, view: ResolutionView): void {
   required(root, "[data-weave-line]").textContent = view.weaveLine ?? "";
 }
 
-function renderEvidence(root: HTMLElement, data: ResolutionResultData, answers: readonly number[], way: string): void {
-  const cards = wayEvidence(MODEL, answers, way).map((evidence, index) => {
+function renderEvidence(root: HTMLElement, data: ResolutionResultData, model: GoalModel, answers: readonly number[], way: string): void {
+  const cards = wayEvidence(model, answers, way).map((evidence, index) => {
     const question = data.questions[evidence.question];
     const option = question?.options[evidence.option];
     if (!question || option === undefined) throw new Error(`근거 답 ${evidence.question}, ${evidence.option}이 없음`);
@@ -128,25 +126,31 @@ function renderLuck(root: HTMLElement, data: ResolutionResultData, chart: Chart,
 }
 
 /** 탭 기록의 답이 지금 문항 수와 선택지 범위에 맞는지(배포로 문항이 바뀐 뒤면 기록 없음으로 봄). */
-const validAnswers = (answers: readonly number[]): boolean =>
-  answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.length ?? 0));
+const validAnswersFor =
+  (model: GoalModel) =>
+  (answers: readonly number[]): boolean =>
+    answers.length === model.questions.length && answers.every((answer, index) => answer >= 0 && answer < (model.questions[index]?.length ?? 0));
 
+/** root는 data-test-id(v1 또는 v2)를 단 신년 목표 결과지입니다. */
 export function bindResolutionResult(root: HTMLElement): void {
+  const testId = rootTestId(root);
+  const model = resolutionModel(testId);
+  const { sharedResultPath } = testRoutes(testId);
   const data = readClientData<ResolutionResultData>(RESOLUTION_DATA_ID);
   const { page } = data;
   const pageId = page.id;
   const reveal = startReveal(root);
   // 숫자는 모든 상태에서 받아 붙입니다(D148).
-  void showQuizStats(root, TEST_ID, pageId);
+  void showQuizStats(root, testId, pageId);
 
-  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
+  const state = resolveResultState(getSession(), readTabRecord(testId, validAnswersFor(model)), { testId, resultId: pageId }, hasShareMark(location.search));
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     return;
   }
   const { answers } = state;
   // 이 페이지 결과와 맞지 않는 답(조작된 탭 기록 등)이면 기본 상태로 둡니다.
-  const pageJudgement = (chart: Chart | null) => judgementForPage(judgeResolution(answers, chart), page);
+  const pageJudgement = (chart: Chart | null) => judgementForPage(judgeResolution(answers, chart, model), page);
   const first = pageJudgement(state.chart);
   if (first === null) {
     showStates(root, { start: true });
@@ -157,7 +161,7 @@ export function bindResolutionResult(root: HTMLElement): void {
     showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, match: view.goals.kind === "match", pair: view.goals.kind === "pair" });
     required(root, "[data-style-title]").textContent = uiText(data, "styleTitleMine");
     renderGoals(root, view);
-    renderEvidence(root, data, answers, judgement.way);
+    renderEvidence(root, data, model, answers, judgement.way);
     if (chart !== null) renderLuck(root, data, chart, view);
     // 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
     reveal(required(root, "[data-evidence]"));
@@ -165,7 +169,7 @@ export function bindResolutionResult(root: HTMLElement): void {
   render(state.chart, first);
   // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
   // 내 결과를 처음 볼 때 한 번 셉니다(테스트 id와 결과 id만 보냄, D148).
-  recordParticipation(TEST_ID, pageId);
+  recordParticipation(testId, pageId);
 
   const lock = required(root, "[data-when='nobirth']");
   bindBirthFields(lock);
@@ -175,10 +179,10 @@ export function bindResolutionResult(root: HTMLElement): void {
       if (reading.kind === "empty") required(lock, "[data-birth='date']").focus();
       return;
     }
-    const judgement = judgeResolution(answers, reading.chart);
+    const judgement = judgeResolution(answers, reading.chart, model);
     const { resultId } = judgement;
-    setSession({ testId: TEST_ID, answers, chart: reading.chart, resultId });
-    saveTabRecord(TEST_ID, { resultId, answers });
+    setSession({ testId, answers, chart: reading.chart, resultId });
+    saveTabRecord(testId, { resultId, answers });
     if (resultId === pageId) {
       render(reading.chart, judgement);
       // 누른 버튼이 사라지므로 사주 칸 제목으로 초점을 옮깁니다.

@@ -2,8 +2,8 @@
 import { TEST_ID as NEW_YEAR_HOBBY_ID } from "./new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "./new-year-hobby/load.ts";
 import { RESULTS } from "./new-year-hobby/mapping.ts";
-import { TEST_ID as NEW_YEAR_RESOLUTION_ID } from "./new-year-resolution/client-data.ts";
 import { loadNewYearResolution } from "./new-year-resolution/load.ts";
+import { RESOLUTION_TEST_IDS, type ResolutionTestId } from "./new-year-resolution/variants.ts";
 
 export interface SocialTest {
   readonly id: string;
@@ -29,8 +29,8 @@ function newYearHobbyTexts(): string[] {
   ];
 }
 
-function newYearResolutionTexts(): string[] {
-  const content = loadNewYearResolution();
+function newYearResolutionTexts(testId: ResolutionTestId): string[] {
+  const content = loadNewYearResolution(testId);
   return [
     ...Object.values(content.ui),
     ...content.targets.map((target) => target.name),
@@ -45,8 +45,8 @@ function newYearResolutionTexts(): string[] {
 }
 
 /** 응답과 생년월일에서 나오는 글: 같이 하기 줄, 축하 줄, 정미년 풀이, 문항과 내 답. */
-function newYearResolutionPrivateTexts(): string[] {
-  const content = loadNewYearResolution();
+function newYearResolutionPrivateTexts(testId: ResolutionTestId): string[] {
+  const content = loadNewYearResolution(testId);
   return [
     ...Object.values(content.weave),
     ...Object.values(content.match),
@@ -57,5 +57,10 @@ function newYearResolutionPrivateTexts(): string[] {
 
 export const TESTS: readonly SocialTest[] = [
   { id: NEW_YEAR_HOBBY_ID, resultIds: RESULTS.map((result) => result.id), texts: newYearHobbyTexts },
-  { id: NEW_YEAR_RESOLUTION_ID, resultIds: loadNewYearResolution().results.map((result) => result.id), texts: newYearResolutionTexts, privateTexts: newYearResolutionPrivateTexts() },
+  ...RESOLUTION_TEST_IDS.map((id) => ({
+    id,
+    resultIds: loadNewYearResolution(id).results.map((result) => result.id),
+    texts: () => newYearResolutionTexts(id),
+    privateTexts: newYearResolutionPrivateTexts(id),
+  })),
 ];

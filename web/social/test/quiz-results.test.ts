@@ -17,8 +17,12 @@ describe("셀프 테스트 허용 목록 계약", () => {
     expect(file).toBe(serializeQuizResults(expected));
   });
 
-  test("테스트는 신년 취미와 신년 목표 둘", () => {
-    expect(Object.keys(contract.quizzes)).toEqual(["new-year-hobby", "new-year-resolution"]);
+  test("테스트는 신년 취미, 신년 목표, 신년 목표 v2", () => {
+    expect(Object.keys(contract.quizzes)).toEqual(["new-year-hobby", "new-year-resolution", "new-year-resolution-v2"]);
+  });
+
+  test("new-year-resolution-v2: 결과는 v1과 같음(AQ1, 문항만 줄임)", () => {
+    expect(contract.quizzes["new-year-resolution-v2"]).toEqual(contract.quizzes["new-year-resolution"]);
   });
 
   test.each(Object.entries(contract.quizzes))("%s: design results.json과 같은 순서의 결과 id", (testId, ids) => {
