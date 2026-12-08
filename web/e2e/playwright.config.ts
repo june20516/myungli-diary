@@ -11,6 +11,6 @@ export default defineConfig({
   reporter: process.env.CI === undefined ? "list" : [["list"], ["html", { outputFolder: "../playwright-report", open: "never" }]],
   projects: [
     { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
-    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
+    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
   ],
 });

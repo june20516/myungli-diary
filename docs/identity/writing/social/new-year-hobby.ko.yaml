@@ -701,7 +701,7 @@ saju:
     ren: {stem: 임(壬), ten_god: 정재, text: '나의 정미년은, 들인 돈과 시간만큼 쌓이는 게 눈에 보이는 해예요.'}
     gui: {stem: 계(癸), ten_god: 편재, text: '나의 정미년은, 이것저것 맛보듯 해 보다가 하나를 건지는 해예요.'}
 
-# 화면 문구. 화면 자리는 design `docs/identity/design/web/self-test/new-year-hobby/README.md`(V139)
+# 화면 문구. 화면 자리는 design `docs/identity/design/web/quiz/new-year-hobby/README.md`(V139)
 ui:
   title: 2027 신년 취미 추천 테스트
   # 모든 화면 머리 오른쪽의 작은 표시
@@ -709,6 +709,8 @@ ui:
   # 시작
   startDesc: 올해 나에게 어울리는 취미를 찾아드려요.
   startButton: 시작하기
+  # 브라우저 JavaScript가 꺼졌을 때 시작 화면 소개문 자리에 noscript로 보이는 안내(#1542). 결과 페이지에는 쓰지 않음
+  noScript: "브라우저 설정에서 JavaScript를 켜야 테스트를 시작할 수 있습니다."
   # 먼저, 나에 대해(생년월일). birthIntro는 이 화면 제목 아래 설명
   aboutTitle: 먼저, 나에 대해 알려 주세요
   birthIntro: 생년월일을 넣으면 사주까지 반영해 나에게 도움이 되는 취미를 골라 드려요.
