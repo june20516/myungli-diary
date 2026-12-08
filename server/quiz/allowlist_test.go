@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestParse_ReadsTestsInOrder(t *testing.T) {
+func TestParse_ReadsQuizzesInOrder(t *testing.T) {
 	list, err := Parse([]byte(`{"quizzes": {"t": ["b", "a"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
@@ -19,7 +19,7 @@ func TestParse_ReadsTestsInOrder(t *testing.T) {
 	}
 }
 
-func TestParse_AcceptsEmptyTests(t *testing.T) {
+func TestParse_AcceptsEmptyQuizzes(t *testing.T) {
 	list, err := Parse([]byte(`{"quizzes": {}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)

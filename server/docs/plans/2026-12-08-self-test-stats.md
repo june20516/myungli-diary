@@ -48,7 +48,7 @@
   - `func Marshal(a Allowlist) ([]byte, error)`: 테스트 id 정렬, 결과는 파일 순서, 2칸 들여쓰기와 끝 줄바꿈.
   - `cmd/convert -in <web 계약 파일> -out data/results.json`: `Parse` 후 `Marshal`로 씀.
 
-- [ ] **Step 1: 실패하는 테스트 작성**: `TestParse_ReadsTestsInOrder`(`Results("t")`가 `["b","a"]` 그대로), `TestParse_Rejects`(하위 테스트: 대문자 id, 65자 id, 결과 중복, 빈 결과 목록, `tests` 없음), `TestAllowlist_UnknownQuiz`(`Has`, `Allowed` false, `Results` nil), `TestMarshal_RoundTrip`.
+- [ ] **Step 1: 실패하는 테스트 작성**: `TestParse_ReadsQuizzesInOrder`(`Results("t")`가 `["b","a"]` 그대로), `TestParse_Rejects`(하위 테스트: 대문자 id, 65자 id, 결과 중복, 빈 결과 목록, `tests` 없음), `TestAllowlist_UnknownQuiz`(`Has`, `Allowed` false, `Results` nil), `TestMarshal_RoundTrip`.
 - [ ] **Step 2: 실행해 실패 확인**: `cd server && go test ./quiz/` → 컴파일 실패.
 - [ ] **Step 3: 구현**: id 검사는 `regexp.MustCompile("^[a-z0-9-]{1,64}$")`. `embed.go`는 `//go:embed data/results.json`. `generate.go`: `//go:generate go run ./cmd/convert -in ../../web/social/contracts/self-test-results.json -out data/results.json`(경로는 web이 #1503에서 정한 값으로 바꿉니다). 계약 파일이 오기 전 `data/results.json`은 `{"tests": {}}`이고, 이때 모든 테스트가 404입니다(Task 7에서 채움).
 - [ ] **Step 4: 통과 확인**: `go test ./quiz/...` PASS.
@@ -164,7 +164,7 @@ flush 알고리즘(코드가 정하지 못하는 부분): 잠금 안에서 메�
 **Files:**
 - Modify: `server/quiz/generate.go`(web이 정한 경로), `server/quiz/data/results.json`(생성), `server/docs/decisions.md`(S175), `server/CLAUDE.md`, `server/docs/runbook/`(새 테스트 공개 순서를 적을 곳이 있으면)
 
-- [ ] **Step 1**: `git merge origin/staging && go generate ./quiz/` → `data/results.json`에 두 테스트가 들어감. `go test ./quiz/...`에 `TestLoad_EmbeddedHasPublishedTests`(신년 취미 49개, 신년 목표 비어 있지 않음) 추가.
+- [ ] **Step 1**: `git merge origin/staging && go generate ./quiz/` → `data/results.json`에 두 테스트가 들어감. `go test ./quiz/...`에 `TestLoad_EmbeddedHasPublishedQuizzes`(신년 취미 49개, 신년 목표 비어 있지 않음) 추가.
 - [ ] **Step 2: 결정 행 S175**: spec 3~6절의 선택(같은 출처 rewrite, 쓰기 한도 10, 메모리 모음과 flush 시점, 읽기 스냅샷과 한도 없음, 허용 목록 계약 파일과 공개 순서). `사용자 영향: #1502`.
 - [ ] **Step 3: 전체 검사**: `go vet ./... && golangci-lint run ./... && go test -race ./...`, `go generate ./... && git status --porcelain` 빈 출력, `go run ./cmd/contractgate -base origin/staging`.
 - [ ] **Step 4: Commit, PR(`Closes #1502`)**.

@@ -288,11 +288,11 @@ func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) erro
 		}
 		return fmt.Errorf("퀴즈 집계 더하기: %w", err)
 	}
-	flushedTests := make(map[string]bool)
+	flushedQuizzes := make(map[string]bool)
 	for key := range batch {
-		flushedTests[key.quizID] = true
+		flushedQuizzes[key.quizID] = true
 	}
-	for flushedQuizID := range flushedTests {
+	for flushedQuizID := range flushedQuizzes {
 		c.generations[flushedQuizID]++
 	}
 	return nil
