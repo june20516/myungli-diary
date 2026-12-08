@@ -29,12 +29,12 @@ export interface SiteConfig extends SiteSettings {
 }
 
 /**
- * 출시 때 release만 "live"로 바꿉니다(#1543, D150 ⑤). 스토어 주소는 미리 넣어 두고, "soon"이면 화면과 HTML에 쓰지 않습니다
- * (출시 전 공개 스토어 페이지는 "찾을 수 없음"). apple은 App Store Connect Apple ID(app store_launcher.dart),
+ * 두 스토어 공개가 끝나 "live"입니다(#1571, 2026-12-08). "soon"이면 스토어 주소를 화면과 HTML에 쓰지 않고 /get은 랜딩으로 보냅니다
+ * (출시 전 공개 스토어 페이지는 "찾을 수 없음", #1543, D150 ⑤). apple은 App Store Connect Apple ID(app store_launcher.dart),
  * google은 E8 ANDROID_STORE_URL(server prod.tfvars)과 같은 값입니다.
  */
 export const SITE_SETTINGS: SiteSettings = {
-  release: "soon",
+  release: "live",
   stores: {
     apple: "https://apps.apple.com/app/id6829967838",
     google: "https://play.google.com/store/apps/details?id=app.myungli.diary",
