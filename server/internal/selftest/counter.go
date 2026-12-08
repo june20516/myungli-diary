@@ -1,0 +1,293 @@
+// Package selftest는 셀프 테스트 결과의 참여 수를 모으고 읽습니다.
+//
+// 쓰기는 인스턴스 메모리에 모았다가 10초마다 요청 안에서 DB에 더하고(flush),
+// 읽기는 테스트별로 60초 동안 쓰는 DB 합계 스냅샷에 이 인스턴스의 미반영분을 더해 답합니다.
+package selftest
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+	"golang.org/x/sync/singleflight"
+
+	"github.com/june20516/myungli-diary/server/internal/platform/clock"
+	"github.com/june20516/myungli-diary/server/internal/selftest/selftestdb"
+	allowlist "github.com/june20516/myungli-diary/server/selftest"
+)
+
+// DisplayThreshold는 web이 결과별 수를 보여 주기 시작하는 전체 참여 수입니다.
+const DisplayThreshold = 1000
+
+const (
+	// flushInterval은 마지막 flush 시도 뒤 다음 flush까지 기다리는 시간입니다.
+	flushInterval = 10 * time.Second
+	// snapshotTTL은 DB 합계 스냅샷을 다시 읽지 않고 쓰는 시간입니다.
+	snapshotTTL = 60 * time.Second
+	// dbTimeout은 요청 안에서 하는 flush와 스냅샷 다시 읽기의 상한입니다.
+	dbTimeout = 2 * time.Second
+)
+
+var (
+	// ErrUnknownTest는 허용 목록에 없는 테스트입니다.
+	ErrUnknownTest = errors.New("selftest: unknown test")
+	// ErrUnknownResult는 테스트의 허용 목록 밖 결과입니다.
+	ErrUnknownResult = errors.New("selftest: unknown result")
+)
+
+// ResultCount는 결과 하나의 참여 수입니다.
+type ResultCount struct {
+	ID    string
+	Count int64
+}
+
+// Stats는 한 테스트의 참여 집계입니다. Results는 허용 목록 순서이고 수가 없는 결과는 0입니다.
+type Stats struct {
+	Total            int64
+	DisplayThreshold int
+	Results          []ResultCount
+}
+
+// store는 Counter가 쓰는 DB 질의입니다. *selftestdb.Queries가 만족하고, 테스트는 가짜를 넣습니다.
+type store interface {
+	AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSelfTestCountsParams) error
+	ListSelfTestCounts(ctx context.Context, testID string) ([]selftestdb.ListSelfTestCountsRow, error)
+}
+
+type countKey struct {
+	testID   string
+	resultID string
+}
+
+// snapshot은 한 테스트의 DB 합계(결과 id → 수)와 읽은 시각입니다. 만든 뒤에는 고치지 않습니다.
+type snapshot struct {
+	counts map[string]int64
+	readAt time.Time
+}
+
+// Counter는 셀프 테스트 참여 수를 모으고 읽는 인스턴스 단위 집계기입니다. 여러 고루틴에서 함께 써도 됩니다.
+type Counter struct {
+	store  store
+	allow  allowlist.Allowlist
+	clk    clock.Clock
+	logger *slog.Logger
+
+	// flushMu는 flush를 동시에 하나만 돌게 합니다. 요청 안 flush는 TryLock으로 건너뛰고, Close는 기다립니다.
+	flushMu sync.Mutex
+
+	// mu는 아래 필드를 지킵니다. DB 호출 동안에는 잡지 않습니다.
+	mu        sync.Mutex
+	pending   map[countKey]int64
+	lastFlush time.Time
+	snapshots map[string]snapshot
+
+	// refreshes는 테스트별 스냅샷 다시 읽기를 동시에 하나로 묶습니다.
+	refreshes singleflight.Group
+}
+
+// NewCounter는 pool로 DB에 쓰고 읽는 집계기를 만듭니다. 마지막 flush 시각은 만든 시각에서 시작합니다.
+func NewCounter(pool *pgxpool.Pool, allow allowlist.Allowlist, clk clock.Clock, logger *slog.Logger) *Counter {
+	return newCounter(selftestdb.New(pool), allow, clk, logger)
+}
+
+func newCounter(s store, allow allowlist.Allowlist, clk clock.Clock, logger *slog.Logger) *Counter {
+	return &Counter{
+		store:     s,
+		allow:     allow,
+		clk:       clk,
+		logger:    logger,
+		pending:   make(map[countKey]int64),
+		lastFlush: clk.Now(),
+		snapshots: make(map[string]snapshot),
+	}
+}
+
+// Record는 결과 하나의 참여를 메모리에 1 더합니다. flush할 때가 되었으면 이 요청 안에서 flush하고,
+// flush가 실패해도 수는 메모리에 남아 다음 flush에 더해지므로 경고 로그만 남기고 nil을 돌려줍니다.
+func (c *Counter) Record(ctx context.Context, testID, resultID string) error {
+	if !c.allow.Has(testID) {
+		return ErrUnknownTest
+	}
+	if !c.allow.Allowed(testID, resultID) {
+		return ErrUnknownResult
+	}
+
+	c.mu.Lock()
+	c.pending[countKey{testID: testID, resultID: resultID}]++
+	c.mu.Unlock()
+
+	c.maybeFlush(ctx)
+	return nil
+}
+
+// Stats는 한 테스트의 집계를 돌려줍니다. 스냅샷이 만료되었으면 다시 읽고, 실패하면 이전 스냅샷으로 답합니다.
+// 이전 스냅샷도 없으면 오류를 돌려줍니다.
+func (c *Counter) Stats(ctx context.Context, testID string) (Stats, error) {
+	if !c.allow.Has(testID) {
+		return Stats{}, ErrUnknownTest
+	}
+
+	c.maybeFlush(ctx)
+
+	snap, err := c.currentSnapshot(ctx, testID)
+	if err != nil {
+		return Stats{}, err
+	}
+
+	resultIDs := c.allow.Results(testID)
+	results := make([]ResultCount, 0, len(resultIDs))
+	var total int64
+
+	c.mu.Lock()
+	for _, resultID := range resultIDs {
+		count := snap.counts[resultID] + c.pending[countKey{testID: testID, resultID: resultID}]
+		results = append(results, ResultCount{ID: resultID, Count: count})
+		total += count
+	}
+	c.mu.Unlock()
+
+	return Stats{Total: total, DisplayThreshold: DisplayThreshold, Results: results}, nil
+}
+
+// Close는 남은 수를 모두 flush합니다. 진행 중인 flush가 있으면 끝나기를 기다립니다.
+// 실패하면 수를 메모리에 되돌려 놓고 오류를 돌려줍니다. 상한은 호출자가 ctx로 정합니다.
+func (c *Counter) Close(ctx context.Context) error {
+	c.flushMu.Lock()
+	defer c.flushMu.Unlock()
+
+	c.mu.Lock()
+	c.lastFlush = c.clk.Now()
+	batch := c.takePendingLocked()
+	c.mu.Unlock()
+
+	return c.writeBatch(ctx, batch)
+}
+
+// maybeFlush는 마지막 flush 시도 뒤 flushInterval이 지났고 다른 flush가 돌고 있지 않으면 flush합니다.
+// 요청이 취소되어도 flush는 끝까지 하도록 요청 ctx의 취소를 끊고 dbTimeout 상한을 둡니다.
+func (c *Counter) maybeFlush(ctx context.Context) {
+	if !c.flushMu.TryLock() {
+		return
+	}
+	defer c.flushMu.Unlock()
+
+	c.mu.Lock()
+	now := c.clk.Now()
+	if now.Sub(c.lastFlush) < flushInterval {
+		c.mu.Unlock()
+		return
+	}
+	// 실패해도 flushInterval 뒤에 다시 시도하도록 시도 시각을 기록합니다.
+	c.lastFlush = now
+	batch := c.takePendingLocked()
+	c.mu.Unlock()
+
+	flushCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dbTimeout)
+	defer cancel()
+	if err := c.writeBatch(flushCtx, batch); err != nil {
+		c.logger.WarnContext(ctx, "셀프 테스트 집계 flush 실패, 다음 flush에 다시 더함", "error", err)
+	}
+}
+
+// takePendingLocked는 메모리에 모인 수를 떼어 내고 빈 map으로 바꿉니다. c.mu를 잡은 채로 부릅니다.
+func (c *Counter) takePendingLocked() map[countKey]int64 {
+	batch := c.pending
+	c.pending = make(map[countKey]int64)
+	return batch
+}
+
+// writeBatch는 떼어 낸 수를 한 문장으로 DB에 더합니다. 한 문장은 그 자체로 한 트랜잭션이라 BEGIN을 따로 쓰지 않습니다.
+// 실패하면 떼어 낸 수를 메모리에 다시 더합니다.
+func (c *Counter) writeBatch(ctx context.Context, batch map[countKey]int64) error {
+	if len(batch) == 0 {
+		return nil
+	}
+
+	params := selftestdb.AddSelfTestCountsParams{
+		TestIds:   make([]string, 0, len(batch)),
+		ResultIds: make([]string, 0, len(batch)),
+		Counts:    make([]int64, 0, len(batch)),
+	}
+	for key, count := range batch {
+		params.TestIds = append(params.TestIds, key.testID)
+		params.ResultIds = append(params.ResultIds, key.resultID)
+		params.Counts = append(params.Counts, count)
+	}
+
+	if err := c.store.AddSelfTestCounts(ctx, params); err != nil {
+		c.mu.Lock()
+		for key, count := range batch {
+			c.pending[key] += count
+		}
+		c.mu.Unlock()
+		return fmt.Errorf("셀프 테스트 집계 더하기: %w", err)
+	}
+	return nil
+}
+
+// currentSnapshot은 테스트의 스냅샷을 돌려줍니다. 없거나 만료되었으면 다시 읽고(테스트당 동시에 하나),
+// 다시 읽기가 실패하면 이전 스냅샷을, 그것도 없으면 오류를 돌려줍니다.
+func (c *Counter) currentSnapshot(ctx context.Context, testID string) (snapshot, error) {
+	if snap, fresh := c.cachedSnapshot(testID); fresh {
+		return snap, nil
+	}
+
+	result, err, _ := c.refreshes.Do(testID, func() (any, error) {
+		// 앞선 다시 읽기가 막 끝났을 수 있으니 한 번 더 확인합니다.
+		if snap, fresh := c.cachedSnapshot(testID); fresh {
+			return snap, nil
+		}
+		return c.readSnapshot(ctx, testID)
+	})
+	if err == nil {
+		return result.(snapshot), nil
+	}
+
+	if old, ok := c.storedSnapshot(testID); ok {
+		c.logger.WarnContext(ctx, "셀프 테스트 집계 스냅샷 다시 읽기 실패, 이전 스냅샷으로 답함", "test_id", testID, "error", err)
+		return old, nil
+	}
+	return snapshot{}, err
+}
+
+// readSnapshot은 DB 합계를 읽어 스냅샷으로 저장합니다. 함께 기다리는 요청이 있어 요청 ctx의 취소를 끊고 dbTimeout 상한을 둡니다.
+func (c *Counter) readSnapshot(ctx context.Context, testID string) (snapshot, error) {
+	readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), dbTimeout)
+	defer cancel()
+
+	rows, err := c.store.ListSelfTestCounts(readCtx, testID)
+	if err != nil {
+		return snapshot{}, fmt.Errorf("셀프 테스트 집계 읽기: %w", err)
+	}
+
+	counts := make(map[string]int64, len(rows))
+	for _, row := range rows {
+		counts[row.ResultID] = row.Count
+	}
+	snap := snapshot{counts: counts, readAt: c.clk.Now()}
+
+	c.mu.Lock()
+	c.snapshots[testID] = snap
+	c.mu.Unlock()
+	return snap, nil
+}
+
+// cachedSnapshot은 저장된 스냅샷과 그것이 아직 만료되지 않았는지를 돌려줍니다.
+func (c *Counter) cachedSnapshot(testID string) (snapshot, bool) {
+	snap, ok := c.storedSnapshot(testID)
+	if !ok {
+		return snapshot{}, false
+	}
+	return snap, c.clk.Now().Sub(snap.readAt) < snapshotTTL
+}
+
+func (c *Counter) storedSnapshot(testID string) (snapshot, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	snap, ok := c.snapshots[testID]
+	return snap, ok
+}
