@@ -1,0 +1,13 @@
+---
+// 친구가 보냄 상태의 맨 위 띠(산호 테이프 라벨, design 신년 목표 명세 "결과지"). 공유 표시가 있고 내 결과가 아닐 때만 보입니다.
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const tape = propImage("tape-coral");
+---
+
+<p class="band drop reveal" data-when="shared" hidden style={`border-image: url(${tape.src}) 0 64 fill / 0 30px stretch`}>{text}</p>

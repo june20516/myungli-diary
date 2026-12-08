@@ -1,16 +1,22 @@
-// social 신년 목표 테스트(#1472): 시작부터 결과 주소까지, 문항 진행 칸, 생년월일이 브라우저 밖이나 저장소로 나가지 않는지 봅니다.
+// social 신년 목표 테스트(#1472): 시작부터 결과 주소까지, 문항 진행 칸, 생년월일이 브라우저 밖이나 저장소로 나가지 않는지,
+// 결과지 상태(내 결과의 판정 세 경우와 잠긴 칸, 새로 고침, 친구가 보냄, 기본)와 이미지 저장, 링크 보내기를 봅니다.
+import { readFileSync } from "node:fs";
 import { expect, test, type Page, type Request } from "@playwright/test";
-import { computeChart } from "@myungli/saju";
+import { STEM_PINYIN, computeChart } from "@myungli/saju";
+import { wayEvidence } from "@myungli/self-test";
 import { testRoutes } from "../social/src/config/routes.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
+import { yearLuck } from "../social/src/tests/new-year-resolution/luck.ts";
 import { MODEL } from "../social/src/tests/new-year-resolution/model.ts";
-import { slashLines } from "../social/src/text/josa.ts";
+import { resolutionView } from "../social/src/tests/new-year-resolution/view.ts";
+import { fillCopy, slashLines } from "../social/src/text/josa.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 
 const TEST_ID = "new-year-resolution";
-const { testPath: TEST_PATH, sharedResultPath } = testRoutes(TEST_ID);
-const UI = loadNewYearResolution().ui;
+const { testPath: TEST_PATH, resultPath, sharedResultPath } = testRoutes(TEST_ID);
+const CONTENT = loadNewYearResolution();
+const UI = CONTENT.ui;
 const QUESTION_COUNT = MODEL.questions.length;
 /** 생년월일 1998-05-04 20:06이 어떤 꼴로든 새는지 찾는 조각. */
 const BIRTH_TEXT = "1998.05.04";
@@ -239,4 +245,206 @@ test("움직임 줄이기에서도 고르면 다음 문항으로 넘어감", asy
   await answerAll(page, [0, 0]);
   await expect(page.locator("[data-question='2']")).toBeVisible();
   await expect(page.locator("[data-question='2'] h1")).toBeFocused();
+});
+
+/** 같은 답에 생년월일 셋이 판정 세 경우를 냅니다(일간 丙: 사주가 주, 丁: 일치, 己: 응답이 주). 생년월일 없이는 mind-godsaeng. */
+const CASE_ANSWERS = [0, 1, 2, 3, 0, 5, 0, 1, 1, 3, 1, 5, 4, 5, 4, 3, 2, 3, 2, 3];
+const CASE_BIRTHS = { luck: "1990.01.01", match: "1990.01.02", answer: "1990.01.04" } as const;
+const TAB_KEY = `myungli-social:${TEST_ID}`;
+
+function chartOf(text: string) {
+  const [year, month, day] = text.split(".").map(Number);
+  const chart = computeChart({ calendar: "solar", year: year ?? 0, month: month ?? 0, day: day ?? 0, isLeapMonth: false, time: null });
+  if (!chart.ok) throw new Error(chart.error);
+  return chart.chart;
+}
+
+async function visibleStates(page: Page): Promise<string[]> {
+  return page.locator("[data-resolution-result] [data-when]").evaluateAll((elements) => [...new Set(elements.filter((element) => !(element as HTMLElement).hidden).map((element) => (element as HTMLElement).dataset.when ?? ""))].sort());
+}
+
+/** 새로 고침과 같은 상태: 메모리는 비고 이 탭 기록만 있음. */
+async function withTabRecord(page: Page, record: { resultId: string; answers: readonly number[] }): Promise<void> {
+  await page.addInitScript(([key, value]) => sessionStorage.setItem(key, value), [TAB_KEY, JSON.stringify(record)] as const);
+}
+
+async function finishWithBirth(page: Page, birth: string): Promise<void> {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await startTest(page);
+  await page.locator("#about-date").fill(birth);
+  await page.locator("[data-about-next]").click();
+  await answerAll(page, CASE_ANSWERS);
+}
+
+test.describe("결과지: 내 결과(문항을 풀고 도착)", () => {
+  for (const goalCase of ["answer", "luck", "match"] as const) {
+    test(`생년월일 있음, ${goalCase}: 추천 목표, 같이 하기, 근거 답, 사주 칸이 판정대로`, async ({ page }) => {
+      const chart = chartOf(CASE_BIRTHS[goalCase]);
+      const judgement = judgeResolution(CASE_ANSWERS, chart);
+      expect(judgement.goalCase).toBe(goalCase);
+      const view = resolutionView(judgement, CONTENT);
+      await finishWithBirth(page, CASE_BIRTHS[goalCase]);
+      await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgement.resultId)}`);
+      const pairOrMatch = goalCase === "match" ? "match" : "pair";
+      await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine", pairOrMatch].sort());
+
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      await expect(page.locator(".band")).toBeHidden();
+      await expect(page.locator(".me-too")).toBeHidden();
+      await expect(page.locator("[data-style-title]")).toHaveText(UI.styleTitleMine);
+      if (view.goals.kind === "match") {
+        await expect(page.locator("[data-match-name]")).toHaveText(view.goals.target.name);
+        await expect(page.locator("[data-match-line]")).toHaveText(view.goals.line);
+        await expect(page.locator("[data-weave-line]")).toBeHidden();
+      } else {
+        for (const [index, card] of [view.goals.first, view.goals.second].entries()) {
+          await expect(page.locator(`[data-goal="${index}"] [data-goal-name]`)).toHaveText(card.target.name);
+          await expect(page.locator(`[data-goal="${index}"] [data-goal-seal]`)).toBeVisible({ visible: card.luck });
+        }
+        await expect(page.locator("[data-weave-line]")).toHaveText(view.weaveLine ?? "");
+      }
+      await expect(page.locator("[data-evidence] li")).toHaveCount(wayEvidence(MODEL, CASE_ANSWERS, judgement.way).length);
+
+      const year = CONTENT.year[STEM_PINYIN[chart.dayStem]];
+      await expect(page.locator("[data-day-label]")).toHaveText(fillCopy(UI.dayLabel, { stem: year.stem }));
+      await expect(page.locator("[data-ten-god]")).toHaveText([year.ding, year.ji]);
+      const targetName = (id: string) => CONTENT.targets.find((target) => target.id === id)?.name ?? "";
+      await expect(page.locator("[data-luck-target]")).toHaveText(yearLuck(chart.dayStem).targets.map(targetName));
+      await expect(page.locator("[data-year-text]")).toHaveText(slashLines(year.text).join(""));
+      await expect(page.locator("[data-bars] .bar")).toHaveCount(view.bars.length);
+      await expect(page.locator("[data-bar-legend]")).toBeVisible({ visible: goalCase !== "match" });
+      await expect(page.locator("[data-why]")).toHaveText(view.whyLine ?? "");
+    });
+  }
+
+  test("생년월일 없음: 사주 표시 없는 1위, 2위와 잠긴 칸, 같은 결과로 다시 판정하면 그 자리에서 사주 칸", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, CASE_ANSWERS);
+    const judgement = judgeResolution(CASE_ANSWERS, null);
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgement.resultId)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth", "pair"]);
+    await expect(page.locator("[data-goal-seal]:visible")).toHaveCount(0);
+    await expect(page.locator(".lock-title")).toHaveText(UI.lockTitle);
+
+    await page.locator("#again-date").fill(CASE_BIRTHS.answer);
+    await page.locator("[data-rejudge]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgement.resultId)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine", "pair"]);
+    await expect(page.locator("[data-luck-title]")).toBeFocused();
+    await expect(page.locator("[data-goal='1'] [data-goal-seal]")).toBeVisible();
+  });
+});
+
+test.describe("결과지: 새로 고침과 잠긴 칸", () => {
+  test("탭 기록만 있으면 내 결과와 잠긴 칸, 사주가 주였던 결과는 그 대상이 1위", async ({ page }) => {
+    const luck = judgeResolution(CASE_ANSWERS, chartOf(CASE_BIRTHS.luck));
+    const answersOnly = judgeResolution(CASE_ANSWERS, null);
+    expect(luck.resultId).not.toBe(answersOnly.resultId);
+    await withTabRecord(page, { resultId: luck.resultId, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(luck.resultId));
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth", "pair"]);
+    const name = (id: string) => CONTENT.targets.find((target) => target.id === id)?.name ?? "";
+    await expect(page.locator("[data-goal-name]")).toHaveText([name(luck.main), name(answersOnly.main)]);
+    await expect(page.locator("[data-goal-seal]:visible")).toHaveCount(0);
+  });
+
+  test("잠긴 칸에 생년월일을 넣어 결과가 바뀌면 새 주소의 내 결과(사주 칸), 뒤로 가면 앞 결과는 기본", async ({ page }) => {
+    const before = judgeResolution(CASE_ANSWERS, null).resultId;
+    const after = judgeResolution(CASE_ANSWERS, chartOf(CASE_BIRTHS.luck)).resultId;
+    await withTabRecord(page, { resultId: before, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(before));
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth", "pair"]);
+    await page.locator("#again-date").fill("1990.02.30");
+    await page.locator("[data-rejudge]").click();
+    await expect(page.locator("#again-error")).toHaveText(UI.birthErrorInvalid);
+    await page.locator("#again-date").fill(CASE_BIRTHS.luck);
+    await page.locator("[data-rejudge]").click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(after)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine", "pair"]);
+    await expect(page.locator("[data-goal='0'] [data-goal-seal]")).toBeVisible();
+    expect(page.url()).not.toMatch(/1990|0101/);
+    expect(JSON.parse((await page.evaluate((key) => sessionStorage.getItem(key), TAB_KEY)) ?? "{}")).toEqual({ resultId: after, answers: CASE_ANSWERS });
+    await page.goBack();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${resultPath(before)}`);
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+  });
+
+  test("탭 기록의 답이 20개가 아니면 기본", async ({ page }) => {
+    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+    await withTabRecord(page, { resultId, answers: CASE_ANSWERS.slice(1) });
+    await page.goto(resultPath(resultId));
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+  });
+});
+
+test.describe("결과지: 남의 결과", () => {
+  test("공유 표시 주소로 바로 오면 친구가 보냄: 맨 위 띠, 나도 해 보기, 내 결과 칸 없음", async ({ page }) => {
+    await page.goto(sharedResultPath("body-proof"));
+    await expect.poll(() => visibleStates(page)).toEqual(["shared", "start"]);
+    await expect(page.locator(".band")).toHaveText(UI.sharedBand);
+    await expect(page.locator("[data-save-image]")).toBeHidden();
+    await expect(page.locator("[data-style-title]")).toHaveText(UI.styleTitleOther);
+    await expect(page.locator(".me-too a")).toHaveAttribute("href", TEST_PATH);
+    await expect(page.locator(".again")).toBeHidden();
+  });
+
+  test("공유 표시 없는 주소는 기본(띠 없음)", async ({ page }) => {
+    await page.goto(resultPath("body-proof"));
+    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
+    await expect(page.locator(".band")).toBeHidden();
+  });
+});
+
+test.describe("결과지: 저장과 보내기", () => {
+  test("이미지 저장은 1080x1920 PNG(공유 시트가 없으면 내려받기)", async ({ page }) => {
+    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+    await withTabRecord(page, { resultId, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(resultId));
+    const downloading = page.waitForEvent("download");
+    await page.locator("[data-save-image]").click();
+    const download = await downloading;
+    expect(download.suggestedFilename()).toBe(`2027-${resultId}.png`);
+    const png = readFileSync(await download.path());
+    expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+    await expect(page.locator("[data-save-status]")).toHaveText(UI.savedNotice);
+  });
+
+  test("메이트 신청이 복사하는 글은 shareText와 공유 표시 주소, 안 되면 실패 알림", async ({ page, context }) => {
+    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+    const name = CONTENT.results.find((result) => result.id === resultId)?.name ?? "";
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+    await withTabRecord(page, { resultId, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(resultId));
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkCopiedNotice);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${fillCopy(UI.shareText, { name })} ${SOCIAL_URL}${sharedResultPath(resultId)}`);
+
+    await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("blocked")) }, configurable: true }));
+    await page.locator("[data-share]").click();
+    await expect(page.locator("[data-share-status]")).toHaveText(UI.linkFailed);
+  });
+});
+
+test.describe("결과지 움직임", () => {
+  test("아래 칸은 화면에 들어올 때 붙고, 움직임 줄이기면 바로 보임", async ({ page }) => {
+    const opacity = (selector: string) => page.locator(selector).evaluate((element) => Number(getComputedStyle(element).opacity));
+    await page.goto(resultPath("body-proof"));
+    await expect(page.locator("[data-resolution-result]")).toHaveAttribute("data-reveal", "");
+    await expect(page.locator(".result-name")).toHaveClass(/\bgo\b/);
+    await expect(page.locator(".me-too")).not.toHaveClass(/\bgo\b/);
+    expect(await opacity(".me-too")).toBe(0);
+    await page.locator(".me-too").scrollIntoViewIfNeeded();
+    await expect(page.locator(".me-too")).toHaveClass(/\bgo\b/);
+    await expect.poll(() => opacity(".me-too")).toBe(1);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    expect(await opacity(".me-too")).toBe(1);
+    expect(await opacity(".result-name")).toBe(1);
+  });
 });

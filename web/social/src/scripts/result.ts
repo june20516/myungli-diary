@@ -9,9 +9,9 @@ import { fillCopy } from "../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { resolveResultState } from "./result-state.ts";
+import { bindSaveImage, bindShareLink, required, showStates } from "./result-actions.ts";
 import { drawSaveImage } from "./save-image.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "./session.ts";
-import { shareImage, shareLink } from "./share.ts";
 import { stampValue } from "./format.ts";
 
 const { resultPath, sharedResultPath, startPath } = testRoutes(TEST_ID);
@@ -25,18 +25,6 @@ const SCALE_KEYS = ["pairScaleLow", "pairScaleMid", "pairScaleHigh", "pairScaleT
 const SCALE_MAX_PX = 16;
 const SCALE_MIN_PX = 13;
 const ICON_PATH = "/icon-192.png";
-
-function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
-  const element = root.querySelector<T>(selector);
-  if (!element) throw new Error(`결과지에 ${selector}가 없음`);
-  return element;
-}
-
-function show(root: ParentNode, flags: Readonly<Record<string, boolean>>): void {
-  for (const element of root.querySelectorAll<HTMLElement>("[data-when]")) {
-    element.hidden = !flags[element.dataset.when ?? ""];
-  }
-}
 
 /** 문장 안 첫 오행 이름에 손 동그라미를 둡니다. */
 function circled(text: string, element: Element): DocumentFragment {
@@ -134,14 +122,14 @@ export function bindResult(root: HTMLElement): void {
     answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
   const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), pageId, hasShareMark(location.search));
   if (state.kind !== "mine") {
-    show(root, { start: true, shared: state.kind === "shared" });
+    showStates(root, { start: true, shared: state.kind === "shared" });
     if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);
     return;
   }
   const friendId = parseFriend(location.search, new Set(data.results.map((result) => result.id)));
   const { answers } = state;
   const render = (chart: Chart | null): void => {
-    show(root, { mine: true, birth: chart !== null, nobirth: chart === null, friend: friendId !== null });
+    showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, friend: friendId !== null });
     if (friendId !== null) renderFriend(root, data, pageId, friendId);
     if (chart !== null) renderSaju(root, data, pageId, answers, chart);
   };
@@ -172,33 +160,19 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
-  const shareResult = (text: string): void => {
-    shareLink(pageUrl, text)
-      .then((outcome) => {
-        if (outcome === "copied") setStatus(root, "share", uiText(data, "linkCopiedNotice"));
-      })
-      // 공유 시트도 클립보드도 안 되면 주소창 주소를 복사하라고 알립니다(주소창에도 공유 표시가 붙어 있음).
-      .catch(() => setStatus(root, "share", uiText(data, "linkFailed")));
+  bindShareLink(required(root, "[data-share]"), pageUrl, () => fillCopy(uiText(data, "shareText"), { hobby: page.name }), (text) => setStatus(root, "share", text), {
+    copied: uiText(data, "linkCopiedNotice"),
+    failed: uiText(data, "linkFailed"),
+  });
+  const content = {
+    header: uiText(data, "resultHeader"),
+    groupName: page.groupName,
+    name: page.name,
+    scene: page.scene,
+    source: uiText(data, "imageSource"),
   };
-  required(root, "[data-share]").addEventListener("click", () => shareResult(fillCopy(uiText(data, "shareText"), { hobby: page.name })));
-  const saveButton = required<HTMLButtonElement>(root, "[data-save-image]");
-  saveButton.addEventListener("click", () => {
-    saveButton.disabled = true;
-    const content = {
-      header: uiText(data, "resultHeader"),
-      groupName: page.groupName,
-      name: page.name,
-      scene: page.scene,
-      source: uiText(data, "imageSource"),
-    };
-    drawSaveImage(content, page.image, ICON_PATH)
-      .then((blob) => shareImage(blob, `2027-${pageId}.png`))
-      .then((outcome) => {
-        if (outcome !== "cancelled") setStatus(root, "save", uiText(data, "savedNotice"));
-      })
-      .catch(() => setStatus(root, "save", uiText(data, "saveFailed")))
-      .finally(() => {
-        saveButton.disabled = false;
-      });
+  bindSaveImage(required<HTMLButtonElement>(root, "[data-save-image]"), () => drawSaveImage(content, page.image, ICON_PATH), `2027-${pageId}.png`, (text) => setStatus(root, "save", text), {
+    saved: uiText(data, "savedNotice"),
+    failed: uiText(data, "saveFailed"),
   });
 }

@@ -9,7 +9,8 @@ import { socialConfig } from "../../../../../config/site.ts";
 import { CLIENT_DATA_ID, TEST_ID } from "../../../../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../../../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../../../../tests/new-year-hobby/load.ts";
-import { clientData, scriptJson } from "../../../../../tests/new-year-hobby/page-data.ts";
+import { scriptJson } from "../../../../../data/script-json.ts";
+import { clientData } from "../../../../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../../../../tests/types.ts";
 
 export const getStaticPaths = (() => loadNewYearHobby().results.map((result) => ({ params: { result: result.id }, props: { result } }))) satisfies GetStaticPaths;

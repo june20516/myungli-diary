@@ -15,8 +15,8 @@ const { title, text, button, href } = Astro.props;
 const heart = propImage("heart");
 ---
 
-<Note color="yellow" tilt={-1} class="me-too" as="section">
-  <img class="prop me-too-heart" src={heart.src} alt="" style="--r: 12deg" />
+<Note color="yellow" tilt={-1} class="me-too drop reveal" as="section" style="--d: 0.05s" data-when="start">
+  <img class="prop pop me-too-heart" src={heart.src} alt="" style="--r: 12deg; --d: 0.5s" />
   <h2 class="block-title">{title}</h2>
   <p>{text}</p>
   <a class="press" href={href}>{button}</a>

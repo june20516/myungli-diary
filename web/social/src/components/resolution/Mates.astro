@@ -28,11 +28,11 @@ const cards = [
   <p class="block-desc">{desc}</p>
   <div class="pals">
     {
-      cards.map(({ mate, tape }) => {
+      cards.map(({ mate, tape }, index) => {
         const image = resultImage(mate.id);
         return (
-          <a class="pal" href={mate.href}>
-            <Tape color={tape} class="pal-tape" />
+          <a class="pal drop reveal" href={mate.href} style={`--d: ${(0.05 + index * 0.15).toFixed(2)}s`}>
+            <Tape color={tape} class="stick pal-tape" />
             <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" />
             <span>{mate.name}</span>
           </a>

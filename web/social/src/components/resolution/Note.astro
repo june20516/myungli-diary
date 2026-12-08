@@ -10,12 +10,17 @@ interface Props {
   tilt?: number;
   class?: string;
   as?: "section" | "div";
+  /** 늦춤 같은 CSS 변수를 더할 때(기울기와 9칸 값 뒤에 붙임). */
+  style?: string;
+  /** 결과지 상태 칸(`data-when`)처럼 처음에 숨겨 둘 때. */
+  hidden?: boolean;
+  [attribute: `data-${string}`]: string | undefined;
 }
 
-const { color, tilt = 0, class: className, as: Tag = "div" } = Astro.props;
+const { color, tilt = 0, class: className, as: Tag = "div", style = "", ...attributes } = Astro.props;
 const image = propImage(`note-${color}`);
 ---
 
-<Tag class:list={["note", className]} style={`border-image: url(${image.src}) ${NOTE_SLICE} fill / ${NOTE_PROP_BORDER}px stretch; --r: ${tilt}deg`}>
+<Tag class:list={["note", className]} style={`border-image: url(${image.src}) ${NOTE_SLICE} fill / ${NOTE_PROP_BORDER}px stretch; --r: ${tilt}deg; ${style}`} {...attributes}>
   <slot />
 </Tag>

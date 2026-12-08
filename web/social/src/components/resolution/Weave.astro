@@ -1,0 +1,17 @@
+---
+// 결과지 4칸: 둘 다 해볼까요(흰 띠 쪽지, 양 끝 테이프). 문장은 1위 대상 main, 2위 대상 side 줄이고 판정 뒤 브라우저가 채웁니다. 일치면 이 칸 없음.
+import Tape from "./Tape.astro";
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<p class="strip drop reveal" data-when="pair" hidden>
+  <Tape color="lavender" tilt={-12} class="stick strip-tape-start" />
+  <Tape color="kraft" tilt={-10} class="stick strip-tape-end" />
+  <span class="strip-title">{title}</span>
+  <span data-weave-line></span>
+</p>

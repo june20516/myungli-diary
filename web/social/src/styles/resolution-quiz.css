@@ -157,46 +157,6 @@
   gap: 12px;
   margin: 26px 0 0;
 }
-.resolution .birth {
-  display: grid;
-  gap: 4px;
-}
-.resolution .fillrow {
-  gap: 10px;
-  align-items: end;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--sub);
-}
-.resolution .fillrow input[type="text"],
-.resolution .fillrow input[type="time"] {
-  height: auto;
-  padding: 8px 2px;
-  border-bottom: 2px solid var(--ink);
-  font: 700 22px/1.2 var(--hand);
-  color: var(--ink);
-}
-.resolution .fillrow input[aria-invalid="true"] {
-  border-bottom-color: var(--red-deep);
-}
-.resolution .birth-error {
-  font-size: 13px;
-  color: var(--red-deep);
-}
-.resolution .choices {
-  font-size: 15px;
-  color: var(--ink);
-}
-.resolution .choices input {
-  accent-color: var(--red-deep);
-}
-.resolution .birth .small {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--sub);
-}
-
 /* 문항 */
 .resolution .rquiz {
   overflow-x: clip;

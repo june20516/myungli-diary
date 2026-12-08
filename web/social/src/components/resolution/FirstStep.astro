@@ -13,9 +13,9 @@ const clip = propImage("clip");
 const pencil = propImage("pencil");
 ---
 
-<Note color="peach" tilt={1.4} class="first-step" as="section">
-  <img class="prop first-clip" src={clip.src} alt="" style="--r: -84deg" />
+<Note color="peach" tilt={1.4} class="first-step drop reveal" as="section" style="--d: 0.05s">
+  <img class="prop pop first-clip" src={clip.src} alt="" style="--r: -84deg; --d: 0.5s" />
   <h2 class="first-title">{title}</h2>
   <p>{line}</p>
-  <img class="prop first-pencil" src={pencil.src} alt="" style="--r: -16deg" />
+  <img class="prop drop first-pencil" src={pencil.src} alt="" style="--r: -16deg; --d: 0.7s" />
 </Note>

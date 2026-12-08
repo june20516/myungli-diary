@@ -1,6 +1,8 @@
 // 빌드 때 페이지마다 브라우저 데이터를 만듭니다.
+import { PNG_ICONS } from "@myungli/site-kit";
 import type { ResolutionClientData } from "./client-data.ts";
-import { resultImage } from "./images.ts";
+import { SAVE_PROPS, type SavePropName } from "../../scripts/resolution/save-image.ts";
+import { propImage, resultImage } from "./images.ts";
 import { loadNewYearResolution } from "./load.ts";
 
 export function resolutionClientData(pageResultId: string | null): ResolutionClientData {
@@ -24,6 +26,7 @@ export function resolutionClientData(pageResultId: string | null): ResolutionCli
     why: content.why,
     year: content.year,
     questions: content.questions,
+    saveProps: Object.fromEntries(SAVE_PROPS.map((name) => [name, name === "icon" ? PNG_ICONS.large.path : propImage(name).src])) as Record<SavePropName, string>,
     pageResultId,
   };
 }

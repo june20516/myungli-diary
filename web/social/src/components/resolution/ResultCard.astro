@@ -16,15 +16,15 @@ const { result } = Astro.props;
 const star = propImage("star");
 ---
 
-<Polaroid class="result-photo" image={resultImage(result.id)} alt="" tilt={-2.2}>
-  <Tape color="yellow" tilt={-38} class="result-tape-left" />
-  <Tape color="mint" tilt={34} class="result-tape-right" />
+<Polaroid class="result-photo drop reveal" image={resultImage(result.id)} alt="" tilt={-2.2}>
+  <Tape color="yellow" tilt={-38} class="stick result-tape-left" />
+  <Tape color="mint" tilt={34} class="stick result-tape-right" />
 </Polaroid>
-<Note color="yellow" tilt={1.6} class="result-name" as="section">
-  <Tape color="white" tilt={-6} class="result-name-tape" />
+<Note color="yellow" tilt={1.6} class="result-name drop reveal" as="section" style="--d: 0.35s">
+  <Tape color="white" tilt={-6} class="stick result-name-tape" />
   <h1>
-    {result.name}<svg class="marker" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path></svg>
+    {result.name}<svg class="marker draws" style="--d: 0.9s" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path></svg>
   </h1>
   <p>{result.scene}</p>
-  <img class="prop result-star" src={star.src} alt="" style="--r: 12deg" />
+  <img class="prop pop result-star" src={star.src} alt="" style="--r: 12deg; --d: 1s" />
 </Note>
