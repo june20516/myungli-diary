@@ -1,0 +1,95 @@
+// AUDESQ 결과 페이지 데이터 수집: 추적 Issue(최초 설정, 시작과 끝 표지, 결정 기록), AQ 라벨 Issue와 PR, PR 검사 시간을 모아 data.json으로 씁니다.
+// 사용: node tools/audesq/report/collect.mjs AQ1 <출력 폴더>   (gh 로그인 필요, 쓰기 없음)
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const REPO = "june20516/myungli-diary";
+const [aq, outDir] = process.argv.slice(2);
+if (!/^AQ\d+$/.test(aq ?? "") || !outDir) {
+  console.error("사용: node collect.mjs AQ<번호> <출력 폴더>");
+  process.exit(2);
+}
+
+const UNITS = ["root", "core", "server", "app", "web", "writing", "design"];
+
+function gh(args) {
+  return JSON.parse(execFileSync("gh", ["-R", REPO, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
+}
+
+/** "번호: 값" 줄들을 칸 객체로 읽습니다. 칸 이름은 README §5와 같습니다. */
+function parseDecision(body) {
+  const field = (name) => body.match(new RegExp(`^\\s*${name}:\\s*(.*)$`, "m"))?.[1].trim() ?? "";
+  const refs = (text) => [...text.matchAll(/AQ\d+-[A-Z]+\d+|#\d+/g)].map((m) => m[0]);
+  return {
+    id: field("번호"),
+    by: field("누가"),
+    mode: field("방식"),
+    answers: field("답하는 요청"),
+    drift: field("최초 대비") || "없음",
+    taste: field("취향") === "예",
+    causes: refs(field("원인")),
+    what: field("무엇"),
+    why: field("근거"),
+    related: refs(field("관련")),
+  };
+}
+
+function unitOf(labels, headRefName) {
+  const to = labels.map((l) => l.name).find((n) => n.startsWith("to:"));
+  if (to) return to.slice(3);
+  const head = headRefName?.split("/")[0];
+  return UNITS.includes(head) ? head : "root";
+}
+
+/** 마지막 커밋 검사들의 처음 시작부터 마지막 끝까지(초). 검사가 없으면 null. */
+function checkSpan(rollup) {
+  const times = (rollup ?? []).filter((c) => c.startedAt && c.completedAt && !c.startedAt.startsWith("0001"));
+  if (times.length === 0) return null;
+  const start = Math.min(...times.map((c) => Date.parse(c.startedAt)));
+  const end = Math.max(...times.map((c) => Date.parse(c.completedAt)));
+  return Math.round((end - start) / 1000);
+}
+
+const track = gh(["issue", "list", "--label", "audesq:track", "--label", `audesq:${aq}`, "--state", "all", "--limit", "1",
+  "--json", "number"])[0];
+if (!track) {
+  console.error(`${aq} 추적 Issue(라벨 audesq:track, audesq:${aq})가 없습니다.`);
+  process.exit(1);
+}
+const trackFull = gh(["issue", "view", String(track.number), "--json", "number,title,body,url,createdAt,closedAt,comments"]);
+const marker = (name) => trackFull.comments.find((c) => c.body.includes(`<!-- audesq-${name} -->`));
+
+const decisions = trackFull.comments
+  .filter((c) => c.body.includes("<!-- audesq-decision -->"))
+  .map((c) => ({ ...parseDecision(c.body), at: c.createdAt, url: c.url }));
+
+const issues = gh(["issue", "list", "--label", `audesq:${aq}`, "--state", "all", "--limit", "200",
+  "--json", "number,title,url,labels,createdAt,closedAt,state"])
+  .filter((i) => i.number !== track.number)
+  .map((i) => ({ kind: "issue", number: i.number, title: i.title, url: i.url, unit: unitOf(i.labels), createdAt: i.createdAt,
+    endAt: i.closedAt, state: i.state }));
+
+const prs = gh(["pr", "list", "--label", `audesq:${aq}`, "--state", "all", "--limit", "200",
+  "--json", "number,title,url,labels,headRefName,createdAt,mergedAt,closedAt,state,body,statusCheckRollup"])
+  .map((p) => ({ kind: "pr", number: p.number, title: p.title, url: p.url, unit: unitOf([], p.headRefName),
+    createdAt: p.createdAt, endAt: p.mergedAt ?? p.closedAt, state: p.state, merged: Boolean(p.mergedAt),
+    closes: [...(p.body ?? "").matchAll(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|참고):?\s+#(\d+)/gi)].map((m) => `#${m[1]}`),
+    checkSeconds: checkSpan(p.statusCheckRollup) }));
+
+const data = {
+  aq,
+  collectedAt: new Date().toISOString(),
+  track: { number: trackFull.number, title: trackFull.title, url: trackFull.url, body: trackFull.body,
+    createdAt: trackFull.createdAt, closedAt: trackFull.closedAt },
+  startAt: marker("start")?.createdAt ?? trackFull.createdAt,
+  endAt: marker("end")?.createdAt ?? trackFull.closedAt,
+  decisions,
+  items: [...issues, ...prs].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
+};
+
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "data.json"), JSON.stringify(data, null, 1));
+copyFileSync(join(dirname(fileURLToPath(import.meta.url)), "index.html"), join(outDir, "index.html"));
+console.log(`${aq}: 결정 ${decisions.length}, Issue ${issues.length}, PR ${prs.length} → ${outDir}`);
