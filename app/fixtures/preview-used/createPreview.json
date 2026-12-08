@@ -1,7 +1,7 @@
 {
   "status": 403,
   "body": {
-    "type": "https://api.myungli.app/problems/preview.used",
+    "type": "https://api.myungli-diary.app/problems/preview.used",
     "title": "Preview already used",
     "status": 403,
     "code": "preview.used",

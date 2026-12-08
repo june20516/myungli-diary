@@ -5,7 +5,7 @@
     "Retry-After": "30"
   },
   "body": {
-    "type": "https://api.myungli.app/problems/rate_limited",
+    "type": "https://api.myungli-diary.app/problems/rate_limited",
     "title": "Too many requests",
     "status": 429,
     "code": "rate_limited",

@@ -372,7 +372,8 @@ void main() {
         'fixtures/s/listSchedules.json': jsonEncode({
           'status': 503,
           'body': {
-            'type': 'https://api.myungli.app/problems/service.unavailable',
+            'type':
+                'https://api.myungli-diary.app/problems/service.unavailable',
             'title': 'Service unavailable',
             'status': 503,
             'code': 'service.unavailable',
