@@ -12,7 +12,7 @@
    IDEA: 지하철 노선도. 단위 하나가 노선 하나, Issue와 PR과 Ruling이 역, 인과는 환승 통로.
    PICTURE: 첫 화면 아래 큰 노선도(Cytoscape.js, 시간 축 배치와 ELK 인과 배치).
    COLOUR and TYPE: 흰 바탕, 검정 글자, 단위별 노선색. Figtree 800 + Noto Sans KR.
-   LAYOUT: 제목과 핵심 수치, 노선도, Deviation, 병목, Charter, Landed 기록, Ruling 전체 기록. */
+   LAYOUT: 제목과 핵심 수치, 결과 보기와 Landed 기록, 노선도, Deviation, 병목, Charter, Ruling 전체 기록. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8eaee);--mute:light-dark(#5b6370,#9aa3b2);--line:light-dark(#e3e6eb,#262c36);--card:light-dark(#f6f7f9,#151a22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -66,6 +66,11 @@ a{color:inherit;text-underline-offset:3px}
   <div class="kpis" id="kpis"></div>
 </header>
 
+<section class="band" aria-labelledby="h-landed">
+  <h2 id="h-landed">결과 보기와 Landed 기록</h2>
+  <div class="setting" id="landed"></div>
+</section>
+
 <section class="band" aria-labelledby="h-map">
   <h2 id="h-map">작업 흐름도</h2>
   <div class="toolbar" role="group" aria-label="배치">
@@ -103,11 +108,6 @@ a{color:inherit;text-underline-offset:3px}
 <section class="band" aria-labelledby="h-set">
   <h2 id="h-set">Charter와 Endstate 확인 방법</h2>
   <div class="setting" id="setting"></div>
-</section>
-
-<section class="band" aria-labelledby="h-landed">
-  <h2 id="h-landed">Landed 기록</h2>
-  <div class="setting" id="landed"></div>
 </section>
 
 <section class="band" aria-labelledby="h-log">
@@ -171,7 +171,8 @@ function renderSetting(md, emptyText = "Ledger 본문이 비어 있습니다.") 
   return out.join("") || `<p class="empty">${emptyText}</p>`;
 }
 function inline(t) {
-  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/(^|[\s(>])(https:\/\/[^\s<)]+)/g, (m, pre, url) => `${pre}<a href="${url}">${url.replace(/^https:\/\//, "")}</a>`);
 }
 
 function render(data) {
@@ -196,7 +197,7 @@ function render(data) {
   ].map(([v, k]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
 
   $("setting").innerHTML = renderSetting(data.track.body);
-  $("landed").innerHTML = renderSetting(data.landedNote, "아직 Landed가 아닙니다.");
+  $("landed").innerHTML = renderSetting(data.landedNote, "아직 Landed가 아닙니다. Landed 코멘트의 결과 보기(주소와 확인 방법)가 여기에 나옵니다.");
   renderDeviation(deviated);
   renderLog(rulings);
   renderNeck(data, rulings, items);
