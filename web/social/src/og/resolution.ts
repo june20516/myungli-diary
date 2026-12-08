@@ -70,21 +70,44 @@ function tapeLabel(caps: { left: string; middle: string; right: string }, text: 
   ]);
 }
 
-/** 쪽지 글 층(쪽지 크기, 투명 바탕). 높이는 satori가 글 줄 수로 정합니다. */
-function noteTextLayer(result: OgText): Node {
+/** 쪽지 글 상자 폭(시안 `.in` 폭 568). */
+const NOTE_TEXT_WIDTH = OG_NOTE.width - OG_NOTE.textInset.left - OG_NOTE.textInset.right;
+
+const nameStyle = { fontFamily: HAND, fontWeight: 700, fontSize: OG_NOTE.nameSize, lineHeight: 1.12 } as const;
+
+/** 이름을 한 줄로 쓸 때의 폭을 재는 그림(검은 띠). satori가 실제로 쓰는 글꼴과 글자 배치로 잽니다. */
+function nameMeasureLayer(name: string): Node {
+  return node("div", { display: "flex", width: "100%", height: "100%", alignItems: "flex-start" }, node("div", { display: "flex", whiteSpace: "nowrap", background: "#000", ...nameStyle }, name));
+}
+
+/** PNG 첫 줄에서 칠해진 마지막 칸까지의 폭. */
+async function inkWidth(png: Buffer): Promise<number> {
+  const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true });
+  let width = 0;
+  for (let x = 0; x < info.width; x += 1) if ((data[x * info.channels + info.channels - 1] ?? 0) > 0) width = x + 1;
+  return width;
+}
+
+/**
+ * 쪽지 글 층(쪽지 크기, 투명 바탕). 높이는 satori가 글 줄 수로 정합니다.
+ * 이름 밑줄은 시안 `.nm`(inline-block, 밑줄 폭 100% + 12)처럼 이름 상자 폭에 긋습니다: 이름이 줄을 바꾸면 글 상자 폭 전체, 한 줄이면 그 글 폭.
+ * satori는 svg 폭을 left/right로 늘리지 않고 viewBox 비율로 정하므로 폭을 숫자로 줍니다.
+ * 장면은 글 상자 폭에서 줄을 바꾸도록 폭을 줍니다(flex-start 자식은 폭을 안 주면 한 줄 폭으로 재서 넘칩니다).
+ */
+function noteTextLayer(result: OgText, nameBoxWidth: number): Node {
   const { textInset, nameSize, sceneSize, minTextHeight } = OG_NOTE;
   const mark = node(
     "svg",
-    { position: "absolute", left: -6, right: -6, bottom: -nameSize * 0.16, height: nameSize * 0.32, overflow: "visible" },
+    { position: "absolute", left: -6, bottom: -nameSize * 0.16, width: nameBoxWidth + 12, height: nameSize * 0.32, overflow: "visible" },
     [node("path", {}, undefined, { d: "M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8", fill: "none", stroke: COLORS.redDeep, strokeWidth: 4, strokeLinecap: "round", vectorEffect: "non-scaling-stroke" })],
     { viewBox: "0 0 240 14", preserveAspectRatio: "none" },
   );
   return node(
     "div",
-    { display: "flex", width: "100%", wordBreak: "keep-all", padding: `${textInset.top}px ${textInset.right}px ${textInset.bottom}px ${textInset.left}px`, color: COLORS.ink },
+    { display: "flex", width: "100%", boxSizing: "border-box", wordBreak: "keep-all", padding: `${textInset.top}px ${textInset.right}px ${textInset.bottom}px ${textInset.left}px`, color: COLORS.ink },
     node("div", { display: "flex", flexDirection: "column", alignItems: "flex-start", minHeight: minTextHeight, width: "100%" }, [
-      node("div", { position: "relative", display: "flex", fontFamily: HAND, fontWeight: 700, fontSize: nameSize, lineHeight: 1.12, textWrap: "balance" }, [result.name, mark]),
-      node("div", { display: "block", marginTop: 16, fontFamily: BODY, fontSize: sceneSize, lineHeight: 1.5, lineClamp: 2 }, result.scene),
+      node("div", { position: "relative", display: "flex", textWrap: "balance", ...nameStyle, width: nameBoxWidth }, [result.name, mark]),
+      node("div", { display: "block", width: "100%", marginTop: 16, fontFamily: BODY, fontSize: sceneSize, lineHeight: 1.5, lineClamp: 2 }, result.scene),
     ]),
   );
 }
@@ -144,12 +167,14 @@ export async function renderResolutionOg(result: OgText, saveHeader: string): Pr
     ]),
   ]);
 
+  // 이름 상자 폭 = 한 줄 폭과 글 상자 폭 중 작은 값(inline-block의 shrink-to-fit)
+  const nameWidth = await inkWidth(await draw(nameMeasureLayer(result.name), { width: OG_WIDTH * 3, height: OG_NOTE.nameSize * 2 }));
   const [belowPng, abovePng, textPng] = await Promise.all([
     draw(below, { width: OG_WIDTH, height: OG_HEIGHT }),
     draw(above, { width: OG_WIDTH, height: OG_HEIGHT }),
-    draw(noteTextLayer(result), { width: OG_NOTE.width }),
+    draw(noteTextLayer(result, Math.min(nameWidth, NOTE_TEXT_WIDTH)), { width: OG_NOTE.width }),
   ]);
-    const note = await drawNote(textPng);
+  const note = await drawNote(textPng);
   const background = await sharp({ create: { width: OG_WIDTH, height: OG_HEIGHT, channels: 4, background: COLORS.paper } })
     .composite([...(await paperTiles()), { input: belowPng }, note, { input: abovePng }])
     .png()

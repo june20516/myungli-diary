@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { checkSocialDist, requiredSocialFiles } from "../src/check/dist.ts";
+import { loadNewYearResolution } from "../src/tests/new-year-resolution/load.ts";
 import { TESTS as SOCIAL_TESTS } from "../src/tests/registry.ts";
 
 const ORIGIN = "https://social.example";
@@ -92,5 +93,40 @@ describe("registry의 테스트를 빌드 검사가 돎", () => {
       expect(required).toContain(`test/new-year-resolution/result/${id}/index.html`);
       expect(required).toContain(`test/new-year-resolution/result/${id}/og.png`);
     }
+  });
+});
+
+describe("결과 페이지에 내 결과 전용 글이 섞이지 않음", () => {
+  const PRIVATE = [{ id: "new-year-resolution", resultIds: ["body-proof"], privateTexts: ["둘이 같이 하면 더 오래 가요"] }];
+
+  function resolutionFiles(body: string): Record<string, string | Uint8Array> {
+    const files: Record<string, string | Uint8Array> = {};
+    for (const name of requiredSocialFiles(PRIVATE)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
+    files["test/new-year-resolution/result/body-proof/index.html"] = page(body, `<meta property="og:image" content="${ORIGIN}/test/new-year-resolution/result/body-proof/og.png">`);
+    return files;
+  }
+
+  test("보이는 글에 있으면 알림", () => {
+    expect(checkSocialDist(fixture(resolutionFiles("<p>둘이 같이 하면 더 오래 가요</p>")), ORIGIN, PRIVATE)).toContain(
+      "내 결과 전용 글이 정적 HTML에 있음: test/new-year-resolution/result/body-proof/index.html (둘이 같이 하면 더 오래 가요)",
+    );
+  });
+
+  test("브라우저 데이터(script JSON) 안은 괜찮음", () => {
+    const body = `<p>ok</p><script type="application/json">{"weave":"둘이 같이 하면 더 오래 가요"}</script>`;
+    expect(checkSocialDist(fixture(resolutionFiles(body)), ORIGIN, PRIVATE)).toEqual([]);
+  });
+
+  test("registry의 신년 목표는 같이 하기 줄, 축하 줄, 정미년 풀이, 문항과 선택지를 전용 글로 둠", () => {
+    const content = loadNewYearResolution();
+    const resolution = SOCIAL_TESTS.find((test) => test.id === "new-year-resolution");
+    const privateTexts = new Set(resolution?.privateTexts);
+    const expected = [
+      ...Object.values(content.weave),
+      ...Object.values(content.match),
+      ...Object.values(content.year).map((line) => line.text),
+      ...content.questions.flatMap((question) => [question.text, ...question.options]),
+    ];
+    expect(expected.every((text) => privateTexts.has(text))).toBe(true);
   });
 });

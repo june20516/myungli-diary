@@ -1,6 +1,7 @@
 ---
 // 결과지 1칸: 폴라로이드와 겹친 이름 쪽지(design 명세 "결과지" 1). 대상 x 방식 조합은 쓰지 않습니다.
 // 참여 비율 스티커는 #1503에서 사진 위에 얹습니다.
+// 사진은 바로 아래 이름과 장면을 그린 그림이고 그림만 설명하는 원고가 없어, 같은 글을 두 번 읽지 않게 장식(alt 빈 값)으로 둡니다.
 import Note from "./Note.astro";
 import Polaroid from "./Polaroid.astro";
 import Tape from "./Tape.astro";
@@ -15,7 +16,7 @@ const { result } = Astro.props;
 const star = propImage("star");
 ---
 
-<Polaroid class="result-photo" image={resultImage(result.id)} alt={result.scene} tilt={-2.2}>
+<Polaroid class="result-photo" image={resultImage(result.id)} alt="" tilt={-2.2}>
   <Tape color="yellow" tilt={-38} class="result-tape-left" />
   <Tape color="mint" tilt={34} class="result-tape-right" />
 </Polaroid>

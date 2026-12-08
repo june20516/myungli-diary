@@ -8,6 +8,8 @@ import { loadNewYearResolution } from "./new-year-resolution/load.ts";
 export interface SocialTest {
   readonly id: string;
   readonly resultIds: readonly string[];
+  /** 결과 페이지 정적 HTML에 있으면 안 되는 내 결과 전용 글(빌드 검사). */
+  readonly privateTexts?: readonly string[];
   /** 이 테스트 화면에 나오는 글(글꼴 글자 모음용). */
   texts(): string[];
 }
@@ -42,7 +44,18 @@ function newYearResolutionTexts(): string[] {
   ];
 }
 
+/** 응답과 생년월일에서 나오는 글: 같이 하기 줄, 축하 줄, 정미년 풀이, 문항과 내 답. */
+function newYearResolutionPrivateTexts(): string[] {
+  const content = loadNewYearResolution();
+  return [
+    ...Object.values(content.weave),
+    ...Object.values(content.match),
+    ...Object.values(content.year).map((line) => line.text),
+    ...content.questions.flatMap((question) => [question.text, ...question.options]),
+  ];
+}
+
 export const TESTS: readonly SocialTest[] = [
   { id: NEW_YEAR_HOBBY_ID, resultIds: RESULTS.map((result) => result.id), texts: newYearHobbyTexts },
-  { id: NEW_YEAR_RESOLUTION_ID, resultIds: loadNewYearResolution().results.map((result) => result.id), texts: newYearResolutionTexts },
+  { id: NEW_YEAR_RESOLUTION_ID, resultIds: loadNewYearResolution().results.map((result) => result.id), texts: newYearResolutionTexts, privateTexts: newYearResolutionPrivateTexts() },
 ];

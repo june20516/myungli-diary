@@ -16,7 +16,11 @@ interface Props {
 }
 
 const { title, desc, mates } = Astro.props;
-const TAPES = ["yellow", "mint"] as const;
+/** 첫 장 노랑, 둘째 민트 테이프(시안). */
+const cards = [
+  { mate: mates[0], tape: "yellow" },
+  { mate: mates[1], tape: "mint" },
+] as const;
 ---
 
 <section class="block">
@@ -24,11 +28,11 @@ const TAPES = ["yellow", "mint"] as const;
   <p class="block-desc">{desc}</p>
   <div class="pals">
     {
-      mates.map((mate, index) => {
+      cards.map(({ mate, tape }) => {
         const image = resultImage(mate.id);
         return (
           <a class="pal" href={mate.href}>
-            <Tape color={TAPES[index] ?? "yellow"} class="pal-tape" />
+            <Tape color={tape} class="pal-tape" />
             <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" />
             <span>{mate.name}</span>
           </a>

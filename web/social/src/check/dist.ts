@@ -1,7 +1,7 @@
-// 빌드 산출물 검사: 필요한 파일, 결과 페이지마다 절대 주소 og:image와 그 PNG, 공통 HTML 검사(D93, 깨진 링크).
+// 빌드 산출물 검사: 필요한 파일, 결과 페이지마다 절대 주소 og:image와 그 PNG, 내 결과 전용 글 없음, 공통 HTML 검사(D93, 깨진 링크).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkHtmlPages } from "@myungli/site-kit/check";
+import { checkHtmlPages, visibleTexts } from "@myungli/site-kit/check";
 import { testRoutes } from "../config/routes.ts";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
@@ -12,6 +12,11 @@ const PNG_HEADER_LENGTH = 24;
 export interface DistTest {
   readonly id: string;
   readonly resultIds: readonly string[];
+  /**
+   * 응답이나 생년월일에서 나오는 내 결과 전용 글(메모 3절). 결과 페이지의 정적 HTML 보이는 글에 있으면 안 됩니다
+   * (공유 링크로 연 남의 결과에 섞이지 않게). 브라우저 데이터(script JSON)는 보이는 글이 아니라 괜찮습니다.
+   */
+  readonly privateTexts?: readonly string[];
 }
 
 export function requiredSocialFiles(tests: readonly DistTest[]): string[] {
@@ -37,6 +42,10 @@ export function checkSocialDist(distDir: string, origin: string, tests: readonly
       const name = join(resultPath(id).slice(1), "index.html");
       const page = pages.find((candidate) => candidate.name === name);
       if (!page) continue;
+      const shown = visibleTexts(page.root).join("\n");
+      for (const text of test.privateTexts ?? []) {
+        if (shown.includes(text)) problems.push(`내 결과 전용 글이 정적 HTML에 있음: ${name} (${text})`);
+      }
       const expected = `${origin}${ogPath(id)}`;
       const actual = page.root.querySelector("meta[property='og:image']")?.getAttribute("content");
       if (actual !== expected) problems.push(`og:image가 ${expected} 아님: ${name} (${actual ?? "없음"})`);

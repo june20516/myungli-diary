@@ -31,6 +31,7 @@ vi.mock("satori", async (importOriginal) => {
 const { OG_NOTE, renderResolutionOg } = await import("../src/og/resolution.ts");
 const { loadNewYearResolution } = await import("../src/tests/new-year-resolution/load.ts");
 const { NOTE_CURL, NOTE_STRIP, NOTE_PROP_BORDER } = await import("../src/draw/note.ts");
+const { loadAppName } = await import("../src/copy/app-name.ts");
 
 const LONGEST_NAME = "매일 스트레칭으로 다리 찢기 성공";
 
@@ -39,14 +40,14 @@ describe("renderResolutionOg", () => {
     drawnTexts.length = 0;
   });
 
-  test("1200x630 PNG이고 그린 글은 saveHeader, 이름, 장면, 명리일기뿐", async () => {
+  test("1200x630 PNG이고 그린 글은 saveHeader, 이름, 장면, 앱 이름뿐", async () => {
     const content = loadNewYearResolution();
     const result = content.results.find((entry) => entry.name === LONGEST_NAME);
     if (!result) throw new Error(LONGEST_NAME);
     const png = await renderResolutionOg(result, content.ui.saveHeader);
     const meta = await sharp(png).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(["png", 1200, 630]);
-    expect(new Set(drawnTexts)).toEqual(new Set([content.ui.saveHeader, result.name, result.scene, "명리일기"]));
+    expect(new Set(drawnTexts)).toEqual(new Set([content.ui.saveHeader, result.name, result.scene, loadAppName()]));
   }, 60_000);
 
   test("D93 문자가 든 글은 그리지 않음", async () => {
