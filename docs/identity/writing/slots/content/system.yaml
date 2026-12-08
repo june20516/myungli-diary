@@ -30,7 +30,7 @@
 
 - id: system.support
   where: 스토어 지원 URL로 쓰는 지원 페이지(GET /support?lang=<언어>, server #1217, D134)와, 같은 server가 내는 지원, 법적 문서 페이지의 머리 띠와 아래쪽 줄(design #1518, #1524)
-  ia: [system-support.page.title, system-support.contact.head, system-support.contact.body, system-support.email.body, system-support.delete.head, system-support.delete.body, system-support.delete.link, system-support.legal.head, system-support.legal.privacy, system-support.legal.terms]
+  ia: [system-support.brand, system-support.page.title, system-support.contact.head, system-support.contact.body, system-support.email.body, system-support.delete.head, system-support.delete.body, system-support.delete.link, system-support.legal.head, system-support.legal.privacy, system-support.legal.terms, system-support.nav.support]
   select: "IA 슬롯 system-support.<자리> → 키 support.<자리>(page.title → support.title). email.body의 {email}은 server가 mailto 링크로 감쌉니다"
   purpose: guide
   user_state: 스토어에서 지원 링크를 눌렀거나 앱을 쓸 수 없어 도움을 찾습니다. 어디로 문의하는지, 계정을 어떻게 지우는지만 알면 됩니다.
