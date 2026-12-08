@@ -172,3 +172,13 @@ sql:
         sql_package: pgx/v5
         emit_interface: true
         overrides: *overrides
+  - engine: postgresql
+    schema: migrations
+    queries: queries/quiz.sql
+    gen:
+      go:
+        package: quizstatsdb
+        out: ../internal/quizstats/quizstatsdb
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides: *overrides

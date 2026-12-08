@@ -3,6 +3,8 @@ import { expect, test, type Page, type Request } from "@playwright/test";
 import { computeChart, weakestElement } from "@myungli/saju";
 import { judge } from "@myungli/quiz";
 import { testRoutes } from "../social/src/config/routes.ts";
+import { appLink } from "../social/src/config/site.ts";
+import { TEST_ID } from "../social/src/tests/new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
@@ -345,4 +347,16 @@ test.describe("공유 그림", () => {
 test("첫 화면은 테스트 시작으로", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL(`${SOCIAL_URL}${TEST_PATH}`);
+});
+
+test("앱 버튼은 테스트 id를 캠페인 값으로 붙인 /get(D150)", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${SOCIAL_URL}${TEST_PATH}result/knitting/`);
+  // 앱 버튼은 생년월일을 넣은 상태의 사주 칸 안에 있어 기본 화면에서는 숨겨져 있습니다.
+  const button = page.locator("a.btn.primary", { hasText: UI.appButton });
+  await expect(button).toHaveCount(1);
+  await expect(button).toHaveAttribute("href", appLink(TEST_ID));
+  await expect(button).toHaveAttribute("href", "https://myungli-diary.app/get?c=new-year-hobby");
+  await context.close();
 });

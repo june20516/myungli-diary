@@ -332,6 +332,7 @@
 | web-landing.footer.privacy | web-landing.footer.privacy | guide | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | web-landing.footer.support | web-landing.footer.support | guide | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | web-landing.footer.terms | web-landing.footer.terms | guide | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| web-landing.footer.trademark | web-landing.footer.trademark | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | web-landing.hero.body | web-landing.hero.body | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | web-landing.hero.tagline | web-landing.hero.tagline | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | web-landing.lang.label | web-landing.lang.label | guide | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |

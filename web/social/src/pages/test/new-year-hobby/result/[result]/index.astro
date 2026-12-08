@@ -30,6 +30,7 @@ const friends = result.friends.map((friend) => {
   return entry;
 });
 const image = resultImage(result.id);
+const appLink = socialConfig.appLink(TEST_ID);
 const data = clientData(result.id);
 /** 궁합 숫자 앞뒤 글(writing `pairPercent` "{n}%"). 뒤 글("%")은 design대로 작게 씁니다. */
 const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
@@ -112,7 +113,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       </div>
       <div class="year"><small>{ui.yearTitle}</small><p class="line" data-year-line></p></div>
       <p class="small">{ui.sajuNotice}</p>
-      <a class="btn primary" href={socialConfig.appLink}>{ui.appButton}</a>
+      <a class="btn primary" href={appLink}>{ui.appButton}</a>
     </section>
 
     <section class="sec" data-when="nobirth" hidden>
