@@ -13,6 +13,8 @@
 - {slot: system.support, key: support.legal.head, text: "規約とポリシー"}
 - {slot: system.support, key: support.legal.privacy, text: "プライバシーポリシー"}
 - {slot: system.support, key: support.legal.terms, text: "利用規約"}
+- {slot: system.support, key: support.brand, text: "命理日記"}
+- {slot: system.support, key: support.nav.support, text: "お問い合わせとサポート"}
 - {slot: system.notice, key: notice.ambiguous_local_time, text: "時刻の基準が変わり同じ時刻が二度あったため、早いほうで計算しました。"}
 - {slot: system.notice, key: notice.nonexistent_local_time, text: "時刻の基準が変わって存在しない時刻のため、切り替え後の時刻で計算しました。"}
 - {slot: system.notice, key: notice.zi_hour_next_day, text: "経度で補正した生まれの時刻が子の刻のため、翌日の始まりとして計算しました。"}
