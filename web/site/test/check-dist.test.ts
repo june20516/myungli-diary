@@ -147,7 +147,29 @@ describe("checkDist", () => {
     test.each(["apple", "google"] as const)("출시 전에 HTML에 %s 스토어 주소가 있으면 문제", (store) => {
       const url = SITE_SETTINGS.stores[store];
       const problems = checkDist(makeDist({ "ko/index.html": page("ko", `<script>const a = "${url}";</script>`) }), ORIGIN, SITE_SETTINGS);
-      expect(problems).toContain(`출시 전인데 스토어 주소가 있음: ko/index.html (${url})`);
+      expect(problems).toContain(`출시 전인데 스토어 값이 있음: ko/index.html (${url})`);
+    });
+
+    test("출시 전에 JS 묶음에 스토어 주소가 있으면 문제", () => {
+      const url = SITE_SETTINGS.stores.google;
+      const problems = checkDist(makeDist({ "_astro/get.abc.js": `location.replace("${url}")` }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toEqual([`출시 전인데 스토어 값이 있음: _astro/get.abc.js (${url})`]);
+    });
+
+    test("출시 전에 JSON에 provider token이 있으면 문제", () => {
+      const token = SITE_SETTINGS.appStoreProviderToken;
+      const problems = checkDist(makeDist({ "data/settings.json": `{"appStoreProviderToken":"${token}"}` }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toEqual([`출시 전인데 스토어 값이 있음: data/settings.json (${token})`]);
+    });
+
+    test("출시 전에도 HTML, JS, JSON이 아닌 파일은 보지 않음", () => {
+      expect(checkDist(makeDist({ "notes.txt": SITE_SETTINGS.stores.apple }), ORIGIN, SITE_SETTINGS)).toEqual([]);
+    });
+
+    test("출시 뒤에는 JS에 스토어 주소와 token이 있어도 됨", () => {
+      const dir = liveDist();
+      writeFileSync(join(dir, "get.js"), `"${SITE_SETTINGS.stores.apple}?pt=${SITE_SETTINGS.appStoreProviderToken}"`);
+      expect(checkDist(dir, ORIGIN, LIVE)).toEqual([]);
     });
 
     test("출시 전에 상표 고지 줄이 있으면 문제", () => {

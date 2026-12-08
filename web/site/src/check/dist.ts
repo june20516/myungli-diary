@@ -1,10 +1,10 @@
 // 빌드 산출물 검사: 필요한 파일, 언어별 절대 주소 og:image, 보이는 글의 D93, 같은 origin 링크(스타일의 url() 포함), 언어 페이지의 화면 사진,
-// 출시 상태(출시 전에는 어느 HTML에도 스토어 주소가 없고, 출시 뒤에는 언어 페이지마다 상표 고지 줄), 앱 받기 /get(D150).
+// 출시 상태(출시 전에는 HTML, JS, JSON 어디에도 스토어 주소와 token이 없고, 출시 뒤에는 언어 페이지마다 상표 고지 줄), 앱 받기 /get(D150).
 // 공통 HTML 검사(D93, 링크)는 @myungli/site-kit/check입니다.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse, type HTMLElement } from "node-html-parser";
-import { checkHtmlPages, htmlFiles, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
+import { checkHtmlPages, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
 import { LANGS } from "../config/lang.ts";
 import { localizedNotFoundFile } from "../config/not-found.ts";
 import { SITE_SETTINGS, type SiteSettings } from "../config/site.ts";
@@ -29,13 +29,25 @@ function requiredFiles(): string[] {
 /** 언어 페이지의 화면 사진 수(V137: 근거, 오늘, 달력). */
 const SHOT_COUNT = 3;
 
-/** 출시 전에는 스토어 주소를 어느 HTML에도 쓰지 않습니다(출시 전 공개 스토어 페이지는 "찾을 수 없음", #1543). */
-function storeUrlsBeforeRelease(distDir: string, settings: SiteSettings): string[] {
+/** 출시 전 검사에서 보는 산출물(페이지, 스크립트, 데이터). */
+const RELEASE_SCANNED_EXTENSIONS = [".html", ".js", ".json"];
+
+function scannedFiles(distDir: string): string[] {
+  return readdirSync(distDir, { recursive: true, encoding: "utf8" })
+    .filter((name) => RELEASE_SCANNED_EXTENSIONS.some((extension) => name.endsWith(extension)) && statSync(join(distDir, name)).isFile())
+    .sort();
+}
+
+/**
+ * 출시 전에는 스토어 주소와 App Store provider token을 어느 산출물(HTML, JS, JSON)에도 남기지 않습니다
+ * (출시 전 공개 스토어 페이지는 "찾을 수 없음", #1543). /get은 출시 전 설정 JSON을 비워 둡니다.
+ */
+function storeValuesBeforeRelease(distDir: string, settings: SiteSettings): string[] {
   if (settings.release !== "soon") return [];
-  const urls = [settings.stores.apple, settings.stores.google].filter((url) => url !== "");
-  return htmlFiles(distDir).flatMap((name) => {
-    const html = readFileSync(join(distDir, name), "utf8");
-    return urls.filter((url) => html.includes(url)).map((url) => `출시 전인데 스토어 주소가 있음: ${name} (${url})`);
+  const values = [settings.stores.apple, settings.stores.google, settings.appStoreProviderToken].filter((value) => value !== "");
+  return scannedFiles(distDir).flatMap((name) => {
+    const content = readFileSync(join(distDir, name), "utf8");
+    return values.filter((value) => content.includes(value)).map((value) => `출시 전인데 스토어 값이 있음: ${name} (${value})`);
   });
 }
 
@@ -58,7 +70,7 @@ function checkGetPage({ name, root }: HtmlPage): string[] {
 
 export function checkDist(distDir: string, origin: string, settings: SiteSettings = SITE_SETTINGS): string[] {
   const { problems, pages } = checkHtmlPages(distDir, origin, requiredFiles());
-  problems.push(...storeUrlsBeforeRelease(distDir, settings));
+  problems.push(...storeValuesBeforeRelease(distDir, settings));
   const getPage = pages.find((page) => page.name === GET_PAGE);
   if (getPage !== undefined) problems.push(...checkGetPage(getPage));
   for (const { name, root } of pages) {

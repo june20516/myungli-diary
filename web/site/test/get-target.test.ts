@@ -39,6 +39,13 @@ const ANDROID_TABLET: DeviceHints = {
   userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   maxTouchPoints: 10,
 };
+/** Google 문서의 크롤러 UA(Chrome 판 자리는 실제 값으로 바뀜). */
+const GOOGLEBOT_SMARTPHONE: DeviceHints = {
+  userAgent:
+    "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+  maxTouchPoints: 0,
+};
+const GOOGLEBOT_DESKTOP: DeviceHints = { userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", maxTouchPoints: 0 };
 const WINDOWS: DeviceHints = {
   userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   maxTouchPoints: 10,
@@ -53,6 +60,8 @@ describe("detectDevice", () => {
     ["Android 폰", ANDROID, "android"],
     ["Android 태블릿", ANDROID_TABLET, "android"],
     ["Windows 터치 노트북", WINDOWS, "other"],
+    ["스마트폰 Googlebot(Android UA)", GOOGLEBOT_SMARTPHONE, "android"],
+    ["데스크톱 Googlebot", GOOGLEBOT_DESKTOP, "other"],
   ] as const)("%s → %s", (_name, hints, device) => {
     expect(detectDevice(hints)).toBe(device);
   });
@@ -99,7 +108,7 @@ describe("playUrl", () => {
     expect(playUrl(GOOGLE, undefined)).toBe(`${GOOGLE}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb`);
   });
 
-  test("referrer는 디코딩하면 utm 쿼리이고 512자 이하", () => {
+  test("가장 긴 c(30자)도 referrer는 디코딩하면 utm 쿼리이고 Play 상한 512자 이하", () => {
     const referrer = new URL(playUrl(GOOGLE, "a".repeat(30))).searchParams.get("referrer") ?? "";
     expect(new URLSearchParams(referrer).get("utm_campaign")).toBe("a".repeat(30));
     expect(encodeURIComponent(referrer).length).toBeLessThanOrEqual(512);
@@ -129,6 +138,11 @@ describe("getTarget", () => {
   test("잘못된 c는 버리고 스토어 기본 주소(App Store), utm_campaign 없음(Play)", () => {
     expect(getTarget(LIVE, IPHONE, "?c=New%20Year")).toBe(APPLE);
     expect(getTarget(LIVE, ANDROID, "?c=New%20Year")).toBe(`${GOOGLE}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb`);
+  });
+
+  test("봇: 스마트폰 Googlebot은 Android라 Play, 데스크톱 Googlebot은 랜딩(noindex 페이지라 색인과 무관)", () => {
+    expect(getTarget(LIVE, GOOGLEBOT_SMARTPHONE, "?c=new-year-hobby")).toBe(`${GOOGLE}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb%26utm_campaign%3Dnew-year-hobby`);
+    expect(getTarget(LIVE, GOOGLEBOT_DESKTOP, "?c=new-year-hobby")).toBe(LANDING_PATH);
   });
 
   test("너무 긴 c도 버림", () => {

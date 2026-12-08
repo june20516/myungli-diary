@@ -15,10 +15,11 @@ export type Device = "ios" | "android" | "other";
 
 /** 그 밖의 기기, 출시 전, 스크립트가 꺼진 경우에 가는 랜딩(언어 고르기는 기존 루트 동작). */
 export const LANDING_PATH = "/";
-/** 캠페인 값(c): 소문자, 숫자, 하이픈 30자 이하. 셀프 테스트는 테스트 id. */
+/**
+ * 캠페인 값(c): 소문자, 숫자, 하이픈 30자 이하. 셀프 테스트는 테스트 id.
+ * 30자 상한 덕에 Play referrer는 인코딩 뒤에도 Play 상한(512자)보다 훨씬 짧아 따로 자르지 않습니다(테스트가 확인).
+ */
 const CAMPAIGN_PATTERN = /^[a-z0-9-]{1,30}$/;
-/** Google Play referrer 값의 상한(URL 인코딩 뒤 길이). */
-export const PLAY_REFERRER_MAX = 512;
 
 /**
  * iPhone, iPad(iPadOS 13 이상은 데스크톱 Safari처럼 Macintosh UA를 내므로 터치 점 수로 가름)는 ios, Android는 android, 나머지는 other.
@@ -51,7 +52,6 @@ export function appStoreUrl(base: string, providerToken: string, campaign: strin
 export function playUrl(base: string, campaign: string | undefined): string {
   const utm = new URLSearchParams({ utm_source: "myungli-web", utm_medium: "web" });
   if (campaign !== undefined) utm.set("utm_campaign", campaign);
-  if (encodeURIComponent(utm.toString()).length > PLAY_REFERRER_MAX) utm.delete("utm_campaign");
   const url = new URL(base);
   url.searchParams.set("referrer", utm.toString());
   return url.toString();
