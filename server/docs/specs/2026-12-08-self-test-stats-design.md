@@ -28,29 +28,29 @@
 
 ## 3. 호출 경로: social 사이트의 같은 출처 rewrite
 
-social Hosting 사이트에 `/v1/self-tests/**`만 Cloud Run `server`로 보내는 rewrite를 더합니다(web 소유 `web/firebase.json`, web에 요청).
+social Hosting 사이트에 `/v1/quizzes/**`만 Cloud Run `server`로 보내는 rewrite를 더합니다(web 소유 `web/firebase.json`, web에 요청).
 
 ```json
-{ "source": "/v1/self-tests/**", "run": { "serviceId": "server", "region": "asia-northeast3" } }
+{ "source": "/v1/quizzes/**", "run": { "serviceId": "server", "region": "asia-northeast3" } }
 ```
 
-* 브라우저는 `https://social.myungli-diary.app/v1/self-tests/...`를 부릅니다. 같은 출처라 CORS 처리와 POST preflight가 없습니다.
+* 브라우저는 `https://social.myungli-diary.app/v1/quizzes/...`를 부릅니다. 같은 출처라 CORS 처리와 POST preflight가 없습니다.
 * `api` 도메인과 같은 Hosting 경로라 S171 IP 판별과 Hosting CDN 캐시가 그대로 맞습니다.
 * 다른 API는 social 도메인에 드러나지 않습니다. 같은 operation은 `api` 도메인으로도 열리지만 같은 규칙으로 동작하므로 막지 않습니다.
 * 버린 안: `api` 도메인을 CORS로 직접 부르기. web 설정은 그대로지만 server에 CORS 처리가 생기고, JSON POST마다 preflight가 붙습니다.
 
 ## 4. API (`openapi.yaml` 1.14.0 → 1.15.0)
 
-두 operation 모두 로그인이 없고(`security: []`), App Check가 없습니다(공개 사이트, 메모 3절). 경로의 `testId`, 본문의 `resultId`는 `^[a-z0-9-]{1,64}$`입니다.
+두 operation 모두 로그인이 없고(`security: []`), App Check가 없습니다(공개 사이트, 메모 3절). 경로의 `quizId`, 본문의 `resultId`는 `^[a-z0-9-]{1,64}$`입니다.
 
-### 4.1 `POST /v1/self-tests/{testId}/participations` (`recordSelfTestParticipation`)
+### 4.1 `POST /v1/quizzes/{quizId}/participations` (`recordQuizParticipation`)
 
 * 본문 `{"resultId": "hiking"}`. 응답 204, 본문 없음.
-* `testId`가 허용 목록에 없으면 404 `self_test.not_found`(새 problem 코드), `resultId`가 그 테스트의 목록에 없거나 형식이 틀리면 400 `request.invalid`, 본문이 JSON이 아니면 400 `request.malformed`.
+* `quizId`가 허용 목록에 없으면 404 `quiz.not_found`(새 problem 코드), `resultId`가 그 테스트의 목록에 없거나 형식이 틀리면 400 `request.invalid`, 본문이 JSON이 아니면 400 `request.malformed`.
 * 요청 한도: 클라이언트 IP별 **분당 10회**(기존 `RateLimit`, HMAC 키). 한 사람은 테스트마다 탭에서 한 번만 보내므로(메모 3절) 테스트 여러 개를 연달아 해도 넘지 않고, 같은 IP 뒤 여러 사람(학교, 회사)도 분당 10명까지 셉니다. 넘으면 429 `rate_limited`와 `Retry-After`.
 * 한도는 형식과 허용 목록 검사보다 앞에서 셉니다. 틀린 요청을 반복해도 한도를 씁니다.
 
-### 4.2 `GET /v1/self-tests/{testId}/stats` (`getSelfTestStats`)
+### 4.2 `GET /v1/quizzes/{quizId}/stats` (`getQuizStats`)
 
 ```json
 {
@@ -64,19 +64,19 @@ social Hosting 사이트에 `/v1/self-tests/**`만 Cloud Run `server`로 보내�
 * `displayThreshold`는 숫자를 보여 줄 최소 `total`입니다. 지금 1000이고 server 코드 상수입니다. 바꾸면 server 배포만으로 web이 따릅니다(메모 3절).
 * 비율, 반올림, "1% 미만" 표시는 web이 합니다.
 * `Cache-Control: public, max-age=60`. Hosting CDN과 브라우저가 60초 동안 server를 부르지 않습니다.
-* `testId`가 목록에 없으면 404 `self_test.not_found`.
+* `quizId`가 목록에 없으면 404 `quiz.not_found`.
 * 읽기에는 IP 한도를 두지 않습니다. 응답은 메모리 스냅샷이라(5.3) CDN을 비껴 오는 요청도 DB를 거의 건드리지 않고, 한도를 세는 일 자체가 DB 쓰기이기 때문입니다.
 
 ## 5. 저장과 집계
 
-### 5.1 테이블 (migration `00030_self_test_counts.sql`)
+### 5.1 테이블 (migration `00030_quiz_counts.sql`)
 
 ```sql
-CREATE TABLE self_test_counts (
-    test_id   text   NOT NULL,
+CREATE TABLE quiz_counts (
+    quiz_id   text   NOT NULL,
     result_id text   NOT NULL,
     count     bigint NOT NULL CHECK (count >= 0),
-    PRIMARY KEY (test_id, result_id)
+    PRIMARY KEY (quiz_id, result_id)
 );
 ```
 
@@ -85,8 +85,8 @@ CREATE TABLE self_test_counts (
 
 ### 5.2 쓰기: 인스턴스 메모리에 모아 더하기
 
-* 쓰기 요청은 인스턴스 메모리의 `(testId, resultId) → 더할 수`를 1 올리고 바로 204로 답합니다.
-* **flush:** 한 트랜잭션에서 모인 수를 `INSERT ... ON CONFLICT (test_id, result_id) DO UPDATE SET count = self_test_counts.count + EXCLUDED.count`로 더하고 비웁니다. 실패하면 모인 수를 되돌려 놓아 다음 flush에 다시 더합니다.
+* 쓰기 요청은 인스턴스 메모리의 `(quizId, resultId) → 더할 수`를 1 올리고 바로 204로 답합니다.
+* **flush:** 한 트랜잭션에서 모인 수를 `INSERT ... ON CONFLICT (quiz_id, result_id) DO UPDATE SET count = quiz_counts.count + EXCLUDED.count`로 더하고 비웁니다. 실패하면 모인 수를 되돌려 놓아 다음 flush에 다시 더합니다.
 * **flush 시점:** `cpu_idle` 때문에 요청 밖 주기 작업을 믿을 수 없어, 두 operation 중 하나를 처리할 때 마지막 flush 뒤 10초가 지났으면 그 요청 안에서 flush합니다(동시에 하나만). 그리고 종료 신호를 받으면 HTTP 종료 뒤 1초 상한으로 마지막 flush를 합니다(8초 + 1초 < 10초).
 * 인기 결과 한 행에 요청마다 잠금이 몰리지 않고, 인스턴스마다 10초에 한 트랜잭션입니다.
 * **잃을 수 있는 것:** 인스턴스가 종료 flush 없이 죽으면(메모리 초과, 강제 종료) 그 인스턴스에 모인 수가 빠집니다. 모이는 양은 마지막 요청 이후 분량이라 많아야 10초 남짓입니다. 집계 표시용이라 받아들입니다.
@@ -113,8 +113,8 @@ CREATE TABLE self_test_counts (
 
 | 단위 | 하는 일 | 기대는 것 |
 | --- | --- | --- |
-| `selftest`(최상위, `legal`, `seed`와 같은 자리) | 내장 허용 목록 읽기와 조회(`Allowed(test, result)`, `Results(test)`), 생성기 `cmd/convert` | web 계약 파일 |
-| `internal/selftest` | `Counter`: 메모리 집계, flush, 스냅샷, `Close`(종료 flush) | `selftestdb`(sqlc), 시계 |
+| `quiz`(최상위, `legal`, `seed`와 같은 자리) | 내장 허용 목록 읽기와 조회(`Allowed(test, result)`, `Results(test)`), 생성기 `cmd/convert` | web 계약 파일 |
+| `internal/quizstats` | `Counter`: 메모리 집계, flush, 스냅샷, `Close`(종료 flush) | `quizstatsdb`(sqlc), 시계 |
 | `internal/httpapi` | 두 operation 핸들러, 요청 한도 규칙 | `Counter`를 감싼 인터페이스 |
 | `internal/cli/serve.go` | `Counter` 조립, 종료 때 `Close` | |
 
@@ -122,7 +122,7 @@ CREATE TABLE self_test_counts (
 
 | 경우 | 응답 |
 | --- | --- |
-| 모르는 테스트 | 404 `self_test.not_found` |
+| 모르는 테스트 | 404 `quiz.not_found` |
 | 형식이 틀린 `resultId`, 목록 밖 결과 | 400 `request.invalid` |
 | 본문 JSON 오류 | 400 `request.malformed` |
 | 쓰기 한도 초과 | 429 `rate_limited`, `Retry-After` |
@@ -133,8 +133,8 @@ CREATE TABLE self_test_counts (
 
 ## 9. 테스트
 
-* `selftest`: 생성기 검사(형식, 중복, 빈 목록), 조회.
-* `internal/selftest`(DB, testcontainers): 모은 수가 flush로 더해짐, flush 실패 뒤 다음 flush에 다시 더함, 10초 전에는 flush하지 않음(가짜 시계), 동시 쓰기 수 보존(`-race`), `Close`가 남은 수를 더함, 스냅샷 60초와 미반영분 합산, 읽기 실패 때 이전 스냅샷.
+* `quiz`: 생성기 검사(형식, 중복, 빈 목록), 조회.
+* `internal/quizstats`(DB, testcontainers): 모은 수가 flush로 더해짐, flush 실패 뒤 다음 flush에 다시 더함, 10초 전에는 flush하지 않음(가짜 시계), 동시 쓰기 수 보존(`-race`), `Close`가 남은 수를 더함, 스냅샷 60초와 미반영분 합산, 읽기 실패 때 이전 스냅샷.
 * `internal/httpapi`: 204, 404, 400, 429와 한도 순서, 응답 모양과 `Cache-Control`, 읽기에 한도가 없음.
 * 계약: `contractgate`(하위 호환), `go generate` 차이 없음, `TestRegisterAPI_`.
 

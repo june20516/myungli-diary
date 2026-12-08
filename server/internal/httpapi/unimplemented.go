@@ -236,10 +236,10 @@ func (Unimplemented) MergeAccounts(context.Context, gen.MergeAccountsRequestObje
 	return nil, ErrNotImplemented
 }
 
-func (Unimplemented) RecordSelfTestParticipation(context.Context, gen.RecordSelfTestParticipationRequestObject) (gen.RecordSelfTestParticipationResponseObject, error) {
+func (Unimplemented) RecordQuizParticipation(context.Context, gen.RecordQuizParticipationRequestObject) (gen.RecordQuizParticipationResponseObject, error) {
 	return nil, ErrNotImplemented
 }
 
-func (Unimplemented) GetSelfTestStats(context.Context, gen.GetSelfTestStatsRequestObject) (gen.GetSelfTestStatsResponseObject, error) {
+func (Unimplemented) GetQuizStats(context.Context, gen.GetQuizStatsRequestObject) (gen.GetQuizStatsResponseObject, error) {
 	return nil, ErrNotImplemented
 }

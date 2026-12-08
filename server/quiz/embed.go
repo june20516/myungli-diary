@@ -1,4 +1,4 @@
-package selftest
+package quiz
 
 import (
 	_ "embed"

@@ -60,7 +60,7 @@ var (
 	ReactionNotFound         = Code{"reaction.not_found", http.StatusNotFound}
 	ScheduleNotFound         = Code{"schedule.not_found", http.StatusNotFound}
 	DeviceNotFound           = Code{"device.not_found", http.StatusNotFound}
-	SelfTestNotFound         = Code{"self_test.not_found", http.StatusNotFound}
+	QuizNotFound             = Code{"quiz.not_found", http.StatusNotFound}
 	ProfileRequired          = Code{"profile.required", http.StatusConflict}
 	IdempotencyInProgress    = Code{"idempotency.in_progress", http.StatusConflict}
 	AuthProviderTaken        = Code{"auth.provider_taken", http.StatusConflict}
@@ -92,7 +92,7 @@ func AllCodes() []Code {
 		NameEmpty, NameTooLong, NameEmoji, NameControl, NameInvalidChar, IdempotencyMismatch, ConsentVersionMismatch,
 		TimezoneInvalid, CityNotFound, RangeTooLong, MergeTokenInvalid, MergeSameAccount, MergeNoAccount,
 		AuthTokenExpired, AuthTokenInvalid, AuthRefreshReused, AuthProviderTokenInvalid, AuthExchangeInvalid, AppCheckInvalid,
-		ConsentRequired, PreviewUsed, DiaryNotFound, ReactionNotFound, ScheduleNotFound, DeviceNotFound, SelfTestNotFound, ProfileRequired, IdempotencyInProgress,
+		ConsentRequired, PreviewUsed, DiaryNotFound, ReactionNotFound, ScheduleNotFound, DeviceNotFound, QuizNotFound, ProfileRequired, IdempotencyInProgress,
 		AuthProviderTaken, AuthIdentityInUse, AuthLastIdentity, AuthIdentityNotFound,
 		RateLimited, NotImplemented,
 		EngineUnavailable, EngineTimeout, EngineError, AuthProviderUnavailable, BillingUnavailable,

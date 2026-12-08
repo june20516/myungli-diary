@@ -1,4 +1,4 @@
-package selftest
+package quizstats
 
 import (
 	"context"
@@ -14,17 +14,17 @@ import (
 
 	"github.com/june20516/myungli-diary/server/internal/platform/clock/clocktest"
 	"github.com/june20516/myungli-diary/server/internal/platform/dbtest"
-	"github.com/june20516/myungli-diary/server/internal/selftest/selftestdb"
-	allowlist "github.com/june20516/myungli-diary/server/selftest"
+	"github.com/june20516/myungli-diary/server/internal/quizstats/quizstatsdb"
+	"github.com/june20516/myungli-diary/server/quiz"
 )
 
-const testID = "t"
+const quizID = "t"
 
 var startTime = time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)
 
-func testAllowlist(t *testing.T) allowlist.Allowlist {
+func testAllowlist(t *testing.T) quiz.Allowlist {
 	t.Helper()
-	allow, err := allowlist.Parse([]byte(`{"tests": {"t": ["a", "b", "c"]}}`))
+	allow, err := quiz.Parse([]byte(`{"tests": {"t": ["a", "b", "c"]}}`))
 	if err != nil {
 		t.Fatalf("허용 목록 준비: %v", err)
 	}
@@ -38,7 +38,7 @@ func discardLogger() *slog.Logger {
 // dbCount는 DB에 쌓인 한 결과의 수를 읽습니다. 행이 없으면 0입니다.
 func dbCount(t *testing.T, pool *pgxpool.Pool, resultID string) int64 {
 	t.Helper()
-	rows, err := selftestdb.New(pool).ListSelfTestCounts(context.Background(), testID)
+	rows, err := quizstatsdb.New(pool).ListQuizCounts(context.Background(), quizID)
 	if err != nil {
 		t.Fatalf("DB 조회: %v", err)
 	}
@@ -52,8 +52,8 @@ func dbCount(t *testing.T, pool *pgxpool.Pool, resultID string) int64 {
 
 func seedCount(t *testing.T, pool *pgxpool.Pool, resultID string, count int64) {
 	t.Helper()
-	err := selftestdb.New(pool).AddSelfTestCounts(context.Background(), selftestdb.AddSelfTestCountsParams{
-		TestIds: []string{testID}, ResultIds: []string{resultID}, Counts: []int64{count},
+	err := quizstatsdb.New(pool).AddQuizCounts(context.Background(), quizstatsdb.AddQuizCountsParams{
+		QuizIds: []string{quizID}, ResultIds: []string{resultID}, Counts: []int64{count},
 	})
 	if err != nil {
 		t.Fatalf("DB 준비: %v", err)
@@ -63,7 +63,7 @@ func seedCount(t *testing.T, pool *pgxpool.Pool, resultID string, count int64) {
 func mustRecord(t *testing.T, c *Counter, resultID string, times int) {
 	t.Helper()
 	for range times {
-		if err := c.Record(context.Background(), testID, resultID); err != nil {
+		if err := c.Record(context.Background(), quizID, resultID); err != nil {
 			t.Fatalf("Record(%q): %v", resultID, err)
 		}
 	}
@@ -77,11 +77,11 @@ type fakeStore struct {
 	listCalls atomic.Int64
 
 	mu        sync.Mutex
-	addFails  int  // 앞으로 실패시킬 AddSelfTestCounts 호출 수
-	listFails bool // 참이면 ListSelfTestCounts가 실패합니다
+	addFails  int  // 앞으로 실패시킬 AddQuizCounts 호출 수
+	listFails bool // 참이면 ListQuizCounts가 실패합니다
 	listGate  chan struct{}
-	addGate   chan struct{} // nil이 아니면 AddSelfTestCounts가 DB에 쓰기 전에 닫힐 때까지 기다립니다
-	// addAfterGate가 nil이 아니면 AddSelfTestCounts가 DB에 커밋한 뒤 닫힐 때까지 기다립니다.
+	addGate   chan struct{} // nil이 아니면 AddQuizCounts가 DB에 쓰기 전에 닫힐 때까지 기다립니다
+	// addAfterGate가 nil이 아니면 AddQuizCounts가 DB에 커밋한 뒤 닫힐 때까지 기다립니다.
 	// addCommitted는 그 자리에 닿았을 때 닫힙니다.
 	addAfterGate chan struct{}
 	addCommitted chan struct{}
@@ -89,7 +89,7 @@ type fakeStore struct {
 
 var errInjected = errors.New("injected failure")
 
-func (s *fakeStore) AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSelfTestCountsParams) error {
+func (s *fakeStore) AddQuizCounts(ctx context.Context, arg quizstatsdb.AddQuizCountsParams) error {
 	s.addCalls.Add(1)
 	s.mu.Lock()
 	fail := s.addFails > 0
@@ -104,7 +104,7 @@ func (s *fakeStore) AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSel
 	if fail {
 		return errInjected
 	}
-	if err := s.next.AddSelfTestCounts(ctx, arg); err != nil {
+	if err := s.next.AddQuizCounts(ctx, arg); err != nil {
 		return err
 	}
 	s.mu.Lock()
@@ -117,7 +117,7 @@ func (s *fakeStore) AddSelfTestCounts(ctx context.Context, arg selftestdb.AddSel
 	return nil
 }
 
-func (s *fakeStore) ListSelfTestCounts(ctx context.Context, id string) ([]selftestdb.ListSelfTestCountsRow, error) {
+func (s *fakeStore) ListQuizCounts(ctx context.Context, id string) ([]quizstatsdb.ListQuizCountsRow, error) {
 	s.listCalls.Add(1)
 	s.mu.Lock()
 	fail, gate := s.listFails, s.listGate
@@ -128,7 +128,7 @@ func (s *fakeStore) ListSelfTestCounts(ctx context.Context, id string) ([]selfte
 	if fail {
 		return nil, errInjected
 	}
-	return s.next.ListSelfTestCounts(ctx, id)
+	return s.next.ListQuizCounts(ctx, id)
 }
 
 func (s *fakeStore) setListFails(fail bool) {
@@ -148,7 +148,7 @@ func newFakeCounter(t *testing.T) (*Counter, *fakeStore, *pgxpool.Pool, *clockte
 	t.Helper()
 	pool := dbtest.New(t)
 	clk := clocktest.New(startTime)
-	fake := &fakeStore{next: selftestdb.New(pool)}
+	fake := &fakeStore{next: quizstatsdb.New(pool)}
 	return newCounter(fake, testAllowlist(t), clk, discardLogger()), fake, pool, clk
 }
 
@@ -247,7 +247,7 @@ func TestCounter_ConcurrentRecords(t *testing.T) {
 	for range workers {
 		wg.Go(func() {
 			for range perWorker {
-				if err := counter.Record(context.Background(), testID, "a"); err != nil {
+				if err := counter.Record(context.Background(), quizID, "a"); err != nil {
 					t.Errorf("Record: %v", err)
 				}
 			}
@@ -269,7 +269,7 @@ func TestCounter_StatsIncludesUnflushedAndZeros(t *testing.T) {
 	seedCount(t, pool, "a", 5)
 	mustRecord(t, counter, "b", 1)
 
-	stats, err := counter.Stats(context.Background(), testID)
+	stats, err := counter.Stats(context.Background(), quizID)
 	if err != nil {
 		t.Fatalf("Stats: %v", err)
 	}
@@ -288,7 +288,7 @@ func TestCounter_StatsIgnoresRemovedResults(t *testing.T) {
 	seedCount(t, pool, "a", 1)
 	seedCount(t, pool, "z", 9)
 
-	stats, err := counter.Stats(context.Background(), testID)
+	stats, err := counter.Stats(context.Background(), quizID)
 	if err != nil {
 		t.Fatalf("Stats: %v", err)
 	}
@@ -338,7 +338,7 @@ func TestCounter_SnapshotSingleflight(t *testing.T) {
 	var wg sync.WaitGroup
 	for range callers {
 		wg.Go(func() {
-			if _, err := counter.Stats(context.Background(), testID); err != nil {
+			if _, err := counter.Stats(context.Background(), quizID); err != nil {
 				t.Errorf("Stats: %v", err)
 			}
 		})
@@ -378,7 +378,7 @@ func TestCounter_StatsCountsInflightDuringFlush(t *testing.T) {
 	recorded := make(chan struct{})
 	go func() {
 		defer close(recorded)
-		if err := counter.Record(context.Background(), testID, "a"); err != nil {
+		if err := counter.Record(context.Background(), quizID, "a"); err != nil {
 			t.Errorf("Record: %v", err)
 		}
 	}()
@@ -445,7 +445,7 @@ func TestCounter_StatsDoesNotDoubleCountCommittedFlush(t *testing.T) {
 	recorded := make(chan struct{})
 	go func() {
 		defer close(recorded)
-		if err := counter.Record(context.Background(), testID, "a"); err != nil {
+		if err := counter.Record(context.Background(), quizID, "a"); err != nil {
 			t.Errorf("Record: %v", err)
 		}
 	}()
@@ -453,7 +453,7 @@ func TestCounter_StatsDoesNotDoubleCountCommittedFlush(t *testing.T) {
 
 	statsDone := make(chan Stats, 1)
 	go func() {
-		stats, err := counter.Stats(context.Background(), testID)
+		stats, err := counter.Stats(context.Background(), quizID)
 		if err != nil {
 			t.Errorf("Stats: %v", err)
 		}
@@ -499,7 +499,7 @@ func TestCounter_StatsErrorWithoutSnapshot(t *testing.T) {
 	counter, fake, _, _ := newFakeCounter(t)
 	fake.setListFails(true)
 
-	if _, err := counter.Stats(context.Background(), testID); !errors.Is(err, errInjected) {
+	if _, err := counter.Stats(context.Background(), quizID); !errors.Is(err, errInjected) {
 		t.Fatalf("Stats 오류 = %v, want errInjected", err)
 	}
 }
@@ -508,20 +508,20 @@ func TestCounter_Unknown(t *testing.T) {
 	counter := newCounter(&fakeStore{}, testAllowlist(t), clocktest.New(startTime), discardLogger())
 	ctx := context.Background()
 
-	if err := counter.Record(ctx, "x", "a"); !errors.Is(err, ErrUnknownTest) {
-		t.Errorf("Record 모르는 테스트 = %v, want ErrUnknownTest", err)
+	if err := counter.Record(ctx, "x", "a"); !errors.Is(err, ErrUnknownQuiz) {
+		t.Errorf("Record 모르는 테스트 = %v, want ErrUnknownQuiz", err)
 	}
-	if err := counter.Record(ctx, testID, "z"); !errors.Is(err, ErrUnknownResult) {
+	if err := counter.Record(ctx, quizID, "z"); !errors.Is(err, ErrUnknownResult) {
 		t.Errorf("Record 목록 밖 결과 = %v, want ErrUnknownResult", err)
 	}
-	if _, err := counter.Stats(ctx, "x"); !errors.Is(err, ErrUnknownTest) {
-		t.Errorf("Stats 모르는 테스트 = %v, want ErrUnknownTest", err)
+	if _, err := counter.Stats(ctx, "x"); !errors.Is(err, ErrUnknownQuiz) {
+		t.Errorf("Stats 모르는 테스트 = %v, want ErrUnknownQuiz", err)
 	}
 }
 
 func assertTotal(t *testing.T, c *Counter, want int64) {
 	t.Helper()
-	stats, err := c.Stats(context.Background(), testID)
+	stats, err := c.Stats(context.Background(), quizID)
 	if err != nil {
 		t.Fatalf("Stats: %v", err)
 	}

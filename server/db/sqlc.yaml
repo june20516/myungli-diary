@@ -174,11 +174,11 @@ sql:
         overrides: *overrides
   - engine: postgresql
     schema: migrations
-    queries: queries/selftest.sql
+    queries: queries/quiz.sql
     gen:
       go:
-        package: selftestdb
-        out: ../internal/selftest/selftestdb
+        package: quizstatsdb
+        out: ../internal/quizstats/quizstatsdb
         sql_package: pgx/v5
         emit_interface: true
         overrides: *overrides

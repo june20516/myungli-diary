@@ -10,7 +10,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/june20516/myungli-diary/server/selftest"
+	"github.com/june20516/myungli-diary/server/quiz"
 )
 
 func main() {
@@ -42,11 +42,11 @@ func execute(args []string, stderr io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("계약 파일 읽기: %w", err)
 	}
-	list, err := selftest.Parse(source)
+	list, err := quiz.Parse(source)
 	if err != nil {
 		return err
 	}
-	data, err := selftest.Marshal(list)
+	data, err := quiz.Marshal(list)
 	if err != nil {
 		return err
 	}

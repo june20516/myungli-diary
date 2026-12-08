@@ -31,7 +31,7 @@ var expectedOperationIDs = []string{
 	"getEntitlements", "restorePurchases", "revenuecatWebhook", "admobRewardCallback",
 	"listCities", "getAppConfig", "checkHealth", "getHealth", "getServerVersion",
 	"loginLine", "loginGoogle", "listIdentities", "linkIdentity", "unlinkIdentity", "previewMerge", "mergeAccounts", "listPurchases",
-	"recordSelfTestParticipation", "getSelfTestStats",
+	"recordQuizParticipation", "getQuizStats",
 }
 
 // securityOverrides는 최상위 bearerAuth를 덮어쓰는 operation과 그 security scheme 이름입니다.
@@ -51,8 +51,8 @@ var securityOverrides = map[string][]string{
 	"checkHealth":                 {},
 	"getHealth":                   {},
 	"getServerVersion":            {},
-	"recordSelfTestParticipation": {},
-	"getSelfTestStats":            {},
+	"recordQuizParticipation": {},
+	"getQuizStats":            {},
 	"createPreview":               {"appCheck"},
 	"getBirthHour":                {"appCheck"},
 	"convertLunarDate":            {"appCheck"},

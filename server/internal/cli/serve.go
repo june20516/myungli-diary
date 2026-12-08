@@ -37,12 +37,12 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/platform/logging"
 	"github.com/june20516/myungli-diary/server/internal/preview"
 	"github.com/june20516/myungli-diary/server/internal/profile"
+	"github.com/june20516/myungli-diary/server/internal/quizstats"
 	"github.com/june20516/myungli-diary/server/internal/ratelimit"
 	"github.com/june20516/myungli-diary/server/internal/schedule"
-	"github.com/june20516/myungli-diary/server/internal/selftest"
 	"github.com/june20516/myungli-diary/server/internal/support"
 	"github.com/june20516/myungli-diary/server/legal"
-	selftestlist "github.com/june20516/myungli-diary/server/selftest"
+	"github.com/june20516/myungli-diary/server/quiz"
 )
 
 const (
@@ -63,11 +63,11 @@ const (
 	publicRateLimit = 30
 	// loginRateLimit은 로그인 operation의 클라이언트 IP별 분당 허용 횟수입니다(spec §4.3).
 	loginRateLimit = 60
-	// selfTestRateLimit은 셀프 테스트 참여 기록의 클라이언트 IP별 분당 허용 횟수입니다.
-	selfTestRateLimit = 10
-	// selfTestCloseTimeout은 종료 때 모인 참여 수를 마지막으로 반영하는 DB 호출의 상한입니다.
+	// quizRateLimit은 셀프 테스트 참여 기록의 클라이언트 IP별 분당 허용 횟수입니다.
+	quizRateLimit = 10
+	// quizCloseTimeout은 종료 때 모인 참여 수를 마지막으로 반영하는 DB 호출의 상한입니다.
 	// Shutdown 8초 + Close 1초 < Cloud Run 10초입니다(serveAndClose 참고).
-	selfTestCloseTimeout = time.Second
+	quizCloseTimeout = time.Second
 )
 
 // runServe는 HTTP 서버를 시작하고 ctx가 취소되면 처리 중인 요청을 마친 뒤 종료합니다.
@@ -197,16 +197,16 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		logger.WarnContext(ctx, "문의 메일 설정이 없어 문의 접수를 끈 채 시작합니다", "env", cfg.Env)
 	}
 
-	allowlist, err := selftestlist.Load()
+	allowlist, err := quiz.Load()
 	if err != nil {
 		logger.ErrorContext(ctx, "셀프 테스트 허용 목록 읽기 실패", "error", err)
 		return &loggedError{err: err}
 	}
-	selfTests := selftest.NewCounter(pool, allowlist, clock.System{}, logger)
+	quizzes := quizstats.NewCounter(pool, allowlist, clock.System{}, logger)
 
 	handler, err := newServer(settings, serverDeps{
 		Pool:         pool,
-		SelfTests:    selfTests,
+		Quizzes:      quizzes,
 		Charts:       fortuneService,
 		Lunar:        engineClient,
 		BirthHour:    engineClient,
@@ -247,7 +247,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		engineMode = "TLS"
 	}
 	logger.InfoContext(ctx, "서버 시작", "port", cfg.Port, "env", cfg.Env, "engine", engineMode)
-	if err := serveAndClose(ctx, listener, handler, logger, selfTests); err != nil {
+	if err := serveAndClose(ctx, listener, handler, logger, quizzes); err != nil {
 		logger.ErrorContext(ctx, "서버 종료 오류", "error", err)
 		return &loggedError{err: err}
 	}
@@ -404,8 +404,8 @@ type providerURLs struct {
 
 // serverDeps는 newServer가 바깥에서 받는 의존성입니다.
 type serverDeps struct {
-	// SelfTests는 셀프 테스트 참여 집계입니다. 비워 두면 셀프 테스트 operation이 503입니다.
-	SelfTests httpapi.SelfTestCounter
+	// Quizzes는 셀프 테스트 참여 집계입니다. 비워 두면 셀프 테스트 operation이 503입니다.
+	Quizzes httpapi.QuizCounter
 	// Pool은 서비스와 헬스 체크가 쓰는 DB 연결입니다.
 	Pool *pgxpool.Pool
 	// Charts는 프로필 저장 때 출생 정보를 엔진으로 검증하는 의존성입니다(fortune.Service).
@@ -647,7 +647,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey,
 			httpapi.LimitRule{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
 			httpapi.LimitRule{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
-			httpapi.LimitRule{Limit: selfTestRateLimit, Window: time.Minute, Operations: []string{"recordSelfTestParticipation"}},
+			httpapi.LimitRule{Limit: quizRateLimit, Window: time.Minute, Operations: []string{"recordQuizParticipation"}},
 		),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
@@ -670,7 +670,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		AppLink:   settings.appLink,
 		AppConfig: deps.AppConfig,
 		Legal:     legalDocs,
-		SelfTests: deps.SelfTests,
+		Quizzes:   deps.Quizzes,
 	}
 	// Previews가 없으면 미리보기를 조립하지 않아 503입니다(Readings·Contents와 같은 관례).
 	if deps.Previews != nil {
@@ -711,7 +711,7 @@ func serveAndClose(ctx context.Context, listener net.Listener, handler http.Hand
 	serveErr := serveHTTP(ctx, listener, handler, logger)
 
 	// ctx는 이미 취소됐을 수 있으므로 Close 제한 시간은 새 ctx에서 시작합니다.
-	closeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), selfTestCloseTimeout)
+	closeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), quizCloseTimeout)
 	defer cancel()
 	if err := c.Close(closeCtx); err != nil {
 		logger.WarnContext(closeCtx, "셀프 테스트 집계 마지막 반영 실패", "error", err)

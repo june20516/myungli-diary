@@ -53,7 +53,7 @@ CI는 `.github/workflows/server.yml`이고, `ci-gate`가 넘기는 `mode`로 범
 * 기준 문서: spec [`docs/specs/2026-10-11-server-mvp-design.md`](docs/specs/2026-10-11-server-mvp-design.md), 결정 [`docs/decisions.md`](docs/decisions.md)(대체된 결정의 원문은 [`docs/decisions-history.md`](docs/decisions-history.md)). 구현 단계 P1~P9의 계획은 `docs/plans/`에 있습니다.
 * **진행 중:** `server/1519-legal-pages`(#1519 법적 문서와 지원 페이지 공용 틀, S174) draft PR. writing #1524(`system.support`의 `support.brand`, `support.nav.support`)가 들어오면 staging을 병합해 내장 시드 테스트를 통과시키고 draft를 풉니다. 병합하면 이 줄을 지웁니다.
 * 엔진 서비스의 컨테이너 이미지는 core가 `core/`만으로 빌드되게 맞춥니다(D33, D56). 엔진 쪽 요구(포트, 헬스 체크 등)는 요청함으로 주고받습니다.
-* #1502(WB2 셀프 테스트 참여 집계, S175): 브랜치 `server/1502-self-test-stats`, draft PR. web 계약 파일 `web/social/contracts/self-test-results.json`(#1503)이 오면 plan Task 7로 내장 허용 목록을 채우고 draft를 풉니다. 그 전에는 `go generate ./...` 전체가 그 파일 부재로 실패합니다.
+* #1502(WB2 셀프 테스트 참여 집계, S175): 브랜치 `server/1502-self-test-stats`, draft PR. web 계약 파일 `web/social/contracts/self-test-results.json`(#1503, web #1550 뒤 `quiz-results.json`으로 바뀜)이 오면 plan Task 7로 내장 허용 목록을 채우고 draft를 풉니다. 그 전에는 `go generate ./...` 전체가 그 파일 부재로 실패합니다.
 
 ## 다음 할 일
 1. P8 끝. staging에서 app 실제 FCM adapter(#603)와 함께 알림 하나가 오고 누르면 `today`로 가는지 확인합니다.

@@ -599,7 +599,7 @@ func TestServeAndClose_ClosesAfterServeEnds(t *testing.T) {
 	// 부모 ctx는 취소됐지만 Close ctx는 취소되지 않았고, deadline은 1초 안쪽입니다.
 	assert.NoError(t, closer.ctxErr)
 	assert.True(t, closer.hasDL)
-	assert.LessOrEqual(t, closer.remaining, selfTestCloseTimeout)
+	assert.LessOrEqual(t, closer.remaining, quizCloseTimeout)
 	assert.Positive(t, closer.remaining)
 }
 
