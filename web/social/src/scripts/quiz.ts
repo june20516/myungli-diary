@@ -2,7 +2,7 @@
 // 진행 칸으로 답한 문항과 다음 안 한 문항 사이를 옮겨 다닙니다.
 import { navigate } from "astro:transitions/client";
 import { weakestElement, type Chart } from "@myungli/saju";
-import { judge, parseFriend } from "@myungli/self-test";
+import { judge, parseFriend } from "@myungli/quiz";
 import { sharedResultPath } from "../config/routes.ts";
 import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fill } from "../text/fill.ts";

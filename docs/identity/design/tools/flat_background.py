@@ -1,7 +1,7 @@
 """Stitch 생성 그림의 빈 바탕(밝고 채도 낮고 선에서 떨어진 곳)에 생기는 사선, 가로 격자 잔무늬를 고르게 편다.
 
 캐릭터, 선, 색 있는 사물은 건드리지 않고, 바탕끼리만 섞는 흐림(normalized convolution)으로 사물 색이 번지지 않게 한다.
-WB2 셀프 테스트 결과 그림(web/self-test/<테스트>/results)에 쓴다.
+WB2 셀프 테스트 결과 그림(web/quiz/<테스트>/results)에 쓴다.
 
 사용(저장소 루트):
   uv run --with numpy==2.1.3 --with pillow==11.0.0 --with scipy==1.14.1 \
