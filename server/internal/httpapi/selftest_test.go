@@ -185,3 +185,31 @@ func TestSelfTest_RecordRateLimitedStatsNot(t *testing.T) {
 		require.Equal(t, http.StatusOK, rec.Code, "%d번째 읽기", i)
 	}
 }
+
+// TestSelfTest_MalformedBodyIs400Malformed는 본문 형식 오류가 어떤 problem 코드로 나오는지 고정합니다.
+// 형식 검사는 요청 검증 미들웨어가 하므로 집계기까지 가지 않습니다.
+func TestSelfTest_MalformedBodyIs400Malformed(t *testing.T) {
+	const path = "/v1/self-tests/hiking-test/participations"
+	cases := []struct {
+		name string
+		req  *http.Request
+		code string
+	}{
+		{"깨진 JSON", selfTestRecordRequest(path, `{"resultId":`), "request.malformed"},
+		{"본문 없음", selfTestRecordRequest(path, ``), "request.invalid"},
+		{"resultId 빠짐", selfTestRecordRequest(path, `{}`), "request.invalid"},
+		{"문자열이 아닌 resultId", selfTestRecordRequest(path, `{"resultId":1}`), "request.invalid"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := &fakeSelfTests{}
+			handler, _ := newHandlerAPI(t, &httpapi.API{SelfTests: fake})
+
+			rec := serve(handler, tc.req)
+
+			require.Equal(t, http.StatusBadRequest, rec.Code, "body = %s", rec.Body.String())
+			assert.Equal(t, tc.code, decodeProblem(t, rec).Code)
+			assert.Empty(t, fake.recorded)
+		})
+	}
+}
