@@ -19,6 +19,8 @@
 | **Muster** | 머스터 | 사용자가 단위 세션에 붙여 넣는 소집 글(§8) |
 | **Mustered** | 머스터드 | 단위 세션이 Muster를 마치고 기다리는 상태 |
 | **H-hour** | 에이치아워 | 시작 시각. 모든 참여 단위가 Mustered라고 사용자가 알리면 지휘가 표지를 남깁니다 |
+| **Frago** | 프래고 | 단위 앞으로 내는 일 Issue(`to:<단위>`, `audesq`, `audesq:AQn` 라벨). 지휘가 H-hour 때나 진행 중에 내고, 단위가 Baton으로도 엽니다 |
+| **Baton** | 바톤 | 판단 없이 다른 단위에 이어 할 일을 직접 넘기는 것. 받는 단위의 Frago가 있으면 거기에 코멘트하고, 없으면 그 단위 앞으로 Frago를 새로 엽니다. 판단이 필요하면 Baton이 아니라 Uplink |
 | **Ruling** | 룰링 | 진행 중 판단 하나. 번호 `AQ1-WB3`. 결정 로그의 D·C·S 결정과 다릅니다 |
 | **Field ruling** | 필드 룰링 | 단위가 자기 범위 안에서 스스로 내린 Ruling |
 | **Uplink** | 업링크 | 단위가 지휘에게 판단을 넘기는 Ruling(다른 단위에 걸치거나 기존 결정을 넘을 때) |
@@ -43,22 +45,24 @@
    * 진행 중에 사람만 할 수 있는 일이 꼭 필요하면 **Scrub**하고, Objective를 나누는 안을 냅니다.
 4. **Palate:** 예상되는 취향 결정은 Endstate를 정할 때 사용자에게 받아 Charter에 적습니다.
 5. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 사용자에게 줍니다.
-6. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Issue를 엽니다.
+6. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
 
 ## 3. 역할
 
 ### 3.1 지휘
 * 감시: `tools/repo-watch/watch.sh`와 함께 `tools/audesq/stall-watch.sh AQn`을 Monitor로 띄웁니다(만료마다 다시).
-* 요청: 단위별 일을 `to:<단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨 Issue로 냅니다.
+* Frago: 단위별 일을 `to:<단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨 Issue로 냅니다. H-hour 때 한 번에 정하지 않아도 되고, 진행 중 새 일이 생기면 그때 냅니다. 다른 단위가 이어 받을 것(후보, 원고, 계약 변경 등)이 있는 Frago에는 받는 곳(받는 단위의 Frago 번호, 없으면 "Baton으로 새 Frago")을 적습니다.
+* Baton 확인: 코멘트 감시로 모든 Frago를 보고, Baton이 Charter 범위를 넘거나 판단이 섞였으면 Command ruling으로 바로잡습니다.
 * Command ruling: Uplink, 둘 이상 단위에 걸친 판단, 기존 결정(D·C·S·A·W·V)을 넘는 판단을 내리고 Ruling으로 남깁니다. 기존 결정을 바꾸면 결정 로그에도 반영합니다.
 * 병합: `audesq:AQn` 라벨이 붙은 단위 PR은 지휘가 검토하고 병합합니다(D100 ②의 예외). 검토에서 확인하지 못한 항목이 남으면 병합하지 않습니다.
 * 끝: Endstate를 확인 방법대로 확인해 Landed를 남기고, Debrief를 게시하고, Ledger를 닫습니다.
 
 ### 3.2 단위 세션
 * Muster대로 이 문서와 Ledger를 읽고, `tools/audesq/unit-watch.sh <단위> AQn`을 Monitor로 띄웁니다(만료마다 다시). 맥락이 요약되면 §9 순서로 되살립니다.
-* 자기 Issue를 처리하고 PR을 올립니다. PR에는 `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙입니다. 병합은 지휘가 합니다.
+* 자기 Frago를 처리하고 PR을 올립니다. 진행 보고와 체크 목록은 자기 Frago에만 둡니다. PR에는 `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙입니다. 병합은 지휘가 합니다.
 * 자기 단위 안에서 끝나는 판단은 **Field ruling**으로 직접 내리고 Ledger에 남깁니다.
-* 다른 단위에 걸치거나 기존 결정을 넘는 판단은 **Uplink**로 남기고 Command ruling을 따릅니다. 기다리는 동안 막히지 않은 다른 일을 합니다.
+* 다른 단위가 이어 할 일은 **Baton**으로 넘깁니다. 할 일이 이미 정해져 있고 판단이 필요 없을 때만입니다(예: 계약을 바꿨으니 server 재생성, 원고가 병합됐으니 페이지 반영). 받는 단위의 Frago가 있으면 거기에 코멘트(무엇을, 어디서: PR이나 코멘트 링크)하고, 없으면 그 단위 앞으로 `to:<받는 단위>`, `from:<자기 단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙인 Frago를 엽니다. Ledger에는 남기지 않습니다.
+* 누가, 어떤 순서로, 어디까지 할지 판단이 필요하거나(병합 순서 충돌, 범위 밖), 다른 단위에 걸치는 판단이거나, 기존 결정을 넘는 판단은 **Uplink**로 남기고 Command ruling을 따릅니다. 기다리는 동안 막히지 않은 다른 일을 합니다.
 
 ## 4. 표시
 
@@ -97,7 +101,7 @@ Palate: 예 | 아니오
 ## 6. 감시와 Stall
 
 * 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn`(5분마다 마지막 진척 시각 확인). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
-* 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 앞 Sortie Issue, 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
+* 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 Frago(Baton으로 온 코멘트와 새 Frago 포함), 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
 ## 7. Debrief
@@ -119,7 +123,7 @@ Palate: 예 | 아니오
 AUDESQ Sortie AQ<번호>에 <단위>로 참여합니다. Ledger는 #<n>입니다.
 1. git fetch origin && git switch --detach origin/staging 뒤 tools/audesq/README.md와 Ledger #<n>을 끝까지 읽습니다. README §1 용어는 고유 명사로만 씁니다.
 2. tools/audesq/unit-watch.sh <단위> AQ<번호> "$TMPDIR/audesq-<단위>"를 Monitor(30분, 설명 "AUDESQ AQ<번호> <단위> 감시: 만료되면 다시 띄우고 README §9를 따름")로 띄우고, 만료될 때마다 다시 띄웁니다.
-3. 자기 앞 Sortie Issue를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다.
+3. 자기 Frago를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다. 다른 단위가 이어 할 일은 README §3.2대로 Baton으로 넘깁니다.
 4. 판단은 README §5 형식의 Ruling으로 Ledger에 남깁니다. 다른 단위나 기존 결정을 넘는 판단은 Uplink로 남기고 Command ruling을 따릅니다.
 5. Ledger가 닫힐 때까지 다른 일은 하지 않습니다. 맥락이 요약되면 README §9 순서로 되살립니다. 이 Muster는 요약 뒤에도 그대로 지킵니다.
 준비가 끝나면 "Mustered"라고만 말하고 기다립니다.
@@ -131,9 +135,9 @@ Sortie 중 세션 맥락이 요약돼도 Sortie는 그대로 갑니다. 상태�
 
 1. 이 README(특히 §1 용어, §5 형식).
 2. Ledger: Charter와 모든 Ruling. 자기에게 온 Command ruling이 있는지.
-3. 자기 앞 Sortie Issue(`gh issue list --label audesq:AQ<번호> --label to:<단위> --state all`)와 그 체크 목록 코멘트: 어디까지 했는지.
+3. 자기 Frago(`gh issue list --label audesq:AQ<번호> --label to:<단위> --state all`)와 그 체크 목록 코멘트: 어디까지 했는지.
 4. 자기 PR(`gh pr list --label audesq:AQ<번호> --state all`)의 검사와 리뷰.
 5. 감시가 떠 있는지 보고, 없으면 §8의 2번대로 다시 띄웁니다.
 
 * 단위 감시는 띄울 때마다(약 30분마다) 되살리기 안내 줄을 내므로, 요약으로 Sortie 참여 사실을 잃어도 그 줄에서 다시 시작할 수 있습니다.
-* 지휘도 같습니다: Ledger, 열린 Sortie Issue와 PR, `stall-watch.sh`를 다시 확인합니다.
+* 지휘도 같습니다: Ledger, 열린 Frago와 PR, `stall-watch.sh`를 다시 확인합니다.
