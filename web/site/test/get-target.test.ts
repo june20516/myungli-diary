@@ -167,15 +167,17 @@ describe("getTarget", () => {
     expect(getTarget(SOON, hints, "?c=new-year-hobby")).toBe(LANDING_PATH);
   });
 
-  test("지금 설정(출시 전)은 모든 기기를 랜딩으로", () => {
-    expect(getTarget(SITE_SETTINGS, IPHONE, "?c=new-year-hobby")).toBe(LANDING_PATH);
+  test("지금 설정(출시 뒤)은 iPhone을 App Store, Android를 Google Play로", () => {
+    expect(getTarget(SITE_SETTINGS, IPHONE, "?c=new-year-hobby")).toBe(getTarget(LIVE, IPHONE, "?c=new-year-hobby"));
+    expect(getTarget(SITE_SETTINGS, IPHONE, "?c=new-year-hobby")).toMatch(/^https:\/\/apps\.apple\.com\//);
+    expect(getTarget(SITE_SETTINGS, ANDROID, "?c=new-year-hobby")).toMatch(/^https:\/\/play\.google\.com\//);
   });
 });
 
 describe("페이지에 싣는 설정", () => {
   test("출시 전에는 스토어 주소와 token을 비움", () => {
     expect(pageSettings(SOON)).toEqual({ release: "soon", stores: { apple: "", google: "" }, appStoreProviderToken: "" });
-    expect(settingsJson(SITE_SETTINGS)).not.toContain("apps.apple.com");
+    expect(settingsJson({ ...SITE_SETTINGS, release: "soon" })).not.toContain("apps.apple.com");
   });
 
   test("출시 뒤에는 그대로 싣고 되읽으면 같음", () => {

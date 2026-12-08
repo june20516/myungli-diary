@@ -26,8 +26,8 @@ describe("createSiteConfig", () => {
     expect(() => createSiteConfig({}, { ...SITE_SETTINGS, release: "live", stores: { apple: "", google: "" } })).toThrow(/스토어 주소/);
   });
 
-  test("출시 전 기본값은 곧 출시", () => {
-    expect(createSiteConfig({}).release).toBe("soon");
+  test("두 스토어 공개가 끝나 기본값은 출시 뒤(#1571)", () => {
+    expect(createSiteConfig({}).release).toBe("live");
   });
 
   test("두 스토어 주소는 미리 들어 있어 출시 때 release만 바꾸면 됨(#1543)", () => {

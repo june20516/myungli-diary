@@ -35,15 +35,15 @@ describe("StoreSlot", () => {
     for (const link of links) expect(link.querySelector("img")?.getAttribute("height")).toBe("48");
   });
 
-  test("지금 설정(출시 전)으로는 스토어 주소가 HTML에 없음", async () => {
+  test("출시 전(soon)으로는 미리 넣은 스토어 주소가 HTML에 없음", async () => {
     const container = await AstroContainer.create();
-    const html = await container.renderToString(StoreSlot, { props: { copy: loadCopy("ko"), release: SITE_SETTINGS.release, stores: SITE_SETTINGS.stores } });
+    const html = await container.renderToString(StoreSlot, { props: { copy: loadCopy("ko"), release: "soon", stores: SITE_SETTINGS.stores } });
     expect(html).not.toContain(SITE_SETTINGS.stores.apple);
     expect(html).not.toContain(SITE_SETTINGS.stores.google);
   });
 
-  test("release만 live로 바꾸면 배지가 미리 넣은 두 스토어 주소로 감", async () => {
-    const root = await render("ko", "live", SITE_SETTINGS.stores);
+  test("지금 설정(출시 뒤)으로는 배지가 두 스토어 주소로 감", async () => {
+    const root = await render("ko", SITE_SETTINGS.release, SITE_SETTINGS.stores);
     expect(root.querySelectorAll("a.badge").map((link: HTMLElement) => link.getAttribute("href"))).toEqual([SITE_SETTINGS.stores.apple, SITE_SETTINGS.stores.google]);
   });
 });
