@@ -6,6 +6,7 @@ import { DESIGN_QUIZ_DIR, WRITING_SOCIAL_DIR } from "../../config/paths.ts";
 import { asArray, asObject, asString, type Json } from "../../data/read.ts";
 import { TEST_ID } from "./client-data.ts";
 import { TARGETS, WAYS } from "./mapping.ts";
+import { resolutionModel, type ResolutionTestId } from "./variants.ts";
 
 /** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [
@@ -127,11 +128,23 @@ function readIdNames(value: Json | undefined, path: string, ids: readonly string
   return list;
 }
 
-let cached: ResolutionContent | undefined;
+const cached = new Map<ResolutionTestId, ResolutionContent>();
 
-export function loadNewYearResolution(): ResolutionContent {
-  if (cached) return cached;
-  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+/** 변형의 원고 문항과 선택지 수가 그 점수표와 같은지 봅니다(AQ1-WB1). */
+function checkQuestionShape(testId: ResolutionTestId, questions: ResolutionContent["questions"]): void {
+  const shape = (counts: readonly number[]): string => counts.join(",");
+  const expected = shape(resolutionModel(testId).questions.map((choices) => choices.length));
+  const actual = shape(questions.map((question) => question.options.length));
+  if (actual !== expected) throw new Error(`${testId} 원고 문항별 선택지 수 ${actual}, 점수표 ${expected}`);
+}
+
+/**
+ * 변형의 writing 원고(`<테스트 id>/ko.json`)와 design 결과(그림과 이름은 v1 자산을 함께 씀)를 읽습니다. 기본은 v1.
+ */
+export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): ResolutionContent {
+  const hit = cached.get(testId);
+  if (hit) return hit;
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, testId, "ko.json")), "writing");
   const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
 
@@ -176,7 +189,7 @@ export function loadNewYearResolution(): ResolutionContent {
   });
 
   const ui = asObject(writing.ui, "writing.ui");
-  cached = {
+  const content: ResolutionContent = {
     ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
     targets: readIdNames(writing.targets, "writing.targets", TARGETS).map(({ id, name }) => ({ id, name })),
     ways: readIdNames(writing.ways, "writing.ways", WAYS).map(({ id, name, object }) => ({ id, name, style: asString(object.style, `writing.ways.${id}.style`) })),
@@ -198,17 +211,19 @@ export function loadNewYearResolution(): ResolutionContent {
       };
     }),
   };
-  return cached;
+  checkQuestionShape(testId, content.questions);
+  cached.set(testId, content);
+  return content;
 }
 
 /** 대조 테스트용: design과 writing 원본의 결과 id, 대상, 이름 순서. `loadNewYearResolution`이 합친 값과 견주려고 일부러 합치지 않고 원본을 따로 읽습니다(같은 파일을 다시 파싱하는 것이 의도). */
-export function rawSources(): {
+export function rawSources(testId: ResolutionTestId = TEST_ID): {
   readonly design: readonly { readonly target: string; readonly targetName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly target: string; readonly way: string; readonly id: string; readonly name: string }[];
 } {
   const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
-  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, testId, "ko.json")), "writing");
   return {
     design: asArray(design.targets, "targets").flatMap((target) => {
       const object = asObject(target, "target");

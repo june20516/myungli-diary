@@ -26,7 +26,7 @@ const heart = propImage("heart").src;
   <!-- 진행 칸: 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다. 맨 앞 동그라미는 생년월일로 돌아가는 길(신년 취미와 같음). -->
   <div class="rprog">
     <button type="button" class="rprog-birth" data-q-about aria-label={birthLabel}><i></i></button>
-    <div class="rprog-dots">
+    <div class="rprog-dots" style={`--q-count: ${questions.length}`}>
       {
         questions.map((_, index) => (
           <button type="button" data-q-jump={index} aria-label={fillCopy(progress, { n: index + 1 })} disabled>

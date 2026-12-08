@@ -10,9 +10,11 @@ interface Props {
   notice: string;
   appButton: string;
   appLink: string;
+  /** 있으면 앱 버튼을 먹색과 앱 아이콘으로(v2, design 앱 유도 버튼 명세 "7칸 안 앱 버튼"). */
+  appIcon?: string | undefined;
 }
 
-const { title, yearTitle, stems, legend, notice, appButton, appLink } = Astro.props;
+const { title, yearTitle, stems, legend, notice, appButton, appLink, appIcon } = Astro.props;
 ---
 
 <section class="block" data-when="mine" hidden>
@@ -37,7 +39,16 @@ const { title, yearTitle, stems, legend, notice, appButton, appLink } = Astro.pr
       <p class="legend" data-bar-legend hidden><i aria-hidden="true"></i>{legend}</p>
       <p class="why" data-why></p>
       <p class="lib">{notice}</p>
-      <a class="press" href={appLink}>{appButton}</a>
+      {
+        appIcon === undefined ? (
+          <a class="press" href={appLink}>{appButton}</a>
+        ) : (
+          <a class="press app" href={appLink}>
+            <img class="app-icon" src={appIcon} width="28" height="28" alt="" />
+            {appButton}
+          </a>
+        )
+      }
     </div>
   </div>
   <slot />

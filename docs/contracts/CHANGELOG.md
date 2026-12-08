@@ -134,6 +134,8 @@
 
 ## 셀프 테스트 결과 허용 목록
 
+**2.1.0 (2026-12-08, web #1585, AUDESQ AQ1):** 하위 호환. 신년 목표 v2 `new-year-resolution-v2`를 더했습니다. 문항만 줄인 새 테스트(공개 주소 `/test/new-year-resolution-v2/`)이고 결과 49개는 v1과 같은 id, 같은 순서(v1 design `results.json`)입니다. 참여 집계는 v1과 따로 셉니다. 기존 두 테스트 값은 그대로입니다.
+
 **2.0.0 (2026-12-08, web #1550, D151):** 하위 호환이 깨지는 변경. 파일 경로가 `web/social/contracts/quiz-results.json`으로, 최상위 키가 `tests`에서 `quizzes`로 바뀌었고, social `firebase.json` rewrite가 `/v1/self-tests/**`에서 `/v1/quizzes/**`로 바뀌었습니다. 쓰는 쪽 server가 아직 배포 전이라 옛 경로와 키는 남기지 않습니다. 테스트 id와 결과 id 값, 공개 주소 `/test/<테스트>/`는 그대로입니다.
 
 **1.0.0 (2026-12-08, web #1503):** 처음 판. `web/social/contracts/self-test-results.json`은 `{ "tests": { "<테스트 id>": ["<결과 id>", ...] } }`입니다. 신년 취미(`new-year-hobby`)와 신년 목표(`new-year-resolution`) 각 49개를 design `results.json` 순서로 담습니다. 신년 목표는 공개 전이지만 새 테스트 공개 순서(계약 파일 병합, server 반영, 테스트 공개)에 맞춰 먼저 넣었습니다. social `firebase.json`에 `/v1/self-tests/**` rewrite(server Cloud Run)를 더했습니다.

@@ -198,7 +198,8 @@
 .resolution .rprog-dots {
   display: grid;
   flex: 1;
-  grid-template-columns: repeat(20, 1fr);
+  /* 문항 수만큼(QuestionScreen이 --q-count를 넘김): v1 20칸, v2 12칸(design AQ1-DS2) */
+  grid-template-columns: repeat(var(--q-count), 1fr);
   gap: 4px;
   padding-left: 6px;
 }

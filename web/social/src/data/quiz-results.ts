@@ -9,14 +9,18 @@ export interface QuizResults {
   readonly quizzes: Readonly<Record<string, readonly string[]>>;
 }
 
-/** 허용 목록에 담을 테스트와 design results.json에서 결과가 든 묶음 키. 공개 순서 규칙은 server spec 6절. */
+/**
+ * 허용 목록에 담을 테스트, 결과를 읽을 design 폴더, results.json에서 결과가 든 묶음 키. 공개 순서 규칙은 server spec 6절.
+ * v2(AQ1)는 v1과 결과가 같아 v1 design 폴더를 읽습니다.
+ */
 const QUIZZES = [
-  { id: "new-year-hobby", groupKey: "categories" },
-  { id: "new-year-resolution", groupKey: "targets" },
+  { id: "new-year-hobby", designId: "new-year-hobby", groupKey: "categories" },
+  { id: "new-year-resolution", designId: "new-year-resolution", groupKey: "targets" },
+  { id: "new-year-resolution-v2", designId: "new-year-resolution", groupKey: "targets" },
 ] as const;
 
-function readResultIds(testId: string, groupKey: string): string[] {
-  const path = join(DESIGN_QUIZ_DIR, testId, "results.json");
+function readResultIds(designId: string, groupKey: string): string[] {
+  const path = join(DESIGN_QUIZ_DIR, designId, "results.json");
   const root = asObject(JSON.parse(readFileSync(path, "utf8")) as Json, path);
   return asArray(root[groupKey], `${path}.${groupKey}`).flatMap((group, groupIndex) =>
     asArray(asObject(group, `${groupKey}[${groupIndex}]`).results, `${groupKey}[${groupIndex}].results`).map((entry, index) =>
@@ -26,7 +30,7 @@ function readResultIds(testId: string, groupKey: string): string[] {
 }
 
 export function buildQuizResults(): QuizResults {
-  return { quizzes: Object.fromEntries(QUIZZES.map(({ id, groupKey }) => [id, readResultIds(id, groupKey)])) };
+  return { quizzes: Object.fromEntries(QUIZZES.map(({ id, designId, groupKey }) => [id, readResultIds(designId, groupKey)])) };
 }
 
 /** 파일에 쓰는 글자(2칸 들여쓰기, 끝 줄바꿈). */

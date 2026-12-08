@@ -706,6 +706,19 @@ html:has(> body > .resolution) {
 .resolution .luck .press {
   font-size: 20px;
 }
+/* v2 앱 버튼(design 앱 유도 버튼 명세 "7칸 안 앱 버튼"): 앱으로 가는 버튼은 먹색과 앱 아이콘 */
+.resolution .press.app {
+  gap: 10px;
+  background: #2b2523;
+  color: #fffaf0;
+  box-shadow: 0 3px 0 #000;
+}
+.resolution .press.app:active {
+  box-shadow: 0 0 0 #000;
+}
+.resolution .press.app .app-icon {
+  border-radius: 6px;
+}
 
 /* 7 잠김: 점선 반투명 쪽지, 위 흰 테이프 */
 .resolution .lock {
