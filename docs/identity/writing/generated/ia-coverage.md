@@ -292,6 +292,7 @@
 | web-landing.footer.terms | content | web-landing.footer.terms |
 | web-landing.footer.privacy | content | web-landing.footer.privacy |
 | web-landing.footer.support | content | web-landing.footer.support |
+| web-landing.footer.trademark | content | web-landing.footer.trademark |
 | web-landing.lang.label | content | web-landing.lang.label |
 | web-not-found.meta.title | content | web-not-found.meta.title |
 | web-not-found.page.title | content | web-not-found.page.title |

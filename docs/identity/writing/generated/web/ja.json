@@ -37,6 +37,9 @@
   "web-landing.footer.support": {
     "footerSupport": "お問い合わせとサポート"
   },
+  "web-landing.footer.trademark": {
+    "footerTrademark": "Apple、Appleのロゴは、米国およびその他の国で登録されたApple Inc.の商標です。App StoreはApple Inc.のサービスマークです。Google PlayおよびGoogle PlayロゴはGoogle LLCの商標です。"
+  },
   "web-landing.lang.label": {
     "langLabel": "言語"
   },
