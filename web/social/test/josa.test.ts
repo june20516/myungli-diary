@@ -14,6 +14,10 @@ describe("fillCopy", () => {
     expect(fillCopy("{n}번째 {name}", { n: 3, name: "산" })).toBe("3번째 산");
   });
 
+  test("한글이 아닌 끝 글자(숫자, 영문)는 받침 없음으로 처리", () => {
+    expect(fillCopy("{a:을} {b:이} {c:으로} {d:은} {e:과}", { a: "2026", b: "Lv1", c: "ABC", d: "go", e: "3" })).toBe("2026를 Lv1가 ABC로 go는 3와");
+  });
+
   test("없는 자리표시자는 throw", () => {
     expect(() => fillCopy("{a} {b}", { a: "가" })).toThrow("b");
     expect(() => fillCopy("{a:을}", {})).toThrow("a");

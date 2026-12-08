@@ -1,7 +1,7 @@
 // social의 테스트 목록. 빌드 검사(결과 페이지, OG)와 글꼴 글자 모음이 이 목록을 돕니다(Node 전용).
-import { RESULTS } from "./new-year-hobby/mapping.ts";
 import { TEST_ID as NEW_YEAR_HOBBY_ID } from "./new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "./new-year-hobby/load.ts";
+import { RESULTS } from "./new-year-hobby/mapping.ts";
 
 export interface SocialTest {
   readonly id: string;

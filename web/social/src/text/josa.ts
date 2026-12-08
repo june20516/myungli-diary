@@ -7,9 +7,14 @@ const HANGUL_LAST = 0xd7a3;
 const JONG_RIEUL = 8;
 
 /** 받침이 있을 때 형태, 없을 때 형태. */
-const JOSA_PAIRS: Readonly<Record<string, readonly [string, string]>> = {
-  으로: ["으로", "로"],
-  로: ["으로", "로"],
+type JosaPair = readonly [withFinal: string, withoutFinal: string];
+
+/** 으로/로는 ㄹ 받침도 "로"를 써서 다른 짝과 규칙이 다릅니다. */
+const RO_PAIR: JosaPair = ["으로", "로"];
+
+const JOSA_PAIRS: Readonly<Record<string, JosaPair>> = {
+  으로: RO_PAIR,
+  로: RO_PAIR,
   을: ["을", "를"],
   를: ["을", "를"],
   이: ["이", "가"],
@@ -30,8 +35,9 @@ function attachJosa(word: string, josa: string): string {
   const pair = JOSA_PAIRS[josa];
   if (!pair) return word + josa;
   const jong = finalConsonant(word);
-  if (pair[0] === "으로") return word + (jong !== 0 && jong !== JONG_RIEUL ? "으로" : "로");
-  return word + (jong !== 0 ? pair[0] : pair[1]);
+  const [withFinal, withoutFinal] = pair;
+  const hasFinal = pair === RO_PAIR ? jong !== 0 && jong !== JONG_RIEUL : jong !== 0;
+  return word + (hasFinal ? withFinal : withoutFinal);
 }
 
 /** `{name}`과 `{name:조사}`를 바꿉니다. 값이 없는 자리표시자면 throw(문장 확인용). */
