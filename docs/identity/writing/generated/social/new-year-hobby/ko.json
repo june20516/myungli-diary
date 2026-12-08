@@ -1373,6 +1373,7 @@
     "headerTag": "신년 취미 추천 테스트",
     "startDesc": "올해 나에게 어울리는 취미를 찾아드려요.",
     "startButton": "시작하기",
+    "noScript": "브라우저 설정에서 JavaScript를 켜야 테스트를 시작할 수 있습니다.",
     "aboutTitle": "먼저, 나에 대해 알려 주세요",
     "birthIntro": "생년월일을 넣으면 사주까지 반영해 나에게 도움이 되는 취미를 골라 드려요.",
     "birthLabel": "생년월일",
