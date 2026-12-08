@@ -1,0 +1,12 @@
+---
+// 원고의 빗금(/)을 줄바꿈으로 그립니다(writing 원고 규칙, design 신년 목표 명세 "용어").
+import { slashLines } from "../../text/josa.ts";
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{slashLines(text).map((line, index) => (index === 0 ? line : [<br />, line]))}

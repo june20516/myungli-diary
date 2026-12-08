@@ -35,7 +35,7 @@ const data = clientData(null);
       <div class="head nav"><button class="back" type="button" data-go="start">{ui.back}</button><span>{ui.headerTag}</span></div>
       <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
       <p class="line">{ui.birthIntro}</p>
-      <div class="sec"><BirthFields prefix="about" ui={ui} /></div>
+      <div class="sec"><BirthFields prefix="about" copy={ui} /></div>
       <div class="acts">
         <button class="btn primary" type="button" data-about-next>{ui.aboutNext}</button>
         <button class="btn quiet" type="button" data-about-skip>{ui.aboutSkip}</button>

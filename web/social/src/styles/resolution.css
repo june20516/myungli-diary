@@ -1,6 +1,6 @@
 /* 신년 목표 결과지(design 신년 목표 명세 "화면", 톤 B1 쪽지, 시안 b1.html). 수치는 시안 CSS 그대로입니다.
    신년 취미의 paper.css가 모든 페이지에 깔리므로, 같은 이름의 클래스(page, head, sec, btn, tape, photo 등)를 쓰지 않고 .resolution 아래에만 둡니다.
-   움직임(떨어져 붙음, 테이프, 칸이 차례로)은 결과지 상태 작업에서 얹습니다. 지금은 붙은 뒤 모습만 그립니다. */
+   결과지의 움직임(떨어져 붙음, 테이프, 칸이 차례로)은 결과지 상태 작업에서 얹습니다. 아래 "움직임"의 키프레임은 시작, 문항 화면(resolution-quiz.css)과 함께 씁니다. */
 body:has(> .resolution) {
   color: #2b2523;
   background: #f8f4ea url("@design/web/self-test/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
@@ -15,6 +15,8 @@ body:has(> .resolution) {
   --red-deep: #e5484d;
   --hand: "Gaegu", cursive;
   --body: "Gowun Dodum", system-ui, sans-serif;
+  --spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+  --soft: cubic-bezier(0.33, 1, 0.68, 1);
   position: relative;
   max-width: 430px;
   min-height: 100dvh;
@@ -90,6 +92,18 @@ body:has(> .resolution) {
   transition:
     transform 0.15s cubic-bezier(0.33, 1, 0.68, 1),
     box-shadow 0.15s;
+}
+.resolution button.press {
+  border: 0;
+  cursor: pointer;
+}
+.resolution .press.quiet {
+  background: #fffdf7;
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow:
+    0 2px 0 #e5dccd,
+    0 6px 14px rgb(60 40 20 / 0.08);
 }
 .resolution .press:active {
   transform: translateY(3px) scale(0.99);
@@ -291,6 +305,78 @@ body:has(> .resolution) {
   top: 12px;
   right: 18px;
   width: 30px;
+}
+
+/* 움직임(시안 값). --r 기울기, --d 늦춤, --dx 옆에서 떨어지는 거리. 끝 모습이 요소의 원래 모습과 같아
+   채움을 backwards로 두면 움직임이 꺼져도(움직임 줄이기) 붙은 모습 그대로 보입니다. */
+@keyframes res-drop {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -46px) rotate(calc(var(--r, 0deg) - 9deg)) scale(1.07);
+  }
+  55% {
+    opacity: 1;
+    transform: translate(0, 5px) rotate(calc(var(--r, 0deg) + 1.2deg)) scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg));
+  }
+}
+@keyframes res-stick {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scale(1.35);
+  }
+  100% {
+    opacity: 0.9;
+    transform: rotate(var(--r, 0deg)) scale(1);
+  }
+}
+@keyframes res-pop {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--r, 0deg)) scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scale(1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--r, 0deg)) scale(1);
+  }
+}
+/* 마커 선: 그리기 전(늦춤 동안)에는 투명하게 두어 둥근 선 끝이 점으로 남지 않게 합니다(design 명세 "공통"). */
+@keyframes res-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+.resolution .drop {
+  animation: res-drop 0.62s var(--spring) var(--d, 0s) backwards;
+}
+.resolution .stick {
+  animation: res-stick 0.34s var(--soft) calc(var(--d, 0s) + 0.38s) backwards;
+}
+.resolution .pop {
+  animation: res-pop 0.5s var(--spring) var(--d, 0s) backwards;
+}
+.resolution .marker.draws path {
+  stroke-dasharray: 1;
+  animation: res-draw 0.42s var(--soft) var(--d, 0s) both;
+}
+.resolution .marker.draws path + path {
+  animation-delay: calc(var(--d, 0s) + 0.18s);
 }
 
 @media (prefers-reduced-motion: reduce) {
