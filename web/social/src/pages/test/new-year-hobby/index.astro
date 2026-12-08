@@ -29,6 +29,8 @@ const data = clientData(null);
       </div>
       <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
       <p class="line">{ui.startDesc}</p>
+      <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). -->
+      <noscript><p class="line">{ui.noScript}</p></noscript>
       <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
     </main>
 

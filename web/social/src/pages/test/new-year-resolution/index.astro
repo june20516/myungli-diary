@@ -22,7 +22,7 @@ const { ui } = content;
 
 <Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath}>
   <div class="resolution" data-resolution-test>
-    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} />
+    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} noScript={ui.noScript} />
 
     <main class="rabout" data-view="about" hidden>
       <button class="rback" type="button" data-go="start">{ui.back}</button>

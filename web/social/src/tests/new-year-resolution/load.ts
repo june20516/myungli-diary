@@ -15,6 +15,7 @@ export const UI_KEYS = [
   "startDesc",
   "startMeta",
   "startButton",
+  "noScript",
   "aboutTitle",
   "birthIntro",
   "birthLabel",
