@@ -49,6 +49,9 @@ export interface WayEvidence {
 
 type Kind = "targets" | "ways";
 
+/** 같은 값으로 볼 차이. 점수는 작은 정수 합 ÷ 작은 정수라 서로 다른 값의 차는 이보다 훨씬 크고, 0.2 + 0.1 같은 부동소수 오차만 걸러냅니다. */
+const EPSILON = 1e-9;
+
 /** 값마다 최대 점수(문항마다 그 값에 가장 높은 점수를 주는 선택지의 점수 합). 0인 값이 있으면 모델 오류로 throw. */
 export function goalMaxScores(model: GoalModel): { targets: Record<string, number>; ways: Record<string, number> } {
   const maxOf = (kind: Kind): Record<string, number> => {
@@ -82,12 +85,21 @@ function chosenChoices(model: GoalModel, answers: readonly number[]): readonly G
 interface Ranked {
   /** 점수가 높은 순. 동점이면 처음 점수를 받은 문항이 앞, 한 번도 못 받은 값은 뒤(model 배열 순서). */
   readonly order: readonly string[];
+  /** 값마다 합 ÷ 최대 점수. */
   readonly scores: Record<string, number>;
+  /** 정규화 점수 비교. 양수면 a가 높음. 교차 곱(정수)이라 최대 점수가 달라도 같은 비율이 정확히 0. */
+  readonly compare: (a: string, b: string) => number;
 }
 
 function rank(model: GoalModel, choices: readonly GoalChoice[], kind: Kind, maxScores: Record<string, number>): Ranked {
+  const sums: Record<string, number> = {};
   const scores: Record<string, number> = {};
   const firstScored: Record<string, number> = {};
+  const maxOf = (value: string): number => {
+    const max = maxScores[value];
+    if (max === undefined) throw new Error(`${kind} ${value}의 최대 점수가 없음`);
+    return max;
+  };
   for (const value of model[kind]) {
     let sum = 0;
     choices.forEach((choice, index) => {
@@ -96,16 +108,15 @@ function rank(model: GoalModel, choices: readonly GoalChoice[], kind: Kind, maxS
       sum += points;
       firstScored[value] ??= index;
     });
-    scores[value] = sum / (maxScores[value] ?? 1);
+    sums[value] = sum;
+    scores[value] = sum / maxOf(value);
   }
+  const compare = (a: string, b: string): number => (sums[a] ?? 0) * maxOf(b) - (sums[b] ?? 0) * maxOf(a);
   const position = (value: string): number => model[kind].indexOf(value);
   const order = [...model[kind]].sort(
-    (a, b) =>
-      (scores[b] ?? 0) - (scores[a] ?? 0) ||
-      (firstScored[a] ?? Infinity) - (firstScored[b] ?? Infinity) ||
-      position(a) - position(b),
+    (a, b) => compare(b, a) || (firstScored[a] ?? Infinity) - (firstScored[b] ?? Infinity) || position(a) - position(b),
   );
-  return { order, scores };
+  return { order, scores, compare };
 }
 
 function first(values: readonly string[], what: string): string {
@@ -136,11 +147,11 @@ export function judgeGoal(model: GoalModel, answers: readonly number[], luckTarg
     if (!model.targets.includes(ding) || !model.targets.includes(ji) || ding === ji) {
       throw new Error(`운 대상 ${ding}, ${ji}`);
     }
-    luck = score(ji) > score(ding) ? ji : ding;
+    luck = targetRank.compare(ji, ding) > 0 ? ji : ding;
     if (luck === mine) {
       goalCase = "match";
       side = null;
-    } else if (score(luck) + model.luckBonus > score(mine)) {
+    } else if (score(luck) + model.luckBonus - score(mine) > EPSILON) {
       goalCase = "luck";
       main = luck;
       side = mine;
@@ -157,6 +168,7 @@ export function wayEvidence(model: GoalModel, answers: readonly number[], way: s
   const choices = chosenChoices(model, answers);
   const evidence = choices.flatMap((choice, question) => {
     const points = choice.ways[way] ?? 0;
+    // chosenChoices가 번호를 이미 검증함. ?? 0은 noUncheckedIndexedAccess 타입용
     return points > 0 ? [{ question, option: answers[question] ?? 0, points }] : [];
   });
   return evidence.sort((a, b) => b.points - a.points || a.question - b.question).slice(0, limit);

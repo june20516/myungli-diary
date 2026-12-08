@@ -38,6 +38,22 @@ describe("judgeGoal 점수와 동점", () => {
     expect(judgeGoal(MODEL, [3, 1], null)).toMatchObject({ mine: "d", side: "b" });
   });
 
+  test("최대 점수가 달라도 같은 비율(1/3과 3/9)은 동점 규칙으로 가림", () => {
+    // 최대: a 3, b 9. 고른 답에서 a 1점(1/3), b 3점(3/9)
+    const build = (first: readonly GoalChoice[], third: readonly GoalChoice[]): GoalModel => ({
+      targets: ["a", "b"],
+      ways: ["x"],
+      luckBonus: 0.1,
+      questions: [first, [choice({ b: 3 }, { x: 1 }), choice({})], third],
+    });
+    // a가 1번 문항, b가 2번 문항에서 처음 받음 → a가 앞(표 순서도 a)
+    const aFirst = build([choice({ a: 1 }), choice({ b: 3 }), choice({})], [choice({ a: 2 }), choice({ b: 3 }), choice({})]);
+    expect(judgeGoal(aFirst, [0, 0, 2], null)).toMatchObject({ mine: "a", side: "b" });
+    // b가 1번 문항, a가 3번 문항에서 처음 받음 → b가 앞(표 순서는 a가 앞인데도)
+    const bFirst = build([choice({ a: 2 }), choice({ b: 3 }), choice({})], [choice({ a: 1 }), choice({ b: 3 }), choice({})]);
+    expect(judgeGoal(bFirst, [1, 1, 0], null)).toMatchObject({ mine: "b", side: "a" });
+  });
+
   test("방식도 같은 동점 규칙: 처음 점수를 받은 문항이 앞", () => {
     // x 3/5, y 3/5 로 같음. x는 1번 문항, y는 2번 문항
     expect(judgeGoal(MODEL, [0, 1], null).way).toBe("x");
@@ -49,7 +65,7 @@ describe("judgeGoal 점수와 동점", () => {
     expect(judgeGoal(MODEL, [3, 4], null)).toMatchObject({ mine: "d", side: "a" });
   });
 
-  test("Review Focus 2: 대상 점수가 모두 0이면 표 순서 첫 값이 내 대상, 둘째가 곁, throw하지 않음", () => {
+  test("대상 점수가 모두 0이면 표 순서 첫 값이 내 대상, 둘째가 곁, throw하지 않음", () => {
     expect(judgeGoal(MODEL, [4, 4], null)).toMatchObject({ mine: "a", main: "a", side: "b", goalCase: "none", luck: null });
     expect(judgeGoal(MODEL, [4, 4], null).resultId).toBe("a-x");
     // 운 대상이 있어도 판정함. 운 대상 둘 다 0점이면 정(앞) 쪽, 0 + 가점이 내 대상 0보다 커서 운이 주
@@ -75,12 +91,28 @@ describe("judgeGoal 사주", () => {
     expect(judgeGoal(MODEL, [0, 1], ["b", "c"])).toMatchObject({ goalCase: "answer", main: "a", side: "b", luck: "b", resultId: "a-x" });
   });
 
+  test("가점 경계의 부동소수 오차: 0.2 + 0.1 = 0.3 이면 내 대상이 주", () => {
+    // 최대 점수 10. 운 b 2점, 내 대상 a 3점
+    const model: GoalModel = {
+      ...MODEL,
+      ways: ["x"],
+      targets: ["a", "b", "c"],
+      questions: [
+        [choice({ a: 3 }), choice({ b: 8 })],
+        [choice({ a: 7 }), choice({ b: 2 })],
+        [choice({ c: 10 }, { x: 1 }), choice({})],
+      ],
+    };
+    expect(0.2 + 0.1).toBeGreaterThan(0.3);
+    expect(judgeGoal(model, [0, 1, 1], ["b", "c"])).toMatchObject({ goalCase: "answer", main: "a", side: "b" });
+  });
+
   test("luck: 운 + 가점이 내 대상보다 높으면 운이 주, 답이 곁", () => {
     const model: GoalModel = { ...MODEL, luckBonus: 0.2 };
     expect(judgeGoal(model, [0, 1], ["b", "c"])).toMatchObject({ goalCase: "luck", main: "b", side: "a", mine: "a", luck: "b", resultId: "b-x" });
   });
 
-  test("Review Focus 1: 운 대상 둘의 점수가 같으면 정(丁) 쪽, 그 쪽이 내 대상이 아니면 일치로 보지 않고 가점으로 견줌", () => {
+  test("운 대상 둘의 점수가 같으면 정(丁) 쪽, 그 쪽이 내 대상이 아니면 일치로 보지 않고 가점으로 견줌", () => {
     // b d 같은 0.5, 내 대상은 b. 정이 d
     expect(judgeGoal(MODEL, [1, 3], ["d", "b"])).toMatchObject({ mine: "b", luck: "d", goalCase: "luck", main: "d", side: "b" });
     // 정이 b(내 대상)면 일치
@@ -129,7 +161,7 @@ describe("wayEvidence", () => {
     expect(wayEvidence(MANY, [2, 0, 0, 0], "x", 4)).toHaveLength(4);
   });
 
-  test("Review Focus 3: 점수를 준 답이 1개나 2개뿐이면 그 수만큼만", () => {
+  test("점수를 준 답이 1개나 2개뿐이면 그 수만큼만", () => {
     expect(wayEvidence(MODEL, [0, 4], "x")).toEqual([{ question: 0, option: 0, points: 3 }]);
     expect(wayEvidence(MODEL, [0, 0], "x")).toEqual([
       { question: 0, option: 0, points: 3 },
