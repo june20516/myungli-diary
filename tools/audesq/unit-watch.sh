@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # AUDESQ 단위 감시: 3분마다 자기 앞 Sortie Issue, 자기 PR(검사와 리뷰), Ledger의 새 코멘트를 비교해 바뀐 것만 한 줄씩 출력합니다.
-# 출력 한 줄이 단위 세션의 알림 하나가 됩니다. 사용: unit-watch.sh <단위> <상태 폴더>  예: unit-watch.sh web "$TMPDIR/audesq-web"
+# 출력 한 줄이 단위 세션의 알림 하나가 됩니다. 사용: unit-watch.sh <단위> <AQ 번호> <상태 폴더>  예: unit-watch.sh web AQ1 "$TMPDIR/audesq-web"
+# 띄울 때마다(Monitor 30분 만료로 다시 띄우므로 약 30분마다) 되살리기 안내 줄을 냅니다. 맥락이 요약돼 Sortie 참여 사실을 잃어도 이 줄로 README §9 순서를 다시 시작합니다.
 # 단위 이름은 라벨 to:<단위>와 브랜치 앞머리 <단위>/에 씁니다(root, core, server, app, web, writing, design).
 set -u
 REPO=june20516/myungli-diary
 UNIT=${1:?unit}
-STATE_DIR=${2:?state dir}
+AQ=${2:?AQ 번호}
+STATE_DIR=${3:?state dir}
 INTERVAL=180
 mkdir -p "$STATE_DIR"
 
@@ -33,7 +35,12 @@ snapshot() {
   printf '%s\n' "$out" | sort -u
 }
 
+remind() {
+  echo "AUDESQ $AQ 참여 중($UNIT): 맥락이 요약됐다면 tools/audesq/README.md §9 순서(README, Ledger, 자기 Issue 체크 목록, 자기 PR)로 되살리고 이어 갑니다."
+}
+
 [ -f "$STATE_DIR/prev" ] || snapshot > "$STATE_DIR/prev"
+remind
 fails=0
 while true; do
   sleep "$INTERVAL"
