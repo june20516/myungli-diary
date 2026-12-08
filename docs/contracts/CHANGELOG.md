@@ -16,6 +16,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.15.1 (2026-12-08, 설명과 값):** 오류 응답 `type`의 도메인을 실제 API 도메인으로 바꿨습니다(#1569). `https://api.myungli.app/problems/<code>` → `https://api.myungli-diary.app/problems/<code>`, server S176. `code`와 응답 모양은 같고, app은 계약대로 `code`로만 구분하므로 동작이 바뀌지 않습니다. app은 생성 코드만 따라잡습니다.
+
 **1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordQuizParticipation`(`POST /v1/quizzes/{quizId}/participations`, 204)과 `getQuizStats`(`GET /v1/quizzes/{quizId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/quizzes/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `quiz.not_found`(404). `quizId` 형식이 틀리면 400 `request.invalid`, 쓰기는 집계기가 없으면 503. 스키마 `QuizParticipationRequest`, `QuizStats`, `QuizResultCount`. 추가만이라 하위 호환입니다.
 
 **1.14.0 (2026-12-03):** 로그인 다섯 operation에 429 rate_limited 추가(#1253)
