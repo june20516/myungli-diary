@@ -7,7 +7,7 @@ import (
 )
 
 func TestParse_ReadsTestsInOrder(t *testing.T) {
-	list, err := Parse([]byte(`{"tests": {"t": ["b", "a"]}}`))
+	list, err := Parse([]byte(`{"quizzes": {"t": ["b", "a"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
 	}
@@ -20,7 +20,7 @@ func TestParse_ReadsTestsInOrder(t *testing.T) {
 }
 
 func TestParse_AcceptsEmptyTests(t *testing.T) {
-	list, err := Parse([]byte(`{"tests": {}}`))
+	list, err := Parse([]byte(`{"quizzes": {}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
 	}
@@ -34,17 +34,17 @@ func TestParse_Rejects(t *testing.T) {
 		name string
 		json string
 	}{
-		{"대문자 테스트 id", `{"tests": {"Test": ["a"]}}`},
-		{"65자 테스트 id", `{"tests": {"` + strings.Repeat("a", 65) + `": ["a"]}}`},
-		{"대문자 결과 id", `{"tests": {"t": ["A"]}}`},
-		{"결과 중복", `{"tests": {"t": ["a", "a"]}}`},
-		{"빈 결과 목록", `{"tests": {"t": []}}`},
-		{"tests 없음", `{}`},
-		{"모르는 최상위 키", `{"tests": {}, "extra": 1}`},
+		{"대문자 테스트 id", `{"quizzes": {"Test": ["a"]}}`},
+		{"65자 테스트 id", `{"quizzes": {"` + strings.Repeat("a", 65) + `": ["a"]}}`},
+		{"대문자 결과 id", `{"quizzes": {"t": ["A"]}}`},
+		{"결과 중복", `{"quizzes": {"t": ["a", "a"]}}`},
+		{"빈 결과 목록", `{"quizzes": {"t": []}}`},
+		{"quizzes 없음", `{}`},
+		{"모르는 최상위 키", `{"quizzes": {}, "extra": 1}`},
 		{"JSON 아님", `not json`},
-		{"뒤에 붙은 쓰레기", `{"tests": {}} xyz`},
-		{"뒤에 붙은 두 번째 값", `{"tests": {}} {"tests": {}}`},
-		{"테스트 id 중복", `{"tests": {"t": ["a"], "t": ["b"]}}`},
+		{"뒤에 붙은 쓰레기", `{"quizzes": {}} xyz`},
+		{"뒤에 붙은 두 번째 값", `{"quizzes": {}} {"quizzes": {}}`},
+		{"테스트 id 중복", `{"quizzes": {"t": ["a"], "t": ["b"]}}`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -56,7 +56,7 @@ func TestParse_Rejects(t *testing.T) {
 }
 
 func TestAllowlist_UnknownQuiz(t *testing.T) {
-	list, err := Parse([]byte(`{"tests": {"t": ["a"]}}`))
+	list, err := Parse([]byte(`{"quizzes": {"t": ["a"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
 	}
@@ -66,7 +66,7 @@ func TestAllowlist_UnknownQuiz(t *testing.T) {
 }
 
 func TestMarshal_RoundTrip(t *testing.T) {
-	list, err := Parse([]byte(`{"tests": {"z": ["b", "a"], "m": ["c"]}}`))
+	list, err := Parse([]byte(`{"quizzes": {"z": ["b", "a"], "m": ["c"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
 	}
@@ -74,7 +74,7 @@ func TestMarshal_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Marshal 오류: %v", err)
 	}
-	want := "{\n  \"tests\": {\n    \"m\": [\n      \"c\"\n    ],\n    \"z\": [\n      \"b\",\n      \"a\"\n    ]\n  }\n}\n"
+	want := "{\n  \"quizzes\": {\n    \"m\": [\n      \"c\"\n    ],\n    \"z\": [\n      \"b\",\n      \"a\"\n    ]\n  }\n}\n"
 	if string(data) != want {
 		t.Errorf("Marshal 결과가 다릅니다:\n%s", data)
 	}
@@ -94,7 +94,7 @@ func TestLoad_EmbeddedFileIsValid(t *testing.T) {
 }
 
 func TestAllowlist_ResultsReturnsCopy(t *testing.T) {
-	list, err := Parse([]byte(`{"tests": {"t": ["a", "b"]}}`))
+	list, err := Parse([]byte(`{"quizzes": {"t": ["a", "b"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)
 	}
@@ -104,5 +104,25 @@ func TestAllowlist_ResultsReturnsCopy(t *testing.T) {
 	}
 	if list.Allowed("t", "x") {
 		t.Error("돌려받은 슬라이스를 고쳐 허용 목록이 바뀌었습니다")
+	}
+}
+
+func TestLoad_EmbeddedHasPublishedQuizzes(t *testing.T) {
+	list, err := Load()
+	if err != nil {
+		t.Fatalf("Load 오류: %v", err)
+	}
+	wantCounts := map[string]int{"new-year-hobby": 49, "new-year-resolution": 49}
+	for quizID, want := range wantCounts {
+		if !list.Has(quizID) {
+			t.Errorf("%q가 내장 허용 목록에 없습니다", quizID)
+			continue
+		}
+		if got := len(list.Results(quizID)); got != want {
+			t.Errorf("%q 결과 수 = %d, 기대 %d", quizID, got, want)
+		}
+	}
+	if list.Has("nope") {
+		t.Error("모르는 퀴즈 nope가 허용 목록에 있습니다")
 	}
 }

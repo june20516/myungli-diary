@@ -17,44 +17,44 @@ var idPattern = regexp.MustCompile("^[a-z0-9-]{1,64}$")
 
 // file은 내장 파일과 web 계약 파일의 공통 모양입니다.
 type file struct {
-	Tests testMap `json:"tests"`
+	Quizzes quizMap `json:"quizzes"`
 }
 
-// testMap은 테스트 id별 결과 id 목록입니다. 같은 테스트 id가 두 번 나오면 읽기 오류입니다.
-type testMap map[string][]string
+// quizMap은 테스트 id별 결과 id 목록입니다. 같은 테스트 id가 두 번 나오면 읽기 오류입니다.
+type quizMap map[string][]string
 
 // UnmarshalJSON은 encoding/json이 조용히 덮어쓰는 중복 키를 오류로 거부합니다.
-func (m *testMap) UnmarshalJSON(data []byte) error {
+func (m *quizMap) UnmarshalJSON(data []byte) error {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	if token, err := decoder.Token(); err != nil || token != json.Delim('{') {
-		return errors.New("tests는 객체여야 합니다")
+		return errors.New("quizzes는 객체여야 합니다")
 	}
-	tests := testMap{}
+	quizzes := quizMap{}
 	for decoder.More() {
 		keyToken, err := decoder.Token()
 		if err != nil {
 			return err
 		}
 		quizID, _ := keyToken.(string)
-		if _, duplicated := tests[quizID]; duplicated {
+		if _, duplicated := quizzes[quizID]; duplicated {
 			return fmt.Errorf("테스트 id %q가 중복되었습니다", quizID)
 		}
 		var resultIDs []string
 		if err := decoder.Decode(&resultIDs); err != nil {
 			return err
 		}
-		tests[quizID] = resultIDs
+		quizzes[quizID] = resultIDs
 	}
-	*m = tests
+	*m = quizzes
 	return nil
 }
 
 // Allowlist는 테스트별로 받아들이는 결과 id 목록입니다.
 type Allowlist struct {
-	tests map[string][]string
+	quizzes map[string][]string
 }
 
-// Parse는 {"tests": {"<quizId>": ["<resultId>", ...]}} 모양의 파일을 읽고 검사합니다.
+// Parse는 {"quizzes": {"<quizId>": ["<resultId>", ...]}} 모양의 파일을 읽고 검사합니다.
 func Parse(data []byte) (Allowlist, error) {
 	var f file
 	decoder := json.NewDecoder(bytes.NewReader(data))
@@ -65,10 +65,10 @@ func Parse(data []byte) (Allowlist, error) {
 	if _, err := decoder.Token(); !errors.Is(err, io.EOF) {
 		return Allowlist{}, errors.New("셀프 테스트 허용 목록 JSON 뒤에 다른 내용이 있습니다")
 	}
-	if f.Tests == nil {
-		return Allowlist{}, errors.New("셀프 테스트 허용 목록 JSON에 tests가 없습니다")
+	if f.Quizzes == nil {
+		return Allowlist{}, errors.New("셀프 테스트 허용 목록 JSON에 quizzes가 없습니다")
 	}
-	for quizID, resultIDs := range f.Tests {
+	for quizID, resultIDs := range f.Quizzes {
 		if !idPattern.MatchString(quizID) {
 			return Allowlist{}, fmt.Errorf("테스트 id %q의 형식이 올바르지 않습니다", quizID)
 		}
@@ -86,33 +86,33 @@ func Parse(data []byte) (Allowlist, error) {
 			seen[resultID] = true
 		}
 	}
-	return Allowlist{tests: f.Tests}, nil
+	return Allowlist{quizzes: f.Quizzes}, nil
 }
 
 // Has는 허용 목록에 테스트가 있는지 알려줍니다.
 func (a Allowlist) Has(quizID string) bool {
-	_, ok := a.tests[quizID]
+	_, ok := a.quizzes[quizID]
 	return ok
 }
 
 // Allowed는 테스트와 결과 조합이 허용 목록에 있는지 알려줍니다.
 func (a Allowlist) Allowed(quizID, resultID string) bool {
-	return slices.Contains(a.tests[quizID], resultID)
+	return slices.Contains(a.quizzes[quizID], resultID)
 }
 
 // Results는 테스트의 결과 id를 파일 순서대로 돌려줍니다. 복사본이라 고쳐도 허용 목록은 그대로입니다. 모르는 테스트면 nil입니다.
 func (a Allowlist) Results(quizID string) []string {
-	return slices.Clone(a.tests[quizID])
+	return slices.Clone(a.quizzes[quizID])
 }
 
 // Marshal은 허용 목록을 내장 파일 형식으로 씁니다. 테스트 id는 정렬하고 결과는 파일 순서를 지켜, 같은 입력이면 같은 바이트입니다.
 func Marshal(a Allowlist) ([]byte, error) {
-	tests := a.tests
-	if tests == nil {
-		tests = map[string][]string{}
+	quizzes := a.quizzes
+	if quizzes == nil {
+		quizzes = map[string][]string{}
 	}
 	// encoding/json은 맵 키를 정렬해서 씁니다.
-	data, err := json.MarshalIndent(file{Tests: testMap(tests)}, "", "  ")
+	data, err := json.MarshalIndent(file{Quizzes: quizMap(quizzes)}, "", "  ")
 	if err != nil {
 		return nil, err
 	}

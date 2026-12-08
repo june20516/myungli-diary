@@ -11,7 +11,7 @@ func TestRun_WritesMarshaledFile(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "in.json")
 	out := filepath.Join(dir, "out.json")
-	if err := os.WriteFile(in, []byte(`{"tests": {"t": ["b", "a"]}}`), 0o600); err != nil {
+	if err := os.WriteFile(in, []byte(`{"quizzes": {"t": ["b", "a"]}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -23,7 +23,7 @@ func TestRun_WritesMarshaledFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "{\n  \"tests\": {\n    \"t\": [\n      \"b\",\n      \"a\"\n    ]\n  }\n}\n"
+	want := "{\n  \"quizzes\": {\n    \"t\": [\n      \"b\",\n      \"a\"\n    ]\n  }\n}\n"
 	if string(got) != want {
 		t.Errorf("출력이 다릅니다:\n%s", got)
 	}
@@ -33,7 +33,7 @@ func TestRun_FailsOnInvalidInput(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "in.json")
 	out := filepath.Join(dir, "out.json")
-	if err := os.WriteFile(in, []byte(`{"tests": {"T": ["a"]}}`), 0o600); err != nil {
+	if err := os.WriteFile(in, []byte(`{"quizzes": {"T": ["a"]}}`), 0o600); err != nil {
 		t.Fatal(err)
 	}
 

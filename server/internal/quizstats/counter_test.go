@@ -24,7 +24,7 @@ var startTime = time.Date(2026, 12, 8, 0, 0, 0, 0, time.UTC)
 
 func testAllowlist(t *testing.T) quiz.Allowlist {
 	t.Helper()
-	allow, err := quiz.Parse([]byte(`{"tests": {"t": ["a", "b", "c"]}}`))
+	allow, err := quiz.Parse([]byte(`{"quizzes": {"t": ["a", "b", "c"]}}`))
 	if err != nil {
 		t.Fatalf("허용 목록 준비: %v", err)
 	}
