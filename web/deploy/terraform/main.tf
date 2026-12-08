@@ -10,6 +10,9 @@ locals {
   web_deployer_roles = [
     "roles/firebasehosting.admin",
     "roles/serviceusage.serviceUsageConsumer",
+    # social firebase.json의 Cloud Run rewrite(/v1/quizzes/**, #1544)는 배포 때 대상 서비스를 조회합니다(run.services.get).
+    # 없으면 Hosting 배포가 403으로 멈춥니다. 읽기 전용 역할이라 서비스를 바꾸지 못합니다.
+    "roles/run.viewer",
   ]
 }
 
