@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strconv"
 	"strings"
@@ -26,6 +27,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/content"
 	"github.com/june20516/myungli-diary/server/internal/fortune"
 	"github.com/june20516/myungli-diary/server/internal/platform/clock"
+	"github.com/june20516/myungli-diary/server/internal/platform/clock/clocktest"
 	"github.com/june20516/myungli-diary/server/internal/platform/config"
 	"github.com/june20516/myungli-diary/server/internal/platform/dbtest"
 	"github.com/june20516/myungli-diary/server/seed"
@@ -642,4 +644,30 @@ func TestServeAndClose_CloseErrorOnlyWarns(t *testing.T) {
 	}
 	assert.Contains(t, logs.String(), "셀프 테스트 집계 마지막 반영 실패")
 	assert.Contains(t, logs.String(), `"level":"WARN"`)
+}
+
+func TestNoIndexFor_OnlyProdIsIndexable(t *testing.T) {
+	for env, want := range map[string]bool{"local": true, "staging": true, "prod": false} {
+		if got := noIndexFor(env); got != want {
+			t.Errorf("noIndexFor(%q) = %v, want %v", env, got, want)
+		}
+	}
+}
+
+func TestNewServer_NoIndexReachesHandler(t *testing.T) {
+	settings, err := parseAuthSettings(flowAuthConfig(t))
+	require.NoError(t, err)
+	for _, noIndex := range []bool{true, false} {
+		handler, err := newServer(settings, serverDeps{Logger: slog.New(slog.DiscardHandler), Clock: clocktest.New(time.Now()), NoIndex: noIndex})
+		require.NoError(t, err)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/robots.txt", nil))
+		if noIndex {
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Equal(t, "noindex", rec.Header().Get("X-Robots-Tag"))
+		} else {
+			assert.Equal(t, http.StatusNotFound, rec.Code)
+			assert.Empty(t, rec.Header().Values("X-Robots-Tag"))
+		}
+	}
 }

@@ -77,7 +77,7 @@ void main() {
     final adapter = _ScriptedAdapter(
       status: 422,
       body: jsonEncode({
-        'type': 'https://api.myungli.app/problems/validation',
+        'type': 'https://api.myungli-diary.app/problems/validation',
         'title': 'Invalid',
         'status': 422,
         'code': 'date.invalid',

@@ -228,6 +228,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		RateLimitHashKey: rateLimitCfg.HashKey,
 		AppConfig:        httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
 		LegalBusiness:    legalBusiness,
+		NoIndex:          noIndexFor(cfg.Env),
 	})
 	if err != nil {
 		logger.ErrorContext(ctx, "서버 조립 실패", "error", err)
@@ -445,6 +446,13 @@ type serverDeps struct {
 	TestLogin testLoginSettings
 	// Support는 문의 메일(S134)의 받는 곳과 발송 서비스입니다. To가 비면 문의 접수를 조립하지 않아 503입니다.
 	Support supportMail
+	// NoIndex는 응답을 검색에서 막습니다(X-Robots-Tag, robots.txt). noIndexFor(APP_ENV)로 정합니다.
+	NoIndex bool
+}
+
+// noIndexFor는 env의 응답을 검색에서 막을지 돌려줍니다. prod만 검색을 허용합니다(#1575, S177).
+func noIndexFor(env string) bool {
+	return env != "prod"
 }
 
 // supportMail은 문의 메일의 받는 곳과 발송 서비스입니다. Mailer가 nil이면 발송 설정이 없는 것입니다.
@@ -631,7 +639,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 	if len(dropped) > 0 {
 		deps.Logger.Warn("사업자 정보가 없어 법적 문서를 준비 중으로 둡니다", "documents", dropped)
 	}
-	httpDeps := httpapi.Deps{Logger: deps.Logger, Clock: deps.Clock, DB: deps.Pool}
+	httpDeps := httpapi.Deps{Logger: deps.Logger, Clock: deps.Clock, DB: deps.Pool, NoIndex: deps.NoIndex}
 	routes := httpapi.Routes{
 		Spec:         spec,
 		Validate:     httpapi.ValidateRequests(spec, deps.Logger),

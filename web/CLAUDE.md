@@ -65,10 +65,15 @@
 | `pnpm typecheck` | 패키지마다 타입 검사(`astro check` 포함) |
 | `pnpm test` | Vitest 단위 테스트 전체 |
 | `pnpm build` | 두 사이트(site, social) 빌드와 빌드 뒤 검사 |
-| `pnpm e2e` | 빌드 뒤 Hosting 에뮬레이터 위 Playwright(랜딩 47291, social 47296) |
+| `pnpm e2e` | `e2e:build` 뒤 `e2e:run` 전체(랜딩 47291, social 47296) |
+| `pnpm e2e:build` | e2e용 주소(`WEB_ORIGIN`, `SOCIAL_ORIGIN`)로 두 사이트 빌드. 다른 주소로 만든 빌드면 og:image 검사가 어긋남 |
+| `pnpm e2e:run [playwright 인자]` | 빌드 없이 Hosting 에뮬레이터 위 Playwright만. 예: `pnpm e2e:run --project social -g "참여 숫자"`, `pnpm e2e:run e2e/landing.spec.ts` |
+| `pnpm exec vitest run <파일>` | 단위 테스트 일부만 |
 | `pnpm --filter social preview --port 4322` | social 빌드 결과를 로컬에서 보기 |
 
-social만 e2e를 돌릴 때는 `WEB_ORIGIN=http://127.0.0.1:47291 SOCIAL_ORIGIN=http://127.0.0.1:47296 pnpm build`로(`pnpm e2e`와 같은 값, 다르면 og:image 주소 검사가 어긋남) 빌드한 뒤 `firebase emulators:exec --only hosting --project demo-myungli-web 'pnpm exec playwright test -c e2e/playwright.config.ts --project social'`입니다. `pnpm e2e --project social`은 firebase `--project`와 겹쳐 쓸 수 없습니다.
+**작업 중 검사(속도):** 고치는 동안에는 바뀐 곳의 단위 테스트 파일과 `pnpm e2e:run -g`로 그 화면 테스트만 돌립니다. 빌드는 화면 코드가 바뀔 때만 `pnpm e2e:build`로 다시 합니다. lint, typecheck, `pnpm test`, `pnpm e2e` 전체는 PR 직전에 한 번입니다. 측정이 필요한 일은 조건을 끝나는 조건이 요구하는 만큼만 잡습니다(화면 폭 둘, 네트워크 하나, 각 1~3회).
+* social 결과 공유 그림(OG)은 한 장 약 1.6초라 `web/.cache/og`에 입력 sha256으로 캐시합니다(`social/src/og/cache.ts`, 끄기 `OG_CACHE=off`). 캐시가 있으면 social 빌드 약 109초 → 6초. CI와 배포는 캐시 없이 새로 그립니다.
+* e2e는 `fullyParallel`, worker `75%`(8코어 6개)로 103개 약 1.4분입니다. 테스트끼리 상태를 나누지 않게 씁니다(`beforeAll`, serial 금지).
 
 ## 다음 할 일
 1. **신년 목표 staging 확인:** #1472 병합 뒤 `social.staging.myungli-diary.app/test/new-year-resolution/`을 끝까지 확인합니다. 참여 숫자(#1503)는 병합 뒤 staging 개발자 도구에서 쓰기 한 번(본문 `resultId`만)과 읽기를 보고, 표시 기준 미만이면 칸이 없는지 봅니다.
