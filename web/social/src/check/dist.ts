@@ -2,6 +2,7 @@
 // 공통 HTML 검사(D93, 깨진 링크, preload 모양, 대체 글꼴).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { firstScreenFontRules } from "@myungli/site-kit";
 import { checkHtmlPages, fontPreloadLinks, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
 import { testRoutes } from "../config/routes.ts";
 
@@ -35,20 +36,25 @@ export function requiredSocialFiles(tests: readonly DistTest[]): string[] {
   ];
 }
 
-function missingPreload(page: HtmlPage | undefined): string[] {
-  return page !== undefined && fontPreloadLinks(page.root).length === 0 ? [`첫 화면 글꼴 preload가 없음: ${page.name}`] : [];
+/** 테스트 시작과 결과 페이지: 글꼴 preload가 하나 이상이고 모두 첫 화면 글꼴(페이지 글자만 담은 작은 파일)을 가리키는지(#1576). */
+function firstScreenPreloadProblems(page: HtmlPage | undefined): string[] {
+  if (page === undefined) return [];
+  const preloads = fontPreloadLinks(page.root).map((link) => link.getAttribute("href") ?? "");
+  if (preloads.length === 0) return [`첫 화면 글꼴 preload가 없음: ${page.name}`];
+  const firstUrls = new Set(firstScreenFontRules(page.root).map((font) => font.url));
+  return preloads.filter((href) => !firstUrls.has(href)).map((href) => `글꼴 preload가 첫 화면 글꼴이 아님: ${page.name} (${href})`);
 }
 
 export function checkSocialDist(distDir: string, origin: string, tests: readonly DistTest[]): string[] {
   const { problems, pages } = checkHtmlPages(distDir, origin, requiredSocialFiles(tests));
   for (const test of tests) {
     const { testPath, resultPath, ogPath } = testRoutes(test.id);
-    problems.push(...missingPreload(pages.find((candidate) => candidate.name === join(testPath.slice(1), "index.html"))));
+    problems.push(...firstScreenPreloadProblems(pages.find((candidate) => candidate.name === join(testPath.slice(1), "index.html"))));
     for (const id of test.resultIds) {
       const name = join(resultPath(id).slice(1), "index.html");
       const page = pages.find((candidate) => candidate.name === name);
       if (!page) continue;
-      problems.push(...missingPreload(page));
+      problems.push(...firstScreenPreloadProblems(page));
       const shown = visibleTexts(page.root).join("\n");
       for (const text of test.privateTexts ?? []) {
         if (shown.includes(text)) problems.push(`내 결과 전용 글이 정적 HTML에 있음: ${name} (${text})`);

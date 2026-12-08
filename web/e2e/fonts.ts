@@ -130,3 +130,27 @@ export async function expectNoShiftWhenFontsArrive(page: Page, path: string, tit
     expect(Math.abs(webHeight - fallbackHeight), `${path} ${selector} 높이(대체 ${fallbackHeight}, 웹 ${webHeight})`).toBeLessThanOrEqual(SHIFT_TOLERANCE_PX);
   }
 }
+
+/** 첫 화면 글꼴 파일 이름 표시(site-kit fonts/first-screen.ts의 `-first-`). */
+const FIRST_SCREEN_FONT_MARK = "-first-";
+
+/**
+ * 첫 화면 글꼴(페이지가 열릴 때 보이는 글자만 담은 작은 파일)이 그 글자를 모두 덮는지: load 전에는 첫 화면 글꼴만 받습니다(빠진 글자가 있으면
+ * 큰 사이트 전체 글꼴을 기다림). load 뒤에는 다음 화면을 위해 사이트 전체 글꼴을 받아 둡니다.
+ */
+export async function expectOnlyFirstScreenFontsBeforeLoad(page: Page, path: string): Promise<void> {
+  await page.goto(path, { waitUntil: "load" });
+  const fontRequests = () =>
+    page.evaluate(() => {
+      const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+      const load = navigation?.loadEventStart ?? Number.POSITIVE_INFINITY;
+      return performance
+        .getEntriesByType("resource")
+        .filter((entry) => new URL(entry.name).pathname.startsWith("/fonts/"))
+        .map((entry) => ({ path: new URL(entry.name).pathname, beforeLoad: entry.startTime < load }));
+    });
+  const beforeLoad = (await fontRequests()).filter((request) => request.beforeLoad).map((request) => request.path);
+  expect(beforeLoad.length, `${path} load 전에 첫 화면 글꼴을 받음`).toBeGreaterThan(0);
+  expect(beforeLoad.filter((request) => !request.includes(FIRST_SCREEN_FONT_MARK)), `${path} load 전에는 첫 화면 글꼴만`).toEqual([]);
+  await expect.poll(async () => (await fontRequests()).some((request) => !request.path.includes(FIRST_SCREEN_FONT_MARK)), `${path} load 뒤 사이트 전체 글꼴을 받아 둠`).toBe(true);
+}

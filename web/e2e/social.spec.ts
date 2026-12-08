@@ -8,7 +8,7 @@ import { TEST_ID } from "../social/src/tests/new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { fillCopy } from "../social/src/text/josa.ts";
-import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive } from "./fonts.ts";
+import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive, expectOnlyFirstScreenFontsBeforeLoad } from "./fonts.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 import { gotoAfterStats, quizApiRequests, shownStats, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
@@ -401,6 +401,11 @@ test.describe("첫 화면 글꼴(#1576)", () => {
   test("시작과 결과 첫 화면 글자의 웹 글꼴을 모두, 그것만 preload", async ({ page }) => {
     await expectFirstScreenFontsPreloaded(page, TEST_PATH, true);
     await expectFirstScreenFontsPreloaded(page, resultPath(RESULT_ID), true);
+  });
+
+  test("열 때는 페이지 글자만 담은 첫 화면 글꼴만 받고, 사이트 전체 글꼴은 load 뒤에", async ({ page }) => {
+    await expectOnlyFirstScreenFontsBeforeLoad(page, TEST_PATH);
+    await expectOnlyFirstScreenFontsBeforeLoad(page, resultPath(RESULT_ID));
   });
 
   test("글꼴이 늦게 와도 시작 제목과 소개, 단추가 움직이지 않음", async ({ page }) => {

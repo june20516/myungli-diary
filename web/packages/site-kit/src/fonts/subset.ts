@@ -21,6 +21,8 @@ export interface WebFont {
   /** FONT_URL_DIR 아래 파일 이름. */
   readonly fileName: string;
   readonly data: Uint8Array<ArrayBuffer>;
+  /** 잘라 낸 원본. 첫 화면 글꼴(first-screen.ts)이 같은 원본에서 다시 자릅니다. */
+  readonly source: FontSource;
   /** 원본 글꼴의 줄 메트릭과 견본 글 폭. 대체 글꼴 크기 보정(fallback.ts)에 씁니다. */
   readonly metrics: FaceMetrics;
 }
@@ -57,7 +59,7 @@ export async function buildWebFonts(
       if (original === undefined) throw new Error(`글꼴 원본이 없음: ${face.source.name}`);
       const data = new Uint8Array(await subsetFont(original, text, { targetFormat: "woff2" }));
       const fileName = `${filePrefix}-${familySlug(face.family)}-${face.weight}-${shortHash(data)}.woff2`;
-      return { family: face.family, weight: face.weight, fileName, data, metrics: faceMetrics(openFont(original)) };
+      return { family: face.family, weight: face.weight, fileName, data, source: face.source, metrics: faceMetrics(openFont(original)) };
     }),
   );
 }

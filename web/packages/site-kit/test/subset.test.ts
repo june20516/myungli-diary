@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fontFaceCss, fontPreloadHrefs, glyphText, webFontCss, type WebFont } from "../src/index.ts";
+import { FONTS, fontFaceCss, fontPreloadHrefs, glyphText, webFontCss, type WebFont } from "../src/index.ts";
 
 describe("glyphText", () => {
   test("겹치지 않게 코드 포인트 순서로 모음", () => {
@@ -8,8 +8,8 @@ describe("glyphText", () => {
 });
 
 const METRICS = { ascent: 1, descent: 0.25, lineGap: 0, advance: { ko: 0.7, en: 0.45, ja: 1 } };
-const GOWUN: WebFont = { family: "Gowun Dodum", weight: 400, fileName: "ko-gowun-dodum-400-abc.woff2", data: new Uint8Array(), metrics: METRICS };
-const PRETENDARD: WebFont = { family: "Pretendard", weight: 600, fileName: "ko-pretendard-600-def.woff2", data: new Uint8Array(), metrics: METRICS };
+const GOWUN: WebFont = { family: "Gowun Dodum", weight: 400, fileName: "ko-gowun-dodum-400-abc.woff2", data: new Uint8Array(), source: FONTS.gowunDodum, metrics: METRICS };
+const PRETENDARD: WebFont = { family: "Pretendard", weight: 600, fileName: "ko-pretendard-600-def.woff2", data: new Uint8Array(), source: FONTS.semiBold, metrics: METRICS };
 
 describe("fontFaceCss", () => {
   test("글꼴마다 @font-face 하나, 고른 font-display, woff2 경로", () => {

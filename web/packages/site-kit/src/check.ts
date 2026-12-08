@@ -1,9 +1,10 @@
-// 빌드 산출물 HTML 공통 검사: 보이는 글의 D93, 같은 origin 링크(스타일의 url() 포함)가 dist 안에 있는지, 글꼴 preload와 대체 글꼴(#1576).
+// 빌드 산출물 HTML 공통 검사: 보이는 글의 D93, 같은 origin 링크(스타일의 url() 포함)가 dist 안에 있는지, 글꼴 preload와 대체 글꼴, 첫 화면 글꼴 범위(#1576).
 // 사이트마다 필요한 파일과 페이지별 규칙은 사이트의 check/dist.ts가 더합니다. Node 전용이라 별도 진입점입니다.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { NodeType, parse, type HTMLElement, type Node } from "node-html-parser";
 import { findD93 } from "./d93.ts";
+import { firstScreenFontRules, openingText, rangeText } from "./fonts/first-screen.ts";
 
 /** 사람이 읽는 글이 들어가는 속성. */
 const TEXT_ATTRIBUTES = ["title", "alt", "aria-label", "placeholder"];
@@ -123,7 +124,18 @@ export function fallbackFontProblems(distDir: string, { name, root }: HtmlPage):
   return problems;
 }
 
-/** 모든 HTML 페이지의 D93, 깨진 같은 origin 링크, 글꼴 preload 모양과 대체 글꼴. 페이지별 규칙을 더 보도록 페이지 목록도 돌려줍니다. */
+/** 첫 화면 글꼴(#1576)마다 그 범위가 본문이 열릴 때 보이는 글자를 모두 덮는지(빠진 글자는 큰 사이트 전체 글꼴을 기다림). */
+export function firstScreenFontProblems({ name, root }: HtmlPage): string[] {
+  const body = root.querySelector("body");
+  const shown = body === null ? "" : openingText(body);
+  return firstScreenFontRules(root).flatMap((font) => {
+    const covered = new Set(rangeText(font.unicodeRange));
+    const missing = [...shown].filter((char) => !covered.has(char));
+    return missing.length === 0 ? [] : [`첫 화면 글꼴이 보이는 글자를 덮지 않음: ${name} (${font.family} ${font.weight}: ${missing.join("")})`];
+  });
+}
+
+/** 모든 HTML 페이지의 D93, 깨진 같은 origin 링크, 글꼴 preload 모양과 대체 글꼴, 첫 화면 글꼴 범위. 페이지별 규칙을 더 보도록 페이지 목록도 돌려줍니다. */
 export function checkHtmlPages(distDir: string, origin: string, requiredFiles: readonly string[]): { problems: string[]; pages: HtmlPage[] } {
   const problems: string[] = [];
   for (const file of requiredFiles) {
@@ -138,7 +150,7 @@ export function checkHtmlPages(distDir: string, origin: string, requiredFiles: r
       const target = localTarget(url, origin);
       if (target !== undefined && !existsSync(join(distDir, target))) problems.push(`깨진 링크: ${name} → ${url}`);
     }
-    problems.push(...fontPreloadProblems(distDir, { name, root }), ...fallbackFontProblems(distDir, { name, root }));
+    problems.push(...fontPreloadProblems(distDir, { name, root }), ...fallbackFontProblems(distDir, { name, root }), ...firstScreenFontProblems({ name, root }));
   }
   return { problems, pages };
 }
