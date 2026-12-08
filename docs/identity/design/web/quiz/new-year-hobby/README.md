@@ -2,6 +2,7 @@
 
 `social.myungli-diary.app`의 신년 취미 테스트를 web이 구현하는 기준입니다(#1418). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`(신년 취미)이고, 문장은 writing #1416 원고를 씁니다.
 
+* **v2(`new-year-hobby-v2`, AQ1):** 이 명세를 그대로 쓰되 앱 유도 버튼만 [`../app-button.md`](../app-button.md)를 따릅니다(V146). v1은 바꾸지 않습니다.
 * 시안: [`artifacts/2026-11-30-wb2-hobby/`](../../../artifacts/2026-11-30-wb2-hobby/)(`a-diary.html` 화면을 해시로, `share.html` 공유 그림, `index.html` 비교판). 시안 기록 `design-wb2-hobby`.
 * 시안과 이 문서가 다르면 이 문서가 기준입니다. 시안 안의 문장은 모두 자리 문구입니다.
 * 2026-12-01 사용자 검토(web #1451)로 바뀐 문항 진행, 저장 버튼, 결과지 상태는 시안에 그리지 않았습니다. 이 문서와 web 화면이 기준입니다(#1453).
