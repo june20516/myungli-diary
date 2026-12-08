@@ -8,6 +8,7 @@ import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fillCopy } from "../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
+import { recordParticipation, showQuizStats } from "./quiz-stats.ts";
 import { resolveResultState } from "./result-state.ts";
 import { bindSaveImage, bindShareLink, required, showStates } from "./result-actions.ts";
 import { drawSaveImage } from "./save-image.ts";
@@ -121,6 +122,10 @@ export function bindResult(root: HTMLElement): void {
   const validAnswers = (answers: readonly number[]): boolean =>
     answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
   const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
+  // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
+  // 내 결과를 처음 볼 때 한 번 세고(테스트 id와 결과 id만 보냄), 숫자는 모든 상태에서 받아 붙입니다(D148).
+  if (state.kind === "mine") recordParticipation(TEST_ID, pageId);
+  void showQuizStats(root, TEST_ID, pageId);
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);

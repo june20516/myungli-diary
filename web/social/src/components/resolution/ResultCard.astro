@@ -1,6 +1,6 @@
 ---
 // 결과지 1칸: 폴라로이드와 겹친 이름 쪽지(design 명세 "결과지" 1). 대상 x 방식 조합은 쓰지 않습니다.
-// 참여 비율 스티커는 #1503에서 사진 위에 얹습니다.
+// 사진 왼쪽 아래에 참여 비율 스티커(design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다(그 전에는 숨김).
 // 사진은 바로 아래 이름과 장면을 그린 그림이고 그림만 설명하는 원고가 없어, 같은 글을 두 번 읽지 않게 장식(alt 빈 값)으로 둡니다.
 import Note from "./Note.astro";
 import Polaroid from "./Polaroid.astro";
@@ -10,15 +10,19 @@ import type { ResolutionResult } from "../../tests/new-year-resolution/load.ts";
 
 interface Props {
   result: ResolutionResult;
+  /** 결과 비율 문구 틀(writing `statShare`, `statShareRare`). */
+  share: string;
+  shareRare: string;
 }
 
-const { result } = Astro.props;
+const { result, share, shareRare } = Astro.props;
 const star = propImage("star");
 ---
 
 <Polaroid class="result-photo drop reveal" image={resultImage(result.id)} alt="" tilt={-2.2}>
   <Tape color="yellow" tilt={-38} class="stick result-tape-left" />
   <Tape color="mint" tilt={34} class="stick result-tape-right" />
+  <span class="pop result-share" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 26px stretch`} data-result-share data-template={share} data-rare={shareRare} hidden></span>
 </Polaroid>
 <Note color="yellow" tilt={1.6} class="result-name drop reveal" as="section" style="--d: 0.35s">
   <Tape color="white" tilt={-6} class="stick result-name-tape" />

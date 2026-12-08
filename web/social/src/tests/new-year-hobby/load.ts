@@ -74,6 +74,10 @@ export const UI_KEYS = [
   "sharedVisitor",
   "sharedVisitorButton",
   "retry",
+  // 참여 집계(D148, writing #1504): 결과 비율 스티커와 누적 참여자 줄
+  "statShare",
+  "statShareRare",
+  "statCount",
 ] as const;
 export type UiKey = (typeof UI_KEYS)[number];
 export type UiCopy = Readonly<Record<UiKey, string>>;

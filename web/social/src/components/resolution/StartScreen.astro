@@ -1,6 +1,6 @@
 ---
 // 신년 목표 시작(design 신년 목표 명세 "시작", 시안 b1.html #start): 쪽지 네 장이 겹쳐 떨어지고 맨 위 노랑 쪽지에 윗줄과 제목,
-// 소개, 테이프 라벨, 주 버튼, 그 아래 누적 참여자 줄 자리(줄 높이 1.5em을 늘 비워 둠, 숫자는 #1503). 별, 하트, 연필이 마지막에 붙습니다.
+// 소개, 테이프 라벨, 주 버튼, 그 아래 누적 참여자 줄 자리(줄 높이 1.5em을 늘 비워 둠, 숫자는 scripts/quiz-stats.ts). 별, 하트, 연필이 마지막에 붙습니다.
 import Note from "./Note.astro";
 import SlashText from "./SlashText.astro";
 import Tape from "./Tape.astro";
@@ -13,9 +13,11 @@ interface Props {
   meta: string;
   button: string;
   noScript: string;
+  /** 누적 참여자 줄 문구 틀(writing `statCount`). */
+  count: string;
 }
 
-const { year, title, desc, meta, button, noScript } = Astro.props;
+const { year, title, desc, meta, button, noScript, count } = Astro.props;
 ---
 
 <main class="rstart" data-view="start">
@@ -41,5 +43,5 @@ const { year, title, desc, meta, button, noScript } = Astro.props;
   <span class="drop rstart-meta" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 30px stretch`}>{meta}</span>
   <button class="press drop rstart-go" type="button" data-go="about">{button}</button>
   <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 늦게 붙어도 화면이 반 줄 올라가지 않게 높이만 늘 비워 둡니다. -->
-  <p class="drop rstart-count" data-participant-count></p>
+  <p class="drop rstart-count" data-participant-count data-template={count}></p>
 </main>

@@ -47,7 +47,11 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 
     <figure class="bigpol">
       <span class="tape"></span>
-      <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
+      <!-- 그림 왼쪽 아래 참여 비율 스티커(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. -->
+      <div class="bigpol-photo">
+        <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
+        <p class="stat-share" data-result-share data-template={ui.statShare} data-rare={ui.statShareRare} data-fit-min="13" hidden></p>
+      </div>
       <figcaption><small>{result.groupName}</small><b>{result.name}</b><span>{result.scene}</span></figcaption>
     </figure>
     <p class="sr">{ui.resultLabel}</p>
@@ -127,6 +131,7 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
       <p class="line">{ui.sharedVisitor}</p>
       <p class="small">{ui.birthPrivacy}</p>
       <div class="acts"><a class="btn primary" href={testPath} data-visitor-start>{ui.sharedVisitorButton}</a></div>
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
     </section>
 
     <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}>{ui.retry}</a></div>
@@ -162,6 +167,46 @@ const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
     aspect-ratio: 3 / 4;
     object-fit: cover;
     object-position: 50% 35%;
+  }
+  /* 참여 비율 스티커: 척도 스티커와 같은 재료, 그림 아래 끝에서 위로 14, 폴라로이드 왼쪽에서 −8(안쪽 12를 빼 −20). */
+  .bigpol-photo {
+    position: relative;
+  }
+  .stat-share {
+    position: absolute;
+    left: -20px;
+    bottom: 14px;
+    margin: 0;
+    padding: 2px 8px;
+    font-family: var(--font-family-sentence);
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--color-neutral-900);
+    background: var(--color-gold-50);
+    border: 1px solid var(--color-gold-200);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
+    transform: rotate(-3deg);
+    animation: stat-grow 0.3s ease-out;
+  }
+  @keyframes stat-grow {
+    from {
+      opacity: 0;
+      transform: rotate(-3deg) scale(0.6);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stat-share {
+      animation: none;
+    }
+  }
+  .stat-count {
+    margin: 0;
+    font-size: var(--type-caption-md-font-size);
+    line-height: var(--rule);
+    color: var(--color-text-secondary);
+    text-align: center;
   }
   .bigpol .tape {
     left: 50%;

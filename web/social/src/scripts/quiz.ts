@@ -8,6 +8,7 @@ import { MODEL } from "../tests/new-year-hobby/model.ts";
 import { fillCopy } from "../text/josa.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { bindQuizFlow } from "./quiz-flow.ts";
+import { showQuizStats } from "./quiz-stats.ts";
 import { saveTabRecord, setSession } from "./session.ts";
 
 const { sharedResultPath } = testRoutes(TEST_ID);
@@ -20,6 +21,7 @@ export function bindQuiz(root: HTMLElement): void {
   const data = readClientData<HobbyClientData>(CLIENT_DATA_ID);
   const knownIds = new Set(data.results.map((result) => result.id));
   const friend = parseFriend(location.search, knownIds);
+  void showQuizStats(root, TEST_ID);
 
   bindQuizFlow(root, {
     nextQuestionMs: NEXT_QUESTION_MS,
