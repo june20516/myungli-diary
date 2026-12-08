@@ -2,6 +2,7 @@
 
 `social.myungli-diary.app`의 신년 목표 테스트(주소 `/test/new-year-resolution`)를 web이 구현하는 기준입니다(#1472). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(신년 목표)이고, 문장은 writing 확정 원고 `docs/identity/writing/social/new-year-resolution.ko.yaml`(R54, W90)을 씁니다. web은 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`을 읽습니다.
 
+* **v2(`new-year-resolution-v2`, AQ1):** 이 명세를 그대로 쓰되 앱 유도 버튼만 [`../app-button.md`](../app-button.md)를 따릅니다(V146). v1은 바꾸지 않습니다.
 * 시안: [`artifacts/2026-12-02-wb2-resolution/`](../../../artifacts/2026-12-02-wb2-resolution/)(`b1.html` 화면을 해시로, `index.html` 그림 검수). 시안 기록 `design-wb2-resolution`.
 * 시안 파일: `b1.html`(해시로 화면과 결과지 상태), `sheet.html`(결과지 상태 비교), `share.html`(공유 그림 틀). 정확한 값의 기준은 시안 파일이고, 이 문서는 web이 구현할 때 지킬 수치와 규칙입니다. 결정 행 V142, V143(확정 원고와 실측), V144(참여 숫자).
 * `b1.html`은 문장을 원고 생성물(`copy.json`, 위 ko.json으로 가는 링크)에서 그대로 읽습니다. 해시 뒤 `.<결과 id>`로 그 결과(예 `#result-basic.work-proof`), 끝에 `!nostats`면 참여 숫자 없는 모습입니다.
