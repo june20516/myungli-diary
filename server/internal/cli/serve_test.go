@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
+	"errors"
 	"io"
 	"log/slog"
 	"net"
@@ -525,4 +526,119 @@ func TestServe_AssemblesContentRoutes(t *testing.T) {
 	require.NoError(t, err, "seed.Load")
 	assert.Equal(t, embedded.Version, glossary.body["seedVersion"], "seed 명령이 넣은 내장 시드가 활성입니다")
 	assert.NotEmpty(t, glossary.body["values"], "내장 시드의 값 이름이 있습니다")
+}
+
+// fakeCloser는 Close 호출 시점과 ctx 상태를 기록합니다.
+type fakeCloser struct {
+	err       error
+	called    chan struct{}
+	ctxErr    error
+	remaining time.Duration
+	hasDL     bool
+}
+
+func newFakeCloser(err error) *fakeCloser {
+	return &fakeCloser{err: err, called: make(chan struct{})}
+}
+
+func (f *fakeCloser) Close(ctx context.Context) error {
+	deadline, ok := ctx.Deadline()
+	f.hasDL = ok
+	f.remaining = time.Until(deadline)
+	f.ctxErr = ctx.Err()
+	close(f.called)
+	return f.err
+}
+
+func TestServeAndClose_ClosesAfterServeEnds(t *testing.T) {
+	started := make(chan struct{})
+	release := make(chan struct{})
+	handler := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		close(started)
+		<-release
+		w.WriteHeader(http.StatusOK)
+	})
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	closer := newFakeCloser(nil)
+
+	done := make(chan error, 1)
+	go func() { done <- serveAndClose(ctx, listener, handler, logger, closer) }()
+	go func() {
+		resp, err := getWithContext(t.Context(), http.DefaultClient, "http://"+listener.Addr().String()+"/slow")
+		if err == nil {
+			_ = resp.Body.Close()
+		}
+	}()
+
+	<-started
+	cancel()
+
+	// 요청이 처리 중인 동안에는 Close가 불리지 않아야 합니다.
+	select {
+	case <-closer.called:
+		t.Fatal("요청 처리 중에 Close가 불렸습니다")
+	case <-time.After(200 * time.Millisecond):
+	}
+
+	close(release)
+	select {
+	case err := <-done:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("serveAndClose가 반환되지 않았습니다")
+	}
+	select {
+	case <-closer.called:
+	default:
+		t.Fatal("serveHTTP가 끝난 뒤 Close가 불리지 않았습니다")
+	}
+	// 부모 ctx는 취소됐지만 Close ctx는 취소되지 않았고, deadline은 1초 안쪽입니다.
+	assert.NoError(t, closer.ctxErr)
+	assert.True(t, closer.hasDL)
+	assert.LessOrEqual(t, closer.remaining, selfTestCloseTimeout)
+}
+
+func TestServeAndClose_ClosesWhenServeFails(t *testing.T) {
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	// listener를 먼저 닫아 Serve가 바로 오류로 끝나게 합니다.
+	require.NoError(t, listener.Close())
+	logger := slog.New(slog.NewJSONHandler(io.Discard, nil))
+	closer := newFakeCloser(nil)
+
+	err = serveAndClose(t.Context(), listener, http.NotFoundHandler(), logger, closer)
+
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "serve:")
+	select {
+	case <-closer.called:
+	default:
+		t.Fatal("serveHTTP가 오류로 끝나도 Close가 불려야 합니다")
+	}
+}
+
+func TestServeAndClose_CloseErrorOnlyWarns(t *testing.T) {
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	ctx, cancel := context.WithCancel(context.Background())
+	var logs bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&logs, nil))
+	closer := newFakeCloser(errors.New("flush 실패"))
+
+	done := make(chan error, 1)
+	go func() { done <- serveAndClose(ctx, listener, http.NotFoundHandler(), logger, closer) }()
+	cancel()
+
+	select {
+	case err := <-done:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("serveAndClose가 반환되지 않았습니다")
+	}
+	assert.Contains(t, logs.String(), "셀프 테스트 집계 마지막 반영 실패")
+	assert.Contains(t, logs.String(), `"level":"WARN"`)
 }
