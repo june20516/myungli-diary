@@ -6,6 +6,12 @@ body:has(> .resolution) {
   background: #f8f4ea url("@design/web/quiz/new-year-resolution/props/paper.webp") 0 0 / 512px 512px repeat;
   font: 16px/1.55 var(--body);
   word-break: keep-all;
+  /* 기울어진 사진, 테이프, 소품이 화면 밖으로 나가도 문서가 넓어지지 않게 body 자신이 자릅니다.
+     body의 overflow는 viewport로 넘어가 적용되는데, 휴대폰 Chrome은 그때도 layout viewport를 넓혀
+     결과지가 옆으로 밀리거나 축소됩니다. html에 값을 두면 넘어가지 않고 body에 그대로 걸립니다. */
+  overflow-x: clip;
+}
+html:has(> body > .resolution) {
   overflow-x: hidden;
 }
 .resolution {

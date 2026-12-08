@@ -615,6 +615,20 @@ test.describe("결과지: 저장과 보내기", () => {
 });
 
 test.describe("결과지 움직임", () => {
+  test("등장 효과 뒤에도 결과지가 화면 폭을 넘지 않음(휴대폰에서 옆으로 밀리거나 축소되지 않음)", async ({ page }) => {
+    await page.goto(resultPath("work-routine"));
+    await expect(page.locator(".result-name")).toHaveClass(/\bgo\b/);
+    // 기울어진 사진과 테이프의 등장 효과가 끝날 때까지 기다린 뒤 잽니다.
+    await page.waitForTimeout(2500);
+    const widths = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+      inner: window.innerWidth,
+    }));
+    expect(widths.scroll).toBeLessThanOrEqual(widths.client);
+    expect(widths.inner).toBe(widths.client);
+  });
+
   test("아래 칸은 화면에 들어올 때 붙고, 움직임 줄이기면 바로 보임", async ({ page }) => {
     const opacity = (selector: string) => page.locator(selector).evaluate((element) => Number(getComputedStyle(element).opacity));
     await page.goto(resultPath("body-proof"));
