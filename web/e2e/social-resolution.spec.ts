@@ -440,6 +440,41 @@ test.describe("결과지: 남의 결과", () => {
   });
 });
 
+test.describe("결과지: JS 없이와 새 탭", () => {
+  test("JS 없이도 결과 이름, 장면, 1월 첫 주, 메이트가 보이고 og:image는 200 PNG 1200x630", async ({ browser, request }) => {
+    const result = CONTENT.results.find((entry) => entry.id === "body-proof");
+    if (!result) throw new Error("body-proof 결과가 없음");
+    const mateNames = result.mates.map((id) => CONTENT.results.find((entry) => entry.id === id)?.name ?? "");
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(`${SOCIAL_URL}${sharedResultPath(result.id)}`);
+    await expect(page.locator(".result-name h1")).toHaveText(result.name);
+    await expect(page.locator(".result-name p")).toHaveText(result.scene);
+    await expect(page.locator(".first-step p")).toHaveText(result.first);
+    await expect(page.locator(".pal")).toHaveCount(2);
+    for (const [index, name] of mateNames.entries()) await expect(page.locator(".pal").nth(index)).toContainText(name);
+    const ogImage = await page.locator("meta[property='og:image']").getAttribute("content");
+    expect(ogImage).toBe(`${SOCIAL_URL}${resultPath(result.id)}og.png`);
+    const response = await request.get(ogImage ?? "");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("image/png");
+    const png = await response.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    await context.close();
+  });
+
+  test("내 결과를 본 같은 주소도 공유 표시가 없으면 새 탭에서는 기본", async ({ page, context }) => {
+    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+    await withTabRecord(page, { resultId, answers: CASE_ANSWERS });
+    await page.goto(sharedResultPath(resultId));
+    await expect.poll(() => visibleStates(page)).toEqual(["mine", "nobirth", "pair"]);
+    const otherTab = await context.newPage();
+    await otherTab.goto(resultPath(resultId));
+    await expect.poll(() => visibleStates(otherTab)).toEqual(["start"]);
+    await expect(otherTab.locator(".band")).toBeHidden();
+  });
+});
+
 test.describe("결과지: 저장과 보내기", () => {
   test("이미지 저장은 1080x1920 PNG(공유 시트가 없으면 내려받기)", async ({ page }) => {
     const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
