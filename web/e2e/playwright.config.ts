@@ -8,6 +8,10 @@ export const SOCIAL_URL = "http://127.0.0.1:47296";
 export default defineConfig({
   testDir: ".",
   outputDir: "../test-results",
+  // 테스트마다 새 context라 서로 상태를 나누지 않습니다. 파일 안의 테스트도 나눠 돌려 social 파일 하나가 길게 혼자 도는 것을 막습니다.
+  fullyParallel: true,
+  // 기본(코어 절반)보다 늘려 8코어에서 6. e2e 103개 기준 4.2분 → 1.4분(#speedup 측정).
+  workers: "75%",
   reporter: process.env.CI === undefined ? "list" : [["list"], ["html", { outputFolder: "../playwright-report", open: "never" }]],
   projects: [
     { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
