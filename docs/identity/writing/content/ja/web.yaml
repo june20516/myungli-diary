@@ -16,6 +16,7 @@
 - {slot: web-landing.footer.terms, key: footerTerms, text: "利用規約"}
 - {slot: web-landing.footer.privacy, key: footerPrivacy, text: "プライバシーポリシー"}
 - {slot: web-landing.footer.support, key: footerSupport, text: "お問い合わせとサポート"}
+- {slot: web-landing.footer.trademark, key: footerTrademark, text: "Apple、Appleのロゴは、米国およびその他の国で登録されたApple Inc.の商標です。App StoreはApple Inc.のサービスマークです。Google PlayおよびGoogle PlayロゴはGoogle LLCの商標です。"}
 - {slot: web-landing.lang.label, key: langLabel, text: "言語"}
 # 404 페이지(#1358). 슬롯은 slots/web/not-found.yaml입니다.
 - {slot: web-not-found.meta.title, key: notFoundMetaTitle, text: "ページが見つかりません | 命理日記"}
