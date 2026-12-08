@@ -81,18 +81,21 @@ test("언어 바꾸기로 /ko/에서 /ja/로", async ({ page }) => {
   await expect(page.locator('footer nav a[aria-current="page"]')).toHaveAttribute("hreflang", "ja");
 });
 
-test("출시 전에는 안내 알약 하나, 스토어 링크와 주소, 상표 고지 줄이 없음", async ({ page, request }) => {
-  const { stores } = createSiteConfig({});
-  await page.goto("/en/");
-  await expect(page.locator(".store .soon")).toHaveCount(1);
-  await expect(page.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')).toHaveCount(0);
-  await expect(page.locator("[data-trademark]")).toHaveCount(0);
-  for (const path of ["/", "/ko/", "/en/", "/ja/"]) {
-    const html = await (await request.get(path)).text();
-    expect(html, path).not.toContain(stores.apple);
-    expect(html, path).not.toContain(stores.google);
-  }
-});
+// 출시 뒤(release: live, #1571). 출시 전 알약과 주소 숨김은 단위 테스트(store-slot, check-dist)가 soon 설정으로 봅니다.
+for (const lang of ["ko", "en", "ja"] as const) {
+  test(`출시 뒤 ${lang}: 두 스토어 배지와 상표 고지 줄, 곧 출시 알약 없음`, async ({ page }) => {
+    const { stores } = createSiteConfig({});
+    await page.goto(`/${lang}/`);
+    await expect(page.locator(".store .soon")).toHaveCount(0);
+    const badges = page.locator("a.badge");
+    await expect(badges).toHaveCount(2);
+    expect(await badges.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([stores.apple, stores.google]);
+    for (const badge of await badges.all()) await expect(badge.locator("img")).toBeVisible();
+    const trademark = page.locator("[data-trademark]");
+    await expect(trademark).toHaveCount(1);
+    await expect(trademark).toHaveText(loadCopy(lang).text("web-landing.footer.trademark"));
+  });
+}
 
 test("법적 문서와 지원 링크는 server 주소에 그 언어", async ({ page }) => {
   await page.goto("/ja/");
@@ -210,8 +213,8 @@ test("prod가 아닌 origin은 검색 색인을 막음", async ({ page, request 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 });
 
-// 앱 받기 한 주소(D150, #1545). 지금 설정은 출시 전(release: soon)이라 기기와 상관없이 랜딩으로 갑니다.
-// 출시 뒤 배선은 /get/ 응답의 설정 JSON을 live 설정으로 바꿔 넣고, 스토어 이동은 가로채 주소만 확인합니다(밖으로 나가지 않음).
+// 앱 받기 한 주소(D150, #1545). 지금 설정은 출시 뒤(release: live)라 기기별 스토어로 갑니다. 스토어 이동은 가로채 주소만 확인합니다(밖으로 나가지 않음).
+// 출시 전 동작은 /get/ 응답의 설정 JSON을 soon 설정으로 바꿔 넣고 봅니다.
 test.describe("앱 받기 /get", () => {
   const CAMPAIGN = "new-year-hobby";
   const { stores, appStoreProviderToken } = SITE_SETTINGS;
@@ -250,37 +253,37 @@ test.describe("앱 받기 /get", () => {
     return outside;
   }
 
-  for (const [name, userAgent, maxTouchPoints] of DEVICES) {
-    test(`출시 전에는 모든 기기가 랜딩: ${name}, 외부 요청과 쿠키 없음`, async ({ browser }) => {
+  for (const [name, userAgent, maxTouchPoints, expected] of DEVICES) {
+    test(`출시 뒤 ${name} → ${expected === LANDING ? "랜딩" : new URL(expected).host}`, async ({ browser }) => {
       const context = await deviceContext(browser, userAgent, maxTouchPoints);
       const outside = await recordOutside(context);
       const page = await context.newPage();
       await page.goto(`/get?c=${CAMPAIGN}`);
-      await expect(page).toHaveURL(LANDING);
-      expect(outside).toEqual([]);
+      await expect(page).toHaveURL(expected);
+      expect(outside).toEqual(expected === LANDING ? [] : [expected]);
       expect(await context.cookies()).toEqual([]);
       await context.close();
     });
   }
 
-  for (const [name, userAgent, maxTouchPoints, expected] of DEVICES) {
-    test(`출시 뒤(설정 JSON을 live로 바꿈) ${name} → ${expected === LANDING ? "랜딩" : new URL(expected).host}`, async ({ browser }) => {
+  for (const [name, userAgent, maxTouchPoints] of DEVICES) {
+    test(`출시 전(설정 JSON을 soon으로 바꿈)에는 모든 기기가 랜딩: ${name}, 외부 요청 없음`, async ({ browser }) => {
       const context = await deviceContext(browser, userAgent, maxTouchPoints);
       const outside = await recordOutside(context);
-      const soonJson = settingsJson(SITE_SETTINGS);
+      const liveJson = settingsJson(SITE_SETTINGS);
       await context.route(
         (url) => url.origin === BASE_URL && url.pathname === "/get/",
         async (route) => {
           const response = await route.fetch();
           const html = await response.text();
-          expect(html).toContain(soonJson);
-          await route.fulfill({ response, body: html.replace(soonJson, settingsJson({ ...SITE_SETTINGS, release: "live" })) });
+          expect(html).toContain(liveJson);
+          await route.fulfill({ response, body: html.replace(liveJson, settingsJson({ ...SITE_SETTINGS, release: "soon" })) });
         },
       );
       const page = await context.newPage();
       await page.goto(`/get/?c=${CAMPAIGN}`);
-      await expect(page).toHaveURL(expected);
-      expect(outside).toEqual(expected === LANDING ? [] : [expected]);
+      await expect(page).toHaveURL(LANDING);
+      expect(outside).toEqual([]);
       await context.close();
     });
   }
