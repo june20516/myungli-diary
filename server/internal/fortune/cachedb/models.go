@@ -278,6 +278,12 @@ type Purchase struct {
 	CreatedAt         time.Time
 }
 
+type QuizCount struct {
+	QuizID   string
+	ResultID string
+	Count    int64
+}
+
 type RateLimit struct {
 	Key         string
 	WindowStart time.Time
