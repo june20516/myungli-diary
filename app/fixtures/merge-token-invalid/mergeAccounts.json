@@ -1,7 +1,7 @@
 {
   "status": 422,
   "body": {
-    "type": "https://api.myungli.app/problems/merge.token_invalid",
+    "type": "https://api.myungli-diary.app/problems/merge.token_invalid",
     "title": "Merge token invalid",
     "status": 422,
     "code": "merge.token_invalid",

@@ -3,7 +3,7 @@
     {
       "status": 409,
       "body": {
-        "type": "https://api.myungli.app/problems/idempotency.in_progress",
+        "type": "https://api.myungli-diary.app/problems/idempotency.in_progress",
         "title": "Idempotency in progress",
         "status": 409,
         "code": "idempotency.in_progress",

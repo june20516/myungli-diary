@@ -1,7 +1,7 @@
 {
   "status": 422,
   "body": {
-    "type": "https://api.myungli.app/problems/consent.version_mismatch",
+    "type": "https://api.myungli-diary.app/problems/consent.version_mismatch",
     "title": "Consent version mismatch",
     "status": 422,
     "code": "consent.version_mismatch",

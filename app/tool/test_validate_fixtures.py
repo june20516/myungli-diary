@@ -87,7 +87,7 @@ class ValidateFixtureTest(unittest.TestCase):
 
     def test_problem_response_uses_default_content_type(self):
         problem = {
-            "type": "https://api.myungli.app/problems/auth.token_invalid",
+            "type": "https://api.myungli-diary.app/problems/auth.token_invalid",
             "title": "Invalid token",
             "status": 401,
             "code": "auth.token_invalid",
@@ -100,7 +100,7 @@ class ValidateFixtureTest(unittest.TestCase):
 
     def test_unlisted_status_falls_back_to_default(self):
         problem = {
-            "type": "https://api.myungli.app/problems/not_implemented",
+            "type": "https://api.myungli-diary.app/problems/not_implemented",
             "title": "Not implemented",
             "status": 501,
             "code": "not_implemented",
@@ -132,7 +132,7 @@ class ValidateFixtureTest(unittest.TestCase):
 
     def test_sequence_validates_every_response(self):
         problem = {
-            "type": "https://api.myungli.app/problems/auth.token_expired",
+            "type": "https://api.myungli-diary.app/problems/auth.token_expired",
             "title": "Expired",
             "status": 401,
             "code": "auth.token_expired",

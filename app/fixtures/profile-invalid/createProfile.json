@@ -1,7 +1,7 @@
 {
   "status": 422,
   "body": {
-    "type": "https://api.myungli.app/problems/birth.invalid",
+    "type": "https://api.myungli-diary.app/problems/birth.invalid",
     "title": "Invalid birth",
     "status": 422,
     "code": "birth.invalid",
