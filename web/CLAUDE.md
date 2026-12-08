@@ -74,4 +74,4 @@ social만 e2e를 돌릴 때는 `WEB_ORIGIN=http://127.0.0.1:47291 SOCIAL_ORIGIN=
 1. **신년 목표 staging 확인:** #1472 병합 뒤 `social.staging.myungli-diary.app/test/new-year-resolution/`을 끝까지 확인합니다. 이어 #1542 문장 반영, #1503 참여 숫자 붙이기.
 2. **staging 배포 확인:** `deploy-web`이 staging에서 돈 뒤 `https://staging.myungli-diary.app/`(세 언어, `app-ads.txt`, OG, 글꼴, 언어별 404, 파비콘)를 확인합니다. 404는 `Accept-Language`를 바꿔 봅니다. 에뮬레이터는 첫 언어가 지원 밖이면(`de,ko;q=0.5`) 둘째 언어 대신 en을 냈는데, 문서는 품질 값 순서대로 찾는다고 해 실제 Hosting 동작을 확인합니다. 절차는 [`deploy/README.md`](deploy/README.md). prod 승격(지휘) 뒤 `myungli-diary.app`이 열리면 #1331의 끝나는 조건입니다.
 3. **원어민 검수(E18):** writing이 en, ja 원고를 바꾸면 같은 경로라 빌드만 다시 하면 됩니다. 줄 수가 크게 바뀌면 390, 1280 폭 화면을 다시 봅니다.
-4. 출시 때 `site/src/config/site.ts`의 `release`만 `live`로 바꿉니다(스토어 주소와 상표 줄 자리는 들어 있음). 상표 줄 원고(`web-landing.footer.trademark`, writing #1556)가 staging에 들어오기 전에 `live`로 바꾸면 빌드가 멈춥니다.
+4. 출시 때 `site/src/config/site.ts`의 `release`만 `live`로 바꿉니다(스토어 주소와 상표 고지 줄 원고 `web-landing.footer.trademark`는 들어 있음).

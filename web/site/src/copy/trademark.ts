@@ -2,16 +2,10 @@
 import type { Release } from "../config/site.ts";
 import type { Copy } from "./load.ts";
 
-/** IA 슬롯 id. 지휘 브랜치 root/landing-trademark와 writing #1556 원고가 함께 병합되면 생깁니다. */
+/** IA 슬롯 id. 다른 슬롯처럼 원고에 반드시 있습니다(loadCopy가 대조). */
 export const TRADEMARK_SLOT = "web-landing.footer.trademark";
 
-/**
- * 아래쪽에 낼 상표 고지 줄. 출시 전이면 undefined입니다.
- * 출시 뒤인데 원고에 줄이 없으면 빌드를 멈춥니다(배지만 있고 고지가 없는 화면을 내지 않음).
- */
-export function trademarkLine(copy: Pick<Copy, "lang" | "optionalText">, release: Release): string | undefined {
-  if (release === "soon") return undefined;
-  const line = copy.optionalText(TRADEMARK_SLOT);
-  if (line === undefined) throw new Error(`출시 뒤(release: live)에는 상표 고지 원고 ${TRADEMARK_SLOT}가 있어야 합니다: ${copy.lang}`);
-  return line;
+/** 아래쪽에 낼 상표 고지 줄. 출시 전이면 배지가 없으므로 undefined입니다. */
+export function trademarkLine(copy: Pick<Copy, "text">, release: Release): string | undefined {
+  return release === "live" ? copy.text(TRADEMARK_SLOT) : undefined;
 }
