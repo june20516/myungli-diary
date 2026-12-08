@@ -26,7 +26,7 @@
 | 디자인 토큰 (`tokens/`) | **제공** (V1 freeze, 그 뒤는 추가만) | app |
 | 컴포넌트 명세 (`components/`) | **제공** | app |
 | 스토어 이미지 명세 (`store/store.json`) | **제공** | app, writing |
-| 웹 화면 명세: 랜딩(`web/README.md`, 화면 사진 `web/landing/shots/`), 셀프 테스트(`web/self-test/<테스트>/`, 그림과 화면) | **제공** | web |
+| 웹 화면 명세: 랜딩(`web/README.md`, 화면 사진 `web/landing/shots/`), 셀프 테스트(`web/self-test/<테스트>/`, 그림, 소품, 화면) | **제공** | web |
 | 법적 문서와 지원 페이지 명세(`web/legal/README.md`, 스타일 `web/legal/legal.css`) | **제공** | server |
 | 글자 수 상한 | **주고받음** (요청함) | writing |
 
@@ -34,8 +34,6 @@
 
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
-
-* **법적 문서와 지원 페이지 #1518** (브랜치 `design/legal-pages-1518`, V145): 명세 `web/legal/README.md`, 스타일 `web/legal/legal.css`(`tools/legal_css.py`), 시안 `artifacts/2026-12-08-web-legal/`. PR 리뷰 대기. 받는 쪽 server #1519, 원문 #1523, 글 #1524.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
