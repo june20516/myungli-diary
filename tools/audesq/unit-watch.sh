@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUDESQ 단위 감시: 3분마다 자기 앞 Sortie Issue, 자기 PR(검사와 리뷰), Ledger의 새 코멘트를 비교해 바뀐 것만 한 줄씩 출력합니다.
+# AUDESQ 단위 감시: 3분마다 자기 Frago(README §1), 자기 PR(검사와 리뷰), Ledger의 새 코멘트를 비교해 바뀐 것만 한 줄씩 출력합니다.
 # 출력 한 줄이 단위 세션의 알림 하나가 됩니다. 사용: unit-watch.sh <단위> <AQ 번호> <상태 폴더>  예: unit-watch.sh web AQ1 "$TMPDIR/audesq-web"
 # 띄울 때마다(Monitor 30분 만료로 다시 띄우므로 약 30분마다) 되살리기 안내 줄을 냅니다. 맥락이 요약돼 Sortie 참여 사실을 잃어도 이 줄로 README §9 순서를 다시 시작합니다.
 # 단위 이름은 라벨 to:<단위>와 브랜치 앞머리 <단위>/에 씁니다(root, core, server, app, web, writing, design).
@@ -17,7 +17,7 @@ gh_t() { perl -e 'alarm shift @ARGV; exec @ARGV' 90 gh "$@"; }
 snapshot() {
   local out
   out=$({
-    # 자기 앞 Issue와 Ledger. 코멘트 수가 바뀌면 새 줄이 됩니다.
+    # 자기 Frago와 Ledger. 코멘트 수가 바뀌면 새 줄이 됩니다.
     gh_t issue list -R "$REPO" --label audesq --state all --limit 50 \
       --json number,state,title,labels,comments \
       --jq ".[] | select([.labels[].name] | (index(\"to:$UNIT\") or index(\"audesq:ledger\"))) |
