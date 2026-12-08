@@ -16,6 +16,7 @@ node tools/audesq/report/collect.mjs AQ1 "$SCRATCH/audesq-AQ1"   # data.json과 
 | --- | --- |
 | Charter와 Endstate 확인 방법 | Ledger 본문 |
 | H-hour와 Landed 시각 | Ledger의 `<!-- audesq-h-hour -->`, `<!-- audesq-landed -->` 코멘트(없으면 Ledger 생성과 닫힘 시각) |
+| Landed 기록(확인 결과, 남길 것) | Ledger의 `<!-- audesq-landed -->` 코멘트 본문 |
 | Ruling | Ledger의 `<!-- audesq-ruling -->` 코멘트(형식은 `../README.md` §5) |
 | Issue와 PR | 라벨 `audesq:AQn`(Ledger 제외). 단위는 Issue의 `to:` 라벨, PR의 브랜치 앞머리 |
 | 검사 시간 | PR 마지막 커밋 검사들의 처음 시작부터 마지막 끝까지 |

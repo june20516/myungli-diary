@@ -12,7 +12,7 @@
    IDEA: 지하철 노선도. 단위 하나가 노선 하나, Issue와 PR과 Ruling이 역, 인과는 환승 통로.
    PICTURE: 첫 화면 아래 큰 노선도(Cytoscape.js, 시간 축 배치와 ELK 인과 배치).
    COLOUR and TYPE: 흰 바탕, 검정 글자, 단위별 노선색. Figtree 800 + Noto Sans KR.
-   LAYOUT: 제목과 핵심 수치, 노선도, Deviation, 병목, Charter, Ruling 전체 기록. */
+   LAYOUT: 제목과 핵심 수치, 노선도, Deviation, 병목, Charter, Landed 기록, Ruling 전체 기록. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8eaee);--mute:light-dark(#5b6370,#9aa3b2);--line:light-dark(#e3e6eb,#262c36);--card:light-dark(#f6f7f9,#151a22)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -105,6 +105,11 @@ a{color:inherit;text-underline-offset:3px}
   <div class="setting" id="setting"></div>
 </section>
 
+<section class="band" aria-labelledby="h-landed">
+  <h2 id="h-landed">Landed 기록</h2>
+  <div class="setting" id="landed"></div>
+</section>
+
 <section class="band" aria-labelledby="h-log">
   <h2 id="h-log">Ruling 전체 기록</h2>
   <div class="scroll"><table class="stack" id="log"></table></div>
@@ -136,12 +141,24 @@ const unitOfRuling = (d) => {
   return BY_TO_UNIT[k] || "root";
 };
 
-/** Charter(Ledger 본문, 마크다운 일부)를 안전하게 그립니다. */
-function renderSetting(md) {
+/** Ledger 본문과 Landed 코멘트(마크다운 일부: 제목, 목록, 인용, 표)를 안전하게 그립니다. */
+function renderSetting(md, emptyText = "Ledger 본문이 비어 있습니다.") {
   const out = [];
   let list = false;
+  let rows = [];
+  const cells = (line) => line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((c) => inline(c.trim()));
+  const flushTable = () => {
+    if (!rows.length) return;
+    const [head, ...body] = rows.filter((r) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r));
+    out.push(`<div class="scroll"><table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
+      + body.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>");
+    rows = [];
+  };
   for (const raw of String(md || "").split("\n")) {
     const line = raw.trimEnd();
+    if (/^\s*\|/.test(line)) { if (list) { out.push("</ul>"); list = false; } rows.push(line); continue; }
+    flushTable();
+    if (/^\s*<!--.*-->\s*$/.test(line)) continue;
     const li = line.match(/^\s*[*-]\s+(.*)$/);
     if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
     if (list) { out.push("</ul>"); list = false; }
@@ -149,8 +166,9 @@ function renderSetting(md) {
     else if (/^>\s?/.test(line)) out.push(`<blockquote>${inline(line.replace(/^>\s?/, ""))}</blockquote>`);
     else if (line.trim() && !line.startsWith("```")) out.push(`<p>${inline(line)}</p>`);
   }
+  flushTable();
   if (list) out.push("</ul>");
-  return out.join("") || '<p class="empty">Ledger 본문이 비어 있습니다.</p>';
+  return out.join("") || `<p class="empty">${emptyText}</p>`;
 }
 function inline(t) {
   return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>");
@@ -178,6 +196,7 @@ function render(data) {
   ].map(([v, k]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
 
   $("setting").innerHTML = renderSetting(data.track.body);
+  $("landed").innerHTML = renderSetting(data.landedNote, "아직 Landed가 아닙니다.");
   renderDeviation(deviated);
   renderLog(rulings);
   renderNeck(data, rulings, items);

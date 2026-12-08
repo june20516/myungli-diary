@@ -85,6 +85,7 @@ const data = {
     createdAt: trackFull.createdAt, closedAt: trackFull.closedAt },
   hHourAt: marker("h-hour")?.createdAt ?? trackFull.createdAt,
   landedAt: marker("landed")?.createdAt ?? trackFull.closedAt,
+  landedNote: marker("landed")?.body ?? "",
   rulings,
   items: [...issues, ...prs].sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
 };
