@@ -74,6 +74,15 @@
           "type": 302
         }
       ],
+      "rewrites": [
+        {
+          "source": "/v1/self-tests/**",
+          "run": {
+            "serviceId": "server",
+            "region": "asia-northeast3"
+          }
+        }
+      ],
       "headers": [
         {
           "regex": "^/(?:[^.]*/)?$",

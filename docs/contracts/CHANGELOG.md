@@ -128,6 +128,10 @@
 
 **2026-11-16 (writing #1208, #1201, D133):** 처음 판. ko는 라운드 R49 확정, en과 ja는 원어민 검수(E18) 전 초안. 슬롯 `store.app-name`, `store.subtitle`, `store.promotional-text`, `store.keywords`(100바이트), `store.short-description`, `store.description`, `store.screenshot.caption`(design 스토어 이미지 명세 장면 id 6개, 줄마다 상한, 두 줄). 계약 목록에는 지휘가 root PR로 올렸습니다.
 
+## 셀프 테스트 결과 허용 목록
+
+**1.0.0 (2026-12-08, web #1503):** 처음 판. `web/social/contracts/self-test-results.json`은 `{ "tests": { "<테스트 id>": ["<결과 id>", ...] } }`입니다. 신년 취미(`new-year-hobby`)와 신년 목표(`new-year-resolution`) 각 49개를 design `results.json` 순서로 담습니다. 신년 목표는 공개 전이지만 새 테스트 공개 순서(계약 파일 병합, server 반영, 테스트 공개)에 맞춰 먼저 넣었습니다. social `firebase.json`에 `/v1/self-tests/**` rewrite(server Cloud Run)를 더했습니다.
+
 ## 웹 페이지 문구 (랜딩)
 
 **1.1.0 (2026-11-26, writing #1358, W85):** 404 페이지 슬롯 넷(`web-not-found.meta.title`, `web-not-found.page.title`, `web-not-found.page.body`, `web-not-found.page.home`)을 더했습니다. 같은 `generated/web/<언어>.json`에 들어갑니다. en `metaDescription`, `heroBody` 문장은 원어민 검수 1차로 바뀌었습니다.
