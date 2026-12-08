@@ -14,7 +14,7 @@ var resultsJSON []byte
 func Load() (Allowlist, error) {
 	list, err := Parse(resultsJSON)
 	if err != nil {
-		return Allowlist{}, fmt.Errorf("내장 셀프 테스트 허용 목록: %w", err)
+		return Allowlist{}, fmt.Errorf("내장 퀴즈 허용 목록: %w", err)
 	}
 	return list, nil
 }

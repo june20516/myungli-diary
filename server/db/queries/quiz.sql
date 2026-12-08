@@ -6,7 +6,7 @@ SELECT unnest(@quiz_ids::text[]), unnest(@result_ids::text[]), unnest(@counts::b
 ON CONFLICT (quiz_id, result_id) DO UPDATE SET count = quiz_counts.count + EXCLUDED.count;
 
 -- name: ListQuizCounts :many
--- 한 테스트의 결과별 누적 수를 읽습니다.
+-- 한 퀴즈의 결과별 누적 수를 읽습니다.
 SELECT result_id, count
 FROM quiz_counts
 WHERE quiz_id = @quiz_id;

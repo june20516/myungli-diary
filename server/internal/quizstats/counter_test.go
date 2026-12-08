@@ -509,13 +509,13 @@ func TestCounter_Unknown(t *testing.T) {
 	ctx := context.Background()
 
 	if err := counter.Record(ctx, "x", "a"); !errors.Is(err, ErrUnknownQuiz) {
-		t.Errorf("Record 모르는 테스트 = %v, want ErrUnknownQuiz", err)
+		t.Errorf("Record 모르는 퀴즈 = %v, want ErrUnknownQuiz", err)
 	}
 	if err := counter.Record(ctx, quizID, "z"); !errors.Is(err, ErrUnknownResult) {
 		t.Errorf("Record 목록 밖 결과 = %v, want ErrUnknownResult", err)
 	}
 	if _, err := counter.Stats(ctx, "x"); !errors.Is(err, ErrUnknownQuiz) {
-		t.Errorf("Stats 모르는 테스트 = %v, want ErrUnknownQuiz", err)
+		t.Errorf("Stats 모르는 퀴즈 = %v, want ErrUnknownQuiz", err)
 	}
 }
 

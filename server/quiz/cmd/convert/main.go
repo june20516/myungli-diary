@@ -1,4 +1,4 @@
-// Command convert는 web의 셀프 테스트 결과 계약 파일을 내장 허용 목록 JSON으로 변환합니다.
+// Command convert는 web의 퀴즈 결과 계약 파일을 내장 허용 목록 JSON으로 변환합니다.
 //
 // 사용: convert -in <계약 파일> -out <file>
 package main
@@ -29,7 +29,7 @@ func run(args []string, stderr io.Writer) int {
 func execute(args []string, stderr io.Writer) error {
 	fs := flag.NewFlagSet("convert", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	in := fs.String("in", "", "web 셀프 테스트 결과 계약 파일")
+	in := fs.String("in", "", "web 퀴즈 결과 계약 파일")
 	out := fs.String("out", "", "내장 허용 목록 JSON 출력 파일")
 	if err := fs.Parse(args); err != nil {
 		return err
@@ -53,6 +53,6 @@ func execute(args []string, stderr io.Writer) error {
 	if err := os.WriteFile(*out, data, 0o644); err != nil { //nolint:gosec // 소스에 커밋하는 생성 파일이라 읽기 권한이 필요합니다.
 		return fmt.Errorf("허용 목록 쓰기: %w", err)
 	}
-	log.New(stderr, "", 0).Println("셀프 테스트 허용 목록을 만들었습니다")
+	log.New(stderr, "", 0).Println("퀴즈 허용 목록을 만들었습니다")
 	return nil
 }

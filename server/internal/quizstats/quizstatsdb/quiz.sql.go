@@ -39,7 +39,7 @@ type ListQuizCountsRow struct {
 	Count    int64
 }
 
-// 한 테스트의 결과별 누적 수를 읽습니다.
+// 한 퀴즈의 결과별 누적 수를 읽습니다.
 func (q *Queries) ListQuizCounts(ctx context.Context, quizID string) ([]ListQuizCountsRow, error) {
 	rows, err := q.db.Query(ctx, listQuizCounts, quizID)
 	if err != nil {

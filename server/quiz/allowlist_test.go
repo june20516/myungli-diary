@@ -25,7 +25,7 @@ func TestParse_AcceptsEmptyTests(t *testing.T) {
 		t.Fatalf("Parse 오류: %v", err)
 	}
 	if list.Has("t") {
-		t.Error("빈 허용 목록에 테스트가 있습니다")
+		t.Error("빈 허용 목록에 퀴즈가 있습니다")
 	}
 }
 
@@ -34,8 +34,8 @@ func TestParse_Rejects(t *testing.T) {
 		name string
 		json string
 	}{
-		{"대문자 테스트 id", `{"quizzes": {"Test": ["a"]}}`},
-		{"65자 테스트 id", `{"quizzes": {"` + strings.Repeat("a", 65) + `": ["a"]}}`},
+		{"대문자 퀴즈 id", `{"quizzes": {"Test": ["a"]}}`},
+		{"65자 퀴즈 id", `{"quizzes": {"` + strings.Repeat("a", 65) + `": ["a"]}}`},
 		{"대문자 결과 id", `{"quizzes": {"t": ["A"]}}`},
 		{"결과 중복", `{"quizzes": {"t": ["a", "a"]}}`},
 		{"빈 결과 목록", `{"quizzes": {"t": []}}`},
@@ -44,7 +44,7 @@ func TestParse_Rejects(t *testing.T) {
 		{"JSON 아님", `not json`},
 		{"뒤에 붙은 쓰레기", `{"quizzes": {}} xyz`},
 		{"뒤에 붙은 두 번째 값", `{"quizzes": {}} {"quizzes": {}}`},
-		{"테스트 id 중복", `{"quizzes": {"t": ["a"], "t": ["b"]}}`},
+		{"퀴즈 id 중복", `{"quizzes": {"t": ["a"], "t": ["b"]}}`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -61,7 +61,7 @@ func TestAllowlist_UnknownQuiz(t *testing.T) {
 		t.Fatalf("Parse 오류: %v", err)
 	}
 	if list.Has("x") || list.Allowed("x", "a") || list.Results("x") != nil {
-		t.Error("모르는 테스트는 없는 것으로 나와야 합니다")
+		t.Error("모르는 퀴즈는 없는 것으로 나와야 합니다")
 	}
 }
 
