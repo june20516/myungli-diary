@@ -8,6 +8,7 @@ import { TEST_ID } from "../social/src/tests/new-year-hobby/client-data.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { fillCopy } from "../social/src/text/josa.ts";
+import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive } from "./fonts.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 import { gotoAfterStats, quizApiRequests, shownStats, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
@@ -391,6 +392,23 @@ test.describe("공유 그림", () => {
     const resultId = judge(MODEL, FIRST_ANSWERS, null).resultId;
     const hobby = loadNewYearHobby().results.find((result) => result.id === resultId)?.name ?? "";
     expect(copied).toBe(`${UI.shareText.replace("{hobby}", hobby)} ${SOCIAL_URL}${sharedResultPath(resultId)}`);
+  });
+});
+
+test.describe("첫 화면 글꼴(#1576)", () => {
+  const RESULT_ID = loadNewYearHobby().results[0]?.id ?? "";
+
+  test("시작과 결과 첫 화면 글자의 웹 글꼴을 모두, 그것만 preload", async ({ page }) => {
+    await expectFirstScreenFontsPreloaded(page, TEST_PATH, true);
+    await expectFirstScreenFontsPreloaded(page, resultPath(RESULT_ID), true);
+  });
+
+  test("글꼴이 늦게 와도 시작 제목과 소개, 단추가 움직이지 않음", async ({ page }) => {
+    await expectNoShiftWhenFontsArrive(page, TEST_PATH, "[data-view='start'] h1.title", ["[data-view='start'] p.line", "[data-view='start'] [data-go='about']"]);
+  });
+
+  test("글꼴이 늦게 와도 결과 이름과 장면이 움직이지 않음", async ({ page }) => {
+    await expectNoShiftWhenFontsArrive(page, resultPath(RESULT_ID), "figcaption b", ["figcaption span"]);
   });
 });
 
