@@ -26,7 +26,7 @@
 | 디자인 토큰 (`tokens/`) | **제공** (V1 freeze, 그 뒤는 추가만) | app |
 | 컴포넌트 명세 (`components/`) | **제공** | app |
 | 스토어 이미지 명세 (`store/store.json`) | **제공** | app, writing |
-| 웹 화면 명세: 랜딩(`web/README.md`, 화면 사진 `web/landing/shots/`), 셀프 테스트(`web/self-test/<테스트>/`, 그림, 소품, 화면) | **제공** | web |
+| 웹 화면 명세: 랜딩(`web/README.md`, 화면 사진 `web/landing/shots/`), 셀프 테스트(`web/quiz/<테스트>/`, 그림, 소품, 화면) | **제공** | web |
 | 법적 문서와 지원 페이지 명세(`web/legal/README.md`, 스타일 `web/legal/legal.css`) | **제공** | server |
 | 글자 수 상한 | **주고받음** (요청함) | writing |
 
@@ -43,7 +43,7 @@
 * 시안 도구: `tools/token_css.py`(토큰을 CSS 변수로, `artifacts/ds1/tokens.css`), `tools/rules_audit.py`(간격 전수 점검), `tools/phosphor_names.txt`(Phosphor 이름 목록). 시안 기록은 [`artifacts/index.json`](artifacts/index.json).
 * 웹 랜딩: [`web/README.md`](web/README.md)(간격, 크기, 토큰 이름, 폭별 배치). 화면 사진은 app 스토어 이미지에서 `uv run --with pillow==11.0.0 python docs/identity/design/tools/landing_shots.py <스토어 이미지 폴더>`로 다시 만듭니다.
 * 법적 문서와 지원 페이지: [`web/legal/README.md`](web/legal/README.md). 스타일은 저장소 루트에서 `python3 docs/identity/design/tools/legal_css.py`로 토큰에서 다시 만들고 손으로 고치지 않습니다(V145). 시안은 `artifacts/2026-12-08-web-legal/build.py`.
-* 셀프 테스트(WB2): 테스트마다 `web/self-test/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 글 자리는 시안에 writing 원고 전체를 얹어 `uv run --with playwright python docs/identity/design/tools/self_test_fit.py`로 잽니다(신년 목표, V143). 그림은 Stitch(skill `stitch-assets`)로 그립니다. 새해 결심부터는 3:4(AGNOSTIC, "Portrait 3:4")로 그립니다(취미는 720×1290 그대로). 원본이 2MB를 넘으면 새 프로젝트를 열고, 받은 그림은 `tools/flat_background.py`로 빈 바탕을 편 뒤 720×960 webp로 줄입니다(V142, 새해 결심 README "결과 그림").
+* 셀프 테스트(WB2): 테스트마다 `web/quiz/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 글 자리는 시안에 writing 원고 전체를 얹어 `uv run --with playwright python docs/identity/design/tools/quiz_fit.py`로 잽니다(신년 목표, V143). 그림은 Stitch(skill `stitch-assets`)로 그립니다. 새해 결심부터는 3:4(AGNOSTIC, "Portrait 3:4")로 그립니다(취미는 720×1290 그대로). 원본이 2MB를 넘으면 새 프로젝트를 열고, 받은 그림은 `tools/flat_background.py`로 빈 바탕을 편 뒤 720×960 webp로 줄입니다(V142, 새해 결심 README "결과 그림").
 * 스토어 이미지: [`store/`](store/README.md)(장면, 틀, 글 자리 상한, Play 그래픽 이미지, App Store 헤더와 검색 결과 그림 `tools/appstore_header.py`). 검사는 `python3 docs/identity/design/tools/store.py`(`--font-dir`면 상한 실측 대조).
 * 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
 * 한자 대체 글꼴: writing이 Pretendard JP에 없는 한자를 새로 쓰면 `tools/hanja_supplement.py`로 `Myungli Hanja Supplement`를 다시 만듭니다(V121).

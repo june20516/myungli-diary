@@ -1,6 +1,6 @@
 # 셀프 테스트 2: 신년 목표 (WB2-2, #1471)
 
-`social.myungli-diary.app`의 신년 목표 테스트(주소 `/test/new-year-resolution`)를 web이 구현하는 기준입니다(#1472). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-self-test-program-design.md`(공통)와 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(신년 목표)이고, 문장은 writing 확정 원고 `docs/identity/writing/social/new-year-resolution.ko.yaml`(R54, W90)을 씁니다. web은 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`을 읽습니다.
+`social.myungli-diary.app`의 신년 목표 테스트(주소 `/test/new-year-resolution`)를 web이 구현하는 기준입니다(#1472). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(신년 목표)이고, 문장은 writing 확정 원고 `docs/identity/writing/social/new-year-resolution.ko.yaml`(R54, W90)을 씁니다. web은 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`을 읽습니다.
 
 * 시안: [`artifacts/2026-12-02-wb2-resolution/`](../../../artifacts/2026-12-02-wb2-resolution/)(`b1.html` 화면을 해시로, `index.html` 그림 검수). 시안 기록 `design-wb2-resolution`.
 * 시안 파일: `b1.html`(해시로 화면과 결과지 상태), `sheet.html`(결과지 상태 비교), `share.html`(공유 그림 틀). 정확한 값의 기준은 시안 파일이고, 이 문서는 web이 구현할 때 지킬 수치와 규칙입니다. 결정 행 V142, V143(확정 원고와 실측), V144(참여 숫자).
@@ -28,7 +28,7 @@
 * `/`는 줄바꿈 자리(`startTitle`, `startDesc`, `waitText`, `sealLuck`, `sealMatch`, `year.*.text`), `{이름:조사}`는 받침에 따라 조사를 고르는 자리입니다(`why`). 시안의 `josa()`가 같은 규칙입니다.
 
 ## 결과지 글 자리
-시작, 대기, 결과지, 공유 그림의 글 자리입니다. **확정 원고의 모든 값(결과 49, 같이 하기 42, 축하 7, 갈린 이유 49가지, 일간 10, 문항 20과 선택지 모두)을 시안에 얹어 360폭과 390폭에서 실측했고 모두 들어갑니다**(2026-12-07, 도구 [`tools/self_test_fit.py`](../../../tools/self_test_fit.py)). 글자 수는 지금 원고에서 가장 긴 문구이고, 상한은 줄 폭과 줄 수입니다. 원고를 바꾸면 이 도구로 다시 잽니다(넘치면 종료 코드 1).
+시작, 대기, 결과지, 공유 그림의 글 자리입니다. **확정 원고의 모든 값(결과 49, 같이 하기 42, 축하 7, 갈린 이유 49가지, 일간 10, 문항 20과 선택지 모두)을 시안에 얹어 360폭과 390폭에서 실측했고 모두 들어갑니다**(2026-12-07, 도구 [`tools/quiz_fit.py`](../../../tools/quiz_fit.py)). 글자 수는 지금 원고에서 가장 긴 문구이고, 상한은 줄 폭과 줄 수입니다. 원고를 바꾸면 이 도구로 다시 잽니다(넘치면 종료 코드 1).
 
 | 칸(원고 키) | 글꼴 | 줄 폭 360 / 390폭 | 줄 | 지금 가장 긴 문구 |
 | --- | --- | --- | --- | --- |
