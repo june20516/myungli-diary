@@ -1428,6 +1428,7 @@
     "startDesc": "2027년 달성할 목표 하나와/나의 실천 스타일을 알아볼까요?",
     "startMeta": "총 20개 문항, 약 3분",
     "startButton": "시작하기",
+    "noScript": "브라우저 설정에서 JavaScript를 켜야 테스트를 시작할 수 있습니다.",
     "aboutTitle": "먼저, 나에 대해 알려 주세요",
     "birthIntro": "생년월일을 입력하면 나의 사주에 맞는 목표도 추천받을 수 있어요.",
     "birthLabel": "생년월일",
