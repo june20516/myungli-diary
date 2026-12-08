@@ -137,6 +137,14 @@ test.describe("앱 막대(E4)", () => {
   });
 });
 
+test("v1 문항 진행 칸은 20칸 그대로(E6)", async ({ page }) => {
+  await page.goto(testRoutes("new-year-resolution").testPath);
+  await page.locator("[data-go='about']").click();
+  await page.locator("[data-about-skip]").click();
+  const tracks = await page.locator(".rprog-dots").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(tracks).toBe(20);
+});
+
 test("v1 결과지에는 앱 막대가 없고 7칸 앱 버튼도 v1 모양 그대로(E6)", async ({ page }) => {
   const v1 = testRoutes("new-year-resolution");
   await page.goto(v1.resultPath("body-proof"));
@@ -150,6 +158,9 @@ test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 �
   await page.locator("[data-go='about']").click();
   await page.locator("[data-about-skip]").click();
   await expect(page.locator("[data-question]")).toHaveCount(MODEL_V2.questions.length);
+  // 진행 칸은 문항 수만큼 한 줄을 나눔(design AQ1-DS2): v2 12칸.
+  const tracks = await page.locator(".rprog-dots").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(tracks).toBe(MODEL_V2.questions.length);
   await answerAll(page, ANSWERS);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgeResolution(ANSWERS, null, MODEL_V2).resultId)}`);
 });
