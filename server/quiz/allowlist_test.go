@@ -55,7 +55,7 @@ func TestParse_Rejects(t *testing.T) {
 	}
 }
 
-func TestAllowlist_UnknownTest(t *testing.T) {
+func TestAllowlist_UnknownQuiz(t *testing.T) {
 	list, err := Parse([]byte(`{"tests": {"t": ["a"]}}`))
 	if err != nil {
 		t.Fatalf("Parse 오류: %v", err)

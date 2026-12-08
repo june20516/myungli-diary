@@ -644,11 +644,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// revenuecatWebhook과 admobRewardCallback은 보내는 쪽이 제공자 서버라 걸지 않고, 인증을 먼저 합니다.
 		// appleCallback도 걸지 않습니다. 브라우저 form_post 콜백이라 429 JSON을 주면 웹 로그인 흐름이 깨지고,
 		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 App Link로의 303입니다(state가 없을 때만 계약 검증이 400).
-		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey,
-			httpapi.LimitRule{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
-			httpapi.LimitRule{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
-			httpapi.LimitRule{Limit: quizRateLimit, Window: time.Minute, Operations: []string{"recordQuizParticipation"}},
-		),
+		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey, rateLimitRules()...),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
 	if deps.AppCheck != nil {
@@ -754,4 +750,13 @@ func serveHTTP(ctx context.Context, listener net.Listener, handler http.Handler,
 		return fmt.Errorf("serve: %w", err)
 	}
 	return nil
+}
+
+// rateLimitRules는 클라이언트 IP별 한도 규칙입니다. Operations의 이름은 계약의 operationId와 같아야 하며 테스트가 고정합니다.
+func rateLimitRules() []httpapi.LimitRule {
+	return []httpapi.LimitRule{
+		{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
+		{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
+		{Limit: quizRateLimit, Window: time.Minute, Operations: []string{"recordQuizParticipation"}},
+	}
 }

@@ -34,9 +34,9 @@ func (a *API) RecordQuizParticipation(ctx context.Context, request gen.RecordQui
 	case err == nil:
 		return gen.RecordQuizParticipation204Response{}, nil
 	case errors.Is(err, quizstats.ErrUnknownQuiz):
-		return nil, newError(problem.QuizNotFound, "Self test not found")
+		return nil, newError(problem.QuizNotFound, "Quiz not found")
 	case errors.Is(err, quizstats.ErrUnknownResult):
-		return nil, newError(problem.RequestInvalid, "Unknown self test result")
+		return nil, newError(problem.RequestInvalid, "Unknown quiz result")
 	default:
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (a *API) GetQuizStats(ctx context.Context, request gen.GetQuizStatsRequestO
 	switch {
 	case err == nil:
 	case errors.Is(err, quizstats.ErrUnknownQuiz):
-		return nil, newError(problem.QuizNotFound, "Self test not found")
+		return nil, newError(problem.QuizNotFound, "Quiz not found")
 	default:
 		// 스냅샷 없이 DB 읽기에 실패한 경우입니다.
 		return nil, newError(problem.ServiceUnavailable, "Service unavailable")

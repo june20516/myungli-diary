@@ -53,7 +53,7 @@ func TestQuiz_RecordReturns204(t *testing.T) {
 	assert.Equal(t, [][2]string{{"hiking-test", "hiking"}}, fake.recorded)
 }
 
-func TestQuiz_RecordUnknownTest404(t *testing.T) {
+func TestQuiz_RecordUnknownQuiz404(t *testing.T) {
 	handler, _ := newHandlerAPI(t, &httpapi.API{Quizzes: &fakeQuizzes{recordErr: quizstats.ErrUnknownQuiz}})
 
 	rec := serve(handler, quizRecordRequest("/v1/quizzes/nope/participations", `{"resultId":"hiking"}`))

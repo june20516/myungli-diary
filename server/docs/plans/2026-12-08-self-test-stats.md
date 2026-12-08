@@ -48,7 +48,7 @@
   - `func Marshal(a Allowlist) ([]byte, error)`: 테스트 id 정렬, 결과는 파일 순서, 2칸 들여쓰기와 끝 줄바꿈.
   - `cmd/convert -in <web 계약 파일> -out data/results.json`: `Parse` 후 `Marshal`로 씀.
 
-- [ ] **Step 1: 실패하는 테스트 작성**: `TestParse_ReadsTestsInOrder`(`Results("t")`가 `["b","a"]` 그대로), `TestParse_Rejects`(하위 테스트: 대문자 id, 65자 id, 결과 중복, 빈 결과 목록, `tests` 없음), `TestAllowlist_UnknownTest`(`Has`, `Allowed` false, `Results` nil), `TestMarshal_RoundTrip`.
+- [ ] **Step 1: 실패하는 테스트 작성**: `TestParse_ReadsTestsInOrder`(`Results("t")`가 `["b","a"]` 그대로), `TestParse_Rejects`(하위 테스트: 대문자 id, 65자 id, 결과 중복, 빈 결과 목록, `tests` 없음), `TestAllowlist_UnknownQuiz`(`Has`, `Allowed` false, `Results` nil), `TestMarshal_RoundTrip`.
 - [ ] **Step 2: 실행해 실패 확인**: `cd server && go test ./quiz/` → 컴파일 실패.
 - [ ] **Step 3: 구현**: id 검사는 `regexp.MustCompile("^[a-z0-9-]{1,64}$")`. `embed.go`는 `//go:embed data/results.json`. `generate.go`: `//go:generate go run ./cmd/convert -in ../../web/social/contracts/self-test-results.json -out data/results.json`(경로는 web이 #1503에서 정한 값으로 바꿉니다). 계약 파일이 오기 전 `data/results.json`은 `{"tests": {}}`이고, 이때 모든 테스트가 404입니다(Task 7에서 채움).
 - [ ] **Step 4: 통과 확인**: `go test ./quiz/...` PASS.
@@ -132,7 +132,7 @@ flush 알고리즘(코드가 정하지 못하는 부분): 잠금 안에서 메�
 
 - [ ] **Step 1: 실패하는 테스트 작성** (가짜 counter, `newHandlerAPI`):
   - `TestQuiz_RecordReturns204`: 가짜가 받은 (test, result) 확인.
-  - `TestQuiz_RecordUnknownTest404`(`quiz.not_found`), `TestQuiz_RecordUnknownResult400`(`request.invalid`).
+  - `TestQuiz_RecordUnknownQuiz404`(`quiz.not_found`), `TestQuiz_RecordUnknownResult400`(`request.invalid`).
   - `TestQuiz_MalformedIDsAre400BeforeHandler`: `/v1/quizzes/New-Year/participations`, 65자 id, 본문 `resultId` 대문자 → 400, 가짜 호출 0회.
   - `TestQuiz_StatsShapeAndCache`: 본문 `{"total":6,"displayThreshold":1000,"results":[{"id":"a","count":5},...]}`, `Cache-Control: public, max-age=60`.
   - `TestQuiz_StatsUnknown404`, `TestQuiz_StatsError503`, `TestQuiz_NotAssembled503`(`Quizzes` nil).
