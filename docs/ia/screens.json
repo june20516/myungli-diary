@@ -1121,7 +1121,7 @@
    "states": [],
    "slots": [
     {
-     "id": "system-support.brand",
+     "id": "system-support.header.brand",
      "source": "content",
      "role": "머리 띠 이름(앱 이름). ko는 워드마크 그림의 대체 글로 쓰고 en, ja는 글자로 보임. 법적 문서 페이지도 같은 글"
     },
