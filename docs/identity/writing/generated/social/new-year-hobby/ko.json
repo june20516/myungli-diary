@@ -1430,7 +1430,10 @@
     "sharedBand": "친구가 보낸 결과예요.",
     "sharedVisitor": "나도 해 보면 내 답과 사주로 고른 취미를 볼 수 있어요.",
     "sharedVisitorButton": "나도 해 보기",
-    "retry": "다시 하기"
+    "retry": "다시 하기",
+    "statShare": "이 결과는 참여자의 {n}%",
+    "statShareRare": "이 결과는 참여자의 1% 미만",
+    "statCount": "지금까지 {n}명이 참여했어요"
   },
   "pairs": [
     {
