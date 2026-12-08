@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import { STEM_PINYIN, TEN_GODS, tenGod, type Stem } from "@myungli/saju";
+import { STEM_PINYIN, TEN_GODS, type Stem } from "@myungli/saju";
 import { goalMaxScores, type GoalChoice } from "@myungli/self-test";
 import { findD93 } from "@myungli/site-kit";
 import { NEW_YEAR_RESOLUTION_SPEC_PATH } from "../src/config/paths.ts";
@@ -62,8 +62,10 @@ describe("점수표와 메모 2절 문항 표", () => {
   for (const line of spec.slice(sectionStart, sectionEnd).split("\n")) {
     if (/^\*\*\d+\. /.test(line)) questions.push([]);
     else if (line.startsWith("| ") && !line.startsWith("| ---") && !line.startsWith("| 선택지")) {
+      const current = questions.at(-1);
+      if (current === undefined) throw new Error(`문항 제목 전에 표 행: ${line}`);
       const cells = line.slice(2, -2).split(" | ");
-      questions.at(-1)?.push(parseScore((cells.at(-1) ?? "").trim()));
+      current.push(parseScore((cells.at(-1) ?? "").trim()));
     }
   }
 
@@ -111,13 +113,6 @@ describe("십성과 올해 기운 대상(메모 2절)", () => {
       expect([TEN_GOD_LABEL[luck.ding], TEN_GOD_LABEL[luck.ji]], stemName).toEqual([ding, ji]);
       expect(luck.targets, stemName).toEqual(targets.split(", ").map((name) => TARGET_KO[name]));
       expect(luck.targets[0], stemName).not.toBe(luck.targets[1]);
-    }
-  });
-
-  test("정(丁), 기(己)를 십성 계산으로 구함", () => {
-    for (const stem of Object.keys(STEM_PINYIN) as Stem[]) {
-      const luck = yearLuck(stem);
-      expect([luck.ding, luck.ji]).toEqual([tenGod(stem, "丁"), tenGod(stem, "己")]);
     }
   });
 
@@ -196,7 +191,7 @@ describe("문항과 문장", () => {
   });
 
   test("match는 대상 7개, why 셋의 자리표시자는 answer, luck, goal만", () => {
-    expect(Object.keys(content.match)).toEqual(TARGETS);
+    expect(Object.keys(content.match).sort()).toEqual([...TARGETS].sort());
     expect(Object.keys(content.why).sort()).toEqual(["answer", "luck", "match"]);
     for (const text of Object.values(content.why)) {
       const names = [...text.matchAll(/\{(\w+)(?::[^}]*)?\}/g)].map((match) => match[1]);

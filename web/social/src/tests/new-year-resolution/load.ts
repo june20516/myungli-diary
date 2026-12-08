@@ -182,7 +182,7 @@ export function loadNewYearResolution(): ResolutionContent {
   return cached;
 }
 
-/** 대조 테스트용: design과 writing 원본의 결과 id, 대상, 이름 순서. */
+/** 대조 테스트용: design과 writing 원본의 결과 id, 대상, 이름 순서. `loadNewYearResolution`이 합친 값과 견주려고 일부러 합치지 않고 원본을 따로 읽습니다(같은 파일을 다시 파싱하는 것이 의도). */
 export function rawSources(): {
   readonly design: readonly { readonly target: string; readonly targetName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly target: string; readonly way: string; readonly id: string; readonly name: string }[];

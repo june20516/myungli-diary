@@ -15,7 +15,7 @@ const choice = (targets: Partial<Record<TargetId, number>>, ways: Partial<Record
 
 /** 문항 20개. 문항과 선택지 순서는 writing 생성물 `questions[].options` 순서와 같고, 고정입니다(동점 처리가 순서를 씀). */
 export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
-  // 1 편의점 문 앞에서 비가 갑자기 쏟아지는데 우산이 없다
+  // 1
   [
     choice({}, { easy: 1 }),
     choice({ body: 1 }, { godsaeng: 1 }),
@@ -23,7 +23,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ work: 2 }, { godsaeng: 2 }),
     choice({ money: 2 }, { easy: 1 }),
   ],
-  // 2 조별 과제에서 내 포지션은 주로..
+  // 2
   [
     choice({ work: 2 }, { godsaeng: 1 }),
     choice({ study: 1 }, { log: 2 }),
@@ -32,13 +32,13 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ work: 1 }, { restart: 2 }),
     choice({}, { easy: 2 }),
   ],
-  // 3 밖에 있는데 휴대폰 배터리가 10% 남았다
+  // 3
   [
     choice({ money: 1 }, { routine: 1 }),
     choice({}, { easy: 1 }),
     choice({}, { easy: 2 }),
   ],
-  // 4 마법 학교에 입학했다. 첫 학기에 꼭 듣고 싶은 수업은..
+  // 4
   [
     choice({ travel: 2 }, {}),
     choice({}, { restart: 2 }),
@@ -48,14 +48,14 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ body: 2 }, { godsaeng: 1 }),
     choice({ travel: 1 }, { easy: 1 }),
   ],
-  // 5 주말 오후 집콕 중, 첫눈이 내린다
+  // 5
   [
     choice({ body: 1, travel: 1 }, {}),
     choice({ mind: 2 }, { easy: 1 }),
     choice({ people: 2 }, { crew: 1 }),
     choice({ work: 1 }, { routine: 2 }),
   ],
-  // 6 친구들과 노래방에 갔다. 내 역할은..
+  // 6
   [
     choice({}, { restart: 2 }),
     choice({ people: 1 }, { crew: 2 }),
@@ -65,7 +65,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ people: 2 }, { easy: 1 }),
     choice({ money: 2, people: 1 }, {}),
   ],
-  // 7 내 휴대폰 홈 화면의 상태는..
+  // 7
   [
     choice({}, { log: 1, routine: 1 }),
     choice({}, { restart: 2 }),
@@ -74,7 +74,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ mind: 2 }, {}),
     choice({}, { easy: 2 }),
   ],
-  // 8 저녁 8시, 동네가 통째로 정전됐다. 복구까지 한 시간쯤 걸린다는데, 휴대폰 데이터도 다 써서 인터넷도 안 된다
+  // 8
   [
     choice({}, { routine: 1 }),
     choice({ mind: 2 }, { easy: 1 }),
@@ -83,7 +83,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ work: 2 }, { godsaeng: 2 }),
     choice({ body: 1 }, { easy: 2 }),
   ],
-  // 9 드디어 좀비 사태가 터졌다. 나의 생존법은..
+  // 9
   [
     choice({}, { log: 2 }),
     choice({ body: 2 }, { godsaeng: 1 }),
@@ -93,7 +93,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({}, { proof: 2 }),
     choice({ mind: 1 }, { easy: 2 }),
   ],
-  // 10 친구들과 여행을 떠날 때 내 역할은..
+  // 10
   [
     choice({}, { godsaeng: 1 }),
     choice({ travel: 2 }, { log: 1 }),
@@ -102,7 +102,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({}, { routine: 2 }),
     choice({ people: 2 }, { easy: 1 }),
   ],
-  // 11 퇴근 지하철, 40분은 서서 가야 한다. 이 시간에 나는..
+  // 11
   [
     choice({ study: 2 }, { routine: 2 }),
     choice({ work: 2 }, { log: 1 }),
@@ -114,7 +114,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ body: 1 }, { proof: 2 }),
     choice({ study: 1 }, { restart: 2 }),
   ],
-  // 12 미용실 의자에 앉았다. "어떻게 해 드릴까요?"라는 질문에 나는..
+  // 12
   [
     choice({}, { routine: 2 }),
     choice({}, { log: 1 }),
@@ -123,7 +123,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({}, { routine: 1, easy: 1 }),
     choice({ money: 2 }, {}),
   ],
-  // 13 조선 시대에 태어났다면 내 직업은 아마..
+  // 13
   [
     choice({ body: 2 }, { godsaeng: 1 }),
     choice({ money: 2 }, { log: 1 }),
@@ -134,7 +134,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ mind: 2 }, { easy: 1 }),
     choice({ people: 1 }, { proof: 2 }),
   ],
-  // 14 찐친들 단톡방에서 나의 역할은..
+  // 14
   [
     choice({}, { crew: 2 }),
     choice({ people: 1 }, { proof: 2 }),
@@ -145,7 +145,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ money: 2 }, {}),
     choice({ people: 1 }, { log: 2 }),
   ],
-  // 15 재밌게 본 영화가 끝나고 크레디트가 올라가고 있다
+  // 15
   [
     choice({}, { routine: 1 }),
     choice({ study: 2 }, {}),
@@ -153,7 +153,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ mind: 1 }, { log: 1 }),
     choice({}, { proof: 2 }),
   ],
-  // 16 오랜만에 만난 친구가 "나 요즘 너무 지쳤어"라고 말할 때 나는..
+  // 16
   [
     choice({ people: 2 }, { crew: 1 }),
     choice({ body: 2 }, { crew: 1 }),
@@ -162,7 +162,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ work: 1 }, { log: 1 }),
     choice({ mind: 2 }, { easy: 1 }),
   ],
-  // 17 무인도에서 한 달 휴가! 숙소와 식사는 다 준비돼 있다. 하나만 더 챙길 수 있다면..
+  // 17
   [
     choice({ study: 2 }, {}),
     choice({}, { log: 2 }),
@@ -172,7 +172,7 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ travel: 1 }, { proof: 1 }),
     choice({ mind: 1 }, { easy: 2 }),
   ],
-  // 18 아침에 회사나 학교에 도착해 자리에 앉으면 제일 먼저..
+  // 18
   [
     choice({ work: 2 }, { log: 1 }),
     choice({ mind: 2 }, {}),
@@ -182,14 +182,14 @@ export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
     choice({ study: 2 }, {}),
     choice({}, { easy: 1 }),
   ],
-  // 19 친구들이 처음 보는 보드게임을 꺼냈다. 규칙이 꽤 복잡하다
+  // 19
   [
     choice({}, { restart: 2 }),
     choice({ study: 1 }, { log: 1 }),
     choice({}, { godsaeng: 2 }),
     choice({}, { easy: 2 }),
   ],
-  // 20 내 휴대폰 메모장에 제일 많은 메모
+  // 20
   [
     choice({ work: 2 }, { routine: 1 }),
     choice({ travel: 2 }, {}),
