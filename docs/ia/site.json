@@ -69,6 +69,11 @@
           "role": "지원 페이지 링크 이름(server /support)"
         },
         {
+          "id": "web-landing.footer.trademark",
+          "source": "content",
+          "role": "스토어 배지 상표 고지 한 줄(App Store는 Apple, Google Play는 Google의 상표, 각 회사 배지 지침의 문구). 배지가 보일 때(release live)만, 아래쪽 링크 묶음 아래(V137 스토어 자리)"
+        },
+        {
           "id": "web-landing.lang.label",
           "source": "content",
           "role": "언어 바꾸기 묶음의 접근성 이름"
