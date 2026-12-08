@@ -120,7 +120,7 @@ export function bindResult(root: HTMLElement): void {
   const page = resultById(data, pageId);
   const validAnswers = (answers: readonly number[]): boolean =>
     answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
-  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), pageId, hasShareMark(location.search));
+  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);
@@ -144,7 +144,7 @@ export function bindResult(root: HTMLElement): void {
       return;
     }
     const { resultId } = judge(MODEL, answers, weakestElement(reading.chart.elements));
-    setSession({ answers, chart: reading.chart, resultId });
+    setSession({ testId: TEST_ID, answers, chart: reading.chart, resultId });
     saveTabRecord(TEST_ID, { resultId, answers });
     if (resultId === pageId) {
       render(reading.chart);

@@ -191,6 +191,24 @@ test.describe("선택지 화살표 이동(두 테스트 공용 진행)", () => {
       await expect(options.nth(count - 1)).toHaveAttribute("aria-checked", "true");
       await expect(page.locator("[data-question='1']")).toBeVisible();
     });
+
+    test(`${testId}: 수정 키와 함께 누른 화살표(Alt+← 뒤로 가기 등)는 막지 않고 초점도 그대로`, async ({ page }) => {
+      await page.goto(testRoutes(testId).testPath);
+      await page.locator("[data-go='about']").click();
+      await page.locator("[data-about-skip]").click();
+      const options = page.locator("[data-question='0'] [data-option]");
+      await options.first().focus();
+      // 브라우저가 실제로 뒤로 가지 않도록 합성 이벤트로 보내고, dispatchEvent가 false면 preventDefault된 것입니다.
+      const notPrevented = (modifier: "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | null) =>
+        options.first().evaluate(
+          (element, key) => element.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true, cancelable: true, ...(key ? { [key]: true } : {}) })),
+          modifier,
+        );
+      for (const modifier of ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const) expect(await notPrevented(modifier)).toBe(true);
+      await expect(options.first()).toBeFocused();
+      expect(await notPrevented(null)).toBe(false);
+      await expect(options.last()).toBeFocused();
+    });
   }
 });
 
@@ -414,12 +432,22 @@ test.describe("결과지: 새로 고침과 잠긴 칸", () => {
     await expect.poll(() => visibleStates(page)).toEqual(["start"]);
   });
 
-  test("탭 기록의 답이 20개가 아니면 기본", async ({ page }) => {
-    const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
-    await withTabRecord(page, { resultId, answers: CASE_ANSWERS.slice(1) });
-    await page.goto(resultPath(resultId));
-    await expect.poll(() => visibleStates(page)).toEqual(["start"]);
-  });
+  // 공유 표시 주소로 엽니다: 답 검사가 기록을 걸러야 친구가 보냄이 되고, 검사가 빠져 판정이 throw하면 기본에 머뭅니다.
+  const malformedAnswers: readonly (readonly [string, readonly number[]])[] = [
+    ["답이 20개가 아님", CASE_ANSWERS.slice(1)],
+    ["선택지 번호가 범위 밖", [...CASE_ANSWERS.slice(0, -1), 99]],
+  ];
+  for (const [label, answers] of malformedAnswers) {
+    test(`탭 기록이 지금 문항과 맞지 않으면(${label}) 기록 없음으로 보고 친구가 보냄, 예외 없음`, async ({ page }) => {
+      const errors: Error[] = [];
+      page.on("pageerror", (error) => errors.push(error));
+      const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
+      await withTabRecord(page, { resultId, answers });
+      await page.goto(sharedResultPath(resultId));
+      await expect.poll(() => visibleStates(page)).toEqual(["shared", "start"]);
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test.describe("결과지: 남의 결과", () => {
@@ -449,9 +477,13 @@ test.describe("결과지: JS 없이와 새 탭", () => {
     const page = await context.newPage();
     await page.goto(`${SOCIAL_URL}${sharedResultPath(result.id)}`);
     await expect(page.locator(".result-name h1")).toHaveText(result.name);
+    await expect(page.locator(".result-name h1")).toBeVisible();
     await expect(page.locator(".result-name p")).toHaveText(result.scene);
+    await expect(page.locator(".result-name p")).toBeVisible();
     await expect(page.locator(".first-step p")).toHaveText(result.first);
+    await expect(page.locator(".first-step")).toBeVisible();
     await expect(page.locator(".pal")).toHaveCount(2);
+    for (const index of [0, 1]) await expect(page.locator(".pal").nth(index)).toBeVisible();
     for (const [index, name] of mateNames.entries()) await expect(page.locator(".pal").nth(index)).toContainText(name);
     const ogImage = await page.locator("meta[property='og:image']").getAttribute("content");
     expect(ogImage).toBe(`${SOCIAL_URL}${resultPath(result.id)}og.png`);
@@ -463,7 +495,8 @@ test.describe("결과지: JS 없이와 새 탭", () => {
     await context.close();
   });
 
-  test("내 결과를 본 같은 주소도 공유 표시가 없으면 새 탭에서는 기본", async ({ page, context }) => {
+  // withTabRecord는 첫 탭(page)에만 걸고, 새 탭(context.newPage)은 sessionStorage가 따로라 탭 기록 없이 열립니다.
+  test("내 결과를 본 같은 주소도 탭 기록 없는 새 탭에서 공유 표시 없이 열면 기본", async ({ page, context }) => {
     const resultId = judgeResolution(CASE_ANSWERS, null).resultId;
     await withTabRecord(page, { resultId, answers: CASE_ANSWERS });
     await page.goto(sharedResultPath(resultId));

@@ -11,8 +11,16 @@ export type ResultState =
   /** 기본: 정적 HTML 그대로(띠, 저장 줄, 다시 하기, 사주 칸 없음). */
   | { readonly kind: "base" };
 
-export function resolveResultState(session: Session | null, tab: TabRecord | null, pageResultId: string, shareMarked: boolean): ResultState {
-  if (session && session.resultId === pageResultId) return { kind: "mine", answers: session.answers, chart: session.chart, refreshed: false };
+/** 결과지 페이지: 어느 테스트의 어느 결과인지. */
+export interface ResultPage {
+  readonly testId: string;
+  readonly resultId: string;
+}
+
+/** tab은 이미 그 테스트의 탭 기록(readTabRecord(testId))이고, 메모리 세션은 테스트 id까지 같아야 내 결과입니다. */
+export function resolveResultState(session: Session | null, tab: TabRecord | null, page: ResultPage, shareMarked: boolean): ResultState {
+  const pageResultId = page.resultId;
+  if (session && session.testId === page.testId && session.resultId === pageResultId) return { kind: "mine", answers: session.answers, chart: session.chart, refreshed: false };
   if (tab && tab.resultId === pageResultId) return { kind: "mine", answers: tab.answers, chart: null, refreshed: true };
   return shareMarked ? { kind: "shared" } : { kind: "base" };
 }

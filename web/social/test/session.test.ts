@@ -69,25 +69,34 @@ describe("탭 기록", () => {
 });
 
 describe("resolveResultState", () => {
-  const session: Session = { answers: ANSWERS, chart: null, resultId: "hiking" };
+  const session: Session = { testId: "new-year-hobby", answers: ANSWERS, chart: null, resultId: "hiking" };
+  const HIKING = { testId: "new-year-hobby", resultId: "hiking" };
+  const CODING = { testId: "new-year-hobby", resultId: "coding" };
 
   test("메모리의 결과와 같으면 내 결과(공유 표시가 있어도)", () => {
     const mine = { kind: "mine", answers: ANSWERS, chart: null, refreshed: false };
-    expect(resolveResultState(session, null, "hiking", false)).toEqual(mine);
-    expect(resolveResultState(session, null, "hiking", true)).toEqual(mine);
+    expect(resolveResultState(session, null, HIKING, false)).toEqual(mine);
+    expect(resolveResultState(session, null, HIKING, true)).toEqual(mine);
   });
 
   test("메모리가 비고 탭 기록이 같으면 새로 고침(사주 칸은 입력 권유)", () => {
-    expect(resolveResultState(null, { resultId: "hiking", answers: ANSWERS }, "hiking", true)).toEqual({ kind: "mine", answers: ANSWERS, chart: null, refreshed: true });
+    expect(resolveResultState(null, { resultId: "hiking", answers: ANSWERS }, HIKING, true)).toEqual({ kind: "mine", answers: ANSWERS, chart: null, refreshed: true });
   });
 
   test("내 결과가 아니고 공유 표시가 없으면 기본(내 결과에서 넘어감, 탭을 닫았다 엶, 검색)", () => {
-    expect(resolveResultState(session, { resultId: "hiking", answers: ANSWERS }, "coding", false)).toEqual({ kind: "base" });
-    expect(resolveResultState(null, null, "hiking", false)).toEqual({ kind: "base" });
+    expect(resolveResultState(session, { resultId: "hiking", answers: ANSWERS }, CODING, false)).toEqual({ kind: "base" });
+    expect(resolveResultState(null, null, HIKING, false)).toEqual({ kind: "base" });
+  });
+
+  test("다른 테스트가 남긴 메모리 세션은 결과 id가 같아도 쓰지 않음(사주 값이 붙지 않게)", () => {
+    const otherTest = { testId: "new-year-resolution", resultId: "hiking" };
+    expect(resolveResultState(session, null, otherTest, false)).toEqual({ kind: "base" });
+    expect(resolveResultState(session, null, otherTest, true)).toEqual({ kind: "shared" });
+    expect(resolveResultState(session, { resultId: "hiking", answers: ANSWERS }, otherTest, false)).toEqual({ kind: "mine", answers: ANSWERS, chart: null, refreshed: true });
   });
 
   test("내 결과가 아니고 공유 표시가 있으면 친구가 보냄", () => {
-    expect(resolveResultState(null, null, "hiking", true)).toEqual({ kind: "shared" });
-    expect(resolveResultState(null, { resultId: "coding", answers: ANSWERS }, "hiking", true)).toEqual({ kind: "shared" });
+    expect(resolveResultState(null, null, HIKING, true)).toEqual({ kind: "shared" });
+    expect(resolveResultState(null, { resultId: "coding", answers: ANSWERS }, HIKING, true)).toEqual({ kind: "shared" });
   });
 });

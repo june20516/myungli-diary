@@ -6,23 +6,34 @@ const HANGUL_LAST = 0xd7a3;
 /** 종성 index. 0은 받침 없음, 8은 ㄹ. */
 const JONG_RIEUL = 8;
 
-/** 받침이 있을 때 형태, 없을 때 형태. */
-type JosaPair = readonly [withFinal: string, withoutFinal: string];
+interface JosaPair {
+  /** 받침이 있을 때 형태. */
+  readonly withFinal: string;
+  /** 받침이 없을 때 형태. */
+  readonly withoutFinal: string;
+  /** ㄹ 받침을 받침 없음처럼 보는지. 으로/로만 그렇습니다(길로, 서울로). */
+  readonly rieulIsVowel: boolean;
+}
 
-/** 으로/로는 ㄹ 받침도 "로"를 써서 다른 짝과 규칙이 다릅니다. */
-const RO_PAIR: JosaPair = ["으로", "로"];
+const pair = (withFinal: string, withoutFinal: string, rieulIsVowel = false): JosaPair => ({ withFinal, withoutFinal, rieulIsVowel });
+
+const RO_PAIR = pair("으로", "로", true);
+const EUL_PAIR = pair("을", "를");
+const I_PAIR = pair("이", "가");
+const EUN_PAIR = pair("은", "는");
+const GWA_PAIR = pair("과", "와");
 
 const JOSA_PAIRS: Readonly<Record<string, JosaPair>> = {
   으로: RO_PAIR,
   로: RO_PAIR,
-  을: ["을", "를"],
-  를: ["을", "를"],
-  이: ["이", "가"],
-  가: ["이", "가"],
-  은: ["은", "는"],
-  는: ["은", "는"],
-  과: ["과", "와"],
-  와: ["과", "와"],
+  을: EUL_PAIR,
+  를: EUL_PAIR,
+  이: I_PAIR,
+  가: I_PAIR,
+  은: EUN_PAIR,
+  는: EUN_PAIR,
+  과: GWA_PAIR,
+  와: GWA_PAIR,
 };
 
 function finalConsonant(word: string): number {
@@ -32,12 +43,11 @@ function finalConsonant(word: string): number {
 
 /** 단어 뒤에 조사를 붙입니다. 목록 밖 조사(도, 에 등)는 그대로 붙입니다. */
 function attachJosa(word: string, josa: string): string {
-  const pair = JOSA_PAIRS[josa];
-  if (!pair) return word + josa;
+  const josaPair = JOSA_PAIRS[josa];
+  if (!josaPair) return word + josa;
   const jong = finalConsonant(word);
-  const [withFinal, withoutFinal] = pair;
-  const hasFinal = pair === RO_PAIR ? jong !== 0 && jong !== JONG_RIEUL : jong !== 0;
-  return word + (hasFinal ? withFinal : withoutFinal);
+  const hasFinal = jong !== 0 && !(josaPair.rieulIsVowel && jong === JONG_RIEUL);
+  return word + (hasFinal ? josaPair.withFinal : josaPair.withoutFinal);
 }
 
 /** `{name}`과 `{name:조사}`를 바꿉니다. 값이 없는 자리표시자면 throw(문장 확인용). */

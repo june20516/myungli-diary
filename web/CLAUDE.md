@@ -66,7 +66,7 @@
 | `pnpm e2e` | 빌드 뒤 Hosting 에뮬레이터 위 Playwright(랜딩 47291, social 47296) |
 | `pnpm --filter social preview --port 4322` | social 빌드 결과를 로컬에서 보기 |
 
-social만 e2e를 돌릴 때는 빌드 뒤 `firebase emulators:exec --only hosting --project demo-myungli-web 'pnpm exec playwright test -c e2e/playwright.config.ts --project social'`입니다. `pnpm e2e --project social`은 firebase `--project`와 겹쳐 쓸 수 없습니다.
+social만 e2e를 돌릴 때는 `WEB_ORIGIN=http://127.0.0.1:47291 SOCIAL_ORIGIN=http://127.0.0.1:47296 pnpm build`로(`pnpm e2e`와 같은 값, 다르면 og:image 주소 검사가 어긋남) 빌드한 뒤 `firebase emulators:exec --only hosting --project demo-myungli-web 'pnpm exec playwright test -c e2e/playwright.config.ts --project social'`입니다. `pnpm e2e --project social`은 firebase `--project`와 겹쳐 쓸 수 없습니다.
 
 ## 다음 할 일
 1. **신년 목표 staging 확인:** #1472 병합 뒤 `social.staging.myungli-diary.app/test/new-year-resolution/`을 끝까지 확인합니다. 이어 #1542 문장 반영, #1503 참여 숫자 붙이기.

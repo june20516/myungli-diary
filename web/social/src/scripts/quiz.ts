@@ -28,7 +28,7 @@ export function bindQuiz(root: HTMLElement): void {
     finish(answers, chart) {
       const lacking = chart ? weakestElement(chart.elements) : null;
       const { resultId } = judge(MODEL, answers, lacking);
-      setSession({ answers, chart, resultId });
+      setSession({ testId: TEST_ID, answers, chart, resultId });
       saveTabRecord(TEST_ID, { resultId, answers });
       const image = root.querySelector<HTMLImageElement>("[data-wait-image]");
       if (image) image.src = resultById(data, resultId).image;

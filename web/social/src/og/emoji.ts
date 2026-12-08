@@ -11,6 +11,7 @@ const NOTO_EMOJI_SVG = `https://raw.githubusercontent.com/googlefonts/noto-emoji
 const EMOJI_CACHE_DIR = join(REPO_ROOT, "web/.cache/emoji");
 
 /** 파일 이름 코드 → sha256. 원고에 새 이모지가 생기면 받은 파일로 sha256을 계산해 더합니다. */
+// FE0F가 든 ZWJ 시퀀스는 Noto 파일 이름에 FE0F가 남는 것이 있어 emojiCode와 다를 수 있으니, 더할 때 실제 파일 이름과 sha256을 확인합니다.
 export const NOTO_EMOJI: Readonly<Record<string, string>> = {
   "1f525": "dbea451b6cba787df0bb9bc84ceec1bed96e499e8b876b80682ce323f83b1a1b",
 };

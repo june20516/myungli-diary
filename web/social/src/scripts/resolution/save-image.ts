@@ -10,7 +10,6 @@ import { wrapText } from "../save-image.ts";
 export const RESOLUTION_SAVE_WIDTH = 1080;
 export const RESOLUTION_SAVE_HEIGHT = 1920;
 
-
 export interface SaveResult {
   readonly name: string;
   readonly scene: string;

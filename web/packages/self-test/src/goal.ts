@@ -87,7 +87,7 @@ interface Ranked {
   readonly order: readonly string[];
   /** 값마다 합 ÷ 최대 점수. */
   readonly scores: Record<string, number>;
-  /** 정규화 점수 비교. 양수면 a가 높음. 교차 곱(정수)이라 최대 점수가 달라도 같은 비율이 정확히 0. */
+  /** 정규화 점수(합 ÷ 최대 점수) 비교. 양수면 a가 높고 같은 비율이면 0. 교차 곱으로 정수끼리 비교해 의도가 분명합니다. */
   readonly compare: (a: string, b: string) => number;
 }
 

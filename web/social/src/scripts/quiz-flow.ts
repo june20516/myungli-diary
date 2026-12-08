@@ -158,6 +158,8 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
   });
 
   root.addEventListener("keydown", (event) => {
+    // Alt+← 뒤로 가기 같은 브라우저와 보조 기술 단축키는 그대로 둡니다.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const option = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-option]") : null;
     const group = option?.parentElement;
     if (!option || !group) return;

@@ -49,7 +49,7 @@ export function bindResolutionQuiz(root: HTMLElement): void {
     leave: (question) => (reduceMotion ? 0 : peel(question)),
     finish(answers, chart) {
       const { resultId } = judgeResolution(answers, chart);
-      setSession({ answers, chart, resultId });
+      setSession({ testId: TEST_ID, answers, chart, resultId });
       saveTabRecord(TEST_ID, { resultId, answers });
       return sharedResultPath(resultId);
     },

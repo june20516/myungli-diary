@@ -4,6 +4,8 @@
 import type { Chart } from "@myungli/saju";
 
 export interface Session {
+  /** 세션을 남긴 테스트. 다른 테스트 결과지에서는 이 세션을 쓰지 않습니다. */
+  readonly testId: string;
   readonly answers: readonly number[];
   /** 생년월일을 건너뛰었으면 null. */
   readonly chart: Chart | null;

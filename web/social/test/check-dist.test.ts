@@ -117,16 +117,27 @@ describe("결과 페이지에 내 결과 전용 글이 섞이지 않음", () => 
     expect(checkSocialDist(fixture(resolutionFiles(body)), ORIGIN, PRIVATE)).toEqual([]);
   });
 
-  test("registry의 신년 목표는 같이 하기 줄, 축하 줄, 정미년 풀이, 문항과 선택지를 전용 글로 둠", () => {
+  test("registry의 신년 목표 전용 글에 생성물의 내 결과 문장은 있고 공개 글(결과 이름, 장면, 1월 첫 주, 방식 설명)은 없음", () => {
+    const privateTexts = new Set(SOCIAL_TESTS.find((test) => test.id === "new-year-resolution")?.privateTexts);
+    // 아래 리터럴이 생성물과 어긋나 조용히 통과하지 않도록 먼저 생성물에 있는지 봅니다.
     const content = loadNewYearResolution();
-    const resolution = SOCIAL_TESTS.find((test) => test.id === "new-year-resolution");
-    const privateTexts = new Set(resolution?.privateTexts);
-    const expected = [
-      ...Object.values(content.weave),
-      ...Object.values(content.match),
-      ...Object.values(content.year).map((line) => line.text),
-      ...content.questions.flatMap((question) => [question.text, ...question.options]),
-    ];
-    expect(expected.every((text) => privateTexts.has(text))).toBe(true);
+    const bodyProof = content.results.find((result) => result.id === "body-proof");
+    expect(content.weave["body|money"]).toBe("걸어서 출근한 날은 아낀 버스비를 적금 통장에 넣기");
+    expect([content.questions[0]?.text, content.questions[0]?.options[0]]).toEqual(["편의점 문 앞에서 비가 갑자기 쏟아지는데 우산이 없다", "비닐우산 하나 사서 쓰고 간다"]);
+    expect([bodyProof?.name, bodyProof?.scene, bodyProof?.first]).toEqual(["바디프로필 찍기", "프로필 사진 바꾸자마자 쏟아진 \"🔥\"", "오늘부터 눈바디 사진 기록 시작하기"]);
+    expect(content.ways.find((way) => way.id === "proof")?.style).toBe("남에게 보여줄 때 더 꾸준해지는 사람이에요. 오늘 올린 사진 한 장이 내일도 하게 만드는 약속이 돼요.");
+    // 생성물(writing social/new-year-resolution/ko.json)의 같이 하기 줄 body|money와 1번 문항, 그 첫 선택지
+    for (const text of ["걸어서 출근한 날은 아낀 버스비를 적금 통장에 넣기", "편의점 문 앞에서 비가 갑자기 쏟아지는데 우산이 없다", "비닐우산 하나 사서 쓰고 간다"]) {
+      expect(privateTexts.has(text), text).toBe(true);
+    }
+    // body-proof 결과와 인증러 방식: 정적 HTML에 그대로 나가야 하는 글
+    for (const text of [
+      "바디프로필 찍기",
+      "프로필 사진 바꾸자마자 쏟아진 \"🔥\"",
+      "오늘부터 눈바디 사진 기록 시작하기",
+      "남에게 보여줄 때 더 꾸준해지는 사람이에요. 오늘 올린 사진 한 장이 내일도 하게 만드는 약속이 돼요.",
+    ]) {
+      expect(privateTexts.has(text), text).toBe(false);
+    }
   });
 });

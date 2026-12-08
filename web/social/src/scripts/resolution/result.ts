@@ -136,7 +136,7 @@ export function bindResolutionResult(root: HTMLElement): void {
   const pageId = page.id;
   const reveal = startReveal(root);
 
-  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), pageId, hasShareMark(location.search));
+  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     return;
@@ -171,7 +171,7 @@ export function bindResolutionResult(root: HTMLElement): void {
     }
     const judgement = judgeResolution(answers, reading.chart);
     const { resultId } = judgement;
-    setSession({ answers, chart: reading.chart, resultId });
+    setSession({ testId: TEST_ID, answers, chart: reading.chart, resultId });
     saveTabRecord(TEST_ID, { resultId, answers });
     if (resultId === pageId) {
       render(reading.chart, judgement);
@@ -183,7 +183,9 @@ export function bindResolutionResult(root: HTMLElement): void {
     const here = new URL(location.href);
     here.searchParams.delete(SHARE_PARAM);
     history.replaceState(history.state, "", here);
-    void navigate(sharedResultPath(resultId));
+    // ClientRouter 이동이 실패하면 일반 페이지 이동으로(생년월일은 메모리라 잃지만 탭 기록으로 내 결과는 보임).
+    const path = sharedResultPath(resultId);
+    navigate(path).catch(() => window.location.assign(path));
   });
 
   const setStatus = (line: "save" | "share") => (text: string) => {
