@@ -10,7 +10,7 @@ import (
 
 const (
 	contentType = "application/problem+json"
-	typePrefix  = "https://api.myungli.app/problems/"
+	typePrefix  = "https://api.myungli-diary.app/problems/"
 )
 
 // FieldError는 검증에 실패한 필드 하나입니다.

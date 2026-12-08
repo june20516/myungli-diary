@@ -33,7 +33,7 @@ func TestWrite_SetsHeadersAndFields(t *testing.T) {
 		t.Fatalf("본문 파싱: %v", err)
 	}
 	want := map[string]any{
-		"type":    "https://api.myungli.app/problems/diary.future_date",
+		"type":    "https://api.myungli-diary.app/problems/diary.future_date",
 		"title":   "Diary date is in the future",
 		"status":  float64(422),
 		"code":    "diary.future_date",

@@ -53,7 +53,7 @@ func decodeProblem(t *testing.T, rec *httptest.ResponseRecorder) problem.Problem
 	if p.TraceID == "" {
 		t.Error("traceId가 비어 있습니다")
 	}
-	if want := "https://api.myungli.app/problems/" + p.Code; p.Type != want {
+	if want := "https://api.myungli-diary.app/problems/" + p.Code; p.Type != want {
 		t.Errorf("type = %q, want %q", p.Type, want)
 	}
 	return p
