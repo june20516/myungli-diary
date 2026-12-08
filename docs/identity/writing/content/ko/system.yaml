@@ -13,6 +13,8 @@
 - {slot: system.support, key: support.legal.head, text: "약관과 정책"}
 - {slot: system.support, key: support.legal.privacy, text: "개인정보 처리방침"}
 - {slot: system.support, key: support.legal.terms, text: "이용약관"}
+- {slot: system.support, key: support.brand, text: "명리일기"}
+- {slot: system.support, key: support.nav.support, text: "문의와 지원"}
 - {slot: system.notice, key: notice.ambiguous_local_time, text: "시간 기준이 바뀌며 같은 시각이 두 번 있었던 때라, 앞의 시각으로 계산했어요."}
 - {slot: system.notice, key: notice.nonexistent_local_time, text: "시간 기준이 바뀌며 건너뛴 시각에 태어나, 바뀐 뒤의 시각으로 계산했어요."}
 - {slot: system.notice, key: notice.zi_hour_next_day, text: "경도를 보정한 출생 시각이 자시라, 다음 날이 시작되는 때로 보고 계산했어요."}

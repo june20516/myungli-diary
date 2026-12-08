@@ -14,13 +14,30 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
+	extast "github.com/yuin/goldmark/extension/ast"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
+	"github.com/yuin/goldmark/util"
 
 	"github.com/june20516/myungli-diary/server/legal"
 )
 
 // markdown은 원문 변환기입니다. GFM(표·취소선·자동 링크)을 켜고, raw HTML은 기본값대로 걸러 냅니다(html.WithUnsafe를 쓰지 않음).
-var markdown = goldmark.New(goldmark.WithExtensions(extension.GFM))
+// 제목 속성({#id})은 바로 가기 링크의 대상을 원문에 적으려고 켭니다(V145). 자동 id는 만들지 않습니다.
+// 표 본문 칸에는 같은 열의 머리 글자를 data-label로 붙입니다(좁은 폭에서 카드로 쌓을 때의 머리 글자, V145).
+var markdown = goldmark.New(
+	goldmark.WithExtensions(extension.GFM),
+	goldmark.WithParserOptions(
+		parser.WithAttribute(),
+		parser.WithASTTransformers(util.Prioritized(tableLabeler{}, 0)),
+	),
+)
+
+// headingIDAttribute는 원문 제목에 허용하는 유일한 속성입니다. class나 이벤트 속성이 페이지에 들어가지 않게 막습니다.
+const headingIDAttribute = "id"
+
+// dataLabelAttribute는 표 본문 칸에 붙이는 머리 글자 속성입니다. goldmark는 data- 속성을 필터와 상관없이 그대로 냅니다.
+const dataLabelAttribute = "data-label"
 
 // Run은 dir(docs/legal) 아래 언어 디렉터리의 원문을 모두 변환합니다. 원문이 없는 (언어, 이름)은 건너뜁니다.
 // 언어 디렉터리에 모르는 .md 파일이 있거나, 원문에 1단계 제목이 없으면 오류입니다.
@@ -73,6 +90,9 @@ func checkNames(langDir string) error {
 // Convert는 원문 하나를 HTML로 바꾸고 첫 1단계 제목을 Title로 뽑습니다. 모르는 빈자리 표기가 있으면 오류입니다.
 func Convert(lang, name string, source []byte) (legal.Document, error) {
 	root := markdown.Parser().Parse(text.NewReader(source))
+	if err := checkHeadingAttributes(root); err != nil {
+		return legal.Document{}, fmt.Errorf("%s/%s: %w", lang, name, err)
+	}
 	title := firstTitle(root, source)
 	if title == "" {
 		return legal.Document{}, fmt.Errorf("%s/%s: 1단계 제목(# …)이 없습니다", lang, name)
@@ -120,4 +140,59 @@ func plainText(n ast.Node, source []byte) string {
 		return ast.WalkContinue, nil
 	})
 	return b.String()
+}
+
+// checkHeadingAttributes는 제목 속성이 id 하나뿐인지 봅니다.
+func checkHeadingAttributes(root ast.Node) error {
+	var err error
+	_ = ast.Walk(root, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		heading, ok := n.(*ast.Heading)
+		if !ok || !entering {
+			return ast.WalkContinue, nil
+		}
+		for _, attr := range heading.Attributes() {
+			if string(attr.Name) != headingIDAttribute {
+				err = fmt.Errorf("제목 속성은 id만 쓸 수 있습니다(받은 속성 %s)", attr.Name)
+				return ast.WalkStop, nil
+			}
+		}
+		return ast.WalkContinue, nil
+	})
+	return err
+}
+
+// tableLabeler는 표 본문 칸마다 같은 열 머리 칸의 글자를 data-label로 붙이는 AST 변환기입니다.
+type tableLabeler struct{}
+
+func (tableLabeler) Transform(root *ast.Document, reader text.Reader, _ parser.Context) {
+	source := reader.Source()
+	_ = ast.Walk(root, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		table, ok := n.(*extast.Table)
+		if !ok || !entering {
+			return ast.WalkContinue, nil
+		}
+		labelTable(table, source)
+		return ast.WalkSkipChildren, nil
+	})
+}
+
+// labelTable은 머리 줄의 칸 글자를 읽어 본문 줄의 같은 열 칸에 붙입니다. 머리보다 칸이 많은 줄의 나머지는 비워 둡니다.
+func labelTable(table *extast.Table, source []byte) {
+	var labels []string
+	for row := table.FirstChild(); row != nil; row = row.NextSibling() {
+		switch row.(type) {
+		case *extast.TableHeader:
+			for cell := row.FirstChild(); cell != nil; cell = cell.NextSibling() {
+				labels = append(labels, strings.TrimSpace(plainText(cell, source)))
+			}
+		case *extast.TableRow:
+			column := 0
+			for cell := row.FirstChild(); cell != nil; cell = cell.NextSibling() {
+				if column < len(labels) {
+					cell.SetAttributeString(dataLabelAttribute, []byte(labels[column]))
+				}
+				column++
+			}
+		}
+	}
 }

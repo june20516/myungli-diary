@@ -13,6 +13,8 @@
 - {slot: system.support, key: support.legal.head, text: "Terms and policies"}
 - {slot: system.support, key: support.legal.privacy, text: "Privacy Policy"}
 - {slot: system.support, key: support.legal.terms, text: "Terms of Service"}
+- {slot: system.support, key: support.brand, text: "Myungli Diary"}
+- {slot: system.support, key: support.nav.support, text: "Help and Support"}
 - {slot: system.notice, key: notice.ambiguous_local_time, text: "Your birth time occurred twice when the clocks changed, so we used the earlier one."}
 - {slot: system.notice, key: notice.nonexistent_local_time, text: "Your birth time was skipped when the clocks changed, so we used the time after the change."}
 - {slot: system.notice, key: notice.zi_hour_next_day, text: "Adjusted for longitude, your birth time falls in the Rat hour, which starts the next day."}
