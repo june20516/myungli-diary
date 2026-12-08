@@ -13,8 +13,14 @@ function shotImages(scenes: readonly string[] = ["evidence", "today", "calendar"
 
 const SHOTS = shotImages();
 
-function page(lang: string, body: string, ogImage = `${ORIGIN}/${lang}/og.png`, shots = SHOTS): string {
-  return `<!doctype html><html lang="${lang}"><head><title>제목</title><meta property="og:image" content="${ogImage}"><link rel="canonical" href="${ORIGIN}/${lang}/"></head><body>${body}${shots}<a href="/ko/">ko</a><a href="https://example.com/x">밖</a></body></html>`;
+/** 언어 페이지 머리의 글꼴: 첫 화면 글꼴 preload, 웹 글꼴, 크기를 맞춘 대체 글꼴(#1576). */
+const FONT_PRELOAD = '<link rel="preload" href="/fonts/ko-pretendard-400-abc.woff2" as="font" type="font/woff2" crossorigin>';
+const FONT_STYLE =
+  '<style>@font-face{font-family:"Pretendard";font-weight:400;src:url("/fonts/ko-pretendard-400-abc.woff2") format("woff2")}\n@font-face{font-family:"Pretendard Fallback Apple";src:local("Apple SD Gothic Neo Regular")}</style>';
+const FONT_HEAD = `${FONT_PRELOAD}${FONT_STYLE}`;
+
+function page(lang: string, body: string, ogImage = `${ORIGIN}/${lang}/og.png`, shots = SHOTS, fontHead = FONT_HEAD): string {
+  return `<!doctype html><html lang="${lang}"><head>${fontHead}<title>제목</title><meta property="og:image" content="${ogImage}"><link rel="canonical" href="${ORIGIN}/${lang}/"></head><body>${body}${shots}<a href="/ko/">ko</a><a href="https://example.com/x">밖</a></body></html>`;
 }
 
 function notFoundPage(lang: string): string {
@@ -51,6 +57,7 @@ function makeDist(overrides: Record<string, string | null> = {}, release: Releas
     "i18n/en_ALL/404.html": notFoundPage("en"),
     "i18n/ja_ALL/404.html": notFoundPage("ja"),
     "get/index.html": getPage(),
+    "fonts/ko-pretendard-400-abc.woff2": "woff2",
     ...overrides,
   };
   for (const [name, content] of Object.entries(files)) {
@@ -115,13 +122,46 @@ describe("checkDist", () => {
   });
 
   test("@font-face 글꼴 파일이 없으면 깨진 링크", () => {
-    const style = '<style>@font-face{font-family:"Pretendard";src:url("/fonts/ko-pretendard-400-abc.woff2") format("woff2")}</style>';
-    expect(checkDist(makeDist({ "ko/index.html": page("ko", style) }), ORIGIN)).toContain("깨진 링크: ko/index.html → /fonts/ko-pretendard-400-abc.woff2");
+    const style = '<style>@font-face{font-family:"Pretendard";src:url("/fonts/ko-missing.woff2") format("woff2")}</style>';
+    expect(checkDist(makeDist({ "ko/index.html": page("ko", style) }), ORIGIN)).toContain("깨진 링크: ko/index.html → /fonts/ko-missing.woff2");
   });
 
   test("@font-face 글꼴 파일이 있으면 문제 없음", () => {
     const style = '<style>@font-face{font-family:"Pretendard";src:url("/fonts/a.woff2") format("woff2")}</style>';
     expect(checkDist(makeDist({ "ko/index.html": page("ko", `${style}${TRADEMARK}`), "fonts/a.woff2": "woff2" }), ORIGIN)).toEqual([]);
+  });
+
+  describe("글꼴 preload와 대체 글꼴(#1576)", () => {
+    const withHead = (fontHead: string, extra: Record<string, string | null> = {}) => checkDist(makeDist({ "ko/index.html": page("ko", TRADEMARK, undefined, SHOTS, fontHead), ...extra }), ORIGIN);
+
+    test("언어 페이지에 글꼴 preload가 없으면 문제", () => {
+      expect(withHead(FONT_STYLE)).toEqual(["첫 화면 글꼴 preload가 없음: ko/index.html"]);
+    });
+
+    test("preload에 crossorigin이 없으면 문제", () => {
+      expect(withHead(`${FONT_PRELOAD.replace(" crossorigin", "")}${FONT_STYLE}`)).toEqual([
+        '글꼴 preload에 type="font/woff2"나 crossorigin이 없음: ko/index.html (/fonts/ko-pretendard-400-abc.woff2)',
+      ]);
+    });
+
+    test("preload한 woff2가 dist에 없으면 문제", () => {
+      expect(withHead(FONT_HEAD, { "fonts/ko-pretendard-400-abc.woff2": null })).toContain("글꼴 preload가 있는 woff2를 가리키지 않음: ko/index.html (/fonts/ko-pretendard-400-abc.woff2)");
+    });
+
+    test("이 페이지 @font-face가 쓰지 않는 파일을 preload하면 문제", () => {
+      const other = '<link rel="preload" href="/fonts/other.woff2" as="font" type="font/woff2" crossorigin>';
+      expect(withHead(`${FONT_HEAD}${other}`, { "fonts/other.woff2": "woff2" })).toEqual(["글꼴 preload가 이 페이지 @font-face에 없는 파일: ko/index.html (/fonts/other.woff2)"]);
+    });
+
+    test("preload가 스타일 파일 link보다 뒤면 문제", () => {
+      const stylesheet = '<link rel="stylesheet" href="/_astro/a.css">';
+      expect(withHead(`${stylesheet}${FONT_HEAD}`, { "_astro/a.css": "p{}" })).toEqual(["글꼴 preload가 스타일 파일 link보다 뒤: ko/index.html (/fonts/ko-pretendard-400-abc.woff2)"]);
+    });
+
+    test("웹 글꼴에 대체 글꼴이 없으면 문제", () => {
+      const style = '<style>@font-face{font-family:"Pretendard";font-weight:400;src:url("/fonts/ko-pretendard-400-abc.woff2") format("woff2")}</style>';
+      expect(withHead(`${FONT_PRELOAD}${style}`)).toEqual(["대체 글꼴이 없음: ko/index.html (Pretendard)"]);
+    });
   });
 
   test("srcset의 깨진 주소도 문제", () => {

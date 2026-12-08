@@ -1,10 +1,10 @@
 // 빌드 산출물 검사: 필요한 파일, 언어별 절대 주소 og:image, 보이는 글의 D93, 같은 origin 링크(스타일의 url() 포함), 언어 페이지의 화면 사진,
-// 출시 상태(출시 전에는 HTML, JS, JSON 어디에도 스토어 주소와 token이 없고, 출시 뒤에는 언어 페이지마다 상표 고지 줄), 앱 받기 /get(D150).
-// 공통 HTML 검사(D93, 링크)는 @myungli/site-kit/check입니다.
+// 출시 상태(출시 전에는 HTML, JS, JSON 어디에도 스토어 주소와 token이 없고, 출시 뒤에는 언어 페이지마다 상표 고지 줄), 앱 받기 /get(D150),
+// 언어 페이지의 첫 화면 글꼴 preload(#1576). 공통 HTML 검사(D93, 링크, preload 모양, 대체 글꼴)는 @myungli/site-kit/check입니다.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse, type HTMLElement } from "node-html-parser";
-import { checkHtmlPages, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
+import { checkHtmlPages, fontPreloadLinks, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
 import { LANGS } from "../config/lang.ts";
 import { localizedNotFoundFile } from "../config/not-found.ts";
 import { SITE_SETTINGS, type SiteSettings } from "../config/site.ts";
@@ -87,6 +87,7 @@ export function checkDist(distDir: string, origin: string, settings: SiteSetting
       const trademarks = root.querySelectorAll("[data-trademark]");
       if (settings.release === "live" && (trademarks.length !== 1 || (trademarks[0]?.text ?? "").trim() === "")) problems.push(`출시 뒤인데 상표 고지 줄이 하나가 아님: ${name}`);
       if (settings.release === "soon" && trademarks.length > 0) problems.push(`출시 전인데 상표 고지 줄이 있음: ${name}`);
+      if (fontPreloadLinks(root).length === 0) problems.push(`첫 화면 글꼴 preload가 없음: ${name}`);
     }
   }
   return problems;

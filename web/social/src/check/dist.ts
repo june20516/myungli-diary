@@ -1,7 +1,8 @@
-// 빌드 산출물 검사: 필요한 파일, 결과 페이지마다 절대 주소 og:image와 그 PNG, 내 결과 전용 글 없음, 공통 HTML 검사(D93, 깨진 링크).
+// 빌드 산출물 검사: 필요한 파일, 결과 페이지마다 절대 주소 og:image와 그 PNG, 내 결과 전용 글 없음, 테스트 시작과 결과 페이지의 첫 화면 글꼴 preload(#1576),
+// 공통 HTML 검사(D93, 깨진 링크, preload 모양, 대체 글꼴).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkHtmlPages, visibleTexts } from "@myungli/site-kit/check";
+import { checkHtmlPages, fontPreloadLinks, visibleTexts, type HtmlPage } from "@myungli/site-kit/check";
 import { testRoutes } from "../config/routes.ts";
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
@@ -34,14 +35,20 @@ export function requiredSocialFiles(tests: readonly DistTest[]): string[] {
   ];
 }
 
+function missingPreload(page: HtmlPage | undefined): string[] {
+  return page !== undefined && fontPreloadLinks(page.root).length === 0 ? [`첫 화면 글꼴 preload가 없음: ${page.name}`] : [];
+}
+
 export function checkSocialDist(distDir: string, origin: string, tests: readonly DistTest[]): string[] {
   const { problems, pages } = checkHtmlPages(distDir, origin, requiredSocialFiles(tests));
   for (const test of tests) {
-    const { resultPath, ogPath } = testRoutes(test.id);
+    const { testPath, resultPath, ogPath } = testRoutes(test.id);
+    problems.push(...missingPreload(pages.find((candidate) => candidate.name === join(testPath.slice(1), "index.html"))));
     for (const id of test.resultIds) {
       const name = join(resultPath(id).slice(1), "index.html");
       const page = pages.find((candidate) => candidate.name === name);
       if (!page) continue;
+      problems.push(...missingPreload(page));
       const shown = visibleTexts(page.root).join("\n");
       for (const text of test.privateTexts ?? []) {
         if (shown.includes(text)) problems.push(`내 결과 전용 글이 정적 HTML에 있음: ${name} (${text})`);
