@@ -60,12 +60,14 @@ export function countText(stats: QuizStats, template: string): string | null {
   return statsShown(stats) ? fillCopy(template, { n: formatCount(stats.total) }) : null;
 }
 
-/** 결과 비율 스티커. 정수 %로 반올림하고, 1% 미만이면 rare 문구입니다. 보일 수 없거나 모르는 결과면 null. */
+/** 결과 비율 스티커. 정수 %로 반올림하고(100% 미만은 최대 99), 1% 미만이면 rare 문구입니다. 보일 수 없거나 모르는 결과면 null. */
 export function shareText(stats: QuizStats, resultId: string, copy: ShareCopy): string | null {
   const count = stats.results.get(resultId);
   if (!statsShown(stats) || count === undefined) return null;
   const percent = (count / stats.total) * 100;
-  return percent < 1 ? copy.rare : fillCopy(copy.share, { n: Math.round(percent) });
+  if (percent < 1) return copy.rare;
+  // 다른 결과 참여자가 있는데 반올림으로 100%가 되지 않게(1% 미만 처리와 짝), 100% 미만은 99까지만 보입니다.
+  return fillCopy(copy.share, { n: percent < 100 ? Math.min(Math.round(percent), 99) : 100 });
 }
 
 /** 숫자 받기. 실패, 2초 넘김, 모양이 다르면 null입니다. */
@@ -139,9 +141,11 @@ function fitWidth(element: HTMLElement): void {
   const container = element.parentElement;
   if (!Number.isFinite(min) || container === null) return;
   void document.fonts.ready.then(() => {
+    // 스티커가 그림 상자 왼쪽 밖으로 나간 만큼(left가 음수)은 상자 폭을 넘겨도 되므로 비교에서 뺍니다.
+    const overhang = Math.max(0, -Number.parseFloat(getComputedStyle(element).left) || 0);
     for (let size = Number.parseFloat(getComputedStyle(element).fontSize); size >= min; size--) {
       element.style.fontSize = `${size}px`;
-      if (element.offsetWidth <= container.clientWidth) break;
+      if (element.offsetWidth - overhang <= container.clientWidth) break;
     }
   });
 }

@@ -28,6 +28,7 @@
   * 프로젝트 단위로 줍니다. Cloud Run 문서상 서비스 하나에만 거는 부여도 가능하지만, Firebase 문서가 Hosting rewrite 배포에 필요한 권한을 적지 않아 서비스 단위만으로 되는지 확인할 근거가 없고, web Terraform이 server 서비스 이름과 리전에 묶입니다. 근거: [Cloud Run IAM 역할](https://cloud.google.com/run/docs/reference/iam/roles)(`roles/run.viewer`에 `run.services.get` 포함), [Hosting과 Cloud Run](https://firebase.google.com/docs/hosting/cloud-run).
 * GitHub Actions는 키 없이 Workload Identity로 들어옵니다. pool `github`과 provider는 server bootstrap이 만든 것을 같이 쓰고(저장소 변수 `GCP_WIF_PROVIDER_STAGING`, `GCP_WIF_PROVIDER_PROD` 그대로), 계정 연결은 `env_ref`(environment 이름과 브랜치) 하나만 허용합니다. 그래서 server의 `staging`, `prod` environment job은 `web-deployer`를, web의 job은 server `deployer`를 쓸 수 없습니다.
 * **한계:** Hosting 권한은 사이트가 아니라 프로젝트 단위입니다. `web-deployer`는 같은 프로젝트의 다른 Hosting 사이트(api 주소의 기본 사이트)에도 배포할 수 있습니다. 배포 명령은 `--only hosting:landing`, `--only hosting:social`로 사이트를 하나씩 고릅니다.
+* **run.viewer 범위:** `roles/run.viewer`는 프로젝트 단위라 server Cloud Run 서비스 설정(환경 변수 평문 값, 이미지)도 읽을 수 있습니다. 비밀은 Secret Manager 참조(`--set-secrets`, server 배포 workflow)라 값은 읽지 못합니다.
 
 ## 처음 한 번 (사용자, E25)
 

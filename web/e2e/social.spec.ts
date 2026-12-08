@@ -282,6 +282,8 @@ test.describe("참여 숫자(D148)", () => {
 
   test("집계가 표시 기준을 넘으면 시작 화면 누적 줄, 결과 비율 스티커(반올림, 1% 미만), 나도 해 보기 아래 누적 줄", async ({ page }) => {
     await stubQuizApi(page, shownStats(RESULT_IDS, "hiking", "camping"));
+    const requests: Request[] = [];
+    page.on("request", (request) => requests.push(request));
     await page.goto(TEST_PATH);
     await expect(page.locator("[data-view='start'] [data-participant-count]")).toHaveText(COUNT);
 
@@ -290,6 +292,8 @@ test.describe("참여 숫자(D148)", () => {
     await expect(page.locator("[data-when='start'] [data-participant-count]")).toHaveText(COUNT);
     await page.goto(resultPath("camping"));
     await expect(page.locator("[data-result-share]")).toHaveText(UI.statShareRare);
+    // 시작 화면, 친구가 보낸 결과, 기본 결과 주소는 세지 않습니다(읽기만).
+    expect(quizApiRequests(requests).filter((request) => request.method() === "POST")).toEqual([]);
   });
 
   test("받기가 실패하거나 표시 기준 미만이면 칸을 그리지 않음(쓰기 실패도 화면은 그대로)", async ({ page }) => {

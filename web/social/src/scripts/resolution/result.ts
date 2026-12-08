@@ -163,6 +163,7 @@ export function bindResolutionResult(root: HTMLElement): void {
     reveal(required(root, "[data-evidence]"));
   };
   render(state.chart, first);
+  // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
   // 내 결과를 처음 볼 때 한 번 셉니다(테스트 id와 결과 id만 보냄, D148).
   recordParticipation(TEST_ID, pageId);
 
