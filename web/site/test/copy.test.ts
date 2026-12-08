@@ -107,4 +107,10 @@ describe("loadCopy", () => {
     expect(texts).toContain("달력 사진");
     expect(texts).toContain(copy.appName);
   });
+
+  test("optionalText는 원고에 있는 슬롯이면 문장, 없는 슬롯이면 undefined", () => {
+    const copy = loadWith(completeEntries());
+    expect(copy.optionalText("web-landing.hero.tagline")).toBe("문구 web-landing.hero.tagline");
+    expect(copy.optionalText("web-landing.footer.trademark")).toBeUndefined();
+  });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { createSiteConfig, robotsTxt } from "../src/config/site.ts";
+import { SITE_SETTINGS, createSiteConfig, robotsTxt } from "../src/config/site.ts";
 
 describe("createSiteConfig", () => {
   test("WEB_ORIGIN이 없으면 로컬 주소", () => {
@@ -28,6 +28,14 @@ describe("createSiteConfig", () => {
 
   test("출시 전 기본값은 곧 출시", () => {
     expect(createSiteConfig({}).release).toBe("soon");
+  });
+
+  test("두 스토어 주소는 미리 들어 있어 출시 때 release만 바꾸면 됨(#1543)", () => {
+    expect(createSiteConfig({}).stores).toEqual({
+      apple: "https://apps.apple.com/app/id6829967838",
+      google: "https://play.google.com/store/apps/details?id=app.myungli.diary",
+    });
+    expect(createSiteConfig({}, { ...SITE_SETTINGS, release: "live" }).release).toBe("live");
   });
 });
 

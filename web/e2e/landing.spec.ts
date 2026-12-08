@@ -80,10 +80,17 @@ test("언어 바꾸기로 /ko/에서 /ja/로", async ({ page }) => {
   await expect(page.locator('footer nav a[aria-current="page"]')).toHaveAttribute("hreflang", "ja");
 });
 
-test("출시 전에는 안내 알약 하나, 스토어 링크가 없음", async ({ page }) => {
+test("출시 전에는 안내 알약 하나, 스토어 링크와 주소, 상표 고지 줄이 없음", async ({ page, request }) => {
+  const { stores } = createSiteConfig({});
   await page.goto("/en/");
   await expect(page.locator(".store .soon")).toHaveCount(1);
   await expect(page.locator('a[href*="apps.apple.com"], a[href*="play.google.com"]')).toHaveCount(0);
+  await expect(page.locator("[data-trademark]")).toHaveCount(0);
+  for (const path of ["/", "/ko/", "/en/", "/ja/"]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toContain(stores.apple);
+    expect(html, path).not.toContain(stores.google);
+  }
 });
 
 test("법적 문서와 지원 링크는 server 주소에 그 언어", async ({ page }) => {

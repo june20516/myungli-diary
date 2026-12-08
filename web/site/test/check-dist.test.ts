@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, test } from "vitest";
 import { checkDist } from "../src/check/dist.ts";
+import { SITE_SETTINGS, type SiteSettings } from "../src/config/site.ts";
 
 const ORIGIN = "https://staging.myungli-diary.app";
 
@@ -122,5 +123,38 @@ describe("checkDist", () => {
 
   test("화면 사진 alt가 비면 문제", () => {
     expect(checkDist(makeDist({ "en/index.html": page("en", "", undefined, shotImages(undefined, ["today"])) }), ORIGIN)).toContain("화면 사진 alt가 비어 있음: en/index.html (today)");
+  });
+
+  describe("출시 상태", () => {
+    const LIVE: SiteSettings = { ...SITE_SETTINGS, release: "live" };
+    const trademark = '<p class="trademark" data-trademark>상표 고지</p>';
+    const liveDist = () =>
+      makeDist(Object.fromEntries(["ko", "en", "ja"].map((lang) => [`${lang}/index.html`, page(lang, `<a href="${SITE_SETTINGS.stores.apple}">배지</a>${trademark}`)])));
+
+    test("지금 설정은 출시 전이고 두 스토어 주소가 들어 있음", () => {
+      expect(SITE_SETTINGS.release).toBe("soon");
+      expect(SITE_SETTINGS.stores.apple).not.toBe("");
+      expect(SITE_SETTINGS.stores.google).not.toBe("");
+    });
+
+    test.each(["apple", "google"] as const)("출시 전에 HTML에 %s 스토어 주소가 있으면 문제", (store) => {
+      const url = SITE_SETTINGS.stores[store];
+      const problems = checkDist(makeDist({ "ko/index.html": page("ko", `<script>const a = "${url}";</script>`) }), ORIGIN, SITE_SETTINGS);
+      expect(problems).toContain(`출시 전인데 스토어 주소가 있음: ko/index.html (${url})`);
+    });
+
+    test("출시 전에 상표 고지 줄이 있으면 문제", () => {
+      expect(checkDist(makeDist({ "en/index.html": page("en", trademark) }), ORIGIN, SITE_SETTINGS)).toContain("출시 전인데 상표 고지 줄이 있음: en/index.html");
+    });
+
+    test("출시 뒤에는 스토어 주소와 언어 페이지마다 상표 고지 줄", () => {
+      expect(checkDist(liveDist(), ORIGIN, LIVE)).toEqual([]);
+    });
+
+    test("출시 뒤인데 언어 페이지에 상표 고지 줄이 없으면 문제", () => {
+      const dir = liveDist();
+      writeFileSync(join(dir, "ja/index.html"), page("ja", ""));
+      expect(checkDist(dir, ORIGIN, LIVE)).toEqual(["출시 뒤인데 상표 고지 줄이 하나가 아님: ja/index.html"]);
+    });
   });
 });
