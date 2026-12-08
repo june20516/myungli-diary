@@ -29,6 +29,24 @@ export const firstUnanswered = (answered: number, total: number): number => Math
 /** 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다. */
 export const canJumpTo = (index: number, answered: number): boolean => index <= answered;
 
+/** 선택지 화살표 이동 칸 수. 고르기는 Space, Enter(누르면 다음 문항으로 넘어가므로 화살표는 초점만 옮김). */
+const ARROW_STEP: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+
+/** 화살표, Home, End로 옮겨 갈 선택지 번호(끝에서 처음으로 돌아감). 다른 키면 null. */
+export function rovingTarget(key: string, current: number, count: number): number | null {
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  const step = ARROW_STEP[key];
+  return step === undefined ? null : (current + step + count) % count;
+}
+
+/** 한 문항의 선택지 중 하나만 Tab으로 들어가게 합니다(고른 것, 없으면 첫째). */
+function syncRoving(question: HTMLElement): void {
+  const options = [...question.querySelectorAll<HTMLElement>("[data-option]")];
+  const checked = options.find((option) => option.getAttribute("aria-checked") === "true") ?? options[0];
+  for (const option of options) option.tabIndex = option === checked ? 0 : -1;
+}
+
 export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void {
   const views = [...root.querySelectorAll<HTMLElement>("[data-view]")];
   const questions = [...root.querySelectorAll<HTMLElement>("[data-question]")];
@@ -61,6 +79,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       for (const option of question.querySelectorAll<HTMLElement>("[data-option]")) {
         option.setAttribute("aria-checked", String(answers[questionIndex] === Number(option.dataset.option)));
       }
+      syncRoving(question);
     });
     aboutDot.classList.toggle("done", chart !== null);
     progress.forEach((box, boxIndex) => {
@@ -81,7 +100,10 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
   const finish = (): void => {
     const path = options.finish(answers, chart);
     show("wait");
-    pending = window.setTimeout(() => void navigate(path), options.waitMs);
+    // ClientRouter 이동이 실패하면 일반 페이지 이동으로 결과 주소에 닿게 합니다(생년월일은 메모리라 잃지만 탭 기록으로 내 결과는 보임).
+    pending = window.setTimeout(() => {
+      navigate(path).catch(() => window.location.assign(path));
+    }, options.waitMs);
   };
 
   const advance = (): void => {
@@ -125,6 +147,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       for (const sibling of question.querySelectorAll<HTMLElement>("[data-option]")) {
         sibling.setAttribute("aria-checked", String(sibling === option));
       }
+      syncRoving(question);
       options.chose?.(question);
       pending = window.setTimeout(() => {
         const leaveMs = options.leave?.(question) ?? 0;
@@ -132,6 +155,20 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
         else pending = window.setTimeout(advance, leaveMs);
       }, options.nextQuestionMs);
     }
+  });
+
+  root.addEventListener("keydown", (event) => {
+    const option = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-option]") : null;
+    const group = option?.parentElement;
+    if (!option || !group) return;
+    const options = [...group.querySelectorAll<HTMLElement>("[data-option]")];
+    const next = rovingTarget(event.key, options.indexOf(option), options.length);
+    const target = next === null ? undefined : options[next];
+    if (!target) return;
+    event.preventDefault();
+    option.tabIndex = -1;
+    target.tabIndex = 0;
+    target.focus();
   });
 
   show("start");

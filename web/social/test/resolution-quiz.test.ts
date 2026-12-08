@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { computeChart } from "@myungli/saju";
 import { judgeGoal } from "@myungli/self-test";
-import { canJumpTo, firstUnanswered } from "../src/scripts/quiz-flow.ts";
+import { canJumpTo, firstUnanswered, rovingTarget } from "../src/scripts/quiz-flow.ts";
 import { judgeResolution } from "../src/tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
@@ -36,5 +36,20 @@ describe("진행 칸 규칙", () => {
     expect(canJumpTo(3, 3)).toBe(true);
     expect(canJumpTo(0, 3)).toBe(true);
     expect(canJumpTo(4, 3)).toBe(false);
+  });
+});
+
+describe("선택지 화살표 이동", () => {
+  it("아래, 오른쪽은 다음, 위, 왼쪽은 앞, 끝에서 처음으로 돌아감", () => {
+    expect(rovingTarget("ArrowDown", 0, 5)).toBe(1);
+    expect(rovingTarget("ArrowRight", 4, 5)).toBe(0);
+    expect(rovingTarget("ArrowUp", 0, 5)).toBe(4);
+    expect(rovingTarget("ArrowLeft", 3, 5)).toBe(2);
+  });
+
+  it("Home, End는 처음과 끝, 다른 키는 null", () => {
+    expect(rovingTarget("Home", 3, 5)).toBe(0);
+    expect(rovingTarget("End", 0, 5)).toBe(4);
+    expect(rovingTarget("Enter", 0, 5)).toBeNull();
   });
 });

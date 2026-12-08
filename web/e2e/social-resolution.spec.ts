@@ -5,6 +5,7 @@ import { testRoutes } from "../social/src/config/routes.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
 import { MODEL } from "../social/src/tests/new-year-resolution/model.ts";
+import { slashLines } from "../social/src/text/josa.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 
 const TEST_ID = "new-year-resolution";
@@ -16,7 +17,7 @@ const BIRTH_TEXT = "1998.05.04";
 const BIRTH_PATTERNS = [/1998/, /19980504/, /05\.04/, /0504/, /20:06/, /2006/];
 const FIRST_ANSWERS = Array.from({ length: QUESTION_COUNT }, () => 0);
 
-/** 문항 20개를 움직임과 함께 다 풀면(고른 뒤 0.65초 + 떼기 0.52초) 30초 가까이 걸립니다. */
+/** 문항 20개를 움직임과 함께 다 풀면(고른 뒤 0.65초 + 떼기 0.52초, 대기 1.9초) 30초 가까이 걸립니다. */
 test.setTimeout(90_000);
 
 function birthLeaks(text: string): boolean {
@@ -54,7 +55,7 @@ test("시작 화면: 버튼 아래 누적 참여자 줄 자리는 글자 없이 
   const count = page.locator("[data-participant-count]");
   await expect(count).toHaveText("");
   expect((await count.boundingBox())?.height ?? 0).toBeGreaterThan(15);
-  await expect(page.locator("[data-view='start'] h1")).toHaveText(UI.startTitle.replace("/", ""));
+  await expect(page.locator("[data-view='start'] h1")).toHaveText(slashLines(UI.startTitle).join(""));
 });
 
 test("생년월일 없이 끝까지 풀면 답만으로 판정한 결과의 공유 표시 주소로 옮겨 감", async ({ page }) => {
@@ -103,6 +104,88 @@ test.describe("문항 진행 칸", () => {
     await expect(page.locator("[data-q-jump='1']")).toHaveClass(/done/);
     await expect(dot).toHaveClass(/done/);
   });
+});
+
+test.describe("답 고치기와 진행 안정", () => {
+  test("앞 문항으로 돌아가 답을 바꾸면 바꾼 답으로 판정", async ({ page }) => {
+    const before = Array.from({ length: QUESTION_COUNT }, () => 0);
+    // 바꾸면 결과가 달라지는 (문항, 선택지)를 마지막 문항 앞에서 찾습니다.
+    const change = MODEL.questions
+      .slice(0, QUESTION_COUNT - 1)
+      .flatMap((choices, question) => choices.map((_, option) => ({ question, option })))
+      .find(({ question, option }) => {
+        const after = before.map((answer, index) => (index === question ? option : answer));
+        return judgeResolution(after, null).resultId !== judgeResolution(before, null).resultId;
+      });
+    if (!change) throw new Error("답 하나로 결과가 바뀌는 경우가 없음");
+    const after = before.map((answer, index) => (index === change.question ? change.option : answer));
+
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, before.slice(0, QUESTION_COUNT - 1));
+    await page.locator(`[data-q-jump="${change.question}"]`).click();
+    await page.locator(`[data-question="${change.question}"] [data-option="${change.option}"]`).click();
+    await expect(page.locator(`[data-question="${change.question + 1}"]`)).toBeVisible();
+    await page.locator(`[data-q-jump="${QUESTION_COUNT - 1}"]`).click();
+    await page.locator(`[data-question="${QUESTION_COUNT - 1}"] [data-option="0"]`).click();
+    await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgeResolution(after, null).resultId)}`);
+    expect(JSON.parse((await page.evaluate((key) => sessionStorage.getItem(key), `myungli-social:${TEST_ID}`)) ?? "{}")).toEqual({
+      resultId: judgeResolution(after, null).resultId,
+      answers: after,
+    });
+  });
+
+  test("선택지를 빠르게 두 번 눌러도 한 문항만 넘어감", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await page.locator("[data-question='0'] [data-option='0']").dblclick();
+    await expect(page.locator("[data-question='1']")).toBeVisible();
+    await expect(page.locator("[data-q-jump='1']")).toHaveAttribute("aria-current", "step");
+    await expect(page.locator("[data-q-jump='2']")).toBeDisabled();
+    await page.waitForTimeout(1500);
+    await expect(page.locator("[data-question='1']")).toBeVisible();
+  });
+
+  test("자동 진행을 기다리는 동안 진행 칸으로 옮기면 그 문항에 머물고 건너뛰지 않음", async ({ page }) => {
+    await startTest(page);
+    await page.locator("[data-about-skip]").click();
+    await answerAll(page, [0]);
+    await page.locator("[data-question='1'] [data-option='2']").click();
+    await page.locator("[data-q-jump='0']").click();
+    await expect(page.locator("[data-question='0']")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(page.locator("[data-question='0']")).toBeVisible();
+    await page.locator("[data-q-jump='1']").click();
+    await expect(page.locator("[data-question='1'] [data-option='2']")).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator("[data-question='1'] .rq-opt").first()).toBeVisible();
+    await expect(page.locator("[data-question='1'] .peel")).toHaveCount(0);
+  });
+});
+
+test.describe("선택지 화살표 이동(두 테스트 공용 진행)", () => {
+  for (const testId of ["new-year-resolution", "new-year-hobby"]) {
+    test(`${testId}: 화살표로 초점만 옮기고 Tab 자리는 하나, Space로 고름`, async ({ page }) => {
+      await page.goto(testRoutes(testId).testPath);
+      await page.locator("[data-go='about']").click();
+      await page.locator("[data-about-skip]").click();
+      const options = page.locator("[data-question='0'] [data-option]");
+      const count = await options.count();
+      await expect(options.first()).toHaveAttribute("tabindex", "0");
+      await expect(options.nth(1)).toHaveAttribute("tabindex", "-1");
+      await options.first().focus();
+      await page.keyboard.press("ArrowDown");
+      await expect(options.nth(1)).toBeFocused();
+      await expect(options.nth(1)).toHaveAttribute("tabindex", "0");
+      await expect(options.first()).toHaveAttribute("tabindex", "-1");
+      await page.keyboard.press("ArrowUp");
+      await page.keyboard.press("ArrowUp");
+      await expect(options.nth(count - 1)).toBeFocused();
+      await expect(options.nth(count - 1)).toHaveAttribute("aria-checked", "false");
+      await page.keyboard.press("Space");
+      await expect(options.nth(count - 1)).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator("[data-question='1']")).toBeVisible();
+    });
+  }
 });
 
 test.describe("생년월일 넣음", () => {
