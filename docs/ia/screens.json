@@ -1416,6 +1416,26 @@
      "id": "today.reaction.label",
      "source": "ui",
      "role": "총운 섹션 제목 줄 오른쪽 좋아요 반응의 접근성 라벨"
+    },
+    {
+     "id": "today.update-recommend.head",
+     "source": "ui",
+     "role": "권장 업데이트 대화창 제목: 새 버전이 있음(D154)"
+    },
+    {
+     "id": "today.update-recommend.body",
+     "source": "ui",
+     "role": "권장 업데이트 대화창 본문: 지금 버전도 쓸 수 있지만 새 버전을 권함(강제 아님)"
+    },
+    {
+     "id": "today.update-recommend.cta.update",
+     "source": "ui",
+     "role": "권장 업데이트 대화창의 스토어로 가는 버튼"
+    },
+    {
+     "id": "today.update-recommend.cta.later",
+     "source": "ui",
+     "role": "권장 업데이트 대화창을 닫는 버튼. 누르면 그 권장 버전에서는 다시 묻지 않음"
     }
    ],
    "components": [
@@ -1434,7 +1454,8 @@
     "guide-question-card",
     "diary-row",
     "share-button",
-    "ad-banner"
+    "ad-banner",
+    "dialog"
    ],
    "exits": [
     {
@@ -1488,7 +1509,8 @@
     "D119",
     "D122",
     "D123",
-    "D124"
+    "D124",
+    "D154"
    ]
   },
   {
@@ -2772,7 +2794,7 @@
    "tab": "me",
    "presentation": "page",
    "auth": "member",
-   "purpose": "알림 시각, 광고 제거, 언어, 정보 수정, 계산 기준, 로그인 수단, 로그아웃, 계정 삭제, 약관, 문의하기(앱 안 문의 화면, D89·D102)를 둡니다",
+   "purpose": "알림 시각, 광고 제거, 언어, 정보 수정, 계산 기준, 로그인 수단, 로그아웃, 계정 삭제, 약관, 문의하기(앱 안 문의 화면, D89·D102)를 두고, 목록 맨 아래에 현재 앱 버전을 보입니다(D154)",
    "depths": [],
    "states": [],
    "slots": [
@@ -2800,6 +2822,16 @@
      "id": "settings.notify-time.note",
      "source": "ui",
      "role": "알림 시각 고르기(시트) 안의 안내: 고른 시각부터 10분 안에 도착(D109, 문구 writing)"
+    },
+    {
+     "id": "settings.version.label",
+     "source": "ui",
+     "role": "목록 맨 아래 현재 앱 버전(prod 빌드). 버전 값 하나를 받음(D154)"
+    },
+    {
+     "id": "settings.version.label-staging",
+     "source": "ui",
+     "role": "같은 자리의 staging 빌드 표기. 버전과 빌드 번호를 받고 staging 글자를 붙임(D154)"
     }
    ],
    "components": [
@@ -2858,7 +2890,8 @@
     "D82",
     "D89",
     "D102",
-    "D109"
+    "D109",
+    "D154"
    ]
   },
   {
