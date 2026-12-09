@@ -2,6 +2,8 @@
 // 결과지 1칸: 폴라로이드와 겹친 이름 쪽지(design 명세 "결과지" 1). 대상 x 방식 조합은 쓰지 않습니다.
 // 사진 왼쪽 아래에 참여 비율 스티커(design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다(그 전에는 숨김).
 // 사진은 바로 아래 이름과 장면을 그린 그림이고 그림만 설명하는 원고가 없어, 같은 글을 두 번 읽지 않게 장식(alt 빈 값)으로 둡니다.
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
 import Note from "./Note.astro";
 import Polaroid from "./Polaroid.astro";
 import Tape from "./Tape.astro";
@@ -13,22 +15,30 @@ interface Props {
   /** 결과 비율 문구 틀(writing `statShare`, `statShareRare`). */
   share: string;
   shareRare: string;
+  /** 장면 머리말(v2 `sceneLead`, AQ2 F5). 있으면 이름과 장면 사이에 작은 빨간 머리로. */
+  sceneLead?: string | undefined;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { result, share, shareRare } = Astro.props;
+const { result, share, shareRare, sceneLead, s = NO_SLOTS } = Astro.props;
 const star = propImage("star");
+const v2 = s !== NO_SLOTS;
+const prop = propAttrs(s);
 ---
 
 <Polaroid class="result-photo drop reveal" image={resultImage(result.id)} alt="" tilt={-2.2}>
-  <Tape color="yellow" tilt={-38} class="stick result-tape-left" />
-  <Tape color="mint" tilt={34} class="stick result-tape-right" />
-  <span class="pop result-share" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 26px stretch`} data-result-share data-template={share} data-rare={shareRare} hidden></span>
+  {/* v2는 사진 모서리만 덮고 머리 줄까지 솟지 않게 −24도, 22도(design v2.md 3절). */}
+  <Tape color="yellow" tilt={v2 ? -24 : -38} class="stick result-tape-left" s={s} />
+  <Tape color="mint" tilt={v2 ? 22 : 34} class="stick result-tape-right" s={s} />
+  <span class="pop result-share" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 26px stretch`} data-result-share data-template={share} data-rare={shareRare} hidden {...s("result.stat")}></span>
 </Polaroid>
 <Note color="yellow" tilt={1.6} class="result-name drop reveal" as="section" style="--d: 0.35s">
-  <Tape color="white" tilt={-6} class="stick result-name-tape" />
+  <Tape color="white" tilt={-6} class="stick result-name-tape" s={s} />
   <h1>
-    {result.name}<svg class="marker draws" style="--d: 0.9s" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path></svg>
+    <Slotted s={s} name="result.name">{result.name}</Slotted><svg class="marker draws" style="--d: 0.9s" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path></svg>
   </h1>
-  <p>{result.scene}</p>
-  <img class="prop pop result-star" src={star.src} alt="" style="--r: 12deg; --d: 1s" />
+  {sceneLead !== undefined && <p class="scene-lead" {...s("result.sceneLead")}>{sceneLead}</p>}
+  <p {...s("result.scene")}>{result.scene}</p>
+  <img class="prop pop result-star" src={star.src} alt="" style="--r: 12deg; --d: 1s" {...prop} />
 </Note>

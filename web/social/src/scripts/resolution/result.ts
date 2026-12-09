@@ -9,7 +9,7 @@ import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
 import { RESOLUTION_DATA_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
-import { resolutionModel, rootTestId } from "../../tests/new-year-resolution/variants.ts";
+import { resolutionModel, rootTestId, shareShape } from "../../tests/new-year-resolution/variants.ts";
 import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
@@ -58,6 +58,11 @@ function renderGoalCard(root: HTMLElement, index: number, card: GoalCardView): v
   note.classList.toggle("lucky", card.luck);
   required(note, "[data-goal-name]").textContent = card.target.name;
   required(note, "[data-goal-seal]").hidden = !card.luck;
+  if (card.goal === null) return;
+  // v2: 구체 목표 이름, 2위 카드는 그 결과 페이지 링크(design 신년 목표 README "v2 결과지").
+  required(note, "[data-goal-goal]").textContent = card.goal.name;
+  const link = note.closest<HTMLAnchorElement>("[data-goal-link]");
+  if (link) link.href = card.goal.path;
 }
 
 function renderGoals(root: HTMLElement, view: ResolutionView): void {
@@ -65,11 +70,13 @@ function renderGoals(root: HTMLElement, view: ResolutionView): void {
   if (goals.kind === "match") {
     required(root, "[data-match-name]").textContent = goals.target.name;
     required(root, "[data-match-line]").textContent = goals.line;
+    if (goals.goal !== null) required(root, "[data-match-goal]").textContent = goals.goal.name;
     return;
   }
   renderGoalCard(root, 0, goals.first);
   renderGoalCard(root, 1, goals.second);
-  required(root, "[data-weave-line]").textContent = view.weaveLine ?? "";
+  // 같이 하기 칸은 v1에만 있습니다(v2는 뺌, AQ2 F6).
+  if (view.weaveLine !== null) required(root, "[data-weave-line]").textContent = view.weaveLine;
 }
 
 function renderEvidence(root: HTMLElement, data: ResolutionResultData, model: GoalModel, answers: readonly number[], way: string): void {
@@ -87,12 +94,24 @@ function renderEvidence(root: HTMLElement, data: ResolutionResultData, model: Go
   required(root, "[data-evidence]").replaceChildren(...cards);
 }
 
-function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
-  const row = element("div", "bar");
-  const label = element("span", "bar-name", bar.target.name);
-  if (bar.who !== null) {
-    label.append(document.createElement("br"), element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")));
-  }
+/** 런타임에 만드는 글 자리(막대 이름 줄)에 빌드가 넘긴 v2 표시를 붙입니다. */
+function withSlot<T extends HTMLElement>(node: T, data: ResolutionResultData, slot: string): T {
+  Object.entries(data.slots[slot] ?? {}).forEach(([name, value]) => node.setAttribute(name, value));
+  return node;
+}
+
+/** v2 막대: 막대마다 위에 이름 줄(대상 이름, 내 응답과 내 사주, 오른쪽 끝 값), 그 아래 줄 폭 전체 막대(design 신년 목표 README "v2 결과지" 5칸). */
+function barRowV2(data: ResolutionResultData, bar: BarView): HTMLElement {
+  const head = element("div", "bar-head");
+  head.append(withSlot(element("span", "bar-name", bar.target.name), data, "luck.barName"));
+  if (bar.who !== null) head.append(withSlot(element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")), data, "luck.barLabel"));
+  head.append(element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
+  const row = element("div", "bar bar-v2");
+  row.append(head, barTrack(bar));
+  return row;
+}
+
+function barTrack(bar: BarView): HTMLElement {
   const track = element("span", "bar-track");
   track.setAttribute("aria-hidden", "true");
   const fill = element("span", "bar-fill");
@@ -105,7 +124,17 @@ function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
     bonus.style.setProperty("--b", `${bar.bonus * 100}%`);
     track.append(bonus);
   }
-  row.append(label, track, element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
+  return track;
+}
+
+function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
+  if (data.layout === "v2") return barRowV2(data, bar);
+  const row = element("div", "bar");
+  const label = element("span", "bar-name", bar.target.name);
+  if (bar.who !== null) {
+    label.append(document.createElement("br"), element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")));
+  }
+  row.append(label, barTrack(bar), element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
   return row;
 }
 
@@ -161,10 +190,12 @@ export function bindResolutionResult(root: HTMLElement): void {
     showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, match: view.goals.kind === "match", pair: view.goals.kind === "pair" });
     required(root, "[data-style-title]").textContent = uiText(data, "styleTitleMine");
     renderGoals(root, view);
-    renderEvidence(root, data, model, answers, judgement.way);
     if (chart !== null) renderLuck(root, data, chart, view);
-    // 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
-    reveal(required(root, "[data-evidence]"));
+    // 근거 답 칸은 v1에만 있습니다(v2는 뺌, AQ2 F7). 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
+    if (data.layout === "v1") {
+      renderEvidence(root, data, model, answers, judgement.way);
+      reveal(required(root, "[data-evidence]"));
+    }
   };
   render(state.chart, first);
   // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
@@ -201,7 +232,7 @@ export function bindResolutionResult(root: HTMLElement): void {
   const setStatus = (line: "save" | "share") => (text: string) => {
     required(root, `[data-${line}-status]`).textContent = text;
   };
-  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), setStatus("share"), {
+  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), shareShape(testId), setStatus("share"), {
     copied: uiText(data, "linkCopiedNotice"),
     failed: uiText(data, "linkFailed"),
   });

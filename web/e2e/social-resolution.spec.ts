@@ -9,7 +9,7 @@ import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.t
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
 import { yearLuck } from "../social/src/tests/new-year-resolution/luck.ts";
 import { MODEL } from "../social/src/tests/new-year-resolution/model.ts";
-import { resolutionView } from "../social/src/tests/new-year-resolution/view.ts";
+import { resolutionView, type ViewContent } from "../social/src/tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../social/src/text/josa.ts";
 import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive, expectOnlyFirstScreenFontsBeforeLoad } from "./fonts.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
@@ -18,6 +18,8 @@ import { gotoAfterStats, quizApiRequests, shownStats, stubQuizApi, unexpectedQui
 const TEST_ID = "new-year-resolution";
 const { testPath: TEST_PATH, resultPath, sharedResultPath } = testRoutes(TEST_ID);
 const CONTENT = loadNewYearResolution();
+/** v1 화면 계산 입력(구체 목표 없음, 같이 하기 칸 있음). */
+const VIEW_CONTENT: ViewContent = { ...CONTENT, layout: "v1", goals: {} };
 const UI = CONTENT.ui;
 const QUESTION_COUNT = MODEL.questions.length;
 /** 생년월일 1998-05-04 20:06이 어떤 꼴로든 새는지 찾는 조각. */
@@ -310,7 +312,7 @@ test.describe("결과지: 내 결과(문항을 풀고 도착)", () => {
       const chart = chartOf(CASE_BIRTHS[goalCase]);
       const judgement = judgeResolution(CASE_ANSWERS, chart);
       expect(judgement.goalCase).toBe(goalCase);
-      const view = resolutionView(judgement, CONTENT);
+      const view = resolutionView(judgement, VIEW_CONTENT);
       await finishWithBirth(page, CASE_BIRTHS[goalCase]);
       await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgement.resultId)}`);
       const pairOrMatch = goalCase === "match" ? "match" : "pair";
@@ -409,7 +411,7 @@ test.describe("결과지: 새로 고침과 잠긴 칸", () => {
     await expect(page.locator("a.press[href*='/get']")).toHaveAttribute("href", "https://myungli-diary.app/get?c=new-year-resolution");
     await expect(page.locator("[data-goal='0'] [data-goal-seal]")).toBeVisible();
     await expect(page.locator("[data-goal='1'] [data-goal-seal]")).toBeHidden();
-    await expect(page.locator("[data-why]")).toHaveText(resolutionView(luck, CONTENT).whyLine ?? "");
+    await expect(page.locator("[data-why]")).toHaveText(resolutionView(luck, VIEW_CONTENT).whyLine ?? "");
   });
 
   test("탭 기록의 결과 id와 답이 맞지 않으면(조작) 기본", async ({ page }) => {
@@ -518,6 +520,7 @@ test.describe("결과지: JS 없이와 새 탭", () => {
   test("JS 없이도 결과 이름, 장면, 1월 첫 주, 메이트가 보이고 og:image는 200 PNG 1200x630", async ({ browser, request }) => {
     const result = CONTENT.results.find((entry) => entry.id === "body-proof");
     if (!result) throw new Error("body-proof 결과가 없음");
+    if (result.mates === null) throw new Error("v1 body-proof에 메이트가 없음");
     const mateNames = result.mates.map((id) => CONTENT.results.find((entry) => entry.id === id)?.name ?? "");
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

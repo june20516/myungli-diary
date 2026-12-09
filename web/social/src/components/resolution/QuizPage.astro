@@ -12,8 +12,11 @@ import StartScreen from "./StartScreen.astro";
 import WaitScreen from "./WaitScreen.astro";
 import { testRoutes } from "../../config/routes.ts";
 import { loadNewYearResolution } from "../../tests/new-year-resolution/load.ts";
-import type { ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
+import { birthAt, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
 import { slashLines } from "../../text/josa.ts";
+import { slotsForTest } from "../../tests/slots.ts";
+import { startOgImage } from "../../tests/og-start.ts";
+import Slotted from "../Slotted.astro";
 import "../../styles/resolution.css";
 import "../../styles/resolution-quiz.css";
 
@@ -25,25 +28,30 @@ const { testId } = Astro.props;
 const { testPath } = testRoutes(testId);
 const content = loadNewYearResolution(testId);
 const { ui } = content;
+/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
+const birthLast = birthAt(testId) === "last";
+const s = slotsForTest(testId);
+const ogImage = startOgImage(testId);
 ---
 
-<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
+<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} ogImagePath={ogImage?.src} ogImageAlt={ogImage && ui.title} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <div class="resolution" data-resolution-test data-test-id={testId}>
-    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} noScript={ui.noScript} count={ui.statCount} />
+    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} go={birthLast ? "q" : "about"} noScript={ui.noScript} count={ui.statCount} s={s} />
 
     <main class="rabout" data-view="about" hidden>
-      <button class="rback" type="button" data-go="start">{ui.back}</button>
-      <h1 tabindex="-1" data-focus>{ui.aboutTitle}</h1>
-      <p class="rabout-intro">{ui.birthIntro}</p>
-      <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} /></Note>
+      <button class="rback" type="button" data-go={birthLast ? "q" : "start"}><Slotted s={s} name="birth.back">{ui.back}</Slotted></button>
+      <h1 tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
+      <p class="rabout-intro" {...s("birth.intro")}>{ui.birthIntro}</p>
+      <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} s={s} /></Note>
       <div class="rabout-acts">
-        <button class="press" type="button" data-about-next>{ui.aboutNext}</button>
-        <button class="press quiet" type="button" data-about-skip>{ui.aboutSkip}</button>
+        {/* v2는 두 버튼이 같은 무게(design v2.md 1절, E2): 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. */}
+        <button class:list={["press", { equal: birthLast }]} type="button" data-about-next><Slotted s={s} name="birth.next">{ui.aboutNext}</Slotted></button>
+        <button class:list={["press", birthLast ? "equal" : "quiet"]} type="button" data-about-skip><Slotted s={s} name="birth.skip">{ui.aboutSkip}</Slotted></button>
       </div>
     </main>
 
-    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} />
-    <WaitScreen text={ui.waitText} />
+    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthDot={!birthLast} s={s} />
+    <WaitScreen text={ui.waitText} s={s} />
   </div>
 </Base>
 

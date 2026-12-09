@@ -50,6 +50,12 @@ function attachJosa(word: string, josa: string): string {
   return word + (hasFinal ? josaPair.withFinal : josaPair.withoutFinal);
 }
 
+/** 조사가 실제 문장에 나올 수 있는 형태(받침 있음, 없음). 목록 밖 조사는 그대로 하나. 문장 검토 도구가 채워진 문장을 원고 틀과 견줄 때 씁니다. */
+export function josaForms(josa: string): readonly string[] {
+  const josaPair = JOSA_PAIRS[josa];
+  return josaPair ? [josaPair.withFinal, josaPair.withoutFinal] : [josa];
+}
+
 /** `{name}`과 `{name:조사}`를 바꿉니다. 값이 없는 자리표시자면 throw(문장 확인용). */
 export function fillCopy(template: string, values: Readonly<Record<string, string | number>>): string {
   return template.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, key: string, josa: string | undefined) => {

@@ -8,7 +8,7 @@ import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.t
 import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
 import { MODEL_V2 } from "../social/src/tests/new-year-resolution/model.ts";
 import { TEST_ID_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
-import { PHONE, answerAll, expectBarOnFirstScreen } from "./app-bar.ts";
+import { PHONE, expectBarOnFirstScreen, finishV2 } from "./app-bar.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 import { quizApiRequests, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
@@ -44,12 +44,7 @@ test.describe("앱 막대(E4)", () => {
   test("생년월일 넣고 끝까지 푼 내 결과: 첫 화면 막대, 7칸 앱 버튼은 먹색과 아이콘, 집계는 v2 id", async ({ page }) => {
     const requests: Request[] = [];
     page.on("request", (request) => requests.push(request));
-    await page.goto(testPath);
-    await page.locator("[data-go='about']").click();
-    await page.locator("#about-date").fill("1998.05.04");
-    await page.locator("#about-time").fill("20:06");
-    await page.locator("[data-about-next]").click();
-    await answerAll(page, ANSWERS);
+    await finishV2(page, testPath, ANSWERS, { date: "1998.05.04", time: "20:06" });
     const expected = judgeResolution(ANSWERS, birthChart(), MODEL_V2).resultId;
     await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(expected)}`);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -67,11 +62,7 @@ test.describe("앱 막대(E4)", () => {
   });
 
   test("7칸 앱 버튼이 화면에 들어오면 막대가 숨고(inert), 벗어나면 다시 보임", async ({ page }) => {
-    await page.goto(testPath);
-    await page.locator("[data-go='about']").click();
-    await page.locator("#about-date").fill("1998.05.04");
-    await page.locator("[data-about-next]").click();
-    await answerAll(page, ANSWERS);
+    await finishV2(page, testPath, ANSWERS, { date: "1998.05.04" });
     await expect(page).toHaveURL(/\/result\//);
     const bar = page.locator("a[data-app-bar]");
     await page.locator(".luck a.press.app").scrollIntoViewIfNeeded();
@@ -114,12 +105,11 @@ test("v1 결과지에는 앱 막대가 없고 7칸 앱 버튼도 v1 모양 그�
 
 test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 마치면 v2 결과 주소로", async ({ page }) => {
   await page.goto(testPath);
-  await page.locator("[data-go='about']").click();
-  await page.locator("[data-about-skip]").click();
+  await page.locator("[data-view='start'] [data-go='q']").click();
   await expect(page.locator("[data-question]")).toHaveCount(MODEL_V2.questions.length);
   // 진행 칸은 문항 수만큼 한 줄을 나눔(design AQ1-DS2): v2 12칸.
   const tracks = await page.locator(".rprog-dots").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
   expect(tracks).toBe(MODEL_V2.questions.length);
-  await answerAll(page, ANSWERS);
+  await finishV2(page, testPath, ANSWERS, null);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgeResolution(ANSWERS, null, MODEL_V2).resultId)}`);
 });

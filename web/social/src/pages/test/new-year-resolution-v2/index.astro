@@ -1,7 +1,12 @@
 ---
 // 신년 목표 v2 테스트: 시작, 먼저 나에 대해(생년월일), 문항, 결과 대기. 본문은 v1과 v2가 함께 씁니다(QuizPage).
+// v2만 다른 모양(소품 자리, 결과지 칸, resolution-v2.css 머리 주석).
+import "../../../styles/resolution-v2.css";
+// 글 자리 넘칠 때 처리(v2만, SlotFit.astro 머리 주석).
+import SlotFit from "../../../components/SlotFit.astro";
 import QuizPage from "../../../components/resolution/QuizPage.astro";
 import { TEST_ID_V2 } from "../../../tests/new-year-resolution/variants.ts";
 ---
 
 <QuizPage testId={TEST_ID_V2} />
+<SlotFit />

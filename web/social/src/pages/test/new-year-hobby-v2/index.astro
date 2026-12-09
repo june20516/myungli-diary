@@ -1,7 +1,10 @@
 ---
 // 신년 취미 v2 테스트: 시작, 먼저 나에 대해, 문항, 결과 대기. 본문은 v1과 v2가 함께 씁니다(QuizPage).
+// 글 자리 넘칠 때 처리(v2만, SlotFit.astro 머리 주석).
+import SlotFit from "../../../components/SlotFit.astro";
 import QuizPage from "../../../components/hobby/QuizPage.astro";
 import { TEST_ID_V2 } from "../../../tests/new-year-hobby/variants.ts";
 ---
 
 <QuizPage testId={TEST_ID_V2} />
+<SlotFit />

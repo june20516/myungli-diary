@@ -1,6 +1,7 @@
 ---
 // 결과지 6칸: 실천 스타일(연보라 쪽지와 핀). 제목은 정적 HTML이 styleTitleOther이고, 내 결과면 브라우저가 styleTitleMine으로 바꿉니다.
 // 내 결과의 근거 답은 slot으로 쪽지 아래에 얹습니다.
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
 import Note from "./Note.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
 
@@ -8,18 +9,21 @@ interface Props {
   title: string;
   name: string;
   style: string;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { title, name, style } = Astro.props;
+const { title, name, style, s = NO_SLOTS } = Astro.props;
 const pin = propImage("pin");
+const prop = propAttrs(s);
 ---
 
 <section class="block">
-  <h2 class="block-title" data-style-title>{title}</h2>
+  <h2 class="block-title" data-style-title {...s("result.blockTitle")}>{title}</h2>
   <Note color="lavender" tilt={-1} class="way drop reveal" style="--d: 0.05s">
-    <img class="prop pop way-pin" src={pin.src} alt="" style="--r: -10deg; --d: 0.4s" />
-    <h3>{name}</h3>
-    <p>{style}</p>
+    <img class="prop pop way-pin" src={pin.src} alt="" style="--r: -10deg; --d: 0.4s" {...prop} />
+    <h3 {...s("style.name")}>{name}</h3>
+    <p {...s("style.text")}>{style}</p>
   </Note>
   <slot />
 </section>

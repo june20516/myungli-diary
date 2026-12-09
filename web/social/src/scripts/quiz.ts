@@ -1,10 +1,10 @@
-// 신년 취미 화면 진행: 시작, 먼저 나에 대해, 문항(고르면 형광펜 0.3초를 다 긋고 잠깐 쉰 뒤 다음), 결과 대기(약 1초), 결과 주소로.
+// 신년 취미 화면 진행: 시작, 생년월일 장(v1 문항 앞, v2 문항 뒤), 문항(고르면 형광펜 0.3초를 다 긋고 잠깐 쉰 뒤 다음), 결과 대기(약 1초), 결과 주소로.
 // 진행 규칙은 quiz-flow.ts(테스트 공용)입니다.
 import { weakestElement } from "@myungli/saju";
 import { judge, parseFriend } from "@myungli/quiz";
 import { testRoutes } from "../config/routes.ts";
 import { CLIENT_DATA_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
-import { hobbyModel, rootTestId } from "../tests/new-year-hobby/variants.ts";
+import { birthAt, hobbyModel, rootTestId } from "../tests/new-year-hobby/variants.ts";
 import { fillCopy } from "../text/josa.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
 import { bindQuizFlow } from "./quiz-flow.ts";
@@ -25,6 +25,7 @@ export function bindQuiz(root: HTMLElement): void {
   void showQuizStats(root, testId);
 
   bindQuizFlow(root, {
+    birthAt: birthAt(testId),
     nextQuestionMs: NEXT_QUESTION_MS,
     waitMs: WAIT_MS,
     progressText: (n) => fillCopy(uiText(data, "progress"), { n }),

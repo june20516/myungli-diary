@@ -1,6 +1,8 @@
 ---
 // 신년 목표 시작(design 신년 목표 명세 "시작", 시안 b1.html #start): 쪽지 네 장이 겹쳐 떨어지고 맨 위 노랑 쪽지에 윗줄과 제목,
 // 소개, 테이프 라벨, 주 버튼, 그 아래 누적 참여자 줄 자리(줄 높이 1.5em을 늘 비워 둠, 숫자는 scripts/quiz-stats.ts). 별, 하트, 연필이 마지막에 붙습니다.
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
 import Note from "./Note.astro";
 import SlashText from "./SlashText.astro";
 import Tape from "./Tape.astro";
@@ -12,12 +14,17 @@ interface Props {
   desc: string;
   meta: string;
   button: string;
+  /** 시작 버튼이 여는 화면(생년월일 장이 처음이면 about, 마지막이면 q). */
+  go: "about" | "q";
   noScript: string;
   /** 누적 참여자 줄 문구 틀(writing `statCount`). */
   count: string;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { year, title, desc, meta, button, noScript, count } = Astro.props;
+const { year, title, desc, meta, button, go, noScript, count, s = NO_SLOTS } = Astro.props;
+const prop = propAttrs(s);
 ---
 
 <main class="rstart" data-view="start">
@@ -26,22 +33,22 @@ const { year, title, desc, meta, button, noScript, count } = Astro.props;
     <Note color="mint" tilt={7} class="drop rstart-m" />
     <Note color="peach" tilt={-4} class="drop rstart-p" />
     <Note color="yellow" tilt={-2} class="drop rstart-y">
-      <Tape color="coral" tilt={-4} class="stick rstart-tape" />
-      <span class="rstart-year">{year}</span>
-      <h1 tabindex="-1" data-focus><SlashText text={title} /></h1>
+      <Tape color="coral" tilt={-4} class="stick rstart-tape" s={s} />
+      <span class="rstart-year" {...s("start.year")}>{year}</span>
+      <h1 tabindex="-1" data-focus {...s("start.title")}><SlashText text={title} /></h1>
       <svg class="marker draws rstart-underline" viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true">
         <path pathLength="1" d="M3 9 C 50 4, 100 12, 150 7 S 215 5, 237 8"></path>
       </svg>
     </Note>
-    <img class="prop pop rstart-star" src={propImage("star").src} alt="" />
-    <img class="prop pop rstart-heart" src={propImage("heart").src} alt="" />
-    <img class="prop drop rstart-pencil" src={propImage("pencil").src} alt="" />
+    <img class="prop pop rstart-star" src={propImage("star").src} alt="" {...prop} />
+    <img class="prop pop rstart-heart" src={propImage("heart").src} alt="" {...prop} />
+    <img class="prop drop rstart-pencil" src={propImage("pencil").src} alt="" {...prop} />
   </div>
-  <p class="drop rstart-desc"><SlashText text={desc} /></p>
+  <p class="drop rstart-desc" {...s("start.desc")}><SlashText text={desc} /></p>
   <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). 등장 효과(drop) 없이 바로 보입니다. -->
   <noscript><p class="rstart-desc">{noScript}</p></noscript>
-  <span class="drop rstart-meta" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 30px stretch`}>{meta}</span>
-  <button class="press drop rstart-go" type="button" data-go="about">{button}</button>
+  <span class="drop rstart-meta" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 30px stretch`} {...s("start.meta")}>{meta}</span>
+  <button class="press drop rstart-go" type="button" data-go={go}><Slotted s={s} name="start.button">{button}</Slotted></button>
   <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 늦게 붙어도 화면이 반 줄 올라가지 않게 높이만 늘 비워 둡니다. -->
-  <p class="drop rstart-count" data-participant-count data-template={count}></p>
+  <p class="drop rstart-count" data-participant-count data-template={count} {...s("start.count")}></p>
 </main>

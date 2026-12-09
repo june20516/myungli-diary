@@ -157,6 +157,7 @@ describe("문항과 문장", () => {
     expect(Object.keys(pairs)).toHaveLength(7);
     const ids = new Set(content.results.map((result) => result.id));
     for (const result of content.results) {
+      if (result.mates === null) throw new Error(`v1 ${result.id}에 메이트가 없음`);
       expect(result.mates, result.id).toHaveLength(2);
       expect(result.mates.map((mate) => mate.split("-")[0]), result.id).toEqual(pairs[result.target]);
       for (const mate of result.mates) {

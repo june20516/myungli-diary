@@ -1,4 +1,5 @@
 // 결과지 공용 동작(신년 취미, 신년 목표): 상태별 칸 보이기, 이미지 저장 버튼, 링크 보내기 버튼.
+import type { ShareShape } from "../tests/types.ts";
 import { shareImage, shareLink } from "./share.ts";
 
 export function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
@@ -41,11 +42,12 @@ export function bindShareLink(
   button: HTMLElement,
   url: string,
   text: () => string,
+  shape: ShareShape,
   setStatus: (text: string) => void,
   notices: { readonly copied: string; readonly failed: string },
 ): void {
   button.addEventListener("click", () => {
-    shareLink(url, text())
+    shareLink(url, text(), shape)
       .then((outcome) => {
         if (outcome === "copied") setStatus(notices.copied);
       })

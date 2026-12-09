@@ -1,0 +1,67 @@
+---
+// v2 결과지 2칸: 올해의 추천 목표(내 결과만, design 신년 목표 README "v2 결과지", AQ2 F4 (3)).
+// 쪽지 두 장(첫 장 핀, 둘째 자석)에 이름표, 동사형 대상 이름, 구체 목표 이름(그 대상 x 이 결과 방식의 결과 이름).
+// 2위 카드 전체는 그 구체 목표의 결과 페이지 링크입니다(메이트 칸이 하던 둘러보기 길). 일치면 넓은 쪽지 한 장.
+// 대상 이름, 구체 목표, 링크, 축하 줄은 판정 뒤 브라우저가 채웁니다.
+import Note from "./Note.astro";
+import SlashText from "./SlashText.astro";
+import Tape from "./Tape.astro";
+import { propImage } from "../../tests/new-year-resolution/images.ts";
+import { propAttrs, type SlotMarker } from "../../tests/slots.ts";
+
+interface Props {
+  title: string;
+  rank1: string;
+  rank2: string;
+  sealLuck: string;
+  matchLabel: string;
+  sealMatch: string;
+  s: SlotMarker;
+}
+
+const { title, rank1, rank2, sealLuck, matchLabel, sealMatch, s } = Astro.props;
+const prop = propAttrs(s);
+const cards = [
+  { rank: rank1, color: "peach", tilt: -3, prop: "pin", delay: 0.05 },
+  { rank: rank2, color: "mint", tilt: 2.5, prop: "magnet", delay: 0.2 },
+] as const;
+const SPARKS = ["s1", "s2", "s3", "s4", "s5"];
+---
+
+<section class="block goals" data-when="mine" hidden>
+  <h2 class="block-title" {...s("result.blockTitle")}>{title}</h2>
+  <div class="goal-pair" data-when="pair" hidden>
+    {
+      cards.map((card, index) => {
+        const body = (
+          <Note color={card.color} tilt={card.tilt} class="goal drop reveal" style={`--d: ${card.delay}s`} data-goal={String(index)}>
+            <img class={`prop pop goal-${card.prop}`} src={propImage(card.prop).src} alt="" style={`--d: ${(card.delay + 0.4).toFixed(2)}s`} {...prop} />
+            <span class="goal-rank" {...s("goal.rank")}>{card.rank}</span>
+            <b data-goal-name {...s("goal.target")}></b>
+            <span class="goal-goal" data-goal-goal {...s("goal.name")}></span>
+            <span class="seal pop" data-goal-seal hidden style={`--d: ${(card.delay + 0.7).toFixed(2)}s`} {...prop} {...s("goal.seal")}>
+              <SlashText text={sealLuck} />
+            </span>
+          </Note>
+        );
+        return index === 0 ? body : <a class="goal-link" data-goal-link>{body}</a>;
+      })
+    }
+  </div>
+  <Note color="yellow" tilt={-1} class="goal-match drop reveal" style="--d: 0.05s" data-when="match" hidden>
+    <Tape color="coral" tilt={2} class="stick goal-match-tape" s={s} />
+    <span class="seal seal-big pop" style="--d: 0.6s" {...prop} {...s("match.seal")}><SlashText text={sealMatch} /></span>
+    {
+      SPARKS.map((spark) => (
+        <svg class={`spark ${spark}`} viewBox="0 0 24 24" aria-hidden="true" {...prop}>
+          <path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z" />
+        </svg>
+      ))
+    }
+    <span class="goal-match-label" {...s("match.label")}>{matchLabel}</span>
+    <b data-match-name {...s("match.target")}></b>
+    <span class="goal-match-goal" data-match-goal {...s("match.name")}></span>
+    <p class="goal-cheer" data-match-line {...s("match.cheer")}></p>
+    <img class="prop pop goal-match-heart" src={propImage("heart").src} alt="" style="--d: 0.9s" {...prop} />
+  </Note>
+</section>

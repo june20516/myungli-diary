@@ -1,6 +1,7 @@
 ---
 // 마스킹 테이프 한 조각(장식). 자리와 크기는 쓰는 쪽 클래스가 정합니다.
 import { propImage } from "../../tests/new-year-resolution/images.ts";
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
 
 type TapeColor = "yellow" | "coral" | "mint" | "lavender" | "kraft" | "white";
 
@@ -9,10 +10,12 @@ interface Props {
   /** 기울기(도). */
   tilt?: number;
   class?: string;
+  /** v2면 소품 표시(data-prop, design v2.md 3절). */
+  s?: SlotMarker;
 }
 
-const { color, tilt = 0, class: className } = Astro.props;
+const { color, tilt = 0, class: className, s = NO_SLOTS } = Astro.props;
 const image = propImage(`tape-${color}`);
 ---
 
-<span class:list={["tape-piece", { "tape-white": color === "white" }, className]} style={`background-image: url(${image.src}); --r: ${tilt}deg`} aria-hidden="true"></span>
+<span class:list={["tape-piece", { "tape-white": color === "white" }, className]} style={`background-image: url(${image.src}); --r: ${tilt}deg`} aria-hidden="true" {...propAttrs(s)}></span>
