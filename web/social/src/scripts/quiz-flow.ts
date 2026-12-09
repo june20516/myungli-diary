@@ -1,12 +1,16 @@
-// 테스트 화면 진행(테스트 공용): 시작, 먼저 나에 대해(생년월일), 문항, 결과 대기, 결과 주소로.
+// 테스트 화면 진행(테스트 공용): 시작, 생년월일 장, 문항, 결과 대기, 결과 주소로.
+// 생년월일 장은 v1은 문항 앞(first), v2는 마지막 문항 뒤 결과 앞(last, AQ2 F1)입니다.
 // 진행 칸으로 답한 문항과 다음 안 한 문항 사이를 옮겨 다닙니다. 움직임과 판정은 테스트마다 넘깁니다.
 import { navigate } from "astro:transitions/client";
 import type { Chart } from "@myungli/saju";
+import type { BirthAt } from "../tests/types.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 
 type View = "start" | "about" | "q" | "wait";
 
 export interface QuizFlowOptions {
+  /** 생년월일 장의 자리. */
+  readonly birthAt: BirthAt;
   /** 선택지를 고른 뒤 다음 문항으로 넘어가기까지(ms). */
   readonly nextQuestionMs: number;
   /** 결과 대기 화면을 보이는 시간(ms). */
@@ -28,6 +32,9 @@ export const firstUnanswered = (answered: number, total: number): number => Math
 
 /** 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다. */
 export const canJumpTo = (index: number, answered: number): boolean => index <= answered;
+
+/** 생년월일 장이 마지막이면 모든 문항에 답한 뒤에만 그 장으로 갈 수 있습니다. 처음이면 언제든. */
+export const canOpenBirth = (birthAt: BirthAt, answered: number, total: number): boolean => birthAt === "first" || answered >= total;
 
 /** 선택지 화살표 이동 칸 수. 고르기는 Space, Enter(누르면 다음 문항으로 넘어가므로 화살표는 초점만 옮김). */
 const ARROW_STEP: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
@@ -82,6 +89,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       syncRoving(question);
     });
     aboutDot.classList.toggle("done", chart !== null);
+    if (aboutDot instanceof HTMLButtonElement) aboutDot.disabled = !canOpenBirth(options.birthAt, answers.length, questions.length);
     progress.forEach((box, boxIndex) => {
       box.classList.toggle("done", answers[boxIndex] !== undefined);
       box.disabled = !canJumpTo(boxIndex, answers.length);
@@ -108,7 +116,14 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
 
   const advance = (): void => {
     if (index + 1 < questions.length) showQuestion(index + 1);
+    else if (options.birthAt === "last") show("about");
     else finish();
+  };
+
+  /** 생년월일 장에서 고른 뒤: 처음 자리면 문항으로, 마지막 자리면 결과로. */
+  const afterBirth = (): void => {
+    if (options.birthAt === "last") finish();
+    else showQuestion(firstUnanswered(answers.length, questions.length));
   };
 
   root.addEventListener("click", (event) => {
@@ -118,20 +133,24 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       show(go);
       return;
     }
+    if (go === "q") {
+      showQuestion(firstUnanswered(answers.length, questions.length));
+      return;
+    }
     if (target?.closest("[data-about-next]")) {
       const reading = readBirthFields(birth);
       if (reading.kind === "invalid") return;
       chart = reading.kind === "ok" ? reading.chart : null;
-      showQuestion(firstUnanswered(answers.length, questions.length));
+      afterBirth();
       return;
     }
     if (target?.closest("[data-about-skip]")) {
       chart = null;
-      showQuestion(firstUnanswered(answers.length, questions.length));
+      afterBirth();
       return;
     }
     if (target?.closest("[data-q-about]")) {
-      show("about");
+      if (canOpenBirth(options.birthAt, answers.length, questions.length)) show("about");
       return;
     }
     const jump = target?.closest<HTMLButtonElement>("[data-q-jump]");

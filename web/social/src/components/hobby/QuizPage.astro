@@ -12,7 +12,7 @@ import { loadNewYearHobby } from "../../tests/new-year-hobby/load.ts";
 import { fillCopy } from "../../text/josa.ts";
 import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
-import type { HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
+import { birthAt, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
 
 interface Props {
   testId: HobbyTestId;
@@ -25,6 +25,8 @@ const { ui } = content;
 /** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
 const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null, testId);
+/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
+const birthLast = birthAt(testId) === "last";
 ---
 
 <Base title={ui.title} description={ui.startDesc} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
@@ -39,13 +41,13 @@ const data = clientData(null, testId);
       <p class="line">{ui.startDesc}</p>
       <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). -->
       <noscript><p class="line">{ui.noScript}</p></noscript>
-      <div class="acts"><button class="btn primary" type="button" data-go="about">{ui.startButton}</button></div>
+      <div class="acts"><button class="btn primary" type="button" data-go={birthLast ? "q" : "about"}>{ui.startButton}</button></div>
       <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. 맨 아래 줄이라 늦게 붙어도 위가 밀리지 않습니다. -->
       <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
     </main>
 
     <main class="page" data-view="about" hidden>
-      <div class="head nav"><button class="back" type="button" data-go="start">{ui.back}</button><span>{ui.headerTag}</span></div>
+      <div class="head nav"><button class="back" type="button" data-go={birthLast ? "q" : "start"}>{ui.back}</button><span>{ui.headerTag}</span></div>
       <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
       <p class="line">{ui.birthIntro}</p>
       <div class="sec"><BirthFields prefix="about" copy={ui} /></div>

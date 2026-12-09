@@ -9,7 +9,7 @@ import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
 import { RESOLUTION_DATA_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
-import { resolutionModel, rootTestId } from "../../tests/new-year-resolution/variants.ts";
+import { resolutionModel, rootTestId, shareShape } from "../../tests/new-year-resolution/variants.ts";
 import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
@@ -201,7 +201,7 @@ export function bindResolutionResult(root: HTMLElement): void {
   const setStatus = (line: "save" | "share") => (text: string) => {
     required(root, `[data-${line}-status]`).textContent = text;
   };
-  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), setStatus("share"), {
+  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), shareShape(testId), setStatus("share"), {
     copied: uiText(data, "linkCopiedNotice"),
     failed: uiText(data, "linkFailed"),
   });

@@ -12,7 +12,7 @@ import StartScreen from "./StartScreen.astro";
 import WaitScreen from "./WaitScreen.astro";
 import { testRoutes } from "../../config/routes.ts";
 import { loadNewYearResolution } from "../../tests/new-year-resolution/load.ts";
-import type { ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
+import { birthAt, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
 import { slashLines } from "../../text/josa.ts";
 import "../../styles/resolution.css";
 import "../../styles/resolution-quiz.css";
@@ -25,14 +25,16 @@ const { testId } = Astro.props;
 const { testPath } = testRoutes(testId);
 const content = loadNewYearResolution(testId);
 const { ui } = content;
+/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
+const birthLast = birthAt(testId) === "last";
 ---
 
 <Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <div class="resolution" data-resolution-test data-test-id={testId}>
-    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} noScript={ui.noScript} count={ui.statCount} />
+    <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} go={birthLast ? "q" : "about"} noScript={ui.noScript} count={ui.statCount} />
 
     <main class="rabout" data-view="about" hidden>
-      <button class="rback" type="button" data-go="start">{ui.back}</button>
+      <button class="rback" type="button" data-go={birthLast ? "q" : "start"}>{ui.back}</button>
       <h1 tabindex="-1" data-focus>{ui.aboutTitle}</h1>
       <p class="rabout-intro">{ui.birthIntro}</p>
       <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} /></Note>
