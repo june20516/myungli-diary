@@ -26,7 +26,7 @@ v2 두 테스트(`new-year-resolution-v2`, `new-year-hobby-v2`)가 함께 쓰는
 | 높이와 안쪽 | 최소 높이 60(누름 영역 = 막대 전체), 안쪽 10, 16, 10, 12 | 최소 높이 60, 안쪽 10, 20, 10, 12 |
 | 앱 아이콘 | 왼쪽, 36×36, 모서리 8, 원본 [`logo/icon-small.png`](../../logo/icon-small.png)(1024, 배율 2 이상으로 줄여 씀), `alt=""` | 같음 |
 | 글 | writing `appButton`(지금 원고 그대로) Gaegu 700 20px, 줄 높이 1.2 | writing `appButton` Pretendard 600 16px(`--font-family-ui`), 줄 높이 1.3 |
-| 줄바꿈 | 한 줄에 안 들어가면 두 줄(`text-wrap: balance`, `word-break: keep-all`). 글을 줄이거나 말줄임하지 않습니다. 두 줄이면 막대 높이가 늘어남(아래 확인 표) | 같음 |
+| 줄바꿈 | 한 줄에 안 들어가면 두 줄(`text-wrap: balance`, `word-break: keep-all`). 두 줄이면 막대 높이가 늘어남(아래 확인 표). 두 줄로도 넘치면 각 테스트 README "v2 글 자리"의 `appBar.text` 처리(16px까지 줄이고 그 뒤 끝 줄 말줄임, AQ2 [`v2.md`](v2.md) 2절) | 같음(13px까지) |
 | 오른쪽 | 꺾쇠 화살표 20px(선 2.2, 글 색), `aria-hidden` | 같음 |
 | 사이 | 아이콘, 글, 화살표 사이 12 | 같음 |
 | 주소 | 7칸 앱 버튼과 같은 `appLink(테스트 id)`(D150 `/get`, `c`는 v2 id라 v1과 따로 셈) | 같음 |
