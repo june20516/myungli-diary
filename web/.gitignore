@@ -8,3 +8,5 @@ playwright-report/
 .firebase/
 *.log
 .cache/
+# 버려도 되는 산출물(D98), 예: 문장 검토 도구 artifact 폴더(#1622)
+.local/

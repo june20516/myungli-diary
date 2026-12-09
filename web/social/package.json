@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-dist.ts",
+    "build:review-artifact": "astro build && pnpm review-artifact",
+    "review-artifact": "node scripts/review-artifact.ts",
     "preview": "astro preview",
     "calibrate": "node scripts/calibrate.ts",
     "gen-quiz-results": "node scripts/gen-quiz-results.ts",

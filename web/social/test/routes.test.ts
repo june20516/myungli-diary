@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { hasShareMark, testRoutes } from "../src/config/routes.ts";
+import { hasShareMark, siteRoot, SITE_ROOT_GLOBAL, testRoutes } from "../src/config/routes.ts";
 
 describe("주소 규칙", () => {
   test("테스트 id가 주소에 들어감", () => {
@@ -27,5 +27,21 @@ describe("주소 규칙", () => {
     const { startPath } = testRoutes("new-year-hobby");
     expect(startPath()).toBe("/test/new-year-hobby/");
     expect(startPath("coding")).toBe("/test/new-year-hobby/?with=coding");
+  });
+});
+
+describe("사이트 뿌리(#1622 artifact)", () => {
+  test("전역 값이 없거나 모양이 다르면 /", () => {
+    expect(siteRoot({})).toBe("/");
+    expect(siteRoot({ [SITE_ROOT_GLOBAL]: "_f/v1/" })).toBe("/");
+    expect(siteRoot({ [SITE_ROOT_GLOBAL]: "/_f/v1" })).toBe("/");
+    expect(siteRoot({ [SITE_ROOT_GLOBAL]: 3 })).toBe("/");
+  });
+
+  test("artifact 뿌리 아래로 주소를 만듦", () => {
+    const root = siteRoot({ [SITE_ROOT_GLOBAL]: "/_f/1796794392-0f85/" });
+    const routes = testRoutes("new-year-hobby-v2", root);
+    expect(routes.testPath).toBe("/_f/1796794392-0f85/test/new-year-hobby-v2/");
+    expect(routes.sharedResultPath("hiking")).toBe("/_f/1796794392-0f85/test/new-year-hobby-v2/result/hiking/?from=share");
   });
 });

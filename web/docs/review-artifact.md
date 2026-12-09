@@ -1,0 +1,57 @@
+# 문장 검토 도구 artifact (#1622, D153 ⑥)
+
+셀프 테스트 v2 두 퀴즈(`new-year-resolution-v2`, `new-year-hobby-v2`)의 화면 문장을 상태별 실제 화면으로 띄우고, 문장마다 고침, 재생성, 피드백 요청을 남기는 도구입니다. 본판은 claude.ai artifact이고 요청은 그 artifact의 DB에 쌓입니다. staging `social.staging.myungli-diary.app/review/`와 로컬 빌드에도 같은 도구가 있고(요청은 그 브라우저 localStorage), prod 빌드에는 없습니다(`check-dist`가 막음).
+
+| 항목 | 값 |
+| --- | --- |
+| artifact | https://claude.ai/artifact/CHbcTzPtokeemuMwWzD8wA (비공개, 공유는 사용자가 공유 메뉴에서) |
+| slug | `5b65c172-bc06-45df-b236-446146837951` |
+| DB | 선언 `{"db": {}}`, 컬렉션 `review-requests` |
+| 코드 | 변환 `social/src/review/artifact.ts`, 빌드 `social/scripts/review-artifact.ts`, 저장 `social/src/review/store.ts`, 화면 `social/src/review/harness.ts` |
+| 검사 | 단위 `social/test/review-artifact.test.ts`, `review-store.test.ts`, e2e `e2e/review-artifact.spec.ts`(artifact 흉내 서버 `e2e/artifact-server.ts`, 47297) |
+
+## 요청 문서
+요청 하나가 문서 하나입니다. 생년월일은 저장하지 않습니다(내 결과 상태를 만들 때 쓰는 생년월일은 iframe 안 페이지 메모리에만 있음).
+
+| 필드 | 뜻 |
+| --- | --- |
+| `testId` | `new-year-resolution-v2` 또는 `new-year-hobby-v2` |
+| `state` | 검토 상태 id(`start`, `q1`~, `birth`, `result-default`, `result-mine-match` 등, `social/src/review/plan.ts`) |
+| `resultId` | 결과지 상태면 결과 id, 아니면 `null` |
+| `key` | 원고 키(writing 생성물 경로, 예 `ui.startYear`, `results.hiking.title`) |
+| `kind` | `edit`(고침), `regen`(재생성), `feedback`(피드백) |
+| `original`, `text`, `memo` | 화면 문장, 고친 문장, 메모 |
+| `createdAt` | 작성 시각(ISO, UTC) |
+| `status` | `open`(처리 전), `done`(처리함) |
+
+## 빌드와 게시
+`web/`에서 합니다. 원고가 바뀌면 다시 빌드해 다시 게시합니다.
+
+1. `WEB_ORIGIN=http://127.0.0.1:47291 SOCIAL_ORIGIN=http://127.0.0.1:47296 pnpm --filter social build:review-artifact`  
+   staging, 로컬 origin 빌드여야 검토 도구가 있습니다(prod origin이면 스크립트가 멈춤). `pnpm e2e:build`도 같은 폴더를 만듭니다.
+2. 산출물은 `web/.local/review-artifact/`(git 밖, 약 250개), 게시 목록은 `web/.local/review-artifact-batches.json`입니다. 한 묶음이 `publish_files` 한 번(256개 이하)입니다.
+3. 게시: `publish_files`에 slug, `base_version`(`get_artifact`의 version), `mode: "replace"`, 묶음의 `files`를 줍니다. 파일 이름에 해시가 붙어 바뀐 파일만 고르기 어려우므로 `replace`로 통째로 바꿉니다. 묶음이 둘 이상이 되면 첫 묶음만 `replace`, 나머지는 기본 `patch`입니다.
+4. 게시 뒤 `read_declaration`으로 `db`가 남았는지 보고, 없으면 `declare_capabilities`로 `{"db": {}}`를 다시 선언합니다. DB 문서는 게시와 상관없이 남습니다.
+5. 게시 결과의 version을 Issue나 PR에 적습니다.
+
+artifact 서버의 제약과 대응(빌드가 처리):
+* 파일이 `https://<slug>.frame.claudeusercontent.com/_f/<게시 버전>/` 아래에서 열려 `/`로 시작하는 주소가 깨집니다. 페이지마다 머리 맨 앞에 뿌리를 가리키는 `<base>`(transition persist)와 뿌리 경로 전역값(`config/routes.ts`의 `siteRoot()`)을 넣고 HTML 안 주소를 뿌리 기준으로 바꿉니다.
+* `_`로 시작하는 이름은 서버 몫이라 `_astro/`는 `assets/`로, `_`로 시작하는 파일은 `x-`로 바꿉니다.
+* 페이지별 첫 화면 글꼴 부분 집합은 빼고 전체 글꼴만 담습니다(같은 글꼴이라 화면은 같음).
+* 참여 집계 API(`/v1/`)는 막혀 숫자 칸은 그리지 않습니다.
+
+## 저장 위치
+페이지가 `claude.use("db")`를 받으면 artifact DB, `claude`가 없거나 15초 안에 DB를 못 받으면 이 브라우저 localStorage(`myungli-review:<testId>`)에 둡니다. 모은 요청 칸 위에 "저장 위치: artifact DB(Claude가 읽음)" 또는 "저장 위치: 이 브라우저"로 보입니다. DB 모드에서는 요청마다 빼기만 있고 모두 지우기는 없습니다.
+
+## 요청 읽기(writing, 지휘)
+`db_query`로 읽습니다. 테스트별 처리 전 요청:
+
+```json
+{
+  "slug": "5b65c172-bc06-45df-b236-446146837951",
+  "collection": "review-requests",
+  "where": { "testId": "new-year-hobby-v2", "status": "open" }
+}
+```
+
+신년 목표는 `"testId": "new-year-resolution-v2"`입니다. 상태 하나만 보려면 `where`에 `"state": "result-mine-match"`를 더하고, 오래된 순은 `"orderBy": "createdAt"`(정렬하면 한 쪽 최대 `limit`개, 기본 100)입니다. 처리한 요청은 `db_write`로 그 문서의 `status`를 `done`으로 바꿉니다. 문서 id는 `db_query` 결과의 `id`이고, 다른 필드는 읽은 값 그대로 함께 씁니다. 검토 도구 목록에는 `done`도 "처리됨"으로 남습니다.
