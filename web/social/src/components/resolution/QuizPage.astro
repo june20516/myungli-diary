@@ -44,7 +44,7 @@ const ogImage = startOgImage(testId);
       <p class="rabout-intro" {...s("birth.intro")}>{ui.birthIntro}</p>
       <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} s={s} /></Note>
       <div class="rabout-acts">
-        <!-- v2는 두 버튼이 같은 무게(design v2.md 1절, E2): 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. -->
+        {/* v2는 두 버튼이 같은 무게(design v2.md 1절, E2): 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. */}
         <button class:list={["press", { equal: birthLast }]} type="button" data-about-next><Slotted s={s} name="birth.next">{ui.aboutNext}</Slotted></button>
         <button class:list={["press", birthLast ? "equal" : "quiet"]} type="button" data-about-skip><Slotted s={s} name="birth.skip">{ui.aboutSkip}</Slotted></button>
       </div>

@@ -28,7 +28,7 @@ const prop = propAttrs(s);
 ---
 
 <Polaroid class="result-photo drop reveal" image={resultImage(result.id)} alt="" tilt={-2.2}>
-  <!-- v2는 사진 모서리만 덮고 머리 줄까지 솟지 않게 −24도, 22도(design v2.md 3절). -->
+  {/* v2는 사진 모서리만 덮고 머리 줄까지 솟지 않게 −24도, 22도(design v2.md 3절). */}
   <Tape color="yellow" tilt={v2 ? -24 : -38} class="stick result-tape-left" s={s} />
   <Tape color="mint" tilt={v2 ? 22 : 34} class="stick result-tape-right" s={s} />
   <span class="pop result-share" style={`border-image: url(${propImage("tape-yellow").src}) 0 64 fill / 0 26px stretch`} data-result-share data-template={share} data-rare={shareRare} hidden {...s("result.stat")}></span>

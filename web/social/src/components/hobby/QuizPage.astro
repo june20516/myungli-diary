@@ -58,7 +58,7 @@ const ogImage = startOgImage(testId);
       <p class="line" {...s("birth.intro")}>{ui.birthIntro}</p>
       <div class="sec"><BirthFields prefix="about" copy={ui} s={s} /></div>
       <div class="acts">
-        <!-- v2는 두 버튼이 같은 무게(design v2.md 1절, E2): noBirthButton과 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. -->
+        {/* v2는 두 버튼이 같은 무게(design v2.md 1절, E2): noBirthButton과 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. */}
         <button class:list={["btn", birthLast ? "outline" : "primary"]} type="button" data-about-next><Slotted s={s} name="birth.next">{ui.aboutNext}</Slotted></button>
         <button class:list={["btn", birthLast ? "outline" : "quiet"]} type="button" data-about-skip><Slotted s={s} name="birth.skip">{ui.aboutSkip}</Slotted></button>
       </div>

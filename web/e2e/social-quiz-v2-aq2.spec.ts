@@ -16,6 +16,11 @@ import { SOCIAL_URL } from "./playwright.config.ts";
 import { V2_VIEWPORTS, checkSlots, expectNoPropOverlap, slotRules } from "./quiz-v2.ts";
 import { shownStats, stubQuizApi } from "./quiz-stats.ts";
 
+// 글 자리 폭(E11)은 소수 px까지 견줍니다. Linux headless Chromium은 글꼴 hinting 때문에 글자 폭을 CSS 1px로 반올림해
+// (Gowun Dodum 16px 17자: macOS 247.5px, Linux 255px) design 상한 글이 CI에서만 넘칩니다. hinting을 꺼 소수 폭으로 잽니다.
+// 이 파일만 바꿔 다른 e2e(대체 글꼴 보정 #1576 등)의 렌더링은 그대로 둡니다.
+test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
+
 test.setTimeout(90_000);
 
 const BIRTH: BirthInput = { date: "1998.05.04", time: "20:06" };
