@@ -1,0 +1,15 @@
+---
+// 글 자리 표시가 있으면(v2) 글만 span으로 감싸 표시를 붙이고, 없으면(v1) 글을 그대로 둡니다(v1 마크업 그대로, E13).
+// 버튼, 링크, 라벨처럼 글 옆에 아이콘이나 입력 칸이 함께 있는 자리에 씁니다(design v2.md 2절 "한 요소에 자리 글이 하나").
+import type { SlotMarker } from "../tests/slots.ts";
+
+interface Props {
+  s: SlotMarker;
+  name: string;
+}
+
+const { s, name } = Astro.props;
+const attributes = s(name);
+---
+
+{Object.keys(attributes).length > 0 ? <span {...attributes}><slot /></span> : <slot />}

@@ -2,6 +2,8 @@
 // 신년 목표 문항(design 신년 목표 명세 "문항", 시안 b1.html #q). 진행 칸은 맨 앞 생년월일 동그라미와 20칸(답한 칸은 네 색 차례로,
 // 지금 칸은 1.35배와 빨간 펜 동그라미), 오른쪽 진행 줄. 문항 쪽지(노랑, 위 테이프, 오른쪽 클립)와 색종이 선택지.
 // 고르면 마커 밑줄과 체크, 하트가 붙고 나머지가 흐려진 뒤 다음 문항으로 넘어갑니다(scripts/resolution/quiz.ts).
+import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
 import Note from "./Note.astro";
 import Tape from "./Tape.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
@@ -14,9 +16,11 @@ interface Props {
   birthLabel: string;
   /** 진행 칸 맨 앞 생년월일 동그라미(v1). v2는 생년월일 장이 마지막이라 없습니다(design v2.md 1절). */
   birthDot: boolean;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { questions, progress, birthLabel, birthDot } = Astro.props;
+const { questions, progress, birthLabel, birthDot, s = NO_SLOTS } = Astro.props;
 /** 문항 쪽지 위 테이프 색(시안 순서). */
 const TAPES = ["coral", "mint", "kraft"] as const;
 const tapeColor = (index: number) => TAPES[index % TAPES.length] ?? "coral";
@@ -40,7 +44,7 @@ const heart = propImage("heart").src;
         ))
       }
     </div>
-    <small aria-live="polite" data-q-progress data-template={progress}></small>
+    <small aria-live="polite" data-q-progress data-template={progress} {...s("question.progress")}></small>
   </div>
   {
     questions.map((question, index) => (
@@ -49,12 +53,12 @@ const heart = propImage("heart").src;
           <Tape color={tapeColor(index)} tilt={-3} class="stick rq-tape" />
           <img class="prop pop rq-clip" src={clip} alt="" />
           <span class="rq-num">Q{index + 1}</span>
-          <h1 tabindex="-1" id={`question-${index}`}>{question.text}</h1>
+          <h1 tabindex="-1" id={`question-${index}`} {...s("question.text")}>{question.text}</h1>
         </Note>
         <div class="rq-opts" role="radiogroup" aria-labelledby={`question-${index}`}>
           {question.options.map((option, optionIndex) => (
             <button class="rq-opt slin" type="button" role="radio" aria-checked="false" data-option={optionIndex} style={`--d: ${(0.18 + optionIndex * 0.07).toFixed(2)}s`}>
-              {option}
+              <Slotted s={s} name="question.option">{option}</Slotted>
               <svg class="marker draws rq-underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">
                 <path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6" />
               </svg>

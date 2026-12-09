@@ -34,7 +34,9 @@ describe("v2 점수표는 v1 점수표의 부분 집합(AQ1-WB1)", () => {
   test("없는 번호와 순서가 어긋난 번호는 막음", () => {
     expect(() => pickQuestions(QUESTIONS, [{ question: 21, options: [1] }])).toThrow("v1 문항 21 없음");
     expect(() => pickQuestions(QUESTIONS, [{ question: 3, options: [4] }])).toThrow("v1 문항 3에 선택지 4 없음");
-    expect(() => pickQuestions(QUESTIONS, [{ question: 2, options: [1] }, { question: 1, options: [1] }])).toThrow("v2 문항 번호 순서");
+    expect(() => pickQuestions(QUESTIONS, [{ question: 2, options: [1] }, { question: 2, options: [2] }])).toThrow("v1 문항 2을 두 번 고름");
+    // 문항 차례는 화면 차례라 v1 번호 순서와 달라도 됩니다(AQ2 하루 흐름).
+    expect(pickQuestions(QUESTIONS, [{ question: 2, options: [1] }, { question: 1, options: [1] }])).toEqual([[QUESTIONS[1]?.[0]], [QUESTIONS[0]?.[0]]]);
     expect(() => pickQuestions(QUESTIONS, [{ question: 1, options: [2, 1] }])).toThrow("선택지 번호 순서");
   });
 

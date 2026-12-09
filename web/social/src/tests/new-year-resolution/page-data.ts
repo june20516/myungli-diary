@@ -5,10 +5,19 @@ import { propImage, resultImage } from "./images.ts";
 import { loadNewYearResolution } from "./load.ts";
 import { SAVE_PROPS, type SavePropName } from "./save-props.ts";
 import { testRoutes } from "../../config/routes.ts";
+import { NO_SLOTS, slotsForTest } from "../slots.ts";
 import { resolutionModel, resultLayout, type ResolutionTestId } from "./variants.ts";
 
 function pick(record: Readonly<Record<string, string>>, keep: (key: string) => boolean): Record<string, string> {
   return Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
+}
+
+/** 스크립트가 만드는 글 자리. */
+const RUNTIME_SLOTS = ["luck.barName", "luck.barLabel"] as const;
+
+function runtimeSlots(testId: ResolutionTestId): Record<string, Record<string, string>> {
+  const s = slotsForTest(testId);
+  return s === NO_SLOTS ? {} : Object.fromEntries(RUNTIME_SLOTS.map((slot) => [slot, { ...s(slot) }]));
 }
 
 /** 변형(기본 v1)의 결과 하나에 필요한 브라우저 데이터. */
@@ -49,6 +58,7 @@ export function resolutionResultData(resultId: string, testId: ResolutionTestId 
     page: { id: result.id, target: result.target, way: result.way, name: result.name, scene: result.scene, image: resultImage(result.id).src },
     targets: content.targets.map((target) => ({ id: target.id, name: target.name })),
     goals,
+    slots: runtimeSlots(testId),
     weave: pick(content.weave, (key) => key.startsWith(`${result.target}|`)),
     match: pick(content.match, (key) => key === result.target),
     why: content.why,

@@ -1,0 +1,39 @@
+/* v2 글 자리 넘칠 때 처리(design v2.md 2절). v2 페이지만 싣습니다(components/SlotFit.astro).
+   줄이기(shrink, wrap-shrink)는 scripts/slot-fit.ts가 글꼴 크기를 1px씩 줄이고, 여기서는 줄 수와 말줄임만 맡습니다.
+   테스트 CSS의 `.resolution .x` 같은 규칙보다 앞서도록 속성 셋을 겹친 선택자를 씁니다. */
+[data-slot][data-lines][data-overflow] {
+  min-width: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* 한 줄 자리: 자리 요소가 따로 display를 정하지 않았으면(글만 감싼 span 등) 줄 폭을 갖도록 block. */
+:where([data-overflow="shrink"]) {
+  display: block;
+}
+[data-slot][data-lines][data-overflow="shrink"] {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+[data-slot][data-lines]:is([data-overflow="wrap"], [data-overflow="wrap-shrink"]) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+[data-slot][data-lines][data-overflow="wrap-shrink"] {
+  text-wrap: balance;
+}
+[data-slot][data-lines="1"][data-overflow] {
+  -webkit-line-clamp: 1;
+}
+[data-slot][data-lines="2"][data-overflow] {
+  -webkit-line-clamp: 2;
+}
+[data-slot][data-lines="3"][data-overflow] {
+  -webkit-line-clamp: 3;
+}
+[data-slot][data-lines="4"][data-overflow] {
+  -webkit-line-clamp: 4;
+}

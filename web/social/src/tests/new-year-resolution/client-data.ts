@@ -60,6 +60,8 @@ export interface ResolutionResultData {
   readonly year: Readonly<Record<StemPinyin, { readonly stem: string; readonly ding: string; readonly ji: string; readonly text: string }>>;
   /** 문항 번호 → 문항. 이 결과 방식에 점수를 주는 선택지가 있는 문항만(근거 답, v1만). */
   readonly questions: Readonly<Partial<Record<number, ClientQuestion>>>;
+  /** 스크립트가 만드는 글 자리(막대 이름 줄)의 v2 표시 속성(design v2.md 2절). v1은 빈 표. */
+  readonly slots: Readonly<Partial<Record<string, Readonly<Record<string, string>>>>>;
   /** 저장 그림 소품 주소(빌드가 만든 해시 경로)와 앱 아이콘. */
   readonly saveProps: Readonly<Record<SavePropName, string>>;
 }

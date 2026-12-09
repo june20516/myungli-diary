@@ -1,6 +1,8 @@
 ---
 // 기본, 친구가 보냄 상태의 마지막 칸: 나도 해 보기(노랑 쪽지, 하트) → 테스트 시작.
 // 버튼 아래 누적 참여자 줄: 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다(마지막 칸이라 늦게 붙어도 위가 밀리지 않음).
+import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
 import Note from "./Note.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
 
@@ -11,16 +13,18 @@ interface Props {
   href: string;
   /** 누적 참여자 줄 문구 틀(writing `statCount`). */
   count: string;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { title, text, button, href, count } = Astro.props;
+const { title, text, button, href, count, s = NO_SLOTS } = Astro.props;
 const heart = propImage("heart");
 ---
 
 <Note color="yellow" tilt={-1} class="me-too drop reveal" as="section" style="--d: 0.05s" data-when="start">
   <img class="prop pop me-too-heart" src={heart.src} alt="" style="--r: 12deg; --d: 0.5s" />
-  <h2 class="block-title">{title}</h2>
-  <p>{text}</p>
-  <a class="press" href={href}>{button}</a>
-  <p class="me-too-count" data-participant-count data-template={count} hidden></p>
+  <h2 class="block-title" {...s("meToo.title")}>{title}</h2>
+  <p {...s("meToo.text")}>{text}</p>
+  <a class="press" href={href}><Slotted s={s} name="meToo.button">{button}</Slotted></a>
+  <p class="me-too-count" data-participant-count data-template={count} hidden {...s("meToo.count")}></p>
 </Note>

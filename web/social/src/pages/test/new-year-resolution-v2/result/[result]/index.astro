@@ -3,6 +3,8 @@
 import type { GetStaticPaths } from "astro";
 // 하단 앱 막대 모양(v2만, AppBar.astro 머리 주석).
 import "../../../../../styles/app-bar.css";
+// 글 자리 넘칠 때 처리(v2만, SlotFit.astro 머리 주석).
+import SlotFit from "../../../../../components/SlotFit.astro";
 import ResultPage from "../../../../../components/resolution/ResultPage.astro";
 import { TEST_ID_V2 } from "../../../../../tests/new-year-resolution/variants.ts";
 import type { ResolutionResult } from "../../../../../tests/new-year-resolution/load.ts";
@@ -16,3 +18,4 @@ interface Props {
 ---
 
 <ResultPage testId={TEST_ID_V2} result={Astro.props.result} />
+<SlotFit />
