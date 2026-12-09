@@ -101,6 +101,74 @@
     truncation: "화면에 보이지 않습니다."
     screen_reader: "스크린리더만 읽습니다."
 
+- id: today.update-recommend.head
+  where: "권장 업데이트 대화창(today, D154): 새 버전이 있다는 제목"
+  purpose: info
+  user_state: "앱을 열어 오늘 화면에 들어왔습니다. 지금 버전도 쓸 수 있지만 권장 버전보다 낮습니다."
+  structure: "짧은 한 문장. 새 버전이 나왔다는 사실. 원고와 키는 이 틀 뒤에 씁니다(#1627)."
+  tone: {진지: 3, 격식: 2, 존중: 4, 담백: 5}
+  max_length: {ko: null, en: null, ja: null}
+  keys: []
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good: []
+    bad: []
+  endings: ["~어요"]
+  a11y:
+    truncation: "잘리지 않게 씁니다."
+    screen_reader: "제목, 본문, 버튼 순서로 읽습니다."
+
+- id: today.update-recommend.body
+  where: "권장 업데이트 대화창(today, D154): 지금 버전도 쓸 수 있지만 새 버전을 권한다는 본문"
+  purpose: info
+  user_state: "제목을 읽고 꼭 지금 해야 하는지 궁금합니다."
+  structure: "한 문장. 지금 버전으로도 계속 쓸 수 있다는 것과 업데이트를 권한다는 것. 강제처럼 들리지 않게 씁니다. 원고와 키는 이 틀 뒤에 씁니다(#1627)."
+  tone: {진지: 3, 격식: 2, 존중: 4, 담백: 5}
+  max_length: {ko: null, en: null, ja: null}
+  keys: []
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good: []
+    bad: []
+  endings: ["~어요"]
+  a11y:
+    truncation: "잘리지 않게 씁니다."
+    screen_reader: "문장 그대로 읽습니다."
+
+- id: today.update-recommend.cta.update
+  where: "권장 업데이트 대화창(today, D154): 스토어로 가는 버튼"
+  purpose: guide
+  user_state: "업데이트하려고 합니다."
+  structure: "동작 이름 하나. 원고와 키는 이 틀 뒤에 씁니다(#1627)."
+  tone: {진지: 3, 격식: 2, 존중: 4, 담백: 5}
+  max_length: {ko: null, en: null, ja: null}
+  keys: []
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good: []
+    bad: []
+  endings: []
+  a11y:
+    truncation: "버튼 한 줄 안에 들어가게 짧게 씁니다."
+    screen_reader: "버튼 이름 그대로 읽습니다."
+
+- id: today.update-recommend.cta.later
+  where: "권장 업데이트 대화창(today, D154): 닫는 버튼. 누르면 그 권장 버전에서는 다시 묻지 않음"
+  purpose: guide
+  user_state: "지금은 업데이트하지 않고 오늘 화면을 보려 합니다."
+  structure: "동작 이름 하나. 원고와 키는 이 틀 뒤에 씁니다(#1627)."
+  tone: {진지: 3, 격식: 2, 존중: 4, 담백: 5}
+  max_length: {ko: null, en: null, ja: null}
+  keys: []
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good: []
+    bad: []
+  endings: []
+  a11y:
+    truncation: "버튼 한 줄 안에 들어가게 짧게 씁니다."
+    screen_reader: "버튼 이름 그대로 읽습니다."
+
 - id: share-preview.image.footer
   where: "공유 미리보기 화면(share-preview): 이미지 아래 앱 이름"
   purpose: info
