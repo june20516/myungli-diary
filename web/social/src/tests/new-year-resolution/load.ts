@@ -139,7 +139,7 @@ function checkQuestionShape(testId: ResolutionTestId, questions: ResolutionConte
 }
 
 /**
- * 변형의 writing 원고(`<테스트 id>/ko.json`)와 design 결과(그림과 이름은 v1 자산을 함께 씀)를 읽습니다. 기본은 v1.
+ * 변형의 writing 원고(`<테스트 id>/ko.json`)와 design 결과 그림(v1 자산을 함께 씀)을 읽습니다. 기본은 v1.
  */
 export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): ResolutionContent {
   const hit = cached.get(testId);
@@ -153,7 +153,7 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
       asArray(asObject(target, `design.targets[${index}]`).results, `design.targets[${index}].results`).map((result, resultIndex) => {
         const path = `design.targets[${index}].results[${resultIndex}]`;
         const entry = asObject(result, path);
-        return [asString(entry.id, `${path}.id`), { name: asString(entry.name, `${path}.name`), image: asString(entry.image, `${path}.image`) }] as const;
+        return [asString(entry.id, `${path}.id`), asString(entry.image, `${path}.image`)] as const;
       }),
     ),
   );
@@ -162,8 +162,8 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
     const path = `writing.results[${index}]`;
     const result = asObject(value, path);
     const id = asString(result.id, `${path}.id`);
-    const fromDesign = designImages.get(id);
-    if (!fromDesign) throw new Error(`design results.json에 ${id}가 없음`);
+    const image = designImages.get(id);
+    if (!image) throw new Error(`design results.json에 ${id}가 없음`);
     const mates = asArray(result.mates, `${path}.mates`).map((mate, mateIndex) => asString(mate, `${path}.mates[${mateIndex}]`));
     const [first, second, ...rest] = mates;
     if (first === undefined || second === undefined || rest.length > 0) throw new Error(`${path}.mates: 둘이 아님`);
@@ -171,11 +171,12 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
       id,
       target: asString(result.target, `${path}.target`),
       way: asString(result.way, `${path}.way`),
-      name: fromDesign.name,
+      // 이름은 writing 원고(AQ2-WR3: v2 이름은 v1과 다름). v1은 design 이름과 같음을 데이터 테스트가 대조합니다.
+      name: asString(result.name, `${path}.name`),
       scene: asString(result.scene, `${path}.scene`),
       first: asString(result.first, `${path}.first`),
       mates: [first, second],
-      imagePath: join(designDir, fromDesign.image),
+      imagePath: join(designDir, image),
     };
   });
 

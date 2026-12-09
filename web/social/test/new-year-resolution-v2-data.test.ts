@@ -79,8 +79,10 @@ describe("가지치기 기준(Endstate E2)", () => {
   });
 });
 
-describe("결과는 v1과 같음(문항만 줄임)", () => {
-  test("결과 id, 이름, 문장, 그림이 같음", () => {
-    expect(v2.results).toEqual(v1.results);
+describe("결과 49개는 v1과 같은 자리(AQ2-WR3: 이름과 문장은 v2 원고)", () => {
+  const slot = (result: (typeof v1.results)[number]) => ({ id: result.id, target: result.target, way: result.way, imagePath: result.imagePath });
+
+  test("결과 id, 대상, 실천 스타일, 그림이 같음", () => {
+    expect(v2.results.map(slot)).toEqual(v1.results.map(slot));
   });
 });
