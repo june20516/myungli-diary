@@ -39,12 +39,13 @@ const birthLast = birthAt(testId) === "last";
       <p class="rabout-intro">{ui.birthIntro}</p>
       <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} /></Note>
       <div class="rabout-acts">
-        <button class="press" type="button" data-about-next>{ui.aboutNext}</button>
-        <button class="press quiet" type="button" data-about-skip>{ui.aboutSkip}</button>
+        <!-- v2는 두 버튼이 같은 무게(design v2.md 1절, E2): 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. -->
+        <button class:list={["press", { equal: birthLast }]} type="button" data-about-next>{ui.aboutNext}</button>
+        <button class:list={["press", birthLast ? "equal" : "quiet"]} type="button" data-about-skip>{ui.aboutSkip}</button>
       </div>
     </main>
 
-    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} />
+    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthDot={!birthLast} />
     <WaitScreen text={ui.waitText} />
   </div>
 </Base>

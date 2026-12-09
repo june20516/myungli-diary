@@ -12,9 +12,11 @@ interface Props {
   /** "20문항 중 {n}번째" */
   progress: string;
   birthLabel: string;
+  /** 진행 칸 맨 앞 생년월일 동그라미(v1). v2는 생년월일 장이 마지막이라 없습니다(design v2.md 1절). */
+  birthDot: boolean;
 }
 
-const { questions, progress, birthLabel } = Astro.props;
+const { questions, progress, birthLabel, birthDot } = Astro.props;
 /** 문항 쪽지 위 테이프 색(시안 순서). */
 const TAPES = ["coral", "mint", "kraft"] as const;
 const tapeColor = (index: number) => TAPES[index % TAPES.length] ?? "coral";
@@ -25,7 +27,7 @@ const heart = propImage("heart").src;
 <main class="rquiz" data-view="q" hidden>
   <!-- 진행 칸: 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다. 맨 앞 동그라미는 생년월일로 돌아가는 길(신년 취미와 같음). -->
   <div class="rprog">
-    <button type="button" class="rprog-birth" data-q-about aria-label={birthLabel}><i></i></button>
+    {birthDot && <button type="button" class="rprog-birth" data-q-about aria-label={birthLabel}><i></i></button>}
     <div class="rprog-dots" style={`--q-count: ${questions.length}`}>
       {
         questions.map((_, index) => (

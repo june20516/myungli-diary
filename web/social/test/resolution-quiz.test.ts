@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { computeChart } from "@myungli/saju";
 import { judgeGoal } from "@myungli/quiz";
-import { canJumpTo, canOpenBirth, firstUnanswered, rovingTarget } from "../src/scripts/quiz-flow.ts";
+import { canJumpTo, firstUnanswered, rovingTarget } from "../src/scripts/quiz-flow.ts";
 import { judgeResolution } from "../src/tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
@@ -36,12 +36,6 @@ describe("진행 칸 규칙", () => {
     expect(canJumpTo(3, 3)).toBe(true);
     expect(canJumpTo(0, 3)).toBe(true);
     expect(canJumpTo(4, 3)).toBe(false);
-  });
-
-  it("생년월일 장이 처음이면 언제든, 마지막이면 모두 답한 뒤에만 열림(AQ2 F1)", () => {
-    expect(canOpenBirth("first", 0, 12)).toBe(true);
-    expect(canOpenBirth("last", 11, 12)).toBe(false);
-    expect(canOpenBirth("last", 12, 12)).toBe(true);
   });
 });
 

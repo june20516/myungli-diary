@@ -91,3 +91,37 @@ export function planFlow(testId: ReviewTestId, resultId: string, birthCase: Birt
   }
   return null;
 }
+
+/** 검토할 화면 상태. 문항 번호는 0부터. */
+export type ReviewState =
+  | { readonly id: string; readonly label: string; readonly kind: "start" }
+  | { readonly id: string; readonly label: string; readonly kind: "question"; readonly index: number }
+  | { readonly id: string; readonly label: string; readonly kind: "birth" }
+  | { readonly id: string; readonly label: string; readonly kind: "result"; readonly shared: boolean }
+  | { readonly id: string; readonly label: string; readonly kind: "flow"; readonly birthCase: BirthCase; readonly friend: boolean };
+
+/** 테스트마다 E12 상태 목록: 시작, 문항, 생년월일 장, 결과지 기본, 친구가 보냄, 내 결과(생년월일 없음과 있음, 신년 목표는 판정 경우별, 신년 취미는 친구 링크로 온 경우). */
+export function reviewStates(testId: ReviewTestId, questionCount: number): readonly ReviewState[] {
+  const questions: ReviewState[] = Array.from({ length: questionCount }, (_, index) => ({ id: `q${index + 1}`, label: `문항 ${index + 1}`, kind: "question", index }));
+  const common: ReviewState[] = [
+    { id: "start", label: "시작", kind: "start" },
+    ...questions,
+    { id: "birth", label: "생년월일 장", kind: "birth" },
+    { id: "result-default", label: "결과지 기본(주소로 바로)", kind: "result", shared: false },
+    { id: "result-shared", label: "결과지 친구가 보냄", kind: "result", shared: true },
+    { id: "result-mine", label: "내 결과, 생년월일 없음", kind: "flow", birthCase: "none", friend: false },
+  ];
+  if (testId === RESOLUTION_V2) {
+    return [
+      ...common,
+      { id: "result-mine-answer", label: "내 결과, 생년월일 있음(답이 주)", kind: "flow", birthCase: "answer", friend: false },
+      { id: "result-mine-luck", label: "내 결과, 생년월일 있음(운이 주)", kind: "flow", birthCase: "luck", friend: false },
+      { id: "result-mine-match", label: "내 결과, 생년월일 있음(일치)", kind: "flow", birthCase: "match", friend: false },
+    ];
+  }
+  return [
+    ...common,
+    { id: "result-mine-birth", label: "내 결과, 생년월일 있음", kind: "flow", birthCase: "birth", friend: false },
+    { id: "result-mine-friend", label: "내 결과, 친구 링크로 와서 풂", kind: "flow", birthCase: "none", friend: true },
+  ];
+}

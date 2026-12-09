@@ -33,9 +33,6 @@ export const firstUnanswered = (answered: number, total: number): number => Math
 /** 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다. */
 export const canJumpTo = (index: number, answered: number): boolean => index <= answered;
 
-/** 생년월일 장이 마지막이면 모든 문항에 답한 뒤에만 그 장으로 갈 수 있습니다. 처음이면 언제든. */
-export const canOpenBirth = (birthAt: BirthAt, answered: number, total: number): boolean => birthAt === "first" || answered >= total;
-
 /** 선택지 화살표 이동 칸 수. 고르기는 Space, Enter(누르면 다음 문항으로 넘어가므로 화살표는 초점만 옮김). */
 const ARROW_STEP: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 
@@ -61,7 +58,8 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
   const progressText = root.querySelector<HTMLElement>("[data-q-progress]");
   const aboutDot = root.querySelector<HTMLElement>("[data-q-about]");
   const birth = root.querySelector<HTMLElement>("[data-view='about'] [data-birth-fields]");
-  if (!birth || !progressText || !aboutDot) throw new Error("테스트 화면 구조가 다름");
+  // 진행 칸 맨 앞 생년월일 동그라미는 v1에만 있습니다(v2는 생년월일 장이 마지막이라 뺌, design v2.md 1절).
+  if (!birth || !progressText) throw new Error("테스트 화면 구조가 다름");
   bindBirthFields(birth);
 
   const answers: number[] = [];
@@ -88,8 +86,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       }
       syncRoving(question);
     });
-    aboutDot.classList.toggle("done", chart !== null);
-    if (aboutDot instanceof HTMLButtonElement) aboutDot.disabled = !canOpenBirth(options.birthAt, answers.length, questions.length);
+    aboutDot?.classList.toggle("done", chart !== null);
     progress.forEach((box, boxIndex) => {
       box.classList.toggle("done", answers[boxIndex] !== undefined);
       box.disabled = !canJumpTo(boxIndex, answers.length);
@@ -150,7 +147,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       return;
     }
     if (target?.closest("[data-q-about]")) {
-      if (canOpenBirth(options.birthAt, answers.length, questions.length)) show("about");
+      show("about");
       return;
     }
     const jump = target?.closest<HTMLButtonElement>("[data-q-jump]");
