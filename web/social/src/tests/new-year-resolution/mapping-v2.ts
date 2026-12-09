@@ -3,19 +3,23 @@
 import { pickQuestions, type QuestionPick } from "../pick.ts";
 import { QUESTIONS } from "./mapping.ts";
 
-/** 가지치기 후보 B(AQ1-WB2)에서 6번 선택지를 같은 점수로 바꾼 확정 목록(AQ1-WR1). writing이 문장 기준으로 바꾸면 이 목록과 원고 `map`을 함께 고칩니다. */
+/**
+ * 문항 차례는 하루 흐름(아침에서 밤, AQ2-WR1)이고, 11번, 14번, 16번은 일상 문항으로 바꾼 후보 A(AQ2-WB1, AQ2-WR5).
+ * 앞 판(AQ1-WR1)에서 3, 5, 8, 12번을 빼고 11, 14, 16번을 넣었습니다. 동점 처리가 문항 차례를 쓰므로 차례를 바꾸면 분포를 전수로 다시 잽니다(AQ2-R2).
+ * writing이 문장 기준으로 바꾸면 이 목록과 원고 `map`을 함께 고칩니다.
+ */
 export const V2_PICKS: readonly QuestionPick[] = [
-  { question: 1, options: [1, 3, 4, 5] },
-  { question: 2, options: [1, 2, 4, 5] },
-  { question: 4, options: [2, 3, 7] },
-  { question: 6, options: [2, 6, 7] },
   { question: 7, options: [1, 3, 4, 5] },
-  { question: 9, options: [1, 2, 4] },
-  { question: 10, options: [1, 3, 4, 6] },
-  { question: 13, options: [4, 6, 7, 8] },
-  { question: 15, options: [1, 2, 4] },
   { question: 18, options: [1, 2] },
+  { question: 2, options: [1, 2, 4, 5] },
+  { question: 1, options: [1, 3, 4, 5] },
+  { question: 11, options: [2, 4, 7] },
+  { question: 16, options: [2, 3, 5, 6] },
+  { question: 14, options: [1, 5, 7] },
+  { question: 6, options: [2, 6, 7] },
   { question: 19, options: [1, 2, 3, 4] },
+  { question: 10, options: [1, 3, 4, 6] },
+  { question: 15, options: [1, 2, 4] },
   { question: 20, options: [1, 4, 7, 8] },
 ];
 
