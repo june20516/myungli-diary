@@ -23,6 +23,14 @@ test.use({ launchOptions: { args: ["--font-render-hinting=none"] } });
 
 test.setTimeout(90_000);
 
+/**
+ * 내 결과 칸(`data-when`)이 스크립트로 다 바뀐 뒤에 잽니다. 정적 HTML은 방문자 칸을 보이다가 내 결과면 숨겨,
+ * 느린 네트워크(staging)에서는 글을 넣고 재는 사이에 칸이 사라질 수 있습니다. 모든 칸이 한 번에 바뀌어 저장 버튼 하나로 봅니다.
+ */
+async function mineApplied(page: Page): Promise<void> {
+  await expect(page.locator("[data-save-image]")).toBeVisible();
+}
+
 const BIRTH: BirthInput = { date: "1998.05.04", time: "20:06" };
 
 function chartOf(input: { year: number; month: number; day: number }): Chart {
@@ -260,6 +268,7 @@ function screenStates(quiz: Quiz): ScreenState[] {
       open: async (page) => {
         await finishV2(page, quiz.routes.testPath, quiz === resolution ? resolutionAnswers("pair") : quiz.answers, BIRTH);
         await expect(page).toHaveURL(/\/result\//);
+        await mineApplied(page);
       },
     },
     {
@@ -267,6 +276,7 @@ function screenStates(quiz: Quiz): ScreenState[] {
       open: async (page) => {
         await finishV2(page, quiz.routes.testPath, quiz.answers, null);
         await expect(page).toHaveURL(/\/result\//);
+        await mineApplied(page);
       },
     },
   ];
@@ -276,6 +286,7 @@ function screenStates(quiz: Quiz): ScreenState[] {
       open: async (page) => {
         await finishV2(page, quiz.routes.testPath, resolutionAnswers("match"), BIRTH);
         await expect(page).toHaveURL(/\/result\//);
+        await mineApplied(page);
       },
     });
   } else {
