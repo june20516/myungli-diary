@@ -2,7 +2,9 @@
 
 `social.myungli-diary.app`의 신년 취미 테스트를 web이 구현하는 기준입니다(#1418). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-11-30-wb2-new-year-hobby-design.md`(신년 취미)이고, 문장은 writing #1416 원고를 씁니다.
 
-* **v2(`new-year-hobby-v2`, AQ1):** 이 명세를 그대로 쓰되 앱 유도 버튼만 [`../app-button.md`](../app-button.md)를 따릅니다(V146). v1은 바꾸지 않습니다.
+* **v2(`new-year-hobby-v2`, AQ1, AQ2):** 이 명세를 바탕으로 아래만 다릅니다. v1은 바꾸지 않습니다.
+  * 앱 유도 버튼은 [`../app-button.md`](../app-button.md)를 따릅니다(V146).
+  * 생년월일 장은 마지막 문항 뒤로 옮기고 진행 칸 맨 앞 동그라미를 뺍니다. 글 자리 상한과 넘칠 때 처리, 소품 규칙은 [`../v2.md`](../v2.md)를 따릅니다(AQ2, V148). 글 자리는 아래 "v2 글 자리" 표입니다.
 * 시안: [`artifacts/2026-11-30-wb2-hobby/`](../../../artifacts/2026-11-30-wb2-hobby/)(`a-diary.html` 화면을 해시로, `share.html` 공유 그림, `index.html` 비교판). 시안 기록 `design-wb2-hobby`.
 * 시안과 이 문서가 다르면 이 문서가 기준입니다. 시안 안의 문장은 모두 자리 문구입니다.
 * 2026-12-01 사용자 검토(web #1451)로 바뀐 문항 진행, 저장 버튼, 결과지 상태는 시안에 그리지 않았습니다. 이 문서와 web 화면이 기준입니다(#1453).
@@ -145,3 +147,69 @@
 | 친구와 나의 같이 해 볼 일 한 줄(고운돋움 18px) | 318px | 19자 | 두 줄까지(36자 이내면 띄어쓰기 없이도 두 줄 안) |
 
 결과지 폴라로이드가 가장 좁아, 한 줄은 이 자리 두 줄(줄당 16자) 안이면 세 곳 모두 들어갑니다.
+
+## v2 글 자리 (AQ2, F12)
+상한의 근거와 넘칠 때 처리, 확인 방법은 [`../v2.md`](../v2.md) 2절입니다. 표의 사실은 [`slots-v2.json`](slots-v2.json)이고 `python3 docs/identity/design/tools/quiz_slots.py --write`가 이 표를 만듭니다. 상한(자)은 한글 '가' 기준 어림값(띄어쓰기도 한 자)이고, 판정은 실제로 그린 줄 수입니다. 위 "글 길이" 표(2026-11-30 시안 실측)는 v1 기준으로 남깁니다.
+
+<!-- quiz-slots-v2:start (tools/quiz_slots.py --write) -->
+| 자리(`data-slot`) | 원고 키 | 나오는 상태 | 글꼴 | 줄 폭 360 / 412 | 줄 | 상한(자) 360 / 412 | 넘칠 때 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `head.title` | `ui.resultHeader` | start, birth, result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 20px | 150 / 200 | 1 | 8 / 10 | 한 줄, 넘으면 16px까지 줄임, 그래도 넘으면 말줄임. |
+| `head.tag` | `ui.headerTag` | start, birth, question, result-basic, result-shared | Pretendard 13px | 130 / 130 | 1 | 11 / 11 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `start.title` | `ui.title` | start | 고운돋움 44px | 288 / 340 | 2 | 14 / 16 | 줄바꿈, 2줄 넘으면 34px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `start.desc` | `ui.startDesc` | start | 고운돋움 18px | 288 / 340 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `start.button` | `ui.startButton` | start | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `start.count` | `ui.statCount` | start | Pretendard 12px | 288 / 340 | 1 | 27 / 32 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. 숫자 123,456을 넣고 잼 |
+| `question.text` | `questions[].text` | question | 고운돋움 26px | 288 / 340 | 4 | 48 / 56 | 줄바꿈, 4줄 넘으면 22px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `question.option` | `questions[].options[].text` | question | 고운돋움 18px | 219 / 273 | 2 | 26 / 32 | 줄바꿈, 2줄 넘으면 15px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.back` | `ui.back` | birth | Pretendard 13px | 60 / 60 | 1 | 5 / 5 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.title` | `ui.aboutTitle` | birth | 고운돋움 26px | 288 / 340 | 2 | 24 / 28 | 줄바꿈, 2줄 넘으면 22px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.intro` | `ui.birthIntro` | birth | 고운돋움 18px | 288 / 340 | 3 | 51 / 60 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `birth.label` | `ui.birthLabel`, `ui.timeLabel` | birth, result-mine-nobirth | Pretendard 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.choice` | `ui.solar`, `ui.lunar`, `ui.leapMonth`, `ui.timeUnknown` | birth, result-mine-nobirth | Pretendard 13px | 80 / 80 | 1 | 7 / 7 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.privacy` | `ui.birthPrivacy` | birth, result-basic, result-shared, result-mine-nobirth | Pretendard 12px | 288 / 340 | 3 | 81 / 96 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `birth.error` | `ui.birthErrorInvalid`, `ui.birthErrorNoLunar`, `ui.birthErrorRange` | birth, result-mine-nobirth | Pretendard 12px | 288 / 340 | 2 | 54 / 64 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `birth.next` | `ui.aboutNext` | birth | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.skip` | `ui.aboutSkip` | birth | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. `birth.next`와 같은 크기, 같은 모양 |
+| `wait.text` | `ui.waitText` | wait | 고운돋움 18px | 288 / 340 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `result.save` | `ui.saveImage` | result-mine-birth, result-mine-nobirth, result-pair | Pretendard 12px | 120 / 120 | 1 | 11 / 11 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.band` | `ui.sharedBand` | result-shared | 고운돋움 16px | 264 / 316 | 1 | 18 / 21 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.stat` | `ui.statShare`, `ui.statShareRare` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 16px | 220 / 220 | 1 | 15 / 15 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.category` | `results[].category` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | Pretendard 12px | 234 / 282 | 1 | 22 / 27 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.name` | `results[].name` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 40px | 234 / 282 | 1 | 6 / 7 | 한 줄, 넘으면 30px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.scene` | `results[].scene` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 17px | 234 / 281 | 2 | 30 / 36 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `result.sectionTitle` | `ui.whyTitle`, `ui.stepTitle`, `ui.friendsTitle`, `ui.sajuTitle`, `ui.pairTitle` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | Pretendard 14px | 288 / 340 | 1 | 23 / 28 | 한 줄, 넘으면 12px까지 줄임, 그래도 넘으면 말줄임. |
+| `pair.polName` | `ui.pairFriendName`, `ui.pairMyName` | result-pair | 고운돋움 17px | 123 / 149 | 2 | 14 / 18 | 줄바꿈, 2줄 넘으면 14px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 취미 이름을 넣은 뒤의 길이 |
+| `pair.label` | `ui.pairLabel` | result-pair | Pretendard 13px | 288 / 340 | 1 | 25 / 30 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `pair.scale` | `ui.pairScaleTop`, `ui.pairScaleHigh`, `ui.pairScaleMid`, `ui.pairScaleLow` | result-pair | 고운돋움 16px | 160 / 212 | 1 | 10 / 14 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. 두 자리 숫자 옆, 이모지 포함(V140) |
+| `pair.line` | `pairs[].line` | result-pair | 고운돋움 18px | 288 / 340 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `why.line` | `results[].why[]` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 16px | 274 / 326 | 2 | 36 / 44 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. 앞 점 14를 뺀 폭 |
+| `why.saju` | `saju.why.*` | result-mine-birth, result-pair | 고운돋움 16px | 274 / 326 | 2 | 36 / 44 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `step.text` | `results[].step` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 18px | 288 / 340 | 3 | 51 / 60 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `friends.name` | `results[].name` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 17px | 123 / 149 | 1 | 7 / 9 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `friends.line` | `results[].friends[].line` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | Pretendard 12px | 123 / 149 | 2 | 22 / 28 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `share.button` | `ui.shareButton` | result-mine-birth, result-mine-nobirth, result-pair | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `share.status` | `ui.linkCopiedNotice`, `ui.linkFailed`, `ui.savedNotice`, `ui.saveFailed` | result-mine-birth, result-mine-nobirth, result-pair | Pretendard 12px | 288 / 340 | 2 | 54 / 64 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `saju.chip` | `ui.lackChip`, `ui.bonusChip` | result-mine-birth, result-pair | Pretendard 12px | 150 / 150 | 1 | 14 / 14 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `saju.text` | `saju.filled.*`, `saju.stronger.*` | result-mine-birth, result-pair | 고운돋움 18px | 288 / 340 | 4 | 68 / 80 | 줄바꿈, 4줄 넘으면 끝 줄 말줄임. |
+| `saju.bonusName` | `results[].name` | result-mine-birth, result-pair | 고운돋움 17px | 123 / 149 | 1 | 7 / 9 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `year.title` | `ui.yearTitle` | result-mine-birth, result-pair | Pretendard 12px | 254 / 306 | 1 | 24 / 29 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `year.text` | `saju.year.*.text` | result-mine-birth, result-pair | 고운돋움 18px | 254 / 306 | 3 | 45 / 54 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `saju.notice` | `ui.sajuNotice` | result-mine-birth, result-pair | Pretendard 12px | 288 / 340 | 2 | 54 / 64 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `saju.app` | `ui.appButton` | result-mine-birth, result-pair | Pretendard 14px | 210 / 262 | 2 | 34 / 42 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 앱 아이콘 28과 사이 10을 뺀 폭 |
+| `noBirth.text` | `ui.noBirth` | result-mine-nobirth | 고운돋움 18px | 288 / 340 | 3 | 51 / 60 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `noBirth.button` | `ui.noBirthButton` | result-mine-nobirth | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `visitor.text` | `ui.sharedVisitor` | result-basic, result-shared | 고운돋움 18px | 288 / 340 | 4 | 68 / 80 | 줄바꿈, 4줄 넘으면 끝 줄 말줄임. |
+| `visitor.button` | `ui.sharedVisitorButton` | result-basic, result-shared | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `visitor.count` | `ui.statCount` | result-basic, result-shared | Pretendard 12px | 288 / 340 | 1 | 27 / 32 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.retry` | `ui.retry` | result-mine-birth, result-mine-nobirth, result-pair | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `appBar.text` | `ui.appButton` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | Pretendard 16px | 224 / 276 | 2 | 32 / 38 | 줄바꿈, 2줄 넘으면 13px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 하단 앱 막대(../app-button.md) |
+| `save.header` | `ui.resultHeader` | save | 고운돋움 52px | 820 / 820 | 1 | 17 / 17 | 한 줄, 넘으면 42px까지 줄임, 그래도 넘으면 말줄임. 1080x1920 |
+| `save.category` | `results[].category` | save | Pretendard 32px | 780 / 780 | 1 | 28 / 28 | 한 줄, 넘으면 26px까지 줄임, 그래도 넘으면 말줄임. |
+| `save.name` | `results[].name` | save | 고운돋움 104px | 780 / 780 | 1 | 8 / 8 | 한 줄, 넘으면 80px까지 줄임, 그래도 넘으면 말줄임. |
+| `save.scene` | `results[].scene` | save | 고운돋움 44px | 780 / 780 | 2 | 38 / 38 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `save.source` | `ui.imageSource` | save | Pretendard 36px | 820 / 820 | 1 | 26 / 26 | 한 줄, 넘으면 28px까지 줄임, 그래도 넘으면 말줄임. 앱 아이콘 64와 사이를 뺀 폭 |
+| `og.category` | `results[].category` | og | Pretendard 26px | 608 / 608 | 1 | 27 / 27 | 한 줄, 넘으면 20px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
+| `og.name` | `results[].name` | og | 고운돋움 96px | 608 / 608 | 1 | 6 / 6 | 한 줄, 넘으면 72px까지 줄임, 그래도 넘으면 말줄임. |
+| `og.scene` | `results[].scene` | og | 고운돋움 34px | 608 / 608 | 2 | 38 / 38 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+<!-- quiz-slots-v2:end -->
