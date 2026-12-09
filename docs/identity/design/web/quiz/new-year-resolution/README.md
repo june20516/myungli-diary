@@ -249,6 +249,9 @@
 | `og.header` | `ui.saveHeader` | og | Gaegu 700 34px | 560 / 560 | 1 | 20 / 20 | 한 줄, 넘으면 28px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
 | `og.name` | `results[].name` | og | Gaegu 700 70px | 568 / 568 | 2 | 18 / 18 | 줄바꿈, 2줄 넘으면 56px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `og.scene` | `results[].scene` | og | 고운돋움 31px | 568 / 568 | 2 | 40 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `ogStart.year` | `ui.startYear` | og-start | Gaegu 700 40px | 452 / 452 | 1 | 13 / 13 | 고정 그림(원고가 바뀌면 design이 다시 그림). 첫 주소 og 그림(README "v2 테스트 첫 주소 OG") |
+| `ogStart.title` | `ui.startTitle` | og-start | Gaegu 700 92px | 452 / 452 | 2 | 10 / 10 | 고정 그림(원고가 바뀌면 design이 다시 그림). `/`에서 꺾음 |
+| `ogStart.meta` | `ui.startMeta` | og-start | Gaegu 700 32px | 420 / 420 | 1 | 16 / 16 | 고정 그림(원고가 바뀌면 design이 다시 그림). 테이프 라벨 |
 <!-- quiz-slots-v2:end -->
 
 ## 공유 그림

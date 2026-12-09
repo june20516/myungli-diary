@@ -35,7 +35,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
-* **AUDESQ AQ2(Ledger #1608, Frago #1609):** v2 글 자리 상한, 생년월일 장, 신년 목표 결과지, 소품 규칙(V148) PR 검토 중. 다음은 v2 두 테스트 첫 주소 og 이미지(1200×630)입니다.
+* **AUDESQ AQ2(Ledger #1608, Frago #1609):** v2 글 자리 상한, 생년월일 장, 신년 목표 결과지, 소품 규칙(V148, #1614)과 첫 주소 og 그림(V149) PR 검토 중. 병합되면 writing(#1610), web(#1611) Frago에 Baton으로 알립니다.
 
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).

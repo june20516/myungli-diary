@@ -220,4 +220,7 @@
 | `og.category` | `results[].category` | og | Pretendard 26px | 608 / 608 | 1 | 27 / 27 | 한 줄, 넘으면 20px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
 | `og.name` | `results[].name` | og | 고운돋움 96px | 608 / 608 | 1 | 6 / 6 | 한 줄, 넘으면 72px까지 줄임, 그래도 넘으면 말줄임. |
 | `og.scene` | `results[].scene` | og | 고운돋움 34px | 608 / 608 | 2 | 38 / 38 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `ogStart.head` | `ui.resultHeader` | og-start | 고운돋움 28px | 608 / 608 | 1 | 23 / 23 | 고정 그림(원고가 바뀌면 design이 다시 그림). 첫 주소 og 그림(README "v2 테스트 첫 주소 OG") |
+| `ogStart.title` | `ui.title` | og-start | 고운돋움 76px | 608 / 608 | 2 | 16 / 16 | 고정 그림(원고가 바뀌면 design이 다시 그림). |
+| `ogStart.desc` | `ui.startDesc` | og-start | 고운돋움 32px | 608 / 608 | 1 | 20 / 20 | 고정 그림(원고가 바뀌면 design이 다시 그림). |
 <!-- quiz-slots-v2:end -->
