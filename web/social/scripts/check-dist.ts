@@ -5,7 +5,7 @@ import { socialConfig } from "../src/config/site.ts";
 import { TESTS } from "../src/tests/registry.ts";
 
 const distDir = fileURLToPath(new URL("../dist/", import.meta.url));
-const problems = checkSocialDist(distDir, socialConfig.origin, TESTS);
+const problems = checkSocialDist(distDir, socialConfig.origin, TESTS, { prod: socialConfig.indexable });
 if (problems.length > 0) {
   console.error(`check-dist: 문제 ${problems.length}개\n${problems.join("\n")}`);
   process.exit(1);

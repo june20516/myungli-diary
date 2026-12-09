@@ -5,7 +5,7 @@ import { fillCopy } from "../../text/josa.ts";
 import type { ResolutionResultData } from "./client-data.ts";
 import { MODEL } from "./model.ts";
 
-export type ViewContent = Pick<ResolutionResultData, "targets" | "weave" | "match" | "why">;
+export type ViewContent = Pick<ResolutionResultData, "layout" | "targets" | "goals" | "weave" | "match" | "why">;
 
 export interface TargetView {
   readonly id: string;
@@ -13,15 +13,22 @@ export interface TargetView {
   readonly name: string;
 }
 
+/** 카드의 구체 목표(v2): 그 대상 x 이 결과 방식의 결과 이름과 주소. v1은 null. */
+export interface GoalNameView {
+  readonly name: string;
+  readonly path: string;
+}
+
 export interface GoalCardView {
   readonly target: TargetView;
+  readonly goal: GoalNameView | null;
   /** 사주가 추천한 목표면 도장. */
   readonly luck: boolean;
 }
 
 export type GoalsView =
   /** 응답과 사주가 같은 목표: 원픽 카드 하나와 축하 줄. */
-  | { readonly kind: "match"; readonly target: TargetView; readonly line: string }
+  | { readonly kind: "match"; readonly target: TargetView; readonly goal: GoalNameView | null; readonly line: string }
   /** 1위(결과 id의 대상)와 2위 카드. */
   | { readonly kind: "pair"; readonly first: GoalCardView; readonly second: GoalCardView };
 
@@ -37,7 +44,7 @@ export interface BarView {
 
 export interface ResolutionView {
   readonly goals: GoalsView;
-  /** 같이 하기 줄(1위 main, 2위 side). 일치면 null. */
+  /** 같이 하기 줄(1위 main, 2위 side). 일치와 v2(칸 없음)면 null. */
   readonly weaveLine: string | null;
   /** 갈린 이유. 생년월일이 없으면 null. */
   readonly whyLine: string | null;
@@ -66,11 +73,13 @@ export function resolutionView(judgement: GoalJudgement, content: ViewContent): 
   const { goalCase, main, mine } = judgement;
   const target = (id: string): TargetView => targetView(content, id);
   const score = (id: string): number => judgement.targetScores[id] ?? 0;
+  const goal = (id: string): GoalNameView | null => content.goals[id] ?? null;
+  const weave = (side: string): string | null => (content.layout === "v1" ? weaveLine(content, main, side) : null);
   if (goalCase === "match") {
     const line = content.match[main];
     if (line === undefined) throw new Error(`축하 줄이 없음: ${main}`);
     return {
-      goals: { kind: "match", target: target(main), line },
+      goals: { kind: "match", target: target(main), goal: goal(main), line },
       weaveLine: null,
       whyLine: fillCopy(content.why.match, { goal: target(main).name }),
       bars: [{ target: target(main), who: null, answer: score(main), bonus: 0 }],
@@ -78,12 +87,12 @@ export function resolutionView(judgement: GoalJudgement, content: ViewContent): 
   }
   const side = required(judgement.side, "2위 목표");
   const luck = goalCase === "none" ? null : required(judgement.luck, "운 대상");
-  const card = (id: string): GoalCardView => ({ target: target(id), luck: id === luck });
+  const card = (id: string): GoalCardView => ({ target: target(id), goal: goal(id), luck: id === luck });
   const goals: GoalsView = { kind: "pair", first: card(main), second: card(side) };
-  if (luck === null) return { goals, weaveLine: weaveLine(content, main, side), whyLine: null, bars: [] };
+  if (luck === null) return { goals, weaveLine: weave(side), whyLine: null, bars: [] };
   return {
     goals,
-    weaveLine: weaveLine(content, main, side),
+    weaveLine: weave(side),
     whyLine: fillCopy(goalCase === "answer" ? content.why.answer : content.why.luck, { answer: target(mine).name, luck: target(luck).name }),
     // 막대는 늘 응답 1위가 위, 사주 대상이 아래(design 시안 b1.html 두 경우 모두)
     bars: [

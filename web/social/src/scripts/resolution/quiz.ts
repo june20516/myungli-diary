@@ -3,7 +3,7 @@
 // 생년월일과 사주 값은 세션(페이지 메모리)에만 둡니다. 탭 기록에는 결과 id와 답만, 주소에는 결과 id와 공유 표시만 갑니다.
 import { testRoutes } from "../../config/routes.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
-import { resolutionModel, rootTestId } from "../../tests/new-year-resolution/variants.ts";
+import { birthAt, resolutionModel, rootTestId } from "../../tests/new-year-resolution/variants.ts";
 import { fillCopy } from "../../text/josa.ts";
 import { bindQuizFlow } from "../quiz-flow.ts";
 import { showQuizStats } from "../quiz-stats.ts";
@@ -45,6 +45,7 @@ export function bindResolutionQuiz(root: HTMLElement): void {
   void showQuizStats(root, testId);
 
   bindQuizFlow(root, {
+    birthAt: birthAt(testId),
     nextQuestionMs: NEXT_QUESTION_MS,
     waitMs: reduceMotion ? WAIT_REDUCED_MS : WAIT_MS,
     progressText: (n) => fillCopy(template, { n }),

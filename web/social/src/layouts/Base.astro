@@ -18,7 +18,9 @@ interface Props {
   /** origin 뒤 경로, 빗금으로 시작하고 끝남. 없으면(404) canonical과 og:url을 내지 않습니다. */
   path?: string;
   /** 1200x630 OG 그림 경로. 없으면 og:image를 내지 않습니다. */
-  ogImagePath?: string;
+  ogImagePath?: string | undefined;
+  /** og:image:alt(v2 첫 주소, design V149). */
+  ogImageAlt?: string | undefined;
   /**
    * 첫 화면 글자가 쓰는 글꼴 면(fonts.ts FIRST_SCREEN_FONTS). 면마다 이 페이지가 열릴 때 보이는 글자만 담은 첫 화면 글꼴을 만들어 CSS를 읽기 전에
    * 받기 시작하고, load 뒤에는 그 면의 사이트 전체 글꼴을 받아 둡니다(#1576). 없으면 둘 다 하지 않습니다.
@@ -26,7 +28,7 @@ interface Props {
   preloadFonts?: readonly FontRef[];
 }
 
-const { title, ogTitle = title, description, path, ogImagePath, preloadFonts = [] } = Astro.props;
+const { title, ogTitle = title, description, path, ogImagePath, ogImageAlt, preloadFonts = [] } = Astro.props;
 const absolute = (pathname: string) => `${socialConfig.origin}${pathname}`;
 const fonts = await socialFonts();
 /** 스크립트가 첫 화면에 채우는 글: 참여 수와 비율 줄의 문구 틀(quiz-stats.ts)과 숫자. */
@@ -68,6 +70,7 @@ const fontCss = [webFontCss(fonts, "ko", "swap"), firstScreenFontCss(firstFonts)
           <meta property="og:image" content={absolute(ogImagePath)} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
+          {ogImageAlt !== undefined && <meta property="og:image:alt" content={ogImageAlt} />}
           <meta name="twitter:card" content="summary_large_image" />
         </>
       )

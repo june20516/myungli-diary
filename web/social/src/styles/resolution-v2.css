@@ -1,0 +1,200 @@
+/* 신년 목표 v2만 다른 모양(AQ2, design v2.md 1절과 3절, 신년 목표 README "v2 결과지"). v2 페이지 파일만 싣습니다(v1 그대로, E13).
+   resolution.css의 `.resolution .x`보다 앞서도록 루트의 data-test-id를 겹칩니다. */
+
+/* 소품은 대상 모서리와 가장자리에만(v2.md 3절 실측 고침) */
+[data-test-id].resolution .rstart-pencil {
+  bottom: 6px;
+}
+/* 사진 위 여백: design 값 12에서 테이프가 저장 버튼에 3px 닿아(2026-12-09 e2e) 16으로 둡니다(v2.md 3절 "기준이 우선"). */
+[data-test-id].resolution .result-photo {
+  margin-top: 16px;
+}
+[data-test-id].resolution .result-name-tape {
+  top: -3px;
+}
+[data-test-id].resolution .way-pin {
+  top: -5px;
+}
+/* 1월 첫 주 연필: 아래 칸 제목에 닿지 않게 조금 위로 */
+[data-test-id].resolution .first-pencil {
+  bottom: -14px;
+}
+/* 글 자리 폭(design slots-v2.json, AQ2 E11). 띠는 테이프 끝 여백을 줄여 상한 17자(360), 20자(412)가 들어가게,
+   비율 스티커는 사진 오른쪽 끝을 조금 넘어도 되게(상자 최대 약 305) 둡니다. */
+[data-test-id].resolution .band {
+  padding-left: 21px;
+  padding-right: 21px;
+}
+/* 넘침 처리 CSS(styles/slots.css)의 max-width 100%보다 앞서도록 표시 속성을 겹칩니다. */
+[data-test-id].resolution .result-share[data-slot][data-lines] {
+  max-width: calc(100% + 26px);
+}
+/* 대기 연필: 글 위가 아니라 쪽지 오른쪽 아래 모서리에 */
+[data-test-id].resolution .rwait-pencil {
+  top: auto;
+  left: auto;
+  right: -58px;
+  bottom: -16px;
+}
+/* 일치 쪽지 반짝이: 글 상자와 겹치지 않게 쪽지 가장자리 띠로 */
+[data-test-id].resolution .spark.s1 {
+  left: -9px;
+  top: 34px;
+}
+[data-test-id].resolution .spark.s2 {
+  left: 4px;
+  top: auto;
+  bottom: 30px;
+}
+[data-test-id].resolution .spark.s3 {
+  right: -6px;
+  top: auto;
+  bottom: 64px;
+}
+[data-test-id].resolution .spark.s4 {
+  right: 2px;
+  top: 64px;
+}
+[data-test-id].resolution .spark.s5 {
+  left: -6px;
+  top: 52%;
+}
+[data-test-id].resolution .result-photo .tape-piece {
+  width: 72px;
+  height: 24px;
+}
+[data-test-id].resolution .result-tape-left {
+  top: 0;
+  left: -16px;
+}
+[data-test-id].resolution .result-tape-right {
+  top: 0;
+  right: -16px;
+}
+/* design 값(위 −10, 오른쪽 −8)은 사진 아래 비율 스티커(긴 글)의 아래 끝과 0.5px 닿고, 내리면 두 줄 이름 끝에 닿아(e2e),
+   모서리 바깥쪽으로 더 내보냅니다(쪽지 오른쪽 끝에서 바깥 24, 화면 안). */
+[data-test-id].resolution .result-star {
+  top: -8px;
+  right: -24px;
+}
+[data-test-id].resolution .lock-tape {
+  top: -6px;
+}
+[data-test-id].resolution .me-too-heart {
+  top: -8px;
+  right: 14px;
+}
+
+/* 1 결과: 이름 → 장면 머리말 → 장면 */
+[data-test-id].resolution .result-name .scene-lead {
+  margin: 10px 0 0;
+  font: 700 17px/1.2 var(--hand);
+  color: #e5484d;
+}
+[data-test-id].resolution .result-name .scene-lead + p {
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+/* 2 올해의 추천 목표: 폭 이상의 높이, 두 장 같은 높이 */
+/* 두 칸 바깥 여백 0(design 줄 폭 122, 148의 전제). 도장과 자석이 위 칸 제목에 닿지 않게 위 여백을 넓힙니다. */
+[data-test-id].resolution .goal-pair {
+  align-items: stretch;
+  margin: 38px 0 0;
+}
+/* 이름표는 카드 폭 전체. 사주 도장은 이름표 줄보다 위로 올립니다. */
+[data-test-id].resolution .goal-rank,
+[data-test-id].resolution .goal.lucky .goal-rank {
+  padding-right: 0;
+}
+[data-test-id].resolution .goal .seal {
+  top: -33px;
+}
+/* 일치 큰 도장: 이름표 줄과 위 칸 제목에 닿지 않게 쪽지 오른쪽 위 모서리 바깥쪽으로, 쪽지 위 여백도 넓힙니다. */
+[data-test-id].resolution .goal-match {
+  margin-top: 60px;
+}
+[data-test-id].resolution .seal-big {
+  top: -48px;
+  right: -24px;
+}
+/* 폭 이상의 높이: 최소 높이를 카드 폭(두 열 사이 16)으로 두고 글이 길면 아래로 늘어납니다.
+   aspect-ratio는 넘침 처리 요소(overflow hidden, 최소 높이 0)를 정사각 안으로 눌러 쓰지 않습니다.
+   2위 카드는 링크 안이라 링크를 grid로 두어 같은 높이로 늘립니다. */
+[data-test-id].resolution .goal-pair {
+  container-type: inline-size;
+}
+[data-test-id].resolution .goal {
+  aspect-ratio: auto;
+  min-height: calc((100cqi - 16px) / 2);
+  padding: 40px 16px 58px;
+}
+[data-test-id].resolution .goal b {
+  margin-top: 4px;
+  font: 700 24px/1.15 var(--hand);
+  text-align: left;
+}
+[data-test-id].resolution .goal-goal {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+/* 2위 카드는 그 구체 목표의 결과 페이지 링크. 초점은 카드 바깥 3px 먹색 고리 */
+[data-test-id].resolution .goal-link {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+[data-test-id].resolution .goal-link:focus-visible {
+  outline: 3px solid #2b2523;
+  outline-offset: 4px;
+}
+/* 일치: 동사형 대상 이름 44px 두 줄까지, 구체 목표 이름, 축하 줄 */
+[data-test-id].resolution .goal-match b {
+  margin: 6px 0 0;
+  font: 700 44px/1.1 var(--hand);
+}
+[data-test-id].resolution .goal-match-goal {
+  margin-top: 6px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+[data-test-id].resolution .goal-cheer {
+  margin-top: 10px;
+}
+
+/* 5 사주 막대: 막대마다 위에 이름 줄, 그 아래 줄 폭 전체 막대 */
+[data-test-id].resolution .bar-v2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+[data-test-id].resolution .bar-head {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+[data-test-id].resolution .bar-head .bar-name {
+  flex: 0 1 auto;
+  color: var(--ink);
+}
+[data-test-id].resolution .bar-head .bar-who {
+  flex: 0 1 auto;
+}
+[data-test-id].resolution .bar-head .bar-value {
+  flex: none;
+  margin-left: auto;
+}
+[data-test-id].resolution .luck-target {
+  max-width: 100%;
+}
+
+/* 6 친구 초대: 칸 제목 없이 주 버튼 하나, 알림은 비면 자리 없음 */
+[data-test-id].resolution .invite {
+  margin-top: 28px;
+}
+[data-test-id].resolution .invite .status:empty {
+  display: none;
+}

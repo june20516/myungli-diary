@@ -2,6 +2,9 @@
 // 생년월일 칸(design "먼저, 나에 대해"): 밑줄 입력, 양력과 음력(음력이면 윤달 체크), 태어난 시각과 모름,
 // 날짜 칸 바로 아래 오류 줄과 안내(aria-describedby). 오류 문구는 data 속성에 두고 스크립트가 고릅니다.
 // 문구는 테스트마다 writing 생성물 ui에서 받습니다(신년 취미, 신년 목표가 같은 키).
+import { NO_SLOTS, type SlotMarker } from "../tests/slots.ts";
+import Slotted from "./Slotted.astro";
+
 export type BirthCopy = Readonly<
   Record<
     "birthLabel" | "birthPlaceholder" | "solar" | "lunar" | "leapMonth" | "timeLabel" | "timeUnknown" | "birthErrorInvalid" | "birthErrorNoLunar" | "birthErrorRange" | "birthPrivacy",
@@ -13,15 +16,17 @@ interface Props {
   /** 한 페이지에 둘 이상 놓일 수 있어 id 앞에 붙입니다. */
   prefix: string;
   copy: BirthCopy;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { prefix, copy } = Astro.props;
+const { prefix, copy, s = NO_SLOTS } = Astro.props;
 const id = (name: string) => `${prefix}-${name}`;
 ---
 
 <div class="birth" data-birth-fields>
   <div class="fillrow">
-    <label for={id("date")}>{copy.birthLabel}</label>
+    <label for={id("date")} {...s("birth.label")}>{copy.birthLabel}</label>
     <input
       type="text"
       id={id("date")}
@@ -35,6 +40,7 @@ const id = (name: string) => `${prefix}-${name}`;
   </div>
   <p
     class="birth-error"
+    {...s("birth.error")}
     id={id("error")}
     role="alert"
     data-birth="error"
@@ -43,16 +49,16 @@ const id = (name: string) => `${prefix}-${name}`;
     data-out-of-range={copy.birthErrorRange}
   ></p>
   <div class="choices">
-    <label><input type="radio" name={id("calendar")} value="solar" checked data-birth="calendar" />{copy.solar}</label>
-    <label><input type="radio" name={id("calendar")} value="lunar" data-birth="calendar" />{copy.lunar}</label>
-    <label data-birth="leap-label" hidden><input type="checkbox" id={id("leap")} data-birth="leap" />{copy.leapMonth}</label>
+    <label><input type="radio" name={id("calendar")} value="solar" checked data-birth="calendar" /><Slotted s={s} name="birth.choice">{copy.solar}</Slotted></label>
+    <label><input type="radio" name={id("calendar")} value="lunar" data-birth="calendar" /><Slotted s={s} name="birth.choice">{copy.lunar}</Slotted></label>
+    <label data-birth="leap-label" hidden><input type="checkbox" id={id("leap")} data-birth="leap" /><Slotted s={s} name="birth.choice">{copy.leapMonth}</Slotted></label>
   </div>
   <div class="fillrow">
-    <label for={id("time")}>{copy.timeLabel}</label>
+    <label for={id("time")} {...s("birth.label")}>{copy.timeLabel}</label>
     <input type="time" id={id("time")} name="birth-time" autocomplete="off" data-birth="time" />
   </div>
   <div class="choices">
-    <label><input type="checkbox" data-birth="unknown" />{copy.timeUnknown}</label>
+    <label><input type="checkbox" data-birth="unknown" /><Slotted s={s} name="birth.choice">{copy.timeUnknown}</Slotted></label>
   </div>
-  <p class="small" id={id("privacy")}>{copy.birthPrivacy}</p>
+  <p class="small" id={id("privacy")} {...s("birth.privacy")}>{copy.birthPrivacy}</p>
 </div>

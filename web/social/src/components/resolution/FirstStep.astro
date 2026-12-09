@@ -1,21 +1,25 @@
 ---
 // 결과지 5칸: 1월 첫 주(복숭아 쪽지, 클립과 연필).
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
 import Note from "./Note.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
 
 interface Props {
   title: string;
   line: string;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { title, line } = Astro.props;
+const { title, line, s = NO_SLOTS } = Astro.props;
 const clip = propImage("clip");
 const pencil = propImage("pencil");
+const prop = propAttrs(s);
 ---
 
 <Note color="peach" tilt={1.4} class="first-step drop reveal" as="section" style="--d: 0.05s">
-  <img class="prop pop first-clip" src={clip.src} alt="" style="--r: -84deg; --d: 0.5s" />
-  <h2 class="first-title">{title}</h2>
-  <p>{line}</p>
-  <img class="prop drop first-pencil" src={pencil.src} alt="" style="--r: -16deg; --d: 0.7s" />
+  <img class="prop pop first-clip" src={clip.src} alt="" style="--r: -84deg; --d: 0.5s" {...prop} />
+  <h2 class="first-title" {...s("first.title")}>{title}</h2>
+  <p {...s("first.text")}>{line}</p>
+  <img class="prop drop first-pencil" src={pencil.src} alt="" style="--r: -16deg; --d: 0.7s" {...prop} />
 </Note>

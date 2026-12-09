@@ -8,7 +8,7 @@ import { testRoutes } from "../social/src/config/routes.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL, MODEL_V2 } from "../social/src/tests/new-year-hobby/model.ts";
 import { TEST_ID_V2 } from "../social/src/tests/new-year-hobby/variants.ts";
-import { PHONE, answerAll, expectBarOnFirstScreen } from "./app-bar.ts";
+import { PHONE, expectBarOnFirstScreen, finishV2 } from "./app-bar.ts";
 import { SOCIAL_URL } from "./playwright.config.ts";
 import { quizApiRequests, stubQuizApi, unexpectedQuizRequests } from "./quiz-stats.ts";
 
@@ -32,12 +32,7 @@ function birthLacking() {
 }
 
 async function finishWithBirth(page: Page): Promise<string> {
-  await page.goto(testPath);
-  await page.locator("[data-go='about']").click();
-  await page.locator("#about-date").fill("1998.05.04");
-  await page.locator("#about-time").fill("20:06");
-  await page.locator("[data-about-next]").click();
-  await answerAll(page, ANSWERS);
+  await finishV2(page, testPath, ANSWERS, { date: "1998.05.04", time: "20:06" });
   const expected = judge(MODEL_V2, ANSWERS, birthLacking()).resultId;
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(expected)}`);
   return expected;
@@ -110,10 +105,9 @@ test("v1 문항 수는 그대로(E6)", async ({ page }) => {
 
 test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 마치면 v2 결과 주소로", async ({ page }) => {
   await page.goto(testPath);
-  await page.locator("[data-go='about']").click();
-  await page.locator("[data-about-skip]").click();
+  await page.locator("[data-view='start'] [data-go='q']").click();
   await expect(page.locator("[data-question]")).toHaveCount(MODEL_V2.questions.length);
   await expect(page.locator("[data-q-jump]")).toHaveCount(MODEL_V2.questions.length);
-  await answerAll(page, ANSWERS);
+  await finishV2(page, testPath, ANSWERS, null);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judge(MODEL_V2, ANSWERS, null).resultId)}`);
 });

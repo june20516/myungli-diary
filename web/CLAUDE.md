@@ -38,6 +38,7 @@
 
 * **WB2-2 신년 목표(#1472):** PR 검토와 staging 확인 중입니다.
 * **AUDESQ AQ1 퀴즈 v2(Ledger #1584):** 신년 목표 v2는 staging 확인까지 끝났습니다(#1585). 신년 취미 v2(#1595, 후보 C와 v2 사주 가점 AQ1-WB4)를 writing v2 원고(#1597)를 받아 PR로 올립니다.
+* **AUDESQ AQ2 퀴즈 v2 다듬기(Ledger #1608, #1611):** 하루 흐름 문항 차례, 생년월일 장, 신년 목표 결과지 차례와 추천 목표 카드, 글 자리 표시(`data-slot`, `styles/slots.css`, `scripts/slot-fit.ts`, 표는 design `slots-v2.json`), 소품 겹침과 글 자리 e2e(`e2e/social-quiz-v2-aq2.spec.ts`), 첫 주소 og를 PR로 올립니다. 문장 검토 도구 `/review/`는 staging과 로컬 빌드에만 있습니다(prod 빌드는 check-dist가 막음).
 * **참여 숫자(#1503):** 두 테스트에 붙인 PR 검토 중입니다. staging에서 server `/v1/quizzes/**` 응답과 숫자 칸을 확인합니다.
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 

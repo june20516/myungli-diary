@@ -4,7 +4,7 @@ import { ELEMENTS, STEM_PINYIN, weakestElement, type Chart, type Element } from 
 import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend, type ScoringModel } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../config/routes.ts";
 import { CLIENT_DATA_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
-import { hobbyModel, rootTestId } from "../tests/new-year-hobby/variants.ts";
+import { hobbyModel, rootTestId, shareShape } from "../tests/new-year-hobby/variants.ts";
 import { fillCopy } from "../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
@@ -175,7 +175,7 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
-  bindShareLink(required(root, "[data-share]"), pageUrl, () => fillCopy(uiText(data, "shareText"), { hobby: page.name }), (text) => setStatus(root, "share", text), {
+  bindShareLink(required(root, "[data-share]"), pageUrl, () => fillCopy(uiText(data, "shareText"), { hobby: page.name }), shareShape(testId), (text) => setStatus(root, "share", text), {
     copied: uiText(data, "linkCopiedNotice"),
     failed: uiText(data, "linkFailed"),
   });

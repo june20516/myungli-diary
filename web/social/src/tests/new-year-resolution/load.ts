@@ -8,7 +8,7 @@ import { TEST_ID } from "./client-data.ts";
 import { TARGETS, WAYS } from "./mapping.ts";
 import { resolutionModel, type ResolutionTestId } from "./variants.ts";
 
-/** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
+/** 두 변형 화면이 함께 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [
   "title",
   "startYear",
@@ -49,11 +49,9 @@ export const UI_KEYS = [
   "sealLuck",
   "goalMatch",
   "sealMatch",
-  "weaveTitle",
   "firstTitle",
   "styleTitleMine",
   "styleTitleOther",
-  "answersTitle",
   "luckTitle",
   "yearTitle",
   "dayLabel",
@@ -64,8 +62,6 @@ export const UI_KEYS = [
   "appButton",
   "lockTitle",
   "lockButton",
-  "friendsTitle",
-  "friendsDesc",
   "shareButton",
   "shareText",
   "meTooTitle",
@@ -79,7 +75,23 @@ export const UI_KEYS = [
   "statCount",
 ] as const;
 export type UiKey = (typeof UI_KEYS)[number];
-export type UiCopy = Readonly<Record<UiKey, string>>;
+
+/** v1 결과지에만 있는 칸의 키(같이 하기, 근거 답, 메이트). v2는 이 칸을 뺐고 읽지 않습니다(AQ2 F6~F8, AQ2-WR4). */
+export const V1_UI_KEYS = ["weaveTitle", "answersTitle", "friendsTitle", "friendsDesc"] as const;
+/** v2에만 있는 키(장면 머리말, AQ2 F5). */
+export const V2_UI_KEYS = ["sceneLead"] as const;
+type V1UiKey = (typeof V1_UI_KEYS)[number];
+type V2UiKey = (typeof V2_UI_KEYS)[number];
+
+/** 변형에만 있는 키는 그 변형에서만 값이 있습니다. 읽을 때는 `variantUi`로. */
+export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V1UiKey | V2UiKey, string>>>;
+
+/** 변형에만 있는 ui 키를 읽습니다. 그 변형 원고에 없으면 throw(빌드가 멈춤). */
+export function variantUi(ui: UiCopy, key: V1UiKey | V2UiKey): string {
+  const text = ui[key];
+  if (text === undefined) throw new Error(`writing ui.${key}가 없음`);
+  return text;
+}
 
 const WHY_KEYS = ["answer", "luck", "match"] as const;
 
@@ -90,7 +102,8 @@ export interface ResolutionResult {
   readonly name: string;
   readonly scene: string;
   readonly first: string;
-  readonly mates: readonly [string, string];
+  /** 메이트 둘(v1만, v2는 칸을 뺌). */
+  readonly mates: readonly [string, string] | null;
   /** design 그림 파일 절대 경로(webp). */
   readonly imagePath: string;
 }
@@ -100,7 +113,7 @@ export interface ResolutionContent {
   readonly targets: readonly { readonly id: string; readonly name: string }[];
   readonly ways: readonly { readonly id: string; readonly name: string; readonly style: string }[];
   readonly results: readonly ResolutionResult[];
-  /** `<주 목표>|<곁 목표>` → 한 줄. */
+  /** `<주 목표>|<곁 목표>` → 한 줄(v1만, v2는 빈 표). */
   readonly weave: Readonly<Record<string, string>>;
   readonly match: Readonly<Record<string, string>>;
   readonly why: Readonly<Record<(typeof WHY_KEYS)[number], string>>;
@@ -130,6 +143,12 @@ function readIdNames(value: Json | undefined, path: string, ids: readonly string
 
 const cached = new Map<ResolutionTestId, ResolutionContent>();
 
+function readMates(value: Json | undefined, path: string): readonly [string, string] {
+  const [first, second, ...rest] = asArray(value, path).map((mate, index) => asString(mate, `${path}[${index}]`));
+  if (first === undefined || second === undefined || rest.length > 0) throw new Error(`${path}: 둘이 아님`);
+  return [first, second];
+}
+
 /** 변형의 원고 문항과 선택지 수가 그 점수표와 같은지 봅니다(AQ1-WB1). */
 function checkQuestionShape(testId: ResolutionTestId, questions: ResolutionContent["questions"]): void {
   const shape = (counts: readonly number[]): string => counts.join(",");
@@ -147,6 +166,7 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
   const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, testId, "ko.json")), "writing");
   const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
+  const isV1 = testId === TEST_ID;
 
   const designImages = new Map(
     asArray(design.targets, "design.targets").flatMap((target, index) =>
@@ -164,9 +184,7 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
     const id = asString(result.id, `${path}.id`);
     const image = designImages.get(id);
     if (!image) throw new Error(`design results.json에 ${id}가 없음`);
-    const mates = asArray(result.mates, `${path}.mates`).map((mate, mateIndex) => asString(mate, `${path}.mates[${mateIndex}]`));
-    const [first, second, ...rest] = mates;
-    if (first === undefined || second === undefined || rest.length > 0) throw new Error(`${path}.mates: 둘이 아님`);
+    const mates = isV1 ? readMates(result.mates, `${path}.mates`) : null;
     return {
       id,
       target: asString(result.target, `${path}.target`),
@@ -175,13 +193,13 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
       name: asString(result.name, `${path}.name`),
       scene: asString(result.scene, `${path}.scene`),
       first: asString(result.first, `${path}.first`),
-      mates: [first, second],
+      mates,
       imagePath: join(designDir, image),
     };
   });
 
   const weave: Record<string, string> = {};
-  asArray(writing.weave, "writing.weave").forEach((value, index) => {
+  (isV1 ? asArray(writing.weave, "writing.weave") : []).forEach((value, index) => {
     const path = `writing.weave[${index}]`;
     const entry = asObject(value, path);
     const key = `${asString(entry.main, `${path}.main`)}|${asString(entry.side, `${path}.side`)}`;
@@ -191,7 +209,7 @@ export function loadNewYearResolution(testId: ResolutionTestId = TEST_ID): Resol
 
   const ui = asObject(writing.ui, "writing.ui");
   const content: ResolutionContent = {
-    ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+    ui: Object.fromEntries([...UI_KEYS, ...(isV1 ? V1_UI_KEYS : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
     targets: readIdNames(writing.targets, "writing.targets", TARGETS).map(({ id, name }) => ({ id, name })),
     ways: readIdNames(writing.ways, "writing.ways", WAYS).map(({ id, name, object }) => ({ id, name, style: asString(object.style, `writing.ways.${id}.style`) })),
     results,
