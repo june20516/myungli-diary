@@ -2,7 +2,7 @@
 // 신년 목표 문항(design 신년 목표 명세 "문항", 시안 b1.html #q). 진행 칸은 맨 앞 생년월일 동그라미와 20칸(답한 칸은 네 색 차례로,
 // 지금 칸은 1.35배와 빨간 펜 동그라미), 오른쪽 진행 줄. 문항 쪽지(노랑, 위 테이프, 오른쪽 클립)와 색종이 선택지.
 // 고르면 마커 밑줄과 체크, 하트가 붙고 나머지가 흐려진 뒤 다음 문항으로 넘어갑니다(scripts/resolution/quiz.ts).
-import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
 import Slotted from "../Slotted.astro";
 import Note from "./Note.astro";
 import Tape from "./Tape.astro";
@@ -26,6 +26,7 @@ const TAPES = ["coral", "mint", "kraft"] as const;
 const tapeColor = (index: number) => TAPES[index % TAPES.length] ?? "coral";
 const clip = propImage("clip").src;
 const heart = propImage("heart").src;
+const prop = propAttrs(s);
 ---
 
 <main class="rquiz" data-view="q" hidden>
@@ -50,8 +51,8 @@ const heart = propImage("heart").src;
     questions.map((question, index) => (
       <section class="rq" data-question={index} hidden>
         <Note color="yellow" tilt={-1.5} class="rq-note slin">
-          <Tape color={tapeColor(index)} tilt={-3} class="stick rq-tape" />
-          <img class="prop pop rq-clip" src={clip} alt="" />
+          <Tape color={tapeColor(index)} tilt={-3} class="stick rq-tape" s={s} />
+          <img class="prop pop rq-clip" src={clip} alt="" {...prop} />
           <span class="rq-num">Q{index + 1}</span>
           <h1 tabindex="-1" id={`question-${index}`} {...s("question.text")}>{question.text}</h1>
         </Note>
@@ -65,7 +66,7 @@ const heart = propImage("heart").src;
               <svg class="marker draws rq-tick" viewBox="0 0 26 26" aria-hidden="true">
                 <path pathLength="1" d="M4 14 L11 21 L23 4" />
               </svg>
-              <img class="prop rq-heart" src={heart} alt="" />
+              <img class="prop rq-heart" src={heart} alt="" {...prop} />
             </button>
           ))}
         </div>

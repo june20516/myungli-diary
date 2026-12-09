@@ -1,6 +1,6 @@
 ---
 // 신년 목표 결과 대기(design 신년 목표 명세 "결과 대기", 시안 b1.html #wait): 노랑 쪽지 한 장에 대기 문구와 연필이 끄적이는 움직임.
-import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
 import Note from "./Note.astro";
 import SlashText from "./SlashText.astro";
 import { propImage } from "../../tests/new-year-resolution/images.ts";
@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { text, s = NO_SLOTS } = Astro.props;
+const prop = propAttrs(s);
 ---
 
 <main class="rwait" data-view="wait" hidden>
@@ -20,6 +21,6 @@ const { text, s = NO_SLOTS } = Astro.props;
     <svg class="marker rwait-scribble" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">
       <path pathLength="1" d="M4 20 C 14 6, 22 26, 32 12 S 50 24, 60 10 S 80 26, 92 12 S 110 20, 116 14" />
     </svg>
-    <img class="prop rwait-pencil" src={propImage("pencil").src} alt="" />
+    <img class="prop rwait-pencil" src={propImage("pencil").src} alt="" {...prop} />
   </Note>
 </main>

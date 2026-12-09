@@ -49,7 +49,7 @@ const SPARKS = ["s1", "s2", "s3", "s4", "s5"];
     }
   </div>
   <Note color="yellow" tilt={-1} class="goal-match drop reveal" style="--d: 0.05s" data-when="match" hidden>
-    <Tape color="coral" tilt={2} class="stick goal-match-tape" />
+    <Tape color="coral" tilt={2} class="stick goal-match-tape" s={s} />
     <span class="seal seal-big pop" style="--d: 0.6s" {...prop} {...s("match.seal")}><SlashText text={sealMatch} /></span>
     {
       SPARKS.map((spark) => (

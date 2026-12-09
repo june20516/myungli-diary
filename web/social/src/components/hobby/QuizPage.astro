@@ -13,6 +13,8 @@ import { fillCopy } from "../../text/josa.ts";
 import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import { birthAt, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
+import { propAttrs, slotsForTest } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
 
 interface Props {
   testId: HobbyTestId;
@@ -27,34 +29,36 @@ const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null, testId);
 /** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
 const birthLast = birthAt(testId) === "last";
+const s = slotsForTest(testId);
+const prop = propAttrs(s);
 ---
 
 <Base title={ui.title} description={ui.startDesc} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
   <div data-hobby-test data-test-id={testId}>
     <main class="page" data-view="start">
-      <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
+      <div class="head"><b {...s("head.title")}>{ui.resultHeader}</b><span {...s("head.tag")}>{ui.headerTag}</span></div>
       <div class="stack" aria-hidden="true">
         {START_PHOTOS.map((id) => <img src={resultImage(id).src} alt="" width="720" height="1290" />)}
-        <span class="tape"></span><span class="tape r"></span>
+        <span class="tape" {...prop}></span><span class="tape r" {...prop}></span>
       </div>
-      <h1 class="title" tabindex="-1" data-focus>{ui.title}</h1>
-      <p class="line">{ui.startDesc}</p>
+      <h1 class="title" tabindex="-1" data-focus {...s("start.title")}>{ui.title}</h1>
+      <p class="line" {...s("start.desc")}>{ui.startDesc}</p>
       <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). -->
       <noscript><p class="line">{ui.noScript}</p></noscript>
-      <div class="acts"><button class="btn primary" type="button" data-go={birthLast ? "q" : "about"}>{ui.startButton}</button></div>
+      <div class="acts"><button class="btn primary" type="button" data-go={birthLast ? "q" : "about"}><Slotted s={s} name="start.button">{ui.startButton}</Slotted></button></div>
       <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. 맨 아래 줄이라 늦게 붙어도 위가 밀리지 않습니다. -->
-      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden></p>
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden {...s("start.count")}></p>
     </main>
 
     <main class="page" data-view="about" hidden>
-      <div class="head nav"><button class="back" type="button" data-go={birthLast ? "q" : "start"}>{ui.back}</button><span>{ui.headerTag}</span></div>
-      <h1 class="q" tabindex="-1" data-focus>{ui.aboutTitle}</h1>
-      <p class="line">{ui.birthIntro}</p>
-      <div class="sec"><BirthFields prefix="about" copy={ui} /></div>
+      <div class="head nav"><button class="back" type="button" data-go={birthLast ? "q" : "start"}><Slotted s={s} name="birth.back">{ui.back}</Slotted></button><span {...s("head.tag")}>{ui.headerTag}</span></div>
+      <h1 class="q" tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
+      <p class="line" {...s("birth.intro")}>{ui.birthIntro}</p>
+      <div class="sec"><BirthFields prefix="about" copy={ui} s={s} /></div>
       <div class="acts">
         <!-- v2는 두 버튼이 같은 무게(design v2.md 1절, E2): noBirthButton과 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. -->
-        <button class:list={["btn", birthLast ? "outline" : "primary"]} type="button" data-about-next>{ui.aboutNext}</button>
-        <button class:list={["btn", birthLast ? "outline" : "quiet"]} type="button" data-about-skip>{ui.aboutSkip}</button>
+        <button class:list={["btn", birthLast ? "outline" : "primary"]} type="button" data-about-next><Slotted s={s} name="birth.next">{ui.aboutNext}</Slotted></button>
+        <button class:list={["btn", birthLast ? "outline" : "quiet"]} type="button" data-about-skip><Slotted s={s} name="birth.skip">{ui.aboutSkip}</Slotted></button>
       </div>
     </main>
 
@@ -77,12 +81,12 @@ const birthLast = birthAt(testId) === "last";
       {
         content.questions.map((question, index) => (
           <section data-question={index} hidden>
-            <h1 class="q" tabindex="-1" id={`question-${index}`}>{question.text}</h1>
+            <h1 class="q" tabindex="-1" id={`question-${index}`} {...s("question.text")}>{question.text}</h1>
             <div class="qopts" role="radiogroup" aria-labelledby={`question-${index}`}>
               {question.options.map((option, optionIndex) => (
                 <button class="qopt" type="button" role="radio" aria-checked="false" data-option={optionIndex}>
                   <i></i>
-                  <span><mark>{option}</mark></span>
+                  <span {...s("question.option")}><mark>{option}</mark></span>
                 </button>
               ))}
             </div>
@@ -92,10 +96,10 @@ const birthLast = birthAt(testId) === "last";
     </main>
 
     <main class="page" data-view="wait" hidden>
-      <div class="head"><b>{ui.resultHeader}</b><span>{ui.headerTag}</span></div>
+      <div class="head"><b {...s("head.title")}>{ui.resultHeader}</b><span {...s("head.tag")}>{ui.headerTag}</span></div>
       <div class="waitbox">
-        <figure class="photo drop" style="width: 62%"><span class="tape"></span><span class="tape r"></span><img alt="" data-wait-image /></figure>
-        <p class="line" role="status" tabindex="-1" data-focus>{ui.waitText}</p>
+        <figure class="photo drop" style="width: 62%"><span class="tape" {...prop}></span><span class="tape r" {...prop}></span><img alt="" data-wait-image /></figure>
+        <p class="line" role="status" tabindex="-1" data-focus {...s("wait.text")}>{ui.waitText}</p>
       </div>
     </main>
   </div>
