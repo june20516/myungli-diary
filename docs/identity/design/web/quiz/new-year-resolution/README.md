@@ -2,9 +2,11 @@
 
 `social.myungli-diary.app`의 신년 목표 테스트(주소 `/test/new-year-resolution`)를 web이 구현하는 기준입니다(#1472). 설계는 지휘 메모 `docs/specs/2026-11-30-wb2-quiz-program-design.md`(공통)와 `docs/specs/2026-12-01-wb2-new-year-resolution-design.md`(신년 목표)이고, 문장은 writing 확정 원고 `docs/identity/writing/social/new-year-resolution.ko.yaml`(R54, W90)을 씁니다. web은 생성물 `docs/identity/writing/generated/social/new-year-resolution/ko.json`을 읽습니다.
 
-* **v2(`new-year-resolution-v2`, AQ1):** 이 명세를 그대로 쓰되 두 곳만 다릅니다. v1은 바꾸지 않습니다.
+* **v2(`new-year-resolution-v2`, AQ1, AQ2):** 이 명세를 바탕으로 아래만 다릅니다. v1은 바꾸지 않습니다.
   * 앱 유도 버튼은 [`../app-button.md`](../app-button.md)를 따릅니다(V146).
   * 문항 진행 칸은 문항 수만큼 `repeat(12, 1fr)`입니다. 줄 폭, 칸 사이 4, 정사각, 색 차례, 지금 칸 표시는 그대로이고 칸만 커집니다(412폭 17.1px). 줄이 약 8px 높아져 문항 쪽지가 그만큼 내려갑니다(V147). 진행 글은 writing `progress`("12문항 중 n번째").
+  * 생년월일 장 자리(마지막 문항 뒤), 글 자리 상한과 넘칠 때 처리, 소품 규칙은 [`../v2.md`](../v2.md)를 따릅니다(AQ2, V148).
+  * 결과지는 아래 "v2 결과지"이고, 글 자리는 아래 "v2 글 자리" 표입니다.
 * 시안: [`artifacts/2026-12-02-wb2-resolution/`](../../../artifacts/2026-12-02-wb2-resolution/)(`b1.html` 화면을 해시로, `index.html` 그림 검수). 시안 기록 `design-wb2-resolution`.
 * 시안 파일: `b1.html`(해시로 화면과 결과지 상태), `sheet.html`(결과지 상태 비교), `share.html`(공유 그림 틀). 정확한 값의 기준은 시안 파일이고, 이 문서는 web이 구현할 때 지킬 수치와 규칙입니다. 결정 행 V142, V143(확정 원고와 실측), V144(참여 숫자).
 * `b1.html`은 문장을 원고 생성물(`copy.json`, 위 ko.json으로 가는 링크)에서 그대로 읽습니다. 해시 뒤 `.<결과 id>`로 그 결과(예 `#result-basic.work-proof`), 끝에 `!nostats`면 참여 숫자 없는 모습입니다.
@@ -150,6 +152,108 @@
 | 기본, 친구 | 8칸 아래 노랑 쪽지: 제목 `meTooTitle`, 안내 `meTooText` 본문 15.5px, 주 버튼 `meTooButton` → 시작, 그 아래 누적 참여자 줄 |
 | 9 다시 하기 | 내 결과만. 버튼이 아니라 맨 아래 가운데 손글씨 링크(19px, 회전 화살표 아이콘, 연한 마커 밑줄) `retry` |
 
+## v2 결과지 (AQ2, #1609)
+결과지를 "지킬 수 있는 목표 추천"으로 다시 세웁니다(D153 ③④). 결과 이름은 연말에 이룬 성과, 실천 스타일은 그 목표를 고른 근거, 1월 첫 주는 첫걸음입니다. 그래서 칸 차례를 결과 → 추천 목표 → 실천 스타일(근거) → 1월 첫 주(첫걸음)로 둡니다. 위 "결과지" 표의 모양 중 여기 적지 않은 것은 그대로입니다.
+
+| 상태 | 칸 차례 |
+| --- | --- |
+| 기본, 친구가 보냄 | 머리, 1 결과, 3 실천 스타일(`styleTitleOther`), 4 1월 첫 주, "나도 해 보기" 쪽지. 친구가 보냄은 맨 위 띠 `sharedBand` |
+| 내 결과 | 머리(저장 버튼), 1 결과, 2 올해의 추천 목표(또는 일치), 3 실천 스타일(`styleTitleMine`), 4 1월 첫 주, 5 사주로 본 나의 2027(생년월일 없으면 잠김), 6 친구 초대, 7 다시 하기 |
+
+**뺀 칸(F6~F8):** "둘 다 해볼까요?"(`weaveTitle`, `weave`), "이렇게 답했어요"(`answersTitle`과 근거 답 카드), 메이트(`friendsTitle`, `friendsDesc`, 폴라로이드 두 장과 그 아래 공유 버튼). 이 원고 키는 v2 화면에서 읽지 않습니다.
+
+| 칸 | 모양 |
+| --- | --- |
+| 1 결과 | 사진과 이름 쪽지는 위 "결과지" 1칸 그대로이고, 사진 위 테이프와 별 자리는 [`../v2.md`](../v2.md) 3절입니다. 이름 쪽지 안 차례: 이름(마커 밑줄) → **장면 머리말** `sceneLead`(Gaegu 700 17px, 진한 빨강 `#e5484d`, 한 줄, 위 10) → 장면 `scene`(본문 16px, 줄 높이 1.45, 위 2). 머리말은 1월 첫 주 제목 `firstTitle`과 같은 "작은 빨간 머리" 모양이라 아래 문장이 무엇인지(목표를 이룬 연말의 나) 알려 줍니다(F5). 360×740에서 이름 쪽지 끝이 약 612로 첫 화면 안입니다 |
+| 2 올해의 추천 목표 | 칸 제목 `goalsTitle`. 쪽지 두 장 2열(사이 16, −3도와 2.5도, 첫 장 핀, 둘째 자석)은 그대로이고, 정사각 대신 **폭 이상의 높이**(`min-height`가 폭과 같음)로 두 장이 같은 높이로 늘어납니다. 안쪽 40, 16, 58, 16(위 접착띠와 말린 귀퉁이를 피함). 카드 안 차례: 이름표 `goalRank1`/`goalRank2`(본문 13.5px `--sub`) → **동사형 대상 이름** `targets[].name`(Gaegu 700 24px, 줄 높이 1.15, 왼쪽 정렬, 위 4, 두 줄까지) → **구체 목표 이름**(본문 14px, 줄 높이 1.45, 위 8, 세 줄까지). 구체 목표 이름은 그 카드의 대상과 이 결과의 실천 스타일이 만나는 결과의 이름입니다. 1위 카드는 이 결과의 이름, 2위 카드는 2위 대상 × 이 결과 방식의 결과 이름입니다(F4 (3)). 사주 추천 카드의 금색 도장과 금빛 번짐은 그대로 |
+| 2위 카드 링크 | 2위 카드 전체가 그 구체 목표의 결과 페이지로 가는 링크입니다(공유 표시 없음, 메이트 칸이 하던 둘러보기 길). 초점 표시는 카드 바깥 3px `#2b2523` 고리. 1위 카드는 지금 페이지라 링크가 아닙니다 |
+| 2 일치 | 넓은 쪽지 한 장은 그대로. 안 차례: 이름표 `goalMatch` → 동사형 대상 이름(Gaegu 700 44px, 줄 높이 1.1, 두 줄까지, 전의 76px 두 글자 대신) → 구체 목표 이름(이 결과 이름, 본문 16px, 위 6) → 축하 줄 `match`(위 10). 도장, 반짝이, 하트는 그대로 |
+| 3 실천 스타일 | 연보라 쪽지 그대로. 근거 답 카드는 없습니다 |
+| 4 1월 첫 주 | 복숭아 쪽지 그대로 |
+| 5 사주로 본 나의 2027 | 탁상 달력 그대로이고 막대 이름 줄만 바뀝니다. 대상 이름이 길어져(최대 "일에서 인정받기") 막대 옆 4.4em 칸에 들어가지 않으므로, **막대마다 위에 이름 줄**을 둡니다: 왼쪽 대상 이름(본문 13.5px `--ink`), 사이 6, `barAnswer`/`barLuck`(본문 12.5px `--sub`), 오른쪽 끝 값. 그 아래 막대가 줄 폭 전체입니다(높이, 색, 빗금 그대로). 일치면 이름 줄에 대상 이름만. 십성 칸 아래 대상 알약은 칸 폭까지 늘고 넘치면 줄입니다(`luck.target`) |
+| 6 친구 초대 | 칸 제목 없이 주 버튼 하나 `shareButton`(빨강, 위 28). 누르면 공유 표시를 붙인 이 결과 주소와 `shareText`를 보냅니다(전의 메이트 칸 버튼과 같은 일). 아래 가운데 알림 한 줄(`role="status"`, 본문 13.5px `--sub`, 비면 자리 없음). 하단 앱 막대는 이 버튼이 화면에 들어오면 숨습니다(`app-button.md`의 `shareButton`) |
+| 7 다시 하기 | 그대로 |
+
+## v2 글 자리 (AQ2, F12)
+상한의 근거와 넘칠 때 처리, 확인 방법은 [`../v2.md`](../v2.md) 2절입니다. 표의 사실은 [`slots-v2.json`](slots-v2.json)이고 `python3 docs/identity/design/tools/quiz_slots.py --write`가 이 표를 만듭니다. 상한(자)은 한글 '가' 기준 어림값(띄어쓰기도 한 자)이고, 판정은 실제로 그린 줄 수입니다.
+
+<!-- quiz-slots-v2:start (tools/quiz_slots.py --write) -->
+| 자리(`data-slot`) | 원고 키 | 나오는 상태 | 글꼴 | 줄 폭 360 / 412 | 줄 | 상한(자) 360 / 412 | 넘칠 때 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `start.year` | `ui.startYear` | start | Gaegu 700 26px | 161 / 161 | 1 | 7 / 7 | 한 줄, 넘으면 20px까지 줄임, 그래도 넘으면 말줄임. |
+| `start.title` | `ui.startTitle` | start | Gaegu 700 44px | 164 / 164 | 2 | 8 / 8 | 줄바꿈, 2줄 넘으면 34px까지 줄임, 그래도 넘으면 끝 줄 말줄임. `/`에서 꺾음, 상한은 두 줄 합 |
+| `start.desc` | `ui.startDesc` | start | 고운돋움 17px | 324 / 376 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. `/`에서 꺾음 |
+| `start.meta` | `ui.startMeta` | start | Gaegu 700 21px | 248 / 248 | 1 | 14 / 14 | 한 줄, 넘으면 16px까지 줄임, 그래도 넘으면 말줄임. 테이프 라벨 안 |
+| `start.button` | `ui.startButton` | start | Gaegu 700 22px | 312 / 364 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `start.count` | `ui.statCount` | start | 고운돋움 13.5px | 324 / 376 | 1 | 26 / 30 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. 숫자 123,456을 넣고 잼 |
+| `question.progress` | `ui.progress` | question | 고운돋움 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `question.text` | `questions[].text` | question | Gaegu 700 29px | 275 / 327 | 4 | 44 / 52 | 줄바꿈, 4줄 넘으면 24px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `question.option` | `questions[].options[].text` | question | 고운돋움 16.5px | 262 / 314 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 14px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.back` | `ui.back` | birth | Gaegu 700 19px | 80 / 80 | 1 | 5 / 5 | 한 줄, 넘으면 15px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.title` | `ui.aboutTitle` | birth | Gaegu 700 30px | 324 / 376 | 2 | 26 / 30 | 줄바꿈, 2줄 넘으면 24px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.intro` | `ui.birthIntro` | birth | 고운돋움 16px | 324 / 376 | 3 | 66 / 75 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `birth.label` | `ui.birthLabel`, `ui.timeLabel` | birth, result-mine-nobirth | 고운돋움 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.choice` | `ui.solar`, `ui.lunar`, `ui.leapMonth`, `ui.timeUnknown` | birth, result-mine-nobirth | 고운돋움 15px | 80 / 80 | 1 | 5 / 5 | 한 줄, 넘으면 12px까지 줄임, 그래도 넘으면 말줄임. |
+| `birth.privacy` | `ui.birthPrivacy` | birth, result-mine-nobirth | 고운돋움 13px | 276 / 328 | 3 | 69 / 81 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `birth.error` | `ui.birthErrorInvalid`, `ui.birthErrorNoLunar`, `ui.birthErrorRange` | birth, result-mine-nobirth | 고운돋움 13px | 276 / 328 | 2 | 46 / 54 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `birth.next` | `ui.aboutNext` | birth | Gaegu 700 22px | 312 / 364 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `birth.skip` | `ui.aboutSkip` | birth | Gaegu 700 22px | 312 / 364 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. `birth.next`와 같은 크기, 같은 모양 |
+| `wait.text` | `ui.waitText` | wait | Gaegu 700 26px | 96 / 96 | 2 | 8 / 8 | 줄바꿈, 2줄 넘으면 20px까지 줄임, 그래도 넘으면 끝 줄 말줄임. `/`에서 꺾음 |
+| `result.head` | `ui.title` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 17px | 190 / 242 | 1 | 13 / 17 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. 내 결과의 저장 버튼 옆(가장 좁은 경우) |
+| `result.save` | `ui.saveImage` | result-mine-birth, result-mine-nobirth, result-match | 고운돋움 13px | 100 / 100 | 1 | 8 / 8 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.band` | `ui.sharedBand` | result-shared | Gaegu 700 20px | 290 / 342 | 1 | 17 / 20 | 한 줄, 넘으면 15px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.stat` | `ui.statShare`, `ui.statShareRare` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 18px | 251 / 251 | 1 | 17 / 17 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.name` | `results[].name` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 31.3~34px | 248 / 300 | 2 | 18 / 20 | 줄바꿈, 2줄 넘으면 24px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 글꼴 `clamp(30px, 8.7vw, 34px)` |
+| `result.sceneLead` | `ui.sceneLead` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 17px | 247 / 299 | 1 | 17 / 21 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. 새 칸(F5) |
+| `result.scene` | `results[].scene` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | 고운돋움 16px | 247 / 299 | 3 | 48 / 60 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `result.blockTitle` | `ui.goalsTitle`, `ui.styleTitleMine`, `ui.styleTitleOther`, `ui.luckTitle` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 18px | 324 / 376 | 1 | 21 / 25 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `goal.rank` | `ui.goalRank1`, `ui.goalRank2` | result-mine-birth, result-mine-nobirth | 고운돋움 13.5px | 122 / 148 | 1 | 9 / 12 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `goal.target` | `targets[].name` | result-mine-birth, result-mine-nobirth | Gaegu 700 24px | 122 / 148 | 2 | 12 / 14 | 줄바꿈, 2줄 넘으면 19px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 동사형 대상 이름(F4 (3)) |
+| `goal.name` | `results[].name` | result-mine-birth, result-mine-nobirth | 고운돋움 14px | 122 / 148 | 3 | 27 / 33 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. 카드의 구체 목표 이름(그 대상 x 내 실천 스타일의 결과 이름) |
+| `goal.seal` | `ui.sealLuck` | result-mine-birth | Gaegu 700 16px | 44 / 44 | 2 | 6 / 6 | 줄바꿈, 2줄 넘으면 13px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 지름 58 도장 안, `/`에서 꺾음 |
+| `match.label` | `ui.goalMatch` | result-match | Gaegu 700 20px | 252 / 304 | 1 | 15 / 18 | 한 줄, 넘으면 16px까지 줄임, 그래도 넘으면 말줄임. |
+| `match.target` | `targets[].name` | result-match | Gaegu 700 44px | 252 / 304 | 2 | 12 / 16 | 줄바꿈, 2줄 넘으면 34px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `match.name` | `results[].name` | result-match | 고운돋움 16px | 252 / 304 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `match.cheer` | `match.*` | result-match | Gaegu 700 23px | 252 / 304 | 2 | 26 / 32 | 줄바꿈, 2줄 넘으면 19px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `match.seal` | `ui.sealMatch` | result-match | Gaegu 700 20px | 64 / 64 | 2 | 6 / 6 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 지름 84 도장 안, `/`에서 꺾음 |
+| `style.name` | `ways[].name` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 30px | 257 / 309 | 1 | 10 / 12 | 한 줄, 넘으면 24px까지 줄임, 그래도 넘으면 말줄임. |
+| `style.text` | `ways[].style` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | 고운돋움 15.5px | 257 / 309 | 4 | 72 / 84 | 줄바꿈, 4줄 넘으면 끝 줄 말줄임. |
+| `first.title` | `ui.firstTitle` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 18px | 236 / 288 | 1 | 15 / 19 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `first.text` | `results[].first` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 23px | 237 / 289 | 2 | 24 / 30 | 줄바꿈, 2줄 넘으면 19px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `luck.yearTitle` | `ui.yearTitle` | result-mine-birth, result-match | Gaegu 700 20px | 180 / 232 | 1 | 10 / 14 | 한 줄, 넘으면 16px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.dayLabel` | `ui.dayLabel` | result-mine-birth, result-match | 고운돋움 13px | 90 / 90 | 1 | 7 / 7 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.stem` | `year.*.stem` | result-mine-birth, result-match | 고운돋움 13px | 115 / 141 | 1 | 9 / 11 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.god` | `year.*.ding`, `year.*.ji` | result-mine-birth, result-match | Gaegu 700 22px | 115 / 141 | 1 | 6 / 7 | 한 줄, 넘으면 17px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.target` | `targets[].name` | result-mine-birth, result-match | 고운돋움 13px | 99 / 125 | 1 | 8 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. 십성 칸 아래 민트 알약(안쪽 8씩) |
+| `luck.yearText` | `year.*.text` | result-mine-birth, result-match | 고운돋움 14px | 284 / 336 | 3 | 66 / 78 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. `/`에서 한 번 꺾음 |
+| `luck.barName` | `targets[].name` | result-mine-birth, result-match | 고운돋움 13.5px | 180 / 232 | 1 | 14 / 18 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. 막대 위 이름 줄(../v2.md, 막대 옆 4.4em 칸에서 옮김) |
+| `luck.barLabel` | `ui.barAnswer`, `ui.barLuck` | result-mine-birth | 고운돋움 12.5px | 60 / 60 | 1 | 5 / 5 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.legend` | `ui.barLegend` | result-mine-birth, result-match | 고운돋움 12px | 284 / 336 | 1 | 26 / 30 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
+| `luck.why` | `why.*` | result-mine-birth, result-match | Gaegu 700 21px | 284 / 336 | 3 | 48 / 57 | 줄바꿈, 3줄 넘으면 17px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 대상 이름을 넣은 뒤의 길이 |
+| `luck.notice` | `ui.sajuNotice` | result-mine-birth, result-match | 고운돋움 13.5px | 284 / 336 | 3 | 69 / 81 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `luck.app` | `ui.appButton` | result-mine-birth, result-match | Gaegu 700 20px | 218 / 270 | 2 | 26 / 32 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 앱 아이콘 28과 사이 10을 뺀 폭 |
+| `lock.title` | `ui.lockTitle` | result-mine-nobirth | Gaegu 700 20px | 276 / 328 | 3 | 48 / 60 | 줄바꿈, 3줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `lock.button` | `ui.lockButton` | result-mine-nobirth | Gaegu 700 20px | 264 / 316 | 2 | 32 / 38 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `invite.button` | `ui.shareButton` | result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 22px | 312 / 364 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 친구 초대 버튼(F8) |
+| `invite.status` | `ui.linkCopiedNotice`, `ui.linkFailed`, `ui.savedNotice`, `ui.saveFailed` | result-mine-birth, result-mine-nobirth, result-match | 고운돋움 13.5px | 324 / 376 | 2 | 52 / 60 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `meToo.title` | `ui.meTooTitle` | result-basic, result-shared | Gaegu 700 18px | 264 / 316 | 1 | 17 / 21 | 한 줄, 넘으면 14px까지 줄임, 그래도 넘으면 말줄임. |
+| `meToo.text` | `ui.meTooText` | result-basic, result-shared | 고운돋움 15.5px | 264 / 316 | 4 | 72 / 88 | 줄바꿈, 4줄 넘으면 끝 줄 말줄임. |
+| `meToo.button` | `ui.meTooButton` | result-basic, result-shared | Gaegu 700 22px | 264 / 316 | 2 | 28 / 34 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `meToo.count` | `ui.statCount` | result-basic, result-shared | 고운돋움 13.5px | 264 / 316 | 1 | 21 / 25 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `result.retry` | `ui.retry` | result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 19px | 250 / 300 | 1 | 16 / 19 | 한 줄, 넘으면 15px까지 줄임, 그래도 넘으면 말줄임. |
+| `appBar.text` | `ui.appButton` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-match | Gaegu 700 20px | 228 / 280 | 2 | 26 / 34 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 하단 앱 막대(../app-button.md) |
+| `save.header` | `ui.saveHeader` | save | Gaegu 700 56px | 860 / 860 | 1 | 18 / 18 | 한 줄, 넘으면 44px까지 줄임, 그래도 넘으면 말줄임. 1080x1920, 테이프 라벨(좌우 안쪽 80) |
+| `save.name` | `results[].name` | save | Gaegu 700 88px | 714 / 714 | 2 | 18 / 18 | 줄바꿈, 2줄 넘으면 70px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `save.scene` | `results[].scene` | save | 고운돋움 40px | 714 / 714 | 2 | 38 / 38 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `save.source` | `ui.imageSource` | save | 고운돋움 34px | 900 / 900 | 1 | 29 / 29 | 한 줄, 넘으면 28px까지 줄임, 그래도 넘으면 말줄임. 앱 아이콘 64와 사이 20을 뺀 폭 |
+| `og.header` | `ui.saveHeader` | og | Gaegu 700 34px | 560 / 560 | 1 | 20 / 20 | 한 줄, 넘으면 28px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
+| `og.name` | `results[].name` | og | Gaegu 700 70px | 568 / 568 | 2 | 18 / 18 | 줄바꿈, 2줄 넘으면 56px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `og.scene` | `results[].scene` | og | 고운돋움 31px | 568 / 568 | 2 | 40 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `ogStart.year` | `ui.startYear` | og-start | Gaegu 700 40px | 452 / 452 | 1 | 13 / 13 | 고정 그림(원고가 바뀌면 design이 다시 그림). 첫 주소 og 그림(README "v2 테스트 첫 주소 OG") |
+| `ogStart.title` | `ui.startTitle` | og-start | Gaegu 700 92px | 452 / 452 | 2 | 10 / 10 | 고정 그림(원고가 바뀌면 design이 다시 그림). `/`에서 꺾음 |
+| `ogStart.meta` | `ui.startMeta` | og-start | Gaegu 700 32px | 420 / 420 | 1 | 16 / 16 | 고정 그림(원고가 바뀌면 design이 다시 그림). 테이프 라벨 |
+<!-- quiz-slots-v2:end -->
+
 ## 공유 그림
 주 결과(그림, 이름, 한 줄)만 담습니다. 목표 두 칸, 운, 생년월일, 조합 태그는 넣지 않습니다(메모 3절). 라이트 고정. 시안 `share.html#save`, `share.html#og`(해시 뒤 `.<결과 id>`).
 
@@ -167,6 +271,14 @@
 * 사진 아래 연필(폭 190, 왼쪽 150, 위 540, −8도)
 * 출처: 왼쪽 480, 아래 30, 앱 아이콘 40과 "명리일기" 본문 23px(OG는 앱 이름만, 원고 키 없음)
 * 빌드 때 결과 49개마다 만듭니다
+
+
+### v2 테스트 첫 주소 OG (1200×630, AQ2)
+`new-year-resolution-v2` 첫 주소(`/test/new-year-resolution-v2/`)의 `og:image`는 [`og-start.jpg`](og-start.jpg)입니다(F11, E10, V149). 결과 페이지 OG(위)와 따로이고 v1 첫 주소에는 쓰지 않습니다(E13).
+
+* 파일: JPEG 1200×630, 품질 88(107KB). web은 빌드에 그대로 싣고 `og:image`, `og:image:width` 1200, `og:image:height` 630, `og:image:alt`(페이지 제목 `ui.title`)를 둡니다. `og:image`는 절대 주소입니다(결과 OG와 같음).
+* 그림: B1 쪽지 톤. 왼쪽에 결과 그림 폴라로이드 세 장(결승선 `body-godsaeng`, 여행 셀카 `travel-proof`, 모닥불 `people-routine`, 폭 252, −9도, −2도, 8도, 위 마스킹 테이프), 오른쪽 노란 포스트잇(왼쪽 610, 위 64, 540×430, 1.4도, 9칸 테두리 64)에 `startYear` 손글씨 40px 진한 빨강과 `startTitle` 손글씨 92px 두 줄(`/`에서)과 빨간 마커 밑줄, 쪽지 아래 노란 테이프 라벨 `startMeta` 손글씨 32px(−3도). 별, 하트, 연필, 왼쪽 아래 앱 아이콘 40과 "명리일기" 본문 23px
+* 글은 writing 원고 `startYear`, `startTitle`, `startMeta`를 그대로 그린 고정 그림입니다. 이 문구가 바뀌면 design이 [`../../../artifacts/2026-12-09-aq2-og-start/build.py`](../../../artifacts/2026-12-09-aq2-og-start/build.py)로 다시 만듭니다(원고 생성물에서 읽음). 글은 낱말 단위로 꺾고(`keep-all`), 소품과 겹치지 않습니다.
 
 ## 결과 그림
 | 항목 | 값 |

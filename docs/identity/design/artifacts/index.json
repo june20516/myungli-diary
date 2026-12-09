@@ -1393,5 +1393,20 @@
     ],
     "status": "chosen",
     "note": "세 언어 처리방침, 이용약관, 지원 페이지 9장. server 변환기 출력에 명세 틀을 얹고 web/legal/legal.css를 넣음. 바로 가기 상자 글은 가안(원문은 지휘). 캡처 모음 게시 https://claude.ai/artifact/3sqgkmkCzQsLiipeUFN89n"
+  },
+  {
+    "id": "design-aq2-og-start",
+    "title": "셀프 테스트 v2 첫 주소 OG 그림(AQ2, #1609)",
+    "kind": "mockup",
+    "file": "2026-12-09-aq2-og-start/index.html",
+    "source": "2026-12-09-aq2-og-start/build.py",
+    "date": "2026-12-09",
+    "milestone": "WB2",
+    "screens": [],
+    "decisions": [
+      "V149"
+    ],
+    "status": "chosen",
+    "note": "신년 목표, 신년 취미 v2 첫 주소 og:image 1200x630. 원고 생성물의 시작 문구와 계약 폴더의 소품, 결과 그림을 얹어 web/quiz/<테스트>/og-start.jpg로 찍음"
   }
 ]
