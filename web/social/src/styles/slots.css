@@ -1,6 +1,7 @@
 /* v2 글 자리 넘칠 때 처리(design v2.md 2절). v2 페이지만 싣습니다(components/SlotFit.astro).
    줄이기(shrink, wrap-shrink)는 scripts/slot-fit.ts가 글꼴 크기를 1px씩 줄이고, 여기서는 줄 수와 말줄임만 맡습니다.
-   테스트 CSS의 `.resolution .x` 같은 규칙보다 앞서도록 속성 셋을 겹친 선택자를 씁니다. */
+   넘칠 때 처리는 칸마다의 CSS(Astro 범위 CSS처럼 선택자 우선순위가 높은 규칙 포함)보다 늘 앞서야 하므로,
+   줄 수 제한과 말줄임에 꼭 필요한 속성(display, overflow, white-space, text-overflow)만 !important로 둡니다. */
 [data-slot][data-lines][data-overflow] {
   min-width: 0;
   word-break: keep-all;
@@ -12,14 +13,14 @@
 }
 [data-slot][data-lines][data-overflow="shrink"] {
   max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
 }
 [data-slot][data-lines]:is([data-overflow="wrap"], [data-overflow="wrap-shrink"]) {
-  display: -webkit-box;
+  display: -webkit-box !important;
   -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow: hidden !important;
   text-wrap: pretty;
 }
 [data-slot][data-lines][data-overflow="wrap-shrink"] {

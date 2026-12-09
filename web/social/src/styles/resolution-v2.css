@@ -5,8 +5,59 @@
 [data-test-id].resolution .rstart-pencil {
   bottom: 6px;
 }
+/* 사진 위 여백: design 값 12에서 테이프가 저장 버튼에 3px 닿아(2026-12-09 e2e) 16으로 둡니다(v2.md 3절 "기준이 우선"). */
 [data-test-id].resolution .result-photo {
-  margin-top: 12px;
+  margin-top: 16px;
+}
+[data-test-id].resolution .result-name-tape {
+  top: -3px;
+}
+[data-test-id].resolution .way-pin {
+  top: -5px;
+}
+/* 1월 첫 주 연필: 아래 칸 제목에 닿지 않게 조금 위로 */
+[data-test-id].resolution .first-pencil {
+  bottom: -14px;
+}
+/* 글 자리 폭(design slots-v2.json, AQ2 E11). 띠는 테이프 끝 여백을 줄여 상한 17자(360), 20자(412)가 들어가게,
+   비율 스티커는 사진 오른쪽 끝을 조금 넘어도 되게(상자 최대 약 305) 둡니다. */
+[data-test-id].resolution .band {
+  padding-left: 21px;
+  padding-right: 21px;
+}
+/* 넘침 처리 CSS(styles/slots.css)의 max-width 100%보다 앞서도록 표시 속성을 겹칩니다. */
+[data-test-id].resolution .result-share[data-slot][data-lines] {
+  max-width: calc(100% + 26px);
+}
+/* 대기 연필: 글 위가 아니라 쪽지 오른쪽 아래 모서리에 */
+[data-test-id].resolution .rwait-pencil {
+  top: auto;
+  left: auto;
+  right: -58px;
+  bottom: -16px;
+}
+/* 일치 쪽지 반짝이: 글 상자와 겹치지 않게 쪽지 가장자리 띠로 */
+[data-test-id].resolution .spark.s1 {
+  left: -9px;
+  top: 34px;
+}
+[data-test-id].resolution .spark.s2 {
+  left: 4px;
+  top: auto;
+  bottom: 30px;
+}
+[data-test-id].resolution .spark.s3 {
+  right: -6px;
+  top: auto;
+  bottom: 64px;
+}
+[data-test-id].resolution .spark.s4 {
+  right: 2px;
+  top: 64px;
+}
+[data-test-id].resolution .spark.s5 {
+  left: -6px;
+  top: 52%;
 }
 [data-test-id].resolution .result-photo .tape-piece {
   width: 72px;
@@ -20,9 +71,11 @@
   top: 0;
   right: -16px;
 }
+/* design 값(위 −10, 오른쪽 −8)은 사진 아래 비율 스티커(긴 글)의 아래 끝과 0.5px 닿고, 내리면 두 줄 이름 끝에 닿아(e2e),
+   모서리 바깥쪽으로 더 내보냅니다(쪽지 오른쪽 끝에서 바깥 24, 화면 안). */
 [data-test-id].resolution .result-star {
-  top: -10px;
-  right: -8px;
+  top: -8px;
+  right: -24px;
 }
 [data-test-id].resolution .lock-tape {
   top: -6px;
@@ -44,8 +97,26 @@
 }
 
 /* 2 올해의 추천 목표: 폭 이상의 높이, 두 장 같은 높이 */
+/* 두 칸 바깥 여백 0(design 줄 폭 122, 148의 전제). 도장과 자석이 위 칸 제목에 닿지 않게 위 여백을 넓힙니다. */
 [data-test-id].resolution .goal-pair {
   align-items: stretch;
+  margin: 38px 0 0;
+}
+/* 이름표는 카드 폭 전체. 사주 도장은 이름표 줄보다 위로 올립니다. */
+[data-test-id].resolution .goal-rank,
+[data-test-id].resolution .goal.lucky .goal-rank {
+  padding-right: 0;
+}
+[data-test-id].resolution .goal .seal {
+  top: -33px;
+}
+/* 일치 큰 도장: 이름표 줄과 위 칸 제목에 닿지 않게 쪽지 오른쪽 위 모서리 바깥쪽으로, 쪽지 위 여백도 넓힙니다. */
+[data-test-id].resolution .goal-match {
+  margin-top: 60px;
+}
+[data-test-id].resolution .seal-big {
+  top: -48px;
+  right: -24px;
 }
 /* 폭 이상의 높이: 최소 높이를 카드 폭(두 열 사이 16)으로 두고 글이 길면 아래로 늘어납니다.
    aspect-ratio는 넘침 처리 요소(overflow hidden, 최소 높이 0)를 정사각 안으로 눌러 쓰지 않습니다.

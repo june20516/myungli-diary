@@ -15,6 +15,7 @@ import { loadNewYearResolution } from "../../tests/new-year-resolution/load.ts";
 import { birthAt, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
 import { slashLines } from "../../text/josa.ts";
 import { slotsForTest } from "../../tests/slots.ts";
+import { startOgImage } from "../../tests/og-start.ts";
 import Slotted from "../Slotted.astro";
 import "../../styles/resolution.css";
 import "../../styles/resolution-quiz.css";
@@ -30,9 +31,10 @@ const { ui } = content;
 /** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
 const birthLast = birthAt(testId) === "last";
 const s = slotsForTest(testId);
+const ogImage = startOgImage(testId);
 ---
 
-<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
+<Base title={ui.title} description={slashLines(ui.startDesc).join(" ")} path={testPath} ogImagePath={ogImage?.src} ogImageAlt={ogImage && ui.title} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <div class="resolution" data-resolution-test data-test-id={testId}>
     <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} go={birthLast ? "q" : "about"} noScript={ui.noScript} count={ui.statCount} s={s} />
 

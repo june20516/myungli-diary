@@ -90,8 +90,3 @@ export function slotsForTest(testId: string): SlotMarker {
 export function propAttrs(s: SlotMarker): SlotAttrs {
   return s === NO_SLOTS ? {} : { "data-prop": "" };
 }
-
-/** 자리 이름과 줄 수만(넘칠 때 처리는 그 요소의 기존 코드가 맡을 때, 예: 신년 취미 비율 스티커의 data-fit-min). */
-export function slotNameOnly(attributes: SlotAttrs): SlotAttrs {
-  return Object.fromEntries(Object.entries(attributes).filter(([name]) => name === "data-slot" || name === "data-lines"));
-}

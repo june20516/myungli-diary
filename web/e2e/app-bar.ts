@@ -44,3 +44,26 @@ export async function answerAll(page: Page, answers: readonly number[]): Promise
     await question.locator(`[data-option="${answer}"]`).click();
   }
 }
+
+export interface BirthInput {
+  readonly date: string;
+  readonly time?: string;
+}
+
+/**
+ * v2 흐름(생년월일 장은 마지막 문항 뒤, AQ2 F1): 시작 → 문항 전부 → 생년월일 장에서 넣거나 건너뜀.
+ * birth가 null이면 건너뜁니다.
+ */
+export async function finishV2(page: Page, testPath: string, answers: readonly number[], birth: BirthInput | null): Promise<void> {
+  await page.goto(testPath);
+  await page.locator("[data-view='start'] [data-go='q']").click();
+  await answerAll(page, answers);
+  await expect(page.locator("[data-view='about']")).toBeVisible();
+  if (birth === null) {
+    await page.locator("[data-about-skip]").click();
+    return;
+  }
+  await page.locator("#about-date").fill(birth.date);
+  if (birth.time !== undefined) await page.locator("#about-time").fill(birth.time);
+  await page.locator("[data-about-next]").click();
+}

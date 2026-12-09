@@ -2,7 +2,7 @@
 // 결과지(메모 3절, design 명세 "결과지" 1~8칸). 정적 HTML은 기본 상태이고(JS 없이도 결과와 "나도 해 보기"가 보임),
 // 브라우저 스크립트가 근거가 있을 때만 친구가 보냄(공유 표시), 내 결과(페이지 메모리와 이 탭 기록), 친구와 나, 사주 칸을 얹습니다.
 // v1과 v2(AQ1)가 함께 쓰는 페이지 본문입니다. 루트의 data-test-id로 브라우저 스크립트가 점수표를 고르고, v2만 하단 앱 막대를 둡니다(AQ1-DS1).
-import { propAttrs, slotNameOnly, slotsForTest } from "../../tests/slots.ts";
+import { propAttrs, slotsForTest } from "../../tests/slots.ts";
 import Slotted from "../Slotted.astro";
 import Base from "../../layouts/Base.astro";
 import { FIRST_SCREEN_FONTS } from "../../fonts.ts";
@@ -59,7 +59,7 @@ const prop = propAttrs(s);
       <!-- 그림 왼쪽 아래 참여 비율 스티커(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. -->
       <div class="bigpol-photo">
         <img src={image.src} width={image.width} height={image.height} alt="" data-result-image />
-        <p class="stat-share" data-result-share data-template={ui.statShare} data-rare={ui.statShareRare} data-fit-min="13" hidden {...slotNameOnly(s("result.stat"))}></p>
+        <p class="stat-share" data-result-share data-template={ui.statShare} data-rare={ui.statShareRare} data-fit-min="13" hidden {...s("result.stat")}></p>
       </div>
       <figcaption><small {...s("result.category")}>{result.groupName}</small><b {...s("result.name")}>{result.name}</b><span {...s("result.scene")}>{result.scene}</span></figcaption>
     </figure>
@@ -272,6 +272,13 @@ const prop = propAttrs(s);
     font-weight: 600;
     white-space: nowrap;
   }
+  /* v2 머리 줄 자리(head.title, design 줄 폭 150, AQ2 E11): 저장 버튼 옆 여백과 사이를 줄여 남는 폭을 넓힙니다(글꼴이 늦게 와도 상한 8자가 들어가게). */
+  main[data-test-id$="-v2"] .head {
+    gap: var(--space-8);
+  }
+  main[data-test-id$="-v2"] .mini {
+    padding: 4px 8px;
+  }
   .mini:focus-visible {
     outline: 2px solid var(--color-action-primary);
     outline-offset: 2px;
@@ -439,6 +446,11 @@ const prop = propAttrs(s);
     gap: var(--space-20);
     align-items: center;
     margin: var(--space-12) 0;
+  }
+  /* v2 칩 자리(saju.chip, design 줄 폭 150, AQ2 E11): 360폭 반 칸(약 134)에 상한 14자가 들어가지 않고, 사진 이름(saju.bonusName, 줄 폭 123)과
+     한 줄에 함께 둘 폭도 없어 칩을 사진 아래 줄로 내립니다. */
+  main[data-test-id$="-v2"] .bonus .chip {
+    grid-column: 1 / -1;
   }
   .bonus .pol {
     transform: rotate(-3deg);

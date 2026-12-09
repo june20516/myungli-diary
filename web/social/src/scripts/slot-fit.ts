@@ -32,6 +32,8 @@ export function bindSlotFit(root: ParentNode = document): void {
   });
   elements.forEach((element) => observer.observe(element));
   void document.fonts.ready.then(fitAll);
+  // 첫 화면 글꼴은 부분 집합이라, 그 밖의 글자가 들어오면 나머지 글꼴을 받은 뒤 다시 잽니다(대체 글꼴로 잰 크기를 남기지 않음).
+  document.fonts.addEventListener("loadingdone", fitAll);
   // 판정 뒤 글만 바뀌고 자리 크기가 그대로인 경우(한 줄 자리)도 다시 잽니다.
   const mutations = new MutationObserver((records) => {
     const touched = new Set<HTMLElement>();
@@ -46,5 +48,6 @@ export function bindSlotFit(root: ParentNode = document): void {
   document.addEventListener("astro:before-swap", () => {
     observer.disconnect();
     mutations.disconnect();
+    document.fonts.removeEventListener("loadingdone", fitAll);
   }, { once: true });
 }

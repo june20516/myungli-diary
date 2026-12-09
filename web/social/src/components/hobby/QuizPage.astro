@@ -14,6 +14,7 @@ import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import { birthAt, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
 import { propAttrs, slotsForTest } from "../../tests/slots.ts";
+import { startOgImage } from "../../tests/og-start.ts";
 import Slotted from "../Slotted.astro";
 
 interface Props {
@@ -31,9 +32,10 @@ const data = clientData(null, testId);
 const birthLast = birthAt(testId) === "last";
 const s = slotsForTest(testId);
 const prop = propAttrs(s);
+const ogImage = startOgImage(testId);
 ---
 
-<Base title={ui.title} description={ui.startDesc} path={testPath} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
+<Base title={ui.title} description={ui.startDesc} path={testPath} ogImagePath={ogImage?.src} ogImageAlt={ogImage && ui.title} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
   <div data-hobby-test data-test-id={testId}>
     <main class="page" data-view="start">
       <div class="head"><b {...s("head.title")}>{ui.resultHeader}</b><span {...s("head.tag")}>{ui.headerTag}</span></div>

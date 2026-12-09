@@ -3,7 +3,7 @@
 // 누르면 남은 답과 넣은 생년월일로 다시 판정하고, 결과가 바뀌면 새 주소로 옮깁니다(scripts/resolution/result.ts).
 import BirthFields, { type BirthCopy } from "../BirthFields.astro";
 import Tape from "./Tape.astro";
-import { NO_SLOTS, propAttrs, type SlotMarker } from "../../tests/slots.ts";
+import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
 import Slotted from "../Slotted.astro";
 
 interface Props {
@@ -15,7 +15,6 @@ interface Props {
 }
 
 const { title, button, copy, s = NO_SLOTS } = Astro.props;
-const prop = propAttrs(s);
 ---
 
 <div class="lock drop reveal" data-when="nobirth" hidden>
