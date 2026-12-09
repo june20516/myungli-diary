@@ -2,9 +2,12 @@ import { describe, expect, test } from "vitest";
 import type { GoalCase, GoalJudgement } from "@myungli/quiz";
 import { loadNewYearResolution } from "../src/tests/new-year-resolution/load.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
-import { alignToPage, judgementForPage, resolutionView } from "../src/tests/new-year-resolution/view.ts";
+import { resolutionResultData } from "../src/tests/new-year-resolution/page-data.ts";
+import { alignToPage, judgementForPage, resolutionView, type ViewContent } from "../src/tests/new-year-resolution/view.ts";
 
 const content = loadNewYearResolution();
+/** v1 화면 계산 입력(구체 목표 없음). */
+const v1: ViewContent = { ...content, layout: "v1", goals: {} };
 const name = (id: string): string => content.targets.find((target) => target.id === id)?.name ?? "";
 
 /** 판정 결과를 손으로 만듭니다(점수는 막대 확인용). */
@@ -13,18 +16,40 @@ function judgement(goalCase: GoalCase, main: string, side: string | null, mine: 
   return { resultId: `${main}-routine`, way: "routine", main, side, mine, luck, goalCase, targetScores, wayScores: {} };
 }
 
+describe("resolutionView v2(AQ2 F4 (3), F6)", () => {
+  const data = resolutionResultData("body-crew", "new-year-resolution-v2");
+  const goalOf = (target: string) => data.goals[target];
+
+  test("카드마다 구체 목표(그 대상 x 이 결과 방식의 결과 이름과 주소), 같이 하기 줄 없음", () => {
+    const view = resolutionView({ ...judgement("answer", "body", "money", "body", "money"), way: "crew", resultId: "body-crew" }, data);
+    expect(view.weaveLine).toBeNull();
+    expect(view.goals.kind === "pair" && [view.goals.first.goal, view.goals.second.goal]).toEqual([goalOf("body"), goalOf("money")]);
+    expect(goalOf("money")?.path).toBe("/test/new-year-resolution-v2/result/money-crew/");
+  });
+
+  test("일치 카드의 구체 목표는 이 결과", () => {
+    const view = resolutionView({ ...judgement("match", "body", null, "body", "body"), way: "crew", resultId: "body-crew" }, data);
+    expect(view.goals.kind === "match" && view.goals.goal?.name).toBe(data.page.name);
+  });
+
+  test("v2 데이터에는 같이 하기 줄과 근거 답 문항이 없음", () => {
+    expect(data.weave).toEqual({});
+    expect(data.questions).toEqual({});
+  });
+});
+
 describe("resolutionView", () => {
   test("match: 원픽 카드 하나와 축하 줄, 같이 하기 없음, 막대 하나(이름 줄과 가점 없음)", () => {
-    const view = resolutionView(judgement("match", "work", null, "work", "work"), content);
-    expect(view.goals).toEqual({ kind: "match", target: { id: "work", name: "성취" }, line: content.match.work });
+    const view = resolutionView(judgement("match", "work", null, "work", "work"), v1);
+    expect(view.goals).toEqual({ kind: "match", target: { id: "work", name: "성취" }, goal: null, line: content.match.work });
     expect(view.weaveLine).toBeNull();
     expect(view.whyLine).toBe(content.why.match.replace("{goal:으로}", "성취로"));
     expect(view.bars).toEqual([{ target: { id: "work", name: "성취" }, who: null, answer: 0.2, bonus: 0 }]);
   });
 
   test("answer: 2위 카드에 사주 표시, 갈린 이유는 why.answer", () => {
-    const view = resolutionView(judgement("answer", "body", "money", "body", "money"), content);
-    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "body", name: "건강" }, luck: false }, second: { target: { id: "money", name: "재력" }, luck: true } });
+    const view = resolutionView(judgement("answer", "body", "money", "body", "money"), v1);
+    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "body", name: "건강" }, goal: null, luck: false }, second: { target: { id: "money", name: "재력" }, goal: null, luck: true } });
     expect(view.weaveLine).toBe(content.weave["body|money"]);
     expect(view.whyLine).toBe(content.why.answer.replace("{answer:으로}", "건강으로").replace("{luck:도}", "재력도"));
     expect(view.bars).toEqual([
@@ -34,8 +59,8 @@ describe("resolutionView", () => {
   });
 
   test("luck: 1위 카드에 사주 표시, 갈린 이유는 why.luck, 막대는 응답 쪽이 위", () => {
-    const view = resolutionView(judgement("luck", "work", "study", "study", "work"), content);
-    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "work", name: "성취" }, luck: true }, second: { target: { id: "study", name: "성장" }, luck: false } });
+    const view = resolutionView(judgement("luck", "work", "study", "study", "work"), v1);
+    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "work", name: "성취" }, goal: null, luck: true }, second: { target: { id: "study", name: "성장" }, goal: null, luck: false } });
     expect(view.weaveLine).toBe(content.weave["work|study"]);
     expect(view.whyLine).toBe(content.why.luck.replace("{answer:에}", "성장에").replace("{luck:으로}", "성취로"));
     expect(view.bars.map((bar) => [bar.target.id, bar.who, bar.bonus])).toEqual([
@@ -45,17 +70,17 @@ describe("resolutionView", () => {
   });
 
   test("none: 사주 표시 없음, 갈린 이유와 막대 없음, 같이 하기는 1위 main 2위 side 줄", () => {
-    const view = resolutionView(judgement("none", "travel", "people", "travel", null), content);
-    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "travel", name: "여행" }, luck: false }, second: { target: { id: "people", name: "관계" }, luck: false } });
+    const view = resolutionView(judgement("none", "travel", "people", "travel", null), v1);
+    expect(view.goals).toEqual({ kind: "pair", first: { target: { id: "travel", name: "여행" }, goal: null, luck: false }, second: { target: { id: "people", name: "관계" }, goal: null, luck: false } });
     expect(view.weaveLine).toBe(content.weave["travel|people"]);
     expect(view.whyLine).toBeNull();
     expect(view.bars).toEqual([]);
   });
 
   test("ㄹ 받침은 로(성취로), 받침 없으면 로, 받침 있으면 으로(건강으로)", () => {
-    expect(resolutionView(judgement("match", "work", null, "work", "work"), content).whyLine).toContain("성취로");
-    expect(resolutionView(judgement("match", "body", null, "body", "body"), content).whyLine).toContain("건강으로");
-    expect(resolutionView(judgement("match", "travel", null, "travel", "travel"), content).whyLine).toContain(`${name("travel")}으로`);
+    expect(resolutionView(judgement("match", "work", null, "work", "work"), v1).whyLine).toContain("성취로");
+    expect(resolutionView(judgement("match", "body", null, "body", "body"), v1).whyLine).toContain("건강으로");
+    expect(resolutionView(judgement("match", "travel", null, "travel", "travel"), v1).whyLine).toContain(`${name("travel")}으로`);
   });
 
   test("모든 경우의 화면 글에 D93 문자와 '결심'이 없음", () => {
@@ -64,9 +89,9 @@ describe("resolutionView", () => {
       targets
         .filter((side) => side !== main)
         .flatMap((side) => [
-          resolutionView(judgement("answer", main, side, main, side), content),
-          resolutionView(judgement("luck", main, side, side, main), content),
-          resolutionView(judgement("match", main, null, main, main), content),
+          resolutionView(judgement("answer", main, side, main, side), v1),
+          resolutionView(judgement("luck", main, side, side, main), v1),
+          resolutionView(judgement("match", main, null, main, main), v1),
         ])
         .flatMap((view) => [view.weaveLine, view.whyLine, view.goals.kind === "match" ? view.goals.line : null]),
     );

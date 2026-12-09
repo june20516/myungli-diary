@@ -20,6 +20,13 @@ export function resolutionModel(testId: ResolutionTestId): GoalModel {
   return MODELS[testId];
 }
 
+/** 결과지 배치. v2는 추천 목표 중심으로 다시 세운 결과지(AQ2 F4~F8, design 신년 목표 README "v2 결과지"), v1은 그대로(E13). */
+export type ResultLayout = "v1" | "v2";
+
+export function resultLayout(testId: ResolutionTestId): ResultLayout {
+  return testId === TEST_ID_V2 ? "v2" : "v1";
+}
+
 /** v2만 앱 유도 버튼을 바꿉니다(하단 앱 막대와 먹색 7칸 앱 버튼, AQ1-DS1). v1은 그대로(E6). */
 export function hasAppBar(testId: ResolutionTestId): boolean {
   return testId === TEST_ID_V2;

@@ -4,7 +4,8 @@ import { RESULT_UI_KEYS, TEST_ID, type ClientQuestion, type ResolutionResultData
 import { propImage, resultImage } from "./images.ts";
 import { loadNewYearResolution } from "./load.ts";
 import { SAVE_PROPS, type SavePropName } from "./save-props.ts";
-import { resolutionModel, type ResolutionTestId } from "./variants.ts";
+import { testRoutes } from "../../config/routes.ts";
+import { resolutionModel, resultLayout, type ResolutionTestId } from "./variants.ts";
 
 function pick(record: Readonly<Record<string, string>>, keep: (key: string) => boolean): Record<string, string> {
   return Object.fromEntries(Object.entries(record).filter(([key]) => keep(key)));
@@ -22,15 +23,32 @@ export function resolutionResultData(resultId: string, testId: ResolutionTestId 
       return [key, text];
     }),
   );
+  const layout = resultLayout(testId);
   const questions: Record<number, ClientQuestion> = {};
-  resolutionModel(testId).questions.forEach((choices, index) => {
+  // 근거 답 칸은 v1에만 있습니다(v2는 "이렇게 답했어요" 칸을 뺌, AQ2 F7).
+  if (layout === "v1") resolutionModel(testId).questions.forEach((choices, index) => {
     const question = content.questions[index];
     if (question && choices.some((choice) => (choice.ways[result.way] ?? 0) > 0)) questions[index] = { text: question.text, options: question.options };
   });
+  const { resultPath } = testRoutes(testId);
+  const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+  const goals =
+    layout === "v2"
+      ? Object.fromEntries(
+          content.targets.map((target) => {
+            const id = `${target.id}-${result.way}`;
+            const goal = byId.get(id);
+            if (!goal) throw new Error(`구체 목표 결과 ${id}가 없음`);
+            return [target.id, { name: goal.name, path: resultPath(id) }];
+          }),
+        )
+      : {};
   return {
+    layout,
     ui,
     page: { id: result.id, target: result.target, way: result.way, name: result.name, scene: result.scene, image: resultImage(result.id).src },
     targets: content.targets.map((target) => ({ id: target.id, name: target.name })),
+    goals,
     weave: pick(content.weave, (key) => key.startsWith(`${result.target}|`)),
     match: pick(content.match, (key) => key === result.target),
     why: content.why,
