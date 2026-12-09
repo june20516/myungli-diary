@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.15.1
+  version: 1.16.0
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -1987,7 +1987,7 @@ paths:
     get:
       operationId: getAppConfig
       summary: 앱 설정
-      description: 플랫폼별 최소 앱 버전과 법적 문서 주소입니다.
+      description: 플랫폼별 최소 앱 버전, 권장 앱 버전, 법적 문서 주소입니다. `recommendedVersion`은 1.16.0에서 더했습니다.
       security: []
       responses:
         '200':
@@ -4419,6 +4419,8 @@ components:
       properties:
         minimumVersion:
           $ref: '#/components/schemas/MinimumVersion'
+        recommendedVersion:
+          $ref: '#/components/schemas/RecommendedVersion'
         legal:
           $ref: '#/components/schemas/LegalLinks'
     LegalLinks:
@@ -4441,6 +4443,19 @@ components:
     MinimumVersion:
       type: object
       description: 플랫폼별 최소 앱 버전(semver 문자열)
+      required: [ios, android]
+      properties:
+        ios:
+          type: string
+        android:
+          type: string
+    RecommendedVersion:
+      type: object
+      description: |
+        플랫폼별 권장 앱 버전(semver 문자열, D154)입니다. 1.16.0에서 더했습니다.
+        앱 버전이 최소 버전 이상이고 권장 버전보다 낮으면 app이 업데이트를 권합니다. 최소 버전 미만이면 강제 업데이트만 봅니다.
+        `0.0.0`은 권장 없음입니다. server는 이 필드를 늘 보내지만, 이 필드가 없는 응답도 권장 없음으로 봅니다.
+        권장 버전이 최소 버전보다 낮을 수 있고, 그때도 오류가 아닙니다.
       required: [ios, android]
       properties:
         ios:

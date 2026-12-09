@@ -69,7 +69,7 @@ func newPublicFlowEnv(t *testing.T) (*flowEnv, *enginetest.Fake) {
 		deps.BirthHour = engineFake
 		deps.Lunar = engineFake
 		deps.Previews = fakePreviews{}
-		deps.AppConfig = httpapi.AppConfig{MinIOS: "1.2.0", MinAndroid: "1.3.0"}
+		deps.AppConfig = httpapi.AppConfig{MinIOS: "1.2.0", MinAndroid: "1.3.0", RecommendedIOS: "1.4.0", RecommendedAndroid: "1.5.0"}
 	})
 	return env, engineFake
 }
@@ -177,6 +177,7 @@ func TestPublicFlow_ReferenceOperationsNeedNoAuth(t *testing.T) {
 	appConfig := env.do(http.MethodGet, "/v1/app-config", "", nil)
 	require.Equal(t, http.StatusOK, appConfig.status, "앱 설정 본문: %v", appConfig.body)
 	assert.Equal(t, map[string]any{"ios": "1.2.0", "android": "1.3.0"}, appConfig.body["minimumVersion"])
+	assert.Equal(t, map[string]any{"ios": "1.4.0", "android": "1.5.0"}, appConfig.body["recommendedVersion"])
 	assert.Equal(t, map[string]any{
 		"terms":   "https://app.myungli.example/legal/terms",
 		"privacy": "https://app.myungli.example/legal/privacy",
