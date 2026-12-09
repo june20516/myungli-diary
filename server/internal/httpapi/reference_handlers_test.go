@@ -17,7 +17,7 @@ import (
 // getReference는 로그인 없는 참조 자료 요청을 보냅니다. headers는 이름, 값 순서의 쌍입니다.
 func getReference(t *testing.T, target string, headers ...string) (*http.Request, *httptest.ResponseRecorder) {
 	t.Helper()
-	handler, _ := newHandlerAPI(t, &httpapi.API{AppConfig: httpapi.AppConfig{MinIOS: "1.2.0", MinAndroid: "3.4.5"}})
+	handler, _ := newHandlerAPI(t, &httpapi.API{AppConfig: httpapi.AppConfig{MinIOS: "1.2.0", MinAndroid: "3.4.5", RecommendedIOS: "1.3.0", RecommendedAndroid: "0.0.0"}})
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, target, nil)
 	for i := 0; i+1 < len(headers); i += 2 {
 		req.Header.Set(headers[i], headers[i+1])
@@ -118,13 +118,14 @@ func TestListCities_InvalidQueryIsRejectedByContract(t *testing.T) {
 	expectInvalid(t, rec, "limit")
 }
 
-func TestGetAppConfig_ReturnsMinimumVersionsAndLegalLinks(t *testing.T) {
+func TestGetAppConfig_ReturnsVersionsAndLegalLinks(t *testing.T) {
 	req, rec := getReference(t, "/v1/app-config")
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	expectFortuneContract(t, req, rec)
 	assert.JSONEq(t, `{
 		"minimumVersion":{"ios":"1.2.0","android":"3.4.5"},
+		"recommendedVersion":{"ios":"1.3.0","android":"0.0.0"},
 		"legal":{"terms":"`+testAppLinkBase+`/legal/terms","privacy":"`+testAppLinkBase+`/legal/privacy"}
 	}`, rec.Body.String())
 }

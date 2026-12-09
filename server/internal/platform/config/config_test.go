@@ -485,8 +485,18 @@ func TestLoadRateLimit(t *testing.T) {
 func TestLoadAppVersions(t *testing.T) {
 	t.Run("비어 있으면 둘 다 0.0.0", func(t *testing.T) {
 		cfg, err := LoadAppVersions(fakeEnv(nil))
-		if err != nil || cfg.MinIOS != "0.0.0" || cfg.MinAndroid != "0.0.0" {
-			t.Errorf("LoadAppVersions() = %+v, %v, want 0.0.0 둘 다, nil", cfg, err)
+		want := AppVersionConfig{MinIOS: "0.0.0", MinAndroid: "0.0.0", RecommendedIOS: "0.0.0", RecommendedAndroid: "0.0.0"}
+		if err != nil || cfg != want {
+			t.Errorf("LoadAppVersions() = %+v, %v, want 모두 0.0.0, nil", cfg, err)
+		}
+	})
+	t.Run("권장 버전은 최소 버전과 따로 읽고, 최소보다 낮아도 오류가 아님", func(t *testing.T) {
+		cfg, err := LoadAppVersions(fakeEnv(map[string]string{
+			"APP_MIN_VERSION_IOS": "1.0.1", "APP_RECOMMENDED_VERSION_IOS": "1.0.0", "APP_RECOMMENDED_VERSION_ANDROID": " 1.2.0\n",
+		}))
+		want := AppVersionConfig{MinIOS: "1.0.1", MinAndroid: "0.0.0", RecommendedIOS: "1.0.0", RecommendedAndroid: "1.2.0"}
+		if err != nil || cfg != want {
+			t.Errorf("LoadAppVersions() = %+v, %v, want %+v, nil", cfg, err, want)
 		}
 	})
 	t.Run("semver는 그대로이고 공백은 지움", func(t *testing.T) {
@@ -497,9 +507,11 @@ func TestLoadAppVersions(t *testing.T) {
 	})
 	t.Run("semver가 아니면 변수 이름만 담은 오류", func(t *testing.T) {
 		for _, raw := range []string{"1.2", "1.2.3.4", "v1.2.3", "1.2.x", "1.2.3-beta", "01.2.3", "-1.0.0"} {
-			_, err := LoadAppVersions(fakeEnv(map[string]string{"APP_MIN_VERSION_ANDROID": raw}))
-			if err == nil || !strings.Contains(err.Error(), "APP_MIN_VERSION_ANDROID") || strings.Contains(err.Error(), raw) {
-				t.Errorf("LoadAppVersions(%q) error = %v, want 변수 이름만 담은 오류", raw, err)
+			for _, name := range []string{"APP_MIN_VERSION_ANDROID", "APP_RECOMMENDED_VERSION_IOS"} {
+				_, err := LoadAppVersions(fakeEnv(map[string]string{name: raw}))
+				if err == nil || !strings.Contains(err.Error(), name) || strings.Contains(err.Error(), raw) {
+					t.Errorf("LoadAppVersions(%s=%q) error = %v, want 변수 이름만 담은 오류", name, raw, err)
+				}
 			}
 		}
 	})

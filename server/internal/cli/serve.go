@@ -226,9 +226,14 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 		TestLogin:        testLogin,
 		AppCheck:         appCheck,
 		RateLimitHashKey: rateLimitCfg.HashKey,
-		AppConfig:        httpapi.AppConfig{MinIOS: appVersions.MinIOS, MinAndroid: appVersions.MinAndroid},
-		LegalBusiness:    legalBusiness,
-		NoIndex:          noIndexFor(cfg.Env),
+		AppConfig: httpapi.AppConfig{
+			MinIOS:             appVersions.MinIOS,
+			MinAndroid:         appVersions.MinAndroid,
+			RecommendedIOS:     appVersions.RecommendedIOS,
+			RecommendedAndroid: appVersions.RecommendedAndroid,
+		},
+		LegalBusiness: legalBusiness,
+		NoIndex:       noIndexFor(cfg.Env),
 	})
 	if err != nil {
 		logger.ErrorContext(ctx, "서버 조립 실패", "error", err)
@@ -421,7 +426,7 @@ type serverDeps struct {
 	AppCheck httpapi.AppCheckVerifier
 	// RateLimitHashKey는 요청 한도 키의 HMAC 키입니다(RATE_LIMIT_HASH_KEY).
 	RateLimitHashKey []byte
-	// AppConfig는 getAppConfig가 돌려주는 최소 앱 버전입니다.
+	// AppConfig는 getAppConfig가 돌려주는 최소 앱 버전과 권장 앱 버전입니다.
 	AppConfig httpapi.AppConfig
 	// LegalBusiness는 법적 문서 빈자리를 채울 사업자 정보입니다(LEGAL_BUSINESS_INFO, D126 ②). nil이면 빈자리가 있는 문서는 준비 중 페이지입니다.
 	LegalBusiness legal.Business
