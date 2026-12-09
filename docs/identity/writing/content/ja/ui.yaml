@@ -524,3 +524,9 @@
 - {slot: today.lucky-time.band.now, key: todayLuckyTimeBandNow, text: "今 {time}"}
 - {slot: today.lucky-time.band.yesterday, key: todayLuckyTimeBandYesterday, text: "昨日"}
 - {slot: today.lucky-time.band.tomorrow, key: todayLuckyTimeBandTomorrow, text: "明日"}
+- {slot: today.update-recommend.head, key: todayUpdateRecommendHead, text: "新しいバージョンがあります"}
+- {slot: today.update-recommend.body, key: todayUpdateRecommendBody, text: "このバージョンのままでも使えますが、アップデートをおすすめします。"}
+- {slot: today.update-recommend.cta.update, key: todayUpdateRecommendCtaUpdate, text: "アップデート"}
+- {slot: today.update-recommend.cta.later, key: todayUpdateRecommendCtaLater, text: "あとで"}
+- {slot: settings.version.label, key: settingsVersionLabel, text: "バージョン {version}"}
+- {slot: settings.version.label-staging, key: settingsVersionLabelStaging, text: "バージョン {version}（{build}）staging"}
