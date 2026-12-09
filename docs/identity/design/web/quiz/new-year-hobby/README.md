@@ -137,6 +137,14 @@
 * 오른쪽 글(왼쪽 520, 오른쪽 72, 위 112): 대분류 26px 600 줄 높이 56, 이름 고운돋움 96px 줄 높이 112, 한 줄 고운돋움 34px 줄 높이 56(두 줄까지). 아래(왼쪽 520, 아래 44) 앱 아이콘 40과 "2027 신년 취미 테스트" Pretendard 600 24px `--color-sage-700`.
 * 빌드 때 결과 49개마다 만듭니다.
 
+
+### v2 테스트 첫 주소 OG (1200×630, AQ2)
+`new-year-hobby-v2` 첫 주소(`/test/new-year-hobby-v2/`)의 `og:image`는 [`og-start.jpg`](og-start.jpg)입니다(F11, E10, V149). 결과 페이지 OG(위)와 따로이고 v1 첫 주소에는 쓰지 않습니다(E13).
+
+* 파일: JPEG 1200×630, 품질 88(80KB). web은 빌드에 그대로 싣고 `og:image`, `og:image:width` 1200, `og:image:height` 630, `og:image:alt`(페이지 제목 `ui.title`)를 둡니다. `og:image`는 절대 주소입니다(결과 OG와 같음).
+* 그림: 새해 다이어리 한 장. 흰 종이에 56px 줄, 왼쪽 470에 코랄 여백선(결과 OG와 같은 종이). 왼쪽에 시작 화면과 같은 사진 세 장(등산, 뜨개질, 와인, 흰 테두리, 4:5, −7도, 2도, 8도, 세이지와 코랄 테이프), 오른쪽 글(왼쪽 520, 오른쪽 72, 위 112): `resultHeader` 고운돋움 28px, `title` 고운돋움 76px 줄 높이 112 두 줄, `startDesc` 고운돋움 32px. 아래 앱 아이콘 40과 "명리일기" Pretendard 600 24px `--color-sage-700`
+* 글은 writing 원고 `resultHeader`, `title`, `startDesc`를 그대로 그린 고정 그림입니다. 이 문구가 바뀌면 design이 [`../../../artifacts/2026-12-09-aq2-og-start/build.py`](../../../artifacts/2026-12-09-aq2-og-start/build.py)로 다시 만듭니다(원고 생성물에서 읽음). 글은 낱말 단위로 꺾고(`keep-all`), 소품과 겹치지 않습니다.
+
 ## 글 길이 (writing #1416에 알림, 2026-11-30 시안 실측)
 | 자리 | 폭 | 한 줄에 들어가는 한글(띄어쓰기 없이) | 줄 |
 | --- | --- | --- | --- |
@@ -212,4 +220,7 @@
 | `og.category` | `results[].category` | og | Pretendard 26px | 608 / 608 | 1 | 27 / 27 | 한 줄, 넘으면 20px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
 | `og.name` | `results[].name` | og | 고운돋움 96px | 608 / 608 | 1 | 6 / 6 | 한 줄, 넘으면 72px까지 줄임, 그래도 넘으면 말줄임. |
 | `og.scene` | `results[].scene` | og | 고운돋움 34px | 608 / 608 | 2 | 38 / 38 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `ogStart.head` | `ui.resultHeader` | og-start | 고운돋움 28px | 608 / 608 | 1 | 23 / 23 | 고정 그림(원고가 바뀌면 design이 다시 그림). 첫 주소 og 그림(README "v2 테스트 첫 주소 OG") |
+| `ogStart.title` | `ui.title` | og-start | 고운돋움 76px | 608 / 608 | 2 | 16 / 16 | 고정 그림(원고가 바뀌면 design이 다시 그림). |
+| `ogStart.desc` | `ui.startDesc` | og-start | 고운돋움 32px | 608 / 608 | 1 | 20 / 20 | 고정 그림(원고가 바뀌면 design이 다시 그림). |
 <!-- quiz-slots-v2:end -->

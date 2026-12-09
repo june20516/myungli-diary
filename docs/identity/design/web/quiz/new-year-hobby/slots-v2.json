@@ -88,6 +88,9 @@
     {"slot": "save.source", "keys": ["ui.imageSource"], "states": ["save"], "font": "ui", "size": 36, "width": 820, "lines": 1, "overflow": "shrink", "min": 28, "note": "앱 아이콘 64와 사이를 뺀 폭", "cap": [26, 26]},
     {"slot": "og.category", "keys": ["results[].category"], "states": ["og"], "font": "ui", "size": 26, "width": 608, "lines": 1, "overflow": "shrink", "min": 20, "note": "1200x630", "cap": [27, 27]},
     {"slot": "og.name", "keys": ["results[].name"], "states": ["og"], "font": "sentence", "size": 96, "width": 608, "lines": 1, "overflow": "shrink", "min": 72, "cap": [6, 6]},
-    {"slot": "og.scene", "keys": ["results[].scene"], "states": ["og"], "font": "sentence", "size": 34, "width": 608, "lines": 2, "overflow": "wrap", "cap": [38, 38]}
+    {"slot": "og.scene", "keys": ["results[].scene"], "states": ["og"], "font": "sentence", "size": 34, "width": 608, "lines": 2, "overflow": "wrap", "cap": [38, 38]},
+    {"slot": "ogStart.head", "keys": ["ui.resultHeader"], "states": ["og-start"], "font": "sentence", "size": 28, "width": 608, "lines": 1, "overflow": "fixed", "note": "첫 주소 og 그림(README \"v2 테스트 첫 주소 OG\")", "cap": [23, 23]},
+    {"slot": "ogStart.title", "keys": ["ui.title"], "states": ["og-start"], "font": "sentence", "size": 76, "width": 608, "lines": 2, "overflow": "fixed", "cap": [16, 16]},
+    {"slot": "ogStart.desc", "keys": ["ui.startDesc"], "states": ["og-start"], "font": "sentence", "size": 32, "width": 608, "lines": 1, "overflow": "fixed", "cap": [20, 20]}
   ]
 }

@@ -99,6 +99,9 @@
     {"slot": "save.source", "keys": ["ui.imageSource"], "states": ["save"], "font": "body", "size": 34, "width": 900, "lines": 1, "overflow": "shrink", "min": 28, "note": "앱 아이콘 64와 사이 20을 뺀 폭", "cap": [29, 29]},
     {"slot": "og.header", "keys": ["ui.saveHeader"], "states": ["og"], "font": "hand", "size": 34, "width": 560, "lines": 1, "overflow": "shrink", "min": 28, "note": "1200x630", "cap": [20, 20]},
     {"slot": "og.name", "keys": ["results[].name"], "states": ["og"], "font": "hand", "size": 70, "width": 568, "lines": 2, "overflow": "wrap-shrink", "min": 56, "cap": [18, 18]},
-    {"slot": "og.scene", "keys": ["results[].scene"], "states": ["og"], "font": "body", "size": 31, "width": 568, "lines": 2, "overflow": "wrap", "cap": [40, 40]}
+    {"slot": "og.scene", "keys": ["results[].scene"], "states": ["og"], "font": "body", "size": 31, "width": 568, "lines": 2, "overflow": "wrap", "cap": [40, 40]},
+    {"slot": "ogStart.year", "keys": ["ui.startYear"], "states": ["og-start"], "font": "hand", "size": 40, "width": 452, "lines": 1, "overflow": "fixed", "note": "첫 주소 og 그림(README \"v2 테스트 첫 주소 OG\")", "cap": [13, 13]},
+    {"slot": "ogStart.title", "keys": ["ui.startTitle"], "states": ["og-start"], "font": "hand", "size": 92, "width": 452, "lines": 2, "overflow": "fixed", "slash": true, "note": "`/`에서 꺾음", "cap": [10, 10]},
+    {"slot": "ogStart.meta", "keys": ["ui.startMeta"], "states": ["og-start"], "font": "hand", "size": 32, "width": 420, "lines": 1, "overflow": "fixed", "note": "테이프 라벨", "cap": [16, 16]}
   ]
 }

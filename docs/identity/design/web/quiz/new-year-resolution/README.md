@@ -249,6 +249,9 @@
 | `og.header` | `ui.saveHeader` | og | Gaegu 700 34px | 560 / 560 | 1 | 20 / 20 | 한 줄, 넘으면 28px까지 줄임, 그래도 넘으면 말줄임. 1200x630 |
 | `og.name` | `results[].name` | og | Gaegu 700 70px | 568 / 568 | 2 | 18 / 18 | 줄바꿈, 2줄 넘으면 56px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `og.scene` | `results[].scene` | og | 고운돋움 31px | 568 / 568 | 2 | 40 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
+| `ogStart.year` | `ui.startYear` | og-start | Gaegu 700 40px | 452 / 452 | 1 | 13 / 13 | 고정 그림(원고가 바뀌면 design이 다시 그림). 첫 주소 og 그림(README "v2 테스트 첫 주소 OG") |
+| `ogStart.title` | `ui.startTitle` | og-start | Gaegu 700 92px | 452 / 452 | 2 | 10 / 10 | 고정 그림(원고가 바뀌면 design이 다시 그림). `/`에서 꺾음 |
+| `ogStart.meta` | `ui.startMeta` | og-start | Gaegu 700 32px | 420 / 420 | 1 | 16 / 16 | 고정 그림(원고가 바뀌면 design이 다시 그림). 테이프 라벨 |
 <!-- quiz-slots-v2:end -->
 
 ## 공유 그림
@@ -268,6 +271,14 @@
 * 사진 아래 연필(폭 190, 왼쪽 150, 위 540, −8도)
 * 출처: 왼쪽 480, 아래 30, 앱 아이콘 40과 "명리일기" 본문 23px(OG는 앱 이름만, 원고 키 없음)
 * 빌드 때 결과 49개마다 만듭니다
+
+
+### v2 테스트 첫 주소 OG (1200×630, AQ2)
+`new-year-resolution-v2` 첫 주소(`/test/new-year-resolution-v2/`)의 `og:image`는 [`og-start.jpg`](og-start.jpg)입니다(F11, E10, V149). 결과 페이지 OG(위)와 따로이고 v1 첫 주소에는 쓰지 않습니다(E13).
+
+* 파일: JPEG 1200×630, 품질 88(107KB). web은 빌드에 그대로 싣고 `og:image`, `og:image:width` 1200, `og:image:height` 630, `og:image:alt`(페이지 제목 `ui.title`)를 둡니다. `og:image`는 절대 주소입니다(결과 OG와 같음).
+* 그림: B1 쪽지 톤. 왼쪽에 결과 그림 폴라로이드 세 장(결승선 `body-godsaeng`, 여행 셀카 `travel-proof`, 모닥불 `people-routine`, 폭 252, −9도, −2도, 8도, 위 마스킹 테이프), 오른쪽 노란 포스트잇(왼쪽 610, 위 64, 540×430, 1.4도, 9칸 테두리 64)에 `startYear` 손글씨 40px 진한 빨강과 `startTitle` 손글씨 92px 두 줄(`/`에서)과 빨간 마커 밑줄, 쪽지 아래 노란 테이프 라벨 `startMeta` 손글씨 32px(−3도). 별, 하트, 연필, 왼쪽 아래 앱 아이콘 40과 "명리일기" 본문 23px
+* 글은 writing 원고 `startYear`, `startTitle`, `startMeta`를 그대로 그린 고정 그림입니다. 이 문구가 바뀌면 design이 [`../../../artifacts/2026-12-09-aq2-og-start/build.py`](../../../artifacts/2026-12-09-aq2-og-start/build.py)로 다시 만듭니다(원고 생성물에서 읽음). 글은 낱말 단위로 꺾고(`keep-all`), 소품과 겹치지 않습니다.
 
 ## 결과 그림
 | 항목 | 값 |
