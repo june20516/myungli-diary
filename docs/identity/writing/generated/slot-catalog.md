@@ -217,6 +217,8 @@
 | settings.language.birthplace-notice | settings.language.birthplace-notice | guide | - | 1 | 2 | - | ko -, en -, ja - |
 | settings.logout.confirm | settings.logout.confirm | guide | - | 1 | 3 | - | ko 8, en 13, ja 6<br>`settingsLogoutConfirm` ko 34, en 60, ja 26 |
 | settings.notify-time.note | settings.notify-time.note | guide | - | 1 | 1 | - | ko -, en -, ja - |
+| settings.version.label | settings.version.label | info | - | 1 | 0 | - | ko -, en -, ja - |
+| settings.version.label-staging | settings.version.label-staging | info | - | 1 | 0 | - | ko -, en -, ja - |
 | share-preview.cta.share | share-preview.cta.share | guide | - | 1 | 1 | - | ko 23, en 40, ja 18 |
 | share-preview.image.footer | share-preview.image.footer | info | - | 1 | 1 | - | ko -, en -, ja - |
 | share-preview.image.tagline | share-preview.image.tagline | info | - | 1 | 1 | - | ko -, en -, ja - |
@@ -262,6 +264,10 @@
 | today.lucky-time.night.tonight | today.lucky-time.night.tonight | info | - | 1 | 1 | - | ko 16, en 29, ja 13 |
 | today.lucky.title | today.lucky.title | info | - | 1 | 1 | - | ko -, en -, ja - |
 | today.reaction.label | today.reaction.label | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| today.update-recommend.body | today.update-recommend.body | info | - | 1 | 0 | - | ko -, en -, ja - |
+| today.update-recommend.cta.later | today.update-recommend.cta.later | guide | - | 1 | 0 | - | ko -, en -, ja - |
+| today.update-recommend.cta.update | today.update-recommend.cta.update | guide | - | 1 | 0 | - | ko -, en -, ja - |
+| today.update-recommend.head | today.update-recommend.head | info | - | 1 | 0 | - | ko -, en -, ja - |
 | ui.a11y.label | 컴포넌트 primary-button<br>컴포넌트 ad-banner<br>컴포넌트 skeleton<br>컴포넌트 term-token<br>컴포넌트 input-step<br>컴포넌트 text-field<br>컴포넌트 city-search | info | - | 1 | 9 | `term`: text<br>`step`: number<br>`stepCount`: number<br>`current`: number<br>`max`: number<br>`count`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | ui.account-merge.choice | 컴포넌트 account-choice | info | - | 1 | 2 | - | ko 11, en 19, ja 9 |
 | ui.account-merge.error | 컴포넌트 dialog | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
