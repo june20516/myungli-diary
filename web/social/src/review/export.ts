@@ -1,5 +1,5 @@
 // 문장 검토 도구 내보내기(AQ2-WB3, E12): writing이 받는 형태(문구 키, 상태, 원문, 요청 종류, 새 문장, 메모).
-// 사용자가 복사해 writing Issue에 붙여 넣습니다(도구는 GitHub에 직접 올리지 않음).
+// 저장은 store.ts(artifact DB나 이 브라우저). 여기서는 복사용 글(Markdown, JSON)만 만듭니다.
 
 export const REQUEST_KINDS = ["edit", "regenerate", "feedback"] as const;
 export type RequestKind = (typeof REQUEST_KINDS)[number];
@@ -35,24 +35,4 @@ export function toMarkdown(items: readonly ReviewItem[]): string {
 
 export function toJson(items: readonly ReviewItem[]): string {
   return JSON.stringify(items, null, 2);
-}
-
-/** localStorage에서 읽은 값을 검사해 항목만 돌려줍니다. 모양이 다르면 빈 배열. */
-export function parseItems(text: string | null): ReviewItem[] {
-  if (text === null) return [];
-  try {
-    const value: unknown = JSON.parse(text);
-    if (!Array.isArray(value)) return [];
-    return value.filter((item): item is ReviewItem => {
-      if (item === null || typeof item !== "object") return false;
-      const entry = item as Record<string, unknown>;
-      return (
-        ["testId", "key", "state", "original", "text", "memo"].every((field) => typeof entry[field] === "string") &&
-        (entry.resultId === null || typeof entry.resultId === "string") &&
-        (REQUEST_KINDS as readonly unknown[]).includes(entry.kind)
-      );
-    });
-  } catch {
-    return [];
-  }
 }

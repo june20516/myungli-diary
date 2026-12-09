@@ -2,7 +2,8 @@
 // 보이는 글을 원고 키와 맞춰 목록으로 보이며, 고친 글을 그 자리에 미리 넣고, 요청을 모아 내보냅니다.
 import { testRoutes } from "../config/routes.ts";
 import { createCopyMatcher, type CopyMatcher } from "./copy-index.ts";
-import { parseItems, REQUEST_KINDS, REQUEST_KIND_LABEL, toJson, toMarkdown, type RequestKind, type ReviewItem } from "./export.ts";
+import { REQUEST_KINDS, REQUEST_KIND_LABEL, toJson, toMarkdown, type RequestKind, type ReviewItem } from "./export.ts";
+import { chooseStore, STORE_WHERE_LABEL, type ReviewStore, type StoredReviewItem } from "./store.ts";
 import { REVIEW_DATA_ID, type ReviewPageData } from "./client-data.ts";
 import { planFlow, reviewStates, type FlowPlan, type ReviewState } from "./plan.ts";
 
@@ -102,7 +103,20 @@ function overflows(element: HTMLElement): boolean {
   return clips && (element.scrollHeight > element.clientHeight + 1 || element.scrollWidth > element.clientWidth + 1);
 }
 
-const storageKey = (testId: string): string => `myungli-review:${testId}`;
+/**
+ * iframe 안 페이지의 화면 전환(view transition)을 끄고 바로 바꿉니다. Chromium 159(2026-12 Playwright 번들)는 iframe 안
+ * view transition에서 탭이 멈춥니다(Chrome 158은 정상, #1622 확인). 검토는 문장만 보므로 전환 효과가 없어도 됩니다.
+ * Astro ClientRouter는 옮길 때마다 `document.startViewTransition`을 불러 문서가 열린 뒤 덮어도 듣습니다.
+ */
+function skipViewTransitions(doc: Document): void {
+  const start = (update?: () => unknown): ViewTransition => {
+    const done = Promise.resolve()
+      .then(() => update?.())
+      .then(() => undefined);
+    return { updateCallbackDone: done, ready: done, finished: done, skipTransition: () => undefined, types: new Set<string>() } as unknown as ViewTransition;
+  };
+  Object.defineProperty(doc, "startViewTransition", { configurable: true, value: start });
+}
 
 export function bindReview(root: HTMLElement): void {
   const data = JSON.parse(required<HTMLScriptElement>(document, `#${REVIEW_DATA_ID}`).textContent ?? "null") as ReviewPageData;
@@ -117,7 +131,10 @@ export function bindReview(root: HTMLElement): void {
   const list = required<HTMLOListElement>(root, "[data-review-list]");
   const itemList = required<HTMLOListElement>(root, "[data-review-items]");
   const count = required<HTMLElement>(root, "[data-review-count]");
-  let items: ReviewItem[] = parseItems(localStorage.getItem(storageKey(data.testId)));
+  const where = required<HTMLElement>(root, "[data-review-where]");
+  const clearButton = required<HTMLButtonElement>(root, "[data-review-clear]");
+  let items: StoredReviewItem[] = [];
+  let store: ReviewStore | null = null;
   let current: ReviewState | undefined;
 
   for (const state of states) stateSelect.append(new Option(state.label, state.id));
@@ -141,7 +158,14 @@ export function bindReview(root: HTMLElement): void {
 
   const load = (url: string): Promise<void> =>
     new Promise((resolve) => {
-      frame.addEventListener("load", () => resolve(), { once: true });
+      frame.addEventListener(
+        "load",
+        () => {
+          if (frame.contentDocument) skipViewTransitions(frame.contentDocument);
+          resolve();
+        },
+        { once: true },
+      );
       frame.src = url;
     });
 
@@ -216,19 +240,31 @@ export function bindReview(root: HTMLElement): void {
     }
   };
 
-  const save = (): void => {
-    localStorage.setItem(storageKey(data.testId), toJson(items));
-    renderItems();
+  /** 저장소 일을 하고 목록을 다시 그립니다. 실패하면 상태 줄에 알립니다. */
+  const withStore = async (what: string, work: (ready: ReviewStore) => Promise<void>): Promise<boolean> => {
+    if (store === null) {
+      setStatus("저장 위치를 확인하는 중이라 잠시 뒤 다시 해 주세요", true);
+      return false;
+    }
+    try {
+      await work(store);
+      renderItems();
+      return true;
+    } catch (error) {
+      setStatus(`${what} 실패: ${error instanceof Error ? error.message : String(error)}`, true);
+      return false;
+    }
   };
 
   function renderItems(): void {
     count.textContent = String(items.length);
     itemList.replaceChildren(
-      ...items.map((item, index) => {
+      ...items.map((item) => {
         const li = document.createElement("li");
         const head = document.createElement("div");
         head.className = "review-key";
-        head.textContent = `${item.key} | ${item.state}${item.resultId ? ` | ${item.resultId}` : ""} | ${REQUEST_KIND_LABEL[item.kind]}`;
+        const when = item.createdAt === "" ? "" : ` | ${new Date(item.createdAt).toLocaleString("ko-KR")}`;
+        head.textContent = `${item.key} | ${item.state}${item.resultId ? ` | ${item.resultId}` : ""} | ${REQUEST_KIND_LABEL[item.kind]}${item.status === "done" ? " | 처리됨" : ""}${when}`;
         const body = document.createElement("div");
         body.textContent = item.kind === "edit" ? `${item.original} → ${item.text}` : item.original;
         const memo = document.createElement("div");
@@ -237,8 +273,10 @@ export function bindReview(root: HTMLElement): void {
         remove.type = "button";
         remove.textContent = "빼기";
         remove.addEventListener("click", () => {
-          items = items.filter((_, other) => other !== index);
-          save();
+          void withStore("빼기", async (ready) => {
+            await ready.remove(item.id);
+            items = items.filter((other) => other.id !== item.id);
+          });
         });
         li.append(head, body, memo, remove);
         return li;
@@ -289,12 +327,21 @@ export function bindReview(root: HTMLElement): void {
           highlight(entry.element);
         });
         add.addEventListener("click", () => {
-          items = [
-            ...items,
-            { testId: data.testId, key: entry.keys.join(", "), state: state.id, resultId, original: entry.text, kind: kind.value as RequestKind, text: kind.value === "edit" ? text.value : "", memo: memo.value },
-          ];
-          save();
-          setStatus(`${entry.keys[0] ?? ""} 요청을 넣었습니다`);
+          const item: ReviewItem = {
+            testId: data.testId,
+            key: entry.keys.join(", "),
+            state: state.id,
+            resultId,
+            original: entry.text,
+            kind: kind.value as RequestKind,
+            text: kind.value === "edit" ? text.value : "",
+            memo: memo.value,
+          };
+          void withStore("요청 넣기", async (ready) => {
+            items = [...items, await ready.add(item)];
+          }).then((done) => {
+            if (done && store) setStatus(`${entry.keys[0] ?? ""} 요청을 넣었습니다(${STORE_WHERE_LABEL[store.where]})`);
+          });
         });
         const row = document.createElement("div");
         row.className = "row";
@@ -342,10 +389,26 @@ export function bindReview(root: HTMLElement): void {
   });
   required<HTMLButtonElement>(root, "[data-review-copy-md]").addEventListener("click", () => copy(toMarkdown(items), "Markdown"));
   required<HTMLButtonElement>(root, "[data-review-copy-json]").addEventListener("click", () => copy(toJson(items), "JSON"));
-  required<HTMLButtonElement>(root, "[data-review-clear]").addEventListener("click", () => {
-    items = [];
-    save();
+  // 모두 지우기는 이 브라우저 저장소에서만 둡니다. artifact DB는 여러 사람이 함께 쓰므로 항목마다 빼기만 둡니다.
+  clearButton.addEventListener("click", () => {
+    void withStore("모두 지우기", async (ready) => {
+      for (const item of items) await ready.remove(item.id);
+      items = [];
+    });
   });
   applyViewport();
   renderItems();
+  where.textContent = "저장 위치: 확인 중";
+  void chooseStore(data.testId, globalThis, localStorage).then(async (chosen) => {
+    store = chosen;
+    where.textContent = `저장 위치: ${STORE_WHERE_LABEL[chosen.where]}`;
+    root.dataset.reviewStore = chosen.where;
+    clearButton.hidden = chosen.where === "db";
+    try {
+      items = await chosen.list();
+      renderItems();
+    } catch (error) {
+      setStatus(`요청 목록 읽기 실패: ${error instanceof Error ? error.message : String(error)}`, true);
+    }
+  });
 }

@@ -1,6 +1,6 @@
 // 문장 검토 도구 내보내기(AQ2-WB3).
 import { describe, expect, it } from "vitest";
-import { parseItems, toJson, toMarkdown, type ReviewItem } from "../src/review/export.ts";
+import { toJson, toMarkdown, type ReviewItem } from "../src/review/export.ts";
 
 const ITEM: ReviewItem = {
   testId: "new-year-resolution-v2",
@@ -22,13 +22,7 @@ describe("내보내기", () => {
     ]);
   });
 
-  it("JSON은 다시 읽으면 같은 항목", () => {
-    expect(parseItems(toJson([ITEM]))).toEqual([ITEM]);
-  });
-
-  it("모양이 다른 저장값은 버림", () => {
-    expect(parseItems(null)).toEqual([]);
-    expect(parseItems("{")).toEqual([]);
-    expect(parseItems(JSON.stringify([{ ...ITEM, kind: "other" }, ITEM]))).toEqual([ITEM]);
+  it("JSON은 항목 배열 그대로", () => {
+    expect(JSON.parse(toJson([ITEM]))).toEqual([ITEM]);
   });
 });
