@@ -17,6 +17,7 @@ type Querier interface {
 	// FCM이 토큰이 무효라고 답한 기기를 비활성으로 바꿉니다(S92).
 	DeactivateDeviceByID(ctx context.Context, id uuid.UUID) error
 	FinishNotification(ctx context.Context, arg FinishNotificationParams) error
+	// 토큰이 없는 기기(알림 권한 없이 등록, D157 ③)는 보낼 곳이 없어 뺍니다.
 	ListActiveDevices(ctx context.Context, accountID uuid.UUID) ([]ListActiveDevicesRow, error)
 	// 보내지 못한 pending 행을 지워 창 안의 다음 실행이 다시 보내게 합니다(S129).
 	ReleaseNotification(ctx context.Context, arg ReleaseNotificationParams) error
