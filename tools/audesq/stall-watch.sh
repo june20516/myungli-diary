@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # AUDESQ 지휘 감시: 5분마다 아래를 합니다. Ledger가 닫히면 끝을 알리고 멈춥니다.
-# 1. Stall: Sortie 라벨이 붙은 Issue와 PR의 마지막 갱신 시각(생성, 커밋, 코멘트, 병합, 닫힘)을 보고,
-#    진척 없이 2시간이 지나면 한 번 알립니다.
+# 1. Stall(README §6): 결과 사건(PR 열림과 병합, Issue 생성과 닫힘, Ruling, `audesq-baton`, `audesq-hold` 코멘트)만 진척으로 셉니다.
+#    커밋과 일반 코멘트는 세지 않습니다. 경계(2시간, Ledger에 그 뒤 `audesq-grace`가 있으면 유예라 1시간)에 걸리면
+#    Sitrep을 보내라고 알리고, Sitrep(`audesq-sitrep`) 뒤 30분 안에 답(`audesq-sitrep-reply`)이 없으면 Stall을,
+#    답이 오면 판단하라고 알립니다. 지휘의 Sitrep과 판단은 사람 손이 아니라 지휘 세션이 합니다.
 # 2. drift 편입: ci-gate가 자동으로 연 drift Issue(tools/drift/drift.sh) 가운데 원인 PR에 `audesq:AQn` 라벨이 있는 것에
 #    `audesq`, `audesq:AQn` 라벨과 머리 줄을 붙여 Frago로 만듭니다(README §3.1). 받는 단위의 감시가 그 라벨로 알아챕니다.
 # 3. 맡을 세션 없는 Frago: 열린 Frago의 받는 단위(`to:<단위>`)가 참여 단위(README §2)가 아니면 Frago마다 한 번 알립니다.
@@ -12,22 +14,57 @@
 #    실패하면 run마다 한 번 알립니다. ci-gate가 통과해도 단위 workflow는 따로 실패할 수 있습니다(AQ3).
 # 사용: stall-watch.sh AQ1 <상태 폴더>
 # DRY_RUN=1이면 drift 편입에서 라벨과 코멘트를 쓰지 않고 할 일만 출력합니다.
-# source하면 함수만 읽습니다. JSON을 받는 함수(participants, unanswered_uplinks, orphan_fragos, failed_staging_runs)는 test_stall_watch.sh가 시험합니다.
+# source하면 함수만 읽습니다. JSON을 받는 함수(participants, unanswered_uplinks, orphan_fragos, failed_staging_runs, stall_events, stall_state)는
+# test_stall_watch.sh가 시험합니다.
 set -u
 REPO=june20516/myungli-diary
 INTERVAL=300
 LIMIT=7200
+GRACE_LIMIT=3600
+SITREP_LIMIT=1800
 UPLINK_LIMIT=600
 UNIT_NAMES='core|server|app|web|writing|design'
 
 gh_t() { perl -e 'alarm shift @ARGV; exec @ARGV' 90 gh "$@"; }
 
-# 마지막 진척 시각(ISO)을 출력합니다.
-last_progress() {
-  local issues prs
-  issues=$(gh_t issue list -R "$REPO" --label "audesq:$AQ" --state all --limit 100 --json updatedAt --jq '[.[].updatedAt] | max // ""') || return 1
-  prs=$(gh_t pr list -R "$REPO" --label "audesq:$AQ" --state all --limit 100 --json updatedAt --jq '[.[].updatedAt] | max // ""') || return 1
-  printf '%s\n%s\n' "$issues" "$prs" | grep -v '^$' | sort | tail -1
+# Sortie Issue와 PR 목록에서 Stall 판정 사건을 모읍니다.
+# 입력: {"issues": [{createdAt, closedAt, comments: [{body, createdAt}]}], "prs": [{createdAt, mergedAt}]}
+# 출력: {"results": [시각], "asks": [시각], "replies": [시각], "graces": [시각]}
+# 새 표지(baton, hold, sitrep, sitrep-reply, grace)는 줄 맨 앞에 있을 때만 셉니다(설명 글 속 표지 글자는 셈하지 않음).
+stall_events() {
+  jq -c '
+    [.issues[].comments[]] as $cs |
+    {results: ([.issues[] | .createdAt, (.closedAt // empty)]
+               + [.prs[] | .createdAt, (.mergedAt // empty)]
+               + [$cs[] | select(.body | test("audesq-ruling") or test("(?m)^<!-- audesq-(baton|hold) -->")) | .createdAt]),
+     asks: [$cs[] | select(.body | test("(?m)^<!-- audesq-sitrep -->")) | .createdAt],
+     replies: [$cs[] | select(.body | test("(?m)^<!-- audesq-sitrep-reply -->")) | .createdAt],
+     graces: [$cs[] | select(.body | test("(?m)^<!-- audesq-grace -->")) | .createdAt]}'
+}
+
+# Stall 판정을 한 줄로 출력합니다. 입력: stall_events. 인자: 지금(epoch 초), 경계 초, 유예 경계 초, Sitrep 답 기다림 초.
+#   ok                 경계 안
+#   boundary<TAB>기준  경계를 넘었고 기준 시각 뒤 Sitrep이 없음(지휘가 보냄)
+#   waiting<TAB>Sitrep  Sitrep 뒤 답을 기다리는 중
+#   silent<TAB>Sitrep   Sitrep 뒤 답 없이 기다림이 지남(Stall)
+#   replied<TAB>답      답이 왔고 지휘의 판단(유예 또는 Stall)이 아직 없음
+# 기준은 마지막 결과 사건이고, 그 뒤 유예(`audesq-grace`)가 있으면 유예 시각이며 경계는 유예 경계입니다.
+stall_state() {
+  jq -r --argjson now "$1" --argjson limit "$2" --argjson grace_limit "$3" --argjson wait "$4" '
+    def t: fromdateiso8601;
+    (.results | max) as $last |
+    if $last == null then "ok" else
+    ([.graces[] | select(t > ($last | t))] | max) as $grace |
+    ($grace // $last) as $base |
+    (if $grace then $grace_limit else $limit end) as $lim |
+    if ($now - ($base | t)) < $lim then "ok" else
+    ([.asks[] | select(t > ($base | t))] | min) as $ask |
+    if $ask == null then "boundary\t\($base)" else
+    ([.replies[] | select(t > ($ask | t))] | min) as $reply |
+    if $reply != null then "replied\t\($reply)"
+    elif ($now - ($ask | t)) >= $wait then "silent\t\($ask)"
+    else "waiting\t\($ask)" end
+    end end end'
 }
 
 track_open() {
@@ -150,6 +187,24 @@ check_orders() {
   check_staging_runs
 }
 
+# 결과 사건으로 Stall 경계, Sitrep 무응답, Sitrep 답을 알립니다(README §6).
+check_stall() {
+  local issues prs state kind at
+  issues=$(gh_t issue list -R "$REPO" --label "audesq:$AQ" --state all --limit 100 --json createdAt,closedAt,comments) || return 1
+  prs=$(gh_t pr list -R "$REPO" --label "audesq:$AQ" --state all --limit 100 --json createdAt,mergedAt) || return 1
+  state=$(jq -n --argjson issues "$issues" --argjson prs "$prs" '{issues: $issues, prs: $prs}' | stall_events |
+    stall_state "$(date -u +%s)" "$LIMIT" "$GRACE_LIMIT" "$SITREP_LIMIT") || return 1
+  IFS=$'\t' read -r kind at <<<"$state"
+  case "$kind" in
+    boundary) first_time "boundary-$at" &&
+      echo "$AQ Stall 경계: 기준 $at 뒤로 결과 사건이 없습니다. 진척 없는 단위의 Frago에 Sitrep을 보냅니다(README §6)." ;;
+    silent) first_time "silent-$at" &&
+      echo "$AQ Stall: Sitrep($at) 뒤 30분 동안 답이 없습니다. 원인을 정리해 사용자에게 보고하고 멈춥니다." ;;
+    replied) first_time "replied-$at" &&
+      echo "$AQ Sitrep 답($at): 수긍하면 Ledger에 audesq-grace로 유예를 남기고, 아니면 Stall로 보고합니다." ;;
+  esac
+}
+
 # Sortie PR 병합 뒤 staging에서 실패한 workflow를 알립니다.
 check_staging_runs() {
   local shas runs run workflow sha
@@ -176,13 +231,7 @@ main() {
     fi
     adopt_drifts 2>/dev/null
     check_orders 2>/dev/null
-    if last=$(last_progress 2>/dev/null) && [ -n "$last" ]; then
-      idle=$(( $(date -u +%s) - $(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$last" +%s) ))
-      if [ "$idle" -ge "$LIMIT" ] && [ "$(cat "$STATE_DIR/alerted" 2>/dev/null)" != "$last" ]; then
-        echo "$AQ Stall: 마지막 진척 $last 뒤로 $((idle / 60))분째 진척이 없습니다. 원인을 정리해 사용자에게 보고하고 멈춥니다."
-        echo "$last" > "$STATE_DIR/alerted"
-      fi
-    fi
+    check_stall 2>/dev/null
     sleep "$INTERVAL"
   done
 }
