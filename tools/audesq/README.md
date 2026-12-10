@@ -44,16 +44,26 @@
    * 콘솔 작업은 브라우저 조작(Claude in Chrome, 개인용 브라우저)으로 지휘나 단위가 직접 합니다.
    * 진행 중에 사람만 할 수 있는 일이 꼭 필요하면 **Scrub**하고, Objective를 나누는 안을 냅니다.
 4. **Palate:** 예상되는 취향 결정은 Endstate를 정할 때 사용자에게 받아 Charter에 적습니다.
-5. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 사용자에게 줍니다.
-6. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
+5. **참여 단위:** Objective가 바꿀 계약을 모두 뽑고, `docs/contracts/README.md` 표의 "사용" 칸 단위를 짐작 없이 모두 셉니다. ci-gate는 그 단위 모두에 drift를 돌리고, 그 drift는 이 Sortie의 Frago로 편입됩니다(§3.1). 그래서 받는 단위는 할 일이 없어 보여도 참여 단위에 넣습니다. 빼려면 Charter에 단위마다 근거를 적습니다(그 단위가 읽는 경로를 실제로 바꾸지 않음 등). Charter의 `## 참여 단위` 다음 줄에 단위 이름을 적습니다. `stall-watch.sh`가 이 줄을 읽습니다.
+6. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 사용자에게 줍니다.
+7. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
+
+### 2.1 진행 중에 단위 더하기
+
+참여 단위가 아닌 단위 앞으로 Frago가 생기면(편입된 drift 등, `stall-watch.sh`가 "맡을 세션 없음"으로 알림) 아래 순서로 합니다. AQ3에서 design drift를 범위 밖으로 뺐다가 편입 규칙과 어긋나 되돌린 일에서 나온 순서입니다.
+
+1. 사용자에게 그 단위의 **Muster를 먼저** 드리고, 더하는 이유를 한 줄로 알립니다. 범위 밖으로 빼는 것은 편입 규칙(§3.1)과 어긋나므로 사용자가 고를 때만 합니다.
+2. Command ruling을 남기고 `참여 단위: <전체 목록>` 줄을 둡니다(§5). `stall-watch.sh`는 이 줄을 Charter보다 앞서 읽습니다.
+3. 사용자가 Mustered를 알리면, 이미 열린 그 단위의 Frago에 시작 신호 코멘트를 남깁니다. `unit-watch.sh`는 처음 띄울 때 지금 상태를 알리지 않고 저장만 하므로, 코멘트가 있어야 새 변화로 알아챕니다.
 
 ## 3. 역할
 
 ### 3.1 지휘
-* 감시: `tools/repo-watch/watch.sh`와 함께 `tools/audesq/stall-watch.sh AQn`을 Monitor로 띄웁니다(만료마다 다시).
+* 감시: `tools/repo-watch/watch.sh <상태 폴더>`와 함께 `tools/audesq/stall-watch.sh AQn <상태 폴더>`를 Monitor로 띄웁니다(만료마다 다시).
 * drift 편입: 계약을 바꾼 AQ PR 때문에 ci-gate가 자동으로 연 drift Issue는 `stall-watch.sh`가 `audesq`, `audesq:AQn` 라벨과 머리 줄을 붙여 Frago로 편입합니다(원인 PR에서 정해지는 자동 Baton). 맞춘 PR은 drift 규칙대로 `Closes`가 아니라 `참고 #<drift>`를 적고, drift는 자동으로 닫힙니다. 같은 일을 맡은 Frago를 지휘가 따로 냈으면 그 Frago는 `Closes`, drift는 `참고`로 같은 PR에 적습니다.
 * Frago: 단위별 일을 `to:<단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨 Issue로 냅니다. H-hour 때 한 번에 정하지 않아도 되고, 진행 중 새 일이 생기면 그때 냅니다. 다른 단위가 이어 받을 것(후보, 원고, 계약 변경 등)이 있는 Frago에는 받는 곳(받는 단위의 Frago 번호, 없으면 "Baton으로 새 Frago")을 적습니다.
 * Baton 확인: 코멘트 감시로 모든 Frago를 보고, Baton이 Charter 범위를 넘거나 판단이 섞였으면 Command ruling으로 바로잡습니다.
+* Uplink 답: `stall-watch.sh`가 답 없는 Uplink(10분)를 알리면, 하던 곁일보다 먼저 Command ruling으로 답합니다. 답은 `답하는 Uplink` 칸에 번호를 적어야 답한 것으로 셉니다.
 * Command ruling: Uplink, 둘 이상 단위에 걸친 판단, 기존 결정(D·C·S·A·W·V)을 넘는 판단을 내리고 Ruling으로 남깁니다. 기존 결정을 바꾸면 결정 로그에도 반영합니다.
 * 병합: `audesq:AQn` 라벨이 붙은 단위 PR은 지휘가 검토하고 병합합니다(D100 ②의 예외). 검토에서 확인하지 못한 항목이 남으면 병합하지 않습니다.
 * 끝: Endstate를 확인 방법대로 확인해 Landed를 남기고, Debrief를 게시하고, Ledger를 닫습니다.
@@ -88,6 +98,7 @@ Debrief가 읽으므로 표지와 칸 이름을 그대로 씁니다.
 누가: <단위 또는 root>
 종류: Field ruling | Uplink | Command ruling
 답하는 Uplink: <Uplink 번호, 그에 답하는 Command ruling일 때만>
+참여 단위: <단위를 쉼표로, 진행 중에 단위를 더하거나 빼는 Command ruling일 때만(§2.1)>
 Deviation: 없음 | Concession | Upgrade | Sharpening
 Palate: 예 | 아니오
 원인: <앞선 Ruling 번호, Issue, PR 번호를 쉼표로. 없으면 없음>
@@ -101,7 +112,7 @@ Palate: 예 | 아니오
 
 ## 6. 감시와 Stall
 
-* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn`(5분마다 마지막 진척 시각 확인과 drift 편입, 편입하면 한 줄 알림). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
+* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn <상태 폴더>`(5분마다 마지막 진척 시각 확인, drift 편입, 참여 단위가 아닌 단위 앞 Frago, 10분 넘게 답 없는 Uplink. 알릴 것마다 한 줄. 판정 함수 시험은 `tools/audesq/test_stall_watch.sh`). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
 * 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 Frago(Baton으로 온 코멘트와 새 Frago 포함), 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
