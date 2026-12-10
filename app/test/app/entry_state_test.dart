@@ -10,6 +10,7 @@ import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/app/entry/this_device.dart';
+import 'package:myungli_diary/app/splash/splash_open_gate.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/api/default_api.dart';
@@ -450,16 +451,34 @@ void main() {
       expect(consent.calls, 2);
     });
 
-    test('광고 동의 창이 뜨는 실행만 창 표시를 켭니다(launch 표지 거두기, D157 ⑦)', () async {
+    test('광고 동의 창은 열림 애니메이션이 책을 거둔 뒤에 뜹니다(D157 ⑦, V151)', () async {
       await signIn();
       final quiet = container();
+      quiet.read(splashOpenGateProvider.notifier).attach();
       await quiet.read(entryStateProvider.future);
-      expect(quiet.read(adConsentWindowProvider), isFalse);
+      expect(quiet.read(splashOpenGateProvider), isFalse);
 
       consent.showsWindow = true;
       final shown = container();
-      await shown.read(entryStateProvider.future);
-      expect(shown.read(adConsentWindowProvider), isTrue);
+      final gate = shown.read(splashOpenGateProvider.notifier)..attach();
+      var computed = false;
+      unawaited(
+        shown.read(entryStateProvider.future).then((_) => computed = true),
+      );
+      await pumpEventQueue();
+      expect(shown.read(splashOpenGateProvider), isTrue);
+      expect(computed, isFalse);
+
+      gate.markCleared();
+      await pumpEventQueue();
+      expect(computed, isTrue);
+    });
+
+    test('열림 덮개가 없으면(이미 다음 화면) 창을 미루지 않습니다', () async {
+      await signIn();
+      consent.showsWindow = true;
+      final c = container();
+      expect((await c.read(entryStateProvider.future)).entry, EntryState.ready);
     });
 
     test('진입 계산이 겹쳐도 광고 동의 SDK는 한 번만 부릅니다', () async {
@@ -767,9 +786,11 @@ class FakeAdConsentCounter implements AdConsent {
   bool showsWindow = false;
 
   @override
-  Future<AdConsentResult> gather({void Function()? beforeWindow}) async {
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async {
     calls++;
-    if (showsWindow) beforeWindow?.call();
+    if (showsWindow) await beforeWindow?.call();
     return result;
   }
 }

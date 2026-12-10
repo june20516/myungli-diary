@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/app/entry/this_device.dart';
+import 'package:myungli_diary/app/splash/splash_open_gate.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/app_config.dart';
@@ -290,30 +291,16 @@ class AdConsentSession extends Notifier<AdConsentResult?> {
 
   /// 이번 실행의 광고 동의를 거칩니다. 이미 거쳤거나 거치는 중이면 그 결과를 돌려줍니다.
   ///
-  /// 동의 창이 뜨기 직전 [adConsentWindowProvider]를 켭니다. launch는 그때 표지를 거둬 창이
-  /// 스플래시 모습 위에 뜨지 않습니다(D157 ⑦, V150). 다음 화면으로 넘어가면 launch가 사라지므로
-  /// 끄지 않습니다.
+  /// 동의 창이 뜨기 직전, 스플래시 열림 애니메이션이 펼친 끝 모습까지 가서 책을 거두기를
+  /// 기다립니다. 창은 애니메이션 뒤 바탕 위에 뜹니다(D157 ⑦, V151).
   Future<AdConsentResult> gather() => _gathering ??= ref
       .read(adConsentProvider)
       .gather(
-        beforeWindow: () => ref.read(adConsentWindowProvider.notifier).open(),
+        beforeWindow: () =>
+            ref.read(splashOpenGateProvider.notifier).clearForWindow(),
       )
       .then((result) => state = result);
 }
-
-/// 이번 실행에서 광고 동의 창(UMP, iOS는 IDFA 안내와 ATT)이 떴는지.
-class AdConsentWindow extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// 창이 뜹니다.
-  void open() => state = true;
-}
-
-/// 이번 실행에서 광고 동의 창이 떴는지. launch가 표지를 거두는 데 씁니다(D157 ⑦).
-final adConsentWindowProvider = NotifierProvider<AdConsentWindow, bool>(
-  AdConsentWindow.new,
-);
 
 /// 이번 실행의 광고 동의 상태.
 final adConsentSessionProvider =

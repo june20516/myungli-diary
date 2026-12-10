@@ -104,13 +104,6 @@ void main() {
     // 안전 영역이 아니라 상위 뷰 가운데입니다.
     expect(storyboard, isNot(contains('safeArea')));
   });
-
-  test('Flutter launch 표지는 288 논리 px의 1x~3x입니다', () {
-    for (final (dir, px) in [('', 288), ('2.0x/', 576), ('3.0x/', 864)]) {
-      final file = File('assets/brand/myungli/${dir}splash_mark.png');
-      expect(_pngSize(file), (px, px), reason: dir);
-    }
-  });
 }
 
 /// PNG 머리(IHDR)의 가로, 세로.

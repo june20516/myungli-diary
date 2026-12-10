@@ -133,7 +133,9 @@ final class UmpAdConsent implements AdConsent {
   final AppActivity activity;
 
   @override
-  Future<AdConsentResult> gather({void Function()? beforeWindow}) async {
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async {
     try {
       await api.requestUpdate().timeout(
         updateTimeLimit,
@@ -143,7 +145,7 @@ final class UmpAdConsent implements AdConsent {
         await activity.untilActive();
       }
       // `loadAndShowConsentFormIfRequired`는 상태가 required일 때만 창을 띄웁니다(UMP 문서).
-      if (await api.formRequired()) beforeWindow?.call();
+      if (await api.formRequired()) await beforeWindow?.call();
       await api.showFormIfRequired();
       if (!await api.consentNotRequired()) {
         return AdConsentResult.nonPersonalized;

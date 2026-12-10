@@ -206,7 +206,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
 | `config/auth.json` | `dart run tool/gen_native_config.dart` | `ios/Flutter/Auth.xcconfig` (카카오 키, Google reversed client id). CI는 `--check`. Android는 `build.gradle.kts`가 같은 파일을 바로 읽습니다 |
 | drift·json 직렬화 | `dart run build_runner build --delete-conflicting-outputs` | `*.g.dart` |
 | `lib/core/l10n/arb/*.arb`의 `appTitle`, `iosTrackingUsageDescription` | `dart run tool/gen_native_strings.dart` | iOS `ios/Runner/<en\|ko\|ja>.lproj/InfoPlist.strings`(홈 화면 앱 이름 `CFBundleDisplayName`, ATT 권한 창 문구)와 Info.plist 기본값, Android `res/values(-ko, -ja)/strings.xml`(`app_name`). 기본 언어는 앱 화면과 같은 en입니다(A101). CI는 다시 만들어 차이를 봅니다 |
-| `../docs/identity/design/logo/icon-*.png`(design V7, V99) | `dart run tool/gen_app_icons.dart` | iOS `AppIcon.appiconset`, Android `mipmap-*/ic_launcher*.png`, `mipmap-anydpi-v26/ic_launcher.xml`, 스플래시 표지(Android `drawable-*/splash_mark.png`, iOS `SplashMark.imageset`, Flutter `assets/brand/myungli/splash_mark.png`). 아래 "앱 아이콘" |
+| `../docs/identity/design/logo/icon-*.png`(design V7, V99) | `dart run tool/gen_app_icons.dart` | iOS `AppIcon.appiconset`, Android `mipmap-*/ic_launcher*.png`, `mipmap-anydpi-v26/ic_launcher.xml`, 스플래시 표지(Android `drawable-*/splash_mark.png`, iOS `SplashMark.imageset`), 열림 애니메이션 층 그림(`assets/brand/myungli/splash_open/*.webp`, 원본 `../docs/identity/design/logo/splash/`). 아래 "앱 아이콘" |
 
 * REST 클라이언트는 openapi-generator 7.26.0 `dart-dio`이며 이미지 버전은 `tool/gen_api.sh`에 고정되어 있습니다(결정 A16).
 * 계약의 열린 enum(`info.description` "호환과 버전" 절)만 모르는 값을 `unknownDefaultOpenApi`로 읽습니다(`isKnown`으로 거름). `gen_api.sh`가 계약 사본에 표시를 달고(`tool/mark_open_enums.dart`) 생성기 기본 템플릿에 `tool/openapi-templates/open_enum.patch`를 적용해 만듭니다. 생성기 버전을 올려 patch가 맞지 않으면 새 기본 템플릿에서 같은 변경으로 patch를 다시 만듭니다. 대조는 `test/contract/open_enums_contract_test.dart`입니다(결정 A66).
@@ -224,7 +224,8 @@ dart run tool/gen_app_icons.dart
 
 * 픽셀 60 이상은 큰 원형(`icon-large.png`), 그보다 작으면 작은 원형(`icon-small.png`)입니다. iOS는 `AppIcon.appiconset/Contents.json`의 자리마다 그리고 모두 알파 없이 씁니다(App Store 1024는 알파 채널이 있으면 거부됨). 모서리는 OS가 깎습니다.
 * Android는 이전 기기용 `ic_launcher.png`(48dp)와 Android 8 이상 adaptive 아이콘(전경 `icon-android-foreground.png`, 배경 `icon-android-background.png`, 108dp)입니다. 테마 아이콘(monochrome)은 아직 없습니다.
-* **스플래시(design V150, D157 ⑦):** 표지는 적응형 전경 그대로 288 캔버스입니다. Android `drawable-<밀도>/splash_mark.png`(288dp, xxxhdpi 1152는 1024 원본을 키움), iOS `SplashMark.imageset`(288pt @1x~@3x), Flutter launch 화면 `assets/brand/myungli/splash_mark.png`(1x~3x). 바탕 색(`bg.base`)은 손으로 적은 Android `values(-night)/colors.xml`의 `splash_background`와 iOS `SplashBackground.colorset`이고, Dart 토큰과 같은지 `test/app/native_splash_test.dart`가 봅니다. Android는 androidx `core-splashscreen`(`LaunchTheme` = `Theme.SplashScreen`, `MainActivity.installSplashScreen()`), iOS는 `LaunchScreen.storyboard`입니다.
+* **스플래시(design V150, D157 ⑦):** 표지는 적응형 전경 그대로 288 캔버스입니다. Android `drawable-<밀도>/splash_mark.png`(288dp, xxxhdpi 1152는 1024 원본을 키움), iOS `SplashMark.imageset`(288pt @1x~@3x). 바탕 색(`bg.base`)은 손으로 적은 Android `values(-night)/colors.xml`의 `splash_background`와 iOS `SplashBackground.colorset`이고, Dart 토큰과 같은지 `test/app/native_splash_test.dart`가 봅니다. Android는 androidx `core-splashscreen`(`LaunchTheme` = `Theme.SplashScreen`, `MainActivity.installSplashScreen()`), iOS는 `LaunchScreen.storyboard`입니다.
+* **열림 애니메이션(design V151, D157 ⑦ 개정):** design 층 그림 6장(1536 × 1024 PNG, 합계 약 2.5MB)을 화면에 쓰는 크기(층 사각형 폭 265.44 × 커짐 1.5 × 밀도 3, 1195 × 797)로 줄여 투명 WebP(품질 90, 알파 무손실)로 넣습니다. 합계 약 105KB입니다. 자리 값과 단계는 `lib/app/splash/splash_open_spec.dart`이고, design `splash-open.json`과 같은지 `test/app/splash_open_spec_test.dart`(contract)가 봅니다.
 * 같은 원본과 도구 버전이면 결과 파일이 같습니다(PNG 시각 정보를 넣지 않음).
 
 ## ui 원고 가져오기
