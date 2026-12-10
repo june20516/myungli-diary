@@ -51,22 +51,15 @@ Future<void> _pump(
 }
 
 void main() {
-  group('launch 표지(design 결정 V150, D157 ⑦)', () {
+  group('launch(design 결정 V150, V151, D157 ⑦)', () {
     for (final brightness in Brightness.values) {
-      testWidgets('loading이면 ${brightness.name} bg.base 위 화면 전체 가운데에 288 표지', (
+      testWidgets('loading이면 ${brightness.name} bg.base 바탕만 그립니다(책은 열림 덮개)', (
         tester,
       ) async {
         covers(const Covers(decisions: ['D157']));
         await _pump(tester, _PendingEntry.new, brightness: brightness);
 
-        final mark = find.byKey(LaunchScreen.markKey);
-        // 300ms 규칙과 상관없이 첫 프레임부터 보입니다.
-        expect(mark, findsOneWidget);
-        expect(tester.getSize(mark), const Size.square(LaunchScreen.markSize));
-        // 안전 영역이 아니라 화면 전체의 가운데입니다.
-        expect(tester.getCenter(mark), tester.getCenter(find.byType(Scaffold)));
-        final image = tester.widget<Image>(mark);
-        expect((image.image as AssetImage).assetName, LaunchScreen.markAsset);
+        expect(find.byType(Image), findsNothing);
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
         final theme = Theme.of(tester.element(find.byType(Scaffold)));
         expect(scaffold.backgroundColor, isNull);
@@ -79,44 +72,12 @@ void main() {
       });
     }
 
-    testWidgets('표지는 스크린리더가 읽지 않습니다', (tester) async {
-      final handle = tester.ensureSemantics();
-      await _pump(tester, _PendingEntry.new);
-
-      expect(
-        find.descendant(
-          of: find.byKey(LaunchScreen.markKey),
-          matching: find.bySemanticsLabel(RegExp('.+')),
-        ),
-        findsNothing,
-      );
-      expect(
-        tester.getSemantics(find.byKey(LaunchScreen.markKey)).label,
-        isEmpty,
-      );
-      handle.dispose();
-    });
-
-    testWidgets('광고 동의 창이 뜨면 표지를 거두고 바탕만 남깁니다(D157 ⑦)', (tester) async {
-      await _pump(tester, _PendingEntry.new);
-      expect(find.byKey(LaunchScreen.markKey), findsOneWidget);
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(LaunchScreen)),
-      );
-      container.read(adConsentWindowProvider.notifier).open();
-      await tester.pump();
-
-      expect(find.byKey(LaunchScreen.markKey), findsNothing);
-      expect(find.byType(ErrorState), findsNothing);
-    });
-
-    testWidgets('오프라인 오류는 표지 없이 error-state입니다', (tester) async {
+    testWidgets('오프라인 오류는 error-state입니다', (tester) async {
       await _pump(tester, _OfflineEntry.new);
       await tester.pump();
 
       expect(find.byType(ErrorState), findsOneWidget);
-      expect(find.byKey(LaunchScreen.markKey), findsNothing);
+      expect(find.byType(Image), findsNothing);
     });
   });
 }

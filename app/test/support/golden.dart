@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -297,5 +298,46 @@ class _GoldenCell extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// 다른 화소가 전체의 [maxDiffRate] 비율 이하면 통과하는 golden 비교.
+///
+/// 큰 그림을 줄여 그리거나 손실 압축 그림(WebP)을 풀어 그리는 golden은 CPU 명령어(AVX2 등)에
+/// 따라 Skia와 복호화 경로가 달라 화소 몇 개가 어긋납니다. GitHub runner마다 CPU가 다르므로
+/// 그런 golden만 이 비교를 씁니다. 글자와 모양 golden은 [matchesGoldenFile] 그대로입니다.
+Future<void> expectGoldenWithin(
+  Finder finder,
+  String name, {
+  required double maxDiffRate,
+}) async {
+  final previous = goldenFileComparator as LocalFileComparator;
+  goldenFileComparator = _TolerantComparator(previous, maxDiffRate);
+  try {
+    await expectLater(finder, matchesGoldenFile(name));
+  } finally {
+    goldenFileComparator = previous;
+  }
+}
+
+final class _TolerantComparator extends LocalFileComparator {
+  new(LocalFileComparator base, this.maxDiffRate)
+    : super(base.basedir.resolve('_'));
+
+  final double maxDiffRate;
+
+  @override
+  Future<bool> compare(Uint8List imageBytes, Uri golden) async {
+    final result = await GoldenFileComparator.compareLists(
+      imageBytes,
+      await getGoldenBytes(golden),
+    );
+    if (result.passed || result.diffPercent <= maxDiffRate) {
+      result.dispose();
+      return true;
+    }
+    final error = await generateFailureOutput(result, golden, basedir);
+    result.dispose();
+    throw FlutterError(error);
   }
 }

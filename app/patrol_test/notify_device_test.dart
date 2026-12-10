@@ -165,7 +165,8 @@ void main() {
 
       // 설정 열기는 기기 설정 앱으로 나갑니다. 허용하지 않고 돌아오면 모습이 그대로입니다.
       await $(deniedCta).tap();
-      await $.pump(const Duration(seconds: 2));
+      // 앱이 뒤로 간 동안은 프레임이 나오지 않아 pump가 끝나지 않으므로 실제 시간으로 기다립니다.
+      await Future<void>.delayed(const Duration(seconds: 2));
       await $.platform.mobile.openApp();
       await $(deniedCta).waitUntilVisible();
       expect(find.byKey(NotifyTimeSheet.sheetKey), findsOneWidget);

@@ -315,8 +315,9 @@ final class FakeAdConsent implements AdConsent {
   final bool simulateError;
 
   @override
-  Future<AdConsentResult> gather({void Function()? beforeWindow}) async =>
-      simulateError ? AdConsentResult.nonPersonalized : result;
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async => simulateError ? AdConsentResult.nonPersonalized : result;
 }
 
 /// 시나리오의 보상형 광고 결과([ScenarioRewardedAd])대로 동작하는 광고 대역. 배너는 늘 준비됩니다.

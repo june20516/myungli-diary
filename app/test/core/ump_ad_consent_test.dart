@@ -91,22 +91,32 @@ void main() {
   });
 
   test(
-    '창이 뜰 때(동의 상태 required)만 창을 부르기 직전에 beforeWindow를 부릅니다(D157 ⑦)',
+    '창이 뜰 때(동의 상태 required)만 창을 부르기 직전에 beforeWindow를 부르고 기다립니다(D157 ⑦)',
     () async {
       final events = <String>[];
       api.required = true;
-      await consent(
-        isIOS: false,
-      ).gather(beforeWindow: () => events.add('before:${api.calls.join(',')}'));
-      // 정보 받기 뒤, 창을 부르기 전입니다.
+      final cleared = Completer<void>();
+      final gathering = consent(isIOS: false).gather(
+        beforeWindow: () {
+          events.add('before:${api.calls.join(',')}');
+          return cleared.future;
+        },
+      );
+      await pumpEventQueue();
+      // 정보 받기 뒤, 창을 부르기 전에 멈춰 있습니다.
       expect(events, ['before:update']);
+      expect(api.calls, ['update']);
+
+      cleared.complete();
+      await gathering;
+      expect(api.calls, ['update', 'form']);
 
       events.clear();
       api
         ..calls.clear()
         ..required = false;
       await consent(isIOS: false)
-          .gather(beforeWindow: () => events.add('before'));
+          .gather(beforeWindow: () async => events.add('before'));
       expect(events, isEmpty);
       expect(api.calls, ['update', 'form']);
     },

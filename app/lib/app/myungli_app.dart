@@ -11,6 +11,7 @@ import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/leftover_draft_cleaner.dart';
 import 'package:myungli_diary/app/entry/sign_out_cleaner.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
+import 'package:myungli_diary/app/splash/splash_open_host.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/http_client.dart';
 import 'package:myungli_diary/core/clock/clock.dart';
@@ -55,16 +56,19 @@ class MyungliApp extends ConsumerWidget {
       builder: (context, child) {
         final content = child ?? const SizedBox.shrink();
         return AppLifecycleHooks(
-          // 근거 아이콘은 어느 화면, 시트에서든 지금 열람 권한이 있으면 그라데이션입니다(V112).
-          child: Consumer(
-            builder: (context, ref, _) {
-              // 근거 열람 권한이 끝나면 열린 응답을 다시 받아 잠급니다(D132).
-              ref.watch(insightExpiryRelockProvider);
-              return EvidenceUnlockedScope(
-                unlocked: ref.watch(insightOpenProvider),
-                child: showDevMenu ? DevMenuTrigger(child: content) : content,
-              );
-            },
+          // 앱을 열면 스플래시 열림 애니메이션을 한 번 얹습니다(D157 ⑦, V151).
+          child: SplashOpenHost(
+            // 근거 아이콘은 어느 화면, 시트에서든 지금 열람 권한이 있으면 그라데이션입니다(V112).
+            child: Consumer(
+              builder: (context, ref, _) {
+                // 근거 열람 권한이 끝나면 열린 응답을 다시 받아 잠급니다(D132).
+                ref.watch(insightExpiryRelockProvider);
+                return EvidenceUnlockedScope(
+                  unlocked: ref.watch(insightOpenProvider),
+                  child: showDevMenu ? DevMenuTrigger(child: content) : content,
+                );
+              },
+            ),
           ),
         );
       },

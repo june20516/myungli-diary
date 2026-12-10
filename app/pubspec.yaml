@@ -153,6 +153,7 @@ flutter:
     - assets/brand/google/g_logo_dark.png
     - assets/brand/apple/
     - assets/brand/myungli/
+    - assets/brand/myungli/splash_open/
     - assets/fonts/gowun_dodum/OFL.txt
     - assets/fonts/zen_maru_gothic/OFL.txt
     - assets/fonts/pretendard/OFL.txt
