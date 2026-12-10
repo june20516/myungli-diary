@@ -84,7 +84,7 @@ final class SdkUmpApi implements UmpApi {
 /// 광고 동의의 실제 구현(UMP, D53 ④, #686, D157 ①).
 ///
 /// 앱 실행마다 동의 정보를 새로 받고, 이 기기가 정할 것이 남았으면 SDK가 동의 창을 띄웁니다.
-/// 정보 받기는 [updateTimeLimit] 안에 끝나지 않으면 기다리지 않고, 실패나 한계 초과, 창 오류는
+/// 정보 받기는 시간 한계(기본 [defaultUpdateTimeLimit]) 안에 끝나지 않으면 기다리지 않고, 실패나 한계 초과, 창 오류는
 /// crash 요약(단계와 SDK 코드)만 남기고 비맞춤으로 끝냅니다. launch를 막지 않습니다. 창은
 /// 사람이 답하는 동안이라 한계를 두지 않습니다.
 ///
@@ -100,10 +100,14 @@ final class UmpAdConsent implements AdConsent {
     this.api = const SdkUmpApi(),
     this.tracking = const ChannelTrackingAuthorization(),
     this.activity = const BindingAppActivity(),
+    this.updateTimeLimit = defaultUpdateTimeLimit,
   });
 
-  /// 정보 받기를 기다리는 시간 한계(AQ4-A1).
-  static const updateTimeLimit = Duration(seconds: 5);
+  /// 정보 받기를 기다리는 기본 시간 한계(AQ4-A1).
+  static const defaultUpdateTimeLimit = Duration(seconds: 5);
+
+  /// 정보 받기를 기다리는 시간 한계.
+  final Duration updateTimeLimit;
 
   /// iOS인지.
   final bool isIOS;

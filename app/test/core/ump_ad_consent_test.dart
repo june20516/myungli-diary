@@ -167,7 +167,7 @@ void main() {
       AdConsentResult? result;
       unawaited(consent(isIOS: false).gather().then((r) => result = r));
       async.elapse(
-        UmpAdConsent.updateTimeLimit - const Duration(milliseconds: 1),
+        UmpAdConsent.defaultUpdateTimeLimit - const Duration(milliseconds: 1),
       );
       expect(result, isNull);
       async.elapse(const Duration(milliseconds: 1));
