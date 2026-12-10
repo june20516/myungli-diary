@@ -45,6 +45,8 @@ const content = loadNewYearResolution(testId);
 const { ui } = content;
 const byId = new Map(content.results.map((entry) => [entry.id, entry]));
 const v2 = resultLayout(testId) === "v2";
+/** 페이지 제목. v2는 미리보기 카드 제목(og:title)도 이것으로, 신년 취미와 같은 "결과 이름 | 테스트 이름"(D158 ③, F24). v1은 결과 이름만(AQ5 범위 밖). */
+const pageTitle = `${result.name} | ${ui.title}`;
 const s = slotsForTest(testId);
 const mate = (id: string) => {
   const entry = byId.get(id);
@@ -59,7 +61,7 @@ const appBar = hasAppBar(testId);
 const appIcon = appBar ? await appIconSrc(28) : undefined;
 ---
 
-<Base title={`${result.name} | ${ui.title}`} ogTitle={result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
+<Base title={pageTitle} ogTitle={v2 ? pageTitle : result.name} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.resolution}>
   <main class="resolution" data-resolution-result data-test-id={testId} data-result-id={result.id}>
     <div class="result-head">
       <p {...s("result.head")}>{ui.title}</p>

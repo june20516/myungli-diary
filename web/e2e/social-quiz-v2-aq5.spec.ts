@@ -1,5 +1,5 @@
 // social 두 테스트 v2의 AQ5 변경(Ledger #1703, Frago #1706, D158)을 봅니다.
-// E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+// E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
 import { expect, test, type Page } from "@playwright/test";
 import { computeChart, weakestElement, type Chart } from "@myungli/saju";
 import { testRoutes } from "../social/src/config/routes.ts";
@@ -7,7 +7,9 @@ import { MODEL_V2 as HOBBY_MODEL } from "../social/src/tests/new-year-hobby/mode
 import { HOBBY_TEST_IDS } from "../social/src/tests/new-year-hobby/variants.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
 import { MODEL_V2 as RESOLUTION_MODEL } from "../social/src/tests/new-year-resolution/model.ts";
-import { TEST_ID_V2 as RESOLUTION_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
+import { RESOLUTION_TEST_IDS, TEST_ID_V2 as RESOLUTION_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
+import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
+import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { finishV2, type BirthInput } from "./app-bar.ts";
 import { V2_VIEWPORTS } from "./quiz-v2.ts";
 import { stubQuizApi } from "./quiz-stats.ts";
@@ -151,4 +153,30 @@ test.describe("F20 신년 취미 진행 칸: 조건 값이 글자로 그려지�
       await expect(progress.locator("[data-q-about]")).toHaveCount(aboutDots);
     });
   }
+});
+
+test.describe("F24 미리보기 카드 제목", () => {
+  test("신년 목표 v2 결과는 \"결과 이름 | 테스트 이름\"으로 페이지 제목과 같고, 신년 취미 v2와 같은 짜임", async ({ page }) => {
+    const resolutionId = judgeResolution(RESOLUTION_ANSWERS, null, RESOLUTION_MODEL).resultId;
+    for (const { testId, resultId, content } of [
+      { testId: RESOLUTION_V2, resultId: resolutionId, content: loadNewYearResolution(RESOLUTION_V2) },
+      { testId: HOBBY_V2, resultId: loadNewYearHobby(HOBBY_V2).results[0]?.id ?? "", content: loadNewYearHobby(HOBBY_V2) },
+    ]) {
+      const name = content.results.find((result) => result.id === resultId)?.name ?? "";
+      expect(name).not.toBe("");
+      await page.goto(testRoutes(testId).resultPath(resultId));
+      const expected = `${name} | ${content.ui.title}`;
+      await expect(page).toHaveTitle(expected);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", expected);
+    }
+  });
+
+  test("신년 목표 v1 결과는 그대로 결과 이름만(AQ5 범위 밖)", async ({ page }) => {
+    const [v1] = RESOLUTION_TEST_IDS;
+    const content = loadNewYearResolution(v1);
+    const result = content.results[0];
+    if (!result) throw new Error("신년 목표 v1 결과가 없음");
+    await page.goto(testRoutes(v1).resultPath(result.id));
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", result.name);
+  });
 });
