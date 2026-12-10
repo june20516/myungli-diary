@@ -119,6 +119,10 @@ DIALOG_SLOTS = (
     "login-methods.unlink.confirm", "account-merge.merge.confirm",
 )
 
+# 제목과 버튼이 따로 슬롯인 확인 창. 확인 창 슬롯의 제목 키, 버튼 키와 같은 칸입니다(D154 권장 업데이트, AQ3)
+DIALOG_PART_TITLES = ("today.update-recommend.head",)
+DIALOG_PART_BUTTONS = ("today.update-recommend.cta.update", "today.update-recommend.cta.later")
+
 TARGETS = (
     Target(("daily.fortune.head", "daily.fortune.tag"), "today sentence-block card (상자 없이 본문 폭, 시안 design-v2-today)", "sentence", 17, 0, CONTENT_WIDTH, 2, True, 32),
     Target(("daily.guide",), "guide-question-card question (안쪽 space.20)", "sentence", 17, 0, CONTENT_WIDTH - 40, 2, True, 40),
@@ -155,9 +159,9 @@ TARGETS = (
     Target(("evidence-sheet.lock.cta", "day-sheet.event.add", "day-sheet.diary.write-cta", "share-preview.cta.share"),
            "primary-button 시트 안 (sheet 안쪽 24, 좌우 space.20)", "ui-600", 14, -0.28, SHEET_CONTENT_WIDTH - 2 * BUTTON_PADDING, 1, False, None),
     # destructive 제목 앞 mark.caution 20 + 간격 8 (결정 V57·V65)
-    Target(DIALOG_SLOTS, "dialog title (확인 창 슬롯의 제목 키, 바깥 24·안쪽 24, destructive 앞 mark.caution 20 + 간격 8)",
+    Target(DIALOG_SLOTS + DIALOG_PART_TITLES, "dialog title (확인 창 슬롯의 제목 키, 바깥 24·안쪽 24, destructive 앞 mark.caution 20 + 간격 8)",
            "ui-600", 16, -0.32, SCREEN_WIDTH - 2 * DIALOG_MARGIN - 2 * DIALOG_PADDING - DIALOG_CAUTION, 2, False, None),
-    Target(("ui.action.button",) + DIALOG_SLOTS, "dialog 버튼 두 개 중 하나 (확인 창 슬롯은 버튼 키, 같은 폭 둘 사이 8, 버튼 좌우 12, 가로 둘 기준)",
+    Target(("ui.action.button",) + DIALOG_SLOTS + DIALOG_PART_BUTTONS, "dialog 버튼 두 개 중 하나 (확인 창 슬롯은 버튼 키, 같은 폭 둘 사이 8, 버튼 좌우 12, 가로 둘 기준)",
            "ui-600", 14, -0.28, (SCREEN_WIDTH - 2 * DIALOG_MARGIN - 2 * DIALOG_PADDING - 8) / 2 - 2 * DIALOG_BUTTON_PADDING, 1, False, None),
     # 2.7.0: 로고는 왼쪽 16에 고정하고 글자는 가운데라 양쪽에 로고 자리(16 + 20 + 8)를 비움 (#389)
     Target(("ui.login.provider",), "social-login-button 글자 (가운데 정렬, 양쪽 16 + 로고 20 + 간격 8)",
@@ -439,6 +443,12 @@ NO_LIMIT = {
     "ui.lucky-card.a11y": SCREEN_READER_ONLY,
     "ui.share.a11y": SCREEN_READER_ONLY,
     "ui.system.tracking": "iOS 시스템 창(ATT 본문, 앱이 그리지 않음)",
+    # D154 권장 업데이트 확인 창 본문 (AQ3)
+    "today.update-recommend.body": "확인 창 본문(창이 늘어남)",
+    # D154 설정 맨 아래 버전 표기. 숫자가 섞인 고정 형식이라 글자 수가 폭을 대신하지 못함. 본문 320px, type.caption.md 한 줄로 확인:
+    # 가장 긴 렌더(버전 99.99.99, 빌드 99999, staging)가 ko 160.8px, en 180.6px, ja 204.1px (AQ3)
+    "settings.version.label": "설정 맨 아래 버전 표기(형식 고정, 글자 수 대신 본문 폭 320px로 확인)",
+    "settings.version.label-staging": "설정 맨 아래 staging 버전 표기(형식 고정, 글자 수 대신 본문 폭 320px로 확인)",
 }
 
 

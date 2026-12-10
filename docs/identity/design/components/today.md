@@ -137,6 +137,7 @@ IA v5 `today`(D108). 위에서부터입니다. 섹션은 `section-header`(제목
 7. 오늘의 질문: `section-header` `plain`(`today.guide.title`). `guide-question-card`(`today.guide.question`, 버튼 `today.guide.cta`). 섹션 제목이 같은 말을 하므로 카드의 `eyebrow`는 그리지 않습니다. 오늘 쓴 일기가 있으면 카드 아래 `space.8`에 `diary-row` `entries` 카드.
 8. `ad-banner`(탭 바 위), `tab-bar`.
 
+* 권장 업데이트 대화창(D154, AQ3): 화면 배치 위에 뜨는 `dialog` `confirm`입니다. 제목 `today.update-recommend.head`, 본문 `today.update-recommend.body`, 왼쪽 취소(`fill.soft`) `today.update-recommend.cta.later`, 오른쪽 확정(`primary-button` `filled`) `today.update-recommend.cta.update`. 앱 버전이 최소 버전 이상이고 권장 버전보다 낮을 때 진입이 ready가 되면 뜨고, 언제 몇 번 여는지와 닫기 동작은 app이 정합니다(AQ3-A3). 최소 버전보다 낮으면 이 창 대신 `force-update` 화면입니다. 모양은 `feedback.md` `dialog` 그대로이고 새 컴포넌트나 값은 없습니다.
 * 빠진 것(D108): 맨 위 날의 성격 배지와 이유 한 줄(`day-character`). 날의 성격은 3번 태그 줄의 한자 태그입니다.
 * 대표 태그가 없는 날(D112, 결정 V95, 표본 약 7%): 화면 뼈대는 날마다 같습니다. 4번 사주 기운은 제목은 그대로 두고 카드 안에 `today.featured.empty` 한 줄, 3번 총운은 결정 태그 줄과 헤드라인만 두고 선(`list.divider`), 사주 기운 태그, 보조 문장을 그리지 않습니다. 빠지는 것은 보조 문장 블록이고, 결정 태그 줄은 날마다 있는 헤드라인 쪽 구성이라 남깁니다(근거: IA `today.fortune.body` role "대표 태그가 없는 날(엔진이 보조 문장을 내지 않음)은 선, 태그, 보조 문장을 모두 그리지 않고 헤드라인만 둠(D112)"는 보조 문장 슬롯의 role이고, 결정 태그 줄은 `today.character.label`, `today.ten-god.label`의 자리). 7번 오늘의 질문은 일진 십성 묶음 질문으로 대신합니다(core C30, 질문을 고르는 일은 server, 카드 모양은 그대로). 헤드라인의 근거 아이콘과 그 시트는 같습니다.
 * 불러오는 중(IA `loading`): 상단 바와 섹션 제목은 그대로, 날짜 머리는 음력과 일진 줄만 뼈, 카드마다 그 컴포넌트의 뼈(`hanja-tag` 알약, `sentence-block` 글줄, `lucky-card` 칩, `guide-question-card`)를 배치대로 둡니다(V66).
