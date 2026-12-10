@@ -107,9 +107,9 @@ test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 �
   await page.goto(testPath);
   await page.locator("[data-view='start'] [data-go='q']").click();
   await expect(page.locator("[data-question]")).toHaveCount(MODEL_V2.questions.length);
-  // 진행 칸은 문항 수만큼 한 줄을 나눔(design AQ1-DS2): v2 12칸.
-  const tracks = await page.locator(".rprog-dots").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(tracks).toBe(MODEL_V2.questions.length);
+  // 진행 칸은 문항 수 + 맨 뒤 생년월일 칸으로 한 줄을 나눔(design AQ1-DS2, v2.md 4절): v2 13칸.
+  const tracks = await page.locator("[data-view='q'] .rprog-dots").evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
+  expect(tracks).toBe(MODEL_V2.questions.length + 1);
   await finishV2(page, testPath, ANSWERS, null);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judgeResolution(ANSWERS, null, MODEL_V2).resultId)}`);
 });

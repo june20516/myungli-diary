@@ -107,7 +107,7 @@ test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 �
   await page.goto(testPath);
   await page.locator("[data-view='start'] [data-go='q']").click();
   await expect(page.locator("[data-question]")).toHaveCount(MODEL_V2.questions.length);
-  await expect(page.locator("[data-q-jump]")).toHaveCount(MODEL_V2.questions.length);
+  await expect(page.locator("[data-view='q'] [data-q-jump]")).toHaveCount(MODEL_V2.questions.length);
   await finishV2(page, testPath, ANSWERS, null);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judge(MODEL_V2, ANSWERS, null).resultId)}`);
 });
