@@ -50,8 +50,11 @@ flowchart LR
   launch -->|로그인 상태, 필수 동의 없음| consent
   launch -->|로그인 상태, 사주 없음| onboard-call
   login -->|사주가 저장된 계정| today
-  login -->|사주가 저장된 계정, 이 기기에서 광고 동의 전| ad-consent
-  launch -->|로그인 상태, 이 기기에서 광고 동의 전| ad-consent
+  login -->|사주가 저장된 계정, 이 기기 알림 미정| notify-ask
+  login -->|사주가 저장된 계정, 이 기기가 광고 동의에서 정할 것이 남음| ad-consent
+  notify-ask -->|광고 동의에서 정할 것이 없음| today
+  launch -->|로그인 상태, 이 기기 알림 미정| notify-ask
+  launch -->|로그인 상태, 이 기기가 광고 동의에서 정할 것이 남음| ad-consent
 ```
 
 ## 일기 입구 세 곳 (D49·D83)
