@@ -43,10 +43,10 @@ type Operation struct {
 	AppCheck bool
 }
 
-// AccessTokenVerifier는 access token을 검증해 계정 id를 돌려줍니다. *token.AccessIssuer가 만족합니다.
+// AccessTokenVerifier는 access token을 검증해 계정과 로그인 세션을 돌려줍니다. *token.AccessIssuer가 만족합니다.
 // 만료는 token.ErrAccessExpired, 그 밖의 실패는 token.ErrAccessInvalid로 판별됩니다.
 type AccessTokenVerifier interface {
-	Verify(token string) (uuid.UUID, error)
+	Verify(token string) (token.AccessClaims, error)
 }
 
 // AccountGate는 요청마다 계정의 접근 상태를 돌려줍니다. *account.Service가 만족합니다.
@@ -66,7 +66,8 @@ type AccountGate interface {
 //     getMe·agreeConsents·logout·deleteMe·deleteDevice 말고는 403 consent.required.
 //
 // 401에는 모두 WWW-Authenticate 헤더를 붙입니다. 통과하면 계정 id와 접근 상태를 ctx에 넣으며,
-// 핸들러는 AccountFrom으로 꺼냅니다. 토큰 값은 로그에 남기지 않습니다.
+// 핸들러는 AccountFrom으로 꺼냅니다. 토큰에 로그인 세션(sid)이 있으면 함께 넣고 SessionFrom으로 꺼냅니다.
+// 토큰 값은 로그에 남기지 않습니다.
 func BearerAuth(tokens AccessTokenVerifier, gate AccountGate, logger *slog.Logger) func(op Operation, next http.Handler) http.Handler {
 	deps := Deps{Logger: logger}
 	return func(op Operation, next http.Handler) http.Handler {
@@ -76,7 +77,7 @@ func BearerAuth(tokens AccessTokenVerifier, gate AccountGate, logger *slog.Logge
 				writeTokenInvalid(w, r)
 				return
 			}
-			accountID, err := tokens.Verify(accessToken)
+			claims, err := tokens.Verify(accessToken)
 			if errors.Is(err, token.ErrAccessExpired) {
 				problem.WriteBearerChallenge(w, r, problem.AuthTokenExpired.Problem("Token expired"))
 				return
@@ -86,6 +87,7 @@ func BearerAuth(tokens AccessTokenVerifier, gate AccountGate, logger *slog.Logge
 				return
 			}
 
+			accountID := claims.AccountID
 			access, err := gate.Access(r.Context(), accountID)
 			if err != nil {
 				// account.ErrNotFound는 domainErrors 표가 401 auth.token_invalid(WWW-Authenticate 포함)로 바꿉니다.
@@ -103,7 +105,11 @@ func BearerAuth(tokens AccessTokenVerifier, gate AccountGate, logger *slog.Logge
 				return
 			}
 
-			next.ServeHTTP(w, r.WithContext(withAccount(r.Context(), accountID, access)))
+			ctx := withAccount(r.Context(), accountID, access)
+			if claims.SessionID != uuid.Nil {
+				ctx = withSession(ctx, claims.SessionID)
+			}
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
@@ -145,4 +151,19 @@ func AccountFrom(ctx context.Context) (id uuid.UUID, access account.Access, ok b
 		return uuid.Nil, account.Access{}, false
 	}
 	return authenticated.id, authenticated.access, true
+}
+
+// sessionContextKey는 ctx에 요청의 로그인 세션 id를 담는 키 타입입니다.
+type sessionContextKey struct{}
+
+// withSession은 요청을 보낸 로그인 세션(refresh token family) id를 담은 ctx를 돌려줍니다.
+func withSession(ctx context.Context, sessionID uuid.UUID) context.Context {
+	return context.WithValue(ctx, sessionContextKey{}, sessionID)
+}
+
+// SessionFrom은 BearerAuth가 ctx에 넣은 로그인 세션 id를 돌려줍니다.
+// 세션 id를 넣기 전에 발급한 access token이거나 bearer 라우트가 아니면 ok가 false입니다(AQ4-S2).
+func SessionFrom(ctx context.Context) (sessionID uuid.UUID, ok bool) {
+	sessionID, ok = ctx.Value(sessionContextKey{}).(uuid.UUID)
+	return sessionID, ok
 }

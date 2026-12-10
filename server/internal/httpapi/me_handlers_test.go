@@ -152,7 +152,7 @@ func TestDeleteMe_SameAccessTokenIs401Afterwards(t *testing.T) {
 	real := newRealAuth(t)
 	accountID := uuid.Must(uuid.NewV7())
 	require.NoError(t, authdb.New(real.pool).CreateAccount(t.Context(), authdb.CreateAccountParams{ID: accountID, LastActiveAt: handlerNow}))
-	accessToken, _, err := real.access.Issue(accountID)
+	accessToken, _, err := real.access.Issue(accountID, uuid.Must(uuid.NewV7()))
 	require.NoError(t, err)
 
 	spec, err := gen.GetSpec()

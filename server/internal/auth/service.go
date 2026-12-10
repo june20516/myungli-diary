@@ -484,7 +484,7 @@ func (s *Service) issueTokens(ctx context.Context, q *authdb.Queries, now time.T
 	}); err != nil {
 		return TokenPair{}, uuid.Nil, fmt.Errorf("refresh token 저장: %w", err)
 	}
-	access, accessExpiresAt, err := s.access.Issue(accountID)
+	access, accessExpiresAt, err := s.access.Issue(accountID, familyID)
 	if err != nil {
 		return TokenPair{}, uuid.Nil, fmt.Errorf("access token 발급: %w", err)
 	}
