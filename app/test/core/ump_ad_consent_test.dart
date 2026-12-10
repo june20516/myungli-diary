@@ -14,6 +14,7 @@ class _Api implements UmpApi {
   bool updateFails = false;
   bool formFails = false;
   bool notRequired = true;
+  bool required = false;
 
   /// 있으면 정보 받기가 이것이 끝날 때까지 멈춥니다(늦은 응답).
   Completer<void>? updateGate;
@@ -30,6 +31,9 @@ class _Api implements UmpApi {
     calls.add('form');
     if (formFails) throw const UmpFailure(UmpStage.form, '7');
   }
+
+  @override
+  Future<bool> formRequired() async => required;
 
   @override
   Future<bool> consentNotRequired() async => notRequired;
@@ -85,6 +89,28 @@ void main() {
     await consent(isIOS: false).gather();
     expect(api.calls, ['update', 'form']);
   });
+
+  test(
+    '창이 뜰 때(동의 상태 required)만 창을 부르기 직전에 beforeWindow를 부릅니다(D157 ⑦)',
+    () async {
+      final events = <String>[];
+      api.required = true;
+      await consent(
+        isIOS: false,
+      ).gather(beforeWindow: () => events.add('before:${api.calls.join(',')}'));
+      // 정보 받기 뒤, 창을 부르기 전입니다.
+      expect(events, ['before:update']);
+
+      events.clear();
+      api
+        ..calls.clear()
+        ..required = false;
+      await consent(isIOS: false)
+          .gather(beforeWindow: () => events.add('before'));
+      expect(events, isEmpty);
+      expect(api.calls, ['update', 'form']);
+    },
+  );
 
   test('Android에서 동의가 필요 없는 지역이면 맞춤 광고', () async {
     expect(await consent(isIOS: false).gather(), AdConsentResult.personalized);

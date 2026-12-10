@@ -3,12 +3,21 @@ package app.myungli.diary
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // LaunchTheme(Theme.SplashScreen)의 스플래시를 띄우고, Flutter 첫 프레임 뒤 NormalTheme으로
+        // 넘깁니다(design 결정 V150). super.onCreate보다 먼저 불러야 합니다.
+        installSplashScreen()
+        super.onCreate(savedInstanceState)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         registerSettingsChannel(flutterEngine)
