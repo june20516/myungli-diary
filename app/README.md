@@ -300,7 +300,14 @@ flutter run -d chrome   # 또는 -d macos, 기기 id
 dart pub global activate patrol_cli 4.8.0
 tool/patrol_local.sh                              # patrol_test 전체
 tool/patrol_local.sh patrol_test/diary_test.dart  # 흐름 하나
+
+# iOS simulator(iPhone 17 Pro, iOS 26.5, CI e2e-ios-sim과 같은 조합)
+patrol test -d "$(tool/ios_sim.sh)" -t patrol_test \
+  --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake \
+  --test-server-port 47281 --app-server-port 47282
 ```
+
+* **기기 조합(D155 ⑥):** Android는 API 34 에뮬레이터(CI `e2e-android`와 같은 API), iOS는 iPhone 17 Pro, iOS 26.5 simulator입니다. iOS 조합은 `tool/ios_sim.sh` 한 곳에서 정하고, 이 스크립트가 `myungli-e2e`라는 simulator를 만들거나 다시 써서 띄운 뒤 UDID를 냅니다. runtime이 없으면 종료 코드 3으로 알립니다(Xcode Settings > Components에서 iOS 26.5를 받음). 보고에는 이 조합을 적습니다.
 
 * 에뮬레이터가 필요합니다. 연결된 에뮬레이터가 하나면 그것을 쓰고, 여럿이면 `PATROL_DEVICE`, 하나도 없으면 `PATROL_AVD`(띄울 AVD 이름)를 줍니다. CI(`e2e-android`)는 API 34 에뮬레이터(36.1.9 고정, `-gpu swangle_indirect`, A155)에서 `tool/e2e_ci.sh`로 돌립니다. 30분이 넘으면 실패로 끝내고, 실행 내내 `tool/e2e_ci_monitor.sh`가 호스트와 기기 지표를 15초마다 기록하고, 기기가 얼면 에뮬레이터 스레드 스택을 받습니다. 실패하면 이 기록과 커널 로그, 에뮬레이터 crash 기록, logcat을 artifact `e2e-gradle-reports`에 남깁니다. 수동 실행 입력 `e2e_diag_matrix`를 주면 `patrol_test/diag/` 진단 변형만 matrix로 돕니다.
 * `tool/patrol_local.sh`는 `patrol test -d <기기> --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake --test-server-port 47281 --app-server-port 47282`를 감싸 멈춤을 막습니다.
@@ -342,9 +349,10 @@ tool/patrol_staging.sh patrol_test/diary_test.dart   # 흐름 하나
 | `tests` | `ci-gate` 호출 중 `own`, 수동 | 테스트(golden 제외)를 `--total-shards 3`으로 나눠 job 3개가 동시에 돕니다. 한 job에서 13분쯤 걸려 `checks`가 시간 상한 30분에 가까워졌기 때문입니다(2026-11-26) |
 | `goldens` | `ci-gate` 호출 중 `own`, 수동 | `golden_flutter_version`의 Flutter로 golden 비교 |
 | `update-goldens` | 수동(`update_goldens`) | golden을 Linux에서 다시 만들어 artifact로 올림 |
-| `e2e-android` | `staging` push, 매일 03:00 KST, 수동 | Android 에뮬레이터에서 Patrol 실행, 스크린샷 artifact. PR에서는 돌지 않고 `ci-gate` 판정에도 넣지 않습니다 |
+| `e2e-android` | 수동 | Android 에뮬레이터에서 Patrol 실행, 스크린샷 artifact. 진단용입니다. CI 에뮬레이터가 권한 창을 읽지 못해 staging push와 매일 밤 실행을 뺐습니다(D155 ⑧). PR에서는 돌지 않고 `ci-gate` 판정에도 넣지 않습니다 |
+| `e2e-ios-sim` | 수동(`ios_sim`) | macOS runner(`macos-26`)의 iOS simulator(iPhone 17 Pro, iOS 26.5, `tool/ios_sim.sh`)에서 Patrol 전체를 fake 모드로 실행하고, 결과 줄과 시간을 run 요약에 남깁니다. 켜면 다른 job은 건너뜁니다. 공개 저장소의 표준 runner라 비용이 없고, 빌드가 캐시 없이 15분쯤 걸려 job은 30분 안팎입니다. `ci-gate` 판정에는 넣지 않습니다 |
 
-`workflow_call`을 지원합니다. 입력 `mode`(`own`·`drift`·`gate`, 기본 `own`)는 `ci-gate`가 넘기고 검사 범위를 정합니다(D81, `docs/workflow.md` §6.2). `staging` push에서는 `ci-gate`가 `checks`·`goldens`를 한 번 돌리므로, 이 workflow의 `push` 트리거는 `e2e-android`만 돕니다. 호출되면 `e2e-android`는 돌지 않아 호출 측 판정에 들어가지 않습니다(입력 `run_e2e: true`로만 켬). 재사용 workflow 안의 `github.event_name`은 호출 측 이벤트라, 직접 실행 여부는 `github.workflow == 'app'`으로 가립니다.
+`workflow_call`을 지원합니다. 입력 `mode`(`own`·`drift`·`gate`, 기본 `own`)는 `ci-gate`가 넘기고 검사 범위를 정합니다(D81, `docs/workflow.md` §6.2). `staging` push에서는 `ci-gate`가 `checks`·`goldens`를 한 번 돌리므로, 이 workflow에는 `push`, `schedule` 트리거가 없습니다. 호출되면 `e2e-android`는 돌지 않아 호출 측 판정에 들어가지 않습니다(입력 `run_e2e: true`로만 켬). 재사용 workflow 안의 `github.event_name`은 호출 측 이벤트라, 직접 실행 여부는 `github.workflow == 'app'`으로 가립니다.
 
 ### NDK·CMake 캐시
 Gradle이 Android 디버그 빌드에서 NDK·CMake를 설치하는 시간을 줄이려고 `checks`·`e2e-android`가 두 디렉터리를 `actions/cache`로 남깁니다(#358). 빌드 도구만 담고 테스트 입력·결과에는 영향이 없습니다.
