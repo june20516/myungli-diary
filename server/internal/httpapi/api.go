@@ -170,10 +170,12 @@ type ScheduleService interface {
 
 var _ ScheduleService = (*schedule.Service)(nil)
 
-// DeviceService는 알림 기기 operation이 쓰는 서비스입니다. *device.Store가 만족합니다.
+// DeviceService는 알림 기기 operation과 옛 앱의 프로필 notification이 쓰는 서비스입니다. *device.Store가 만족합니다.
 type DeviceService interface {
-	Register(ctx context.Context, accountID uuid.UUID, token string, platform device.Platform) (device.Device, bool, error)
+	Register(ctx context.Context, r device.Registration) (device.Device, bool, error)
 	Deactivate(ctx context.Context, accountID, id uuid.UUID) error
+	UpdateNotification(ctx context.Context, accountID, id uuid.UUID, n profile.Notification) (device.Device, error)
+	SessionDevice(ctx context.Context, accountID, sessionID uuid.UUID) (device.Device, error)
 }
 
 var _ DeviceService = (*device.Store)(nil)

@@ -80,6 +80,11 @@ UPDATE refresh_tokens
 SET revoked_at = @revoked_at::timestamptz
 WHERE family_id = @family_id AND revoked_at IS NULL;
 
+-- DeactivateSessionDevices는 폐기한 로그인 세션이 등록한 기기를 비활성으로 바꿉니다(D157 ④, AQ4-S2 ③). 알림 설정은 남깁니다.
+-- name: DeactivateSessionDevices :exec
+UPDATE devices SET active = false
+WHERE session_family_id = @family_id AND active;
+
 -- LockAccountStatus는 계정 행을 잠그고 status를 돌려줍니다.
 -- name: LockAccountStatus :one
 SELECT status FROM accounts WHERE id = @id FOR UPDATE;

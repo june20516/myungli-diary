@@ -111,37 +111,62 @@ func (q *Queries) ListActiveProfiles(ctx context.Context, arg ListActiveProfiles
 	return items, nil
 }
 
-const listNotifyProfiles = `-- name: ListNotifyProfiles :many
-SELECT p.account_id, p.honorific, p.language, p.current_timezone, p.calendar, p.is_leap_month, p.birth_year, p.birth_month, p.birth_day, p.birth_time_status, p.birth_time, p.gender, p.birth_timezone, p.birth_place_status, p.birth_city_id, p.longitude, p.notify_status, p.notify_time, p.birth_hash, p.created_at, p.updated_at
-FROM profiles p
-JOIN accounts a ON a.id = p.account_id
-WHERE a.status = 'active'
-  AND p.notify_status = 'enabled'
-  AND EXISTS (SELECT 1 FROM devices d WHERE d.account_id = p.account_id AND d.active)
-  AND p.account_id > $1
-ORDER BY p.account_id
-LIMIT $2
+const listNotifyDevices = `-- name: ListNotifyDevices :many
+SELECT p.account_id, p.honorific, p.language, p.current_timezone, p.calendar, p.is_leap_month, p.birth_year, p.birth_month, p.birth_day, p.birth_time_status, p.birth_time, p.gender, p.birth_timezone, p.birth_place_status, p.birth_city_id, p.longitude, p.notify_status, p.notify_time, p.birth_hash, p.created_at, p.updated_at, d.id AS device_id, d.fcm_token::text AS fcm_token, d.notify_time
+FROM devices d
+JOIN accounts a ON a.id = d.account_id
+JOIN profiles p ON p.account_id = d.account_id
+WHERE d.active
+  AND d.notify_status = 'enabled'
+  AND d.fcm_token IS NOT NULL
+  AND a.status = 'active'
+  AND (
+      SELECT count(*) FROM consents c
+      WHERE c.account_id = d.account_id AND c.document || '=' || c.version = ANY ($1::text[])
+  ) = cardinality($1::text[])
+  AND EXISTS (
+      SELECT 1 FROM refresh_tokens r
+      WHERE r.account_id = d.account_id
+        AND (d.session_family_id IS NULL OR r.family_id = d.session_family_id)
+        AND r.revoked_at IS NULL AND r.used_at IS NULL AND r.expires_at > $2::timestamptz
+  )
+  AND d.id > $3
+ORDER BY d.id
+LIMIT $4
 `
 
-type ListNotifyProfilesParams struct {
-	After    uuid.UUID
-	PageSize int32
+type ListNotifyDevicesParams struct {
+	RequiredConsents []string
+	Now              time.Time
+	After            uuid.UUID
+	PageSize         int32
 }
 
-type ListNotifyProfilesRow struct {
-	Profile Profile
+type ListNotifyDevicesRow struct {
+	Profile    Profile
+	DeviceID   uuid.UUID
+	FcmToken   string
+	NotifyTime pgtype.Time
 }
 
-// job notify의 대상 후보입니다(P8-4). 알림을 켰고 활성 기기가 있는 활동 계정의 프로필을 계정 id 순으로 읽습니다.
-func (q *Queries) ListNotifyProfiles(ctx context.Context, arg ListNotifyProfilesParams) ([]ListNotifyProfilesRow, error) {
-	rows, err := q.db.Query(ctx, listNotifyProfiles, arg.After, arg.PageSize)
+// job notify의 대상 후보입니다(P8-4, D157 ④). 보낼 수 있는 기기마다 한 행을 기기 id 순으로 읽습니다.
+// 기기: 활성, 알림 켬, FCM 토큰 있음. 계정: 활동 중, 프로필 있음, 현재 버전 필수 문서에 모두 동의
+// (required_consents는 '문서=버전' 목록이고, (계정, 문서, 버전)은 UNIQUE라 센 수가 목록 길이와 같으면 모두 동의). 세션: 기기를 등록한 로그인 세션에 쓸 수 있는 refresh token이 있음.
+// 세션이 기록되기 전에 등록된 기기(session_family_id 없음)는 계정에 살아 있는 세션이 하나라도 있으면 됩니다(AQ4-S2 ④).
+func (q *Queries) ListNotifyDevices(ctx context.Context, arg ListNotifyDevicesParams) ([]ListNotifyDevicesRow, error) {
+	rows, err := q.db.Query(ctx, listNotifyDevices,
+		arg.RequiredConsents,
+		arg.Now,
+		arg.After,
+		arg.PageSize,
+	)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListNotifyProfilesRow
+	var items []ListNotifyDevicesRow
 	for rows.Next() {
-		var i ListNotifyProfilesRow
+		var i ListNotifyDevicesRow
 		if err := rows.Scan(
 			&i.Profile.AccountID,
 			&i.Profile.Honorific,
@@ -164,6 +189,9 @@ func (q *Queries) ListNotifyProfiles(ctx context.Context, arg ListNotifyProfiles
 			&i.Profile.BirthHash,
 			&i.Profile.CreatedAt,
 			&i.Profile.UpdatedAt,
+			&i.DeviceID,
+			&i.FcmToken,
+			&i.NotifyTime,
 		); err != nil {
 			return nil, err
 		}

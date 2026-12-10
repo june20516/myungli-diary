@@ -14,8 +14,11 @@ type Querier interface {
 	GetProfile(ctx context.Context, accountID uuid.UUID) (Profile, error)
 	// job precompute의 대상 후보입니다(P8-3). 활동 계정의 프로필을 계정 id 순으로 페이지를 나눠 읽습니다.
 	ListActiveProfiles(ctx context.Context, arg ListActiveProfilesParams) ([]ListActiveProfilesRow, error)
-	// job notify의 대상 후보입니다(P8-4). 알림을 켰고 활성 기기가 있는 활동 계정의 프로필을 계정 id 순으로 읽습니다.
-	ListNotifyProfiles(ctx context.Context, arg ListNotifyProfilesParams) ([]ListNotifyProfilesRow, error)
+	// job notify의 대상 후보입니다(P8-4, D157 ④). 보낼 수 있는 기기마다 한 행을 기기 id 순으로 읽습니다.
+	// 기기: 활성, 알림 켬, FCM 토큰 있음. 계정: 활동 중, 프로필 있음, 현재 버전 필수 문서에 모두 동의
+	// (required_consents는 '문서=버전' 목록이고, (계정, 문서, 버전)은 UNIQUE라 센 수가 목록 길이와 같으면 모두 동의). 세션: 기기를 등록한 로그인 세션에 쓸 수 있는 refresh token이 있음.
+	// 세션이 기록되기 전에 등록된 기기(session_family_id 없음)는 계정에 살아 있는 세션이 하나라도 있으면 됩니다(AQ4-S2 ④).
+	ListNotifyDevices(ctx context.Context, arg ListNotifyDevicesParams) ([]ListNotifyDevicesRow, error)
 	ProfileExists(ctx context.Context, accountID uuid.UUID) (bool, error)
 	// UpsertProfile은 프로필을 만들거나 통째로 바꿉니다.
 	// 동시에 첫 등록이 두 번 들어와도 둘 다 성공하며, 나중에 실행된 값이 남습니다.

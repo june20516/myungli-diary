@@ -18,10 +18,15 @@ part 'device_input.g.dart';
 )
 class DeviceInput {
   /// Returns a new [DeviceInput] instance.
-  DeviceInput({required this.fcmToken, required this.platform});
+  DeviceInput({this.installationId, this.fcmToken, required this.platform});
 
-  @JsonKey(name: r'fcmToken', required: true, includeIfNull: false)
-  final String fcmToken;
+  /// app이 설치본마다 처음 실행할 때 만들어 기기 안에만 두는 값입니다(D157 ③). 재설치와 새 기기에서 새 값이고, 백업과 기기 이전으로 옮기지 않습니다. 1.17.0 전 앱은 보내지 않습니다.
+  @JsonKey(name: r'installationId', required: false, includeIfNull: false)
+  final String? installationId;
+
+  /// FCM 토큰. 알림 권한이 없어 받지 못했으면 생략합니다. `installationId`가 없으면 필수입니다.
+  @JsonKey(name: r'fcmToken', required: false, includeIfNull: false)
+  final String? fcmToken;
 
   @JsonKey(name: r'platform', required: true, includeIfNull: false)
   final DevicePlatform platform;
@@ -30,11 +35,13 @@ class DeviceInput {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is DeviceInput &&
+          other.installationId == installationId &&
           other.fcmToken == fcmToken &&
           other.platform == platform;
 
   @override
-  int get hashCode => fcmToken.hashCode + platform.hashCode;
+  int get hashCode =>
+      installationId.hashCode + fcmToken.hashCode + platform.hashCode;
 
   factory DeviceInput.fromJson(Map<String, dynamic> json) =>
       _$DeviceInputFromJson(json);

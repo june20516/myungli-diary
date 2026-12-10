@@ -18,6 +18,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/device"
 	"github.com/june20516/myungli-diary/server/internal/platform/clock/clocktest"
 	"github.com/june20516/myungli-diary/server/internal/platform/dbtest"
+	"github.com/june20516/myungli-diary/server/internal/profile"
 )
 
 var now = time.Date(2026, 10, 28, 12, 0, 0, 0, time.UTC)
@@ -28,6 +29,11 @@ func newAccount(t *testing.T, pool *pgxpool.Pool) uuid.UUID {
 	require.NoError(t, pool.QueryRow(context.Background(),
 		"INSERT INTO accounts (id, status, last_active_at) VALUES (gen_random_uuid(), 'active', now()) RETURNING id").Scan(&id))
 	return id
+}
+
+// legacy는 1.17.0 전 앱의 등록(설치 id 없이 토큰만, 세션 모름)입니다.
+func legacy(accountID uuid.UUID, token string, platform device.Platform) device.Registration {
+	return device.Registration{AccountID: accountID, Token: token, Platform: platform}
 }
 
 func newStore(t *testing.T) (*device.Store, *pgxpool.Pool, *clocktest.Fake) {
@@ -66,7 +72,7 @@ func TestStore_RegisterNewTokenIsCreated(t *testing.T) {
 	store, pool, _ := newStore(t)
 	account := newAccount(t, pool)
 
-	d, created, err := store.Register(context.Background(), account, "token-1", device.PlatformAndroid)
+	d, created, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformAndroid))
 
 	require.NoError(t, err)
 	assert.True(t, created)
@@ -80,11 +86,11 @@ func TestStore_RegisterNewTokenIsCreated(t *testing.T) {
 func TestStore_RegisterSameTokenKeepsID(t *testing.T) {
 	store, pool, clk := newStore(t)
 	account := newAccount(t, pool)
-	first, _, err := store.Register(context.Background(), account, "token-1", device.PlatformAndroid)
+	first, _, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformAndroid))
 	require.NoError(t, err)
 
 	clk.Advance(time.Hour)
-	second, created, err := store.Register(context.Background(), account, "token-1", device.PlatformAndroid)
+	second, created, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformAndroid))
 
 	require.NoError(t, err)
 	assert.False(t, created)
@@ -95,10 +101,10 @@ func TestStore_RegisterSameTokenKeepsID(t *testing.T) {
 func TestStore_RegisterMovesTokenToRequester(t *testing.T) {
 	store, pool, _ := newStore(t)
 	a, b := newAccount(t, pool), newAccount(t, pool)
-	first, _, err := store.Register(context.Background(), a, "token-1", device.PlatformIOS)
+	first, _, err := store.Register(context.Background(), legacy(a, "token-1", device.PlatformIOS))
 	require.NoError(t, err)
 
-	moved, created, err := store.Register(context.Background(), b, "token-1", device.PlatformIOS)
+	moved, created, err := store.Register(context.Background(), legacy(b, "token-1", device.PlatformIOS))
 
 	require.NoError(t, err)
 	assert.False(t, created)
@@ -111,11 +117,11 @@ func TestStore_RegisterMovesTokenToRequester(t *testing.T) {
 func TestStore_RegisterReactivatesAndUpdatesPlatform(t *testing.T) {
 	store, pool, _ := newStore(t)
 	account := newAccount(t, pool)
-	first, _, err := store.Register(context.Background(), account, "token-1", device.PlatformAndroid)
+	first, _, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformAndroid))
 	require.NoError(t, err)
 	require.NoError(t, store.Deactivate(context.Background(), account, first.ID))
 
-	again, created, err := store.Register(context.Background(), account, "token-1", device.PlatformIOS)
+	again, created, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformIOS))
 
 	require.NoError(t, err)
 	assert.False(t, created)
@@ -132,7 +138,7 @@ func TestStore_RegisterCapsActiveDevices(t *testing.T) {
 
 	var oldest device.Device
 	for i := range device.MaxActivePerAccount + 1 {
-		d, _, err := store.Register(context.Background(), account, fmt.Sprintf("token-%d", i), device.PlatformAndroid)
+		d, _, err := store.Register(context.Background(), legacy(account, fmt.Sprintf("token-%d", i), device.PlatformAndroid))
 		require.NoError(t, err)
 		if i == 0 {
 			oldest = d
@@ -154,7 +160,7 @@ func TestStore_RegisterConcurrentStaysWithinCap(t *testing.T) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			_, _, err := store.Register(context.Background(), account, fmt.Sprintf("token-%d", i), device.PlatformAndroid)
+			_, _, err := store.Register(context.Background(), legacy(account, fmt.Sprintf("token-%d", i), device.PlatformAndroid))
 			errs <- err
 		}()
 	}
@@ -170,7 +176,7 @@ func TestStore_RegisterConcurrentStaysWithinCap(t *testing.T) {
 func TestStore_DeactivateIsIdempotentForOwnDevice(t *testing.T) {
 	store, pool, _ := newStore(t)
 	account := newAccount(t, pool)
-	d, _, err := store.Register(context.Background(), account, "token-1", device.PlatformAndroid)
+	d, _, err := store.Register(context.Background(), legacy(account, "token-1", device.PlatformAndroid))
 	require.NoError(t, err)
 
 	require.NoError(t, store.Deactivate(context.Background(), account, d.ID))
@@ -194,7 +200,7 @@ func TestStore_RegisterOnDeletedAccountIsRejected(t *testing.T) {
 	_, err := pool.Exec(context.Background(), "UPDATE accounts SET status = 'deleted', deleted_at = now() WHERE id = $1", deleted)
 	require.NoError(t, err)
 
-	_, _, err = store.Register(context.Background(), deleted, "token-1", device.PlatformAndroid)
+	_, _, err = store.Register(context.Background(), legacy(deleted, "token-1", device.PlatformAndroid))
 
 	assert.True(t, account.IsAccountDeletedError(err), "err = %v", err)
 }
@@ -207,7 +213,7 @@ func TestStore_RegisterOverflowSkipsTokenMovedConcurrently(t *testing.T) {
 	a, b := newAccount(t, pool), newAccount(t, pool)
 	var oldest device.Device
 	for i := range device.MaxActivePerAccount {
-		d, _, err := store.Register(ctx, a, fmt.Sprintf("token-%d", i), device.PlatformAndroid)
+		d, _, err := store.Register(ctx, legacy(a, fmt.Sprintf("token-%d", i), device.PlatformAndroid))
 		require.NoError(t, err)
 		if i == 0 {
 			oldest = d
@@ -224,7 +230,7 @@ func TestStore_RegisterOverflowSkipsTokenMovedConcurrently(t *testing.T) {
 
 	done := make(chan error, 1)
 	go func() {
-		_, _, err := store.Register(ctx, a, "token-new", device.PlatformAndroid)
+		_, _, err := store.Register(ctx, legacy(a, "token-new", device.PlatformAndroid))
 		done <- err
 	}()
 	require.Eventually(t, func() bool {
@@ -250,11 +256,237 @@ func TestStore_RegisterAcceptsMaxLengthToken(t *testing.T) {
 	require.NoError(t, err)
 	token := hex.EncodeToString(raw)
 
-	first, created, err := store.Register(context.Background(), account, token, device.PlatformIOS)
+	first, created, err := store.Register(context.Background(), legacy(account, token, device.PlatformIOS))
 	require.NoError(t, err)
 	assert.True(t, created)
-	again, created, err := store.Register(context.Background(), account, token, device.PlatformIOS)
+	again, created, err := store.Register(context.Background(), legacy(account, token, device.PlatformIOS))
 	require.NoError(t, err)
 	assert.False(t, created)
 	assert.Equal(t, first.ID, again.ID)
+}
+
+var (
+	installA = uuid.MustParse("0198a000-0000-4000-8000-0000000000a1")
+	installB = uuid.MustParse("0198a000-0000-4000-8000-0000000000b1")
+	sessionA = uuid.MustParse("0198a000-0000-7000-8000-0000000005a1")
+	sessionB = uuid.MustParse("0198a000-0000-7000-8000-0000000005b1")
+)
+
+var (
+	notAsked = profile.Notification{Status: profile.NotifyNotAsked}
+	disabled = profile.Notification{Status: profile.NotifyDisabled}
+)
+
+func enabledAt(hour, minute int) profile.Notification {
+	return profile.Notification{Status: profile.NotifyEnabled, Time: &profile.LocalTime{Hour: hour, Minute: minute}}
+}
+
+// installed는 1.17.0 앱의 등록입니다. token이 비면 알림 권한 없이 토큰 없이 등록합니다.
+func installed(accountID, sessionID, installationID uuid.UUID, token string) device.Registration {
+	return device.Registration{
+		AccountID: accountID, SessionID: sessionID, InstallationID: installationID, Token: token, Platform: device.PlatformIOS,
+	}
+}
+
+func readToken(t *testing.T, pool *pgxpool.Pool, id uuid.UUID) (token *string, session uuid.NullUUID) {
+	t.Helper()
+	require.NoError(t, pool.QueryRow(context.Background(),
+		"SELECT fcm_token, session_family_id FROM devices WHERE id = $1", id).Scan(&token, &session))
+	return token, session
+}
+
+// 알림 권한이 없어도 설치 id로 기기를 먼저 등록하고, 새 기기의 알림은 미정입니다(D157 ②③).
+func TestStore_RegisterInstallationWithoutToken(t *testing.T) {
+	store, pool, _ := newStore(t)
+	account := newAccount(t, pool)
+
+	d, created, err := store.Register(context.Background(), installed(account, sessionA, installA, ""))
+
+	require.NoError(t, err)
+	assert.True(t, created)
+	assert.Equal(t, installA, d.InstallationID)
+	assert.Equal(t, notAsked, d.Notification)
+	token, session := readToken(t, pool, d.ID)
+	assert.Nil(t, token)
+	assert.Equal(t, uuid.NullUUID{UUID: sessionA, Valid: true}, session)
+}
+
+// 같은 설치본은 토큰이 생기거나 바뀌어도 같은 기기이고 알림 설정을 유지합니다. FCM 토큰은 기기의 속성입니다(D157 ③).
+func TestStore_RegisterSameInstallationKeepsDeviceAndNotification(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	account := newAccount(t, pool)
+	first, _, err := store.Register(ctx, installed(account, sessionA, installA, ""))
+	require.NoError(t, err)
+	_, err = store.UpdateNotification(ctx, account, first.ID, enabledAt(7, 30))
+	require.NoError(t, err)
+
+	withToken, created, err := store.Register(ctx, installed(account, sessionA, installA, "token-1"))
+	require.NoError(t, err)
+	assert.False(t, created)
+	rotated, _, err := store.Register(ctx, installed(account, sessionA, installA, "token-2"))
+	require.NoError(t, err)
+
+	assert.Equal(t, first.ID, withToken.ID)
+	assert.Equal(t, first.ID, rotated.ID)
+	assert.Equal(t, enabledAt(7, 30), rotated.Notification)
+	token, _ := readToken(t, pool, first.ID)
+	require.NotNil(t, token)
+	assert.Equal(t, "token-2", *token)
+	// 토큰을 생략한 등록은 토큰을 지우지 않습니다.
+	_, _, err = store.Register(ctx, installed(account, sessionA, installA, ""))
+	require.NoError(t, err)
+	token, _ = readToken(t, pool, first.ID)
+	require.NotNil(t, token)
+	assert.Equal(t, "token-2", *token)
+}
+
+// 1.17.0으로 올린 앱이 처음 설치 id를 보내면 같은 토큰의 옛 기기를 이어받아 id와 알림 설정을 그대로 씁니다(migration으로 옮긴 값 포함).
+func TestStore_RegisterInstallationAdoptsLegacyDevice(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	account := newAccount(t, pool)
+	old, _, err := store.Register(ctx, legacy(account, "token-1", device.PlatformIOS))
+	require.NoError(t, err)
+	_, err = store.UpdateNotification(ctx, account, old.ID, enabledAt(8, 0))
+	require.NoError(t, err)
+
+	adopted, created, err := store.Register(ctx, installed(account, sessionA, installA, "token-1"))
+
+	require.NoError(t, err)
+	assert.False(t, created)
+	assert.Equal(t, old.ID, adopted.ID)
+	assert.Equal(t, installA, adopted.InstallationID)
+	assert.Equal(t, enabledAt(8, 0), adopted.Notification)
+}
+
+// 다른 계정의 기기를 옮기면 알림을 미정으로 되돌리고, 같은 계정의 다시 등록은 설정을 그대로 둡니다(D157 ④, AQ4-S2 ③).
+func TestStore_RegisterMovingAccountResetsNotification(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	a, b := newAccount(t, pool), newAccount(t, pool)
+	d, _, err := store.Register(ctx, installed(a, sessionA, installA, "token-1"))
+	require.NoError(t, err)
+	_, err = store.UpdateNotification(ctx, a, d.ID, enabledAt(7, 0))
+	require.NoError(t, err)
+	require.NoError(t, store.Deactivate(ctx, a, d.ID))
+
+	again, _, err := store.Register(ctx, installed(a, sessionB, installA, "token-1"))
+	require.NoError(t, err)
+	assert.Equal(t, enabledAt(7, 0), again.Notification, "같은 계정의 다시 로그인은 고른 설정대로")
+
+	moved, created, err := store.Register(ctx, installed(b, sessionB, installA, "token-1"))
+	require.NoError(t, err)
+	assert.False(t, created)
+	assert.Equal(t, d.ID, moved.ID)
+	assert.Equal(t, notAsked, moved.Notification)
+	assert.Equal(t, b, readDevice(t, pool, d.ID).accountID)
+	assert.ErrorIs(t, store.Deactivate(ctx, a, d.ID), device.ErrNotFound)
+}
+
+// 옛 앱이 토큰으로 다른 계정의 기기를 옮길 때도 알림을 미정으로 되돌립니다.
+func TestStore_RegisterLegacyMoveResetsNotification(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	a, b := newAccount(t, pool), newAccount(t, pool)
+	d, _, err := store.Register(ctx, legacy(a, "token-1", device.PlatformIOS))
+	require.NoError(t, err)
+	_, err = store.UpdateNotification(ctx, a, d.ID, disabled)
+	require.NoError(t, err)
+
+	moved, _, err := store.Register(ctx, legacy(b, "token-1", device.PlatformIOS))
+
+	require.NoError(t, err)
+	assert.Equal(t, notAsked, moved.Notification)
+}
+
+// 토큰은 기기 하나만 가리킵니다. 다른 설치본이 같은 토큰을 등록하면 이전 기기에서 떼고, 설치 id 없는 이전 기기는 지웁니다.
+func TestStore_RegisterTokenDetachesFromOtherDevice(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	account := newAccount(t, pool)
+	first, _, err := store.Register(ctx, installed(account, sessionA, installA, "token-1"))
+	require.NoError(t, err)
+
+	second, _, err := store.Register(ctx, installed(account, sessionA, installB, "token-1"))
+	require.NoError(t, err)
+	assert.NotEqual(t, first.ID, second.ID)
+	token, _ := readToken(t, pool, first.ID)
+	assert.Nil(t, token)
+
+	oldLegacy, _, err := store.Register(ctx, legacy(account, "token-2", device.PlatformIOS))
+	require.NoError(t, err)
+	_, _, err = store.Register(ctx, installed(account, sessionA, installA, "token-2"))
+	require.NoError(t, err)
+	var n int
+	require.NoError(t, pool.QueryRow(ctx, "SELECT count(*) FROM devices WHERE id = $1", oldLegacy.ID).Scan(&n))
+	assert.Zero(t, n, "토큰을 잃은 설치 id 없는 기기는 지웁니다")
+}
+
+// 설치 id와 토큰이 모두 없으면 기기를 찾을 수 없습니다.
+func TestStore_RegisterUnidentifiedIsError(t *testing.T) {
+	store, pool, _ := newStore(t)
+
+	_, _, err := store.Register(context.Background(), device.Registration{AccountID: newAccount(t, pool), Platform: device.PlatformIOS})
+
+	assert.ErrorIs(t, err, device.ErrUnidentified)
+}
+
+// 기기는 등록한 요청 세션에 묶이고, 다시 등록하면 새 세션으로 바뀝니다. 해제해도 알림 설정은 남습니다.
+func TestStore_SessionDevice(t *testing.T) {
+	store, pool, clk := newStore(t)
+	ctx := context.Background()
+	account := newAccount(t, pool)
+	d, _, err := store.Register(ctx, installed(account, sessionA, installA, "token-1"))
+	require.NoError(t, err)
+	_, err = store.UpdateNotification(ctx, account, d.ID, enabledAt(6, 5))
+	require.NoError(t, err)
+
+	got, err := store.SessionDevice(ctx, account, sessionA)
+	require.NoError(t, err)
+	assert.Equal(t, d.ID, got.ID)
+	assert.Equal(t, enabledAt(6, 5), got.Notification)
+	_, err = store.SessionDevice(ctx, newAccount(t, pool), sessionA)
+	assert.ErrorIs(t, err, device.ErrNotFound, "다른 계정은 같은 세션 id로도 보지 못합니다")
+
+	clk.Advance(time.Minute)
+	_, _, err = store.Register(ctx, installed(account, sessionB, installA, "token-1"))
+	require.NoError(t, err)
+	_, err = store.SessionDevice(ctx, account, sessionA)
+	assert.ErrorIs(t, err, device.ErrNotFound)
+	_, err = store.SessionDevice(ctx, account, sessionB)
+	require.NoError(t, err)
+
+	require.NoError(t, store.Deactivate(ctx, account, d.ID))
+	_, err = store.SessionDevice(ctx, account, sessionB)
+	assert.ErrorIs(t, err, device.ErrNotFound, "비활성 기기는 세션 기기가 아닙니다")
+	var status string
+	require.NoError(t, pool.QueryRow(ctx, "SELECT notify_status FROM devices WHERE id = $1", d.ID).Scan(&status))
+	assert.Equal(t, "enabled", status)
+}
+
+// 기기 알림 고치기는 자기 기기(비활성 포함)만이고, 상태와 시각의 짝이 어긋나면 위반입니다.
+func TestStore_UpdateNotification(t *testing.T) {
+	store, pool, _ := newStore(t)
+	ctx := context.Background()
+	a, b := newAccount(t, pool), newAccount(t, pool)
+	d, _, err := store.Register(ctx, installed(a, sessionA, installA, ""))
+	require.NoError(t, err)
+	require.NoError(t, store.Deactivate(ctx, a, d.ID))
+
+	updated, err := store.UpdateNotification(ctx, a, d.ID, enabledAt(21, 55))
+	require.NoError(t, err)
+	assert.Equal(t, enabledAt(21, 55), updated.Notification)
+	assert.Equal(t, installA, updated.InstallationID)
+
+	_, err = store.UpdateNotification(ctx, b, d.ID, disabled)
+	assert.ErrorIs(t, err, device.ErrNotFound)
+	_, err = store.UpdateNotification(ctx, a, uuid.New(), disabled)
+	assert.ErrorIs(t, err, device.ErrNotFound)
+
+	var violation *profile.ValidationError
+	_, err = store.UpdateNotification(ctx, a, d.ID, profile.Notification{Status: profile.NotifyEnabled})
+	require.ErrorAs(t, err, &violation)
+	assert.Equal(t, profile.Inconsistent, violation.Violation)
+	assert.Equal(t, []profile.FieldViolation{{Field: "/time", Rule: profile.RequiredByStatus}}, violation.Fields)
 }
