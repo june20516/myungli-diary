@@ -317,7 +317,7 @@ results:
     name: 보드게임
     scene: 마지막 한 수로 판을 뒤집은 순간
     why:
-      - 뇌지컬에 자신있는 사람
+      - 뇌지컬에 자신 있는 사람
       - 사람들 표정 읽는 것이 재미있는 사람
     step: 보드게임 카페에서 처음 하는 사람도 쉬운 게임을 추천받아 친구 둘과 해 보세요.
     friends:
@@ -702,8 +702,12 @@ ui:
   aboutSkip: 답만으로 결과 보기
   # 문항. progress는 화면 읽기 도구용(화면에는 진행 네모 12개)
   progress: "12문항 중 {n}번째"
-  # 진행 칸의 생년월일 동그라미(생년월일 화면으로 감, design V141 ②)의 aria-label. 화면에는 글자 없음. v2 진행 칸 모양은 design #1609
-  progressBirthLabel: 생년월일 고치기
+  # 진행 칸 맨 뒤 생년월일 동그라미(12문항을 다 답하면 눌러 생년월일 장으로 감)의 aria-label. 화면에는 글자 없음.
+  # 문항 칸 aria-label(progress)처럼 차례를 말함. 처음 넣을 때와 고칠 때 모두 같은 칸(AQ5, design v2.md 4절)
+  progressBirthLabel: 마지막, 생년월일
+  # 생년월일 장에 왔을 때 aria-live로 읽는 진행 알림(화면에는 안 보임, AQ5)
+  progressBirth: 마지막, 생년월일
+  # v2 생년월일 장에서는 쓰지 않음(진행 칸이 대신, AQ5-DS2). 생성물 호환으로 둠
   back: 이전
   # 결과 대기 한 줄
   waitText: 2027년 첫 장을 붙이고 있어요
@@ -734,6 +738,8 @@ ui:
   pairScaleMidEmoji: 🙃
   pairScaleLow: 꽤 다른 우리..
   pairScaleLowEmoji: 🌗
+  # 친구와 나 칸 아래 테두리 버튼(그림 저장, 파일 공유가 되는 브라우저는 공유, AQ5 F22). 그림 안 문구는 위 pair 키를 그대로 씀
+  pairSaveImage: 우리 궁합 이미지로 저장
   whyTitle: 이 취미를 추천하는 이유
   stepTitle: 이번 주 첫걸음
   friendsTitle: 잘 어울리는 친구 취미

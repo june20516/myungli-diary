@@ -562,7 +562,7 @@
       "name": "보드게임",
       "scene": "마지막 한 수로 판을 뒤집은 순간",
       "why": [
-        "뇌지컬에 자신있는 사람",
+        "뇌지컬에 자신 있는 사람",
         "사람들 표정 읽는 것이 재미있는 사람"
       ],
       "step": "보드게임 카페에서 처음 하는 사람도 쉬운 게임을 추천받아 친구 둘과 해 보세요.",
@@ -1292,7 +1292,8 @@
     "aboutNext": "사주 더해 결과 보기",
     "aboutSkip": "답만으로 결과 보기",
     "progress": "12문항 중 {n}번째",
-    "progressBirthLabel": "생년월일 고치기",
+    "progressBirthLabel": "마지막, 생년월일",
+    "progressBirth": "마지막, 생년월일",
     "back": "이전",
     "waitText": "2027년 첫 장을 붙이고 있어요",
     "resultHeader": "2027년 첫 장",
@@ -1316,6 +1317,7 @@
     "pairScaleMidEmoji": "🙃",
     "pairScaleLow": "꽤 다른 우리..",
     "pairScaleLowEmoji": "🌗",
+    "pairSaveImage": "우리 궁합 이미지로 저장",
     "whyTitle": "이 취미를 추천하는 이유",
     "stepTitle": "이번 주 첫걸음",
     "friendsTitle": "잘 어울리는 친구 취미",
