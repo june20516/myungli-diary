@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/app/entry/sign_out.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
@@ -137,6 +138,7 @@ class LoginController extends AsyncNotifier<void> {
     final session = _Session(
       api: ref.read(restClientProvider),
       tokens: ref.read(tokenStoreProvider),
+      pending: ref.read(pendingRevocationsProvider),
       repository: ref.read(authRepositoryProvider),
       entry: ref.read(entryStateProvider.notifier),
       draft: ref.read(onboardingDraftProvider.notifier),
@@ -179,6 +181,7 @@ final class _Session {
   const new({
     required this.api,
     required this.tokens,
+    required this.pending,
     required this.repository,
     required this.entry,
     required this.draft,
@@ -192,6 +195,7 @@ final class _Session {
 
   final DefaultApi api;
   final TokenStore tokens;
+  final PendingRevocations pending;
   final AuthRepository repository;
   final EntryController entry;
   final OnboardingDraftController draft;
@@ -216,6 +220,7 @@ final class _Session {
       api: api,
       tokens: tokens,
       recoverAuth: false,
+      pending: pending,
     );
     await tokens.save(response.tokens);
     if (await _discardsDraft(response)) {

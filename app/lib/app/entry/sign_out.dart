@@ -1,3 +1,4 @@
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/core/api/gen/api/default_api.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/interceptors/auth.dart';
@@ -15,13 +16,17 @@ import 'package:myungli_diary/core/api/token_store.dart';
 ///
 /// 알림 기기 해제([releaseDevice], 던지지 않음)는 server 로그아웃 **전에** 부릅니다. 해제는
 /// bearer 요청이라 토큰을 폐기한 뒤에는 보낼 수 없습니다(계약 `deleteDevice`, #347 ②).
+///
+/// server 폐기가 통신 실패로 끝나면 그 토큰을 [pending]에 남겨 다음 실행 때 먼저 폐기합니다
+/// (D157 ④, AQ4-A2 ②).
 Future<void> revokeAndSignOut({
   required DefaultApi api,
   required TokenStore tokens,
   required Future<void> Function() releaseDevice,
+  PendingRevocations? pending,
 }) async {
   await releaseDevice();
-  await revokeStoredRefreshToken(api: api, tokens: tokens);
+  await revokeStoredRefreshToken(api: api, tokens: tokens, pending: pending);
   // `logout`은 bearer 요청이라, access token이 만료됐고 refresh가 거부되면 interceptor가
   // 이미 로그아웃했을 수 있습니다. 그때 signedOut을 두 번 내지 않습니다.
   if (await _hasSessionOrUnknown(tokens)) {
@@ -45,20 +50,27 @@ Future<bool> _hasSessionOrUnknown(TokenStore tokens) async {
 ///
 /// [recoverAuth]가 false면 access token 만료 때의 refresh·로그아웃 처리를 거치지 않습니다
 /// ([skipAuthRecoveryExtra]). 새 로그인 직전처럼 이 요청의 실패가 로컬 세션을 지우면 안 될 때 씁니다.
+///
+/// 다시 시도할 실패(오프라인 등)면 토큰을 [pending]에 남겨 다음 실행 때 먼저 폐기합니다.
 Future<void> revokeStoredRefreshToken({
   required DefaultApi api,
   required TokenStore tokens,
   bool recoverAuth = true,
+  PendingRevocations? pending,
 }) async {
+  String? refreshToken;
   try {
-    final refreshToken = await tokens.refreshToken();
+    refreshToken = await tokens.refreshToken();
     if (refreshToken != null) {
       await api.logout(
         refreshRequest: RefreshRequest(refreshToken: refreshToken),
         extra: recoverAuth ? null : {skipAuthRecoveryExtra: true},
       );
     }
-  } on Object {
-    // 폐기에 실패해도 server의 refresh token은 만료로 끝납니다. 로컬 로그아웃이 우선입니다.
+  } on Object catch (error) {
+    // 폐기에 실패해도 로컬 로그아웃이 우선입니다. 다시 시도할 실패면 다음 실행 때 폐기합니다.
+    if (refreshToken != null) {
+      await pending?.recordIfRetryable(refreshToken, error);
+    }
   }
 }
