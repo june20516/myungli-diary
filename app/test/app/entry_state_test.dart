@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
@@ -274,11 +275,13 @@ void main() {
     late AppDatabase database;
     late _Api api;
     late TokenStore tokens;
+    late _MemorySecureStore secure;
     late FakeAdConsentCounter consent;
 
     setUp(() async {
       database = AppDatabase.forExecutor(NativeDatabase.memory());
       api = _Api();
+      secure = _MemorySecureStore();
       tokens = TokenStore(_MemorySecureStore());
       consent = FakeAdConsentCounter();
       // 이 기기에 이미 설치돼 실행된 적이 있는 상태입니다.
@@ -298,6 +301,7 @@ void main() {
         overrides: [
           restClientProvider.overrideWithValue(api),
           tokenStoreProvider.overrideWithValue(tokens),
+          secureStoreProvider.overrideWithValue(secure),
           appDatabaseProvider.overrideWithValue(database),
           adConsentProvider.overrideWithValue(consent),
           targetPlatformProvider.overrideWithValue(platform),
@@ -502,6 +506,27 @@ void main() {
         EntryState.profileRequired,
       );
       expect(api.registered, isEmpty);
+    });
+
+    test('오프라인 로그아웃으로 남은 세션을 진입 계산 앞에서 먼저 폐기합니다(D157 ④)', () async {
+      await signIn();
+      final c = container();
+      await c
+          .read(pendingRevocationsProvider)
+          .recordIfRetryable(
+            'old-refresh',
+            DioException.connectionError(
+              requestOptions: RequestOptions(),
+              reason: 'offline',
+            ),
+          );
+      await c.read(entryStateProvider.future);
+      expect(api.refreshedTokens, ['old-refresh']);
+      expect(api.logoutTokens, ['old-refresh-next']);
+
+      // 폐기했으므로 다음 계산에서는 다시 보내지 않습니다.
+      await c.read(entryStateProvider.notifier).refresh();
+      expect(api.refreshedTokens, hasLength(1));
     });
 
     test('me 계정 id가 currentAccountIdProvider로 이어집니다', () async {
@@ -765,6 +790,29 @@ class _Api implements DefaultApi {
   final logoutTokens = <String>[];
   Me? me;
   AppConfig? config;
+  final refreshedTokens = <String>[];
+
+  @override
+  Future<Response<TokenPair>> refreshToken({
+    required RefreshRequest refreshRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    refreshedTokens.add(refreshRequest.refreshToken);
+    return Response(
+      requestOptions: RequestOptions(),
+      data: TokenPair(
+        accessToken: 'access',
+        accessTokenExpiresAt: DateTime.utc(2030),
+        refreshToken: '${refreshRequest.refreshToken}-next',
+        refreshTokenExpiresAt: DateTime.utc(2031),
+      ),
+    );
+  }
 
   /// 기기 등록이 돌려줄 이 기기의 알림. 기본은 이미 정한 값(꺼짐)입니다.
   NotificationSetting deviceNotification = NotificationSetting(

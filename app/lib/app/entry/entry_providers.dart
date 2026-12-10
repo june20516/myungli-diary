@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:myungli_diary/app/entry/entry_state.dart';
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
 import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
@@ -28,6 +29,9 @@ final appVersionProvider = FutureProvider<Version>((ref) async {
 final targetPlatformProvider = Provider<TargetPlatform>(
   (ref) => defaultTargetPlatform,
 );
+
+/// 진입 계산이 로그아웃 해제 대기의 폐기를 기다리는 한계.
+const pendingRevokeTimeLimit = Duration(seconds: 3);
 
 /// 진입 갈래를 계산합니다.
 ///
@@ -154,6 +158,13 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       await tokens.discardWithoutEvent();
       await flags.writeBool(installedKey, value: true);
     }
+
+    // 오프라인 로그아웃 때 폐기하지 못한 세션을 먼저 폐기합니다(D157 ④). 실행을 길게 막지
+    // 않도록 한계가 지나면 기다리지 않고, 폐기는 뒤에서 이어집니다.
+    await ref
+        .read(pendingRevocationsProvider)
+        .revokeAll()
+        .timeout(pendingRevokeTimeLimit, onTimeout: () {});
 
     final config = knownConfig ?? await _call<AppConfig>(api.getAppConfig);
     final minimum = parseAppVersion(
