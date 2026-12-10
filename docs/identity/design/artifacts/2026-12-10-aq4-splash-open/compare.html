@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스플래시 열림 비교</title>
+<meta name="claude:search" content="명리일기 앱 스플래시 열림 애니메이션 두 안을 나란히 비교하는 페이지입니다. 왼쪽은 원본 책 그림에서 오린 층 그림을 3D로 돌린 안, 오른쪽은 Stitch가 CSS 도형으로 그린 안입니다. 다시 재생 버튼으로 두 안을 함께 처음부터 봅니다.">
+<style>
+  /* VOICE 조용한 작업 비교판. IDEA 책상 위에 두 폰을 나란히 놓음. PICTURE 두 폰 화면 자체.
+     COLOUR 회색 책상, 글자는 흰색. TYPE 시스템 산세리프 한 벌. LAYOUT 넓으면 나란히, 좁으면 위아래 */
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: #8a8a8a; color: #fff; font: 15px/1.55 -apple-system, "Pretendard", sans-serif; }
+  header { padding: 20px max(4vw, 16px) 8px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  button { font: inherit; padding: 10px 16px; min-height: 44px; border-radius: 10px; border: 0; background: #2f2f2f; color: #fff; cursor: pointer; }
+  button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .row { display: flex; flex-wrap: wrap; gap: 24px; justify-content: center; padding: 8px max(4vw, 16px) 32px; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  figcaption { max-width: 420px; font-size: 13px; color: #f4f4f4; }
+  figcaption b { display: block; font-size: 15px; color: #fff; }
+  iframe { border: 0; background: #8a8a8a; }
+  #ours { width: 420px; height: 900px; }
+  #stitch { width: 360px; height: 780px; border-radius: 28px; margin-top: 60px; box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>스플래시 열림 비교</h1>
+    <button id="replay">둘 다 다시 재생</button>
+  </header>
+  <div class="row">
+    <figure>
+      <iframe id="ours" src="ours.html" title="층 그림 안"></iframe>
+      <figcaption><b>층 그림 안</b>원본 책 그림에서 오린 층을 3D로 돌립니다. 한 번 재생하고 다음 화면으로 스밉니다. 느리게 보기, 다크, 동작 줄이기는 위 버튼으로 봅니다.</figcaption>
+    </figure>
+    <figure>
+      <iframe id="stitch" src="stitch.html" title="Stitch 안"></iframe>
+      <figcaption><b>Stitch 안</b>Stitch가 CSS 도형으로 그린 그대로입니다(고치지 않음). 4초마다 반복하고, 라이트만 있습니다.</figcaption>
+    </figure>
+  </div>
+<script>
+{
+  const frames = ["ours", "stitch"].map((id) => document.getElementById(id));
+  document.getElementById("replay").addEventListener("click", () => {
+    for (const frame of frames) frame.src = frame.getAttribute("src");
+  });
+}
+</script>
+</body>
+</html>

@@ -47,7 +47,7 @@
 * 셀프 테스트 v2 글 자리(AQ2): 테스트마다 `web/quiz/<테스트>/slots-v2.json`(자리 사실), 공통 규칙 [`web/quiz/v2.md`](web/quiz/v2.md). 상한 계산과 README 표는 `python3 docs/identity/design/tools/quiz_slots.py --write`, 원고 대조는 `--copy`(V148).
 * 셀프 테스트(WB2): 테스트마다 `web/quiz/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 글 자리는 시안에 writing 원고 전체를 얹어 `uv run --with playwright python docs/identity/design/tools/quiz_fit.py`로 잽니다(신년 목표, V143). 그림은 Stitch(skill `stitch-assets`)로 그립니다. 새해 결심부터는 3:4(AGNOSTIC, "Portrait 3:4")로 그립니다(취미는 720×1290 그대로). 원본이 2MB를 넘으면 새 프로젝트를 열고, 받은 그림은 `tools/flat_background.py`로 빈 바탕을 편 뒤 720×960 webp로 줄입니다(V142, 새해 결심 README "결과 그림").
 * 스토어 이미지: [`store/`](store/README.md)(장면, 틀, 글 자리 상한, Play 그래픽 이미지, App Store 헤더와 검색 결과 그림 `tools/appstore_header.py`). 검사는 `python3 docs/identity/design/tools/store.py`(`--font-dir`면 상한 실측 대조).
-* 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
+* 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 스플래시 열림 애니메이션 층 그림(`logo/splash/`, V151)은 `uv run --with pillow==11.0.0 --with numpy==2.1.3 python docs/identity/design/tools/splash_open.py`로 다시 만들고 손으로 고치지 않습니다(`test_splash_open.py`가 자리 값 파일과 대조). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
 * 한자 대체 글꼴: writing이 Pretendard JP에 없는 한자를 새로 쓰면 `tools/hanja_supplement.py`로 `Myungli Hanja Supplement`를 다시 만듭니다(V121).
 
 ## 검사 방법

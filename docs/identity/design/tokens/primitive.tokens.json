@@ -818,6 +818,13 @@
           "value": 2600,
           "unit": "ms"
         }
+      },
+      "open": {
+        "$type": "duration",
+        "$value": {
+          "value": 700,
+          "unit": "ms"
+        }
       }
     },
     "easing": {

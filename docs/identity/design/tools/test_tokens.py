@@ -132,7 +132,7 @@ def test_typography_values():
 
 def test_readme_states_version_and_lists_files():
     readme = (TOKENS_DIR / "README.md").read_text(encoding="utf-8")
-    assert "계약 버전: 1.11.0" in readme
+    assert "계약 버전: 1.12.0" in readme
     for name in FILES:
         assert name in readme
 
@@ -490,6 +490,8 @@ def test_tokens_1_10_0_adds_only_glint_duration():
 
 # 1.11.0 (#1294, D142, 결정 V136): 길은 금빛, 유료 열림 가운데는 자색, sage와 짝인 곳은 coral 그대로.
 # 원시 팔레트 color.gold.* 추가, 아래 역할 값과 열림 그라데이션(값과 설명)만 바뀜
+# 1.12.0 (AQ4 #1690, 결정 V151): 스플래시 책 펼침 전용 motion.duration.open 추가만. 옛 판 검사는 이 나중 추가분을 뺌
+TOKENS_1_12_0_ADDED = {"motion.duration.open"}
 TOKENS_1_11_0_ADDED = {f"color.gold.{step}" for step in (50, 100, 200, 300, 400, 500, 600, 700, 800, 900)}
 TOKENS_1_11_0_FORTUNE = {
     "color.badge.good.bg", "color.badge.gwiin.bg", "color.badge.gwiin.fg", "color.calendar.good.bg",
@@ -506,8 +508,8 @@ def _hue(hex_color):
 def test_tokens_1_11_0_fortune_gold_paid_violet():
     files, before_files = build_token_files(), _tokens_1_10_0()
     before, after = flatten(before_files["primitive.tokens.json"]), flatten(files["primitive.tokens.json"])
-    assert {name: token for name, token in after.items() if name not in TOKENS_1_11_0_ADDED} == before
-    assert after.keys() - before.keys() == TOKENS_1_11_0_ADDED
+    assert {name: token for name, token in after.items() if name not in TOKENS_1_11_0_ADDED | TOKENS_1_12_0_ADDED} == before
+    assert after.keys() - before.keys() - TOKENS_1_12_0_ADDED == TOKENS_1_11_0_ADDED  # 1.12.0 open은 나중 추가
     for mode in ("light", "dark"):
         before = flatten(before_files[f"color.{mode}.tokens.json"])
         after = flatten(files[f"color.{mode}.tokens.json"])
@@ -531,3 +533,9 @@ def test_tokens_1_11_0_fortune_gold_paid_violet():
     for mode in ("light", "dark"):
         assert flatten(files[f"color.{mode}.tokens.json"])["gradient.today"] == \
             flatten(before_files[f"color.{mode}.tokens.json"])["gradient.today"], mode
+
+
+def test_tokens_1_12_0_adds_only_open_duration():
+    after = flatten(build_token_files()["primitive.tokens.json"])
+    assert after["motion.duration.open"]["$value"] == {"value": 700, "unit": "ms"}
+    assert after["motion.duration.long"]["$value"] == {"value": 420, "unit": "ms"}
