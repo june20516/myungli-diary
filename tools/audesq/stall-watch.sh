@@ -8,9 +8,11 @@
 #    편입한 drift도 여기서 걸립니다. 지휘는 그 단위를 Muster로 더하거나(README §2.1) Command ruling으로 범위를 정합니다.
 # 4. 답 없는 Uplink: Ledger의 Uplink 가운데 "답하는 Uplink"로 그 번호를 적은 Command ruling이 없는 것이
 #    10분을 넘으면 번호마다 한 번 알립니다.
+# 5. staging 실패: Sortie PR의 병합 커밋에서 staging push로 돈 workflow(ci-gate 밖 단위 workflow 포함, 예 app의 e2e-android)가
+#    실패하면 run마다 한 번 알립니다. ci-gate가 통과해도 단위 workflow는 따로 실패할 수 있습니다(AQ3).
 # 사용: stall-watch.sh AQ1 <상태 폴더>
 # DRY_RUN=1이면 drift 편입에서 라벨과 코멘트를 쓰지 않고 할 일만 출력합니다.
-# source하면 함수만 읽습니다. JSON을 받는 함수(participants, unanswered_uplinks, orphan_fragos)는 test_stall_watch.sh가 시험합니다.
+# source하면 함수만 읽습니다. JSON을 받는 함수(participants, unanswered_uplinks, orphan_fragos, failed_staging_runs)는 test_stall_watch.sh가 시험합니다.
 set -u
 REPO=june20516/myungli-diary
 INTERVAL=300
@@ -76,6 +78,15 @@ orphan_fragos() {
     "\(.number)\t\($unit)\t\(.title)"'
 }
 
+# Sortie PR 병합 커밋에서 실패한 staging run을 "run 번호<TAB>workflow<TAB>커밋 앞 7자"로 출력합니다.
+# 입력: run 목록 JSON(databaseId, headSha, conclusion, workflowName). 인자: 병합 커밋 sha를 공백으로 이은 문자열.
+failed_staging_runs() {
+  jq -r --arg joined "$1" '
+    ($joined | split(" ") | map(select(. != ""))) as $shas |
+    .[] | .headSha as $sha | select(.conclusion == "failure" and ($shas | index($sha) != null)) |
+    "\(.databaseId)\t\(.workflowName)\t\(.headSha[0:7])"'
+}
+
 # 한 번만 알릴 것을 상태 폴더의 표시 파일로 거릅니다. 처음이면 0(참)을 돌려줍니다.
 first_time() {
   local mark="$STATE_DIR/once-$1"
@@ -136,6 +147,22 @@ check_orders() {
     first_time "uplink-$uplink" &&
       echo "$AQ 답 없는 Uplink: $uplink($at)에 Command ruling이 없습니다. 답하는 Uplink 칸에 번호를 적어 답합니다."
   done < <(unanswered_uplinks "$(date -u +%s)" "$UPLINK_LIMIT" <<<"$json")
+  check_staging_runs
+}
+
+# Sortie PR 병합 뒤 staging에서 실패한 workflow를 알립니다.
+check_staging_runs() {
+  local shas runs run workflow sha
+  shas=$(gh_t pr list -R "$REPO" --label "audesq:$AQ" --state merged --limit 100 --json mergeCommit \
+    --jq '[.[].mergeCommit.oid // empty] | join(" ")') || return 1
+  [ -n "$shas" ] || return 0
+  runs=$(gh_t run list -R "$REPO" --branch staging --event push --limit 60 \
+    --json databaseId,headSha,conclusion,workflowName) || return 1
+  while IFS=$'\t' read -r run workflow sha; do
+    [ -n "$run" ] || continue
+    first_time "run-$run" &&
+      echo "$AQ staging 실패: $workflow(run $run, 커밋 $sha)가 Sortie PR 병합 뒤 실패했습니다. Endstate 확인 전에 원인을 가립니다."
+  done < <(failed_staging_runs "$shas" <<<"$runs")
 }
 
 main() {
