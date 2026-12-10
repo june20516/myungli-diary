@@ -22,6 +22,7 @@ Closes #
 
 ## 확인 방법
 <!-- 실행한 검사와 결과 -->
+- [ ] 조건부로 보이는 것은 켜짐과 꺼짐을 둘 다 검사함 (해당 없으면 지움, docs/workflow.md §3 4번)
 
 ## 세션 마무리 체크리스트 (docs/workflow.md §3)
 - [ ] `git merge origin/staging`
