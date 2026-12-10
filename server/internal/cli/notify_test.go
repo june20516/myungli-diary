@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/june20516/myungli-diary/server/internal/account"
 	"github.com/june20516/myungli-diary/server/internal/auth/authdb"
 	"github.com/june20516/myungli-diary/server/internal/content"
 	"github.com/june20516/myungli-diary/server/internal/engine/enginetest"
@@ -76,11 +77,25 @@ func createNotifyTarget(t *testing.T, pool *pgxpool.Pool, now time.Time) uuid.UU
 		Notification: profile.Notification{Status: profile.NotifyEnabled, Time: &profile.LocalTime{Hour: 7}},
 	})
 	require.NoError(t, err)
-	_, err = pool.Exec(ctx, `INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at)
-		VALUES ($1, $2, 'device-1', sha256('device-1'), 'android', true, now())`, uuid.New(), id)
+	// 보내는 조건(D157 ④): 현재 버전 필수 동의, 살아 있는 로그인 세션, 그 세션이 등록하고 알림을 켠 기기.
+	for document, version := range account.CurrentDocuments {
+		_, err = pool.Exec(ctx, `INSERT INTO consents (id, account_id, document, version, agreed_at) VALUES ($1, $2, $3, $4, now())`,
+			uuid.New(), id, string(document), version)
+		require.NoError(t, err)
+	}
+	session := uuid.New()
+	_, err = pool.Exec(ctx, `INSERT INTO refresh_tokens (id, account_id, token_hash, family_id, expires_at) VALUES ($1, $2, 'refresh-1', $3, $4)`,
+		uuid.New(), id, session, now.Add(24*time.Hour))
+	require.NoError(t, err)
+	_, err = pool.Exec(ctx, `INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at,
+			session_family_id, notify_status, notify_time)
+		VALUES ($1, $2, 'device-1', sha256('device-1'), 'android', true, now(), $3, 'enabled', '07:00')`, deviceOne, id, session)
 	require.NoError(t, err)
 	return id
 }
+
+// deviceOne은 createNotifyTarget이 넣는 기기 id입니다.
+var deviceOne = uuid.MustParse("0198a000-0000-7000-8000-0000000000d1")
 
 // 2026-11-04 07:15 KST. 07:00을 고른 계정의 보낼 시각(오프셋 10분 안, D109)이 모두 지나 기다리지 않습니다.
 var notifyJobNow = time.Date(2026, 11, 3, 22, 15, 0, 0, time.UTC)
@@ -103,7 +118,7 @@ func TestNotifyJob_SendsHeadWithoutHonorific(t *testing.T) {
 	assert.Equal(t, "device-1", sender.messages[0].Token)
 	assert.Equal(t, profile.LocalDate{Year: 2026, Month: 11, Day: 4}, sender.messages[0].Date)
 	var result string
-	require.NoError(t, pool.QueryRow(t.Context(), `SELECT result FROM notification_log WHERE account_id = $1 AND local_date = '2026-11-04'`, account).Scan(&result))
+	require.NoError(t, pool.QueryRow(t.Context(), `SELECT result FROM notification_log WHERE device_id = $1 AND account_id = $2 AND local_date = '2026-11-04'`, deviceOne, account).Scan(&result))
 	assert.Equal(t, "sent", result)
 }
 

@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/june20516/myungli-diary/server/internal/account"
+	"github.com/june20516/myungli-diary/server/internal/device"
 	"github.com/june20516/myungli-diary/server/internal/engine"
 	"github.com/june20516/myungli-diary/server/internal/httpapi"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
@@ -61,8 +62,8 @@ func TestGetProfile_Returns200(t *testing.T) {
 	assert.Equal(t, tokyoID, *got.Birth.Place.CityId)
 	require.NotNil(t, got.Birth.Time.Value)
 	assert.Equal(t, "07:30", *got.Birth.Time.Value)
-	require.NotNil(t, got.Notification.Time)
-	assert.Equal(t, "07:05", *got.Notification.Time)
+	// 알림은 프로필 칸이 아니라 요청 세션 기기의 설정이고, 기기 저장소가 없으면 not_asked입니다(D157 ⑤).
+	assert.Equal(t, gen.NotificationSetting{Status: gen.NotificationSettingStatusNotAsked}, got.Notification)
 
 	// 출생 도시는 프로필 언어 이름이고, 경도는 계산에 쓰는 저장된 경도입니다(#199).
 	require.NotNil(t, got.BirthCity)
@@ -394,4 +395,74 @@ func TestUpdateProfile_MergePatchLanguageBirthNotification(t *testing.T) {
 	assert.Equal(t, &profile.LocalTime{Hour: 21, Minute: 10}, fp.gotPatch.Notification.Time)
 	assert.Nil(t, fp.gotPatch.Honorific)
 	assert.Nil(t, fp.gotPatch.CurrentTimezone)
+}
+
+// 옛 앱의 프로필 notification은 요청 세션의 활성 기기 설정입니다(D157 ⑤). 프로필 칸의 값은 내보내지 않습니다.
+func TestGetProfile_NotificationIsSessionDevice(t *testing.T) {
+	stored := storedProfile()
+	sessionDevice := device.Device{ID: sampleDeviceID, Platform: device.PlatformIOS, Notification: profile.Notification{Status: profile.NotifyDisabled}}
+	for name, tt := range map[string]struct {
+		devices *fakeDevices
+		want    map[string]any
+	}{
+		"세션 기기 있음": {&fakeDevices{session: &sessionDevice}, map[string]any{"status": "disabled"}},
+		"세션 기기 없음": {&fakeDevices{}, map[string]any{"status": "not_asked"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			api := &httpapi.API{Profiles: &fakeProfiles{profile: stored}, Devices: tt.devices}
+			req, rec := sendRequest(t, api, http.MethodGet, "/v1/me/profile", "")
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			expectFortuneContract(t, req, rec)
+			assert.Equal(t, tt.want, decodeMap(t, rec)["notification"])
+			assert.Equal(t, fixedSessionID, tt.devices.gotSession)
+		})
+	}
+}
+
+// 옛 앱이 프로필로 보낸 notification은 요청 세션 기기에 쓰고, 그 기기가 없으면 바꾸지 않고 not_asked로 답합니다(AQ4-S2 ⑤).
+func TestUpdateProfile_NotificationGoesToSessionDevice(t *testing.T) {
+	sessionDevice := device.Device{ID: sampleDeviceID, Platform: device.PlatformIOS}
+	body := `{"notification":{"status":"enabled","time":"21:10"}}`
+
+	// 프로필 서비스가 검증하고 합친 값(saved)을 기기에 씁니다.
+	saved := storedProfile()
+	saved.Notification = enabledAt(21, 10)
+	withDevice := &fakeDevices{session: &sessionDevice}
+	api := &httpapi.API{Profiles: &fakeProfiles{saved: profile.Saved{Profile: saved}}, Devices: withDevice}
+	_, rec := sendRequestWithType(t, api, http.MethodPatch, "/v1/me/profile", contentTypeMergePatch, body)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.NotNil(t, withDevice.gotNotification)
+	assert.Equal(t, sampleDeviceID, withDevice.gotID)
+	assert.Equal(t, enabledAt(21, 10), *withDevice.gotNotification)
+
+	withoutDevice := &fakeDevices{}
+	api = &httpapi.API{Profiles: &fakeProfiles{saved: profile.Saved{Profile: saved}}, Devices: withoutDevice}
+	_, rec = sendRequestWithType(t, api, http.MethodPatch, "/v1/me/profile", contentTypeMergePatch, body)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Nil(t, withoutDevice.gotNotification)
+	assert.Equal(t, map[string]any{"status": "not_asked"}, decodeMap(t, rec)["profile"].(map[string]any)["notification"])
+}
+
+// 1.17.0 앱은 createProfile에서 notification을 생략하고, 그때 기기 설정은 바뀌지 않습니다.
+func TestCreateProfile_OmittedNotificationKeepsDevice(t *testing.T) {
+	sessionDevice := device.Device{ID: sampleDeviceID, Platform: device.PlatformIOS, Notification: enabledAt(8, 0)}
+	devices := &fakeDevices{session: &sessionDevice}
+	api := &httpapi.API{Profiles: &fakeProfiles{saved: profile.Saved{Profile: storedProfile()}}, Devices: devices}
+	body := `{"honorific":"민지","language":"ko","currentTimezone":"Asia/Seoul","birth":` + validBirth + `}`
+
+	req, rec := sendRequestWithType(t, api, http.MethodPut, "/v1/me/profile", contentTypeJSON, body)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	expectFortuneContract(t, req, rec)
+	assert.Nil(t, devices.gotNotification)
+	assert.Equal(t, map[string]any{"status": "enabled", "time": "08:00"}, decodeMap(t, rec)["profile"].(map[string]any)["notification"])
+}
+
+// sendRequestWithType은 sendRequest와 같고 본문의 Content-Type을 고릅니다(merge-patch 등).
+func sendRequestWithType(t *testing.T, api *httpapi.API, method, target, contentType, body string) (*http.Request, *httptest.ResponseRecorder) {
+	t.Helper()
+	handler, _ := newHandlerAPI(t, api)
+	req := newBodyRequest(t, method, target, contentType, body)
+	return req, serve(handler, req)
 }

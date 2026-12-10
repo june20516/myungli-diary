@@ -53,10 +53,14 @@ func passAppCheck(_ httpapi.Operation, next http.Handler) http.Handler { return 
 // fixedAccountID는 authenticateFixedAccount가 ctx에 넣는 계정 id입니다.
 var fixedAccountID = uuid.MustParse("0192f0a0-0000-7000-8000-0000000000aa")
 
-// authenticateFixedAccount는 토큰 검사 없이 fixedAccountID와 active 상태를 ctx에 넣는 Authenticate입니다.
+// fixedSessionID는 authenticateFixedAccount가 ctx에 넣는 로그인 세션 id입니다.
+var fixedSessionID = uuid.MustParse("0192f0a0-0000-7000-8000-0000000005aa")
+
+// authenticateFixedAccount는 토큰 검사 없이 fixedAccountID, active 상태, fixedSessionID를 ctx에 넣는 Authenticate입니다.
 func authenticateFixedAccount(_ httpapi.Operation, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := httpapi.WithAccount(r.Context(), fixedAccountID, account.Access{Status: account.StatusActive})
+		ctx = httpapi.WithSession(ctx, fixedSessionID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }

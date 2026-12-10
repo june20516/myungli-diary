@@ -209,6 +209,7 @@ type NotificationLog struct {
 	Result    string
 	ClaimedAt time.Time
 	SentAt    *time.Time
+	DeviceID  uuid.UUID
 }
 
 type OpsAudit struct {
