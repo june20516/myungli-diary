@@ -82,3 +82,32 @@ def test_real_specs_have_computed_caps_and_canonical_format():
     for test in qs.TESTS:
         spec = qs.load(test)
         assert qs.dump(qs.with_caps(spec)) == qs.spec_path(test).read_text(encoding="utf-8"), f"{test}: --write"
+
+
+def test_errors_flag_bad_items_range_and_items_on_non_list_key():
+    spec = {**SPEC, "slots": [
+        slot(slot="why.line", keys=["results[].why[]"], items=[3, 2]),
+        slot(slot="result.title", keys=["ui.title"], items=[1, 2]),
+    ]}
+    found = qs.errors(spec)
+    assert any("why.line" in e and "items" in e for e in found)
+    assert any("result.title" in e and "items" in e for e in found)
+
+
+def test_list_sizes_counts_items_per_parent():
+    copy = {"results": [{"id": "a", "why": ["나", "다"]}, {"id": "b", "why": ["라"]}]}
+    assert list(qs.list_sizes(copy, ["results[]", "why[]"])) == [2, 1]
+
+
+def test_over_copy_reports_item_count_outside_range():
+    spec = {**SPEC, "slots": [slot(slot="why.line", keys=["results[].why[]"], items=[2, 3])]}
+    ok = {"results": [{"why": ["가", "나"]}, {"why": ["가", "나", "다"]}]}
+    assert qs.over_copy(spec, ok) == []
+    bad = {"results": [{"why": ["가"]}, {"why": ["가", "나", "다", "라"]}]}
+    found = qs.over_copy(spec, bad)
+    assert len(found) == 2 and all("항목" in line for line in found)
+
+
+def test_table_note_shows_item_range():
+    spec = {**SPEC, "slots": [slot(slot="why.line", keys=["results[].why[]"], items=[2, 3])]}
+    assert "항목 2~3개" in qs.table(spec)
