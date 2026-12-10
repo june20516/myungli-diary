@@ -217,8 +217,8 @@
 | settings.language.birthplace-notice | settings.language.birthplace-notice | guide | - | 1 | 2 | - | ko -, en -, ja - |
 | settings.logout.confirm | settings.logout.confirm | guide | - | 1 | 3 | - | ko 8, en 13, ja 6<br>`settingsLogoutConfirm` ko 34, en 60, ja 26 |
 | settings.notify-time.note | settings.notify-time.note | guide | - | 1 | 1 | - | ko -, en -, ja - |
-| settings.version.label | settings.version.label | info | - | 1 | 1 | `version`: text | ko -, en -, ja - |
-| settings.version.label-staging | settings.version.label-staging | info | - | 1 | 1 | `version`: text<br>`build`: text | ko -, en -, ja - |
+| settings.version.label | settings.version.label | info | - | 1 | 1 | `version`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| settings.version.label-staging | settings.version.label-staging | info | - | 1 | 1 | `version`: text<br>`build`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | share-preview.cta.share | share-preview.cta.share | guide | - | 1 | 1 | - | ko 23, en 40, ja 18 |
 | share-preview.image.footer | share-preview.image.footer | info | - | 1 | 1 | - | ko -, en -, ja - |
 | share-preview.image.tagline | share-preview.image.tagline | info | - | 1 | 1 | - | ko -, en -, ja - |

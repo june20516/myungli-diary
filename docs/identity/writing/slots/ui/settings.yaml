@@ -79,7 +79,7 @@
   user_state: "설정 화면 맨 아래까지 내려 지금 쓰는 앱 버전을 봅니다. 문의할 때 버전을 알려 주려 할 수 있습니다."
   structure: "버전 이름과 버전 값({version}, 예: 1.0.1). 문장이 아닌 표기입니다."
   tone: {진지: 3, 격식: 3, 존중: 3, 담백: 5}
-  max_length: {ko: null, en: null, ja: null}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {version: text}
       keys: [settingsVersionLabel]
@@ -100,7 +100,7 @@
   user_state: "staging 빌드를 시험하는 사람이 버전과 빌드 번호를 확인합니다."
   structure: "settings.version.label 표기 뒤에 빌드 번호({build})를 괄호로, 끝에 staging 글자를 언어와 상관없이 그대로 붙입니다(Ledger #1626 Objective 4)."
   tone: {진지: 3, 격식: 3, 존중: 3, 담백: 5}
-  max_length: {ko: null, en: null, ja: null}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {version: text, build: text}
       keys: [settingsVersionLabelStaging]
