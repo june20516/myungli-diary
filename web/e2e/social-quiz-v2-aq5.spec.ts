@@ -306,3 +306,68 @@ for (const viewport of V2_VIEWPORTS) {
 function loadLabel(testId: string): string {
   return testId === RESOLUTION_V2 ? loadNewYearResolution(RESOLUTION_V2).ui.progressBirthLabel : loadNewYearHobby(HOBBY_V2).ui.progressBirthLabel;
 }
+
+for (const viewport of V2_VIEWPORTS) {
+  test.describe(`F21 신년 취미 추천 이유 목록 ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    for (const birth of [METAL_BIRTH, null]) {
+      test(`점이 글 칸 안에 항목마다 하나 보이고, 꺾인 줄은 매달린 들여쓰기(생년월일 ${birth ? "있음" : "없음"})`, async ({ page }) => {
+        await finishV2(page, testRoutes(HOBBY_V2).testPath, HOBBY_ANSWERS, birth);
+        await expect(page.locator("[data-save-image]")).toBeVisible();
+        const list = page.locator("[data-why]");
+        await expect(list.locator("li:visible")).toHaveCount((await list.locator("li:not(.saju-li)").count()) + (birth ? 1 : 0));
+        await page.evaluate(() => document.fonts.ready);
+        const items = await list.evaluate((element) => {
+          const listBox = element.getBoundingClientRect();
+          return [...element.querySelectorAll("li")]
+            .filter((item) => !item.hidden)
+            .map((item) => {
+              const box = item.getBoundingClientRect();
+              const dot = getComputedStyle(item, "::before");
+              const left = box.left + Number.parseFloat(dot.left);
+              const range = document.createRange();
+              range.selectNodeContents(item);
+              const lineStarts = [...new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top)))].map((top) =>
+                Math.min(...[...range.getClientRects()].filter((rect) => Math.round(rect.top) === top).map((rect) => rect.left)),
+              );
+              return {
+                dot: { width: Number.parseFloat(dot.width), height: Number.parseFloat(dot.height), opacity: Number(dot.opacity), content: dot.content, insideList: left >= listBox.left - 0.5, right: left + Number.parseFloat(dot.width) },
+                lineStarts,
+              };
+            });
+        });
+        expect(items.length).toBeGreaterThan(1);
+        for (const item of items) {
+          expect(item.dot.content).not.toBe("none");
+          expect(item.dot.width).toBeGreaterThan(0);
+          expect(item.dot.height).toBeGreaterThan(0);
+          expect(item.dot.opacity).toBe(1);
+          expect(item.dot.insideList).toBe(true);
+          // 글은 점 오른쪽에서 시작하고, 꺾인 줄의 시작은 첫 줄과 같음
+          const [first, ...rest] = item.lineStarts;
+          if (first === undefined) throw new Error("항목 글이 없음");
+          expect(first).toBeGreaterThanOrEqual(item.dot.right);
+          for (const start of rest) expect(Math.abs(start - first)).toBeLessThanOrEqual(1);
+        }
+        // 꺾이는 항목이 없는 폭에서도 매달린 들여쓰기를 보도록, 첫 항목을 본뜬 긴 항목을 잠시 붙여 잽니다.
+        const probe = await list.evaluate((element) => {
+          const source = element.querySelector("li:not(.saju-li)");
+          if (!source) throw new Error("항목이 없음");
+          const item = source.cloneNode() as HTMLElement;
+          item.textContent = "가나다라마바사 아자차카타파하 ".repeat(4);
+          element.append(item);
+          const range = document.createRange();
+          range.selectNodeContents(item);
+          const rects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+          const tops = [...new Set(rects.map((rect) => Math.round(rect.top)))];
+          const starts = tops.map((top) => Math.min(...rects.filter((rect) => Math.round(rect.top) === top).map((rect) => rect.left)));
+          item.remove();
+          return starts;
+        });
+        expect(probe.length).toBeGreaterThan(1);
+        for (const start of probe.slice(1)) expect(Math.abs(start - (probe[0] ?? 0))).toBeLessThanOrEqual(1);
+      });
+    }
+  });
+}
