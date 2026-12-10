@@ -11,6 +11,7 @@ import (
 
 	"github.com/june20516/myungli-diary/server/internal/device"
 	"github.com/june20516/myungli-diary/server/internal/httpapi"
+	"github.com/june20516/myungli-diary/server/internal/profile"
 )
 
 // fakeDevices는 DeviceService 대역입니다. 받은 인자를 기록하고, 준비한 결과나 오류를 돌려줍니다.
@@ -56,6 +57,47 @@ func TestRegisterDevice_NewIs201(t *testing.T) {
 	body := decodeMap(t, rec)
 	assert.Equal(t, sampleDeviceID.String(), body["id"])
 	assert.Equal(t, "ios", body["platform"])
+	// 프로필이 없으면 기기 알림은 not_asked입니다(1.17.0).
+	assert.Equal(t, map[string]any{"status": "not_asked"}, body["notification"])
+}
+
+// 기기 알림 구현(AQ4 PR ②) 전에는 응답 알림이 지금 발송이 따르는 프로필 값입니다.
+func TestRegisterDevice_NotificationFromProfile(t *testing.T) {
+	devices := &fakeDevices{item: device.Device{ID: sampleDeviceID, Platform: device.PlatformIOS}}
+	api := deviceAPI(devices)
+	seven := profile.LocalTime{Hour: 7, Minute: 30}
+	api.Profiles = &fakeProfiles{profile: profile.Profile{Notification: profile.Notification{Status: profile.NotifyEnabled, Time: &seven}}}
+	req, rec := sendRequest(t, api, http.MethodPost, "/v1/devices", `{"fcmToken":"token-1","platform":"ios"}`)
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	expectFortuneContract(t, req, rec)
+	assert.Equal(t, map[string]any{"status": "enabled", "time": "07:30"}, decodeMap(t, rec)["notification"])
+}
+
+// installationId가 없으면 fcmToken은 필수입니다(400 request.invalid, /fcmToken required).
+func TestRegisterDevice_TokenRequiredWithoutInstallationID(t *testing.T) {
+	req, rec := sendRequest(t, deviceAPI(&fakeDevices{}), http.MethodPost, "/v1/devices", `{"platform":"ios"}`)
+
+	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
+	expectFortuneContract(t, req, rec)
+	p := decodeProblem(t, rec)
+	assert.Equal(t, "request.invalid", p.Code)
+	require.Len(t, p.Errors, 1)
+	assert.Equal(t, "/fcmToken", p.Errors[0].Field)
+	assert.Equal(t, "required", p.Errors[0].Code)
+}
+
+// 토큰 없는 설치 id 등록과 기기 알림 고치기는 PR ②까지 501입니다.
+func TestDevices_InstallationOnlyAndNotificationNotImplemented(t *testing.T) {
+	for _, tt := range []struct{ method, target, body string }{
+		{http.MethodPost, "/v1/devices", `{"installationId":"0198a000-0000-4000-8000-000000000009","platform":"ios"}`},
+		{http.MethodPut, deviceTarget + "/notification", `{"status":"disabled"}`},
+	} {
+		_, rec := sendRequest(t, deviceAPI(&fakeDevices{}), tt.method, tt.target, tt.body)
+
+		require.Equal(t, http.StatusNotImplemented, rec.Code, rec.Body.String())
+		assert.Equal(t, "not_implemented", decodeProblem(t, rec).Code)
+	}
 }
 
 func TestRegisterDevice_ExistingIs200(t *testing.T) {

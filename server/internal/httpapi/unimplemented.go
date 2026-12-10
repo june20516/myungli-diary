@@ -243,3 +243,7 @@ func (Unimplemented) RecordQuizParticipation(context.Context, gen.RecordQuizPart
 func (Unimplemented) GetQuizStats(context.Context, gen.GetQuizStatsRequestObject) (gen.GetQuizStatsResponseObject, error) {
 	return nil, ErrNotImplemented
 }
+
+func (Unimplemented) UpdateDeviceNotification(context.Context, gen.UpdateDeviceNotificationRequestObject) (gen.UpdateDeviceNotificationResponseObject, error) {
+	return nil, ErrNotImplemented
+}
