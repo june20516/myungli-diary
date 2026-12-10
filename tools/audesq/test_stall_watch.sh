@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# stall-watch.sh의 JSON 판정 함수(participants, unanswered_uplinks, orphan_fragos)를 고정 입력으로 시험합니다.
+# stall-watch.sh의 JSON 판정 함수(participants, unanswered_uplinks, orphan_fragos, failed_staging_runs, stall_events, stall_state)를 고정 입력으로 시험합니다.
 # 사용: tools/audesq/test_stall_watch.sh  (실패하면 0이 아닌 값으로 끝남)
 set -u
 # shellcheck source=stall-watch.sh
@@ -62,6 +62,37 @@ runs='[
   {"databaseId": 4, "headSha": "a7affb9a0000", "conclusion": null, "workflowName": "app"}]'
 check "Sortie 병합 커밋의 실패 run만" $'1\tapp\t58c42ca' "$(failed_staging_runs "58c42ca8aaaa a7affb9a0000" <<<"$runs")"
 check "병합 커밋이 없으면 없음" "" "$(failed_staging_runs "" <<<"$runs")"
+
+# Stall 판정(README §6): 결과 사건만 진척, Sitrep과 유예.
+sortie='{
+  "issues": [
+    {"createdAt": "2026-12-10T10:00:00Z", "closedAt": null, "comments": [
+      {"body": "<!-- audesq-ruling -->\n번호: AQ4-A1", "createdAt": "2026-12-10T11:00:00Z"},
+      {"body": "체크 목록 갱신", "createdAt": "2026-12-10T13:30:00Z"},
+      {"body": "규칙 설명: Sitrep은 `<!-- audesq-sitrep -->` 표지로 묻습니다", "createdAt": "2026-12-10T13:40:00Z"}]},
+    {"createdAt": "2026-12-10T10:10:00Z", "closedAt": null, "comments": [
+      {"body": "<!-- audesq-baton -->\nBaton(design → app)", "createdAt": "2026-12-10T12:00:00Z"}]}],
+  "prs": [{"createdAt": "2026-12-10T09:00:00Z", "mergedAt": "2026-12-10T09:30:00Z"}]}'
+events=$(stall_events <<<"$sortie")
+check "결과 사건은 생성, 병합, Ruling, Baton만(일반 코멘트 제외)" "2026-12-10T12:00:00Z" "$(jq -r '.results | max' <<<"$events")"
+at() { jq -n --arg t "$1" '$t | fromdateiso8601'; }
+state() { stall_state "$(at "$1")" 7200 3600 1800 <<<"$2"; }
+check "경계 안" "ok" "$(state 2026-12-10T13:59:00Z "$events")"
+check "설명 글 속 표지 글자는 Sitrep이 아님" "[]" "$(jq -c '.asks' <<<"$events")"
+check "일반 코멘트가 있어도 2시간이면 경계" $'boundary\t2026-12-10T12:00:00Z' "$(state 2026-12-10T14:00:00Z "$events")"
+
+with() { jq -c --arg k "$1" --arg t "$2" '.[$k] += [$t]' <<<"$3"; }
+asked=$(with asks 2026-12-10T14:01:00Z "$events")
+check "Sitrep 뒤 30분 안은 기다림" $'waiting\t2026-12-10T14:01:00Z' "$(state 2026-12-10T14:20:00Z "$asked")"
+check "Sitrep 뒤 30분 답 없음은 Stall" $'silent\t2026-12-10T14:01:00Z' "$(state 2026-12-10T14:31:00Z "$asked")"
+replied=$(with replies 2026-12-10T14:05:00Z "$asked")
+check "답이 오면 지휘 판단" $'replied\t2026-12-10T14:05:00Z' "$(state 2026-12-10T14:40:00Z "$replied")"
+graced=$(with graces 2026-12-10T14:06:00Z "$replied")
+check "유예 중 1시간 안" "ok" "$(state 2026-12-10T15:05:00Z "$graced")"
+check "유예 중 1시간이면 다시 경계(앞 Sitrep은 셈하지 않음)" $'boundary\t2026-12-10T14:06:00Z' "$(state 2026-12-10T15:06:00Z "$graced")"
+moved=$(with results 2026-12-10T14:30:00Z "$graced")
+check "유예 뒤 결과 사건이면 원래 2시간 경계로" "ok" "$(state 2026-12-10T16:00:00Z "$moved")"
+check "결과 사건이 없으면 ok" "ok" "$(stall_state 0 7200 3600 1800 <<<'{"results": [], "asks": [], "replies": [], "graces": []}')"
 
 if [ "$failures" -ne 0 ]; then
   echo "실패 $failures건"

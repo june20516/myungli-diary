@@ -30,7 +30,8 @@
 | **Upgrade** | 업그레이드 | 더 낫게 바꾼 Deviation(개선) |
 | **Sharpening** | 샤프닝 | Charter가 비워 둔 것을 채운 Deviation(구체화) |
 | **Palate** | 팔레트 | 사람의 취향이 걸린 Ruling 표시(화면 문구, 모양) |
-| **Stall** | 스톨 | 진척 없이 2시간이 지난 상태. 진척은 Sortie 라벨이 붙은 Issue나 PR의 생성, 커밋, 코멘트, 병합, 닫힘 |
+| **Stall** | 스톨 | 진척이 멈춰 Sortie를 멈추는 판정(§6). 진척은 결과 사건(PR 열림과 병합, Issue 생성과 닫힘, Ruling, Baton)만이고 커밋과 일반 코멘트는 세지 않습니다 |
+| **Sitrep** | 싯렙 | Stall 경계에 걸린 단위에게 지휘가 진행 상황과 이유를 묻는 글, 그리고 그 답(§6) |
 | **Ledger** | 레저 | Sortie 하나에 하나인 추적 Issue. Charter와 모든 Ruling이 모입니다 |
 | **Landed** | 랜디드 | Endstate를 확인해 Sortie가 끝났다는 판정 |
 | **Debrief** | 디브리프 | 끝난 뒤(진행 중에도) 게시하는 결과 페이지(§7) |
@@ -43,12 +44,15 @@
    * 미리 할 수 있는 것은 H-hour 전에 끝냅니다.
    * 콘솔 작업은 브라우저 조작(Claude in Chrome, 개인용 브라우저)으로 지휘나 단위가 직접 합니다.
    * 진행 중에 사람만 할 수 있는 일이 꼭 필요하면 **Scrub**하고, Objective를 나누는 안을 냅니다.
+   * 점검 목록(AQ4에서 처리방침을 Objective에 넣고 사람 확정을 놓침): 법적 문서(초안은 지휘, 확정은 사용자), 스토어 공개 항목과 심사, 콘솔 설정, 사용자가 확정하는 문서, 공지 기간이 있는 변경(시행일), 사용자가 보고 고를 시안. 걸리면 H-hour 전에 받거나 Objective에서 뺍니다.
 4. **Palate:** 예상되는 취향 결정은 Endstate를 정할 때 사용자에게 받아 Charter에 적습니다.
 5. **참여 단위:** Objective가 바꿀 경로(계약 파일 포함)를 모두 뽑아 `tools/audesq/consumers.sh <경로>...`에 넣습니다. ci-gate와 같은 기준(`tools/drift/units.sh`)으로 그 경로를 고치는 단위(own)와 따라와야 하는 단위(drift)가 나옵니다. 짐작으로 세지 않습니다. drift 단위에는 ci-gate가 drift를 열고, 그 drift는 이 Sortie의 Frago로 편입됩니다(§3.1). 그래서 할 일이 없어 보여도 모두 참여 단위에 넣습니다.
    * Charter에 `## 바꿀 경로와 받는 단위` 표(경로, own 단위, drift 단위, 받는 순서)를 둡니다. 받는 단위가 이어지는 순서도 적습니다(예: IA 글 자리 추가는 IA 병합 → writing 슬롯 틀과 design 문서 → app `ia.g.dart` 재생성, AQ3-R1, R2, R5).
    * Charter의 `## 참여 단위` 다음 줄에 단위 이름을 적습니다. `stall-watch.sh`가 이 줄을 읽습니다.
+   * design이 토큰이나 컴포넌트 계약을 바꿀 수 있는 Objective(새 움직임, 새 색, 새 변형)면 그 계약의 drift 단위(web 등)도 뽑아 넣을지 정합니다(AQ4에서 토큰 추가가 비참여 web에 drift를 엶).
 6. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 사용자에게 줍니다.
 7. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
+   * H-hour 전에는 지휘 PR(결정, IA, 계약)을 병합하기 전에, 그 경로를 받는 단위의 열린 PR이 있는지 봅니다. 있으면 그 PR을 먼저 끝냅니다. 지휘 PR을 먼저 넣으면 열린 단위 PR이 drift로 실패해 다시 작업합니다(AQ4 #1661).
 
 ### 2.1 진행 중에 단위 더하기
 
@@ -67,15 +71,19 @@
 * Baton 확인: 코멘트 감시로 모든 Frago를 보고, Baton이 Charter 범위를 넘거나 판단이 섞였으면 Command ruling으로 바로잡습니다.
 * Uplink 답: `stall-watch.sh`가 답 없는 Uplink(10분)를 알리면, 하던 곁일보다 먼저 Command ruling으로 답합니다. 답은 `답하는 Uplink` 칸에 번호를 적어야 답한 것으로 셉니다.
 * Command ruling: Uplink, 둘 이상 단위에 걸친 판단, 기존 결정(D·C·S·A·W·V)을 넘는 판단을 내리고 Ruling으로 남깁니다. 기존 결정을 바꾸면 결정 로그에도 반영합니다.
+* 사용자에게 묻지 않음: H-hour 뒤에 생긴 문제(병합 순서 꼬임, 범위 조정)는 사용자에게 묻지 않고 Command ruling으로 정합니다(AQ4에서 두 번 물어 실패). 예외는 사용자가 먼저 묻거나 지시할 때와 §2.1(범위 밖으로 빼기)입니다. 사용자가 진행 중에 취향을 더하면 Command ruling(Deviation Upgrade, Palate 예)으로 남기고, 사용자가 보고 골라야 하면 그 대기를 Ledger에 적고 끝나면 `<!-- audesq-hold -->`(§5)를 남깁니다.
+* Sitrep: `stall-watch.sh`가 Stall 경계를 알리면 §6대로 Sitrep을 보내고 판단합니다.
 * 병합: `audesq:AQn` 라벨이 붙은 단위 PR은 지휘가 검토하고 병합합니다(D100 ②의 예외). 검토에서 확인하지 못한 항목이 남으면 병합하지 않습니다.
 * 끝: Endstate를 확인 방법대로 확인해 Landed를 남기고(Sortie PR 병합 커밋의 staging workflow가 모두 성공했는지도 봄, 실패가 남으면 원인을 Landed에 적음), Debrief를 게시하고, Ledger를 닫습니다.
 
 ### 3.2 단위 세션
 * Muster대로 이 문서와 Ledger를 읽고, `tools/audesq/unit-watch.sh <단위> AQn`을 Monitor로 띄웁니다(만료마다 다시). 맥락이 요약되면 §9 순서로 되살립니다.
 * 로컬 확인은 CI(기기 E2E는 Test Lab, D155)와 같은 조합(API 레벨, iOS 버전, 에뮬레이터 빌드 등)으로 하고, 보고와 체크 목록에 그 조합을 적습니다. 다른 조합에서의 통과로 CI 통과를 대신하지 않습니다(AQ3에서 로컬 API 36 통과를 "API 33+"로 적었고 CI API 34는 실패).
+* 로컬 확인의 통과는 명령의 종료 코드로 판단합니다. 출력을 `| tail`이나 `| grep`으로 줄이면 `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(AQ4에서 `| tail -2`가 실패를 가려 CI 실패 3회). 기계 부하로 시간 초과가 나면 변경 탓으로 단정하지 않고 그 파일만 다시 돌려 가립니다.
 * 자기 Frago를 처리하고 PR을 올립니다. 진행 보고와 체크 목록은 자기 Frago에만 둡니다. PR에는 `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙입니다. 병합은 지휘가 합니다.
 * 자기 단위 안에서 끝나는 판단은 **Field ruling**으로 직접 내리고 Ledger에 남깁니다.
-* 다른 단위가 이어 할 일은 **Baton**으로 넘깁니다. 할 일이 이미 정해져 있고 판단이 필요 없을 때만입니다(예: 계약을 바꿨으니 server 재생성, 원고가 병합됐으니 페이지 반영). 받는 단위의 Frago가 있으면 거기에 코멘트(무엇을, 어디서: PR이나 코멘트 링크)하고, 없으면 그 단위 앞으로 `to:<받는 단위>`, `from:<자기 단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙인 Frago를 엽니다. Ledger에는 남기지 않습니다.
+* 다른 단위가 이어 할 일은 **Baton**으로 넘깁니다. 할 일이 이미 정해져 있고 판단이 필요 없을 때만입니다(예: 계약을 바꿨으니 server 재생성, 원고가 병합됐으니 페이지 반영). 받는 단위의 Frago가 있으면 거기에 첫 줄 `<!-- audesq-baton -->`(§5, 진척으로 셈)를 둔 코멘트(무엇을, 어디서: PR이나 코멘트 링크)를 남기고, 없으면 그 단위 앞으로 `to:<받는 단위>`, `from:<자기 단위>`, `kind:request`, `audesq`, `audesq:AQn` 라벨과 머리 줄(§4)을 붙인 Frago를 엽니다. Ledger에는 남기지 않습니다.
+* 지휘가 자기 Frago에 Sitrep을 보내면 30분 안에 같은 Frago에 답합니다(§5, §6). 긴 명령을 돌리는 중이면 끝나기를 기다리지 않고 먼저 답합니다.
 * 누가, 어떤 순서로, 어디까지 할지 판단이 필요하거나(병합 순서 충돌, 범위 밖), 다른 단위에 걸치는 판단이거나, 기존 결정을 넘는 판단은 **Uplink**로 남기고 Command ruling을 따릅니다. 기다리는 동안 막히지 않은 다른 일을 합니다.
 
 ## 4. 표시
@@ -113,9 +121,25 @@ Palate: 예 | 아니오
 * **Deviation:** Charter를 건드리지 않으면 없음.
 * **Palate:** 예이면 기존 결정, IA, 정체성 기준(`docs/identity/`), 기존 화면을 최대한 따르고, 참고할 것이 없으면 웹 리서치(한국 시장, 명리와 운세와 일기 앱 분야, AI slop 금지, slop 판별에도 웹 사례를 씀) 결과를 근거에 적습니다. Palate만 따로 모아 보고하지 않고 흐름 안에서 표시만 합니다.
 
+**그 밖의 표지:** 코멘트 **첫 줄**에 둡니다. 본문 중간의 표지 글자는 `stall-watch.sh`가 세지 않습니다.
+
+| 표지 | 누가, 어디에 | 뜻 |
+| --- | --- | --- |
+| `<!-- audesq-baton -->` | 넘기는 단위, 받는 단위의 Frago | Baton(결과 사건) |
+| `<!-- audesq-sitrep -->` | 지휘, 진척 없는 단위의 Frago | Sitrep 물음(지금 하는 일, 끝난 것과 남은 것, 막힌 것과 시도한 것, PR을 열 예상 시각) |
+| `<!-- audesq-sitrep-reply -->` | 그 단위, 같은 Frago | Sitrep 답 |
+| `<!-- audesq-grace -->` | 지휘, Ledger | Sitrep 답에 수긍해 유예를 줌(근거 한 줄) |
+| `<!-- audesq-hold -->` | 지휘, Ledger | 사람 대기나 외부 중단이 끝남(대기 시작과 끝 시각, 결과 사건으로 셈) |
+
 ## 6. 감시와 Stall
 
-* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn <상태 폴더>`(5분마다 마지막 진척 시각 확인, drift 편입, 참여 단위가 아닌 단위 앞 Frago, 10분 넘게 답 없는 Uplink, Sortie PR 병합 커밋에서 실패한 staging workflow(ci-gate 밖 단위 workflow 포함). 알릴 것마다 한 줄. 판정 함수 시험은 `tools/audesq/test_stall_watch.sh`). Stall이면 알림이 나오고, 지휘는 원인을 정리해 사용자에게 보고하고 멈춥니다.
+* 지휘: `tools/repo-watch/watch.sh`(1분)와 `tools/audesq/stall-watch.sh AQn <상태 폴더>`(5분마다 Stall 판정, drift 편입, 참여 단위가 아닌 단위 앞 Frago, 10분 넘게 답 없는 Uplink, Sortie PR 병합 커밋에서 실패한 staging workflow(ci-gate 밖 단위 workflow 포함). 알릴 것마다 한 줄. 판정 함수 시험은 `tools/audesq/test_stall_watch.sh`).
+* **Stall 판정**(사용자 결정, AQ4): 헛수고 중에도 커밋과 코멘트는 생기므로 결과 사건만 진척으로 셉니다(§1). 대신 경계에 걸리면 바로 멈추지 않고 묻습니다.
+  1. 마지막 결과 사건 뒤 **2시간**이면 경계입니다. `stall-watch.sh`가 "Stall 경계"를 알리면, 지휘가 진척 없는 단위의 Frago에 Sitrep(§5 표지)을 보냅니다.
+  2. **30분** 안에 답이 없으면 Stall입니다. 지휘는 원인을 정리해 사용자에게 보고하고 Sortie를 멈춥니다.
+  3. 답이 오면 지휘가 판단합니다. 헛수고가 아니라고 수긍하면 Ledger에 `<!-- audesq-grace -->`로 유예를 줍니다. 유예 중 경계는 **1시간**이고 다음 결과 사건에서 끝납니다. 수긍하지 않으면 Stall입니다.
+  4. 유예 중 경계에 다시 걸리면 한 번 더 Sitrep을 보냅니다. 이때는 앞 답에 없던 새 사실이 있을 때만 수긍합니다.
+  5. 사람 대기(사용자 시안 확인 등)와 외부 중단은 경계에서 뺍니다. 대기가 끝나면 지휘가 Ledger에 `<!-- audesq-hold -->`를 남겨 결과 사건으로 셉니다.
 * 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 Frago(Baton으로 온 코멘트와 새 Frago 포함), 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
@@ -138,7 +162,7 @@ Palate: 예 | 아니오
 AUDESQ Sortie AQ<번호>에 <단위>로 참여합니다. Ledger는 #<n>입니다.
 1. git fetch origin && git switch --detach origin/staging 뒤 tools/audesq/README.md와 Ledger #<n>을 끝까지 읽습니다. README §1 용어는 고유 명사로만 씁니다.
 2. tools/audesq/unit-watch.sh <단위> AQ<번호> "$TMPDIR/audesq-<단위>"를 Monitor(30분, 설명 "AUDESQ AQ<번호> <단위> 감시: 만료되면 다시 띄우고 README §9를 따름")로 띄우고, 만료될 때마다 다시 띄웁니다.
-3. 자기 Frago를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다. 다른 단위가 이어 할 일은 README §3.2대로 Baton으로 넘깁니다.
+3. 자기 Frago를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다. 다른 단위가 이어 할 일은 README §3.2대로 Baton(첫 줄 표지)으로 넘깁니다. 지휘의 Sitrep에는 30분 안에 README §5 표지로 답합니다.
 4. 판단은 README §5 형식의 Ruling으로 Ledger에 남깁니다. 다른 단위나 기존 결정을 넘는 판단은 Uplink로 남기고 Command ruling을 따릅니다.
 5. Ledger가 닫힐 때까지 다른 일은 하지 않습니다. 맥락이 요약되면 README §9 순서로 되살립니다. 이 Muster는 요약 뒤에도 그대로 지킵니다.
 준비가 끝나면 "Mustered"라고만 말하고 기다립니다.
