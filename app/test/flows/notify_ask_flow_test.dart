@@ -274,20 +274,23 @@ void main() {
       tester,
       scenario: 'notify-profile-save-unavailable',
     );
+    final fake = _fake(container);
+    // 도우미는 회원 시나리오(알림 켬)로 시작하므로 진입 때 권한 맞추기(#1625)가 이미 등록했을
+    // 수 있습니다. 그 뒤의 등록만 셉니다.
+    final before = fake.callCountOf('registerDevice');
 
     await tester.tap(_allowButton);
     await pumpUntil(
       tester,
       () => find.byKey(notifyAskErrorKey).evaluate().isNotEmpty,
     );
-    final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 1);
+    expect(fake.callCountOf('registerDevice'), before + 1);
     expect(await _pending(tester, container), isTrue);
 
     await tester.tap(_allowButton);
     await pumpUntilScreen(tester, ScreenIds.today);
 
-    expect(fake.callCountOf('registerDevice'), 1);
+    expect(fake.callCountOf('registerDevice'), before + 1);
     expect(_notificationBodies(fake), hasLength(2));
   });
 
@@ -358,7 +361,7 @@ class _NoPermissionPush implements PushMessaging {
   Future<bool> requestPermission() => throw StateError('권한을 요청하면 안 됩니다');
 
   @override
-  Future<bool> hasPermission() async => false;
+  Future<PushPermission> permission() async => PushPermission.notDetermined;
 
   @override
   Future<String?> token() async => 'fake-push-token';

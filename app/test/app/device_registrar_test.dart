@@ -142,7 +142,8 @@ final class _Push implements PushMessaging {
   Future<bool> requestPermission() async => true;
 
   @override
-  Future<bool> hasPermission() async => granted;
+  Future<PushPermission> permission() async =>
+      granted ? PushPermission.granted : PushPermission.denied;
 
   /// [deleteToken]을 부른 횟수.
   int deletes = 0;

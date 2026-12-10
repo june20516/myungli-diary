@@ -171,6 +171,12 @@ abstract final class SlotIds {
   static const String todayGuideCta = 'today.guide.cta';
   static const String todayEventSummary = 'today.event.summary';
   static const String todayReactionLabel = 'today.reaction.label';
+  static const String todayUpdateRecommendHead = 'today.update-recommend.head';
+  static const String todayUpdateRecommendBody = 'today.update-recommend.body';
+  static const String todayUpdateRecommendCtaUpdate =
+      'today.update-recommend.cta.update';
+  static const String todayUpdateRecommendCtaLater =
+      'today.update-recommend.cta.later';
   static const String explainSheetTermMeaning = 'explain-sheet.term.meaning';
   static const String explainSheetTodayReason = 'explain-sheet.today.reason';
   static const String explainSheetTagDiaryLink = 'explain-sheet.tag.diary-link';
@@ -296,6 +302,9 @@ abstract final class SlotIds {
   static const String settingsLogoutConfirm = 'settings.logout.confirm';
   static const String settingsAdFreeLabel = 'settings.ad-free.label';
   static const String settingsNotifyTimeNote = 'settings.notify-time.note';
+  static const String settingsVersionLabel = 'settings.version.label';
+  static const String settingsVersionLabelStaging =
+      'settings.version.label-staging';
   static const String contactBarTitle = 'contact.bar.title';
   static const String contactIntroBody = 'contact.intro.body';
   static const String contactMessageField = 'contact.message.field';
@@ -608,6 +617,7 @@ const List<IaScreen> iaScreens = [
       'diary-row',
       'share-button',
       'ad-banner',
+      'dialog',
     ],
   ),
   IaScreen(

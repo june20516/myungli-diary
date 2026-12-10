@@ -17,6 +17,7 @@ import 'package:myungli_diary/core/api/gen/model/language.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_en.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
+import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/design/components/action/settings_row.dart';
@@ -166,7 +167,11 @@ final class _CountingPush implements PushMessaging {
   }
 
   @override
-  Future<bool> hasPermission() async => granted && permissionRequests > 0;
+  Future<PushPermission> permission() async => permissionRequests == 0
+      ? PushPermission.notDetermined
+      : granted
+      ? PushPermission.granted
+      : PushPermission.denied;
 
   @override
   Future<String?> token() async => 'fake-push-token';
@@ -660,6 +665,12 @@ void main() {
     final read = _ProfilePatchGate(failures: 1, method: 'GET');
     final container = await _openSettings(
       tester,
+      // 권한이 이미 정해진 기기라 진입 때 알림 권한 맞추기(#1625)가 프로필을 받지 않습니다.
+      overrides: [
+        pushMessagingProvider.overrideWithValue(
+          FakePushMessaging(initialPermission: PushPermission.granted),
+        ),
+      ],
       startNetwork: _ProfilePatchGate(failures: 100),
       network: read,
     );

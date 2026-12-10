@@ -247,6 +247,15 @@
     "description": "로그인한 회원. 알림 설정 저장(updateProfile)이 한 번 503 service.unavailable이고 다음에 저장됩니다(첫 응답은 앱 시작 때 시간대 동기화가 씁니다). 기기 등록은 성공합니다."
   },
   {
+    "id": "member-notify-on",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 다른 설치본에서 아침 알림을 켜 둔 계정입니다(notification enabled 08:00). 재설치 뒤 로그인해 OS 알림 권한을 아직 묻지 않은 기기를 흉내 냅니다(#1625)."
+  },
+  {
     "id": "profile-name-invalid",
     "extends": "new-user-signin",
     "today": "2026-10-13",
