@@ -36,6 +36,9 @@ abstract interface class UmpApi {
   /// 동의 정보를 새로 받습니다. 실패하면 [UmpFailure]를 던집니다.
   Future<void> requestUpdate();
 
+  /// 정보를 받은 뒤 동의 창이 뜰지(동의 상태가 `required`). SDK는 이때만 창을 띄웁니다.
+  Future<bool> formRequired();
+
   /// 동의가 필요하면 동의 창을 띄우고 닫힐 때 끝납니다. 창 오류는 [UmpFailure]를 던집니다.
   Future<void> showFormIfRequired();
 
@@ -74,6 +77,11 @@ final class SdkUmpApi implements UmpApi {
     );
     return done.future;
   }
+
+  @override
+  Future<bool> formRequired() async =>
+      await gma.ConsentInformation.instance.getConsentStatus() ==
+      gma.ConsentStatus.required;
 
   @override
   Future<bool> consentNotRequired() async =>
@@ -125,7 +133,7 @@ final class UmpAdConsent implements AdConsent {
   final AppActivity activity;
 
   @override
-  Future<AdConsentResult> gather() async {
+  Future<AdConsentResult> gather({void Function()? beforeWindow}) async {
     try {
       await api.requestUpdate().timeout(
         updateTimeLimit,
@@ -134,6 +142,8 @@ final class UmpAdConsent implements AdConsent {
       if (isIOS) {
         await activity.untilActive();
       }
+      // `loadAndShowConsentFormIfRequired`는 상태가 required일 때만 창을 띄웁니다(UMP 문서).
+      if (await api.formRequired()) beforeWindow?.call();
       await api.showFormIfRequired();
       if (!await api.consentNotRequired()) {
         return AdConsentResult.nonPersonalized;

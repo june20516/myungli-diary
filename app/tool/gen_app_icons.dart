@@ -8,6 +8,9 @@
 //   거부하므로 모두 알파 없이 씁니다.
 // * Android: 이전 기기용 mipmap-*/ic_launcher.png(48dp, 같은 크기 규칙)와 Android 8 이상
 //   adaptive 아이콘(전경, 배경 108dp PNG와 mipmap-anydpi-v26/ic_launcher.xml).
+// * 스플래시 표지(결정 V150, D157 ⑦): Android 적응형 아이콘 전경을 그대로 288 캔버스로
+//   씁니다. Android `drawable-*/splash_mark.png`(288dp), iOS `SplashMark.imageset`(288pt
+//   @1x~@3x), Flutter launch 화면의 `assets/brand/myungli/splash_mark.png`(1x~3x).
 // 같은 원본과 도구 버전이면 결과 파일이 같습니다(PNG 시각 정보를 넣지 않음).
 
 import 'dart:convert';
@@ -35,6 +38,38 @@ const _androidDensities = {
 };
 
 const _legacyIconDp = 48;
+
+/// 스플래시 표지 캔버스(dp, pt, 논리 px, V150).
+const _splashMarkDp = 288;
+
+const _iosSplashMarkSet = 'ios/Runner/Assets.xcassets/SplashMark.imageset';
+const _flutterSplashMark = 'assets/brand/myungli';
+
+const _iosSplashMarkContents = '''
+{
+  "images" : [
+    {
+      "filename" : "SplashMark.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SplashMark@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SplashMark@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''';
 const _adaptiveLayerDp = 108;
 
 const _adaptiveIconXml =
@@ -52,7 +87,8 @@ void main() {
 
   _writeIosIcons();
   _writeAndroidIcons();
-  stdout.writeln('앱 아이콘을 만들었습니다.');
+  _writeSplashMarks();
+  stdout.writeln('앱 아이콘과 스플래시 표지를 만들었습니다.');
 }
 
 void _writeIosIcons() {
@@ -101,6 +137,37 @@ void _writeAndroidIcons() {
   File('$_androidRes/mipmap-anydpi-v26/ic_launcher.xml')
     ..createSync(recursive: true)
     ..writeAsStringSync(_adaptiveIconXml);
+}
+
+/// 스플래시 표지를 플랫폼마다 288 캔버스로 씁니다(V150). 투명 바탕을 그대로 둡니다.
+void _writeSplashMarks() {
+  for (final MapEntry(key: density, value: scale)
+      in _androidDensities.entries) {
+    _render(
+      source: _androidForeground,
+      px: (_splashMarkDp * scale).round(),
+      output: '$_androidRes/drawable-$density/splash_mark.png',
+      keepAlpha: true,
+    );
+  }
+  for (final scale in [1, 2, 3]) {
+    final suffix = scale == 1 ? '' : '@${scale}x';
+    _render(
+      source: _androidForeground,
+      px: _splashMarkDp * scale,
+      output: '$_iosSplashMarkSet/SplashMark$suffix.png',
+      keepAlpha: true,
+    );
+    final variant = scale == 1 ? '' : '$scale.0x/';
+    _render(
+      source: _androidForeground,
+      px: _splashMarkDp * scale,
+      output: '$_flutterSplashMark/${variant}splash_mark.png',
+      keepAlpha: true,
+    );
+  }
+  File('$_iosSplashMarkSet/Contents.json')
+      .writeAsStringSync(_iosSplashMarkContents);
 }
 
 /// 1024 정사각 원본 [source]를 [px] 정사각으로 줄여 [output]에 씁니다.

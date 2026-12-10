@@ -26,7 +26,7 @@ class _CountingAdConsent implements AdConsent {
   int gathers = 0;
 
   @override
-  Future<AdConsentResult> gather() async {
+  Future<AdConsentResult> gather({void Function()? beforeWindow}) async {
     gathers++;
     return AdConsentResult.personalized;
   }
