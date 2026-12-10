@@ -217,9 +217,9 @@
 | settings.language.birthplace-notice | settings.language.birthplace-notice | guide | - | 1 | 2 | - | ko -, en -, ja - |
 | settings.logout.confirm | settings.logout.confirm | guide | - | 1 | 3 | - | ko 8, en 13, ja 6<br>`settingsLogoutConfirm` ko 34, en 60, ja 26 |
 | settings.notify-time.note | settings.notify-time.note | guide | - | 1 | 1 | - | ko -, en -, ja - |
-| settings.notify.denied.body | settings.notify.denied.body | guide | - | 1 | 1 | - | ko -, en -, ja - |
-| settings.notify.denied.cta | settings.notify.denied.cta | guide | - | 1 | 1 | - | ko -, en -, ja - |
-| settings.notify.register-failed | settings.notify.register-failed | guide | - | 1 | 2 | - | ko -, en -, ja - |
+| settings.notify.denied.body | settings.notify.denied.body | guide | - | 1 | 1 | - | ko 78, en 132, ja 57 |
+| settings.notify.denied.cta | settings.notify.denied.cta | guide | - | 1 | 1 | - | ko 23, en 40, ja 18 |
+| settings.notify.register-failed | settings.notify.register-failed | guide | - | 1 | 2 | - | ko 78, en 132, ja 57<br>`settingsNotifyRegisterFailedCta` ko 23, en 40, ja 18 |
 | settings.version.label | settings.version.label | info | - | 1 | 1 | `version`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | settings.version.label-staging | settings.version.label-staging | info | - | 1 | 1 | `version`: text<br>`build`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | share-preview.cta.share | share-preview.cta.share | guide | - | 1 | 1 | - | ko 23, en 40, ja 18 |
