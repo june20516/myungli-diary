@@ -16,6 +16,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.17.0 (2026-12-10):** 알림 설정을 계정에서 기기로 옮깁니다(D157 ③④⑤, AUDESQ AQ4, #1670, server AQ4-S2). `DeviceInput`에 선택 필드 `installationId`(uuid, 설치본마다 app이 만듦)를 더하고 `fcmToken`을 선택으로 바꿨습니다(`installationId`가 없으면 필수, 없으면 400 `request.invalid` `/fcmToken` `required`). `Device`에 `installationId`(선택)와 `notification`(`NotificationSetting`, 필수)을 더했습니다. 새 operation `updateDeviceNotification`(`PUT /v1/devices/{id}/notification`, 본문 `NotificationSetting`, 200 `Device`, 남의 기기 404 `device.not_found`). 프로필 `notification`은 deprecated이고 server가 요청 세션의 활성 기기 설정으로 읽고 쓰며, `ProfileInput`에서 생략할 수 있습니다. `registerDevice`는 기기를 요청 세션에 묶고, 다른 계정의 기기를 옮기면 알림을 `not_asked`로 되돌립니다. `logout`은 그 세션의 기기를 비활성으로 바꾸므로 `deleteDevice`를 먼저 부르지 않아도 됩니다. 추가와 필수 완화만이라 하위 호환입니다(contractgate 통과). 기기 알림 동작은 server의 다음 PR에서 채우며, 그 전 staging에서는 토큰 없는 등록과 `updateDeviceNotification`이 501이고 응답 `notification`은 프로필 값입니다.
+
 **1.16.0 (2026-12-10):** `AppConfig`에 선택 필드 `recommendedVersion`{`ios`, `android`}(스키마 `RecommendedVersion`, semver 문자열)을 더했습니다(D154, AUDESQ AQ3, #1628, server S178). 앱 버전이 최소 버전 이상이고 권장 버전보다 낮으면 app이 업데이트를 권합니다. `0.0.0`은 권장 없음이고, server는 늘 보내지만 필드가 없는 응답도 권장 없음으로 봅니다. 권장 버전이 최소 버전보다 낮아도 오류가 아닙니다. 추가만이라 하위 호환입니다.
 
 **1.15.1 (2026-12-08, 설명과 값):** 오류 응답 `type`의 도메인을 실제 API 도메인으로 바꿨습니다(#1569). `https://api.myungli.app/problems/<code>` → `https://api.myungli-diary.app/problems/<code>`, server S176. `code`와 응답 모양은 같고, app은 계약대로 `code`로만 구분하므로 동작이 바뀌지 않습니다. app은 생성 코드만 따라잡습니다.
