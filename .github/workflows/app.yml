@@ -46,6 +46,11 @@ on:
         description: 'e2e 진단 matrix JSON. 예: [{"variant":"control","api":34}]. 비우면 일반 실행'
         type: string
         default: ""
+      # iOS simulator 시험(#1651, D155 대안 검토). 켜면 e2e-ios-sim만 돌고 다른 job은 건너뛴다.
+      ios_sim:
+        description: "GitHub macOS runner의 iOS simulator에서 Patrol E2E 전체를 fake 모드로 돌린다"
+        type: boolean
+        default: false
 
 # workflow 단위 concurrency는 두지 않는다. workflow_call로 불리면 호출 측 event·ref로 group이 겹쳐 서로 취소되며, concurrency는 ci-gate가 가진다.
 
@@ -56,7 +61,7 @@ jobs:
   checks:
     # 직접 실행에서는 수동 실행만 돈다. staging push는 ci-gate가 이미 돌리고, 밤 schedule은 e2e-android만 돈다(D81).
     # 재사용 호출이면 github.workflow가 호출 측 이름이다(e2e-android 주석).
-    if: github.workflow != 'app' || (github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix)
+    if: github.workflow != 'app' || (github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix && !inputs.ios_sim)
     runs-on: ubuntu-latest
     # Gradle이 걸려 runner를 오래 점유하지 않게 상한을 둔다.
     timeout-minutes: 30
@@ -217,7 +222,7 @@ jobs:
   # 직접 실행은 checks와 같이 수동 실행만, 재사용 호출은 own에서만 돈다(D81).
   tests:
     if: >-
-      (github.workflow == 'app' && github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix)
+      (github.workflow == 'app' && github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix && !inputs.ios_sim)
       || (github.workflow != 'app' && (inputs.mode || 'own') == 'own')
     # 이름에 matrix 식을 쓰지 않는다. 건너뛴 실행에서는 matrix가 펼쳐지지 않아 식이 글자 그대로
     # 보인다(#1464). GitHub가 matrix 값을 뒤에 붙인다(예: tests (1)).
@@ -258,7 +263,7 @@ jobs:
   e2e-android:
     if: >-
       (github.workflow == 'app' &&
-        (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'))
+        (github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.ios_sim)))
       || (github.workflow != 'app' && inputs.run_e2e == true)
     # 진단 입력이 없으면 항목 하나(API 34, 전체 E2E)라 지금까지와 같다. 있으면 항목마다 job 하나다.
     # 이름은 고정하고 GitHub가 붙이는 matrix 값으로 항목을 구분한다(#1464). include 항목의 값이 적힌
@@ -427,7 +432,7 @@ jobs:
   # 토큰 계약이 바뀌면 drift의 생성 코드 차이 확인이 먼저 잡는다.
   goldens:
     if: >-
-      (github.workflow == 'app' && github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix)
+      (github.workflow == 'app' && github.event_name == 'workflow_dispatch' && !inputs.e2e_diag_matrix && !inputs.ios_sim)
       || (github.workflow != 'app' && (inputs.mode || 'own') == 'own')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -484,3 +489,73 @@ jobs:
           name: goldens
           path: app/test/goldens/**
           if-no-files-found: error
+
+  # iOS simulator E2E 시험(#1651). 공개 저장소의 표준 macOS runner는 무료다. simulator라 debug 빌드,
+  # 서명 없음, fake 모드 그대로다. runner에 있는 iPhone 중 iOS 26 simulator를 골라 띄운다.
+  e2e-ios-sim:
+    if: github.workflow == 'app' && github.event_name == 'workflow_dispatch' && inputs.ios_sim
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Flutter 버전 읽기
+        id: pinned-flutter
+        working-directory: .
+        run: |
+          version="$(app/tool/golden_flutter_version.sh)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.pinned-flutter.outputs.version }}
+          cache: true
+      - name: 의존성 받기
+        run: flutter pub get
+      - name: patrol_cli 설치
+        run: dart pub global activate patrol_cli 4.8.0
+      - name: Xcode와 simulator 확인
+        id: sim
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          for runtime in sorted(data, reverse=True):
+              if ".iOS-26" not in runtime:
+                  continue
+              for device in data[runtime]:
+                  if device["name"].startswith("iPhone"):
+                      print(device["udid"]); sys.exit(0)
+          sys.exit(1)
+          ')"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl list devices booted
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Patrol E2E (fake 모드, iOS simulator)
+        env:
+          PATROL_ANALYTICS_ENABLED: "false"
+          SIM_UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          start=$(date +%s)
+          set +e
+          patrol test -d "$SIM_UDID" -t patrol_test \
+            --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake \
+            --test-server-port 47281 --app-server-port 47282 2>&1 | tee build-patrol-ios.log
+          status=${PIPESTATUS[0]}
+          set -e
+          echo "### iOS simulator E2E: 종료 코드 $status, $(( ($(date +%s) - start) / 60 ))분" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "✅|❌|Total|Successful|Failed" build-patrol-ios.log | tail -40 >> "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+      - name: 로그 올리기
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: e2e-ios-sim
+          path: |
+            app/build-patrol-ios.log
+          if-no-files-found: warn
