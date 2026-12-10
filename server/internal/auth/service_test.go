@@ -39,6 +39,7 @@ type fixture struct {
 	clk     *clocktest.Fake
 	fake    *providertest.Server
 	box     *secretbox.Box
+	access  *token.AccessIssuer
 	service *auth.Service
 }
 
@@ -71,7 +72,7 @@ func newFixture(t *testing.T, opts ...func(*auth.ServiceDeps)) *fixture {
 	}
 	// Revoker는 opts가 바꾼 제공자를 따라가도록 opts 적용 뒤 값으로 만듭니다.
 	deps.Revoker = auth.NewRevocations(pool, deps.Kakao.(auth.KakaoUnlinker), deps.Apple, deps.Box, deps.Clock, nil)
-	f := &fixture{ctx: context.Background(), pool: pool, clk: clk, fake: fake, box: box}
+	f := &fixture{ctx: context.Background(), pool: pool, clk: clk, fake: fake, box: box, access: access}
 	f.service = auth.NewService(pool, deps)
 	return f
 }
@@ -953,4 +954,65 @@ func TestLoginGoogle_ProviderErrorsMapToSentinels(t *testing.T) {
 			assert.Equal(t, 0, f.count(t, `SELECT count(*) FROM accounts`))
 		})
 	}
+}
+
+// sessionDevice는 로그인 세션 familyID에 묶인 활성 기기를 넣고 id를 돌려줍니다. 알림은 켬 07:00입니다.
+func (f *fixture) sessionDevice(t *testing.T, accountID, familyID uuid.UUID, token string) uuid.UUID {
+	t.Helper()
+	id := uuid.Must(uuid.NewV7())
+	f.exec(t, `INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at, session_family_id, notify_status, notify_time)
+		VALUES ($1, $2, $3, sha256($4::bytea), 'ios', true, now(), $5, 'enabled', '07:00')`, id, accountID, token, []byte(token), familyID)
+	return id
+}
+
+// activeDevice는 기기가 활성인지와 알림 상태를 돌려줍니다.
+func (f *fixture) activeDevice(t *testing.T, id uuid.UUID) (active bool, status string) {
+	t.Helper()
+	require.NoError(t, f.pool.QueryRow(f.ctx, `SELECT active, notify_status FROM devices WHERE id = $1`, id).Scan(&active, &status))
+	return active, status
+}
+
+// 로그아웃은 그 세션이 등록한 기기만 비활성으로 바꾸고 알림 설정은 남깁니다(D157 ④, AQ4-S2 ③).
+func TestLogout_DeactivatesSessionDevices(t *testing.T) {
+	f := newFixture(t)
+	mine := f.loginKakao(t, "kakao-mine")
+	other := f.loginKakao(t, "kakao-mine")
+	mineDevice := f.sessionDevice(t, mine.AccountID, f.refreshRow(t, mine.Tokens.RefreshToken).familyID, "token-mine")
+	otherDevice := f.sessionDevice(t, other.AccountID, f.refreshRow(t, other.Tokens.RefreshToken).familyID, "token-other")
+
+	require.NoError(t, f.service.Logout(f.ctx, mine.AccountID, mine.Tokens.RefreshToken))
+
+	active, status := f.activeDevice(t, mineDevice)
+	assert.False(t, active)
+	assert.Equal(t, "enabled", status)
+	active, _ = f.activeDevice(t, otherDevice)
+	assert.True(t, active, "같은 계정의 다른 세션 기기는 그대로입니다")
+}
+
+// refresh token 재사용 감지로 세션을 폐기하면(강제 로그아웃) 그 세션의 기기도 비활성입니다.
+func TestRefresh_ReuseDeactivatesSessionDevices(t *testing.T) {
+	f := newFixture(t)
+	login := f.loginKakao(t, "kakao-1")
+	deviceID := f.sessionDevice(t, login.AccountID, f.refreshRow(t, login.Tokens.RefreshToken).familyID, "token-1")
+	_, err := f.service.Refresh(f.ctx, login.Tokens.RefreshToken)
+	require.NoError(t, err)
+	f.clk.Advance(auth.RefreshReuseGrace + time.Second)
+
+	_, err = f.service.Refresh(f.ctx, login.Tokens.RefreshToken)
+	require.ErrorIs(t, err, auth.ErrRefreshReused)
+
+	active, _ := f.activeDevice(t, deviceID)
+	assert.False(t, active)
+}
+
+// access token에는 로그인 세션(refresh token family) id가 들어갑니다(AQ4-S2 ②).
+func TestLogin_AccessTokenCarriesSession(t *testing.T) {
+	f := newFixture(t)
+	login := f.loginKakao(t, "kakao-1")
+
+	claims, err := f.access.Verify(login.Tokens.AccessToken)
+
+	require.NoError(t, err)
+	assert.Equal(t, login.AccountID, claims.AccountID)
+	assert.Equal(t, f.refreshRow(t, login.Tokens.RefreshToken).familyID, claims.SessionID)
 }

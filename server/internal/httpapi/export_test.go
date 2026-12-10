@@ -8,3 +8,6 @@ var ToChartForTest = toChart
 
 // DecodeDiaryCursorForTest는 외부 테스트 패키지가 nextCursor를 풀어 확인할 때 씁니다.
 var DecodeDiaryCursorForTest = decodeDiaryCursor
+
+// WithSession은 외부 테스트 패키지가 ctx에 요청의 로그인 세션을 넣을 때 씁니다.
+var WithSession = withSession

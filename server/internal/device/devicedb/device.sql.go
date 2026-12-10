@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 const deactivateDevice = `-- name: DeactivateDevice :execrows
@@ -22,7 +23,7 @@ type DeactivateDeviceParams struct {
 	AccountID uuid.UUID
 }
 
-// 자기 기기면 이미 비활성이어도 1행입니다. 없거나 남의 기기면 0행입니다.
+// 자기 기기면 이미 비활성이어도 1행입니다. 없거나 남의 기기면 0행입니다. 알림 설정은 남깁니다(AQ4-S2 ③).
 func (q *Queries) DeactivateDevice(ctx context.Context, arg DeactivateDeviceParams) (int64, error) {
 	result, err := q.db.Exec(ctx, deactivateDevice, arg.ID, arg.AccountID)
 	if err != nil {
@@ -57,42 +58,263 @@ func (q *Queries) DeactivateOverflowDevices(ctx context.Context, arg DeactivateO
 	return result.RowsAffected(), nil
 }
 
-const upsertDevice = `-- name: UpsertDevice :one
-
-INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at)
-VALUES ($1, $2, $3::text, $4::bytea, $5, true, $6)
-ON CONFLICT (token_hash) DO UPDATE
-SET account_id = EXCLUDED.account_id, platform = EXCLUDED.platform, active = true, last_seen_at = EXCLUDED.last_seen_at
-RETURNING id, platform, (xmax = 0)::boolean AS inserted
+const deleteDeviceByID = `-- name: DeleteDeviceByID :exec
+DELETE FROM devices WHERE id = $1
 `
 
-type UpsertDeviceParams struct {
-	ID        uuid.UUID
-	AccountID uuid.UUID
-	FcmToken  string
-	TokenHash []byte
-	Platform  string
-	SeenAt    time.Time
+// 설치 id가 없는 기기에서 토큰을 떼면 다시 찾을 길이 없어 지웁니다.
+func (q *Queries) DeleteDeviceByID(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteDeviceByID, id)
+	return err
 }
 
-type UpsertDeviceRow struct {
-	ID       uuid.UUID
-	Platform string
-	Inserted bool
+const detachDeviceToken = `-- name: DetachDeviceToken :exec
+UPDATE devices SET fcm_token = NULL, token_hash = NULL WHERE id = $1
+`
+
+// 다른 기기가 쓰던 토큰을 그 기기에서 뗍니다(토큰은 기기 하나만 가리킴). 설치 id가 있는 기기에만 씁니다.
+func (q *Queries) DetachDeviceToken(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, detachDeviceToken, id)
+	return err
 }
 
-// 알림 기기 쿼리입니다(S92, S119).
-// 토큰이 이미 있으면 같은 행을 요청한 계정의 활성 기기로 되살립니다. inserted는 새 행일 때만 true입니다.
-func (q *Queries) UpsertDevice(ctx context.Context, arg UpsertDeviceParams) (UpsertDeviceRow, error) {
-	row := q.db.QueryRow(ctx, upsertDevice,
+const getDevice = `-- name: GetDevice :one
+SELECT id, installation_id, platform, notify_status, notify_time FROM devices WHERE id = $1
+`
+
+type GetDeviceRow struct {
+	ID             uuid.UUID
+	InstallationID uuid.NullUUID
+	Platform       string
+	NotifyStatus   string
+	NotifyTime     pgtype.Time
+}
+
+func (q *Queries) GetDevice(ctx context.Context, id uuid.UUID) (GetDeviceRow, error) {
+	row := q.db.QueryRow(ctx, getDevice, id)
+	var i GetDeviceRow
+	err := row.Scan(
+		&i.ID,
+		&i.InstallationID,
+		&i.Platform,
+		&i.NotifyStatus,
+		&i.NotifyTime,
+	)
+	return i, err
+}
+
+const getDeviceByInstallationForUpdate = `-- name: GetDeviceByInstallationForUpdate :one
+
+SELECT id, account_id, installation_id, token_hash, notify_status, notify_time FROM devices
+WHERE installation_id = $1
+FOR UPDATE
+`
+
+type GetDeviceByInstallationForUpdateRow struct {
+	ID             uuid.UUID
+	AccountID      uuid.UUID
+	InstallationID uuid.NullUUID
+	TokenHash      []byte
+	NotifyStatus   string
+	NotifyTime     pgtype.Time
+}
+
+// 알림 기기 쿼리입니다(S92, S119, D157 ③④).
+func (q *Queries) GetDeviceByInstallationForUpdate(ctx context.Context, installationID uuid.NullUUID) (GetDeviceByInstallationForUpdateRow, error) {
+	row := q.db.QueryRow(ctx, getDeviceByInstallationForUpdate, installationID)
+	var i GetDeviceByInstallationForUpdateRow
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.InstallationID,
+		&i.TokenHash,
+		&i.NotifyStatus,
+		&i.NotifyTime,
+	)
+	return i, err
+}
+
+const getDeviceByTokenForUpdate = `-- name: GetDeviceByTokenForUpdate :one
+SELECT id, account_id, installation_id, token_hash, notify_status, notify_time FROM devices
+WHERE token_hash = $1 AND (NOT $2::boolean OR installation_id IS NULL)
+FOR UPDATE
+`
+
+type GetDeviceByTokenForUpdateParams struct {
+	TokenHash  []byte
+	LegacyOnly bool
+}
+
+type GetDeviceByTokenForUpdateRow struct {
+	ID             uuid.UUID
+	AccountID      uuid.UUID
+	InstallationID uuid.NullUUID
+	TokenHash      []byte
+	NotifyStatus   string
+	NotifyTime     pgtype.Time
+}
+
+// 토큰으로 기기를 찾습니다. legacy_only면 설치 id가 없는 기기(1.17.0 전 앱이 등록)만 봅니다.
+func (q *Queries) GetDeviceByTokenForUpdate(ctx context.Context, arg GetDeviceByTokenForUpdateParams) (GetDeviceByTokenForUpdateRow, error) {
+	row := q.db.QueryRow(ctx, getDeviceByTokenForUpdate, arg.TokenHash, arg.LegacyOnly)
+	var i GetDeviceByTokenForUpdateRow
+	err := row.Scan(
+		&i.ID,
+		&i.AccountID,
+		&i.InstallationID,
+		&i.TokenHash,
+		&i.NotifyStatus,
+		&i.NotifyTime,
+	)
+	return i, err
+}
+
+const getSessionDevice = `-- name: GetSessionDevice :one
+SELECT id, installation_id, platform, notify_status, notify_time FROM devices
+WHERE account_id = $1 AND session_family_id = $2 AND active
+ORDER BY last_seen_at DESC, id DESC
+LIMIT 1
+`
+
+type GetSessionDeviceParams struct {
+	AccountID       uuid.UUID
+	SessionFamilyID uuid.NullUUID
+}
+
+type GetSessionDeviceRow struct {
+	ID             uuid.UUID
+	InstallationID uuid.NullUUID
+	Platform       string
+	NotifyStatus   string
+	NotifyTime     pgtype.Time
+}
+
+// 요청 세션의 활성 기기 중 가장 최근 것입니다. 옛 앱의 프로필 notification이 이 기기를 읽고 씁니다(D157 ⑤).
+func (q *Queries) GetSessionDevice(ctx context.Context, arg GetSessionDeviceParams) (GetSessionDeviceRow, error) {
+	row := q.db.QueryRow(ctx, getSessionDevice, arg.AccountID, arg.SessionFamilyID)
+	var i GetSessionDeviceRow
+	err := row.Scan(
+		&i.ID,
+		&i.InstallationID,
+		&i.Platform,
+		&i.NotifyStatus,
+		&i.NotifyTime,
+	)
+	return i, err
+}
+
+const insertDevice = `-- name: InsertDevice :exec
+INSERT INTO devices (id, account_id, installation_id, fcm_token, token_hash, platform, active, last_seen_at, session_family_id)
+VALUES ($1, $2, $3, $4, $5, $6, true, $7,
+        $8)
+`
+
+type InsertDeviceParams struct {
+	ID              uuid.UUID
+	AccountID       uuid.UUID
+	InstallationID  uuid.NullUUID
+	FcmToken        pgtype.Text
+	TokenHash       []byte
+	Platform        string
+	SeenAt          time.Time
+	SessionFamilyID uuid.NullUUID
+}
+
+// 새 기기는 알림 설정이 미정입니다(D157 ②).
+func (q *Queries) InsertDevice(ctx context.Context, arg InsertDeviceParams) error {
+	_, err := q.db.Exec(ctx, insertDevice,
 		arg.ID,
 		arg.AccountID,
+		arg.InstallationID,
 		arg.FcmToken,
 		arg.TokenHash,
 		arg.Platform,
 		arg.SeenAt,
+		arg.SessionFamilyID,
 	)
-	var i UpsertDeviceRow
-	err := row.Scan(&i.ID, &i.Platform, &i.Inserted)
+	return err
+}
+
+const updateDeviceNotification = `-- name: UpdateDeviceNotification :one
+UPDATE devices SET notify_status = $1, notify_time = $2
+WHERE id = $3 AND account_id = $4
+RETURNING id, installation_id, platform, notify_status, notify_time
+`
+
+type UpdateDeviceNotificationParams struct {
+	NotifyStatus string
+	NotifyTime   pgtype.Time
+	ID           uuid.UUID
+	AccountID    uuid.UUID
+}
+
+type UpdateDeviceNotificationRow struct {
+	ID             uuid.UUID
+	InstallationID uuid.NullUUID
+	Platform       string
+	NotifyStatus   string
+	NotifyTime     pgtype.Time
+}
+
+// 자기 기기(비활성 포함)의 알림 설정을 바꿉니다. 없거나 남의 기기면 행이 없습니다.
+func (q *Queries) UpdateDeviceNotification(ctx context.Context, arg UpdateDeviceNotificationParams) (UpdateDeviceNotificationRow, error) {
+	row := q.db.QueryRow(ctx, updateDeviceNotification,
+		arg.NotifyStatus,
+		arg.NotifyTime,
+		arg.ID,
+		arg.AccountID,
+	)
+	var i UpdateDeviceNotificationRow
+	err := row.Scan(
+		&i.ID,
+		&i.InstallationID,
+		&i.Platform,
+		&i.NotifyStatus,
+		&i.NotifyTime,
+	)
 	return i, err
+}
+
+const updateRegisteredDevice = `-- name: UpdateRegisteredDevice :exec
+UPDATE devices
+SET account_id        = $1,
+    installation_id   = coalesce($2, installation_id),
+    fcm_token         = coalesce($3, fcm_token),
+    token_hash        = coalesce($4, token_hash),
+    platform          = $5,
+    active            = true,
+    last_seen_at      = $6,
+    session_family_id = $7,
+    notify_status     = CASE WHEN $8::boolean THEN 'not_asked' ELSE notify_status END,
+    notify_time       = CASE WHEN $8::boolean THEN NULL ELSE notify_time END
+WHERE id = $9
+`
+
+type UpdateRegisteredDeviceParams struct {
+	AccountID         uuid.UUID
+	InstallationID    uuid.NullUUID
+	FcmToken          pgtype.Text
+	TokenHash         []byte
+	Platform          string
+	SeenAt            time.Time
+	SessionFamilyID   uuid.NullUUID
+	ResetNotification bool
+	ID                uuid.UUID
+}
+
+// 이미 있는 기기를 요청한 계정의 활성 기기로 되살리고 요청 세션에 묶습니다. 설치 id와 토큰은 보냈을 때만 바꿉니다.
+// reset_notification이면(다른 계정에서 옮겨 옴) 알림 설정을 미정으로 되돌립니다(D157 ④).
+func (q *Queries) UpdateRegisteredDevice(ctx context.Context, arg UpdateRegisteredDeviceParams) error {
+	_, err := q.db.Exec(ctx, updateRegisteredDevice,
+		arg.AccountID,
+		arg.InstallationID,
+		arg.FcmToken,
+		arg.TokenHash,
+		arg.Platform,
+		arg.SeenAt,
+		arg.SessionFamilyID,
+		arg.ResetNotification,
+		arg.ID,
+	)
+	return err
 }

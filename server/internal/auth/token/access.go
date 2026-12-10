@@ -87,20 +87,36 @@ func NewAccessIssuer(current SigningKey, previous []SigningKey, clk clock.Clock)
 	return &AccessIssuer{current: current, keys: keys, clk: clk}, nil
 }
 
-// Issue는 계정의 access token을 발급합니다.
+// AccessClaims는 검증한 access token이 가리키는 계정과 로그인 세션입니다.
+// SessionID는 refresh token family id이고, 세션 id를 넣기 전에 발급한 토큰이면 uuid.Nil입니다(AQ4-S2).
+type AccessClaims struct {
+	AccountID uuid.UUID
+	SessionID uuid.UUID
+}
+
+// accessJWTClaims는 access token의 JWT 클레임입니다. sid는 로그인 세션(refresh token family) id입니다.
+type accessJWTClaims struct {
+	jwt.RegisteredClaims
+	SessionID string `json:"sid,omitempty"`
+}
+
+// Issue는 계정의 access token을 로그인 세션 sessionID(refresh token family id)로 발급합니다.
 // JWT의 exp는 초 단위이므로 expiresAt도 초 단위로 내림해, 응답에 담는 만료 시각이 토큰의 exp와 정확히 같게 합니다.
-func (i *AccessIssuer) Issue(accountID uuid.UUID) (string, time.Time, error) {
+func (i *AccessIssuer) Issue(accountID, sessionID uuid.UUID) (string, time.Time, error) {
 	jti, err := uuid.NewV7()
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("jti 생성: %w", err)
 	}
 	now := i.clk.Now()
 	expiresAt := now.Add(AccessTTL).Truncate(time.Second)
-	tok := jwt.NewWithClaims(jwt.SigningMethodES256, jwt.RegisteredClaims{
-		Subject:   accountID.String(),
-		IssuedAt:  jwt.NewNumericDate(now),
-		ExpiresAt: jwt.NewNumericDate(expiresAt),
-		ID:        jti.String(),
+	tok := jwt.NewWithClaims(jwt.SigningMethodES256, accessJWTClaims{
+		RegisteredClaims: jwt.RegisteredClaims{
+			Subject:   accountID.String(),
+			IssuedAt:  jwt.NewNumericDate(now),
+			ExpiresAt: jwt.NewNumericDate(expiresAt),
+			ID:        jti.String(),
+		},
+		SessionID: sessionID.String(),
 	})
 	tok.Header["kid"] = i.current.ID
 	raw, err := tok.SignedString(i.current.Private)
@@ -110,10 +126,11 @@ func (i *AccessIssuer) Issue(accountID uuid.UUID) (string, time.Time, error) {
 	return raw, expiresAt, nil
 }
 
-// Verify는 access token을 검증하고 계정 id를 돌려줍니다.
+// Verify는 access token을 검증하고 계정과 로그인 세션을 돌려줍니다.
+// sid가 없으면(세션 id를 넣기 전에 발급한 토큰) SessionID는 uuid.Nil이고, 있는데 uuid가 아니면 ErrAccessInvalid입니다.
 // 오류는 ErrAccessExpired 또는 ErrAccessInvalid 중 하나로 판별됩니다.
-func (i *AccessIssuer) Verify(raw string) (uuid.UUID, error) {
-	claims := &jwt.RegisteredClaims{}
+func (i *AccessIssuer) Verify(raw string) (AccessClaims, error) {
+	claims := &accessJWTClaims{}
 	_, err := jwt.ParseWithClaims(raw, claims, i.keyFunc,
 		jwt.WithValidMethods([]string{jwt.SigningMethodES256.Alg()}),
 		jwt.WithTimeFunc(i.clk.Now),
@@ -121,15 +138,23 @@ func (i *AccessIssuer) Verify(raw string) (uuid.UUID, error) {
 	)
 	if err != nil {
 		if errors.Is(err, jwt.ErrTokenExpired) {
-			return uuid.Nil, ErrAccessExpired
+			return AccessClaims{}, ErrAccessExpired
 		}
-		return uuid.Nil, ErrAccessInvalid
+		return AccessClaims{}, ErrAccessInvalid
 	}
 	id, err := uuid.Parse(claims.Subject)
 	if err != nil || id == uuid.Nil {
-		return uuid.Nil, ErrAccessInvalid
+		return AccessClaims{}, ErrAccessInvalid
 	}
-	return id, nil
+	verified := AccessClaims{AccountID: id}
+	if claims.SessionID != "" {
+		sessionID, err := uuid.Parse(claims.SessionID)
+		if err != nil || sessionID == uuid.Nil {
+			return AccessClaims{}, ErrAccessInvalid
+		}
+		verified.SessionID = sessionID
+	}
+	return verified, nil
 }
 
 // keyFunc는 헤더의 kid로 검증 키를 고릅니다. 모르는 kid는 거절합니다.
