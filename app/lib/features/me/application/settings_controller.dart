@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myungli_diary/app/entry/device_registrar.dart';
-import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/sign_out.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_place.dart';
@@ -10,14 +10,11 @@ import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/gen/model/profile_patch.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
-import 'package:myungli_diary/features/onboarding/application/notify_ask_controller.dart';
 import 'package:myungli_diary/features/profile/application/profile_providers.dart';
-import 'package:uuid/uuid.dart';
 
 /// 설정에서 저장하는 값. 저장 중인 값의 줄은 비활성입니다(A59).
 enum SettingsField {
-  /// 아침 알림(`Profile.notification`).
+  /// 이 기기의 아침 알림(`Device.notification`, D157 ③).
   notification,
 
   /// 앱 언어(`Profile.language`).
@@ -50,21 +47,22 @@ class SettingsController extends Notifier<Set<SettingsField>> {
   final Map<SettingsField, ({Object? value, Future<void> attempt})> _inFlight =
       {};
 
-  /// 아침 알림을 [setting]으로 저장합니다.
+  /// 이 기기의 아침 알림을 [setting]으로 저장합니다(`updateDeviceNotification`). 같은 계정의
+  /// 다른 기기는 바뀌지 않습니다(D157 ③).
   ///
-  /// 꺼진 상태(`not_asked`·`disabled`)에서 켜면 OS 알림 권한을 먼저 묻습니다(계획 2와 같은
-  /// `PushMessaging`). 거절하거나 기기 토큰을 받지 못하면 `disabled`로 저장하고, 허락했고 이
-  /// 기기를 아직 등록하지 않았으면 기기를 등록(`registerDevice`)한 뒤 저장합니다. 이미 켜진 채
-  /// 시각만 바꾸면 권한을 다시 묻지 않습니다.
+  /// 꺼진 상태(`not_asked`, `disabled`)에서 켜면 OS 알림 권한을 먼저 묻습니다(notify-ask와
+  /// 같은 `PushMessaging`). 거절하거나 기기 토큰을 받지 못하면 `disabled`로 저장하고, 허락하면
+  /// 토큰과 함께 이 기기를 다시 등록한 뒤 저장합니다. 이미 켜진 채 시각만 바꾸면 권한을 다시
+  /// 묻지 않습니다.
   Future<void> setNotification(NotificationSetting setting) =>
       _run(SettingsField.notification, setting, () async {
-        final profiles = ref.read(profileRepositoryProvider);
-        final current = (await profiles.cached())?.notification.status;
+        final device = ref.read(thisDeviceProvider.notifier);
+        final current = (await device.ensure()).notification.status;
         final turningOn =
             setting.status == NotificationSettingStatusEnum.enabled &&
             current != NotificationSettingStatusEnum.enabled;
         final target = turningOn ? await _enablePush(setting) : setting;
-        await profiles.update(ProfilePatch(notification: target));
+        await device.updateNotification(target);
       });
 
   /// 앱 언어를 [language]로 저장합니다. 성공하면 앱 전체가 그 언어로 다시 그려집니다(A60).
@@ -129,17 +127,8 @@ class SettingsController extends Notifier<Set<SettingsField>> {
       // 허락했지만 보낼 곳(토큰)이 없으면 끈 것으로 저장합니다(notify-ask와 같음).
       return disabled;
     }
-    final flags = ref.read(deviceFlagsStoreProvider);
-    if (await flags.readString(registeredDeviceIdKey) == null) {
-      await ref
-          .read(deviceRepositoryProvider)
-          .register(
-            fcmToken: token,
-            platform: devicePlatformOf(ref.read(targetPlatformProvider)),
-            // 켜기 동작 하나마다 새 키입니다. 실패하면 다시 누를 때 새 동작으로 다시 등록합니다.
-            idempotencyKey: const Uuid().v4(),
-          );
-    }
+    // 켜기 동작 하나마다 새 키입니다. 실패하면 다시 누를 때 새 동작으로 다시 등록합니다.
+    await ref.read(thisDeviceProvider.notifier).register();
     return setting;
   }
 }

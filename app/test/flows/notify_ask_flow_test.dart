@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/fake/fake_server.dart';
+import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
 import 'package:myungli_diary/core/platform/ad_consent.dart';
@@ -31,10 +33,10 @@ Finder _screen(String id) => find.byKey(ValueKey(id));
 Map<String, Object?> _bodyOf(Object? data) =>
     (data is String ? jsonDecode(data) : data)! as Map<String, Object?>;
 
-/// 알림 설정을 바꾼 `updateProfile` 본문. 기기 시간대 동기화 요청은 거릅니다.
+/// 이 기기 알림을 저장한 `updateDeviceNotification` 본문(D157 ③).
 List<Map<String, Object?>> _notificationBodies(FakeServerInterceptor fake) => [
-  for (final body in fake.requestBodiesOf('updateProfile'))
-    if (_bodyOf(body).containsKey('notification')) _bodyOf(body),
+  for (final body in fake.requestBodiesOf('updateDeviceNotification'))
+    _bodyOf(body),
 ];
 
 Map<String, Object?> _notificationBody(FakeServerInterceptor fake) =>
@@ -74,19 +76,21 @@ Future<void> _pick0730(WidgetTester tester) async {
   await _dragWheel(tester, TimePicker.minuteWheelKey, 6);
 }
 
-Future<bool> _pending(WidgetTester tester, ProviderContainer container) async =>
-    (await tester.runAsync(
-      () => container
-          .read(deviceFlagsStoreProvider)
-          .readBool(notifyAskPendingKey),
-    ))!;
+/// 이 기기 알림이 아직 미정인지(notify-ask를 끝내지 못함).
+bool _undecided(ProviderContainer container) =>
+    container.read(thisDeviceProvider)?.notification.status ==
+    NotificationSettingStatusEnum.notAsked;
 
 void main() {
   testWidgets('허락: 07:30을 골라 기기를 등록하고 알림을 켠 뒤 광고 동의를 거쳐 today', (tester) async {
     covers(
       const Covers(
-        exits: ['notify-ask>ad-consent', 'ad-consent>today'],
-        decisions: ['D53'],
+        exits: [
+          'launch>notify-ask',
+          'notify-ask>ad-consent',
+          'ad-consent>today',
+        ],
+        decisions: ['D53', 'D157'],
       ),
     );
     final adConsent = _CountingAdConsent();
@@ -106,18 +110,23 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 1);
-    expect(
-      fake.requestHeadersOf('registerDevice').single['idempotency-key'],
-      matches(_uuidPattern),
-    );
-    expect(_bodyOf(fake.requestBodiesOf('registerDevice').single), {
+    // 실행 때 권한 없이 설치 id로 한 번, 허락 뒤 토큰과 함께 한 번 등록합니다(D157 ③).
+    final bodies = [
+      for (final body in fake.requestBodiesOf('registerDevice')) _bodyOf(body),
+    ];
+    expect(bodies, hasLength(2));
+    expect(bodies.first['installationId'], matches(_uuidPattern));
+    expect(bodies.first.containsKey('fcmToken'), isFalse);
+    expect(bodies.last, {
+      'installationId': bodies.first['installationId'],
       'fcmToken': 'fake-push-token',
       'platform': 'android',
     });
-    expect(_notificationBody(fake), {
-      'notification': {'status': 'enabled', 'time': '07:30'},
-    });
+    expect(
+      fake.requestHeadersOf('registerDevice').last['idempotency-key'],
+      matches(_uuidPattern),
+    );
+    expect(_notificationBody(fake), {'status': 'enabled', 'time': '07:30'});
     expect(
       await tester.runAsync(
         () => container
@@ -126,7 +135,7 @@ void main() {
       ),
       '7c1e4a52-9b3d-4e08-a6f1-2d5b8c0e9f34',
     );
-    expect(await _pending(tester, container), isFalse);
+    expect(_undecided(container), isFalse);
     expect(adConsent.gathers, gathersBefore + 1);
   });
 
@@ -150,11 +159,12 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     expect(_notificationBody(_fake(container)), {
-      'notification': {'status': 'enabled', 'time': '08:00'},
+      'status': 'enabled',
+      'time': '08:00',
     });
   });
 
-  testWidgets('권한을 거절하면 기기 등록 없이 알림을 끄고 today', (tester) async {
+  testWidgets('권한을 거절하면 토큰 등록 없이 이 기기 알림을 끄고 today', (tester) async {
     final container = await openNotifyAsk(
       tester,
       overrides: [
@@ -168,11 +178,10 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 0);
-    expect(_notificationBody(fake), {
-      'notification': {'status': 'disabled'},
-    });
-    expect(await _pending(tester, container), isFalse);
+    // 실행 때의 등록(토큰 없음)뿐입니다.
+    expect(fake.callCountOf('registerDevice'), 1);
+    expect(_notificationBody(fake), {'status': 'disabled'});
+    expect(_undecided(container), isFalse);
   });
 
   testWidgets('건너뛰기: 권한을 묻지 않고 알림을 끄고 같은 흐름으로 today', (tester) async {
@@ -191,11 +200,9 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 0);
-    expect(_notificationBody(fake), {
-      'notification': {'status': 'disabled'},
-    });
-    expect(await _pending(tester, container), isFalse);
+    expect(fake.callCountOf('registerDevice'), 1);
+    expect(_notificationBody(fake), {'status': 'disabled'});
+    expect(_undecided(container), isFalse);
     expect(adConsent.gathers, gathersBefore + 1);
   });
 
@@ -210,7 +217,7 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 1);
+    expect(fake.callCountOf('registerDevice'), 2);
     expect(_notificationBodies(fake).length, 1);
   });
 
@@ -235,16 +242,17 @@ void main() {
       SlotIds.notifyAskBarTitle,
       _ko.notifyAskBarTitle,
     );
-    expect(fake.callCountOf('registerDevice'), 1);
-    // 등록이 안 됐으니 프로필은 건드리지 않습니다.
+    // 실행 때의 등록과 실패한 등록입니다.
+    expect(fake.callCountOf('registerDevice'), 2);
+    // 등록이 안 됐으니 이 기기 알림은 건드리지 않습니다.
     expect(_notificationBodies(fake).length, 0);
-    expect(await _pending(tester, container), isTrue);
+    expect(_undecided(container), isTrue);
 
     await tester.tap(_allowButton);
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final keys = [
-      for (final headers in fake.requestHeadersOf('registerDevice'))
+      for (final headers in fake.requestHeadersOf('registerDevice').skip(1))
         headers['idempotency-key'],
     ];
     expect(keys, hasLength(2));
@@ -253,7 +261,7 @@ void main() {
     expect(_notificationBodies(fake).length, 1);
   });
 
-  testWidgets('권한을 허락했지만 토큰이 없으면 기기 등록 없이 알림을 끈다', (tester) async {
+  testWidgets('권한을 허락했지만 토큰이 없으면 토큰 등록 없이 알림을 끈다', (tester) async {
     final container = await openNotifyAsk(
       tester,
       overrides: [pushMessagingProvider.overrideWithValue(_NoTokenPush())],
@@ -263,20 +271,17 @@ void main() {
     await pumpUntilScreen(tester, ScreenIds.today);
 
     final fake = _fake(container);
-    expect(fake.callCountOf('registerDevice'), 0);
-    expect(_notificationBody(fake), {
-      'notification': {'status': 'disabled'},
-    });
+    expect(fake.callCountOf('registerDevice'), 1);
+    expect(_notificationBody(fake), {'status': 'disabled'});
   });
 
-  testWidgets('등록 뒤 프로필 저장이 실패하면 다시 눌러도 기기를 다시 등록하지 않는다', (tester) async {
+  testWidgets('등록 뒤 이 기기 알림 저장이 실패하면 다시 눌러도 기기를 다시 등록하지 않는다', (tester) async {
     final container = await openNotifyAsk(
       tester,
-      scenario: 'notify-profile-save-unavailable',
+      scenario: 'notify-save-unavailable',
     );
     final fake = _fake(container);
-    // 도우미는 회원 시나리오(알림 켬)로 시작하므로 진입 때 권한 맞추기(#1625)가 이미 등록했을
-    // 수 있습니다. 그 뒤의 등록만 셉니다.
+    // 실행 때의 등록(토큰 없음) 뒤의 등록만 셉니다.
     final before = fake.callCountOf('registerDevice');
 
     await tester.tap(_allowButton);
@@ -285,7 +290,7 @@ void main() {
       () => find.byKey(notifyAskErrorKey).evaluate().isNotEmpty,
     );
     expect(fake.callCountOf('registerDevice'), before + 1);
-    expect(await _pending(tester, container), isTrue);
+    expect(_undecided(container), isTrue);
 
     await tester.tap(_allowButton);
     await pumpUntilScreen(tester, ScreenIds.today);
@@ -312,8 +317,8 @@ void main() {
 
     expect(_screen(ScreenIds.notifyAsk), findsOneWidget);
     expect(reporter.errors, hasLength(1));
-    expect(_fake(container).callCountOf('registerDevice'), 0);
-    expect(await _pending(tester, container), isTrue);
+    expect(_fake(container).callCountOf('registerDevice'), 1);
+    expect(_undecided(container), isTrue);
   });
 
   testWidgets('끝낸 뒤 진입을 다시 계산해도 notify-ask가 다시 나오지 않습니다', (tester) async {

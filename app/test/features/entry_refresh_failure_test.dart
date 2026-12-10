@@ -9,7 +9,6 @@ import 'package:myungli_diary/core/api/gen/model/birth.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_time.dart';
 import 'package:myungli_diary/core/api/gen/model/calendar_type.dart';
 import 'package:myungli_diary/core/api/gen/model/lunar_or_solar_date.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/features/auth/application/consent_controller.dart';
 import 'package:myungli_diary/features/onboarding/application/notify_ask_controller.dart';
 import 'package:myungli_diary/features/onboarding/application/onboarding_completer.dart';
@@ -62,13 +61,6 @@ Future<(ProviderContainer, _FailSwitch)> _start(
   return (container, entry);
 }
 
-Future<bool> _notifyAskPending(
-  WidgetTester tester,
-  ProviderContainer container,
-) async => (await tester.runAsync(
-  () => container.read(deviceFlagsStoreProvider).readBool(notifyAskPendingKey),
-))!;
-
 void main() {
   testWidgets('consent: 동의 뒤 진입 계산이 실패하면 그 오류를 돌려주고 다시 동의하면 진행합니다', (
     tester,
@@ -94,7 +86,7 @@ void main() {
   testWidgets('notify-ask: 저장 뒤 진입 계산이 실패하면 그 오류를 돌려주고 다시 누르면 진행합니다', (
     tester,
   ) async {
-    final (container, entry) = await _start(tester, 'member');
+    final (container, entry) = await _start(tester, 'member-new-device');
     final subscription = container.listen(
       notifyAskControllerProvider,
       (_, _) {},
@@ -112,8 +104,8 @@ void main() {
       () => controller.allow(const TimeOfDay(hour: 8, minute: 0)),
     );
     expect(retry, isNull);
-    // 이미 등록한 기기는 다시 등록하지 않습니다.
-    expect(_fake(container).callCountOf('registerDevice'), 1);
+    // 실행 때 한 번, 허락 때 토큰과 한 번입니다. 다시 눌러도 다시 등록하지 않습니다.
+    expect(_fake(container).callCountOf('registerDevice'), 2);
   });
 
   testWidgets('completer: 저장 뒤 진입 계산이 실패하면 오류를 던지고, 다시 부르면 저장 없이 갱신만 합니다', (
@@ -150,7 +142,6 @@ void main() {
     });
     expect(thrown, isA<OfflineError>());
     expect(_fake(container).callCountOf('createProfile'), 1);
-    expect(await _notifyAskPending(tester, container), isTrue);
     // 갈래는 이전 값 그대로라 화면이 넘어가지 않습니다(화면이 오류를 안내).
     expect(container.read(entryProvider), EntryState.profileRequired);
 

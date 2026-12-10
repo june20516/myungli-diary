@@ -17,7 +17,8 @@ enum EntryState {
   /// 사주 프로필이 없습니다.
   profileRequired,
 
-  /// 이 기기에서 새 계정의 프로필을 만든 뒤 알림 허락(notify-ask)을 아직 거치지 않았습니다(A17).
+  /// 이 기기의 알림 설정이 정해지지 않았습니다(새 계정, 재설치, 새 기기, 다른 계정이 쓰던
+  /// 기기, D157 ②). notify-ask로 보냅니다.
   notifyAskRequired,
 
   /// 이번 실행에서 광고 동의를 아직 확인하지 않았습니다. 화면 없이 SDK를 부른 뒤 다시
@@ -31,9 +32,9 @@ enum EntryState {
 /// 진입 갈래를 판정합니다. 순서는 IA spec §3입니다.
 ///
 /// 업데이트 강제 > 로그아웃 > (모르는 필수 약관이면 업데이트 강제) > 약관 미동의 >
-/// 프로필 없음 > 알림 허락 대기 > 이번 실행의 광고 동의 전 > 완료. 알림 허락 대기
-/// ([notifyAskPending])는 IA 순서(프로필 저장 → notify-ask → ad-consent)를 지키려는
-/// 기기 플래그입니다(A17).
+/// 프로필 없음 > 이 기기 알림 미정 > 이번 실행의 광고 동의 전 > 완료. 이 기기 알림 미정
+/// ([deviceNotificationUndecided])은 등록한 이 기기의 알림 설정이 `not_asked`인지이며,
+/// 광고 동의보다 먼저 봐 IA 순서(프로필 저장 → notify-ask → ad-consent)를 지킵니다(D157 ②).
 /// 동의할 문서에 이 앱이 모르는 문서가 있으면([requiresUnknownConsent]) 동의 화면에서
 /// 그 문서를 그리지도 보내지도 못해 막다른 길이 되므로 업데이트를 강제합니다(A66).
 EntryState computeEntry({
@@ -41,7 +42,7 @@ EntryState computeEntry({
   required Version minimumVersion,
   required bool hasSession,
   required bool adConsentDone,
-  required bool notifyAskPending,
+  required bool deviceNotificationUndecided,
   Me? me,
 }) {
   if (appVersion < minimumVersion) {
@@ -59,7 +60,7 @@ EntryState computeEntry({
   if (!me.hasProfile) {
     return EntryState.profileRequired;
   }
-  if (notifyAskPending) {
+  if (deviceNotificationUndecided) {
     return EntryState.notifyAskRequired;
   }
   if (!adConsentDone) {

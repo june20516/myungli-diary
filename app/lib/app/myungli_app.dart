@@ -9,7 +9,6 @@ import 'package:myungli_diary/app/entry/device_registrar.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/leftover_draft_cleaner.dart';
-import 'package:myungli_diary/app/entry/notification_permission_sync.dart';
 import 'package:myungli_diary/app/entry/sign_out_cleaner.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
@@ -33,13 +32,12 @@ class MyungliApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // 계정 연결·로그아웃 정리·알림 기기 등록과 권한 맞추기·남은 온보딩 입력 정리 담당을 앱이 떠 있는 동안
+    // 계정 연결, 로그아웃 정리, 알림 기기 토큰 갱신, 남은 온보딩 입력 정리 담당을 앱이 떠 있는 동안
     // 붙들어 둡니다.
     ref
       ..watch(accountLinkerProvider)
       ..watch(signOutCleanerProvider)
       ..watch(deviceRegistrarProvider)
-      ..watch(notificationPermissionSyncProvider)
       ..watch(leftoverDraftCleanerProvider);
     final locale = ref.watch(localeProvider);
     final showDevMenu =

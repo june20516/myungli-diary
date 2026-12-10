@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/ad_free.dart';
@@ -200,11 +201,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 
   Future<void> _editNotification(Profile profile) async {
+    final current =
+        ref.read(thisDeviceProvider)?.notification ??
+        NotificationSetting(status: NotificationSettingStatusEnum.notAsked);
     final chosen = await showMyungliSheet<NotificationSetting>(
       context,
       size: SheetSize.half,
       semanticLabel: AppLocalizations.of(context).settingsNotifyLabel,
-      builder: (_) => NotifyTimeSheet(initial: profile.notification),
+      builder: (_) => NotifyTimeSheet(initial: current),
     );
     if (chosen == null || !mounted) return;
     await _save(() => _controller.setNotification(chosen));
@@ -278,6 +282,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     if (ref.watch(contactSentNoticeProvider)) _showContactSentToast();
     final saving = ref.watch(settingsControllerProvider);
     final profileState = ref.watch(profileProvider);
+    // 알림은 계정이 아니라 이 기기의 설정입니다(D157 ③). 등록 전이면 비워 둡니다.
+    final deviceNotification = ref.watch(thisDeviceProvider)?.notification;
     final profile = profileState.value;
     final profileFailed = profileState.failedWithoutValue;
     final adFree = adFreeLabel(
@@ -334,9 +340,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                           variant: SettingsRowVariant.value,
                           label: l10n.settingsNotifyLabel,
                           leading: _SettingsIcons.notify,
-                          value: profile == null
+                          value: profile == null || deviceNotification == null
                               ? null
-                              : notificationLabel(l10n, profile.notification),
+                              : notificationLabel(l10n, deviceNotification),
                           onTap: profileRow(
                             SettingsField.notification,
                             _editNotification,
