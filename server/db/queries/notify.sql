@@ -17,8 +17,9 @@ SET result = @result, sent_at = CASE WHEN @result::text = 'sent' THEN @finished_
 WHERE account_id = @account_id AND local_date = @local_date;
 
 -- name: ListActiveDevices :many
-SELECT id, fcm_token, platform FROM devices
-WHERE account_id = @account_id AND active
+-- 토큰이 없는 기기(알림 권한 없이 등록, D157 ③)는 보낼 곳이 없어 뺍니다.
+SELECT id, fcm_token::text AS fcm_token, platform FROM devices
+WHERE account_id = @account_id AND active AND fcm_token IS NOT NULL
 ORDER BY last_seen_at DESC;
 
 -- name: DeactivateDeviceByID :exec

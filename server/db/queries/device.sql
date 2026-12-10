@@ -3,7 +3,7 @@
 -- name: UpsertDevice :one
 -- 토큰이 이미 있으면 같은 행을 요청한 계정의 활성 기기로 되살립니다. inserted는 새 행일 때만 true입니다.
 INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at)
-VALUES (@id, @account_id, @fcm_token, @token_hash, @platform, true, @seen_at)
+VALUES (@id, @account_id, @fcm_token::text, @token_hash::bytea, @platform, true, @seen_at)
 ON CONFLICT (token_hash) DO UPDATE
 SET account_id = EXCLUDED.account_id, platform = EXCLUDED.platform, active = true, last_seen_at = EXCLUDED.last_seen_at
 RETURNING id, platform, (xmax = 0)::boolean AS inserted;

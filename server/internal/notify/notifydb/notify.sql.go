@@ -76,8 +76,8 @@ func (q *Queries) FinishNotification(ctx context.Context, arg FinishNotification
 }
 
 const listActiveDevices = `-- name: ListActiveDevices :many
-SELECT id, fcm_token, platform FROM devices
-WHERE account_id = $1 AND active
+SELECT id, fcm_token::text AS fcm_token, platform FROM devices
+WHERE account_id = $1 AND active AND fcm_token IS NOT NULL
 ORDER BY last_seen_at DESC
 `
 
@@ -87,6 +87,7 @@ type ListActiveDevicesRow struct {
 	Platform string
 }
 
+// 토큰이 없는 기기(알림 권한 없이 등록, D157 ③)는 보낼 곳이 없어 뺍니다.
 func (q *Queries) ListActiveDevices(ctx context.Context, accountID uuid.UUID) ([]ListActiveDevicesRow, error) {
 	rows, err := q.db.Query(ctx, listActiveDevices, accountID)
 	if err != nil {

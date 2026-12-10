@@ -132,14 +132,18 @@ type DailySelection struct {
 }
 
 type Device struct {
-	ID         uuid.UUID
-	AccountID  uuid.UUID
-	FcmToken   string
-	TokenHash  []byte
-	Platform   string
-	Active     bool
-	LastSeenAt time.Time
-	CreatedAt  time.Time
+	ID              uuid.UUID
+	AccountID       uuid.UUID
+	FcmToken        pgtype.Text
+	TokenHash       []byte
+	Platform        string
+	Active          bool
+	LastSeenAt      time.Time
+	CreatedAt       time.Time
+	InstallationID  uuid.NullUUID
+	SessionFamilyID uuid.NullUUID
+	NotifyStatus    string
+	NotifyTime      pgtype.Time
 }
 
 type Diary struct {

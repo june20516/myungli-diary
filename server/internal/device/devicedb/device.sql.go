@@ -60,7 +60,7 @@ func (q *Queries) DeactivateOverflowDevices(ctx context.Context, arg DeactivateO
 const upsertDevice = `-- name: UpsertDevice :one
 
 INSERT INTO devices (id, account_id, fcm_token, token_hash, platform, active, last_seen_at)
-VALUES ($1, $2, $3, $4, $5, true, $6)
+VALUES ($1, $2, $3::text, $4::bytea, $5, true, $6)
 ON CONFLICT (token_hash) DO UPDATE
 SET account_id = EXCLUDED.account_id, platform = EXCLUDED.platform, active = true, last_seen_at = EXCLUDED.last_seen_at
 RETURNING id, platform, (xmax = 0)::boolean AS inserted
