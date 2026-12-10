@@ -80,7 +80,18 @@ export const UI_KEYS = [
   "statCount",
 ] as const;
 export type UiKey = (typeof UI_KEYS)[number];
-export type UiCopy = Readonly<Record<UiKey, string>>;
+/** v2에만 있는 키(생년월일 장 진행 알림, AQ5 design v2.md 4절). */
+export const V2_UI_KEYS = ["progressBirth"] as const;
+type V2UiKey = (typeof V2_UI_KEYS)[number];
+/** v2에만 있는 키는 v2에서만 값이 있습니다. 읽을 때는 `variantUi`로. */
+export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey, string>>>;
+
+/** v2에만 있는 ui 키를 읽습니다. 그 변형 원고에 없으면 throw(빌드가 멈춤). */
+export function variantUi(ui: UiCopy, key: V2UiKey): string {
+  const text = ui[key];
+  if (text === undefined) throw new Error(`writing ui.${key}가 없음`);
+  return text;
+}
 
 export interface NewYearHobbyContent {
   readonly ui: UiCopy;
@@ -183,7 +194,7 @@ export function loadNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyCon
   const ui = asObject(writing.ui, "writing.ui");
   const saju = asObject(writing.saju, "writing.saju");
   const content: NewYearHobbyContent = {
-    ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+    ui: Object.fromEntries([...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
     questions: asArray(writing.questions, "writing.questions").map((value, index) => {
       const question = asObject(value, `writing.questions[${index}]`);
       return {

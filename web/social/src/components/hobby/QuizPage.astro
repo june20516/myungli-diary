@@ -9,13 +9,13 @@ import { testRoutes } from "../../config/routes.ts";
 import { CLIENT_DATA_ID } from "../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../tests/new-year-hobby/images.ts";
 import { loadNewYearHobby } from "../../tests/new-year-hobby/load.ts";
-import { fillCopy } from "../../text/josa.ts";
 import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import { birthAt, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
 import { propAttrs, slotsForTest } from "../../tests/slots.ts";
 import { startOgImage } from "../../tests/og-start.ts";
 import Slotted from "../Slotted.astro";
+import Progress from "./Progress.astro";
 
 interface Props {
   testId: HobbyTestId;
@@ -28,7 +28,7 @@ const { ui } = content;
 /** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
 const START_PHOTOS = ["hiking", "knitting", "wine"];
 const data = clientData(null, testId);
-/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
+/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장 머리에는 문항 화면과 같은 진행 칸을 둡니다. */
 const birthLast = birthAt(testId) === "last";
 const s = slotsForTest(testId);
 const prop = propAttrs(s);
@@ -53,8 +53,14 @@ const ogImage = startOgImage(testId);
     </main>
 
     <main class="page" data-view="about" hidden>
-      {/* v2 생년월일 장에는 "이전"이 없습니다. 진행 칸의 마지막 문항 칸이 같은 길입니다(design v2.md 4절, AQ5-DS2, AQ5-R1). */}
-      <div class="head nav">{!birthLast && <button class="back" type="button" data-go="start"><Slotted s={s} name="birth.back">{ui.back}</Slotted></button>}<span {...s("head.tag")}>{ui.headerTag}</span></div>
+      {/* v2 생년월일 장 머리는 문항 화면과 같은 진행 칸뿐입니다("이전" 대신 마지막 문항 칸, design v2.md 4절, AQ5-DS2). */}
+      {
+        birthLast ? (
+          <div class="head nav"><Progress count={content.questions.length} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast /></div>
+        ) : (
+          <div class="head nav"><button class="back" type="button" data-go="start"><Slotted s={s} name="birth.back">{ui.back}</Slotted></button><span {...s("head.tag")}>{ui.headerTag}</span></div>
+        )
+      }
       <h1 class="q" tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
       <p class="line" {...s("birth.intro")}>{ui.birthIntro}</p>
       <div class="sec"><BirthFields prefix="about" copy={ui} s={s} /></div>
@@ -67,20 +73,8 @@ const ogImage = startOgImage(testId);
 
     <main class="page" data-view="q" hidden>
       <!-- 진행 칸: 답한 문항은 채우고 지금 문항은 크게. 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다(사용자 2026-12-01, "이전" 대신).
-           맨 앞 동그라미는 "먼저, 나에 대해"로 돌아가는 길(design V141 ②), 생년월일을 넣었으면 채웁니다. -->
-      <div class="head nav">
-        <div class="qprog">
-          {!birthLast && <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>}
-          {
-            content.questions.map((_, index) => (
-              <button type="button" data-q-jump={index} aria-label={fillCopy(ui.progress, { n: index + 1 })} disabled>
-                <i></i>
-              </button>
-            ))
-          }
-        </div>
-      </div>
-      <p class="sr" aria-live="polite" data-q-progress></p>
+           생년월일 동그라미는 v1 맨 앞(design V141 ②), v2 맨 뒤(design v2.md 4절)이고 생년월일을 넣었으면 채웁니다. -->
+      <div class="head nav"><Progress count={content.questions.length} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast={birthLast} /></div>
       {
         content.questions.map((question, index) => (
           <section data-question={index} hidden>
@@ -119,53 +113,6 @@ const ogImage = startOgImage(testId);
     line-height: var(--rule);
     color: var(--color-text-secondary);
     text-align: center;
-  }
-  .qprog {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    margin-left: -4px;
-  }
-  .qprog button {
-    all: unset;
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 32px;
-    cursor: pointer;
-  }
-  .qprog .about-dot i {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-  }
-  .qprog button:disabled {
-    cursor: default;
-  }
-  .qprog button:focus-visible {
-    outline: 2px solid var(--color-action-primary);
-    border-radius: 4px;
-  }
-  .qprog i {
-    width: 14px;
-    height: 14px;
-    border: 1.5px solid var(--color-text-primary);
-    border-radius: 3px;
-    transition: transform 0.2s ease;
-  }
-  .qprog button:disabled i {
-    opacity: 0.35;
-  }
-  .qprog .done i {
-    background: var(--color-action-primary);
-    border-color: var(--color-action-primary);
-  }
-  /* 지금 문항: 크게, 아래 점 */
-  .qprog [aria-current="step"] i {
-    transform: scale(1.4);
-    border-width: 2px;
-    border-color: var(--color-action-primary);
-    box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--color-coral-500);
   }
   .qopts {
     margin-top: var(--rule);

@@ -1,0 +1,44 @@
+---
+// 신년 목표 진행 칸(문항 화면과 v2 생년월일 장이 같은 줄을 같은 자리에 그림). 상태는 scripts/quiz-flow.ts가 바꿉니다.
+// * v1: 맨 앞 생년월일 동그라미 + 문항 칸(답한 칸은 네 색 차례로, 지금 칸은 1.35배와 빨간 펜 동그라미). 오른쪽 진행 글.
+// * v2: 문항 칸 12 + 맨 뒤 생년월일 칸(같은 크기의 원) 13칸(design v2.md 4절, D158 ②). 지금 위치는 그 칸만 1.35배와
+//   빨간 안쪽 테두리이고, 위에 겹치는 펜 동그라미는 없습니다(F16, F17).
+import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import { fillCopy } from "../../text/josa.ts";
+
+interface Props {
+  count: number;
+  /** "12문항 중 {n}번째" */
+  progress: string;
+  birthLabel: string;
+  /** 생년월일 장이 마지막 문항 뒤(v2). */
+  birthLast: boolean;
+  /** v2 생년월일 장의 진행 글(writing `progressBirth`). 스크립트가 진행 글 자리에 씁니다. */
+  birthProgress?: string | undefined;
+  s?: SlotMarker;
+}
+
+const { count, progress, birthLabel, birthLast, birthProgress, s = NO_SLOTS } = Astro.props;
+const indexes = Array.from({ length: count }, (_, index) => index);
+const columns = birthLast ? count + 1 : count;
+---
+
+<div class="rprog">
+  {!birthLast && <button type="button" class="rprog-birth" data-q-about aria-label={birthLabel}><i></i></button>}
+  <div class="rprog-dots" style={`--q-count: ${columns}`}>
+    {
+      indexes.map((index) => (
+        <button type="button" data-q-jump={index} aria-label={fillCopy(progress, { n: index + 1 })} disabled>
+          <i></i>
+          {!birthLast && (
+            <svg class="marker rprog-ring" viewBox="0 0 40 40" aria-hidden="true">
+              <path pathLength="1" d="M20 3 C 33 2, 38 13, 37 21 C 36 32, 26 38, 18 37 C 8 36, 2 28, 3 18 C 4 9, 12 3, 22 4" />
+            </svg>
+          )}
+        </button>
+      ))
+    }
+    {birthLast && <button type="button" class="rprog-birth-cell" data-q-about aria-label={birthLabel} disabled><i></i></button>}
+  </div>
+  <small aria-live="polite" data-q-progress data-template={progress} data-birth-text={birthProgress} {...s("question.progress")}></small>
+</div>

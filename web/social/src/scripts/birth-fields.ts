@@ -22,13 +22,21 @@ function showError(root: ParentNode, error: BirthError | null): void {
   line.textContent = error === null ? "" : (line.dataset[ERROR_DATASET[error]] ?? "");
 }
 
-export function readBirthFields(root: ParentNode): BirthReading {
+/** 칸의 값만 읽습니다. 오류 표시와 초점은 건드리지 않습니다(진행 칸의 생년월일 칸 채움 표시용, design v2.md 4절). */
+export function peekBirthFields(root: ParentNode): BirthReading {
   const date = field<HTMLInputElement>(root, "date");
   const time = field<HTMLInputElement>(root, "time");
   const unknown = field<HTMLInputElement>(root, "unknown");
   const leap = field<HTMLInputElement>(root, "leap");
   const calendar = isLunar(root) ? "lunar" : "solar";
-  const reading = readBirth({ date: date.value, calendar, isLeapMonth: leap.checked, time: time.value, timeUnknown: unknown.checked });
+  return readBirth({ date: date.value, calendar, isLeapMonth: leap.checked, time: time.value, timeUnknown: unknown.checked });
+}
+
+/** 칸의 값을 읽고, 틀린 칸에 오류 표시와 초점을 둡니다. */
+export function readBirthFields(root: ParentNode): BirthReading {
+  const date = field<HTMLInputElement>(root, "date");
+  const time = field<HTMLInputElement>(root, "time");
+  const reading = peekBirthFields(root);
   const invalidField = reading.kind === "invalid" ? reading.field : null;
   date.setAttribute("aria-invalid", String(invalidField === "date"));
   time.setAttribute("aria-invalid", String(invalidField === "time"));

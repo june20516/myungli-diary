@@ -78,8 +78,8 @@ export type UiKey = (typeof UI_KEYS)[number];
 
 /** v1 결과지에만 있는 칸의 키(같이 하기, 근거 답, 메이트). v2는 이 칸을 뺐고 읽지 않습니다(AQ2 F6~F8, AQ2-WR4). */
 export const V1_UI_KEYS = ["weaveTitle", "answersTitle", "friendsTitle", "friendsDesc"] as const;
-/** v2에만 있는 키(장면 머리말, AQ2 F5). */
-export const V2_UI_KEYS = ["sceneLead"] as const;
+/** v2에만 있는 키(장면 머리말 AQ2 F5, 생년월일 장 진행 글 AQ5 design v2.md 4절). */
+export const V2_UI_KEYS = ["sceneLead", "progressBirth"] as const;
 type V1UiKey = (typeof V1_UI_KEYS)[number];
 type V2UiKey = (typeof V2_UI_KEYS)[number];
 

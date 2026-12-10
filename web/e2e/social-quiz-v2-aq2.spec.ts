@@ -80,11 +80,14 @@ test.beforeEach(async ({ context }) => {
 
 test.describe("생년월일 장은 마지막 문항 뒤(E2)", () => {
   for (const quiz of [resolution, hobby]) {
-    test(`${quiz.id}: 시작은 첫 문항으로, 진행 칸 맨 앞 동그라미 없음, 마지막 답 뒤 생년월일 장, 이전 버튼 없음`, async ({ page }) => {
+    test(`${quiz.id}: 시작은 첫 문항으로, 생년월일 칸은 진행 칸 맨 뒤, 마지막 답 뒤 생년월일 장, 이전 버튼 없음`, async ({ page }) => {
       await page.goto(quiz.routes.testPath);
       await page.locator("[data-view='start'] [data-go='q']").click();
       await expect(page.locator('[data-question="0"]')).toBeVisible();
-      await expect(page.locator("[data-q-about]")).toHaveCount(0);
+      // 생년월일 칸은 진행 칸 맨 뒤 하나(AQ5 design v2.md 4절)
+      const birthDot = page.locator("[data-view='q'] [data-q-about]");
+      await expect(birthDot).toHaveCount(1);
+      expect(await birthDot.evaluate((element) => element.nextElementSibling === null && element.previousElementSibling?.hasAttribute("data-q-jump"))).toBe(true);
       await answerAll(page, quiz.answers);
       const about = page.locator("[data-view='about']");
       await expect(about).toBeVisible();
