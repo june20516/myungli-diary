@@ -29,7 +29,7 @@ class ProfileInput {
 
     required this.birth,
 
-    required this.notification,
+    this.notification,
   });
 
   /// 호칭
@@ -51,8 +51,8 @@ class ProfileInput {
   @JsonKey(name: r'birth', required: true, includeIfNull: false)
   final Birth birth;
 
-  @JsonKey(name: r'notification', required: true, includeIfNull: false)
-  final NotificationSetting notification;
+  @JsonKey(name: r'notification', required: false, includeIfNull: false)
+  final NotificationSetting? notification;
 
   @override
   bool operator ==(Object other) =>

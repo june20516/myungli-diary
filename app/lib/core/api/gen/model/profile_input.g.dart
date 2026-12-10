@@ -15,7 +15,7 @@ abstract class _$ProfileInputCWProxy {
 
   ProfileInput birth(Birth birth);
 
-  ProfileInput notification(NotificationSetting notification);
+  ProfileInput notification(NotificationSetting? notification);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -30,7 +30,7 @@ abstract class _$ProfileInputCWProxy {
     Language language,
     String currentTimezone,
     Birth birth,
-    NotificationSetting notification,
+    NotificationSetting? notification,
   });
 }
 
@@ -55,7 +55,7 @@ class _$ProfileInputCWProxyImpl implements _$ProfileInputCWProxy {
   ProfileInput birth(Birth birth) => call(birth: birth);
 
   @override
-  ProfileInput notification(NotificationSetting notification) =>
+  ProfileInput notification(NotificationSetting? notification) =>
       call(notification: notification);
 
   /// Creates a new instance with the provided field values.
@@ -93,11 +93,10 @@ class _$ProfileInputCWProxyImpl implements _$ProfileInputCWProxy {
           ? _value.birth
           // ignore: cast_nullable_to_non_nullable
           : birth as Birth,
-      notification:
-          notification == const $CopyWithPlaceholder() || notification == null
+      notification: notification == const $CopyWithPlaceholder()
           ? _value.notification
           // ignore: cast_nullable_to_non_nullable
-          : notification as NotificationSetting,
+          : notification as NotificationSetting?,
     );
   }
 }
@@ -122,7 +121,6 @@ ProfileInput _$ProfileInputFromJson(Map<String, dynamic> json) =>
           'language',
           'currentTimezone',
           'birth',
-          'notification',
         ],
       );
       final val = ProfileInput(
@@ -142,7 +140,9 @@ ProfileInput _$ProfileInputFromJson(Map<String, dynamic> json) =>
         ),
         notification: $checkedConvert(
           'notification',
-          (v) => NotificationSetting.fromJson(v as Map<String, dynamic>),
+          (v) => v == null
+              ? null
+              : NotificationSetting.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;
@@ -154,7 +154,7 @@ Map<String, dynamic> _$ProfileInputToJson(ProfileInput instance) =>
       'language': _$LanguageEnumMap[instance.language]!,
       'currentTimezone': instance.currentTimezone,
       'birth': instance.birth.toJson(),
-      'notification': instance.notification.toJson(),
+      'notification': ?instance.notification?.toJson(),
     };
 
 const _$LanguageEnumMap = {
