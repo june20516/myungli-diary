@@ -42,3 +42,19 @@ Future<void> grantPermissionWhenInUseWithin(
     }
   }
 }
+
+/// 보이는 OS 권한 창에서 "허용 안함"을 누릅니다. 조회가 묶이면 [within] 안에서 다시 시도합니다.
+Future<void> denyPermissionWithin(
+  PatrolIntegrationTester $, {
+  Duration within = permissionDialogDeadline,
+}) async {
+  final deadline = DateTime.now().add(within);
+  while (true) {
+    try {
+      await $.platform.mobile.denyPermission();
+      return;
+    } on Exception {
+      if (!DateTime.now().isBefore(deadline)) rethrow;
+    }
+  }
+}

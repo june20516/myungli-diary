@@ -428,6 +428,10 @@ void main() {
         find.bySemanticsIdentifier(SlotIds.settingsNotifyDeniedCta),
         findsOneWidget,
       );
+      expect(
+        find.bySemanticsIdentifier(SlotIds.settingsNotifyDeniedBody),
+        findsOneWidget,
+      );
 
       await _saveNotify(tester);
       expect(opener.opened, 1);
