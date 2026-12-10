@@ -1,5 +1,5 @@
 {
-  "version": "9.1.0",
+  "version": "9.2.0",
   "group": "feedback",
   "stateMap": {
     "loading": "skeleton",
@@ -72,16 +72,17 @@
     },
     {
       "id": "notice-banner",
-      "summary": "화면 맨 위 내용 첫 줄의 안내 (오프라인·시간 모름·초안·실패)",
+      "summary": "화면 맨 위 내용 첫 줄의 안내 (오프라인·시간 모름·초안·실패·알림 거절)",
       "uses": ["icon", "appear.seep", "disappear.seep"],
       "variants": [
         { "id": "offline", "when": "연결 없음, 받아둔 내용을 보여 줄 때", "parts": { "icon": { "name": "wifi-slash" } } },
         { "id": "time-unknown", "when": "출생 시간을 모름(시주 없음)", "parts": { "icon": { "name": "clock" }, "text": { "slot": "saju-chart.time-unknown.notice" } }, "note": "오늘, 나 탭, 사주 표가 같은 문구 키(IA DS1)" },
         { "id": "draft", "when": "이어 쓸 초안이 있음", "parts": { "icon": { "name": "note-pencil" } } },
-        { "id": "error", "when": "연결은 있지만 요청이 실패함(server 오류, 다시 계산 실패 등 IA error 상태를 화면 내용과 함께 보일 때, 예 profile-edit:error)", "parts": { "icon": { "name": "warning-circle" } } }
+        { "id": "error", "when": "연결은 있지만 요청이 실패함(server 오류, 다시 계산 실패 등 IA error 상태를 화면 내용과 함께 보일 때, 예 profile-edit:error, 설정 알림 시트의 기기 등록 실패 settings.notify.register-failed)", "parts": { "icon": { "name": "warning-circle" } } },
+        { "id": "notify-denied", "when": "설정 알림 시트에서 알림을 켰는데 OS 알림 권한이 거절돼 앱이 다시 물을 수 없음(D157 ⑥, 결정 V150)", "parts": { "icon": { "name": "bell-slash" }, "text": { "slot": "settings.notify.denied.body" } } }
       ],
       "parts": {
-        "container": { "bg": "{color.bg.sheet}", "radius": "{radius.md}", "padding": "{space.12}", "gap": "{space.8}", "marginBottom": "{space.16}" },
+        "container": { "bg": "{color.bg.sheet}", "bgInSheet": "{color.fill.soft}", "radius": "{radius.md}", "padding": "{space.12}", "gap": "{space.8}", "marginBottom": "{space.16}" },
         "icon": { "size": "{size.icon.16}", "weight": "light", "color": "{color.text.secondary}" },
         "label": { "type": "{type.caption.lg}", "fg": "{color.text.secondary}" }
       },
@@ -95,7 +96,8 @@
         "떠 있지 않다. 화면 내용의 첫 줄로 함께 스크롤된다.",
         "닫기 버튼이 없다. 상태가 풀리면 저절로 사라진다.",
         "버튼을 담지 않는다. error의 다시 시도는 화면의 원래 동작 버튼이 맡는다(예 profile-edit 저장 버튼이 다시 시도 글자로 바뀜). 바꾼 값은 그대로 둔다.",
-        "error는 offline과 아이콘만 다르다. 빨간색이나 mark.caution을 쓰지 않는다."
+        "error는 offline과 아이콘만 다르다. 빨간색이나 mark.caution을 쓰지 않는다.",
+        "시트 안(바탕 bg.sheet)에 놓이면 컨테이너 바탕을 fill.soft로 바꾼다. bg.sheet 위의 bg.sheet 배너는 보이지 않는다(결정 V74와 같은 이유, V150). 시트 안쪽 24 안에서 폭 전체, 시트 제목 아래 첫 줄."
       ]
     },
     {

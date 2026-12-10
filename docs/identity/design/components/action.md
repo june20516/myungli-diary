@@ -97,6 +97,23 @@ app-bar 아래로 차례대로 놓습니다(결정 V39·V44).
   메뉴 순서와 묶음은 IA를 따릅니다. 앞 아이콘만큼 이름 자리가 줄어 글자 수 상한을 다시 쟀습니다(`lengths.md` 4.0.0).
 * **묶음 안내 `groupNote`(V50, #354 ③):** 묶음 전체에 걸리는 안내 문장은 카드 위 묶음 이름 자리에 둡니다(`type.caption.md` `text.secondary`, 좌우 16, 아래 8, 두 줄까지). 늘 보이고 누르지 않습니다. `profile-edit`는 생일·태어난 시간·성별·출생지 묶음 위에 `profile-edit.recalc.notice`를 둡니다.
 
+* **알림 시트 상황별 안내(D157 ⑥, 결정 V150):** 설정의 알림 줄(`value`, `settingsNotifyLabel`)을 누르면 여는 시트(`sheet`)입니다. 시트 제목, 알림 켬 `toggle` 줄 묶음, `time-picker` `notify`, 아래 `primary-button` 저장은 지금 그대로이고, 이 기기 알림을 켜려 할 때의 상황만 아래처럼 보입니다. 새 컴포넌트는 없고 `notice-banner`(시트 안에서는 바탕 `fill.soft`)와 저장 버튼 글자 바꾸기(V50 `profile-edit`의 다시 시도와 같은 규칙)로 합니다. 시안 `design-aq4-splash`.
+
+  | 상황 | 시트 제목 아래 | 저장 버튼 자리 | 누르면 |
+  | --- | --- | --- | --- |
+  | 켬, OS 권한 허용 | 없음 | 저장 `onboardingSave` | 등록하고 닫음(지금과 같음) |
+  | 켬, OS 권한 미정 | 없음 | 저장 | OS 권한 창 먼저. 허용이면 등록, 거절이면 아래 "거절" |
+  | 켬, OS 권한 거절(앱이 다시 물을 수 없음) | `notice-banner` `notify-denied`(`bell-slash`, `settings.notify.denied.body`) | 설정 열기 `settings.notify.denied.cta` | 기기의 이 앱 알림 설정을 엶 |
+  | 거절 뒤 설정에서 허용하고 돌아옴 | 배너가 `disappear.seep`으로 빠짐 | 저장 글자, `loading` | 그 자리에서 등록을 이어 가고 성공하면 닫음 |
+  | 기기 등록 실패 | `notice-banner` `error`(`warning-circle`, `settings.notify.register-failed`) | 다시 시도 `settingsNotifyRegisterFailedCta` | 등록 다시 시도(`loading`) |
+  | 끔(권한과 상관없음) | 없음 | 저장 | 끔으로 저장하고 닫음 |
+
+  * 켬과 고른 시각은 어느 상황에서도 그대로 남습니다. 끔으로 돌리면 배너가 빠지고 버튼은 저장으로 돌아갑니다. 거절이어도 끔 저장에는 안내가 나오지 않습니다(D156 ①: 켬과 꺼짐을 모두 시험).
+  * OS가 미정과 거절을 구분해 주지 않는 기기(Android 13 이상, D157 근거)에서는 권한 요청 결과가 거절이면 거절 줄로 봅니다. 창이 떴는지와 상관없이 같은 모습입니다.
+  * 설정에서 돌아왔는데 여전히 거절이면 모습이 그대로입니다. 배너와 버튼 글자가 바뀌는 것 말고는 움직임이 없고 햅틱도 없습니다.
+  * 스크린리더: 배너는 지금처럼 `status`, `polite`로 나타날 때 한 번 읽힙니다. 버튼 이름은 보이는 글자 그대로입니다.
+  * 상한: `lengths.md` "notice-banner 시트 안"(264px, 세 줄)과 "primary-button 시트 안"(272px) 행.
+
 ## offer-card
 
 * 쓰는 화면: ad-free (D53·D54: 1개월 광고 제거권, 자동 갱신 아님)
