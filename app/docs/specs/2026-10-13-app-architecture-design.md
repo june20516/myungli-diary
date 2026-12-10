@@ -83,13 +83,13 @@ app/
 * **시트는 route가 아닙니다.** `explain-sheet`·`evidence-sheet`·`day-sheet`·`share-preview`는 시트 서비스로 엽니다. 어느 화면 위에서도 겹쳐 열리고, 닫히면 원래 화면으로 돌아와야 하기 때문입니다.
 * **시스템 화면은 SDK 호출입니다.** 대상은 `system-push`, `system-share`, `system-purchase`, `system-rewarded-ad`, `ad-consent`입니다.
 * **진입 갈래는 상태 하나에서 계산합니다.**
-  * 판정 순서는 `force-update` > 로그아웃 > 약관 미동의 > 프로필 없음 > 알림 허락 대기 > 이번 실행의 광고 동의 전 > 완료입니다(알림 허락 대기는 결정 A17, 광고 동의는 실행마다 확인, D157 ①).
-    * 알림 허락 대기는 새 계정이 프로필을 만든 뒤 `notify-ask`를 거치기 전입니다. IA 순서(약관 동의 → 프로필 저장 → `notify-ask` → `ad-consent` → `today`)를 지키려고 광고 동의보다 먼저 봅니다. 이 갈래에서는 `notify-ask`만 열립니다.
-  * 이 상태는 다음 값에서 나옵니다: 앱 버전과 `getAppConfig`, 토큰 유무, `getMe`(`consentRequired`·`hasProfile`·`status`), 기기 플래그(알림 허락 대기 `onboarding.notifyAskPending`), 이번 실행의 광고 동의 결과(메모리 `adConsentSessionProvider`, AQ4-A1).
-    * 알림 허락 대기 플래그는 프로필을 만들 때 켜고, `notify-ask`에서 허락하거나 건너뛰면 끄고, 로그아웃하면 끕니다.
+  * 판정 순서는 `force-update` > 로그아웃 > 약관 미동의 > 프로필 없음 > 이 기기 알림 미정 > 이번 실행의 광고 동의 전 > 완료입니다(D157 ②, 광고 동의는 실행마다 확인, D157 ①).
+    * 이 기기 알림 미정은 이 기기의 알림 설정(`Device.notification`)이 `not_asked`인 경우입니다(새 계정, 재설치, 새 기기, 다른 계정이 쓰던 기기). IA 순서(약관 동의 → 프로필 저장 → `notify-ask` → `ad-consent` → `today`)를 지키려고 광고 동의보다 먼저 봅니다. 이 갈래에서는 `notify-ask`만 열립니다.
+  * 이 상태는 다음 값에서 나옵니다: 앱 버전과 `getAppConfig`, 토큰 유무, `getMe`(`consentRequired`·`hasProfile`·`status`), 이 기기 등록 응답(메모리 `thisDeviceProvider`, D157 ③), 이번 실행의 광고 동의 결과(메모리 `adConsentSessionProvider`, AQ4-A1).
+    * 프로필까지 갖춘 회원이면 진입 계산이 이 기기를 설치 id로 등록합니다(알림 권한이 없으면 토큰 없이). 등록이 실패하면(오프라인) 막지 않고 이번 실행은 `notify-ask` 없이 갑니다.
   * 라우터 redirect는 이 상태만 보고 IA `auth`(guest·member·any)를 가립니다.
   * 진입 계산 전에는 모든 경로를 `launch`로 모읍니다. 이때 들어온 위치(딥링크, 알림 열기. query 포함, 예 `?mode=edit`)는 기억했다가, 계산 뒤 `launch`를 떠날 때 그 갈래가 허용하는 page 화면이면 그곳으로, 아니면 갈래의 첫 화면으로 보냅니다. 한 번 쓰면 비웁니다.
-  * 프로필이 있는 갈래(알림 허락 대기·광고 동의 전·완료)에서는 `onboard-*`·`birthplace`를 수정 모드(`?mode=edit`, A19)로만 엽니다. 수정 모드가 아닌 위치는 갈래의 첫 화면으로 보냅니다.
+  * 프로필이 있는 갈래(이 기기 알림 미정·광고 동의 전·완료)에서는 `onboard-*`·`birthplace`를 수정 모드(`?mode=edit`, A19)로만 엽니다. 수정 모드가 아닌 위치는 갈래의 첫 화면으로 보냅니다.
   * 로그인·약관 동의·프로필 저장·알림 저장 뒤 화면은 진입을 다시 계산합니다. 계산이 실패하면(통신 오류) 갈래는 이전 값 그대로라 화면이 넘어가지 않으므로, 그 화면이 오류를 안내하고 다시 시도를 받습니다.
   * 갈래 규칙은 한 함수에 모으고, 표 형태로 단위 테스트합니다(IA spec §3.3의 경우 전부).
 * **온보딩 입력은 로컬에 저장합니다.**
@@ -145,7 +145,7 @@ app/
 
 로컬 DB는 **drift(SQLite)**입니다. 타입 안전한 질의와 스키마 마이그레이션 도구·테스트가 있어, 앱 업데이트 때 로컬 데이터가 깨지지 않게 지킬 수 있습니다. 캐시·일기 초안 행의 키에는 계정 id가 들어가고, 읽기·쓰기는 그 계정으로 한정합니다.
 
-**로그아웃 정리.** 모든 로그아웃은 `TokenStore.signOut`의 `signedOut` 이벤트 하나를 거칩니다. 경로는 refresh 거부, `getMe` 401, 삭제 대기 계정(S16), 자발적 로그아웃입니다. 삭제 대기 계정과 자발적 로그아웃은 `revokeAndSignOut`으로 server `logout`(refresh token 폐기)을 먼저 시도하고, 실패해도 로컬 로그아웃은 합니다. 이벤트를 받으면 모든 계정의 캐시(응답 캐시와 프로필 사본 `CacheKind.profile`)·일기 초안과 온보딩 입력을 지우고, 기기 플래그 중 알림 허락 대기(`onboarding.notifyAskPending`)만 끕니다(그 계정의 온보딩 단계라 다음 계정에 넘기지 않음). 설치 표시·설치 id 같은 기기 플래그와 이번 실행의 광고 동의 결과는 남깁니다. 메모리 상태(온보딩 입력, 미리보기 메모, 시진 확인 결과, 저장 거절 안내)도 같은 이벤트로 비웁니다. 알림 기기 해제(`deleteDevice`)와 `push.deviceId` 삭제는 계획 7에서 이 정리에 연결합니다(이전 계정의 알림이 이 기기로 오지 않게). 기기에는 한 번에 한 계정만 로그인하므로 계정 id를 기억하지 않고 지워, 이번 실행에서 내 정보를 받기 전에 로그아웃돼도 정리됩니다. 계정 삭제(계획 6)도 같은 이벤트를 거칩니다.
+**로그아웃 정리.** 모든 로그아웃은 `TokenStore.signOut`의 `signedOut` 이벤트 하나를 거칩니다. 경로는 refresh 거부, `getMe` 401, 삭제 대기 계정(S16), 자발적 로그아웃입니다. 삭제 대기 계정과 자발적 로그아웃은 `revokeAndSignOut`으로 server `logout`(refresh token 폐기)을 먼저 시도하고, 실패해도 로컬 로그아웃은 합니다. 이벤트를 받으면 모든 계정의 캐시(응답 캐시와 프로필 사본 `CacheKind.profile`)·일기 초안과 온보딩 입력을 지우고, 이번 실행의 기기 등록(`thisDeviceProvider`)을 잊습니다. 설치 표시·설치 id 같은 기기 플래그와 이번 실행의 광고 동의 결과는 남깁니다. 이 기기의 알림 설정은 server 기기에 남아 같은 계정이 다시 로그인하면 이어지고, 다른 계정이 등록하면 미정으로 돌아갑니다(D157 ③④). 메모리 상태(온보딩 입력, 미리보기 메모, 시진 확인 결과, 저장 거절 안내)도 같은 이벤트로 비웁니다. 앱은 `deleteDevice`를 부르지 않고 저장된 기기 id(`push.deviceId`)를 지우고 FCM 토큰을 버립니다. 기기를 끄는 일은 server `logout`(세션의 기기를 끔)이 맡습니다(AQ4-A2). 기기에는 한 번에 한 계정만 로그인하므로 계정 id를 기억하지 않고 지워, 이번 실행에서 내 정보를 받기 전에 로그아웃돼도 정리됩니다. 계정 삭제(계획 6)도 같은 이벤트를 거칩니다.
 
 **백업과 다시 설치.** Android는 클라우드 백업과 기기 간 이전에서 앱 데이터를 모두 뺍니다(`allowBackup="false"`, `dataExtractionRules`). 일기 초안과 출생 정보를 보호하고, 새 기기의 Keystore 키로 풀 수 없는 보안 저장소 값이 옮겨지지 않게 합니다. iOS는 DB를 Application Support/Database에 두고 `AppDelegate`가 그 디렉터리를 iCloud·기기 백업에서 뺍니다(`isExcludedFromBackup`). Keychain 값은 `first_unlock_this_device`(이 기기 전용)라 백업으로 새 기기에 옮겨지지 않습니다. iOS Keychain은 앱을 지워도 남으므로, 진입 계산이 설치 표시(기기 플래그)가 없으면 다시 설치한 것으로 보고 이전 설치의 refresh token을 버립니다.
 
@@ -273,7 +273,7 @@ app/
 | Apple 로그인 Android (결정 A12, #114) | Custom Tabs로 Apple 인증을 엽니다. server 콜백(`appleCallback`)의 303이 **Android App Link** `/auth/apple`(https, 도메인 검증)로 app에 돌아옵니다. app은 자기가 만든 `state`가 맞는지 먼저 확인하고, 받은 교환 코드(2분 일회용)로 `completeAppleWebLogin`을 부릅니다. custom scheme보다 다른 앱의 가로채기에 안전합니다. 앱이 열리지 않으면 server 안내 페이지(`system-apple-return`, D66)가 보입니다 |
 | 로그인 뒤·세션 복원 | 계정 id의 출처는 진입 계산의 내 정보(`meProvider`) 하나입니다. 계정 연결 담당(`AccountLinker`)이 그 값이 생기거나 바뀌면 RevenueCat `logIn(accountId)`와 Crashlytics `setUser(accountId)`를 부르고, 로그아웃 이벤트에서 `logOut()`·`setUser(null)`을 부릅니다. 로그인 화면도 로그인 뒤 진입을 다시 계산하므로 새 로그인과 앱을 다시 연 경우가 같은 곳을 거칩니다. FCM 기기 등록(알림을 켠 경우)은 계획 7입니다 |
 | App Check | iOS App Attest, Android Play Integrity. 계약 `security`에 appCheck가 있는 operation(`createPreview`·`getBirthHour`)에만 붙입니다(§4.1) |
-| 알림 (D18⑨·D62) | `notify-ask`에서 시각을 고르면 권한을 요청하고 `registerDevice`로 등록합니다. 토큰이 바뀌면 다시 등록하고, 로그아웃하면 `deleteDevice`로 해제합니다. 알림을 누르면 `today`로 갑니다(로그아웃 상태면 `welcome`) |
+| 알림 (D18⑨·D62·D157) | 알림은 기기마다입니다. 진입 계산이 설치 id로 이 기기를 등록하고(권한이 없으면 토큰 없이) 응답의 `notification`으로 `notify-ask`를 판정합니다. `notify-ask`와 설정에서 켜면 권한을 요청해 토큰과 함께 다시 등록하고, 이 기기 알림은 `updateDeviceNotification`으로 저장합니다. 토큰이 바뀌면 같은 설치 id로 다시 등록합니다. 로그아웃은 server `logout`이 기기를 끄므로 `deleteDevice`를 부르지 않습니다(AQ4-A2). 알림을 누르면 `today`로 갑니다(로그아웃 상태면 `welcome`) |
 | 비정상 종료 보고 (결정 A10, D64) | Firebase Crashlytics. 로그·custom key·breadcrumb에 일기 본문, 출생 정보, 호칭을 넣지 않습니다(D64 ②). 사용자 식별값은 계정 id(UUID)뿐이고, breadcrumb은 IA 화면 id만 받습니다. 라우터의 현재 경로가 바뀔 때마다 화면 id를 남깁니다(탭 전환·redirect 포함) |
 | 광고 동의 (D53④, D157 ①) | 앱 실행마다 광고 전에 UMP 동의 정보를 받고(5초 한계), 이 기기가 정할 것이 남았으면 SDK가 창을 띄웁니다(iOS는 IDFA 안내 뒤 ATT, 앱이 active일 때). 실패와 지연은 crash 요약만 남기고 막지 않으며, 거절해도 비맞춤 광고로 계속합니다. 결과는 기기에 남기지 않고 이번 실행의 메모리에 둡니다(AQ4-A1) |
 | 배너 (D53①) | 적응형 배너를 탭 루트 4곳 하단에만 둡니다. `adFree.active`면 자리째 숨깁니다. 불러오지 못하면 자리를 비우고 레이아웃이 튀지 않게 합니다 |

@@ -128,7 +128,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
   | id | 상태 |
   | --- | --- |
   | `new-user` | 처음 설치. 토큰 없음. 로그인하면 새 계정(약관 동의 필요, 프로필 없음). 동의하면 미리보기 입력으로 프로필을 저장합니다 |
-  | `member` | 로그인한 회원. 약관 동의, 프로필 있음. 로그인 수단 연결 목록은 처음 카카오 하나이고, Google 붙이기는 409 `auth.identity_in_use`, 마지막 하나 떼기는 409 `auth.last_identity`, 합치기 인증은 연결된 제공자면 422 `merge.same_account`, Apple이면 422 `merge.no_account`, 그 밖은 요약 200입니다 |
+  | `member` | 로그인한 회원. 약관 동의, 프로필 있음. 이 기기의 알림은 이미 정함(기기 notification disabled). 로그인 수단 연결 목록은 처음 카카오 하나이고, Google 붙이기는 409 `auth.identity_in_use`, 마지막 하나 떼기는 409 `auth.last_identity`, 합치기 인증은 연결된 제공자면 422 `merge.same_account`, Apple이면 422 `merge.no_account`, 그 밖은 요약 200입니다 |
   | `consent-required` | 로그인했지만 약관 동의 필요 |
   | `profile-required` | 약관 동의했지만 프로필 없음. 프로필을 저장하면 내 정보가 프로필 있음으로 바뀝니다 |
   | `member-overseas` | 한국 밖(America/Los_Angeles) 기기의 회원. 기기 시간대가 한국이 아니고 프로필 언어가 en이라 앱이 영어입니다(A60). 오늘 응답은 그 시간대의 엔진 집중 시간(진시 08:00 시작)이고 `tool/gen_daily_fixtures.py`가 만듭니다 |
@@ -151,9 +151,11 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
   | `consent-mismatch` | 로그인했고 약관 동의가 필요한 새 계정. 동의(agreeConsents)가 422 consent.version_mismatch이고 다시 받은 내 정보의 이용약관 버전이 바뀌어 있습니다 |
   | `profile-invalid` | 처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 422 birth.invalid라 입력을 다시 받아야 합니다 |
   | `profile-save-unavailable` | 처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 두 번 503 service.unavailable이고 세 번째에 저장됩니다 |
-  | `notify-register-unavailable` | 로그인한 회원. 알림 허락 뒤 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 두 번째에 등록됩니다. 알림 허락 대기(notify-ask)는 기기 플래그라 시나리오가 아니라 테스트가 켭니다 |
+  | `notify-register-unavailable` | 로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 알림 허락 뒤 토큰과 함께 하는 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 다음에 등록됩니다 |
   | `consent-renewal` | 프로필이 있는 회원. 약관이 개정돼 동의가 필요하고, 동의하면 내 정보가 동의 완료로 바뀝니다(getMe 두 번째 응답부터). 동의 뒤 today로 가는지 확인합니다 |
-  | `notify-profile-save-unavailable` | 로그인한 회원. 알림 허락 뒤 기기 등록은 성공하지만 알림 설정 저장(updateProfile)이 한 번 503 service.unavailable이고 두 번째에 저장됩니다 |
+  | `member-notify-on` | 로그인한 회원. 이 기기에서 아침 알림을 켜 둠(기기 notification enabled 08:00) |
+  | `member-new-device` | 로그인한 회원이 재설치하거나 새 기기에서 엽니다. 계정에 프로필이 있지만 이 기기의 알림은 미정(기기 notification not_asked)이라 실행하면 notify-ask로 갑니다(D157 ②) |
+  | `notify-save-unavailable` | 로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 이 기기 알림 저장(updateDeviceNotification)이 한 번 503 service.unavailable이고 다음에 저장됩니다 |
   | `profile-name-invalid` | 미리보기 없이 로그인한 새 계정(`new-user-signin`과 같음). 첫 프로필 저장(createProfile)이 422 name.emoji(필드 `/honorific`)이고 두 번째에 저장됩니다. 호칭 칸 오류 줄을 확인합니다 |
   | `login-entry-unavailable` | 처음 설치한 사용자. 로그인은 성공하지만 직후 내 정보(getMe)가 한 번 503 service.unavailable이라 진입 계산이 실패합니다(login 화면 안내와 다시 시도). 두 번째부터는 약관 동의가 필요한 새 계정입니다 |
   | `member-time-unknown` | 로그인한 회원. 오늘(getDaily)과 나의 사주(getChart) 응답에 time_unknown notice가 있어 오늘·나의 사주·사주 표에 시간 모름 배너가 보이고, 사주 표의 시주가 빈 칸입니다 |

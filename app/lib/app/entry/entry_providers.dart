@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:myungli_diary/app/entry/entry_state.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/app_config.dart';
 import 'package:myungli_diary/core/api/gen/model/me.dart';
+import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/token_store.dart';
 import 'package:myungli_diary/core/platform/ad_consent.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
@@ -177,27 +179,42 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       }
     }
 
-    final notifyAskPending = await flags.readBool(notifyAskPendingKey);
+    final deviceNotificationUndecided = await _deviceNotificationUndecided(me);
     EntryState compute({required bool adConsentDone}) => computeEntry(
       appVersion: appVersion,
       minimumVersion: minimum,
       hasSession: hasSession,
       me: me,
       adConsentDone: adConsentDone,
-      notifyAskPending: notifyAskPending,
+      deviceNotificationUndecided: deviceNotificationUndecided,
     );
 
     final entry = compute(
       adConsentDone: ref.read(adConsentSessionProvider) != null,
     );
     if (entry != EntryState.adConsentRequired) {
-      // 알림 허락 대기(notifyAskRequired)면 광고 동의는 notify-ask 뒤로 미룹니다. 그 화면의
+      // 이 기기 알림 미정(notifyAskRequired)이면 광고 동의는 notify-ask 뒤로 미룹니다. 그 화면의
       // OS 알림 권한 창과 ATT 창이 겹치면 ATT가 뜨지 않습니다(AQ4-A1).
       return EntrySnapshot(entry, me, config: config);
     }
     // 결과(맞춤, 비맞춤)와 상관없이 이번 실행에서 거친 것으로 칩니다(D157 ①).
     await ref.read(adConsentSessionProvider.notifier).gather();
     return EntrySnapshot(compute(adConsentDone: true), me, config: config);
+  }
+
+  /// 프로필까지 갖춘 회원이면 이 기기를 등록하고(이번 실행에 이미 했으면 그 결과) 알림이
+  /// 미정인지 봅니다(D157 ②③). 등록이 실패하면(오프라인 등) 막지 않고 미정이 아닌 것으로
+  /// 봐 이번 실행은 notify-ask 없이 갑니다. 다음 실행에서 다시 봅니다.
+  Future<bool> _deviceNotificationUndecided(Me? me) async {
+    if (me == null || me.consentRequired || !me.hasProfile) return false;
+    try {
+      final device = await ref.read(thisDeviceProvider.notifier).ensure();
+      return device.notification.status ==
+          NotificationSettingStatusEnum.notAsked;
+    } on Object catch (error, stack) {
+      recordUnlessAppError(ref.read(crashReporterProvider), error, stack);
+      return false;
+    }
   }
 
   bool _isUnauthorized(AppError error) => switch (error) {

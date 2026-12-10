@@ -16,7 +16,6 @@ import 'package:myungli_diary/core/api/gen/model/language.dart';
 import 'package:myungli_diary/core/api/gen/model/lunar_or_solar_date.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/features/onboarding/application/onboarding_completer.dart';
 import 'package:myungli_diary/features/onboarding/application/onboarding_finish.dart';
 import 'package:myungli_diary/features/onboarding/application/onboarding_providers.dart';
@@ -108,14 +107,6 @@ void main() {
       ),
       isNull,
     );
-    expect(
-      await tester.runAsync(
-        () => container
-            .read(deviceFlagsStoreProvider)
-            .readBool(notifyAskPendingKey),
-      ),
-      isTrue,
-    );
     final cached = await tester.runAsync(
       () => container.read(profileRepositoryProvider).cached(),
     );
@@ -163,14 +154,6 @@ void main() {
       ),
       _draft,
     );
-    expect(
-      await tester.runAsync(
-        () => container
-            .read(deviceFlagsStoreProvider)
-            .readBool(notifyAskPendingKey),
-      ),
-      isFalse,
-    );
     expect(_fake(container).callCountOf('createProfile'), 1);
     // 저장하지 못했으므로 진입은 다시 계산하지 않습니다.
     expect(_fake(container).callCountOf('getMe'), getMeBefore);
@@ -203,7 +186,7 @@ void main() {
     expect(onboardingErrorOf(StateError('x')), isA<UnexpectedError>());
   });
 
-  testWidgets('저장 뒤 입력 삭제 전에 중단돼도 알림 허락 대기가 켜져 있어 다음 진입이 notify-ask입니다', (
+  testWidgets('저장 뒤 입력 삭제 전에 중단돼도 이 기기 알림이 미정이라 다음 진입이 notify-ask입니다', (
     tester,
   ) async {
     final container = await _signedInWithDraft(tester, 'profile-required');
@@ -215,8 +198,8 @@ void main() {
       language: Language.ko,
       deviceRegionIsKorea: true,
       deviceTimezone: () async => 'Asia/Seoul',
-      flags: container.read(deviceFlagsStoreProvider),
       needsProfile: () => true,
+      accountId: () => 'acc-1',
       refreshEntry: () => container.read(entryStateProvider.notifier).refresh(),
       crashReporter: FakeCrashReporter(),
     );
@@ -226,14 +209,6 @@ void main() {
     });
 
     expect(_fake(container).callCountOf('createProfile'), 1);
-    expect(
-      await tester.runAsync(
-        () => container
-            .read(deviceFlagsStoreProvider)
-            .readBool(notifyAskPendingKey),
-      ),
-      isTrue,
-    );
     // 다시 열린 앱의 진입 계산.
     await tester.runAsync(
       () => container.read(entryStateProvider.notifier).refresh(),

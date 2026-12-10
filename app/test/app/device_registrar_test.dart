@@ -8,64 +8,41 @@ import 'package:myungli_diary/app/entry/device_registrar.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/sign_out_cleaner.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/gen/api/default_api.dart';
-import 'package:myungli_diary/core/api/gen/model/birth.dart';
-import 'package:myungli_diary/core/api/gen/model/birth_place.dart';
-import 'package:myungli_diary/core/api/gen/model/birth_time.dart';
-import 'package:myungli_diary/core/api/gen/model/calendar_type.dart';
 import 'package:myungli_diary/core/api/gen/model/device.dart';
 import 'package:myungli_diary/core/api/gen/model/device_input.dart';
-import 'package:myungli_diary/core/api/gen/model/language.dart';
-import 'package:myungli_diary/core/api/gen/model/lunar_or_solar_date.dart';
+import 'package:myungli_diary/core/api/gen/model/device_platform.dart';
 import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
-import 'package:myungli_diary/core/api/gen/model/profile.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/push.dart';
-import 'package:myungli_diary/core/storage/cache_store.dart';
 import 'package:myungli_diary/core/storage/device_flags.dart';
-import 'package:myungli_diary/features/profile/application/profile_providers.dart';
+import 'package:myungli_diary/core/storage/installation_id.dart';
 
 import '../support/app_harness.dart';
 
-/// 기기 등록·해제를 흉내 냅니다. 기기 id는 `device-<토큰>`입니다.
+/// 기기 등록, 알림 저장, 해제를 흉내 냅니다. 기기 id는 `device-<설치 id>`라 토큰이 바뀌어도
+/// 같은 기기입니다(D157 ③).
 final class _DeviceApi implements DefaultApi {
-  final registered = <String>[];
+  final registered = <DeviceInput>[];
   final deleted = <String>[];
 
-  /// `deleteDevice`를 실패시키는 함수(던짐).
-  Never Function()? failDelete;
+  /// 등록이 돌려줄 이 기기의 알림.
+  NotificationSetting notification = NotificationSetting(
+    status: NotificationSettingStatusEnum.notAsked,
+  );
 
-  /// `getProfile` 응답. null이면 오프라인으로 실패합니다.
-  Profile? serverProfile;
-  int profileFetches = 0;
+  /// `registerDevice`를 실패시키는 함수(던짐).
+  Never Function()? failRegister;
 
   /// 있으면 `registerDevice`가 이것이 끝날 때까지 기다립니다.
   Completer<void>? registerGate;
 
   /// `registerDevice`가 처음 불리면 완료됩니다.
   final registerStarted = Completer<void>();
-
-  @override
-  Future<Response<Profile>> getProfile({
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    profileFetches++;
-    final profile = serverProfile;
-    if (profile == null) throw _offline();
-    return Response(
-      requestOptions: RequestOptions(),
-      statusCode: 200,
-      data: profile,
-    );
-  }
 
   @override
   Future<Response<Device>> registerDevice({
@@ -80,17 +57,39 @@ final class _DeviceApi implements DefaultApi {
   }) async {
     if (!registerStarted.isCompleted) registerStarted.complete();
     await registerGate?.future;
-    // 이 테스트의 등록은 늘 토큰을 보냅니다.
-    registered.add(deviceInput.fcmToken!);
+    failRegister?.call();
+    registered.add(deviceInput);
     return Response(
       requestOptions: RequestOptions(),
       statusCode: 201,
       data: Device(
-        id: 'device-${deviceInput.fcmToken}',
+        id: 'device-${deviceInput.installationId}',
+        installationId: deviceInput.installationId,
         platform: deviceInput.platform,
-        notification: NotificationSetting(
-          status: NotificationSettingStatusEnum.notAsked,
-        ),
+        notification: notification,
+      ),
+    );
+  }
+
+  @override
+  Future<Response<Device>> updateDeviceNotification({
+    required String id,
+    required NotificationSetting notificationSetting,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    notification = notificationSetting;
+    return Response(
+      requestOptions: RequestOptions(),
+      statusCode: 200,
+      data: Device(
+        id: id,
+        platform: DevicePlatform.android,
+        notification: notificationSetting,
       ),
     );
   }
@@ -106,7 +105,6 @@ final class _DeviceApi implements DefaultApi {
     ProgressCallback? onReceiveProgress,
   }) async {
     deleted.add(id);
-    failDelete?.call();
     return Response(requestOptions: RequestOptions(), statusCode: 204);
   }
 
@@ -114,7 +112,7 @@ final class _DeviceApi implements DefaultApi {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// 토큰을 바꿀 수 있는 푸시 대역.
+/// 토큰과 권한을 바꿀 수 있는 푸시 대역.
 final class _Push implements PushMessaging {
   new(this.current);
 
@@ -143,11 +141,11 @@ final class _Push implements PushMessaging {
   Future<PushOpen?> initialOpen() async => null;
 
   @override
-  Future<bool> requestPermission() async => true;
+  Future<bool> requestPermission() async => granted;
 
   @override
   Future<PushPermission> permission() async =>
-      granted ? PushPermission.granted : PushPermission.denied;
+      granted ? PushPermission.granted : PushPermission.notDetermined;
 
   /// [deleteToken]을 부른 횟수.
   int deletes = 0;
@@ -173,44 +171,17 @@ final _entryHolderProvider = NotifierProvider<_EntryHolder, EntryState?>(
   _EntryHolder.new,
 );
 
-Profile _profile(NotificationSettingStatusEnum status) => Profile(
-  honorific: '하늘',
-  language: Language.ko,
-  currentTimezone: 'Asia/Seoul',
-  birth: Birth(
-    calendar: CalendarType.solar,
-    date: LunarOrSolarDate(year: 1990, month: 1, day: 1),
-    isLeapMonth: false,
-    time: BirthTime(status: BirthTimeStatusEnum.unknown),
-    gender: BirthGenderEnum.female,
-    timezone: 'Asia/Seoul',
-    place: BirthPlace(status: BirthPlaceStatusEnum.notAsked),
-  ),
-  notification: NotificationSetting(status: status, time: '08:00'),
-);
-
-const _accountId = '0b7c2f1e-3d4a-4b5c-8d9e-0f1a2b3c4d5e';
-
 final class _Harness {
-  /// [cacheCleared]면 프로필 사본이 없는 상태(로그아웃 정리 뒤 다시 로그인, 재설치)입니다.
-  new({
-    String? token = 't1',
-    NotificationSettingStatusEnum notification =
-        NotificationSettingStatusEnum.enabled,
-    bool cacheCleared = false,
-  }) : push = _Push(token) {
+  new({String? token = 't1', bool granted = true}) : push = _Push(token) {
+    push.granted = granted;
     container = ProviderContainer(
       overrides: [
         ...testOverrides(),
         entryProvider.overrideWith((ref) => ref.watch(_entryHolderProvider)),
-        cachedProfileProvider.overrideWith(
-          (ref) async => cacheCleared ? null : _profile(notification),
-        ),
         pushMessagingProvider.overrideWithValue(push),
         restClientProvider.overrideWithValue(api),
         crashReporterProvider.overrideWithValue(reporter),
         targetPlatformProvider.overrideWithValue(TargetPlatform.android),
-        currentAccountIdProvider.overrideWithValue(_accountId),
       ],
     );
   }
@@ -222,12 +193,19 @@ final class _Harness {
 
   DeviceRegistrar get registrar => container.read(deviceRegistrarProvider);
 
-  /// registrar를 붙들어 진입·토큰 변경을 듣게 합니다(앱 루트처럼).
+  ThisDevice get device => container.read(thisDeviceProvider.notifier);
+
+  Device? get current => container.read(thisDeviceProvider);
+
+  /// registrar를 붙들어 진입, 토큰 변경을 듣게 합니다(앱 루트처럼).
   void start() => container.read(deviceRegistrarProvider);
 
   DeviceFlagsStore get flags => container.read(deviceFlagsStoreProvider);
 
   Future<String?> storedId() => flags.readString(registeredDeviceIdKey);
+
+  Future<String> installationId() =>
+      container.read(installationIdProvider.future);
 
   /// 진입을 [entry]로 바꾸고 그 뒤의 동기화가 끝날 때까지 기다립니다.
   Future<void> enter(EntryState entry) async {
@@ -250,164 +228,177 @@ DioException _offline() => DioException(
   type: DioExceptionType.connectionError,
 );
 
-DioException _notFound() => DioException(
-  requestOptions: RequestOptions(),
-  type: DioExceptionType.badResponse,
-  response: Response(
-    requestOptions: RequestOptions(),
-    statusCode: 404,
-    headers: Headers.fromMap({
-      Headers.contentTypeHeader: ['application/problem+json'],
-    }),
-    data: {
-      'type': 'about:blank',
-      'title': 'Not found',
-      'status': 404,
-      'code': 'device.not_found',
-    },
-  ),
-);
-
 void main() {
   late _Harness h;
 
   tearDown(() => h.dispose());
 
-  test('알림이 꺼져 있어도 실행 때 등록(발송은 server가 프로필 설정으로 거름, S13)', () async {
-    h = _Harness(notification: NotificationSettingStatusEnum.disabled)..start();
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1']);
-  });
+  group('ThisDevice', () {
+    test('알림 권한이 없으면 설치 id로 토큰 없이 등록합니다(D157 ③)', () async {
+      h = _Harness(granted: false);
+      final device = await h.device.ensure();
+      final installationId = await h.installationId();
+      expect(h.api.registered.single.installationId, installationId);
+      expect(h.api.registered.single.fcmToken, isNull);
+      expect(
+        device.notification.status,
+        NotificationSettingStatusEnum.notAsked,
+      );
+      expect(h.current, device);
+      expect(await h.storedId(), 'device-$installationId');
+    });
 
-  test('로그인·동의·알림 켬이면 실행 때 등록', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1']);
-    expect(await h.storedId(), 'device-t1');
-  });
-
-  test('같은 실행에서 같은 토큰을 이미 등록했으면 다시 등록하지 않음', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    await h.enter(EntryState.adConsentRequired);
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1']);
-  });
-
-  test('로그아웃 뒤 다시 로그인하면 다시 등록', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    await h.registrar.releaseForSignOut();
-    await h.enter(EntryState.signedOut);
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1', 't1']);
-    expect(h.api.deleted, ['device-t1']);
-  });
-
-  test('로그아웃·동의 전이면 토큰이 바뀌어도 등록하지 않음', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.consentRequired);
-    h.push.refresh('t2');
-    await h.settle();
-    expect(h.api.registered, isEmpty);
-  });
-
-  test('토큰이 바뀌면 새 토큰 등록 뒤 이전 id 해제, 저장된 id는 새 id', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    h.push.refresh('t2');
-    await h.settle();
-    expect(h.api.registered, ['t1', 't2']);
-    expect(h.api.deleted, ['device-t1']);
-    expect(await h.storedId(), 'device-t2');
-  });
-
-  test('앱이 꺼진 사이 토큰이 바뀌었으면 실행 때 새 id를 받고 이전 id 해제', () async {
-    h = _Harness(token: 't2');
-    await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
-    h.start();
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t2']);
-    expect(h.api.deleted, ['device-t1']);
-    expect(await h.storedId(), 'device-t2');
-  });
-
-  test('실행 등록과 토큰 변경이 겹쳐도 차례로 한 번씩', () async {
-    h = _Harness()..start();
-    h.container.read(_entryHolderProvider.notifier).set(EntryState.ready);
-    h.push.refresh('t1');
-    await h.settle();
-    expect(h.api.registered, ['t1']);
-  });
-
-  test('토큰이 없으면 등록하지 않음', () async {
-    h = _Harness(token: null)..start();
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, isEmpty);
-  });
-
-  group('releaseForSignOut', () {
-    test('저장된 id를 해제하고 지움', () async {
+    test('알림 권한이 있으면 토큰과 함께 등록합니다', () async {
       h = _Harness();
-      await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
-      await h.registrar.releaseForSignOut();
-      expect(h.api.deleted, ['device-t1']);
-      expect(await h.storedId(), isNull);
+      await h.device.ensure();
+      expect(h.api.registered.single.fcmToken, 't1');
     });
 
-    test('해제가 오프라인으로 실패해도 id는 지우고 보고하지 않음', () async {
-      h = _Harness()..api.failDelete = () => throw _offline();
-      await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
-      await h.registrar.releaseForSignOut();
-      expect(await h.storedId(), isNull);
-      expect(h.reporter.errors, isEmpty);
+    test('ensure는 이번 실행에서 한 번만 등록하고, 겹쳐 불러도 한 번입니다', () async {
+      h = _Harness();
+      await Future.wait([h.device.ensure(), h.device.ensure()]);
+      await h.device.ensure();
+      expect(h.api.registered, hasLength(1));
     });
 
-    test('예상 밖 오류는 요약만 보고하고 던지지 않음', () async {
-      h = _Harness()..api.failDelete = () => throw StateError('플러그인 오류');
-      await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
+    test('register는 앞선 등록이 끝난 뒤 지금 값으로 다시 등록합니다', () async {
+      h = _Harness(granted: false);
+      h.api.registerGate = Completer<void>();
+      final first = h.device.ensure();
+      await h.api.registerStarted.future;
+      // 앞선 등록이 끝나기 전에 권한을 받았습니다.
+      h.push.granted = true;
+      final second = h.device.register();
+      h.api.registerGate!.complete();
+      await Future.wait([first, second]);
+      expect(
+        [for (final input in h.api.registered) input.fcmToken],
+        [null, 't1'],
+      );
+    });
+
+    test('설치 id 전에 토큰으로 등록한 기기 id가 남아 있으면 해제합니다', () async {
+      h = _Harness();
+      await h.flags.writeString(registeredDeviceIdKey, value: 'device-t0');
+      await h.device.ensure();
+      expect(h.api.deleted, ['device-t0']);
+      expect(await h.storedId(), 'device-${await h.installationId()}');
+    });
+
+    test('같은 기기 id면 해제하지 않습니다', () async {
+      h = _Harness();
+      await h.device.ensure();
+      await h.device.register();
+      expect(h.api.deleted, isEmpty);
+    });
+
+    test('updateNotification은 이 기기의 알림을 저장하고 값을 바꿉니다', () async {
+      h = _Harness();
+      await h.device.updateNotification(
+        NotificationSetting(
+          status: NotificationSettingStatusEnum.enabled,
+          time: '07:30',
+        ),
+      );
+      expect(h.current?.notification.time, '07:30');
+      expect(h.api.registered, hasLength(1));
+    });
+
+    test('forget 전에 시작한 등록의 응답은 이 기기 값으로 남지 않습니다', () async {
+      h = _Harness();
+      h.api.registerGate = Completer<void>();
+      final pending = h.device.ensure();
+      await h.api.registerStarted.future;
+      h.device.forget();
+      h.api.registerGate!.complete();
+      await pending;
+      expect(h.current, isNull);
+    });
+  });
+
+  group('DeviceRegistrar', () {
+    test('토큰이 바뀌면 같은 설치 id로 새 토큰을 등록합니다(같은 기기)', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      await h.device.ensure();
+      h.push.refresh('t2');
+      await h.settle();
+      expect(
+        [for (final input in h.api.registered) input.fcmToken],
+        ['t1', 't2'],
+      );
+      expect(
+        h.api.registered.map((input) => input.installationId).toSet(),
+        hasLength(1),
+      );
+      expect(h.api.deleted, isEmpty);
+    });
+
+    test('이번 실행에서 등록하기 전이면 토큰이 바뀌어도 등록하지 않습니다', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      h.push.refresh('t2');
+      await h.settle();
+      expect(h.api.registered, isEmpty);
+    });
+
+    test('ready가 아니면 토큰이 바뀌어도 등록하지 않습니다', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      await h.device.ensure();
+      await h.enter(EntryState.consentRequired);
+      h.push.refresh('t2');
+      await h.settle();
+      expect(h.api.registered, hasLength(1));
+    });
+
+    test(
+      'releaseForSignOut는 deleteDevice 없이 이번 실행의 등록을 잊습니다(AQ4-A2)',
+      () async {
+        h = _Harness()..start();
+        await h.enter(EntryState.ready);
+        await h.device.ensure();
+        await h.registrar.releaseForSignOut();
+        expect(h.current, isNull);
+        expect(h.api.deleted, isEmpty);
+      },
+    );
+
+    test('해제 뒤 진입이 아직 ready여도 토큰이 바뀌면 다시 등록하지 않습니다', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      await h.device.ensure();
       await h.registrar.releaseForSignOut();
-      expect(await h.storedId(), isNull);
+      h.push.refresh('t2');
+      await h.settle();
+      expect(h.api.registered, hasLength(1));
+    });
+
+    test('예상 밖 오류는 요약만 보고하고 던지지 않습니다', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      await h.device.ensure();
+      h.api.failRegister = () => throw StateError('플러그인 오류');
+      h.push.refresh('t2');
+      await h.settle();
       expect(h.reporter.errors.single.errorType, 'StateError');
     });
 
-    test('404 device.not_found는 성공으로 보고 보고하지 않음', () async {
-      h = _Harness()..api.failDelete = () => throw _notFound();
-      await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
-      await h.registrar.releaseForSignOut();
-      expect(await h.storedId(), isNull);
+    test('오프라인 실패는 보고하지 않습니다', () async {
+      h = _Harness()..start();
+      await h.enter(EntryState.ready);
+      await h.device.ensure();
+      h.api.failRegister = () => throw _offline();
+      h.push.refresh('t2');
+      await h.settle();
       expect(h.reporter.errors, isEmpty);
     });
-
-    test('저장된 id가 없으면 부르지 않음', () async {
-      h = _Harness();
-      await h.registrar.releaseForSignOut();
-      expect(h.api.deleted, isEmpty);
-    });
   });
 
-  test('강제 로그아웃·계정 삭제(signedOut 이벤트)는 deleteDevice 없이 저장 키만 지움', () async {
-    h = _Harness();
-    final tokens = h.container.read(tokenStoreProvider);
-    await tokens.save(
-      TokenPair(
-        accessToken: 'a',
-        accessTokenExpiresAt: DateTime.utc(2030),
-        refreshToken: 'r',
-        refreshTokenExpiresAt: DateTime.utc(2031),
-      ),
-    );
-    await h.flags.writeString(registeredDeviceIdKey, value: 'device-t1');
-    h.container.read(signOutCleanerProvider);
-    await tokens.signOut();
-    await pumpEventQueue();
-    expect(h.api.deleted, isEmpty);
-    expect(await h.storedId(), isNull);
-  });
-
-  test('어떤 로그아웃이든 FCM 토큰을 지워, 다음 로그인은 새 토큰으로 등록(#1254 app-Q1-4)', () async {
+  test('어떤 로그아웃이든(signedOut 이벤트) 등록을 잊고 저장 id와 FCM 토큰을 지웁니다', () async {
     h = _Harness()..start();
     await h.enter(EntryState.ready);
+    await h.device.ensure();
     final tokens = h.container.read(tokenStoreProvider);
     await tokens.save(
       TokenPair(
@@ -420,58 +411,18 @@ void main() {
     h.container.read(signOutCleanerProvider);
     await tokens.signOut();
     await pumpEventQueue();
+    expect(h.current, isNull);
+    expect(await h.storedId(), isNull);
     expect(h.push.deletes, 1);
+    expect(h.api.deleted, isEmpty);
 
+    // 다음 계정은 같은 설치 id, 새 토큰으로 다시 등록합니다.
     await h.enter(EntryState.signedOut);
     await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1', 'renewed-1']);
-  });
-
-  test('프로필 사본이 없어도(로그아웃 정리 뒤 다시 로그인, 재설치) 실행 때 등록하고 프로필은 받지 않음', () async {
-    h = _Harness(cacheCleared: true)..start();
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1']);
-    expect(h.api.profileFetches, 0);
-  });
-
-  test('강제 로그아웃(저장 id만 지움) 뒤 같은 실행에서 다시 ready면 같은 토큰도 다시 등록', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    await h.flags.remove(registeredDeviceIdKey);
-    await h.enter(EntryState.signedOut);
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, ['t1', 't1']);
-  });
-
-  test('로그아웃 해제 뒤에는 대기 중이던 동기화가 등록하지 않음', () async {
-    h = _Harness()..start();
-    h.api.registerGate = Completer<void>();
-    h.container.read(_entryHolderProvider.notifier).set(EntryState.ready);
-    unawaited(h.registrar.sync());
-    await h.api.registerStarted.future;
-    h.push.refresh('t2');
-    final release = h.registrar.releaseForSignOut();
-    h.api.registerGate!.complete();
-    await release;
-    await h.settle();
-    expect(h.api.registered, ['t1']);
-    expect(h.api.deleted, ['device-t1']);
-    expect(await h.storedId(), isNull);
-  });
-
-  test('해제 뒤 진입이 아직 ready여도 토큰이 바뀌면 다시 등록하지 않음', () async {
-    h = _Harness()..start();
-    await h.enter(EntryState.ready);
-    await h.registrar.releaseForSignOut();
-    h.push.refresh('t2');
-    await h.settle();
-    expect(h.api.registered, ['t1']);
-  });
-
-  test('OS 알림 권한이 없으면(거절, 아직 묻지 않음) 등록하지 않음', () async {
-    h = _Harness()..start();
-    h.push.granted = false;
-    await h.enter(EntryState.ready);
-    expect(h.api.registered, isEmpty);
+    await h.device.ensure();
+    expect(
+      [for (final input in h.api.registered) input.fcmToken],
+      ['t1', 'renewed-1'],
+    );
   });
 }

@@ -248,6 +248,14 @@ Future<void> _saveNotify(WidgetTester tester) async {
 String _timeLabel(int hour, int minute) =>
     DateFormat.jm('ko').format(DateTime(2000, 1, 1, hour, minute));
 
+/// 이 기기 알림을 저장한 `updateDeviceNotification` 본문(D157 ③).
+List<Object?> _deviceNotifications(ProviderContainer container) => [
+  for (final body in _fake(
+    container,
+  ).requestBodiesOf('updateDeviceNotification'))
+    if (body is String) jsonDecode(body) else body,
+];
+
 void main() {
   testWidgets('제목과 묶음·줄: 기본 깊이 줄과 segmented가 없습니다(A59, D79)', (tester) async {
     covers(const Covers(decisions: ['D79', 'D39']));
@@ -313,60 +321,69 @@ void main() {
     );
   });
 
-  testWidgets('알림을 켜면 권한을 묻고 기기를 등록한 뒤 PATCH, 시각만 바꾸면 권한을 다시 묻지 않고, 끌 수 있습니다', (
+  testWidgets(
+    '이 기기 알림을 켜면 권한을 묻고 토큰과 함께 다시 등록한 뒤 저장, 시각만 바꾸면 권한을 다시 묻지 않고, 끌 수 있습니다',
+    (tester) async {
+      covers(const Covers(decisions: ['D18', 'D157']));
+      final push = _CountingPush();
+      final container = await _openSettings(
+        tester,
+        overrides: [pushMessagingProvider.overrideWithValue(push)],
+      );
+
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsOneWidget);
+      final picker = tester.widget<TimePicker>(find.byType(TimePicker));
+      expect(picker.variant, TimePickerVariant.notify);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+
+      expect(push.permissionRequests, 1);
+      // 실행 때 한 번, 켤 때 토큰과 함께 한 번 등록합니다(D157 ③).
+      expect(_fake(container).callCountOf('registerDevice'), 2);
+      expect(_deviceNotifications(container).single, {
+        'status': 'enabled',
+        'time': '08:00',
+      });
+      // 프로필(계정)의 알림은 바꾸지 않습니다.
+      expect(_patches(container, 'notification'), isEmpty);
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
+      expect(_row(tester, SettingsScreen.notifyRowKey).value, _timeLabel(8, 0));
+
+      // 켜진 채 시각만 바꿉니다(분 여섯 칸 = 30분).
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await tester.drag(
+        find.byKey(TimePicker.minuteWheelKey),
+        const Offset(0, -240),
+      );
+      await tester.pumpAndSettle();
+      await _saveNotify(tester);
+      expect(push.permissionRequests, 1);
+      expect(_fake(container).callCountOf('registerDevice'), 2);
+      expect(_deviceNotifications(container).last, {
+        'status': 'enabled',
+        'time': '08:30',
+      });
+      expect(
+        _row(tester, SettingsScreen.notifyRowKey).value,
+        _timeLabel(8, 30),
+      );
+
+      // 끕니다.
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+      expect(_deviceNotifications(container).last, {'status': 'disabled'});
+      expect(
+        _row(tester, SettingsScreen.notifyRowKey).value,
+        _ko.settingsNotifyOff,
+      );
+    },
+  );
+
+  testWidgets('권한을 거절하면 이 기기 알림을 disabled로 저장하고 토큰 등록은 하지 않습니다', (
     tester,
   ) async {
-    covers(const Covers(decisions: ['D18']));
-    final push = _CountingPush();
-    final container = await _openSettings(
-      tester,
-      overrides: [pushMessagingProvider.overrideWithValue(push)],
-    );
-
-    await _tapRow(tester, SettingsScreen.notifyRowKey);
-    expect(find.byKey(NotifyTimeSheet.sheetKey), findsOneWidget);
-    final picker = tester.widget<TimePicker>(find.byType(TimePicker));
-    expect(picker.variant, TimePickerVariant.notify);
-    await _toggleNotify(tester);
-    await _saveNotify(tester);
-
-    expect(push.permissionRequests, 1);
-    expect(_fake(container).callCountOf('registerDevice'), 1);
-    expect(_patches(container, 'notification').single, {
-      'notification': {'status': 'enabled', 'time': '08:00'},
-    });
-    expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
-    expect(_row(tester, SettingsScreen.notifyRowKey).value, _timeLabel(8, 0));
-
-    // 켜진 채 시각만 바꿉니다(분 여섯 칸 = 30분).
-    await _tapRow(tester, SettingsScreen.notifyRowKey);
-    await tester.drag(
-      find.byKey(TimePicker.minuteWheelKey),
-      const Offset(0, -240),
-    );
-    await tester.pumpAndSettle();
-    await _saveNotify(tester);
-    expect(push.permissionRequests, 1);
-    expect(_fake(container).callCountOf('registerDevice'), 1);
-    expect(_patches(container, 'notification').last, {
-      'notification': {'status': 'enabled', 'time': '08:30'},
-    });
-    expect(_row(tester, SettingsScreen.notifyRowKey).value, _timeLabel(8, 30));
-
-    // 끕니다.
-    await _tapRow(tester, SettingsScreen.notifyRowKey);
-    await _toggleNotify(tester);
-    await _saveNotify(tester);
-    expect(_patches(container, 'notification').last, {
-      'notification': {'status': 'disabled'},
-    });
-    expect(
-      _row(tester, SettingsScreen.notifyRowKey).value,
-      _ko.settingsNotifyOff,
-    );
-  });
-
-  testWidgets('권한을 거절하면 disabled로 저장하고 기기를 등록하지 않습니다', (tester) async {
     final push = _CountingPush(granted: false);
     final container = await _openSettings(
       tester,
@@ -377,21 +394,20 @@ void main() {
     await _saveNotify(tester);
 
     expect(push.permissionRequests, 1);
-    expect(_fake(container).callCountOf('registerDevice'), 0);
-    expect(_patches(container, 'notification').single, {
-      'notification': {'status': 'disabled'},
-    });
+    // 실행 때의 등록뿐입니다.
+    expect(_fake(container).callCountOf('registerDevice'), 1);
+    expect(_deviceNotifications(container).single, {'status': 'disabled'});
     expect(
       _row(tester, SettingsScreen.notifyRowKey).value,
       _ko.settingsNotifyOff,
     );
   });
 
-  testWidgets('바꾸지 않고 저장하거나 시트를 닫으면 PATCH하지 않습니다', (tester) async {
+  testWidgets('바꾸지 않고 저장하거나 시트를 닫으면 저장하지 않습니다', (tester) async {
     final container = await _openSettings(tester);
     await _tapRow(tester, SettingsScreen.notifyRowKey);
     await _saveNotify(tester);
-    expect(_patches(container, 'notification'), isEmpty);
+    expect(_deviceNotifications(container), isEmpty);
     expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
 
     // 켜 놓고 저장하지 않은 채 닫아도 저장하지 않습니다.
@@ -399,7 +415,7 @@ void main() {
     await _toggleNotify(tester);
     Navigator.of(tester.element(find.byKey(NotifyTimeSheet.sheetKey))).pop();
     await settleWithIo(tester);
-    expect(_patches(container, 'notification'), isEmpty);
+    expect(_deviceNotifications(container), isEmpty);
     expect(
       _row(tester, SettingsScreen.notifyRowKey).value,
       _ko.settingsNotifyOff,

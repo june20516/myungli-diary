@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
+import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/core/api/fake/fake_server.dart';
 import 'package:myungli_diary/core/api/gen/model/birth.dart';
@@ -16,7 +17,6 @@ import 'package:myungli_diary/core/api/gen/model/me.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/design/components/action/primary_button.dart';
 import 'package:myungli_diary/design/components/action/social_login_button.dart';
 import 'package:myungli_diary/design/components/input/check_row.dart';
@@ -209,14 +209,8 @@ void main() {
       container.read(onboardingDraftProvider).value,
       const OnboardingDraft(),
     );
-    expect(
-      await tester.runAsync(
-        () => container
-            .read(deviceFlagsStoreProvider)
-            .readBool(notifyAskPendingKey),
-      ),
-      isTrue,
-    );
+    // 프로필을 만든 새 계정의 이 기기 알림은 미정이라 notify-ask로 갑니다(D157 ②).
+    expect(container.read(entryProvider), EntryState.notifyAskRequired);
   });
 
   testWidgets(
@@ -308,14 +302,6 @@ void main() {
 
       final fake = _fake(container);
       expect(fake.callCountOf('createProfile'), 0);
-      expect(
-        await tester.runAsync(
-          () => container
-              .read(deviceFlagsStoreProvider)
-              .readBool(notifyAskPendingKey),
-        ),
-        isFalse,
-      );
       // 프로필 있는 갈래로 진입하면 남은 입력을 지웁니다.
       await pumpUntil(
         tester,
@@ -586,14 +572,6 @@ void main() {
       final fake = _fake(container);
       expect(fake.callCountOf('createProfile'), 2);
       expect(find.text(_ko.errorServiceUnavailable), findsOneWidget);
-      expect(
-        await tester.runAsync(
-          () => container
-              .read(deviceFlagsStoreProvider)
-              .readBool(notifyAskPendingKey),
-        ),
-        isFalse,
-      );
       expect(container.read(onboardingDraftProvider).value!.honorific, '별님');
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,

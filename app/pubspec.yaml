@@ -184,8 +184,9 @@ flutter:
     - fixtures/profile-save-unavailable/
     - fixtures/notify-register-unavailable/
     - fixtures/consent-renewal/
-    - fixtures/notify-profile-save-unavailable/
+    - fixtures/notify-save-unavailable/
     - fixtures/member-notify-on/
+    - fixtures/member-new-device/
     - fixtures/update-recommend/
     - fixtures/profile-name-invalid/
     - fixtures/login-entry-unavailable/

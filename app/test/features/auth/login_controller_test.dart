@@ -415,8 +415,8 @@ Future<_Harness> _harness({
           language: Language.ko,
           deviceRegionIsKorea: true,
           deviceTimezone: () async => 'Asia/Seoul',
-          flags: flags,
           needsProfile: () => container.read(meProvider)?.hasProfile == false,
+          accountId: () => container.read(meProvider)?.accountId,
           refreshEntry: () =>
               container.read(entryStateProvider.notifier).refresh(),
           crashReporter: crashReporter,
@@ -822,7 +822,6 @@ void main() {
 
       expect(outcome, isA<LoginSucceeded>());
       expect(h.profile.creates, 1);
-      expect(await h.flags.readBool(notifyAskPendingKey), isTrue);
       expect(h.draft.clears, 1);
       // 로그인의 진입 계산 한 번, 저장 마지막의 진입 계산 한 번입니다.
       expect(h.entry.refreshes, 2);
@@ -837,7 +836,6 @@ void main() {
       await h.controller.signIn(SocialProvider.kakao);
 
       expect(h.profile.creates, 0);
-      expect(await h.flags.readBool(notifyAskPendingKey), isFalse);
       expect(h.entry.refreshes, 1);
     });
 
