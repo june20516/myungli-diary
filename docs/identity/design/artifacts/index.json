@@ -1426,5 +1426,22 @@
     ],
     "status": "chosen",
     "note": "스플래시는 bg.base 라이트와 다크 가운데 Android 전경 그림 288. 알림 시트는 거절(notify-denied, 설정 열기), 등록 실패(error, 다시 시도), 끔(안내 없음)과 다크. 문구는 writing ko ui.yaml"
+  },
+  {
+    "id": "design-aq4-splash-open",
+    "title": "스플래시 열림 애니메이션(AQ4, #1690)",
+    "kind": "mockup",
+    "file": "2026-12-10-aq4-splash-open/index.html",
+    "source": "2026-12-10-aq4-splash-open/build.py",
+    "date": "2026-12-10",
+    "milestone": "AQ4",
+    "screens": [
+      "launch"
+    ],
+    "decisions": [
+      "V151"
+    ],
+    "status": "chosen",
+    "note": "층 그림 6장을 CSS 3D로 넘김: 커짐, 표지와 속지 두 장 넘김, 다음 화면 스밈. 다시 재생, 0.25배, 라이트와 다크, 동작 줄이기. compare.html은 Stitch가 만든 CSS 안(stitch.html, 쓰지 않음)과 나란히 본 비교"
   }
 ]
