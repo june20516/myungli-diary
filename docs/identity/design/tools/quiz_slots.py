@@ -36,7 +36,7 @@ OVERFLOW = {
 STATES = {
     "start", "question", "birth", "wait",
     "result-basic", "result-shared", "result-mine-birth", "result-mine-nobirth", "result-match",
-    "result-pair", "save", "og", "og-start",
+    "result-pair", "save", "save-pair", "og", "og-start",
 }
 REQUIRED = ("slot", "keys", "states", "font", "size", "width", "lines", "overflow")
 
@@ -100,6 +100,13 @@ def errors(spec: dict) -> list[str]:
                 out.append(f"{name}: 줄일 때 최소 크기 'min'은 0보다 크고 글꼴 크기보다 작아야 함")
         if slot.get("overflow") == "shrink" and slot.get("lines") != 1:
             out.append(f"{name}: shrink는 한 줄 자리")
+        if "items" in slot:
+            items = slot["items"]
+            valid = isinstance(items, list) and len(items) == 2 and all(isinstance(n, int) for n in items)
+            if not (valid and 1 <= items[0] <= items[1]):
+                out.append(f"{name}: 'items'는 [최소, 최대] 항목 수(1 이상, 최소 ≤ 최대)")
+            if not all(key.endswith("[]") for key in slot.get("keys", [])):
+                out.append(f"{name}: 'items'는 목록 키(끝이 '[]')에만 둠")
         measurable = all(f in slot for f in ("size", "width", "lines")) and slot.get("font") in spec["fonts"]
         if measurable and min(capacity(spec, slot)) <= 0:
             out.append(f"{name}: 한 줄에 한 자도 들어가지 않음")
@@ -118,7 +125,9 @@ def table(spec: dict) -> str:
         widths = per_viewport(slot["width"])
         cap = capacity(spec, slot)
         handling = OVERFLOW[slot["overflow"]].format(lines=slot["lines"], min=fmt(slot.get("min", 0)))
-        note = f" {slot['note']}" if slot.get("note") else ""
+        notes = [f"항목 {slot['items'][0]}~{slot['items'][1]}개"] if "items" in slot else []
+        notes += [slot["note"]] if slot.get("note") else []
+        note = f" {', '.join(notes)}" if notes else ""
         rows.append(
             f"| `{slot['slot']}` | {', '.join(f'`{k}`' for k in slot['keys'])} | {', '.join(slot['states'])} "
             f"| {fonts[slot['font']]['name']} {size} | {fmt(widths[0])} / {fmt(widths[1])} | {slot['lines']} "
@@ -144,30 +153,39 @@ def with_table(readme: str, body: str) -> str:
 
 
 def values(node: object, path: list[str]) -> Iterator[str]:
-    """원고 키 경로(`ui.title`, `results[].name`, `year.*.text`, `results[].why[]`)의 값을 모두 낸다."""
+    """원고 키 경로(`ui.title`, `results[].name`, `year.*.text`, `results[].why[]`)의 글 값을 모두 낸다."""
+    for found in nodes(node, path):
+        for item in found if isinstance(found, list) else [found]:
+            if isinstance(item, str):
+                yield item
+
+
+def list_sizes(copy: dict, path: list[str]) -> Iterator[int]:
+    """끝이 `[]`인 키 경로(`results[].why[]`)에서 목록마다 항목 수를 낸다(결과 하나의 why가 몇 줄인지)."""
+    *parents, last = path
+    for parent in nodes(copy, parents):
+        child = parent.get(last[:-2]) if isinstance(parent, dict) else None
+        if isinstance(child, list):
+            yield len(child)
+
+
+def nodes(node: object, path: list[str]) -> Iterator[object]:
+    """키 경로를 따라간 노드를 모두 낸다(`[]`는 목록 항목마다, `*`는 사전 값마다)."""
     if not path:
-        if isinstance(node, str):
-            yield node
-        elif isinstance(node, list):
-            for item in node:
-                yield from values(item, [])
+        yield node
         return
     head, rest = path[0], path[1:]
     if head == "*":
         if isinstance(node, dict):
             for item in node.values():
-                yield from values(item, rest)
+                yield from nodes(item, rest)
         return
     many = head.endswith("[]")
-    key = head[:-2] if many else head
-    child = node.get(key) if isinstance(node, dict) and key else node
+    child = node.get(head[:-2] if many else head) if isinstance(node, dict) else None
     if child is None:
         return
-    if many and isinstance(child, list):
-        for item in child:
-            yield from values(item, rest)
-    else:
-        yield from values(child, rest)
+    for item in child if many and isinstance(child, list) else [child]:
+        yield from nodes(item, rest)
 
 
 # 자리 채움을 가장 긴 쪽으로 바꿀 값: 숫자는 참여자 수, 그 밖(대상, 취미 이름)은 한글 여섯 자
@@ -226,9 +244,15 @@ def fits(slot: dict, spec: dict, text: str, size: float) -> bool:
 
 
 def over_copy(spec: dict, copy: dict) -> list[str]:
-    """360폭에서 원래 크기로 줄 상한을 넘는 원고 값과, 줄이면 들어가는지(`min`)."""
+    """360폭에서 원래 크기로 줄 상한을 넘는 원고 값과, 줄이면 들어가는지(`min`). `items`가 있으면 목록마다 항목 수도 본다."""
     out: list[str] = []
     for slot in spec["slots"]:
+        if "items" in slot:
+            low, high = slot["items"]
+            for key in slot["keys"]:
+                for count in list_sizes(copy, key.split(".")):
+                    if not low <= count <= high:
+                        out.append(f"{slot['slot']} {key}: 항목 {count}개, {low}~{high}개 밖")
         if slot["overflow"] == "fixed":
             continue
         size = per_viewport(slot["size"])[0]

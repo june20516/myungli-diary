@@ -174,6 +174,15 @@
 | 6 친구 초대 | 칸 제목 없이 주 버튼 하나 `shareButton`(빨강, 위 28). 누르면 공유 표시를 붙인 이 결과 주소와 `shareText`를 보냅니다(전의 메이트 칸 버튼과 같은 일). 아래 가운데 알림 한 줄(`role="status"`, 본문 13.5px `--sub`, 비면 자리 없음). 하단 앱 막대는 이 버튼이 화면에 들어오면 숨습니다(`app-button.md`의 `shareButton`) |
 | 7 다시 하기 | 그대로 |
 
+**AQ5 고침(D158 ①③, Ledger #1703):** 진행 칸과 결과지 맨 아래 안내(`sajuNotice`)는 [`../v2.md`](../v2.md) 4, 5절입니다. 5칸 사주 달력 안의 안내 줄은 빠지고 그 아래 주 버튼(`appButton`)은 그대로입니다.
+
+| 칸 | 고침 |
+| --- | --- |
+| 2 사주 추천 도장(F18) | 금색 도장(`sealLuck`)은 **사주가 추천한 카드 하나에만** 있습니다. 응답에서 온 카드와 생년월일 없는 결과에는 도장도 금빛 번짐도 없습니다(DOM에서 빼거나 `hidden`, 어느 쪽이든 보이지 않아야 함). 도장 안 두 줄 글(`/`에서 꺾음)은 한 묶음으로 원의 **가로, 세로 가운데**에 둡니다: 글 묶음 상자의 위 여백과 아래 여백 차, 왼쪽과 오른쪽 차가 각 1px 이하(회전 전 상자, 글은 줄 상자 `Range.getClientRects()` 기준). 줄 높이는 지금 그대로 1.02입니다. Gaegu 700 16px의 잉크 가운데는 줄 상자 가운데보다 0.2~1.4px 위라(2026-12-11 staging `measureText`, "사주" "추천") 줄 상자로 가운데를 맞추면 눈으로도 가운데입니다. 위로 쏠려 보였다면 줄 상자 자체가 원 위쪽에 붙은 것이므로 넘침 처리 감싸개(`-webkit-box`)까지 포함해 글 묶음이 원 안 가운데에 오게 합니다 |
+| 4 1월 첫 주 연필(F15) | 연필은 복숭아 쪽지 오른쪽 아래 모서리에 걸친 그대로(쪽지 오른쪽 −26, 폭 110, −16도)이고, 아래 −14 대신 **아래 −6**으로 올립니다. 연필이 다음 칸(5 사주로 본 나의 2027 제목, 잠긴 칸 위 흰 테이프, 달력)에 덮이지 않게 두 가지를 지킵니다. ① 쉴 때: 연필 상자(회전 뒤 바깥 사각형)와 다음 칸의 어느 요소 상자도 겹치지 않고 세로로 12 이상 떨어집니다(다음 칸 위 여백 34 안에서). ② 겹쳐 그리는 차례: 1월 첫 주 쪽지 칸은 다음 칸보다 위에 그립니다(`position: relative; z-index: 2`, 다음 칸은 1). 다음 칸이 위에서 떨어져 붙는 움직임(`drop`) 중에도 연필 위를 지나가지 않습니다 |
+
+* 확인(web e2e, 360×740과 412×915, 생년월일 있음과 없음, 움직임 줄이기와 보통 움직임 둘 다 움직임이 끝난 뒤): F18은 사주 추천 카드 수가 1(생년월일 있음, 일치 아님) 또는 0(생년월일 없음)이고 보이는 도장 수가 같으며 도장 글 묶음이 위 가운데 조건을 만족하는지. F15는 연필 상자와 다음 칸 요소 상자의 세로 거리 12 이상, 연필 가운데 점에서 `document.elementsFromPoint`의 첫 요소가 다음 칸 요소가 아닌지(연필에 `pointer-events: none`이 있어도 다음 칸 요소가 앞에 오지 않는지 봄).
+
 ## v2 글 자리 (AQ2, F12)
 상한의 근거와 넘칠 때 처리, 확인 방법은 [`../v2.md`](../v2.md) 2절입니다. 표의 사실은 [`slots-v2.json`](slots-v2.json)이고 `python3 docs/identity/design/tools/quiz_slots.py --write`가 이 표를 만듭니다. 상한(자)은 한글 '가' 기준 어림값(띄어쓰기도 한 자)이고, 판정은 실제로 그린 줄 수입니다.
 
@@ -186,10 +195,9 @@
 | `start.meta` | `ui.startMeta` | start | Gaegu 700 21px | 248 / 248 | 1 | 14 / 14 | 한 줄, 넘으면 16px까지 줄임, 그래도 넘으면 말줄임. 테이프 라벨 안 |
 | `start.button` | `ui.startButton` | start | Gaegu 700 22px | 312 / 364 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 18px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `start.count` | `ui.statCount` | start | 고운돋움 13.5px | 324 / 376 | 1 | 26 / 30 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. 숫자 123,456을 넣고 잼 |
-| `question.progress` | `ui.progress` | question | 고운돋움 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
+| `question.progress` | `ui.progress`, `ui.progressBirth` | question, birth | 고운돋움 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
 | `question.text` | `questions[].text` | question | Gaegu 700 29px | 275 / 327 | 4 | 44 / 52 | 줄바꿈, 4줄 넘으면 24px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `question.option` | `questions[].options[].text` | question | 고운돋움 16.5px | 262 / 314 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 14px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
-| `birth.back` | `ui.back` | birth | Gaegu 700 19px | 80 / 80 | 1 | 5 / 5 | 한 줄, 넘으면 15px까지 줄임, 그래도 넘으면 말줄임. |
 | `birth.title` | `ui.aboutTitle` | birth | Gaegu 700 30px | 324 / 376 | 2 | 26 / 30 | 줄바꿈, 2줄 넘으면 24px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `birth.intro` | `ui.birthIntro` | birth | 고운돋움 16px | 324 / 376 | 3 | 66 / 75 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
 | `birth.label` | `ui.birthLabel`, `ui.timeLabel` | birth, result-mine-nobirth | 고운돋움 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
@@ -230,7 +238,7 @@
 | `luck.barLabel` | `ui.barAnswer`, `ui.barLuck` | result-mine-birth | 고운돋움 12.5px | 60 / 60 | 1 | 5 / 5 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
 | `luck.legend` | `ui.barLegend` | result-mine-birth, result-match | 고운돋움 12px | 284 / 336 | 1 | 26 / 30 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. |
 | `luck.why` | `why.*` | result-mine-birth, result-match | Gaegu 700 21px | 284 / 336 | 3 | 48 / 57 | 줄바꿈, 3줄 넘으면 17px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 대상 이름을 넣은 뒤의 길이 |
-| `luck.notice` | `ui.sajuNotice` | result-mine-birth, result-match | 고운돋움 13.5px | 284 / 336 | 3 | 69 / 81 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
+| `luck.notice` | `ui.sajuNotice` | result-mine-birth, result-match | 고운돋움 12px | 324 / 376 | 2 | 58 / 68 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. 결과지 맨 아래(AQ5 F19) |
 | `luck.app` | `ui.appButton` | result-mine-birth, result-match | Gaegu 700 20px | 218 / 270 | 2 | 26 / 32 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 앱 아이콘 28과 사이 10을 뺀 폭 |
 | `lock.title` | `ui.lockTitle` | result-mine-nobirth | Gaegu 700 20px | 276 / 328 | 3 | 48 / 60 | 줄바꿈, 3줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `lock.button` | `ui.lockButton` | result-mine-nobirth | Gaegu 700 20px | 264 / 316 | 2 | 32 / 38 | 줄바꿈, 2줄 넘으면 16px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
