@@ -67,6 +67,38 @@ for (const { testId, questionCount } of TESTS) {
   }
 }
 
+/** 틀(`{answer}` 같은 자리표시자)에 맞는 글인지 보는 정규식. */
+const templatePattern = (template: string): RegExp =>
+  new RegExp(`^${template.split(/\{\w+(?::[^}]+)?\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+")}$`);
+
+const RESOLUTION_WHY = loadNewYearResolution(RESOLUTION_V2).why;
+
+/** 생년월일 있음 상태마다 결과지에 보여야 할 칸과 문구(#1639). */
+const BIRTH_STATES = [
+  { testId: RESOLUTION_V2, stateId: "result-mine-answer", shown: "[data-when='pair']", why: templatePattern(RESOLUTION_WHY.answer) },
+  { testId: RESOLUTION_V2, stateId: "result-mine-luck", shown: "[data-when='pair']", why: templatePattern(RESOLUTION_WHY.luck) },
+  { testId: RESOLUTION_V2, stateId: "result-mine-match", shown: "[data-when='match']", why: templatePattern(RESOLUTION_WHY.match) },
+  { testId: HOBBY_V2, stateId: "result-mine-birth", shown: "[data-when='birth'][data-saju-why]", why: null },
+] as const;
+
+for (const fetchBlocked of [false, true]) {
+  for (const { testId, stateId, shown, why } of BIRTH_STATES) {
+    const when = fetchBlocked ? "결과 HTML fetch가 막혀 일반 이동일 때도 " : "";
+    test(`${testId} ${stateId}: ${when}생년월일 반영 화면`, async ({ page }) => {
+      // artifact 안에서는 ClientRouter의 결과 HTML fetch가 실패해 일반 이동이 되고, 메모리의 생년월일이 사라졌습니다(#1639).
+      if (fetchBlocked) await page.route("**/result/**", (route) => (route.request().resourceType() === "fetch" ? route.abort() : route.continue()));
+      const state = TESTS.flatMap((entry) => (entry.testId === testId ? reviewStates(testId, entry.questionCount) : [])).find((entry) => entry.id === stateId);
+      if (state === undefined) throw new Error(`상태 없음: ${stateId}`);
+      await openState(page, testId, state.id, state.label);
+      const frame = page.frameLocator("[data-review-frame]");
+      await expect(frame.locator("[data-when='birth']").first()).toBeVisible();
+      await expect(frame.locator("[data-when='nobirth']")).toBeHidden();
+      await expect(frame.locator(shown).first()).toBeVisible();
+      if (why !== null) await expect(frame.locator("[data-why]")).toHaveText(why);
+    });
+  }
+}
+
 test("artifact DB가 없으면 요청이 이 브라우저에 남음", async ({ page }) => {
   await openState(page, HOBBY_V2, "start", "시작");
   await expect(page.locator("[data-review-where]")).toHaveText("저장 위치: 이 브라우저");

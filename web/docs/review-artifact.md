@@ -30,7 +30,9 @@
 1. `WEB_ORIGIN=http://127.0.0.1:47291 SOCIAL_ORIGIN=http://127.0.0.1:47296 pnpm --filter social build:review-artifact`  
    staging, 로컬 origin 빌드여야 검토 도구가 있습니다(prod origin이면 스크립트가 멈춤). `pnpm e2e:build`도 같은 폴더를 만듭니다.
 2. 산출물은 `web/.local/review-artifact/`(git 밖, 약 250개), 게시 목록은 `web/.local/review-artifact-batches.json`입니다. 한 묶음이 `publish_files` 한 번(256개 이하)입니다.
-3. 게시: `publish_files`에 slug, `base_version`(`get_artifact`의 version), `mode: "replace"`, 묶음의 `files`를 줍니다. 파일 이름에 해시가 붙어 바뀐 파일만 고르기 어려우므로 `replace`로 통째로 바꿉니다. 묶음이 둘 이상이 되면 첫 묶음만 `replace`, 나머지는 기본 `patch`입니다.
+3. 게시: `publish_files`에 slug, `base_version`(`get_artifact`의 version)을 줍니다.
+   * 바뀐 파일이 적으면(검토 도구만 고침 등) `list_files`의 sha256과 로컬 `shasum -a 256`을 비교해 바뀐 파일만 기본 `patch`로 보내고, 이름이 바뀌어 안 쓰는 옛 파일은 `remove`로 지웁니다.
+   * 원고처럼 많이 바뀌면 `mode: "replace"`로 묶음의 `files`를 통째로 보냅니다. 묶음이 둘 이상이면 첫 묶음만 `replace`, 나머지는 `patch`입니다.
 4. 게시 뒤 `read_declaration`으로 `db`가 남았는지 보고, 없으면 `declare_capabilities`로 `{"db": {}}`를 다시 선언합니다. DB 문서는 게시와 상관없이 남습니다.
 5. 게시 결과의 version을 Issue나 PR에 적습니다.
 
@@ -42,6 +44,9 @@ artifact 서버의 제약과 대응(빌드가 처리):
 
 ## 저장 위치
 페이지가 `claude.use("db")`를 받으면 artifact DB, `claude`가 없거나 15초 안에 DB를 못 받으면 이 브라우저 localStorage(`myungli-review:<testId>`)에 둡니다. 모은 요청 칸 위에 "저장 위치: artifact DB(Claude가 읽음)" 또는 "저장 위치: 이 브라우저"로 보입니다. DB 모드에서는 요청마다 빼기만 있고 모두 지우기는 없습니다.
+
+## 생년월일 있음 상태(#1639)
+생년월일은 페이지 메모리에만 있어 결과로 갈 때 ClientRouter 대신 일반 이동이 되면 사라집니다. artifact 안에서는 결과 HTML을 fetch로 받지 못해 일반 이동이 되었고, 그래서 생년월일 있음 상태가 생년월일 없는 결과지로 그려졌습니다. harness는 결과지가 생년월일 없이 열리면 결과지의 생년월일 칸에 같은 날짜를 넣어 다시 판정합니다(같은 답과 생년월일이라 같은 결과). e2e는 결과 HTML fetch를 막은 경우와 아닌 경우 모두 상태 이름에 맞는 칸(사주 칸, 일치 또는 둘 추천, 이유 문구)을 단언합니다.
 
 ## 요청 읽기(writing, 지휘)
 `db_query`로 읽습니다. 테스트별 처리 전 요청:
