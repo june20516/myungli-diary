@@ -3,15 +3,18 @@ package device
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/june20516/myungli-diary/server/internal/device/devicedb"
 	"github.com/june20516/myungli-diary/server/internal/platform/clock"
 	"github.com/june20516/myungli-diary/server/internal/platform/postgres"
+	"github.com/june20516/myungli-diary/server/internal/profile"
 )
 
 // deviceLockSQL은 한 계정의 기기 등록을 트랜잭션 하나씩 차례로 하게 합니다.
@@ -33,37 +36,67 @@ func NewStore(pool *pgxpool.Pool, clk clock.Clock) *Store {
 	return &Store{pool: pool, clk: clk}
 }
 
-// Register는 토큰을 계정의 활성 기기로 등록합니다. created는 처음 보는 토큰일 때만 true입니다.
-// 이미 있는 토큰이면 같은 id를 유지한 채 주인·platform·마지막으로 본 시각을 바꾸고 다시 활성으로 둡니다.
-// 그 뒤 계정의 활성 기기가 MaxActivePerAccount를 넘으면 가장 오래 보지 못한 기기부터 비활성으로 바꿉니다.
-func (s *Store) Register(ctx context.Context, accountID uuid.UUID, token string, platform Platform) (Device, bool, error) {
+// foundDevice는 등록 때 찾은 기존 기기 행입니다.
+type foundDevice struct {
+	id             uuid.UUID
+	accountID      uuid.UUID
+	installationID uuid.NullUUID
+	tokenHash      []byte
+}
+
+// Register는 기기를 요청한 계정의 활성 기기로 등록하고 요청 세션에 묶습니다. created는 새 기기일 때만 true입니다.
+//
+//   - 설치 id가 있으면 설치 id로 찾고, 없으면 같은 토큰의 설치 id 없는 기기(1.17.0 전 앱이 등록)를 이어받습니다.
+//   - 설치 id가 없으면(1.17.0 전 앱) 토큰으로 찾습니다.
+//   - 보낸 토큰을 다른 기기가 갖고 있으면 그 기기에서 떼고, 설치 id가 없는 기기라 찾을 길이 없어지면 지웁니다.
+//   - 다른 계정의 기기였으면 알림 설정을 미정으로 되돌립니다(D157 ④). 같은 계정이면 그대로 둡니다.
+//   - 그 뒤 계정의 활성 기기가 MaxActivePerAccount를 넘으면 가장 오래 보지 못한 기기부터 비활성으로 바꿉니다.
+func (s *Store) Register(ctx context.Context, r Registration) (Device, bool, error) {
+	if r.InstallationID == uuid.Nil && r.Token == "" {
+		return Device{}, false, ErrUnidentified
+	}
 	var (
 		registered Device
 		created    bool
 	)
 	err := postgres.InTx(ctx, s.pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, deviceLockSQL, deviceLockClass, accountID.String()); err != nil {
+		registered, created = Device{}, false
+		if _, err := tx.Exec(ctx, deviceLockSQL, deviceLockClass, r.AccountID.String()); err != nil {
 			return fmt.Errorf("알림 기기 lock: %w", err)
 		}
-		id, err := uuid.NewV7()
-		if err != nil {
-			return fmt.Errorf("알림 기기 id 생성: %w", err)
-		}
 		q := devicedb.New(tx)
-		hash := sha256.Sum256([]byte(token))
-		row, err := q.UpsertDevice(ctx, devicedb.UpsertDeviceParams{
-			ID: id, AccountID: accountID, FcmToken: token, TokenHash: hash[:], Platform: string(platform), SeenAt: s.clk.Now(),
-		})
+		var tokenHash []byte
+		if r.Token != "" {
+			hash := sha256.Sum256([]byte(r.Token))
+			tokenHash = hash[:]
+		}
+		found, err := findDevice(ctx, q, r.InstallationID, tokenHash)
 		if err != nil {
-			return fmt.Errorf("알림 기기 등록: %w", err)
+			return err
+		}
+		if tokenHash != nil {
+			if err := detachTokenFromOthers(ctx, q, tokenHash, found); err != nil {
+				return err
+			}
+		}
+		id, err := s.saveDevice(ctx, q, r, tokenHash, found)
+		if err != nil {
+			return err
 		}
 		if _, err := q.DeactivateOverflowDevices(ctx, devicedb.DeactivateOverflowDevicesParams{
-			AccountID: accountID, MaxActive: MaxActivePerAccount,
+			AccountID: r.AccountID, MaxActive: MaxActivePerAccount,
 		}); err != nil {
 			return fmt.Errorf("알림 기기 상한 적용: %w", err)
 		}
-		registered = Device{ID: row.ID, Platform: Platform(row.Platform)}
-		created = row.Inserted
+		row, err := q.GetDevice(ctx, id)
+		if err != nil {
+			return fmt.Errorf("알림 기기 조회: %w", err)
+		}
+		registered = Device{
+			ID: row.ID, InstallationID: nullToNil(row.InstallationID), Platform: Platform(row.Platform),
+			Notification: toNotification(row.NotifyStatus, row.NotifyTime),
+		}
+		created = found == nil
 		return nil
 	})
 	if err != nil {
@@ -72,7 +105,88 @@ func (s *Store) Register(ctx context.Context, accountID uuid.UUID, token string,
 	return registered, created, nil
 }
 
-// Deactivate는 계정의 기기를 비활성으로 바꿉니다. 이미 비활성이어도 성공이고, 없거나 남의 기기면 ErrNotFound입니다.
+// findDevice는 등록할 기존 기기를 찾아 잠급니다. 없으면 nil입니다.
+func findDevice(ctx context.Context, q *devicedb.Queries, installationID uuid.UUID, tokenHash []byte) (*foundDevice, error) {
+	if installationID != uuid.Nil {
+		row, err := q.GetDeviceByInstallationForUpdate(ctx, uuid.NullUUID{UUID: installationID, Valid: true})
+		if err == nil {
+			return &foundDevice{id: row.ID, accountID: row.AccountID, installationID: row.InstallationID, tokenHash: row.TokenHash}, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return nil, fmt.Errorf("설치 id로 기기 조회: %w", err)
+		}
+	}
+	if tokenHash == nil {
+		return nil, nil
+	}
+	// 설치 id를 처음 보내는 설치본은 같은 토큰으로 등록됐던 설치 id 없는 기기를 이어받습니다.
+	row, err := q.GetDeviceByTokenForUpdate(ctx, devicedb.GetDeviceByTokenForUpdateParams{
+		TokenHash: tokenHash, LegacyOnly: installationID != uuid.Nil,
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("토큰으로 기기 조회: %w", err)
+	}
+	return &foundDevice{id: row.ID, accountID: row.AccountID, installationID: row.InstallationID, tokenHash: row.TokenHash}, nil
+}
+
+// detachTokenFromOthers는 등록할 기기가 아닌 다른 기기가 같은 토큰을 갖고 있으면 그 기기에서 뗍니다.
+// 그 기기가 설치 id 없는 기기면 토큰 없이는 찾을 수 없어 지웁니다.
+func detachTokenFromOthers(ctx context.Context, q *devicedb.Queries, tokenHash []byte, target *foundDevice) error {
+	other, err := q.GetDeviceByTokenForUpdate(ctx, devicedb.GetDeviceByTokenForUpdateParams{TokenHash: tokenHash})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("같은 토큰의 기기 조회: %w", err)
+	}
+	if target != nil && other.ID == target.id {
+		return nil
+	}
+	if other.InstallationID.Valid {
+		if err := q.DetachDeviceToken(ctx, other.ID); err != nil {
+			return fmt.Errorf("다른 기기의 토큰 떼기: %w", err)
+		}
+		return nil
+	}
+	if err := q.DeleteDeviceByID(ctx, other.ID); err != nil {
+		return fmt.Errorf("토큰을 잃은 기기 지우기: %w", err)
+	}
+	return nil
+}
+
+// saveDevice는 찾은 기기를 갱신하거나 새 기기를 넣고 그 id를 돌려줍니다.
+func (s *Store) saveDevice(ctx context.Context, q *devicedb.Queries, r Registration, tokenHash []byte, found *foundDevice) (uuid.UUID, error) {
+	installationID := nilToNull(r.InstallationID)
+	sessionID := nilToNull(r.SessionID)
+	token := pgtype.Text{String: r.Token, Valid: r.Token != ""}
+	if found == nil {
+		id, err := uuid.NewV7()
+		if err != nil {
+			return uuid.Nil, fmt.Errorf("알림 기기 id 생성: %w", err)
+		}
+		if err := q.InsertDevice(ctx, devicedb.InsertDeviceParams{
+			ID: id, AccountID: r.AccountID, InstallationID: installationID, FcmToken: token, TokenHash: tokenHash,
+			Platform: string(r.Platform), SeenAt: s.clk.Now(), SessionFamilyID: sessionID,
+		}); err != nil {
+			return uuid.Nil, fmt.Errorf("알림 기기 등록: %w", err)
+		}
+		return id, nil
+	}
+	if err := q.UpdateRegisteredDevice(ctx, devicedb.UpdateRegisteredDeviceParams{
+		ID: found.id, AccountID: r.AccountID, InstallationID: installationID, FcmToken: token, TokenHash: tokenHash,
+		Platform: string(r.Platform), SeenAt: s.clk.Now(), SessionFamilyID: sessionID,
+		ResetNotification: found.accountID != r.AccountID,
+	}); err != nil {
+		return uuid.Nil, fmt.Errorf("알림 기기 갱신: %w", err)
+	}
+	return found.id, nil
+}
+
+// Deactivate는 계정의 기기를 비활성으로 바꿉니다. 알림 설정은 남깁니다.
+// 이미 비활성이어도 성공이고, 없거나 남의 기기면 ErrNotFound입니다.
 func (s *Store) Deactivate(ctx context.Context, accountID, id uuid.UUID) error {
 	n, err := devicedb.New(s.pool).DeactivateDevice(ctx, devicedb.DeactivateDeviceParams{ID: id, AccountID: accountID})
 	if err != nil {
@@ -82,4 +196,58 @@ func (s *Store) Deactivate(ctx context.Context, accountID, id uuid.UUID) error {
 		return ErrNotFound
 	}
 	return nil
+}
+
+// UpdateNotification은 계정의 기기(비활성 포함) 알림 설정을 통째로 바꿉니다.
+// 상태와 시각의 짝이 어긋나면 profile.ValidateNotification의 위반(field /time)이고, 없거나 남의 기기면 ErrNotFound입니다.
+func (s *Store) UpdateNotification(ctx context.Context, accountID, id uuid.UUID, n profile.Notification) (Device, error) {
+	if err := profile.ValidateNotification(n, ""); err != nil {
+		return Device{}, err
+	}
+	row, err := devicedb.New(s.pool).UpdateDeviceNotification(ctx, devicedb.UpdateDeviceNotificationParams{
+		ID: id, AccountID: accountID, NotifyStatus: string(n.Status), NotifyTime: profile.PgTime(n.Time),
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Device{}, ErrNotFound
+	}
+	if err != nil {
+		return Device{}, fmt.Errorf("기기 알림 저장: %w", err)
+	}
+	return Device{
+		ID: row.ID, InstallationID: nullToNil(row.InstallationID), Platform: Platform(row.Platform),
+		Notification: toNotification(row.NotifyStatus, row.NotifyTime),
+	}, nil
+}
+
+// SessionDevice는 요청 세션의 활성 기기 중 가장 최근 것입니다. 없으면 ErrNotFound입니다(D157 ⑤의 옛 앱 프로필 notification).
+func (s *Store) SessionDevice(ctx context.Context, accountID, sessionID uuid.UUID) (Device, error) {
+	row, err := devicedb.New(s.pool).GetSessionDevice(ctx, devicedb.GetSessionDeviceParams{
+		AccountID: accountID, SessionFamilyID: uuid.NullUUID{UUID: sessionID, Valid: true},
+	})
+	if errors.Is(err, pgx.ErrNoRows) {
+		return Device{}, ErrNotFound
+	}
+	if err != nil {
+		return Device{}, fmt.Errorf("세션 기기 조회: %w", err)
+	}
+	return Device{
+		ID: row.ID, InstallationID: nullToNil(row.InstallationID), Platform: Platform(row.Platform),
+		Notification: toNotification(row.NotifyStatus, row.NotifyTime),
+	}, nil
+}
+
+// toNotification은 기기 행의 알림 칸을 도메인 값으로 바꿉니다.
+func toNotification(status string, at pgtype.Time) profile.Notification {
+	return profile.Notification{Status: profile.NotifyStatus(status), Time: profile.LocalTimeFromPg(at)}
+}
+
+func nilToNull(id uuid.UUID) uuid.NullUUID {
+	return uuid.NullUUID{UUID: id, Valid: id != uuid.Nil}
+}
+
+func nullToNil(id uuid.NullUUID) uuid.UUID {
+	if !id.Valid {
+		return uuid.Nil
+	}
+	return id.UUID
 }

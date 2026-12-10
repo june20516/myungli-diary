@@ -97,6 +97,8 @@ ISSUE_1154 = {"daily.color_relation", "daily.direction_relation", "daily.number_
 ISSUE_1266 = {"ui.ad-free.renewal", "ui.ad-free.benefit"}
 # D154 권장 업데이트 확인 창의 제목과 버튼 (AQ3, #1634). 본문과 설정 버전 표기는 NO_LIMIT
 AQ3_UPDATE_RECOMMEND = {"today.update-recommend.head", "today.update-recommend.cta.update", "today.update-recommend.cta.later"}
+# D157 ⑥ 설정 이 기기 알림 안내 (AQ4 #1668, 결정 V150)
+AQ4_NOTIFY_GUIDE = {"settings.notify.denied.body", "settings.notify.denied.cta", "settings.notify.register-failed"}
 
 # 한글 1em, 띄어쓰기 0.5em, 라틴 0.5em인 가짜 글꼴
 FAKE = {ord(" "): 0.5, ord("가"): 1.0, **{ord(char): 0.5 for char in "abcdefghijklmnopqrstuvwxyz"}}
@@ -221,7 +223,7 @@ def test_every_requested_slot_has_a_value_or_no_limit():
     } | DIALOG_SLOTS_EXPECTED
     requested = (issue_54 | issue_131 | set(D77_SLOTS.values()) | ISSUE_389 | ISSUE_480 | ISSUE_564 | ISSUE_354 | ISSUE_710
                  | ISSUE_763 | DS1_SCREENS | ISSUE_859 | ISSUE_946_950 | ISSUE_1020
-                 | ISSUE_1029 | ISSUE_1026 | ISSUE_1058 | ISSUE_1154 | ISSUE_1266 | AQ3_UPDATE_RECOMMEND)
+                 | ISSUE_1029 | ISSUE_1026 | ISSUE_1058 | ISSUE_1154 | ISSUE_1266 | AQ3_UPDATE_RECOMMEND | AQ4_NOTIFY_GUIDE)
     slots |= set(lengths.FIXED_LIMITS)
     assert slots == requested - {"ui.depth.evidence_link"}  # DS1(V63): 근거 아이콘의 스크린리더 이름이 되어 상한 없음
     assert set(lengths.NO_LIMIT) == {  # spec-followups spec §5.3 표

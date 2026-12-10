@@ -68,6 +68,7 @@ final Map<String, ScreenSpec> _implementedScreens = {
     handledStates: launchHandledStates,
     exits: {
       ScreenIds.today,
+      ScreenIds.notifyAsk,
       ScreenIds.adConsent,
       ScreenIds.welcome,
       ScreenIds.forceUpdate,

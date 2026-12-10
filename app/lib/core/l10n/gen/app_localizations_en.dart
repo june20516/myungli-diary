@@ -2098,4 +2098,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get todayUpdateRecommendHead => 'A new version is available';
+
+  @override
+  String get settingsNotifyDeniedBody =>
+      'Notifications for this app are off in your device settings. To get morning notifications, allow them in Settings.';
+
+  @override
+  String get settingsNotifyDeniedCta => 'Open Settings';
+
+  @override
+  String get settingsNotifyRegisterFailed =>
+      'We couldn\'t turn on notifications on this device. Please try again.';
+
+  @override
+  String get settingsNotifyRegisterFailedCta => 'Try again';
 }

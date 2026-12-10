@@ -1,3 +1,66 @@
+- id: settings.notify.denied.body
+  where: "설정 알림 시트 안 notice-banner(notify-denied, V150): 이 기기 알림을 켜려는데 OS 알림 권한이 거절돼 있을 때의 안내(D157 ⑥). 버튼은 settings.notify.denied.cta"
+  purpose: guide
+  user_state: "이 기기에서 알림을 켜려 했지만, 예전에 OS 알림 권한을 거절해 앱이 다시 물을 수 없습니다. 왜 켜지지 않는지 모릅니다."
+  structure: "두 문장. 기기 설정에서 이 앱의 알림이 꺼져 있다는 사실과, 받으려면 설정에서 허용해야 한다는 할 일."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: 78, en: 132, ja: 57}
+  keys:
+    - settingsNotifyDeniedBody
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: settingsNotifyDeniedBody, text: "기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.", why: "가이드 규칙(W6·W10)으로 쓴 원고. 원인과 할 일만", source: writing}
+    bad:
+      - {lang: ko, text: "알림 권한이 거부되었습니다. 권한을 허용해 주세요.", why: "어디서 허용하는지 없음, 시스템 말투", source: writing}
+  endings: ["~어요", "~해 주세요"]
+  a11y:
+    truncation: "시트 안 notice-banner 세 줄(264px, V150) 안에 씁니다."
+    screen_reader: "문장 그대로 읽습니다."
+
+- id: settings.notify.denied.cta
+  where: "설정 화면(settings): settings.notify.denied.body 안내의 버튼. 기기의 이 앱 알림 설정을 엽니다(D157 ⑥)"
+  purpose: guide
+  user_state: "기기 설정에서 알림을 허용하러 가려 합니다."
+  structure: "버튼 이름. 무엇을 여는지."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: 23, en: 40, ja: 18}
+  keys:
+    - settingsNotifyDeniedCta
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: settingsNotifyDeniedCta, text: "설정 열기", why: "가이드 규칙(W6·W10)으로 쓴 버튼 이름", source: writing}
+    bad: []
+  endings: []
+  a11y:
+    truncation: "시트 저장 버튼 자리 한 줄(primary-button 시트 안 272px, V150)에 씁니다."
+    screen_reader: "버튼 이름 그대로 읽습니다."
+
+- id: settings.notify.register-failed
+  where: "설정 화면(settings): 이 기기를 알림 받을 곳으로 등록하지 못했을 때의 안내와 다시 시도 버튼(D157 ⑥)"
+  purpose: guide
+  user_state: "이 기기 알림을 켰지만 등록이 실패해 알림이 켜지지 않았습니다."
+  structure: "안내 한 문장(실패 사실과 다시 시도 권유)과 버튼 이름(`Cta`)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: 78, en: 132, ja: 57}
+  key_max_length:
+    settingsNotifyRegisterFailedCta: {ko: 23, en: 40, ja: 18}
+  keys:
+    - settingsNotifyRegisterFailed
+    - settingsNotifyRegisterFailedCta
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: settingsNotifyRegisterFailed, text: "이 기기에 알림을 켜지 못했어요. 다시 시도해 주세요.", why: "다른 실패 안내(ui.event-edit.save-failed, login-methods.error.body)와 같은 틀", source: writing}
+      - {lang: ko, key: settingsNotifyRegisterFailedCta, text: "다시 시도", why: "ui.action.button actionRetry와 같은 말", source: writing}
+    bad:
+      - {lang: ko, text: "기기 등록에 실패했습니다.", why: "내부 처리(등록)를 사용자가 안다고 전제, 할 일 없음", source: writing}
+  endings: ["~어요", "~해 주세요"]
+  a11y:
+    truncation: "안내는 시트 안 notice-banner 세 줄(264px), 버튼은 시트 저장 버튼 자리 한 줄(272px)에 씁니다(V150)."
+    screen_reader: "문장 그대로 읽습니다."
+
 # 화면 문구 슬롯: 설정·정보 수정·계산 기준·계정 삭제 화면
 #
 # id는 IA 슬롯 id 그대로입니다(슬롯 명세 v1.1). keys는 ARB 메시지 이름이고, IA id를 lowerCamelCase로 바꾼 이름에

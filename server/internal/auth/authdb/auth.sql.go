@@ -106,6 +106,17 @@ func (q *Queries) CreateIdentity(ctx context.Context, arg CreateIdentityParams) 
 	return err
 }
 
+const deactivateSessionDevices = `-- name: DeactivateSessionDevices :exec
+UPDATE devices SET active = false
+WHERE session_family_id = $1 AND active
+`
+
+// DeactivateSessionDevices는 폐기한 로그인 세션이 등록한 기기를 비활성으로 바꿉니다(D157 ④, AQ4-S2 ③). 알림 설정은 남깁니다.
+func (q *Queries) DeactivateSessionDevices(ctx context.Context, familyID uuid.NullUUID) error {
+	_, err := q.db.Exec(ctx, deactivateSessionDevices, familyID)
+	return err
+}
+
 const deleteIdentity = `-- name: DeleteIdentity :one
 DELETE FROM auth_identities
 WHERE account_id = $1 AND provider = $2

@@ -1965,4 +1965,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get todayUpdateRecommendHead => '新しいバージョンがあります';
+
+  @override
+  String get settingsNotifyDeniedBody =>
+      '端末の設定で、このアプリの通知がオフになっています。朝の通知を受け取るには、設定で許可してください。';
+
+  @override
+  String get settingsNotifyDeniedCta => '設定を開く';
+
+  @override
+  String get settingsNotifyRegisterFailed => 'この端末で通知をオンにできませんでした。もう一度お試しください。';
+
+  @override
+  String get settingsNotifyRegisterFailedCta => 'もう一度試す';
 }

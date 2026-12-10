@@ -7,7 +7,9 @@ part of 'device_input.dart';
 // **************************************************************************
 
 abstract class _$DeviceInputCWProxy {
-  DeviceInput fcmToken(String fcmToken);
+  DeviceInput installationId(String? installationId);
+
+  DeviceInput fcmToken(String? fcmToken);
 
   DeviceInput platform(DevicePlatform platform);
 
@@ -19,7 +21,11 @@ abstract class _$DeviceInputCWProxy {
   /// ```dart
   /// DeviceInput(...).copyWith(id: 12, name: "My name")
   /// ```
-  DeviceInput call({String fcmToken, DevicePlatform platform});
+  DeviceInput call({
+    String? installationId,
+    String? fcmToken,
+    DevicePlatform platform,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -30,7 +36,11 @@ class _$DeviceInputCWProxyImpl implements _$DeviceInputCWProxy {
   final DeviceInput _value;
 
   @override
-  DeviceInput fcmToken(String fcmToken) => call(fcmToken: fcmToken);
+  DeviceInput installationId(String? installationId) =>
+      call(installationId: installationId);
+
+  @override
+  DeviceInput fcmToken(String? fcmToken) => call(fcmToken: fcmToken);
 
   @override
   DeviceInput platform(DevicePlatform platform) => call(platform: platform);
@@ -45,14 +55,19 @@ class _$DeviceInputCWProxyImpl implements _$DeviceInputCWProxy {
   /// ```
   @override
   DeviceInput call({
+    Object? installationId = const $CopyWithPlaceholder(),
     Object? fcmToken = const $CopyWithPlaceholder(),
     Object? platform = const $CopyWithPlaceholder(),
   }) {
     return DeviceInput(
-      fcmToken: fcmToken == const $CopyWithPlaceholder() || fcmToken == null
+      installationId: installationId == const $CopyWithPlaceholder()
+          ? _value.installationId
+          // ignore: cast_nullable_to_non_nullable
+          : installationId as String?,
+      fcmToken: fcmToken == const $CopyWithPlaceholder()
           ? _value.fcmToken
           // ignore: cast_nullable_to_non_nullable
-          : fcmToken as String,
+          : fcmToken as String?,
       platform: platform == const $CopyWithPlaceholder() || platform == null
           ? _value.platform
           // ignore: cast_nullable_to_non_nullable
@@ -74,9 +89,10 @@ extension $DeviceInputCopyWith on DeviceInput {
 
 DeviceInput _$DeviceInputFromJson(Map<String, dynamic> json) =>
     $checkedCreate('DeviceInput', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['fcmToken', 'platform']);
+      $checkKeys(json, requiredKeys: const ['platform']);
       final val = DeviceInput(
-        fcmToken: $checkedConvert('fcmToken', (v) => v as String),
+        installationId: $checkedConvert('installationId', (v) => v as String?),
+        fcmToken: $checkedConvert('fcmToken', (v) => v as String?),
         platform: $checkedConvert(
           'platform',
           (v) => $enumDecode(_$DevicePlatformEnumMap, v),
@@ -87,7 +103,8 @@ DeviceInput _$DeviceInputFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$DeviceInputToJson(DeviceInput instance) =>
     <String, dynamic>{
-      'fcmToken': instance.fcmToken,
+      'installationId': ?instance.installationId,
+      'fcmToken': ?instance.fcmToken,
       'platform': _$DevicePlatformEnumMap[instance.platform]!,
     };
 

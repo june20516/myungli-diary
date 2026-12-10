@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/june20516/myungli-diary/server/internal/city"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 	"github.com/june20516/myungli-diary/server/internal/profile"
@@ -34,7 +36,11 @@ func (a *API) GetProfile(ctx context.Context, _ gen.GetProfileRequestObject) (ge
 	if err != nil {
 		return nil, err
 	}
-	return gen.GetProfile200JSONResponse(a.fromProfile(ctx, p)), nil
+	notification, err := a.sessionNotification(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return gen.GetProfile200JSONResponse(a.fromProfile(ctx, p, notification)), nil
 }
 
 // CreateProfile은 프로필을 만들거나 통째로 바꿉니다.
@@ -52,7 +58,11 @@ func (a *API) CreateProfile(ctx context.Context, req gen.CreateProfileRequestObj
 		// 계약 PUT에는 409가 없습니다. 저장 도중 계정이 지워진 경합은 DB trigger 오류로 와서 401입니다(writeHandlerError).
 		return nil, err
 	}
-	return gen.CreateProfile200JSONResponse(a.fromSaved(ctx, saved)), nil
+	notification, err := a.syncSessionNotification(ctx, id, req.Body.Notification != nil, saved.Profile.Notification)
+	if err != nil {
+		return nil, err
+	}
+	return gen.CreateProfile200JSONResponse(a.fromSaved(ctx, saved, notification)), nil
 }
 
 // UpdateProfile은 본문에 있는 필드만 바꿉니다. 프로필이 없으면 409 profile.required입니다.
@@ -69,7 +79,22 @@ func (a *API) UpdateProfile(ctx context.Context, req gen.UpdateProfileRequestObj
 	if err != nil {
 		return nil, err
 	}
-	return gen.UpdateProfile200JSONResponse(a.fromSaved(ctx, saved)), nil
+	notification, err := a.syncSessionNotification(ctx, id, patch.Notification != nil, saved.Profile.Notification)
+	if err != nil {
+		return nil, err
+	}
+	return gen.UpdateProfile200JSONResponse(a.fromSaved(ctx, saved, notification)), nil
+}
+
+// syncSessionNotification은 옛 앱이 프로필에 notification을 보냈으면(sent) 검증을 마친 그 값(saved)을 요청 세션의 기기에 쓰고,
+// 응답에 담을 요청 세션 기기의 알림 설정을 돌려줍니다(D157 ⑤, 계약 1.17.0 deprecated). 프로필의 알림 칸은 더 읽지 않습니다.
+func (a *API) syncSessionNotification(ctx context.Context, accountID uuid.UUID, sent bool, saved profile.Notification) (profile.Notification, error) {
+	if sent {
+		if err := a.applySessionNotification(ctx, accountID, saved); err != nil {
+			return profile.Notification{}, err
+		}
+	}
+	return a.sessionNotification(ctx, accountID)
 }
 
 // toProfile은 요청 본문을 도메인 프로필로 바꿉니다. 시각 형식이 틀리면 오류입니다.
@@ -78,9 +103,13 @@ func toProfile(in gen.ProfileInput) (profile.Profile, error) {
 	if err != nil {
 		return profile.Profile{}, err
 	}
-	notification, err := toNotification(in.Notification)
-	if err != nil {
-		return profile.Profile{}, err
+	// 계약 1.17.0부터 생략할 수 있습니다(deprecated). 새 프로필의 알림은 생략하면 not_asked입니다.
+	notification := profile.Notification{Status: profile.NotifyNotAsked}
+	if in.Notification != nil {
+		notification, err = toNotification(*in.Notification)
+		if err != nil {
+			return profile.Profile{}, err
+		}
 	}
 	return profile.Profile{
 		Honorific:       in.Honorific,
@@ -162,17 +191,15 @@ func parseClock(value *string) (*profile.LocalTime, error) {
 }
 
 // fromProfile은 도메인 프로필을 응답 본문으로 바꿉니다. 경도는 birth.place가 아니라 birthCity에만 내보냅니다.
-func (a *API) fromProfile(ctx context.Context, p profile.Profile) gen.Profile {
+// notification은 요청 세션 기기의 알림 설정입니다(D157 ⑤).
+func (a *API) fromProfile(ctx context.Context, p profile.Profile, notification profile.Notification) gen.Profile {
 	return gen.Profile{
 		Birth:           toGenBirth(p.Birth),
 		BirthCity:       a.birthCity(ctx, p),
 		CurrentTimezone: p.CurrentTimezone,
 		Honorific:       p.Honorific,
 		Language:        gen.Language(p.Language),
-		Notification: gen.NotificationSetting{
-			Status: gen.NotificationSettingStatus(p.Notification.Status),
-			Time:   formatClock(p.Notification.Time),
-		},
+		Notification:    toGenNotification(notification),
 	}
 }
 
@@ -243,7 +270,7 @@ func formatClock(t *profile.LocalTime) *string {
 
 // fromSaved는 저장 결과를 응답 본문으로 바꿉니다. warnings는 비어 있어도 항상 배열입니다.
 // 알 수 없는 경고 code는 응답에서 빼고 Error 로그를 남깁니다(호칭 값은 남기지 않습니다).
-func (a *API) fromSaved(ctx context.Context, saved profile.Saved) gen.ProfileResponse {
+func (a *API) fromSaved(ctx context.Context, saved profile.Saved, notification profile.Notification) gen.ProfileResponse {
 	warnings := make([]gen.FieldError, 0, len(saved.Warnings))
 	for _, w := range saved.Warnings {
 		code, ok := warningCode(w)
@@ -253,7 +280,7 @@ func (a *API) fromSaved(ctx context.Context, saved profile.Saved) gen.ProfileRes
 		}
 		warnings = append(warnings, gen.FieldError{Field: warningHonorificField, Code: code})
 	}
-	return gen.ProfileResponse{Profile: a.fromProfile(ctx, saved.Profile), Warnings: warnings}
+	return gen.ProfileResponse{Profile: a.fromProfile(ctx, saved.Profile, notification), Warnings: warnings}
 }
 
 func warningCode(c honorific.Code) (string, bool) {

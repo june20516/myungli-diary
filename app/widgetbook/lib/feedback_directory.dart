@@ -105,6 +105,8 @@ final WidgetbookFolder feedbackDirectory = WidgetbookFolder(
                     NoticeBannerVariant.draft => '이어 쓸 일기가 있어요.',
                     NoticeBannerVariant.error =>
                       '잠시 문제가 생겼어요. 조금 뒤에 다시 시도해 주세요.',
+                    NoticeBannerVariant.notifyDenied =>
+                      '기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.',
                   },
                 ),
               ),

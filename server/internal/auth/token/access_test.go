@@ -39,13 +39,15 @@ func TestAccess_IssueThenVerifyReturnsAccount(t *testing.T) {
 	issuer := mustIssuer(t, newKey(t, "k1"), nil, clocktest.New(testNow))
 	account := uuid.Must(uuid.NewV7())
 
-	raw, expiresAt, err := issuer.Issue(account)
+	session := uuid.Must(uuid.NewV7())
+
+	raw, expiresAt, err := issuer.Issue(account, session)
 	require.NoError(t, err)
 	assert.Equal(t, testNow.Add(token.AccessTTL), expiresAt)
 
 	got, err := issuer.Verify(raw)
 	require.NoError(t, err)
-	assert.Equal(t, account, got)
+	assert.Equal(t, token.AccessClaims{AccountID: account, SessionID: session}, got)
 
 	parsed, _, err := jwt.NewParser().ParseUnverified(raw, jwt.MapClaims{})
 	require.NoError(t, err)
@@ -62,7 +64,7 @@ func TestAccess_IssueExpiresAtMatchesExpClaim(t *testing.T) {
 	now := testNow.Add(1234567 * time.Microsecond)
 	issuer := mustIssuer(t, newKey(t, "k1"), nil, clocktest.New(now))
 
-	raw, expiresAt, err := issuer.Issue(uuid.Must(uuid.NewV7()))
+	raw, expiresAt, err := issuer.Issue(uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7()))
 	require.NoError(t, err)
 
 	parsed, _, err := jwt.NewParser().ParseUnverified(raw, jwt.MapClaims{})
@@ -76,7 +78,7 @@ func TestAccess_IssueExpiresAtMatchesExpClaim(t *testing.T) {
 func TestAccess_ExpiredAfter15Minutes(t *testing.T) {
 	clk := clocktest.New(testNow)
 	issuer := mustIssuer(t, newKey(t, "k1"), nil, clk)
-	raw, _, err := issuer.Issue(uuid.Must(uuid.NewV7()))
+	raw, _, err := issuer.Issue(uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7()))
 	require.NoError(t, err)
 
 	clk.Advance(token.AccessTTL - time.Second)
@@ -125,18 +127,18 @@ func TestAccess_VerifiesTokenSignedByPreviousKey(t *testing.T) {
 	clk := clocktest.New(testNow)
 	account := uuid.Must(uuid.NewV7())
 
-	raw, _, err := mustIssuer(t, oldKey, nil, clk).Issue(account)
+	raw, _, err := mustIssuer(t, oldKey, nil, clk).Issue(account, uuid.Must(uuid.NewV7()))
 	require.NoError(t, err)
 
 	rotated := mustIssuer(t, newKey(t, "new"), []token.SigningKey{oldKey}, clk)
 	got, err := rotated.Verify(raw)
 	require.NoError(t, err)
-	assert.Equal(t, account, got)
+	assert.Equal(t, account, got.AccountID)
 }
 
 func TestAccess_UnknownKidIsInvalid(t *testing.T) {
 	clk := clocktest.New(testNow)
-	raw, _, err := mustIssuer(t, newKey(t, "other"), nil, clk).Issue(uuid.Must(uuid.NewV7()))
+	raw, _, err := mustIssuer(t, newKey(t, "other"), nil, clk).Issue(uuid.Must(uuid.NewV7()), uuid.Must(uuid.NewV7()))
 	require.NoError(t, err)
 
 	_, err = mustIssuer(t, newKey(t, "k1"), nil, clk).Verify(raw)
@@ -270,4 +272,35 @@ func TestParseSigningKey_RejectsEmptyID(t *testing.T) {
 	require.NoError(t, err)
 	_, err = token.ParseSigningKey("", string(pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: der})))
 	assert.Error(t, err)
+}
+
+// 세션 id(sid)를 넣기 전에 발급한 토큰은 세션 없이 통과하고, sid가 uuid가 아니면 거절합니다(AQ4-S2).
+func TestAccess_SessionClaim(t *testing.T) {
+	key := newKey(t, "k1")
+	issuer := mustIssuer(t, key, nil, clocktest.New(testNow))
+	account := uuid.Must(uuid.NewV7())
+	sign := func(t *testing.T, claims jwt.MapClaims) string {
+		t.Helper()
+		tok := jwt.NewWithClaims(jwt.SigningMethodES256, claims)
+		tok.Header["kid"] = "k1"
+		raw, err := tok.SignedString(key.Private)
+		require.NoError(t, err)
+		return raw
+	}
+	base := func() jwt.MapClaims {
+		return jwt.MapClaims{"sub": account.String(), "iat": testNow.Unix(), "exp": testNow.Add(time.Minute).Unix()}
+	}
+
+	got, err := issuer.Verify(sign(t, base()))
+	require.NoError(t, err)
+	assert.Equal(t, token.AccessClaims{AccountID: account}, got)
+
+	for name, sid := range map[string]string{"uuid가 아님": "abc", "nil uuid": uuid.Nil.String()} {
+		t.Run(name, func(t *testing.T) {
+			claims := base()
+			claims["sid"] = sid
+			_, err := issuer.Verify(sign(t, claims))
+			assert.ErrorIs(t, err, token.ErrAccessInvalid)
+		})
+	}
 }

@@ -530,3 +530,7 @@
 - {slot: today.update-recommend.cta.later, key: todayUpdateRecommendCtaLater, text: "Not now"}
 - {slot: settings.version.label, key: settingsVersionLabel, text: "Version {version}"}
 - {slot: settings.version.label-staging, key: settingsVersionLabelStaging, text: "Version {version} ({build}) staging"}
+- {slot: settings.notify.denied.body, key: settingsNotifyDeniedBody, text: "Notifications for this app are off in your device settings. To get morning notifications, allow them in Settings."}
+- {slot: settings.notify.denied.cta, key: settingsNotifyDeniedCta, text: "Open Settings"}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailed, text: "We couldn't turn on notifications on this device. Please try again."}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailedCta, text: "Try again"}

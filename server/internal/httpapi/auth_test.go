@@ -28,16 +28,18 @@ var testAccountID = uuid.MustParse("0192f0a0-0000-7000-8000-000000000001")
 // fakeVerifier는 validAccessToken만 testAccountID로 받아들이고, 그 밖의 토큰에는 err를 돌려줍니다.
 type fakeVerifier struct {
 	err error
+	// session은 validAccessToken의 로그인 세션입니다. uuid.Nil이면 세션 id 없는 토큰입니다.
+	session uuid.UUID
 }
 
-func (f fakeVerifier) Verify(tokenString string) (uuid.UUID, error) {
+func (f fakeVerifier) Verify(tokenString string) (token.AccessClaims, error) {
 	if tokenString == validAccessToken {
-		return testAccountID, nil
+		return token.AccessClaims{AccountID: testAccountID, SessionID: f.session}, nil
 	}
 	if f.err != nil {
-		return uuid.Nil, f.err
+		return token.AccessClaims{}, f.err
 	}
-	return uuid.Nil, token.ErrAccessInvalid
+	return token.AccessClaims{}, token.ErrAccessInvalid
 }
 
 // fakeGate는 정해 둔 접근 상태나 오류를 돌려줍니다.
@@ -260,6 +262,36 @@ func TestBearerAuth_PutsAccountInContext(t *testing.T) {
 	assert.True(t, gotOK)
 	assert.Equal(t, testAccountID, gotID)
 	assert.Equal(t, want, gotAccess)
+}
+
+// 토큰의 로그인 세션(sid)은 SessionFrom으로 꺼내고, sid 없는 토큰이면 ok가 false입니다(AQ4-S2).
+func TestBearerAuth_PutsSessionInContext(t *testing.T) {
+	session := uuid.MustParse("0192f0a0-0000-7000-8000-0000000000f1")
+	deps, _ := newTestDeps()
+	for name, tt := range map[string]struct {
+		session uuid.UUID
+		wantOK  bool
+	}{
+		"세션 있음": {session, true},
+		"세션 없음": {uuid.Nil, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			authenticate := httpapi.BearerAuth(fakeVerifier{session: tt.session}, fakeGate{access: account.Access{Status: account.StatusActive}}, deps.Logger)
+			var (
+				got   uuid.UUID
+				gotOK bool
+			)
+			next := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				got, gotOK = httpapi.SessionFrom(r.Context())
+				w.WriteHeader(http.StatusNoContent)
+			})
+			rec := serve(authenticate(httpapi.Operation{ID: "getMe", Bearer: true}, next), bearerRequest(t, http.MethodGet, "/v1/me", ""))
+
+			require.Equal(t, http.StatusNoContent, rec.Code)
+			assert.Equal(t, tt.wantOK, gotOK)
+			assert.Equal(t, tt.session, got)
+		})
+	}
 }
 
 func TestAccountFrom_EmptyContext(t *testing.T) {
