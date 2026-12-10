@@ -27,10 +27,19 @@ import 'package:myungli_diary/design/theme/myungli_tokens.dart';
 /// 그대로 읽힙니다.
 class SplashOpenHost extends ConsumerStatefulWidget {
   /// [child](앱 내용) 위에 열림 애니메이션을 얹습니다.
-  const new({required this.child, super.key});
+  const new({required this.child, this.preload = precacheLayers, super.key});
 
   /// 앱 내용.
   final Widget child;
+
+  /// 층 그림을 미리 읽습니다. 테스트가 읽기를 늦출 때만 바꿉니다.
+  final Future<void> Function(BuildContext context) preload;
+
+  /// 층 그림 asset을 모두 이미지 캐시에 읽어 둡니다.
+  static Future<void> precacheLayers(BuildContext context) => Future.wait([
+    for (final asset in SplashOpenSpec.assets)
+      precacheImage(AssetImage(asset), context),
+  ]);
 
   /// 층 그림을 기다리는 한계.
   static const Duration imageWait = Duration(seconds: 1);
@@ -84,12 +93,7 @@ class _SplashOpenHostState extends ConsumerState<SplashOpenHost>
     if (!_imagesRequested) {
       _imagesRequested = true;
       _imageTimer = Timer(SplashOpenHost.imageWait, _onImagesReady);
-      unawaited(
-        Future.wait([
-          for (final asset in SplashOpenSpec.assets)
-            precacheImage(AssetImage(asset), context),
-        ]).whenComplete(_onImagesReady),
-      );
+      unawaited(widget.preload(context).whenComplete(_onImagesReady));
     }
   }
 

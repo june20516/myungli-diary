@@ -60,6 +60,9 @@ Future<_Launch> _start(
   bool reduceMotion = false,
   bool loadImages = true,
 }) async {
+  // 읽기를 늦추는 시험은 끝나지 않는 읽기를 줍니다.
+  Future<void> neverLoads(BuildContext _) => Completer<void>().future;
+  final preload = loadImages ? SplashOpenHost.precacheLayers : neverLoads;
   final entry = Completer<EntrySnapshot>();
   await tester.pumpWidget(
     ProviderScope(
@@ -74,7 +77,8 @@ Future<_Launch> _start(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: buildTheme(brightness: brightness, locale: const Locale('ko')),
-          builder: (context, child) => SplashOpenHost(child: child!),
+          builder: (context, child) =>
+              SplashOpenHost(preload: preload, child: child!),
           home: const LaunchScreen(),
         ),
       ),
@@ -264,6 +268,40 @@ void main() {
       expect(launch.frame, isNotNull);
       launch.entry.complete(_ready);
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('첫 프레임은 층 그림을 읽을 때까지만 미루고 1초 한계 뒤 반드시 보냅니다', (tester) async {
+      // 앱 실행처럼 아직 엔진에 프레임을 보내지 않은 상태에서 시작합니다.
+      tester.binding.resetFirstFrameSent();
+      final launch = await _start(tester, loadImages: false);
+      expect(tester.binding.sendFramesToEngine, isFalse);
+
+      await launch.advance(SplashOpenHost.imageWait);
+      expect(tester.binding.sendFramesToEngine, isTrue);
+      launch.entry.complete(_ready);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('앱이 뒤로 갔다 돌아와도 프레임 미룸이 다시 걸리지 않습니다', (tester) async {
+      tester.binding.resetFirstFrameSent();
+      final launch = await _start(tester);
+      expect(tester.binding.sendFramesToEngine, isTrue);
+      launch.entry.complete(_ready);
+      await tester.pumpAndSettle();
+      expect(launch.overlay, findsNothing);
+
+      // OS 설정 화면으로 나갔다 돌아옵니다.
+      [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ].forEach(tester.binding.handleAppLifecycleStateChanged);
+      await tester.pump();
+      expect(tester.binding.sendFramesToEngine, isTrue);
+      expect(launch.overlay, findsNothing);
     });
 
     testWidgets('덮개는 스크린리더가 읽지 않고 launch의 불러오는 중은 남습니다', (tester) async {
