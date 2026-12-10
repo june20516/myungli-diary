@@ -16,8 +16,18 @@
   top: -5px;
 }
 /* 1월 첫 주 연필: 아래 칸 제목에 닿지 않게 조금 위로 */
+/* 1월 첫 주 연필(F15, 신년 목표 README "AQ5 고침" 4칸): 쪽지 오른쪽 아래 모서리에 걸친 채 다음 칸(사주 칸)과 세로 12 이상 떨어지고,
+   design 값 아래 −6은 −16도 회전 상자로 11.85px라 기준(12 이상)이 앞서도록 −5로 둡니다(AQ5-WB4).
+   1월 첫 주 쪽지를 다음 칸보다 위에 그려 다음 칸이 떨어져 붙는 움직임 중에도 연필을 덮지 않습니다. */
 [data-test-id].resolution .first-pencil {
-  bottom: -14px;
+  bottom: -5px;
+}
+[data-test-id].resolution .first-step {
+  z-index: 2;
+}
+[data-test-id].resolution .first-step + .block {
+  position: relative;
+  z-index: 1;
 }
 /* 글 자리 폭(design slots-v2.json, AQ2 E11). 띠는 테이프 끝 여백을 줄여 상한 17자(360), 20자(412)가 들어가게,
    비율 스티커는 사진 오른쪽 끝을 조금 넘어도 되게(상자 최대 약 305) 둡니다. */
