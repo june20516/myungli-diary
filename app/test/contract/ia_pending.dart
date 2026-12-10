@@ -13,6 +13,4 @@ const Set<String> pendingStateScreens = {};
 /// 지웁니다. 끝난 화면이 남아 있으면 IA 계약 테스트가 실패하고(ratchet),
 /// 빈 집합이 목표입니다. IA `exits`가 빈 화면은 넣지 않습니다(넣으면 ratchet
 /// 테스트가 즉시 실패합니다).
-/// AQ4(D157 ①): launch → notify-ask와 notify-ask → today 출구는 실행 확인과
-/// 기기 준비 PR이 구현하면서 지웁니다.
-const Set<String> pendingExitScreens = {'launch', 'notify-ask'};
+const Set<String> pendingExitScreens = {};
