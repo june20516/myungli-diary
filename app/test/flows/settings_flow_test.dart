@@ -21,7 +21,9 @@ import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/push.dart';
+import 'package:myungli_diary/design/components/action/primary_button.dart';
 import 'package:myungli_diary/design/components/action/settings_row.dart';
+import 'package:myungli_diary/design/components/feedback/notice_banner.dart';
 import 'package:myungli_diary/design/components/feedback/toast.dart';
 import 'package:myungli_diary/design/components/input/segmented.dart';
 import 'package:myungli_diary/design/components/input/time_picker.dart';
@@ -160,7 +162,8 @@ final class _CountingPush implements PushMessaging {
   @override
   Future<void> deleteToken() async {}
 
-  final bool granted;
+  /// OS 권한이 허락됐는지. 기기 설정에서 바꾸고 돌아오는 상황을 흉내 내려고 바꿀 수 있습니다.
+  bool granted;
   int permissionRequests = 0;
 
   @override
@@ -381,26 +384,193 @@ void main() {
     },
   );
 
-  testWidgets('권한을 거절하면 이 기기 알림을 disabled로 저장하고 토큰 등록은 하지 않습니다', (
-    tester,
-  ) async {
-    final push = _CountingPush(granted: false);
-    final container = await _openSettings(
-      tester,
-      overrides: [pushMessagingProvider.overrideWithValue(push)],
+  group('알림 시트 상황별 안내(D157 ⑥)', () {
+    Finder bannerText(String text) => find.descendant(
+      of: find.byKey(NotifyTimeSheet.bannerKey),
+      matching: find.text(text),
     );
-    await _tapRow(tester, SettingsScreen.notifyRowKey);
-    await _toggleNotify(tester);
-    await _saveNotify(tester);
 
-    expect(push.permissionRequests, 1);
-    // 실행 때의 등록뿐입니다.
-    expect(_fake(container).callCountOf('registerDevice'), 1);
-    expect(_deviceNotifications(container).single, {'status': 'disabled'});
-    expect(
-      _row(tester, SettingsScreen.notifyRowKey).value,
-      _ko.settingsNotifyOff,
-    );
+    PrimaryButton saveButton(WidgetTester tester) =>
+        tester.widget<PrimaryButton>(find.byKey(NotifyTimeSheet.saveKey));
+
+    Future<void> resume(WidgetTester tester) async {
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.paused)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await settleWithIo(tester);
+    }
+
+    testWidgets('켬, 권한 거절: 저장하지 않고 거절 배너와 설정 열기를 보입니다', (tester) async {
+      covers(const Covers(decisions: ['D157']));
+      final push = _CountingPush(granted: false);
+      final opener = FakeNotificationSettingsOpener();
+      final container = await _openSettings(
+        tester,
+        overrides: [
+          pushMessagingProvider.overrideWithValue(push),
+          notificationSettingsOpenerProvider.overrideWithValue(opener),
+        ],
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+
+      expect(push.permissionRequests, 1);
+      expect(_deviceNotifications(container), isEmpty);
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsOneWidget);
+      expect(bannerText(_ko.settingsNotifyDeniedBody), findsOneWidget);
+      expect(saveButton(tester).label, _ko.settingsNotifyDeniedCta);
+      expect(
+        find.bySemanticsIdentifier(SlotIds.settingsNotifyDeniedCta),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsIdentifier(SlotIds.settingsNotifyDeniedBody),
+        findsOneWidget,
+      );
+
+      await _saveNotify(tester);
+      expect(opener.opened, 1);
+      expect(_deviceNotifications(container), isEmpty);
+
+      // 설정에서 여전히 거절이면 모습이 그대로입니다.
+      await resume(tester);
+      expect(bannerText(_ko.settingsNotifyDeniedBody), findsOneWidget);
+      expect(saveButton(tester).label, _ko.settingsNotifyDeniedCta);
+    });
+
+    testWidgets('거절 뒤 설정에서 허용하고 돌아오면 그 자리에서 등록하고 저장한 뒤 닫습니다', (tester) async {
+      final push = _CountingPush(granted: false);
+      final opener = FakeNotificationSettingsOpener()
+        ..onOpen = () => push.granted = true;
+      final container = await _openSettings(
+        tester,
+        overrides: [
+          pushMessagingProvider.overrideWithValue(push),
+          notificationSettingsOpenerProvider.overrideWithValue(opener),
+        ],
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+      final registersBefore = _fake(container).callCountOf('registerDevice');
+
+      await _saveNotify(tester);
+      await resume(tester);
+
+      expect(
+        _fake(container).callCountOf('registerDevice'),
+        registersBefore + 1,
+      );
+      expect(_deviceNotifications(container).single, {
+        'status': 'enabled',
+        'time': '08:00',
+      });
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
+      expect(_row(tester, SettingsScreen.notifyRowKey).value, _timeLabel(8, 0));
+    });
+
+    testWidgets('거절 중에 끄면 배너가 빠지고 저장으로 돌아가며, 끔은 안내 없이 저장합니다', (tester) async {
+      final push = _CountingPush(granted: false);
+      final container = await _openSettings(
+        tester,
+        overrides: [pushMessagingProvider.overrideWithValue(push)],
+      );
+      // 처음 꺼짐에서 켰다가 거절되고, 다시 끄면 처음 값과 같아 저장 없이 닫습니다.
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+      expect(bannerText(_ko.settingsNotifyDeniedBody), findsOneWidget);
+
+      await _toggleNotify(tester);
+      expect(bannerText(_ko.settingsNotifyDeniedBody), findsNothing);
+      expect(saveButton(tester).label, _ko.onboardingSave);
+      await _saveNotify(tester);
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
+      expect(_deviceNotifications(container), isEmpty);
+      expect(push.permissionRequests, 1);
+    });
+
+    testWidgets('켜진 알림을 끄면 권한과 상관없이 안내 없이 저장합니다', (tester) async {
+      final push = _CountingPush(granted: false);
+      final container = await _openSettings(
+        tester,
+        scenario: 'member-notify-on',
+        overrides: [pushMessagingProvider.overrideWithValue(push)],
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+
+      expect(push.permissionRequests, 0);
+      expect(_deviceNotifications(container).single, {'status': 'disabled'});
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
+      expect(
+        _row(tester, SettingsScreen.notifyRowKey).value,
+        _ko.settingsNotifyOff,
+      );
+    });
+
+    testWidgets('켬, 기기 등록 실패: 오류 배너와 다시 시도, 다시 누르면 등록하고 닫습니다', (tester) async {
+      final push = _CountingPush();
+      final container = await _openSettings(
+        tester,
+        overrides: [pushMessagingProvider.overrideWithValue(push)],
+        network: _ProfilePatchGate(
+          failures: 1,
+          method: 'POST',
+          path: '/v1/devices',
+        ),
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+
+      expect(bannerText(_ko.settingsNotifyRegisterFailed), findsOneWidget);
+      expect(saveButton(tester).label, _ko.settingsNotifyRegisterFailedCta);
+      expect(_deviceNotifications(container), isEmpty);
+
+      await _saveNotify(tester);
+      expect(_deviceNotifications(container).single, {
+        'status': 'enabled',
+        'time': '08:00',
+      });
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsNothing);
+    });
+
+    testWidgets('켜진 채 시각 저장이 실패하면 안내 토스트를 보이고 시트에 남습니다', (tester) async {
+      await _openSettings(
+        tester,
+        scenario: 'member-notify-on',
+        network: _ProfilePatchGate(
+          failures: 1,
+          method: 'PUT',
+          path: '/v1/devices/7c1e4a52-9b3d-4e08-a6f1-2d5b8c0e9f34/notification',
+        ),
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await tester.drag(
+        find.byKey(TimePicker.minuteWheelKey),
+        const Offset(0, -240),
+      );
+      await tester.pumpAndSettle();
+      await _saveNotify(tester);
+
+      expect(find.text(_ko.errorServiceUnavailable), findsOneWidget);
+      expect(find.byKey(NotifyTimeSheet.sheetKey), findsOneWidget);
+      expect(
+        tester
+            .widget<NoticeBanner>(find.byKey(NotifyTimeSheet.bannerKey))
+            .present,
+        isFalse,
+      );
+      // 토스트가 사라질 때까지 흘려 타이머를 남기지 않습니다.
+      await tester.pump(const Duration(seconds: 5));
+    });
   });
 
   testWidgets('바꾸지 않고 저장하거나 시트를 닫으면 저장하지 않습니다', (tester) async {
@@ -657,23 +827,47 @@ void main() {
     expect(_fake(container).callCountOf('logout'), 1);
   });
 
-  testWidgets('알림 줄도 저장 중에는 비활성이고, 끝나면 다시 눌립니다', (tester) async {
+  testWidgets('알림 저장 중에는 시트 버튼이 loading이고 스위치가 잠기며, 끝나면 닫힙니다', (tester) async {
     final gate = Completer<void>();
-    await _openSettings(tester, network: _ProfilePatchGate(gate: gate));
+    await _openSettings(
+      tester,
+      network: _ProfilePatchGate(
+        gate: gate,
+        method: 'PUT',
+        path: '/v1/devices/7c1e4a52-9b3d-4e08-a6f1-2d5b8c0e9f34/notification',
+      ),
+    );
     await _tapRow(tester, SettingsScreen.notifyRowKey);
     await _toggleNotify(tester);
     await tester.tap(find.byKey(NotifyTimeSheet.saveKey));
-    await tester.pumpAndSettle();
-    expect(_row(tester, SettingsScreen.notifyRowKey).onTap, isNull);
-    // 다른 값(언어) 줄은 그대로 눌립니다.
-    expect(_row(tester, SettingsScreen.languageRowKey).onTap, isNotNull);
+    // loading 점이 계속 숨 쉬므로 settle 대신 저장 요청에 닿을 때까지만 진행합니다.
+    await pumpUntil(
+      tester,
+      () => tester
+          .widget<PrimaryButton>(find.byKey(NotifyTimeSheet.saveKey))
+          .loading,
+      allowOngoing: true,
+    );
+    final saveButton = tester.widget<PrimaryButton>(
+      find.byKey(NotifyTimeSheet.saveKey),
+    );
+    expect(saveButton.onPressed, isNull);
+    final toggle = tester.widget<SettingsRow>(
+      find.descendant(
+        of: find.byKey(NotifyTimeSheet.sheetKey),
+        matching: find.byType(SettingsRow),
+      ),
+    );
+    expect(toggle.onToggle, isNull);
 
     gate.complete();
     // 대역 서버가 fixture를 실제 I/O로 읽으므로 저장이 끝날 때까지 기다립니다.
     await pumpUntil(
       tester,
-      () => _row(tester, SettingsScreen.notifyRowKey).onTap != null,
+      () => find.byKey(NotifyTimeSheet.sheetKey).evaluate().isEmpty,
     );
+    await settleWithIo(tester);
+    expect(_row(tester, SettingsScreen.notifyRowKey).onTap, isNotNull);
     expect(_row(tester, SettingsScreen.notifyRowKey).value, _timeLabel(8, 0));
   });
 

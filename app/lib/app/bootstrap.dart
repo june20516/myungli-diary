@@ -35,6 +35,7 @@ import 'package:myungli_diary/core/platform/firebase_push.dart';
 import 'package:myungli_diary/core/platform/google_auth.dart';
 import 'package:myungli_diary/core/platform/kakao_auth.dart';
 import 'package:myungli_diary/core/platform/line_auth.dart';
+import 'package:myungli_diary/core/platform/notification_settings.dart';
 import 'package:myungli_diary/core/platform/os_share.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/push_channel.dart';
@@ -287,6 +288,8 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   storeLauncherProvider: storeLauncherProvider.overrideWithValue(
     const UrlStoreLauncher(),
   ),
+  notificationSettingsOpenerProvider: notificationSettingsOpenerProvider
+      .overrideWithValue(const ChannelNotificationSettingsOpener()),
   externalBrowserProvider: externalBrowserProvider.overrideWithValue(
     const UrlExternalBrowser(),
   ),

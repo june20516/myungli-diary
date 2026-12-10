@@ -10,6 +10,7 @@ import 'package:myungli_diary/core/platform/device_timezone.dart';
 import 'package:myungli_diary/core/platform/external_browser.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/nonce.dart';
+import 'package:myungli_diary/core/platform/notification_settings.dart';
 import 'package:myungli_diary/core/platform/purchases.dart';
 import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/platform/push_channel.dart';
@@ -95,6 +96,12 @@ final deviceTimezoneNameProvider = FutureProvider<String>(
 /// 로그인 nonce·Apple 웹 `state` 생성기.
 final nonceGeneratorProvider = Provider<NonceGenerator>(
   (ref) => NonceGenerator(),
+);
+
+/// 기기 설정의 이 앱 알림 설정 열기(D157 ⑥). 기본은 대역이고, http 모드 부팅이 실제
+/// adapter로 바꿉니다.
+final notificationSettingsOpenerProvider = Provider<NotificationSettingsOpener>(
+  (ref) => FakeNotificationSettingsOpener(),
 );
 
 /// 스토어 열기. 기본은 대역이고, http 모드 부팅이 실제 adapter로 바꿉니다.

@@ -937,6 +937,40 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('시트 안이면 바탕이 fill.soft, 아니면 bg.sheet입니다(V150 bgInSheet)', (
+      tester,
+    ) async {
+      Color backgroundOf({required bool inSheet}) {
+        final box = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(NoticeBanner),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        return (box.decoration as BoxDecoration).color!;
+      }
+
+      for (final inSheet in [false, true]) {
+        await tester.pumpWidget(
+          _app(
+            NoticeBanner(
+              variant: NoticeBannerVariant.notifyDenied,
+              message: '알림이 꺼져 있어요',
+              inSheet: inSheet,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final colors = tester.element(find.byType(NoticeBanner)).tokens.colors;
+        expect(
+          backgroundOf(inSheet: inSheet),
+          inSheet ? colors.fillSoft : colors.bgSheet,
+        );
+      }
+    });
+
     testWidgets('변형마다 아이콘이 다릅니다', (tester) async {
       final seen = <IconData>{};
       for (final variant in NoticeBannerVariant.values) {

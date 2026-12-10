@@ -48,23 +48,31 @@ class SettingsController extends Notifier<Set<SettingsField>> {
   final Map<SettingsField, ({Object? value, Future<void> attempt})> _inFlight =
       {};
 
-  /// 이 기기의 아침 알림을 [setting]으로 저장합니다(`updateDeviceNotification`). 같은 계정의
-  /// 다른 기기는 바뀌지 않습니다(D157 ③).
+  /// 이 기기의 아침 알림을 [setting]으로 저장하고 결과를 돌려줍니다(`updateDeviceNotification`).
+  /// 같은 계정의 다른 기기는 바뀌지 않습니다(D157 ③).
   ///
   /// 꺼진 상태(`not_asked`, `disabled`)에서 켜면 OS 알림 권한을 먼저 묻습니다(notify-ask와
-  /// 같은 `PushMessaging`). 거절하거나 기기 토큰을 받지 못하면 `disabled`로 저장하고, 허락하면
-  /// 토큰과 함께 이 기기를 다시 등록한 뒤 저장합니다. 이미 켜진 채 시각만 바꾸면 권한을 다시
-  /// 묻지 않습니다.
-  Future<void> setNotification(NotificationSetting setting) =>
-      _run(SettingsField.notification, setting, () async {
-        final device = ref.read(thisDeviceProvider.notifier);
-        final current = (await device.ensure()).notification.status;
-        final turningOn =
-            setting.status == NotificationSettingStatusEnum.enabled &&
-            current != NotificationSettingStatusEnum.enabled;
-        final target = turningOn ? await _enablePush(setting) : setting;
-        await device.updateNotification(target);
-      });
+  /// 같은 `PushMessaging`). 거절이면 저장하지 않고 [NotifySaveOutcome.permissionDenied],
+  /// 허락했지만 기기 토큰을 받지 못하면 저장하지 않고 [NotifySaveOutcome.tokenUnavailable]을
+  /// 돌려줍니다(설정 알림 시트가 상황별 안내를 보임, D157 ⑥). 허락하면 토큰과 함께 이 기기를
+  /// 다시 등록한 뒤 저장합니다. 이미 켜진 채 시각만 바꾸거나 끄면 권한을 묻지 않습니다.
+  /// 등록이나 저장이 실패하면 [AppError]로 던집니다.
+  Future<NotifySaveOutcome> setNotification(NotificationSetting setting) async {
+    var outcome = NotifySaveOutcome.saved;
+    await _run(SettingsField.notification, setting, () async {
+      final device = ref.read(thisDeviceProvider.notifier);
+      final current = (await device.ensure()).notification.status;
+      final turningOn =
+          setting.status == NotificationSettingStatusEnum.enabled &&
+          current != NotificationSettingStatusEnum.enabled;
+      if (turningOn) {
+        outcome = await _enablePush();
+        if (outcome != NotifySaveOutcome.saved) return;
+      }
+      await device.updateNotification(setting);
+    });
+    return outcome;
+  }
 
   /// 앱 언어를 [language]로 저장합니다. 성공하면 앱 전체가 그 언어로 다시 그려집니다(A60).
   Future<void> setLanguage(Language language) => _run(
@@ -115,24 +123,32 @@ class SettingsController extends Notifier<Set<SettingsField>> {
   Future<void> _guard(Future<void> Function() action) =>
       guardUnexpected(ref.read(crashReporterProvider), action);
 
-  /// 알림 권한을 묻고 기기를 등록해 저장할 값을 정합니다. 켤 수 없으면 `disabled`입니다.
-  Future<NotificationSetting> _enablePush(NotificationSetting setting) async {
-    final disabled = NotificationSetting(
-      status: NotificationSettingStatusEnum.disabled,
-    );
+  /// 알림 권한을 묻고, 허락이면 토큰과 함께 이 기기를 다시 등록합니다.
+  Future<NotifySaveOutcome> _enablePush() async {
     final push = ref.read(pushMessagingProvider);
     if (!await push.requestPermission()) {
-      return disabled;
+      // Android 13 이상은 미정과 거절을 구분하지 못하므로 요청 결과가 거절이면 거절로 봅니다.
+      return NotifySaveOutcome.permissionDenied;
     }
-    final token = await push.token();
-    if (token == null) {
-      // 허락했지만 보낼 곳(토큰)이 없으면 끈 것으로 저장합니다(notify-ask와 같음).
-      return disabled;
+    if (await push.token() == null) {
+      return NotifySaveOutcome.tokenUnavailable;
     }
     // 켜기 동작 하나마다 새 키입니다. 실패하면 다시 누를 때 새 동작으로 다시 등록합니다.
     await ref.read(thisDeviceProvider.notifier).register();
-    return setting;
+    return NotifySaveOutcome.saved;
   }
+}
+
+/// 이 기기 알림 저장의 결과(D157 ⑥).
+enum NotifySaveOutcome {
+  /// 저장했습니다.
+  saved,
+
+  /// OS 알림 권한이 거절돼 저장하지 않았습니다. 기기 설정에서 허용하라는 안내를 보입니다.
+  permissionDenied,
+
+  /// 권한은 있지만 기기 토큰을 받지 못해 저장하지 않았습니다. 다시 시도를 보입니다.
+  tokenUnavailable,
 }
 
 /// `settings` 화면의 저장 동작. 화면이 보이는 동안만 둡니다.

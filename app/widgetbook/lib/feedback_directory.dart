@@ -8,6 +8,7 @@ import 'package:myungli_diary/design/components/feedback/notice_banner.dart';
 import 'package:myungli_diary/design/components/feedback/skeleton.dart';
 import 'package:myungli_diary/design/components/feedback/toast.dart';
 import 'package:myungli_diary/design/elements/skeleton_bone.dart';
+import 'package:myungli_diary/design/theme/myungli_tokens.dart';
 import 'package:myungli_diary_widgetbook/stage.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -112,6 +113,26 @@ final WidgetbookFolder feedbackDirectory = WidgetbookFolder(
               ),
             ),
           ),
+        WidgetbookUseCase(
+          name: '시트 안(notify-denied)',
+          builder: (context) => Stage(
+            child: ColoredBox(
+              color: context.tokens.colors.bgSheet,
+              child: const Padding(
+                padding: EdgeInsets.all(24),
+                child: SizedBox(
+                  width: 312,
+                  child: NoticeBanner(
+                    variant: NoticeBannerVariant.notifyDenied,
+                    message:
+                        '기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.',
+                    inSheet: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     ),
     WidgetbookComponent(

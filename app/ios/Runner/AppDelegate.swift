@@ -20,6 +20,9 @@ import UIKit
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "Distribution") {
       registerDistributionChannel(messenger: registrar.messenger())
     }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "NotificationSettings") {
+      registerSettingsChannel(messenger: registrar.messenger())
+    }
   }
 
   /// 앱이 TestFlight로 설치됐는지 Dart에 알려 주는 채널(#1258). 업데이트 안내의 스토어 버튼이
@@ -35,6 +38,36 @@ import UIKit
         return
       }
       result(Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt")
+    }
+  }
+
+  /// 기기 설정의 이 앱 알림 설정을 여는 채널(D157 ⑥). iOS 16 이상은 알림 설정으로 바로 가고,
+  /// 그 아래는 이 앱의 설정 화면을 엽니다. 이름은 Dart `ChannelNotificationSettingsOpener.channel`과
+  /// 같습니다.
+  private func registerSettingsChannel(messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(name: "app.myungli.diary/settings", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "openNotificationSettings" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      let urlString: String
+      if #available(iOS 16.0, *) {
+        urlString = UIApplication.openNotificationSettingsURLString
+      } else {
+        urlString = UIApplication.openSettingsURLString
+      }
+      guard let url = URL(string: urlString) else {
+        result(FlutterError(code: "unavailable", message: nil, details: nil))
+        return
+      }
+      UIApplication.shared.open(url) { opened in
+        if opened {
+          result(nil)
+        } else {
+          result(FlutterError(code: "unavailable", message: nil, details: nil))
+        }
+      }
     }
   }
 

@@ -13,6 +13,7 @@ import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/device_timezone.dart';
 import 'package:myungli_diary/core/platform/external_browser.dart';
 import 'package:myungli_diary/core/platform/nonce.dart';
+import 'package:myungli_diary/core/platform/notification_settings.dart';
 import 'package:myungli_diary/core/platform/purchases.dart';
 import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/platform/push_channel.dart';
@@ -528,6 +529,22 @@ final class FakeExternalBrowser implements ExternalBrowser {
     opened.add(uri);
     final failure = this.failure;
     if (failure != null) throw failure;
+  }
+}
+
+/// 알림 설정 열기 대역. 연 횟수를 셉니다.
+final class FakeNotificationSettingsOpener
+    implements NotificationSettingsOpener {
+  /// 연 횟수.
+  int opened = 0;
+
+  /// 열 때 부를 함수(설정에서 권한을 바꾸고 돌아오는 상황을 흉내 냄).
+  void Function()? onOpen;
+
+  @override
+  Future<void> open() async {
+    opened++;
+    onOpen?.call();
   }
 }
 

@@ -69,6 +69,7 @@ class NoticeBanner extends StatelessWidget {
     required this.message,
     this.present = true,
     this.identifier,
+    this.inSheet = false,
     super.key,
   });
 
@@ -91,6 +92,10 @@ class NoticeBanner extends StatelessWidget {
   /// IA 슬롯 id. 있으면 Key와 Semantics `identifier`로 붙입니다.
   final String? identifier;
 
+  /// 시트(`bg.sheet`) 안에 놓였는지. 같은 바탕이면 배너가 보이지 않아 바탕을 `fill.soft`로
+  /// 바꿉니다(`container.bgInSheet`, V150).
+  final bool inSheet;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -106,7 +111,7 @@ class NoticeBanner extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: Space.s16),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.bgSheet,
+              color: inSheet ? colors.fillSoft : colors.bgSheet,
               borderRadius: BorderRadius.circular(Radii.md),
             ),
             child: Padding(
