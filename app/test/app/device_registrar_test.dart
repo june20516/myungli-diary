@@ -80,13 +80,17 @@ final class _DeviceApi implements DefaultApi {
   }) async {
     if (!registerStarted.isCompleted) registerStarted.complete();
     await registerGate?.future;
-    registered.add(deviceInput.fcmToken);
+    // 이 테스트의 등록은 늘 토큰을 보냅니다.
+    registered.add(deviceInput.fcmToken!);
     return Response(
       requestOptions: RequestOptions(),
       statusCode: 201,
       data: Device(
         id: 'device-${deviceInput.fcmToken}',
         platform: deviceInput.platform,
+        notification: NotificationSetting(
+          status: NotificationSettingStatusEnum.notAsked,
+        ),
       ),
     );
   }

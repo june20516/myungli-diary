@@ -9,7 +9,11 @@ part of 'device.dart';
 abstract class _$DeviceCWProxy {
   Device id(String id);
 
+  Device installationId(String? installationId);
+
   Device platform(DevicePlatform platform);
+
+  Device notification(NotificationSetting notification);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -19,7 +23,12 @@ abstract class _$DeviceCWProxy {
   /// ```dart
   /// Device(...).copyWith(id: 12, name: "My name")
   /// ```
-  Device call({String id, DevicePlatform platform});
+  Device call({
+    String id,
+    String? installationId,
+    DevicePlatform platform,
+    NotificationSetting notification,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -33,7 +42,15 @@ class _$DeviceCWProxyImpl implements _$DeviceCWProxy {
   Device id(String id) => call(id: id);
 
   @override
+  Device installationId(String? installationId) =>
+      call(installationId: installationId);
+
+  @override
   Device platform(DevicePlatform platform) => call(platform: platform);
+
+  @override
+  Device notification(NotificationSetting notification) =>
+      call(notification: notification);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -46,17 +63,28 @@ class _$DeviceCWProxyImpl implements _$DeviceCWProxy {
   @override
   Device call({
     Object? id = const $CopyWithPlaceholder(),
+    Object? installationId = const $CopyWithPlaceholder(),
     Object? platform = const $CopyWithPlaceholder(),
+    Object? notification = const $CopyWithPlaceholder(),
   }) {
     return Device(
       id: id == const $CopyWithPlaceholder() || id == null
           ? _value.id
           // ignore: cast_nullable_to_non_nullable
           : id as String,
+      installationId: installationId == const $CopyWithPlaceholder()
+          ? _value.installationId
+          // ignore: cast_nullable_to_non_nullable
+          : installationId as String?,
       platform: platform == const $CopyWithPlaceholder() || platform == null
           ? _value.platform
           // ignore: cast_nullable_to_non_nullable
           : platform as DevicePlatform,
+      notification:
+          notification == const $CopyWithPlaceholder() || notification == null
+          ? _value.notification
+          // ignore: cast_nullable_to_non_nullable
+          : notification as NotificationSetting,
     );
   }
 }
@@ -74,12 +102,17 @@ extension $DeviceCopyWith on Device {
 
 Device _$DeviceFromJson(Map<String, dynamic> json) =>
     $checkedCreate('Device', json, ($checkedConvert) {
-      $checkKeys(json, requiredKeys: const ['id', 'platform']);
+      $checkKeys(json, requiredKeys: const ['id', 'platform', 'notification']);
       final val = Device(
         id: $checkedConvert('id', (v) => v as String),
+        installationId: $checkedConvert('installationId', (v) => v as String?),
         platform: $checkedConvert(
           'platform',
           (v) => $enumDecode(_$DevicePlatformEnumMap, v),
+        ),
+        notification: $checkedConvert(
+          'notification',
+          (v) => NotificationSetting.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;
@@ -87,7 +120,9 @@ Device _$DeviceFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$DeviceToJson(Device instance) => <String, dynamic>{
   'id': instance.id,
+  'installationId': ?instance.installationId,
   'platform': _$DevicePlatformEnumMap[instance.platform]!,
+  'notification': instance.notification.toJson(),
 };
 
 const _$DevicePlatformEnumMap = {

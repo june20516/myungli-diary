@@ -41,6 +41,15 @@ enum NoticeBannerVariant {
       light: PhosphorIconsLight.warningCircle,
       regular: PhosphorIconsRegular.warningCircle,
     ),
+  ),
+
+  /// 이 기기 알림을 켜려는데 OS 알림 권한이 거절돼 앱이 다시 물을 수 없음(D157 ⑥, V150).
+  /// 설정 열기는 시트의 저장 버튼 자리가 맡습니다.
+  notifyDenied(
+    AppGlyph(
+      light: PhosphorIconsLight.bellSlash,
+      regular: PhosphorIconsRegular.bellSlash,
+    ),
   );
 
   new(this.glyph);
@@ -66,7 +75,7 @@ class NoticeBanner extends StatelessWidget {
   /// 명세 대조용 요약.
   static const ComponentSpec spec = ComponentSpec(
     'notice-banner',
-    {'offline', 'time-unknown', 'draft', 'error'},
+    {'offline', 'time-unknown', 'draft', 'error', 'notify-denied'},
     {'showing', 'resolved'},
   );
 

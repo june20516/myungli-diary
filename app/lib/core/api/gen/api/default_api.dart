@@ -45,6 +45,7 @@ import 'package:myungli_diary/core/api/gen/model/me.dart';
 import 'package:myungli_diary/core/api/gen/model/merge_preview.dart';
 import 'package:myungli_diary/core/api/gen/model/merge_preview_request.dart';
 import 'package:myungli_diary/core/api/gen/model/merge_request.dart';
+import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/gen/model/preview.dart';
 import 'package:myungli_diary/core/api/gen/model/preview_request.dart';
 import 'package:myungli_diary/core/api/gen/model/problem.dart';
@@ -995,7 +996,7 @@ class DefaultApi {
   }
 
   /// 알림 기기 해제
-  /// 기기를 비활성으로 바꿔 알림을 멈춥니다. app은 로그아웃하기 전과, FCM 토큰이 바뀌어 새 토큰을 등록한 뒤 이전 &#x60;id&#x60;에 부릅니다. 이미 비활성인 자기 기기도 204입니다. 없는 기기(남의 기기 포함)는 404 &#x60;device.not_found&#x60;입니다. 계정 삭제(&#x60;deleteMe&#x60;)는 그 계정의 기기를 모두 비활성으로 바꾸므로 따로 부르지 않아도 됩니다.
+  /// 기기를 비활성으로 바꿔 알림을 멈춥니다. 알림 설정은 남고, 다시 등록하면 같은 설정으로 활성이 됩니다. app은 로그아웃할 때 부르고, 로그아웃 때 부르지 못했으면 다음 실행 때 먼저 부릅니다(D157 ④). 1.17.0 전 앱은 FCM 토큰이 바뀌어 새 토큰을 등록한 뒤 이전 &#x60;id&#x60;에도 부릅니다. 이미 비활성인 자기 기기도 204입니다. 없는 기기(남의 기기 포함)는 404 &#x60;device.not_found&#x60;입니다. 계정 삭제(&#x60;deleteMe&#x60;)는 그 계정의 기기를 모두 비활성으로 바꾸므로 따로 부르지 않아도 됩니다.
   ///
   /// Parameters:
   /// * [id]
@@ -3194,7 +3195,7 @@ class DefaultApi {
   }
 
   /// 로그아웃
-  /// 보낸 refresh token의 family를 폐기합니다. 모르는 refresh token이나 다른 계정의 refresh token이면 아무것도 하지 않고 204입니다. 알림을 멈추려면 로그아웃하기 전에 &#x60;deleteDevice&#x60;를 부릅니다.
+  /// 보낸 refresh token의 family를 폐기합니다. 모르는 refresh token이나 다른 계정의 refresh token이면 아무것도 하지 않고 204입니다. 폐기한 로그인 세션이 등록한 알림 기기는 비활성으로 바뀌어 알림이 멈춥니다(D157 ④). 고른 알림 설정은 기기에 남습니다. &#x60;deleteDevice&#x60;를 먼저 부르지 않아도 되고, 옛 앱처럼 부르면 그 기기가 먼저 비활성으로 바뀝니다.
   ///
   /// Parameters:
   /// * [refreshRequest]
@@ -3670,7 +3671,7 @@ class DefaultApi {
   }
 
   /// 알림 기기 등록
-  /// 아침 알림을 받을 FCM 토큰을 등록합니다. app은 실행할 때와 FCM 토큰이 바뀔 때 부릅니다. 프로필은 요구하지 않습니다. * 처음 보는 토큰이면 기기를 만들고 201입니다. * 이미 등록된 토큰이면 같은 &#x60;id&#x60;로 200입니다. 다른 계정의 토큰이었으면 요청한 계정으로 옮기고, 비활성이었으면 다시 활성으로 바꿉니다. * 토큰이 바뀌면 app은 새 토큰을 등록한 뒤 이전 &#x60;id&#x60;를 &#x60;deleteDevice&#x60;로 해제합니다.   해제하지 못한 이전 토큰은 FCM이 무효라고 답할 때 server가 비활성으로 바꿉니다. * 한 계정의 활성 기기는 10대까지입니다. 넘으면 가장 오래 등록·갱신하지 않은 기기를 비활성으로 바꿉니다. * 알림을 켜고 끄는 것은 프로필의 &#x60;notification&#x60;이 정합니다. 기기 등록은 받을 곳만 정합니다. * &#x60;Idempotency-Key&#x60;를 보내면 24시간 안의 같은 키에는 처음 응답(201 포함)을 그대로 돌려줍니다. 키 없이 다시 보내면 위 규칙대로 200입니다.
+  /// 이 설치본을 요청한 계정의 기기로 등록하고 기기와 그 알림 설정(&#x60;notification&#x60;)을 돌려줍니다(D157 ③). app은 실행할 때와 FCM 토큰이 바뀔 때 부릅니다. 프로필과 알림 권한은 요구하지 않습니다. 권한이 없어 토큰이 없어도 &#x60;installationId&#x60;로 먼저 등록합니다. * 기기는 &#x60;installationId&#x60;로 찾습니다. app이 설치본마다 만든 값이라 재설치와 새 기기에서는 새 기기입니다.   &#x60;installationId&#x60;가 없으면(1.17.0 전 앱) FCM 토큰으로 찾고, 그때 &#x60;fcmToken&#x60;은 필수입니다(없으면 400 &#x60;request.invalid&#x60;, field &#x60;/fcmToken&#x60;, code &#x60;required&#x60;).   &#x60;installationId&#x60;를 처음 보내는 설치본은 같은 토큰으로 등록됐던 기기(설치 id 없음)를 이어받아 &#x60;id&#x60;와 알림 설정을 그대로 씁니다. * 처음 보는 기기면 만들고 201입니다. 알림 설정은 &#x60;not_asked&#x60;입니다. * 이미 있는 기기면 같은 &#x60;id&#x60;로 200입니다. 토큰과 platform을 보낸 값으로 바꾸고(&#x60;fcmToken&#x60;을 생략하면 토큰은 그대로), 비활성이었으면 다시 활성으로 바꿉니다.   FCM 토큰은 기기의 속성이라 토큰이 바뀌어도 같은 기기입니다. 그 토큰을 다른 기기가 갖고 있었으면 그 기기에서 토큰을 뗍니다. * 다른 계정의 기기였으면 요청한 계정으로 옮기고 알림 설정을 &#x60;not_asked&#x60;로 되돌립니다(D157 ④). 같은 계정이면 알림 설정을 그대로 둡니다. * 기기는 이 요청을 보낸 로그인 세션에 묶입니다. 그 세션이 로그아웃, 만료, 폐기되면 알림이 멈추고, 다시 로그인해 등록하면 새 세션에 묶입니다. * 한 계정의 활성 기기는 10대까지입니다. 넘으면 가장 오래 등록·갱신하지 않은 기기를 비활성으로 바꿉니다. * 알림을 받을지와 시각은 기기의 알림 설정이 정하고 &#x60;updateDeviceNotification&#x60;으로 고칩니다. 1.17.0 전 앱은 프로필의 &#x60;notification&#x60;으로 고칩니다. * &#x60;Idempotency-Key&#x60;를 보내면 24시간 안의 같은 키에는 처음 응답(201 포함)을 그대로 돌려줍니다. 키 없이 다시 보내면 위 규칙대로 200입니다.
   ///
   /// Parameters:
   /// * [deviceInput]
@@ -4104,6 +4105,101 @@ class DefaultApi {
     );
 
     return _response;
+  }
+
+  /// 기기 알림 고치기
+  /// 이 기기의 아침 알림 설정을 통째로 바꾸고 기기를 돌려줍니다(D157 ③). 같은 계정의 다른 기기 설정은 바뀌지 않습니다. * 시각은 계정의 현재 시간대(프로필 &#x60;currentTimezone&#x60;) 기준입니다. * 자기 기기면 비활성이어도 바꿉니다. 없는 기기(남의 기기 포함)는 404 &#x60;device.not_found&#x60;입니다. * &#x60;status&#x60;와 &#x60;time&#x60;의 짝이 어긋나면 422 &#x60;request.inconsistent&#x60;입니다(프로필 &#x60;notification&#x60;과 같은 규칙). * 알림은 기기 알림이 &#x60;enabled&#x60;이고, 그 기기가 활성이며 등록한 로그인 세션이 살아 있고, 계정이 정상(삭제 진행 아님, 프로필 있음, 남은 필수 동의 없음)일 때만 보냅니다(D157 ④).
+  ///
+  /// Parameters:
+  /// * [id]
+  /// * [notificationSetting]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [Device] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<Device>> updateDeviceNotification({
+    required String id,
+    required NotificationSetting notificationSetting,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/devices/{id}/notification'.replaceAll(
+      '{'
+      r'id'
+      '}',
+      id.toString(),
+    );
+    final _options = Options(
+      method: r'PUT',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'bearerAuth'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(notificationSetting);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    Device? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<Device, Device>(rawData, 'Device', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<Device>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
   /// 일기 고치기

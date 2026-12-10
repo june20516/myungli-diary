@@ -569,5 +569,9 @@
   "todayUpdateRecommendBody": "You can keep using this version, but we recommend updating.",
   "todayUpdateRecommendCtaLater": "Not now",
   "todayUpdateRecommendCtaUpdate": "Update",
-  "todayUpdateRecommendHead": "A new version is available"
+  "todayUpdateRecommendHead": "A new version is available",
+  "settingsNotifyDeniedBody": "Notifications for this app are off in your device settings. To get morning notifications, allow them in Settings.",
+  "settingsNotifyDeniedCta": "Open Settings",
+  "settingsNotifyRegisterFailed": "We couldn't turn on notifications on this device. Please try again.",
+  "settingsNotifyRegisterFailedCta": "Try again"
 }
