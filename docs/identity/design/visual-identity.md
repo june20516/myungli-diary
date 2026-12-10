@@ -276,6 +276,6 @@ OKLCH 고정 명도 단계로 만듭니다(sage hue 150, coral hue 28, gold hue 
 * **Android 12 아래:** androidx `core-splashscreen`(`Theme.SplashScreen`, `postSplashScreenTheme`, `installSplashScreen()`)으로 API 23부터 같은 모습입니다(같은 문서 migrate 절 "the system displays the same splash screen on all versions of Android"). 스플래시가 끝난 뒤의 테마(`postSplashScreenTheme`) 창 바탕도 같은 `bg.base`라 첫 Flutter 프레임 전에 흰 바탕이 번쩍이지 않습니다.
 * **iOS(LaunchScreen.storyboard):** 바탕은 라이트와 다크 두 모습을 가진 색 애셋, 표지는 288 × 288pt 이미지(@1x 288, @2x 576, @3x 864 px)를 화면 가운데(안전 영역이 아니라 상위 뷰 가운데)에 둡니다. 지금의 흰 바탕과 `LaunchImage`는 이것으로 바꿉니다.
 * **launch 화면(Flutter):** `loading` 동안 같은 바탕에 같은 표지를 같은 크기, 같은 자리(화면 전체 가운데)에 그립니다. skeleton은 지금처럼 뼈 없이 "불러오는 중"만 스크린리더에 알리고(V66, 컴포넌트 `skeleton`), 표지는 스크린리더가 읽지 않습니다. 300ms 규칙(skeleton이 늦게 보임)과 상관없이 표지는 처음부터 보입니다. `offline`과 오류는 표지 없이 지금의 `error-state`입니다.
-* **기기 준비의 창**(알림, IDFA 안내, ATT)은 launch가 끝나 다음 화면이 나온 뒤에 뜹니다(D157 ⑦). 스플래시나 launch 위에 뜨지 않습니다.
+* **기기 준비의 창**(알림, IDFA 안내, ATT)은 launch가 끝난 뒤 today 전에 뜹니다(D157 ⑦). 표지 위에 뜨지 않습니다. 광고 동의 창(IDFA 안내와 ATT)을 띄울 실행에서만 launch가 표지를 거두고 `bg.base` 바탕만 남긴 뒤 그 위에 창을 띄우며, 닫히면 다음 화면입니다. 창이 없는 실행은 표지를 거두지 않아 스플래시, launch, 다음 화면이 끊김 없이 이어집니다. 알림 권한 창은 `notify-ask` 화면에서만 뜹니다(app AQ4-A3).
 * 상태 바와 내비게이션 바는 바탕과 같은 색(또는 투명)이고 아이콘은 라이트에서 어둡게, 다크에서 밝게입니다.
 * 크기별 PNG와 플랫폼 자원 내보내기는 앱 아이콘과 같이 app이 합니다. 확인 그림: [`artifacts/2026-12-10-aq4-splash/`](artifacts/2026-12-10-aq4-splash/).
