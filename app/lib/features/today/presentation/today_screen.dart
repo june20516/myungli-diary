@@ -62,6 +62,7 @@ import 'package:myungli_diary/features/today/application/daily_controller.dart';
 import 'package:myungli_diary/features/today/application/reaction_controller.dart';
 import 'package:myungli_diary/features/today/application/today_content.dart';
 import 'package:myungli_diary/features/today/application/today_presentation.dart';
+import 'package:myungli_diary/features/today/presentation/update_recommend_prompt.dart';
 
 /// IA `today`가 직접 처리하는 상태.
 const Set<String> todayHandledStates = {
@@ -166,6 +167,8 @@ class TodayScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+                // 권장 업데이트 대화창(D154). 그리는 것은 없습니다.
+                const UpdateRecommendPrompt(),
               ],
             ),
           ),

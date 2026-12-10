@@ -14,6 +14,7 @@ import 'package:myungli_diary/core/api/fake/fake_server.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_place.dart';
 import 'package:myungli_diary/core/api/gen/model/city.dart';
 import 'package:myungli_diary/core/api/gen/model/language.dart';
+import 'package:myungli_diary/core/firebase/firebase_env.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_en.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
@@ -24,9 +25,11 @@ import 'package:myungli_diary/design/components/action/settings_row.dart';
 import 'package:myungli_diary/design/components/feedback/toast.dart';
 import 'package:myungli_diary/design/components/input/segmented.dart';
 import 'package:myungli_diary/design/components/input/time_picker.dart';
+import 'package:myungli_diary/features/me/application/app_version_label.dart';
 import 'package:myungli_diary/features/me/application/settings_controller.dart';
 import 'package:myungli_diary/features/me/presentation/settings_screen.dart';
 import 'package:myungli_diary/features/me/presentation/settings_sheets.dart';
+import 'package:myungli_diary/features/me/presentation/settings_version_label.dart';
 import 'package:myungli_diary/testing/covers.dart';
 import 'package:phosphor_glyphs/phosphor_glyphs.dart';
 
@@ -758,5 +761,53 @@ void main() {
     expect(_patches(container, 'language'), [
       {'language': 'ja'},
     ]);
+  });
+
+  testWidgets('목록 맨 아래 버전 표기: staging 빌드는 버전, 빌드 번호, staging(D154)', (
+    tester,
+  ) async {
+    await _openSettings(
+      tester,
+      overrides: [buildEnvProvider.overrideWithValue(FirebaseEnv.staging)],
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(SettingsScreen.versionLabelKey),
+      200,
+    );
+    expect(
+      tester
+          .widget<SettingsVersionLabel>(
+            find.byKey(SettingsScreen.versionLabelKey),
+          )
+          .text,
+      _ko.settingsVersionLabelStaging('1.0.0', '1'),
+    );
+    expect(
+      find.bySemanticsIdentifier(SlotIds.settingsVersionLabelStaging),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('목록 맨 아래 버전 표기: prod 빌드는 버전만', (tester) async {
+    await _openSettings(
+      tester,
+      overrides: [buildEnvProvider.overrideWithValue(FirebaseEnv.prod)],
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(SettingsScreen.versionLabelKey),
+      200,
+    );
+    expect(
+      tester
+          .widget<SettingsVersionLabel>(
+            find.byKey(SettingsScreen.versionLabelKey),
+          )
+          .text,
+      _ko.settingsVersionLabel('1.0.0'),
+    );
+    expect(
+      find.bySemanticsIdentifier(SlotIds.settingsVersionLabel),
+      findsOneWidget,
+    );
   });
 }

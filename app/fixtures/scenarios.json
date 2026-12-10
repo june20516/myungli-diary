@@ -256,6 +256,15 @@
     "description": "로그인한 회원. 다른 설치본에서 아침 알림을 켜 둔 계정입니다(notification enabled 08:00). 재설치 뒤 로그인해 OS 알림 권한을 아직 묻지 않은 기기를 흉내 냅니다(#1625)."
   },
   {
+    "id": "update-recommend",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 앱 설정이 최소 버전 1.0.0, 권장 버전 1.0.1을 줍니다(테스트 앱 1.0.0이라 권장 업데이트 대화창이 뜸, D154)."
+  },
+  {
     "id": "profile-name-invalid",
     "extends": "new-user-signin",
     "today": "2026-10-13",

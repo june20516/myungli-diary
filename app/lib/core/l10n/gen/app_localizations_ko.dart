@@ -1947,4 +1947,27 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get adFreeOfferRenewal => '기간이 끝나도 자동으로 결제되지 않습니다';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return '버전 $version';
+  }
+
+  @override
+  String settingsVersionLabelStaging(String version, String build) {
+    return '버전 $version ($build) staging';
+  }
+
+  @override
+  String get todayUpdateRecommendBody =>
+      '지금 버전으로도 계속 쓸 수 있어요. 시간이 될 때 업데이트해 주세요.';
+
+  @override
+  String get todayUpdateRecommendCtaLater => '나중에';
+
+  @override
+  String get todayUpdateRecommendCtaUpdate => '업데이트하기';
+
+  @override
+  String get todayUpdateRecommendHead => '새 버전이 나왔어요';
 }

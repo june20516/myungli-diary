@@ -2075,4 +2075,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adFreeOfferRenewal => 'No automatic charge when the period ends';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String settingsVersionLabelStaging(String version, String build) {
+    return 'Version $version ($build) staging';
+  }
+
+  @override
+  String get todayUpdateRecommendBody =>
+      'You can keep using this version, but we recommend updating.';
+
+  @override
+  String get todayUpdateRecommendCtaLater => 'Not now';
+
+  @override
+  String get todayUpdateRecommendCtaUpdate => 'Update';
+
+  @override
+  String get todayUpdateRecommendHead => 'A new version is available';
 }
