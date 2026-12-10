@@ -36,13 +36,13 @@ IA 화면의 `states`에 나오는 상태 7종을 어떤 컴포넌트로 보여 
 
 ## notice-banner
 
-* 쓰는 화면: diary-edit, saju-chart, profile-edit (그리고 오프라인일 때 받아둔 내용을 보여 주는 모든 화면)
+* 쓰는 화면: diary-edit, saju-chart, profile-edit, settings(알림 시트, D157 ⑥) (그리고 오프라인일 때 받아둔 내용을 보여 주는 모든 화면)
 * 화면 맨 위 내용의 첫 줄입니다. 떠 있지 않고 내용과 함께 스크롤됩니다. `bg.sheet`, `radius.md`, 아이콘 16 + `type.caption.lg` `text.secondary`.
 * 닫기 버튼이 없습니다. 상태가 풀리면 `disappear.seep`으로 사라집니다.
 * 변형: `offline`(`wifi-slash`), `time-unknown`(`clock`), `draft`(`note-pencil`), `error`(`warning-circle` Light, V50, 2026-11-10 `cloud-warning`에서 바꿈, V105), `notify-denied`(`bell-slash`, V150).
 * **`error`(V50):** 연결은 있지만 요청이 실패했을 때입니다(server 오류, 다시 계산 실패). `offline`과 아이콘만 다르고, 빨간색이나 `mark.caution`을 쓰지 않습니다. 버튼을 담지 않습니다. 다시 시도는 화면의 원래 동작 버튼이 맡습니다. 예: `profile-edit`는 저장 버튼 글자가 "다시 시도"로 바뀌고 바꾼 값은 그대로 남습니다.
 * 늘 보이는 안내(예 `profile-edit.recalc.notice`)는 배너가 아니라 `settings-row` `groupNote`입니다(V50).
-* **시트 안(V150):** 시트(`bg.sheet`) 안에 놓이면 바탕을 `fill.soft`(`container.bgInSheet`)로 바꿉니다. 같은 `bg.sheet`면 배너가 보이지 않습니다(V74와 같은 이유). 시트 제목 아래 첫 줄, 시트 안쪽 24 안 폭 전체입니다. 지금은 설정 알림 시트 하나입니다(`settings-row` 절 "알림 시트"). IA `settings` 컴포넌트 목록에 `notice-banner`가 들어가면 위 "쓰는 화면"에 settings를 더합니다(AQ4 Uplink AQ4-DS1).
+* **시트 안(V150):** 시트(`bg.sheet`) 안에 놓이면 바탕을 `fill.soft`(`container.bgInSheet`)로 바꿉니다. 같은 `bg.sheet`면 배너가 보이지 않습니다(V74와 같은 이유). 시트 제목 아래 첫 줄, 시트 안쪽 24 안 폭 전체입니다. 지금은 설정 알림 시트 하나입니다(`settings-row` 절 "알림 시트").
 * **`notify-denied`(D157 ⑥, V150):** 설정 알림 시트에서 알림을 켰는데 OS 알림 권한이 거절돼 앱이 다시 물을 수 없을 때입니다. 글은 `settings.notify.denied.body`, 버튼을 담지 않고 설정 열기는 시트 저장 버튼 자리가 맡습니다(`error`의 다시 시도와 같은 규칙). 기기 등록 실패(`settings.notify.register-failed`)는 새 변형이 아니라 `error`입니다.
 
 ## skeleton
