@@ -55,6 +55,14 @@ issues='[
 check "참여하지 않는 단위 앞 Frago" $'1634\tdesign\t[drift] design: PR #1630' "$(orphan_fragos "server app writing" <<<"$issues")"
 check "참여 단위면 알리지 않음" "" "$(orphan_fragos "server app writing design" <<<"$issues")"
 
+runs='[
+  {"databaseId": 1, "headSha": "58c42ca8aaaa", "conclusion": "failure", "workflowName": "app"},
+  {"databaseId": 2, "headSha": "58c42ca8aaaa", "conclusion": "success", "workflowName": "ci-gate"},
+  {"databaseId": 3, "headSha": "ffff0000bbbb", "conclusion": "failure", "workflowName": "app"},
+  {"databaseId": 4, "headSha": "a7affb9a0000", "conclusion": null, "workflowName": "app"}]'
+check "Sortie 병합 커밋의 실패 run만" $'1\tapp\t58c42ca' "$(failed_staging_runs "58c42ca8aaaa a7affb9a0000" <<<"$runs")"
+check "병합 커밋이 없으면 없음" "" "$(failed_staging_runs "" <<<"$runs")"
+
 if [ "$failures" -ne 0 ]; then
   echo "실패 $failures건"
   exit 1
