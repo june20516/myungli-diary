@@ -10,6 +10,7 @@ import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/leftover_draft_cleaner.dart';
 import 'package:myungli_diary/app/entry/sign_out_cleaner.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/app/splash/splash_open_host.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
@@ -165,6 +166,8 @@ class _AppLifecycleHooksState extends ConsumerState<AppLifecycleHooks>
     ref.read(accountLinkerProvider).linkFromEntry(ref.read(entryStateProvider));
     // 기기 시간대가 프로필 사본과 다르면 server에 알립니다.
     unawaited(ref.read(timezoneSyncProvider).syncIfChanged());
+    // 기기 설정에서 알림 권한을 끄고 돌아왔으면 이 기기 알림을 끕니다(D157 ⑥ 보완, #1699).
+    unawaited(ref.read(thisDeviceProvider.notifier).disableIfPermissionOff());
   }
 
   @override

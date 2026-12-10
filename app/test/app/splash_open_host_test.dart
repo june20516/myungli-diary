@@ -12,6 +12,7 @@ import 'package:myungli_diary/app/splash/splash_open_spec.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
+import 'package:myungli_diary/core/platform/native_splash.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/design/components/feedback/error_state.dart';
 import 'package:myungli_diary/design/interaction/patterns.dart';
@@ -53,12 +54,21 @@ final class _Launch {
   Future<void> advance(Duration elapsed) => tester.pump(elapsed);
 }
 
+/// 테스트가 걷힐 때를 정하는 네이티브 스플래시 대역.
+final class _HeldSplash implements NativeSplash {
+  final Completer<void> gone = Completer<void>();
+
+  @override
+  Future<void> untilGone() => gone.future;
+}
+
 /// launch 위에 열림 덮개를 얹어 띄우고 층 그림을 읽힙니다(첫 프레임 = 시각 0).
 Future<_Launch> _start(
   WidgetTester tester, {
   Brightness brightness = Brightness.light,
   bool reduceMotion = false,
   bool loadImages = true,
+  NativeSplash splash = const NoNativeSplash(),
 }) async {
   // 읽기를 늦추는 시험은 끝나지 않는 읽기를 줍니다.
   Future<void> neverLoads(BuildContext _) => Completer<void>().future;
@@ -69,6 +79,7 @@ Future<_Launch> _start(
       overrides: [
         entryStateProvider.overrideWith(() => _HeldEntry(entry)),
         crashReporterProvider.overrideWithValue(FakeCrashReporter()),
+        nativeSplashProvider.overrideWithValue(splash),
       ],
       child: MediaQuery(
         data: MediaQueryData(disableAnimations: reduceMotion),
@@ -139,6 +150,28 @@ void main() {
         await tester.pumpAndSettle();
       });
     }
+
+    testWidgets('네이티브 스플래시가 걷힐 때까지 닫힌 책 그대로이고 그 뒤에 커집니다(#1699)', (
+      tester,
+    ) async {
+      final splash = _HeldSplash();
+      final launch = await _start(tester, splash: splash);
+      // 첫 프레임이 그려지고 네이티브 스플래시가 걷히는 동안은 시간이 흘러도 배율 1입니다.
+      for (var i = 0; i < 6; i++) {
+        expect(launch.frame!.scale, 1, reason: '걷히기 전 ${i * 100}ms');
+        expect(launch.frame!.flips.map((flip) => flip.angle), everyElement(0));
+        await launch.advance(const Duration(milliseconds: 100));
+      }
+      splash.gone.complete();
+      await tester.pump();
+      expect(launch.frame!.scale, 1, reason: '걷힌 뒤 첫 프레임');
+      await launch.advance(const Duration(milliseconds: 16));
+      await launch.advance(SplashOpenSpec.growDuration);
+      expect(launch.frame!.scale, closeTo(SplashOpenSpec.growScale, 0.001));
+      launch.entry.complete(_ready);
+      await tester.pumpAndSettle();
+      expect(launch.overlay, findsNothing);
+    });
 
     testWidgets('커진 뒤 표지와 속지 두 장이 넘어가 펼친 끝 모습이 됩니다', (tester) async {
       final launch = await _start(tester);

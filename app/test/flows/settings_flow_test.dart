@@ -157,7 +157,10 @@ final class _UnknownLanguage extends Interceptor {
 
 /// 알림 권한 요청 수를 세는 푸시 대역.
 final class _CountingPush implements PushMessaging {
-  new({this.granted = true});
+  new({this.granted = true, this.asked = false});
+
+  /// 앱을 열기 전에 OS 권한을 이미 정했는지. 아니면 처음 묻기 전까지 미정입니다.
+  final bool asked;
 
   @override
   Future<void> deleteToken() async {}
@@ -173,7 +176,7 @@ final class _CountingPush implements PushMessaging {
   }
 
   @override
-  Future<PushPermission> permission() async => permissionRequests == 0
+  Future<PushPermission> permission() async => !asked && permissionRequests == 0
       ? PushPermission.notDetermined
       : granted
       ? PushPermission.granted
@@ -404,6 +407,46 @@ void main() {
       await settleWithIo(tester);
     }
 
+    testWidgets('켠 뒤 기기 설정에서 권한을 끄고 돌아오면 끔으로 저장하고, 다시 허용해도 켜지 않습니다(#1699)', (
+      tester,
+    ) async {
+      covers(const Covers(decisions: ['D157']));
+      final push = _CountingPush();
+      final container = await _openSettings(
+        tester,
+        overrides: [pushMessagingProvider.overrideWithValue(push)],
+      );
+      await _tapRow(tester, SettingsScreen.notifyRowKey);
+      await _toggleNotify(tester);
+      await _saveNotify(tester);
+      expect(_deviceNotifications(container).last, {
+        'status': 'enabled',
+        'time': '08:00',
+      });
+
+      String? rowValue() => _row(tester, SettingsScreen.notifyRowKey).value;
+
+      push.granted = false;
+      await resume(tester);
+      // 재개가 건 저장의 응답이 와서 줄이 바뀔 때까지 기다립니다.
+      await pumpUntil(tester, () => rowValue() == _ko.settingsNotifyOff);
+      expect(_deviceNotifications(container).last, {'status': 'disabled'});
+      expect(
+        _row(tester, SettingsScreen.notifyRowKey).value,
+        _ko.settingsNotifyOff,
+      );
+
+      final saved = _deviceNotifications(container).length;
+      push.granted = true;
+      await resume(tester);
+      await settleWithIo(tester);
+      expect(_deviceNotifications(container), hasLength(saved));
+      expect(
+        _row(tester, SettingsScreen.notifyRowKey).value,
+        _ko.settingsNotifyOff,
+      );
+    });
+
     testWidgets('켬, 권한 거절: 저장하지 않고 거절 배너와 설정 열기를 보입니다', (tester) async {
       covers(const Covers(decisions: ['D157']));
       final push = _CountingPush(granted: false);
@@ -495,8 +538,9 @@ void main() {
       expect(push.permissionRequests, 1);
     });
 
-    testWidgets('켜진 알림을 끄면 권한과 상관없이 안내 없이 저장합니다', (tester) async {
-      final push = _CountingPush(granted: false);
+    testWidgets('켜진 알림을 끄면 권한을 묻지 않고 안내 없이 저장합니다', (tester) async {
+      // 권한이 꺼져 있으면 실행 확인이 먼저 끄므로(#1699) 켜진 알림은 권한이 허용인 상태입니다.
+      final push = _CountingPush(asked: true);
       final container = await _openSettings(
         tester,
         scenario: 'member-notify-on',
@@ -546,6 +590,10 @@ void main() {
       await _openSettings(
         tester,
         scenario: 'member-notify-on',
+        // 권한이 꺼져 있으면 실행 확인이 끔을 저장해 실패 응답을 먼저 써 버립니다(#1699).
+        overrides: [
+          pushMessagingProvider.overrideWithValue(_CountingPush(asked: true)),
+        ],
         network: _ProfilePatchGate(
           failures: 1,
           method: 'PUT',
