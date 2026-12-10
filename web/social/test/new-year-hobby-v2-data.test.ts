@@ -80,9 +80,15 @@ describe("가지치기 기준(Endstate E2)", () => {
   });
 });
 
+/** 글 안의 띄어쓰기를 모두 지운 사본. v2 원고만 띄어쓰기를 바로잡을 수 있어(writing #1708 "자신 있는", v1은 AQ5 범위 밖) 결과 대조에서 띄어쓰기는 보지 않습니다(AQ5-WB1). */
+function withoutSpaces<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value), (_key, item: unknown) => (typeof item === "string" ? item.replace(/\s+/g, "") : item)) as T;
+}
+
 describe("결과는 v1과 같음(문항만 줄임)", () => {
-  test("결과 id, 이름, 문장, 그림과 궁합 줄이 같음", () => {
-    expect(v2.results).toEqual(v1.results);
-    expect(v2.pairs).toEqual(v1.pairs);
+  test("결과 id, 이름, 문장, 그림과 궁합 줄이 띄어쓰기 말고 같음", () => {
+    expect(withoutSpaces(v2.results)).toEqual(withoutSpaces(v1.results));
+    expect(withoutSpaces(v2.pairs)).toEqual(withoutSpaces(v1.pairs));
+    expect(v2.results.map((result) => result.id)).toEqual(v1.results.map((result) => result.id));
   });
 });

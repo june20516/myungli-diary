@@ -125,7 +125,7 @@ const prop = propAttrs(s);
         <span class="chip" data-bonus-chip {...s("saju.chip")}>{ui.bonusChip}</span>
       </div>
       <div class="year"><small {...s("year.title")}>{ui.yearTitle}</small><p class="line" data-year-line {...s("year.text")}></p></div>
-      <p class="small" {...s("saju.notice")}>{ui.sajuNotice}</p>
+      {!appBar && <p class="small" {...s("saju.notice")}>{ui.sajuNotice}</p>}
       {
         appIcon === undefined ? (
           <a class="btn primary" href={appLink}><Slotted s={s} name="saju.app">{ui.appButton}</Slotted></a>
@@ -153,6 +153,8 @@ const prop = propAttrs(s);
     </section>
 
     <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}><Slotted s={s} name="result.retry">{ui.retry}</Slotted></a></div>
+    {/* v2(앱 막대가 있는 결과지): 공개 라이브러리 안내는 결과지 맨 아래, 사주 칸이 보일 때만(design v2.md 5절, F19). */}
+    {appBar && <p class="notice-end" data-when="birth" hidden {...s("saju.notice")}>{ui.sajuNotice}</p>}
   </main>
   {appBar && <AppBar href={appLink} text={ui.appButton} theme="hobby" s={s} />}
   <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
@@ -426,6 +428,23 @@ const prop = propAttrs(s);
     border: 2px solid var(--color-coral-500);
     border-radius: 50%;
     transform: rotate(-8deg) scale(1.04, 0.96);
+  }
+  /* 손 동그라미는 글자 바깥으로 위아래 4px, 좌우 6px 나옵니다. 문장 칸은 글 자리 넘침 CSS로 overflow hidden이라(slots.css)
+     그만큼 안쪽 여백을 두고 같은 크기의 음수 바깥 여백으로 줄 폭과 자리는 그대로 둡니다(F23, AQ5). */
+  /* 다시 하기 버튼 아래 한 줄 칸 띄움, 캡션 11px, 줄 높이는 줄 칸의 반(design v2.md 5절, F19). */
+  .notice-end {
+    margin: var(--rule) 0 0;
+    font-family: var(--type-caption-sm-font-family);
+    font-size: var(--type-caption-sm-font-size);
+    font-weight: var(--type-caption-sm-font-weight);
+    line-height: calc(var(--rule) / 2);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+  .sec p:has(> :global(.circle)) {
+    margin-inline: -6px;
+    padding: 4px 6px;
+    margin-block: -4px;
   }
   .sec :global(.circle) {
     position: relative;

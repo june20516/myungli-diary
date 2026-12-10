@@ -95,7 +95,7 @@ const appIcon = appBar ? await appIconSrc(28) : undefined;
       yearTitle={ui.yearTitle}
       stems={[content.year.ding.stem, content.year.ji.stem]}
       legend={ui.barLegend}
-      notice={ui.sajuNotice}
+      notice={v2 ? undefined : ui.sajuNotice}
       appButton={ui.appButton}
       appLink={appLink}
       appIcon={appIcon}
@@ -126,6 +126,8 @@ const appIcon = appBar ? await appIconSrc(28) : undefined;
         <svg class="marker again-line" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6"></path></svg>
       </a>
     </p>
+    {/* v2: 공개 라이브러리 안내는 결과지 맨 아래, 사주 칸이 보일 때만(design v2.md 5절, F19). */}
+    {v2 && <p class="lib-end" data-when="birth" hidden {...s("luck.notice")}>{ui.sajuNotice}</p>}
   </main>
   {appBar && <AppBar href={appLink} text={ui.appButton} theme="resolution" s={s} />}
   <script type="application/json" id={RESOLUTION_DATA_ID} set:html={scriptJson(data)} />
