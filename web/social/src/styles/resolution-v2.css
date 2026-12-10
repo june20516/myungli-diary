@@ -118,6 +118,13 @@
   top: -48px;
   right: -24px;
 }
+/* 도장 안 글 자리 폭(design slots-v2.json goal.seal 44, match.seal 64). 도장은 grid로 이 글을 가로 세로 가운데에 둡니다. */
+[data-test-id].resolution .seal-text {
+  width: 44px;
+}
+[data-test-id].resolution .seal-big .seal-text {
+  width: 64px;
+}
 /* 폭 이상의 높이: 최소 높이를 카드 폭(두 열 사이 16)으로 두고 글이 길면 아래로 늘어납니다.
    aspect-ratio는 넘침 처리 요소(overflow hidden, 최소 높이 0)를 정사각 안으로 눌러 쓰지 않습니다.
    2위 카드는 링크 안이라 링크를 grid로 두어 같은 높이로 늘립니다. */
@@ -197,4 +204,11 @@
 }
 [data-test-id].resolution .invite .status:empty {
   display: none;
+}
+/* 공개 라이브러리 안내: 결과지 맨 아래, 다시 하기 아래 20, 가운데, 본문 12px(design v2.md 5절, F19). 대비 #6b5f5a / #f8f4ea 5.61:1. */
+[data-test-id].resolution .lib-end {
+  margin: 20px 0 0;
+  font: 12px/1.45 var(--body);
+  color: var(--sub);
+  text-align: center;
 }

@@ -53,7 +53,8 @@ const ogImage = startOgImage(testId);
     </main>
 
     <main class="page" data-view="about" hidden>
-      <div class="head nav"><button class="back" type="button" data-go={birthLast ? "q" : "start"}><Slotted s={s} name="birth.back">{ui.back}</Slotted></button><span {...s("head.tag")}>{ui.headerTag}</span></div>
+      {/* v2 생년월일 장에는 "이전"이 없습니다. 진행 칸의 마지막 문항 칸이 같은 길입니다(design v2.md 4절, AQ5-DS2, AQ5-R1). */}
+      <div class="head nav">{!birthLast && <button class="back" type="button" data-go="start"><Slotted s={s} name="birth.back">{ui.back}</Slotted></button>}<span {...s("head.tag")}>{ui.headerTag}</span></div>
       <h1 class="q" tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
       <p class="line" {...s("birth.intro")}>{ui.birthIntro}</p>
       <div class="sec"><BirthFields prefix="about" copy={ui} s={s} /></div>
@@ -69,7 +70,7 @@ const ogImage = startOgImage(testId);
            맨 앞 동그라미는 "먼저, 나에 대해"로 돌아가는 길(design V141 ②), 생년월일을 넣었으면 채웁니다. -->
       <div class="head nav">
         <div class="qprog">
-          {birthLast || <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>}
+          {!birthLast && <button type="button" class="about-dot" data-q-about aria-label={ui.progressBirthLabel}><i></i></button>}
           {
             content.questions.map((_, index) => (
               <button type="button" data-q-jump={index} aria-label={fillCopy(ui.progress, { n: index + 1 })} disabled>

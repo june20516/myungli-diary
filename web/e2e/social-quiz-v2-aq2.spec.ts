@@ -80,7 +80,7 @@ test.beforeEach(async ({ context }) => {
 
 test.describe("생년월일 장은 마지막 문항 뒤(E2)", () => {
   for (const quiz of [resolution, hobby]) {
-    test(`${quiz.id}: 시작은 첫 문항으로, 진행 칸 맨 앞 동그라미 없음, 마지막 답 뒤 생년월일 장, 이전은 마지막 문항`, async ({ page }) => {
+    test(`${quiz.id}: 시작은 첫 문항으로, 진행 칸 맨 앞 동그라미 없음, 마지막 답 뒤 생년월일 장, 이전 버튼 없음`, async ({ page }) => {
       await page.goto(quiz.routes.testPath);
       await page.locator("[data-view='start'] [data-go='q']").click();
       await expect(page.locator('[data-question="0"]')).toBeVisible();
@@ -96,11 +96,8 @@ test.describe("생년월일 장은 마지막 문항 뒤(E2)", () => {
           return { background: style.backgroundColor, color: style.color, shadow: style.boxShadow, font: style.font, height: element.getBoundingClientRect().height };
         });
       expect(await look("[data-about-next]")).toEqual(await look("[data-about-skip]"));
-      // 이전은 마지막 문항, 답은 그대로
-      await about.locator("[data-go='q']").click();
-      const last = page.locator(`[data-question="${quiz.answers.length - 1}"]`);
-      await expect(last).toBeVisible();
-      await expect(last.locator(`[data-option="${quiz.answers.at(-1)}"]`)).toHaveAttribute("aria-checked", "true");
+      // v2 생년월일 장에는 "이전" 버튼이 없음(AQ5-DS2, AQ5-R1). 마지막 문항으로 가는 길은 진행 칸입니다.
+      await expect(about.locator("[data-go]")).toHaveCount(0);
     });
   }
 });

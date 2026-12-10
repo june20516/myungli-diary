@@ -39,8 +39,9 @@ const SPARKS = ["s1", "s2", "s3", "s4", "s5"];
             <span class="goal-rank" {...s("goal.rank")}>{card.rank}</span>
             <b data-goal-name {...s("goal.target")}></b>
             <span class="goal-goal" data-goal-goal {...s("goal.name")}></span>
-            <span class="seal pop" data-goal-seal hidden style={`--d: ${(card.delay + 0.7).toFixed(2)}s`} {...prop} {...s("goal.seal")}>
-              <SlashText text={sealLuck} />
+            {/* 글 자리 표시(넘침 CSS의 display)는 안쪽 글에만 둡니다. 도장에 두면 hidden과 grid 가운데 정렬을 덮습니다(F18, AQ5). */}
+            <span class="seal pop" data-goal-seal hidden style={`--d: ${(card.delay + 0.7).toFixed(2)}s`} {...prop}>
+              <span class="seal-text" {...s("goal.seal")}><SlashText text={sealLuck} /></span>
             </span>
           </Note>
         );
@@ -50,7 +51,7 @@ const SPARKS = ["s1", "s2", "s3", "s4", "s5"];
   </div>
   <Note color="yellow" tilt={-1} class="goal-match drop reveal" style="--d: 0.05s" data-when="match" hidden>
     <Tape color="coral" tilt={2} class="stick goal-match-tape" s={s} />
-    <span class="seal seal-big pop" style="--d: 0.6s" {...prop} {...s("match.seal")}><SlashText text={sealMatch} /></span>
+    <span class="seal seal-big pop" style="--d: 0.6s" {...prop}><span class="seal-text" {...s("match.seal")}><SlashText text={sealMatch} /></span></span>
     {
       SPARKS.map((spark) => (
         <svg class={`spark ${spark}`} viewBox="0 0 24 24" aria-hidden="true" {...prop}>

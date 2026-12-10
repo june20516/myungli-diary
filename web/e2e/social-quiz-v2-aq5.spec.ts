@@ -1,0 +1,154 @@
+// social 두 테스트 v2의 AQ5 변경(Ledger #1703, Frago #1706, D158)을 봅니다.
+// E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+import { expect, test, type Page } from "@playwright/test";
+import { computeChart, weakestElement, type Chart } from "@myungli/saju";
+import { testRoutes } from "../social/src/config/routes.ts";
+import { MODEL_V2 as HOBBY_MODEL } from "../social/src/tests/new-year-hobby/model.ts";
+import { HOBBY_TEST_IDS } from "../social/src/tests/new-year-hobby/variants.ts";
+import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
+import { MODEL_V2 as RESOLUTION_MODEL } from "../social/src/tests/new-year-resolution/model.ts";
+import { TEST_ID_V2 as RESOLUTION_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
+import { finishV2, type BirthInput } from "./app-bar.ts";
+import { V2_VIEWPORTS } from "./quiz-v2.ts";
+import { stubQuizApi } from "./quiz-stats.ts";
+
+const [HOBBY_V1, HOBBY_V2] = HOBBY_TEST_IDS;
+
+test.setTimeout(60_000);
+
+test.beforeEach(async ({ context, page }) => {
+  await stubQuizApi(context, null);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+const RESOLUTION_ANSWERS = RESOLUTION_MODEL.questions.map((choices, index) => index % choices.length);
+const HOBBY_ANSWERS = HOBBY_MODEL.questions.map((question, index) => index % question.choices.length);
+/** 신년 목표: 이 답과 생년월일에서 카드 두 장 중 한 장이 사주 대상입니다(시험 안에서 판정으로 확인). */
+const RESOLUTION_BIRTH: BirthInput = { date: "1998.05.04", time: "20:06" };
+/** 신년 취미: 금 기운이 가장 약한 생년월일(사주 문장에 '금' 손 동그라미, F23). */
+const METAL_BIRTH: BirthInput = { date: "1985.02.10", time: "12:00" };
+
+function chartOf(birth: BirthInput): Chart {
+  const [year, month, day] = birth.date.split(".").map(Number) as [number, number, number];
+  const [hour, minute] = (birth.time ?? "12:00").split(":").map(Number) as [number, number];
+  const chart = computeChart({ calendar: "solar", year, month, day, isLeapMonth: false, time: { hour, minute } });
+  if (!chart.ok) throw new Error(chart.error);
+  return chart.chart;
+}
+
+/** 숨김 속성이 붙은 요소는 어떤 CSS가 와도 그려지지 않습니다(전역 hidden 규칙, #1654). */
+async function expectHiddenNeverDrawn(page: Page): Promise<void> {
+  const drawn = await page.locator("[hidden]").evaluateAll((elements) =>
+    elements.filter((element) => getComputedStyle(element).display !== "none").map((element) => element.outerHTML.slice(0, 120)),
+  );
+  expect(drawn).toEqual([]);
+}
+
+for (const viewport of V2_VIEWPORTS) {
+  test.describe(`${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test("F18 신년 목표: 사주 추천 도장은 사주 대상 카드에만, 글은 도장 세로 가운데", async ({ page }) => {
+      const judgement = judgeResolution(RESOLUTION_ANSWERS, chartOf(RESOLUTION_BIRTH), RESOLUTION_MODEL);
+      expect(["answer", "luck"]).toContain(judgement.goalCase);
+      const lucky = [judgement.main, judgement.side].map((target) => target === judgement.luck);
+      expect(lucky.filter(Boolean)).toHaveLength(1);
+
+      await finishV2(page, testRoutes(RESOLUTION_V2).testPath, RESOLUTION_ANSWERS, RESOLUTION_BIRTH);
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      for (const [index, visible] of lucky.entries()) {
+        await expect(page.locator(`[data-goal="${index}"] [data-goal-seal]`)).toBeVisible({ visible });
+      }
+      const seal = page.locator("[data-goal-seal]:visible");
+      const offset = await seal.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const text = element.querySelector(".seal-text")?.getBoundingClientRect();
+        if (!text) throw new Error("도장 글이 없음");
+        return Math.abs(text.top + text.height / 2 - (box.top + box.height / 2));
+      });
+      expect(offset).toBeLessThan(1);
+      await expectHiddenNeverDrawn(page);
+    });
+
+    test("F18 신년 목표: 생년월일 없음이면 도장이 없음", async ({ page }) => {
+      await finishV2(page, testRoutes(RESOLUTION_V2).testPath, RESOLUTION_ANSWERS, null);
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      await expect(page.locator("[data-goal-seal]")).toHaveCount(2);
+      await expect(page.locator("[data-goal-seal]:visible")).toHaveCount(0);
+      await expectHiddenNeverDrawn(page);
+    });
+
+    test("F23 신년 취미: 사주 문장의 손 동그라미가 문장 칸에 잘리지 않음", async ({ page }) => {
+      expect(weakestElement(chartOf(METAL_BIRTH).elements)).toBe("metal");
+      await finishV2(page, testRoutes(HOBBY_V2).testPath, HOBBY_ANSWERS, METAL_BIRTH);
+      const circle = page.locator("[data-saju-line] .circle");
+      await expect(circle).toHaveText("금");
+      await page.evaluate(() => document.fonts.ready);
+      const outside = await circle.evaluate((element) => {
+        const ring = getComputedStyle(element, "::after");
+        const box = element.getBoundingClientRect();
+        const [top, right, bottom, left] = ["top", "right", "bottom", "left"].map((side) => Number.parseFloat(ring.getPropertyValue(side))) as [number, number, number, number];
+        const drawn = { top: box.top + top, right: box.right - right, bottom: box.bottom - bottom, left: box.left + left };
+        // 넘침을 자르는 가장 가까운 조상(글 자리 문장 칸)의 안쪽 상자
+        let clip: Element | null = element.parentElement;
+        while (clip && getComputedStyle(clip).overflow === "visible") clip = clip.parentElement;
+        if (!clip) return 0;
+        const area = clip.getBoundingClientRect();
+        return Math.max(area.top - drawn.top, drawn.right - area.right, drawn.bottom - area.bottom, area.left - drawn.left, 0);
+      });
+      expect(outside).toBeLessThanOrEqual(0.5);
+    });
+  });
+}
+
+/** F19 안내 자리(design v2.md 5절): 다시 하기 아래 간격, 글자 크기. */
+const NOTICES = [
+  { name: "신년 목표", testId: RESOLUTION_V2, answers: RESOLUTION_ANSWERS, birth: RESOLUTION_BIRTH, notice: "[data-slot='luck.notice']", retry: ".again", gap: 20, size: "12px" },
+  { name: "신년 취미", testId: HOBBY_V2, answers: HOBBY_ANSWERS, birth: METAL_BIRTH, notice: "[data-slot='saju.notice']", retry: "[data-when='mine'] .btn.quiet", gap: 34, size: "11px" },
+] as const;
+
+for (const quiz of NOTICES) {
+  test.describe(`F19 ${quiz.name}: 공개 라이브러리 안내는 결과지 맨 아래 작은 글자`, () => {
+    test("생년월일 있음: 다시 하기 아래에 하나만, 사주 칸 안에는 없음", async ({ page }) => {
+      await finishV2(page, testRoutes(quiz.testId).testPath, quiz.answers, quiz.birth);
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      const notice = page.locator(quiz.notice);
+      await expect(notice).toHaveCount(1);
+      await expect(notice).toBeVisible();
+      await expect(notice).toHaveCSS("font-size", quiz.size);
+      await expect(notice).toHaveCSS("text-align", "center");
+      const [retryBox, noticeBox] = [await page.locator(quiz.retry).boundingBox(), await notice.boundingBox()];
+      if (!retryBox || !noticeBox) throw new Error("다시 하기나 안내 상자가 없음");
+      expect(noticeBox.y - (retryBox.y + retryBox.height)).toBeGreaterThanOrEqual(quiz.gap - 1);
+      // 안내 뒤에는 보이는 글이 없음(결과지 맨 아래, 앱 막대 빼고)
+      const after = await notice.evaluate((element) => {
+        const main = element.closest("main");
+        const rest = [...(main?.querySelectorAll("*") ?? [])].filter((other) => element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return rest.filter((other) => !other.closest("[hidden]") && other.textContent?.trim()).length;
+      });
+      expect(after).toBe(0);
+    });
+
+    test("생년월일 없음: 안내가 없음", async ({ page }) => {
+      await finishV2(page, testRoutes(quiz.testId).testPath, quiz.answers, null);
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      await expect(page.locator(quiz.notice)).toBeHidden();
+      await expectHiddenNeverDrawn(page);
+    });
+  });
+}
+
+test.describe("F20 신년 취미 진행 칸: 조건 값이 글자로 그려지지 않음", () => {
+  for (const [testId, aboutDots] of [[HOBBY_V1, 1], [HOBBY_V2, 0]] as const) {
+    test(`${testId}: 진행 칸에 글자가 없고 생년월일 점은 ${aboutDots}개`, async ({ page }) => {
+      await page.goto(testRoutes(testId).testPath);
+      // v1은 시작 버튼이 생년월일 장으로, v2는 첫 문항으로 갑니다.
+      await page.locator("[data-view='start'] [data-go]").click();
+      if (testId === HOBBY_V1) await page.locator("[data-about-skip]").click();
+      const progress = page.locator("[data-view='q'] .qprog");
+      await expect(progress).toBeVisible();
+      await expect(progress).toHaveText("");
+      await expect(progress.locator("[data-q-about]")).toHaveCount(aboutDots);
+    });
+  }
+});

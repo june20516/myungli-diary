@@ -39,7 +39,8 @@ const ogImage = startOgImage(testId);
     <StartScreen year={ui.startYear} title={ui.startTitle} desc={ui.startDesc} meta={ui.startMeta} button={ui.startButton} go={birthLast ? "q" : "about"} noScript={ui.noScript} count={ui.statCount} s={s} />
 
     <main class="rabout" data-view="about" hidden>
-      <button class="rback" type="button" data-go={birthLast ? "q" : "start"}><Slotted s={s} name="birth.back">{ui.back}</Slotted></button>
+      {/* v2 생년월일 장에는 "이전"이 없습니다. 진행 칸의 마지막 문항 칸이 같은 길입니다(design v2.md 4절, AQ5-DS2, AQ5-R1). */}
+      {!birthLast && <button class="rback" type="button" data-go="start"><Slotted s={s} name="birth.back">{ui.back}</Slotted></button>}
       <h1 tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
       <p class="rabout-intro" {...s("birth.intro")}>{ui.birthIntro}</p>
       <Note color="mint" tilt={-1} class="rabout-note"><BirthFields prefix="about" copy={ui} s={s} /></Note>
