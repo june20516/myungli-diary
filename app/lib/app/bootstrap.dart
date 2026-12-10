@@ -265,6 +265,7 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   adConsentProvider: adConsentProvider.overrideWith(
     (ref) => UmpAdConsent(
       isIOS: ref.watch(targetPlatformProvider) == TargetPlatform.iOS,
+      reporter: ref.watch(crashReporterProvider),
     ),
   ),
   adsProvider: adsProvider.overrideWith(realAds),

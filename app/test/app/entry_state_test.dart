@@ -410,18 +410,32 @@ void main() {
       );
     });
 
-    test('광고 동의 전이면 gather를 한 번 부르고 플래그를 쓴 뒤 ready', () async {
+    test('광고 동의는 실행마다 한 번: 같은 실행에서는 다시 부르지 않고 새 실행에서 다시 확인', () async {
       await signIn();
       consent.result = AdConsentResult.nonPersonalized;
       final c = container();
       expect((await c.read(entryStateProvider.future)).entry, EntryState.ready);
       expect(consent.calls, 1);
-      expect(
-        await c.read(deviceFlagsStoreProvider).readBool(adConsentDoneKey),
-        isTrue,
-      );
+      expect(c.read(adConsentSessionProvider), AdConsentResult.nonPersonalized);
+      expect(c.read(adConsentGivenProvider), isTrue);
 
       await c.read(entryStateProvider.notifier).refresh();
+      expect(consent.calls, 1);
+
+      // 앱을 다시 실행하면(새 container) 이미 설치한 기기도 다시 확인합니다(D157 ①, #1642).
+      final next = container();
+      expect(
+        (await next.read(entryStateProvider.future)).entry,
+        EntryState.ready,
+      );
+      expect(consent.calls, 2);
+    });
+
+    test('진입 계산이 겹쳐도 광고 동의 SDK는 한 번만 부릅니다', () async {
+      await signIn();
+      final c = container();
+      final session = c.read(adConsentSessionProvider.notifier);
+      await Future.wait([session.gather(), session.gather()]);
       expect(consent.calls, 1);
     });
 
@@ -435,7 +449,7 @@ void main() {
         EntryState.notifyAskRequired,
       );
       expect(consent.calls, 0);
-      expect(await flags.readBool(adConsentDoneKey), isFalse);
+      expect(c.read(adConsentGivenProvider), isFalse);
 
       // notify-ask가 허락·건너뛰기로 플래그를 끄면 그때 광고 동의를 받습니다.
       await flags.writeBool(notifyAskPendingKey, value: false);
