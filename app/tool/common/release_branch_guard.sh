@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # 스토어 업로드 스크립트가 source하는 helper입니다(#1285, D141, spec 2026-11-19-branch-split-design §6).
 # 출시 빌드(prod 설정)는 main의 승격 커밋에서만 만들고 올립니다. 업로드 스크립트는 올릴 빌드가
-# prod 설정이면 현재 브랜치가 main인지 보고, 아니면 멈춥니다.
+# prod 설정이면 현재 브랜치가 main인지 보고, 아니면 멈춥니다. 설정을 가리지 못한 빌드(none)도 멈춥니다.
 #
 # 설정은 빌드 산출물의 Dart AOT 바이너리(Android libapp.so, iOS App.framework/App)에 들어간
 # API_BASE_URL로 가립니다. 업로드 때 따로 받는 인자는 실제 빌드와 어긋날 수 있어 쓰지 않습니다.
@@ -42,10 +42,18 @@ release_guard_regex_quote() {
   printf '%s' "$1" | sed 's/[][\.^$*+?(){}|]/\\&/g'
 }
 
-# prod 빌드면 현재 브랜치가 main인지 확인하고, 아니면 실패합니다. 판별한 환경을 출력합니다.
+# 스토어에 올려도 되는 빌드인지 봅니다. 판별한 환경을 출력합니다.
+# 스토어 빌드는 늘 prod나 staging 환경 파일로 만들므로, 설정을 가리지 못하면(none) 실패합니다(AQ3-R3).
+# 그렇지 않으면 prod 바이너리에서 주소를 놓쳤을 때 main 확인이 소리 없이 풀립니다.
+# prod 빌드면 현재 브랜치가 main인지 확인하고, 아니면 실패합니다.
 require_main_for_prod_build() {
   local dart_binary="$1" env branch
   env="$(store_build_env "$dart_binary")" || return 1
+  if [[ "$env" == none ]]; then
+    echo "Dart 바이너리에서 prod나 staging API_BASE_URL을 찾지 못해 올리지 않습니다." >&2
+    echo "스토어 빌드는 --dart-define-from-file=config/env/<staging|prod>.json으로 만듭니다: $dart_binary" >&2
+    return 1
+  fi
   if [[ "$env" == prod ]]; then
     branch="$(git -C "$release_guard_app_dir" rev-parse --abbrev-ref HEAD)" || return 1
     if [[ "$branch" != main ]]; then
