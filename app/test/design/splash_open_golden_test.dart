@@ -81,6 +81,11 @@ void main() {
     await tester.pump();
     await precacheTreeImages(tester);
     await tester.pump();
-    await expectLater(find.byKey(key), matchesGoldenFile('splash_open.png'));
+    // 층 그림(WebP)을 줄여 그려 runner CPU마다 화소 몇 개가 다릅니다(CI 41화소, 약 0.001%).
+    await expectGoldenWithin(
+      find.byKey(key),
+      'splash_open.png',
+      maxDiffRate: 0.0001,
+    );
   });
 }
