@@ -3527,6 +3527,30 @@ abstract class AppLocalizations {
   /// In ko, this message translates to:
   /// **'새 버전이 나왔어요'**
   String get todayUpdateRecommendHead;
+
+  /// settings.notify.denied.body: 이 기기에서 알림을 켜려는데 OS 알림 권한이 거절돼 있어 앱이 다시 물을 수 없을 때의 안내: 기기 설정에서 알림을 허용해야 함(D157)
+  ///
+  /// In ko, this message translates to:
+  /// **'기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.'**
+  String get settingsNotifyDeniedBody;
+
+  /// settings.notify.denied.cta: 위 안내의 버튼: 기기의 이 앱 알림 설정 열기(D157)
+  ///
+  /// In ko, this message translates to:
+  /// **'설정 열기'**
+  String get settingsNotifyDeniedCta;
+
+  /// settings.notify.register-failed: 이 기기를 알림 받을 곳으로 등록하지 못했을 때의 안내와 다시 시도(D157)
+  ///
+  /// In ko, this message translates to:
+  /// **'이 기기에 알림을 켜지 못했어요. 다시 시도해 주세요.'**
+  String get settingsNotifyRegisterFailed;
+
+  /// settings.notify.register-failed: 이 기기를 알림 받을 곳으로 등록하지 못했을 때의 안내와 다시 시도(D157)
+  ///
+  /// In ko, this message translates to:
+  /// **'다시 시도'**
+  String get settingsNotifyRegisterFailedCta;
 }
 
 class _AppLocalizationsDelegate
