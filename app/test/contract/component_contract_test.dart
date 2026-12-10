@@ -2080,6 +2080,7 @@ void main() {
         'wifi-slash': PhosphorIconsLight.wifiSlash,
         'clock': PhosphorIconsLight.clock,
         'note-pencil': PhosphorIconsLight.notePencil,
+        'bell-slash': PhosphorIconsLight.bellSlash,
       };
       Map<String, String> iconNames(String id) => {
         for (final variant in (specs[id]!['variants']! as List<Object?>).map(
@@ -2102,6 +2103,7 @@ void main() {
       for (final variant in NoticeBannerVariant.values) {
         final contractId = switch (variant) {
           NoticeBannerVariant.timeUnknown => 'time-unknown',
+          NoticeBannerVariant.notifyDenied => 'notify-denied',
           _ => variant.name,
         };
         expect(

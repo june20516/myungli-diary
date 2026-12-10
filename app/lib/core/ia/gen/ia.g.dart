@@ -951,7 +951,14 @@ const List<IaScreen> iaScreens = [
       IaExit(to: 'contact', trigger: '문의하기'),
       IaExit(to: 'welcome', trigger: '로그아웃 확인'),
     ],
-    components: ['app-bar', 'settings-row', 'time-picker', 'sheet', 'dialog'],
+    components: [
+      'app-bar',
+      'settings-row',
+      'time-picker',
+      'sheet',
+      'dialog',
+      'notice-banner',
+    ],
   ),
   IaScreen(
     id: 'contact',
