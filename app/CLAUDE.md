@@ -42,7 +42,7 @@
 * **CI 범위(D81):** `ci-gate`가 `mode`를 넘깁니다. `own`(app 코드나 `app.yml`이 바뀜)은 전체 `checks`·`tests`(3개로 나눈 테스트)·`goldens`·디버그 APK, `drift`·`gate`는 계약 검사만(생성 코드 차이, ARB 문구, fixture 스키마, E2E 커버리지, `contract` 태그 테스트)입니다. 계약 파일을 읽는 테스트는 `@Tags(['contract'])`를 붙이고, 빠뜨리거나 잘못 붙이면 `test/contract/contract_tags_test.dart`가 실패합니다. `app.yml`에는 `push`, `schedule` 트리거가 없습니다(D155 ⑧).
 * **로컬(PR 직전 전체):** `flutter analyze`(app·widgetbook)와 `dart analyze`(app, riverpod_lint plugin 지적까지 나옴 — `flutter analyze`는 같은 코드에서 plugin 지적이 나왔다 안 나왔다 한 적이 있어(원인 미확인) 함께 돌립니다), `flutter test --exclude-tags golden`, `dart format --set-exit-if-changed .`, `dart run tool/ia_coverage.dart --check`, golden은 Docker `tool/goldens_linux.sh`(CI와 같은 Linux 렌더링).
 * **로컬 E2E(Patrol):** 에뮬레이터 한 대를 띄우고 `tool/patrol_local.sh [대상]`(예 `tool/patrol_local.sh patrol_test/diary_test.dart`)으로 돌립니다. `patrol test`를 직접 부르지 않습니다. 스크립트가 늘 `-d <에뮬레이터>`로 지정하고(기기가 여러 대면 patrol이 고르라고 묻고 멈춤), 실행 중 기기가 60초 넘게 빠지면 끝내고, 설치 단계 `device offline`처럼 테스트가 하나도 돌지 못한 기기 문제는 기기가 돌아오면 한 번 다시 돌리며, 잠금으로 동시 실행을 막고 실행마다 새 로그(`build/patrol-local/`)를 씁니다. 종료 코드 0 통과, 1 테스트 실패, 2 기기 문제, 3 환경 문제, 4 시간 초과(2026-10-20 에뮬레이터 이탈로 patrol이 멈춘 일에서 나옴). 포트는 기본값(8081·8082) 대신 47281/47282입니다. 개발 기기에서 다른 도구(예 React Native Metro의 `adb reverse tcp:8081`)가 8081을 잡고 있으면 계측이 `BindException`으로 죽습니다. adb 서버는 다른 프로젝트와 함께 쓰므로 `adb kill-server`를 하지 않습니다. CI(`app.yml`)도 같은 포트입니다.
-* **PR 직전 기기 확인:** 로컬 Patrol로 하고, 보고에 기기 조합을 적습니다(D155 ⑥). 조합은 Android API 34 에뮬레이터(`tool/patrol_local.sh`), iOS iPhone 17 Pro, iOS 26.5 simulator(`tool/ios_sim.sh`, 실행 명령은 README "기기 E2E")입니다. GitHub에서 iOS를 돌릴 때는 `gh workflow run app.yml --ref <브랜치> -f ios_sim=true`(`e2e-ios-sim`, 같은 조합)입니다.
+* **PR 직전 기기 확인:** 로컬 Patrol, 보고에 조합을 적음(D155 ⑥): Android API 34 에뮬레이터, iOS iPhone 17 Pro와 iOS 26.5(`tool/ios_sim.sh`, 명령은 README "기기 E2E"). GitHub iOS는 `-f ios_sim=true`(`e2e-ios-sim`).
 * **GitHub(진단용):** 브랜치를 push하고 `gh workflow run app.yml --ref <브랜치>`. `e2e-android`(x86_64·API 34)는 CI 에뮬레이터가 권한 창을 읽지 못해(AQ3-R6, R7) 결과를 믿을 수 없으므로 PR 직전 확인에 쓰지 않고 진단에만 씁니다(D155 ⑧). 실패하면 artifact `e2e-gradle-reports`에 Gradle 보고서와 기기 전체 logcat이 남습니다.
 
 ## 계약
@@ -59,7 +59,7 @@
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 로그(`docs/decisions.md`), git에 있습니다.
 * **I3 prod 리허설(#1282, D139):** ① staging E2E 통과와 ③ 실기기 목록([목록](docs/plans/2026-11-25-i3-prod-device-checklist.md))은 #1316, ② prod 빌드 12를 Play 내부 테스트와 TestFlight에 올림(2026-11-25). 사용자 실기기 확인에서 `[!]`가 나오면 담당 단위로 Issue를 엽니다.
 * **빌드 15(I4 출시 빌드, #1477):** 버전 `1.0.0+15`. main 승격 `dc2ef771`에서 prod 빌드를 App Store Connect(처리 완료, 버전 1.0에 붙일 빌드)와 Play 프로덕션 트랙 출시 초안에 올림(2026-12-03, 대장). 광고 제거권 구매 화면 640×920(App Store 인앱 구입 심사 스크린샷, E12)은 시뮬레이터 sandbox 가격으로 찍어 지휘에 넘김. 빌드 14 실기기 확인 항목(카카오, LINE, Apple 로그인 뒤 복귀, LINE 로그인(OkHttp 4)과 배너(Guava 33), 로그아웃 뒤 알림 없음, 계정 전환 뒤 이전 계정 일기 안 보임(#1345))은 빌드 15 확인에 합칩니다.
-* **실기기 E2E 이행(#1651) 보류(D155 ⑧, 추적 #1659):** 브랜치 `app/e2e-test-lab-1651`(계획 `docs/plans/2026-12-10-e2e-test-lab.md`, iOS simulator 시험 job)을 남겨 둡니다. 재개는 지휘가 #1651에서 알립니다. 보류 전 사실(GitHub iOS simulator 전체 통과, 미서명 profile iOS 묶음 빌드)은 #1651 코멘트에 있습니다. 에뮬레이터 36.1.9 고정을 옮길지는 월요일 자동 감시 대신 수동 진단 matrix(`"emulator_build": "latest"` 항목)로 봅니다.
+* **실기기 E2E(#1651) 보류(D155 ⑧, #1659):** 브랜치 `app/e2e-test-lab-1651`(계획 포함)을 남김. 보류 전 사실은 #1651 코멘트. 에뮬레이터 36.1.9 고정 이동은 수동 진단 matrix(`"emulator_build": "latest"`)로 봄.
 
 ## 다음 할 일
 0. **실기기와 도구:**
