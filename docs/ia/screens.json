@@ -2865,7 +2865,8 @@
     "settings-row",
     "time-picker",
     "sheet",
-    "dialog"
+    "dialog",
+    "notice-banner"
    ],
    "exits": [
     {
