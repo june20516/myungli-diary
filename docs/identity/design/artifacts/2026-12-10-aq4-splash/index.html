@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AQ4 스플래시와 설정 알림 안내 시안</title>
+<link rel="stylesheet" href="../ds1/tokens.css">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  body { margin: 0; padding: 32px; background: #888; font-family: var(--font-family-ui); display: flex; flex-wrap: wrap; gap: 32px; }
+  figure { margin: 0; }
+  figcaption { margin-top: 8px; color: #fff; font-size: 13px; }
+  .phone { position: relative; width: 360px; height: 780px; overflow: hidden; border-radius: 24px; background: var(--color-bg-base); }
+  .splash .mark { position: absolute; width: 288px; height: 288px; left: calc(50% - 144.0px); top: calc(50% - 144.0px); }
+  .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--color-bg-sheet); border-radius: var(--radius-xl) var(--radius-xl) 0 0; padding: 8px 24px 24px; color: var(--color-text-primary); }
+  .handle { width: 36px; height: 4px; border-radius: 2px; background: var(--color-fill-soft); margin: 0 auto 16px; }
+  h2 { margin: 0 0 12px; font: var(--type-title-weight) var(--type-title-size)/var(--type-title-line-height) var(--type-title-family); letter-spacing: var(--type-title-letter-spacing); }
+  .banner { display: flex; gap: 8px; align-items: flex-start; background: var(--color-fill-soft); border-radius: var(--radius-md); padding: 12px; margin-bottom: 16px; color: var(--color-text-secondary);
+            font: var(--type-caption-lg-weight) var(--type-caption-lg-size)/var(--type-caption-lg-line-height) var(--type-caption-lg-family); letter-spacing: var(--type-caption-lg-letter-spacing); }
+  .banner i { font-size: 16px; line-height: inherit; }
+  .group { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 16px; border-radius: var(--radius-md); background: var(--color-bg-base);
+           font: var(--type-body-ui-weight) var(--type-body-ui-size)/var(--type-body-ui-line-height) var(--type-body-ui-family); }
+  .switch { width: 44px; height: 26px; border-radius: 13px; background: var(--color-fill-soft); position: relative; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+  .switch.on { background: var(--color-action-primary); }
+  .switch.on::after { left: 21px; }
+  .wheel { display: flex; justify-content: space-around; padding: 40px 0; font-size: 20px; }
+  .wheel.off { opacity: 0.4; }
+  button { display: block; width: 100%; margin-top: 20px; height: 52px; border: 0; border-radius: var(--radius-md); background: var(--color-action-primary); color: var(--color-action-on-primary);
+           font: var(--type-label-lg-weight) var(--type-label-lg-size)/1 var(--type-label-lg-family); }
+</style>
+</head>
+<body>
+<figure>
+  <div class="phone splash" data-theme="light">
+    <img class="mark" src="../../logo/icon-android-foreground.png" alt="">
+  </div>
+  <figcaption>스플래시와 launch (라이트)</figcaption>
+</figure>
+<figure>
+  <div class="phone splash" data-theme="dark">
+    <img class="mark" src="../../logo/icon-android-foreground.png" alt="">
+  </div>
+  <figcaption>스플래시와 launch (다크)</figcaption>
+</figure>
+<figure>
+  <div class="phone settings" data-theme="light">
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2>알림 시각</h2>
+      <div class="banner" role="status"><i class="ph-light ph-bell-slash"></i><span>기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.</span></div>
+      <div class="group"><span>알림</span><span class="switch on"></span></div>
+      <div class="wheel"><span>오전</span><span>8</span><span>00</span></div>
+      <button>설정 열기</button>
+    </div>
+  </div>
+  <figcaption>켬, OS 거절: 안내와 설정 열기</figcaption>
+</figure>
+<figure>
+  <div class="phone settings" data-theme="light">
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2>알림 시각</h2>
+      <div class="banner" role="status"><i class="ph-light ph-warning-circle"></i><span>이 기기에 알림을 켜지 못했어요. 다시 시도해 주세요.</span></div>
+      <div class="group"><span>알림</span><span class="switch on"></span></div>
+      <div class="wheel"><span>오전</span><span>8</span><span>00</span></div>
+      <button>다시 시도</button>
+    </div>
+  </div>
+  <figcaption>등록 실패: 안내와 다시 시도</figcaption>
+</figure>
+<figure>
+  <div class="phone settings" data-theme="light">
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2>알림 시각</h2>
+      <div class="group"><span>알림</span><span class="switch "></span></div>
+      <div class="wheel off"><span>오전</span><span>8</span><span>00</span></div>
+      <button>저장</button>
+    </div>
+  </div>
+  <figcaption>끔(OS 거절이어도): 안내 없음, 저장</figcaption>
+</figure>
+<figure>
+  <div class="phone settings" data-theme="dark">
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="handle"></div>
+      <h2>알림 시각</h2>
+      <div class="banner" role="status"><i class="ph-light ph-bell-slash"></i><span>기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.</span></div>
+      <div class="group"><span>알림</span><span class="switch on"></span></div>
+      <div class="wheel"><span>오전</span><span>8</span><span>00</span></div>
+      <button>설정 열기</button>
+    </div>
+  </div>
+  <figcaption>켬, OS 거절 (다크)</figcaption>
+</figure>
+</body>
+</html>

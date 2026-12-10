@@ -1,5 +1,5 @@
 {
-  "version": "9.1.0",
+  "version": "9.2.0",
   "group": "action",
   "components": [
     {
@@ -145,7 +145,8 @@
       "rules": ["묶음 카드 안에서 list.divider로 나눈다. 카드 사이는 space.24 띄운다(결정 V56 쓰임표).",
         "꺾쇠는 다른 화면이나 시트로 들어가는 줄(navigate, value)에만 둔다. 바로 값이 바뀌는 고르기 줄(select)은 꺾쇠 없이 고른 줄 끝에 체크.",
         "앞 아이콘(leading)은 설정 화면 메뉴 줄에만 두고, 어느 줄에 어느 아이콘인지는 leading.icons(줄 이름 ARB 키 → Phosphor 이름)를 따른다. 메뉴 순서와 묶음은 IA를 따른다.",
-        "묶음에 걸리는 안내 문장(groupNote)은 카드 위 묶음 이름 자리에 둔다. 배너(notice-banner)는 상태를 알리는 것이라 늘 보이는 안내에 쓰지 않는다(#354 ③)."]
+        "묶음에 걸리는 안내 문장(groupNote)은 카드 위 묶음 이름 자리에 둔다. 배너(notice-banner)는 상태를 알리는 것이라 늘 보이는 안내에 쓰지 않는다(#354 ③).",
+        "설정 알림 시트(알림 켬 toggle 줄, time-picker notify, 저장 primary-button)의 상황별 안내(D157 ⑥, 결정 V150): 켬으로 저장할 때 OS 권한이 미정이면 OS 창을 먼저 띄운다. OS 거절이면 시트 제목 아래 notice-banner notify-denied를 두고 저장 버튼 글자가 settings.notify.denied.cta가 되어 누르면 기기의 이 앱 알림 설정을 연다. 앱으로 돌아왔을 때 권한이 생겼으면 배너가 disappear.seep으로 빠지고 그 자리에서 등록을 이어 간다(버튼 loading, 성공하면 저장과 같이 시트를 닫음). 기기 등록이 실패하면 notice-banner error(settings.notify.register-failed)를 두고 저장 버튼 글자가 다시 시도(settingsNotifyRegisterFailedCta)가 된다. 켬과 시각은 그대로 남긴다. 끔으로 돌리면 두 배너 모두 빠지고 버튼은 저장으로 돌아간다(끔은 권한이 필요 없음)."]
     },
     {
       "id": "offer-card",
