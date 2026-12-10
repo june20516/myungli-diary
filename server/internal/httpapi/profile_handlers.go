@@ -78,9 +78,13 @@ func toProfile(in gen.ProfileInput) (profile.Profile, error) {
 	if err != nil {
 		return profile.Profile{}, err
 	}
-	notification, err := toNotification(in.Notification)
-	if err != nil {
-		return profile.Profile{}, err
+	// 계약 1.17.0부터 생략할 수 있습니다(deprecated). 새 프로필의 알림은 생략하면 not_asked입니다.
+	notification := profile.Notification{Status: profile.NotifyNotAsked}
+	if in.Notification != nil {
+		notification, err = toNotification(*in.Notification)
+		if err != nil {
+			return profile.Profile{}, err
+		}
 	}
 	return profile.Profile{
 		Honorific:       in.Honorific,
