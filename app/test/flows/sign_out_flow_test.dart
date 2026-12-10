@@ -106,7 +106,7 @@ typedef _Remaining = ({
   int cached,
   int drafts,
   int onboarding,
-  bool adConsentDone,
+  bool adConsentGiven,
   bool notifyAskPending,
   String? refreshToken,
 });
@@ -122,9 +122,7 @@ Future<_Remaining> _remaining(
       drafts: (await database.select(database.diaryDrafts).get()).length,
       onboarding:
           (await database.select(database.onboardingInputs).get()).length,
-      adConsentDone: await container
-          .read(deviceFlagsStoreProvider)
-          .readBool(adConsentDoneKey),
+      adConsentGiven: container.read(adConsentGivenProvider),
       notifyAskPending: await container
           .read(deviceFlagsStoreProvider)
           .readBool(notifyAskPendingKey),
@@ -181,9 +179,7 @@ void main() {
     interceptors.insert(interceptors.length - 1, stub);
     await tester.runAsync(() async {
       await _seedLocalData(container.read(appDatabaseProvider));
-      await container
-          .read(deviceFlagsStoreProvider)
-          .writeBool(adConsentDoneKey, value: true);
+      await container.read(adConsentSessionProvider.notifier).gather();
       // RevenueCat SDK는 이전 실행의 계정을 기억합니다.
       await purchases.logIn('previous-run');
     });
@@ -220,7 +216,7 @@ void main() {
 
     final remaining = await _remaining(tester, container);
     _expectCleaned(remaining);
-    expect(remaining.adConsentDone, isTrue, reason: '기기 플래그는 남습니다');
+    expect(remaining.adConsentGiven, isTrue, reason: '이번 실행의 광고 동의는 남습니다');
     expect(
       remaining.notifyAskPending,
       isFalse,
@@ -273,7 +269,7 @@ void main() {
     expect(container.read(meProvider), isNull);
     final remaining = await _remaining(tester, container);
     _expectCleaned(remaining);
-    expect(remaining.adConsentDone, isTrue, reason: '기기 플래그는 남습니다');
+    expect(remaining.adConsentGiven, isTrue, reason: '이번 실행의 광고 동의는 남습니다');
     expect(purchases.loggedInAccountId, isNull, reason: '이전 실행의 구매 계정 해제');
     expect(find.byKey(const ValueKey(ScreenIds.welcome)), findsOneWidget);
   });

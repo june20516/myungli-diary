@@ -148,9 +148,10 @@ Future<ProviderContainer> openNotifyAsk(
   final flags = container.read(deviceFlagsStoreProvider);
   await tester.runAsync(() async {
     await flags.writeBool(notifyAskPendingKey, value: true);
-    // 회원 시나리오는 시작할 때 광고 동의를 이미 거칩니다. 새 계정처럼 아직 거치지 않은 기기로 되돌립니다.
-    await flags.writeBool(adConsentDoneKey, value: false);
   });
+  // 회원 시나리오는 시작할 때 광고 동의를 이미 거칩니다. 이번 실행에서 아직 거치지 않은 것으로
+  // 되돌립니다.
+  container.invalidate(adConsentSessionProvider);
   unawaited(container.read(entryStateProvider.notifier).refresh());
   await pumpUntilScreen(tester, ScreenIds.notifyAsk);
   return container;

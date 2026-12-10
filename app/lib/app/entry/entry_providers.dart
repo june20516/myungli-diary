@@ -8,6 +8,7 @@ import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/app_config.dart';
 import 'package:myungli_diary/core/api/gen/model/me.dart';
 import 'package:myungli_diary/core/api/token_store.dart';
+import 'package:myungli_diary/core/platform/ad_consent.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/storage/cache_store.dart';
@@ -186,15 +187,16 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       notifyAskPending: notifyAskPending,
     );
 
-    final adConsentDone = await flags.readBool(adConsentDoneKey);
-    final entry = compute(adConsentDone: adConsentDone);
+    final entry = compute(
+      adConsentDone: ref.read(adConsentSessionProvider) != null,
+    );
     if (entry != EntryState.adConsentRequired) {
-      // 알림 허락 대기(notifyAskRequired)면 광고 동의는 notify-ask 뒤로 미룹니다(A17).
+      // 알림 허락 대기(notifyAskRequired)면 광고 동의는 notify-ask 뒤로 미룹니다. 그 화면의
+      // OS 알림 권한 창과 ATT 창이 겹치면 ATT가 뜨지 않습니다(AQ4-A1).
       return EntrySnapshot(entry, me, config: config);
     }
-    // 결과(맞춤·비맞춤)와 상관없이 이 기기에서 한 번 거친 것으로 칩니다.
-    await ref.read(adConsentProvider).gather();
-    await flags.writeBool(adConsentDoneKey, value: true);
+    // 결과(맞춤, 비맞춤)와 상관없이 이번 실행에서 거친 것으로 칩니다(D157 ①).
+    await ref.read(adConsentSessionProvider.notifier).gather();
     return EntrySnapshot(compute(adConsentDone: true), me, config: config);
   }
 
@@ -244,11 +246,35 @@ final entryAppConfigProvider = Provider<AppConfig?>(
   (ref) => ref.watch(entryStateProvider).value?.config,
 );
 
-/// 이 기기에서 광고 동의를 거쳤는지. 진입 계산이 끝날 때마다 다시 읽습니다.
-final adConsentGivenProvider = FutureProvider<bool>((ref) {
-  ref.watch(entryStateProvider);
-  return ref.watch(deviceFlagsStoreProvider).readBool(adConsentDoneKey);
-});
+/// 이번 앱 실행에서 거친 광고 동의(D157 ①, AQ4-A1).
+///
+/// 동의는 실행마다 한 번 확인하므로 기기에 남기지 않고 메모리에만 둡니다. 상태는 거친
+/// 결과이고, 거치기 전이면 null입니다. 진입 계산이 여러 번 겹쳐도 SDK는 한 번만 부릅니다.
+class AdConsentSession extends Notifier<AdConsentResult?> {
+  Future<AdConsentResult>? _gathering;
+
+  @override
+  AdConsentResult? build() {
+    // 다시 만들어질 때(테스트의 invalidate) 같은 객체를 쓸 수 있어 진행 기록도 비웁니다.
+    _gathering = null;
+    return null;
+  }
+
+  /// 이번 실행의 광고 동의를 거칩니다. 이미 거쳤거나 거치는 중이면 그 결과를 돌려줍니다.
+  Future<AdConsentResult> gather() => _gathering ??= ref
+      .read(adConsentProvider)
+      .gather()
+      .then((result) => state = result);
+}
+
+/// 이번 실행의 광고 동의 상태.
+final adConsentSessionProvider =
+    NotifierProvider<AdConsentSession, AdConsentResult?>(AdConsentSession.new);
+
+/// 이번 실행에서 광고 동의를 거쳤는지. 배너는 거친 뒤에 불러옵니다.
+final adConsentGivenProvider = Provider<bool>(
+  (ref) => ref.watch(adConsentSessionProvider) != null,
+);
 
 /// 앱 루트 `ProviderScope`에 넣는 override. 계정 id를 [meProvider]에서 채웁니다.
 final List<Override> entryOverrides = [
