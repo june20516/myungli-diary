@@ -15,6 +15,7 @@ import 'package:myungli_diary/features/profile/application/profile_providers.dar
 import 'package:patrol/patrol.dart';
 
 import 'support/e2e_app.dart';
+import 'support/permission_dialog.dart';
 
 /// OS 알림 권한은 실제 SDK로 묻고 읽습니다. 토큰은 FCM과 APNs(시뮬레이터에 없음)에 기대지 않게
 /// 고정 값이라, 허락 뒤 저장된 기기 id로 등록을 봅니다.
@@ -68,13 +69,11 @@ void main() {
       );
 
       expect(
-        await $.platform.mobile.isPermissionDialogVisible(
-          timeout: const Duration(seconds: 20),
-        ),
+        await waitForPermissionDialog($),
         isTrue,
         reason: '알림을 켠 계정이 재설치 뒤 들어오면 OS 권한 창이 떠야 합니다.',
       );
-      await $.platform.mobile.grantPermissionWhenInUse();
+      await grantPermissionWhenInUseWithin($);
       await expectScreen($, ScreenIds.today);
       await container.read(notificationPermissionSyncProvider).idle;
       await $.pumpAndSettle();
