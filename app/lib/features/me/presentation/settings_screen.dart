@@ -204,14 +204,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final current =
         ref.read(thisDeviceProvider)?.notification ??
         NotificationSetting(status: NotificationSettingStatusEnum.notAsked);
-    final chosen = await showMyungliSheet<NotificationSetting>(
+    // 저장과 상황별 안내(권한 거절, 등록 실패)는 시트가 맡습니다(D157 ⑥).
+    await showMyungliSheet<bool>(
       context,
       size: SheetSize.half,
       semanticLabel: AppLocalizations.of(context).settingsNotifyLabel,
       builder: (_) => NotifyTimeSheet(initial: current),
     );
-    if (chosen == null || !mounted) return;
-    await _save(() => _controller.setNotification(chosen));
   }
 
   Future<void> _editLanguage(Profile profile) async {
