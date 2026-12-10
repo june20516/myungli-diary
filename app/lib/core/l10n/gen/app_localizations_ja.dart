@@ -1943,4 +1943,26 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adFreeOfferRenewal => '期間が終わっても自動で決済されません';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String settingsVersionLabelStaging(String version, String build) {
+    return 'バージョン $version（$build）staging';
+  }
+
+  @override
+  String get todayUpdateRecommendBody => 'このバージョンのままでも使えますが、アップデートをおすすめします。';
+
+  @override
+  String get todayUpdateRecommendCtaLater => 'あとで';
+
+  @override
+  String get todayUpdateRecommendCtaUpdate => 'アップデート';
+
+  @override
+  String get todayUpdateRecommendHead => '新しいバージョンがあります';
 }

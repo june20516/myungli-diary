@@ -238,6 +238,7 @@ void main() {
         'consent-renewal',
         'notify-profile-save-unavailable',
         'member-notify-on',
+        'update-recommend',
         'profile-name-invalid',
         'login-entry-unavailable',
         'member-time-unknown',
@@ -270,7 +271,7 @@ void main() {
       expect(newUser.today, CalendarDate(2026, 10, 13));
       expect(newUser.timezone, 'Asia/Seoul');
       expect(newUser.signedIn, isFalse);
-      expect(scenarios.where((s) => s.signedIn), hasLength(36));
+      expect(scenarios.where((s) => s.signedIn), hasLength(37));
       expect(
         scenarios.singleWhere((s) => s.id == 'overseas').locale,
         const Locale('en', 'US'),

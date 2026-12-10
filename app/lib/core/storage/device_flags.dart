@@ -24,6 +24,12 @@ const installationIdKey = 'app.installationId';
 /// 기기 등록(`registerDevice`)에 성공하면 쓰고, 로그아웃 때 기기 해제(`deleteDevice`)가 읽습니다.
 const registeredDeviceIdKey = 'push.deviceId';
 
+/// 권장 업데이트 대화창에서 "나중에"를 고른 권장 버전(semver)을 담는 [DeviceFlags] 키.
+///
+/// 이 버전 이하의 권장 버전으로는 다시 묻지 않고, 더 높은 권장 버전이 오면 다시 묻습니다(D154).
+/// 로그아웃해도 남습니다.
+const updateRecommendDismissedKey = 'update.recommendDismissed';
+
 const _trueValue = 'true';
 const _falseValue = 'false';
 

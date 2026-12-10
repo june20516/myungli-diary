@@ -563,5 +563,11 @@
   "consentRequiredLabelAge": "(Required) I am 14 or older",
   "evidenceSheetUnlockUntilTime": "Open until {time}",
   "adFreeStatusBenefit": "Enjoy every reading as you like.",
-  "adFreeOfferRenewal": "No automatic charge when the period ends"
+  "adFreeOfferRenewal": "No automatic charge when the period ends",
+  "settingsVersionLabel": "Version {version}",
+  "settingsVersionLabelStaging": "Version {version} ({build}) staging",
+  "todayUpdateRecommendBody": "You can keep using this version, but we recommend updating.",
+  "todayUpdateRecommendCtaLater": "Not now",
+  "todayUpdateRecommendCtaUpdate": "Update",
+  "todayUpdateRecommendHead": "A new version is available"
 }
