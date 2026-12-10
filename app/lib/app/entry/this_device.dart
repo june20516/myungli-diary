@@ -62,6 +62,44 @@ class ThisDevice extends Notifier<Device?> {
     return updated;
   }
 
+  /// OS 알림 권한이 꺼져 있는데 이 기기 알림이 켬이면 끔으로 저장합니다(D157 ⑥ 보완, #1699).
+  ///
+  /// 실행 확인(진입 계산)과 앱 재개(기기 설정에서 끄고 돌아옴)에서 부릅니다. 이번 실행에 등록한
+  /// 기기가 없으면 아무것도 하지 않습니다(등록은 진입 계산 몫이라 여기서 하지 않음). 반대로 권한이
+  /// 다시 허용돼도 켜지 않습니다. 사용자가 앱에서 다시 켭니다.
+  ///
+  /// 실패(오프라인 등)는 던지지 않고 예상 밖 오류만 요약을 남깁니다(D64). 다음 실행이나 재개 때
+  /// 다시 봅니다. 겹쳐 부르면 진행 중인 확인을 돌려줍니다.
+  Future<void> disableIfPermissionOff() => _permissionCheck ??=
+      _disableIfPermissionOff().whenComplete(() => _permissionCheck = null);
+
+  Future<void>? _permissionCheck;
+
+  Future<void> _disableIfPermissionOff() async {
+    try {
+      final device = state;
+      if (device == null ||
+          device.notification.status != NotificationSettingStatusEnum.enabled) {
+        return;
+      }
+      final generation = _generation;
+      final permission = await ref.read(pushMessagingProvider).permission();
+      // 권한을 읽는 사이 로그아웃했으면 다른 계정의 기기를 바꾸지 않습니다.
+      if (permission == PushPermission.granted || generation != _generation) {
+        return;
+      }
+      final updated = await ref
+          .read(deviceRepositoryProvider)
+          .updateNotification(
+            device.id,
+            NotificationSetting(status: NotificationSettingStatusEnum.disabled),
+          );
+      if (generation == _generation) state = updated;
+    } on Object catch (error, stack) {
+      recordUnlessAppError(ref.read(crashReporterProvider), error, stack);
+    }
+  }
+
   /// 로그아웃 때 이번 실행의 등록을 잊습니다. 다음 계정은 다시 등록합니다.
   void forget() {
     _registering = null;

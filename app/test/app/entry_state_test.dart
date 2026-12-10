@@ -26,11 +26,14 @@ import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
 import 'package:myungli_diary/core/api/token_store.dart';
 import 'package:myungli_diary/core/platform/ad_consent.dart';
+import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
+import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
 import 'package:myungli_diary/core/storage/cache_store.dart';
 import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/core/storage/secure_store.dart';
+import 'package:myungli_diary/testing/covers.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 Me meWith({
@@ -297,9 +300,11 @@ void main() {
     ProviderContainer container({
       String version = '1.0.0',
       TargetPlatform platform = TargetPlatform.iOS,
+      PushMessaging? push,
     }) {
       final c = ProviderContainer(
         overrides: [
+          if (push != null) pushMessagingProvider.overrideWithValue(push),
           restClientProvider.overrideWithValue(api),
           tokenStoreProvider.overrideWithValue(tokens),
           secureStoreProvider.overrideWithValue(secure),
@@ -516,6 +521,85 @@ void main() {
       expect(consent.calls, 1);
       // 같은 실행에서는 다시 등록하지 않습니다.
       expect(api.registered, hasLength(1));
+    });
+
+    group('켬인데 OS 알림 권한이 꺼져 있으면(D157 ⑥ 보완, #1699)', () {
+      final enabled = NotificationSetting(
+        status: NotificationSettingStatusEnum.enabled,
+        time: '07:00',
+      );
+
+      test('실행 확인에서 이 기기 알림을 끔으로 저장합니다', () async {
+        covers(const Covers(decisions: ['D157']));
+        await signIn();
+        api.deviceNotification = enabled;
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.denied),
+        );
+        expect(
+          (await c.read(entryStateProvider.future)).entry,
+          EntryState.ready,
+        );
+        await pumpEventQueue();
+        expect(api.notificationUpdates.map((n) => n.status), [
+          NotificationSettingStatusEnum.disabled,
+        ]);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.disabled,
+        );
+      });
+
+      test('권한이 허용이면 그대로 둡니다', () async {
+        await signIn();
+        api.deviceNotification = enabled;
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.granted),
+        );
+        await c.read(entryStateProvider.future);
+        await pumpEventQueue();
+        expect(api.notificationUpdates, isEmpty);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.enabled,
+        );
+      });
+
+      test('끔이면 권한이 다시 허용돼도 켜지 않습니다', () async {
+        await signIn();
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.granted),
+        );
+        await c.read(entryStateProvider.future);
+        await c.read(thisDeviceProvider.notifier).disableIfPermissionOff();
+        expect(api.notificationUpdates, isEmpty);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.disabled,
+        );
+      });
+
+      test('저장이 실패해도 진입을 막지 않습니다', () async {
+        await signIn();
+        api
+          ..deviceNotification = enabled
+          ..notificationError = DioException.connectionError(
+            requestOptions: RequestOptions(),
+            reason: 'offline',
+          );
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.denied),
+        );
+        expect(
+          (await c.read(entryStateProvider.future)).entry,
+          EntryState.ready,
+        );
+        await pumpEventQueue();
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.enabled,
+        );
+      });
     });
 
     test('기기 등록이 실패하면 막지 않고 notify-ask 없이 갑니다', () async {
@@ -858,6 +942,12 @@ class _Api implements DefaultApi {
   DioException? registerError;
   final registered = <DeviceInput>[];
 
+  /// `updateDeviceNotification`이 던질 오류.
+  DioException? notificationError;
+
+  /// `updateDeviceNotification`로 저장한 알림 값들.
+  final notificationUpdates = <NotificationSetting>[];
+
   @override
   Future<Response<Device>> registerDevice({
     required DeviceInput deviceInput,
@@ -894,7 +984,11 @@ class _Api implements DefaultApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
+    if (notificationError != null) {
+      throw notificationError!;
+    }
     deviceNotification = notificationSetting;
+    notificationUpdates.add(notificationSetting);
     return Response(
       requestOptions: RequestOptions(),
       data: Device(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -217,10 +219,15 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
   /// 프로필까지 갖춘 회원이면 이 기기를 등록하고(이번 실행에 이미 했으면 그 결과) 알림이
   /// 미정인지 봅니다(D157 ②③). 등록이 실패하면(오프라인 등) 막지 않고 미정이 아닌 것으로
   /// 봐 이번 실행은 notify-ask 없이 갑니다. 다음 실행에서 다시 봅니다.
+  ///
+  /// 켬인데 OS 권한이 꺼져 있으면 끔으로 저장합니다(D157 ⑥ 보완, #1699). 진입을 막지 않도록
+  /// 기다리지 않습니다. 설정의 토글은 저장 응답이 오면 꺼짐으로 바뀝니다.
   Future<bool> _deviceNotificationUndecided(Me? me) async {
     if (me == null || me.consentRequired || !me.hasProfile) return false;
     try {
-      final device = await ref.read(thisDeviceProvider.notifier).ensure();
+      final thisDevice = ref.read(thisDeviceProvider.notifier);
+      final device = await thisDevice.ensure();
+      unawaited(thisDevice.disableIfPermissionOff());
       return device.notification.status ==
           NotificationSettingStatusEnum.notAsked;
     } on Object catch (error, stack) {

@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/splash/splash_open_gate.dart';
 import 'package:myungli_diary/app/splash/splash_open_spec.dart';
+import 'package:myungli_diary/core/platform/native_splash.dart';
+import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/design/interaction/motion_prefs.dart';
 import 'package:myungli_diary/design/interaction/patterns.dart';
 import 'package:myungli_diary/design/theme/myungli_tokens.dart';
@@ -22,6 +24,7 @@ import 'package:myungli_diary/design/theme/myungli_tokens.dart';
 ///   `disappear.seep`으로 거두고 바탕만 남깁니다. 창은 그 위에 뜹니다.
 /// * 층 그림을 읽기 전에는 첫 프레임을 미뤄 네이티브 스플래시가 그대로 보이게 합니다.
 ///   [imageWait]가 지나도 다 읽지 못하면 기다리지 않습니다.
+/// * 움직임은 네이티브 스플래시가 걷힌 뒤 시작합니다([NativeSplash], #1699).
 ///
 /// 덮개는 누름을 막지 않고 스크린리더가 읽지 않습니다. launch 화면의 "불러오는 중"은
 /// 그대로 읽힙니다.
@@ -102,8 +105,16 @@ class _SplashOpenHostState extends ConsumerState<SplashOpenHost>
     _imageTimer?.cancel();
     _allowFirstFrame();
     setState(() => _ready = true);
-    if (!_prefs.reduceMotion) _open.forward();
+    if (!_prefs.reduceMotion) unawaited(_openAfterNativeSplash());
     _advance();
+  }
+
+  /// 네이티브 스플래시가 걷힌 뒤 열림 시계를 시작합니다(#1699). 그 전에 시작하면 첫 프레임이
+  /// 그려지는 동안 커짐이 진행돼, 걷히는 스플래시 위에 이미 커진 책이 겹쳐 보입니다. 그때까지는
+  /// 네이티브 스플래시와 같은 자리, 같은 크기의 닫힌 책(값 0)입니다.
+  Future<void> _openAfterNativeSplash() async {
+    await ref.read(nativeSplashProvider).untilGone();
+    if (mounted && _open.isDismissed) _open.forward();
   }
 
   void _allowFirstFrame() {
