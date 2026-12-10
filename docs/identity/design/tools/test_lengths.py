@@ -95,6 +95,8 @@ ISSUE_1058 = {"ad-free.unavailable.body", "ui.explain.term-empty"}
 ISSUE_1154 = {"daily.color_relation", "daily.direction_relation", "daily.number_relation"}
 # 광고 제거권 자동 결제 없음 둘째 줄과 이용 중 혜택 한 줄 (#1266, 결정 V135), IA 밖 writing 슬롯
 ISSUE_1266 = {"ui.ad-free.renewal", "ui.ad-free.benefit"}
+# D154 권장 업데이트 확인 창의 제목과 버튼 (AQ3, #1634). 본문과 설정 버전 표기는 NO_LIMIT
+AQ3_UPDATE_RECOMMEND = {"today.update-recommend.head", "today.update-recommend.cta.update", "today.update-recommend.cta.later"}
 
 # 한글 1em, 띄어쓰기 0.5em, 라틴 0.5em인 가짜 글꼴
 FAKE = {ord(" "): 0.5, ord("가"): 1.0, **{ord(char): 0.5 for char in "abcdefghijklmnopqrstuvwxyz"}}
@@ -219,7 +221,7 @@ def test_every_requested_slot_has_a_value_or_no_limit():
     } | DIALOG_SLOTS_EXPECTED
     requested = (issue_54 | issue_131 | set(D77_SLOTS.values()) | ISSUE_389 | ISSUE_480 | ISSUE_564 | ISSUE_354 | ISSUE_710
                  | ISSUE_763 | DS1_SCREENS | ISSUE_859 | ISSUE_946_950 | ISSUE_1020
-                 | ISSUE_1029 | ISSUE_1026 | ISSUE_1058 | ISSUE_1154 | ISSUE_1266)
+                 | ISSUE_1029 | ISSUE_1026 | ISSUE_1058 | ISSUE_1154 | ISSUE_1266 | AQ3_UPDATE_RECOMMEND)
     slots |= set(lengths.FIXED_LIMITS)
     assert slots == requested - {"ui.depth.evidence_link"}  # DS1(V63): 근거 아이콘의 스크린리더 이름이 되어 상한 없음
     assert set(lengths.NO_LIMIT) == {  # spec-followups spec §5.3 표
@@ -232,6 +234,8 @@ def test_every_requested_slot_has_a_value_or_no_limit():
         "ui.saju.a11y", "ui.lucky-card.a11y", "ui.share.a11y", "ui.system.tracking",
         "ui.depth.evidence_link",  # DS1 근거 아이콘 스크린리더 이름 (V63)
         "ui.keyboard.dismiss",  # DS1 키보드 내리기 스크린리더 이름 (V68)
+        # D154 권장 업데이트 확인 창 본문과 설정 버전 표기(형식 고정, 폭으로 확인) (AQ3, #1634)
+        "today.update-recommend.body", "settings.version.label", "settings.version.label-staging",
     }
     assert not set(lengths.NO_LIMIT) & slots
 
@@ -596,3 +600,16 @@ def test_issue_1154_relation_sentences_use_lucky_body_cell_in_four_lines():
     assert [language for language, _limit, _reason in target.measured] == ["en"]
     result = lengths.Result(target, ko=92, ja=76, en=128)
     assert (result.final("ko"), result.final("ja"), result.final("en")) == (92, 76, 156)
+
+
+def test_version_label_fits_one_caption_line(font_dir):
+    # D154 설정 맨 아래 버전 표기는 형식 고정이라 상한 없음으로 두고 폭으로 확인: 본문 320px, type.caption.md 한 줄 (AQ3, #1634)
+    assert "320px" in lengths.NO_LIMIT["settings.version.label-staging"]
+    advances = lengths.Fonts(font_dir).ko("ui-500")
+    content_dir = REPO_ROOT / "docs" / "identity" / "writing" / "content"
+    longest = {"version": "99.99.99", "build": "99999"}
+    for lang in ("ko", "en", "ja"):
+        text = (content_dir / lang / "ui.yaml").read_text(encoding="utf-8")
+        template = re.search(r'key: settingsVersionLabelStaging, text: "([^"]+)"', text).group(1)
+        rendered = template.format(**longest)
+        assert lengths.text_width(rendered, advances, 12, -0.24) <= lengths.CONTENT_WIDTH, (lang, rendered)
