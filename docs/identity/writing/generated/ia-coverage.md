@@ -234,6 +234,9 @@
 | settings.logout.confirm | ui | settings.logout.confirm |
 | settings.ad-free.label | ui | settings.ad-free.label |
 | settings.notify-time.note | ui | settings.notify-time.note |
+| settings.notify.denied.body | ui | settings.notify.denied.body |
+| settings.notify.denied.cta | ui | settings.notify.denied.cta |
+| settings.notify.register-failed | ui | settings.notify.register-failed |
 | settings.version.label | ui | settings.version.label |
 | settings.version.label-staging | ui | settings.version.label-staging |
 | contact.bar.title | ui | contact.bar.title |
