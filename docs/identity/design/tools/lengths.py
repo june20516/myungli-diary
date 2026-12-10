@@ -156,7 +156,9 @@ TARGETS = (
             "contact.send.cta"),
            "primary-button (좌우 space.20)", "ui-600", 14, -0.28, CONTENT_WIDTH - 2 * BUTTON_PADDING, 1, False, None),
     # 시트 안 버튼은 시트 안쪽 24라 페이지 버튼보다 좁음 (DS1, 결정 V64)
-    Target(("evidence-sheet.lock.cta", "day-sheet.event.add", "day-sheet.diary.write-cta", "share-preview.cta.share"),
+    # D157 ⑥ 설정 알림 시트의 설정 열기는 저장 버튼 자리 글자가 바뀐 것 (AQ4, 결정 V150)
+    Target(("evidence-sheet.lock.cta", "day-sheet.event.add", "day-sheet.diary.write-cta", "share-preview.cta.share",
+            "settings.notify.denied.cta"),
            "primary-button 시트 안 (sheet 안쪽 24, 좌우 space.20)", "ui-600", 14, -0.28, SHEET_CONTENT_WIDTH - 2 * BUTTON_PADDING, 1, False, None),
     # destructive 제목 앞 mark.caution 20 + 간격 8 (결정 V57·V65)
     Target(DIALOG_SLOTS + DIALOG_PART_TITLES, "dialog title (확인 창 슬롯의 제목 키, 바깥 24·안쪽 24, destructive 앞 mark.caution 20 + 간격 8)",
@@ -191,6 +193,10 @@ TARGETS = (
     # D77 IA 자리 event-edit.offline.notice (W33)
     Target(("ui.app.notice", "saju-chart.time-unknown.notice", "diary-edit.offline.notice", "ui.event-edit.offline"),
            "notice-banner (좌우 12, 아이콘 16 + 간격 8)", "ui-400", 13, -0.26, CONTENT_WIDTH - 2 * 12 - 16 - 8, 2, True, None),
+    # D157 ⑥ 설정 알림 시트 안 notice-banner (fill.soft 바탕, 안쪽 12, 아이콘 16 + 간격 8). 시트는 높이가 남아 세 줄 (AQ4, 결정 V150)
+    Target(("settings.notify.denied.body", "settings.notify.register-failed"),
+           "notice-banner 시트 안 (sheet 안쪽 24, 바탕 fill.soft, 좌우 12, 아이콘 16 + 간격 8, 세 줄)",
+           "ui-400", 13, -0.26, SHEET_CONTENT_WIDTH - 2 * 12 - 16 - 8, 3, True, None),
     Target(("ui.picker.item",), "date-picker·time-picker 휠 칸 (본문 폭 3등분)",
            "ui-600", 16, -0.32, CONTENT_WIDTH / 3, 1, False, None),
     Target(("evidence-sheet.section.basis", "evidence-sheet.section.source", "evidence-sheet.section.personal",
@@ -367,6 +373,10 @@ KEY_TARGETS = {
     ("contact.email.field", "contactEmailFieldHint"): Target(
         ("contact.email.field",), "text-field 칸 안 안내 (좌우 16, 지우기 20 + 간격 8)",
         "ui-400", 17, 0, CONTENT_WIDTH - 2 * 16 - 20 - 8, 1, False, None),
+    # D157 ⑥ 등록 실패 때 저장 버튼 자리 글자가 다시 시도로 바뀜(V50 profile-edit와 같음, AQ4, 결정 V150)
+    ("settings.notify.register-failed", "settingsNotifyRegisterFailedCta"): Target(
+        ("settings.notify.register-failed",), "primary-button 시트 안 다시 시도 (sheet 안쪽 24, 좌우 space.20)",
+        "ui-600", 14, -0.28, SHEET_CONTENT_WIDTH - 2 * BUTTON_PADDING, 1, False, None),
     # 칸 오류 줄: 앞 mark.caution 16(13px 글자 옆 단계) + 간격 4, 두 줄 (결정 V57)
     ("ui.contact.error", "contactEmailInvalid"): Target(
         ("ui.contact.error",), "text-field errorLine (본문 폭, 앞 mark.caution 16 + 간격 4, 두 줄)",
