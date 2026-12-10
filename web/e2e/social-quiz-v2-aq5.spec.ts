@@ -1,16 +1,16 @@
 // social 두 테스트 v2의 AQ5 변경(Ledger #1703, Frago #1706, D158)을 봅니다.
-// E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+// E3 진행 칸(F16, F17, F20 자리, design v2.md 4절). E4 F15 연필(신년 목표 README "AQ5 고침"). E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
 import { expect, test, type Page } from "@playwright/test";
 import { computeChart, weakestElement, type Chart } from "@myungli/saju";
 import { testRoutes } from "../social/src/config/routes.ts";
 import { MODEL_V2 as HOBBY_MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { HOBBY_TEST_IDS } from "../social/src/tests/new-year-hobby/variants.ts";
+import { loadNewYearHobby, variantUi as hobbyUi } from "../social/src/tests/new-year-hobby/load.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
+import { loadNewYearResolution, variantUi as resolutionUi } from "../social/src/tests/new-year-resolution/load.ts";
 import { MODEL_V2 as RESOLUTION_MODEL } from "../social/src/tests/new-year-resolution/model.ts";
 import { RESOLUTION_TEST_IDS, TEST_ID_V2 as RESOLUTION_V2 } from "../social/src/tests/new-year-resolution/variants.ts";
-import { loadNewYearResolution } from "../social/src/tests/new-year-resolution/load.ts";
-import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
-import { finishV2, type BirthInput } from "./app-bar.ts";
+import { answerAll, finishV2, type BirthInput } from "./app-bar.ts";
 import { V2_VIEWPORTS } from "./quiz-v2.ts";
 import { stubQuizApi } from "./quiz-stats.ts";
 
@@ -141,8 +141,8 @@ for (const quiz of NOTICES) {
 }
 
 test.describe("F20 신년 취미 진행 칸: 조건 값이 글자로 그려지지 않음", () => {
-  for (const [testId, aboutDots] of [[HOBBY_V1, 1], [HOBBY_V2, 0]] as const) {
-    test(`${testId}: 진행 칸에 글자가 없고 생년월일 점은 ${aboutDots}개`, async ({ page }) => {
+  for (const [testId, birthFirst] of [[HOBBY_V1, true], [HOBBY_V2, false]] as const) {
+    test(`${testId}: 진행 칸에 글자가 없고 생년월일 점은 ${birthFirst ? "맨 앞" : "맨 뒤"} 하나`, async ({ page }) => {
       await page.goto(testRoutes(testId).testPath);
       // v1은 시작 버튼이 생년월일 장으로, v2는 첫 문항으로 갑니다.
       await page.locator("[data-view='start'] [data-go]").click();
@@ -150,7 +150,9 @@ test.describe("F20 신년 취미 진행 칸: 조건 값이 글자로 그려지�
       const progress = page.locator("[data-view='q'] .qprog");
       await expect(progress).toBeVisible();
       await expect(progress).toHaveText("");
-      await expect(progress.locator("[data-q-about]")).toHaveCount(aboutDots);
+      const dot = progress.locator("[data-q-about]");
+      await expect(dot).toHaveCount(1);
+      expect(await dot.evaluate((element) => (element.previousElementSibling === null ? "first" : element.nextElementSibling === null ? "last" : "middle"))).toBe(birthFirst ? "first" : "last");
     });
   }
 });
@@ -180,6 +182,130 @@ test.describe("F24 미리보기 카드 제목", () => {
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", result.name);
   });
 });
+/** E3 진행 칸(design v2.md 4절): 두 v2 테스트의 문항 화면과 생년월일 장. */
+const PROGRESS = [
+  {
+    name: "신년 목표",
+    testId: RESOLUTION_V2,
+    answers: RESOLUTION_ANSWERS,
+    row: ".rprog-dots",
+    birthText: resolutionUi(loadNewYearResolution(RESOLUTION_V2).ui, "progressBirth"),
+    /** 생년월일 칸 넣음 채움(진한 빨강 #e5484d). */
+    birthFill: "rgb(229, 72, 77)" as string | null,
+  },
+  { name: "신년 취미", testId: HOBBY_V2, answers: HOBBY_ANSWERS, row: ".qprog", birthText: hobbyUi(loadNewYearHobby(HOBBY_V2).ui, "progressBirth"), birthFill: null },
+] as const;
+
+/** 진행 칸 줄의 칸마다: 원인지, 지금 위치인지, 누를 수 있는지, 채움 색, 칸 위에 겹쳐 그린 것(보이는 SVG, ::before, ::after, 바깥 그림자). */
+async function progressCells(page: Page, view: "q" | "about", row: string) {
+  return page.locator(`[data-view='${view}'] ${row}`).evaluate((element) => {
+    const painted = (style: CSSStyleDeclaration): boolean =>
+      style.content !== "none" && (style.backgroundColor !== "rgba(0, 0, 0, 0)" || Number.parseFloat(style.borderTopWidth) > 0 || style.boxShadow !== "none" || style.backgroundImage !== "none");
+    return {
+      text: element.textContent ?? "",
+      // 보이는 도형이 줄 오른쪽을 넘는 만큼(칸의 누름 자리 ::after는 안 보이므로 재지 않음)
+      overflow: Math.max(...[...element.querySelectorAll("i")].map((shape) => shape.getBoundingClientRect().right)) - element.getBoundingClientRect().right,
+      cells: [...element.children].map((cell) => {
+        const shape = cell.querySelector("i");
+        if (!shape) throw new Error("칸 도형이 없음");
+        const style = getComputedStyle(shape);
+        const overlays = [
+          ...[...cell.querySelectorAll("svg")].filter((svg) => getComputedStyle(svg).display !== "none").map(() => "svg"),
+          ...[cell, shape].flatMap((part) => (["::before", "::after"] as const).filter((pseudo) => painted(getComputedStyle(part, pseudo))).map((pseudo) => pseudo)),
+          ...style.boxShadow.split(/,(?![^(]*\))/).filter((shadow) => shadow !== "none" && !shadow.includes("inset")).map(() => "outer-shadow"),
+        ];
+        return {
+          birth: cell.hasAttribute("data-q-about"),
+          round: style.borderRadius === "50%",
+          current: cell.getAttribute("aria-current") === "step",
+          disabled: (cell as HTMLButtonElement).disabled,
+          done: cell.classList.contains("done"),
+          fill: style.backgroundColor,
+          overlays,
+        };
+      }),
+    };
+  });
+}
+
+for (const viewport of V2_VIEWPORTS) {
+  for (const quiz of PROGRESS) {
+    test.describe(`E3 ${quiz.name} 진행 칸 ${viewport.width}x${viewport.height}`, () => {
+      test.use({ viewport });
+
+      test("문항 화면: 문항 12칸 + 맨 뒤 생년월일 원, 지금 칸만 바뀌고 겹친 도형 없음, 줄이 넘치지 않음", async ({ page }) => {
+        await page.goto(testRoutes(quiz.testId).testPath);
+        await page.locator("[data-view='start'] [data-go='q']").click();
+        await answerAll(page, quiz.answers.slice(0, 2));
+        await expect(page.locator('[data-question="2"]')).toBeVisible();
+        const { text, overflow, cells } = await progressCells(page, "q", quiz.row);
+        expect(text).toBe("");
+        expect(overflow).toBeLessThanOrEqual(0.5);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+        expect(cells).toHaveLength(quiz.answers.length + 1);
+        expect(cells.map((cell) => cell.birth)).toEqual([...quiz.answers.map(() => false), true]);
+        expect(cells.map((cell) => cell.round)).toEqual([...quiz.answers.map(() => false), true]);
+        expect(cells.map((cell) => cell.current)).toEqual(cells.map((_, index) => index === 2));
+        expect(cells.map((cell) => cell.done)).toEqual(cells.map((_, index) => index < 2));
+        // 답한 칸과 그다음 안 한 칸까지만 누를 수 있고, 생년월일 칸은 다 답하기 전에는 못 누름
+        expect(cells.map((cell) => cell.disabled)).toEqual(cells.map((_, index) => index > 2));
+        for (const cell of cells) expect(cell.overlays).toEqual([]);
+      });
+
+      test("생년월일 장: 같은 자리에 같은 줄, 생년월일 칸이 지금 위치, 맞는 날짜면 채움, 문항으로 갔다 와도 채움", async ({ page }) => {
+        await page.goto(testRoutes(quiz.testId).testPath);
+        await page.locator("[data-view='start'] [data-go='q']").click();
+        await answerAll(page, quiz.answers.slice(0, -1));
+        const lastIndex = quiz.answers.length - 1;
+        await expect(page.locator(`[data-question="${lastIndex}"]`)).toBeVisible();
+        const questionRow = await page.locator(`[data-view='q'] ${quiz.row}`).boundingBox();
+        await page.locator(`[data-question="${lastIndex}"] [data-option="${quiz.answers[lastIndex]}"]`).click();
+        const about = page.locator("[data-view='about']");
+        await expect(about).toBeVisible();
+        const aboutRow = await about.locator(quiz.row).boundingBox();
+        if (!questionRow || !aboutRow) throw new Error("진행 칸 줄 상자가 없음");
+        for (const key of ["x", "y", "width", "height"] as const) expect(Math.abs(aboutRow[key] - questionRow[key])).toBeLessThanOrEqual(1);
+
+        let state = await progressCells(page, "about", quiz.row);
+        expect(state.text).toBe("");
+        expect(state.cells.map((cell) => cell.current)).toEqual(state.cells.map((cell) => cell.birth));
+        expect(state.cells.every((cell) => !cell.disabled)).toBe(true);
+        expect(state.cells.map((cell) => cell.done)).toEqual(state.cells.map((cell) => !cell.birth));
+        for (const cell of state.cells) expect(cell.overlays).toEqual([]);
+        await expect(about.locator("[data-q-progress]")).toHaveText(quiz.birthText);
+        await expect(about.locator("[data-q-about]")).toHaveAccessibleName(loadLabel(quiz.testId));
+
+        // 틀린 날짜는 안 함, 맞는 날짜는 채움
+        await page.locator("#about-date").fill("1990.02.30");
+        state = await progressCells(page, "about", quiz.row);
+        expect(state.cells.at(-1)?.done).toBe(false);
+        await page.locator("#about-date").fill(RESOLUTION_BIRTH.date);
+        state = await progressCells(page, "about", quiz.row);
+        const birthCell = state.cells.at(-1);
+        expect(birthCell?.done).toBe(true);
+        expect(birthCell?.fill).toBe(quiz.birthFill ?? state.cells[0]?.fill);
+
+        // 생년월일 장에서 문항 칸을 누르면 그 문항(답 그대로), 생년월일 칸을 누르면 다시 생년월일 장(채움 그대로)
+        await about.locator(`[data-q-jump="${lastIndex}"]`).click();
+        const last = page.locator(`[data-question="${lastIndex}"]`);
+        await expect(last).toBeVisible();
+        await expect(last.locator(`[data-option="${quiz.answers[lastIndex]}"]`)).toHaveAttribute("aria-checked", "true");
+        state = await progressCells(page, "q", quiz.row);
+        expect(state.cells.at(-1)).toMatchObject({ done: true, disabled: false, current: false });
+        await page.locator("[data-view='q'] [data-q-about]").click();
+        await expect(about).toBeVisible();
+        await expect(page.locator("#about-date")).toHaveValue(RESOLUTION_BIRTH.date);
+        state = await progressCells(page, "about", quiz.row);
+        expect(state.cells.at(-1)).toMatchObject({ done: true, current: true });
+      });
+    });
+  }
+}
+
+/** 생년월일 칸 읽기 이름(writing `progressBirthLabel`). */
+function loadLabel(testId: string): string {
+  return testId === RESOLUTION_V2 ? loadNewYearResolution(RESOLUTION_V2).ui.progressBirthLabel : loadNewYearHobby(HOBBY_V2).ui.progressBirthLabel;
+}
 
 /** 끝이 있는 움직임이 모두 끝날 때까지 기다립니다(무한 반복 움직임은 뺌). */
 async function settle(page: Page): Promise<void> {

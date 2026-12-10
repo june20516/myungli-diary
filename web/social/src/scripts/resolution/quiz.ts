@@ -39,8 +39,10 @@ export function bindResolutionQuiz(root: HTMLElement): void {
   const testId = rootTestId(root);
   const model = resolutionModel(testId);
   const { sharedResultPath } = testRoutes(testId);
-  const template = root.querySelector<HTMLElement>("[data-q-progress]")?.dataset.template;
+  const progressLine = root.querySelector<HTMLElement>("[data-q-progress]");
+  const template = progressLine?.dataset.template;
   if (template === undefined) throw new Error("진행 줄 문구가 없음");
+  const birthProgressText = progressLine?.dataset.birthText;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   void showQuizStats(root, testId);
 
@@ -49,6 +51,7 @@ export function bindResolutionQuiz(root: HTMLElement): void {
     nextQuestionMs: NEXT_QUESTION_MS,
     waitMs: reduceMotion ? WAIT_REDUCED_MS : WAIT_MS,
     progressText: (n) => fillCopy(template, { n }),
+    ...(birthProgressText === undefined ? {} : { birthProgressText }),
     entered: resetQuestion,
     chose: (question) => question.classList.add("chosen"),
     leave: (question) => (reduceMotion ? 0 : peel(question)),

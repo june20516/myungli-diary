@@ -29,6 +29,7 @@ export function bindQuiz(root: HTMLElement): void {
     nextQuestionMs: NEXT_QUESTION_MS,
     waitMs: WAIT_MS,
     progressText: (n) => fillCopy(uiText(data, "progress"), { n }),
+    ...(birthAt(testId) === "last" ? { birthProgressText: uiText(data, "progressBirth") } : {}),
     finish(answers, chart) {
       const lacking = chart ? weakestElement(chart.elements) : null;
       const { resultId } = judge(model, answers, lacking);
