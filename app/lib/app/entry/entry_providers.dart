@@ -187,15 +187,16 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       notifyAskPending: notifyAskPending,
     );
 
-    final session = ref.read(adConsentSessionProvider.notifier);
-    final entry = compute(adConsentDone: session.gathered);
+    final entry = compute(
+      adConsentDone: ref.read(adConsentSessionProvider) != null,
+    );
     if (entry != EntryState.adConsentRequired) {
       // 알림 허락 대기(notifyAskRequired)면 광고 동의는 notify-ask 뒤로 미룹니다. 그 화면의
       // OS 알림 권한 창과 ATT 창이 겹치면 ATT가 뜨지 않습니다(AQ4-A1).
       return EntrySnapshot(entry, me, config: config);
     }
     // 결과(맞춤, 비맞춤)와 상관없이 이번 실행에서 거친 것으로 칩니다(D157 ①).
-    await session.gather();
+    await ref.read(adConsentSessionProvider.notifier).gather();
     return EntrySnapshot(compute(adConsentDone: true), me, config: config);
   }
 
@@ -258,9 +259,6 @@ class AdConsentSession extends Notifier<AdConsentResult?> {
     _gathering = null;
     return null;
   }
-
-  /// 이번 실행에서 광고 동의를 거쳤는지.
-  bool get gathered => state != null;
 
   /// 이번 실행의 광고 동의를 거칩니다. 이미 거쳤거나 거치는 중이면 그 결과를 돌려줍니다.
   Future<AdConsentResult> gather() => _gathering ??= ref

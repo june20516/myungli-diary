@@ -37,7 +37,7 @@ class _CountingInterceptor extends Interceptor {
 
 /// 정보 받기가 끝나지 않거나 창이 실패하는 UMP 경계 대역.
 class _StuckUmp implements UmpApi {
-  _StuckUmp({required this.updateHangs});
+  new({required this.updateHangs});
 
   final bool updateHangs;
   final List<String> calls = [];

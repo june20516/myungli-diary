@@ -83,9 +83,9 @@ app/
 * **시트는 route가 아닙니다.** `explain-sheet`·`evidence-sheet`·`day-sheet`·`share-preview`는 시트 서비스로 엽니다. 어느 화면 위에서도 겹쳐 열리고, 닫히면 원래 화면으로 돌아와야 하기 때문입니다.
 * **시스템 화면은 SDK 호출입니다.** 대상은 `system-push`, `system-share`, `system-purchase`, `system-rewarded-ad`, `ad-consent`입니다.
 * **진입 갈래는 상태 하나에서 계산합니다.**
-  * 판정 순서는 `force-update` > 로그아웃 > 약관 미동의 > 프로필 없음 > 알림 허락 대기 > 이 기기 광고 동의 전 > 완료입니다(알림 허락 대기는 결정 A17).
+  * 판정 순서는 `force-update` > 로그아웃 > 약관 미동의 > 프로필 없음 > 알림 허락 대기 > 이번 실행의 광고 동의 전 > 완료입니다(알림 허락 대기는 결정 A17, 광고 동의는 실행마다 확인, D157 ①).
     * 알림 허락 대기는 새 계정이 프로필을 만든 뒤 `notify-ask`를 거치기 전입니다. IA 순서(약관 동의 → 프로필 저장 → `notify-ask` → `ad-consent` → `today`)를 지키려고 광고 동의보다 먼저 봅니다. 이 갈래에서는 `notify-ask`만 열립니다.
-  * 이 상태는 다음 값에서 나옵니다: 앱 버전과 `getAppConfig`, 토큰 유무, `getMe`(`consentRequired`·`hasProfile`·`status`), 기기 플래그(광고 동의 `ad.consentDone`, 알림 허락 대기 `onboarding.notifyAskPending`).
+  * 이 상태는 다음 값에서 나옵니다: 앱 버전과 `getAppConfig`, 토큰 유무, `getMe`(`consentRequired`·`hasProfile`·`status`), 기기 플래그(알림 허락 대기 `onboarding.notifyAskPending`), 이번 실행의 광고 동의 결과(메모리 `adConsentSessionProvider`, AQ4-A1).
     * 알림 허락 대기 플래그는 프로필을 만들 때 켜고, `notify-ask`에서 허락하거나 건너뛰면 끄고, 로그아웃하면 끕니다.
   * 라우터 redirect는 이 상태만 보고 IA `auth`(guest·member·any)를 가립니다.
   * 진입 계산 전에는 모든 경로를 `launch`로 모읍니다. 이때 들어온 위치(딥링크, 알림 열기. query 포함, 예 `?mode=edit`)는 기억했다가, 계산 뒤 `launch`를 떠날 때 그 갈래가 허용하는 page 화면이면 그곳으로, 아니면 갈래의 첫 화면으로 보냅니다. 한 번 쓰면 비웁니다.
@@ -145,7 +145,7 @@ app/
 
 로컬 DB는 **drift(SQLite)**입니다. 타입 안전한 질의와 스키마 마이그레이션 도구·테스트가 있어, 앱 업데이트 때 로컬 데이터가 깨지지 않게 지킬 수 있습니다. 캐시·일기 초안 행의 키에는 계정 id가 들어가고, 읽기·쓰기는 그 계정으로 한정합니다.
 
-**로그아웃 정리.** 모든 로그아웃은 `TokenStore.signOut`의 `signedOut` 이벤트 하나를 거칩니다. 경로는 refresh 거부, `getMe` 401, 삭제 대기 계정(S16), 자발적 로그아웃입니다. 삭제 대기 계정과 자발적 로그아웃은 `revokeAndSignOut`으로 server `logout`(refresh token 폐기)을 먼저 시도하고, 실패해도 로컬 로그아웃은 합니다. 이벤트를 받으면 모든 계정의 캐시(응답 캐시와 프로필 사본 `CacheKind.profile`)·일기 초안과 온보딩 입력을 지우고, 기기 플래그 중 알림 허락 대기(`onboarding.notifyAskPending`)만 끕니다(그 계정의 온보딩 단계라 다음 계정에 넘기지 않음). 광고 동의·설치 표시·설치 id 같은 기기 플래그는 남깁니다. 메모리 상태(온보딩 입력, 미리보기 메모, 시진 확인 결과, 저장 거절 안내)도 같은 이벤트로 비웁니다. 알림 기기 해제(`deleteDevice`)와 `push.deviceId` 삭제는 계획 7에서 이 정리에 연결합니다(이전 계정의 알림이 이 기기로 오지 않게). 기기에는 한 번에 한 계정만 로그인하므로 계정 id를 기억하지 않고 지워, 이번 실행에서 내 정보를 받기 전에 로그아웃돼도 정리됩니다. 계정 삭제(계획 6)도 같은 이벤트를 거칩니다.
+**로그아웃 정리.** 모든 로그아웃은 `TokenStore.signOut`의 `signedOut` 이벤트 하나를 거칩니다. 경로는 refresh 거부, `getMe` 401, 삭제 대기 계정(S16), 자발적 로그아웃입니다. 삭제 대기 계정과 자발적 로그아웃은 `revokeAndSignOut`으로 server `logout`(refresh token 폐기)을 먼저 시도하고, 실패해도 로컬 로그아웃은 합니다. 이벤트를 받으면 모든 계정의 캐시(응답 캐시와 프로필 사본 `CacheKind.profile`)·일기 초안과 온보딩 입력을 지우고, 기기 플래그 중 알림 허락 대기(`onboarding.notifyAskPending`)만 끕니다(그 계정의 온보딩 단계라 다음 계정에 넘기지 않음). 설치 표시·설치 id 같은 기기 플래그와 이번 실행의 광고 동의 결과는 남깁니다. 메모리 상태(온보딩 입력, 미리보기 메모, 시진 확인 결과, 저장 거절 안내)도 같은 이벤트로 비웁니다. 알림 기기 해제(`deleteDevice`)와 `push.deviceId` 삭제는 계획 7에서 이 정리에 연결합니다(이전 계정의 알림이 이 기기로 오지 않게). 기기에는 한 번에 한 계정만 로그인하므로 계정 id를 기억하지 않고 지워, 이번 실행에서 내 정보를 받기 전에 로그아웃돼도 정리됩니다. 계정 삭제(계획 6)도 같은 이벤트를 거칩니다.
 
 **백업과 다시 설치.** Android는 클라우드 백업과 기기 간 이전에서 앱 데이터를 모두 뺍니다(`allowBackup="false"`, `dataExtractionRules`). 일기 초안과 출생 정보를 보호하고, 새 기기의 Keystore 키로 풀 수 없는 보안 저장소 값이 옮겨지지 않게 합니다. iOS는 DB를 Application Support/Database에 두고 `AppDelegate`가 그 디렉터리를 iCloud·기기 백업에서 뺍니다(`isExcludedFromBackup`). Keychain 값은 `first_unlock_this_device`(이 기기 전용)라 백업으로 새 기기에 옮겨지지 않습니다. iOS Keychain은 앱을 지워도 남으므로, 진입 계산이 설치 표시(기기 플래그)가 없으면 다시 설치한 것으로 보고 이전 설치의 refresh token을 버립니다.
 
@@ -275,7 +275,7 @@ app/
 | App Check | iOS App Attest, Android Play Integrity. 계약 `security`에 appCheck가 있는 operation(`createPreview`·`getBirthHour`)에만 붙입니다(§4.1) |
 | 알림 (D18⑨·D62) | `notify-ask`에서 시각을 고르면 권한을 요청하고 `registerDevice`로 등록합니다. 토큰이 바뀌면 다시 등록하고, 로그아웃하면 `deleteDevice`로 해제합니다. 알림을 누르면 `today`로 갑니다(로그아웃 상태면 `welcome`) |
 | 비정상 종료 보고 (결정 A10, D64) | Firebase Crashlytics. 로그·custom key·breadcrumb에 일기 본문, 출생 정보, 호칭을 넣지 않습니다(D64 ②). 사용자 식별값은 계정 id(UUID)뿐이고, breadcrumb은 IA 화면 id만 받습니다. 라우터의 현재 경로가 바뀔 때마다 화면 id를 남깁니다(탭 전환·redirect 포함) |
-| 광고 동의 (D53④) | 이 기기에서 처음 광고를 보이기 전에 UMP(필요한 지역) → iOS ATT 순서로 한 번 받습니다. 거절해도 비맞춤 광고로 계속합니다. 동의를 받았다는 기기 플래그는 로컬에 둡니다 |
+| 광고 동의 (D53④, D157 ①) | 앱 실행마다 광고 전에 UMP 동의 정보를 받고(5초 한계), 이 기기가 정할 것이 남았으면 SDK가 창을 띄웁니다(iOS는 IDFA 안내 뒤 ATT, 앱이 active일 때). 실패와 지연은 crash 요약만 남기고 막지 않으며, 거절해도 비맞춤 광고로 계속합니다. 결과는 기기에 남기지 않고 이번 실행의 메모리에 둡니다(AQ4-A1) |
 | 배너 (D53①) | 적응형 배너를 탭 루트 4곳 하단에만 둡니다. `adFree.active`면 자리째 숨깁니다. 불러오지 못하면 자리를 비우고 레이아웃이 튀지 않게 합니다 |
 | 보상형 광고 (D60) | 근거 시트의 잠금 안내에서 사용자가 고를 때만 띄웁니다. 매번 보상을 먼저 알리고, 광고가 준비됐을 때만 버튼을 켭니다. SSV `userId`는 계정 id입니다. 다 보면 "확인 중" 상태로 `getEntitlements`를 2초 간격으로 최대 30초 동안 다시 묻습니다(값은 상수 하나로 두고 A2에서 실측해 조정). `insight.active`가 되면 열고(§4.4 잠금 해제 캐시 규칙), 30초 안에 안 되면 `evidence-sheet.unlock.failed` toast를 보입니다. 권한은 server만 부여하며 app이 스스로 열지 않습니다 |
 | 광고 제거권 (D53·D54·D61) | RevenueCat. 상품은 1개월 광고 제거권 하나(Apple 비갱신 구독, Google 일회성)입니다. 구매가 끝나면 `getEntitlements`로 server 기준 상태를 받아 반영합니다. 남은 기간은 server가 계산합니다. 구매 복원은 `restorePurchases`입니다 |
