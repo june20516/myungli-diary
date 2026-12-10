@@ -472,8 +472,12 @@ ui:
   aboutNext: "사주 더해 결과 보기"
   aboutSkip: "답만으로 결과 보기"
   progress: "12문항 중 {n}번째"
-  # 진행 칸의 생년월일 동그라미(생년월일 화면으로 감)의 aria-label. 화면에는 글자 없음. v2 진행 칸 모양은 design #1609
-  progressBirthLabel: "생년월일 고치기"
+  # 진행 칸 맨 뒤 생년월일 동그라미(12문항을 다 답하면 눌러 생년월일 장으로 감)의 aria-label. 화면에는 글자 없음.
+  # 문항 칸 aria-label(progress)처럼 차례를 말함. 처음 넣을 때와 고칠 때 모두 같은 칸(AQ5, design v2.md 4절)
+  progressBirthLabel: "마지막, 생년월일"
+  # 생년월일 장에서 진행 글 자리(progress 자리, 13px 한 줄 10자)에 보이는 글(AQ5)
+  progressBirth: "마지막, 생년월일"
+  # v2 생년월일 장에서는 쓰지 않음(진행 칸이 대신, AQ5-DS2). 생성물 호환으로 둠
   back: "이전"
   waitText: "신년 목표/계산 중"
   saveImage: "이미지로 저장"
