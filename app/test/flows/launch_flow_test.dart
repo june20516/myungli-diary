@@ -55,6 +55,9 @@ class _StuckUmp implements UmpApi {
   }
 
   @override
+  Future<bool> formRequired() async => true;
+
+  @override
   Future<bool> consentNotRequired() async => true;
 }
 

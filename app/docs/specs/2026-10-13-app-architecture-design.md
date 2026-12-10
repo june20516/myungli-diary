@@ -88,6 +88,7 @@ app/
   * 이 상태는 다음 값에서 나옵니다: 앱 버전과 `getAppConfig`, 토큰 유무, `getMe`(`consentRequired`·`hasProfile`·`status`), 이 기기 등록 응답(메모리 `thisDeviceProvider`, D157 ③), 이번 실행의 광고 동의 결과(메모리 `adConsentSessionProvider`, AQ4-A1).
     * 프로필까지 갖춘 회원이면 진입 계산이 이 기기를 설치 id로 등록합니다(알림 권한이 없으면 토큰 없이). 등록이 실패하면(오프라인) 막지 않고 이번 실행은 `notify-ask` 없이 갑니다.
   * 라우터 redirect는 이 상태만 보고 IA `auth`(guest·member·any)를 가립니다.
+  * **스플래시와 launch(D157 ⑦, design V150):** 네이티브 스플래시(Android `core-splashscreen`, iOS LaunchScreen)와 launch `loading`은 같은 바탕(`bg.base`)과 같은 표지(288, 화면 전체 가운데)라 한 화면으로 보입니다. 광고 동의 창은 진입 계산 안에서 거치지만(AQ4-A1), UMP 동의 상태가 `required`라 창이 뜰 때만 그 직전 `adConsentWindowProvider`를 켜고 launch가 표지를 거둬 창이 스플래시 모습 위에 뜨지 않습니다. 창이 없는 실행은 표지에서 바로 다음 화면입니다. 알림 권한 창은 `notify-ask` 화면에서만 뜹니다.
   * 진입 계산 전에는 모든 경로를 `launch`로 모읍니다. 이때 들어온 위치(딥링크, 알림 열기. query 포함, 예 `?mode=edit`)는 기억했다가, 계산 뒤 `launch`를 떠날 때 그 갈래가 허용하는 page 화면이면 그곳으로, 아니면 갈래의 첫 화면으로 보냅니다. 한 번 쓰면 비웁니다.
   * 프로필이 있는 갈래(이 기기 알림 미정·광고 동의 전·완료)에서는 `onboard-*`·`birthplace`를 수정 모드(`?mode=edit`, A19)로만 엽니다. 수정 모드가 아닌 위치는 갈래의 첫 화면으로 보냅니다.
   * 로그인·약관 동의·프로필 저장·알림 저장 뒤 화면은 진입을 다시 계산합니다. 계산이 실패하면(통신 오류) 갈래는 이전 값 그대로라 화면이 넘어가지 않으므로, 그 화면이 오류를 안내하고 다시 시도를 받습니다.

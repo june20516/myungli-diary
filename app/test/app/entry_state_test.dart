@@ -450,6 +450,18 @@ void main() {
       expect(consent.calls, 2);
     });
 
+    test('광고 동의 창이 뜨는 실행만 창 표시를 켭니다(launch 표지 거두기, D157 ⑦)', () async {
+      await signIn();
+      final quiet = container();
+      await quiet.read(entryStateProvider.future);
+      expect(quiet.read(adConsentWindowProvider), isFalse);
+
+      consent.showsWindow = true;
+      final shown = container();
+      await shown.read(entryStateProvider.future);
+      expect(shown.read(adConsentWindowProvider), isTrue);
+    });
+
     test('진입 계산이 겹쳐도 광고 동의 SDK는 한 번만 부릅니다', () async {
       await signIn();
       final c = container();
@@ -751,9 +763,13 @@ class FakeAdConsentCounter implements AdConsent {
   int calls = 0;
   AdConsentResult result = AdConsentResult.personalized;
 
+  /// true면 동의 창이 뜨는 실행입니다(창 직전 알림을 부름).
+  bool showsWindow = false;
+
   @override
-  Future<AdConsentResult> gather() async {
+  Future<AdConsentResult> gather({void Function()? beforeWindow}) async {
     calls++;
+    if (showsWindow) beforeWindow?.call();
     return result;
   }
 }

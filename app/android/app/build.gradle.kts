@@ -136,6 +136,8 @@ configurations.configureEach {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     androidTestUtil("androidx.test:orchestrator:1.5.1")
+    // 스플래시를 API 23부터 Android 12 SplashScreen과 같은 모습으로(design 결정 V150).
+    implementation("androidx.core:core-splashscreen:1.2.0")
 
     // SDK가 끌어오는 낡은 라이브러리를 알려진 취약점을 고친 버전으로 올립니다(#1254). SDK를 올려
     // 함께 해소되면 이 줄을 지웁니다(LINE SDK Android 5.13.0까지 Picasso 2.8 그대로).

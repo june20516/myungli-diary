@@ -315,7 +315,7 @@ final class FakeAdConsent implements AdConsent {
   final bool simulateError;
 
   @override
-  Future<AdConsentResult> gather() async =>
+  Future<AdConsentResult> gather({void Function()? beforeWindow}) async =>
       simulateError ? AdConsentResult.nonPersonalized : result;
 }
 

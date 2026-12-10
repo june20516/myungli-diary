@@ -13,5 +13,8 @@ abstract interface class AdConsent {
   ///
   /// UMP를 먼저, 그다음 ATT 순서입니다. 거절이거나 오류면 예외 없이
   /// [AdConsentResult.nonPersonalized]를 돌려줍니다.
-  Future<AdConsentResult> gather();
+  ///
+  /// 동의 창(UMP, iOS는 IDFA 안내와 ATT)이 뜰 때만 그 직전에 [beforeWindow]를 부릅니다.
+  /// launch가 표지를 거둬 창이 스플래시 모습 위에 뜨지 않게 합니다(D157 ⑦, V150).
+  Future<AdConsentResult> gather({void Function()? beforeWindow});
 }
