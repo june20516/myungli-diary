@@ -201,13 +201,32 @@ export function bindReview(root: HTMLElement): void {
       await click("[data-view='about'] [data-about-skip]");
       return;
     }
-    const doc = frameDoc();
-    const date = required<HTMLInputElement>(doc, "[data-view='about'] [data-birth='date']");
-    date.value = plan.birthDate;
-    date.dispatchEvent(new Event("input", { bubbles: true }));
-    const unknown = required<HTMLInputElement>(doc, "[data-view='about'] [data-birth='unknown']");
-    if (!unknown.checked) unknown.click();
+    fillBirth("[data-view='about']", plan.birthDate);
     await click("[data-view='about'] [data-about-next]");
+  };
+
+  /** 생년월일 칸 묶음(scope 선택자 안)에 날짜를 넣고 시각은 "모름"으로 둡니다. */
+  const fillBirth = (scope: string, birthDate: string): void => {
+    const doc = frameDoc();
+    const date = required<HTMLInputElement>(doc, `${scope} [data-birth='date']`);
+    date.value = birthDate;
+    date.dispatchEvent(new Event("input", { bubbles: true }));
+    const unknown = required<HTMLInputElement>(doc, `${scope} [data-birth='unknown']`);
+    if (!unknown.checked) unknown.click();
+  };
+
+  /**
+   * 생년월일은 페이지 메모리에만 있어, 결과로 갈 때 ClientRouter 대신 일반 이동이 되면(결과 HTML을 fetch로 못 받는 환경, #1639)
+   * 결과지가 생년월일 없이 열립니다. 그러면 결과지의 생년월일 칸에 같은 날짜를 넣어 다시 판정합니다(같은 답과 생년월일이라 같은 결과).
+   */
+  const ensureBirth = async (birthDate: string): Promise<void> => {
+    const shown = (selector: string): boolean => [...frameDoc().querySelectorAll(selector)].some(isShown);
+    // 결과 스크립트가 둘 중 하나를 보일 때까지 기다린 뒤 판단합니다.
+    const view = await waitFor(() => (shown("[data-when='birth']") ? "birth" : shown("[data-when='nobirth']") ? "nobirth" : null), "결과지 생년월일 칸");
+    if (view === "birth") return;
+    fillBirth("[data-when='nobirth']", birthDate);
+    await click("[data-when='nobirth'] [data-rejudge]");
+    await waitFor(() => (shown("[data-when='birth']") ? true : null), "생년월일 반영 결과");
   };
 
   const waitResult = (resultId: string): Promise<Element> => waitFor(() => frameDoc().querySelector(`[data-result-id='${resultId}']`), `결과 ${resultId}`);
@@ -236,6 +255,7 @@ export function bindReview(root: HTMLElement): void {
         if (!plan) throw new Error("이 결과로는 이 상태를 만들 답을 찾지 못함. 다른 결과를 고르세요");
         await runFlow(plan, "result", state.friend ? friendOf(resultId) : null);
         await waitResult(resultId);
+        if (plan.birthDate !== null) await ensureBirth(plan.birthDate);
       }
     }
   };
