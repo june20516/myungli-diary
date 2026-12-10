@@ -253,8 +253,8 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   crashReporterProvider: crashReporterProvider.overrideWithValue(
     const FirebaseCrashReporter(),
   ),
-  pushMessagingProvider: pushMessagingProvider.overrideWithValue(
-    const FirebasePushMessaging(),
+  pushMessagingProvider: pushMessagingProvider.overrideWith(
+    (ref) => FirebasePushMessaging(reporter: ref.watch(crashReporterProvider)),
   ),
   purchasesProvider: purchasesProvider.overrideWith(
     (ref) => RevenueCatPurchases(

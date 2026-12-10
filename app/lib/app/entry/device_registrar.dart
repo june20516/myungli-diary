@@ -5,6 +5,7 @@ import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
+import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/features/onboarding/application/notify_ask_controller.dart';
 import 'package:uuid/uuid.dart';
@@ -58,8 +59,9 @@ final class DeviceRegistrar {
     if (_signingOut || _ref.read(entryProvider) != EntryState.ready) return;
     final push = _ref.read(pushMessagingProvider);
     // 알림 권한을 거절했거나 아직 묻지 않은 기기는 등록하지 않습니다(notify-ask, 설정의
-    // 거절과 같은 결과). 다시 로그인이나 재설치 뒤에도 권한은 기기에 남아 있습니다.
-    if (!await push.hasPermission()) return;
+    // 거절과 같은 결과). 다시 로그인 뒤에도 권한은 기기에 남아 있습니다. 재설치로 권한이
+    // 미정이 된 기기는 `NotificationPermissionSync`가 묻고 허락이면 다시 부릅니다(#1625).
+    if (await push.permission() != PushPermission.granted) return;
     final token = await push.token();
     if (token == null) return;
     final devices = _ref.read(deviceRepositoryProvider);

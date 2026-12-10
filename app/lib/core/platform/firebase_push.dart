@@ -1,5 +1,6 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
+import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/push.dart';
 
 /// 알림 `data`에서 열 화면. `kind`가 `morning`이면 오늘 화면이고, 모르는 종류(열린 값)나
@@ -7,14 +8,24 @@ import 'package:myungli_diary/core/platform/push.dart';
 PushOpen? pushOpenFromData(Map<String, Object?> data) =>
     data['kind'] == 'morning' ? PushOpen.tryCreate(ScreenIds.today) : null;
 
+/// SDK 권한 상태를 [PushPermission]으로 옮깁니다. Android 13 이상의 한 번 거절(`denied`)과
+/// 영구 거절(`deniedPermanently`)은 모두 거절입니다(Android 12 이하는 허락과 거절만 옵니다).
+PushPermission pushPermissionOf(AuthorizationStatus status) => switch (status) {
+  AuthorizationStatus.authorized ||
+  AuthorizationStatus.provisional => PushPermission.granted,
+  AuthorizationStatus.denied ||
+  AuthorizationStatus.deniedPermanently => PushPermission.denied,
+  AuthorizationStatus.notDetermined => PushPermission.notDetermined,
+};
+
 /// Firebase Messaging SDK 경계. SDK 호출을 그대로 옮기기만 하고 분기는
 /// [FirebasePushMessaging]에 둡니다.
 abstract interface class MessagingApi {
   /// 알림 권한을 요청합니다. 허용(임시 허용 포함)하면 true.
   Future<bool> requestPermission();
 
-  /// 묻지 않고 지금 알림 권한이 허락(임시 허용 포함)돼 있는지.
-  Future<bool> hasPermission();
+  /// 묻지 않고 지금 알림 권한 상태를 읽습니다.
+  Future<PushPermission> permission();
 
   /// 지금의 FCM 토큰.
   Future<String?> getToken();
@@ -42,17 +53,13 @@ final class SdkMessagingApi implements MessagingApi {
       _allowed(await FirebaseMessaging.instance.requestPermission());
 
   @override
-  Future<bool> hasPermission() async =>
-      _allowed(await FirebaseMessaging.instance.getNotificationSettings());
+  Future<PushPermission> permission() async => pushPermissionOf(
+    (await FirebaseMessaging.instance.getNotificationSettings())
+        .authorizationStatus,
+  );
 
   static bool _allowed(NotificationSettings settings) =>
-      switch (settings.authorizationStatus) {
-        AuthorizationStatus.authorized ||
-        AuthorizationStatus.provisional => true,
-        AuthorizationStatus.denied ||
-        AuthorizationStatus.deniedPermanently ||
-        AuthorizationStatus.notDetermined => false,
-      };
+      pushPermissionOf(settings.authorizationStatus) == PushPermission.granted;
 
   @override
   Future<String?> getToken() => FirebaseMessaging.instance.getToken();
@@ -76,49 +83,32 @@ final class SdkMessagingApi implements MessagingApi {
 /// 푸시 알림의 실제 구현(FCM).
 ///
 /// Firebase 초기화가 실패했으면(A93) SDK가 동기로 던질 수 있어 모든 호출을 감쌉니다.
-/// 토큰과 처음 사건은 null, 스트림은 빈 스트림, 권한은 false로 끝납니다.
+/// 토큰과 처음 사건은 null, 스트림은 빈 스트림, 권한 요청은 false, 권한 읽기는 미정으로
+/// 끝납니다. 삼킨 예외는 [reporter]에 요약(타입 이름)만 남깁니다(D64 ②, #1625).
 final class FirebasePushMessaging implements PushMessaging {
   /// adapter를 만듭니다.
-  const new({this.api = const SdkMessagingApi()});
+  const new({required this.reporter, this.api = const SdkMessagingApi()});
 
   /// SDK 경계.
   final MessagingApi api;
 
-  @override
-  Future<bool> requestPermission() async {
-    try {
-      return await api.requestPermission();
-    } on Object {
-      return false;
-    }
-  }
+  /// 삼킨 예외의 요약을 남길 곳.
+  final CrashReporter reporter;
 
   @override
-  Future<bool> hasPermission() async {
-    try {
-      return await api.hasPermission();
-    } on Object {
-      return false;
-    }
-  }
+  Future<bool> requestPermission() =>
+      _swallow(api.requestPermission, fallback: false);
 
   @override
-  Future<String?> token() async {
-    try {
-      return await api.getToken();
-    } on Object {
-      return null;
-    }
-  }
+  Future<PushPermission> permission() =>
+      _swallow(api.permission, fallback: PushPermission.notDetermined);
 
   @override
-  Future<void> deleteToken() async {
-    try {
-      await api.deleteToken();
-    } on Object {
-      // 지우지 못하면 server 기기 행만 남고, 다음 계정이 같은 토큰을 등록할 때 옮겨집니다(S119).
-    }
-  }
+  Future<String?> token() => _swallow(api.getToken, fallback: null);
+
+  // 지우지 못하면 server 기기 행만 남고, 다음 계정이 같은 토큰을 등록할 때 옮겨집니다(S119).
+  @override
+  Future<void> deleteToken() => _swallow(api.deleteToken, fallback: null);
 
   @override
   Stream<String> get tokenRefreshes => _guard(() => api.onTokenRefresh);
@@ -132,19 +122,31 @@ final class FirebasePushMessaging implements PushMessaging {
 
   @override
   Future<PushOpen?> initialOpen() async {
+    final data = await _swallow(api.getInitialMessageData, fallback: null);
+    return data == null ? null : pushOpenFromData(data);
+  }
+
+  Future<T> _swallow<T>(
+    Future<T> Function() call, {
+    required T fallback,
+  }) async {
     try {
-      final data = await api.getInitialMessageData();
-      return data == null ? null : pushOpenFromData(data);
-    } on Object {
-      return null;
+      return await call();
+    } on Object catch (error, stack) {
+      _report(error, stack);
+      return fallback;
     }
   }
 
-  static Stream<T> _guard<T>(Stream<T> Function() stream) {
+  Stream<T> _guard<T>(Stream<T> Function() stream) {
     try {
-      return stream().handleError((Object _) {});
-    } on Object {
+      return stream().handleError(_report);
+    } on Object catch (error, stack) {
+      _report(error, stack);
       return const Stream.empty();
     }
   }
+
+  void _report(Object error, StackTrace stack) =>
+      reporter.record(CrashSummary.from(error), stack);
 }

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +21,7 @@ import 'package:myungli_diary/core/l10n/gen/app_localizations_en.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
+import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
 import 'package:myungli_diary/core/storage/cache_store.dart';
 import 'package:myungli_diary/core/storage/saju_fingerprint.dart';
@@ -75,11 +77,13 @@ Future<ProviderContainer> _openProfileEdit(
   Locale locale = const Locale('ko'),
   Interceptor? startNetwork,
   Interceptor? network,
+  List<Override> overrides = const [],
 }) async {
   final container = await pumpApp(
     tester,
     scenario: scenario,
     locale: locale,
+    overrides: overrides,
     network: startNetwork,
   );
   if (network != null) {
@@ -620,6 +624,12 @@ void main() {
   testWidgets('프로필을 받지 못하면 오류 toast, 줄을 누르면 다시 받습니다(#312)', (tester) async {
     final container = await _openProfileEdit(
       tester,
+      // 권한이 이미 정해진 기기라 진입 때 알림 권한 맞추기(#1625)가 프로필을 받지 않습니다.
+      overrides: [
+        pushMessagingProvider.overrideWithValue(
+          FakePushMessaging(initialPermission: PushPermission.granted),
+        ),
+      ],
       startNetwork: ProfileRequestGate(failures: 100),
       network: ProfileRequestGate(failures: 1, method: 'GET'),
     );
