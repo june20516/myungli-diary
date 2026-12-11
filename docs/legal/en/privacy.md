@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective date: December 8, 2026
+Effective date: December 11, 2026
 
 {{business.name}} (the "Company") processes and protects the personal information of people who use the Myungli Diary app, its websites (`myungli-diary.app`, `social.myungli-diary.app`), and its services (the "Service") in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.
 
@@ -11,7 +11,7 @@ Effective date: December 8, 2026
 The Company processes personal information only for the purposes below. If a purpose changes, the Company will give advance notice as required by law and obtain consent where necessary.
 
 1. **Sign-up and account management:** confirming the intent to sign up, identifying the user, keeping the user signed in, linking multiple sign-in methods and merging accounts, and processing account deletion
-2. **Providing the Service:** calculating the user's saju (Four Pillars) and the fortune of each day, saving diary entries and schedules, providing today's question and sentences, and sending morning notifications
+2. **Providing the Service:** calculating the user's saju (Four Pillars) and the fortune of each day, saving diary entries and schedules, providing today's question and sentences, and sending morning notifications as set for each device
 3. **Providing paid services:** verifying ad-free pass purchases, managing the period of use, handling purchase restoration and refunds, and resolving payment errors
 4. **Advertising:** showing ads to free users, and unlocking the basis view in return for watching a rewarded ad
 5. **Responding to inquiries:** reviewing inquiries, replying, and keeping records of handling
@@ -28,7 +28,7 @@ The first three parts below apply to app users. If you only visit the websites, 
 | Saju information (required) | Date of birth, solar or lunar calendar and whether it is a leap month, time of birth (left blank if unknown), gender, time zone of birth |
 | Saju information (optional) | City of birth (only if entered) |
 | Profile (required) | Name |
-| Settings | App language, current time zone, morning notification time and whether to receive it |
+| Settings | App language, current time zone, and for each device whether to receive morning notifications and at what time |
 | Records | Diary text, schedules, reactions left on sentences, times of writing and editing |
 | Inquiries | Email address for replies, content of the inquiry |
 
@@ -42,12 +42,12 @@ From the sign-in method the user chooses among Kakao, LINE, Google, and Apple, t
 | --- | --- |
 | Account id, access records (server request logs), sign-in token | Keeping the user signed in, security |
 | Device information (OS, model), app version | Responding to inquiries, crash analysis |
-| Device token for notifications (FCM token) | Sending morning notifications |
+| Device registration information: installation id (a random value the app creates when it is installed), device token for notifications (FCM token), device type (iOS, Android), the sign-in session that registered the device, time of last use | Telling devices apart to keep morning notification settings for each device and send notifications, and not sending notifications to a device that has signed out or switched to another account |
 | Crash records (do not include diary text, saju information, or name) | Fixing errors |
 | Advertising identifier, ad consent status | Showing ads |
 | Purchase records (product, purchase and refund times, store receipt) | Providing paid services |
 | Rewarded ad viewing records (account id, time) | Providing rewards, preventing fraudulent receipt |
-| IP address and installation id of requests sent without signing in (only an irreversibly transformed value is kept) | Request limits, preventing repeated use of the first reading |
+| IP address and installation id of requests sent without signing in (for this purpose, only an irreversibly transformed value is kept) | Request limits, preventing repeated use of the first reading |
 
 ### Website visitors {#web-visitors}
 
@@ -73,7 +73,7 @@ The Company destroys personal information as soon as its purpose has been achiev
 | Sentence reactions | Until account deletion (after deletion, only per-sentence totals that cannot be traced to anyone remain) |
 | Terms agreement records | Until account deletion |
 | Saju calculation results (server cache) | 30 days after creation |
-| Device token for notifications | Until account deletion. For devices no longer in use, such as after signing out, destroyed after 30 days |
+| Device registration information (installation id, device token for notifications, notification settings for each device) | Until account deletion. For devices no longer in use, such as after signing out, destroyed 30 days after last use |
 | Morning notification sending records | 30 days |
 | Sign-in token | Until it expires (some for 1 day after expiry) |
 | IP address of requests sent without signing in (transformed value) | Up to 1 day |
@@ -158,7 +158,7 @@ The Company takes the following measures to keep personal information secure.
 * All communication between the app or the websites and the servers is encrypted (HTTPS), and databases and backups are stored in encrypted form.
 * The service program has only permission to read and write data; changes to the database structure and operational settings can be made only with separately held permissions. Changes to operational settings are logged.
 * Under an internal management plan, the people and permissions that can access personal information are kept to a minimum, and records of access are kept.
-* Identifiers that do not need to be kept for long, such as IP addresses and installation ids, are stored as values that cannot be restored.
+* Identifiers used for request limits and preventing repeated use of the first reading that do not need to be kept for long, such as IP addresses and installation ids, are stored as values that cannot be restored.
 * Server request records keep only the path format of each request, not its content, and crash reports do not include diary text, saju information, or name.
 
 ## 12. Privacy Officer
@@ -189,4 +189,4 @@ If you need counseling or dispute resolution regarding infringement of personal 
 
 If this policy changes, the Company will announce it in the app and on the web page that carries this policy starting 7 days before it takes effect. Changes that are important to users' rights will be announced starting 30 days in advance.
 
-Previous policy: [in effect December 4 to December 7, 2026](https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/en/privacy.md)
+Previous policies: [in effect December 8 to December 10, 2026](https://github.com/june20516/myungli-diary/blob/16308b82546ebf2e3037164090efd98eb58075fb/docs/legal/en/privacy.md), [in effect December 4 to December 7, 2026](https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/en/privacy.md)

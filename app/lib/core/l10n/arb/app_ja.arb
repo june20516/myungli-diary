@@ -563,5 +563,15 @@
   "consentRequiredLabelAge": "(必須)満14歳以上です",
   "evidenceSheetUnlockUntilTime": "{time}まで閲覧可",
   "adFreeStatusBenefit": "すべての読み解きを自由にご利用ください。",
-  "adFreeOfferRenewal": "期間が終わっても自動で決済されません"
+  "adFreeOfferRenewal": "期間が終わっても自動で決済されません",
+  "settingsVersionLabel": "バージョン {version}",
+  "settingsVersionLabelStaging": "バージョン {version}（{build}）staging",
+  "todayUpdateRecommendBody": "このバージョンのままでも使えますが、アップデートをおすすめします。",
+  "todayUpdateRecommendCtaLater": "あとで",
+  "todayUpdateRecommendCtaUpdate": "アップデート",
+  "todayUpdateRecommendHead": "新しいバージョンがあります",
+  "settingsNotifyDeniedBody": "端末の設定で、このアプリの通知がオフになっています。朝の通知を受け取るには、設定で許可してください。",
+  "settingsNotifyDeniedCta": "設定を開く",
+  "settingsNotifyRegisterFailed": "この端末で通知をオンにできませんでした。もう一度お試しください。",
+  "settingsNotifyRegisterFailedCta": "もう一度試す"
 }

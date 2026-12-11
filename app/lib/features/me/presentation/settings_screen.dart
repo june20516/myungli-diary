@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/ad_free.dart';
@@ -26,8 +27,10 @@ import 'package:myungli_diary/design/elements/app_icon.dart';
 import 'package:myungli_diary/design/interaction/single_open_guard.dart';
 import 'package:myungli_diary/design/tokens/gen/tokens.g.dart';
 import 'package:myungli_diary/features/contact/application/contact_controller.dart';
+import 'package:myungli_diary/features/me/application/app_version_label.dart';
 import 'package:myungli_diary/features/me/application/settings_controller.dart';
 import 'package:myungli_diary/features/me/presentation/settings_sheets.dart';
+import 'package:myungli_diary/features/me/presentation/settings_version_label.dart';
 import 'package:myungli_diary/features/profile/application/profile_providers.dart';
 import 'package:myungli_diary/features/purchase/model/ad_free_date.dart';
 import 'package:phosphor_glyphs/phosphor_glyphs.dart';
@@ -154,6 +157,9 @@ class SettingsScreen extends ConsumerStatefulWidget {
   /// 로그아웃 줄.
   static const Key logoutRowKey = ValueKey('settings.row.logout');
 
+  /// 목록 맨 아래 버전 표기를 찾는 테스트용 키.
+  static const Key versionLabelKey = ValueKey('settings.version');
+
   /// 계정 삭제 줄.
   static const Key accountDeleteRowKey = ValueKey(
     'settings.row.account-delete',
@@ -195,14 +201,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 
   Future<void> _editNotification(Profile profile) async {
-    final chosen = await showMyungliSheet<NotificationSetting>(
+    final current =
+        ref.read(thisDeviceProvider)?.notification ??
+        NotificationSetting(status: NotificationSettingStatusEnum.notAsked);
+    // 저장과 상황별 안내(권한 거절, 등록 실패)는 시트가 맡습니다(D157 ⑥).
+    await showMyungliSheet<bool>(
       context,
       size: SheetSize.half,
       semanticLabel: AppLocalizations.of(context).settingsNotifyLabel,
-      builder: (_) => NotifyTimeSheet(initial: profile.notification),
+      builder: (_) => NotifyTimeSheet(initial: current),
     );
-    if (chosen == null || !mounted) return;
-    await _save(() => _controller.setNotification(chosen));
   }
 
   Future<void> _editLanguage(Profile profile) async {
@@ -273,6 +281,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     if (ref.watch(contactSentNoticeProvider)) _showContactSentToast();
     final saving = ref.watch(settingsControllerProvider);
     final profileState = ref.watch(profileProvider);
+    // 알림은 계정이 아니라 이 기기의 설정입니다(D157 ③). 등록 전이면 비워 둡니다.
+    final deviceNotification = ref.watch(thisDeviceProvider)?.notification;
     final profile = profileState.value;
     final profileFailed = profileState.failedWithoutValue;
     final adFree = adFreeLabel(
@@ -329,9 +339,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                           variant: SettingsRowVariant.value,
                           label: l10n.settingsNotifyLabel,
                           leading: _SettingsIcons.notify,
-                          value: profile == null
+                          value: profile == null || deviceNotification == null
                               ? null
-                              : notificationLabel(l10n, profile.notification),
+                              : notificationLabel(l10n, deviceNotification),
                           onTap: profileRow(
                             SettingsField.notification,
                             _editNotification,
@@ -427,6 +437,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                         ),
                       ],
                     ),
+                    const _VersionLabel(),
                   ],
                 ),
               ),
@@ -434,6 +445,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 목록 맨 아래 현재 앱 버전(D154). 버전을 읽기 전이거나 읽지 못하면 비워 둡니다.
+class _VersionLabel extends ConsumerWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final build = ref.watch(installedBuildProvider).value;
+    if (build == null) return const SizedBox.shrink();
+    final label = appVersionLabel(
+      AppLocalizations.of(context),
+      build,
+      ref.watch(buildEnvProvider),
+    );
+    return SettingsVersionLabel(
+      key: SettingsScreen.versionLabelKey,
+      text: label.text,
+      slot: label.slot,
     );
   }
 }

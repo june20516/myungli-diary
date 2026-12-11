@@ -1,13 +1,20 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:myungli_diary/app/entry/entry_state.dart';
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
+import 'package:myungli_diary/app/splash/splash_open_gate.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/model/app_config.dart';
 import 'package:myungli_diary/core/api/gen/model/me.dart';
+import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/token_store.dart';
+import 'package:myungli_diary/core/platform/ad_consent.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/storage/cache_store.dart';
@@ -25,6 +32,9 @@ final appVersionProvider = FutureProvider<Version>((ref) async {
 final targetPlatformProvider = Provider<TargetPlatform>(
   (ref) => defaultTargetPlatform,
 );
+
+/// 진입 계산이 로그아웃 해제 대기의 폐기를 기다리는 한계.
+const pendingRevokeTimeLimit = Duration(seconds: 3);
 
 /// 진입 갈래를 계산합니다.
 ///
@@ -152,6 +162,13 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       await flags.writeBool(installedKey, value: true);
     }
 
+    // 오프라인 로그아웃 때 폐기하지 못한 세션을 먼저 폐기합니다(D157 ④). 실행을 길게 막지
+    // 않도록 한계가 지나면 기다리지 않고, 폐기는 뒤에서 이어집니다.
+    await ref
+        .read(pendingRevocationsProvider)
+        .revokeAll()
+        .timeout(pendingRevokeTimeLimit, onTimeout: () {});
+
     final config = knownConfig ?? await _call<AppConfig>(api.getAppConfig);
     final minimum = parseAppVersion(
       minimumVersionFor(config, ref.read(targetPlatformProvider)),
@@ -176,26 +193,47 @@ class EntryController extends AsyncNotifier<EntrySnapshot> {
       }
     }
 
-    final notifyAskPending = await flags.readBool(notifyAskPendingKey);
+    final deviceNotificationUndecided = await _deviceNotificationUndecided(me);
     EntryState compute({required bool adConsentDone}) => computeEntry(
       appVersion: appVersion,
       minimumVersion: minimum,
       hasSession: hasSession,
       me: me,
       adConsentDone: adConsentDone,
-      notifyAskPending: notifyAskPending,
+      deviceNotificationUndecided: deviceNotificationUndecided,
     );
 
-    final adConsentDone = await flags.readBool(adConsentDoneKey);
-    final entry = compute(adConsentDone: adConsentDone);
+    final entry = compute(
+      adConsentDone: ref.read(adConsentSessionProvider) != null,
+    );
     if (entry != EntryState.adConsentRequired) {
-      // 알림 허락 대기(notifyAskRequired)면 광고 동의는 notify-ask 뒤로 미룹니다(A17).
+      // 이 기기 알림 미정(notifyAskRequired)이면 광고 동의는 notify-ask 뒤로 미룹니다. 그 화면의
+      // OS 알림 권한 창과 ATT 창이 겹치면 ATT가 뜨지 않습니다(AQ4-A1).
       return EntrySnapshot(entry, me, config: config);
     }
-    // 결과(맞춤·비맞춤)와 상관없이 이 기기에서 한 번 거친 것으로 칩니다.
-    await ref.read(adConsentProvider).gather();
-    await flags.writeBool(adConsentDoneKey, value: true);
+    // 결과(맞춤, 비맞춤)와 상관없이 이번 실행에서 거친 것으로 칩니다(D157 ①).
+    await ref.read(adConsentSessionProvider.notifier).gather();
     return EntrySnapshot(compute(adConsentDone: true), me, config: config);
+  }
+
+  /// 프로필까지 갖춘 회원이면 이 기기를 등록하고(이번 실행에 이미 했으면 그 결과) 알림이
+  /// 미정인지 봅니다(D157 ②③). 등록이 실패하면(오프라인 등) 막지 않고 미정이 아닌 것으로
+  /// 봐 이번 실행은 notify-ask 없이 갑니다. 다음 실행에서 다시 봅니다.
+  ///
+  /// 켬인데 OS 권한이 꺼져 있으면 끔으로 저장합니다(D157 ⑥ 보완, #1699). 진입을 막지 않도록
+  /// 기다리지 않습니다. 설정의 토글은 저장 응답이 오면 꺼짐으로 바뀝니다.
+  Future<bool> _deviceNotificationUndecided(Me? me) async {
+    if (me == null || me.consentRequired || !me.hasProfile) return false;
+    try {
+      final thisDevice = ref.read(thisDeviceProvider.notifier);
+      final device = await thisDevice.ensure();
+      unawaited(thisDevice.disableIfPermissionOff());
+      return device.notification.status ==
+          NotificationSettingStatusEnum.notAsked;
+    } on Object catch (error, stack) {
+      recordUnlessAppError(ref.read(crashReporterProvider), error, stack);
+      return false;
+    }
   }
 
   bool _isUnauthorized(AppError error) => switch (error) {
@@ -244,11 +282,41 @@ final entryAppConfigProvider = Provider<AppConfig?>(
   (ref) => ref.watch(entryStateProvider).value?.config,
 );
 
-/// 이 기기에서 광고 동의를 거쳤는지. 진입 계산이 끝날 때마다 다시 읽습니다.
-final adConsentGivenProvider = FutureProvider<bool>((ref) {
-  ref.watch(entryStateProvider);
-  return ref.watch(deviceFlagsStoreProvider).readBool(adConsentDoneKey);
-});
+/// 이번 앱 실행에서 거친 광고 동의(D157 ①, AQ4-A1).
+///
+/// 동의는 실행마다 한 번 확인하므로 기기에 남기지 않고 메모리에만 둡니다. 상태는 거친
+/// 결과이고, 거치기 전이면 null입니다. 진입 계산이 여러 번 겹쳐도 SDK는 한 번만 부릅니다.
+class AdConsentSession extends Notifier<AdConsentResult?> {
+  Future<AdConsentResult>? _gathering;
+
+  @override
+  AdConsentResult? build() {
+    // 다시 만들어질 때(테스트의 invalidate) 같은 객체를 쓸 수 있어 진행 기록도 비웁니다.
+    _gathering = null;
+    return null;
+  }
+
+  /// 이번 실행의 광고 동의를 거칩니다. 이미 거쳤거나 거치는 중이면 그 결과를 돌려줍니다.
+  ///
+  /// 동의 창이 뜨기 직전, 스플래시 열림 애니메이션이 펼친 끝 모습까지 가서 책을 거두기를
+  /// 기다립니다. 창은 애니메이션 뒤 바탕 위에 뜹니다(D157 ⑦, V151).
+  Future<AdConsentResult> gather() => _gathering ??= ref
+      .read(adConsentProvider)
+      .gather(
+        beforeWindow: () =>
+            ref.read(splashOpenGateProvider.notifier).clearForWindow(),
+      )
+      .then((result) => state = result);
+}
+
+/// 이번 실행의 광고 동의 상태.
+final adConsentSessionProvider =
+    NotifierProvider<AdConsentSession, AdConsentResult?>(AdConsentSession.new);
+
+/// 이번 실행에서 광고 동의를 거쳤는지. 배너는 거친 뒤에 불러옵니다.
+final adConsentGivenProvider = Provider<bool>(
+  (ref) => ref.watch(adConsentSessionProvider) != null,
+);
 
 /// 앱 루트 `ProviderScope`에 넣는 override. 계정 id를 [meProvider]에서 채웁니다.
 final List<Override> entryOverrides = [

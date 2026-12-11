@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스플래시 열림 애니메이션 시안</title>
+<meta name="claude:search" content="명리일기 앱 스플래시 열림 애니메이션 시안입니다. 폰 화면 틀 안에서 초록 천 표지의 공책이 조금 커진 뒤 표지가 책등을 축으로 넘어가며 펼쳐지고 다음 화면이 스며듭니다. 다시 재생, 0.25배 느리게 보기, 라이트와 다크, 동작 줄이기 모습을 버튼으로 바꿔 봅니다.">
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px;
+         background: #8a8a8a; font: 14px/1.5 -apple-system, "Pretendard", sans-serif; color: #fff; box-sizing: border-box; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .controls button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 0; background: #2f2f2f; color: #fff; cursor: pointer; }
+  .controls button[aria-pressed="true"] { background: #47634c; }
+  .phone { position: relative; width: 360px; height: 780px; border-radius: 28px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.25); }
+  .canvas { position: absolute; width: 288px; height: 288px; left: calc(50% - 144px); top: calc(50% - 144px); transform-origin: 144px 144px; }
+  .slide { position: absolute; inset: 0; }
+  .layer { position: absolute; pointer-events: none; }
+  .cover { position: absolute; transform-style: preserve-3d; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .face img, .layer img { width: 100%; height: 100%; display: block; }
+  .shade { position: absolute; }
+  .native { position: absolute; width: 288px; height: 288px; left: calc(50% - 144px); top: calc(50% - 144px); }
+  .next { position: absolute; inset: 0; opacity: 0; padding: 64px 20px 0; box-sizing: border-box; }
+  .next .bar { height: 24px; width: 72px; border-radius: 6px; margin-bottom: 24px; }
+  .next .card { height: 120px; border-radius: 16px; margin-bottom: 16px; }
+  .note { max-width: 560px; color: #f4f4f4; font-size: 13px; }
+  .time { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <button id="play">다시 재생</button>
+    <button id="slow" aria-pressed="false">느리게 0.25배</button>
+    <button id="theme" aria-pressed="false">다크</button>
+    <button id="reduce" aria-pressed="false">동작 줄이기</button>
+  </div>
+  <div class="phone" id="phone">
+    <img class="native" id="native" src="foreground.png" alt="">
+    <div class="canvas" id="canvas">
+      <div class="slide" id="slide">
+        <div class="layer" id="shadowLeft"><img src="layers/shadow-left.png" alt=""></div>
+        <div class="layer" id="base"><img src="layers/book-base.png" alt=""></div>
+        <div class="shade" id="shade"></div>
+        <div class="cover" id="leaf2">
+          <div class="face"><img src="layers/leaf-front.png" alt=""></div>
+          <div class="face back"><img src="layers/leaf-back.png" alt=""></div>
+        </div>
+        <div class="cover" id="leaf1">
+          <div class="face"><img src="layers/leaf-front.png" alt=""></div>
+          <div class="face back"><img src="layers/leaf-back.png" alt=""></div>
+        </div>
+        <div class="cover" id="cover">
+          <div class="face"><img src="layers/cover-front.png" alt=""></div>
+          <div class="face back"><img src="layers/cover-inside.png" alt=""></div>
+        </div>
+      </div>
+    </div>
+    <div class="next" id="next"><div class="bar"></div><div class="card"></div><div class="card"></div></div>
+  </div>
+  <div class="note">
+    <div class="time" id="time"></div>
+    정적 네이티브 스플래시(시안은 <span id="hold"></span>ms로 흉내) → 커짐 → 표지가 넘어가고 속지 두 장이 이어 넘어감 → 다음 화면이 스밈. 진입 계산이 더 늦으면 펼친 채 기다린 뒤 스밉니다.
+    동작 줄이기면 정적 표지 그대로 있다가 다음 화면이 투명도만으로 나타납니다. 다음 화면은 자리 표시용 빈 카드입니다.
+  </div>
+<script>
+const C = {"splash": {"note": "스플래시 288 캔버스 단위(dp, pt, 논리 px). 캔버스는 화면 전체 가운데(V150), 왼쪽 위가 (0, 0)", "unitPerPx": 0.086406, "layerRect": [-33.04, 55.85, 265.44, 176.96], "hingeX": 99.07, "closedCenterX": 146.25, "openedCenterX": 104.69, "slideX": 41.56, "boardRect": [99.07, 80.48, 92.19, 121.57], "pagesRect": [99.59, 81.43, 93.4, 123.21], "leafRect": [99.59, 82.12, 90.64, 118.55]}, "growScale": 1.5, "perspective": 368.76, "nativeHoldMs": 400, "grow": {"ms": 420, "easing": [0.2, 0.8, 0.2, 1]}, "open": {"ms": 700, "easing": [0.4, 0, 0.2, 1]}, "leaf": {"ms": 420, "easing": [0.4, 0, 0.2, 1], "starts": [260, 380]}, "seep": {"ms": 320, "easing": [0.2, 0.7, 0.2, 1]}, "bg": {"light": "#f7f7f6", "dark": "#1b1b1a"}, "sheet": {"light": "#ffffff", "dark": "#2b2b2a"}};
+const S = C.splash;
+const $ = (id) => document.getElementById(id);
+document.getElementById("hold").textContent = C.nativeHoldMs;
+
+function bezier([x1, y1, x2, y2]) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (t) => ((ax * t + bx) * t + cx) * t;
+  const sy = (t) => ((ay * t + by) * t + cy) * t;
+  const dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  return (x) => {
+    let t = x;
+    for (let i = 0; i < 8; i++) { const e = sx(t) - x; const d = dx(t); if (Math.abs(e) < 1e-6 || d === 0) break; t -= e / d; }
+    return sy(Math.min(1, Math.max(0, t)));
+  };
+}
+const ease = { grow: bezier(C.grow.easing), open: bezier(C.open.easing), leaf: bezier(C.leaf.easing), seep: bezier(C.seep.easing) };
+
+function place(el, [x, y, w, h]) { Object.assign(el.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" }); }
+const layerRect = S.layerRect;
+const FLIPS = [
+  { id: "cover", start: 0, ms: C.open.ms, ease: ease.open },
+  { id: "leaf1", start: C.leaf.starts[0], ms: C.leaf.ms, ease: ease.leaf },
+  { id: "leaf2", start: C.leaf.starts[1], ms: C.leaf.ms, ease: ease.leaf },
+];
+const OPEN_MS = Math.max(...FLIPS.map((f) => f.start + f.ms));
+for (const id of ["shadowLeft", "base", ...FLIPS.map((f) => f.id)]) place($(id), layerRect);
+const hingeInLayer = S.hingeX - layerRect[0];
+for (const el of document.querySelectorAll(".cover, .face.back")) el.style.transformOrigin = hingeInLayer + "px 50%";
+for (const el of document.querySelectorAll(".face.back")) el.style.transform = "rotateY(180deg)";
+const pages = S.pagesRect;
+place($("shade"), pages);
+
+let dark = false, slow = false, reduce = false, start = 0;
+function theme() {
+  const key = dark ? "dark" : "light";
+  $("phone").style.background = C.bg[key];
+  for (const el of document.querySelectorAll(".next .bar, .next .card")) el.style.background = C.sheet[key];
+  $("next").style.background = C.bg[key];
+}
+
+const T0 = C.nativeHoldMs, T1 = T0 + C.grow.ms, T2 = T1 + OPEN_MS, T3 = T2 + C.seep.ms;
+function clamp01(v) { return Math.min(1, Math.max(0, v)); }
+
+function frame(now) {
+  const t = (now - start) * (slow ? 0.25 : 1);
+  $("time").textContent = Math.round(t) + "ms";
+  const native = t < T0;
+  $("native").style.display = native ? "block" : "none";
+  $("canvas").style.display = native ? "none" : "block";
+  if (reduce) {
+    $("native").style.display = "block";
+    $("canvas").style.display = "none";
+    const k = clamp01((t - T2) / C.seep.ms);
+    $("next").style.opacity = k;
+    $("next").style.filter = "none";
+  } else {
+    const g = ease.grow(clamp01((t - T0) / C.grow.ms));
+    const scale = 1 + (C.growScale - 1) * g;
+    $("canvas").style.transform = `scale(${scale})`;
+    let shade = 0, coverAngle = 0;
+    FLIPS.forEach((f, order) => {
+      const angle = 180 * f.ease(clamp01((t - T1 - f.start) / f.ms));
+      const el = $(f.id);
+      el.style.transform = `perspective(${C.perspective}px) rotateY(${-angle}deg)`;
+      // 오른쪽에 있을 때는 표지가 맨 위, 넘어간 뒤에는 나중에 넘어간 장이 맨 위
+      el.style.zIndex = angle > 90 ? 10 + order : 10 - order;
+      // filter를 3D 요소 자체에 걸면 면 숨김(backface)이 깨지므로 면 안 그림에만 건다
+      for (const img of el.querySelectorAll("img")) img.style.filter = `brightness(${1 - 0.12 * Math.sin(angle * Math.PI / 180)})`;
+      shade = Math.max(shade, 0.22 * Math.sin(angle * Math.PI / 180));
+      if (order === 0) coverAngle = angle;
+    });
+    $("slide").style.transform = `translateX(${S.slideX * coverAngle / 180}px)`;
+    $("shadowLeft").style.opacity = clamp01((coverAngle - 150) / 30);  // 표지가 거의 내려앉을 때만
+    $("shade").style.background = `linear-gradient(90deg, rgba(40,32,24,${shade}) 0%, rgba(40,32,24,0) 70%)`;
+    const k = ease.seep(clamp01((t - T2) / C.seep.ms));
+    $("next").style.opacity = k;
+    $("next").style.filter = `blur(${8 * (1 - k)}px)`;
+  }
+  if (t < T3 + 600) requestAnimationFrame(frame);
+}
+function play() { start = performance.now(); requestAnimationFrame(frame); }
+function toggle(id, apply) { const b = $(id); const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); apply(on); play(); }
+$("play").onclick = play;
+$("slow").onclick = () => toggle("slow", (on) => { slow = on; });
+$("theme").onclick = () => toggle("theme", (on) => { dark = on; theme(); });
+$("reduce").onclick = () => toggle("reduce", (on) => { reduce = on; });
+theme();
+play();
+</script>
+</body>
+</html>

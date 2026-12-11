@@ -96,7 +96,8 @@ final class FakeServerInterceptor extends Interceptor {
         await _answerFromScheduleStore(route, path, options, fixture) ??
         await _answerFromDiaryStore(route, path, options, fixture) ??
         await _answerFromIdentityStore(route, path, options, fixture) ??
-        await _answerFromProfile(route, options, fixture);
+        await _answerFromProfile(route, options, fixture) ??
+        await _answerFromDevice(route, options, fixture);
     _respond(
       options,
       handler,
@@ -370,6 +371,69 @@ final class FakeServerInterceptor extends Interceptor {
   /// 마지막으로 저장한 프로필(`Profile` JSON). 처음 저장 전에는 null입니다.
   Map<String, Object?>? _profile;
 
+  /// 이번 실행에서 프로필을 만들었는지(새 계정). 새 계정의 기기 알림은 미정입니다.
+  bool _profileCreated = false;
+
+  /// 이 기기의 알림 설정(D157 ③). 처음 등록할 때 정합니다.
+  Map<String, Object?>? _deviceNotification;
+
+  /// 이 기기의 id. 시나리오 `registerDevice` 파일의 id, 없으면 고정 값입니다.
+  String? _deviceId;
+
+  /// 기기 등록(`registerDevice`)과 이 기기 알림 저장(`updateDeviceNotification`)을 대역
+  /// 기기로 답합니다(D157 ③). 시나리오 파일이 2xx가 아니면(오류 시나리오) 파일이 답합니다.
+  ///
+  /// 처음 등록한 기기의 알림은 시나리오 `registerDevice` 파일의 값(이 기기에서 이미 정한
+  /// 값)이고, 파일이 없거나 이번 실행에서 프로필을 만든 새 계정이면 미정(`not_asked`)입니다.
+  /// 저장한 값은 이번 실행 동안 기억해 다시 등록하면 그 값이 옵니다.
+  Future<_Fixture?> _answerFromDevice(
+    ApiRoute route,
+    RequestOptions options,
+    _Fixture? fixture,
+  ) async {
+    if (fixture != null && (fixture.status < 200 || fixture.status >= 300)) {
+      return null;
+    }
+    switch (route.operationId) {
+      case 'registerDevice':
+        final input = decodeJsonObject(options.data);
+        final body = fixture?.body;
+        _deviceId ??= body is Map<String, Object?> && body['id'] is String
+            ? body['id']! as String
+            : _fakeDeviceId;
+        _deviceNotification ??= _initialDeviceNotification(body);
+        return _ok(201, {
+          'id': _deviceId,
+          if (input['installationId'] != null)
+            'installationId': input['installationId'],
+          'platform': input['platform'],
+          'notification': _deviceNotification,
+        });
+      case 'updateDeviceNotification':
+        final id = routePathOf(options).split('/').reversed.elementAt(1);
+        if (id != _deviceId) {
+          return _problem(404, 'device.not_found', 'Device not found', id);
+        }
+        _deviceNotification = decodeJsonObject(options.data);
+        return _ok(200, {
+          'id': _deviceId,
+          'platform': 'android',
+          'notification': _deviceNotification,
+        });
+      default:
+        return null;
+    }
+  }
+
+  Map<String, Object?> _initialDeviceNotification(Object? fixtureBody) {
+    final notification = fixtureBody is Map<String, Object?>
+        ? fixtureBody['notification']
+        : null;
+    return !_profileCreated && notification is Map<String, Object?>
+        ? notification
+        : const {'status': 'not_asked'};
+  }
+
   /// 프로필 operation을 대역 프로필로 답합니다. 그 밖의 경우는 null입니다.
   ///
   /// * `createProfile`: 답은 시나리오 파일 그대로이고, 200이면 그 `profile`을 기억해 뒤의
@@ -390,6 +454,7 @@ final class FakeServerInterceptor extends Interceptor {
         final body = fixture?.body;
         if (fixture?.status == 200 && body is Map<String, Object?>) {
           _profile = _profileOf(body) ?? _profile;
+          _profileCreated = true;
         }
         return null;
       case 'updateProfile':
@@ -597,6 +662,9 @@ const _profilePatchFields = {
 };
 
 /// 프로필 저장 응답 본문의 `profile`을 복사해 돌려줍니다. 없으면 null입니다.
+/// 시나리오에 `registerDevice` 파일이 없을 때 쓰는 대역 기기 id.
+const _fakeDeviceId = '7c1e4a52-9b3d-4e08-a6f1-2d5b8c0e9f34';
+
 Map<String, Object?>? _profileOf(Map<String, Object?> body) {
   final profile = body['profile'];
   return profile is Map ? Map<String, Object?>.from(profile) : null;

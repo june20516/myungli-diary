@@ -35,6 +35,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 행([`decisions.md`](decisions.md)), git에 있습니다.
 
+
 ## 기준 문서와 도구
 * 시각 정체성: [`visual-identity.md`](visual-identity.md)(시각에 관해서는 비공개 기록 06을 대체). 색 값의 출처는 [`tools/palette.py`](tools/palette.py)(`--check`로 대비 검사).
 * 토큰: [`tokens/`](tokens/README.md). 생성은 저장소 루트에서 `python3 docs/identity/design/tools/tokens.py`이고 손으로 고치지 않습니다. 추가만인지 대조하는 이전 버전 토큰은 `tools/fixtures/*-<버전>.tokens.json`에 둡니다(`test_tokens.py`).
@@ -43,9 +44,10 @@
 * 시안 도구: `tools/token_css.py`(토큰을 CSS 변수로, `artifacts/ds1/tokens.css`), `tools/rules_audit.py`(간격 전수 점검), `tools/phosphor_names.txt`(Phosphor 이름 목록). 시안 기록은 [`artifacts/index.json`](artifacts/index.json).
 * 웹 랜딩: [`web/README.md`](web/README.md)(간격, 크기, 토큰 이름, 폭별 배치). 화면 사진은 app 스토어 이미지에서 `uv run --with pillow==11.0.0 python docs/identity/design/tools/landing_shots.py <스토어 이미지 폴더>`로 다시 만듭니다.
 * 법적 문서와 지원 페이지: [`web/legal/README.md`](web/legal/README.md). 스타일은 저장소 루트에서 `python3 docs/identity/design/tools/legal_css.py`로 토큰에서 다시 만들고 손으로 고치지 않습니다(V145). 시안은 `artifacts/2026-12-08-web-legal/build.py`.
+* 셀프 테스트 v2 글 자리(AQ2): 테스트마다 `web/quiz/<테스트>/slots-v2.json`(자리 사실), 공통 규칙 [`web/quiz/v2.md`](web/quiz/v2.md). 상한 계산과 README 표는 `python3 docs/identity/design/tools/quiz_slots.py --write`, 원고 대조는 `--copy`(V148).
 * 셀프 테스트(WB2): 테스트마다 `web/quiz/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 글 자리는 시안에 writing 원고 전체를 얹어 `uv run --with playwright python docs/identity/design/tools/quiz_fit.py`로 잽니다(신년 목표, V143). 그림은 Stitch(skill `stitch-assets`)로 그립니다. 새해 결심부터는 3:4(AGNOSTIC, "Portrait 3:4")로 그립니다(취미는 720×1290 그대로). 원본이 2MB를 넘으면 새 프로젝트를 열고, 받은 그림은 `tools/flat_background.py`로 빈 바탕을 편 뒤 720×960 webp로 줄입니다(V142, 새해 결심 README "결과 그림").
 * 스토어 이미지: [`store/`](store/README.md)(장면, 틀, 글 자리 상한, Play 그래픽 이미지, App Store 헤더와 검색 결과 그림 `tools/appstore_header.py`). 검사는 `python3 docs/identity/design/tools/store.py`(`--font-dir`면 상한 실측 대조).
-* 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
+* 로고: 원본 [`logo/`](logo/), 견본 [`specimen/index.html`](specimen/index.html). 스플래시 열림 애니메이션 층 그림(`logo/splash/`, V151)은 `uv run --with pillow==11.0.0 --with numpy==2.1.3 python docs/identity/design/tools/splash_open.py`로 다시 만들고 손으로 고치지 않습니다(`test_splash_open.py`가 자리 값 파일과 대조). 옛 로고 모음(`artifacts/2026-10-10-v0-logo-final.*`)은 기록 고정본입니다.
 * 한자 대체 글꼴: writing이 Pretendard JP에 없는 한자를 새로 쓰면 `tools/hanja_supplement.py`로 `Myungli Hanja Supplement`를 다시 만듭니다(V121).
 
 ## 검사 방법

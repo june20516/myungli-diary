@@ -13,9 +13,10 @@ import 'package:myungli_diary/design/theme/myungli_tokens.dart';
 import 'package:myungli_diary/design/tokens/gen/tokens.g.dart';
 import 'package:myungli_diary/features/onboarding/application/notify_ask_controller.dart';
 
-/// IA `notify-ask`의 출구 대상. 허락·건너뛰기 모두 알림 허락 대기 플래그를 끄고 진입을 다시
-/// 계산하는 이동이라 라우터 redirect가 `ad-consent`로 보냅니다. 화면이 직접 이동하지 않습니다.
-const Set<String> notifyAskExits = {ScreenIds.adConsent};
+/// IA `notify-ask`의 출구 대상. 허락·건너뛰기 모두 진입을 다시 계산하는 이동이라, 라우터
+/// redirect가 광고 동의에서 정할 것이 남으면 `ad-consent`, 없으면 `today`로 보냅니다.
+/// 화면이 직접 이동하지 않습니다(D157, 판정 변경은 AQ4 실행 확인 PR).
+const Set<String> notifyAskExits = {ScreenIds.adConsent, ScreenIds.today};
 
 /// 저장 실패 안내를 찾는 테스트용 키.
 const Key notifyAskErrorKey = ValueKey('notify-ask.error');

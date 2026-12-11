@@ -7,6 +7,7 @@ import StoreSlot from "../../components/StoreSlot.astro";
 import { LANGS, type Lang } from "../../config/lang.ts";
 import { siteConfig } from "../../config/site.ts";
 import { loadCopy } from "../../copy/load.ts";
+import { FIRST_SCREEN_FACES } from "../../fonts/web.ts";
 import { OG_LOCALE } from "../../i18n/locale.ts";
 import Base from "../../layouts/Base.astro";
 
@@ -25,6 +26,7 @@ const copy = loadCopy(lang);
   path={`/${lang}/`}
   ogImagePath={`/${lang}/og.png`}
   ogLocale={OG_LOCALE[lang]}
+  preloadFonts={FIRST_SCREEN_FACES[lang]}
 >
   <main class="hero">
     <div class="hero-text">

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUDESQ Debrief</title>
+<meta name="claude:search" content="자동 개발 분대(AUDESQ) 한 회차(Sortie)의 결과 보고(Debrief) 페이지입니다. 처음 합의(Charter)와 확인 방법, 합의에서 벗어난 판단과 이유, 단위별 노선처럼 그린 작업 흐름도, 시작과 도착 시각, 병목 구간을 보여 줍니다. 지하철 노선도처럼 단위마다 색 줄이 있고 Issue, PR, 판단(Ruling)이 역처럼 놓입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 작업 보고, 신문 그래픽 데스크처럼 결론과 숫자 먼저.
+   IDEA: 지하철 노선도. 단위 하나가 노선 하나, Issue와 PR과 Ruling이 역, 인과는 환승 통로.
+   PICTURE: 첫 화면 아래 큰 노선도(Cytoscape.js, 시간 축 배치와 ELK 인과 배치).
+   COLOUR and TYPE: 흰 바탕, 검정 글자, 단위별 노선색. Figtree 800 + Noto Sans KR.
+   LAYOUT: 제목과 핵심 수치, 결과 보기와 Landed 기록, 노선도, Deviation, 병목, Charter, Ruling 전체 기록. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e8eaee);--mute:light-dark(#5b6370,#9aa3b2);--line:light-dark(#e3e6eb,#262c36);--card:light-dark(#f6f7f9,#151a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font:800 clamp(30px,4.4vw,48px)/1.08 Figtree,"Noto Sans KR",sans-serif;margin:6px 0 10px;text-wrap:balance}
+h2{font:800 24px/1.2 Figtree,"Noto Sans KR",sans-serif;margin:0 0 14px}
+.sub{color:var(--mute);margin:0}
+.rail{height:10px;border-radius:5px;background:linear-gradient(90deg,#e6261f 0 14%,#0a5cff 0 28%,#00a05a 0 42%,#ffb400 0 56%,#8a3ffc 0 70%,#00a3b4 0 84%,var(--ink) 0)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:22px}
+.kpi{border-top:4px solid var(--ink);padding-top:8px}.kpi b{display:block;font:800 clamp(20px,2.2vw,26px)/1.2 Figtree,"Noto Sans KR",sans-serif}.kpi span{color:var(--mute);font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+button,.chip{font:600 14px Figtree,"Noto Sans KR",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:8px}.chip i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+button:focus-visible,.chip:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.fig{position:relative;min-height:520px;border:2px solid var(--line);border-radius:14px;background:var(--bg)}
+#cy{position:absolute;inset:0}
+.panel{border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--card);font-size:15px;max-height:560px;overflow:auto}
+.panel h3{margin:0 0 6px;font:800 18px/1.25 Figtree,"Noto Sans KR",sans-serif}
+.panel dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:4px 8px}.panel dt{color:var(--mute)}.panel dd{margin:0;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px;margin-top:10px}
+.legend svg{vertical-align:middle;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:800}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-weight:700;font-size:13px;padding:1px 8px;border-radius:10px;border:1.5px solid currentColor;white-space:nowrap}
+.t-Concession{color:#e6261f}.t-Upgrade{color:#00a05a}.t-Sharpening{color:#0a5cff}.t-Palate{color:#8a3ffc}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.bar .track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.bar .track,.bar .fill{display:block}.bar .fill{height:100%;border-radius:7px}
+.bar .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:28px}
+.setting{background:var(--card);border-radius:14px;padding:6px 20px;max-width:900px}
+.setting h3{font-size:18px;margin:18px 0 6px}
+blockquote{margin:8px 0;padding-left:12px;border-left:4px solid var(--line);color:var(--mute)}
+.empty{color:var(--mute);font-style:normal}
+a{color:inherit;text-underline-offset:3px}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.map{grid-template-columns:1fr}.panel{max-height:none}}
+@media(max-width:600px){.fig{min-height:420px}.bar{grid-template-columns:1fr 5.5em}.bar .track{grid-column:1/-1;order:3}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="rail" aria-hidden="true"></div>
+  <p class="sub" id="eyebrow" style="margin-top:18px">AUDESQ Debrief</p>
+  <h1 id="title">불러오는 중입니다</h1>
+  <p class="sub" id="lede"></p>
+  <div class="kpis" id="kpis"></div>
+</header>
+
+<section class="band" aria-labelledby="h-landed">
+  <h2 id="h-landed">결과 보기와 Landed 기록</h2>
+  <div class="setting" id="landed"></div>
+</section>
+
+<section class="band" aria-labelledby="h-map">
+  <h2 id="h-map">작업 흐름도</h2>
+  <div class="toolbar" role="group" aria-label="배치">
+    <button type="button" id="v-time" aria-pressed="true">시간 축</button>
+    <button type="button" id="v-cause" aria-pressed="false">인과 (ELK)</button>
+    <button type="button" id="fit">전체 보기</button>
+  </div>
+  <div class="toolbar" id="units" role="group" aria-label="단위 노선"></div>
+  <div class="map">
+    <div class="fig"><div id="cy" role="img" aria-label="단위별 노선 위에 Issue, PR, Ruling을 시간 순으로 놓고 인과 관계를 화살표로 이은 흐름도"></div></div>
+    <aside class="panel" id="panel" aria-live="polite"><h3>역을 눌러 보세요</h3><p class="empty">Issue, PR, Ruling을 누르면 내용과 링크가 여기에 나옵니다.</p></aside>
+  </div>
+  <div class="legend" aria-label="범례">
+    <span><svg width="22" height="16"><rect x="2" y="2" width="18" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Issue</span>
+    <span><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="currentColor"/></svg>PR (병합)</span>
+    <span><svg width="18" height="18"><path d="M9 1 17 9 9 17 1 9Z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Ruling</span>
+    <span><svg width="18" height="18"><path d="M9 1 17 9 9 17 1 9Z" fill="none" stroke="#e6261f" stroke-width="3"/></svg>Concession (타협)</span>
+    <span><svg width="18" height="18"><path d="M9 1 17 9 9 17 1 9Z" fill="none" stroke="#00a05a" stroke-width="3"/></svg>Upgrade (개선)</span>
+    <span><svg width="18" height="18"><path d="M9 1 17 9 9 17 1 9Z" fill="none" stroke="#0a5cff" stroke-width="3"/></svg>Sharpening (구체화)</span>
+    <span><svg width="18" height="18"><path d="M9 1 17 9 9 17 1 9Z" fill="#8a3ffc" opacity=".35"/></svg>Palate (취향)</span>
+    <span><svg width="30" height="10"><line x1="0" y1="5" x2="30" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg>관련</span>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-dev">
+  <h2 id="h-dev">Deviation: Charter에서 벗어난 Ruling</h2>
+  <div id="dev"></div>
+</section>
+
+<section class="band" aria-labelledby="h-neck">
+  <h2 id="h-neck">병목</h2>
+  <div class="grid2" id="neck"></div>
+</section>
+
+<section class="band" aria-labelledby="h-set">
+  <h2 id="h-set">Charter와 Endstate 확인 방법</h2>
+  <div class="setting" id="setting"></div>
+</section>
+
+<section class="band" aria-labelledby="h-log">
+  <h2 id="h-log">Ruling 전체 기록</h2>
+  <div class="scroll"><table class="stack" id="log"></table></div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.30.4/cytoscape.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/elkjs@0.8.2/lib/elk.bundled.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-elk@2.2.0/dist/cytoscape-elk.js"></script>
+<script>
+{
+const UNIT_COLORS = { root: "#1b1f24", core: "#e6261f", server: "#0a5cff", app: "#00a05a", web: "#ffb400", writing: "#8a3ffc", design: "#00a3b4" };
+const UNIT_ORDER = Object.keys(UNIT_COLORS);
+const DEVIATION_COLORS = { Concession: "#e6261f", Upgrade: "#00a05a", Sharpening: "#0a5cff" };
+const DEVIATION_KO = { Concession: "타협", Upgrade: "개선", Sharpening: "구체화" };
+const BY_TO_UNIT = { R: "root", C: "core", S: "server", A: "app", WB: "web", WR: "writing", DS: "design" };
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmtTime = (iso) => iso ? new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "아직";
+const fmtDur = (sec) => {
+  if (sec == null || !isFinite(sec)) return "없음";
+  const m = Math.round(sec / 60);
+  if (m < 60) return `${m}분`;
+  const h = Math.floor(m / 60), r = m % 60;
+  return r ? `${h}시간 ${r}분` : `${h}시간`;
+};
+const unitOfRuling = (d) => {
+  if (UNIT_COLORS[d.by]) return d.by;
+  const k = (d.id.match(/^AQ\d+-([A-Z]+)\d+$/) || [])[1];
+  return BY_TO_UNIT[k] || "root";
+};
+
+/** Ledger 본문과 Landed 코멘트(마크다운 일부: 제목, 목록, 인용, 표)를 안전하게 그립니다. */
+function renderSetting(md, emptyText = "Ledger 본문이 비어 있습니다.") {
+  const out = [];
+  let list = false;
+  let rows = [];
+  const cells = (line) => line.replace(/^\s*\|/, "").replace(/\|\s*$/, "").split("|").map((c) => inline(c.trim()));
+  const flushTable = () => {
+    if (!rows.length) return;
+    const [head, ...body] = rows.filter((r) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r));
+    out.push(`<div class="scroll"><table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
+      + body.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>");
+    rows = [];
+  };
+  for (const raw of String(md || "").split("\n")) {
+    const line = raw.trimEnd();
+    if (/^\s*\|/.test(line)) { if (list) { out.push("</ul>"); list = false; } rows.push(line); continue; }
+    flushTable();
+    if (/^\s*<!--.*-->\s*$/.test(line)) continue;
+    const li = line.match(/^\s*[*-]\s+(.*)$/);
+    if (li) { if (!list) { out.push("<ul>"); list = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (list) { out.push("</ul>"); list = false; }
+    if (/^#{1,6}\s/.test(line)) out.push(`<h3>${inline(line.replace(/^#+\s*/, ""))}</h3>`);
+    else if (/^>\s?/.test(line)) out.push(`<blockquote>${inline(line.replace(/^>\s?/, ""))}</blockquote>`);
+    else if (line.trim() && !line.startsWith("```")) out.push(`<p>${inline(line)}</p>`);
+  }
+  flushTable();
+  if (list) out.push("</ul>");
+  return out.join("") || `<p class="empty">${emptyText}</p>`;
+}
+function inline(t) {
+  return esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/(^|[\s(>])(https:\/\/[^\s<)]+)/g, (m, pre, url) => `${pre}<a href="${url}">${url.replace(/^https:\/\//, "")}</a>`);
+}
+
+function render(data) {
+  const rulings = data.rulings || [];
+  const items = data.items || [];
+  const start = data.hHourAt, end = data.landedAt;
+  const total = start ? ((end ? Date.parse(end) : Date.parse(data.collectedAt)) - Date.parse(start)) / 1000 : null;
+  const deviated = rulings.filter((d) => d.deviation && d.deviation !== "없음");
+  const uplinks = rulings.filter((d) => d.type === "Uplink");
+  const prs = items.filter((i) => i.kind === "pr");
+
+  $("eyebrow").textContent = `AUDESQ Sortie ${data.aq} Debrief, Ledger #${data.track.number}`;
+  $("title").textContent = data.track.title;
+  $("lede").innerHTML = `${end ? "Landed" : "진행 중"}. 수집 ${esc(fmtTime(data.collectedAt))}. <a href="${esc(data.track.url)}">Ledger 열기</a>`;
+  $("kpis").innerHTML = [
+    [fmtTime(start), "H-hour (시작)"],
+    [end ? fmtTime(end) : "진행 중", "Landed (도착)"],
+    [fmtDur(total), end ? "걸린 시간" : "지금까지"],
+    [`${prs.filter((p) => p.merged).length} / ${prs.length}`, "병합된 PR / 전체"],
+    [`${rulings.length}`, `Ruling (Uplink ${uplinks.length})`],
+    [`${deviated.length}`, "Deviation"],
+  ].map(([v, k]) => `<div class="kpi"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
+
+  $("setting").innerHTML = renderSetting(data.track.body);
+  $("landed").innerHTML = renderSetting(data.landedNote, "아직 Landed가 아닙니다. Landed 코멘트의 결과 보기(주소와 확인 방법)가 여기에 나옵니다.");
+  renderDeviation(deviated);
+  renderLog(rulings);
+  renderNeck(data, rulings, items);
+  renderMap(data, rulings, items);
+}
+
+function renderDeviation(deviated) {
+  if (!deviated.length) { $("dev").innerHTML = '<p class="empty">Charter에서 벗어난 Ruling이 없습니다.</p>'; return; }
+  const groups = ["Concession", "Upgrade", "Sharpening"].map((k) => [k, deviated.filter((d) => d.deviation === k)]).filter(([, l]) => l.length);
+  $("dev").innerHTML = groups.map(([k, list]) => `
+    <h3><span class="tag t-${k}">${k}</span> ${DEVIATION_KO[k]}, ${list.length}건</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>Ruling</th><th>무엇</th><th>이유</th><th>누가</th><th>시각</th></tr></thead><tbody>
+    ${list.map((d) => `<tr><td data-l="Ruling"><a href="${esc(d.url)}">${esc(d.id)}</a>${d.palate ? ' <span class="tag t-Palate">Palate</span>' : ""}</td>
+      <td data-l="무엇">${esc(d.what)}</td><td data-l="이유">${esc(d.why)}</td><td data-l="누가">${esc(d.by)} (${esc(d.type)})</td>
+      <td data-l="시각" class="n">${esc(fmtTime(d.at))}</td></tr>`).join("")}
+    </tbody></table></div>`).join("");
+}
+
+function renderLog(rulings) {
+  if (!rulings.length) { $("log").innerHTML = '<tbody><tr><td class="empty">아직 Ruling이 없습니다.</td></tr></tbody>'; return; }
+  $("log").innerHTML = `<thead><tr><th>시각</th><th>Ruling</th><th>누가</th><th>종류</th><th>Deviation</th><th>무엇</th><th>원인</th></tr></thead><tbody>${
+    rulings.map((d) => `<tr><td data-l="시각" class="n">${esc(fmtTime(d.at))}</td>
+      <td data-l="Ruling"><a href="${esc(d.url)}">${esc(d.id)}</a>${d.palate ? ' <span class="tag t-Palate">Palate</span>' : ""}</td>
+      <td data-l="누가">${esc(d.by)}</td><td data-l="종류">${esc(d.type)}${d.answers ? ` (${esc(d.answers)}에 답)` : ""}</td>
+      <td data-l="Deviation">${d.deviation === "없음" ? "없음" : `<span class="tag t-${esc(d.deviation)}">${esc(d.deviation)}</span>`}</td>
+      <td data-l="무엇">${esc(d.what)}</td><td data-l="원인">${esc(d.causes.join(", ") || "없음")}</td></tr>`).join("")}</tbody>`;
+}
+
+function bars(title, rows, color) {
+  if (!rows.length) return `<div><h3>${esc(title)}</h3><p class="empty">해당 없음</p></div>`;
+  const max = Math.max(...rows.map((r) => r.sec), 1);
+  return `<div><h3>${esc(title)}</h3><div class="bars">${rows.map((r) => `
+    <div class="bar"><span>${r.href ? `<a href="${esc(r.href)}">${esc(r.label)}</a>` : esc(r.label)}</span>
+    <span class="track"><span class="fill" style="width:${(r.sec / max * 100).toFixed(1)}%;background:${r.color || color}"></span></span>
+    <span class="v">${esc(fmtDur(r.sec))}</span></div>`).join("")}</div></div>`;
+}
+
+function renderNeck(data, rulings, items) {
+  const sec = (a, b) => (Date.parse(b) - Date.parse(a)) / 1000;
+  const prs = items.filter((i) => i.kind === "pr");
+  const top = (list) => list.sort((a, b) => b.sec - a.sec).slice(0, 8);
+  const lead = top(prs.filter((p) => p.endAt).map((p) => ({ label: `PR ${p.number} ${p.unit}`, href: p.url, sec: sec(p.createdAt, p.endAt), color: UNIT_COLORS[p.unit] })));
+  const ci = top(prs.filter((p) => p.checkSeconds != null).map((p) => ({ label: `PR ${p.number} ${p.unit}`, href: p.url, sec: p.checkSeconds, color: UNIT_COLORS[p.unit] })));
+  const pickup = top(items.filter((i) => i.kind === "issue").map((i) => {
+    const pr = prs.find((p) => p.closes.includes(`#${i.number}`));
+    return pr ? { label: `#${i.number} ${i.unit}`, href: i.url, sec: sec(i.createdAt, pr.createdAt), color: UNIT_COLORS[i.unit] } : null;
+  }).filter(Boolean));
+  const waits = top(rulings.filter((d) => d.type === "Command ruling" && d.answers).map((d) => {
+    const req = rulings.find((x) => x.id === d.answers);
+    return req ? { label: `${req.id} → ${d.id}`, href: d.url, sec: sec(req.at, d.at) } : null;
+  }).filter(Boolean));
+  const times = [data.hHourAt, ...items.flatMap((i) => [i.createdAt, i.endAt]), ...rulings.map((d) => d.at), data.landedAt || data.collectedAt]
+    .filter(Boolean).sort();
+  const gaps = [];
+  for (let i = 1; i < times.length; i++) gaps.push({ label: `${fmtTime(times[i - 1])} ~ ${fmtTime(times[i])}`, sec: sec(times[i - 1], times[i]) });
+  $("neck").innerHTML = [
+    bars("PR 생성에서 병합까지", lead, "#1b1f24"),
+    bars("검사에 걸린 시간", ci, "#1b1f24"),
+    bars("Issue에서 첫 PR까지", pickup, "#1b1f24"),
+    bars("Uplink에서 Command ruling까지", waits, "#8a3ffc"),
+    bars("진척이 없던 가장 긴 구간", top(gaps).slice(0, 5), "#e6261f"),
+  ].join("");
+}
+
+let cy = null;
+function renderMap(data, rulings, items) {
+  const nodes = [], edges = [];
+  const has = new Set();
+  const add = (n) => { has.add(n.data.id); nodes.push(n); };
+  for (const it of items) {
+    add({ data: { id: `#${it.number}`, label: it.kind === "pr" ? `PR ${it.number}` : `#${it.number}`, unit: it.unit, at: it.createdAt,
+      color: UNIT_COLORS[it.unit] || "#1b1f24", kind: it.kind, merged: it.merged ? 1 : 0, raw: it } , classes: it.kind });
+  }
+  for (const d of rulings) {
+    const unit = unitOfRuling(d);
+    add({ data: { id: d.id, label: d.palate ? `${d.id} Palate` : d.id, unit, at: d.at, color: UNIT_COLORS[unit], kind: "ruling",
+      deviation: DEVIATION_COLORS[d.deviation] || UNIT_COLORS[unit], raw: d }, classes: `ruling${d.palate ? " palate" : ""}` });
+  }
+  const link = (from, to, label, cls) => {
+    if (from !== to && has.has(from) && has.has(to)) edges.push({ data: { id: `${from}>${to}>${label}`, source: from, target: to, label }, classes: cls || "" });
+  };
+  for (const it of items) if (it.kind === "pr") for (const c of it.closes) link(`#${it.number}`, c, "닫음");
+  for (const d of rulings) {
+    for (const c of d.causes) link(c, d.id, "원인");
+    for (const r of d.related) link(d.id, r, "관련", "soft");
+    if (d.answers) link(d.answers, d.id, "답함");
+  }
+  // 같은 단위 안에서 시간 순으로 잇는 노선
+  for (const u of UNIT_ORDER) {
+    const seq = nodes.filter((n) => n.data.unit === u).sort((a, b) => a.data.at.localeCompare(b.data.at));
+    for (let i = 1; i < seq.length; i++) edges.push({ data: { id: `line-${u}-${i}`, source: seq[i - 1].data.id, target: seq[i].data.id, color: UNIT_COLORS[u] }, classes: "line" });
+  }
+
+  const present = UNIT_ORDER.filter((u) => nodes.some((n) => n.data.unit === u));
+  $("units").innerHTML = present.map((u) => `<button type="button" class="chip" aria-pressed="true" data-u="${u}"><i style="background:${UNIT_COLORS[u]}"></i>${u}</button>`).join("");
+
+  if (!nodes.length) { $("cy").innerHTML = '<p class="empty" style="padding:20px">아직 Issue, PR, Ruling이 없습니다.</p>'; return; }
+  if (typeof cytoscape !== "function") { $("cy").innerHTML = '<p class="empty" style="padding:20px">그래프 라이브러리를 불러오지 못했습니다.</p>'; return; }
+  if (typeof cytoscapeElk === "function") cytoscape.use(cytoscapeElk);
+
+  const ink = getComputedStyle(document.body).color;
+  cy = cytoscape({
+    container: $("cy"), elements: { nodes, edges }, minZoom: 0.2, maxZoom: 3,
+    style: [
+      { selector: "node", style: { label: "data(label)", "font-family": "Figtree, Noto Sans KR, sans-serif", "font-size": 12, "font-weight": 600,
+        color: ink, "text-valign": "bottom", "text-margin-y": 6, width: 18, height: 18, "background-color": "data(color)", "border-width": 0 } },
+      { selector: "node.issue", style: { shape: "round-rectangle", width: 24, height: 16, "background-color": "#ffffff", "border-width": 3, "border-color": "data(color)" } },
+      { selector: "node.pr", style: { shape: "ellipse", width: 20, height: 20, "border-width": 3, "border-color": "#ffffff" } },
+      { selector: "node.ruling", style: { shape: "diamond", width: 24, height: 24, "background-color": "#ffffff", "border-width": 4, "border-color": "data(deviation)" } },
+      { selector: "node.palate", style: { "background-color": "#d9c6ff" } },
+      { selector: "node:selected", style: { "overlay-color": "#0a5cff", "overlay-opacity": 0.18, "overlay-padding": 8 } },
+      { selector: "edge", style: { width: 2, "line-color": "#9aa3b2", "target-arrow-color": "#9aa3b2", "target-arrow-shape": "triangle", "curve-style": "bezier",
+        label: "data(label)", "font-size": 10, color: "#5b6370", "text-background-color": "#ffffff", "text-background-opacity": 0.85, "text-background-padding": 2 } },
+      { selector: "edge.soft", style: { "line-style": "dashed", width: 1.5 } },
+      { selector: "edge.line", style: { width: 6, "line-color": "data(color)", "target-arrow-shape": "none", label: "", opacity: 0.35, "curve-style": "straight", "z-index": 0 } },
+      { selector: ".hidden", style: { display: "none" } },
+    ],
+  });
+  cy.on("tap", "node", (e) => showPanel(e.target.data()));
+  layoutTime(present);
+
+  $("v-time").onclick = () => { press("v-time"); cy.edges(".line").removeClass("hidden"); layoutTime(present); };
+  $("v-cause").onclick = () => { press("v-cause"); cy.edges(".line").addClass("hidden"); layoutCause(); };
+  $("fit").onclick = () => cy.fit(cy.elements(":visible"), 30);
+  $("units").onclick = (e) => {
+    const b = e.target.closest("[data-u]"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(on));
+    cy.nodes(`[unit = "${b.dataset.u}"]`).toggleClass("hidden", !on);
+  };
+}
+function press(id) { for (const b of ["v-time", "v-cause"]) $(b).setAttribute("aria-pressed", String(b === id)); }
+
+/** 시간 축: 가로는 시각 순서(겹치지 않게 최소 간격), 세로는 단위 노선. */
+function layoutTime(present) {
+  const sorted = cy.nodes().sort((a, b) => a.data("at").localeCompare(b.data("at")));
+  const t0 = Date.parse(sorted[0].data("at")), t1 = Date.parse(sorted[sorted.length - 1].data("at"));
+  const span = Math.max(t1 - t0, 1), width = Math.max(900, sorted.length * 70);
+  let prev = -Infinity;
+  const pos = {};
+  sorted.forEach((n) => {
+    const x = Math.max((Date.parse(n.data("at")) - t0) / span * width, prev + 56);
+    prev = x;
+    pos[n.id()] = { x, y: present.indexOf(n.data("unit")) * 110 };
+  });
+  cy.layout({ name: "preset", positions: (n) => pos[n.id()], fit: true, padding: 30, animate: !matchMedia("(prefers-reduced-motion: reduce)").matches, animationDuration: 300 }).run();
+}
+/** 인과: 노선 연결을 빼고 원인, 닫음, 답함, 관련 화살표만으로 ELK layered 배치. */
+function layoutCause() {
+  const els = cy.elements().not(".line");
+  if (typeof cytoscapeElk !== "function") { els.layout({ name: "breadthfirst", directed: true, padding: 30 }).run(); return; }
+  els.layout({ name: "elk", fit: true, padding: 30, animate: false, elk: { algorithm: "layered", "elk.direction": "RIGHT", "elk.spacing.nodeNode": 36, "elk.layered.spacing.nodeNodeBetweenLayers": 70 } }).run();
+}
+
+function showPanel(d) {
+  const r = d.raw;
+  let html;
+  if (d.kind === "ruling") {
+    html = `<h3>${esc(r.id)}${r.palate ? ' <span class="tag t-Palate">Palate</span>' : ""}</h3><dl>
+      <dt>누가</dt><dd>${esc(r.by)}</dd><dt>종류</dt><dd>${esc(r.type)}${r.answers ? ` (${esc(r.answers)}에 답)` : ""}</dd>
+      <dt>Deviation</dt><dd>${esc(r.deviation)}</dd><dt>시각</dt><dd>${esc(fmtTime(r.at))}</dd>
+      <dt>무엇</dt><dd>${esc(r.what)}</dd><dt>근거</dt><dd>${esc(r.why)}</dd>
+      <dt>원인</dt><dd>${esc(r.causes.join(", ") || "없음")}</dd><dt>관련</dt><dd>${esc(r.related.join(", ") || "없음")}</dd></dl>
+      <p><a href="${esc(r.url)}">Ruling 코멘트 열기</a></p>`;
+  } else {
+    const dur = r.endAt ? fmtDur((Date.parse(r.endAt) - Date.parse(r.createdAt)) / 1000) : "진행 중";
+    html = `<h3>${r.kind === "pr" ? "PR" : "Issue"} ${esc(r.number)}</h3><p>${esc(r.title)}</p><dl>
+      <dt>단위</dt><dd>${esc(r.unit)}</dd><dt>상태</dt><dd>${esc(r.state)}</dd>
+      <dt>열림</dt><dd>${esc(fmtTime(r.createdAt))}</dd><dt>${r.kind === "pr" ? "병합" : "닫힘"}</dt><dd>${esc(fmtTime(r.endAt))}</dd>
+      <dt>걸린 시간</dt><dd>${esc(dur)}</dd>${r.kind === "pr" ? `<dt>검사</dt><dd>${esc(fmtDur(r.checkSeconds))}</dd><dt>닫는 Issue</dt><dd>${esc(r.closes.join(", ") || "없음")}</dd>` : ""}</dl>
+      <p><a href="${esc(r.url)}">GitHub에서 열기</a></p>`;
+  }
+  $("panel").innerHTML = html;
+}
+
+fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
+  .catch((e) => { $("title").textContent = "데이터를 불러오지 못했습니다"; $("lede").textContent = `data.json (${e.message})`; });
+}
+</script>
+</body>
+</html>

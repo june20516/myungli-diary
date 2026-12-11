@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +11,11 @@ import 'package:myungli_diary/core/clock/calendar_date.dart';
 import 'package:myungli_diary/core/clock/clock.dart';
 import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/l10n/gen/app_localizations_ko.dart';
+import 'package:myungli_diary/core/platform/ad_consent.dart';
+import 'package:myungli_diary/core/platform/app_activity.dart';
+import 'package:myungli_diary/core/platform/fakes.dart';
+import 'package:myungli_diary/core/platform/platform_providers.dart';
+import 'package:myungli_diary/core/platform/ump_ad_consent.dart';
 import 'package:myungli_diary/design/components/feedback/error_state.dart';
 import 'package:myungli_diary/design/components/feedback/screen_state_view.dart';
 import 'package:myungli_diary/testing/covers.dart';
@@ -26,6 +33,32 @@ class _CountingInterceptor extends Interceptor {
     requests++;
     handler.next(options);
   }
+}
+
+/// 정보 받기가 끝나지 않거나 창이 실패하는 UMP 경계 대역.
+class _StuckUmp implements UmpApi {
+  new({required this.updateHangs});
+
+  final bool updateHangs;
+  final List<String> calls = [];
+
+  @override
+  Future<void> requestUpdate() {
+    calls.add('update');
+    return updateHangs ? Completer<void>().future : Future.value();
+  }
+
+  @override
+  Future<void> showFormIfRequired() async {
+    calls.add('form');
+    throw const UmpFailure(UmpStage.form, '3');
+  }
+
+  @override
+  Future<bool> formRequired() async => true;
+
+  @override
+  Future<bool> consentNotRequired() async => true;
 }
 
 void main() {
@@ -47,6 +80,63 @@ void main() {
   testWidgets('member 시나리오는 today 화면에 도착합니다', (tester) async {
     covers(const Covers(exits: ['launch>today']));
     await expectArrival(tester, 'member', ScreenIds.today);
+  });
+
+  group('광고 동의 확인이 늦거나 실패해도 launch를 막지 않습니다(D157 ①, E2)', () {
+    Future<(ProviderContainer, _StuckUmp, FakeCrashReporter)> launch(
+      WidgetTester tester, {
+      required bool updateHangs,
+    }) async {
+      final ump = _StuckUmp(updateHangs: updateHangs);
+      final reporter = FakeCrashReporter();
+      final container = await pumpApp(
+        tester,
+        scenario: 'member',
+        overrides: [
+          crashReporterProvider.overrideWithValue(reporter),
+          adConsentProvider.overrideWithValue(
+            UmpAdConsent(
+              isIOS: false,
+              reporter: reporter,
+              api: ump,
+              activity: const AlwaysActive(),
+              updateTimeLimit: const Duration(milliseconds: 300),
+            ),
+          ),
+        ],
+      );
+      return (container, ump, reporter);
+    }
+
+    testWidgets('정보 받기가 끝나지 않으면 한계 뒤 비맞춤으로 today', (tester) async {
+      final (container, ump, reporter) = await launch(
+        tester,
+        updateHangs: true,
+      );
+
+      expect(find.byKey(const ValueKey(ScreenIds.today)), findsOneWidget);
+      expect(ump.calls, ['update']);
+      expect(
+        container.read(adConsentSessionProvider),
+        AdConsentResult.nonPersonalized,
+      );
+      expect(
+        reporter.errors.map((e) => e.code),
+        contains('ump.update.timeout'),
+      );
+    });
+
+    testWidgets('동의 창이 실패해도 비맞춤으로 today', (tester) async {
+      final (container, ump, reporter) = await launch(
+        tester,
+        updateHangs: false,
+      );
+
+      expect(find.byKey(const ValueKey(ScreenIds.today)), findsOneWidget);
+      expect(ump.calls, ['update', 'form']);
+      expect(container.read(adConsentGivenProvider), isTrue);
+      expect(reporter.errors.map((e) => e.code), contains('ump.form.3'));
+    });
   });
 
   testWidgets('force-update 시나리오는 force-update 화면에 도착합니다', (tester) async {

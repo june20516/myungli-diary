@@ -16,13 +16,26 @@ final class PushOpen {
   final String screenId;
 }
 
+/// 이 기기의 OS 알림 권한.
+enum PushPermission {
+  /// 허락(iOS 임시 허용 포함).
+  granted,
+
+  /// 거절. iOS는 거절, Android 13 이상은 한 번 이상 거절(영구 거절 포함), Android 12 이하는
+  /// 앱 알림을 끈 상태입니다.
+  denied,
+
+  /// 아직 묻지 않았습니다. 이 설치본에서 한 번도 요청하지 않은 iOS, Android 13 이상입니다.
+  notDetermined,
+}
+
 /// 푸시 알림(FCM).
 abstract interface class PushMessaging {
   /// 알림 권한을 요청합니다. 허용하면 true.
   Future<bool> requestPermission();
 
-  /// 묻지 않고, 지금 OS 알림 권한이 허락돼 있는지. 묻기 전이거나 거절했으면 false.
-  Future<bool> hasPermission();
+  /// 묻지 않고 지금 OS 알림 권한 상태를 읽습니다.
+  Future<PushPermission> permission();
 
   /// 지금의 기기 토큰. 없으면 null.
   Future<String?> token();

@@ -8,6 +8,13 @@
 //   거부하므로 모두 알파 없이 씁니다.
 // * Android: 이전 기기용 mipmap-*/ic_launcher.png(48dp, 같은 크기 규칙)와 Android 8 이상
 //   adaptive 아이콘(전경, 배경 108dp PNG와 mipmap-anydpi-v26/ic_launcher.xml).
+// * 스플래시 표지(결정 V150, D157 ⑦): Android 적응형 아이콘 전경을 그대로 288 캔버스로
+//   씁니다. Android `drawable-*/splash_mark.png`(288dp), iOS `SplashMark.imageset`(288pt
+//   @1x~@3x). Flutter 쪽은 같은 자리에서 아래 층 그림으로 이어 그립니다.
+// * 열림 애니메이션 층 그림(결정 V151, AQ4-R3): `logo/splash/splash-open.json`의 6장을
+//   화면에 쓰는 크기(층 사각형 폭 × 커짐 배율 1.5 × 밀도 3)로 줄여 투명 WebP(품질 90, 알파
+//   무손실)로 `assets/brand/myungli/splash_open/`에 씁니다. 원본 PNG 6장 약 2.5MB를 앱에 그대로
+//   넣지 않으려는 것입니다.
 // 같은 원본과 도구 버전이면 결과 파일이 같습니다(PNG 시각 정보를 넣지 않음).
 
 import 'dart:convert';
@@ -35,6 +42,45 @@ const _androidDensities = {
 };
 
 const _legacyIconDp = 48;
+
+/// 스플래시 표지 캔버스(dp, pt, 논리 px, V150).
+const _splashMarkDp = 288;
+
+const _splashOpenDir = '$_logoDir/splash';
+const _splashOpenSpec = '$_splashOpenDir/splash-open.json';
+const _flutterSplashOpen = 'assets/brand/myungli/splash_open';
+
+/// 열림 애니메이션의 커짐 배율(V151)과 그리는 기기 밀도 상한.
+const _splashOpenGrowScale = 1.5;
+const _splashOpenDensity = 3;
+
+const _iosSplashMarkSet = 'ios/Runner/Assets.xcassets/SplashMark.imageset';
+
+const _iosSplashMarkContents = '''
+{
+  "images" : [
+    {
+      "filename" : "SplashMark.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SplashMark@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SplashMark@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
+''';
 const _adaptiveLayerDp = 108;
 
 const _adaptiveIconXml =
@@ -52,7 +98,9 @@ void main() {
 
   _writeIosIcons();
   _writeAndroidIcons();
-  stdout.writeln('앱 아이콘을 만들었습니다.');
+  _writeSplashMarks();
+  _writeSplashOpenLayers();
+  stdout.writeln('앱 아이콘, 스플래시 표지, 열림 애니메이션 층 그림을 만들었습니다.');
 }
 
 void _writeIosIcons() {
@@ -101,6 +149,63 @@ void _writeAndroidIcons() {
   File('$_androidRes/mipmap-anydpi-v26/ic_launcher.xml')
     ..createSync(recursive: true)
     ..writeAsStringSync(_adaptiveIconXml);
+}
+
+/// 스플래시 표지를 플랫폼마다 288 캔버스로 씁니다(V150). 투명 바탕을 그대로 둡니다.
+void _writeSplashMarks() {
+  for (final MapEntry(key: density, value: scale)
+      in _androidDensities.entries) {
+    _render(
+      source: _androidForeground,
+      px: (_splashMarkDp * scale).round(),
+      output: '$_androidRes/drawable-$density/splash_mark.png',
+      keepAlpha: true,
+    );
+  }
+  for (final scale in [1, 2, 3]) {
+    final suffix = scale == 1 ? '' : '@${scale}x';
+    _render(
+      source: _androidForeground,
+      px: _splashMarkDp * scale,
+      output: '$_iosSplashMarkSet/SplashMark$suffix.png',
+      keepAlpha: true,
+    );
+  }
+  File('$_iosSplashMarkSet/Contents.json')
+      .writeAsStringSync(_iosSplashMarkContents);
+}
+
+/// 열림 애니메이션 층 그림을 화면에 쓰는 크기의 투명 WebP로 씁니다(V151).
+void _writeSplashOpenLayers() {
+  final spec = jsonDecode(
+    File(_splashOpenSpec).readAsStringSync(),
+  ) as Map<String, Object?>;
+  final layerRect = ((spec['splash']! as Map)['layerRect']! as List)
+      .cast<num>();
+  final export = (spec['exportPx']! as List).cast<int>();
+  const scale = _splashOpenGrowScale * _splashOpenDensity;
+  final width = (layerRect[2] * scale).ceil();
+  // 원본 비율을 그대로 둡니다(층 사각형 비율과 같음).
+  final height = (width * export[1] / export[0]).round();
+  Directory(_flutterSplashOpen).createSync(recursive: true);
+  for (final name in (spec['files']! as Map<String, Object?>).keys) {
+    final stem = name.replaceAll('.png', '');
+    _run('magick', [
+      '$_splashOpenDir/$name',
+      '-filter',
+      'Lanczos',
+      '-resize',
+      '${width}x$height!',
+      '-quality',
+      '90',
+      '-define',
+      'webp:alpha-quality=100',
+      '-define',
+      'webp:method=6',
+      '-strip',
+      '$_flutterSplashOpen/$stem.webp',
+    ]);
+  }
 }
 
 /// 1024 정사각 원본 [source]를 [px] 정사각으로 줄여 [output]에 씁니다.

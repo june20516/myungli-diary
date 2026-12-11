@@ -171,6 +171,12 @@ abstract final class SlotIds {
   static const String todayGuideCta = 'today.guide.cta';
   static const String todayEventSummary = 'today.event.summary';
   static const String todayReactionLabel = 'today.reaction.label';
+  static const String todayUpdateRecommendHead = 'today.update-recommend.head';
+  static const String todayUpdateRecommendBody = 'today.update-recommend.body';
+  static const String todayUpdateRecommendCtaUpdate =
+      'today.update-recommend.cta.update';
+  static const String todayUpdateRecommendCtaLater =
+      'today.update-recommend.cta.later';
   static const String explainSheetTermMeaning = 'explain-sheet.term.meaning';
   static const String explainSheetTodayReason = 'explain-sheet.today.reason';
   static const String explainSheetTagDiaryLink = 'explain-sheet.tag.diary-link';
@@ -296,6 +302,13 @@ abstract final class SlotIds {
   static const String settingsLogoutConfirm = 'settings.logout.confirm';
   static const String settingsAdFreeLabel = 'settings.ad-free.label';
   static const String settingsNotifyTimeNote = 'settings.notify-time.note';
+  static const String settingsNotifyDeniedBody = 'settings.notify.denied.body';
+  static const String settingsNotifyDeniedCta = 'settings.notify.denied.cta';
+  static const String settingsNotifyRegisterFailed =
+      'settings.notify.register-failed';
+  static const String settingsVersionLabel = 'settings.version.label';
+  static const String settingsVersionLabelStaging =
+      'settings.version.label-staging';
   static const String contactBarTitle = 'contact.bar.title';
   static const String contactIntroBody = 'contact.intro.body';
   static const String contactMessageField = 'contact.message.field';
@@ -363,7 +376,15 @@ const List<IaScreen> iaScreens = [
     states: ['loading', 'offline'],
     exits: [
       IaExit(to: 'today', trigger: '로그인 상태'),
-      IaExit(to: 'ad-consent', trigger: '로그인 상태, 이 기기에서 광고 동의를 받지 않음'),
+      IaExit(
+        to: 'notify-ask',
+        trigger:
+            '로그인 상태, 이 기기의 알림 설정이 정해지지 않음(새 계정, 재설치, 새 기기, 다른 계정이 쓰던 기기, D157)',
+      ),
+      IaExit(
+        to: 'ad-consent',
+        trigger: '로그인 상태, 광고 동의(UMP, iOS ATT)에서 이 기기가 정할 것이 남음(실행마다 확인, D157)',
+      ),
       IaExit(
         to: 'consent',
         trigger: '로그인 상태, 필수 동의가 없음(동의 화면에서 그만둔 계정, D90 ③)',
@@ -530,7 +551,10 @@ const List<IaScreen> iaScreens = [
     presentation: IaPresentation.page,
     auth: IaAuth.member,
     states: [],
-    exits: [IaExit(to: 'ad-consent', trigger: '허락 또는 건너뛰기')],
+    exits: [
+      IaExit(to: 'ad-consent', trigger: '허락 또는 건너뛰기, 광고 동의에서 정할 것이 남음'),
+      IaExit(to: 'today', trigger: '허락 또는 건너뛰기, 광고 동의에서 정할 것이 없음'),
+    ],
     components: ['app-bar', 'input-step', 'time-picker', 'primary-button'],
   ),
   IaScreen(
@@ -608,6 +632,7 @@ const List<IaScreen> iaScreens = [
       'diary-row',
       'share-button',
       'ad-banner',
+      'dialog',
     ],
   ),
   IaScreen(
@@ -926,7 +951,14 @@ const List<IaScreen> iaScreens = [
       IaExit(to: 'contact', trigger: '문의하기'),
       IaExit(to: 'welcome', trigger: '로그아웃 확인'),
     ],
-    components: ['app-bar', 'settings-row', 'time-picker', 'sheet', 'dialog'],
+    components: [
+      'app-bar',
+      'settings-row',
+      'time-picker',
+      'sheet',
+      'dialog',
+      'notice-banner',
+    ],
   ),
   IaScreen(
     id: 'contact',

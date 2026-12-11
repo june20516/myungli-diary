@@ -1,5 +1,6 @@
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/platform/admob_ads.dart';
+import 'package:myungli_diary/core/platform/ump_ad_consent.dart';
 
 final RegExp _uuidPattern = RegExp(
   r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$',
@@ -63,6 +64,13 @@ final class CrashSummary {
       code: _problemCodePattern.hasMatch('${domain ?? 'admob'}.$code')
           ? '${domain ?? 'admob'}.$code'
           : 'admob.$code',
+    ),
+    UmpFailure(:final stage, :final code) => CrashSummary._(
+      errorType: 'UmpFailure',
+      // SDK 메시지는 싣지 않고 단계와 코드만 둡니다(형식이 이상하면 단계만).
+      code: _problemCodePattern.hasMatch('ump.${stage.name}.$code')
+          ? 'ump.${stage.name}.$code'
+          : 'ump.${stage.name}',
     ),
     _ => CrashSummary._(errorType: error.runtimeType.toString()),
   };

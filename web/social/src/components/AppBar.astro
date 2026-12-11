@@ -1,0 +1,28 @@
+---
+// 결과지 하단 고정 앱 막대(design 셀프 테스트 v2 앱 유도 버튼 명세 "앱 막대", AQ1-DS1). v2 테스트 결과지에만 둡니다(v1은 그대로, E6).
+// 결과지 뒤(문서 끝)의 보통 링크 하나입니다. 나타나는 움직임은 CSS만으로 돌고(스크립트 없이도 보임),
+// 결과지 안 주 버튼이나 입력 칸과 겹칠 때 숨기기와 바닥 여백은 scripts/app-bar.ts가 맡습니다.
+// 모양(styles/app-bar.css)은 v2 페이지 파일이 import합니다. 여기서 import하면 이 컴포넌트를 함께 쓰는 v1 결과지에도 CSS가 실려 v1 출력이 바뀝니다(E6).
+import { appIconSrc } from "../data/app-icon.ts";
+import { NO_SLOTS, type SlotMarker } from "../tests/slots.ts";
+
+interface Props {
+  /** `appLink(테스트 id)`(D150 /get). */
+  href: string;
+  /** writing `appButton`. */
+  text: string;
+  /** 테스트마다 다른 색과 글꼴(명세 표의 두 열). */
+  theme: "resolution" | "hobby";
+  /** v2 글 자리 표시(design v2.md 2절). */
+  s?: SlotMarker;
+}
+
+const { href, text, theme, s = NO_SLOTS } = Astro.props;
+const icon = await appIconSrc(36);
+---
+
+<a class:list={["app-bar", `app-bar-${theme}`]} href={href} data-app-bar>
+  <img class="app-bar-icon" src={icon} width="36" height="36" alt="" />
+  <span class="app-bar-text" {...s("appBar.text")}>{text}</span>
+  <svg class="app-bar-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"></path></svg>
+</a>

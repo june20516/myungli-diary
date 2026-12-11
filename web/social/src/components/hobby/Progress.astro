@@ -1,0 +1,100 @@
+---
+// 신년 취미 진행 칸(문항 화면과 v2 생년월일 장이 같은 줄을 같은 자리에 그림). 움직임과 상태는 scripts/quiz-flow.ts가 바꿉니다.
+// * v1: 맨 앞 생년월일 동그라미(생년월일 장으로 돌아가는 길, design V141 ②) + 문항 칸. 지금 칸은 바깥 코랄 고리.
+// * v2: 문항 칸 + 맨 뒤 생년월일 동그라미(design v2.md 4절, D158 ②). 지금 위치는 그 칸만 커지고 테두리 색이 바뀜(겹치는 고리 없음).
+// 생년월일 칸은 언제나 그리는 칸이라 조건 값이 글자로 찍힐 자리가 없습니다(F20).
+import { fillCopy } from "../../text/josa.ts";
+
+interface Props {
+  count: number;
+  /** "12문항 중 {n}번째" */
+  progress: string;
+  birthLabel: string;
+  /** 생년월일 장이 마지막 문항 뒤(v2). */
+  birthLast: boolean;
+}
+
+const { count, progress, birthLabel, birthLast } = Astro.props;
+const indexes = Array.from({ length: count }, (_, index) => index);
+---
+
+<div class:list={["qprog", { last: birthLast }]}>
+  {!birthLast && <button type="button" class="about-dot" data-q-about aria-label={birthLabel}><i></i></button>}
+  {
+    indexes.map((index) => (
+      <button type="button" data-q-jump={index} aria-label={fillCopy(progress, { n: index + 1 })} disabled>
+        <i></i>
+      </button>
+    ))
+  }
+  {birthLast && <button type="button" class="about-dot" data-q-about aria-label={birthLabel} disabled><i></i></button>}
+</div>
+<p class="sr" aria-live="polite" data-q-progress></p>
+
+<style>
+  .qprog {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: -4px;
+  }
+  .qprog button {
+    all: unset;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 32px;
+    cursor: pointer;
+  }
+  .qprog .about-dot i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .qprog button:disabled {
+    cursor: default;
+  }
+  .qprog button:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+    border-radius: 4px;
+  }
+  .qprog i {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--color-text-primary);
+    border-radius: 3px;
+    transition: transform 0.2s ease;
+  }
+  .qprog button:disabled i {
+    opacity: 0.35;
+  }
+  .qprog .done i {
+    background: var(--color-action-primary);
+    border-color: var(--color-action-primary);
+  }
+  /* v1 지금 문항: 크게, 바깥 고리 */
+  .qprog [aria-current="step"] i {
+    transform: scale(1.4);
+    border-width: 2px;
+    border-color: var(--color-action-primary);
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 3.5px var(--color-coral-500);
+  }
+  /* v2: 칸 자리 20×32(13칸 284px, 360폭 줄 288 안), 생년월일 칸은 지름 14 원.
+     지금 위치는 그 칸만 1.4배와 2px 코랄 테두리, 채움은 그 칸의 상태 그대로(design v2.md 4절). */
+  .qprog.last button {
+    width: 20px;
+  }
+  .qprog.last .about-dot i {
+    width: 14px;
+    height: 14px;
+  }
+  .qprog.last [aria-current="step"] i {
+    border-color: var(--color-coral-500);
+    box-shadow: none;
+  }
+  .qprog.last [aria-current="step"]:not(.done) i {
+    background: var(--paper);
+  }
+</style>

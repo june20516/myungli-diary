@@ -1,14 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
 
-/// 이 기기에서 광고 동의를 한 번 거쳤는지 나타내는 [DeviceFlags] 키.
-const adConsentDoneKey = 'ad.consentDone';
-
-/// 새 계정의 프로필을 만든 뒤 알림 허락(notify-ask)을 기다리는지 나타내는 [DeviceFlags] 키.
-///
-/// 프로필을 만들면 켜고, notify-ask가 허락하거나 건너뛰면 끕니다. 로그아웃하면 끕니다(A17).
-const notifyAskPendingKey = 'onboarding.notifyAskPending';
-
 /// 이 설치에서 앱을 한 번 실행했는지 나타내는 [DeviceFlags] 키.
 ///
 /// 앱을 지우면 DB는 사라지지만 iOS Keychain의 값(refresh token)은 남습니다. 이 표시가
@@ -23,6 +15,12 @@ const installationIdKey = 'app.installationId';
 ///
 /// 기기 등록(`registerDevice`)에 성공하면 쓰고, 로그아웃 때 기기 해제(`deleteDevice`)가 읽습니다.
 const registeredDeviceIdKey = 'push.deviceId';
+
+/// 권장 업데이트 대화창에서 "나중에"를 고른 권장 버전(semver)을 담는 [DeviceFlags] 키.
+///
+/// 이 버전 이하의 권장 버전으로는 다시 묻지 않고, 더 높은 권장 버전이 오면 다시 묻습니다(D154).
+/// 로그아웃해도 남습니다.
+const updateRecommendDismissedKey = 'update.recommendDismissed';
 
 const _trueValue = 'true';
 const _falseValue = 'false';

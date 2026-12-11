@@ -19,12 +19,13 @@ IA 화면의 `states`에 나오는 상태 7종을 어떤 컴포넌트로 보여 
 
 ## dialog
 
-* 쓰는 화면: preview, login, event-edit, diary-view, settings, profile-edit, account-delete, login-methods, account-merge
+* 쓰는 화면: today, preview, login, event-edit, diary-view, settings, profile-edit, account-delete, login-methods, account-merge
 * `bg.sheet`, `radius.lg`, 화면 좌우와 `space.24`. 안쪽 여백은 사방 `space.24`로 같고 버튼도 그 안에 있어 위아래가 같아 보입니다(결정 V65). 제목 `type.subtitle`, 본문 `type.body.ui` `text.secondary`(제목 아래 `space.8`). 나타남 `appear.seep`.
 * 버튼: 본문 아래 `space.24`에 같은 폭 두 개, 높이 44, 사이 `space.8`, 좌우 안쪽 `space.12`(두 버튼 공통). 왼쪽 취소는 옅은 바탕(`fill.soft`, 글자 `text.primary`. 반투명 `chip.bg`는 흰 확인 창 위에서 보이지 않아 바꿈, 결정 V74), 오른쪽 확정은 `primary-button` `filled` 모양입니다. 글이 넘쳐 한 줄에 들어가지 않으면(en, ja) 세로로 쌓고 확정이 위입니다.
 * `destructive` 변형(일기 삭제, 일정 삭제, 계정 삭제, 계정 합치기, 로그인 수단 떼기): 제목 앞 `mark.caution` 20(제목 16px 옆 단계, 사이 `space.8`), 확정 버튼은 `primary-button` `destructive` 바탕(본문색)이고 글자 앞 경고 표시는 두지 않습니다. **빨간색을 쓰지 않습니다.** 바깥 누르기로 닫히지 않고 뒤로 가기는 취소와 같음, 확정 시 햅틱 medium.
 * 버튼 두 개짜리 확인 창(`confirm`·`destructive`)에는 첫 초점 규칙을 두지 않습니다. 앱은 웹처럼 키보드 초점으로 기본 버튼을 고르지 않고, 스크린리더는 플랫폼 기본대로 제목 → 본문 → 버튼 순서로 읽습니다(결정 V41). #354 ②의 답: 사주 다시 계산처럼 파괴적이지 않은 무거운 변경은 `confirm`을 쓰고, "첫 초점 취소" 옵션은 두지 않습니다.
 * `notice` 변형: 확인 버튼 하나만 있는 안내입니다. `login.discard.notice`(미리보기 입력을 쓰지 않는다는 안내), 로그인 수단 연결·떼기 실패(`login-methods.error.body`), 다른 유저 계정에 연결된 인증 계정이라 연결하지 않음(`login-methods.in-use.body`), 계정 합치기 실패(`ui.account-merge.error`), 유저 계정 B가 아닌 인증 계정으로 인증함(`account-merge.not-other.body`)처럼 고를 것이 없고 읽었다는 확인만 받는 곳에 씁니다. 확인 버튼은 `confirm`의 확정 버튼과 같은 모양으로 폭 전체에 놓입니다. 바깥을 누르거나 뒤로 가면 확인과 같고, 첫 초점은 확인 버튼입니다. 두 버튼 형식에서 "닫기"가 취소처럼 읽히던 문제가 없어집니다.
+* 권장 업데이트(today, D154): `confirm` 그대로입니다. 제목 `today.update-recommend.head`, 본문 `today.update-recommend.body`, 왼쪽 취소 자리 `today.update-recommend.cta.later`, 오른쪽 확정 자리 `today.update-recommend.cta.update`. 바깥 누르기와 뒤로 가기는 취소와 같습니다(app AQ3-A3). 새 변형과 새 값은 없습니다.
 * Material 힌트: `AlertDialog`의 표면 색조·그림자를 끄고 `appear.seep` 전환을 씁니다.
 
 ## toast
@@ -35,12 +36,14 @@ IA 화면의 `states`에 나오는 상태 7종을 어떤 컴포넌트로 보여 
 
 ## notice-banner
 
-* 쓰는 화면: diary-edit, saju-chart, profile-edit (그리고 오프라인일 때 받아둔 내용을 보여 주는 모든 화면)
+* 쓰는 화면: diary-edit, saju-chart, profile-edit, settings(알림 시트, D157 ⑥) (그리고 오프라인일 때 받아둔 내용을 보여 주는 모든 화면)
 * 화면 맨 위 내용의 첫 줄입니다. 떠 있지 않고 내용과 함께 스크롤됩니다. `bg.sheet`, `radius.md`, 아이콘 16 + `type.caption.lg` `text.secondary`.
 * 닫기 버튼이 없습니다. 상태가 풀리면 `disappear.seep`으로 사라집니다.
-* 변형: `offline`(`wifi-slash`), `time-unknown`(`clock`), `draft`(`note-pencil`), `error`(`warning-circle` Light, V50, 2026-11-10 `cloud-warning`에서 바꿈, V105).
+* 변형: `offline`(`wifi-slash`), `time-unknown`(`clock`), `draft`(`note-pencil`), `error`(`warning-circle` Light, V50, 2026-11-10 `cloud-warning`에서 바꿈, V105), `notify-denied`(`bell-slash`, V150).
 * **`error`(V50):** 연결은 있지만 요청이 실패했을 때입니다(server 오류, 다시 계산 실패). `offline`과 아이콘만 다르고, 빨간색이나 `mark.caution`을 쓰지 않습니다. 버튼을 담지 않습니다. 다시 시도는 화면의 원래 동작 버튼이 맡습니다. 예: `profile-edit`는 저장 버튼 글자가 "다시 시도"로 바뀌고 바꾼 값은 그대로 남습니다.
 * 늘 보이는 안내(예 `profile-edit.recalc.notice`)는 배너가 아니라 `settings-row` `groupNote`입니다(V50).
+* **시트 안(V150):** 시트(`bg.sheet`) 안에 놓이면 바탕을 `fill.soft`(`container.bgInSheet`)로 바꿉니다. 같은 `bg.sheet`면 배너가 보이지 않습니다(V74와 같은 이유). 시트 제목 아래 첫 줄, 시트 안쪽 24 안 폭 전체입니다. 지금은 설정 알림 시트 하나입니다(`settings-row` 절 "알림 시트").
+* **`notify-denied`(D157 ⑥, V150):** 설정 알림 시트에서 알림을 켰는데 OS 알림 권한이 거절돼 앱이 다시 물을 수 없을 때입니다. 글은 `settings.notify.denied.body`, 버튼을 담지 않고 설정 열기는 시트 저장 버튼 자리가 맡습니다(`error`의 다시 시도와 같은 규칙). 기기 등록 실패(`settings.notify.register-failed`)는 새 변형이 아니라 `error`입니다.
 
 ## skeleton
 

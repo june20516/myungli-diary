@@ -19,44 +19,45 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/profile"
 )
 
-// memLedger는 메모리 Ledger입니다. Claim은 mutex로 (계정, 날짜)마다 한 번만 true입니다.
+// memLedger는 메모리 Ledger입니다. Claim은 mutex로 (기기, 날짜)마다 한 번만 true입니다.
 type memLedger struct {
-	mu          sync.Mutex
-	candidates  []notify.Candidate
-	devices     map[uuid.UUID][]notify.Device
-	claims      map[string]string // "계정|날짜" → result
+	mu         sync.Mutex
+	candidates []notify.Candidate
+	// devices는 계정마다 그 계정 후보 기기를 더한 순서로 담습니다.
+	devices     map[uuid.UUID][]notify.Candidate
+	claims      map[string]string // "기기|날짜" → result
 	deactivated []uuid.UUID
 	claimErr    error
 	finishErr   error
 }
 
 func newLedger() *memLedger {
-	return &memLedger{devices: map[uuid.UUID][]notify.Device{}, claims: map[string]string{}}
+	return &memLedger{devices: map[uuid.UUID][]notify.Candidate{}, claims: map[string]string{}}
 }
 
 func claimKey(id uuid.UUID, d profile.LocalDate) string {
 	return fmt.Sprintf("%s|%04d-%02d-%02d", id, d.Year, d.Month, d.Day)
 }
 
-func (l *memLedger) ListCandidates(_ context.Context, after uuid.UUID, limit int32) ([]notify.Candidate, error) {
+func (l *memLedger) ListCandidates(_ context.Context, _ time.Time, after uuid.UUID, limit int32) ([]notify.Candidate, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	var page []notify.Candidate
 	for _, c := range l.candidates {
-		if bytes.Compare(c.AccountID[:], after[:]) > 0 && len(page) < int(limit) {
+		if bytes.Compare(c.DeviceID[:], after[:]) > 0 && len(page) < int(limit) {
 			page = append(page, c)
 		}
 	}
 	return page, nil
 }
 
-func (l *memLedger) Claim(_ context.Context, id uuid.UUID, d profile.LocalDate, _ time.Time) (bool, error) {
+func (l *memLedger) Claim(_ context.Context, c notify.Candidate, d profile.LocalDate, _ time.Time) (bool, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.claimErr != nil {
 		return false, l.claimErr
 	}
-	key := claimKey(id, d)
+	key := claimKey(c.DeviceID, d)
 	if _, ok := l.claims[key]; ok {
 		return false, nil
 	}
@@ -64,27 +65,21 @@ func (l *memLedger) Claim(_ context.Context, id uuid.UUID, d profile.LocalDate, 
 	return true, nil
 }
 
-func (l *memLedger) Finish(_ context.Context, id uuid.UUID, d profile.LocalDate, result string, _ time.Time) error {
+func (l *memLedger) Finish(_ context.Context, deviceID uuid.UUID, d profile.LocalDate, result string, _ time.Time) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.finishErr != nil {
 		return l.finishErr
 	}
-	l.claims[claimKey(id, d)] = result
+	l.claims[claimKey(deviceID, d)] = result
 	return nil
 }
 
-func (l *memLedger) Release(_ context.Context, id uuid.UUID, d profile.LocalDate) error {
+func (l *memLedger) Release(_ context.Context, deviceID uuid.UUID, d profile.LocalDate) error {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	delete(l.claims, claimKey(id, d))
+	delete(l.claims, claimKey(deviceID, d))
 	return nil
-}
-
-func (l *memLedger) ActiveDevices(_ context.Context, id uuid.UUID) ([]notify.Device, error) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	return l.devices[id], nil
 }
 
 func (l *memLedger) Deactivate(_ context.Context, deviceID uuid.UUID) error {
@@ -94,25 +89,39 @@ func (l *memLedger) Deactivate(_ context.Context, deviceID uuid.UUID) error {
 	return nil
 }
 
-func (l *memLedger) result(id uuid.UUID, d profile.LocalDate) string {
+// result는 기기의 그날 기록 결과입니다. 기록이 없으면 ""입니다.
+func (l *memLedger) result(deviceID uuid.UUID, d profile.LocalDate) string {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.claims[claimKey(id, d)]
+	return l.claims[claimKey(deviceID, d)]
 }
 
-// addUser는 서울 시간대, 알림 시각 notifyAt인 후보와 기기 n대를 더합니다. 계정 id 순서를 지키려고 정렬된 id를 씁니다.
+// firstDevice는 계정에 처음 더한 기기 id입니다.
+func (l *memLedger) firstDevice(accountID uuid.UUID) uuid.UUID {
+	return l.devices[accountID][0].DeviceID
+}
+
+// addUser는 timezone 시간대 계정 하나와 알림 시각이 notifyAt인 기기 n대를 후보로 더하고 계정 id를 돌려줍니다.
 func (l *memLedger) addUser(timezone string, notifyAt profile.LocalTime, devices int) uuid.UUID {
 	id := uuid.Must(uuid.NewV7())
-	time.Sleep(time.Millisecond) // UUIDv7 정렬을 보장합니다.
-	l.candidates = append(l.candidates, notify.Candidate{AccountID: id, Profile: profile.Profile{
-		CurrentTimezone: timezone,
-		Notification:    profile.Notification{Status: profile.NotifyEnabled, Time: &notifyAt},
-	}})
 	for range devices {
-		deviceID := uuid.New()
-		l.devices[id] = append(l.devices[id], notify.Device{ID: deviceID, Token: "token-" + deviceID.String(), Platform: "android"})
+		l.addDevice(id, timezone, notifyAt)
 	}
 	return id
+}
+
+// addDevice는 계정에 알림 시각이 notifyAt인 기기 하나를 후보로 더하고 기기 id를 돌려줍니다.
+// 후보는 기기 id 순이어야 하므로 정렬되는 UUIDv7을 씁니다.
+func (l *memLedger) addDevice(accountID uuid.UUID, timezone string, notifyAt profile.LocalTime) uuid.UUID {
+	deviceID := uuid.Must(uuid.NewV7())
+	time.Sleep(time.Millisecond) // UUIDv7 정렬을 보장합니다.
+	c := notify.Candidate{
+		DeviceID: deviceID, AccountID: accountID, Token: "token-" + deviceID.String(), Time: notifyAt,
+		Profile: profile.Profile{CurrentTimezone: timezone},
+	}
+	l.candidates = append(l.candidates, c)
+	l.devices[accountID] = append(l.devices[accountID], c)
+	return deviceID
 }
 
 // recordSender는 받은 메시지를 기록하고, fail이 돌려주는 오류로 답합니다. 동시 실행 수 최대값을 잽니다.
@@ -228,7 +237,7 @@ func (r *notifyRun) run(t *testing.T) (notify.Result, error) {
 
 var seven = profile.LocalTime{Hour: 7}
 
-func TestRun_SendsToDueUsersDevices(t *testing.T) {
+func TestRun_SendsToDueDevices(t *testing.T) {
 	r := newNotifyRun()
 	due := r.ledger.addUser("Asia/Seoul", seven, 2)
 	r.ledger.addUser("Asia/Seoul", profile.LocalTime{Hour: 7, Minute: 30}, 1)
@@ -245,14 +254,33 @@ func TestRun_SendsToDueUsersDevices(t *testing.T) {
 		assert.Equal(t, notifyToday, m.Date)
 		assert.True(t, m.Expire.Equal(time.Date(2026, 11, 5, 0, 0, 0, 0, seoul)))
 	}
-	assert.Equal(t, notify.ResultSent, r.ledger.result(due, notifyToday))
-	assert.Equal(t, notify.Result{Candidates: 2, Targets: 1, Messages: 2, Sent: 2}, result)
+	for _, d := range r.ledger.devices[due] {
+		assert.Equal(t, notify.ResultSent, r.ledger.result(d.DeviceID, notifyToday))
+	}
+	assert.Equal(t, notify.Result{Candidates: 3, Targets: 2, Messages: 2, Sent: 2}, result)
+}
+
+// 알림 시각은 기기마다입니다(D157 ③). 같은 계정이어도 시각이 된 기기에만 보냅니다.
+func TestRun_DeviceTimeIsPerDevice(t *testing.T) {
+	r := newNotifyRun()
+	account := uuid.Must(uuid.NewV7())
+	now := r.ledger.addDevice(account, "Asia/Seoul", seven)
+	evening := r.ledger.addDevice(account, "Asia/Seoul", profile.LocalTime{Hour: 21})
+
+	result, err := r.run(t)
+
+	require.NoError(t, err)
+	require.Len(t, r.sender.messages, 1)
+	assert.Equal(t, r.ledger.devices[account][0].Token, r.sender.messages[0].Token)
+	assert.Equal(t, notify.ResultSent, r.ledger.result(now, notifyToday))
+	assert.Empty(t, r.ledger.result(evening, notifyToday))
+	assert.Equal(t, notify.Result{Candidates: 2, Targets: 1, Messages: 1, Sent: 1}, result)
 }
 
 func TestRun_SkipsAlreadyClaimed(t *testing.T) {
 	r := newNotifyRun()
 	id := r.ledger.addUser("Asia/Seoul", seven, 1)
-	_, err := r.ledger.Claim(context.Background(), id, notifyToday, notifyNow)
+	_, err := r.ledger.Claim(context.Background(), r.ledger.devices[id][0], notifyToday, notifyNow)
 	require.NoError(t, err)
 
 	result, err := r.run(t)
@@ -293,19 +321,20 @@ func TestRun_TokenInvalidDeactivatesAndNotFailure(t *testing.T) {
 	result, err := r.run(t)
 
 	require.NoError(t, err)
-	assert.Equal(t, []uuid.UUID{stale.ID}, r.ledger.deactivated)
-	assert.Equal(t, notify.ResultSent, r.ledger.result(id, notifyToday))
-	assert.Equal(t, notify.Result{Candidates: 1, Targets: 1, Messages: 3, Sent: 2, TokenInvalid: 1}, result)
+	assert.Equal(t, []uuid.UUID{stale.DeviceID}, r.ledger.deactivated)
+	assert.Equal(t, notify.ResultFailed, r.ledger.result(stale.DeviceID, notifyToday), "토큰이 무효인 기기는 다시 보내지 않습니다")
+	assert.Equal(t, notify.ResultSent, r.ledger.result(r.ledger.firstDevice(id), notifyToday))
+	assert.Equal(t, notify.Result{Candidates: 3, Targets: 3, Messages: 3, Sent: 2, TokenInvalid: 1}, result)
 }
 
-// 한 기기에도 보내지 못한 사용자는 기록을 지워(release) 창 안의 다음 실행이 다시 보냅니다.
-func TestRun_AllDevicesFailReleasesForNextRun(t *testing.T) {
+// 보내지 못한 기기는 기록을 지워(release) 창 안의 다음 실행이 다시 보냅니다.
+func TestRun_SendFailureReleasesForNextRun(t *testing.T) {
 	r := newNotifyRun()
 	for range 30 {
 		r.ledger.addUser("Asia/Seoul", seven, 1)
 	}
-	failing := r.ledger.candidates[0].AccountID
-	failToken := r.ledger.devices[failing][0].Token
+	failing := r.ledger.candidates[0].DeviceID
+	failToken := r.ledger.candidates[0].Token
 	r.sender.fail = func(token string) error {
 		if token == failToken {
 			return errors.New("FCM 실패")
@@ -315,18 +344,18 @@ func TestRun_AllDevicesFailReleasesForNextRun(t *testing.T) {
 
 	result, err := r.run(t)
 
-	require.NoError(t, err, "30명 중 1명은 5% 이하입니다")
+	require.NoError(t, err, "30대 중 1대는 5% 이하입니다")
 	assert.Empty(t, r.ledger.result(failing, notifyToday), "기록을 지웁니다")
 	assert.Equal(t, notify.Result{Candidates: 30, Targets: 30, Messages: 30, Sent: 29, Failed: 1, Released: 1}, result)
 
 	r.sender.fail = nil
 	second, err := r.run(t)
 	require.NoError(t, err)
-	assert.Equal(t, 1, second.Sent, "다음 실행은 그 사용자만 다시 보냅니다")
+	assert.Equal(t, 1, second.Sent, "다음 실행은 그 기기만 다시 보냅니다")
 	assert.Equal(t, notify.ResultSent, r.ledger.result(failing, notifyToday))
 }
 
-// 모든 기기의 토큰이 무효면 다시 보낼 곳이 없으므로 failed로 남깁니다.
+// 토큰이 무효면 그 기기에 다시 보낼 수 없으므로 failed로 남깁니다.
 func TestRun_AllTokensInvalidMarksFailed(t *testing.T) {
 	r := newNotifyRun()
 	id := r.ledger.addUser("Asia/Seoul", seven, 2)
@@ -335,8 +364,10 @@ func TestRun_AllTokensInvalidMarksFailed(t *testing.T) {
 	result, err := r.run(t)
 
 	require.NoError(t, err, "토큰 무효는 실패율에 넣지 않습니다")
-	assert.Equal(t, notify.ResultFailed, r.ledger.result(id, notifyToday))
-	assert.Equal(t, notify.Result{Candidates: 1, Targets: 1, Messages: 2, TokenInvalid: 2}, result)
+	for _, d := range r.ledger.devices[id] {
+		assert.Equal(t, notify.ResultFailed, r.ledger.result(d.DeviceID, notifyToday))
+	}
+	assert.Equal(t, notify.Result{Candidates: 2, Targets: 2, Messages: 2, TokenInvalid: 2}, result)
 }
 
 func TestRun_DeletedAccountClaimIsSkipped(t *testing.T) {
@@ -398,7 +429,7 @@ func (c *slowComposer) Body(context.Context, uuid.UUID, profile.Profile, profile
 	return testBody, nil
 }
 
-func TestRun_ComposeFailureCountsOneFailedMessage(t *testing.T) {
+func TestRun_ComposeFailureCountsFailedMessagePerDevice(t *testing.T) {
 	r := newNotifyRun()
 	id := r.ledger.addUser("Asia/Seoul", seven, 2)
 	r.composer = fixedComposer{err: errors.New("엔진 실패")}
@@ -407,8 +438,10 @@ func TestRun_ComposeFailureCountsOneFailedMessage(t *testing.T) {
 
 	require.ErrorIs(t, err, notify.ErrFailureRate)
 	assert.Zero(t, r.sender.count())
-	assert.Empty(t, r.ledger.result(id, notifyToday), "보내지 못했으므로 기록을 지워 다음 실행이 다시 시도합니다")
-	assert.Equal(t, notify.Result{Candidates: 1, Targets: 1, Messages: 1, Failed: 1, Released: 1}, result)
+	for _, d := range r.ledger.devices[id] {
+		assert.Empty(t, r.ledger.result(d.DeviceID, notifyToday), "보내지 못했으므로 기록을 지워 다음 실행이 다시 시도합니다")
+	}
+	assert.Equal(t, notify.Result{Candidates: 2, Targets: 2, Messages: 2, Failed: 2, Released: 2}, result)
 }
 
 func TestRun_FailureRateAboveFivePercentIsError(t *testing.T) {
@@ -423,7 +456,7 @@ func TestRun_FailureRateAboveFivePercentIsError(t *testing.T) {
 			}
 			failTokens := map[string]bool{}
 			for _, cand := range r.ledger.candidates[:c.failures] {
-				failTokens[r.ledger.devices[cand.AccountID][0].Token] = true
+				failTokens[cand.Token] = true
 			}
 			r.sender.fail = func(token string) error {
 				if failTokens[token] {
@@ -467,7 +500,7 @@ func TestRun_PrepareErrorStopsBeforeClaim(t *testing.T) {
 	_, err := r.run(t)
 
 	require.ErrorIs(t, err, prepareErr)
-	assert.Empty(t, r.ledger.result(id, notifyToday), "준비가 실패하면 claim하지 않아 다음 실행이 보냅니다")
+	assert.Empty(t, r.ledger.result(r.ledger.firstDevice(id), notifyToday), "준비가 실패하면 claim하지 않아 다음 실행이 보냅니다")
 	assert.Zero(t, r.sender.count())
 }
 
@@ -533,9 +566,9 @@ func TestRun_SpreadsBySendAtWithinLookahead(t *testing.T) {
 	require.Len(t, r.waits, 2)
 	assert.True(t, r.waits[0].Equal(at(7, 2)), "첫 대기 %v", r.waits[0])
 	assert.True(t, r.waits[1].Equal(at(7, 9)), "둘째 대기 %v", r.waits[1])
-	assert.Equal(t, notify.ResultSent, r.ledger.result(later, notifyToday))
-	assert.Empty(t, r.ledger.result(next, notifyToday))
-	assert.Empty(t, r.ledger.result(beyond, notifyToday))
+	assert.Equal(t, notify.ResultSent, r.ledger.result(r.ledger.firstDevice(later), notifyToday))
+	assert.Empty(t, r.ledger.result(r.ledger.firstDevice(next), notifyToday))
+	assert.Empty(t, r.ledger.result(r.ledger.firstDevice(beyond), notifyToday))
 }
 
 // 기다리는 중 Job ctx가 끝나면 남은 대상은 시작하지 않고 기록도 남기지 않습니다(다음 실행이 보냄).
@@ -556,8 +589,8 @@ func TestRun_WaitCancelLeavesRestForNextRun(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 2, result.Targets)
 	assert.Equal(t, 1, result.Sent)
-	assert.Equal(t, notify.ResultSent, r.ledger.result(first, notifyToday))
-	assert.Empty(t, r.ledger.result(second, notifyToday))
+	assert.Equal(t, notify.ResultSent, r.ledger.result(r.ledger.firstDevice(first), notifyToday))
+	assert.Empty(t, r.ledger.result(r.ledger.firstDevice(second), notifyToday))
 }
 
 // Wait가 없으면 실제 timer로 기다리고, 그 사이 ctx가 끝나면 보내지 않고 중단 오류로 끝납니다.
@@ -578,5 +611,5 @@ func TestRun_DefaultWaitStopsOnContext(t *testing.T) {
 
 	require.ErrorIs(t, err, context.DeadlineExceeded)
 	assert.Zero(t, r.sender.count())
-	assert.Empty(t, r.ledger.result(id, notifyToday))
+	assert.Empty(t, r.ledger.result(r.ledger.firstDevice(id), notifyToday))
 }

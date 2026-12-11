@@ -86,6 +86,7 @@ import 'package:myungli_diary/core/api/gen/model/quiz_participation_request.dart
 import 'package:myungli_diary/core/api/gen/model/quiz_result_count.dart';
 import 'package:myungli_diary/core/api/gen/model/quiz_stats.dart';
 import 'package:myungli_diary/core/api/gen/model/reaction_input.dart';
+import 'package:myungli_diary/core/api/gen/model/recommended_version.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/relation.dart';
 import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
@@ -352,6 +353,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return QuizStats.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReactionInput':
       return ReactionInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'RecommendedVersion':
+      return RecommendedVersion.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'RefreshRequest':
       return RefreshRequest.fromJson(value as Map<String, dynamic>)

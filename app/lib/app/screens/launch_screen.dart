@@ -11,6 +11,10 @@ const launchHandledStates = {'loading', 'offline'};
 ///
 /// 계산이 끝나면 라우터가 갈래별 화면으로 보내므로 값이 있는 모습은 그리지 않습니다.
 /// 값이 남은 채 `hasError`인 경우(다시 시도 실패)도 값을 버리고 오류로 보입니다.
+///
+/// 바탕은 네이티브 스플래시와 같은 `bg.base`입니다. 책 그림과 열림 애니메이션은 앱 루트의
+/// `SplashOpenHost`가 이 화면 위에 그리고(design 결정 V150, V151, D157 ⑦), 진입 계산이
+/// 끝나면 다음 화면이나 오류가 그 위로 스며듭니다. 오류와 오프라인은 책 없이 `error-state`입니다.
 class LaunchScreen extends ConsumerWidget {
   /// launch 화면을 만듭니다.
   const new({super.key});

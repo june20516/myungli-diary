@@ -1,11 +1,18 @@
 // 링크와 이미지 보내기: Web Share가 되면 공유 시트, 아니면 복사나 내려받기.
+import type { ShareShape } from "../tests/types.ts";
 
 export type ShareOutcome = "shared" | "copied" | "downloaded" | "cancelled";
 
+/** 공유 시트에 넘길 값. 글이 없으면 주소만. */
+export function sharePayload(url: string, text: string | undefined, shape: ShareShape): ShareData {
+  if (text === undefined) return { url };
+  return shape === "oneText" ? { text: `${text} ${url}` } : { text, url };
+}
+
 const isAbort = (error: unknown): boolean => error instanceof DOMException && error.name === "AbortError";
 
-export async function shareLink(url: string, text?: string): Promise<ShareOutcome> {
-  const payload: ShareData = text === undefined ? { url } : { text, url };
+export async function shareLink(url: string, text: string | undefined, shape: ShareShape): Promise<ShareOutcome> {
+  const payload = sharePayload(url, text, shape);
   if (typeof navigator.share === "function" && (navigator.canShare?.(payload) ?? true)) {
     try {
       await navigator.share(payload);

@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>v2 첫 주소 og 그림</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Gowun+Dodum&display=block"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css"><style>
+* { box-sizing: border-box; margin: 0; }
+body { background: #ddd; display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+.frame { position: relative; width: 1200px; height: 630px; overflow: hidden; word-break: keep-all; text-wrap: balance; }
+.abs { position: absolute; }
+
+/* 신년 목표: B1 쪽지 톤(크림 종이, 폴라로이드, 포스트잇, 마스킹 테이프) */
+#resolution { background: #f8f4ea url(/docs/identity/design/web/quiz/new-year-resolution/props/paper.webp) 0 0 / 512px; color: #2b2523; font-family: "Gowun Dodum"; }
+#resolution .pol { background: #fffef9; padding: 12px 12px 36px; width: 252px;
+  box-shadow: 0 2px 3px rgb(60 40 20 / .12), 0 16px 28px -10px rgb(60 40 20 / .3); }
+#resolution .pol img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+#resolution .tape { width: 96px; height: 28px; background-size: 100% 100%; opacity: .92; }
+#resolution .note { left: 610px; top: 64px; width: 540px; height: 430px; transform: rotate(1.4deg);
+  border: 64px solid transparent; border-image: url(/docs/identity/design/web/quiz/new-year-resolution/props/note-yellow.webp) 118 fill / 64px stretch; }
+#resolution .in { margin: -12px -18px 0 -22px; }
+#resolution .year { font: 700 40px/1.1 Gaegu; color: #e5484d; }
+#resolution .title { position: relative; font: 700 92px/1.04 Gaegu; margin-top: 10px; }
+#resolution .title span { display: block; }
+#resolution .title span:last-child { position: relative; display: inline-block; }
+#resolution .title svg { position: absolute; left: -6px; bottom: -14px; width: calc(100% + 12px); height: 26px; overflow: visible; }
+#resolution .title path { fill: none; stroke: #e5484d; stroke-width: 5; stroke-linecap: round; }
+#resolution .meta { left: 690px; top: 500px; transform: rotate(-3deg); font: 700 32px/1 Gaegu; padding: 14px 46px 12px;
+  border: 0 solid transparent; border-width: 0 34px; border-image: url(/docs/identity/design/web/quiz/new-year-resolution/props/tape-yellow.webp) 0 60 fill / 0 34px stretch; }
+#resolution .by { left: 64px; bottom: 28px; display: flex; align-items: center; gap: 12px; font-size: 23px; color: #6b5f5a; }
+#resolution .by img { width: 40px; height: 40px; border-radius: 22%; }
+
+/* 신년 취미: 새해 다이어리 한 장(줄 친 종이, 테이프로 붙인 사진) */
+#hobby { background: #ffffff repeating-linear-gradient(transparent 0 55px, #dededc 55px 56px); color: #2b2b2a; font-family: "Gowun Dodum"; }
+#hobby::before { content: ""; position: absolute; left: 470px; top: 0; bottom: 0; width: 2px; background: #e8bbb4; }
+#hobby .photo { background: #fff; padding: 10px 10px 12px; width: 236px; box-shadow: 0 2px 4px rgb(43 43 42 / .12), 0 14px 28px -10px rgb(43 43 42 / .28); }
+#hobby .photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; }
+#hobby .tape { width: 92px; height: 27px; }
+#hobby .sage { background: rgb(184 206 188 / .72); }
+#hobby .coral { background: rgb(232 187 180 / .72); }
+#hobby .text { left: 520px; right: 72px; top: 112px; }
+#hobby .head { font-size: 28px; line-height: 56px; color: #6e6e6c; }
+#hobby .title { font-size: 76px; line-height: 112px; margin-top: 0; }
+#hobby .desc { font-size: 32px; line-height: 56px; margin-top: 56px; }
+#hobby .by { left: 520px; bottom: 44px; display: flex; align-items: center; gap: 12px; font: 600 24px Pretendard; color: #47634c; }
+#hobby .by img { width: 40px; height: 40px; border-radius: 22%; }
+</style></head><body>
+<div class="frame" id="resolution">
+  <figure class="abs pol" style="left:52px;top:150px;transform:rotate(-9deg)"><img src="/docs/identity/design/web/quiz/new-year-resolution/results/body-godsaeng.webp" alt=""></figure>
+  <figure class="abs pol" style="left:338px;top:128px;transform:rotate(8deg)"><img src="/docs/identity/design/web/quiz/new-year-resolution/results/people-routine.webp" alt=""></figure>
+  <figure class="abs pol" style="left:196px;top:70px;transform:rotate(-2deg)"><img src="/docs/identity/design/web/quiz/new-year-resolution/results/travel-proof.webp" alt=""></figure>
+  <span class="abs tape" style="left:126px;top:140px;transform:rotate(-10deg);background-image:url(/docs/identity/design/web/quiz/new-year-resolution/props/tape-yellow.webp)"></span><span class="abs tape" style="left:418px;top:120px;transform:rotate(9deg);background-image:url(/docs/identity/design/web/quiz/new-year-resolution/props/tape-mint.webp)"></span><span class="abs tape" style="left:276px;top:58px;transform:rotate(-3deg);background-image:url(/docs/identity/design/web/quiz/new-year-resolution/props/tape-coral.webp)"></span>
+  <div class="abs note"><div class="in">
+    <p class="year">2027정미년</p>
+    <h1 class="title"><span>신년 목표</span><span>추천 받기<svg viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 6 C 30 2, 60 9, 98 4" vector-effect="non-scaling-stroke"/></svg></span></h1>
+  </div></div>
+  <img class="abs" src="/docs/identity/design/web/quiz/new-year-resolution/props/star.webp" alt="" style="left:1090px;top:40px;width:76px;transform:rotate(12deg)">
+  <img class="abs" src="/docs/identity/design/web/quiz/new-year-resolution/props/heart.webp" alt="" style="left:40px;top:118px;width:52px;transform:rotate(-14deg)">
+  <span class="abs meta">총 12개 문항, 약 2분</span>
+  <img class="abs" src="/docs/identity/design/web/quiz/new-year-resolution/props/pencil.webp" alt="" style="left:350px;top:520px;width:200px;transform:rotate(-8deg)">
+  <p class="abs by"><img src="/docs/identity/design/logo/icon-small.png" alt="">명리일기</p>
+</div>
+<div class="frame" id="hobby">
+  <figure class="abs photo" style="left:40px;top:120px;transform:rotate(-7deg)"><img src="/docs/identity/design/web/quiz/new-year-hobby/results/hiking.webp" alt=""></figure>
+  <figure class="abs photo" style="left:226px;top:150px;transform:rotate(8deg)"><img src="/docs/identity/design/web/quiz/new-year-hobby/results/wine.webp" alt=""></figure>
+  <figure class="abs photo" style="left:128px;top:70px;transform:rotate(2deg)"><img src="/docs/identity/design/web/quiz/new-year-hobby/results/knitting.webp" alt=""></figure>
+  <span class="abs tape sage" style="left:192px;top:58px;transform:rotate(-24deg)"></span>
+  <span class="abs tape coral" style="left:300px;top:62px;transform:rotate(22deg)"></span>
+  <div class="abs text">
+    <p class="head">2027년 첫 장</p>
+    <h1 class="title">2027 신년 취미 추천 테스트</h1>
+    <p class="desc">올해 나에게 어울리는 취미를 찾아드려요.</p>
+  </div>
+  <p class="abs by"><img src="/docs/identity/design/logo/icon-small.png" alt="">명리일기</p>
+</div></body></html>

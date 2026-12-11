@@ -14,8 +14,11 @@ import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/myungli_app.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/http_client.dart';
+import 'package:myungli_diary/core/platform/native_splash.dart';
+import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
 import 'package:myungli_diary/core/storage/secure_store.dart';
+import 'package:myungli_diary/features/me/application/app_version_label.dart';
 import 'package:myungli_diary/features/profile/application/timezone_sync.dart';
 import 'package:pub_semver/pub_semver.dart';
 
@@ -40,6 +43,11 @@ List<Override> testOverrides({
   secureStoreProvider.overrideWithValue(MemorySecureStore()),
   if (locale != null) deviceLocaleProvider.overrideWithValue(locale),
   appVersionProvider.overrideWith((ref) => Version(1, 0, 0)),
+  installedBuildProvider.overrideWith(
+    (ref) => (version: '1.0.0', buildNumber: '1'),
+  ),
+  // 엔진이 없어 첫 프레임 래스터 완료가 오지 않으므로 스플래시를 기다리지 않습니다.
+  nativeSplashProvider.overrideWithValue(const NoNativeSplash()),
 ];
 
 /// fake 모드 [scenario]의 컨테이너를 [testOverrides]로 만듭니다. 진짜 시계 영역에서 불러야 합니다.

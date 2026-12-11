@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { saveImageTexts, wrapText } from "../src/scripts/save-image.ts";
+import { wrapText } from "../src/scripts/canvas-text.ts";
+import { saveImageTexts } from "../src/scripts/save-image.ts";
 
 describe("저장 그림", () => {
   test("글은 머리, 대분류, 이름, 한 줄, 출처뿐(사주, 생년월일 없음)", () => {

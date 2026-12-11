@@ -4,7 +4,7 @@ import "@myungli/tokens/tokens.css";
 import { LANGS, type Lang } from "../config/lang.ts";
 import { siteConfig } from "../config/site.ts";
 import { landingFonts } from "../fonts/landing.ts";
-import { FAVICON_ICO_SIZES, PNG_ICONS, fontFaceCss } from "@myungli/site-kit";
+import { FAVICON_ICO_SIZES, PNG_ICONS, fontPreloadHrefs, webFontCss, type FontRef } from "@myungli/site-kit";
 
 interface Props {
   /** <html lang>와 웹 글꼴 언어. 언어 고르기 페이지(/)와 루트 404는 en. */
@@ -15,11 +15,16 @@ interface Props {
   path?: string;
   ogImagePath: string;
   ogLocale: string;
+  /** 첫 화면 글자가 쓰는 글꼴 면. CSS를 읽기 전에 받기 시작합니다(#1576). 없으면 preload하지 않습니다. */
+  preloadFonts?: readonly FontRef[];
 }
 
-const { htmlLang, title, description, path, ogImagePath, ogLocale } = Astro.props;
+const { htmlLang, title, description, path, ogImagePath, ogLocale, preloadFonts = [] } = Astro.props;
 const absolute = (pathname: string) => `${siteConfig.origin}${pathname}`;
-const fontCss = fontFaceCss(await landingFonts(htmlLang));
+const fonts = await landingFonts(htmlLang);
+// 랜딩 글꼴은 면마다 16~27KB라 preload하면 첫 화면 전에 옵니다(#1576 측정). fallback으로 그 사이 대체 글꼴이 잠깐 보였다 바뀌는 일을 막습니다.
+const fontCss = webFontCss(fonts, htmlLang, "fallback");
+const fontPreloads = fontPreloadHrefs(fonts, preloadFonts);
 ---
 
 <!doctype html>
@@ -27,6 +32,7 @@ const fontCss = fontFaceCss(await landingFonts(htmlLang));
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {fontPreloads.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.ico" sizes={FAVICON_ICO_SIZES.map((size) => `${size}x${size}`).join(" ")} />

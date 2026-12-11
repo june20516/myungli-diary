@@ -1,0 +1,202 @@
+---
+// 신년 취미 테스트: 시작, 먼저 나에 대해, 문항, 결과 대기(design 명세 "화면"). 한 문서 안에서 화면을 바꾸고,
+// 판정 뒤 ClientRouter로 결과 주소로 옮깁니다(문서를 새로 읽지 않아 생년월일이 메모리에 남음).
+// v1과 v2(AQ1)가 함께 쓰는 페이지 본문입니다. 변형마다 문항 원고만 다르고, 루트의 data-test-id로 브라우저 스크립트가 점수표를 고릅니다.
+import Base from "../../layouts/Base.astro";
+import { FIRST_SCREEN_FONTS } from "../../fonts.ts";
+import BirthFields from "../../components/BirthFields.astro";
+import { testRoutes } from "../../config/routes.ts";
+import { CLIENT_DATA_ID } from "../../tests/new-year-hobby/client-data.ts";
+import { resultImage } from "../../tests/new-year-hobby/images.ts";
+import { loadNewYearHobby } from "../../tests/new-year-hobby/load.ts";
+import { scriptJson } from "../../data/script-json.ts";
+import { clientData } from "../../tests/new-year-hobby/page-data.ts";
+import { birthAt, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
+import { propAttrs, slotsForTest } from "../../tests/slots.ts";
+import { startOgImage } from "../../tests/og-start.ts";
+import Slotted from "../Slotted.astro";
+import Progress from "./Progress.astro";
+
+interface Props {
+  testId: HobbyTestId;
+}
+
+const { testId } = Astro.props;
+const { testPath } = testRoutes(testId);
+const content = loadNewYearHobby(testId);
+const { ui } = content;
+/** 시작 화면 사진 셋: 대분류가 다른 결과(design 시안과 같음). */
+const START_PHOTOS = ["hiking", "knitting", "wine"];
+const data = clientData(null, testId);
+/** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장 머리에는 문항 화면과 같은 진행 칸을 둡니다. */
+const birthLast = birthAt(testId) === "last";
+const s = slotsForTest(testId);
+const prop = propAttrs(s);
+const ogImage = startOgImage(testId);
+---
+
+<Base title={ui.title} description={ui.startDesc} path={testPath} ogImagePath={ogImage?.src} ogImageAlt={ogImage && ui.title} preloadFonts={FIRST_SCREEN_FONTS.hobbyStart}>
+  <div data-hobby-test data-test-id={testId}>
+    <main class="page" data-view="start">
+      <div class="head"><b {...s("head.title")}>{ui.resultHeader}</b><span {...s("head.tag")}>{ui.headerTag}</span></div>
+      <div class="stack" aria-hidden="true">
+        {START_PHOTOS.map((id) => <img src={resultImage(id).src} alt="" width="720" height="1290" />)}
+        <span class="tape" {...prop}></span><span class="tape r" {...prop}></span>
+      </div>
+      <h1 class="title" tabindex="-1" data-focus {...s("start.title")}>{ui.title}</h1>
+      <p class="line" {...s("start.desc")}>{ui.startDesc}</p>
+      <!-- JavaScript가 꺼지면 시작 버튼이 움직이지 않아 소개 아래에 까닭을 알립니다(#1542). -->
+      <noscript><p class="line">{ui.noScript}</p></noscript>
+      <div class="acts"><button class="btn primary" type="button" data-go={birthLast ? "q" : "about"}><Slotted s={s} name="start.button">{ui.startButton}</Slotted></button></div>
+      <!-- 누적 참여자 줄(D148, design "참여 숫자"): 숫자가 오면 scripts/quiz-stats.ts가 채우고 보입니다. 맨 아래 줄이라 늦게 붙어도 위가 밀리지 않습니다. -->
+      <p class="stat-count" data-participant-count data-template={ui.statCount} hidden {...s("start.count")}></p>
+    </main>
+
+    <main class="page" data-view="about" hidden>
+      {/* v2 생년월일 장 머리는 문항 화면과 같은 진행 칸뿐입니다("이전" 대신 마지막 문항 칸, design v2.md 4절, AQ5-DS2). */}
+      {
+        birthLast ? (
+          <div class="head nav"><Progress count={content.questions.length} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast /></div>
+        ) : (
+          <div class="head nav"><button class="back" type="button" data-go="start"><Slotted s={s} name="birth.back">{ui.back}</Slotted></button><span {...s("head.tag")}>{ui.headerTag}</span></div>
+        )
+      }
+      <h1 class="q" tabindex="-1" data-focus {...s("birth.title")}>{ui.aboutTitle}</h1>
+      <p class="line" {...s("birth.intro")}>{ui.birthIntro}</p>
+      <div class="sec"><BirthFields prefix="about" copy={ui} s={s} /></div>
+      <div class="acts">
+        {/* v2는 두 버튼이 같은 무게(design v2.md 1절, E2): noBirthButton과 같은 테두리 버튼 둘. v1은 주 버튼과 조용한 버튼. */}
+        <button class:list={["btn", birthLast ? "outline" : "primary"]} type="button" data-about-next><Slotted s={s} name="birth.next">{ui.aboutNext}</Slotted></button>
+        <button class:list={["btn", birthLast ? "outline" : "quiet"]} type="button" data-about-skip><Slotted s={s} name="birth.skip">{ui.aboutSkip}</Slotted></button>
+      </div>
+    </main>
+
+    <main class="page" data-view="q" hidden>
+      <!-- 진행 칸: 답한 문항은 채우고 지금 문항은 크게. 답한 문항과 다음 안 한 문항으로 바로 옮겨 갑니다(사용자 2026-12-01, "이전" 대신).
+           생년월일 동그라미는 v1 맨 앞(design V141 ②), v2 맨 뒤(design v2.md 4절)이고 생년월일을 넣었으면 채웁니다. -->
+      <div class="head nav"><Progress count={content.questions.length} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast={birthLast} /></div>
+      {
+        content.questions.map((question, index) => (
+          <section data-question={index} hidden>
+            <h1 class="q" tabindex="-1" id={`question-${index}`} {...s("question.text")}>{question.text}</h1>
+            <div class="qopts" role="radiogroup" aria-labelledby={`question-${index}`}>
+              {question.options.map((option, optionIndex) => (
+                <button class="qopt" type="button" role="radio" aria-checked="false" data-option={optionIndex}>
+                  <i></i>
+                  <span {...s("question.option")}><mark>{option}</mark></span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </main>
+
+    <main class="page" data-view="wait" hidden>
+      <div class="head"><b {...s("head.title")}>{ui.resultHeader}</b><span {...s("head.tag")}>{ui.headerTag}</span></div>
+      <div class="waitbox">
+        <figure class="photo drop" style="width: 62%"><span class="tape" {...prop}></span><span class="tape r" {...prop}></span><img alt="" data-wait-image /></figure>
+        <p class="line" role="status" tabindex="-1" data-focus {...s("wait.text")}>{ui.waitText}</p>
+      </div>
+    </main>
+  </div>
+  <script type="application/json" id={CLIENT_DATA_ID} set:html={scriptJson(data)} />
+</Base>
+
+<style>
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  .stat-count {
+    margin: 0;
+    font-size: var(--type-caption-md-font-size);
+    line-height: var(--rule);
+    color: var(--color-text-secondary);
+    text-align: center;
+  }
+  .qopts {
+    margin-top: var(--rule);
+    display: grid;
+    row-gap: var(--space-8);
+  }
+  .qopt {
+    all: unset;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+    min-height: calc(var(--rule) * 1.5);
+    padding: var(--space-4) 0;
+    font-family: var(--font-family-sentence);
+    font-size: 18px;
+    border-radius: 6px;
+  }
+  .qopt i {
+    width: 20px;
+    height: 20px;
+    border: 1.5px solid var(--color-text-primary);
+    border-radius: 50%;
+  }
+  .qopt[aria-checked="true"] i {
+    background: var(--color-action-primary);
+    border-color: var(--color-action-primary);
+    box-shadow: inset 0 0 0 3px var(--paper);
+  }
+  /* 형광펜은 글자에만, 줄마다 따로 긋습니다. */
+  .qopt mark {
+    color: inherit;
+    background: linear-gradient(to top, rgb(246 213 209 / 0.9) 0 10px, transparent 10px) no-repeat 0 100% / 0 100%;
+    padding: 0 4px;
+    margin-left: -4px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 0.3s ease;
+  }
+  .qopt[aria-checked="true"] mark {
+    background-size: 100% 100%;
+  }
+  .qopt:focus-visible {
+    outline: 2px solid var(--color-action-primary);
+  }
+  .waitbox {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-8);
+    padding-top: var(--space-48);
+    text-align: center;
+  }
+  .drop {
+    animation: drop 0.9s cubic-bezier(0.2, 0.8, 0.3, 1.2) both;
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-60px) rotate(-12deg);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-2deg);
+    }
+  }
+  .drop .tape {
+    animation: tape 0.3s 0.85s both;
+  }
+  @keyframes tape {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { bindQuiz } from "../../scripts/quiz.ts";
+
+  document.addEventListener("astro:page-load", () => {
+    const root = document.querySelector<HTMLElement>("[data-hobby-test]");
+    if (root) bindQuiz(root);
+  });
+</script>

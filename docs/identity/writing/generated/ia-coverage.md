@@ -115,6 +115,10 @@
 | today.guide.cta | ui | today.guide.cta |
 | today.event.summary | ui | today.event.summary |
 | today.reaction.label | ui | today.reaction.label |
+| today.update-recommend.head | ui | today.update-recommend.head |
+| today.update-recommend.body | ui | today.update-recommend.body |
+| today.update-recommend.cta.update | ui | today.update-recommend.cta.update |
+| today.update-recommend.cta.later | ui | today.update-recommend.cta.later |
 | explain-sheet.term.meaning | content | term.meaning |
 | explain-sheet.today.reason | content | explain.today_reason |
 | explain-sheet.tag.diary-link | ui | explain-sheet.tag.diary-link |
@@ -230,6 +234,11 @@
 | settings.logout.confirm | ui | settings.logout.confirm |
 | settings.ad-free.label | ui | settings.ad-free.label |
 | settings.notify-time.note | ui | settings.notify-time.note |
+| settings.notify.denied.body | ui | settings.notify.denied.body |
+| settings.notify.denied.cta | ui | settings.notify.denied.cta |
+| settings.notify.register-failed | ui | settings.notify.register-failed |
+| settings.version.label | ui | settings.version.label |
+| settings.version.label-staging | ui | settings.version.label-staging |
 | contact.bar.title | ui | contact.bar.title |
 | contact.intro.body | ui | contact.intro.body |
 | contact.message.field | ui | contact.message.field |

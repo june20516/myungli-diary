@@ -4,12 +4,12 @@
 // 생년월일과 사주 값(일간, 운 대상, 판정 경우)은 화면에만 쓰고 주소, 저장소, 로그, 네트워크에 넣지 않습니다.
 import { navigate } from "astro:transitions/client";
 import { STEM_PINYIN, type Chart } from "@myungli/saju";
-import { wayEvidence, type GoalJudgement } from "@myungli/quiz";
+import { wayEvidence, type GoalJudgement, type GoalModel } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../../config/routes.ts";
-import { RESOLUTION_DATA_ID, TEST_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
+import { RESOLUTION_DATA_ID, type ResolutionResultData } from "../../tests/new-year-resolution/client-data.ts";
 import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
-import { MODEL } from "../../tests/new-year-resolution/model.ts";
+import { resolutionModel, rootTestId, shareShape } from "../../tests/new-year-resolution/variants.ts";
 import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
 import { fillCopy, slashLines } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
@@ -20,8 +20,6 @@ import { resolveResultState } from "../result-state.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "../session.ts";
 import { startReveal } from "./reveal.ts";
 import { browserSaveEnv, drawResolutionSaveImage } from "./save-image.ts";
-
-const { sharedResultPath } = testRoutes(TEST_ID);
 
 /** 막대 색(시안): 응답 노랑, 사주 민트. */
 const BAR_COLOR = { answer: "#ffe58a", luck: "#b9ebc8" } as const;
@@ -60,6 +58,11 @@ function renderGoalCard(root: HTMLElement, index: number, card: GoalCardView): v
   note.classList.toggle("lucky", card.luck);
   required(note, "[data-goal-name]").textContent = card.target.name;
   required(note, "[data-goal-seal]").hidden = !card.luck;
+  if (card.goal === null) return;
+  // v2: 구체 목표 이름, 2위 카드는 그 결과 페이지 링크(design 신년 목표 README "v2 결과지").
+  required(note, "[data-goal-goal]").textContent = card.goal.name;
+  const link = note.closest<HTMLAnchorElement>("[data-goal-link]");
+  if (link) link.href = card.goal.path;
 }
 
 function renderGoals(root: HTMLElement, view: ResolutionView): void {
@@ -67,15 +70,17 @@ function renderGoals(root: HTMLElement, view: ResolutionView): void {
   if (goals.kind === "match") {
     required(root, "[data-match-name]").textContent = goals.target.name;
     required(root, "[data-match-line]").textContent = goals.line;
+    if (goals.goal !== null) required(root, "[data-match-goal]").textContent = goals.goal.name;
     return;
   }
   renderGoalCard(root, 0, goals.first);
   renderGoalCard(root, 1, goals.second);
-  required(root, "[data-weave-line]").textContent = view.weaveLine ?? "";
+  // 같이 하기 칸은 v1에만 있습니다(v2는 뺌, AQ2 F6).
+  if (view.weaveLine !== null) required(root, "[data-weave-line]").textContent = view.weaveLine;
 }
 
-function renderEvidence(root: HTMLElement, data: ResolutionResultData, answers: readonly number[], way: string): void {
-  const cards = wayEvidence(MODEL, answers, way).map((evidence, index) => {
+function renderEvidence(root: HTMLElement, data: ResolutionResultData, model: GoalModel, answers: readonly number[], way: string): void {
+  const cards = wayEvidence(model, answers, way).map((evidence, index) => {
     const question = data.questions[evidence.question];
     const option = question?.options[evidence.option];
     if (!question || option === undefined) throw new Error(`근거 답 ${evidence.question}, ${evidence.option}이 없음`);
@@ -89,12 +94,24 @@ function renderEvidence(root: HTMLElement, data: ResolutionResultData, answers: 
   required(root, "[data-evidence]").replaceChildren(...cards);
 }
 
-function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
-  const row = element("div", "bar");
-  const label = element("span", "bar-name", bar.target.name);
-  if (bar.who !== null) {
-    label.append(document.createElement("br"), element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")));
-  }
+/** 런타임에 만드는 글 자리(막대 이름 줄)에 빌드가 넘긴 v2 표시를 붙입니다. */
+function withSlot<T extends HTMLElement>(node: T, data: ResolutionResultData, slot: string): T {
+  Object.entries(data.slots[slot] ?? {}).forEach(([name, value]) => node.setAttribute(name, value));
+  return node;
+}
+
+/** v2 막대: 막대마다 위에 이름 줄(대상 이름, 내 응답과 내 사주, 오른쪽 끝 값), 그 아래 줄 폭 전체 막대(design 신년 목표 README "v2 결과지" 5칸). */
+function barRowV2(data: ResolutionResultData, bar: BarView): HTMLElement {
+  const head = element("div", "bar-head");
+  head.append(withSlot(element("span", "bar-name", bar.target.name), data, "luck.barName"));
+  if (bar.who !== null) head.append(withSlot(element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")), data, "luck.barLabel"));
+  head.append(element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
+  const row = element("div", "bar bar-v2");
+  row.append(head, barTrack(bar));
+  return row;
+}
+
+function barTrack(bar: BarView): HTMLElement {
   const track = element("span", "bar-track");
   track.setAttribute("aria-hidden", "true");
   const fill = element("span", "bar-fill");
@@ -107,7 +124,17 @@ function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
     bonus.style.setProperty("--b", `${bar.bonus * 100}%`);
     track.append(bonus);
   }
-  row.append(label, track, element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
+  return track;
+}
+
+function barRow(data: ResolutionResultData, bar: BarView): HTMLElement {
+  if (data.layout === "v2") return barRowV2(data, bar);
+  const row = element("div", "bar");
+  const label = element("span", "bar-name", bar.target.name);
+  if (bar.who !== null) {
+    label.append(document.createElement("br"), element("span", "bar-who", uiText(data, bar.who === "answer" ? "barAnswer" : "barLuck")));
+  }
+  row.append(label, barTrack(bar), element("span", "bar-value", (bar.answer + bar.bonus).toFixed(2)));
   return row;
 }
 
@@ -128,25 +155,31 @@ function renderLuck(root: HTMLElement, data: ResolutionResultData, chart: Chart,
 }
 
 /** 탭 기록의 답이 지금 문항 수와 선택지 범위에 맞는지(배포로 문항이 바뀐 뒤면 기록 없음으로 봄). */
-const validAnswers = (answers: readonly number[]): boolean =>
-  answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.length ?? 0));
+const validAnswersFor =
+  (model: GoalModel) =>
+  (answers: readonly number[]): boolean =>
+    answers.length === model.questions.length && answers.every((answer, index) => answer >= 0 && answer < (model.questions[index]?.length ?? 0));
 
+/** root는 data-test-id(v1 또는 v2)를 단 신년 목표 결과지입니다. */
 export function bindResolutionResult(root: HTMLElement): void {
+  const testId = rootTestId(root);
+  const model = resolutionModel(testId);
+  const { sharedResultPath } = testRoutes(testId);
   const data = readClientData<ResolutionResultData>(RESOLUTION_DATA_ID);
   const { page } = data;
   const pageId = page.id;
   const reveal = startReveal(root);
   // 숫자는 모든 상태에서 받아 붙입니다(D148).
-  void showQuizStats(root, TEST_ID, pageId);
+  void showQuizStats(root, testId, pageId);
 
-  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
+  const state = resolveResultState(getSession(), readTabRecord(testId, validAnswersFor(model)), { testId, resultId: pageId }, hasShareMark(location.search));
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     return;
   }
   const { answers } = state;
   // 이 페이지 결과와 맞지 않는 답(조작된 탭 기록 등)이면 기본 상태로 둡니다.
-  const pageJudgement = (chart: Chart | null) => judgementForPage(judgeResolution(answers, chart), page);
+  const pageJudgement = (chart: Chart | null) => judgementForPage(judgeResolution(answers, chart, model), page);
   const first = pageJudgement(state.chart);
   if (first === null) {
     showStates(root, { start: true });
@@ -157,15 +190,17 @@ export function bindResolutionResult(root: HTMLElement): void {
     showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, match: view.goals.kind === "match", pair: view.goals.kind === "pair" });
     required(root, "[data-style-title]").textContent = uiText(data, "styleTitleMine");
     renderGoals(root, view);
-    renderEvidence(root, data, answers, judgement.way);
     if (chart !== null) renderLuck(root, data, chart, view);
-    // 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
-    reveal(required(root, "[data-evidence]"));
+    // 근거 답 칸은 v1에만 있습니다(v2는 뺌, AQ2 F7). 근거 답 카드는 여기서 새로 만들어 따로 지켜봅니다.
+    if (data.layout === "v1") {
+      renderEvidence(root, data, model, answers, judgement.way);
+      reveal(required(root, "[data-evidence]"));
+    }
   };
   render(state.chart, first);
   // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
   // 내 결과를 처음 볼 때 한 번 셉니다(테스트 id와 결과 id만 보냄, D148).
-  recordParticipation(TEST_ID, pageId);
+  recordParticipation(testId, pageId);
 
   const lock = required(root, "[data-when='nobirth']");
   bindBirthFields(lock);
@@ -175,10 +210,10 @@ export function bindResolutionResult(root: HTMLElement): void {
       if (reading.kind === "empty") required(lock, "[data-birth='date']").focus();
       return;
     }
-    const judgement = judgeResolution(answers, reading.chart);
+    const judgement = judgeResolution(answers, reading.chart, model);
     const { resultId } = judgement;
-    setSession({ testId: TEST_ID, answers, chart: reading.chart, resultId });
-    saveTabRecord(TEST_ID, { resultId, answers });
+    setSession({ testId, answers, chart: reading.chart, resultId });
+    saveTabRecord(testId, { resultId, answers });
     if (resultId === pageId) {
       render(reading.chart, judgement);
       // 누른 버튼이 사라지므로 사주 칸 제목으로 초점을 옮깁니다.
@@ -197,7 +232,7 @@ export function bindResolutionResult(root: HTMLElement): void {
   const setStatus = (line: "save" | "share") => (text: string) => {
     required(root, `[data-${line}-status]`).textContent = text;
   };
-  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), setStatus("share"), {
+  bindShareLink(required(root, "[data-share]"), new URL(sharedResultPath(pageId), location.origin).href, () => fillCopy(uiText(data, "shareText"), { name: page.name }), shareShape(testId), setStatus("share"), {
     copied: uiText(data, "linkCopiedNotice"),
     failed: uiText(data, "linkFailed"),
   });

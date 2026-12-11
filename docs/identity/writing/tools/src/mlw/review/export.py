@@ -26,6 +26,7 @@ SAMPLE_TEXT: Final[dict[str, dict[str, str]]] = {
     "after": {"en": "May 12, 1990, 3:30 PM", "ja": "1990年5月12日 15:30"},
     "before": {"en": "May 12, 1990, 2:30 PM", "ja": "1990年5月12日 14:30"},
     "branch": {"en": "Horse", "ja": "午"},
+    "build": {"en": "16", "ja": "16"},
     "calendar": {"en": "Solar", "ja": "新暦"},
     "date": {"en": "May 12", "ja": "5月12日"},
     "day_branch": {"en": "Horse", "ja": "午"},
@@ -51,6 +52,7 @@ SAMPLE_TEXT: Final[dict[str, dict[str, str]]] = {
     "time": {"en": "9:30 AM", "ja": "9:30"},
     "title": {"en": "Lunch with Mina", "ja": "ミナとランチ"},
     "traceId": {"en": "7F3A-21C9", "ja": "7F3A-21C9"},
+    "version": {"en": "1.0.1", "ja": "1.0.1"},
     "weight": {"en": "30%", "ja": "30%"},
 }
 # 같은 이름이 키마다 다른 값을 받는 자리입니다(키 -> 이름 -> 언어 -> 표본).

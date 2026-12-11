@@ -484,7 +484,7 @@ func (s *Service) issueTokens(ctx context.Context, q *authdb.Queries, now time.T
 	}); err != nil {
 		return TokenPair{}, uuid.Nil, fmt.Errorf("refresh token 저장: %w", err)
 	}
-	access, accessExpiresAt, err := s.access.Issue(accountID)
+	access, accessExpiresAt, err := s.access.Issue(accountID, familyID)
 	if err != nil {
 		return TokenPair{}, uuid.Nil, fmt.Errorf("access token 발급: %w", err)
 	}
@@ -533,9 +533,9 @@ func (s *Service) Refresh(ctx context.Context, rawRefresh string) (TokenPair, er
 			// 아직 살아 있는 토큰이 있다면 그 토큰은 유예 처리로 대체된 것입니다(retryLostResponse).
 			// 대체된 토큰이 다시 온다는 것은 그것을 받은 쪽이 따로 있었다는 뜻이므로 탈취로 봅니다.
 			// 이를 막지 않으면 유예 창에 끼어든 쪽이 토큰을 계속 회전시키며 세션을 유지할 수 있습니다.
-			revoked, err := q.RevokeFamily(ctx, authdb.RevokeFamilyParams{RevokedAt: now, FamilyID: row.FamilyID})
+			revoked, err := revokeSession(ctx, q, now, row.FamilyID)
 			if err != nil {
-				return fmt.Errorf("family 폐기: %w", err)
+				return err
 			}
 			if revoked == 0 {
 				return ErrRefreshInvalid
@@ -557,8 +557,8 @@ func (s *Service) Refresh(ctx context.Context, rawRefresh string) (TokenPair, er
 				return nil
 			}
 			// 폐기를 남겨야 하므로 오류를 돌려주지 않고 commit합니다. 오류는 commit 뒤에 돌려줍니다.
-			if _, err := q.RevokeFamily(ctx, authdb.RevokeFamilyParams{RevokedAt: now, FamilyID: row.FamilyID}); err != nil {
-				return fmt.Errorf("family 폐기: %w", err)
+			if _, err := revokeSession(ctx, q, now, row.FamilyID); err != nil {
+				return err
 			}
 			reused = true
 			return nil
@@ -635,7 +635,7 @@ func (s *Service) retryLostResponse(ctx context.Context, q *authdb.Queries, now 
 	return pair, true, nil
 }
 
-// Logout은 refresh token이 accountID의 것이면 그 family를 폐기합니다.
+// Logout은 refresh token이 accountID의 것이면 그 family를 폐기하고 그 세션이 등록한 기기를 비활성으로 바꿉니다.
 // 토큰이 없거나 다른 계정의 것이어도 존재를 드러내지 않도록 nil을 돌려줍니다.
 func (s *Service) Logout(ctx context.Context, accountID uuid.UUID, rawRefresh string) error {
 	hash := token.HashRefreshToken(rawRefresh)
@@ -651,13 +651,24 @@ func (s *Service) Logout(ctx context.Context, accountID uuid.UUID, rawRefresh st
 		if row.AccountID != accountID {
 			return nil
 		}
-		if _, err := q.RevokeFamily(ctx, authdb.RevokeFamilyParams{RevokedAt: s.clock.Now(), FamilyID: row.FamilyID}); err != nil {
-			return fmt.Errorf("family 폐기: %w", err)
-		}
-		return nil
+		_, err = revokeSession(ctx, q, s.clock.Now(), row.FamilyID)
+		return err
 	})
 	if err != nil {
 		return fmt.Errorf("logout: %w", err)
 	}
 	return nil
+}
+
+// revokeSession은 로그인 세션(refresh token family)을 폐기하고, 그 세션이 등록한 기기를 비활성으로 바꿔 알림을 멈춥니다
+// (로그아웃과 재사용 감지 폐기, D157 ④). 기기의 알림 설정은 남습니다(AQ4-S2 ③). 폐기한 토큰 수를 돌려줍니다.
+func revokeSession(ctx context.Context, q *authdb.Queries, now time.Time, familyID uuid.UUID) (int64, error) {
+	revoked, err := q.RevokeFamily(ctx, authdb.RevokeFamilyParams{RevokedAt: now, FamilyID: familyID})
+	if err != nil {
+		return 0, fmt.Errorf("family 폐기: %w", err)
+	}
+	if err := q.DeactivateSessionDevices(ctx, uuid.NullUUID{UUID: familyID, Valid: true}); err != nil {
+		return 0, fmt.Errorf("세션 기기 비활성: %w", err)
+	}
+	return revoked, nil
 }

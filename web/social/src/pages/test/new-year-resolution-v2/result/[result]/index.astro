@@ -1,0 +1,23 @@
+---
+// 신년 목표 v2 결과지. 본문은 v1과 v2가 함께 씁니다(ResultPage).
+import type { GetStaticPaths } from "astro";
+// 하단 앱 막대 모양(v2만, AppBar.astro 머리 주석).
+import "../../../../../styles/app-bar.css";
+// v2만 다른 모양(소품 자리, 결과지 칸, resolution-v2.css 머리 주석).
+import "../../../../../styles/resolution-v2.css";
+// 글 자리 넘칠 때 처리(v2만, SlotFit.astro 머리 주석).
+import SlotFit from "../../../../../components/SlotFit.astro";
+import ResultPage from "../../../../../components/resolution/ResultPage.astro";
+import { TEST_ID_V2 } from "../../../../../tests/new-year-resolution/variants.ts";
+import type { ResolutionResult } from "../../../../../tests/new-year-resolution/load.ts";
+import { resolutionResultPaths } from "../../../../../tests/new-year-resolution/pages.ts";
+
+export const getStaticPaths = (() => resolutionResultPaths(TEST_ID_V2)) satisfies GetStaticPaths;
+
+interface Props {
+  result: ResolutionResult;
+}
+---
+
+<ResultPage testId={TEST_ID_V2} result={Astro.props.result} />
+<SlotFit />

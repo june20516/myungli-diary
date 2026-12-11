@@ -13,6 +13,7 @@ import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/device_timezone.dart';
 import 'package:myungli_diary/core/platform/external_browser.dart';
 import 'package:myungli_diary/core/platform/nonce.dart';
+import 'package:myungli_diary/core/platform/notification_settings.dart';
 import 'package:myungli_diary/core/platform/purchases.dart';
 import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/platform/push_channel.dart';
@@ -191,13 +192,13 @@ final class FakeNotificationChannels implements NotificationChannels {
 
 /// 푸시 대역. 사건은 [addOpen]·[addTokenRefresh]로 넣습니다.
 final class FakePushMessaging implements PushMessaging {
-  /// 권한 응답과 기기 토큰을 정합니다. [alreadyGranted]면 묻기 전부터 권한이 있습니다.
+  /// 권한 응답과 기기 토큰을 정합니다. [initialPermission]은 묻기 전 OS 권한 상태입니다.
   new({
     this.permissionGranted = true,
     this.tokenValue = 'fake-push-token',
     this.initial,
-    bool alreadyGranted = false,
-  }) : _granted = alreadyGranted;
+    PushPermission initialPermission = PushPermission.notDetermined,
+  }) : _permission = initialPermission;
 
   /// [initialOpen]의 응답. 앱이 꺼진 상태에서 알림으로 시작한 경우를 흉내 냅니다.
   final PushOpen? initial;
@@ -217,16 +218,25 @@ final class FakePushMessaging implements PushMessaging {
   /// 기기 토큰 갱신을 넣습니다.
   void addTokenRefresh(String token) => _refreshes.add(token);
 
-  bool _granted;
+  PushPermission _permission;
 
+  /// [requestPermission]을 부른 횟수.
+  int permissionRequests = 0;
+
+  /// OS처럼 이미 정해진 권한은 다시 묻지 않고 그 값을 돌려줍니다.
   @override
   Future<bool> requestPermission() async {
-    _granted = permissionGranted;
-    return permissionGranted;
+    permissionRequests++;
+    if (_permission == PushPermission.notDetermined) {
+      _permission = permissionGranted
+          ? PushPermission.granted
+          : PushPermission.denied;
+    }
+    return _permission == PushPermission.granted;
   }
 
   @override
-  Future<bool> hasPermission() async => _granted;
+  Future<PushPermission> permission() async => _permission;
 
   @override
   Future<String?> token() async => tokenValue;
@@ -305,8 +315,9 @@ final class FakeAdConsent implements AdConsent {
   final bool simulateError;
 
   @override
-  Future<AdConsentResult> gather() async =>
-      simulateError ? AdConsentResult.nonPersonalized : result;
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async => simulateError ? AdConsentResult.nonPersonalized : result;
 }
 
 /// 시나리오의 보상형 광고 결과([ScenarioRewardedAd])대로 동작하는 광고 대역. 배너는 늘 준비됩니다.
@@ -519,6 +530,22 @@ final class FakeExternalBrowser implements ExternalBrowser {
     opened.add(uri);
     final failure = this.failure;
     if (failure != null) throw failure;
+  }
+}
+
+/// 알림 설정 열기 대역. 연 횟수를 셉니다.
+final class FakeNotificationSettingsOpener
+    implements NotificationSettingsOpener {
+  /// 연 횟수.
+  int opened = 0;
+
+  /// 열 때 부를 함수(설정에서 권한을 바꾸고 돌아오는 상황을 흉내 냄).
+  void Function()? onOpen;
+
+  @override
+  Future<void> open() async {
+    opened++;
+    onOpen?.call();
   }
 }
 

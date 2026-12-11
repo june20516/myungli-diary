@@ -8,6 +8,7 @@ import 'package:myungli_diary/app/entry/device_registrar.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
 import 'package:myungli_diary/app/entry/sign_out.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
 import 'package:myungli_diary/app/myungli_app.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/app/router/pending_destination.dart';
@@ -16,7 +17,6 @@ import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 
 import '../support/app_harness.dart';
 
@@ -106,8 +106,8 @@ typedef _Remaining = ({
   int cached,
   int drafts,
   int onboarding,
-  bool adConsentDone,
-  bool notifyAskPending,
+  bool adConsentGiven,
+  bool deviceRegistered,
   String? refreshToken,
 });
 
@@ -122,12 +122,8 @@ Future<_Remaining> _remaining(
       drafts: (await database.select(database.diaryDrafts).get()).length,
       onboarding:
           (await database.select(database.onboardingInputs).get()).length,
-      adConsentDone: await container
-          .read(deviceFlagsStoreProvider)
-          .readBool(adConsentDoneKey),
-      notifyAskPending: await container
-          .read(deviceFlagsStoreProvider)
-          .readBool(notifyAskPendingKey),
+      adConsentGiven: container.read(adConsentGivenProvider),
+      deviceRegistered: container.read(thisDeviceProvider) != null,
       refreshToken: await container.read(tokenStoreProvider).refreshToken(),
     );
   }))!;
@@ -181,9 +177,7 @@ void main() {
     interceptors.insert(interceptors.length - 1, stub);
     await tester.runAsync(() async {
       await _seedLocalData(container.read(appDatabaseProvider));
-      await container
-          .read(deviceFlagsStoreProvider)
-          .writeBool(adConsentDoneKey, value: true);
+      await container.read(adConsentSessionProvider.notifier).gather();
       // RevenueCat SDK는 이전 실행의 계정을 기억합니다.
       await purchases.logIn('previous-run');
     });
@@ -206,13 +200,11 @@ void main() {
     expect(find.byKey(const ValueKey(ScreenIds.today)), findsOneWidget);
     expect(container.read(meProvider)?.accountId, _memberAccountId);
     // 다른 실행에서 남은 데이터를 다시 심습니다(로그인 상태에서 쌓인 것).
-    // 알림 허락을 아직 거치지 않은 새 계정처럼 알림 허락 대기 플래그도 켭니다(A17).
-    await tester.runAsync(() async {
-      await _seedLocalData(container.read(appDatabaseProvider));
-      await container
-          .read(deviceFlagsStoreProvider)
-          .writeBool(notifyAskPendingKey, value: true);
-    });
+    await tester.runAsync(
+      () => _seedLocalData(container.read(appDatabaseProvider)),
+    );
+    // 진입 계산이 이 기기를 등록했습니다(D157 ③).
+    expect(container.read(thisDeviceProvider), isNotNull);
 
     // AuthInterceptor가 refresh 거부(401·재사용) 때 부르는 것과 같은 경로입니다.
     await tester.runAsync(container.read(tokenStoreProvider).signOut);
@@ -220,11 +212,11 @@ void main() {
 
     final remaining = await _remaining(tester, container);
     _expectCleaned(remaining);
-    expect(remaining.adConsentDone, isTrue, reason: '기기 플래그는 남습니다');
+    expect(remaining.adConsentGiven, isTrue, reason: '이번 실행의 광고 동의는 남습니다');
     expect(
-      remaining.notifyAskPending,
+      remaining.deviceRegistered,
       isFalse,
-      reason: '알림 허락 대기는 그 계정의 온보딩 단계라 끕니다(A17)',
+      reason: '이번 실행의 기기 등록을 잊어 다음 계정이 다시 등록합니다(D157 ④)',
     );
     expect(purchases.loggedInAccountId, isNull);
     expect(crash.userId, isNull);
@@ -273,7 +265,7 @@ void main() {
     expect(container.read(meProvider), isNull);
     final remaining = await _remaining(tester, container);
     _expectCleaned(remaining);
-    expect(remaining.adConsentDone, isTrue, reason: '기기 플래그는 남습니다');
+    expect(remaining.adConsentGiven, isTrue, reason: '이번 실행의 광고 동의는 남습니다');
     expect(purchases.loggedInAccountId, isNull, reason: '이전 실행의 구매 계정 해제');
     expect(find.byKey(const ValueKey(ScreenIds.welcome)), findsOneWidget);
   });

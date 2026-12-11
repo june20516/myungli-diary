@@ -1,10 +1,10 @@
 // 결과지 상태별 칸(메모 3절, 3-1절, 4절): 기본 위에 친구가 보냄, 또는 내 결과(생년월일 건너뜀과 새로 고침이면 사주 칸이 입력 권유)와 친구와 나를 얹습니다.
 import { navigate } from "astro:transitions/client";
 import { ELEMENTS, STEM_PINYIN, weakestElement, type Chart, type Element } from "@myungli/saju";
-import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend } from "@myungli/quiz";
+import { bonusHobby, compatibility, compatibilityBand, judge, parseFriend, type ScoringModel } from "@myungli/quiz";
 import { SHARE_PARAM, hasShareMark, testRoutes } from "../config/routes.ts";
-import { CLIENT_DATA_ID, TEST_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
-import { MODEL } from "../tests/new-year-hobby/model.ts";
+import { CLIENT_DATA_ID, type HobbyClientData } from "../tests/new-year-hobby/client-data.ts";
+import { hobbyModel, rootTestId, shareShape } from "../tests/new-year-hobby/variants.ts";
 import { fillCopy } from "../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
 import { readClientData, resultById, uiText } from "./client-data.ts";
@@ -12,10 +12,16 @@ import { recordParticipation, showQuizStats } from "./quiz-stats.ts";
 import { resolveResultState } from "./result-state.ts";
 import { bindSaveImage, bindShareLink, required, showStates } from "./result-actions.ts";
 import { drawSaveImage } from "./save-image.ts";
+import { bindSlotFit } from "./slot-fit.ts";
+import { drawPairImage, type PairImageContent } from "./save-pair-image.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "./session.ts";
 import { stampValue } from "./format.ts";
 
-const { resultPath, sharedResultPath, startPath } = testRoutes(TEST_ID);
+/** 페이지가 알린 변형(data-test-id)에서 정해지는 판정 모델과 주소. */
+interface Variant {
+  readonly model: ScoringModel;
+  readonly routes: ReturnType<typeof testRoutes>;
+}
 
 /** 도장과 문장에 쓰는 오행 이름(목, 화, 토, 금, 수). */
 const ELEMENT_NAME: Readonly<Record<Element, string>> = { wood: "목", fire: "화", earth: "토", metal: "금", water: "수" };
@@ -43,15 +49,15 @@ function circled(text: string, element: Element): DocumentFragment {
   return fragment;
 }
 
-function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, friendId: string): void {
+function renderFriend(root: HTMLElement, data: HobbyClientData, variant: Variant, pageId: string, friendId: string): void {
   const friend = resultById(data, friendId);
   const me = resultById(data, pageId);
   const link = required<HTMLAnchorElement>(root, "[data-friend-link]");
-  link.href = resultPath(friendId);
+  link.href = variant.routes.resultPath(friendId);
   required<HTMLImageElement>(root, "[data-friend-image]").src = friend.image;
   required(root, "[data-friend-name]").textContent = fillCopy(uiText(data, "pairFriendName"), { hobby: friend.name });
   required(root, "[data-my-name]").textContent = fillCopy(uiText(data, "pairMyName"), { hobby: me.name });
-  const percent = compatibility(MODEL.results, pageId, friendId);
+  const percent = compatibility(variant.model.results, pageId, friendId);
   const scaleKey = SCALE_KEYS[compatibilityBand(percent)];
   const scaleText = uiText(data, scaleKey);
   required(root, "[data-percent]").textContent = String(percent);
@@ -59,6 +65,18 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, 
   required(root, "[data-scale-emoji]").textContent = uiText(data, `${scaleKey}Emoji`);
   required(root, "[data-match-sr]").textContent = `${uiText(data, "pairLabel")} ${fillCopy(uiText(data, "pairPercent"), { n: percent })} ${scaleText}`;
   required(root, "[data-pair-line]").textContent = data.pairLines[friendId] ?? "";
+  mountPairSave(root, data, {
+    title: uiText(data, "pairTitle"),
+    friendName: fillCopy(uiText(data, "pairFriendName"), { hobby: friend.name }),
+    myName: fillCopy(uiText(data, "pairMyName"), { hobby: me.name }),
+    label: uiText(data, "pairLabel"),
+    percent,
+    ...percentParts(uiText(data, "pairPercent")),
+    scale: scaleText,
+    scaleEmoji: uiText(data, `${scaleKey}Emoji`),
+    line: data.pairLines[friendId] ?? "",
+    source: uiText(data, "imageSource"),
+  }, { friend: friend.image, me: me.image, fileName: `2027-pair-${friendId}-${pageId}.png` });
   // 스티커가 줄 폭을 넘으면 글자를 1px씩 줄임(최소 13px). 글꼴이 다 온 뒤에 잽니다.
   const row = required(root, "[data-match] .row");
   const scale = required(root, "[data-match] .scale");
@@ -70,7 +88,40 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, pageId: string, 
   });
 }
 
-function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, answers: readonly number[], chart: Chart): void {
+/** `pairPercent`("{n}%")의 숫자 앞 글과 뒤 글. */
+function percentParts(template: string): Pick<PairImageContent, "percentBefore" | "percentAfter"> {
+  const [percentBefore = "", percentAfter = ""] = template.split("{n}");
+  return { percentBefore, percentAfter };
+}
+
+/**
+ * 친구와 나 그림 버튼(v2, AQ5 F22): 빌드가 둔 template을 친구와 나 칸에 한 번 꺼내 붙이고 저장을 묶습니다.
+ * template이 없으면(v1) 아무것도 하지 않습니다. 다시 그려도(생년월일로 같은 결과) 두 번 붙이지 않습니다.
+ */
+function mountPairSave(
+  root: HTMLElement,
+  data: HobbyClientData,
+  text: Omit<PairImageContent, "url">,
+  files: { readonly friend: string; readonly me: string; readonly fileName: string },
+): void {
+  const template = root.querySelector<HTMLTemplateElement>("template[data-pair-save-template]");
+  if (!template || root.querySelector("[data-save-pair-image]")) return;
+  const content: PairImageContent = { ...text, url: template.dataset.testUrl ?? "" };
+  const block = template.content.firstElementChild?.cloneNode(true);
+  if (!(block instanceof HTMLElement)) throw new Error("친구와 나 그림 버튼 template이 비었음");
+  template.after(block);
+  // 페이지가 처음 지켜본 자리 밖에 새로 붙은 글이라 따로 맞춥니다(design v2.md 2절 shrink).
+  bindSlotFit(block);
+  const status = required(root, "[data-save-pair-status]");
+  bindSaveImage(required<HTMLButtonElement>(root, "[data-save-pair-image]"), () => drawPairImage(content, files.friend, files.me, ICON_PATH), files.fileName, (message) => {
+    status.textContent = message;
+  }, {
+    saved: uiText(data, "savedNotice"),
+    failed: uiText(data, "saveFailed"),
+  });
+}
+
+function renderSaju(root: HTMLElement, data: HobbyClientData, variant: Variant, pageId: string, answers: readonly number[], chart: Chart): void {
   const lacking = weakestElement(chart.elements);
   const page = resultById(data, pageId);
   root.style.setProperty("--saju-glyph", `var(--color-ohaeng-${lacking}-glyph)`);
@@ -99,11 +150,11 @@ function renderSaju(root: HTMLElement, data: HobbyClientData, pageId: string, an
   const filled = page.element === lacking;
   required(root, "[data-saju-line]").replaceChildren(circled(filled ? data.saju.filled[lacking] : data.saju.stronger[lacking], lacking));
   const bonusBox = required(root, "[data-bonus]");
-  const bonusId = filled ? null : bonusHobby(MODEL, answers, lacking, pageId);
+  const bonusId = filled ? null : bonusHobby(variant.model, answers, lacking, pageId);
   bonusBox.hidden = bonusId === null;
   if (bonusId !== null) {
     const bonus = resultById(data, bonusId);
-    required<HTMLAnchorElement>(root, "[data-bonus-link]").href = resultPath(bonusId);
+    required<HTMLAnchorElement>(root, "[data-bonus-link]").href = variant.routes.resultPath(bonusId);
     required<HTMLImageElement>(root, "[data-bonus-image]").src = bonus.image;
     required(root, "[data-bonus-name]").textContent = bonus.name;
   }
@@ -117,15 +168,20 @@ function setStatus(root: HTMLElement, line: "save" | "share", text: string): voi
 
 export function bindResult(root: HTMLElement): void {
   const data = readClientData<HobbyClientData>(CLIENT_DATA_ID);
+  const testId = rootTestId(root);
+  const model = hobbyModel(testId);
+  const routes = testRoutes(testId);
+  const variant: Variant = { model, routes };
+  const { sharedResultPath, startPath } = routes;
   const pageId = root.dataset.resultId ?? "";
   const page = resultById(data, pageId);
   const validAnswers = (answers: readonly number[]): boolean =>
-    answers.length === MODEL.questions.length && answers.every((answer, index) => answer >= 0 && answer < (MODEL.questions[index]?.choices.length ?? 0));
-  const state = resolveResultState(getSession(), readTabRecord(TEST_ID, validAnswers), { testId: TEST_ID, resultId: pageId }, hasShareMark(location.search));
+    answers.length === model.questions.length && answers.every((answer, index) => answer >= 0 && answer < (model.questions[index]?.choices.length ?? 0));
+  const state = resolveResultState(getSession(), readTabRecord(testId, validAnswers), { testId, resultId: pageId }, hasShareMark(location.search));
   // 생년월일을 건너뛰고 본 결과 A를 센 뒤 생년월일로 B가 되어도 A만 셉니다(spec "처음 본 순간 한 번").
   // 내 결과를 처음 볼 때 한 번 세고(테스트 id와 결과 id만 보냄), 숫자는 모든 상태에서 받아 붙입니다(D148).
-  if (state.kind === "mine") recordParticipation(TEST_ID, pageId);
-  void showQuizStats(root, TEST_ID, pageId);
+  if (state.kind === "mine") recordParticipation(testId, pageId);
+  void showQuizStats(root, testId, pageId);
   if (state.kind !== "mine") {
     showStates(root, { start: true, shared: state.kind === "shared" });
     if (state.kind === "shared") required<HTMLAnchorElement>(root, "[data-visitor-start]").href = startPath(pageId);
@@ -135,8 +191,8 @@ export function bindResult(root: HTMLElement): void {
   const { answers } = state;
   const render = (chart: Chart | null): void => {
     showStates(root, { mine: true, birth: chart !== null, nobirth: chart === null, friend: friendId !== null });
-    if (friendId !== null) renderFriend(root, data, pageId, friendId);
-    if (chart !== null) renderSaju(root, data, pageId, answers, chart);
+    if (friendId !== null) renderFriend(root, data, variant, pageId, friendId);
+    if (chart !== null) renderSaju(root, data, variant, pageId, answers, chart);
   };
   render(state.chart);
 
@@ -148,9 +204,9 @@ export function bindResult(root: HTMLElement): void {
       if (reading.kind === "empty") required(again, "[data-birth='date']").focus();
       return;
     }
-    const { resultId } = judge(MODEL, answers, weakestElement(reading.chart.elements));
-    setSession({ testId: TEST_ID, answers, chart: reading.chart, resultId });
-    saveTabRecord(TEST_ID, { resultId, answers });
+    const { resultId } = judge(model, answers, weakestElement(reading.chart.elements));
+    setSession({ testId, answers, chart: reading.chart, resultId });
+    saveTabRecord(testId, { resultId, answers });
     if (resultId === pageId) {
       render(reading.chart);
       // 누른 버튼이 사라지므로 새로 나온 사주 칸 제목으로 초점을 옮깁니다.
@@ -166,7 +222,7 @@ export function bindResult(root: HTMLElement): void {
   });
 
   const pageUrl = new URL(sharedResultPath(pageId), location.origin).href;
-  bindShareLink(required(root, "[data-share]"), pageUrl, () => fillCopy(uiText(data, "shareText"), { hobby: page.name }), (text) => setStatus(root, "share", text), {
+  bindShareLink(required(root, "[data-share]"), pageUrl, () => fillCopy(uiText(data, "shareText"), { hobby: page.name }), shareShape(testId), (text) => setStatus(root, "share", text), {
     copied: uiText(data, "linkCopiedNotice"),
     failed: uiText(data, "linkFailed"),
   });

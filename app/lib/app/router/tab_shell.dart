@@ -47,7 +47,7 @@ class _TabShellState extends ConsumerState<TabShell> {
     final shell = widget.shell;
     final adFree =
         ref.watch(meProvider.select((me) => me?.adFree.active)) ?? false;
-    final consentGiven = ref.watch(adConsentGivenProvider).value ?? false;
+    final consentGiven = ref.watch(adConsentGivenProvider);
     final media = MediaQuery.of(context);
     final bottom = math.max(_barHeight, media.padding.bottom);
     return BottomBarInsetScope(

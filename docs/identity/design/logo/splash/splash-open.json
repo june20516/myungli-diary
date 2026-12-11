@@ -1,0 +1,90 @@
+{
+  "source": "book-detailed.png",
+  "sourceSha256": "22b4fc38b4424b0242221e258b6e438507ccbbc4ac025a8a9f3ebb25d205ff8a",
+  "canvasPx": [
+    3072,
+    2048
+  ],
+  "exportPx": [
+    1536,
+    1024
+  ],
+  "offsetXPx": 1024,
+  "hingeXPx": 1529,
+  "splash": {
+    "note": "스플래시 288 캔버스 단위(dp, pt, 논리 px). 캔버스는 화면 전체 가운데(V150), 왼쪽 위가 (0, 0)",
+    "unitPerPx": 0.086406,
+    "layerRect": [
+      -33.04,
+      55.85,
+      265.44,
+      176.96
+    ],
+    "hingeX": 99.07,
+    "closedCenterX": 146.25,
+    "openedCenterX": 104.69,
+    "slideX": 41.56,
+    "boardRect": [
+      99.07,
+      80.48,
+      92.19,
+      121.57
+    ],
+    "pagesRect": [
+      99.59,
+      81.43,
+      93.4,
+      123.21
+    ],
+    "leafRect": [
+      99.59,
+      82.12,
+      90.64,
+      118.55
+    ]
+  },
+  "files": {
+    "book-base.png": {
+      "sha256": "50c60c9add070a83e83be7454fd612b0311b8b29ff17d24ba581df23dda34fe1",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "cover-front.png": {
+      "sha256": "c4ca43b91b4a4bd068985991e5ce76b90c8c2ea5d6eefbcf8db1adb910e0bbc9",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "cover-inside.png": {
+      "sha256": "d4d76e178ab3a907e86d47025bf4f6648569b30f111da1d32a5f81f63a9e3109",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "leaf-front.png": {
+      "sha256": "31a18d79941a074eff661c9dff6d66d0c0098b889a8d41814a674f9c87fa7381",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "leaf-back.png": {
+      "sha256": "433525a48bc74c28a78064f340fe656ad4784f1ab669aad05798039924f052b9",
+      "size": [
+        1536,
+        1024
+      ]
+    },
+    "shadow-left.png": {
+      "sha256": "13c115b71483a6337d2e56551850679852b031307de209f976c77723ba13550b",
+      "size": [
+        1536,
+        1024
+      ]
+    }
+  }
+}

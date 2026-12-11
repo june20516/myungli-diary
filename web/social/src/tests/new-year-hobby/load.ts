@@ -7,7 +7,7 @@ import { asArray, asObject, asString, asStringRecord, type Json } from "../../da
 import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../types.ts";
 import { TEST_ID } from "./client-data.ts";
 import { GROUPS, RESULTS } from "./mapping.ts";
-
+import { hobbyModel, type HobbyTestId } from "./variants.ts";
 
 /** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [
@@ -80,7 +80,18 @@ export const UI_KEYS = [
   "statCount",
 ] as const;
 export type UiKey = (typeof UI_KEYS)[number];
-export type UiCopy = Readonly<Record<UiKey, string>>;
+/** v2에만 있는 키(생년월일 장 진행 알림 AQ5 design v2.md 4절, 친구와 나 그림 버튼 AQ5 F22). */
+export const V2_UI_KEYS = ["progressBirth", "pairSaveImage"] as const;
+type V2UiKey = (typeof V2_UI_KEYS)[number];
+/** v2에만 있는 키는 v2에서만 값이 있습니다. 읽을 때는 `variantUi`로. */
+export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey, string>>>;
+
+/** v2에만 있는 ui 키를 읽습니다. 그 변형 원고에 없으면 throw(빌드가 멈춤). */
+export function variantUi(ui: UiCopy, key: V2UiKey): string {
+  const text = ui[key];
+  if (text === undefined) throw new Error(`writing ui.${key}가 없음`);
+  return text;
+}
 
 export interface NewYearHobbyContent {
   readonly ui: UiCopy;
@@ -107,11 +118,21 @@ function readYear(value: Json | undefined): Readonly<Record<StemPinyin, YearLine
   ) as Record<StemPinyin, YearLine>;
 }
 
-let cached: NewYearHobbyContent | undefined;
+const cached = new Map<HobbyTestId, NewYearHobbyContent>();
 
-export function loadNewYearHobby(): NewYearHobbyContent {
-  if (cached) return cached;
-  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+/** 변형의 원고 문항과 선택지 수가 그 점수표와 같은지 봅니다(AQ1-WB1). */
+function checkQuestionShape(testId: HobbyTestId, questions: readonly Question[]): void {
+  const shape = (counts: readonly number[]): string => counts.join(",");
+  const expected = shape(hobbyModel(testId).questions.map((question) => question.choices.length));
+  const actual = shape(questions.map((question) => question.options.length));
+  if (actual !== expected) throw new Error(`${testId} 원고 문항별 선택지 수 ${actual}, 점수표 ${expected}`);
+}
+
+/** 변형의 writing 원고(`<테스트 id>/ko.json`)와 design 결과(그림과 이름은 v1 자산을 함께 씀)를 읽습니다. 기본은 v1. */
+export function loadNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyContent {
+  const hit = cached.get(testId);
+  if (hit) return hit;
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, testId, "ko.json")), "writing");
   const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
 
@@ -172,8 +193,8 @@ export function loadNewYearHobby(): NewYearHobbyContent {
 
   const ui = asObject(writing.ui, "writing.ui");
   const saju = asObject(writing.saju, "writing.saju");
-  cached = {
-    ui: Object.fromEntries(UI_KEYS.map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+  const content: NewYearHobbyContent = {
+    ui: Object.fromEntries([...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
     questions: asArray(writing.questions, "writing.questions").map((value, index) => {
       const question = asObject(value, `writing.questions[${index}]`);
       return {
@@ -201,17 +222,19 @@ export function loadNewYearHobby(): NewYearHobbyContent {
       return { a: asString(pair.a, `${path}.a`), b: asString(pair.b, `${path}.b`), case: asString(pair.case, `${path}.case`), line: asString(pair.line, `${path}.line`) };
     }),
   };
-  return cached;
+  checkQuestionShape(testId, content.questions);
+  cached.set(testId, content);
+  return content;
 }
 
 /** 대조 테스트용: design과 writing 원본의 결과 id, 대분류, 이름 순서. */
-export function rawSources(): {
+export function rawSources(testId: HobbyTestId = TEST_ID): {
   readonly design: readonly { readonly group: string; readonly groupName: string; readonly id: string; readonly name: string }[];
   readonly writing: readonly { readonly category: string; readonly id: string; readonly name: string }[];
 } {
   const designDir = join(DESIGN_QUIZ_DIR, TEST_ID);
   const design = asObject(readJson(join(designDir, "results.json")), "design");
-  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, TEST_ID, "ko.json")), "writing");
+  const writing = asObject(readJson(join(WRITING_SOCIAL_DIR, testId, "ko.json")), "writing");
   return {
     design: asArray(design.categories, "categories").flatMap((category) => {
       const object = asObject(category, "category");

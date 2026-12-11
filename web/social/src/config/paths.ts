@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 /** writing social 생성물. 테스트마다 `<테스트 id>/<언어>.json`. */
 export const WRITING_SOCIAL_DIR = join(REPO_ROOT, "docs/identity/writing/generated/social/");
+/** writing social 원고 원본(`<테스트 id>.ko.yaml`). 신년 목표 v2 점수 대조가 선택지 `map` 표시를 읽습니다(AQ1-WB1). */
+export const WRITING_SOCIAL_SOURCE_DIR = join(REPO_ROOT, "docs/identity/writing/social/");
 /** design 셀프 테스트 명세와 그림. 테스트마다 `<테스트 id>/`(results.json, results/*.webp). */
 export const DESIGN_QUIZ_DIR = join(REPO_ROOT, "docs/identity/design/web/quiz/");
 /** 판정 대응의 원본인 지휘 메모. 대응표 테스트가 표를 읽어 맞춥니다. */

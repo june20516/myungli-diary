@@ -8,22 +8,32 @@ import 'package:flutter_riverpod/misc.dart' show ProviderException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/entry/entry_state.dart';
+import 'package:myungli_diary/app/entry/pending_revocations.dart';
+import 'package:myungli_diary/app/entry/this_device.dart';
+import 'package:myungli_diary/app/splash/splash_open_gate.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
 import 'package:myungli_diary/core/api/app_error.dart';
 import 'package:myungli_diary/core/api/gen/api/default_api.dart';
 import 'package:myungli_diary/core/api/gen/model/app_config.dart';
+import 'package:myungli_diary/core/api/gen/model/device.dart';
+import 'package:myungli_diary/core/api/gen/model/device_input.dart';
+import 'package:myungli_diary/core/api/gen/model/device_platform.dart';
 import 'package:myungli_diary/core/api/gen/model/legal_links.dart';
 import 'package:myungli_diary/core/api/gen/model/me.dart';
 import 'package:myungli_diary/core/api/gen/model/minimum_version.dart';
+import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
 import 'package:myungli_diary/core/api/token_store.dart';
 import 'package:myungli_diary/core/platform/ad_consent.dart';
+import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
+import 'package:myungli_diary/core/platform/push.dart';
 import 'package:myungli_diary/core/storage/app_database.dart';
 import 'package:myungli_diary/core/storage/cache_store.dart';
 import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/core/storage/secure_store.dart';
+import 'package:myungli_diary/testing/covers.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 Me meWith({
@@ -49,14 +59,14 @@ EntryState compute({
   bool hasSession = true,
   Me? me,
   bool adConsentDone = true,
-  bool notifyAskPending = false,
+  bool deviceNotificationUndecided = false,
 }) => computeEntry(
   appVersion: Version.parse(app),
   minimumVersion: Version.parse(minimum),
   hasSession: hasSession,
   me: me,
   adConsentDone: adConsentDone,
-  notifyAskPending: notifyAskPending,
+  deviceNotificationUndecided: deviceNotificationUndecided,
 );
 
 /// 계약 draft.10 `AppConfig.legal` 필수 값(이 테스트는 쓰지 않음).
@@ -207,31 +217,41 @@ void main() {
       },
     );
 
-    test('알림 허락 대기면 광고 동의 전보다 먼저 notifyAskRequired (A17)', () {
+    test('이 기기 알림 미정이면 광고 동의 전보다 먼저 notifyAskRequired (D157 ②)', () {
       expect(
-        compute(me: meWith(), notifyAskPending: true, adConsentDone: false),
+        compute(
+          me: meWith(),
+          deviceNotificationUndecided: true,
+          adConsentDone: false,
+        ),
         EntryState.notifyAskRequired,
       );
       expect(
-        compute(me: meWith(), notifyAskPending: true),
+        compute(me: meWith(), deviceNotificationUndecided: true),
         EntryState.notifyAskRequired,
       );
     });
 
-    test('약관 미동의·프로필 없음은 알림 허락 대기보다 먼저입니다', () {
+    test('약관 미동의, 프로필 없음은 이 기기 알림 미정보다 먼저입니다', () {
       expect(
-        compute(me: meWith(consentRequired: true), notifyAskPending: true),
+        compute(
+          me: meWith(consentRequired: true),
+          deviceNotificationUndecided: true,
+        ),
         EntryState.consentRequired,
       );
       expect(
-        compute(me: meWith(hasProfile: false), notifyAskPending: true),
+        compute(
+          me: meWith(hasProfile: false),
+          deviceNotificationUndecided: true,
+        ),
         EntryState.profileRequired,
       );
     });
 
-    test('로그아웃이면 알림 허락 대기 플래그와 상관없이 signedOut', () {
+    test('로그아웃이면 이 기기 알림과 상관없이 signedOut', () {
       expect(
-        compute(hasSession: false, notifyAskPending: true),
+        compute(hasSession: false, deviceNotificationUndecided: true),
         EntryState.signedOut,
       );
     });
@@ -259,11 +279,13 @@ void main() {
     late AppDatabase database;
     late _Api api;
     late TokenStore tokens;
+    late _MemorySecureStore secure;
     late FakeAdConsentCounter consent;
 
     setUp(() async {
       database = AppDatabase.forExecutor(NativeDatabase.memory());
       api = _Api();
+      secure = _MemorySecureStore();
       tokens = TokenStore(_MemorySecureStore());
       consent = FakeAdConsentCounter();
       // 이 기기에 이미 설치돼 실행된 적이 있는 상태입니다.
@@ -278,11 +300,14 @@ void main() {
     ProviderContainer container({
       String version = '1.0.0',
       TargetPlatform platform = TargetPlatform.iOS,
+      PushMessaging? push,
     }) {
       final c = ProviderContainer(
         overrides: [
+          if (push != null) pushMessagingProvider.overrideWithValue(push),
           restClientProvider.overrideWithValue(api),
           tokenStoreProvider.overrideWithValue(tokens),
+          secureStoreProvider.overrideWithValue(secure),
           appDatabaseProvider.overrideWithValue(database),
           adConsentProvider.overrideWithValue(consent),
           targetPlatformProvider.overrideWithValue(platform),
@@ -410,38 +435,213 @@ void main() {
       );
     });
 
-    test('광고 동의 전이면 gather를 한 번 부르고 플래그를 쓴 뒤 ready', () async {
+    test('광고 동의는 실행마다 한 번: 같은 실행에서는 다시 부르지 않고 새 실행에서 다시 확인', () async {
       await signIn();
       consent.result = AdConsentResult.nonPersonalized;
       final c = container();
       expect((await c.read(entryStateProvider.future)).entry, EntryState.ready);
       expect(consent.calls, 1);
-      expect(
-        await c.read(deviceFlagsStoreProvider).readBool(adConsentDoneKey),
-        isTrue,
-      );
+      expect(c.read(adConsentSessionProvider), AdConsentResult.nonPersonalized);
+      expect(c.read(adConsentGivenProvider), isTrue);
 
       await c.read(entryStateProvider.notifier).refresh();
       expect(consent.calls, 1);
+
+      // 앱을 다시 실행하면(새 container) 이미 설치한 기기도 다시 확인합니다(D157 ①, #1642).
+      final next = container();
+      expect(
+        (await next.read(entryStateProvider.future)).entry,
+        EntryState.ready,
+      );
+      expect(consent.calls, 2);
     });
 
-    test('알림 허락 대기 플래그가 켜져 있으면 광고 동의를 묻지 않고 notifyAskRequired', () async {
+    test('광고 동의 창은 열림 애니메이션이 책을 거둔 뒤에 뜹니다(D157 ⑦, V151)', () async {
       await signIn();
-      final flags = DeviceFlagsStore(database);
-      await flags.writeBool(notifyAskPendingKey, value: true);
+      final quiet = container();
+      quiet.read(splashOpenGateProvider.notifier).attach();
+      await quiet.read(entryStateProvider.future);
+      expect(quiet.read(splashOpenGateProvider), isFalse);
+
+      consent.showsWindow = true;
+      final shown = container();
+      final gate = shown.read(splashOpenGateProvider.notifier)..attach();
+      var computed = false;
+      unawaited(
+        shown.read(entryStateProvider.future).then((_) => computed = true),
+      );
+      await pumpEventQueue();
+      expect(shown.read(splashOpenGateProvider), isTrue);
+      expect(computed, isFalse);
+
+      gate.markCleared();
+      await pumpEventQueue();
+      expect(computed, isTrue);
+    });
+
+    test('열림 덮개가 없으면(이미 다음 화면) 창을 미루지 않습니다', () async {
+      await signIn();
+      consent.showsWindow = true;
+      final c = container();
+      expect((await c.read(entryStateProvider.future)).entry, EntryState.ready);
+    });
+
+    test('진입 계산이 겹쳐도 광고 동의 SDK는 한 번만 부릅니다', () async {
+      await signIn();
+      final c = container();
+      final session = c.read(adConsentSessionProvider.notifier);
+      await Future.wait([session.gather(), session.gather()]);
+      expect(consent.calls, 1);
+    });
+
+    test('이 기기 알림이 미정이면 광고 동의를 묻지 않고 notifyAskRequired(D157 ②)', () async {
+      await signIn();
+      api.deviceNotification = NotificationSetting(
+        status: NotificationSettingStatusEnum.notAsked,
+      );
       final c = container();
       expect(
         (await c.read(entryStateProvider.future)).entry,
         EntryState.notifyAskRequired,
       );
       expect(consent.calls, 0);
-      expect(await flags.readBool(adConsentDoneKey), isFalse);
+      expect(c.read(adConsentGivenProvider), isFalse);
+      // 권한이 없어도 설치 id로 토큰 없이 등록합니다(D157 ③).
+      expect(api.registered.single.installationId, isNotNull);
+      expect(api.registered.single.fcmToken, isNull);
 
-      // notify-ask가 허락·건너뛰기로 플래그를 끄면 그때 광고 동의를 받습니다.
-      await flags.writeBool(notifyAskPendingKey, value: false);
+      // notify-ask가 이 기기 알림을 정하면 그때 광고 동의를 받습니다.
+      await c
+          .read(thisDeviceProvider.notifier)
+          .updateNotification(
+            NotificationSetting(status: NotificationSettingStatusEnum.disabled),
+          );
       await c.read(entryStateProvider.notifier).refresh();
       expect(c.read(entryProvider), EntryState.ready);
       expect(consent.calls, 1);
+      // 같은 실행에서는 다시 등록하지 않습니다.
+      expect(api.registered, hasLength(1));
+    });
+
+    group('켬인데 OS 알림 권한이 꺼져 있으면(D157 ⑥ 보완, #1699)', () {
+      final enabled = NotificationSetting(
+        status: NotificationSettingStatusEnum.enabled,
+        time: '07:00',
+      );
+
+      test('실행 확인에서 이 기기 알림을 끔으로 저장합니다', () async {
+        covers(const Covers(decisions: ['D157']));
+        await signIn();
+        api.deviceNotification = enabled;
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.denied),
+        );
+        expect(
+          (await c.read(entryStateProvider.future)).entry,
+          EntryState.ready,
+        );
+        await pumpEventQueue();
+        expect(api.notificationUpdates.map((n) => n.status), [
+          NotificationSettingStatusEnum.disabled,
+        ]);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.disabled,
+        );
+      });
+
+      test('권한이 허용이면 그대로 둡니다', () async {
+        await signIn();
+        api.deviceNotification = enabled;
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.granted),
+        );
+        await c.read(entryStateProvider.future);
+        await pumpEventQueue();
+        expect(api.notificationUpdates, isEmpty);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.enabled,
+        );
+      });
+
+      test('끔이면 권한이 다시 허용돼도 켜지 않습니다', () async {
+        await signIn();
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.granted),
+        );
+        await c.read(entryStateProvider.future);
+        await c.read(thisDeviceProvider.notifier).disableIfPermissionOff();
+        expect(api.notificationUpdates, isEmpty);
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.disabled,
+        );
+      });
+
+      test('저장이 실패해도 진입을 막지 않습니다', () async {
+        await signIn();
+        api
+          ..deviceNotification = enabled
+          ..notificationError = DioException.connectionError(
+            requestOptions: RequestOptions(),
+            reason: 'offline',
+          );
+        final c = container(
+          push: FakePushMessaging(initialPermission: PushPermission.denied),
+        );
+        expect(
+          (await c.read(entryStateProvider.future)).entry,
+          EntryState.ready,
+        );
+        await pumpEventQueue();
+        expect(
+          c.read(thisDeviceProvider)!.notification.status,
+          NotificationSettingStatusEnum.enabled,
+        );
+      });
+    });
+
+    test('기기 등록이 실패하면 막지 않고 notify-ask 없이 갑니다', () async {
+      await signIn();
+      api.registerError = DioException.connectionError(
+        requestOptions: RequestOptions(),
+        reason: 'offline',
+      );
+      final c = container();
+      expect((await c.read(entryStateProvider.future)).entry, EntryState.ready);
+    });
+
+    test('프로필이 없으면 기기를 등록하지 않습니다', () async {
+      await signIn();
+      api.me = meWith(hasProfile: false);
+      final c = container();
+      expect(
+        (await c.read(entryStateProvider.future)).entry,
+        EntryState.profileRequired,
+      );
+      expect(api.registered, isEmpty);
+    });
+
+    test('오프라인 로그아웃으로 남은 세션을 진입 계산 앞에서 먼저 폐기합니다(D157 ④)', () async {
+      await signIn();
+      final c = container();
+      await c
+          .read(pendingRevocationsProvider)
+          .recordIfRetryable(
+            'old-refresh',
+            DioException.connectionError(
+              requestOptions: RequestOptions(),
+              reason: 'offline',
+            ),
+          );
+      await c.read(entryStateProvider.future);
+      expect(api.refreshedTokens, ['old-refresh']);
+      expect(api.logoutTokens, ['old-refresh-next']);
+
+      // 폐기했으므로 다음 계산에서는 다시 보내지 않습니다.
+      await c.read(entryStateProvider.notifier).refresh();
+      expect(api.refreshedTokens, hasLength(1));
     });
 
     test('me 계정 id가 currentAccountIdProvider로 이어집니다', () async {
@@ -666,9 +866,15 @@ class FakeAdConsentCounter implements AdConsent {
   int calls = 0;
   AdConsentResult result = AdConsentResult.personalized;
 
+  /// true면 동의 창이 뜨는 실행입니다(창 직전 알림을 부름).
+  bool showsWindow = false;
+
   @override
-  Future<AdConsentResult> gather() async {
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async {
     calls++;
+    if (showsWindow) await beforeWindow?.call();
     return result;
   }
 }
@@ -705,6 +911,94 @@ class _Api implements DefaultApi {
   final logoutTokens = <String>[];
   Me? me;
   AppConfig? config;
+  final refreshedTokens = <String>[];
+
+  @override
+  Future<Response<TokenPair>> refreshToken({
+    required RefreshRequest refreshRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    refreshedTokens.add(refreshRequest.refreshToken);
+    return Response(
+      requestOptions: RequestOptions(),
+      data: TokenPair(
+        accessToken: 'access',
+        accessTokenExpiresAt: DateTime.utc(2030),
+        refreshToken: '${refreshRequest.refreshToken}-next',
+        refreshTokenExpiresAt: DateTime.utc(2031),
+      ),
+    );
+  }
+
+  /// 기기 등록이 돌려줄 이 기기의 알림. 기본은 이미 정한 값(꺼짐)입니다.
+  NotificationSetting deviceNotification = NotificationSetting(
+    status: NotificationSettingStatusEnum.disabled,
+  );
+  DioException? registerError;
+  final registered = <DeviceInput>[];
+
+  /// `updateDeviceNotification`이 던질 오류.
+  DioException? notificationError;
+
+  /// `updateDeviceNotification`로 저장한 알림 값들.
+  final notificationUpdates = <NotificationSetting>[];
+
+  @override
+  Future<Response<Device>> registerDevice({
+    required DeviceInput deviceInput,
+    String? idempotencyKey,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    if (registerError != null) {
+      throw registerError!;
+    }
+    registered.add(deviceInput);
+    return Response(
+      requestOptions: RequestOptions(),
+      data: Device(
+        id: 'device-1',
+        platform: deviceInput.platform,
+        notification: deviceNotification,
+      ),
+    );
+  }
+
+  @override
+  Future<Response<Device>> updateDeviceNotification({
+    required String id,
+    required NotificationSetting notificationSetting,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    if (notificationError != null) {
+      throw notificationError!;
+    }
+    deviceNotification = notificationSetting;
+    notificationUpdates.add(notificationSetting);
+    return Response(
+      requestOptions: RequestOptions(),
+      data: Device(
+        id: id,
+        platform: DevicePlatform.ios,
+        notification: notificationSetting,
+      ),
+    );
+  }
+
   final meQueue = <Completer<Me>>[];
 
   @override

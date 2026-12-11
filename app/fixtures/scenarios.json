@@ -226,7 +226,7 @@
     "timezone": "Asia/Seoul",
     "network": "online",
     "signedIn": true,
-    "description": "로그인한 회원. 알림 허락 뒤 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 두 번째에 등록됩니다."
+    "description": "로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 알림 허락 뒤 토큰과 함께 하는 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 다음에 등록됩니다."
   },
   {
     "id": "consent-renewal",
@@ -238,13 +238,40 @@
     "description": "프로필이 있는 회원. 약관이 개정돼 동의가 필요하고(첫 getMe), 동의하면 내 정보가 동의 완료로 바뀝니다(두 번째 getMe)."
   },
   {
-    "id": "notify-profile-save-unavailable",
+    "id": "notify-save-unavailable",
+    "extends": "member-new-device",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 이 기기 알림 저장(updateDeviceNotification)이 한 번 503 service.unavailable이고 다음에 저장됩니다. 기기 등록은 성공합니다."
+  },
+  {
+    "id": "member-notify-on",
     "extends": "member",
     "today": "2026-10-13",
     "timezone": "Asia/Seoul",
     "network": "online",
     "signedIn": true,
-    "description": "로그인한 회원. 알림 설정 저장(updateProfile)이 한 번 503 service.unavailable이고 다음에 저장됩니다(첫 응답은 앱 시작 때 시간대 동기화가 씁니다). 기기 등록은 성공합니다."
+    "description": "로그인한 회원. 이 기기에서 아침 알림을 켜 두었습니다(기기 notification enabled 08:00)."
+  },
+  {
+    "id": "member-new-device",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원이 재설치하거나 새 기기에서 엽니다. 계정에 프로필이 있지만 이 기기의 알림은 정하지 않아(기기 notification not_asked) 실행하면 notify-ask로 갑니다(D157 ②)."
+  },
+  {
+    "id": "update-recommend",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 앱 설정이 최소 버전 1.0.0, 권장 버전 1.0.1을 줍니다(테스트 앱 1.0.0이라 권장 업데이트 대화창이 뜸, D154)."
   },
   {
     "id": "profile-name-invalid",

@@ -524,3 +524,13 @@
 - {slot: today.lucky-time.band.now, key: todayLuckyTimeBandNow, text: "Now {time}"}
 - {slot: today.lucky-time.band.yesterday, key: todayLuckyTimeBandYesterday, text: "Yesterday"}
 - {slot: today.lucky-time.band.tomorrow, key: todayLuckyTimeBandTomorrow, text: "Tomorrow"}
+- {slot: today.update-recommend.head, key: todayUpdateRecommendHead, text: "A new version is available"}
+- {slot: today.update-recommend.body, key: todayUpdateRecommendBody, text: "You can keep using this version, but we recommend updating."}
+- {slot: today.update-recommend.cta.update, key: todayUpdateRecommendCtaUpdate, text: "Update"}
+- {slot: today.update-recommend.cta.later, key: todayUpdateRecommendCtaLater, text: "Not now"}
+- {slot: settings.version.label, key: settingsVersionLabel, text: "Version {version}"}
+- {slot: settings.version.label-staging, key: settingsVersionLabelStaging, text: "Version {version} ({build}) staging"}
+- {slot: settings.notify.denied.body, key: settingsNotifyDeniedBody, text: "Notifications for this app are off in your device settings. To get morning notifications, allow them in Settings."}
+- {slot: settings.notify.denied.cta, key: settingsNotifyDeniedCta, text: "Open Settings"}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailed, text: "We couldn't turn on notifications on this device. Please try again."}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailedCta, text: "Try again"}

@@ -524,3 +524,13 @@
 - {slot: today.lucky-time.band.now, key: todayLuckyTimeBandNow, text: "지금 {time}"}
 - {slot: today.lucky-time.band.yesterday, key: todayLuckyTimeBandYesterday, text: "어제"}
 - {slot: today.lucky-time.band.tomorrow, key: todayLuckyTimeBandTomorrow, text: "내일"}
+- {slot: today.update-recommend.head, key: todayUpdateRecommendHead, text: "새 버전이 나왔어요"}
+- {slot: today.update-recommend.body, key: todayUpdateRecommendBody, text: "지금 버전으로도 계속 쓸 수 있어요. 시간이 될 때 업데이트해 주세요."}
+- {slot: today.update-recommend.cta.update, key: todayUpdateRecommendCtaUpdate, text: "업데이트하기"}
+- {slot: today.update-recommend.cta.later, key: todayUpdateRecommendCtaLater, text: "나중에"}
+- {slot: settings.version.label, key: settingsVersionLabel, text: "버전 {version}"}
+- {slot: settings.version.label-staging, key: settingsVersionLabelStaging, text: "버전 {version} ({build}) staging"}
+- {slot: settings.notify.denied.body, key: settingsNotifyDeniedBody, text: "기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요."}
+- {slot: settings.notify.denied.cta, key: settingsNotifyDeniedCta, text: "설정 열기"}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailed, text: "이 기기에 알림을 켜지 못했어요. 다시 시도해 주세요."}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailedCta, text: "다시 시도"}

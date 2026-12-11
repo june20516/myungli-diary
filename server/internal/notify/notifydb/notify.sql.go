@@ -14,23 +14,25 @@ import (
 )
 
 const claimNotification = `-- name: ClaimNotification :execrows
-INSERT INTO notification_log (account_id, local_date, result, claimed_at)
-VALUES ($1, $2, 'pending', $3)
-ON CONFLICT (account_id, local_date) DO UPDATE SET claimed_at = EXCLUDED.claimed_at
-WHERE notification_log.result = 'pending' AND notification_log.claimed_at < $4::timestamptz
+INSERT INTO notification_log (device_id, account_id, local_date, result, claimed_at)
+VALUES ($1, $2, $3, 'pending', $4)
+ON CONFLICT (device_id, local_date) DO UPDATE SET claimed_at = EXCLUDED.claimed_at
+WHERE notification_log.result = 'pending' AND notification_log.claimed_at < $5::timestamptz
 `
 
 type ClaimNotificationParams struct {
+	DeviceID    uuid.UUID
 	AccountID   uuid.UUID
 	LocalDate   pgtype.Date
 	ClaimedAt   time.Time
 	StaleBefore time.Time
 }
 
-// 그 (계정, 현지 날짜)에 처음이면 pending 행을 넣습니다. stale_before 전에 claim된 채 pending으로 남은 행
-// (Job이 죽음)은 다시 가져옵니다. 그 밖에 행이 있으면 0행입니다(S129).
+// 그 (기기, 현지 날짜)에 처음이면 pending 행을 넣습니다. stale_before 전에 claim된 채 pending으로 남은 행
+// (Job이 죽음)은 다시 가져옵니다. 그 밖에 행이 있으면 0행입니다(S129, D157 ④).
 func (q *Queries) ClaimNotification(ctx context.Context, arg ClaimNotificationParams) (int64, error) {
 	result, err := q.db.Exec(ctx, claimNotification,
+		arg.DeviceID,
 		arg.AccountID,
 		arg.LocalDate,
 		arg.ClaimedAt,
@@ -55,13 +57,13 @@ func (q *Queries) DeactivateDeviceByID(ctx context.Context, id uuid.UUID) error 
 const finishNotification = `-- name: FinishNotification :exec
 UPDATE notification_log
 SET result = $1, sent_at = CASE WHEN $1::text = 'sent' THEN $2::timestamptz END
-WHERE account_id = $3 AND local_date = $4
+WHERE device_id = $3 AND local_date = $4
 `
 
 type FinishNotificationParams struct {
 	Result     string
 	FinishedAt time.Time
-	AccountID  uuid.UUID
+	DeviceID   uuid.UUID
 	LocalDate  pgtype.Date
 }
 
@@ -69,56 +71,24 @@ func (q *Queries) FinishNotification(ctx context.Context, arg FinishNotification
 	_, err := q.db.Exec(ctx, finishNotification,
 		arg.Result,
 		arg.FinishedAt,
-		arg.AccountID,
+		arg.DeviceID,
 		arg.LocalDate,
 	)
 	return err
 }
 
-const listActiveDevices = `-- name: ListActiveDevices :many
-SELECT id, fcm_token, platform FROM devices
-WHERE account_id = $1 AND active
-ORDER BY last_seen_at DESC
-`
-
-type ListActiveDevicesRow struct {
-	ID       uuid.UUID
-	FcmToken string
-	Platform string
-}
-
-func (q *Queries) ListActiveDevices(ctx context.Context, accountID uuid.UUID) ([]ListActiveDevicesRow, error) {
-	rows, err := q.db.Query(ctx, listActiveDevices, accountID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []ListActiveDevicesRow
-	for rows.Next() {
-		var i ListActiveDevicesRow
-		if err := rows.Scan(&i.ID, &i.FcmToken, &i.Platform); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const releaseNotification = `-- name: ReleaseNotification :exec
 DELETE FROM notification_log
-WHERE account_id = $1 AND local_date = $2 AND result = 'pending'
+WHERE device_id = $1 AND local_date = $2 AND result = 'pending'
 `
 
 type ReleaseNotificationParams struct {
-	AccountID uuid.UUID
+	DeviceID  uuid.UUID
 	LocalDate pgtype.Date
 }
 
 // 보내지 못한 pending 행을 지워 창 안의 다음 실행이 다시 보내게 합니다(S129).
 func (q *Queries) ReleaseNotification(ctx context.Context, arg ReleaseNotificationParams) error {
-	_, err := q.db.Exec(ctx, releaseNotification, arg.AccountID, arg.LocalDate)
+	_, err := q.db.Exec(ctx, releaseNotification, arg.DeviceID, arg.LocalDate)
 	return err
 }

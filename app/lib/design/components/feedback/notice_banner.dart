@@ -41,6 +41,15 @@ enum NoticeBannerVariant {
       light: PhosphorIconsLight.warningCircle,
       regular: PhosphorIconsRegular.warningCircle,
     ),
+  ),
+
+  /// 이 기기 알림을 켜려는데 OS 알림 권한이 거절돼 앱이 다시 물을 수 없음(D157 ⑥, V150).
+  /// 설정 열기는 시트의 저장 버튼 자리가 맡습니다.
+  notifyDenied(
+    AppGlyph(
+      light: PhosphorIconsLight.bellSlash,
+      regular: PhosphorIconsRegular.bellSlash,
+    ),
   );
 
   new(this.glyph);
@@ -60,13 +69,14 @@ class NoticeBanner extends StatelessWidget {
     required this.message,
     this.present = true,
     this.identifier,
+    this.inSheet = false,
     super.key,
   });
 
   /// 명세 대조용 요약.
   static const ComponentSpec spec = ComponentSpec(
     'notice-banner',
-    {'offline', 'time-unknown', 'draft', 'error'},
+    {'offline', 'time-unknown', 'draft', 'error', 'notify-denied'},
     {'showing', 'resolved'},
   );
 
@@ -81,6 +91,10 @@ class NoticeBanner extends StatelessWidget {
 
   /// IA 슬롯 id. 있으면 Key와 Semantics `identifier`로 붙입니다.
   final String? identifier;
+
+  /// 시트(`bg.sheet`) 안에 놓였는지. 같은 바탕이면 배너가 보이지 않아 바탕을 `fill.soft`로
+  /// 바꿉니다(`container.bgInSheet`, V150).
+  final bool inSheet;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +111,7 @@ class NoticeBanner extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: Space.s16),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.bgSheet,
+              color: inSheet ? colors.fillSoft : colors.bgSheet,
               borderRadius: BorderRadius.circular(Radii.md),
             ),
             child: Padding(

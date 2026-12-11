@@ -16,6 +16,10 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.17.0 (2026-12-10):** 알림 설정을 계정에서 기기로 옮깁니다(D157 ③④⑤, AUDESQ AQ4, #1670, server AQ4-S2). `DeviceInput`에 선택 필드 `installationId`(uuid, 설치본마다 app이 만듦)를 더하고 `fcmToken`을 선택으로 바꿨습니다(`installationId`가 없으면 필수, 없으면 400 `request.invalid` `/fcmToken` `required`). `Device`에 `installationId`(선택)와 `notification`(`NotificationSetting`, 필수)을 더했습니다. 새 operation `updateDeviceNotification`(`PUT /v1/devices/{id}/notification`, 본문 `NotificationSetting`, 200 `Device`, 남의 기기 404 `device.not_found`). 프로필 `notification`은 deprecated이고 server가 요청 세션의 활성 기기 설정으로 읽고 쓰며, `ProfileInput`에서 생략할 수 있습니다. `registerDevice`는 기기를 요청 세션에 묶고, 다른 계정의 기기를 옮기면 알림을 `not_asked`로 되돌립니다. `logout`은 그 세션의 기기를 비활성으로 바꾸므로 `deleteDevice`를 먼저 부르지 않아도 됩니다. 추가와 필수 완화만이라 하위 호환입니다(contractgate 통과). 기기 알림 동작은 server의 다음 PR에서 채우며, 그 전 staging에서는 토큰 없는 등록과 `updateDeviceNotification`이 501이고 응답 `notification`은 프로필 값입니다.
+
+**1.16.0 (2026-12-10):** `AppConfig`에 선택 필드 `recommendedVersion`{`ios`, `android`}(스키마 `RecommendedVersion`, semver 문자열)을 더했습니다(D154, AUDESQ AQ3, #1628, server S178). 앱 버전이 최소 버전 이상이고 권장 버전보다 낮으면 app이 업데이트를 권합니다. `0.0.0`은 권장 없음이고, server는 늘 보내지만 필드가 없는 응답도 권장 없음으로 봅니다. 권장 버전이 최소 버전보다 낮아도 오류가 아닙니다. 추가만이라 하위 호환입니다.
+
 **1.15.1 (2026-12-08, 설명과 값):** 오류 응답 `type`의 도메인을 실제 API 도메인으로 바꿨습니다(#1569). `https://api.myungli.app/problems/<code>` → `https://api.myungli-diary.app/problems/<code>`, server S176. `code`와 응답 모양은 같고, app은 계약대로 `code`로만 구분하므로 동작이 바뀌지 않습니다. app은 생성 코드만 따라잡습니다.
 
 **1.15.0 (2026-12-08):** 셀프 테스트 참여 집계 두 operation 추가(#1502). `recordQuizParticipation`(`POST /v1/quizzes/{quizId}/participations`, 204)과 `getQuizStats`(`GET /v1/quizzes/{quizId}/stats`, 200, `Cache-Control: public, max-age=60`). 둘 다 로그인과 App Check가 없고(`security: []`), social 사이트가 같은 출처 rewrite(`/v1/quizzes/**`)로 부릅니다. 쓰기는 클라이언트 IP별 분당 10회. 새 problem code `quiz.not_found`(404). `quizId` 형식이 틀리면 400 `request.invalid`, 쓰기는 집계기가 없으면 503. 스키마 `QuizParticipationRequest`, `QuizStats`, `QuizResultCount`. 추가만이라 하위 호환입니다.
@@ -30,11 +34,15 @@
 
 ## 디자인 토큰 (색·오행 팔레트·타이포·간격·반경·그라데이션·모션·그림자)
 
+**1.12.0:** (2026-12-10, AQ4 #1690, D157 ⑦ 개정, V151) `motion.duration.open` 700ms 추가(primitive만). 스플래시 열림 애니메이션의 표지 넘김 전용. 추가만이라 부 버전
+
 **1.11.0:** (2026-11-23, #1294, D142, V136) 길에서 붉은 계열을 빼고 금빛으로, 유료 열림은 자색으로. 원시 팔레트 `color.gold.50`~`900` 추가(primitive). 값 바뀜(색 두 파일): `color.badge.good.bg`, `color.badge.gwiin.bg`·`fg`, `color.tag.good.bg`·`fg`, `color.calendar.good.bg`가 `color.coral.*`에서 같은 단계 `color.gold.*`로, `color.calendar.level.great`·`good` 금빛(맑은 두 단계 규칙 그대로), 그 끝 색을 쓰는 `color.verdict.track`, `gradient.unlocked` 가운데 색 금빛에서 자색(양 끝 sage, coral 그대로). `gradient.today`와 `color.coral.*`는 그대로. 이름은 그대로라 app은 토큰 코드를 다시 생성하고 golden을 갱신합니다.
 
 **2026-11-14까지 이력:** **freeze** (1.0.0 PR #18 `d049e08`, 1.1.0 PR #43 `47a1867`: motion·shadow·V2 역할 색·글자 스타일 2개 추가만. 1.2.0: 역할 색 `color.timeline.entry`(같은 날 일기 사이 점선, #410) 추가만. 1.3.0: DS1(#801) `border.width.hairline`, `size.icon.16`~`28`, `motion.duration.page`·`motion.easing.page`·`motion.offset.page` 추가만. 1.4.0: DS1 2단계(#801) 역할 색 `color.calendar.level.great`·`good`·`caution`(달력 네 단계), `color.fill.soft`(흰 표면 위 옅은 채움), `color.verdict.track`(길흉판정 막대 그라데이션), `color.highlight.bg`(현재 강조 바탕 옅은 회색) 추가만, 색 두 파일. 1.5.0: 오행 금 흰색, 수 먹색(#892, D114, V98): 금과 수 `color.ohaeng.metal.*`·`water.*`의 `swatch`·`bg`·`fg` 값 바뀜(수는 반전 칸, 다크도 금이 가장 밝고 수가 가장 어두움), `color.ohaeng.metal.border`, `color.ohaeng.water.border`(칸 테두리)와 `color.ohaeng.<오행>.glyph`(간지 태그 흰 원 안 한자색) 추가, 이름은 그대로. 1.6.0: 권유 글자 `color.invite.fg`(#929, D116, V102) 추가만. 1.7.0: 열린 근거 표시 그라데이션 `gradient.unlocked`(세이지, 금빛, 산호, #950, D118, V111) 추가만, 색 두 파일). 1.8.0: 집중 시간 해와 달 아이콘 `color.time.day`·`night`(#1003, D122, V115, 칩 바탕 위 3:1) 추가만, 색 두 파일). 1.9.0: Pretendard JP가 든 글꼴 묶음마다 바로 뒤에 한자 대체 글꼴 `Myungli Hanja Supplement`(罡처럼 Pretendard JP에 없는 한자만, 파일 `fonts/hanja-supplement/` 굵기 넷 OFL, #1029, V121) 값 변경, 글자 두 파일. 1.10.0: 반짝임 지나감 전용 `motion.duration.glint` 2600ms 추가(#1141, V131), primitive만. DTCG 2025.10 JSON 5개 파일, Dart 코드 생성은 app
 
 ## 컴포넌트 명세
+
+**9.2.0:** (2026-12-10, AQ4 #1671, V150, 추가) 설정 알림 시트 상황별 안내(D157 ⑥). `notice-banner` 변형 `notify-denied`(`bell-slash`)와 부품 `container.bgInSheet`(시트 안 바탕 `fill.soft`), `settings-row` 규칙 "알림 시트 상황별 안내"(OS 거절이면 배너와 저장 버튼 자리 설정 열기, 등록 실패면 `error` 배너와 다시 시도, 끔이면 안내 없음). 스플래시와 launch 모습은 `visual-identity.md` "스플래시와 launch". 토큰 계약 1.11.0 이상을 기대. IA 컴포넌트 56개, 상호작용 패턴 15개, 요소 21개
 
 **9.1.0:** (2026-11-26, #1362, V138, 추가와 값) `error-state` 부품 `traceId`(문의 번호: `type.caption.md` 가운데, 두 줄까지, 이름 뒤 띄어쓰기에서만 줄바꿈, 번호는 끊거나 줄이지 않음, 길게 눌러 복사). `account-choice` `saju`에 `dateFormat`(기기 locale 짧은 서식 `yMd`, 긴 서식 `yMMMMd` 쓰지 않음)과 `lines` 1. 토큰 계약 1.11.0 이상을 기대. IA 컴포넌트 56개, 상호작용 패턴 15개, 요소 21개.
 
@@ -104,6 +112,8 @@
 
 ## 법적 문서 원문 (이용약관·개인정보 처리방침)
 
+**2026-12-11 (지휘, D159):** 처리방침 시행일 2026-12-11. 2항에 기기 등록 정보(설치 id, 알림용 기기 token, 기기 종류, 등록한 로그인 세션, 마지막 사용 시각)와 쓰는 곳(기기마다 아침 알림 설정과 발송, 로그아웃하거나 다른 계정으로 바뀐 기기에 보내지 않음), 설정의 아침 알림은 기기마다, 3항 보유 기간을 기기 등록 정보로(쓰지 않게 된 기기는 마지막 사용 30일 뒤), 1항과 11항 문장 맞춤, 15항에 2026-12-08~12-10 이전 판 링크. ko, en, ja 같음. 공지 없이 바로 시행(사용자 결정, D159 ③).
+
 **2026-11-26 (지휘, D145 ⑥, #1376):** 처리방침 1항에 결제 오류 처리, 서비스 장애와 데이터 사고 대응, 이용약관과 운영 정책 위반 확인과 조치, 법령에 따른 요청 대응을, 3항에 운영자 처리 기록 2년을, 11항에 내부 관리계획에 따른 접근 최소화와 접근 기록을 더함. 이용약관 제11조 3항(장애 복구, 약관 위반 확인, 법령 요청 대응에 필요한 범위의 기록 확인). ko, en, ja 같음.
 
 **2026-11-14까지 이력:** **원문 없음** (D80, #330. 초안 지휘, 확정 사용자. 원문이 바뀌면 `ci-gate` server drift로 알림, #341)
@@ -133,6 +143,10 @@
 **2026-11-16 (writing #1208, #1201, D133):** 처음 판. ko는 라운드 R49 확정, en과 ja는 원어민 검수(E18) 전 초안. 슬롯 `store.app-name`, `store.subtitle`, `store.promotional-text`, `store.keywords`(100바이트), `store.short-description`, `store.description`, `store.screenshot.caption`(design 스토어 이미지 명세 장면 id 6개, 줄마다 상한, 두 줄). 계약 목록에는 지휘가 root PR로 올렸습니다.
 
 ## 셀프 테스트 결과 허용 목록
+
+**2.2.0 (2026-12-09, web #1595, AUDESQ AQ1):** 하위 호환. 신년 취미 v2 `new-year-hobby-v2`를 더했습니다. 문항만 줄인 새 테스트(공개 주소 `/test/new-year-hobby-v2/`)이고 결과 49개는 v1과 같은 id, 같은 순서(v1 design `results.json`)입니다. 참여 집계는 v1과 따로 셉니다. 기존 세 테스트 값은 그대로입니다.
+
+**2.1.0 (2026-12-08, web #1585, AUDESQ AQ1):** 하위 호환. 신년 목표 v2 `new-year-resolution-v2`를 더했습니다. 문항만 줄인 새 테스트(공개 주소 `/test/new-year-resolution-v2/`)이고 결과 49개는 v1과 같은 id, 같은 순서(v1 design `results.json`)입니다. 참여 집계는 v1과 따로 셉니다. 기존 두 테스트 값은 그대로입니다.
 
 **2.0.0 (2026-12-08, web #1550, D151):** 하위 호환이 깨지는 변경. 파일 경로가 `web/social/contracts/quiz-results.json`으로, 최상위 키가 `tests`에서 `quizzes`로 바뀌었고, social `firebase.json` rewrite가 `/v1/self-tests/**`에서 `/v1/quizzes/**`로 바뀌었습니다. 쓰는 쪽 server가 아직 배포 전이라 옛 경로와 키는 남기지 않습니다. 테스트 id와 결과 id 값, 공개 주소 `/test/<테스트>/`는 그대로입니다.
 

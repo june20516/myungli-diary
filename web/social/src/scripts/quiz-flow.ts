@@ -1,18 +1,25 @@
-// 테스트 화면 진행(테스트 공용): 시작, 먼저 나에 대해(생년월일), 문항, 결과 대기, 결과 주소로.
+// 테스트 화면 진행(테스트 공용): 시작, 생년월일 장, 문항, 결과 대기, 결과 주소로.
+// 생년월일 장은 v1은 문항 앞(first), v2는 마지막 문항 뒤 결과 앞(last, AQ2 F1)입니다.
 // 진행 칸으로 답한 문항과 다음 안 한 문항 사이를 옮겨 다닙니다. 움직임과 판정은 테스트마다 넘깁니다.
+// 진행 칸은 v1 문항 화면에 하나, v2는 문항 화면과 생년월일 장에 같은 줄이 하나씩 있어 모든 사본을 함께 바꿉니다(design v2.md 4절).
 import { navigate } from "astro:transitions/client";
 import type { Chart } from "@myungli/saju";
-import { bindBirthFields, readBirthFields } from "./birth-fields.ts";
+import type { BirthAt } from "../tests/types.ts";
+import { bindBirthFields, peekBirthFields, readBirthFields } from "./birth-fields.ts";
 
 type View = "start" | "about" | "q" | "wait";
 
 export interface QuizFlowOptions {
+  /** 생년월일 장의 자리. */
+  readonly birthAt: BirthAt;
   /** 선택지를 고른 뒤 다음 문항으로 넘어가기까지(ms). */
   readonly nextQuestionMs: number;
   /** 결과 대기 화면을 보이는 시간(ms). */
   readonly waitMs: number;
   /** 진행 줄 글. n은 1부터. */
   readonly progressText: (n: number) => string;
+  /** 생년월일 장이 마지막(v2)일 때 그 장에서의 진행 글(writing `progressBirth`). */
+  readonly birthProgressText?: string;
   /** 문항을 보인 직후(움직임을 다시 걸 때). */
   readonly entered?: (question: HTMLElement) => void;
   /** 선택지를 고른 직후(aria-checked는 이미 바뀐 뒤). */
@@ -26,8 +33,11 @@ export interface QuizFlowOptions {
 /** 생년월일로 돌아갔다 오면 답은 그대로 두고 아직 안 한 첫 문항으로(모두 답했으면 마지막 문항, design V141). */
 export const firstUnanswered = (answered: number, total: number): number => Math.min(answered, total - 1);
 
-/** 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다. */
+/** 답한 문항과 그다음 안 한 문항까지만 갈 수 있습니다. v2 맨 뒤 생년월일 칸(index = 문항 수)은 다 답했을 때 갈 수 있습니다. */
 export const canJumpTo = (index: number, answered: number): boolean => index <= answered;
+
+/** 진행 칸의 지금 위치: 문항 번호(0부터) 또는 생년월일 장. */
+type Position = number | "about";
 
 /** 선택지 화살표 이동 칸 수. 고르기는 Space, Enter(누르면 다음 문항으로 넘어가므로 화살표는 초점만 옮김). */
 const ARROW_STEP: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
@@ -51,10 +61,12 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
   const views = [...root.querySelectorAll<HTMLElement>("[data-view]")];
   const questions = [...root.querySelectorAll<HTMLElement>("[data-question]")];
   const progress = [...root.querySelectorAll<HTMLButtonElement>("[data-q-jump]")];
-  const progressText = root.querySelector<HTMLElement>("[data-q-progress]");
-  const aboutDot = root.querySelector<HTMLElement>("[data-q-about]");
+  const progressTexts = [...root.querySelectorAll<HTMLElement>("[data-q-progress]")];
+  const birthDots = [...root.querySelectorAll<HTMLButtonElement>("[data-q-about]")];
   const birth = root.querySelector<HTMLElement>("[data-view='about'] [data-birth-fields]");
-  if (!birth || !progressText || !aboutDot) throw new Error("테스트 화면 구조가 다름");
+  const birthLast = options.birthAt === "last";
+  if (!birth || progressTexts.length === 0) throw new Error("테스트 화면 구조가 다름");
+  if (birthLast && options.birthProgressText === undefined) throw new Error("생년월일 장 진행 글이 없음");
   bindBirthFields(birth);
 
   const answers: number[] = [];
@@ -62,6 +74,29 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
   let index = 0;
   let advancing = false;
   let pending: number | undefined;
+
+  /** 생년월일 칸 채움: 판정에 쓸 생년월일이 있거나, v2 생년월일 장 칸에 맞는 날짜가 있음(빈 칸, 틀린 날짜는 안 함). */
+  const birthFilled = (): boolean => chart !== null || (birthLast && peekBirthFields(birth).kind === "ok");
+
+  /** 진행 칸의 모든 사본을 지금 위치와 답에 맞춥니다. */
+  const renderProgress = (current: Position): void => {
+    for (const box of progress) {
+      const boxIndex = Number(box.dataset.qJump);
+      box.classList.toggle("done", answers[boxIndex] !== undefined);
+      box.disabled = !canJumpTo(boxIndex, answers.length);
+      if (boxIndex === current) box.setAttribute("aria-current", "step");
+      else box.removeAttribute("aria-current");
+    }
+    for (const dot of birthDots) {
+      dot.classList.toggle("done", birthFilled());
+      // v1 맨 앞 동그라미는 늘 누를 수 있고, v2 맨 뒤 칸은 다 답했을 때만(문항 칸 규칙을 13칸으로 늘림).
+      if (birthLast) dot.disabled = !canJumpTo(questions.length, answers.length);
+      if (current === "about") dot.setAttribute("aria-current", "step");
+      else dot.removeAttribute("aria-current");
+    }
+    const text = current === "about" ? (options.birthProgressText ?? "") : options.progressText(current + 1);
+    for (const line of progressTexts) line.textContent = text;
+  };
 
   /** 화면을 바꾸고, 기다리던 자동 진행을 취소하고, 그 화면 제목으로 초점을 옮깁니다. */
   const show = (view: View): void => {
@@ -81,14 +116,7 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       }
       syncRoving(question);
     });
-    aboutDot.classList.toggle("done", chart !== null);
-    progress.forEach((box, boxIndex) => {
-      box.classList.toggle("done", answers[boxIndex] !== undefined);
-      box.disabled = !canJumpTo(boxIndex, answers.length);
-      if (boxIndex === index) box.setAttribute("aria-current", "step");
-      else box.removeAttribute("aria-current");
-    });
-    progressText.textContent = options.progressText(index + 1);
+    renderProgress(index);
     show("q");
     const question = questions[index];
     if (!question) return;
@@ -106,32 +134,54 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
     }, options.waitMs);
   };
 
+  /** 생년월일 장: v2는 진행 칸의 지금 위치가 생년월일 칸입니다. */
+  const showAbout = (): void => {
+    if (birthLast) renderProgress("about");
+    show("about");
+  };
+
   const advance = (): void => {
     if (index + 1 < questions.length) showQuestion(index + 1);
+    else if (birthLast) showAbout();
     else finish();
+  };
+
+  /** 생년월일 장에서 고른 뒤: 처음 자리면 문항으로, 마지막 자리면 결과로. */
+  const afterBirth = (): void => {
+    if (birthLast) finish();
+    else showQuestion(firstUnanswered(answers.length, questions.length));
   };
 
   root.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const go = target?.closest<HTMLElement>("[data-go]")?.dataset.go;
-    if (go === "start" || go === "about") {
+    if (go === "start") {
       show(go);
+      return;
+    }
+    if (go === "about") {
+      showAbout();
+      return;
+    }
+    if (go === "q") {
+      showQuestion(firstUnanswered(answers.length, questions.length));
       return;
     }
     if (target?.closest("[data-about-next]")) {
       const reading = readBirthFields(birth);
       if (reading.kind === "invalid") return;
       chart = reading.kind === "ok" ? reading.chart : null;
-      showQuestion(firstUnanswered(answers.length, questions.length));
+      afterBirth();
       return;
     }
     if (target?.closest("[data-about-skip]")) {
       chart = null;
-      showQuestion(firstUnanswered(answers.length, questions.length));
+      afterBirth();
       return;
     }
-    if (target?.closest("[data-q-about]")) {
-      show("about");
+    const birthDot = target?.closest<HTMLButtonElement>("[data-q-about]");
+    if (birthDot && !birthDot.disabled) {
+      showAbout();
       return;
     }
     const jump = target?.closest<HTMLButtonElement>("[data-q-jump]");
@@ -156,6 +206,13 @@ export function bindQuizFlow(root: HTMLElement, options: QuizFlowOptions): void 
       }, options.nextQuestionMs);
     }
   });
+
+  // v2 생년월일 장에서 날짜를 맞게 넣거나 지우면 진행 칸의 생년월일 칸 채움을 바로 바꿉니다.
+  const refreshBirthDots = (): void => {
+    for (const dot of birthDots) dot.classList.toggle("done", birthFilled());
+  };
+  birth.addEventListener("input", refreshBirthDots);
+  birth.addEventListener("change", refreshBirthDots);
 
   root.addEventListener("keydown", (event) => {
     // Alt+← 뒤로 가기 같은 브라우저와 보조 기술 단축키는 그대로 둡니다.

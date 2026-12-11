@@ -26,18 +26,39 @@ function fixture(files: Readonly<Record<string, string | Uint8Array>>): string {
 }
 
 const TESTS = [{ id: "new-year-hobby", resultIds: ["hiking"] }];
-const page = (body: string, og = "") => `<!doctype html><html><head>${og}</head><body>${body}</body></html>`;
+/** 글꼴: 첫 화면 글꼴 preload, 사이트 전체 글꼴, 첫 화면 글꼴(ASCII, 가운뎃점, 한글 음절), 크기를 맞춘 대체 글꼴, 글꼴 목록 변수(#1576). */
+const FIRST_FONT = "/fonts/social-gaegu-700-first-abc.woff2";
+const FONT_PRELOAD = `<link rel="preload" href="${FIRST_FONT}" as="font" type="font/woff2" crossorigin>`;
+const SITE_FONT_FACE = '@font-face{font-family:"Gaegu";font-weight:700;src:url("/fonts/social-gaegu-700-abc.woff2") format("woff2")}';
+const firstFontFace = (range: string) =>
+  `@font-face{font-family:"Gaegu";font-style:normal;font-weight:700;font-display:fallback;src:url("${FIRST_FONT}") format("woff2");unicode-range:${range}}`;
+const fontStyle = (range = "U+20-7E,U+B7,U+AC00-D7A3") =>
+  `<style>${SITE_FONT_FACE}\n${firstFontFace(range)}\n@font-face{font-family:"Gaegu Fallback Apple";src:local("Apple SD Gothic Neo Bold")}\nhtml:root{--font-stack-gaegu:"Gaegu", "Gaegu Fallback Apple"}</style>`;
+const FONT_STYLE = fontStyle();
+const FONT_HEAD = `${FONT_PRELOAD}${FONT_STYLE}`;
+const page = (body: string, og = "", fontHead = FONT_HEAD) => `<!doctype html><html><head>${fontHead}${og}</head><body>${body}</body></html>`;
 
 function complete(): Record<string, string | Uint8Array> {
   const files: Record<string, string | Uint8Array> = {};
   for (const name of requiredSocialFiles(TESTS)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
   files["test/new-year-hobby/result/hiking/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-hobby/result/hiking/og.png">`);
+  files["fonts/social-gaegu-700-abc.woff2"] = "woff2";
+  files[FIRST_FONT.slice(1)] = "woff2";
   return files;
 }
 
 describe("checkSocialDist", () => {
   test("다 있으면 문제 없음", () => {
     expect(checkSocialDist(fixture(complete()), ORIGIN, TESTS)).toEqual([]);
+  });
+
+  test("prod 빌드에 문장 검토 도구가 있으면 문제(AQ2 E12), staging은 괜찮음", () => {
+    const files = complete();
+    files["review/index.html"] = page("ok");
+    const message = "prod 빌드에 문장 검토 도구가 있음: review/";
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS, { prod: true })).toContain(message);
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS, { prod: false })).not.toContain(message);
+    expect(checkSocialDist(fixture(complete()), ORIGIN, TESTS, { prod: true })).toEqual([]);
   });
 
   test("결과 페이지와 OG 누락", () => {
@@ -52,6 +73,8 @@ describe("checkSocialDist", () => {
     for (const name of requiredSocialFiles(two)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
     files["test/new-year-hobby/result/hiking/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-hobby/result/hiking/og.png">`);
     files["test/new-year-resolution/result/body-proof/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-resolution/result/body-proof/og.png">`);
+    files["fonts/social-gaegu-700-abc.woff2"] = "woff2";
+    files[FIRST_FONT.slice(1)] = "woff2";
     expect(checkSocialDist(fixture(files), ORIGIN, two)).toEqual([]);
     delete files["test/new-year-resolution/result/body-proof/index.html"];
     delete files["test/new-year-hobby/result/hiking/og.png"];
@@ -76,6 +99,35 @@ describe("checkSocialDist", () => {
     expect(problems).toContain("OG 크기가 1200x630 아님: /test/new-year-hobby/result/hiking/og.png");
   });
 
+  test("테스트 시작과 결과 페이지에 글꼴 preload가 없으면 문제(#1576)", () => {
+    const files = complete();
+    files["test/new-year-hobby/index.html"] = page("ok", "", FONT_STYLE);
+    files["test/new-year-hobby/result/hiking/index.html"] = page("ok", `<meta property="og:image" content="${ORIGIN}/test/new-year-hobby/result/hiking/og.png">`, FONT_STYLE);
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toEqual([
+      "첫 화면 글꼴 preload가 없음: test/new-year-hobby/index.html",
+      "첫 화면 글꼴 preload가 없음: test/new-year-hobby/result/hiking/index.html",
+    ]);
+  });
+
+  test("글꼴 preload가 첫 화면 글꼴이 아니면 문제(#1576)", () => {
+    const files = complete();
+    files["test/new-year-hobby/index.html"] = page("ok", "", `<link rel="preload" href="/fonts/social-gaegu-700-abc.woff2" as="font" type="font/woff2" crossorigin>${FONT_STYLE}`);
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toEqual(["글꼴 preload가 첫 화면 글꼴이 아님: test/new-year-hobby/index.html (/fonts/social-gaegu-700-abc.woff2)"]);
+  });
+
+  test("첫 화면 글꼴 범위가 본문에 보이는 글자를 덮지 않으면 문제, 숨은 글과 head는 보지 않음(#1576)", () => {
+    const files = complete();
+    files["test/new-year-hobby/index.html"] = page('<h1>가 나</h1><div hidden>다</div>', "", `<title>라</title>${FONT_PRELOAD}${fontStyle("U+20,U+AC00")}`);
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toEqual(["첫 화면 글꼴이 보이는 글자를 덮지 않음: test/new-year-hobby/index.html (Gaegu 700: 나)"]);
+  });
+
+  test("스타일 파일이 쓰는 --font-stack-* 변수가 페이지에 없으면 문제(#1576)", () => {
+    const files = complete();
+    files["_astro/resolution.css"] = ".resolution{--hand:var(--font-stack-gaegu), cursive;--body:var(--font-stack-gowun-dodum), sans-serif}";
+    files["404.html"] = page("ok", '<link rel="stylesheet" href="/_astro/resolution.css">');
+    expect(checkSocialDist(fixture(files), ORIGIN, TESTS)).toEqual(["글꼴 목록 변수가 정의되지 않음: 404.html (--font-stack-gowun-dodum)"]);
+  });
+
   test("잘린 PNG", () => {
     const files = complete();
     files["test/new-year-hobby/result/hiking/og.png"] = PNG_1200x630.slice(0, 16);
@@ -84,14 +136,17 @@ describe("checkSocialDist", () => {
 });
 
 describe("registry의 테스트를 빌드 검사가 돎", () => {
-  test("신년 취미와 신년 목표(결과 49개) 결과 페이지와 OG를 모두 요구함", () => {
-    expect(SOCIAL_TESTS.map((test) => test.id)).toEqual(["new-year-hobby", "new-year-resolution"]);
-    const resolution = SOCIAL_TESTS.find((test) => test.id === "new-year-resolution");
-    expect(resolution?.resultIds).toHaveLength(49);
+  test("신년 취미, 신년 목표와 각 v2(결과 49개씩) 결과 페이지와 OG를 모두 요구함", () => {
+    const ids = ["new-year-hobby", "new-year-hobby-v2", "new-year-resolution", "new-year-resolution-v2"];
+    expect(SOCIAL_TESTS.map((test) => test.id)).toEqual(ids);
     const required = requiredSocialFiles(SOCIAL_TESTS);
-    for (const id of resolution?.resultIds ?? []) {
-      expect(required).toContain(`test/new-year-resolution/result/${id}/index.html`);
-      expect(required).toContain(`test/new-year-resolution/result/${id}/og.png`);
+    for (const testId of ids) {
+      const socialTest = SOCIAL_TESTS.find((test) => test.id === testId);
+      expect(socialTest?.resultIds).toHaveLength(49);
+      for (const id of socialTest?.resultIds ?? []) {
+        expect(required).toContain(`test/${testId}/result/${id}/index.html`);
+        expect(required).toContain(`test/${testId}/result/${id}/og.png`);
+      }
     }
   });
 });
@@ -103,6 +158,8 @@ describe("결과 페이지에 내 결과 전용 글이 섞이지 않음", () => 
     const files: Record<string, string | Uint8Array> = {};
     for (const name of requiredSocialFiles(PRIVATE)) files[name] = name.endsWith(".html") ? page("ok") : PNG_1200x630;
     files["test/new-year-resolution/result/body-proof/index.html"] = page(body, `<meta property="og:image" content="${ORIGIN}/test/new-year-resolution/result/body-proof/og.png">`);
+    files["fonts/social-gaegu-700-abc.woff2"] = "woff2";
+    files[FIRST_FONT.slice(1)] = "woff2";
     return files;
   }
 

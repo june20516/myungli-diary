@@ -170,10 +170,12 @@ type ScheduleService interface {
 
 var _ ScheduleService = (*schedule.Service)(nil)
 
-// DeviceService는 알림 기기 operation이 쓰는 서비스입니다. *device.Store가 만족합니다.
+// DeviceService는 알림 기기 operation과 옛 앱의 프로필 notification이 쓰는 서비스입니다. *device.Store가 만족합니다.
 type DeviceService interface {
-	Register(ctx context.Context, accountID uuid.UUID, token string, platform device.Platform) (device.Device, bool, error)
+	Register(ctx context.Context, r device.Registration) (device.Device, bool, error)
 	Deactivate(ctx context.Context, accountID, id uuid.UUID) error
+	UpdateNotification(ctx context.Context, accountID, id uuid.UUID, n profile.Notification) (device.Device, error)
+	SessionDevice(ctx context.Context, accountID, sessionID uuid.UUID) (device.Device, error)
 }
 
 var _ DeviceService = (*device.Store)(nil)
@@ -226,15 +228,16 @@ type API struct {
 	Logger *slog.Logger
 	// AppLink는 Apple 웹 콜백의 redirect 주소, 안내 페이지, assetlinks.json을 만드는 Android App Link 설정입니다.
 	AppLink AppLinkConfig
-	// AppConfig는 getAppConfig가 돌려주는 플랫폼별 최소 앱 버전입니다. 조립에서 설정 값을 넣습니다.
+	// AppConfig는 getAppConfig가 돌려주는 플랫폼별 최소 앱 버전과 권장 앱 버전입니다. 조립에서 설정 값을 넣습니다.
 	AppConfig AppConfig
 	// Legal은 /legal/<문서>가 내주는 이용약관·개인정보 처리방침입니다(D80). 비어 있으면 모든 문서가 준비 중(404)입니다.
 	Legal legal.Documents
 }
 
-// AppConfig는 플랫폼별 최소 앱 버전(semver 문자열)입니다(P6-10).
+// AppConfig는 플랫폼별 최소 앱 버전(P6-10)과 권장 앱 버전(D154)입니다. 값은 semver 문자열이고 0.0.0은 없음입니다.
 type AppConfig struct {
-	MinIOS, MinAndroid string
+	MinIOS, MinAndroid                 string
+	RecommendedIOS, RecommendedAndroid string
 }
 
 var _ gen.StrictServerInterface = (*API)(nil)

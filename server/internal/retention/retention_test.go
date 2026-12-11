@@ -240,7 +240,7 @@ func TestSteps_DeletesInactiveDevicesAfter30Days(t *testing.T) {
 func TestSteps_DeletesNotificationLogAfter30Days(t *testing.T) {
 	f := newFixture(t)
 	account := f.account()
-	insert := `INSERT INTO notification_log (account_id, local_date, result, claimed_at) VALUES ($1, $2, 'sent', $3)`
+	insert := `INSERT INTO notification_log (device_id, account_id, local_date, result, claimed_at) VALUES (gen_random_uuid(), $1, $2, 'sent', $3)`
 	f.exec(insert, account, now.AddDate(0, 0, -31), now.Add(-31*24*time.Hour))
 	f.exec(insert, account, now.AddDate(0, 0, -29), now.Add(-29*24*time.Hour))
 

@@ -45,6 +45,8 @@
 2. **설계:** brainstorming → spec 작성 → 사용자 승인. spec은 `<서브 프로젝트>/docs/specs/YYYY-MM-DD-<주제>-design.md`에 둡니다.
 3. **계획:** writing-plans. 계획은 `<서브 프로젝트>/docs/plans/YYYY-MM-DD-<주제>.md`에 둡니다.
 4. **구현:** 계획을 실행합니다(subagent-driven 또는 executing-plans).
+   * **조건부 표시는 켜짐과 꺼짐을 둘 다 검사합니다(D156 ①).** 조건에 따라 보이거나 숨는 것(요소, 문구, 버튼, 상태 화면)은 보일 때 맞는지와 숨어야 할 때 실제로 안 보이는지를 둘 다 시험으로 단언합니다. 켜짐만 재면 숨김 표시를 다른 스타일이 덮는 버그를 놓칩니다(AQ2 F18). 패턴으로 막을 수 있는 것은 lint와 공통 스타일로 막습니다.
+   * **큰 묶음은 PR로 나눕니다(D156 ②).** 한 계획의 일이 여러 화면이나 흐름에 걸치면 검토와 병합이 가능한 크기로 나눠 차례로 올립니다. 한 PR에 통째로 쌓으면 진척이 보이지 않고 검토와 CI가 한꺼번에 몰립니다(AQ2).
 5. **마무리 (세션이 끝날 때마다, 결론이 나지 않은 작업도):**
    1. `git merge origin/staging`
    2. 자기 `CLAUDE.md`의 "현재 상태"·"다음 할 일" 갱신. 현재 상태에는 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 두고 병합된 일은 지웁니다. 제공 계약이 바뀌었으면 같은 PR에서 `docs/contracts/README.md` 자기 행의 버전과 상태 한 줄을 고치고, 바뀐 내용은 `docs/contracts/CHANGELOG.md` 자기 절 맨 위에 적습니다(지휘에게 따로 요청하지 않습니다, D131).
@@ -110,7 +112,7 @@ suberpowers skill이 기본으로 쓰는 `docs/suberpowers/specs/`, `docs/suberp
 * **세션 시작:** `git fetch origin && git merge origin/staging`.
 * **계약 먼저 병합:** 다른 단위가 기대는 계약(proto, `message_keys.json`, 디자인 토큰, IA, 슬롯 명세, 호칭·조사 규칙, REST API 명세)이 확정되면, 구현 브랜치 전체를 기다리지 않고 **계약 파일만 담은 작은 PR**로 먼저 `staging`에 넣습니다. 받는 쪽 검사는 이 PR에서 경고만 내고(§6.1), 받는 쪽이 다음 PR에서 따라잡습니다. **예외(D78):** 설명·주석만 바뀌고 동작이 같은 계약 변경은 구현 PR에 함께 담아도 됩니다(예: REST draft.7, S64).
 * **병합:** 모든 변경은 `staging` 대상 PR → `ci-gate` 통과 → merge commit으로 합칩니다(기본 브랜치가 `staging`). 단위 PR은 사용자가, 지휘의 `root/` PR은 지휘가 병합합니다. 공용 브랜치에 직접 push하지 않습니다(D43). staging ruleset은 관리자 우회를 허용합니다.
-* **승격(D141):** prod는 `main`이고, `main`에는 지휘가 여는 `staging → main` 승격 PR만 들어갑니다(필수 검사 `promotion-source`, 관리자 우회 없음). 지휘는 prod에 의미 있는 변경(server와 엔진, 법적 문서와 지원 페이지, 출시 빌드에 들어갈 앱 코드)이 staging에서 확인되면 승격 PR을 열고 auto-merge를 겁니다. merge commit으로 합치고, 본문에는 지난 승격 뒤 들어간 PR 번호와 prod에 미치는 것 한 줄, `처리한 Issue: 없음`을 적습니다. 병합되면 prod 배포가 environment 승인을 기다리고 사용자가 승인합니다. 급한 prod 수정도 staging에 병합해 확인한 뒤 바로 승격합니다. 출시 빌드(prod 설정)는 `main`의 승격 커밋에서만 만듭니다.
+* **승격(D141):** prod는 `main`이고, `main`에는 지휘가 여는 `staging → main` 승격 PR만 들어갑니다(필수 검사 `promotion-source`, 관리자 우회 없음). 지휘는 prod에 의미 있는 변경(server와 엔진, 법적 문서와 지원 페이지, 출시 빌드에 들어갈 앱 코드)이 staging에서 확인되면 승격 PR을 열고 auto-merge를 겁니다. 앱 코드가 들어가는 승격은 그 커밋에서 Firebase Test Lab 실기기 E2E가 통과한 뒤 엽니다(D155 ③, Test Lab 실행이 생긴 뒤부터, 보류 중이면 ⑧). merge commit으로 합치고, 본문에는 지난 승격 뒤 들어간 PR 번호와 prod에 미치는 것 한 줄, `처리한 Issue: 없음`을 적습니다. 병합되면 prod 배포가 environment 승인을 기다리고 사용자가 승인합니다. 급한 prod 수정도 staging에 병합해 확인한 뒤 바로 승격합니다. 출시 빌드(prod 설정)는 `main`의 승격 커밋에서만 만듭니다.
 * 브랜치를 만들 때 공용 원격 브랜치를 upstream으로 걸지 않습니다. 예: `git worktree add ../myungli-diary-core -b core/<주제> --no-track origin/staging`. 만든 직후 `git push -u origin <브랜치>`로 같은 이름의 원격을 추적하게 하고 `git status -sb`로 확인합니다.
 * push는 대상 브랜치를 명시합니다: `git push -u origin <브랜치>`.
 * commit 메시지의 범위 표기: `feat(core): …`, `fix(server): …`, `docs(root): …`.

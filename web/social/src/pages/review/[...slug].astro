@@ -1,0 +1,130 @@
+---
+// 문장 검토 도구(AQ2 F13, E12, AQ2-WB3): staging과 로컬 빌드에만 있습니다. prod origin 빌드는 경로를 만들지 않습니다.
+// 실제 v2 페이지를 같은 origin iframe으로 열어 상태를 만들고, 화면 글을 원고 키와 맞춰 고침, 재생성 요청, 피드백을 모읍니다.
+// 작업용 도구라 화면 글은 writing 원고가 아닙니다.
+import { scriptJson } from "../../data/script-json.ts";
+import { REVIEW_DATA_ID, type ReviewPageData } from "../../review/client-data.ts";
+import { reviewPageData, reviewTestIds } from "../../review/page-data.ts";
+
+export function getStaticPaths() {
+  const ids = reviewTestIds();
+  if (ids.length === 0) return [];
+  return [{ params: { slug: undefined } }, ...ids.map((testId) => ({ params: { slug: testId } }))];
+}
+
+const { slug } = Astro.params;
+const data: ReviewPageData | null = slug === undefined ? null : reviewPageData(slug as ReviewPageData["testId"]);
+const tests = reviewTestIds();
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{data ? `문장 검토: ${data.title}` : "문장 검토 도구"}</title>
+  </head>
+  <body>
+    {
+      data === null ? (
+        <main class="review-index">
+          <h1>문장 검토 도구</h1>
+          <ul>
+            {tests.map((testId) => (
+              <li>
+                <a href={`/review/${testId}/`}>{testId}</a>
+              </li>
+            ))}
+          </ul>
+        </main>
+      ) : (
+        <div class="review" data-review>
+          <header class="review-bar">
+            <a href="/review/">목록</a>
+            <h1>{data.title} <small>{data.testId}</small></h1>
+            <label>
+              상태
+              <select data-review-state />
+            </label>
+            <label>
+              결과
+              <select data-review-result>
+                {data.results.map((result) => (
+                  <option value={result.id}>{`${result.name} (${result.id})`}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              화면
+              <select data-review-viewport>
+                <option value="360x740">360x740</option>
+                <option value="412x915">412x915</option>
+              </select>
+            </label>
+            <button type="button" data-review-go>
+              이 상태 열기
+            </button>
+            <span class="review-status" role="status" data-review-status />
+          </header>
+          <div class="review-body">
+            <div class="review-frame">
+              <iframe title="검토 화면" data-review-frame />
+            </div>
+            <section class="review-copy">
+              <h2>이 화면의 문장</h2>
+              <ol data-review-list />
+            </section>
+            <section class="review-items">
+              <h2>
+                모은 요청 <span data-review-count>0</span>
+              </h2>
+              <p class="review-where" data-review-where></p>
+              <div class="review-actions">
+                <button type="button" data-review-copy-md>
+                  Markdown 복사
+                </button>
+                <button type="button" data-review-copy-json>
+                  JSON 복사
+                </button>
+                <button type="button" data-review-clear>
+                  모두 지우기
+                </button>
+              </div>
+              <ol data-review-items />
+            </section>
+          </div>
+          <script type="application/json" id={REVIEW_DATA_ID} set:html={scriptJson(data)} />
+        </div>
+      )
+    }
+    <style is:global>
+      [hidden] { display: none !important; }
+      body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #1d1d1f; background: #f4f4f5; }
+      .review-index { padding: 24px; }
+      .review-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 1; }
+      .review-bar h1 { font-size: 16px; margin: 0 8px 0 0; }
+      .review-bar small { color: #777; font-weight: normal; }
+      .review-status { color: #555; }
+      .review-status[data-error] { color: #b00020; }
+      .review-body { display: grid; grid-template-columns: auto minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; padding: 16px; align-items: start; }
+      .review-frame iframe { border: 1px solid #ccc; background: #fff; display: block; }
+      .review-copy, .review-items { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }
+      .review-copy h2, .review-items h2 { font-size: 15px; margin: 0 0 8px; }
+      .review-copy ol, .review-items ol { margin: 0; padding-left: 20px; }
+      .review-copy li, .review-items li { margin-bottom: 12px; }
+      .review-key { font: 12px ui-monospace, monospace; color: #555; word-break: break-all; }
+      .review-flag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: #ffe1e1; color: #b00020; font-size: 12px; }
+      .review-li textarea { width: 100%; box-sizing: border-box; min-height: 48px; font: inherit; }
+      .review-li .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+      .review-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+      [data-review-highlight] { outline: 3px solid #ff3b30 !important; outline-offset: 2px; }
+    </style>
+    <script>
+      import { bindReview } from "../../review/harness.ts";
+
+      const root = document.querySelector<HTMLElement>("[data-review]");
+      if (root) bindReview(root);
+    </script>
+  </body>
+</html>

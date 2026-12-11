@@ -122,6 +122,9 @@ PARAM_SOURCES: dict[str, Source] = {
     "email": Unmeasured("운영 메일 주소는 저장소 밖 값입니다(D98)"),
     "price": Unmeasured("스토어가 주는 가격 문자열입니다(D74)"),
     "traceId": TRACE_ID,
+    # 앱 버전(MAJOR.MINOR.PATCH)과 빌드 번호입니다(D154 ③, #1627). 자리마다 두 자리까지를 넉넉히 잡습니다.
+    "version": _same("10.10.10"),
+    "build": _same("9999"),
 }
 
 # (슬롯, 매개변수) -> 값 출처입니다. 슬롯 설명에 적힌 서식을 따릅니다.

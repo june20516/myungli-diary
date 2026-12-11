@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart'
     show expect, find, findsNothing, findsWidgets;
 import 'package:myungli_diary/app/bootstrap.dart';
@@ -28,12 +29,18 @@ final _flowPattern = RegExp(r'^[a-z0-9-]+$');
 /// [flow]는 스크린샷 이름 충돌을 막는 테스트 흐름 이름(소문자·숫자·-)입니다.
 /// [deviceLocale]을 주면 기기 언어·지역을 그 값으로 고정합니다. 에뮬레이터 설정에 따라
 /// 갈래(D29 출생지 입력 등)가 달라지지 않게 할 때 씁니다.
+/// [overrides]는 fake 모드에서만 씁니다(staging 모드는 [stagingReplacements]가 정합니다).
 Future<ProviderContainer> launchApp(
   PatrolIntegrationTester $, {
   required String flow,
   required String scenario,
   Locale? deviceLocale,
+  List<Override> overrides = const [],
 }) async {
+  assert(
+    overrides.isEmpty || e2eMode == E2eMode.fake,
+    'overrides는 fake 모드에서만 씁니다.',
+  );
   assert(_flowPattern.hasMatch(flow), '흐름 이름은 소문자·숫자·-입니다: "$flow"');
   _flow = flow;
   checkE2eModeName();
@@ -42,6 +49,7 @@ Future<ProviderContainer> launchApp(
       mode: ApiMode.fake,
       scenarioId: scenario,
       deviceLocale: deviceLocale,
+      overrides: overrides,
       // Patrol의 오류 처리를 지킵니다.
       installErrorHandlers: false,
     ),

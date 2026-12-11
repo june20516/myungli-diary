@@ -60,7 +60,8 @@ func varyByLanguage(resp gen.ListCitiesResponseObject, langFromHeader bool) gen.
 	return vary{resp}
 }
 
-// GetAppConfig는 플랫폼별 최소 앱 버전(P6-10)과 법적 문서 주소(D80)를 돌려줍니다.
+// GetAppConfig는 플랫폼별 최소 앱 버전(P6-10), 권장 앱 버전(D154), 법적 문서 주소(D80)를 돌려줍니다.
+// 권장 버전은 계약상 선택 필드지만 늘 담습니다(없음은 0.0.0).
 // 법적 문서는 App Link와 같은 서비스 도메인(AppLink.Base)에서 내줍니다.
 func (a *API) GetAppConfig(context.Context, gen.GetAppConfigRequestObject) (gen.GetAppConfigResponseObject, error) {
 	if a.AppLink.Base == nil {
@@ -68,6 +69,10 @@ func (a *API) GetAppConfig(context.Context, gen.GetAppConfigRequestObject) (gen.
 	}
 	return gen.GetAppConfig200JSONResponse{
 		MinimumVersion: gen.MinimumVersion{Ios: a.AppConfig.MinIOS, Android: a.AppConfig.MinAndroid},
+		RecommendedVersion: &gen.RecommendedVersion{
+			Ios:     a.AppConfig.RecommendedIOS,
+			Android: a.AppConfig.RecommendedAndroid,
+		},
 		Legal: gen.LegalLinks{
 			Terms:   legalURL(a.AppLink.Base, legal.Terms),
 			Privacy: legalURL(a.AppLink.Base, legal.Privacy),

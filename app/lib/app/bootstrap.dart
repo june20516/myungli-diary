@@ -35,6 +35,7 @@ import 'package:myungli_diary/core/platform/firebase_push.dart';
 import 'package:myungli_diary/core/platform/google_auth.dart';
 import 'package:myungli_diary/core/platform/kakao_auth.dart';
 import 'package:myungli_diary/core/platform/line_auth.dart';
+import 'package:myungli_diary/core/platform/notification_settings.dart';
 import 'package:myungli_diary/core/platform/os_share.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/push_channel.dart';
@@ -253,8 +254,8 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   crashReporterProvider: crashReporterProvider.overrideWithValue(
     const FirebaseCrashReporter(),
   ),
-  pushMessagingProvider: pushMessagingProvider.overrideWithValue(
-    const FirebasePushMessaging(),
+  pushMessagingProvider: pushMessagingProvider.overrideWith(
+    (ref) => FirebasePushMessaging(reporter: ref.watch(crashReporterProvider)),
   ),
   purchasesProvider: purchasesProvider.overrideWith(
     (ref) => RevenueCatPurchases(
@@ -265,6 +266,7 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   adConsentProvider: adConsentProvider.overrideWith(
     (ref) => UmpAdConsent(
       isIOS: ref.watch(targetPlatformProvider) == TargetPlatform.iOS,
+      reporter: ref.watch(crashReporterProvider),
     ),
   ),
   adsProvider: adsProvider.overrideWith(realAds),
@@ -286,6 +288,8 @@ Map<ProviderBase<Object?>, Override> _httpPlatformOverrides() => {
   storeLauncherProvider: storeLauncherProvider.overrideWithValue(
     const UrlStoreLauncher(),
   ),
+  notificationSettingsOpenerProvider: notificationSettingsOpenerProvider
+      .overrideWithValue(const ChannelNotificationSettingsOpener()),
   externalBrowserProvider: externalBrowserProvider.overrideWithValue(
     const UrlExternalBrowser(),
   ),

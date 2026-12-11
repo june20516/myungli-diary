@@ -20,6 +20,12 @@ const JA_FACES: readonly WebFace[] = [
 
 export const WEB_FACES: Readonly<Record<Lang, readonly WebFace[]>> = { ko: KO_EN_FACES, en: KO_EN_FACES, ja: JA_FACES };
 
+/**
+ * 언어 페이지 첫 화면이 쓰는 면(preload, #1576): 묶음 전부. 412px에서는 네 면이 모두 첫 화면에 보이고(CDP 측정), 1280px에서는 400과 문장 글꼴만
+ * 보이지만 면마다 16~27KB라 화면 폭으로 나누지 않습니다.
+ */
+export const FIRST_SCREEN_FACES: Readonly<Record<Lang, readonly WebFace[]>> = WEB_FACES;
+
 /** 언어 페이지의 글꼴 파일들. texts는 그 페이지에 보이는 모든 글입니다. */
 export function buildLangFonts(lang: Lang, texts: readonly string[], loadSources: typeof ensureFonts = ensureFonts): Promise<WebFont[]> {
   return buildWebFonts(WEB_FACES[lang], texts, lang, loadSources);

@@ -53,10 +53,14 @@ func passAppCheck(_ httpapi.Operation, next http.Handler) http.Handler { return 
 // fixedAccountID는 authenticateFixedAccount가 ctx에 넣는 계정 id입니다.
 var fixedAccountID = uuid.MustParse("0192f0a0-0000-7000-8000-0000000000aa")
 
-// authenticateFixedAccount는 토큰 검사 없이 fixedAccountID와 active 상태를 ctx에 넣는 Authenticate입니다.
+// fixedSessionID는 authenticateFixedAccount가 ctx에 넣는 로그인 세션 id입니다.
+var fixedSessionID = uuid.MustParse("0192f0a0-0000-7000-8000-0000000005aa")
+
+// authenticateFixedAccount는 토큰 검사 없이 fixedAccountID, active 상태, fixedSessionID를 ctx에 넣는 Authenticate입니다.
 func authenticateFixedAccount(_ httpapi.Operation, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ctx := httpapi.WithAccount(r.Context(), fixedAccountID, account.Access{Status: account.StatusActive})
+		ctx = httpapi.WithSession(ctx, fixedSessionID)
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
@@ -476,25 +480,26 @@ var minimalRequests = map[string]operationRequest{
 		`{"installationId":"i","calendar":"solar","date":{"year":1990,"month":5,"day":17},"isLeapMonth":false,"time":"07:30"}`},
 	"convertLunarDate": {http.MethodPost, "/v1/lunar-date", contentTypeJSON,
 		`{"installationId":"i","date":{"year":2026,"month":1,"day":1},"isLeapMonth":false}`},
-	"listDiaries":       {http.MethodGet, "/v1/diaries", "", ""},
-	"createDiary":       {http.MethodPost, "/v1/diaries", contentTypeJSON, `{"date":"2026-10-11","body":"오늘"}`},
-	"getDiary":          {http.MethodGet, "/v1/diaries/" + diaryID, "", ""},
-	"updateDiary":       {http.MethodPut, "/v1/diaries/" + diaryID, contentTypeJSON, `{"body":"오늘"}`},
-	"deleteDiary":       {http.MethodDelete, "/v1/diaries/" + diaryID, "", ""},
-	"restoreDiary":      {http.MethodPost, "/v1/diaries/" + diaryID + "/restore", "", ""},
-	"getDiaryStats":     {http.MethodGet, "/v1/diary-stats", "", ""},
-	"listSchedules":     {http.MethodGet, "/v1/schedules?from=2026-10-01&to=2026-10-31", "", ""},
-	"createSchedule":    {http.MethodPost, "/v1/schedules", contentTypeJSON, `{"date":"2026-10-11","allDay":true,"title":"점심"}`},
-	"updateSchedule":    {http.MethodPatch, "/v1/schedules/" + scheduleID, contentTypeMergePatch, `{"title":"점심"}`},
-	"deleteSchedule":    {http.MethodDelete, "/v1/schedules/" + scheduleID, "", ""},
-	"restoreSchedule":   {http.MethodPost, "/v1/schedules/" + scheduleID + "/restore", "", ""},
-	"registerDevice":    {http.MethodPost, "/v1/devices", contentTypeJSON, `{"fcmToken":"f","platform":"ios"}`},
-	"deleteDevice":      {http.MethodDelete, "/v1/devices/" + scheduleID, "", ""},
-	"createInquiry":     {http.MethodPost, "/v1/support/inquiries", contentTypeJSON, `{"message":"m","replyEmail":"a@example.com","appVersion":"1.0.0+1","os":"iOS 18","deviceModel":"iPhone15,2"}`},
-	"getEntitlements":   {http.MethodGet, "/v1/me/entitlements", "", ""},
-	"restorePurchases":  {http.MethodPost, "/v1/billing/restore", "", ""},
-	"listPurchases":     {http.MethodGet, "/v1/me/purchases", "", ""},
-	"revenuecatWebhook": {http.MethodPost, "/webhooks/revenuecat", contentTypeJSON, `{"event":{"type":"TEST"}}`},
+	"listDiaries":              {http.MethodGet, "/v1/diaries", "", ""},
+	"createDiary":              {http.MethodPost, "/v1/diaries", contentTypeJSON, `{"date":"2026-10-11","body":"오늘"}`},
+	"getDiary":                 {http.MethodGet, "/v1/diaries/" + diaryID, "", ""},
+	"updateDiary":              {http.MethodPut, "/v1/diaries/" + diaryID, contentTypeJSON, `{"body":"오늘"}`},
+	"deleteDiary":              {http.MethodDelete, "/v1/diaries/" + diaryID, "", ""},
+	"restoreDiary":             {http.MethodPost, "/v1/diaries/" + diaryID + "/restore", "", ""},
+	"getDiaryStats":            {http.MethodGet, "/v1/diary-stats", "", ""},
+	"listSchedules":            {http.MethodGet, "/v1/schedules?from=2026-10-01&to=2026-10-31", "", ""},
+	"createSchedule":           {http.MethodPost, "/v1/schedules", contentTypeJSON, `{"date":"2026-10-11","allDay":true,"title":"점심"}`},
+	"updateSchedule":           {http.MethodPatch, "/v1/schedules/" + scheduleID, contentTypeMergePatch, `{"title":"점심"}`},
+	"deleteSchedule":           {http.MethodDelete, "/v1/schedules/" + scheduleID, "", ""},
+	"restoreSchedule":          {http.MethodPost, "/v1/schedules/" + scheduleID + "/restore", "", ""},
+	"registerDevice":           {http.MethodPost, "/v1/devices", contentTypeJSON, `{"fcmToken":"f","platform":"ios"}`},
+	"deleteDevice":             {http.MethodDelete, "/v1/devices/" + scheduleID, "", ""},
+	"updateDeviceNotification": {http.MethodPut, "/v1/devices/" + scheduleID + "/notification", contentTypeJSON, `{"status":"disabled"}`},
+	"createInquiry":            {http.MethodPost, "/v1/support/inquiries", contentTypeJSON, `{"message":"m","replyEmail":"a@example.com","appVersion":"1.0.0+1","os":"iOS 18","deviceModel":"iPhone15,2"}`},
+	"getEntitlements":          {http.MethodGet, "/v1/me/entitlements", "", ""},
+	"restorePurchases":         {http.MethodPost, "/v1/billing/restore", "", ""},
+	"listPurchases":            {http.MethodGet, "/v1/me/purchases", "", ""},
+	"revenuecatWebhook":        {http.MethodPost, "/webhooks/revenuecat", contentTypeJSON, `{"event":{"type":"TEST"}}`},
 	"admobRewardCallback": {http.MethodGet,
 		"/webhooks/admob-ssv?ad_network=1&key_id=3335741209&signature=MEUCIQ&timestamp=1507770365237823&transaction_id=18fa792de1bca816048293fc71035638", "", ""},
 	"listCities":              {http.MethodGet, "/v1/cities?q=Seoul", "", ""},

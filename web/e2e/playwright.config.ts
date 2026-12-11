@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { ARTIFACT_PORT, ARTIFACT_PREFIX } from "./artifact-server.ts";
 
 /** Firebase Hosting 에뮬레이터 주소(web/firebase.json). 흔한 포트를 피합니다. */
 export const BASE_URL = "http://127.0.0.1:47291";
@@ -8,9 +9,16 @@ export const SOCIAL_URL = "http://127.0.0.1:47296";
 export default defineConfig({
   testDir: ".",
   outputDir: "../test-results",
+  // 테스트마다 새 context라 서로 상태를 나누지 않습니다. 파일 안의 테스트도 나눠 돌려 social 파일 하나가 길게 혼자 도는 것을 막습니다.
+  fullyParallel: true,
+  // 기본(코어 절반)보다 늘려 8코어에서 6. e2e 103개 기준 4.2분 → 1.4분(#speedup 측정).
+  workers: "75%",
   reporter: process.env.CI === undefined ? "list" : [["list"], ["html", { outputFolder: "../playwright-report", open: "never" }]],
+  // 문장 검토 도구 artifact 흉내 서버(#1622). Hosting 에뮬레이터와 따로 web/.local/review-artifact/를 냅니다.
+  webServer: { command: "node e2e/artifact-server.ts", url: `http://127.0.0.1:${ARTIFACT_PORT}${ARTIFACT_PREFIX}`, reuseExistingServer: true, cwd: ".." },
   projects: [
     { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
-    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
+    { name: "review-artifact", testMatch: "review-artifact.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${ARTIFACT_PORT}` } },
+    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-resolution-v2.spec.ts", "social-hobby-v2.spec.ts", "social-quiz-v2-aq2.spec.ts", "social-quiz-v2-aq5.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
   ],
 });

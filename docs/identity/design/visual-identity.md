@@ -257,3 +257,61 @@ OKLCH 고정 명도 단계로 만듭니다(sage hue 150, coral hue 28, gold hue 
 * **정본은 위 PNG입니다.** 옛 도형판 SVG(`icon-*.svg`, `lockup*.svg`)는 app이 래스터 원본으로 옮긴 뒤(#909) 지웠습니다(#1103, git 이력과 옛 시안에 남음). 새 아이콘 낙관은 그림이라 경로가 없고, UI의 낙관 도장 모양(V16)은 지금처럼 컴포넌트 명세의 경로 값이 기준입니다(그 값은 옛 SVG 낙관에서 왔음).
 * 워드마크는 글꼴로 다시 쓰지 않고 SVG 파일을 그대로 씁니다. 다크 바탕에는 `-dark` 파일을 씁니다.
 * 워드마크를 다시 만들 때: `uv run --with fonttools==4.54.1 python docs/identity/design/tools/wordmark.py --font <GowunDodum-Regular.ttf> --out-dir docs/identity/design/logo`. 가로 조합 PNG는 그 뒤 `tools/app_icon.py`로 다시 만듭니다.
+
+## 스플래시와 launch (결정 V150, V151, D157 ⑦)
+
+앱을 열면 네이티브 스플래시, Flutter의 launch 화면이 차례로 나오지만 사용자에게는 한 화면으로 보이게 합니다. 새로 그리지 않고 앱 아이콘의 책 그림과 기본 바탕색만 씁니다. 정적 네이티브 스플래시가 끝나면 launch에서 책이 커진 뒤 펼쳐지는 열림 애니메이션을 한 번 보입니다(아래 "열림 애니메이션", 결정 V151).
+
+| 항목 | 값 |
+| --- | --- |
+| 바탕 | `bg.base`: 라이트 `#f7f7f6`(neutral-50), 다크 `#1b1b1a`(neutral-950). 기기의 다크 모드를 따릅니다 |
+| 표지 | [`logo/icon-android-foreground.png`](logo/icon-android-foreground.png) 그대로(108 캔버스 1024 PNG, 투명 바탕, 책과 그림자가 가운데 66 안전 원 안). 라이트와 다크가 같은 그림입니다 |
+| 크기 | 표지 캔버스 288 × 288(dp, pt, 논리 px). 책은 약 112 × 141로 보입니다 |
+| 자리 | 화면 전체(상태 바, 내비게이션 바, 안전 영역 포함)의 가운데. 안전 영역 안 가운데가 아닙니다 |
+| 아이콘 배경 | 없음(Android `windowSplashScreenIconBackgroundColor`를 두지 않음) |
+| 글자, 워드마크 | 없음 |
+| 움직임 | 정적 네이티브 스플래시는 움직이지 않습니다. launch의 첫 프레임은 같은 자리, 같은 크기의 닫힌 책이고, 그 뒤 열림 애니메이션(커짐, 표지와 속지 두 장 넘김, 다음 화면으로 스밈)을 한 번 보입니다. 동작 줄이기면 움직이지 않습니다 |
+
+* **Android 12 이상(SplashScreen API):** `windowSplashScreenBackground`는 위 바탕색(`values`와 `values-night`), `windowSplashScreenAnimatedIcon`은 표지입니다. 아이콘 배경이 없는 표지 규격은 288 × 288dp 캔버스에서 지름 192dp 원 안입니다([Android 문서](https://developer.android.com/develop/ui/views/launch/splash-screen) "App icon without an icon background: this must be 288×288 dp and fit within a circle 192 dp in diameter"). 표지의 안전 원은 108 캔버스의 66(비율 0.611)이라 192 / 288(0.667) 안이고, 그림자 끝(32.7, `app-icon.json` `anyMaxRadiusDp`)도 288 캔버스에서 반지름 87.1dp로 96 안이라 잘리지 않습니다. 브랜드 이미지(`windowSplashScreenBrandingImage`)는 두지 않습니다.
+* **Android 12 아래:** androidx `core-splashscreen`(`Theme.SplashScreen`, `postSplashScreenTheme`, `installSplashScreen()`)으로 API 23부터 같은 모습입니다(같은 문서 migrate 절 "the system displays the same splash screen on all versions of Android"). 스플래시가 끝난 뒤의 테마(`postSplashScreenTheme`) 창 바탕도 같은 `bg.base`라 첫 Flutter 프레임 전에 흰 바탕이 번쩍이지 않습니다.
+* **iOS(LaunchScreen.storyboard):** 바탕은 라이트와 다크 두 모습을 가진 색 애셋, 표지는 288 × 288pt 이미지(@1x 288, @2x 576, @3x 864 px)를 화면 가운데(안전 영역이 아니라 상위 뷰 가운데)에 둡니다. 지금의 흰 바탕과 `LaunchImage`는 이것으로 바꿉니다.
+* **launch 화면(Flutter):** 같은 바탕에 같은 표지를 같은 크기, 같은 자리(화면 전체 가운데)에서 시작해 열림 애니메이션을 보입니다. skeleton은 지금처럼 뼈 없이 "불러오는 중"만 스크린리더에 알리고(V66, 컴포넌트 `skeleton`), 표지는 스크린리더가 읽지 않습니다. 300ms 규칙(skeleton이 늦게 보임)과 상관없이 표지는 처음부터 보입니다. `offline`과 오류는 표지 없이 지금의 `error-state`입니다.
+* **기기 준비의 창**(알림, IDFA 안내, ATT)은 launch(애니메이션 포함)가 끝난 뒤 today 전에 뜹니다(D157 ⑦). 책 위에 뜨지 않습니다. 광고 동의 창(IDFA 안내와 ATT)을 띄울 실행에서만 launch가 펼친 책을 `disappear.seep`으로 거두고 `bg.base` 바탕만 남긴 뒤 그 위에 창을 띄우며, 닫히면 다음 화면입니다. 창이 없는 실행은 펼친 책 위로 다음 화면이 스며 스플래시, launch, 다음 화면이 끊김 없이 이어집니다. 알림 권한 창은 `notify-ask` 화면에서만 뜹니다(app AQ4-A3).
+* 상태 바와 내비게이션 바는 바탕과 같은 색(또는 투명)이고 아이콘은 라이트에서 어둡게, 다크에서 밝게입니다.
+* 크기별 PNG와 플랫폼 자원 내보내기는 앱 아이콘과 같이 app이 합니다. 확인 그림: [`artifacts/2026-12-10-aq4-splash/`](artifacts/2026-12-10-aq4-splash/).
+
+### 열림 애니메이션 (결정 V151, D157 ⑦ 개정)
+
+표지가 조금 커진 뒤 책등을 축으로 넘어가고, 바로 뒤따라 속지 두 장이 촤르르 넘어가 노트 줄이 그어진 펼친 면이 됩니다. 그 위로 다음 화면이 스밉니다. 정적 스플래시 뒤 약 1.54초입니다. 움직이는 견본: [`artifacts/2026-12-10-aq4-splash-open/`](artifacts/2026-12-10-aq4-splash-open/)(`build.py`, 사용자 채택 2026-12-10, Stitch 비교안 `stitch.html`은 쓰지 않음).
+
+**층 그림.** [`logo/splash/`](logo/splash/)의 투명 PNG 6장(1536 × 1024)입니다. `tools/splash_open.py`가 `logo/source/book-detailed.png`에서 다시 만들고 손으로 고치지 않습니다. 6장은 모두 같은 사각형에 겹쳐 그리면 맞습니다. 자리 값의 출처는 [`logo/splash/splash-open.json`](logo/splash/splash-open.json)이고, 아래 좌표는 스플래시 288 캔버스(화면 전체 가운데, 왼쪽 위가 0, 0) 단위입니다. 라이트와 다크가 같은 그림입니다.
+
+| 파일 | 내용 | 그리는 순서(아래부터) |
+| --- | --- | --- |
+| `shadow-left.png` | 펼친 왼쪽 면 그림자 | 1 |
+| `book-base.png` | 뒤표지, 책등, 노트 줄 속지 윗면(책등 쪽 골 그늘), 속지 단면, 책갈피 끈, 원래 그림자 | 2 |
+| `leaf-front.png`, `leaf-back.png` | 넘어가는 속지 한 장의 앞면(오른쪽)과 뒷면(넘어간 왼쪽). 노트 줄과 책등 쪽 골 그늘. 두 장이 같은 그림을 씁니다 | 3, 4(속지 둘째, 첫째) |
+| `cover-front.png`, `cover-inside.png` | 앞표지 바깥(낙관 포함)과 안쪽(같은 초록 천, 조금 어둡게) | 5 |
+
+| 값 | 288 캔버스 단위 |
+| --- | --- |
+| 층 사각형 | 왼쪽 -33.04, 위 55.85, 폭 265.44, 높이 176.96(왼쪽이 캔버스 밖으로 나감) |
+| 넘김 축 | 세로선 x = 99.07(층 사각형 안에서 132.11), 앞표지와 속지 두 장이 같은 축 |
+| 원근 거리 | 368.76(표지 판 폭 92.19 × 4) |
+| 가운데로 옮김 | 오른쪽으로 41.56(펼친 책 가운데가 캔버스 가운데로) |
+| 넘어가는 면의 앞뒤 | 각도 90°를 넘으면 앞면(`cover-front`, `leaf-front`) 대신 뒷면(`cover-inside`, `leaf-back`)을 그립니다 |
+
+**단계.** 시각은 launch 첫 프레임부터입니다. 곡선은 `motion.easing.*`입니다.
+
+| 단계 | 시작 | 시간 | 곡선 | 값 |
+| --- | --- | --- | --- | --- |
+| 커짐 | 0 | 420ms `motion.duration.long` | `enter` | 책 전체 배율 1 → 1.5, 기준점은 288 캔버스 가운데(144, 144) |
+| 표지 넘김 | 420 | 700ms `motion.duration.open` | `standard` | 앞표지 회전 0° → 180°(오른쪽 끝이 화면 앞쪽으로 들리며 왼쪽으로 넘어감). 가운데로 옮김은 표지 각도에 비례(각도 / 180 × 41.56) |
+| 속지 첫째 넘김 | 680(표지 시작 뒤 260) | 420ms `long` | `standard` | 0° → 180° |
+| 속지 둘째 넘김 | 800(표지 시작 뒤 380) | 420ms `long` | `standard` | 0° → 180° |
+| 다음 화면 | 1220 또는 진입 계산이 끝날 때 중 늦은 쪽 | 320ms `medium` | `seep` | `appear.seep`(흐림 8 → 0, 투명도 0 → 1)으로 펼친 책 위에 스밈. 진입 계산이 늦으면 펼친 끝 모습으로 기다립니다 |
+
+* **넘어가는 동안:** 넘어가는 면은 밝기를 1 - 0.12 × sin(각도)로 낮춥니다. 오른쪽 속지 면(층 `book-base`의 속지 자리, 왼쪽 99.59, 위 81.43, 폭 93.40, 높이 123.21)에는 왼쪽부터 오른쪽 70%까지 옅어지는 그늘(색 `rgba(40, 32, 24, a)`, a = 0.22 × 지금 넘어가는 면들의 sin(각도) 중 가장 큰 값)이 스칩니다. `shadow-left`의 투명도는 표지 각도 150°에서 0, 180°에서 1입니다.
+* **겹침 순서:** 오른쪽에 놓인 동안(90° 이하)은 앞표지가 맨 위, 그 아래 속지 첫째, 둘째입니다. 90°를 넘은 면은 나중에 넘어간 것이 위입니다(끝 모습에서 속지 둘째가 맨 위, 그 둘레로 표지 안쪽 초록이 조금 보임).
+* **동작 줄이기(OS 설정):** 커짐과 넘김 없이 닫힌 책(네이티브와 같은 모습)으로 있다가 다음 화면이 투명도만으로 나타납니다(`appear.seep`의 `reduceMotion: opacity-only`).
+* **첫 프레임:** 층 그림을 배율 1로 겹친 닫힌 책은 네이티브 스플래시 표지(`icon-android-foreground.png`, 288 캔버스)와 1 단위 안쪽으로 겹칩니다(견본에서 잼). 넘어갈 때 표지가 바뀌어 보이지 않습니다.

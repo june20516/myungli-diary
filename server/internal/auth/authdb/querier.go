@@ -19,6 +19,8 @@ type Querier interface {
 	CountIdentities(ctx context.Context, accountID uuid.UUID) (int64, error)
 	CreateAccount(ctx context.Context, arg CreateAccountParams) error
 	CreateIdentity(ctx context.Context, arg CreateIdentityParams) error
+	// DeactivateSessionDevices는 폐기한 로그인 세션이 등록한 기기를 비활성으로 바꿉니다(D157 ④, AQ4-S2 ③). 알림 설정은 남깁니다.
+	DeactivateSessionDevices(ctx context.Context, familyID uuid.NullUUID) error
 	// DeleteIdentity는 계정의 그 제공자 연결을 물리적으로 지우고, 지운 행을 돌려줍니다.
 	// 커밋 뒤 허가 취소(카카오 unlink, Apple revoke)에 subject와 Apple 토큰 열을 씁니다.
 	DeleteIdentity(ctx context.Context, arg DeleteIdentityParams) (DeleteIdentityRow, error)

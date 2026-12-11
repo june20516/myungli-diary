@@ -1943,4 +1943,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get adFreeOfferRenewal => '期間が終わっても自動で決済されません';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return 'バージョン $version';
+  }
+
+  @override
+  String settingsVersionLabelStaging(String version, String build) {
+    return 'バージョン $version（$build）staging';
+  }
+
+  @override
+  String get todayUpdateRecommendBody => 'このバージョンのままでも使えますが、アップデートをおすすめします。';
+
+  @override
+  String get todayUpdateRecommendCtaLater => 'あとで';
+
+  @override
+  String get todayUpdateRecommendCtaUpdate => 'アップデート';
+
+  @override
+  String get todayUpdateRecommendHead => '新しいバージョンがあります';
+
+  @override
+  String get settingsNotifyDeniedBody =>
+      '端末の設定で、このアプリの通知がオフになっています。朝の通知を受け取るには、設定で許可してください。';
+
+  @override
+  String get settingsNotifyDeniedCta => '設定を開く';
+
+  @override
+  String get settingsNotifyRegisterFailed => 'この端末で通知をオンにできませんでした。もう一度お試しください。';
+
+  @override
+  String get settingsNotifyRegisterFailedCta => 'もう一度試す';
 }

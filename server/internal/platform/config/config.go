@@ -386,19 +386,22 @@ func LoadLegalBusiness(getenv func(string) string) (legal.Business, error) {
 	return business, nil
 }
 
-// defaultMinAppVersion은 최소 앱 버전의 기본값입니다(강제 업데이트 없음, P6-10).
+// defaultMinAppVersion은 최소 앱 버전과 권장 앱 버전의 기본값입니다(강제 업데이트와 권장 안내 없음, P6-10, D154).
 const defaultMinAppVersion = "0.0.0"
 
 // semverPattern은 MAJOR.MINOR.PATCH 숫자 형식입니다(앞자리 0 없음, 접두어·사전 배포 표기 없음).
 var semverPattern = regexp.MustCompile(`^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$`)
 
-// AppVersionConfig는 플랫폼별 최소 앱 버전(getAppConfig)입니다.
+// AppVersionConfig는 플랫폼별 최소 앱 버전과 권장 앱 버전(getAppConfig)입니다.
 type AppVersionConfig struct {
 	MinIOS, MinAndroid string
+	// RecommendedIOS, RecommendedAndroid는 업데이트를 권하는 버전입니다(D154). 0.0.0이면 권장 없음이고, 최소 버전보다 낮아도 됩니다.
+	RecommendedIOS, RecommendedAndroid string
 }
 
-// LoadAppVersions는 getenv로 APP_MIN_VERSION_IOS·APP_MIN_VERSION_ANDROID를 읽습니다. 비어 있으면 0.0.0이고,
-// MAJOR.MINOR.PATCH 숫자 형식이 아니면 오류입니다(P6-10). 오류에는 변수 이름만 담고 값은 담지 않습니다.
+// LoadAppVersions는 getenv로 APP_MIN_VERSION_IOS·APP_MIN_VERSION_ANDROID와 APP_RECOMMENDED_VERSION_IOS·
+// APP_RECOMMENDED_VERSION_ANDROID를 읽습니다. 비어 있으면 0.0.0이고, MAJOR.MINOR.PATCH 숫자 형식이 아니면 오류입니다(P6-10).
+// 오류에는 변수 이름만 담고 값은 담지 않습니다.
 func LoadAppVersions(getenv func(string) string) (AppVersionConfig, error) {
 	getenv = trimmedEnv(getenv)
 	var errs []error
@@ -409,7 +412,12 @@ func LoadAppVersions(getenv func(string) string) (AppVersionConfig, error) {
 		}
 		return raw
 	}
-	cfg := AppVersionConfig{MinIOS: read("APP_MIN_VERSION_IOS"), MinAndroid: read("APP_MIN_VERSION_ANDROID")}
+	cfg := AppVersionConfig{
+		MinIOS:             read("APP_MIN_VERSION_IOS"),
+		MinAndroid:         read("APP_MIN_VERSION_ANDROID"),
+		RecommendedIOS:     read("APP_RECOMMENDED_VERSION_IOS"),
+		RecommendedAndroid: read("APP_RECOMMENDED_VERSION_ANDROID"),
+	}
 	if err := errors.Join(errs...); err != nil {
 		return AppVersionConfig{}, err
 	}

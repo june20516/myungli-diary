@@ -1947,4 +1947,40 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get adFreeOfferRenewal => '기간이 끝나도 자동으로 결제되지 않습니다';
+
+  @override
+  String settingsVersionLabel(String version) {
+    return '버전 $version';
+  }
+
+  @override
+  String settingsVersionLabelStaging(String version, String build) {
+    return '버전 $version ($build) staging';
+  }
+
+  @override
+  String get todayUpdateRecommendBody =>
+      '지금 버전으로도 계속 쓸 수 있어요. 시간이 될 때 업데이트해 주세요.';
+
+  @override
+  String get todayUpdateRecommendCtaLater => '나중에';
+
+  @override
+  String get todayUpdateRecommendCtaUpdate => '업데이트하기';
+
+  @override
+  String get todayUpdateRecommendHead => '새 버전이 나왔어요';
+
+  @override
+  String get settingsNotifyDeniedBody =>
+      '기기 설정에서 이 앱의 알림이 꺼져 있어요. 아침 알림을 받으려면 설정에서 허용해 주세요.';
+
+  @override
+  String get settingsNotifyDeniedCta => '설정 열기';
+
+  @override
+  String get settingsNotifyRegisterFailed => '이 기기에 알림을 켜지 못했어요. 다시 시도해 주세요.';
+
+  @override
+  String get settingsNotifyRegisterFailedCta => '다시 시도';
 }

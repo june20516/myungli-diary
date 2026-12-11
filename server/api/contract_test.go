@@ -27,7 +27,7 @@ var expectedOperationIDs = []string{
 	"listDiaries", "createDiary", "getDiary", "updateDiary", "deleteDiary", "restoreDiary", "getDiaryStats",
 	"listSchedules", "createSchedule", "updateSchedule", "deleteSchedule", "restoreSchedule",
 	"registerDevice",
-	"createInquiry", "deleteDevice",
+	"createInquiry", "deleteDevice", "updateDeviceNotification",
 	"getEntitlements", "restorePurchases", "revenuecatWebhook", "admobRewardCallback",
 	"listCities", "getAppConfig", "checkHealth", "getHealth", "getServerVersion",
 	"loginLine", "loginGoogle", "listIdentities", "linkIdentity", "unlinkIdentity", "previewMerge", "mergeAccounts", "listPurchases",
@@ -695,8 +695,8 @@ func TestContract_ProblemCodesSurviveLoad(t *testing.T) {
 // 1.5.0의 LuckLevel very_good은 출시 전이라 닫힌 enum에 값을 더한 예외입니다(S138).
 func TestContract_VersionIsFrozen(t *testing.T) {
 	doc := loadDoc(t)
-	if doc.Info.Version != "1.15.1" {
-		t.Errorf("info.version = %q, want 1.15.1", doc.Info.Version)
+	if doc.Info.Version != "1.17.0" {
+		t.Errorf("info.version = %q, want 1.17.0", doc.Info.Version)
 	}
 }
 
@@ -740,8 +740,8 @@ func TestContract_Draft12DaeunStartYear(t *testing.T) {
 	}
 }
 
-// TestContract_DeviceOperations는 알림 기기 계약(S92)을 확인합니다. 이미 등록된 토큰은 같은 Device로 200,
-// 새 토큰은 201이고, 해제의 404는 device.not_found입니다.
+// TestContract_DeviceOperations는 알림 기기 계약(S92, D157)을 확인합니다. 이미 등록된 기기는 같은 Device로 200,
+// 새 기기는 201이고, 해제와 기기 알림 고치기의 404는 device.not_found입니다.
 func TestContract_DeviceOperations(t *testing.T) {
 	doc := loadDoc(t)
 	register := operationByID(t, doc, "registerDevice")
@@ -751,8 +751,21 @@ func TestContract_DeviceOperations(t *testing.T) {
 			t.Errorf("registerDevice %d 응답(application/json)이 없음", status)
 		}
 	}
-	if operationByID(t, doc, "deleteDevice").Responses.Status(404) == nil {
-		t.Error("deleteDevice 404 응답이 없음")
+	for _, id := range []string{"deleteDevice", "updateDeviceNotification"} {
+		if operationByID(t, doc, id).Responses.Status(404) == nil {
+			t.Errorf("%s 404 응답이 없음", id)
+		}
+	}
+	// 기기 알림(D157 ③, 1.17.0): 옛 앱은 installationId 없이 토큰만 보내므로 둘 다 선택이고, 기기 응답은 늘 알림 설정을 담습니다.
+	input := doc.Components.Schemas["DeviceInput"].Value
+	if slices.Contains(input.Required, "fcmToken") || slices.Contains(input.Required, "installationId") {
+		t.Errorf("DeviceInput.required = %v, fcmToken과 installationId는 선택이어야 함", input.Required)
+	}
+	if !slices.Contains(doc.Components.Schemas["Device"].Value.Required, "notification") {
+		t.Error("Device.notification이 필수가 아님")
+	}
+	if slices.Contains(doc.Components.Schemas["ProfileInput"].Value.Required, "notification") {
+		t.Error("ProfileInput.notification이 필수임(1.17.0부터 생략 가능)")
 	}
 	entry, ok := loadProblemCodes(t)["device.not_found"]
 	if !ok {

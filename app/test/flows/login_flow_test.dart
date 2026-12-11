@@ -12,7 +12,6 @@ import 'package:myungli_diary/core/platform/ad_consent.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/social_auth.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/design/components/action/social_login_button.dart';
 import 'package:myungli_diary/design/components/feedback/dialog.dart';
 import 'package:myungli_diary/features/auth/presentation/login_screen.dart';
@@ -42,7 +41,9 @@ class _CountingAdConsent implements AdConsent {
   int gathers = 0;
 
   @override
-  Future<AdConsentResult> gather() async {
+  Future<AdConsentResult> gather({
+    Future<void> Function()? beforeWindow,
+  }) async {
     gathers++;
     return AdConsentResult.personalized;
   }
@@ -159,7 +160,9 @@ void main() {
     expect(_screen(SlotIds.loginDiscardNotice), findsNothing);
   });
 
-  testWidgets('returning-user: 이 기기에서 광고 동의를 이미 했으면 바로 today', (tester) async {
+  testWidgets('returning-user: 이번 실행에서 광고 동의를 이미 확인했으면 바로 today', (
+    tester,
+  ) async {
     covers(const Covers(exits: ['login>today']));
     final adConsent = _CountingAdConsent();
     final container = await pumpApp(
@@ -168,17 +171,16 @@ void main() {
       overrides: [adConsentProvider.overrideWithValue(adConsent)],
     );
     await tester.runAsync(
-      () => container
-          .read(deviceFlagsStoreProvider)
-          .writeBool(adConsentDoneKey, value: true),
+      () => container.read(adConsentSessionProvider.notifier).gather(),
     );
+    expect(adConsent.gathers, 1);
     await _openLoginFromWelcome(tester);
 
     await tester.tap(_kakaoButton);
     await _settleLogin(tester, container);
 
     expect(_screen(ScreenIds.today), findsOneWidget);
-    expect(adConsent.gathers, 0);
+    expect(adConsent.gathers, 1, reason: '같은 실행에서는 다시 묻지 않습니다');
   });
 
   testWidgets('returning-user: 미리보기 입력이 있으면 쓰지 않는다는 안내 뒤 입력을 지우고 today', (

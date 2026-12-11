@@ -524,3 +524,13 @@
 - {slot: today.lucky-time.band.now, key: todayLuckyTimeBandNow, text: "今 {time}"}
 - {slot: today.lucky-time.band.yesterday, key: todayLuckyTimeBandYesterday, text: "昨日"}
 - {slot: today.lucky-time.band.tomorrow, key: todayLuckyTimeBandTomorrow, text: "明日"}
+- {slot: today.update-recommend.head, key: todayUpdateRecommendHead, text: "新しいバージョンがあります"}
+- {slot: today.update-recommend.body, key: todayUpdateRecommendBody, text: "このバージョンのままでも使えますが、アップデートをおすすめします。"}
+- {slot: today.update-recommend.cta.update, key: todayUpdateRecommendCtaUpdate, text: "アップデート"}
+- {slot: today.update-recommend.cta.later, key: todayUpdateRecommendCtaLater, text: "あとで"}
+- {slot: settings.version.label, key: settingsVersionLabel, text: "バージョン {version}"}
+- {slot: settings.version.label-staging, key: settingsVersionLabelStaging, text: "バージョン {version}（{build}）staging"}
+- {slot: settings.notify.denied.body, key: settingsNotifyDeniedBody, text: "端末の設定で、このアプリの通知がオフになっています。朝の通知を受け取るには、設定で許可してください。"}
+- {slot: settings.notify.denied.cta, key: settingsNotifyDeniedCta, text: "設定を開く"}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailed, text: "この端末で通知をオンにできませんでした。もう一度お試しください。"}
+- {slot: settings.notify.register-failed, key: settingsNotifyRegisterFailedCta, text: "もう一度試す"}

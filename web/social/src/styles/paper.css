@@ -40,8 +40,12 @@ a {
   outline: 2px solid var(--color-action-primary);
   outline-offset: 3px;
 }
-[hidden] {
-  display: none !important;
+/* hidden은 어떤 규칙보다 앞섭니다(D156, #1654). layer 안의 !important는 layer 밖 !important를 선택자 우선순위와 상관없이 이깁니다.
+   글 자리 넘침 CSS(slots.css)의 display !important가 숨김을 덮은 일(F18, AQ5)을 막습니다. */
+@layer hidden {
+  [hidden] {
+    display: none !important;
+  }
 }
 .sr {
   position: absolute;

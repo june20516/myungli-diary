@@ -1,0 +1,10 @@
+---
+// v2 글 자리 넘칠 때 처리(design v2.md 2절): 넘침 CSS와 줄이기 스크립트. v2 페이지 파일만 넣습니다(v1 출력 그대로, E13).
+import "../styles/slots.css";
+---
+
+<script>
+  import { bindSlotFit } from "../scripts/slot-fit.ts";
+
+  document.addEventListener("astro:page-load", () => bindSlotFit());
+</script>

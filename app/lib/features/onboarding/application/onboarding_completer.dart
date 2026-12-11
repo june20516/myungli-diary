@@ -10,7 +10,6 @@ import 'package:myungli_diary/core/api/token_store.dart';
 import 'package:myungli_diary/core/platform/crash_reporter.dart';
 import 'package:myungli_diary/core/platform/device_locale.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
-import 'package:myungli_diary/core/storage/device_flags.dart';
 import 'package:myungli_diary/features/onboarding/application/onboarding_providers.dart';
 import 'package:myungli_diary/features/onboarding/model/onboarding_draft.dart';
 import 'package:myungli_diary/features/profile/application/profile_providers.dart';
@@ -47,25 +46,25 @@ AppError onboardingErrorOf(Object error) => switch (error) {
 /// (`onboard-gender`·`birthplace`의 다음), 프로필 저장 전에 앱이 꺼졌던 계정
 /// (`onboard-call` 진입)이 모두 여기를 거칩니다.
 ///
-/// 순서: 프로필 저장 → 알림 허락 대기([notifyAskPendingKey]) → 입력 삭제 → 진입 갱신.
-/// 플래그를 삭제보다 먼저 써서, 저장 뒤 앱이 꺼져도 notify-ask를 건너뛰지 않습니다.
-/// 진입 갱신이 마지막이라 라우터 redirect가 `notify-ask`로 보냅니다.
+/// 순서: 프로필 저장 → 입력 삭제 → 진입 갱신. 진입 계산이 이 기기 알림 미정(`not_asked`)을
+/// 보고 라우터 redirect가 `notify-ask`로 보냅니다(D157 ②). 저장 뒤 앱이 꺼져도 다음 진입이
+/// 같은 판정으로 notify-ask를 거칩니다.
 ///
 /// **프로필이 없는 계정에서만** 저장합니다(`createProfile`은 PUT이라 있는 프로필을 덮어씀).
 /// 부르는 쪽이 진입 `profileRequired`(또는 동의 전 `hasProfile == false`)를 확인하고, 여기서도
-/// 한 번 더 막습니다. 알림 허락 대기가 켜져 있으면 이 계정의 프로필은 이미 저장된 것이라
-/// 다시 저장하지 않고 진입만 다시 계산합니다(앞선 진입 갱신이 실패한 뒤 다시 누른 경우).
+/// 한 번 더 막습니다. 이번 실행에서 이미 저장했으면 다시 저장하지 않고 진입만 다시
+/// 계산합니다(앞선 진입 갱신이 실패한 뒤 다시 누른 경우).
 final class OnboardingCompleter {
   /// 의존성을 받습니다. 함수 인자는 부를 때마다 현재 값을 읽습니다.
-  const new({
+  new({
     required this._createProfile,
     required this._readDraft,
     required this._clearDraft,
     required this._language,
     required this._deviceRegionIsKorea,
     required this._deviceTimezone,
-    required this._flags,
     required this._needsProfile,
+    required this._accountId,
     required this._refreshEntry,
     required this._crashReporter,
   });
@@ -76,8 +75,12 @@ final class OnboardingCompleter {
   final Language _language;
   final bool _deviceRegionIsKorea;
   final Future<String> Function() _deviceTimezone;
-  final DeviceFlagsStore _flags;
+
+  /// 이번 실행에서 프로필을 저장한 계정. 진입 갱신만 실패한 뒤 다시 저장하지 않게 합니다.
+  /// 로그아웃 뒤 다른 계정에는 쓰이지 않도록 계정 id로 묶습니다.
+  String? _profileSavedFor;
   final bool Function() _needsProfile;
+  final String? Function() _accountId;
   final Future<AppError?> Function() _refreshEntry;
   final CrashReporter _crashReporter;
 
@@ -125,8 +128,9 @@ final class OnboardingCompleter {
   /// [AppError] 그대로이고, 어느 쪽이든 진입은 다시 계산하지 않습니다. 저장 뒤 진입 계산이
   /// 실패하면 그 [AppError]를 던집니다. 프로필이 있는 계정이면 [StateError]입니다.
   Future<void> complete() async {
-    if (await _flags.readBool(notifyAskPendingKey)) {
-      // 이 계정의 프로필은 이미 저장했습니다(로그아웃하면 꺼지는 플래그). 갱신만 다시 합니다.
+    final accountId = _accountId();
+    if (accountId != null && _profileSavedFor == accountId) {
+      // 이 계정의 프로필은 이미 저장했습니다. 갱신만 다시 합니다.
       await _refreshOrThrow();
       return;
     }
@@ -156,8 +160,7 @@ final class OnboardingCompleter {
       }
       rethrow;
     }
-    // 입력 삭제보다 먼저 켭니다. 그 사이 앱이 꺼져도 다음 진입이 notify-ask를 거칩니다.
-    await _flags.writeBool(notifyAskPendingKey, value: true);
+    _profileSavedFor = accountId;
     try {
       await _clearDraft();
     } on Object catch (error, stack) {
@@ -185,8 +188,8 @@ final onboardingCompleterProvider = Provider<OnboardingCompleter>(
     language: ref.watch(appLanguageProvider),
     deviceRegionIsKorea: ref.watch(deviceRegionIsKoreaProvider),
     deviceTimezone: () => ref.read(deviceTimezoneNameProvider.future),
-    flags: ref.watch(deviceFlagsStoreProvider),
     needsProfile: () => ref.read(meProvider)?.hasProfile == false,
+    accountId: () => ref.read(meProvider)?.accountId,
     refreshEntry: () => ref.read(entryStateProvider.notifier).refresh(),
     crashReporter: ref.watch(crashReporterProvider),
   ),

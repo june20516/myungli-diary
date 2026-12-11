@@ -20,9 +20,21 @@ export interface TestRoutes {
   readonly startPath: (friendId?: string | null) => string;
 }
 
+/**
+ * 사이트 뿌리를 담는 전역 이름. artifact로 게시한 문장 검토 도구(#1622)는 `/_f/<게시 버전>/` 아래에서 열려,
+ * 빌드 뒤 처리(scripts/review-artifact.ts)가 페이지마다 이 전역에 뿌리 경로를 둡니다. staging과 prod 페이지에는 없어 `/`입니다.
+ */
+export const SITE_ROOT_GLOBAL = "__MYUNGLI_SITE_ROOT__";
+
+/** 사이트 뿌리 경로(`/`로 시작하고 끝남). 전역 값이 그 모양이 아니면 `/`. */
+export function siteRoot(scope: object = globalThis): string {
+  const value: unknown = (scope as Record<string, unknown>)[SITE_ROOT_GLOBAL];
+  return typeof value === "string" && value.startsWith("/") && value.endsWith("/") ? value : "/";
+}
+
 /** 테스트 id로 그 테스트의 주소들을 만듭니다. */
-export function testRoutes(testId: string): TestRoutes {
-  const testPath = `/test/${testId}/`;
+export function testRoutes(testId: string, root: string = siteRoot()): TestRoutes {
+  const testPath = `${root}test/${testId}/`;
   const resultPath = (resultId: string): string => `${testPath}result/${resultId}/`;
   return {
     testPath,

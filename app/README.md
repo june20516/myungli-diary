@@ -52,7 +52,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
   * **스토어에 올리기(#1307):** `tool/upload_play_images.sh [--dry-run]`(Play, play-publisher impersonation)와 `python3 tool/upload_appstore_images.py [--dry-run]`(App Store, K18 API 키로 만든 JWT, 표준 라이브러리와 `openssl`만)가 같은 폴더를 읽습니다. 두 스크립트 모두 언어(ko, en, ja)마다 스토어에 걸린 이미지의 해시 목록(Play sha256, App Store가 받은 MD5)을 로컬 파일과 순서까지 비교해, 다른 종류만 모두 지운 뒤 파일 이름 순서로 다시 올립니다. 같으면 건너뛰므로 다시 돌려도 됩니다. Play는 휴대폰 스크린샷과 피처 그래픽, App Store는 편집할 수 있는 iOS 버전(제출 준비 중, 거절됨)의 6.9형 iPhone 세트(`APP_IPHONE_67`)이고, 그런 버전이 없으면(심사 중 등) 바꾸지 않고 멈춥니다. 2026-11-24 빌드 11 금빛 판으로 두 스토어 세 언어를 교체했습니다(바뀐 장면 `2-evidence`, `3-calendar`, `4-daySheet`, 피처 그래픽은 같음).
   * **데모 데이터:** 화면 안 글도 각 언어라, 장면은 언어별 시나리오 `store-<언어>`(근거 열림은 `store-<언어>-unlocked`)로 찍습니다. server 문장(오늘, 달력, 나의 사주, 용어 사전)은 member와 같은 출생 정보의 데모 프로필로 로컬 server가 렌더한 응답이고, 일기와 일정 글은 언어별로 옮긴 데모 글(`tool/store_user_data.json`)입니다. server 문장이나 엔진 규칙이 바뀌면 `tool/store_fixtures.sh`로 다시 받습니다: 로컬 DB와 엔진을 따로 이름 붙인 compose 프로젝트로 띄우고, server를 staging 빌드 태그(테스트 로그인, 테스트 광고 제거 기간)로 만들어 K6 로컬 값으로 띄운 뒤, 끝나면 볼륨째 지웁니다. 필요: Docker, Go, python3.
 * **스토어 빌드 번호(A104, #735):** `pubspec.yaml`의 `+N` 하나를 두 플랫폼이 함께 쓰고, N은 커밋 하나를 가리킵니다. 스토어에 낼 빌드를 만들 때 `+N`을 올려 commit하고 그 커밋에서 빌드합니다. 바뀐 것이 한 플랫폼에만 해당하면 그 플랫폼만 빌드해 올리고, 다른 플랫폼은 그 번호를 건너뜁니다. 올린 플랫폼과 N은 바로 아래 "스토어 빌드 대장" 표에 적습니다. release에서만 나는 문제(R8 축소 등, #728)는 debug와 Patrol로 잡히지 않으니, 올리기 전에 release 빌드를 기기에서 한 번 실행합니다(Android는 `bundletool build-apks --mode=universal`로 AAB에서 APK를 뽑아 설치). 에뮬레이터는 `-no-snapshot-load`로 냉부팅해 띄웁니다. 저장된 스냅샷을 불러오면 그 사이 바뀐 Mac 네트워크를 따라가지 못해 첫 화면이 시간 초과로 멈출 수 있습니다(빌드 14 확인 때 겪음).
-  * **빌드 브랜치(D141, spec `docs/specs/2026-11-19-branch-split-design.md` §6):** 테스트 빌드(T1 등 내부 확인)는 `staging` 브랜치에서 `config/env/staging.json`으로, 출시 빌드(I3 prod 리허설, I4와 그 뒤 업데이트)는 `main`의 승격 커밋에서 `config/env/prod.json`으로 만듭니다. 출시 빌드는 staging에서 `+N`을 올린 커밋을 지휘가 main으로 승격한 뒤 만들고, 승격 커밋은 staging 끝과 내용이 같아 N이 가리키는 소스는 하나입니다. 업로드 스크립트(`tool/upload_play.sh`, `tool/upload_testflight.sh`)는 산출물의 Dart 바이너리에 든 `API_BASE_URL`로 설정을 가려, prod 설정인데 현재 브랜치가 `main`이 아니면 올리기 전에 멈춥니다(`tool/common/release_branch_guard.sh`).
+  * **빌드 브랜치(D141, spec `docs/specs/2026-11-19-branch-split-design.md` §6):** 테스트 빌드(T1 등 내부 확인)는 `staging` 브랜치에서 `config/env/staging.json`으로, 출시 빌드(I3 prod 리허설, I4와 그 뒤 업데이트)는 `main`의 승격 커밋에서 `config/env/prod.json`으로 만듭니다. 출시 빌드는 staging에서 `+N`을 올린 커밋을 지휘가 main으로 승격한 뒤 만들고, 승격 커밋은 staging 끝과 내용이 같아 N이 가리키는 소스는 하나입니다. 업로드 스크립트(`tool/upload_play.sh`, `tool/upload_testflight.sh`)는 산출물의 Dart 바이너리에 든 `API_BASE_URL`로 설정을 가려, prod 설정인데 현재 브랜치가 `main`이 아니면 올리기 전에 멈춥니다(`tool/common/release_branch_guard.sh`). 주소는 문자열 전체로 맞추고(주소로 시작하는 다른 문자열, 예 fake server의 problem type은 맞지 않음), 어느 설정인지 가리지 못하거나(환경 파일 없이 만든 빌드) 두 설정이 함께 보이면 역시 멈춥니다(AQ3-R3).
   * **스토어 빌드 대장:** 새 빌드는 맨 아래 줄에 더합니다. 커밋은 그 빌드를 만든 커밋, 브랜치는 그 커밋에서 빌드할 때의 브랜치, 설정은 붙인 환경 파일(`staging`, `prod`)입니다.
 
     | N | Android | iOS | 브랜치 | 설정 | 커밋 | 날짜 | 비고 |
@@ -72,6 +72,9 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
     | 13 | Play 내부 테스트 `internal`(`tool/upload_play.sh … internal completed`) | TestFlight | `main`(승격 `180a0b04`, #1374) | prod | `180a0b04` | 2026-11-26 | #1345 확인용: 계정 전환 뒤 이전 계정 일기 캐시 비움, 실행마다 UMP 동의 정보 갱신과 배너 30초 시간 제한, 다시 시도(A156). 업로드 키 지문(debug 키 아님), AAB와 IPA의 Dart 바이너리에 prod `API_BASE_URL`, universal APK로 release 실행 확인(에뮬레이터, welcome 도착, 크래시 없음), IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 13, `UIDeviceFamily` [1] 확인. prod Crashlytics에 심볼과 dSYM 업로드 |
     | 14 | Play 내부 테스트 `internal`(`tool/upload_play.sh … internal completed`) | TestFlight | `main`(승격 `7a9d1577`, #1406) | prod | `7a9d1577` | 2026-11-27 | #1254 확인용: 업로드 키 없으면 release 중단, Flutter 기본 딥링크 끔, 로그아웃 때 FCM 토큰 버림, OkHttp 4.12.0과 Guava 33.8.0 강제. 업로드 키 지문(debug 키 아님), AAB와 IPA의 Dart 바이너리에 prod `API_BASE_URL`(staging 주소 없음), IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 14, `UIDeviceFamily` [1] 확인. universal APK로 release 실행 확인(냉부팅 에뮬레이터, welcome 도착, 크래시 없음). prod Crashlytics에 심볼과 dSYM 업로드 |
     | 15 | Play 프로덕션 `production`(초안 출시, `tool/upload_play.sh … production draft`) | App Store Connect(처리 완료 `VALID`) | `main`(승격 `dc2ef771`, #1492) | prod | `dc2ef771` | 2026-12-03 | I4 출시 빌드(#1477). openapi 1.14.0 따라잡기(PR #1491). 업로드 키 지문(debug 키 아님), AAB와 IPA의 Dart 바이너리에 prod `API_BASE_URL`(staging 주소 없음), IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 15, `UIDeviceFamily` [1] 확인. universal APK로 release 실행 확인(냉부팅 에뮬레이터, welcome 도착, 크래시 없음). prod Crashlytics에 심볼과 dSYM 업로드. Play는 관리형 게시라 검토 통과 뒤 사용자가 게시 |
+    | 16 | Play 내부 테스트 `internal`(`tool/upload_play.sh … internal completed`) | TestFlight | `staging`(끝 `06c7a4d7`, #1641) | staging | `06c7a4d7` | 2026-12-10 | AQ3 버전 1.0.1(#1629): 재설치 로그인 알림 권한 맞추기(#1625), 권장 업데이트 대화창, 설정 버전 표기. 업로드 키 지문(debug 키 아님), AAB와 IPA의 Dart 바이너리에 staging `API_BASE_URL`, IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 16, `UIDeviceFamily` [1] 확인. universal APK로 release 실행 확인(에뮬레이터, welcome 도착, 크래시 없음). staging Crashlytics에 심볼과 dSYM 업로드. 업로드 guard가 fake server의 problem type 주소(#1570) 때문에 staging 빌드를 prod로 잘못 가려 멈춰, 주소 전체 비교로 고친 guard(PR 이 브랜치)로 올림. 심사 제출 없음 |
+    | 17 | Play 내부 테스트 `internal`(`tool/upload_play.sh … internal completed`) | TestFlight | `app/aq4-build-17-1669`(staging 끝 `75f4ade0` 위) | staging | `b0f06b14` | 2026-12-11 | AQ4(#1662): 실행마다 기기 준비 판정과 광고 동의(D157 ①②), 기기별 알림(③), logout 해제 대기(④), 설정 알림 상황별 안내(⑥), 네이티브 스플래시와 열림 애니메이션(⑦, V150, V151). 업로드 키 지문(debug 키 아님), IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 17, `UIDeviceFamily` [1] 확인. universal APK로 release 실행 확인(에뮬레이터, welcome 도착, 크래시 없음). staging Crashlytics에 심볼과 dSYM 업로드. 업로드 뒤 조회: Play `internal` versionCode 17 `completed`, App Store Connect 빌드 17 `VALID`. 심사 제출 없음 |
+    | 18 | Play 내부 테스트 `internal`(`tool/upload_play.sh … internal completed`) | TestFlight | `app/build17-feedback-1699`(staging 끝 `e08d8367` 위) | staging | `32e2deef` | 2026-12-11 | 빌드 17 실기기 피드백(#1699): OS 알림 권한이 꺼지면 이 기기 알림을 끔(D157 ⑥ 보완), 열림 애니메이션은 네이티브 스플래시가 걷힌 뒤 시작. 업로드 키 지문(debug 키 아님), IPA 권한(production 푸시, Apple 로그인), `CFBundleVersion` 18, `UIDeviceFamily` [1] 확인. universal APK로 release 실행 확인(에뮬레이터, welcome 도착, 크래시 없음). staging Crashlytics에 심볼과 dSYM 업로드. 업로드 뒤 조회: Play `internal` versionCode 18 `completed`, App Store Connect 빌드 18 `VALID`. 심사 제출 없음 |
 * **iOS TestFlight(A103):** 자동 서명, 팀 `7JGP3D7B3Z`, App Store Connect 앱 `6829967838`. 배포 인증서와 profile은 export 때 Xcode가 만듭니다(`-allowProvisioningUpdates`). export와 업로드는 App Store Connect API Admin 팀 키(로컬 값 K18)로 인증해, Xcode > Settings > Accounts 로그인에 기대지 않습니다(그 로그인은 까닭 없이 풀린 적이 두 번 있음, 2026-11-03과 11-17). 클라우드 배포 인증서는 Admin 키여야 받을 수 있습니다.
   ```
   flutter build ipa --release --dart-define-from-file=config/auth.json \
@@ -127,7 +130,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
   | id | 상태 |
   | --- | --- |
   | `new-user` | 처음 설치. 토큰 없음. 로그인하면 새 계정(약관 동의 필요, 프로필 없음). 동의하면 미리보기 입력으로 프로필을 저장합니다 |
-  | `member` | 로그인한 회원. 약관 동의, 프로필 있음. 로그인 수단 연결 목록은 처음 카카오 하나이고, Google 붙이기는 409 `auth.identity_in_use`, 마지막 하나 떼기는 409 `auth.last_identity`, 합치기 인증은 연결된 제공자면 422 `merge.same_account`, Apple이면 422 `merge.no_account`, 그 밖은 요약 200입니다 |
+  | `member` | 로그인한 회원. 약관 동의, 프로필 있음. 이 기기의 알림은 이미 정함(기기 notification disabled). 로그인 수단 연결 목록은 처음 카카오 하나이고, Google 붙이기는 409 `auth.identity_in_use`, 마지막 하나 떼기는 409 `auth.last_identity`, 합치기 인증은 연결된 제공자면 422 `merge.same_account`, Apple이면 422 `merge.no_account`, 그 밖은 요약 200입니다 |
   | `consent-required` | 로그인했지만 약관 동의 필요 |
   | `profile-required` | 약관 동의했지만 프로필 없음. 프로필을 저장하면 내 정보가 프로필 있음으로 바뀝니다 |
   | `member-overseas` | 한국 밖(America/Los_Angeles) 기기의 회원. 기기 시간대가 한국이 아니고 프로필 언어가 en이라 앱이 영어입니다(A60). 오늘 응답은 그 시간대의 엔진 집중 시간(진시 08:00 시작)이고 `tool/gen_daily_fixtures.py`가 만듭니다 |
@@ -150,9 +153,11 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
   | `consent-mismatch` | 로그인했고 약관 동의가 필요한 새 계정. 동의(agreeConsents)가 422 consent.version_mismatch이고 다시 받은 내 정보의 이용약관 버전이 바뀌어 있습니다 |
   | `profile-invalid` | 처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 422 birth.invalid라 입력을 다시 받아야 합니다 |
   | `profile-save-unavailable` | 처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 두 번 503 service.unavailable이고 세 번째에 저장됩니다 |
-  | `notify-register-unavailable` | 로그인한 회원. 알림 허락 뒤 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 두 번째에 등록됩니다. 알림 허락 대기(notify-ask)는 기기 플래그라 시나리오가 아니라 테스트가 켭니다 |
+  | `notify-register-unavailable` | 로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 알림 허락 뒤 토큰과 함께 하는 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 다음에 등록됩니다 |
   | `consent-renewal` | 프로필이 있는 회원. 약관이 개정돼 동의가 필요하고, 동의하면 내 정보가 동의 완료로 바뀝니다(getMe 두 번째 응답부터). 동의 뒤 today로 가는지 확인합니다 |
-  | `notify-profile-save-unavailable` | 로그인한 회원. 알림 허락 뒤 기기 등록은 성공하지만 알림 설정 저장(updateProfile)이 한 번 503 service.unavailable이고 두 번째에 저장됩니다 |
+  | `member-notify-on` | 로그인한 회원. 이 기기에서 아침 알림을 켜 둠(기기 notification enabled 08:00) |
+  | `member-new-device` | 로그인한 회원이 재설치하거나 새 기기에서 엽니다. 계정에 프로필이 있지만 이 기기의 알림은 미정(기기 notification not_asked)이라 실행하면 notify-ask로 갑니다(D157 ②) |
+  | `notify-save-unavailable` | 로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 이 기기 알림 저장(updateDeviceNotification)이 한 번 503 service.unavailable이고 다음에 저장됩니다 |
   | `profile-name-invalid` | 미리보기 없이 로그인한 새 계정(`new-user-signin`과 같음). 첫 프로필 저장(createProfile)이 422 name.emoji(필드 `/honorific`)이고 두 번째에 저장됩니다. 호칭 칸 오류 줄을 확인합니다 |
   | `login-entry-unavailable` | 처음 설치한 사용자. 로그인은 성공하지만 직후 내 정보(getMe)가 한 번 503 service.unavailable이라 진입 계산이 실패합니다(login 화면 안내와 다시 시도). 두 번째부터는 약관 동의가 필요한 새 계정입니다 |
   | `member-time-unknown` | 로그인한 회원. 오늘(getDaily)과 나의 사주(getChart) 응답에 time_unknown notice가 있어 오늘·나의 사주·사주 표에 시간 모름 배너가 보이고, 사주 표의 시주가 빈 칸입니다 |
@@ -203,7 +208,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
 | `config/auth.json` | `dart run tool/gen_native_config.dart` | `ios/Flutter/Auth.xcconfig` (카카오 키, Google reversed client id). CI는 `--check`. Android는 `build.gradle.kts`가 같은 파일을 바로 읽습니다 |
 | drift·json 직렬화 | `dart run build_runner build --delete-conflicting-outputs` | `*.g.dart` |
 | `lib/core/l10n/arb/*.arb`의 `appTitle`, `iosTrackingUsageDescription` | `dart run tool/gen_native_strings.dart` | iOS `ios/Runner/<en\|ko\|ja>.lproj/InfoPlist.strings`(홈 화면 앱 이름 `CFBundleDisplayName`, ATT 권한 창 문구)와 Info.plist 기본값, Android `res/values(-ko, -ja)/strings.xml`(`app_name`). 기본 언어는 앱 화면과 같은 en입니다(A101). CI는 다시 만들어 차이를 봅니다 |
-| `../docs/identity/design/logo/icon-*.png`(design V7, V99) | `dart run tool/gen_app_icons.dart` | iOS `AppIcon.appiconset`, Android `mipmap-*/ic_launcher*.png`, `mipmap-anydpi-v26/ic_launcher.xml`. 아래 "앱 아이콘" |
+| `../docs/identity/design/logo/icon-*.png`(design V7, V99) | `dart run tool/gen_app_icons.dart` | iOS `AppIcon.appiconset`, Android `mipmap-*/ic_launcher*.png`, `mipmap-anydpi-v26/ic_launcher.xml`, 스플래시 표지(Android `drawable-*/splash_mark.png`, iOS `SplashMark.imageset`), 열림 애니메이션 층 그림(`assets/brand/myungli/splash_open/*.webp`, 원본 `../docs/identity/design/logo/splash/`). 아래 "앱 아이콘" |
 
 * REST 클라이언트는 openapi-generator 7.26.0 `dart-dio`이며 이미지 버전은 `tool/gen_api.sh`에 고정되어 있습니다(결정 A16).
 * 계약의 열린 enum(`info.description` "호환과 버전" 절)만 모르는 값을 `unknownDefaultOpenApi`로 읽습니다(`isKnown`으로 거름). `gen_api.sh`가 계약 사본에 표시를 달고(`tool/mark_open_enums.dart`) 생성기 기본 템플릿에 `tool/openapi-templates/open_enum.patch`를 적용해 만듭니다. 생성기 버전을 올려 patch가 맞지 않으면 새 기본 템플릿에서 같은 변경으로 patch를 다시 만듭니다. 대조는 `test/contract/open_enums_contract_test.dart`입니다(결정 A66).
@@ -220,7 +225,9 @@ dart run tool/gen_app_icons.dart
 ```
 
 * 픽셀 60 이상은 큰 원형(`icon-large.png`), 그보다 작으면 작은 원형(`icon-small.png`)입니다. iOS는 `AppIcon.appiconset/Contents.json`의 자리마다 그리고 모두 알파 없이 씁니다(App Store 1024는 알파 채널이 있으면 거부됨). 모서리는 OS가 깎습니다.
-* Android는 이전 기기용 `ic_launcher.png`(48dp)와 Android 8 이상 adaptive 아이콘(전경 `icon-android-foreground.png`, 배경 `icon-android-background.png`, 108dp)입니다. 테마 아이콘(monochrome)과 스플래시는 아직 없습니다.
+* Android는 이전 기기용 `ic_launcher.png`(48dp)와 Android 8 이상 adaptive 아이콘(전경 `icon-android-foreground.png`, 배경 `icon-android-background.png`, 108dp)입니다. 테마 아이콘(monochrome)은 아직 없습니다.
+* **스플래시(design V150, D157 ⑦):** 표지는 적응형 전경 그대로 288 캔버스입니다. Android `drawable-<밀도>/splash_mark.png`(288dp, xxxhdpi 1152는 1024 원본을 키움), iOS `SplashMark.imageset`(288pt @1x~@3x). 바탕 색(`bg.base`)은 손으로 적은 Android `values(-night)/colors.xml`의 `splash_background`와 iOS `SplashBackground.colorset`이고, Dart 토큰과 같은지 `test/app/native_splash_test.dart`가 봅니다. Android는 androidx `core-splashscreen`(`LaunchTheme` = `Theme.SplashScreen`, `MainActivity.installSplashScreen()`), iOS는 `LaunchScreen.storyboard`입니다.
+* **열림 애니메이션(design V151, D157 ⑦ 개정):** design 층 그림 6장(1536 × 1024 PNG, 합계 약 2.5MB)을 화면에 쓰는 크기(층 사각형 폭 265.44 × 커짐 1.5 × 밀도 3, 1195 × 797)로 줄여 투명 WebP(품질 90, 알파 무손실)로 넣습니다. 합계 약 105KB입니다. 자리 값과 단계는 `lib/app/splash/splash_open_spec.dart`이고, design `splash-open.json`과 같은지 `test/app/splash_open_spec_test.dart`(contract)가 봅니다.
 * 같은 원본과 도구 버전이면 결과 파일이 같습니다(PNG 시각 정보를 넣지 않음).
 
 ## ui 원고 가져오기
@@ -299,7 +306,14 @@ flutter run -d chrome   # 또는 -d macos, 기기 id
 dart pub global activate patrol_cli 4.8.0
 tool/patrol_local.sh                              # patrol_test 전체
 tool/patrol_local.sh patrol_test/diary_test.dart  # 흐름 하나
+
+# iOS simulator(iPhone 17 Pro, iOS 26.5, CI e2e-ios-sim과 같은 조합)
+patrol test -d "$(tool/ios_sim.sh)" -t patrol_test \
+  --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake \
+  --test-server-port 47281 --app-server-port 47282
 ```
+
+* **기기 조합(D155 ⑥):** Android는 API 34 에뮬레이터(CI `e2e-android`와 같은 API), iOS는 iPhone 17 Pro, iOS 26.5 simulator입니다. iOS 조합은 `tool/ios_sim.sh` 한 곳에서 정하고, 이 스크립트가 `myungli-e2e`라는 simulator를 만들거나 다시 써서 띄운 뒤 UDID를 냅니다. runtime이 없으면 종료 코드 3으로 알립니다(Xcode Settings > Components에서 iOS 26.5를 받음). 보고에는 이 조합을 적습니다.
 
 * 에뮬레이터가 필요합니다. 연결된 에뮬레이터가 하나면 그것을 쓰고, 여럿이면 `PATROL_DEVICE`, 하나도 없으면 `PATROL_AVD`(띄울 AVD 이름)를 줍니다. CI(`e2e-android`)는 API 34 에뮬레이터(36.1.9 고정, `-gpu swangle_indirect`, A155)에서 `tool/e2e_ci.sh`로 돌립니다. 30분이 넘으면 실패로 끝내고, 실행 내내 `tool/e2e_ci_monitor.sh`가 호스트와 기기 지표를 15초마다 기록하고, 기기가 얼면 에뮬레이터 스레드 스택을 받습니다. 실패하면 이 기록과 커널 로그, 에뮬레이터 crash 기록, logcat을 artifact `e2e-gradle-reports`에 남깁니다. 수동 실행 입력 `e2e_diag_matrix`를 주면 `patrol_test/diag/` 진단 변형만 matrix로 돕니다.
 * `tool/patrol_local.sh`는 `patrol test -d <기기> --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake --test-server-port 47281 --app-server-port 47282`를 감싸 멈춤을 막습니다.
@@ -341,9 +355,10 @@ tool/patrol_staging.sh patrol_test/diary_test.dart   # 흐름 하나
 | `tests` | `ci-gate` 호출 중 `own`, 수동 | 테스트(golden 제외)를 `--total-shards 3`으로 나눠 job 3개가 동시에 돕니다. 한 job에서 13분쯤 걸려 `checks`가 시간 상한 30분에 가까워졌기 때문입니다(2026-11-26) |
 | `goldens` | `ci-gate` 호출 중 `own`, 수동 | `golden_flutter_version`의 Flutter로 golden 비교 |
 | `update-goldens` | 수동(`update_goldens`) | golden을 Linux에서 다시 만들어 artifact로 올림 |
-| `e2e-android` | `staging` push, 매일 03:00 KST, 수동 | Android 에뮬레이터에서 Patrol 실행, 스크린샷 artifact. PR에서는 돌지 않고 `ci-gate` 판정에도 넣지 않습니다 |
+| `e2e-android` | 수동 | Android 에뮬레이터에서 Patrol 실행, 스크린샷 artifact. 진단용입니다. CI 에뮬레이터가 권한 창을 읽지 못해 staging push와 매일 밤 실행을 뺐습니다(D155 ⑧). PR에서는 돌지 않고 `ci-gate` 판정에도 넣지 않습니다 |
+| `e2e-ios-sim` | 수동(`ios_sim`) | macOS runner(`macos-26`)의 iOS simulator(iPhone 17 Pro, iOS 26.5, `tool/ios_sim.sh`)에서 Patrol 전체를 fake 모드로 실행하고, 결과 줄과 시간을 run 요약에 남깁니다. 켜면 다른 job은 건너뜁니다. 공개 저장소의 표준 runner라 비용이 없고, 빌드가 캐시 없이 15분쯤 걸려 job은 30분 안팎입니다. `ci-gate` 판정에는 넣지 않습니다 |
 
-`workflow_call`을 지원합니다. 입력 `mode`(`own`·`drift`·`gate`, 기본 `own`)는 `ci-gate`가 넘기고 검사 범위를 정합니다(D81, `docs/workflow.md` §6.2). `staging` push에서는 `ci-gate`가 `checks`·`goldens`를 한 번 돌리므로, 이 workflow의 `push` 트리거는 `e2e-android`만 돕니다. 호출되면 `e2e-android`는 돌지 않아 호출 측 판정에 들어가지 않습니다(입력 `run_e2e: true`로만 켬). 재사용 workflow 안의 `github.event_name`은 호출 측 이벤트라, 직접 실행 여부는 `github.workflow == 'app'`으로 가립니다.
+`workflow_call`을 지원합니다. 입력 `mode`(`own`·`drift`·`gate`, 기본 `own`)는 `ci-gate`가 넘기고 검사 범위를 정합니다(D81, `docs/workflow.md` §6.2). `staging` push에서는 `ci-gate`가 `checks`·`goldens`를 한 번 돌리므로, 이 workflow에는 `push`, `schedule` 트리거가 없습니다. 호출되면 `e2e-android`는 돌지 않아 호출 측 판정에 들어가지 않습니다(입력 `run_e2e: true`로만 켬). 재사용 workflow 안의 `github.event_name`은 호출 측 이벤트라, 직접 실행 여부는 `github.workflow == 'app'`으로 가립니다.
 
 ### NDK·CMake 캐시
 Gradle이 Android 디버그 빌드에서 NDK·CMake를 설치하는 시간을 줄이려고 `checks`·`e2e-android`가 두 디렉터리를 `actions/cache`로 남깁니다(#358). 빌드 도구만 담고 테스트 입력·결과에는 영향이 없습니다.

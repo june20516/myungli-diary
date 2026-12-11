@@ -1,43 +1,60 @@
 ---
 // 결과지 7칸: 사주로 본 나의 2027(내 결과만). 생년월일이 있으면 탁상 달력 한 장(정과 기 두 칸, 정미년 풀이, 점수 막대, 갈린 이유, 안내, 앱 버튼),
 // 없으면(건너뜀, 새로 고침) 잠긴 칸(slot, Locked). 값은 모두 판정 뒤 브라우저가 채우고, 생년월일과 사주 값은 페이지 메모리에만 있습니다.
+import { NO_SLOTS, type SlotMarker } from "../../tests/slots.ts";
+import Slotted from "../Slotted.astro";
+
 interface Props {
   title: string;
   yearTitle: string;
   /** 정(丁), 기(己) 칸 머리(writing year.ding.stem, year.ji.stem). */
   stems: readonly [ding: string, ji: string];
   legend: string;
-  notice: string;
+  /** 사주 칸 안 안내(v1). v2는 결과지 맨 아래에 두므로 넘기지 않습니다(design v2.md 5절, F19). */
+  notice?: string | undefined;
   appButton: string;
   appLink: string;
+  /** 있으면 앱 버튼을 먹색과 앱 아이콘으로(v2, design 앱 유도 버튼 명세 "7칸 안 앱 버튼"). */
+  appIcon?: string | undefined;
+  /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
+  s?: SlotMarker;
 }
 
-const { title, yearTitle, stems, legend, notice, appButton, appLink } = Astro.props;
+const { title, yearTitle, stems, legend, notice, appButton, appLink, appIcon, s = NO_SLOTS } = Astro.props;
 ---
 
 <section class="block" data-when="mine" hidden>
-  <h2 class="block-title" tabindex="-1" data-luck-title>{title}</h2>
+  <h2 class="block-title" tabindex="-1" data-luck-title {...s("result.blockTitle")}>{title}</h2>
   <div class="luck drop reveal" data-when="birth" hidden>
     <div class="luck-rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <div class="luck-top"><span>{yearTitle}</span><small data-day-label></small></div>
+    <div class="luck-top"><span {...s("luck.yearTitle")}>{yearTitle}</span><small data-day-label {...s("luck.dayLabel")}></small></div>
     <div class="luck-body">
       <div class="luck-cells">
         {
           stems.map((stem, index) => (
             <div class="luck-cell" data-luck-cell={String(index)}>
-              <span class="luck-stem">{stem}</span>
-              <span class="luck-god" data-ten-god></span>
-              <span class="luck-target" data-luck-target></span>
+              <span class="luck-stem" {...s("luck.stem")}>{stem}</span>
+              <span class="luck-god" data-ten-god {...s("luck.god")}></span>
+              <span class="luck-target" data-luck-target {...s("luck.target")}></span>
             </div>
           ))
         }
       </div>
-      <p class="luck-year" data-year-text></p>
+      <p class="luck-year" data-year-text {...s("luck.yearText")}></p>
       <div class="bars" data-bars></div>
-      <p class="legend" data-bar-legend hidden><i aria-hidden="true"></i>{legend}</p>
-      <p class="why" data-why></p>
-      <p class="lib">{notice}</p>
-      <a class="press" href={appLink}>{appButton}</a>
+      <p class="legend" data-bar-legend hidden><i aria-hidden="true"></i><Slotted s={s} name="luck.legend">{legend}</Slotted></p>
+      <p class="why" data-why {...s("luck.why")}></p>
+      {notice !== undefined && <p class="lib" {...s("luck.notice")}>{notice}</p>}
+      {
+        appIcon === undefined ? (
+          <a class="press" href={appLink}><Slotted s={s} name="luck.app">{appButton}</Slotted></a>
+        ) : (
+          <a class="press app" href={appLink}>
+            <img class="app-icon" src={appIcon} width="28" height="28" alt="" />
+            <Slotted s={s} name="luck.app">{appButton}</Slotted>
+          </a>
+        )
+      }
     </div>
   </div>
   <slot />
