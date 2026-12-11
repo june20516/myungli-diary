@@ -6,6 +6,8 @@ import { REQUEST_KINDS, REQUEST_KIND_LABEL, toJson, toMarkdown, type RequestKind
 import { chooseStore, STORE_WHERE_LABEL, type ReviewStore, type StoredReviewItem } from "./store.ts";
 import { REVIEW_DATA_ID, type ReviewPageData } from "./client-data.ts";
 import { defaultFriend, planFlow, reviewStates, stepFriend, type FlowPlan, type ReviewState } from "./plan.ts";
+import { PAIR_STATE_ID } from "./pair-list.ts";
+import { bindPairView, type PairView } from "./pair-view.ts";
 
 /** 상태 하나를 만드는 데 기다리는 최대 시간(문항 12개 움직임 포함). */
 const STEP_TIMEOUT_MS = 15_000;
@@ -136,11 +138,15 @@ export function bindReview(root: HTMLElement): void {
   const count = required<HTMLElement>(root, "[data-review-count]");
   const where = required<HTMLElement>(root, "[data-review-where]");
   const clearButton = required<HTMLButtonElement>(root, "[data-review-clear]");
+  const modeButton = required<HTMLButtonElement>(root, "[data-review-pairs-toggle]");
+  const pairsSection = required<HTMLElement>(root, "[data-review-pairs]");
   let items: StoredReviewItem[] = [];
   let store: ReviewStore | null = null;
   let current: ReviewState | undefined;
   /** 친구 결과를 직접 고르기 전에는 결과를 바꿀 때 기본 친구(내 결과와 다른 첫 결과)를 따라갑니다. */
   let friendPicked = false;
+  /** 짝 문장 목록(빠른 검토). 짝 문장이 있는 테스트(신년 취미)에만 있습니다. */
+  let pairView: PairView | null = null;
 
   for (const state of states) stateSelect.append(new Option(state.label, state.id));
 
@@ -286,6 +292,7 @@ export function bindReview(root: HTMLElement): void {
   };
 
   function renderItems(): void {
+    pairView?.update(items);
     count.textContent = String(items.length);
     itemList.replaceChildren(
       ...items.map((item) => {
@@ -451,6 +458,41 @@ export function bindReview(root: HTMLElement): void {
     const step = button.dataset.reviewFriendStep === "-1" ? -1 : 1;
     button.addEventListener("click", () => pickFriend(stepFriend(resultIds, friendSelect.value, step)));
   }
+  /** 화면 보기와 짝 문장 목록을 오갑니다. 목록에서는 iframe과 이 화면의 문장 칸을 감추고 모은 요청 칸은 둡니다. */
+  const setMode = (mode: "screen" | "pairs"): void => {
+    root.dataset.reviewMode = mode;
+    pairsSection.hidden = mode !== "pairs";
+    modeButton.textContent = mode === "pairs" ? "화면 보기로" : "짝 문장 목록(빠른 검토)";
+    modeButton.setAttribute("aria-pressed", String(mode === "pairs"));
+  };
+  if (data.pairs.length > 0) {
+    pairView = bindPairView({
+      root: pairsSection,
+      testId: data.testId,
+      pairs: data.pairs,
+      results: data.results,
+      add: (item) =>
+        withStore("요청 넣기", async (ready) => {
+          items = [...items, await ready.add(item)];
+        }).then((done) => {
+          if (done && store) setStatus(`${item.key} 요청을 넣었습니다(${STORE_WHERE_LABEL[store.where]})`);
+          return done;
+        }),
+      // 기존 친구 링크 상태를 그 내 결과와 친구 결과로 엽니다.
+      openScreen: (mine, friend) => {
+        setMode("screen");
+        stateSelect.value = PAIR_STATE_ID;
+        resultSelect.value = mine;
+        friendSelect.value = friend;
+        friendPicked = true;
+        syncFriendField();
+        void requestGo();
+      },
+    });
+    modeButton.hidden = false;
+    modeButton.addEventListener("click", () => setMode(root.dataset.reviewMode === "pairs" ? "screen" : "pairs"));
+  }
+  setMode("screen");
   required<HTMLButtonElement>(root, "[data-review-copy-md]").addEventListener("click", () => copy(toMarkdown(items), "Markdown"));
   required<HTMLButtonElement>(root, "[data-review-copy-json]").addEventListener("click", () => copy(toJson(items), "JSON"));
   // 모두 지우기는 이 브라우저 저장소에서만 둡니다. artifact DB는 여러 사람이 함께 쓰므로 항목마다 빼기만 둡니다.
