@@ -3,7 +3,7 @@
 // Endstate E4: 휴대폰(412x915) 결과 첫 화면에서 스크롤 없이 막대가 다 보이고, 글 대비 4.5:1 이상, 누름 영역 44px 이상.
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { computeChart, weakestElement } from "@myungli/saju";
-import { judge } from "@myungli/quiz";
+import { judge, mulberry32 } from "@myungli/quiz";
 import { testRoutes } from "../social/src/config/routes.ts";
 import { loadNewYearHobby } from "../social/src/tests/new-year-hobby/load.ts";
 import { MODEL, MODEL_V2 } from "../social/src/tests/new-year-hobby/model.ts";
@@ -110,4 +110,71 @@ test("v2 문항 화면은 v2 문항 수만큼 진행하고 생년월일 없이 �
   await expect(page.locator("[data-view='q'] [data-q-jump]")).toHaveCount(MODEL_V2.questions.length);
   await finishV2(page, testPath, ANSWERS, null);
   await expect(page).toHaveURL(`${SOCIAL_URL}${sharedResultPath(judge(MODEL_V2, ANSWERS, null).resultId)}`);
+});
+
+/** 답 하나 찾기: 생년월일 없이 내 결과가 resultId가 되는 답(무작위, seed 고정). */
+function answersFor(resultId: string): number[] {
+  const random = mulberry32(20261211);
+  for (let tries = 0; tries < 200_000; tries++) {
+    const answers = MODEL_V2.questions.map((question) => Math.floor(random() * question.choices.length));
+    if (judge(MODEL_V2, answers, null).resultId === resultId) return answers;
+  }
+  throw new Error(`${resultId}가 나오는 답을 찾지 못함`);
+}
+
+/** 페이지가 canvas에 쓴 글을 모읍니다(공유 시트 없는 브라우저로 내려받기 경로). */
+async function recordCanvasText(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const drawn: string[] = [];
+    Object.assign(window, { drawnTexts: drawn });
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text: string, x: number, y: number, maxWidth?: number) {
+      drawn.push(text);
+      if (maxWidth === undefined) original.call(this, text, x, y);
+      else original.call(this, text, x, y, maxWidth);
+    };
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+}
+
+/** writing AQ6-CR2(쌍 한 줄 상한 40자): 사용자 고침 네 줄이 360폭 화면(`pair.line`)과 저장 그림(`pairSave.line`) 모두 두 줄 안, 말줄임 없음. */
+test.describe("AQ6 쌍 한 줄 상한 40자 360x740", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+  const PAIRS = loadNewYearHobby(TEST_ID_V2).pairs;
+  const squash = (text: string): string => text.replace(/\s+/gu, "");
+
+  for (const [friend, mine] of [
+    ["dance", "book-club"],
+    ["escape-room", "piano"],
+    ["home-cafe", "reading"],
+    ["hiking", "jiujitsu"],
+  ] as const) {
+    test(`pairs[${friend}|${mine}]`, async ({ page }) => {
+      const pair = PAIRS.find((entry) => (entry.a === friend && entry.b === mine) || (entry.a === mine && entry.b === friend));
+      expect(pair, `${friend}|${mine} 쌍 줄`).toBeDefined();
+      const line = pair?.line ?? "";
+      expect(line.length).toBeGreaterThanOrEqual(37);
+      await recordCanvasText(page);
+      await finishV2(page, `${testPath}?with=${friend}`, answersFor(mine), null);
+      await expect(page.locator("[data-when='friend']")).toBeVisible();
+      const shown = page.locator("[data-pair-line]");
+      await expect(shown).toHaveText(line);
+      const screen = await shown.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size;
+        return { lines, clipped: element.scrollHeight > element.clientHeight + 1 };
+      });
+      expect(screen.lines).toBeLessThanOrEqual(2);
+      expect(screen.clipped).toBe(false);
+
+      const downloading = page.waitForEvent("download");
+      await page.locator("[data-save-pair-image]").click();
+      await downloading;
+      const drawn = await page.evaluate(() => (window as unknown as { drawnTexts: string[] }).drawnTexts);
+      const lineParts = drawn.filter((text) => text.trim().length > 0 && squash(line).includes(squash(text)) && squash(text).length >= 4);
+      expect(lineParts.length).toBeLessThanOrEqual(2);
+      expect(squash(lineParts.join(""))).toBe(squash(line));
+    });
+  }
 });
