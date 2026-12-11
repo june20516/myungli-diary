@@ -19,7 +19,8 @@ export const V2_PICKS: readonly QuestionPick[] = [
   { question: 9, options: [1, 4] },
   { question: 10, options: [3, 5] },
   { question: 1, options: [1, 2, 3] },
-  { question: 3, options: [1, 2, 4] },
+  // AQ6-WR2: 막차 문항 3번 선택지를 v1 같은 문항 3번(전화 수다)으로
+  { question: 3, options: [1, 2, 3] },
   { question: 12, options: [1, 3] },
 ];
 
