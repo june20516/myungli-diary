@@ -46,7 +46,8 @@ PAIR_KEYS = frozenset({"a", "b", "case", "line"})
 PAIR_CASES = frozenset(str(number) for number in range(1, 17))
 # 유형 5(같은 결과)는 같은 결과끼리만 쓰고, 같은 결과끼리는 늘 5입니다(브리프 1절).
 SAME_RESULT_CASE = "5"
-PAIR_LINE_MAX = 36
+# 상한은 design `pair.line` 412폭 cap(18px 두 줄). 실제 넘침은 design `quiz_slots.py --copy`와 web e2e가 봅니다(AQ6-CR2, W88 ②).
+PAIR_LINE_MAX = 40
 # 궁합 퍼센트와 척도 스티커가 줄 위에 따로 나오므로 줄 안에서 다시 말하지 않습니다.
 PAIR_SCORE_WORDS = re.compile("궁합|퍼센트|%")
 
@@ -192,7 +193,7 @@ def _grid_findings(
 
 
 def _pair_findings(data: object, ids: list[str], error: Callable[[str, str], Finding]) -> list[Finding]:
-    """`pairs`가 있으면 모든 결과 쌍이 한 번씩, 결과 순서로, 알려진 유형(5는 같은 결과끼리)과 36자 이내 줄로 있어야 합니다."""
+    """`pairs`가 있으면 모든 결과 쌍이 한 번씩, 결과 순서로, 알려진 유형(5는 같은 결과끼리)과 상한(`PAIR_LINE_MAX`) 이내 줄로 있어야 합니다."""
     if not isinstance(data, Mapping) or "pairs" not in data:
         return []
     order = {result_id: index for index, result_id in enumerate(ids)}

@@ -154,9 +154,13 @@ def test_pair_out_of_result_order_is_error() -> None:
     assert RULE_PAIRS in rules_of(social_findings(PATH, data))
 
 
-def test_pair_line_over_36_chars_is_error() -> None:
-    findings = social_findings(PATH, with_pairs({("a", "b"): "가" * 37}))
+def test_pair_line_over_40_chars_is_error() -> None:
+    findings = social_findings(PATH, with_pairs({("a", "b"): "가" * 41}))
     assert rules_of(findings) == [RULE_PAIR_LINE]
+
+
+def test_pair_line_of_40_chars_is_ok() -> None:
+    assert social_findings(PATH, with_pairs({("a", "b"): "가" * 40})) == []
 
 
 def test_pair_line_must_not_mention_match_score() -> None:

@@ -88,3 +88,44 @@ export function compareTable(before: Distribution, after: Distribution, names: R
   ];
   return [`무작위 응답 ${after.noBirth.runs.toLocaleString("en-US")}회, seed ${after.seed}`, "", ...summary, "", ...rows].join("\n");
 }
+
+/** 점수표를 바꾼 뒤 분포가 지켜야 할 기준(AQ6-CR3). 생년월일 없음과 있음 둘 다 봅니다. */
+export interface DistributionCriteria {
+  /** 최대÷최소 ≤ 앞 값 × 이 배수. */
+  readonly ratioFactor: number;
+  /** 최소 비율(%) 하한. */
+  readonly minShare: number;
+  /** 결과마다 앞 비율 대비 바뀐 정도(비율, 0.35 = ±35%) 상한. */
+  readonly perResultChange: number;
+  /** 그 상한을 넘어도 되는 결과 수(표에 이유를 적음). */
+  readonly perResultExceptions: number;
+}
+
+export const AQ6_CR3: DistributionCriteria = { ratioFactor: 1.1, minShare: 0.9, perResultChange: 0.35, perResultExceptions: 5 };
+
+/** 기준 판정 줄(통과면 "통과", 아니면 "미달"). 표준편차는 앞 값 이하, 모든 결과 도달(비율 0 없음)도 봅니다. */
+export function checkCriteria(before: Distribution, after: Distribution, criteria: DistributionCriteria = AQ6_CR3): { readonly pass: boolean; readonly lines: readonly string[] } {
+  const lines: string[] = [];
+  let pass = true;
+  const line = (ok: boolean, text: string): void => {
+    pass &&= ok;
+    lines.push(`${ok ? "통과" : "미달"} ${text}`);
+  };
+  for (const [label, a, b] of [
+    ["생년월일 없음", before.noBirth, after.noBirth],
+    ["생년월일 있음", before.birth, after.birth],
+  ] as const) {
+    const ratioLimit = a.ratio * criteria.ratioFactor;
+    line(b.ratio <= ratioLimit, `${label} 최대÷최소 ${fixed(b.ratio)} ≤ ${fixed(ratioLimit)}`);
+    line(b.min >= criteria.minShare, `${label} 최소 ${fixed(b.min)}% ≥ ${criteria.minShare}%`);
+    line(b.stdev <= a.stdev, `${label} 표준편차 ${b.stdev.toFixed(3)} ≤ ${a.stdev.toFixed(3)}`);
+    const missing = Object.entries(b.shares).filter(([, share]) => share === 0).map(([id]) => id);
+    line(missing.length === 0, `${label} 모든 결과 도달${missing.length > 0 ? `(안 나옴: ${missing.join(", ")})` : ""}`);
+    const moved = Object.entries(b.shares)
+      .map(([id, share]) => ({ id, change: (a.shares[id] ?? 0) === 0 ? Infinity : share / (a.shares[id] ?? 0) - 1 }))
+      .filter(({ change }) => Math.abs(change) > criteria.perResultChange);
+    const movedText = moved.map(({ id, change }) => `${id} ${Number.isFinite(change) ? `${change > 0 ? "+" : ""}${(change * 100).toFixed(0)}%` : "새로 나옴"}`).join(", ");
+    line(moved.length <= criteria.perResultExceptions, `${label} ±${criteria.perResultChange * 100}% 넘는 결과 ${moved.length}개 ≤ ${criteria.perResultExceptions}${moved.length > 0 ? `: ${movedText}` : ""}`);
+  }
+  return { pass, lines };
+}

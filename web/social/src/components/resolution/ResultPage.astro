@@ -26,7 +26,7 @@ import { testRoutes } from "../../config/routes.ts";
 import { scriptJson } from "../../data/script-json.ts";
 import { socialConfig } from "../../config/site.ts";
 import { RESOLUTION_DATA_ID } from "../../tests/new-year-resolution/client-data.ts";
-import { loadNewYearResolution, type ResolutionResult } from "../../tests/new-year-resolution/load.ts";
+import { displayNewYearResolution, type ResolutionResult } from "../../tests/new-year-resolution/load.ts";
 import { resolutionResultData } from "../../tests/new-year-resolution/page-data.ts";
 import { hasAppBar, resultLayout, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
 import { variantUi } from "../../tests/new-year-resolution/load.ts";
@@ -39,11 +39,13 @@ interface Props {
   result: ResolutionResult;
 }
 
-const { testId, result } = Astro.props;
+const { testId, result: pageResult } = Astro.props;
 const { testPath, resultPath, ogPath } = testRoutes(testId);
-const content = loadNewYearResolution(testId);
+const content = displayNewYearResolution(testId);
 const { ui } = content;
 const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+/** 화면에 그리는 결과는 화면용 원고(v2 구 묶음)에서, U+00A0은 머리 meta에서 Base가 되돌림. 못 찾으면 페이지 결과(`pageResult`) 그대로. */
+const result = byId.get(pageResult.id) ?? pageResult;
 const v2 = resultLayout(testId) === "v2";
 /** 페이지 제목. v2는 미리보기 카드 제목(og:title)도 이것으로, 신년 취미와 같은 "결과 이름 | 테스트 이름"(D158 ③, F24). v1은 결과 이름만(AQ5 범위 밖). */
 const pageTitle = `${result.name} | ${ui.title}`;

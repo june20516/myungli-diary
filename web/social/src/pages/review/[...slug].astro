@@ -81,6 +81,10 @@ const tests = reviewTestIds();
             <button type="button" data-review-go data-review-screen-only>
               이 상태 열기
             </button>
+            <label>
+              보기
+              <select data-review-view />
+            </label>
             <button type="button" data-review-pairs-toggle hidden>
               짝 문장 목록(빠른 검토)
             </button>
@@ -92,6 +96,7 @@ const tests = reviewTestIds();
             </div>
             <section class="review-copy">
               <h2>이 화면의 문장</h2>
+              <p class="review-note" data-review-empty hidden />
               <ol data-review-list />
             </section>
             <section class="review-pairs" data-review-pairs hidden>
@@ -103,10 +108,6 @@ const tests = reviewTestIds();
                 <label>
                   내 결과
                   <select data-pairs-mine />
-                </label>
-                <label>
-                  <input type="checkbox" data-pairs-unrequested />
-                  요청 없는 것만
                 </label>
                 <label>
                   검색
@@ -150,7 +151,7 @@ const tests = reviewTestIds();
     }
     <style is:global>
       [hidden] { display: none !important; }
-      body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #1d1d1f; background: #f4f4f5; }
+      body { margin: 0; font: 14px/1.5 system-ui, sans-serif; color: #1d1d1f; background: #f4f4f5; word-break: keep-all; overflow-wrap: anywhere; }
       .review-index { padding: 24px; }
       .review-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 16px; background: #fff; border-bottom: 1px solid #ddd; position: sticky; top: 0; z-index: 1; }
       .review-bar h1 { font-size: 16px; margin: 0 8px 0 0; }
@@ -158,7 +159,7 @@ const tests = reviewTestIds();
       .review-friend { display: inline-flex; gap: 4px; align-items: center; }
       .review-status { color: #555; }
       .review-status[data-error] { color: #b00020; }
-      .review-body { display: grid; grid-template-columns: auto minmax(320px, 1fr) minmax(320px, 1fr); gap: 16px; padding: 16px; align-items: start; }
+      .review-body { display: grid; grid-template-columns: auto minmax(420px, 1.4fr) minmax(320px, 1fr); gap: 16px; padding: 16px; align-items: start; }
       .review-frame iframe { border: 1px solid #ccc; background: #fff; display: block; }
       .review-copy, .review-items { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }
       .review-copy h2, .review-items h2 { font-size: 15px; margin: 0 0 8px; }
@@ -188,6 +189,24 @@ const tests = reviewTestIds();
       .pair-editor td { background: #fafafa; }
       .pair-editor textarea { width: 100%; box-sizing: border-box; min-height: 48px; font: inherit; }
       .pair-editor .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+      .review-trail-slot:not(:empty) { margin: 4px 0; }
+      .trail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; font-size: 13px; }
+      .trail-cell { border-radius: 6px; padding: 4px 6px; border: 1px solid; min-width: 0; overflow-wrap: anywhere; }
+      .trail-label { font-size: 11px; font-weight: 600; margin-bottom: 2px; display: flex; gap: 4px; align-items: center; }
+      .trail-before { background: #f4f4f5; border-color: #d4d4d8; color: #52525b; }
+      .trail-requests { background: #fff8e1; border-color: #f2d48a; }
+      .trail-requests ol { margin: 0; padding-left: 16px; }
+      .trail-requests li { margin-bottom: 4px; }
+      .trail-requests li[data-status="done"] .trail-status { background: #dcfce7; color: #166534; }
+      .trail-meta { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 11px; color: #555; }
+      .trail-kind { font-weight: 600; color: #1d1d1f; }
+      .trail-status { padding: 0 4px; border-radius: 4px; background: #e4e4e7; }
+      .trail-then { color: #777; }
+      .trail-now { background: #ecfdf3; border-color: #9fd8b5; }
+      .trail-flag { font-weight: normal; padding: 0 4px; border-radius: 4px; background: #fff; border: 1px solid #9fd8b5; }
+      .trail[data-trail-unchanged] .trail-now { background: #fff1f0; border-color: #f3b4ae; }
+      .trail[data-trail-unchanged] .trail-flag { border-color: #f3b4ae; color: #b00020; }
+      .pairs-table td.pair-line { min-width: 420px; }
       [data-review-highlight] { outline: 3px solid #ff3b30 !important; outline-offset: 2px; }
     </style>
     <script>

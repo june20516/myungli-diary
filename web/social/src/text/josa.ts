@@ -56,13 +56,32 @@ export function josaForms(josa: string): readonly string[] {
   return josaPair ? [josaPair.withFinal, josaPair.withoutFinal] : [josa];
 }
 
+/** 채운 문장의 조각: 틀의 글, 또는 자리에 들어간 값과 그 뒤 조사(조사 없으면 빈 글). */
+export type CopyPart = { readonly kind: "text"; readonly text: string } | { readonly kind: "value"; readonly key: string; readonly value: string; readonly josa: string };
+
+/** `{name}`과 `{name:조사}`를 채운 조각 목록(값과 바로 뒤 조사를 따로 꾸밀 때). 값이 없는 자리표시자면 throw. */
+export function fillCopyParts(template: string, values: Readonly<Record<string, string | number>>): CopyPart[] {
+  const parts: CopyPart[] = [];
+  let rest = 0;
+  for (const match of template.matchAll(/\{(\w+)(?::([^}]+))?\}/g)) {
+    const [whole, key = "", josa] = match;
+    const raw = values[key];
+    if (raw === undefined) throw new Error(`자리표시자 ${key}의 값이 없음: ${template}`);
+    if (match.index > rest) parts.push({ kind: "text", text: template.slice(rest, match.index) });
+    const value = String(raw);
+    parts.push({ kind: "value", key, value, josa: josa === undefined ? "" : attachJosa(value, josa).slice(value.length) });
+    rest = match.index + whole.length;
+  }
+  if (rest < template.length) parts.push({ kind: "text", text: template.slice(rest) });
+  return parts;
+}
+
+/** 조각을 이은 글. */
+export const joinCopyParts = (parts: readonly CopyPart[]): string => parts.map((part) => (part.kind === "text" ? part.text : part.value + part.josa)).join("");
+
 /** `{name}`과 `{name:조사}`를 바꿉니다. 값이 없는 자리표시자면 throw(문장 확인용). */
 export function fillCopy(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, key: string, josa: string | undefined) => {
-    const value = values[key];
-    if (value === undefined) throw new Error(`자리표시자 ${key}의 값이 없음: ${template}`);
-    return josa === undefined ? String(value) : attachJosa(String(value), josa);
-  });
+  return joinCopyParts(fillCopyParts(template, values));
 }
 
 /** 원고의 빗금(/)으로 줄을 가릅니다. */
