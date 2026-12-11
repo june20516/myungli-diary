@@ -11,7 +11,7 @@ import { judgeResolution } from "../../tests/new-year-resolution/judge.ts";
 import { yearLuck } from "../../tests/new-year-resolution/luck.ts";
 import { resolutionModel, rootTestId, shareShape } from "../../tests/new-year-resolution/variants.ts";
 import { judgementForPage, resolutionView, type BarView, type GoalCardView, type ResolutionView } from "../../tests/new-year-resolution/view.ts";
-import { fillCopy, slashLines } from "../../text/josa.ts";
+import { fillCopy, slashLines, type CopyPart } from "../../text/josa.ts";
 import { bindBirthFields, readBirthFields } from "../birth-fields.ts";
 import { readClientData, uiText } from "../client-data.ts";
 import { bindSaveImage, bindShareLink, required, showStates } from "../result-actions.ts";
@@ -151,7 +151,28 @@ function renderLuck(root: HTMLElement, data: ResolutionResultData, chart: Chart,
   required(root, "[data-year-text]").replaceChildren(...slashBlocks(year.text));
   required(root, "[data-bars]").replaceChildren(...view.bars.map((bar) => barRow(data, bar)));
   required(root, "[data-bar-legend]").hidden = !view.bars.some((bar) => bar.bonus > 0);
-  required(root, "[data-why]").textContent = view.whyLine ?? "";
+  const why = required(root, "[data-why]");
+  if (data.layout === "v2" && view.whyParts !== null) why.replaceChildren(...whyNodes(view.whyParts));
+  else why.textContent = view.whyLine ?? "";
+}
+
+/**
+ * v2 이유 문장: 대상 이름은 알약(`data-why-target`)으로, 알약과 바로 뒤 조사는 줄바꿈 없는 묶음(`data-why-goal`)으로 그립니다
+ * (design 신년 목표 README "AQ6 고침"). 묶음 안 글은 보이는 문장 그대로라 화면 읽기 도구는 문장으로 읽습니다.
+ */
+function whyNodes(parts: readonly CopyPart[]): Node[] {
+  return parts.map((part) => {
+    if (part.kind === "text") return document.createTextNode(part.text);
+    const goal = document.createElement("span");
+    goal.className = "why-goal";
+    goal.dataset.whyGoal = part.key;
+    const pill = document.createElement("span");
+    pill.className = "why-target";
+    pill.dataset.whyTarget = "";
+    pill.textContent = part.value;
+    goal.append(pill, part.josa);
+    return goal;
+  });
 }
 
 /** 탭 기록의 답이 지금 문항 수와 선택지 범위에 맞는지(배포로 문항이 바뀐 뒤면 기록 없음으로 봄). */

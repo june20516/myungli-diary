@@ -1,11 +1,14 @@
 // 링크와 이미지 보내기: Web Share가 되면 공유 시트, 아니면 복사나 내려받기.
 import type { ShareShape } from "../tests/types.ts";
+import { unbindPhrases } from "../text/phrase.ts";
 
 export type ShareOutcome = "shared" | "copied" | "downloaded" | "cancelled";
 
 /** 공유 시트에 넘길 값. 글이 없으면 주소만. */
-export function sharePayload(url: string, text: string | undefined, shape: ShareShape): ShareData {
-  if (text === undefined) return { url };
+export function sharePayload(url: string, shownText: string | undefined, shape: ShareShape): ShareData {
+  if (shownText === undefined) return { url };
+  // 화면용 원고의 줄바꿈 구 묶음(U+00A0)은 보내는 글에 남기지 않습니다(design v2.md 6절).
+  const text = unbindPhrases(shownText);
   return shape === "oneText" ? { text: `${text} ${url}` } : { text, url };
 }
 
@@ -21,7 +24,7 @@ export async function shareLink(url: string, text: string | undefined, shape: Sh
       if (isAbort(error)) return "cancelled";
     }
   }
-  await navigator.clipboard.writeText(text === undefined ? url : `${text} ${url}`);
+  await navigator.clipboard.writeText(text === undefined ? url : `${unbindPhrases(text)} ${url}`);
   return "copied";
 }
 

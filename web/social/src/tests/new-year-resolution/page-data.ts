@@ -2,7 +2,7 @@
 import { PNG_ICONS } from "@myungli/site-kit";
 import { RESULT_UI_KEYS, TEST_ID, type ClientQuestion, type ResolutionResultData } from "./client-data.ts";
 import { propImage, resultImage } from "./images.ts";
-import { loadNewYearResolution } from "./load.ts";
+import { displayNewYearResolution } from "./load.ts";
 import { SAVE_PROPS, type SavePropName } from "./save-props.ts";
 import { testRoutes } from "../../config/routes.ts";
 import { NO_SLOTS, slotsForTest } from "../slots.ts";
@@ -22,7 +22,7 @@ function runtimeSlots(testId: ResolutionTestId): Record<string, Record<string, s
 
 /** 변형(기본 v1)의 결과 하나에 필요한 브라우저 데이터. */
 export function resolutionResultData(resultId: string, testId: ResolutionTestId = TEST_ID): ResolutionResultData {
-  const content = loadNewYearResolution(testId);
+  const content = displayNewYearResolution(testId);
   const result = content.results.find((entry) => entry.id === resultId);
   if (!result) throw new Error(`모르는 결과 ${resultId}`);
   const ui = Object.fromEntries(

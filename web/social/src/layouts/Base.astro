@@ -1,6 +1,7 @@
 ---
 // 모든 페이지의 <head>: 제목, 설명, 아이콘, canonical, OG, 글꼴. 시작부터 결과지까지 문서를 새로 읽지 않도록 ClientRouter를 둡니다
 // (생년월일과 답은 페이지 메모리에만 있습니다, 메모 2절).
+import { unbindPhrases } from "../text/phrase.ts";
 import "@myungli/tokens/tokens.css";
 import "../styles/paper.css";
 import { ClientRouter } from "astro:transitions";
@@ -28,7 +29,13 @@ interface Props {
   preloadFonts?: readonly FontRef[];
 }
 
-const { title, ogTitle = title, description, path, ogImagePath, ogImageAlt, preloadFonts = [] } = Astro.props;
+const props = Astro.props;
+// 화면용 원고(v2 구 묶음)의 U+00A0은 머리 meta와 링크 미리보기에 남기지 않습니다(design v2.md 6절).
+const title = unbindPhrases(props.title);
+const ogTitle = unbindPhrases(props.ogTitle ?? props.title);
+const description = unbindPhrases(props.description);
+const ogImageAlt = props.ogImageAlt === undefined ? undefined : unbindPhrases(props.ogImageAlt);
+const { path, ogImagePath, preloadFonts = [] } = props;
 const absolute = (pathname: string) => `${socialConfig.origin}${pathname}`;
 const fonts = await socialFonts();
 /** 스크립트가 첫 화면에 채우는 글: 참여 수와 비율 줄의 문구 틀(quiz-stats.ts)과 숫자. */

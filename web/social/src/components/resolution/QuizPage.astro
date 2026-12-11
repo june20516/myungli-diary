@@ -12,8 +12,8 @@ import QuestionScreen from "./QuestionScreen.astro";
 import StartScreen from "./StartScreen.astro";
 import WaitScreen from "./WaitScreen.astro";
 import { testRoutes } from "../../config/routes.ts";
-import { loadNewYearResolution, variantUi } from "../../tests/new-year-resolution/load.ts";
-import { birthAt, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
+import { displayNewYearResolution, variantUi } from "../../tests/new-year-resolution/load.ts";
+import { birthAt, speechQuestions, type ResolutionTestId } from "../../tests/new-year-resolution/variants.ts";
 import { slashLines } from "../../text/josa.ts";
 import { slotsForTest } from "../../tests/slots.ts";
 import { startOgImage } from "../../tests/og-start.ts";
@@ -27,7 +27,7 @@ interface Props {
 
 const { testId } = Astro.props;
 const { testPath } = testRoutes(testId);
-const content = loadNewYearResolution(testId);
+const content = displayNewYearResolution(testId);
 const { ui } = content;
 /** 생년월일 장이 마지막(v2)이면 시작 버튼은 첫 문항으로, 그 장의 뒤로 버튼은 마지막 문항으로 갑니다. */
 const birthLast = birthAt(testId) === "last";
@@ -60,7 +60,7 @@ const ogImage = startOgImage(testId);
       </div>
     </main>
 
-    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast={birthLast} birthProgress={birthProgress} s={s} />
+    <QuestionScreen questions={content.questions} progress={ui.progress} birthLabel={ui.progressBirthLabel} birthLast={birthLast} birthProgress={birthProgress} speech={speechQuestions(testId)} s={s} />
     <WaitScreen text={ui.waitText} s={s} />
   </div>
 </Base>

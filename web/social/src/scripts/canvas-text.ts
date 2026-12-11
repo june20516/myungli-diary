@@ -7,8 +7,10 @@ export type Measure = (text: string) => number;
 export type MeasureAt = (text: string, size: number) => number;
 
 const ELLIPSIS = "…";
+/** 꺾을 수 있는 공백(U+00A0 줄바꿈 없는 공백은 뺌). */
+export const BREAKABLE_SPACE = /[^\S\u00a0]+/u;
 
-/** 띄어쓰기 단위로 maxWidth 안에 줄을 모두 나눕니다(한 단어가 넘치면 글자 단위). */
+/** 띄어쓰기 단위로 maxWidth 안에 줄을 모두 나눕니다(구 묶음 덩어리는 한 단어, 한 단어가 넘치면 글자 단위). */
 export function wrapAll(measure: Measure, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
   let line = "";
@@ -16,7 +18,8 @@ export function wrapAll(measure: Measure, text: string, maxWidth: number): strin
     if (line !== "") lines.push(line);
     line = "";
   };
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  // 줄바꿈 구 묶음(U+00A0으로 이은 덩어리, design v2.md 6절)은 한 단어로 봅니다.
+  for (const word of text.split(BREAKABLE_SPACE).filter(Boolean)) {
     const candidate = line === "" ? word : `${line} ${word}`;
     if (measure(candidate) <= maxWidth) {
       line = candidate;

@@ -5,7 +5,7 @@
 import { nineSliceRects } from "../../draw/nine-slice.ts";
 import { NOTE_SLICE } from "../../draw/note.ts";
 import { SAVE_PROPS, type SavePropName } from "../../tests/new-year-resolution/save-props.ts";
-import { wrapText } from "../canvas-text.ts";
+import { wrapText, BREAKABLE_SPACE } from "../canvas-text.ts";
 
 export const RESOLUTION_SAVE_WIDTH = 1080;
 export const RESOLUTION_SAVE_HEIGHT = 1920;
@@ -119,7 +119,7 @@ const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 export function balancedLines(measure: (text: string) => number, text: string, maxWidth: number, maxLines: number): string[] {
   const greedy = wrapText(measure, text, maxWidth, maxLines);
   if (greedy.length !== 2) return greedy;
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = text.split(BREAKABLE_SPACE).filter(Boolean);
   let best: string[] | null = null;
   let bestWidth = Infinity;
   for (let split = 1; split < words.length; split++) {
