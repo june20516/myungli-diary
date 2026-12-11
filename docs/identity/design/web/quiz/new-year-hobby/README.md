@@ -152,6 +152,7 @@
 | 문구 칸(`pair.scale`) | `min-width: 0`(넘치면 이 칸만 말줄임), 블록이어도 가로 묶음 안이라 이모지와 같은 줄 |
 | 이모지 칸 | `flex: none`, `aria-hidden`(지금 그대로). 문구와 이모지 사이 띄어쓰기 글자는 두지 않고 `gap`이 사이를 맡음 |
 
+* 글 자리 `pair.scale`의 폭은 이모지와 사이를 뺀 **문구 칸 폭** 143 / 197입니다(AQ6-DS7, web 실측: 스티커 줄 폭에서 두 자리 숫자, 이모지 약 21px, 사이 0.25em을 뺌). 전의 160 / 212는 이모지까지 글로 채운 값이라 한 줄 묶음에서는 상한 길이 글이 들어가지 않았습니다. 상한은 9 / 13자이고 지금 문구 네 개는 두 폭 모두 16px 한 줄입니다(가장 긴 "이 정도면 그럭저럭" 약 127px, `quiz_slots.py --copy`).
 * 확인(web e2e, 360×740과 412×915, 네 구간 문구 모두, 2절 상한 초과 문구 포함): 문구 칸과 이모지 칸의 `getBoundingClientRect()` 세로 가운데 차가 2px 이하(같은 줄), 이모지 칸 왼쪽이 문구 칸 오른쪽 이상, 스티커가 줄(`.row`) 밖으로 넘치지 않음.
 
 **서핑 결과 그림(사용자 피드백 `results[surfing].name` "보드가 콩깍지만"):** 보드가 사람 키의 몇 배로 그려져 있던 그림을 다시 그렸습니다(2026-12-11, 같은 Stitch 프로젝트 "명리일기 social 신년 취미 결과지", 화면 `6c5e8974c77943929166ff5b992679c4`). 물가 모래에 세운 보드 옆에 등을 보이고 선 사람이 한 손을 보드에 얹은 장면이고, 보드 끝이 머리와 거의 같은 높이, 폭은 어깨쯤입니다(실제 쇼트보드 약 1.8m와 사람 키의 비율). 아래 1/3은 젖은 모래, 글자와 얼굴 없음, 720×1290 webp 품질 78로 다른 그림과 같은 틀입니다. 3:4(`50% 35%`)와 1:1 폴라로이드로 잘라도 사람과 보드가 다 들어갑니다. 첫 요청(보드를 옆구리에 낀 장면)은 보드가 사람 키의 절반쯤으로 작게 나와 쓰지 않았습니다.
@@ -254,7 +255,7 @@
 | `result.sectionTitle` | `ui.whyTitle`, `ui.stepTitle`, `ui.friendsTitle`, `ui.sajuTitle`, `ui.pairTitle` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | Pretendard 14px | 288 / 340 | 1 | 23 / 28 | 한 줄, 넘으면 12px까지 줄임, 그래도 넘으면 말줄임. |
 | `pair.polName` | `ui.pairFriendName`, `ui.pairMyName` | result-pair | 고운돋움 17px | 123 / 149 | 2 | 14 / 18 | 줄바꿈, 2줄 넘으면 14px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 취미 이름을 넣은 뒤의 길이 |
 | `pair.label` | `ui.pairLabel` | result-pair | Pretendard 13px | 288 / 340 | 1 | 25 / 30 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |
-| `pair.scale` | `ui.pairScaleTop`, `ui.pairScaleHigh`, `ui.pairScaleMid`, `ui.pairScaleLow` | result-pair | 고운돋움 16px | 160 / 212 | 1 | 10 / 14 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. 두 자리 숫자 옆, 이모지 포함(V140) |
+| `pair.scale` | `ui.pairScaleTop`, `ui.pairScaleHigh`, `ui.pairScaleMid`, `ui.pairScaleLow` | result-pair | 고운돋움 16px | 143 / 197 | 1 | 9 / 13 | 한 줄, 넘으면 13px까지 줄임, 그래도 넘으면 말줄임. 두 자리 숫자 옆, 이모지(약 21px)와 사이(0.25em)를 뺀 글 칸 폭(V140, AQ6-DS7, web 실측). 이모지는 같은 줄 따로 칸 |
 | `pair.line` | `pairs[].line` | result-pair | 고운돋움 18px | 288 / 340 | 2 | 34 / 40 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. |
 | `pair.save` | `ui.pairSaveImage` | result-pair | Pretendard 14px | 256 / 308 | 1 | 21 / 25 | 한 줄, 넘으면 12px까지 줄임, 그래도 넘으면 말줄임. 테두리 버튼 안쪽 16을 뺀 폭(AQ5 F22) |
 | `why.line` | `results[].why[]` | result-basic, result-shared, result-mine-birth, result-mine-nobirth, result-pair | 고운돋움 16px | 270 / 322 | 2 | 36 / 44 | 줄바꿈, 2줄 넘으면 끝 줄 말줄임. 항목 2~3개, 앞 점 자리 18을 뺀 폭 |
