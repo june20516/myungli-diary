@@ -1,7 +1,7 @@
 // 판정 결과를 결과지 칸(3 추천 목표, 4 같이 하기, 7 막대와 갈린 이유)으로 바꿉니다(메모 3절, 4절, design 신년 목표 명세 "결과지").
 // 브라우저와 단위 테스트가 함께 씁니다(Node API 없음). 문장은 모두 writing 생성물이고 조사만 채웁니다.
 import type { GoalJudgement } from "@myungli/quiz";
-import { fillCopy } from "../../text/josa.ts";
+import { fillCopyParts, joinCopyParts, type CopyPart } from "../../text/josa.ts";
 import type { ResolutionResultData } from "./client-data.ts";
 import { MODEL } from "./model.ts";
 
@@ -48,6 +48,8 @@ export interface ResolutionView {
   readonly weaveLine: string | null;
   /** 갈린 이유. 생년월일이 없으면 null. */
   readonly whyLine: string | null;
+  /** 이유 문장 조각(v2는 대상 이름과 바로 뒤 조사를 알약 묶음으로 그림, design 신년 목표 README "AQ6 고침"). */
+  readonly whyParts: readonly CopyPart[] | null;
   /** 점수 막대. 생년월일이 없으면 빈 배열. */
   readonly bars: readonly BarView[];
 }
@@ -69,6 +71,11 @@ function required<T>(value: T | null, what: string): T {
   return value;
 }
 
+function whyOf(template: string, values: Readonly<Record<string, string>>): Pick<ResolutionView, "whyLine" | "whyParts"> {
+  const whyParts = fillCopyParts(template, values);
+  return { whyLine: joinCopyParts(whyParts), whyParts };
+}
+
 export function resolutionView(judgement: GoalJudgement, content: ViewContent): ResolutionView {
   const { goalCase, main, mine } = judgement;
   const target = (id: string): TargetView => targetView(content, id);
@@ -81,7 +88,7 @@ export function resolutionView(judgement: GoalJudgement, content: ViewContent): 
     return {
       goals: { kind: "match", target: target(main), goal: goal(main), line },
       weaveLine: null,
-      whyLine: fillCopy(content.why.match, { goal: target(main).name }),
+      ...whyOf(content.why.match, { goal: target(main).name }),
       bars: [{ target: target(main), who: null, answer: score(main), bonus: 0 }],
     };
   }
@@ -89,11 +96,11 @@ export function resolutionView(judgement: GoalJudgement, content: ViewContent): 
   const luck = goalCase === "none" ? null : required(judgement.luck, "운 대상");
   const card = (id: string): GoalCardView => ({ target: target(id), goal: goal(id), luck: id === luck });
   const goals: GoalsView = { kind: "pair", first: card(main), second: card(side) };
-  if (luck === null) return { goals, weaveLine: weave(side), whyLine: null, bars: [] };
+  if (luck === null) return { goals, weaveLine: weave(side), whyLine: null, whyParts: null, bars: [] };
   return {
     goals,
     weaveLine: weave(side),
-    whyLine: fillCopy(goalCase === "answer" ? content.why.answer : content.why.luck, { answer: target(mine).name, luck: target(luck).name }),
+    ...whyOf(goalCase === "answer" ? content.why.answer : content.why.luck, { answer: target(mine).name, luck: target(luck).name }),
     // 막대는 늘 응답 1위가 위, 사주 대상이 아래(design 시안 b1.html 두 경우 모두)
     bars: [
       { target: target(mine), who: "answer", answer: score(mine), bonus: 0 },

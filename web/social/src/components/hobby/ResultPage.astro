@@ -13,7 +13,7 @@ import { testRoutes } from "../../config/routes.ts";
 import { socialConfig } from "../../config/site.ts";
 import { CLIENT_DATA_ID } from "../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../tests/new-year-hobby/images.ts";
-import { loadNewYearHobby } from "../../tests/new-year-hobby/load.ts";
+import { displayNewYearHobby } from "../../tests/new-year-hobby/load.ts";
 import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../tests/types.ts";
@@ -26,11 +26,13 @@ interface Props {
   result: ResultPage;
 }
 
-const { testId, result } = Astro.props;
+const { testId, result: pageResult } = Astro.props;
 const { testPath, resultPath, ogPath } = testRoutes(testId);
-const content = loadNewYearHobby(testId);
+const content = displayNewYearHobby(testId);
 const { ui } = content;
 const byId = new Map(content.results.map((entry) => [entry.id, entry]));
+/** 화면에 그리는 결과는 화면용 원고(v2 구 묶음)에서, U+00A0은 머리 meta에서 Base가 되돌림. 못 찾으면 페이지 결과(`pageResult`) 그대로. */
+const result = byId.get(pageResult.id) ?? pageResult;
 const friends = result.friends.map((friend) => {
   const entry = byId.get(friend.with);
   if (!entry) throw new Error(`${result.id}의 친구 ${friend.with}가 없음`);
@@ -396,6 +398,19 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
     border-radius: var(--radius-sm);
     box-shadow: 0 2px 6px rgb(43 43 42 / 0.08);
     transform: rotate(-3deg);
+  }
+  /* v2 척도 스티커(design 신년 취미 README "AQ6 고침"): 문구 칸이 글 자리(shrink, 블록)라도 이모지와 한 줄 가로 묶음. 넘치면 문구 칸만 말줄임. */
+  main[data-test-id$="-v2"] .match .scale {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25em;
+    max-width: 100%;
+  }
+  main[data-test-id$="-v2"] .match .scale [data-scale-text] {
+    min-width: 0;
+  }
+  main[data-test-id$="-v2"] .match .scale [data-scale-emoji] {
+    flex: none;
   }
   .duo-line {
     text-align: center;

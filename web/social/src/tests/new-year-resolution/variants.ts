@@ -37,6 +37,14 @@ export function birthAt(testId: ResolutionTestId): BirthAt {
   return testId === TEST_ID_V2 ? "last" : "first";
 }
 
+/**
+ * 선택지가 "내가 하는 말"인 문항 번호(0부터). 선택지 앞에 말풍선 아이콘을 두고 글 자리는 `question.speech`입니다
+ * (design 신년 목표 README "AQ6 고침", AQ6-DS1). 원고 형식은 그대로라 어느 문항인지는 web이 여기 둡니다. v1은 없음(E13).
+ */
+export function speechQuestions(testId: ResolutionTestId): readonly number[] {
+  return testId === TEST_ID_V2 ? [5] : [];
+}
+
 /** 공유 시트에 넘길 글과 주소의 모양. v2는 글 하나로(AQ2-WB2, 카카오톡 줄바꿈 F10), v1은 그대로(E13). */
 export function shareShape(testId: ResolutionTestId): ShareShape {
   return testId === TEST_ID_V2 ? "oneText" : "separate";

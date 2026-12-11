@@ -10,6 +10,7 @@ import { PAIR_STATE_ID } from "./pair-list.ts";
 import { bindPairView, type PairView } from "./pair-view.ts";
 import { currentCopy, DEFAULT_REVIEW_VIEW, groupByKey, isReviewView, REVIEW_VIEW_LABEL, REVIEW_VIEWS, requestKeys, requestsForKeys, requestTrail, shownInView, type ReviewView } from "./trail.ts";
 import { trailElement } from "./trail-view.ts";
+import { unbindPhrases } from "../text/phrase.ts";
 
 /** 상태 하나를 만드는 데 기다리는 최대 시간(문항 12개 움직임 포함). */
 const STEP_TIMEOUT_MS = 15_000;
@@ -63,11 +64,13 @@ function scan(doc: Document, matcher: CopyMatcher): Found[] {
   const found: Found[] = [];
   for (const element of doc.body.querySelectorAll<HTMLElement>("*")) {
     if (SKIP_TAGS.has(element.tagName) || !isShown(element)) continue;
-    const text = element.innerText.trim();
+    // 화면용 원고의 구 묶음(U+00A0)은 원고와 견주고 요청에 남길 때 보통 띄어쓰기로 되돌립니다(design v2.md 6절).
+    const text = unbindPhrases(element.innerText).trim();
     const keys = text === "" ? [] : matcher.match(text);
     if (keys.length > 0) found.push({ element, attribute: null, text, keys });
     for (const attribute of ATTRIBUTES) {
-      const value = element.getAttribute(attribute);
+      const raw = element.getAttribute(attribute);
+      const value = raw === null ? null : unbindPhrases(raw);
       const attributeKeys = value ? matcher.match(value) : [];
       if (value && attributeKeys.length > 0) found.push({ element, attribute, text: value, keys: attributeKeys });
     }
