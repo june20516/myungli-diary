@@ -28,14 +28,22 @@ export async function shareLink(url: string, text: string | undefined, shape: Sh
   return "copied";
 }
 
-export async function shareImage(blob: Blob, fileName: string): Promise<ShareOutcome> {
+/**
+ * 그림 보내기. 글이 있으면 ① 파일과 글을 함께 공유 시트로 ② 안 되면 파일만 ③ 공유가 없으면 내려받기(design 신년 취미 README
+ * "친구와 나 그림 버튼" AQ6 F29). 사용자가 공유 시트를 닫으면(AbortError) 다음 단계로 가지 않고, 그 밖의 공유 실패는 다음 단계로 갑니다.
+ */
+export async function shareImage(blob: Blob, fileName: string, shownText?: string): Promise<ShareOutcome> {
   const file = new File([blob], fileName, { type: blob.type });
-  if (typeof navigator.share === "function" && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] });
-      return "shared";
-    } catch (error) {
-      if (isAbort(error)) return "cancelled";
+  const attempts: ShareData[] = [...(shownText === undefined ? [] : [{ files: [file], text: unbindPhrases(shownText) }]), { files: [file] }];
+  if (typeof navigator.share === "function") {
+    for (const data of attempts) {
+      if (!navigator.canShare?.(data)) continue;
+      try {
+        await navigator.share(data);
+        return "shared";
+      } catch (error) {
+        if (isAbort(error)) return "cancelled";
+      }
     }
   }
   const link = document.createElement("a");

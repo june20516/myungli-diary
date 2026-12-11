@@ -511,14 +511,12 @@ for (const viewport of V2_VIEWPORTS) {
       expect(label?.top).toBeGreaterThanOrEqual(899); // 잉크가 글꼴 상자 위로 1px 안쪽 나옴
       expect(number?.top).toBeGreaterThan(label?.bottom ?? Infinity);
       const onScreen = async (selector: string): Promise<string> => squash((await page.locator(selector).first().textContent()) ?? "");
-      const testUrl = new URL(testRoutes(HOBBY_V2).testPath, page.url()).href.replace(/^https?:\/\//, "").replace(/\/$/, "");
       for (const expected of [
         await onScreen("[data-friend-name]"),
         await onScreen("[data-my-name]"),
         `${await onScreen("[data-percent]")}%`,
         await onScreen("[data-scale-text]"),
         await onScreen("[data-pair-line]"),
-        squash(testUrl),
         squash(HOBBY_V2_UI.imageSource),
       ]) {
         expect(expected.length).toBeGreaterThan(0);
@@ -530,6 +528,10 @@ for (const viewport of V2_VIEWPORTS) {
         await onScreen("[data-year-line]"),
         "1985",
         "02.10",
+        // 테스트 주소는 그림에 넣지 않고 공유 글에 붙임(AQ6 F29)
+        "social.",
+        "/test/",
+        "127.0.0.1",
       ]) {
         expect(forbidden.length).toBeGreaterThan(0);
         expect(drawn).not.toContain(forbidden);

@@ -88,7 +88,12 @@ export type UiKey = (typeof UI_KEYS)[number];
 export const V2_UI_KEYS = ["progressBirth", "pairSaveImage"] as const;
 type V2UiKey = (typeof V2_UI_KEYS)[number];
 /** v2에만 있는 키는 v2에서만 값이 있습니다. 읽을 때는 `variantUi`로. */
-export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey, string>>>;
+/**
+ * v2에 있을 수도 있는 키(친구와 나 그림 공유 글 AQ6 F29 `pairShareText`). writing이 넣기 전에는 없고, 없으면 그림만 공유합니다(AQ6-DS4).
+ */
+export const V2_OPTIONAL_UI_KEYS = ["pairShareText"] as const;
+type V2OptionalUiKey = (typeof V2_OPTIONAL_UI_KEYS)[number];
+export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey | V2OptionalUiKey, string>>>;
 
 /** v2에만 있는 ui 키를 읽습니다. 그 변형 원고에 없으면 throw(빌드가 멈춤). */
 export function variantUi(ui: UiCopy, key: V2UiKey): string {
@@ -198,7 +203,10 @@ export function loadNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyCon
   const ui = asObject(writing.ui, "writing.ui");
   const saju = asObject(writing.saju, "writing.saju");
   const content: NewYearHobbyContent = {
-    ui: Object.fromEntries([...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+    ui: Object.fromEntries([
+      ...[...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)]),
+      ...(testId === TEST_ID ? [] : V2_OPTIONAL_UI_KEYS).flatMap((key) => (ui[key] === undefined || ui[key] === "" ? [] : [[key, asString(ui[key], `ui.${key}`)]])),
+    ]) as UiCopy,
     questions: asArray(writing.questions, "writing.questions").map((value, index) => {
       const question = asObject(value, `writing.questions[${index}]`);
       return {

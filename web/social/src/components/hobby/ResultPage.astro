@@ -20,7 +20,6 @@ import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../tests/types.ts";
 import { hasAppBar, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
 import { variantUi } from "../../tests/new-year-hobby/load.ts";
-import { displayUrl } from "../../scripts/save-pair-image.ts";
 
 interface Props {
   testId: HobbyTestId;
@@ -48,8 +47,8 @@ const appIcon = appBar ? await appIconSrc(28) : undefined;
 const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 const s = slotsForTest(testId);
 const prop = propAttrs(s);
-/** 친구와 나 그림(v2, AQ5 F22)의 버튼 글과, 그림에 쓰는 테스트 첫 주소(빌드한 사이트 주소 기준). */
-const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayUrl(new URL(testPath, Astro.site).href) } : undefined;
+/** 친구와 나 그림(v2, AQ5 F22)의 버튼 글. 테스트 주소는 그림에 넣지 않고 공유 글에 붙입니다(AQ6 F29). */
+const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage") } : undefined;
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.hobbyResult}>
@@ -88,7 +87,7 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
       {/* 친구와 나 그림 버튼(v2): 친구와 나 상태에서만 스크립트가 꺼내 붙입니다(다른 상태에는 DOM에 없음, design 신년 취미 README F22). */}
       {
         pairSave ? (
-          <template data-pair-save-template data-test-url={pairSave.url}>
+          <template data-pair-save-template>
             <div class="pair-save">
               <button class="btn outline" type="button" data-save-pair-image><Slotted s={s} name="pair.save">{pairSave.label}</Slotted></button>
               <p class="small status" role="status" data-save-pair-status></p>

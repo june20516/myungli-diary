@@ -1,6 +1,6 @@
 // "우리 궁합 이미지로 저장"(design 신년 취미 README "친구와 나 그림" 1080x1920, AQ5 F22).
-// '친구와 나' 칸(두 폴라로이드와 이름, 우리 궁합 퍼센트와 척도 스티커, 같이 해 볼 일 한 줄)과 테스트 주소, 출처만 담습니다.
-// 사주, 생년월일, 참여 숫자는 넣지 않습니다. 종이와 출처는 결과 저장 그림과 같고, 글 넘침은 canvas-text.ts가 design v2.md 2절을 따릅니다.
+// '친구와 나' 칸(두 폴라로이드와 이름, 우리 궁합 퍼센트와 척도 스티커, 같이 해 볼 일 한 줄)과 출처만 담습니다.
+// 테스트 주소는 넣지 않고 공유 글에 붙입니다(AQ6 F29). 사주, 생년월일, 참여 숫자는 넣지 않습니다. 종이와 출처는 결과 저장 그림과 같고, 글 넘침은 canvas-text.ts가 design v2.md 2절을 따릅니다.
 import { fitText, type FitRule, type FittedText, type MeasureAt } from "./canvas-text.ts";
 import { HEADER, SAVE_WIDTH, SENTENCE, TAPE_COLOR, UI, canvasToPng, createPaper, drawCover, drawSource, loadImage, token } from "./save-image.ts";
 
@@ -22,8 +22,6 @@ export interface PairImageContent {
   readonly scaleEmoji: string;
   /** 쌍 한 줄 `pairs[].line`. */
   readonly line: string;
-  /** 테스트 첫 주소에서 `https://`와 끝 `/`를 뺀 글. */
-  readonly url: string;
   /** 출처 `imageSource`. */
   readonly source: string;
 }
@@ -36,11 +34,6 @@ export const PAIR_SLOTS = {
   scale: { width: 728, lines: 1, size: 48, min: 40 },
   line: { width: 840, lines: 2, size: 48, balance: true },
 } as const satisfies Record<string, FitRule>;
-
-/** 테스트 첫 주소를 그림에 쓰는 글로(`https://`와 끝 `/`를 뺌). */
-export function displayUrl(href: string): string {
-  return href.replace(/^https?:\/\//, "").replace(/\/$/, "");
-}
 
 const COLORS = {
   text: "--color-neutral-900",
@@ -60,7 +53,6 @@ const CARDS = [
 const PERCENT = { top: 960, lineHeight: 220, size: 200, unitSize: 88, unitGap: 4 } as const;
 const STICKER = { top: 1210, paddingX: 24, paddingY: 8, lineHeight: 1.5, radius: 12, border: 2, rotate: -3 } as const;
 const PAIR_LINE = { top: 1370, lineHeight: 1.5 } as const;
-const URL_LINE = { left: 132, bottomFromEnd: 180, size: 32 } as const;
 
 const degrees = (value: number): number => (value * Math.PI) / 180;
 
@@ -175,7 +167,6 @@ export async function drawPairImage(content: PairImageContent, friendImageSrc: s
     document.fonts.load(sentenceFont(PERCENT.size), `${content.percentBefore}${content.percent}${content.percentAfter}`),
     document.fonts.load(sentenceFont(PAIR_SLOTS.scale.size), `${content.scale}${content.line}`),
     document.fonts.load(`600 ${PAIR_SLOTS.label.size}px ${UI}`, `${content.label}${content.source}`),
-    document.fonts.load(`500 ${URL_LINE.size}px ${UI}`, content.url),
   ]);
   const [friendImage, myImage, icon] = await Promise.all([loadImage(friendImageSrc), loadImage(myImageSrc), loadImage(iconSrc)]);
   const { canvas, context } = createPaper();
@@ -212,13 +203,6 @@ export async function drawPairImage(content: PairImageContent, friendImageSrc: s
   context.font = sentenceFont(pairLine.size);
   const pairLineHeight = pairLine.size * PAIR_LINE.lineHeight;
   pairLine.lines.forEach((line, index) => context.fillText(line, CENTER_X, PAIR_LINE.top + pairLineHeight * (index + 0.5)));
-
-  // 테스트 주소(왼쪽 132, 아래 180)
-  context.fillStyle = token(COLORS.secondary);
-  context.textAlign = "left";
-  context.textBaseline = "bottom";
-  context.font = `500 ${URL_LINE.size}px ${UI}`;
-  context.fillText(content.url, URL_LINE.left, canvas.height - URL_LINE.bottomFromEnd);
 
   drawSource(context, icon, content.source);
   return canvasToPng(canvas);
