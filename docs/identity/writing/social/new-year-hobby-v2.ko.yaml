@@ -740,6 +740,8 @@ ui:
   pairScaleLowEmoji: 🌗
   # 친구와 나 칸 아래 테두리 버튼(그림 저장, 파일 공유가 되는 브라우저는 공유, AQ5 F22). 그림 안 문구는 위 pair 키를 그대로 씀
   pairSaveImage: 우리 궁합 이미지로 저장
+  # 친구와 나 그림 공유 때 그림과 함께 메신저로 가는 글(AQ6 F29, design V153 ④). 화면에 그리지 않음. {n}은 궁합 퍼센트, 뒤에 web이 띄어쓰기와 내 결과 공유 주소를 붙임
+  pairShareText: "친구랑 신년 취미 궁합 {n}% 나왔어요. 나랑도 맞춰 볼래요?"
   whyTitle: 이 취미를 추천하는 이유
   stepTitle: 이번 주 첫걸음
   friendsTitle: 잘 어울리는 친구 취미

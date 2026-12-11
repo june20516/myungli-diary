@@ -49,7 +49,7 @@ const { title, yearTitle, stems, legend, notice, appButton, appLink, appIcon, s 
         appIcon === undefined ? (
           <a class="press" href={appLink}><Slotted s={s} name="luck.app">{appButton}</Slotted></a>
         ) : (
-          <a class="press app" href={appLink}>
+          <a class="press app" href={appLink} data-app-inline>
             <img class="app-icon" src={appIcon} width="28" height="28" alt="" />
             <Slotted s={s} name="luck.app">{appButton}</Slotted>
           </a>
