@@ -22,11 +22,13 @@ export function bindSaveImage(
   fileName: string,
   setStatus: (text: string) => void,
   notices: { readonly saved: string; readonly failed: string },
+  /** 그림과 함께 보낼 글(없으면 파일만, AQ6 F29). */
+  shareText?: string,
 ): void {
   button.addEventListener("click", () => {
     button.disabled = true;
     draw()
-      .then((blob) => shareImage(blob, fileName))
+      .then((blob) => shareImage(blob, fileName, shareText))
       .then((outcome) => {
         if (outcome !== "cancelled") setStatus(notices.saved);
       })

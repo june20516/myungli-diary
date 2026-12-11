@@ -76,7 +76,7 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, variant: Variant
     scaleEmoji: uiText(data, `${scaleKey}Emoji`),
     line: data.pairLines[friendId] ?? "",
     source: uiText(data, "imageSource"),
-  }, { friend: friend.image, me: me.image, fileName: `2027-pair-${friendId}-${pageId}.png` });
+  }, { friend: friend.image, me: me.image, fileName: `2027-pair-${friendId}-${pageId}.png`, shareText: pairShareText(data, variant, pageId, percent) });
   // 스티커가 줄 폭을 넘으면 글자를 1px씩 줄임(최소 13px). 글꼴이 다 온 뒤에 잽니다.
   const row = required(root, "[data-match] .row");
   const scale = required(root, "[data-match] .scale");
@@ -102,11 +102,11 @@ function mountPairSave(
   root: HTMLElement,
   data: HobbyClientData,
   text: Omit<PairImageContent, "url">,
-  files: { readonly friend: string; readonly me: string; readonly fileName: string },
+  files: { readonly friend: string; readonly me: string; readonly fileName: string; readonly shareText: string | undefined },
 ): void {
   const template = root.querySelector<HTMLTemplateElement>("template[data-pair-save-template]");
   if (!template || root.querySelector("[data-save-pair-image]")) return;
-  const content: PairImageContent = { ...text, url: template.dataset.testUrl ?? "" };
+  const content: PairImageContent = text;
   const block = template.content.firstElementChild?.cloneNode(true);
   if (!(block instanceof HTMLElement)) throw new Error("친구와 나 그림 버튼 template이 비었음");
   template.after(block);
@@ -118,7 +118,17 @@ function mountPairSave(
   }, {
     saved: uiText(data, "savedNotice"),
     failed: uiText(data, "saveFailed"),
-  });
+  }, files.shareText);
+}
+
+/**
+ * 친구와 나 그림과 함께 보낼 글(AQ6 F29): writing `pairShareText`({n} 궁합 퍼센트)를 채운 문장 + 띄어쓰기 + 내 결과 공유 주소
+ * (6칸 공유 버튼이 보내는 주소, 공유 표시 포함). 원고에 키가 없으면 없음(그림만 공유, AQ6-DS4).
+ */
+function pairShareText(data: HobbyClientData, variant: Variant, pageId: string, percent: number): string | undefined {
+  const template = data.ui["pairShareText"];
+  if (template === undefined || template === "") return undefined;
+  return `${fillCopy(template, { n: percent })} ${new URL(variant.routes.sharedResultPath(pageId), location.origin).href}`;
 }
 
 function renderSaju(root: HTMLElement, data: HobbyClientData, variant: Variant, pageId: string, answers: readonly number[], chart: Chart): void {

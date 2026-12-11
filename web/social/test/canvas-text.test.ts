@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
 import { balanceLines, clampLines, ellipsize, fitText } from "../src/scripts/canvas-text.ts";
-import { displayUrl } from "../src/scripts/save-pair-image.ts";
 
 /** 글자 하나가 size px인 잼(띄어쓰기도 한 글자). */
 const measureAt = (text: string, size: number): number => [...text].length * size;
@@ -35,11 +34,5 @@ describe("canvas 글 맞춤(design v2.md 2절)", () => {
 
   test("wrap(min 없음): 크기를 줄이지 않고 끝 줄 말줄임", () => {
     expect(fitText(measureAt, "가나 다라 마바 사아 자차", { width: 50, lines: 2, size: 10, balance: true })).toEqual({ size: 10, lines: ["가나 다라", "마바 사…"] });
-  });
-});
-
-describe("친구와 나 그림 주소", () => {
-  test("https://와 끝 /를 뺌", () => {
-    expect(displayUrl("https://social.myungli-diary.app/test/new-year-hobby-v2/")).toBe("social.myungli-diary.app/test/new-year-hobby-v2");
   });
 });
