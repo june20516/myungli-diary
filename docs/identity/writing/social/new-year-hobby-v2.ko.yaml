@@ -16,7 +16,7 @@ results:
     scene: 턱까지 찬 숨이 정상 바람에 식는 순간
     why:
       - 마음만 먹으면 주말 아침에 바로 나설 수 있는 사람
-      - 혼자도 좋고 동행이 있으면 더 좋은 사람
+      - 걷는 건 좋은데 헬스장 러닝머신은 답답한 사람
     step: 이번 주말, 집에서 가장 가까운 산의 첫 번째 쉼터까지만 다녀와 보세요.
     friends:
       - {with: running, line: "아침 일찍 같이 나설 사이"}
@@ -51,7 +51,7 @@ results:
     why:
       - 바다만 보면 일단 들어가 보고 싶은 사람
       - 넘어져도 처음 해 보는 일이 더 재밌는 사람
-    step: 가까운 서핑 샵의 원데이 초보 강습을 찾아 날짜만 먼저 정해 보세요.
+    step: 가까운 서핑 샵의 원데이 초보 강습을 찾아 날짜부터 먼저 정해 보세요.
     friends:
       - {with: swimming, line: "물에서 같이 노는 사이"}
       - {with: travel, line: "바닷가 일정 짜 줄 사람"}
@@ -81,7 +81,7 @@ results:
   - id: fishing
     category: 레저
     name: 낚시
-    scene: 찌만 바라보다 해가 지는 물가
+    scene: 찌와 자연만 있는, 평화롭게 해 지는 물가
     why:
       - 물가에서 말없이 기다리는 시간이 좋은 사람
       - 바깥 공기를 쐬어야 머리가 비워지는 사람
@@ -130,7 +130,7 @@ results:
   - id: golf
     category: 스포츠
     name: 골프
-    scene: 딱 소리와 함께 하늘로 곧게 뻗어 간 한 타
+    scene: 딱! 경쾌한 소리와 함께 하늘로 곧게 뻗어 나가는 공
     why:
       - 사람을 만나면 오래 같이 있어도 지치지 않는 사람
       - 약속을 잡고 미리 준비하는 일이 즐거운 사람
@@ -141,7 +141,7 @@ results:
   - id: tennis
     category: 스포츠
     name: 테니스
-    scene: 공이 네 번 넘게 오간 첫 랠리
+    scene: 공이 네 번 넘게 오간 첫 랠리의 순간
     why:
       - 상대가 있어야 더 힘이 나는 사람
       - 이기고 지는 게 분명해야 더 재밌는 사람
@@ -153,7 +153,7 @@ results:
   - id: swimming
     category: 스포츠
     name: 수영
-    scene: 물속에서는 아무 소리도 안 들리는 50분
+    scene: 중간에 한 번도 서지 않고 25m 끝 벽을 짚은 순간
     why:
       - 물속에 있으면 마음이 편해지는 사람
       - 정해진 강습 시간이 있어야 꾸준히 가는 사람
@@ -171,7 +171,7 @@ results:
     step: 가까운 스튜디오의 체험 수업 하나를 예약하세요. 첫날은 미끄럼 방지 양말만 챙기면 돼요.
     friends:
       - {with: swimming, line: "호흡 하나로 통하는 사이"}
-      - {with: tea, line: "조용한 시간 짝꿍"}
+      - {with: tea, line: "조용한 시간을 함께하는 짝꿍"}
 
   # 무도, 격투기
   - id: taekwondo
@@ -189,7 +189,7 @@ results:
   - id: jiujitsu
     category: 무도, 격투기
     name: 주짓수
-    scene: 몇 번 겨루고 나서야 알게 된 상대 이름
+    scene: 스파링 끝나기 직전 암바로 받아 낸 첫 탭
     why:
       - 말보다 한 번 부딪쳐 봐야 친해지는 사람
       - 규칙을 알고 나면 더 재미를 붙이는 사람
@@ -234,7 +234,7 @@ results:
   - id: judo
     category: 무도, 격투기
     name: 유도
-    scene: 낙법만 수백 번 하고 처음 성공한 업어치기
+    scene: 대련에서 업어치기로 처음 따낸 한판
     why:
       - 상대와 맞붙어야 힘이 나는 사람
       - 기본기부터 차근차근 밟아 가는 사람
@@ -248,7 +248,7 @@ results:
     scene: 잡힌 손목을 가볍게 비틀어 빠져나온 첫 호신술
     why:
       - 여럿이 배우며 서로 고쳐 주는 분위기가 좋은 사람
-      - 몸으로 하나씩 익힌 게 쌓이는 사람
+      - 위급할 때 쓸 호신술을 몸으로 익혀 두고 싶은 사람
     step: 동네 합기도장 성인반 시간표를 확인하고 체험 수업을 물어보세요.
     friends:
       - {with: taekwondo, line: "도장 다니는 사이"}
@@ -263,14 +263,14 @@ results:
       - 여럿이 하나를 맞춰 가는 게 즐거운 사람
       - 연습해서 늘어 가는 게 보여야 하는 사람
       - 무대에 설 날짜가 잡히면 연습에 불이 붙는 사람
-    step: 직장인 밴드 모집 글에서 "초보 환영" 팀을 찾아 지원해 보세요.
+    step: 보컬, 기타, 베이스, 드럼, 건반 중 맡고 싶은 파트를 정하고 그 파트 모집 글을 찾아보세요.
     friends:
       - {with: guitar, line: "합주실에서 만나요"}
       - {with: piano, line: "우리 밴드의 베토벤"}
   - id: dance
     category: 소셜
     name: 댄스
-    scene: 거울 속 동작이 처음 음악과 맞은 저녁
+    scene: 발표회 무대에서 틀린 동작 하나 없이 마친 한 곡
     why:
       - 음악이 나오면 몸이 먼저 움직이는 사람
       - 여럿이 함께 땀 흘릴 때 신나는 사람
@@ -282,7 +282,7 @@ results:
   - id: futsal
     category: 소셜
     name: 풋살
-    scene: 한 골 넣고 다 같이 부둥켜안은 금요일 밤
+    scene: 역전 골 넣고 다 같이 부둥켜안은 금요일 밤
     why:
       - 팀으로 움직일 때 더 힘이 나는 사람
       - 몸을 써야 스트레스가 풀리는 사람
@@ -293,7 +293,7 @@ results:
   - id: badminton
     category: 소셜
     name: 배드민턴
-    scene: 같은 시간 체육관에 오는 낯익은 얼굴들
+    scene: 동네 클럽 월례 대회 복식에서 처음 이긴 한 게임
     why:
       - 동네에서 자주 마주치는 얼굴들이 반가운 사람
       - 빠르게 주고받는 승부에 금방 열이 오르는 사람
@@ -304,7 +304,7 @@ results:
   - id: book-club
     category: 소셜
     name: 독서 모임
-    scene: 같은 책을 읽고도 서로 다르게 친 밑줄
+    scene: 하나의 책에서 출발한 다른 관점을 나누는 시간
     why:
       - 이야기를 나누며 생각을 정리하는 사람
       - 남의 관점에서 새로 배우는 게 좋은 사람
@@ -346,8 +346,8 @@ results:
       - 손에 뭐라도 남아야 하루를 산 것 같은 사람
     step: 굵은 실 한 볼과 대바늘 한 쌍을 사서, 영상 하나 보며 코 잡기까지만 해 보세요.
     friends:
-      - {with: home-cafe, line: "뜨는 동안 커피 담당"}
-      - {with: reading, line: "말없이 같이 있는 사이"}
+      - {with: home-cafe, line: "내가 뜨개질할 때 커피 내려 줄 사람"}
+      - {with: reading, line: "말없이도 함께하는 사이"}
   - id: pottery
     category: 아트(공예)
     name: 도자기
@@ -362,7 +362,7 @@ results:
   - id: drawing
     category: 아트(공예)
     name: 그림
-    scene: 한 달 전보다 나아진 스케치북 마지막 장
+    scene: 노트 마지막 장을 그리고 첫 장을 다시 펼쳐 본 날
     why:
       - 회의 메모 구석에 늘 낙서가 남는 사람
       - 조금씩 늘어 가는 게 보여야 힘이 나는 사람
@@ -373,7 +373,7 @@ results:
   - id: photography
     category: 아트(공예)
     name: 사진
-    scene: 매일 걷던 길이 다르게 보이기 시작한 산책
+    scene: 매일 걷던 산책로도 다른 모습으로 담아보기
     why:
       - 새로운 장면을 찾아 돌아다니는 게 즐거운 사람
       - 좋은 장비에 마음이 가는 사람
@@ -396,7 +396,7 @@ results:
   - id: guitar
     category: 아트(공예)
     name: 기타
-    scene: 손끝이 아프지만 처음 깨끗하게 울린 코드
+    scene: 손끝 굳은살이 자라는 만큼 깨끗하게 울리는 코드
     why:
       - 노래를 들으면 직접 쳐 보고 싶어지는 사람
       - 어제보다 나아지는 게 확실해야 하는 사람
@@ -404,17 +404,17 @@ results:
     step: 치고 싶은 노래 한 곡을 정하고, 그 노래에 나오는 코드 세 개만 먼저 익혀 보세요.
     friends:
       - {with: office-band, line: "합주할 무대 담당"}
-      - {with: piano, line: "같이 한 곡 맞출 사이"}
+      - {with: piano, line: "합주의 아름다운 선율"}
   - id: piano
     category: 아트(공예)
     name: 피아노
-    scene: 어릴 때 멈춘 곡을 다시 펼친 저녁
+    scene: 어릴 때 멈춘 곡의 악보를 다시 펼친 저녁
     why:
       - 꾸준히 연습해 쌓아 가는 사람
       - 음 하나하나가 정확히 맞아야 기분 좋은 사람
     step: 성인 피아노 학원의 체험 레슨을 잡고, 치고 싶은 곡 하나를 정해 가 보세요.
     friends:
-      - {with: guitar, line: "같이 한 곡 맞출 사이"}
+      - {with: guitar, line: "합주의 아름다운 선율"}
       - {with: office-band, line: "건반 자리 비워 둔 밴드"}
 
   # 식음
@@ -424,7 +424,7 @@ results:
     scene: 버터 냄새가 온 집 안에 퍼지는 오후
     why:
       - 정확히 재고 맞출수록 마음이 편한 사람
-      - 해 보지 않은 맛을 직접 만들어 보고 싶은 사람
+      - 좋아하는 맛을 직접 만들어 보고 싶은 사람
       - 만든 걸 나눠 주며 기뻐하는 사람
     step: 재료가 몇 가지 안 드는 스콘 레시피 하나를 골라 이번 주말에 구워 보세요.
     friends:
@@ -433,7 +433,7 @@ results:
   - id: cooking
     category: 식음
     name: 요리
-    scene: 냉장고에 있는 걸로 그럴듯하게 차린 한 그릇
+    scene: 있던 재료들로도 근사하게 차린 한 그릇
     why:
       - 왜 이 맛이 나는지 궁금해서 직접 해 보는 사람
       - 만드는 실력이 느는 게 기쁜 사람
@@ -496,14 +496,14 @@ results:
       - 향 하나에도 이름을 붙여 보고 싶은 사람
     step: 바에서 같은 지역 위스키 두 가지를 조금씩 비교해 마셔 보고 맛을 적어 두세요.
     friends:
-      - {with: wine, line: "잔 들고 맛 비교할 사이"}
+      - {with: wine, line: "함께 잔을 음미하는 사이"}
       - {with: tea, line: "향 맡는 데 진심인 사이"}
 
   # 자기계발
   - id: reading
     category: 자기계발
     name: 독서
-    scene: 주말 오후 창가 자리에서 끝까지 읽어 버린 책 한 권
+    scene: 한가한 주말 오후 창가 자리에 앉아, 첫 장부터 단숨에 끝까지
     why:
       - 내 얘기보다 남의 이야기를 듣는 게 편한 사람
       - 시끄러운 하루 끝에 조용한 시간이 꼭 필요한 사람
@@ -547,7 +547,7 @@ results:
   - id: coding
     category: 자기계발
     name: 코딩
-    scene: 에러 끝에 처음 돌아간 내 코드
+    scene: 좌충우돌 에러 끝에 처음 돌아간 내 코드
     why:
       - 왜 안 되는지 알 때까지 파고드는 사람
       - 귀찮은 반복 작업을 보면 자동으로 끝내고 싶어지는 사람
@@ -558,7 +558,7 @@ results:
   - id: certificate
     category: 자기계발
     name: 자격증
-    scene: 달력에 동그라미 친 시험 날짜
+    scene: 조회 화면에 뜬 최종 합격 네 글자
     why:
       - 목표가 분명해야 움직이는 사람
       - 계획표를 세우고 지키는 사람
@@ -573,7 +573,7 @@ results:
     why:
       - 숫자로 정리돼야 마음이 놓이는 사람
       - 모르는 건 바로 찾아보고 배우는 사람
-    step: 지난달 카드 내역을 펼쳐 놓고, 가장 많이 쓴 곳 세 군데만 적어 보세요.
+    step: 지난달 카드 내역을 펼쳐 놓고, 가장 많이 쓴 분야 세 군데만 찾아보세요.
     friends:
       - {with: certificate, line: "목표 세우는 사이"}
       - {with: book-club, line: "경제 책 같이 읽을 사이"}
@@ -584,25 +584,25 @@ results:
 questions:
   - text: "자고 일어났더니 단톡방 숫자가 300+"
     options:
-      - {text: "그거 이미 어젯밤에 다 읽고 답도 했다", map: "소셜 1 / 같이 1"}
-      - {text: "그 방은 알림이 꺼진 지 반년째다", map: "없음 / 같이 0"}
+      - {text: "이미 어젯밤에 다 읽고 답도 했다", map: "소셜 1 / 같이 1"}
+      - {text: "반년 전부터 알림을 꺼두었다", map: "없음 / 같이 0"}
   - text: "내가 가진 작은 초능력은"
     options:
-      - {text: "4층 5층 정도는 숨도 안 차고 올라갈 수 있다", map: "스포츠 2 / 체력"}
+      - {text: "4층에서 5층 정도는 숨도 안 차고 올라갈 수 있다", map: "스포츠 2 / 체력"}
       - {text: "한 번 본 물건은 손으로 비슷하게 만들어 낼 수 있다", map: "아트(공예) 2 / 성장"}
   - text: "회의에서 내가 낸 아이디어를 옆자리 사람이 자기 것처럼 말했다"
     options:
-      - {text: "그 자리에서 바로 \"그거 제가 낸 건데요\" 하고 짚는다", map: "무도, 격투기 1, 스포츠 1 / 마음"}
-      - {text: "친한 동기를 곱창집으로 불러 그 사람의 나쁜 점을 탈탈 턴다", map: "소셜 1, 식음 1 / 같이 1, 사람"}
+      - {text: "바로 \"그거 제가 낸 건데요\" 하고 말한다", map: "무도, 격투기 1, 스포츠 1 / 마음"}
+      - {text: "퇴근 후 친한 동기를 곱창집으로 불러 그 사람의 나쁜 점을 탈탈 턴다", map: "소셜 1, 식음 1 / 같이 1, 사람"}
       - {text: "집에 와서 오늘 있었던 일을 일기장에 꾹꾹 눌러 적는다", map: "자기계발 1, 아트(공예) 1 / 같이 0"}
   - text: "연말정산 환급금이 생각보다 많이 들어왔다"
     options:
-      - {text: "적금 통장으로 옮기고 잊어버린다", map: "자기계발 1 / 비용 0"}
+      - {text: "적금 통장에 그대로 넣고 잊어버린다", map: "자기계발 1 / 비용 0"}
       - {text: "항공권 앱을 열고 갈 만한 곳을 찾아본다", map: "레저 1 / 비용 1, 밖 1"}
       - {text: "미뤄 둔 학원을 석 달 치 등록한다", map: "무도, 격투기 1, 자기계발 1 / 성장, 비용 0.5"}
   - text: "혼자 점심을 먹어야 하는 날, 나는"
     options:
-      - {text: "\"2인분부터\"라고 써 붙인 고깃집도 들어간다", map: "없음 / 같이 0"}
+      - {text: "\"2인분부터\"라고 써 붙인 고깃집도 상관없이 들어간다", map: "없음 / 같이 0"}
       - {text: "같이 먹을 사람을 찾을 때까지 점심을 미룬다", map: "없음 / 같이 1"}
   - text: "처음 가 본 카페, 내가 주문할 차례다"
     options:
@@ -623,14 +623,14 @@ questions:
       - {text: "오랜만에 친구들 얼굴 보고 싶다", map: "없음 / 사람"}
   - text: "월요일부터 탈탈 털린 한 주, 금요일 밤 9시"
     options:
-      - {text: "강릉 가는 밤 기차 자리를 검색한다", map: "레저 2 / 밖 1"}
+      - {text: "바다 보러 가는 밤 기차 자리를 검색한다", map: "레저 2 / 밖 1"}
       - {text: "땀 날 때까지 대청소를 한다", map: "스포츠 2 / 체력"}
       - {text: "야구 배팅장에 가서 공을 힘껏 때린다", map: "무도, 격투기 2 / 마음"}
   - text: "막차를 놓쳤다. 밤 11시, 집까지 한 정거장을 걸어야 한다"
     options:
       - {text: "뒤에서 발소리만 들려도 걸음이 빨라진다", map: "무도, 격투기 2 / 성장"}
       - {text: "밤공기를 즐기려 일부러 조금 돌아서 간다", map: "레저 1, 아트(공예) 1 / 같이 0, 밖 1"}
-      - {text: "아직 열려 있는 동네 단골 가게에 들러 인사하고 간다", map: "식음 1 / 사람"}
+      - {text: "집에 도착할 때까지 친구와 전화로 수다를 떤다", map: "소셜 1 / 같이 1"}
   - text: "새해에 뭔가 새로 시작한다면"
     options:
       - {text: "무료 영상 보면서 일단 따라 해 본다", map: "없음 / 비용 0"}
@@ -665,7 +665,7 @@ saju:
     yi: {stem: 을(乙), ten_god: 식신, text: '나의 정미년은, 좋아하는 걸 즐기는 시간이 늘고 그 즐거움이 솜씨로 쌓이는 해예요.'}
     bing: {stem: 병(丙), ten_god: 겁재, text: '나의 정미년은, 같이 시작한 사람과 은근히 겨루며 실력이 붙는 해예요.'}
     ding: {stem: 정(丁), ten_god: 비견, text: '나의 정미년은, 나랑 비슷한 걸 좋아하는 사람을 모임에서 만나기 쉬운 해예요.'}
-    wu: {stem: 무(戊), ten_god: 정인, text: '나의 정미년은, 선생님이나 선배에게 제대로 배울수록 실력이 쑥 느는 해예요.'}
+    wu: {stem: 무(戊), ten_god: 정인, text: '나의 정미년은, 가르침 받을 때 실력이 크게 성장하는 해예요.'}
     ji: {stem: 기(己), ten_god: 편인, text: '나의 정미년은, 유행보다 남들이 잘 모르는 취미에 마음이 가는 해예요.'}
     geng: {stem: 경(庚), ten_god: 정관, text: '나의 정미년은, 요일과 시간을 정해 두면 꾸준히 이어갈 수 있는 해예요.'}
     xin: {stem: 신(辛), ten_god: 편관, text: '나의 정미년은, 조금 버겁다 싶은 목표를 걸어야 오히려 힘이 나는 해예요.'}
@@ -758,7 +758,7 @@ ui:
   # 공유로 열어 봄(사용자 2026-11-30): 맨 위 띠에 sharedBand, 사주 칸 자리에 sharedVisitor와 birthPrivacy와 버튼. 저장 줄과 다시 하기는 숨김
   sharedBand: 친구가 보낸 결과예요.
   # 문항 수와 생년월일 안내는 실제와 맞춤(F9): 12문항, 생년월일은 문항 뒤에 넣거나 건너뜀
-  sharedVisitor: 열두 문항에 답하면 나에게 맞는 취미를 골라 드려요. 생년월일을 마지막에 넣으면 사주까지 반영해요.
+  sharedVisitor: 열두 개의 문항에 답하면 나에게 맞는 취미를 추천해 드려요. 생년월일을 넣으면 사주까지 반영해요.
   sharedVisitorButton: 나도 해 보기
   # 더 보기
   retry: 다시 하기
@@ -775,19 +775,19 @@ pairs:
   - {a: hiking, b: hiking, case: "5", line: "새벽 일출 산행하고 정상에서 사진 찍어요."}
   - {a: hiking, b: camping, case: "12", line: "배낭 메고 산에 올라 하룻밤 백패킹해요."}
   - {a: hiking, b: travel, case: "6", line: "여행지마다 제일 높은 산 하나씩 오르는 코스 어때요?"}
-  - {a: hiking, b: surfing, case: "3", line: "바닷가 앞산에서 파도 살피고 내려가 서핑해요."}
+  - {a: hiking, b: surfing, case: "3", line: "바닷가 앞산에 올라 파도 살피고, 하산해서 서핑해요."}
   - {a: hiking, b: skiing, case: "14", line: "여름 내 산행으로 기른 다리 힘으로 겨울 스키 시즌을 맞아요."}
   - {a: hiking, b: snowboarding, case: "6", line: "곤돌라로 오른 스키장 정상, 보드 타기 전에 눈꽃 능선을 걸어요."}
   - {a: hiking, b: fishing, case: "12", line: "계곡 따라 오르다 물 맑은 곳에서 낚싯대를 펴 봐요."}
-  - {a: hiking, b: running, case: "12", line: "흙길 따라 산을 달리는 트레일 러닝 나가요."}
+  - {a: hiking, b: running, case: "12", line: "흙길 따라 산을 달리는 트레일 러닝을 함께해요."}
   - {a: hiking, b: gym, case: "2", line: "평일 스쿼트로 키운 다리로 주말 산길을 성큼성큼 올라요."}
   - {a: hiking, b: climbing, case: "12", line: "암장에서 익힌 손기술로 바위 능선 올라요."}
-  - {a: hiking, b: golf, case: "3", line: "둘레길 걸으며 허리 풀고 스크린골프 한 판 쳐요."}
+  - {a: hiking, b: golf, case: "3", line: "둘레길 걸으며 허리 먼저 풀고 스크린골프 한 판 쳐요."}
   - {a: hiking, b: tennis, case: "3", line: "아침 산행으로 몸을 데우고 테니스 코트로 가요."}
   - {a: hiking, b: swimming, case: "12", line: "산행 마치고 시원한 계곡물에서 수영해요."}
-  - {a: hiking, b: pilates, case: "1", line: "산행 다음 날 굳은 종아리, 필라테스 리포머 위에서 늘려요."}
+  - {a: hiking, b: pilates, case: "1", line: "산행 다음 날 굳은 종아리, 필라테스 리포머 위에서 풀어요."}
   - {a: hiking, b: taekwondo, case: "12", line: "등산 쉼터에서 기합 소리 쩌렁쩌렁 심사 연습해요."}
-  - {a: hiking, b: jiujitsu, case: "2", line: "스파링 몇판에 숨이 찬가요? 주말 산행으로 체력부터 길러요."}
+  - {a: hiking, b: jiujitsu, case: "2", line: "스파링 몇 판 못하고 숨이 차시나요? 주말 산행으로 체력부터 길러요."}
   - {a: hiking, b: boxing, case: "2", line: "복싱 새벽 로드워크를 이번엔 산길에서 같이 뛰어요."}
   - {a: hiking, b: kickboxing, case: "3", line: "산행으로 단단해진 다리로 킥복싱 로킥 차 봐요."}
   - {a: hiking, b: kendo, case: "2", line: "검도 수련하는 마음으로 깔딱고개도 한 걸음씩 묵묵히 올라요."}
@@ -795,9 +795,9 @@ pairs:
   - {a: hiking, b: hapkido, case: "11", line: "합기도 도장 사람들에게 주말 단체 산행을 제안해 봐요."}
   - {a: hiking, b: office-band, case: "12", line: "정상 인증 영상에 밴드 자작곡을 깔아서 올려요."}
   - {a: hiking, b: dance, case: "12", line: "정상 바람 맞으며 챌린지 춤 영상 찍어요."}
-  - {a: hiking, b: futsal, case: "11", line: "풋살 한 자리 비는 날, 산에서 다진 다리로 뛰어 봐요."}
-  - {a: hiking, b: badminton, case: "12", line: "뒷산 약수터 배드민턴장에서 내려오는 길에 한 게임 쳐요."}
-  - {a: hiking, b: book-club, case: "12", line: "산길 끝 정자에서 책 한 권 펴 놓고 야외 독서 모임 열어요."}
+  - {a: hiking, b: futsal, case: "11", line: "풋살 한 자리 비는 날, 산행으로 다진 다리로 뛰어 봐요."}
+  - {a: hiking, b: badminton, case: "12", line: "정상 찍고 하산하는 길, 약수터 배드민턴장에서 한 게임 쳐요."}
+  - {a: hiking, b: book-club, case: "12", line: "등산길 쉼터 정자에서 책 한 권 펴 놓고 야외 독서 모임 열어요."}
   - {a: hiking, b: board-game, case: "3", line: "하산 뒤풀이는 보드게임 카페에서, 진 쪽이 파전 사기!"}
   - {a: hiking, b: escape-room, case: "12", line: "산책로 곳곳에 단서를 숨기고 야외 방탈출을 풀어 봐요."}
   - {a: hiking, b: knitting, case: "1", line: "뜨개질로 떠 준 털모자 쓰고 겨울 산 올라요."}
@@ -808,10 +808,10 @@ pairs:
   - {a: hiking, b: guitar, case: "6", line: "정상 아래 쉼터에 앉아 기타 한 곡 연주해요."}
   - {a: hiking, b: piano, case: "3", line: "산행 다녀온 저녁 피아노 선율로 숨 돌려요."}
   - {a: hiking, b: baking, case: "1", line: "정상에서 꺼내 먹을 견과류 바를 베이킹으로 구워 가요."}
-  - {a: hiking, b: cooking, case: "1", line: "친구가 싸준 특별한 유부초밥 도시락 정상에 도착해서 먹어요."}
-  - {a: hiking, b: home-cafe, case: "1", line: "산행 전날 직접 담근 콜드브루를 챙겨 산에 올라요."}
-  - {a: hiking, b: tea, case: "6", line: "산꼭대기 바람 맞으며 다구 펴고 녹차 한 잔 우려요."}
-  - {a: hiking, b: dessert, case: "3", line: "하산길엔 산 아래 빙수집에 들러 팥빙수로 마무리해요."}
+  - {a: hiking, b: cooking, case: "1", line: "직접 싸온 특별한 유부초밥 도시락 정상에 도착해서 먹어요."}
+  - {a: hiking, b: home-cafe, case: "1", line: "산행 전날 직접 내린 콜드브루를 챙겨 산에 올라요."}
+  - {a: hiking, b: tea, case: "6", line: "정상의 상쾌한 공기 속에서 다구 펴고 녹차 한 잔 우려요."}
+  - {a: hiking, b: dessert, case: "3", line: "하산길엔 산 아래 빙수집에 들러 팥빙수로 수분 보충!"}
   - {a: hiking, b: wine, case: "3", line: "하산 뒤 막걸리 대신 와인 한 병 기울여요."}
   - {a: hiking, b: whisky, case: "3", line: "산행 마친 저녁 바에서 위스키 한 잔 마셔요."}
   - {a: hiking, b: reading, case: "6", line: "정상 바위에 앉아 문고본 한 챕터 읽고 내려와요."}
@@ -828,7 +828,7 @@ pairs:
   - {a: camping, b: snowboarding, case: "12", line: "스키장 옆에서 동계 캠핑하고 첫 리프트로 보드 타요."}
   - {a: camping, b: fishing, case: "1", line: "낚시로 잡은 생선을 그 자리에서 캠핑 그릴에 구워요."}
   - {a: camping, b: running, case: "3", line: "캠핑장 한 바퀴 아침 러닝 뒤엔 모닥불에 아침밥 지어요."}
-  - {a: camping, b: gym, case: "12", line: "무거운 캠핑 짐 나르기, 오늘 하체 운동으로 치기!"}
+  - {a: camping, b: gym, case: "12", line: "무거운 캠핑 짐 나르는 걸로 실전 하체 운동!"}
   - {a: camping, b: climbing, case: "6", line: "캠핑장에 텐트 치고 바로 옆 바위에서 볼더링해요."}
   - {a: camping, b: golf, case: "3", line: "오전 라운딩 마치고 오후엔 글램핑장에서 바비큐 구워요."}
   - {a: camping, b: tennis, case: "3", line: "오전 테니스 한 게임 뒤 캠핑장 체크인해요."}
@@ -856,20 +856,20 @@ pairs:
   - {a: camping, b: guitar, case: "1", line: "모닥불 앞에서 기타 반주 맞춰 김광석 노래 불러요."}
   - {a: camping, b: piano, case: "1", line: "피아노 연주 녹음해 캠핑 밤 BGM으로 틀어요."}
   - {a: camping, b: baking, case: "1", line: "더치오븐에 구울 빵 반죽 미리 해 가요."}
-  - {a: camping, b: cooking, case: "12", line: "캠핑 첫날 밤, 숯불 스테이크를 레스토랑처럼 플레이팅해요."}
+  - {a: camping, b: cooking, case: "12", line: "캠핑 첫날 밤, 숯불 스테이크를 미슐랭 스타처럼 플레이팅해요."}
   - {a: camping, b: home-cafe, case: "6", line: "캠핑장 첫 아침, 핸드밀로 원두 갈아 드립 커피 내려요."}
   - {a: camping, b: tea, case: "6", line: "이슬 마르기 전 텐트 앞에 차판 펴고 첫 차를 우려요."}
   - {a: camping, b: dessert, case: "12", line: "모닥불에 마시멜로 구워 달콤한 스모어 만들어요."}
   - {a: camping, b: wine, case: "12", line: "남은 와인에 과일 넣고 모닥불 위에서 뱅쇼를 끓여요."}
   - {a: camping, b: whisky, case: "12", line: "불멍하며 위스키 온더록 한 잔 기울여요."}
-  - {a: camping, b: reading, case: "6", line: "숲속 해먹에 누워 책 한 권 끝까지 읽어요."}
+  - {a: camping, b: reading, case: "6", line: "책 한 권 들고 숲속 해먹에 누워 볼까요"}
   - {a: camping, b: language, case: "12", line: "캠핑 이틀 동안 외국어로만 말하기, 장작 달라는 말부터!"}
   - {a: camping, b: transcribing, case: "6", line: "새벽 텐트 안 랜턴 불빛 아래서 필사 한 쪽 채워요."}
   - {a: camping, b: writing, case: "8", line: "모닥불 타닥거리는 밤 캠핑 일기를 써요."}
   - {a: camping, b: coding, case: "12", line: "캠핑장 예약 알림 봇을 코딩해서 명당 자리를 잡아요."}
   - {a: camping, b: certificate, case: "15", line: "시험 끝난 주말, 공부 얘기 금지 캠핑 떠나요."}
   - {a: camping, b: investing, case: "15", line: "목표 수익 넘긴 날 새 텐트 장만해 떠나요."}
-  - {a: travel, b: travel, case: "5", line: "하루씩 번갈아 일정을 짜고, 다음 날 코스는 비밀로 해요."}
+  - {a: travel, b: travel, case: "5", line: "하루씩 번갈아 일정을 짜고, 서로의 취향으로 가이드해봐요"}
   - {a: travel, b: surfing, case: "6", line: "파도 좋은 휴양지로 서핑 여행 떠나요."}
   - {a: travel, b: skiing, case: "6", line: "눈이 허리까지 쌓이는 북쪽 나라로 파우더 스키 여행 가요."}
   - {a: travel, b: snowboarding, case: "6", line: "해외 슬로프로 스노보드 원정 여행 떠나요."}
@@ -913,7 +913,7 @@ pairs:
   - {a: travel, b: language, case: "1", line: "여행지 가게에서 주문하며 갈고 닦은 외국어 써먹어요."}
   - {a: travel, b: transcribing, case: "12", line: "여행지 서점에서 산 시집을 함께 필사해요."}
   - {a: travel, b: writing, case: "8", line: "둘의 여정을 한 편의 여행기로 엮어 내요."}
-  - {a: travel, b: coding, case: "1", line: "여행 경비 정산 앱을 직접 코딩해서 이번 여행에 써요."}
+  - {a: travel, b: coding, case: "1", line: "여행 경비 정산 앱을 코딩해서 실제로 써먹어봐요."}
   - {a: travel, b: certificate, case: "15", line: "합격하면 떠날 여행지를 시험 달력 옆에 붙여 둬요."}
   - {a: travel, b: investing, case: "15", line: "여행 적금 만기 알림 뜬 날, 바로 비행기표 끊어요."}
   - {a: surfing, b: surfing, case: "5", line: "라인업에서 나란히 파도 기다리다 좋은 세트에 같이 패들해요."}
@@ -1011,7 +1011,7 @@ pairs:
   - {a: snowboarding, b: fishing, case: "1", line: "보드복 그대로 입고 빙어 얼음 구멍 앞에 앉아봐요."}
   - {a: snowboarding, b: running, case: "2", line: "비시즌 트레일 러닝으로 보드 탈 하체를 다져요."}
   - {a: snowboarding, b: gym, case: "2", line: "보드 시즌 전 코어 루틴은 헬스장에서 같이 짜요."}
-  - {a: snowboarding, b: climbing, case: "2", line: "보드 위 균형 감각으로 볼더링 슬랩 문제 올라봐요."}
+  - {a: snowboarding, b: climbing, case: "2", line: "보드 위 균형 감각을 믿고 볼더링 슬랩 문제에 도전해볼까요?"}
   - {a: snowboarding, b: golf, case: "10", line: "스크린골프 내기로 진 쪽이 보드 렌탈비 쏘기!"}
   - {a: snowboarding, b: tennis, case: "1", line: "테니스 공으로 보드에 뭉친 허벅지 굴려 풀어요."}
   - {a: snowboarding, b: swimming, case: "3", line: "보드 끝난 몸은 리조트 실내 수영장에서 풀어요."}
@@ -1032,7 +1032,7 @@ pairs:
   - {a: snowboarding, b: escape-room, case: "12", line: "보드 여행 가는 길, 근처 도시 방탈출 카페에서 한 테마 풀어요."}
   - {a: snowboarding, b: knitting, case: "1", line: "뜨개질로 뜬 방울 비니 쓰고 리프트에 올라요."}
   - {a: snowboarding, b: pottery, case: "12", line: "보드 데크 무늬 새긴 도자기 머그 빚어봐요."}
-  - {a: snowboarding, b: drawing, case: "12", line: "흰 보드 데크에 그림 그려 둘만의 판 만들어요."}
+  - {a: snowboarding, b: drawing, case: "12", line: "흰 보드 데크에 그림 그려 유니크한 보드를 만들어봐요."}
   - {a: snowboarding, b: photography, case: "8", line: "킥커 점프하는 순간, 연사로 공중에 뜬 장면 건져봐요."}
   - {a: snowboarding, b: calligraphy, case: "1", line: "캘리그라피로 쓴 이름 스티커, 보드 데크에 붙여요."}
   - {a: snowboarding, b: guitar, case: "6", line: "보드 타고 온 밤, 콘도 거실에서 기타 치며 떼창해요."}
@@ -1047,7 +1047,7 @@ pairs:
   - {a: snowboarding, b: reading, case: "6", line: "설산이 나오는 책 읽고 그 장면 속으로 보드 타러 가요."}
   - {a: snowboarding, b: language, case: "6", line: "리프트 옆자리 외국인 보더에게 외국어로 말 걸어 봐요."}
   - {a: snowboarding, b: transcribing, case: "3", line: "리프트에서 흥얼거린 노래 가사를 필사 노트에 옮겨 적어요."}
-  - {a: snowboarding, b: writing, case: "8", line: "처음 턴에 성공한 날, 둘이 보드 성장기 첫 화를 써요."}
+  - {a: snowboarding, b: writing, case: "8", line: "처음 턴에 성공한 날, 보드 성장기 첫 화를 써요."}
   - {a: snowboarding, b: coding, case: "12", line: "보드 트릭 연습 기록을 쌓는 앱, 코딩으로 같이 만들어요."}
   - {a: snowboarding, b: certificate, case: "12", line: "스노보드 강사 자격증, 같이 공부하고 슬로프에서 실기 연습해요."}
   - {a: snowboarding, b: investing, case: "15", line: "재테크 목표 금액 찍는 날, 새 보드 데크를 질러요."}
@@ -1059,7 +1059,7 @@ pairs:
   - {a: fishing, b: tennis, case: "10", line: "테니스 한 세트 내기, 진 쪽이 낚시터 미끼 값 내기!"}
   - {a: fishing, b: swimming, case: "12", line: "스노클링으로 물고기 사는 곳 보고 배 위에서 낚싯대를 던져요."}
   - {a: fishing, b: pilates, case: "1", line: "낚시 의자에서 굳은 허리, 필라테스 매트 위에서 쭉 펴요."}
-  - {a: fishing, b: taekwondo, case: "2", line: "대물 걸리면 저절로 터지는 기합, 도장에서 배운 거죠?"}
+  - {a: fishing, b: taekwondo, case: "2", line: "입질 기다리는 법과 겨루기 틈 노리는 법을 서로 가르쳐 줘요."}
   - {a: fishing, b: jiujitsu, case: "2", line: "대물 걸리면 주짓수 그립으로 낚싯대 꽉 잡고 버텨봐요."}
   - {a: fishing, b: boxing, case: "6", line: "새벽 입질 기다리는 물가에서 섀도복싱으로 몸을 데워요."}
   - {a: fishing, b: kickboxing, case: "1", line: "광어회 한 접시로 킥복싱 시합 뒤풀이를 열어요."}
@@ -1094,7 +1094,7 @@ pairs:
   - {a: fishing, b: coding, case: "12", line: "물때와 입질 시간을 쌓아 다음 포인트를 알려 주는 앱을 짜요."}
   - {a: fishing, b: certificate, case: "12", line: "보트 조종면허 같이 따서 직접 몰고 배낚시 나가봐요."}
   - {a: fishing, b: investing, case: "15", line: "통장 목표 금액을 넘긴 날, 선상 낚시 배를 통째로 빌려요."}
-  - {a: running, b: running, case: "5", line: "같은 마라톤 출발선에 서서 서로의 페이스메이커가 돼요."}
+  - {a: running, b: running, case: "5", line: "같은 마라톤 출발선에 서서 서로의 페이스메이커가 되어줘요."}
   - {a: running, b: gym, case: "7", line: "월수금 아침 6시, 러닝 기록과 웨이트 무게를 서로 인증해요."}
   - {a: running, b: climbing, case: "3", line: "암장 가는 날은 가볍게 뛰어가서 몸을 데워요."}
   - {a: running, b: golf, case: "2", line: "카트 대신 걸어서 18홀 돌며 러닝으로 다진 다리 써먹어요."}
@@ -1127,7 +1127,7 @@ pairs:
   - {a: running, b: home-cafe, case: "3", line: "모닝 러닝 끝나고 홈카페에서 아이스 라떼 같이 내려요."}
   - {a: running, b: tea, case: "3", line: "새벽 러닝으로 땀 빼고 따뜻한 녹차로 숨을 골라요."}
   - {a: running, b: dessert, case: "12", line: "디저트 가게만 이어 붙인 러닝 코스, 뛴 만큼 신나게 먹어요."}
-  - {a: running, b: wine, case: "12", line: "포도밭을 달리며 와인 마시는 마라톤 없나요?!"}
+  - {a: running, b: wine, case: "12", line: "포도밭을 달리며 와인 마시는 프랑스 메독 마라톤에 도전해볼까요?"}
   - {a: running, b: whisky, case: "3", line: "하프 완주한 밤, 위스키 바에서 당신의 기록 갱신에 치얼스~"}
   - {a: running, b: reading, case: "12", line: "러닝 에세이 읽고 작가가 달린 코스 따라 뛰어봐요."}
   - {a: running, b: language, case: "6", line: "해외 마라톤 접수부터 길 묻기까지 외국어로 직접 해봐요."}
@@ -1224,10 +1224,10 @@ pairs:
   - {a: golf, b: taekwondo, case: "2", line: "돌려차기 허리 회전을 드라이버 스윙에 써먹어 봐요."}
   - {a: golf, b: jiujitsu, case: "2", line: "주짓수로 다진 하체 힘, 드라이버 비거리로 보여 줘요."}
   - {a: golf, b: boxing, case: "10", line: "퍼팅 내기 한판, 진 쪽이 다음 복싱 붕대 사 주기!"}
-  - {a: golf, b: kickboxing, case: "10", line: "니어 핀 한 홀 내기! 진 쪽이 다음 킥복싱 일일권 끊어 오기."}
+  - {a: golf, b: kickboxing, case: "10", line: "비거리 늘면 킥복싱 덕, 미트 소리 커지면 골프 덕이라 우겨요."}
   - {a: golf, b: kendo, case: "2", line: "죽도도 골프채도 왼손 그립이 중심, 서로 잡는 법을 봐 줘요."}
   - {a: golf, b: judo, case: "10", line: "유도 한판 말고 퍼팅 한판! 진 쪽이 라운드 끝 국밥 쏘기."}
-  - {a: golf, b: hapkido, case: "2", line: "합기도에서 배운 힘 빼기, 드라이버 스윙에도 그대로 통해요."}
+  - {a: golf, b: hapkido, case: "2", line: "스윙도 낙법도 힘 빼기가 먼저라, 연습장과 도장을 같이 다녀요."}
   - {a: golf, b: office-band, case: "12", line: "밴드 멤버 넷이 한 조, 연말 공연 끝나고 골프 머리 올려요."}
   - {a: golf, b: dance, case: "2", line: "댄스 스텝으로 다진 체중 이동, 골프 스윙에 써먹어요."}
   - {a: golf, b: futsal, case: "10", line: "풋살 승부차기 내기, 진 쪽이 다음 골프 연습장 타석 예약!"}
@@ -1257,7 +1257,7 @@ pairs:
   - {a: golf, b: certificate, case: "7", line: "필기 공부 쉬는 시간마다 퍼팅 매트에서 공 열 개씩 굴려요."}
   - {a: golf, b: investing, case: "15", line: "모아 둔 자산이 목표에 닿으면 바닷가 골프 여행을 떠나요."}
   - {a: tennis, b: tennis, case: "5", line: "주말 아침 복식 코트 예약, 둘이 한 팀으로 나가요."}
-  - {a: tennis, b: swimming, case: "2", line: "수영으로 다진 폐활량이면 긴 듀스 랠리도 버텨요."}
+  - {a: tennis, b: swimming, case: "2", line: "긴 듀스 랠리도 버틸 폐활량을 수영으로 다져볼까요?"}
   - {a: tennis, b: pilates, case: "2", line: "코트 들어가기 전 필라테스 동작으로 어깨부터 풀어요."}
   - {a: tennis, b: taekwondo, case: "10", line: "태권도 겨루기 대신 랠리 내기, 진 쪽이 공 줍기 전담!"}
   - {a: tennis, b: jiujitsu, case: "10", line: "서브 에이스 내기, 진 쪽이 다음 주짓수 체험 수업 예약 담당!"}
@@ -1293,7 +1293,7 @@ pairs:
   - {a: tennis, b: writing, case: "8", line: "첫 동호회 대회 출전기를 블로그 글로 남겨요."}
   - {a: tennis, b: coding, case: "1", line: "코트 예약 빈자리 알림 봇 같이 짜 봐요."}
   - {a: tennis, b: certificate, case: "3", line: "시험공부로 굳은 몸, 벽치기 백 번으로 탕탕 풀어요."}
-  - {a: tennis, b: investing, case: "15", line: "저축 목표 채우는 날, 테니스 레슨 열 번을 끊어요."}
+  - {a: tennis, b: investing, case: "15", line: "저축 목표 채우는 날, 테니스 레슨 10회 끊어요."}
   - {a: swimming, b: swimming, case: "5", line: "같은 레인에서 둘이 접영 25미터에 도전해 봐요."}
   - {a: swimming, b: pilates, case: "7", line: "월수금은 수영, 화목은 필라테스로 서로 출석을 체크해요."}
   - {a: swimming, b: taekwondo, case: "2", line: "태권도 발차기로 다진 다리, 킥판 물장구에 써먹어요."}
@@ -1327,7 +1327,7 @@ pairs:
   - {a: swimming, b: reading, case: "6", line: "수영장 선베드에 나란히 누워 여름 소설 읽어요."}
   - {a: swimming, b: language, case: "6", line: "여행지 수영장, 외국어로 '레인 같이 써도 될까요?' 물어봐요."}
   - {a: swimming, b: transcribing, case: "7", line: "수영 강습 가는 날마다 필사 한 쪽, 서로 사진으로 인증해요."}
-  - {a: swimming, b: writing, case: "8", line: "처음 발 안 닿는 레인 건넌 날을 글로 써요."}
+  - {a: swimming, b: writing, case: "8", line: "처음으로 발 안 닿는 레인 들어간 날을 글로 써요."}
   - {a: swimming, b: coding, case: "12", line: "수영 기록 앱 직접 짜서 랩 타임을 그래프로 봐요."}
   - {a: swimming, b: certificate, case: "7", line: "새벽 수영 출석, 자격증 하루 한 단원, 매일 서로 인증해요."}
   - {a: swimming, b: investing, case: "12", line: "수영한 거리 1미터마다 1원씩 모아 투자 통장에 넣어요."}
@@ -1337,13 +1337,13 @@ pairs:
   - {a: pilates, b: boxing, case: "3", line: "복싱으로 땀 빼고 필라테스로 굳은 어깨를 풀어요."}
   - {a: pilates, b: kickboxing, case: "2", line: "하이킥 차고도 휘청이지 않게, 필라테스로 골반 균형 잡아요."}
   - {a: pilates, b: kendo, case: "2", line: "필라테스로 세운 곧은 허리, 검도 중단 자세가 반듯해져요."}
-  - {a: pilates, b: judo, case: "7", line: "유도 훈련 주 2회, 필라테스 주 2회로 요일을 맞춰요."}
+  - {a: pilates, b: judo, case: "7", line: "필라테스로 다진 몸통을 유도장에서 둘이 맞잡고 시험해 봐요."}
   - {a: pilates, b: hapkido, case: "2", line: "합기도 낙법 구르기 전 필라테스 롤업으로 등 말기 익혀요."}
   - {a: pilates, b: office-band, case: "2", line: "기타 메고 서는 긴 합주도 필라테스 코어 힘이면 거뜬해요."}
   - {a: pilates, b: dance, case: "2", line: "필라테스로 다진 코어, 댄스 턴 할 때 중심이 안 흔들려요."}
   - {a: pilates, b: futsal, case: "2", line: "풋살 몸싸움에서 안 밀리게, 필라테스로 코어 힘 길러요."}
   - {a: pilates, b: badminton, case: "2", line: "필라테스로 고관절 열어 두면 배드민턴 런지가 깊어져요."}
-  - {a: pilates, b: book-club, case: "11", line: "필라테스 다음 날 근육통, 독서 모임엔 서서 참여해요?!"}
+  - {a: pilates, b: book-club, case: "11", line: "필라테스 같은 반 사람들끼리 한 달에 한 권 읽는 모임을 열어요."}
   - {a: pilates, b: board-game, case: "10", line: "보드게임 질 때마다 그 자리에서 필라테스 플랭크 30초!"}
   - {a: pilates, b: escape-room, case: "12", line: "몸 비틀어 통과하는 방탈출 통로, 필라테스 유연성 써먹어요."}
   - {a: pilates, b: knitting, case: "1", line: "필라테스 끝나고 땀 식을 때 두를 손뜨개 숄을 떠요."}
@@ -1356,11 +1356,11 @@ pairs:
   - {a: pilates, b: baking, case: "1", line: "필라테스 끝나고 먹을 담백한 통밀 스콘 구워요."}
   - {a: pilates, b: cooking, case: "3", line: "필라테스 끝나고 집에서 같이 만든 그릭요거트 볼로 마무리해요."}
   - {a: pilates, b: home-cafe, case: "1", line: "필라테스 가방에 홈카페 오트 라떼 한 병 넣어 가요."}
-  - {a: pilates, b: tea, case: "3", line: "필라테스 호흡이 끝나면 고요한 찻자리로 이어 가요."}
+  - {a: pilates, b: tea, case: "3", line: "필라테스 끝나면 근처 찻집에서 오늘 배운 동작을 같이 복습해요."}
   - {a: pilates, b: dessert, case: "15", line: "한 달 출석 다 채우면 디저트 오마카세로 축하해요."}
   - {a: pilates, b: wine, case: "3", line: "금요일 저녁 수업 뒤 내추럴 와인 한 잔 해요."}
   - {a: pilates, b: whisky, case: "3", line: "주말 필라테스로 몸을 비운 뒤 위스키 바에서 한 잔해요."}
-  - {a: pilates, b: reading, case: "2", line: "책 읽다 굽은 등, 필라테스 롤다운으로 한 마디씩 펴요."}
+  - {a: pilates, b: reading, case: "2", line: "책 읽다 굽은 등, 필라테스 롤다운으로 한 마디씩 풀어줘요."}
   - {a: pilates, b: language, case: "12", line: "영어로 진행하는 필라테스 영상으로 동작과 단어를 익혀요."}
   - {a: pilates, b: transcribing, case: "7", line: "매일 스트레칭 10분과 필사 한 쪽을 서로 인증해요."}
   - {a: pilates, b: writing, case: "8", line: "필라테스로 몸이 바뀐 석 달을 글로 적어 둬요."}
@@ -1440,7 +1440,7 @@ pairs:
   - {a: boxing, b: kickboxing, case: "2", line: "원투 펀치 뒤에 로우킥 하나, 콤보를 같이 맞춰봐요."}
   - {a: boxing, b: kendo, case: "2", line: "글러브와 죽도를 하루씩 바꿔 쥐어 봐요."}
   - {a: boxing, b: judo, case: "2", line: "링 위 잽과 매트 위 업어치기를 맞바꿔 배워요."}
-  - {a: boxing, b: hapkido, case: "2", line: "복싱 잽 막는 법, 합기도 호신술로 같이 배워봐요."}
+  - {a: boxing, b: hapkido, case: "2", line: "합기도 호신술로 복싱 잽을 막을 수 있을까요? 함께 토론해봐요."}
   - {a: boxing, b: office-band, case: "12", line: "밴드 합주 녹음을 틀어 두고 줄넘기 3분 라운드를 뛰어요."}
   - {a: boxing, b: dance, case: "2", line: "복싱 풋워크와 댄스 스텝을 하루씩 바꿔 배워요."}
   - {a: boxing, b: futsal, case: "10", line: "풋살 한 게임 내기, 진 쪽이 복싱 끝나고 갈 맛집 찾기 담당!"}
@@ -1479,7 +1479,7 @@ pairs:
   - {a: kickboxing, b: badminton, case: "10", line: "배드민턴 단식 내기, 진 쪽이 다음 킥복싱 날 미트 먼저 잡기!"}
   - {a: kickboxing, b: book-club, case: "12", line: "모임 책으로 무에타이 여행기 읽고 와이크루 따라 해봐요."}
   - {a: kickboxing, b: board-game, case: "10", line: "보드게임 꼴찌는 다음 킥복싱 날 줄넘기 100개 추가!"}
-  - {a: kickboxing, b: escape-room, case: "10", line: "공포 방탈출에서 먼저 비명 지른 쪽이 다음 킥복싱 일일권 끊기!"}
+  - {a: kickboxing, b: escape-room, case: "10", line: "킥복싱 미트 치듯 합 맞춰서 방탈출 자물쇠도 둘이 척척 풀어요."}
   - {a: kickboxing, b: knitting, case: "1", line: "킥복싱 반바지 넣을 뜨개 파우치 예쁘게 떠요."}
   - {a: kickboxing, b: pottery, case: "1", line: "킥복싱 핸드랩과 열쇠 올려 둘 도자기 트레이를 빚어요."}
   - {a: kickboxing, b: drawing, case: "8", line: "하이킥 정점 자세를 크로키로 남겨요."}
@@ -1491,7 +1491,7 @@ pairs:
   - {a: kickboxing, b: cooking, case: "1", line: "킥복싱 끝난 저녁, 땀 흘린 만큼 매콤한 똠얌꿍을 끓여요."}
   - {a: kickboxing, b: home-cafe, case: "3", line: "킥복싱 아침반 끝나면 홈카페 스무디로 열을 식혀요."}
   - {a: kickboxing, b: tea, case: "3", line: "킥복싱 끝난 저녁, 차 한 잔 우리며 심박수를 내려요."}
-  - {a: kickboxing, b: dessert, case: "3", line: "킥복싱 한 시간 뒤 망고 찹쌀밥 찾아 디저트 탐방해요."}
+  - {a: kickboxing, b: dessert, case: "3", line: "킥복싱 한 시간 훈련한 뒤 망고 찹쌀밥 찾아 디저트 탐방해요."}
   - {a: kickboxing, b: wine, case: "15", line: "킥복싱 첫 경기 마친 날, 아껴 둔 와인을 열어요."}
   - {a: kickboxing, b: whisky, case: "10", line: "로우킥 백 번, 늦게 끝낸 쪽이 위스키 하이볼 사기!"}
   - {a: kickboxing, b: reading, case: "12", line: "킥복싱 하는 주인공 소설 읽고 그 콤보 따라 차봐요."}
@@ -1505,7 +1505,7 @@ pairs:
   - {a: kendo, b: judo, case: "2", line: "검도 머리치기와 유도 낙법, 서로 도장에서 하루씩 배워요."}
   - {a: kendo, b: hapkido, case: "2", line: "검도 머리치기와 합기도 뛰어 차기, 하루씩 서로의 도장에 가요."}
   - {a: kendo, b: office-band, case: "12", line: "밴드 신곡에 검도 기합 소리를 샘플로 넣어 봐요."}
-  - {a: kendo, b: dance, case: "2", line: "검도 발 구름 소리에 맞춰 댄스 스텝을 짜 봐요."}
+  - {a: kendo, b: dance, case: "2", line: "검도 동작을 응용한 댄스 스텝을 짜 봐요."}
   - {a: kendo, b: futsal, case: "10", line: "풋살 미니 게임 진 쪽이 검도 끝난 날 냉면 쏘기!"}
   - {a: kendo, b: badminton, case: "10", line: "배드민턴 한 판 진 쪽이 다음 검도장 가는 길 커피 쏘기!"}
   - {a: kendo, b: book-club, case: "12", line: "검객 소설 읽은 달, 모임 끝나고 다 같이 검도 체험!"}
@@ -1523,7 +1523,7 @@ pairs:
   - {a: kendo, b: home-cafe, case: "1", line: "핸드드립 담은 보온병 들고 새벽 검도장에 가요."}
   - {a: kendo, b: tea, case: "12", line: "검도 끝난 저녁, 호구 땀 말리는 동안 집에서 녹차를 우려요."}
   - {a: kendo, b: dessert, case: "3", line: "검도 끝나고 들른 화과자 가게, 양갱 한 조각으로 땀을 식혀요."}
-  - {a: kendo, b: wine, case: "10", line: "머리치기 정확도 내기, 진 쪽이 와인 한 병 사기!"}
+  - {a: kendo, b: wine, case: "10", line: "머리치기 단판승 내기, 진 쪽이 와인 한 병 사기!"}
   - {a: kendo, b: whisky, case: "3", line: "검도 승단 발표 난 밤, 얼음 하나 띄운 위스키로 건배해요."}
   - {a: kendo, b: reading, case: "12", line: "소설 속 명승부 한 장면을 도장에서 죽도로 재현해요."}
   - {a: kendo, b: language, case: "12", line: "검도 구령과 기술 이름을 일본어 원어로 외워 봐요."}
@@ -1542,7 +1542,7 @@ pairs:
   - {a: judo, b: board-game, case: "10", line: "블록 탑 무너뜨린 쪽이 유도 끝난 저녁 치킨 쏘기!"}
   - {a: judo, b: escape-room, case: "10", line: "방탈출 단서 적게 찾은 쪽이 유도 끝 뒤풀이 자리 예약!"}
   - {a: judo, b: knitting, case: "1", line: "땀 젖은 유도복 넣을 큼직한 뜨개 가방을 떠요."}
-  - {a: judo, b: pottery, case: "1", line: "업어치기 하는 작은 유도 인형을 도자기로 빚어 사물함에 둬요."}
+  - {a: judo, b: pottery, case: "1", line: "업어치기 하는 작은 유도 인형을 도자기로 빚어 사물함을 장식해요."}
   - {a: judo, b: drawing, case: "8", line: "업어치기 한 번을 네 컷 연속 동작 그림으로 남겨요."}
   - {a: judo, b: photography, case: "8", line: "업어치기로 다리가 공중에 뜬 순간을 연사로 잡아내요."}
   - {a: judo, b: calligraphy, case: "1", line: "'유능제강' 붓글씨 족자를 만들어 유도 도복 옆에 걸어요."}
@@ -1579,9 +1579,9 @@ pairs:
   - {a: hapkido, b: piano, case: "12", line: "합기도 시범 영상에 피아노로 직접 친 배경음악을 깔아요."}
   - {a: hapkido, b: baking, case: "1", line: "합기도 시범 끝나고 관원들과 나눌 마들렌을 구워 가요."}
   - {a: hapkido, b: cooking, case: "1", line: "합기도 수련 끝난 저녁, 두부 스테이크 같이 구워 먹어요."}
-  - {a: hapkido, b: home-cafe, case: "12", line: "핸드드립 뜸 들이는 30초, 합기도 손목 풀기 같이 해요."}
+  - {a: hapkido, b: home-cafe, case: "12", line: "보온병에 핸드드립 커피 담아 합기도 새벽반 도장 가요."}
   - {a: hapkido, b: tea, case: "3", line: "합기도 수련 뒤 집에서 말차를 격불해 한 잔씩 나눠요."}
-  - {a: hapkido, b: dessert, case: "15", line: "합기도 검은 띠 딴 날, 띠 색 닮은 흑임자 케이크!"}
+  - {a: hapkido, b: dessert, case: "15", line: "합기도 검은 띠 딴 날, 띠 색 닮은 흑임자 케이크 먹기."}
   - {a: hapkido, b: wine, case: "10", line: "와인 이름 맞히기, 진 쪽이 합기도 끝나고 뒤풀이 와인 쏘기!"}
   - {a: hapkido, b: whisky, case: "15", line: "합기도 단증 받은 날, 위스키 한 잔으로 축하해요."}
   - {a: hapkido, b: reading, case: "12", line: "호신술 책 한 권 같이 읽고 동작 하나씩 도장에서 확인해요."}
@@ -1590,7 +1590,7 @@ pairs:
   - {a: hapkido, b: writing, case: "8", line: "합기도 첫 공중 낙법 성공한 날, 에세이 한 편으로 남겨요."}
   - {a: hapkido, b: coding, case: "1", line: "합기도 발차기 높이를 재는 앱을 코딩해 봐요."}
   - {a: hapkido, b: certificate, case: "15", line: "자격증 시험 끝난 날, 합기도 발차기로 스트레스 날려요!"}
-  - {a: hapkido, b: investing, case: "15", line: "합기도 승단 심사비, 저축 목표 채운 돈으로 내요."}
+  - {a: hapkido, b: investing, case: "15", line: "합기도 새 도복을 위한 적금을 시작해볼까요?"}
   - {a: office-band, b: office-band, case: "5", line: "합주실 두 시간 빌려 커버곡 하나를 끝까지 맞춰요."}
   - {a: office-band, b: dance, case: "12", line: "밴드 라이브 반주에 맞춰 커버 댄스 무대를 꾸며요."}
   - {a: office-band, b: futsal, case: "12", line: "합주실에서 풋살 팀 응원가를 직접 만들어봐요."}
@@ -1622,7 +1622,7 @@ pairs:
   - {a: dance, b: dance, case: "5", line: "둘이 챌린지 안무 하나 완성해 영상 찍어요."}
   - {a: dance, b: futsal, case: "2", line: "풋살 드리블 스텝과 댄스 스텝 바꿔 배워요."}
   - {a: dance, b: badminton, case: "12", line: "배드민턴 풋워크를 댄스 스텝처럼 카운트 세며 익혀봐요."}
-  - {a: dance, b: book-club, case: "12", line: "책 속 한 장면을 몸으로 표현하는 독서 모임을 열어요."}
+  - {a: dance, b: book-club, case: "12", line: "독서 모임에서 책 속 한 장면을 몸으로 표현해보는 코너를 가져봐요."}
   - {a: dance, b: board-game, case: "10", line: "보드게임 꼴찌가 댄스 연습실 대관비 내기!"}
   - {a: dance, b: escape-room, case: "12", line: "방탈출 성공 기념사진 대신 챌린지 춤 영상 찍어요."}
   - {a: dance, b: knitting, case: "1", line: "연습실에서 신을 레그 워머를 손뜨개로 떠봐요."}
@@ -1678,7 +1678,7 @@ pairs:
   - {a: badminton, b: escape-room, case: "10", line: "배드민턴 11점 한 게임, 진 쪽이 다음 방탈출 이용료 내기!"}
   - {a: badminton, b: knitting, case: "1", line: "배드민턴 라켓이 쏙 들어가는 뜨개 가방을 떠요."}
   - {a: badminton, b: pottery, case: "3", line: "도자기 공방에서 굳은 어깨, 공원 배드민턴 한 게임으로 풀어요."}
-  - {a: badminton, b: drawing, case: "8", line: "스매시 직전 활처럼 휜 자세를 스케치로 남겨요."}
+  - {a: badminton, b: drawing, case: "8", line: "스매시 직전 활처럼 휜 자세를 역동적인 크로키로 남겨요."}
   - {a: badminton, b: photography, case: "8", line: "점프 스매시 정점을 연사로 잡아 프로필로 써요."}
   - {a: badminton, b: calligraphy, case: "1", line: "배드민턴 라켓 가방에 달 이름표를 캘리그라피로 써 봐요."}
   - {a: badminton, b: guitar, case: "6", line: "강변에서 배드민턴 치고 돗자리에서 기타 한 곡 불러요."}
@@ -1731,7 +1731,7 @@ pairs:
   - {a: board-game, b: guitar, case: "12", line: "노래 맞히기 보드게임 문제를 기타 연주로 내요."}
   - {a: board-game, b: piano, case: "12", line: "피아노 전주 세 음만 듣고 곡 맞히기 게임 한 판!"}
   - {a: board-game, b: baking, case: "1", line: "보드게임 밤에 곁들일 주사위 모양 쿠키를 구워봐요."}
-  - {a: board-game, b: cooking, case: "1", line: "카드 안 묻게 한입 크기 야식 만들어 놓고 보드게임 한판!"}
+  - {a: board-game, b: cooking, case: "1", line: "한입 크기 야식 만들어 놓고 보드게임 한판!"}
   - {a: board-game, b: home-cafe, case: "1", line: "밤샘 보드게임 판에 홈카페에서 내린 콜드브루를 챙겨 가요."}
   - {a: board-game, b: tea, case: "13", line: "찻주전자 하나 우려 두고 긴 전략 보드게임 한 판 해요."}
   - {a: board-game, b: dessert, case: "10", line: "보드게임 꼴찌가 디저트 한 조각 쏘기!"}
@@ -1751,7 +1751,7 @@ pairs:
   - {a: escape-room, b: photography, case: "8", line: "탈출 성공 순간 기록판 들고 기념 사진 찍어요."}
   - {a: escape-room, b: calligraphy, case: "12", line: "방탈출 테마 이름과 탈출 시간을 캘리그라피 카드로 써 모아요."}
   - {a: escape-room, b: guitar, case: "12", line: "음악 테마 방탈출에서 기타로 다진 음감을 써먹어요."}
-  - {a: escape-room, b: piano, case: "12", line: "음악 테마 방탈출, 피아노 칠 줄 아는 게 이렇게 쓸모 있다니!"}
+  - {a: escape-room, b: piano, case: "12", line: "음악 테마 방탈출, 피아노 칠 줄 아는 게 이렇게도 도움될 수 있다니!"}
   - {a: escape-room, b: baking, case: "12", line: "방탈출 깬 날, 자물쇠 모양 쿠키 구워 자축해요."}
   - {a: escape-room, b: cooking, case: "3", line: "방탈출 끝나고 출출한 저녁, 같이 장 봐서 한 끼 차려요."}
   - {a: escape-room, b: home-cafe, case: "3", line: "공포 테마 방탈출 다녀온 날, 홈카페 라테로 놀란 마음 달래요."}
@@ -1784,7 +1784,7 @@ pairs:
   - {a: knitting, b: language, case: "12", line: "외국어 원서 뜨개 도안 보며 그 나라 무늬 장갑 떠봐요."}
   - {a: knitting, b: transcribing, case: "1", line: "한 권 다 채운 필사 노트에 손뜨개 커버를 입혀요."}
   - {a: knitting, b: writing, case: "8", line: "스웨터 한 벌 완성되기까지를 매주 한 편씩 써봐요."}
-  - {a: knitting, b: coding, case: "1", line: "코딩용 노트북에 입힐 손뜨개 파우치를 떠봐요."}
+  - {a: knitting, b: coding, case: "1", line: "다양한 뜨개질 도움 기능을 가진 앱을 만들어 볼까요?"}
   - {a: knitting, b: certificate, case: "15", line: "합격을 응원하며 축하 목도리를 미리 떠 둬요."}
   - {a: knitting, b: investing, case: "7", line: "손뜨개 동전 지갑에 매일 동전 하나, 저금 습관 들여요."}
   - {a: pottery, b: pottery, case: "5", line: "물레 앞에 나란히 앉아 서로에게 줄 컵을 하나씩 빚어요."}
@@ -1794,7 +1794,7 @@ pairs:
   - {a: pottery, b: guitar, case: "1", line: "기타 피크 모양 도자기 접시를 빚어 피크 보관함으로 써요."}
   - {a: pottery, b: piano, case: "1", line: "물레 앞에서 들을 피아노 곡, 직접 쳐서 녹음해 와요."}
   - {a: pottery, b: baking, case: "1", line: "울퉁불퉁 직접 빚은 접시에 갓 구운 크루아상을 올려요."}
-  - {a: pottery, b: cooking, case: "1", line: "그릇 직접 빚어 저녁 한 상 차리고 첫 개시해요."}
+  - {a: pottery, b: cooking, case: "1", line: "직접 빚은 식기에 저녁 한 상 차려볼까요?"}
   - {a: pottery, b: home-cafe, case: "1", line: "직접 물레로 빚은 드리퍼로 첫 핸드드립을 내려봐요."}
   - {a: pottery, b: tea, case: "1", line: "손으로 정성껏 빚은 찻잔으로 첫 찻잎 우려 마셔요."}
   - {a: pottery, b: dessert, case: "1", line: "디저트 투어에서 산 마카롱을 직접 빚은 접시에 늘어놔요."}
@@ -1826,22 +1826,22 @@ pairs:
   - {a: drawing, b: coding, case: "12", line: "그림 열 장을 걸 온라인 갤러리를 직접 코딩해봐요."}
   - {a: drawing, b: certificate, case: "15", line: "합격증 든 모습을 위인전 표지처럼 근엄한 초상화로 그려요."}
   - {a: drawing, b: investing, case: "15", line: "목표 금액 채운 날, 금덩이 안은 부자 초상화를 그려 봐요."}
-  - {a: photography, b: photography, case: "5", line: "같은 골목에서 각자 열 장씩 찍고 베스트 한 장을 뽑아요."}
+  - {a: photography, b: photography, case: "5", line: "같은 골목에서 각자 열 장씩 찍고 베스트 컷을 비교해봐요."}
   - {a: photography, b: calligraphy, case: "8", line: "캘리그라피 붓끝이 먹을 머금는 순간을 찍어요."}
   - {a: photography, b: guitar, case: "8", line: "기타 치는 모습으로 앨범 재킷 사진을 한 장 남겨요."}
-  - {a: photography, b: piano, case: "8", line: "피아노 건반 위 손가락을 클로즈업으로 찍어요."}
+  - {a: photography, b: piano, case: "8", line: "피아노 건반 위 손가락 움직임을 클로즈업으로 찍어요."}
   - {a: photography, b: baking, case: "8", line: "오븐에서 갓 꺼낸 빵 위로 피어오르는 김을 사진에 잡아요."}
-  - {a: photography, b: cooking, case: "8", line: "요리 한 상을 레시피 책 표지처럼 위에서 내려 찍어요."}
+  - {a: photography, b: cooking, case: "8", line: "요리 한 상을 멋지게 차리고 레시피 책 표지처럼 항공샷 찍어요."}
   - {a: photography, b: home-cafe, case: "8", line: "라테 아트 붓는 3초를 연사로 찍어 하트가 생기는 순간을 골라요."}
   - {a: photography, b: tea, case: "8", line: "창가 역광에 반짝이는 찻물 줄기를 사진에 담아봐요."}
   - {a: photography, b: dessert, case: "8", line: "디저트 투어 하루를 잡지 화보처럼 찍어 한 권 만들어요."}
   - {a: photography, b: wine, case: "8", line: "노을 진 테라스에서 와인 잔 들고 서로 인생샷 찍어요."}
   - {a: photography, b: whisky, case: "8", line: "얼음 위로 번지는 위스키 호박빛을 접사로 찍어 봐요."}
   - {a: photography, b: reading, case: "8", line: "북카페 창가에서 책장 넘기는 옆모습을 필름에 담아요."}
-  - {a: photography, b: language, case: "12", line: "현지어로 말 걸어 허락받은 인물 사진을 찍어봐요."}
+  - {a: photography, b: language, case: "12", line: "현지어로 인사하며 허락을 구하고 인물 사진을 찍어봐요."}
   - {a: photography, b: transcribing, case: "12", line: "필사한 문장마다 그 문장 닮은 사진을 한 장씩 짝지어요."}
   - {a: photography, b: writing, case: "12", line: "사진 한 장에 짧은 글 한 편씩, 둘이서 사진 에세이를 엮어요."}
-  - {a: photography, b: coding, case: "12", line: "출사 사진을 걸 포트폴리오 사이트를 주말에 같이 짜요."}
+  - {a: photography, b: coding, case: "12", line: "출사 사진을 전시할 포트폴리오 사이트를 주말에 같이 짜요."}
   - {a: photography, b: certificate, case: "8", line: "합격증 들고 활짝 웃는 프로필 사진을 찍어봐요."}
   - {a: photography, b: investing, case: "15", line: "목표 금액 채운 날, 새 렌즈 사서 첫 출사 나가요."}
   - {a: calligraphy, b: calligraphy, case: "5", line: "서로의 이름을 붓으로 써 주고 더 멋진 획을 골라 걸어요."}
@@ -1893,7 +1893,7 @@ pairs:
   - {a: piano, b: certificate, case: "1", line: "시험장 가는 길에 들을 집중력 향상 피아노 곡을 녹음해 건네요."}
   - {a: piano, b: investing, case: "7", line: "매일 피아노 한 시간과 가계부 한 줄 서로 인증해요."}
   - {a: baking, b: baking, case: "5", line: "같은 반죽 한 덩이를 나눠 각자 다른 빵으로 구워 봐요."}
-  - {a: baking, b: cooking, case: "4", line: "깜파뉴 한 덩이와 저녁 찌개 한 냄비를 맞바꿔요."}
+  - {a: baking, b: cooking, case: "4", line: "깜파뉴 한 덩이와 김치찌개 한 냄비를 교환해볼까요?"}
   - {a: baking, b: home-cafe, case: "1", line: "갓 구운 스콘에 홈카페 라테 한 잔, 토요일 아침 브런치!"}
   - {a: baking, b: tea, case: "1", line: "말차 쿠키 굽는 날엔 녹차도 우려 짝을 맞춰요."}
   - {a: baking, b: dessert, case: "12", line: "줄 서서 먹은 디저트를 집에 와서 똑같이 구워 봐요."}
@@ -1911,7 +1911,7 @@ pairs:
   - {a: cooking, b: tea, case: "1", line: "다식판으로 다식을 찍고 녹차를 우려 다과상을 차려요."}
   - {a: cooking, b: dessert, case: "12", line: "디저트 맛집에서 먹은 푸딩을 부엌에서 따라 만들어 봐요."}
   - {a: cooking, b: wine, case: "1", line: "고른 와인 한 병에 맞춰 안주 세 접시를 차려봐요."}
-  - {a: cooking, b: whisky, case: "1", line: "위스키 새 병 따는 날, 훈제 연어 한 접시 차려요."}
+  - {a: cooking, b: whisky, case: "1", line: "위스키 새 병 따는 날, 직접 훈제한 연어 한 접시 차려요."}
   - {a: cooking, b: reading, case: "12", line: "소설 속 식탁에 오른 음식을 그대로 한 상 차려 먹어봐요."}
   - {a: cooking, b: language, case: "12", line: "외국어 레시피 영상 보며 현지 요리 함께 만들어요."}
   - {a: cooking, b: transcribing, case: "12", line: "좋아하는 요리책 레시피를 필사해 우리만의 레시피북 만들어요."}
@@ -1924,7 +1924,7 @@ pairs:
   - {a: home-cafe, b: dessert, case: "12", line: "디저트에 어울리는 원두를 골라 홈카페에서 페어링해 봐요."}
   - {a: home-cafe, b: wine, case: "12", line: "와인 테이스팅 노트 쓰듯 오늘 내린 원두 향도 같이 적어 봐요."}
   - {a: home-cafe, b: whisky, case: "12", line: "드립 커피에 위스키 한 방울, 크림 얹은 어른 커피를 만들어요."}
-  - {a: home-cafe, b: reading, case: "13", line: "책장 넘길 때마다 은은한 핸드드립 향, 곁에 두고 읽어요."}
+  - {a: home-cafe, b: reading, case: "13", line: "넘기는 책장 따라 은은한 향, 핸드드립 커피 한 잔 곁에 두고 독서해요."}
   - {a: home-cafe, b: language, case: "6", line: "여행 가서 외국어로 주문해 본 커피, 홈카페에서 다시 내려 봐요."}
   - {a: home-cafe, b: transcribing, case: "13", line: "드립 커피가 식기 전까지 조용히 필사 한 쪽을 채워요."}
   - {a: home-cafe, b: writing, case: "12", line: "갓 내린 드립 커피 향 맡으며 카페 에세이를 써봐요."}
@@ -1935,8 +1935,8 @@ pairs:
   - {a: tea, b: dessert, case: "1", line: "화과자 한 접시에 어울리는 차를 골라 우려봐요."}
   - {a: tea, b: wine, case: "12", line: "차와 와인을 번갈아 맛보며 시음 노트 한 장에 같이 적어요."}
   - {a: tea, b: whisky, case: "12", line: "묵은 보이차와 오래 숙성한 위스키를 한 잔씩 비교해요."}
-  - {a: tea, b: reading, case: "13", line: "찻잔 하나, 책 한 권씩 놓고 오후 내내 말없이 보내요."}
-  - {a: tea, b: language, case: "12", line: "차 문화를 원서로 읽은 날엔 그 나라 차를 우려 음미해봐요."}
+  - {a: tea, b: reading, case: "13", line: "찻잔 하나, 책 한 권씩 놓고 오후 내내 잔잔한 평온을 즐겨요."}
+  - {a: tea, b: language, case: "12", line: "차 문화를 원서로 읽고 그 나라 차를 우려 음미해봐요."}
   - {a: tea, b: transcribing, case: "13", line: "차 한 주전자 옆에 두고 나란히 필사 한 쪽 해요."}
   - {a: tea, b: writing, case: "12", line: "찻잔 하나에 한 줄씩, 다도 일기를 같이 써요."}
   - {a: tea, b: coding, case: "1", line: "녹차 우려 두고, 코딩하다 막힐 때마다 한 모금씩 쉬어 가요."}
