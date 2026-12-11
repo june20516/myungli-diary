@@ -76,17 +76,20 @@ describe("거르기와 요청 표시", () => {
   const items = [stored(first.key), stored(first.key, { id: "x", kind: "feedback", status: "done" }), stored(`ui.title, ${second.key}`, { id: "y" })];
   const byKey = requestsByKey(items);
 
-  it("요청 없는 것만", () => {
-    const left = filterPairRows(rows, { onlyWithout: true, query: "" }, byKey, names);
+  it("보기: 조치한 것만은 요청 있는 짝, 요청 없는 것만은 그 나머지, 전체는 모두", () => {
+    const acted = filterPairRows(rows, { view: "acted", query: "" }, byKey, names);
+    expect(acted.map((row) => row.key)).toEqual([first.key, second.key]);
+    const left = filterPairRows(rows, { view: "untouched", query: "" }, byKey, names);
     expect(left).toHaveLength(rows.length - 2);
     expect(left.some((row) => row.key === first.key || row.key === second.key)).toBe(false);
+    expect(filterPairRows(rows, { view: "all", query: "" }, byKey, names)).toHaveLength(rows.length);
   });
 
   it("검색은 문장과 결과 이름에서 빈칸 없이 찾음", () => {
     const word = first.original.replace(/\s/g, "").slice(0, 6);
-    expect(filterPairRows(rows, { onlyWithout: false, query: word }, byKey, names)).toContainEqual(first);
+    expect(filterPairRows(rows, { view: "all", query: word }, byKey, names)).toContainEqual(first);
     const name = names.get(second.friend) ?? "";
-    expect(filterPairRows(rows, { onlyWithout: false, query: name }, byKey, names).every((row) => [row.mine, row.friend].some((id) => (names.get(id) ?? "").includes(name)))).toBe(true);
+    expect(filterPairRows(rows, { view: "all", query: name }, byKey, names).every((row) => [row.mine, row.friend].some((id) => (names.get(id) ?? "").includes(name)))).toBe(true);
   });
 
   it("요청 수와 종류, 처리됨", () => {

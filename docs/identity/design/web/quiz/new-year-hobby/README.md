@@ -235,7 +235,7 @@
 | `start.button` | `ui.startButton` | start | Pretendard 14px | 248 / 300 | 2 | 40 / 48 | 줄바꿈, 2줄 넘으면 12px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `start.count` | `ui.statCount` | start | Pretendard 12px | 288 / 340 | 1 | 27 / 32 | 한 줄, 넘으면 10px까지 줄임, 그래도 넘으면 말줄임. 숫자 123,456을 넣고 잼 |
 | `question.text` | `questions[].text` | question | 고운돋움 26px | 288 / 340 | 4 | 48 / 56 | 줄바꿈, 4줄 넘으면 22px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
-| `question.option` | `questions[].options[].text` | question | 고운돋움 18px | 219 / 273 | 2 | 26 / 32 | 줄바꿈, 2줄 넘으면 15px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
+| `question.option` | `questions[].options[].text` | question | 고운돋움 18px | 219 / 273 | 3 | 39 / 48 | 줄바꿈, 3줄 넘으면 15px까지 줄임, 그래도 넘으면 끝 줄 말줄임. 세 줄까지(AQ6-DS6, 사용자 고침 questions[2].options[1]이 360폭 18px 세 줄). 다른 선택지는 지금처럼 한두 줄 |
 | `birth.title` | `ui.aboutTitle` | birth | 고운돋움 26px | 288 / 340 | 2 | 24 / 28 | 줄바꿈, 2줄 넘으면 22px까지 줄임, 그래도 넘으면 끝 줄 말줄임. |
 | `birth.intro` | `ui.birthIntro` | birth | 고운돋움 18px | 288 / 340 | 3 | 51 / 60 | 줄바꿈, 3줄 넘으면 끝 줄 말줄임. |
 | `birth.label` | `ui.birthLabel`, `ui.timeLabel` | birth, result-mine-nobirth | Pretendard 13px | 120 / 120 | 1 | 10 / 10 | 한 줄, 넘으면 11px까지 줄임, 그래도 넘으면 말줄임. |

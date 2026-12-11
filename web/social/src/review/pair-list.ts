@@ -2,6 +2,7 @@
 // 거르고, 요청 문서를 화면 흐름에서 남길 때와 같은 모양으로 만듭니다. 브라우저에서도 쓰므로 Node API를 쓰지 않습니다.
 import { REQUEST_KINDS, REQUEST_KIND_LABEL, type RequestKind, type ReviewItem } from "./export.ts";
 import type { StoredReviewItem } from "./store.ts";
+import { shownInView, type ReviewView } from "./trail.ts";
 
 /** 짝 문장이 보이는 검토 상태 id(plan.ts의 친구 링크 상태). 목록에서 남긴 요청도 이 상태로 남깁니다. */
 export const PAIR_STATE_ID = "result-mine-friend";
@@ -55,8 +56,8 @@ export function requestsByKey(items: readonly StoredReviewItem[]): ReadonlyMap<s
 }
 
 export interface PairFilter {
-  /** 요청이 하나도 없는 짝만. */
-  readonly onlyWithout: boolean;
+  /** 보기(조치한 것만, 전체, 요청 없는 것만). 화면 문장 목록과 같은 보기입니다. */
+  readonly view: ReviewView;
   /** 문장이나 결과 이름에 든 글(빈칸 무시). 빈 글이면 거르지 않음. */
   readonly query: string;
 }
@@ -71,7 +72,7 @@ export function filterPairRows(
 ): PairRow[] {
   const query = compact(filter.query);
   return rows.filter((row) => {
-    if (filter.onlyWithout && (requests.get(row.key)?.length ?? 0) > 0) return false;
+    if (!shownInView(filter.view, requests.get(row.key)?.length ?? 0)) return false;
     if (query === "") return true;
     return [row.original, names.get(row.mine) ?? row.mine, names.get(row.friend) ?? row.friend, row.mine, row.friend].some((text) => compact(text).includes(query));
   });
