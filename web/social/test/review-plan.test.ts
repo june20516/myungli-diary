@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { judge, judgeGoal } from "@myungli/quiz";
 import { weakestElement } from "@myungli/saju";
 import { readBirth } from "../src/scripts/birth.ts";
-import { planFlow, reviewStates } from "../src/review/plan.ts";
+import { defaultFriend, planFlow, reviewStates, stepFriend } from "../src/review/plan.ts";
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { hobbyModel } from "../src/tests/new-year-hobby/variants.ts";
 import { resolutionModel } from "../src/tests/new-year-resolution/variants.ts";
@@ -48,5 +48,23 @@ describe("상태 목록(E12)", () => {
       expect(states.filter((state) => state.kind === "question")).toHaveLength(12);
       expect(states.map((state) => state.id)).toEqual(expect.arrayContaining(["start", "birth", "result-default", "result-shared", "result-mine"]));
     }
+  });
+});
+
+describe("친구 링크 상태의 친구 결과", () => {
+  const ids = ["hiking", "camping", "travel"];
+
+  it("기본은 내 결과와 다른 첫 결과, 결과가 하나뿐이면 같은 결과", () => {
+    expect(defaultFriend(ids, "hiking")).toBe("camping");
+    expect(defaultFriend(ids, "camping")).toBe("hiking");
+    expect(defaultFriend(["hiking"], "hiking")).toBe("hiking");
+  });
+
+  it("이전, 다음은 한 칸씩 돌고 내 결과와 같은 결과도 지남", () => {
+    expect(stepFriend(ids, "camping", -1)).toBe("hiking");
+    expect(stepFriend(ids, "camping", 1)).toBe("travel");
+    expect(stepFriend(ids, "travel", 1)).toBe("hiking");
+    expect(stepFriend(ids, "hiking", -1)).toBe("travel");
+    expect(stepFriend(ids, "unknown", 1)).toBe("hiking");
   });
 });

@@ -125,3 +125,15 @@ export function reviewStates(testId: ReviewTestId, questionCount: number): reado
     { id: "result-mine-friend", label: "내 결과, 친구 링크로 와서 풂", kind: "flow", birthCase: "none", friend: true },
   ];
 }
+
+/** 친구 링크 상태의 기본 친구 결과: 내 결과와 다른 첫 결과(결과가 하나뿐이면 같은 결과). */
+export function defaultFriend(resultIds: readonly string[], resultId: string): string {
+  return resultIds.find((id) => id !== resultId) ?? resultId;
+}
+
+/** 친구 결과를 목록에서 한 칸 옮깁니다(끝에서 처음으로, 처음에서 끝으로 돎). 목록에 없으면 첫 결과. */
+export function stepFriend(resultIds: readonly string[], current: string, step: 1 | -1): string {
+  const index = resultIds.indexOf(current);
+  if (index === -1) return resultIds[0] ?? current;
+  return resultIds[(index + step + resultIds.length) % resultIds.length] ?? current;
+}

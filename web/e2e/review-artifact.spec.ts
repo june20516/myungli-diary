@@ -99,6 +99,55 @@ for (const fetchBlocked of [false, true]) {
   }
 }
 
+const HOBBY = loadNewYearHobby(HOBBY_V2);
+const FRIEND_STATE = reviewStates(HOBBY_V2, HOBBY.questions.length).find((state) => state.id === "result-mine-friend");
+
+/** 두 결과의 짝 문장과 그 원고 키(짝은 a, b 순서 하나로만 있음). */
+function pairOf(mine: string, friend: string): { readonly line: string; readonly key: string } {
+  const pair = HOBBY.pairs.find((entry) => (entry.a === mine && entry.b === friend) || (entry.a === friend && entry.b === mine));
+  if (pair === undefined) throw new Error(`짝 없음: ${mine}, ${friend}`);
+  return { line: pair.line, key: `pairs[${pair.a}|${pair.b}].line` };
+}
+
+/** 친구 상태 화면에 그 짝 문장이 보이고, 문장 목록에 그 짝의 키가 있음. */
+async function expectPair(page: Page, mine: string, friend: string): Promise<void> {
+  const { line, key } = pairOf(mine, friend);
+  await expect(page.locator("[data-review-friend]")).toHaveValue(friend);
+  await expect(page.frameLocator("[data-review-frame]").locator("[data-pair-line]")).toHaveText(line, { timeout: 100_000 });
+  await expect(page.locator("[data-review-status]")).toHaveText(/: 문장 \d+개$/, { timeout: 100_000 });
+  await expect(page.locator("[data-review-list] .review-key", { hasText: key })).toHaveCount(1);
+}
+
+test("신년 취미 친구 링크 상태: 친구 결과를 바꾸면 그 짝의 문장이 보임", async ({ page }) => {
+  if (FRIEND_STATE === undefined) throw new Error("친구 상태 없음");
+  const [mine, defaultFriend, , , , other] = HOBBY.results.map((result) => result.id);
+  if (mine === undefined || defaultFriend === undefined || other === undefined) throw new Error("결과가 모자람");
+  await openState(page, HOBBY_V2, FRIEND_STATE.id, FRIEND_STATE.label);
+  await expectPair(page, mine, defaultFriend);
+  await page.locator("[data-review-friend]").selectOption(other);
+  await expectPair(page, mine, other);
+  await page.getByRole("button", { name: "다음 친구 결과" }).click();
+  await expectPair(page, mine, HOBBY.results[6]?.id ?? "");
+});
+
+test("신년 취미 친구 링크 상태: 내 결과와 같은 결과 짝도 고를 수 있음", async ({ page }) => {
+  if (FRIEND_STATE === undefined) throw new Error("친구 상태 없음");
+  const mine = HOBBY.results[0]?.id ?? "";
+  await openState(page, HOBBY_V2, FRIEND_STATE.id, FRIEND_STATE.label);
+  await page.getByRole("button", { name: "이전 친구 결과" }).click();
+  await expectPair(page, mine, mine);
+});
+
+test("친구 결과 칸은 친구 링크 상태를 고를 때만 보임", async ({ page }) => {
+  for (const { testId, questionCount } of TESTS) {
+    await page.goto(`${ARTIFACT_PREFIX}review/${testId}/`);
+    for (const state of reviewStates(testId, questionCount)) {
+      await page.selectOption("[data-review-state]", state.id);
+      await expect(page.locator("[data-review-friend]")).toBeVisible({ visible: state.kind === "flow" && state.friend });
+    }
+  }
+});
+
 test("artifact DB가 없으면 요청이 이 브라우저에 남음", async ({ page }) => {
   await openState(page, HOBBY_V2, "start", "시작");
   await expect(page.locator("[data-review-where]")).toHaveText("저장 위치: 이 브라우저");

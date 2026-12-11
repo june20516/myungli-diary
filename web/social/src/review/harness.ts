@@ -5,7 +5,7 @@ import { createCopyMatcher, type CopyMatcher } from "./copy-index.ts";
 import { REQUEST_KINDS, REQUEST_KIND_LABEL, toJson, toMarkdown, type RequestKind, type ReviewItem } from "./export.ts";
 import { chooseStore, STORE_WHERE_LABEL, type ReviewStore, type StoredReviewItem } from "./store.ts";
 import { REVIEW_DATA_ID, type ReviewPageData } from "./client-data.ts";
-import { planFlow, reviewStates, type FlowPlan, type ReviewState } from "./plan.ts";
+import { defaultFriend, planFlow, reviewStates, stepFriend, type FlowPlan, type ReviewState } from "./plan.ts";
 
 /** 상태 하나를 만드는 데 기다리는 최대 시간(문항 12개 움직임 포함). */
 const STEP_TIMEOUT_MS = 15_000;
@@ -126,6 +126,9 @@ export function bindReview(root: HTMLElement): void {
   const frame = required<HTMLIFrameElement>(root, "[data-review-frame]");
   const stateSelect = required<HTMLSelectElement>(root, "[data-review-state]");
   const resultSelect = required<HTMLSelectElement>(root, "[data-review-result]");
+  const friendField = required<HTMLElement>(root, "[data-review-friend-field]");
+  const friendSelect = required<HTMLSelectElement>(root, "[data-review-friend]");
+  const resultIds = data.results.map((result) => result.id);
   const viewportSelect = required<HTMLSelectElement>(root, "[data-review-viewport]");
   const status = required<HTMLElement>(root, "[data-review-status]");
   const list = required<HTMLOListElement>(root, "[data-review-list]");
@@ -136,8 +139,17 @@ export function bindReview(root: HTMLElement): void {
   let items: StoredReviewItem[] = [];
   let store: ReviewStore | null = null;
   let current: ReviewState | undefined;
+  /** 친구 결과를 직접 고르기 전에는 결과를 바꿀 때 기본 친구(내 결과와 다른 첫 결과)를 따라갑니다. */
+  let friendPicked = false;
 
   for (const state of states) stateSelect.append(new Option(state.label, state.id));
+
+  const selectedState = (): ReviewState | undefined => states.find((entry) => entry.id === stateSelect.value);
+  /** 친구 링크로 와서 푸는 상태인지(친구 결과 칸을 이때만 보임). */
+  const isFriendState = (state: ReviewState | undefined): boolean => state?.kind === "flow" && state.friend;
+  const syncFriendField = (): void => {
+    friendField.hidden = !isFriendState(selectedState());
+  };
 
   const setStatus = (text: string, error = false): void => {
     status.textContent = text;
@@ -231,9 +243,6 @@ export function bindReview(root: HTMLElement): void {
 
   const waitResult = (resultId: string): Promise<Element> => waitFor(() => frameDoc().querySelector(`[data-result-id='${resultId}']`), `결과 ${resultId}`);
 
-  /** 친구 링크로 온 경우의 친구 결과: 고른 결과와 다른 첫 결과. */
-  const friendOf = (resultId: string): string => data.results.find((result) => result.id !== resultId)?.id ?? resultId;
-
   const open = async (state: ReviewState, resultId: string): Promise<void> => {
     const zeros: FlowPlan = { answers: Array.from({ length: data.questionCount }, () => 0), birthDate: null };
     switch (state.kind) {
@@ -253,7 +262,7 @@ export function bindReview(root: HTMLElement): void {
       case "flow": {
         const plan = planFlow(data.testId, resultId, state.birthCase);
         if (!plan) throw new Error("이 결과로는 이 상태를 만들 답을 찾지 못함. 다른 결과를 고르세요");
-        await runFlow(plan, "result", state.friend ? friendOf(resultId) : null);
+        await runFlow(plan, "result", state.friend ? friendSelect.value : null);
         await waitResult(resultId);
         if (plan.birthDate !== null) await ensureBirth(plan.birthDate);
       }
@@ -374,7 +383,7 @@ export function bindReview(root: HTMLElement): void {
   };
 
   const go = async (): Promise<void> => {
-    const state = states.find((entry) => entry.id === stateSelect.value);
+    const state = selectedState();
     if (!state) return;
     current = state;
     const resultId = state.kind === "result" || state.kind === "flow" ? resultSelect.value : null;
@@ -403,10 +412,45 @@ export function bindReview(root: HTMLElement): void {
     );
   };
 
-  required<HTMLButtonElement>(root, "[data-review-go]").addEventListener("click", () => void go());
+  // 상태 만들기가 겹치면 iframe을 서로 몰게 되므로 한 번에 하나만 돌리고, 도는 중 들어온 요청은 끝난 뒤 한 번 더 그립니다.
+  let running = false;
+  let queued = false;
+  const requestGo = async (): Promise<void> => {
+    if (running) {
+      queued = true;
+      return;
+    }
+    running = true;
+    try {
+      do {
+        queued = false;
+        await go();
+      } while (queued);
+    } finally {
+      running = false;
+    }
+  };
+
+  /** 친구 결과를 바꾸면, 친구 상태를 연 뒤라면 그 짝으로 다시 그립니다. */
+  const pickFriend = (friendId: string): void => {
+    friendSelect.value = friendId;
+    friendPicked = true;
+    if (current && isFriendState(selectedState())) void requestGo();
+  };
+
+  required<HTMLButtonElement>(root, "[data-review-go]").addEventListener("click", () => void requestGo());
   viewportSelect.addEventListener("change", () => {
-    if (current) void go();
+    if (current) void requestGo();
   });
+  stateSelect.addEventListener("change", syncFriendField);
+  resultSelect.addEventListener("change", () => {
+    if (!friendPicked) friendSelect.value = defaultFriend(resultIds, resultSelect.value);
+  });
+  friendSelect.addEventListener("change", () => pickFriend(friendSelect.value));
+  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-review-friend-step]")) {
+    const step = button.dataset.reviewFriendStep === "-1" ? -1 : 1;
+    button.addEventListener("click", () => pickFriend(stepFriend(resultIds, friendSelect.value, step)));
+  }
   required<HTMLButtonElement>(root, "[data-review-copy-md]").addEventListener("click", () => copy(toMarkdown(items), "Markdown"));
   required<HTMLButtonElement>(root, "[data-review-copy-json]").addEventListener("click", () => copy(toJson(items), "JSON"));
   // 모두 지우기는 이 브라우저 저장소에서만 둡니다. artifact DB는 여러 사람이 함께 쓰므로 항목마다 빼기만 둡니다.
@@ -416,6 +460,8 @@ export function bindReview(root: HTMLElement): void {
       items = [];
     });
   });
+  friendSelect.value = defaultFriend(resultIds, resultSelect.value);
+  syncFriendField();
   applyViewport();
   renderItems();
   where.textContent = "저장 위치: 확인 중";
