@@ -9,6 +9,7 @@
     "review-artifact": "node scripts/review-artifact.ts",
     "preview": "astro preview",
     "calibrate": "node scripts/calibrate.ts",
+    "distribution": "node scripts/distribution.ts",
     "gen-quiz-results": "node scripts/gen-quiz-results.ts",
     "typecheck": "astro check && tsc -p tsconfig.json --noEmit"
   },
