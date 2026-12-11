@@ -744,6 +744,16 @@ html:has(> body > .resolution) {
 .resolution .press.app .app-icon {
   border-radius: 6px;
 }
+/* 화면 안 앱 버튼 여백(design 앱 유도 버튼 명세 "화면 안 앱 버튼", AQ6 F26): 사주 칸 안 버튼은 갈린 이유 아래 20,
+   칸 밖 버튼(AppInline)은 바로 위 칸 아래 20, 줄 폭 전체, 안쪽 좌우 16, Gaegu 700 20px. */
+.resolution .luck .press.app {
+  margin-top: 20px;
+}
+.resolution .app-inline {
+  margin-top: 20px;
+  padding: 0 16px;
+  font-size: 20px;
+}
 
 /* 7 잠김: 점선 반투명 쪽지, 위 흰 테이프 */
 .resolution .lock {
