@@ -7,6 +7,9 @@ import { defaultFriend, planFlow, reviewStates, stepFriend } from "../src/review
 import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { hobbyModel } from "../src/tests/new-year-hobby/variants.ts";
 import { resolutionModel } from "../src/tests/new-year-resolution/variants.ts";
+import { TARGETS, WAYS } from "../src/tests/new-year-resolution/mapping.ts";
+
+const RESOLUTION_IDS = TARGETS.flatMap((target) => WAYS.map((way) => `${target}-${way}`));
 
 const chartOf = (date: string) => {
   const reading = readBirth({ date, calendar: "solar", isLeapMonth: false, time: "", timeUnknown: true });
@@ -37,6 +40,16 @@ describe("신년 취미 v2", () => {
     const lacking = plan.birthDate === null ? null : weakestElement(chartOf(plan.birthDate).elements);
     expect(lacking === null).toBe(birthCase === "none");
     expect(judge(model, plan.answers, lacking).resultId).toBe("hiking");
+  });
+});
+
+describe("모든 결과에 상태를 만들 답이 있음(AQ6 E3)", () => {
+  it.each([
+    { testId: "new-year-resolution-v2", ids: RESOLUTION_IDS, cases: ["none", "birth"] },
+    { testId: "new-year-hobby-v2", ids: hobbyModel("new-year-hobby-v2").results.map((result) => result.id), cases: ["none", "birth"] },
+  ] as const)("$testId", ({ testId, ids, cases }) => {
+    const missing = ids.flatMap((id) => cases.filter((birthCase) => planFlow(testId, id, birthCase) === null).map((birthCase) => `${id} ${birthCase}`));
+    expect(missing).toEqual([]);
   });
 });
 

@@ -11,7 +11,8 @@ export type TargetId = (typeof TARGETS)[number];
 export const WAYS = ["godsaeng", "routine", "proof", "log", "crew", "restart", "easy"] as const;
 export type WayId = (typeof WAYS)[number];
 
-const choice = (targets: Partial<Record<TargetId, number>>, ways: Partial<Record<WayId, number>>): GoalChoice => ({ targets, ways });
+/** 선택지 점수 하나(대상과 방식). v2 자체 점수(mapping-v2.ts)도 이 모양으로 씁니다. */
+export const choice = (targets: Partial<Record<TargetId, number>>, ways: Partial<Record<WayId, number>>): GoalChoice => ({ targets, ways });
 
 /** 문항 20개. 문항과 선택지 순서는 writing 생성물 `questions[].options` 순서와 같고, 고정입니다(동점 처리가 순서를 씀). */
 export const QUESTIONS: readonly (readonly GoalChoice[])[] = [
