@@ -5,7 +5,7 @@
 import { nineSliceRects } from "../../draw/nine-slice.ts";
 import { NOTE_SLICE } from "../../draw/note.ts";
 import { SAVE_PROPS, type SavePropName } from "../../tests/new-year-resolution/save-props.ts";
-import { wrapText } from "../save-image.ts";
+import { wrapText } from "../canvas-text.ts";
 
 export const RESOLUTION_SAVE_WIDTH = 1080;
 export const RESOLUTION_SAVE_HEIGHT = 1920;

@@ -1,9 +1,10 @@
 // social 두 테스트 v2의 AQ5 변경(Ledger #1703, Frago #1706, D158)을 봅니다.
-// E3 진행 칸(F16, F17, F20 자리, design v2.md 4절). E4 F15 연필(신년 목표 README "AQ5 고침"). E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+// E3 진행 칸(F16, F17, F20 자리, design v2.md 4절). E4 F15 연필(신년 목표 README "AQ5 고침"). F22 친구와 나 그림. E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { computeChart, weakestElement, type Chart } from "@myungli/saju";
 import { testRoutes } from "../social/src/config/routes.ts";
-import { MODEL_V2 as HOBBY_MODEL } from "../social/src/tests/new-year-hobby/model.ts";
+import { MODEL as HOBBY_MODEL_V1, MODEL_V2 as HOBBY_MODEL } from "../social/src/tests/new-year-hobby/model.ts";
 import { HOBBY_TEST_IDS } from "../social/src/tests/new-year-hobby/variants.ts";
 import { loadNewYearHobby, variantUi as hobbyUi } from "../social/src/tests/new-year-hobby/load.ts";
 import { judgeResolution } from "../social/src/tests/new-year-resolution/judge.ts";
@@ -449,4 +450,110 @@ for (const viewport of V2_VIEWPORTS) {
       });
     });
   }
+}
+
+/** 페이지가 canvas에 쓴 글을 모두 모읍니다(그림에 들어간 글을 단언, design 신년 취미 README "친구와 나 그림" 확인). */
+async function recordCanvasText(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const drawn: { text: string; top: number; bottom: number }[] = [];
+    Object.assign(window, { drawnTexts: drawn });
+    const original = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text: string, x: number, y: number, maxWidth?: number) {
+      // 잉크 상자 위아래(지금 textBaseline 기준 값, 회전 없는 글만 의미 있음)
+      const metrics = this.measureText(text);
+      drawn.push({ text, top: y - metrics.actualBoundingBoxAscent, bottom: y + metrics.actualBoundingBoxDescent });
+      if (maxWidth === undefined) original.call(this, text, x, y);
+      else original.call(this, text, x, y, maxWidth);
+    };
+    // 공유 시트가 없는 브라우저: 내려받기 경로
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+  });
+}
+
+const squash = (text: string): string => text.replace(/\s+/g, "");
+const HOBBY_V2_UI = loadNewYearHobby(HOBBY_V2).ui;
+const PAIR_FRIEND = loadNewYearHobby(HOBBY_V2).results[1]?.id ?? "";
+
+for (const viewport of V2_VIEWPORTS) {
+  test.describe(`F22 친구와 나 그림 ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test("친구와 나 상태에만 버튼이 있고, 누르면 1080x1920 PNG를 내려받으며 그림 글에 사주와 생년월일이 없음", async ({ page }) => {
+      await recordCanvasText(page);
+      await finishV2(page, `${testRoutes(HOBBY_V2).testPath}?with=${PAIR_FRIEND}`, HOBBY_ANSWERS, METAL_BIRTH);
+      await expect(page.locator("[data-when='friend']")).toBeVisible();
+      await expect(page.locator("[data-when='birth'] [data-saju-line]")).toBeVisible();
+      const button = page.locator("[data-save-pair-image]");
+      await expect(button).toHaveCount(1);
+      await expect(button).toBeVisible();
+      await expect(button).toHaveText(HOBBY_V2_UI.pairSaveImage ?? "");
+      // 테두리 버튼(높이 52), 같이 해 볼 일 줄 아래
+      const [buttonBox, lineBox] = await Promise.all([button.boundingBox(), page.locator("[data-pair-line]").boundingBox()]);
+      expect(buttonBox?.height).toBeGreaterThanOrEqual(52);
+      expect((buttonBox?.y ?? 0) - ((lineBox?.y ?? 0) + (lineBox?.height ?? 0))).toBeGreaterThan(0);
+
+      const myId = (await page.locator("[data-result-page]").getAttribute("data-result-id")) ?? "";
+      const downloading = page.waitForEvent("download");
+      await button.click();
+      const download = await downloading;
+      expect(download.suggestedFilename()).toBe(`2027-pair-${PAIR_FRIEND}-${myId}.png`);
+      const png = readFileSync(await download.path());
+      expect([...png.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47]);
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
+      await expect(page.locator("[data-save-pair-status]")).toHaveText(HOBBY_V2_UI.savedNotice);
+
+      const records = await page.evaluate(() => (window as unknown as { drawnTexts: { text: string; top: number; bottom: number }[] }).drawnTexts);
+      const drawn = squash(records.map((record) => record.text).join(""));
+      // "우리 궁합"(위 900) 아래에 퍼센트 숫자가 겹치지 않음
+      const label = records.find((record) => record.text === HOBBY_V2_UI.pairLabel);
+      const percentText = await page.locator("[data-percent]").textContent();
+      const number = records.find((record) => record.text === percentText);
+      expect(label?.top).toBeGreaterThanOrEqual(899); // 잉크가 글꼴 상자 위로 1px 안쪽 나옴
+      expect(number?.top).toBeGreaterThan(label?.bottom ?? Infinity);
+      const onScreen = async (selector: string): Promise<string> => squash((await page.locator(selector).first().textContent()) ?? "");
+      const testUrl = new URL(testRoutes(HOBBY_V2).testPath, page.url()).href.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      for (const expected of [
+        await onScreen("[data-friend-name]"),
+        await onScreen("[data-my-name]"),
+        `${await onScreen("[data-percent]")}%`,
+        await onScreen("[data-scale-text]"),
+        await onScreen("[data-pair-line]"),
+        squash(testUrl),
+        squash(HOBBY_V2_UI.imageSource),
+      ]) {
+        expect(expected.length).toBeGreaterThan(0);
+        expect(drawn).toContain(expected.replace(/…$/, ""));
+      }
+      for (const forbidden of [
+        await onScreen("[data-saju-line]"),
+        await onScreen("[data-saju-why]"),
+        await onScreen("[data-year-line]"),
+        "1985",
+        "02.10",
+      ]) {
+        expect(forbidden.length).toBeGreaterThan(0);
+        expect(drawn).not.toContain(forbidden);
+      }
+    });
+
+    test("다른 상태에는 버튼이 DOM에 없음(내 결과, 기본, v1 친구와 나)", async ({ page }) => {
+      await finishV2(page, testRoutes(HOBBY_V2).testPath, HOBBY_ANSWERS, METAL_BIRTH);
+      await expect(page.locator("[data-save-image]")).toBeVisible();
+      await expect(page.locator("[data-when='friend']")).toBeHidden();
+      await expect(page.locator("[data-save-pair-image]")).toHaveCount(0);
+
+      await page.goto(testRoutes(HOBBY_V2).resultPath(PAIR_FRIEND));
+      await expect(page.locator("[data-result-page]")).toBeVisible();
+      await expect(page.locator("[data-save-pair-image]")).toHaveCount(0);
+
+      // v1은 생년월일 장이 앞(건너뜀) 뒤 문항입니다.
+      await page.goto(`${testRoutes(HOBBY_V1).testPath}?with=${PAIR_FRIEND}`);
+      await page.locator("[data-view='start'] [data-go]").click();
+      await page.locator("[data-about-skip]").click();
+      await answerAll(page, HOBBY_MODEL_V1.questions.map((question, index) => index % question.choices.length));
+      await expect(page.locator("[data-when='friend']")).toBeVisible();
+      await expect(page.locator("[data-save-pair-image]")).toHaveCount(0);
+      await expect(page.locator("template[data-pair-save-template]")).toHaveCount(0);
+    });
+  });
 }

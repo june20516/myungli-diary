@@ -18,6 +18,8 @@ import { scriptJson } from "../../data/script-json.ts";
 import { clientData } from "../../tests/new-year-hobby/page-data.ts";
 import type { ResultPage } from "../../tests/types.ts";
 import { hasAppBar, type HobbyTestId } from "../../tests/new-year-hobby/variants.ts";
+import { variantUi } from "../../tests/new-year-hobby/load.ts";
+import { displayUrl } from "../../scripts/save-pair-image.ts";
 
 interface Props {
   testId: HobbyTestId;
@@ -43,6 +45,8 @@ const appIcon = appBar ? await appIconSrc(28) : undefined;
 const [percentBefore = "", percentAfter = ""] = ui.pairPercent.split("{n}");
 const s = slotsForTest(testId);
 const prop = propAttrs(s);
+/** 친구와 나 그림(v2, AQ5 F22)의 버튼 글과, 그림에 쓰는 테스트 첫 주소(빌드한 사이트 주소 기준). */
+const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayUrl(new URL(testPath, Astro.site).href) } : undefined;
 ---
 
 <Base title={`${result.name} | ${ui.title}`} description={result.scene} path={resultPath(result.id)} ogImagePath={ogPath(result.id)} preloadFonts={FIRST_SCREEN_FONTS.hobbyResult}>
@@ -78,6 +82,17 @@ const prop = propAttrs(s);
         <span class="sr" data-match-sr></span>
       </p>
       <p class="line duo-line" data-pair-line {...s("pair.line")}></p>
+      {/* 친구와 나 그림 버튼(v2): 친구와 나 상태에서만 스크립트가 꺼내 붙입니다(다른 상태에는 DOM에 없음, design 신년 취미 README F22). */}
+      {
+        pairSave ? (
+          <template data-pair-save-template data-test-url={pairSave.url}>
+            <div class="pair-save">
+              <button class="btn outline" type="button" data-save-pair-image><Slotted s={s} name="pair.save">{pairSave.label}</Slotted></button>
+              <p class="small status" role="status" data-save-pair-status></p>
+            </div>
+          </template>
+        ) : null
+      }
     </section>
 
     <section class="sec">
@@ -385,6 +400,14 @@ const prop = propAttrs(s);
   .duo-line {
     text-align: center;
     text-wrap: balance;
+  }
+  /* 친구와 나 그림 버튼: 같이 해 볼 일 아래 한 줄 칸 띄움, 테두리 버튼(생년월일 장 두 버튼과 같은 모양), 바탕 종이색. 스크립트가 붙여 :global. */
+  .sec :global(.pair-save) {
+    margin-top: var(--rule);
+  }
+  .sec :global(.pair-save .btn.outline) {
+    padding-inline: 16px; /* 글 자리 pair.save 줄 폭은 버튼 폭에서 안쪽 16씩 뺀 값(256 / 308) */
+    background: var(--paper);
   }
   /* 사주 줄: 종이 위 오행 글자색(glyph)과, 그 기운 바탕을 채운 작은 도장 점. fg와 swatch는 도장 바탕 위 색이라 흰 종이에서 안 보일 수 있습니다. */
   .notes li.saju-li {
