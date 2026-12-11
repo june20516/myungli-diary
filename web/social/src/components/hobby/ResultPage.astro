@@ -8,6 +8,7 @@ import Base from "../../layouts/Base.astro";
 import { FIRST_SCREEN_FONTS } from "../../fonts.ts";
 import BirthFields from "../BirthFields.astro";
 import AppBar from "../AppBar.astro";
+import AppInline from "../AppInline.astro";
 import { appIconSrc } from "../../data/app-icon.ts";
 import { testRoutes } from "../../config/routes.ts";
 import { socialConfig } from "../../config/site.ts";
@@ -147,7 +148,7 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
         appIcon === undefined ? (
           <a class="btn primary" href={appLink}><Slotted s={s} name="saju.app">{ui.appButton}</Slotted></a>
         ) : (
-          <a class="btn app" href={appLink}>
+          <a class="btn app" href={appLink} data-app-inline>
             <img class="app-icon" src={appIcon} width="28" height="28" alt="" />
             <Slotted s={s} name="saju.app">{ui.appButton}</Slotted>
           </a>
@@ -161,6 +162,8 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
       <BirthFields prefix="again" copy={ui} s={s} />
       <button class="btn outline" type="button" data-rejudge><Slotted s={s} name="noBirth.button">{ui.noBirthButton}</Slotted></button>
     </section>
+    {/* 생년월일 없음: 입력 권유 칸 바로 아래 칸 밖 앱 버튼(AQ6 F25) */}
+    {appBar && <AppInline when="nobirth" href={appLink} text={ui.appButton} class="btn app" s={s} />}
 
     <section class="sec" data-when="start">
       <p class="line" {...s("visitor.text")}>{ui.sharedVisitor}</p>
@@ -168,6 +171,8 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
       <div class="acts"><a class="btn primary" href={testPath} data-visitor-start><Slotted s={s} name="visitor.button">{ui.sharedVisitorButton}</Slotted></a></div>
       <p class="stat-count" data-participant-count data-template={ui.statCount} hidden {...s("visitor.count")}></p>
     </section>
+    {/* 기본, 친구가 보냄: "나도 해 보기" 칸의 누적 참여자 줄 아래 칸 밖 앱 버튼(AQ6 F25), 결과지 마지막 버튼 */}
+    {appBar && <AppInline when="start" href={appLink} text={ui.appButton} class="btn app" s={s} />}
 
     <div class="acts" data-when="mine" hidden><a class="btn quiet" href={testPath}><Slotted s={s} name="result.retry">{ui.retry}</Slotted></a></div>
     {/* v2(앱 막대가 있는 결과지): 공개 라이브러리 안내는 결과지 맨 아래, 사주 칸이 보일 때만(design v2.md 5절, F19). */}
@@ -565,6 +570,12 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage"), url: displayU
   .btn.app .app-icon {
     flex: none;
     border-radius: 6px;
+  }
+  /* 화면 안 앱 버튼 여백(design 앱 유도 버튼 명세 "화면 안 앱 버튼", AQ6 F27): 사주 칸 안 버튼은 "2027 정미년과 나" 칸 아래 한 줄 칸,
+     칸 밖 버튼(AppInline, 상태에 따라 스크립트가 붙임)은 바로 위 칸 아래 한 줄 칸. */
+  .year + .btn.app,
+  :global(.app-inline.btn) {
+    margin-top: var(--rule);
   }
 </style>
 
