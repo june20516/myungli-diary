@@ -14,21 +14,23 @@ const own = (...args: Parameters<typeof choice>): { readonly own: GoalChoice } =
  * writing이 문장 기준으로 바꾸면 이 목록과 원고 `map`을 함께 고칩니다.
  */
 export const V2_PICKS: readonly QuestionPick<GoalChoice>[] = [
-  // AQ6: 2번 선택지(홈 화면)를 새로 씀
-  { question: 7, options: [1, own({}, { restart: 1, easy: 1 }), 4, 5] },
-  { question: 18, options: [1, 2] },
+  // AQ6: 2번 선택지(홈 화면)를 새로 씀. AQ6-CR3 분포 맞춤으로 1, 2, 4번 점수를 writing이 다시 조정
+  { question: 7, options: [own({}, { log: 1, routine: 2 }), own({}, { easy: 1 }), 4, own({ mind: 1 }, {})] },
+  // AQ6-CR3: 두 선택지 점수 다시 조정
+  { question: 18, options: [own({ work: 1 }, { log: 1 }), own({ mind: 1 }, { easy: 1 })] },
   { question: 2, options: [1, 2, 4, 5] },
   { question: 1, options: [1, 3, 4, 5] },
-  // AQ6: 퇴근 지하철 문항을 흔한 행동으로 다시 씀(Charter 2), 선택지 셋 모두 자체 점수
-  { question: 11, options: [own({}, { easy: 1 }), own({ mind: 2 }, { routine: 1 }), own({ money: 2 }, {})] },
+  // AQ6: 퇴근 지하철 문항을 흔한 행동으로 다시 씀(Charter 2), 선택지 셋 모두 자체 점수(AQ6-CR3로 2, 3번 다시 조정)
+  { question: 11, options: [own({}, { easy: 1 }), own({ mind: 2 }, {}), own({ money: 1 }, {})] },
   { question: 16, options: [2, 3, 5, 6] },
-  // AQ6: 단톡방 3번 선택지를 새로 씀
-  { question: 14, options: [1, 5, own({ travel: 2 }, {})] },
-  { question: 6, options: [2, 6, 7] },
+  // AQ6: 단톡방 3번 선택지를 새로 씀. AQ6-CR3로 1, 3번 점수 다시 조정
+  { question: 14, options: [own({}, { crew: 2, log: 1 }), 5, own({ travel: 1, people: 1 }, {})] },
+  // AQ6-CR3: 3번 점수 다시 조정
+  { question: 6, options: [2, 6, own({ money: 2 }, {})] },
   { question: 19, options: [1, 2, 3, 4] },
   { question: 10, options: [1, 3, 4, 6] },
-  // AQ6: 크레디트 3번 선택지를 v1 같은 문항 3번(관계 1, 인증 1)으로
-  { question: 15, options: [1, 2, 3] },
+  // AQ6: 크레디트 선택지를 새로 씀. AQ6-CR3로 2, 3번 점수 다시 조정
+  { question: 15, options: [1, own({ study: 1 }, { log: 1 }), own({ people: 2 }, {})] },
   { question: 20, options: [1, 4, 7, 8] },
 ];
 
