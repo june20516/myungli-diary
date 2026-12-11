@@ -36,7 +36,7 @@
 ## 현재 상태
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번).
 
-* **AUDESQ AQ5 퀴즈 v2 피드백(Ledger #1703, Frago #1706):** PR ①②③(#1709, #1710, #1711) 병합. F15(#1712), 추천 이유 F21 PR 검토 중. 다음은 친구와 나 그림(F22) PR입니다. 시험은 `e2e/social-quiz-v2-aq5.spec.ts`, 진행 칸은 단위별 `components/<테스트>/Progress.astro`.
+* **AUDESQ AQ5 퀴즈 v2 피드백(Ledger #1703, Frago #1706):** PR ①~⑤(#1709, #1710, #1711, #1712, #1714) 병합. 친구와 나 그림(F22) PR 검토 중. 시험은 `e2e/social-quiz-v2-aq5.spec.ts`, 진행 칸은 단위별 `components/<테스트>/Progress.astro`, canvas 글 맞춤은 `social/src/scripts/canvas-text.ts`.
 * **WB2-2 신년 목표(#1472):** PR 검토와 staging 확인 중입니다.
 * **AUDESQ AQ1 퀴즈 v2(Ledger #1584):** 신년 목표 v2는 staging 확인까지 끝났습니다(#1585). 신년 취미 v2(#1595, 후보 C와 v2 사주 가점 AQ1-WB4)를 writing v2 원고(#1597)를 받아 PR로 올립니다.
 * **문장 검토 도구 생년월일 상태(#1639):** 생년월일 있음 상태 고침과 artifact 다시 게시를 PR로 올립니다. 문장 검토 도구 `/review/`는 staging과 로컬 빌드에만 있습니다(prod 빌드는 check-dist가 막음).

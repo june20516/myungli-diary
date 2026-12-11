@@ -12,6 +12,8 @@ import { recordParticipation, showQuizStats } from "./quiz-stats.ts";
 import { resolveResultState } from "./result-state.ts";
 import { bindSaveImage, bindShareLink, required, showStates } from "./result-actions.ts";
 import { drawSaveImage } from "./save-image.ts";
+import { bindSlotFit } from "./slot-fit.ts";
+import { drawPairImage, type PairImageContent } from "./save-pair-image.ts";
 import { getSession, readTabRecord, saveTabRecord, setSession } from "./session.ts";
 import { stampValue } from "./format.ts";
 
@@ -63,6 +65,18 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, variant: Variant
   required(root, "[data-scale-emoji]").textContent = uiText(data, `${scaleKey}Emoji`);
   required(root, "[data-match-sr]").textContent = `${uiText(data, "pairLabel")} ${fillCopy(uiText(data, "pairPercent"), { n: percent })} ${scaleText}`;
   required(root, "[data-pair-line]").textContent = data.pairLines[friendId] ?? "";
+  mountPairSave(root, data, {
+    title: uiText(data, "pairTitle"),
+    friendName: fillCopy(uiText(data, "pairFriendName"), { hobby: friend.name }),
+    myName: fillCopy(uiText(data, "pairMyName"), { hobby: me.name }),
+    label: uiText(data, "pairLabel"),
+    percent,
+    ...percentParts(uiText(data, "pairPercent")),
+    scale: scaleText,
+    scaleEmoji: uiText(data, `${scaleKey}Emoji`),
+    line: data.pairLines[friendId] ?? "",
+    source: uiText(data, "imageSource"),
+  }, { friend: friend.image, me: me.image, fileName: `2027-pair-${friendId}-${pageId}.png` });
   // 스티커가 줄 폭을 넘으면 글자를 1px씩 줄임(최소 13px). 글꼴이 다 온 뒤에 잽니다.
   const row = required(root, "[data-match] .row");
   const scale = required(root, "[data-match] .scale");
@@ -71,6 +85,39 @@ function renderFriend(root: HTMLElement, data: HobbyClientData, variant: Variant
       scale.style.setProperty("--scale-size", `${size}px`);
       if (row.scrollWidth <= (row.parentElement?.clientWidth ?? Infinity)) break;
     }
+  });
+}
+
+/** `pairPercent`("{n}%")의 숫자 앞 글과 뒤 글. */
+function percentParts(template: string): Pick<PairImageContent, "percentBefore" | "percentAfter"> {
+  const [percentBefore = "", percentAfter = ""] = template.split("{n}");
+  return { percentBefore, percentAfter };
+}
+
+/**
+ * 친구와 나 그림 버튼(v2, AQ5 F22): 빌드가 둔 template을 친구와 나 칸에 한 번 꺼내 붙이고 저장을 묶습니다.
+ * template이 없으면(v1) 아무것도 하지 않습니다. 다시 그려도(생년월일로 같은 결과) 두 번 붙이지 않습니다.
+ */
+function mountPairSave(
+  root: HTMLElement,
+  data: HobbyClientData,
+  text: Omit<PairImageContent, "url">,
+  files: { readonly friend: string; readonly me: string; readonly fileName: string },
+): void {
+  const template = root.querySelector<HTMLTemplateElement>("template[data-pair-save-template]");
+  if (!template || root.querySelector("[data-save-pair-image]")) return;
+  const content: PairImageContent = { ...text, url: template.dataset.testUrl ?? "" };
+  const block = template.content.firstElementChild?.cloneNode(true);
+  if (!(block instanceof HTMLElement)) throw new Error("친구와 나 그림 버튼 template이 비었음");
+  template.after(block);
+  // 페이지가 처음 지켜본 자리 밖에 새로 붙은 글이라 따로 맞춥니다(design v2.md 2절 shrink).
+  bindSlotFit(block);
+  const status = required(root, "[data-save-pair-status]");
+  bindSaveImage(required<HTMLButtonElement>(root, "[data-save-pair-image]"), () => drawPairImage(content, files.friend, files.me, ICON_PATH), files.fileName, (message) => {
+    status.textContent = message;
+  }, {
+    saved: uiText(data, "savedNotice"),
+    failed: uiText(data, "saveFailed"),
   });
 }
 
