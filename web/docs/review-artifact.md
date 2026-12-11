@@ -7,8 +7,8 @@
 | artifact | https://claude.ai/artifact/CHbcTzPtokeemuMwWzD8wA (비공개, 공유는 사용자가 공유 메뉴에서) |
 | slug | `5b65c172-bc06-45df-b236-446146837951` |
 | DB | 선언 `{"db": {}}`, 컬렉션 `review-requests` |
-| 코드 | 변환 `social/src/review/artifact.ts`, 빌드 `social/scripts/review-artifact.ts`, 저장 `social/src/review/store.ts`, 화면 `social/src/review/harness.ts` |
-| 검사 | 단위 `social/test/review-artifact.test.ts`, `review-store.test.ts`, e2e `e2e/review-artifact.spec.ts`(artifact 흉내 서버 `e2e/artifact-server.ts`, 47297) |
+| 코드 | 변환 `social/src/review/artifact.ts`, 빌드 `social/scripts/review-artifact.ts`, 저장 `social/src/review/store.ts`, 화면 `social/src/review/harness.ts`, 짝 문장 목록 `social/src/review/pair-view.ts` |
+| 검사 | 단위 `social/test/review-artifact.test.ts`, `review-store.test.ts`, `review-pair-list.test.ts`, e2e `e2e/review-artifact.spec.ts`(artifact 흉내 서버 `e2e/artifact-server.ts`, 47297) |
 
 ## 요청 문서
 요청 하나가 문서 하나입니다. 생년월일은 저장하지 않습니다(내 결과 상태를 만들 때 쓰는 생년월일은 iframe 안 페이지 메모리에만 있음).
@@ -50,6 +50,15 @@ artifact 서버의 제약과 대응(빌드가 처리):
 
 ## 친구와 나 칸 짝 고르기
 신년 취미의 "내 결과, 친구 링크로 와서 풂" 상태를 고르면 "친구 결과" 칸과 이전, 다음 버튼이 보입니다. 기본은 내 결과와 다른 첫 결과이고, 내 결과와 같은 결과(자기 자신과의 짝)도 고를 수 있습니다. 상태를 연 뒤 친구 결과를 바꾸면 그 짝으로 다시 그립니다. 요청 문서는 그대로이고, 짝 문장의 `key`가 `pairs[a|b].line`이라 짝이 구분됩니다(짝 문장 1,225개가 모두 달라 키 하나로만 찾아짐, `review-copy-index.test.ts`).
+
+## 짝 문장 목록(빠른 검토)
+신년 취미 검토 화면 위 막대의 "짝 문장 목록(빠른 검토)" 버튼으로 엽니다(짝 문장이 없는 신년 목표에는 버튼이 없음). 화면 흐름(답 고르기, 결과 그리기)을 타지 않고 원고 `pairs[]`의 짝 문장 1,225개를 표로 보입니다. 짝 문장에는 치환 자리와 빗금이 없어 화면 글이 원고 값 그대로입니다(`review-pair-list.test.ts`가 대조).
+
+* 행: 내 결과 이름, 친구 결과 이름, 짝 문장, 요청 표시(예 `요청 2: 고침 1, 피드백 1 (처리됨 1)`), "요청", "화면으로 보기". 내 결과별로 묶습니다.
+* 거르기: "내 결과"(전체 또는 결과 하나), "요청 없는 것만", 검색(문장과 결과 이름, 빈칸 무시). 전체는 짝마다 한 행이고 내 결과는 원고의 `a`, 결과 하나를 고르면 그 결과가 든 짝 49행이고 내 결과는 그 결과입니다.
+* "요청": 행 아래에 종류(고침, 재생성, 피드백), 새 문장, 메모 칸을 펼쳐 "요청에 넣기"로 저장합니다. 문서는 화면 흐름의 "내 결과, 친구 링크로 와서 풂" 상태에서 그 짝 문장으로 남길 때와 같습니다(`state: "result-mine-friend"`, `resultId`는 행의 내 결과, `key: "pairs[a|b].line"`, `original`은 짝 문장, 저장은 같은 `store.ts`). 요청 표시는 화면 흐름에서 남긴 요청까지 원고 키로 셉니다. "요청 없는 것만"은 요청을 남긴 뒤 거르기를 다시 할 때 반영합니다(보던 행이 바로 사라지지 않게).
+* "화면으로 보기": 화면 보기로 돌아가 친구 링크 상태를 그 내 결과와 친구 결과로 엽니다.
+* 코드: 행 만들기와 거르기, 요청 문서 `social/src/review/pair-list.ts`, 표 `social/src/review/pair-view.ts`. 1,225행을 다시 그리는 데 약 70ms라 가상 스크롤은 두지 않습니다.
 
 ## 요청 읽기(writing, 지휘)
 `db_query`로 읽습니다. 테스트별 처리 전 요청:

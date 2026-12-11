@@ -43,11 +43,11 @@ const tests = reviewTestIds();
           <header class="review-bar">
             <a href="/review/">목록</a>
             <h1>{data.title} <small>{data.testId}</small></h1>
-            <label>
+            <label data-review-screen-only>
               상태
               <select data-review-state />
             </label>
-            <label>
+            <label data-review-screen-only>
               결과
               <select data-review-result>
                 {data.results.map((result) => (
@@ -55,7 +55,7 @@ const tests = reviewTestIds();
                 ))}
               </select>
             </label>
-            <span class="review-friend" data-review-friend-field hidden>
+            <span class="review-friend" data-review-friend-field data-review-screen-only hidden>
               <label>
                 친구 결과
                 <select data-review-friend>
@@ -71,15 +71,18 @@ const tests = reviewTestIds();
                 다음
               </button>
             </span>
-            <label>
+            <label data-review-screen-only>
               화면
               <select data-review-viewport>
                 <option value="360x740">360x740</option>
                 <option value="412x915">412x915</option>
               </select>
             </label>
-            <button type="button" data-review-go>
+            <button type="button" data-review-go data-review-screen-only>
               이 상태 열기
+            </button>
+            <button type="button" data-review-pairs-toggle hidden>
+              짝 문장 목록(빠른 검토)
             </button>
             <span class="review-status" role="status" data-review-status />
           </header>
@@ -90,6 +93,37 @@ const tests = reviewTestIds();
             <section class="review-copy">
               <h2>이 화면의 문장</h2>
               <ol data-review-list />
+            </section>
+            <section class="review-pairs" data-review-pairs hidden>
+              <h2>
+                짝 문장 목록 <span data-pairs-count />
+              </h2>
+              <p class="review-note">친구와 나 칸의 짝 문장을 원고에서 바로 읽습니다. 요청은 "내 결과, 친구 링크로 와서 풂" 상태에서 남길 때와 같게 저장됩니다.</p>
+              <div class="pairs-filter">
+                <label>
+                  내 결과
+                  <select data-pairs-mine />
+                </label>
+                <label>
+                  <input type="checkbox" data-pairs-unrequested />
+                  요청 없는 것만
+                </label>
+                <label>
+                  검색
+                  <input type="search" placeholder="문장이나 결과 이름" data-pairs-search />
+                </label>
+              </div>
+              <table class="pairs-table" data-pairs-table>
+                <thead>
+                  <tr>
+                    <th scope="col">내 결과</th>
+                    <th scope="col">친구 결과</th>
+                    <th scope="col">짝 문장</th>
+                    <th scope="col">요청</th>
+                    <th scope="col"></th>
+                  </tr>
+                </thead>
+              </table>
             </section>
             <section class="review-items">
               <h2>
@@ -135,6 +169,25 @@ const tests = reviewTestIds();
       .review-li textarea { width: 100%; box-sizing: border-box; min-height: 48px; font: inherit; }
       .review-li .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
       .review-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+      .review[data-review-mode="pairs"] .review-frame,
+      .review[data-review-mode="pairs"] .review-copy,
+      .review[data-review-mode="pairs"] [data-review-screen-only] { display: none; }
+      .review-pairs { grid-column: 1 / 3; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; max-height: calc(100vh - 100px); overflow: auto; }
+      .review-pairs h2 { font-size: 15px; margin: 0 0 4px; }
+      .review-pairs h2 span { color: #555; font-weight: normal; font-size: 13px; }
+      .review-note { margin: 0 0 8px; color: #555; font-size: 13px; }
+      .pairs-filter { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; position: sticky; top: -12px; background: #fff; padding: 4px 0; z-index: 1; }
+      .pairs-table { width: 100%; border-collapse: collapse; }
+      .pairs-table th, .pairs-table td { text-align: left; vertical-align: top; padding: 4px 6px; border-bottom: 1px solid #eee; }
+      .pairs-table thead th { font-size: 12px; color: #555; }
+      .pairs-table td:nth-child(1), .pairs-table td:nth-child(2) { white-space: nowrap; color: #555; }
+      .pairs-table .pair-group th { background: #f0f0f3; font-size: 13px; }
+      .pairs-table .pair-actions { white-space: nowrap; }
+      .pairs-table .pair-actions button + button { margin-left: 4px; }
+      .pair-badge { display: inline-block; padding: 0 6px; border-radius: 4px; background: #e6f0ff; color: #0b4aa2; font-size: 12px; }
+      .pair-editor td { background: #fafafa; }
+      .pair-editor textarea { width: 100%; box-sizing: border-box; min-height: 48px; font: inherit; }
+      .pair-editor .row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
       [data-review-highlight] { outline: 3px solid #ff3b30 !important; outline-offset: 2px; }
     </style>
     <script>
