@@ -1,5 +1,5 @@
 // social 두 테스트 v2의 AQ5 변경(Ledger #1703, Frago #1706, D158)을 봅니다.
-// E3 진행 칸(F16, F17, F20 자리, design v2.md 4절). E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
+// E3 진행 칸(F16, F17, F20 자리, design v2.md 4절). E4 F15 연필(신년 목표 README "AQ5 고침"). E4 F24 미리보기 카드 제목. E1 조건부 표시는 켜짐과 꺼짐을 둘 다 단언합니다(D156 ①): F18 사주 추천 도장, F20 진행 칸 값 글자, F23 손 동그라미 잘림.
 import { expect, test, type Page } from "@playwright/test";
 import { computeChart, weakestElement, type Chart } from "@myungli/saju";
 import { testRoutes } from "../social/src/config/routes.ts";
@@ -370,4 +370,83 @@ for (const viewport of V2_VIEWPORTS) {
       });
     }
   });
+}
+
+/** 끝이 있는 움직임이 모두 끝날 때까지 기다립니다(무한 반복 움직임은 뺌). */
+async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    // 방금 붙은 .go의 움직임이 만들어지도록 두 프레임을 넘깁니다.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const finite = document.getAnimations().filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+    await Promise.all(finite.map((animation) => animation.finished.catch(() => undefined)));
+  });
+}
+
+for (const viewport of V2_VIEWPORTS) {
+  for (const motion of ["reduce", "no-preference"] as const) {
+    test.describe(`신년 목표 결과지 AQ5 고침 ${viewport.width}x${viewport.height} 움직임 ${motion}`, () => {
+      test.use({ viewport });
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: motion });
+      });
+
+      for (const birth of [RESOLUTION_BIRTH, null]) {
+        test(`F15 연필이 다음 칸에 덮이지 않고 세로 12 이상 떨어짐(생년월일 ${birth ? "있음" : "없음"})`, async ({ page }) => {
+          await finishV2(page, testRoutes(RESOLUTION_V2).testPath, RESOLUTION_ANSWERS, birth);
+          await expect(page.locator("[data-save-image]")).toBeVisible();
+          const pencil = page.locator(".first-pencil");
+          // 칸은 화면에 들어올 때 .go가 붙어 움직임이 시작됩니다(scripts/resolution/reveal.ts). 다 붙은 뒤 움직임이 끝나기를 기다립니다.
+          await page.locator(".first-step + .block").scrollIntoViewIfNeeded();
+          await pencil.scrollIntoViewIfNeeded();
+          await expect(page.locator(".first-step")).toHaveClass(/\bgo\b/);
+          for (const item of await page.locator(".first-step + .block .reveal:visible").all()) await expect(item).toHaveClass(/\bgo\b/);
+          await settle(page);
+          const measured = await pencil.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const next = document.querySelector(".first-step + .block");
+            if (!next) throw new Error("1월 첫 주 다음 칸이 없음");
+            const boxes = [next, ...next.querySelectorAll("*")]
+              .filter((item) => !item.closest("[hidden]"))
+              .map((item) => item.getBoundingClientRect())
+              .filter((rect) => rect.width > 0 && rect.height > 0);
+            const front = document.elementsFromPoint(box.left + box.width / 2, box.top + box.height / 2)[0];
+            return { gap: Math.min(...boxes.map((rect) => rect.top - box.bottom)), covered: front !== undefined && next.contains(front) };
+          });
+          expect(measured.gap).toBeGreaterThanOrEqual(12);
+          expect(measured.covered).toBe(false);
+        });
+      }
+
+      test("F18 도장 글 묶음이 원의 가로, 세로 가운데(회전 전, 줄 상자 기준 1px 이하)", async ({ page }) => {
+        const judgement = judgeResolution(RESOLUTION_ANSWERS, chartOf(RESOLUTION_BIRTH), RESOLUTION_MODEL);
+        const luckyCards = [judgement.main, judgement.side].filter((target) => target === judgement.luck).length;
+        await finishV2(page, testRoutes(RESOLUTION_V2).testPath, RESOLUTION_ANSWERS, RESOLUTION_BIRTH);
+        await expect(page.locator("[data-save-image]")).toBeVisible();
+        await settle(page);
+        const seal = page.locator("[data-goal-seal]:visible");
+        await expect(seal).toHaveCount(luckyCards);
+        const gaps = await seal.evaluate((element) => {
+          // 회전과 튀어나오는 움직임을 잠시 끄고 잽니다.
+          const style = (element as HTMLElement).style;
+          const saved = style.cssText;
+          style.setProperty("transform", "none", "important");
+          style.setProperty("animation", "none", "important");
+          const box = element.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(element.querySelector(".seal-text") ?? element);
+          const lines = [...range.getClientRects()].filter((rect) => rect.width > 0 && rect.height > 0);
+          const group = {
+            top: Math.min(...lines.map((rect) => rect.top)),
+            bottom: Math.max(...lines.map((rect) => rect.bottom)),
+            left: Math.min(...lines.map((rect) => rect.left)),
+            right: Math.max(...lines.map((rect) => rect.right)),
+          };
+          style.cssText = saved;
+          return { vertical: Math.abs(group.top - box.top - (box.bottom - group.bottom)), horizontal: Math.abs(group.left - box.left - (box.right - group.right)) };
+        });
+        expect(gaps.vertical).toBeLessThanOrEqual(1);
+        expect(gaps.horizontal).toBeLessThanOrEqual(1);
+      });
+    });
+  }
 }
