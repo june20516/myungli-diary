@@ -38,7 +38,7 @@
     {"slot": "start.button", "keys": ["ui.startButton"], "states": ["start"], "font": "ui", "size": 14, "width": [248, 300], "lines": 2, "overflow": "wrap-shrink", "min": 12, "cap": [40, 48]},
     {"slot": "start.count", "keys": ["ui.statCount"], "states": ["start"], "font": "ui", "size": 12, "width": [288, 340], "lines": 1, "overflow": "shrink", "min": 10, "note": "숫자 123,456을 넣고 잼", "cap": [27, 32]},
     {"slot": "question.text", "keys": ["questions[].text"], "states": ["question"], "font": "sentence", "size": 26, "width": [288, 340], "lines": 4, "overflow": "wrap-shrink", "min": 22, "cap": [48, 56]},
-    {"slot": "question.option", "keys": ["questions[].options[].text"], "states": ["question"], "font": "sentence", "size": 18, "width": [219, 273], "lines": 2, "overflow": "wrap-shrink", "min": 15, "cap": [26, 32]},
+    {"slot": "question.option", "keys": ["questions[].options[].text"], "states": ["question"], "font": "sentence", "size": 18, "width": [219, 273], "lines": 3, "overflow": "wrap-shrink", "min": 15, "cap": [39, 48], "note": "세 줄까지(AQ6-DS6, 사용자 고침 questions[2].options[1]이 360폭 18px 세 줄). 다른 선택지는 지금처럼 한두 줄"},
     {"slot": "birth.title", "keys": ["ui.aboutTitle"], "states": ["birth"], "font": "sentence", "size": 26, "width": [288, 340], "lines": 2, "overflow": "wrap-shrink", "min": 22, "cap": [24, 28]},
     {"slot": "birth.intro", "keys": ["ui.birthIntro"], "states": ["birth"], "font": "sentence", "size": 18, "width": [288, 340], "lines": 3, "overflow": "wrap", "cap": [51, 60]},
     {"slot": "birth.label", "keys": ["ui.birthLabel", "ui.timeLabel"], "states": ["birth", "result-mine-nobirth"], "font": "ui", "size": 13, "width": 120, "lines": 1, "overflow": "shrink", "min": 11, "cap": [10, 10]},
