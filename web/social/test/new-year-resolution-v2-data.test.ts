@@ -13,7 +13,7 @@ import { QUESTIONS_V2, V2_PICKS } from "../src/tests/new-year-resolution/mapping
 import { pickQuestions } from "../src/tests/pick.ts";
 import { MODEL, MODEL_V2 } from "../src/tests/new-year-resolution/model.ts";
 import { TEST_ID_V2 } from "../src/tests/new-year-resolution/variants.ts";
-import { parseScore } from "./resolution-score.ts";
+import { parseScore } from "../src/tests/new-year-resolution/score-text.ts";
 
 /** 가지치기 기준(Ledger AQ1-R2, AQ1-R3). "평균 30자 안팎"은 33자 이하로 봅니다(AQ1-WB2). */
 const AQ1_R2 = { maxQuestions: 12, minOptions: 2, maxOptions: 4, maxQuestionChars: 45, maxAverageQuestionChars: 33 } as const;

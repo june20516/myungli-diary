@@ -10,7 +10,7 @@ import { yearLuck } from "../src/tests/new-year-resolution/luck.ts";
 import { loadNewYearResolution, rawSources } from "../src/tests/new-year-resolution/load.ts";
 import { QUESTIONS, TARGETS, TEN_GOD_LABEL, TEN_GOD_TARGET, WAYS } from "../src/tests/new-year-resolution/mapping.ts";
 import { MODEL } from "../src/tests/new-year-resolution/model.ts";
-import { TARGET_KO, WAY_KO, parseScore } from "./resolution-score.ts";
+import { TARGET_KO, WAY_KO, parseScore } from "../src/tests/new-year-resolution/score-text.ts";
 
 const content = loadNewYearResolution();
 const spec = readFileSync(NEW_YEAR_RESOLUTION_SPEC_PATH, "utf8");
