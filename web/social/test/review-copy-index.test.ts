@@ -79,3 +79,22 @@ describe.each(["new-year-resolution-v2", "new-year-hobby-v2"])("%s 생성물", (
     expect(missing).toEqual([]);
   });
 });
+
+describe("신년 취미 v2 친구와 나 칸(짝 문장)", () => {
+  const json = JSON.parse(readFileSync(join(WRITING_SOCIAL_DIR, "new-year-hobby-v2", "ko.json"), "utf8")) as {
+    readonly results: readonly { readonly id: string }[];
+    readonly pairs: readonly { readonly a: string; readonly b: string; readonly line: string }[];
+  };
+  const matcher = createCopyMatcher(flattenCopy(json));
+
+  it("자기 자신과의 짝까지 결과 쌍마다 짝 문장이 하나씩 있음", () => {
+    const count = json.results.length;
+    expect(json.pairs).toHaveLength((count * (count + 1)) / 2);
+    expect(json.pairs.filter((pair) => pair.a === pair.b)).toHaveLength(count);
+  });
+
+  it("화면의 짝 문장은 그 짝의 키 하나로만 찾아짐(요청 key로 짝이 구분됨)", () => {
+    const wrong = json.pairs.filter((pair) => matcher.match(pair.line).join() !== `pairs[${pair.a}|${pair.b}].line`);
+    expect(wrong).toEqual([]);
+  });
+});

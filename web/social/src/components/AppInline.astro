@@ -1,0 +1,31 @@
+---
+// 결과지 칸 밖 화면 안 앱 버튼(design 셀프 테스트 v2 앱 유도 버튼 명세 "화면 안 앱 버튼", AQ6 F25). 사주 칸이 없는 상태
+// (생년월일 없음, 기본, 친구가 보냄)에서 막대가 숨는 자리에 누를 앱 버튼을 둡니다. 그 상태에서만 DOM에 있도록 template으로 싣고,
+// `showStates`가 깃발(`when`)이 참일 때 바로 뒤에 꺼내 붙이고 거짓이면 뗍니다(한 상태에 화면 안 앱 버튼 하나).
+// 모양은 테스트마다 다르니 class로 받습니다(신년 목표 `press app`, 신년 취미 `btn app`).
+import { appIconSrc } from "../data/app-icon.ts";
+import { NO_SLOTS, type SlotMarker } from "../tests/slots.ts";
+import Slotted from "./Slotted.astro";
+
+interface Props {
+  /** 이 버튼을 붙일 상태 깃발(`showStates`의 이름, 예: nobirth, start). */
+  when: string;
+  /** `appLink(테스트 id)`(D150 /get). */
+  href: string;
+  /** writing `appButton`. */
+  text: string;
+  class: string;
+  /** v2 글 자리 표시(design v2.md 2절, 글 자리 `app.inline`). */
+  s?: SlotMarker;
+}
+
+const { when, href, text, class: className, s = NO_SLOTS } = Astro.props;
+const icon = await appIconSrc(28);
+---
+
+<template data-when-template={when}>
+  <a class:list={["app-inline", className]} href={href} data-app-inline>
+    <img class="app-icon" src={icon} width="28" height="28" alt="" />
+    <Slotted s={s} name="app.inline">{text}</Slotted>
+  </a>
+</template>

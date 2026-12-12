@@ -170,7 +170,7 @@ def list_sizes(copy: dict, path: list[str]) -> Iterator[int]:
 
 
 def nodes(node: object, path: list[str]) -> Iterator[object]:
-    """키 경로를 따라간 노드를 모두 낸다(`[]`는 목록 항목마다, `*`는 사전 값마다)."""
+    """키 경로를 따라간 노드를 모두 낸다(`[]`는 목록 항목마다, `[n]`은 n번째 항목 하나(0부터), `*`는 사전 값마다)."""
     if not path:
         yield node
         return
@@ -180,6 +180,13 @@ def nodes(node: object, path: list[str]) -> Iterator[object]:
             for item in node.values():
                 yield from nodes(item, rest)
         return
+    indexed = INDEXED.fullmatch(head)
+    if indexed:
+        child = node.get(indexed.group(1)) if isinstance(node, dict) else None
+        index = int(indexed.group(2))
+        if isinstance(child, list) and index < len(child):
+            yield from nodes(child[index], rest)
+        return
     many = head.endswith("[]")
     child = node.get(head[:-2] if many else head) if isinstance(node, dict) else None
     if child is None:
@@ -187,6 +194,8 @@ def nodes(node: object, path: list[str]) -> Iterator[object]:
     for item in child if many and isinstance(child, list) else [child]:
         yield from nodes(item, rest)
 
+
+INDEXED = re.compile(r"(\w+)\[(\d+)\]")
 
 # 자리 채움을 가장 긴 쪽으로 바꿀 값: 숫자는 참여자 수, 그 밖(대상, 취미 이름)은 한글 여섯 자
 FILL_NUMBER = "123,456"
@@ -217,23 +226,99 @@ def char_width(char: str, widths: dict) -> float:
     return widths["other"]
 
 
-def count_lines(text: str, width: float, size: float, widths: dict) -> int:
-    """`word-break: keep-all`처럼 띄어쓰기에서만 꺾고, 줄보다 긴 낱말은 글자 단위로 꺾어 줄 수를 센다."""
-    lines, used = 1, 0.0
-    space = widths["space"] * size
+# 구 묶음(web/quiz/v2.md 6절): 어절 사이에서 꺾되, 아래 짝은 한 덩어리로 둔다.
+# 1. 수: 숫자 어절("100만", "2027")과 수 관형사는 다음 어절과 묶는다("100만 원", "한 권", "첫 주").
+NUMBER = re.compile(r"[0-9][0-9,.]*(만|천|억|조)?")
+NUMERAL_WORDS = frozenset("한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 스무 몇 첫".split())
+TAIL = r"[.,!?~…\"']*"
+# 2. 의존 명사: 앞 어절이 관형형(끝 글자 받침 ㄹ, ㄴ)일 때만 붙는다("할 수", "어릴 때", "쓴 만큼").
+#    "수"는 받침 ㄹ 뒤만(오행 "수", "수다"와 구별).
+DEPENDENT_NOUN = re.compile(r"(?:것|거|줄|적|때|만큼|뿐|듯|채)(?:이|가|을|를|은|는|도|에|만|예요|이에요|야|다|처럼|부터)?" + TAIL)
+DEPENDENT_SU = re.compile(r"수(?:가|도|는|를|밖에)?" + TAIL)
+# 3. '대해' 같은 말: 앞 어절에 늘 붙는다("나에 대해").
+POSTPOSITION_LIKE = re.compile(r"(?:대해|대한|위해|위한|통해)(?:서|도|선)?" + TAIL)
+# 4. 보조 용언: 앞 어절이 연결 어미 -아/-어(받침 없는 끝 글자, 모음 ㅏ ㅓ ㅕ ㅘ ㅝ ㅐ)일 때만 붙는다("알려 주세요", "걸어 보기").
+AUXILIARY = re.compile(r"(?:줘|봐|(?:주|보|두|놓)(?:세요|요|기|자|까요|고|서|면|는|던|ㄹ)|줄|볼|둘)" + TAIL)
+# 5. 글자(한글, 자모, 숫자, 영문)가 없는 어절(이모지, 기호)은 앞 어절에 붙는다("궁합! 💞").
+WORDLESS = re.compile(r"[^0-9A-Za-z가-힣ㄱ-ㅎㅏ-ㅣ]+")
+HANGUL_BASE = 0xAC00
+CONNECTIVE_VOWELS = frozenset((0, 4, 6, 9, 14, 1))  # ㅏ ㅓ ㅕ ㅘ ㅝ ㅐ(중성 번호)
+RIEUL, NIEUN = 8, 4  # 종성 번호
+
+
+def _last_syllable(word: str) -> tuple[int, int] | None:
+    """어절 끝 문장 부호를 뗀 마지막 한글 글자의 (중성, 종성) 번호. 한글이 아니면 None."""
+    core = word.rstrip(".,!?~…\"'")
+    if not core or not "가" <= core[-1] <= "힣":
+        return None
+    code = ord(core[-1]) - HANGUL_BASE
+    return (code // 28) % 21, code % 28
+
+
+def binds_to_previous(previous: str, word: str) -> bool:
+    if word in NUMERAL_WORDS:
+        return False
+    if WORDLESS.fullmatch(word) or POSTPOSITION_LIKE.fullmatch(word):
+        return True
+    last = _last_syllable(previous)
+    if last is None:
+        return False
+    vowel, final = last
+    if DEPENDENT_SU.fullmatch(word):
+        return final == RIEUL
+    if DEPENDENT_NOUN.fullmatch(word):
+        return final in (RIEUL, NIEUN)
+    if AUXILIARY.fullmatch(word):
+        return final == 0 and vowel in CONNECTIVE_VOWELS
+    return False
+
+
+def phrase_groups(text: str) -> list[str]:
+    """띄어쓰기로 나눈 어절을 줄바꿈 덩어리로 묶는다(v2.md 6절). 덩어리 안 띄어쓰기에서는 꺾지 않는다."""
+    groups: list[str] = []
+    previous = ""
+    bind_next = False
     for word in text.split():
-        word_width = sum(char_width(c, widths) for c in word) * size
-        if used and used + space + word_width <= width:
-            used += space + word_width
+        if groups and (bind_next or binds_to_previous(previous, word)):
+            groups[-1] += " " + word
+        else:
+            groups.append(word)
+        previous = word
+        bind_next = bool(NUMBER.fullmatch(word)) or word in NUMERAL_WORDS
+    return groups
+
+
+def break_lines(text: str, width: float, size: float, widths: dict) -> list[str]:
+    """`word-break: keep-all`과 구 묶음처럼 덩어리 사이 띄어쓰기에서만 꺾고, 줄보다 긴 덩어리는 글자 단위로 꺾는다."""
+    lines: list[str] = [""]
+    used = 0.0
+    space = widths["space"] * size
+
+    def measure(piece: str) -> float:
+        return sum(char_width(c, widths) for c in piece) * size
+
+    for group in phrase_groups(text):
+        group_width = measure(group)
+        if used and used + space + group_width <= width:
+            lines[-1] += " " + group
+            used += space + group_width
             continue
         if used:
-            lines, used = lines + 1, 0.0
-        for char in word if word_width > width else [word]:
-            piece = (char_width(char, widths) if len(char) == 1 and word_width > width else word_width / size) * size
-            if used and used + piece > width:
-                lines, used = lines + 1, 0.0
-            used += piece
+            lines.append("")
+            used = 0.0
+        for piece in group if group_width > width else [group]:
+            piece_width = measure(piece)
+            if used and used + piece_width > width:
+                lines.append("")
+                used = 0.0
+            lines[-1] += piece
+            used += piece_width
     return lines
+
+
+def count_lines(text: str, width: float, size: float, widths: dict) -> int:
+    """줄 수(`break_lines`)."""
+    return len(break_lines(text, width, size, widths))
 
 
 def fits(slot: dict, spec: dict, text: str, size: float) -> bool:

@@ -8,6 +8,10 @@ import type { PairLine, Question, ResultPage, SajuCopy, YearLine } from "../type
 import { TEST_ID } from "./client-data.ts";
 import { GROUPS, RESULTS } from "./mapping.ts";
 import { hobbyModel, type HobbyTestId } from "./variants.ts";
+import { bindCopy } from "../../text/phrase.ts";
+
+/** 화면용 원고에서 묶지 않는 칸(파일 경로). */
+const DISPLAY_SKIP_KEYS: ReadonlySet<string> = new Set(["imagePath"]);
 
 /** 화면이 쓰는 writing `ui` 키. 생성물에 하나라도 없으면 빌드가 멈춥니다(남는 키는 무시). */
 export const UI_KEYS = [
@@ -84,7 +88,12 @@ export type UiKey = (typeof UI_KEYS)[number];
 export const V2_UI_KEYS = ["progressBirth", "pairSaveImage"] as const;
 type V2UiKey = (typeof V2_UI_KEYS)[number];
 /** v2에만 있는 키는 v2에서만 값이 있습니다. 읽을 때는 `variantUi`로. */
-export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey, string>>>;
+/**
+ * v2에 있을 수도 있는 키(친구와 나 그림 공유 글 AQ6 F29 `pairShareText`). writing이 넣기 전에는 없고, 없으면 그림만 공유합니다(AQ6-DS4).
+ */
+export const V2_OPTIONAL_UI_KEYS = ["pairShareText"] as const;
+type V2OptionalUiKey = (typeof V2_OPTIONAL_UI_KEYS)[number];
+export type UiCopy = Readonly<Record<UiKey, string>> & Readonly<Partial<Record<V2UiKey | V2OptionalUiKey, string>>>;
 
 /** v2에만 있는 ui 키를 읽습니다. 그 변형 원고에 없으면 throw(빌드가 멈춤). */
 export function variantUi(ui: UiCopy, key: V2UiKey): string {
@@ -194,7 +203,10 @@ export function loadNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyCon
   const ui = asObject(writing.ui, "writing.ui");
   const saju = asObject(writing.saju, "writing.saju");
   const content: NewYearHobbyContent = {
-    ui: Object.fromEntries([...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)])) as UiCopy,
+    ui: Object.fromEntries([
+      ...[...UI_KEYS, ...(testId === TEST_ID ? [] : V2_UI_KEYS)].map((key) => [key, asString(ui[key], `ui.${key}`)]),
+      ...(testId === TEST_ID ? [] : V2_OPTIONAL_UI_KEYS).flatMap((key) => (ui[key] === undefined || ui[key] === "" ? [] : [[key, asString(ui[key], `ui.${key}`)]])),
+    ]) as UiCopy,
     questions: asArray(writing.questions, "writing.questions").map((value, index) => {
       const question = asObject(value, `writing.questions[${index}]`);
       return {
@@ -224,6 +236,21 @@ export function loadNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyCon
   };
   checkQuestionShape(testId, content.questions);
   cached.set(testId, content);
+  return content;
+}
+
+const displayed = new Map<HobbyTestId, NewYearHobbyContent>();
+
+/**
+ * 화면에 넣을 원고(AQ6, design web/quiz/v2.md 6절). v2는 글마다 줄바꿈 구 묶음(덩어리 안 띄어쓰기를 U+00A0)을 적용하고, v1은 그대로입니다(E13).
+ * 공유 그림(OG)과 검토 도구는 `loadNewYearHobby`의 원문을 씁니다. 클라이언트가 보내는 공유 글은 `unbindPhrases`로 되돌립니다.
+ */
+export function displayNewYearHobby(testId: HobbyTestId = TEST_ID): NewYearHobbyContent {
+  if (testId === TEST_ID) return loadNewYearHobby(testId);
+  const hit = displayed.get(testId);
+  if (hit) return hit;
+  const content = bindCopy(loadNewYearHobby(testId), DISPLAY_SKIP_KEYS);
+  displayed.set(testId, content);
   return content;
 }
 

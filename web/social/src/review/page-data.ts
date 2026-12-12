@@ -19,11 +19,13 @@ export const reviewTestIds = (): readonly ReviewTestId[] => (reviewEnabled() ? R
 export function reviewPageData(testId: ReviewTestId): ReviewPageData {
   const copy = flattenCopy(JSON.parse(readFileSync(join(WRITING_SOCIAL_DIR, testId, "ko.json"), "utf8")));
   const content = testId === RESOLUTION_V2 ? loadNewYearResolution(testId) : loadNewYearHobby(testId);
+  const pairs = "pairs" in content ? content.pairs.map(({ a, b, line }) => ({ a, b, line })) : [];
   return {
     testId,
     title: content.ui.title,
     questionCount: content.questions.length,
     results: content.results.map((result) => ({ id: result.id, name: result.name })),
     copy,
+    pairs,
   };
 }

@@ -17,11 +17,13 @@ interface Props {
   birthLast: boolean;
   /** v2 생년월일 장의 진행 글(writing `progressBirth`). */
   birthProgress?: string | undefined;
+  /** 선택지가 대사인 문항 번호(`speechQuestions`). 선택지 앞에 말풍선, 글 자리 `question.speech`. */
+  speech?: readonly number[];
   /** v2 글 자리 표시(design v2.md 2절). 없으면 v1(표시 없음). */
   s?: SlotMarker;
 }
 
-const { questions, progress, birthLabel, birthLast, birthProgress, s = NO_SLOTS } = Astro.props;
+const { questions, progress, birthLabel, birthLast, birthProgress, speech = [], s = NO_SLOTS } = Astro.props;
 /** 문항 쪽지 위 테이프 색(시안 순서). */
 const TAPES = ["coral", "mint", "kraft"] as const;
 const tapeColor = (index: number) => TAPES[index % TAPES.length] ?? "coral";
@@ -44,8 +46,18 @@ const prop = propAttrs(s);
         </Note>
         <div class="rq-opts" role="radiogroup" aria-labelledby={`question-${index}`}>
           {question.options.map((option, optionIndex) => (
-            <button class="rq-opt slin" type="button" role="radio" aria-checked="false" data-option={optionIndex} style={`--d: ${(0.18 + optionIndex * 0.07).toFixed(2)}s`}>
-              <Slotted s={s} name="question.option">{option}</Slotted>
+            <button class:list={["rq-opt slin", { "rq-speech": speech.includes(index) }]} type="button" role="radio" aria-checked="false" data-option={optionIndex} style={`--d: ${(0.18 + optionIndex * 0.07).toFixed(2)}s`}>
+              {speech.includes(index) ? (
+                <>
+                  {/* 대사 선택지의 손그림 말풍선(design 신년 목표 README "AQ6 고침", 꼬리가 왼쪽 아래) */}
+                  <svg class="rq-bubble" viewBox="0 0 24 24" aria-hidden="true" data-speech-icon>
+                    <path pathLength="1" d="M5.2 5.6 C 8.4 3.4, 16.6 3.2, 19.8 5.6 C 22.4 7.8, 22 12.8, 19.4 14.8 C 16.9 16.6, 12.4 17, 9.8 16.4 L 5.4 20.2 L 6.6 15.4 C 3.2 13.8, 2.4 8.6, 5.2 5.6 Z" />
+                  </svg>
+                  <Slotted s={s} name="question.speech">{option}</Slotted>
+                </>
+              ) : (
+                <Slotted s={s} name="question.option">{option}</Slotted>
+              )}
               <svg class="marker draws rq-underline" viewBox="0 0 240 10" preserveAspectRatio="none" aria-hidden="true">
                 <path pathLength="1" d="M3 6 C 60 2, 120 9, 180 5 S 228 4, 237 6" />
               </svg>

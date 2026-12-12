@@ -13,7 +13,7 @@ import { QUESTIONS_V2, V2_PICKS } from "../src/tests/new-year-resolution/mapping
 import { pickQuestions } from "../src/tests/pick.ts";
 import { MODEL, MODEL_V2 } from "../src/tests/new-year-resolution/model.ts";
 import { TEST_ID_V2 } from "../src/tests/new-year-resolution/variants.ts";
-import { parseScore } from "./resolution-score.ts";
+import { parseScore } from "../src/tests/new-year-resolution/score-text.ts";
 
 /** 가지치기 기준(Ledger AQ1-R2, AQ1-R3). "평균 30자 안팎"은 33자 이하로 봅니다(AQ1-WB2). */
 const AQ1_R2 = { maxQuestions: 12, minOptions: 2, maxOptions: 4, maxQuestionChars: 45, maxAverageQuestionChars: 33 } as const;
@@ -22,9 +22,16 @@ const chars = (text: string): number => [...text].length;
 const v1 = loadNewYearResolution();
 const v2 = loadNewYearResolution(TEST_ID_V2);
 
-describe("v2 점수표는 v1 점수표의 부분 집합(AQ1-WB1)", () => {
-  test("번호 목록대로 v1 문항과 선택지 점수를 그대로 가져옴", () => {
-    expect(QUESTIONS_V2).toEqual(V2_PICKS.map((pick) => pick.options.map((option) => QUESTIONS[pick.question - 1]?.[option - 1])));
+describe("v2 점수표는 v1에서 고른 점수와 v2 자체 점수(AQ1-WB1, AQ6-CR1)", () => {
+  test("번호는 v1 문항과 선택지 점수를 그대로, 자체 점수는 그 값", () => {
+    expect(QUESTIONS_V2).toEqual(V2_PICKS.map((pick) => pick.options.map((option) => (typeof option === "number" ? QUESTIONS[pick.question - 1]?.[option - 1] : option.own))));
+  });
+
+  test("자체 점수 사이에서도 번호끼리는 v1 순서", () => {
+    const [first, second, third] = QUESTIONS[0] ?? [];
+    if (first === undefined || second === undefined || third === undefined) throw new Error("v1 문항 1");
+    expect(pickQuestions(QUESTIONS, [{ question: 1, options: [{ own: third }, 2, 3] }])).toEqual([[third, second, third]]);
+    expect(() => pickQuestions(QUESTIONS, [{ question: 1, options: [3, { own: first }, 2] }])).toThrow("선택지 번호 순서: 3 뒤 2");
   });
 
   test("대상, 방식, 가점은 v1과 같음", () => {

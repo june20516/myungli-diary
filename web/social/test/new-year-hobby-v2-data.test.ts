@@ -1,5 +1,5 @@
 // 신년 취미 v2 데이터 대조(AQ1): 점수표가 v1에서 고른 부분 집합인지, writing v2 원고의 선택지 `map`이 고른 자리의 v1 원고 `map`과 같은지(AQ1-WB4),
-// 문항 수, 선택지 수, 문항 글자 수가 기준(AQ1-R2) 이하인지(Endstate E2), 결과가 v1과 같은지 봅니다.
+// 문항 수, 선택지 수, 문항 글자 수가 기준(AQ1-R2) 이하인지(Endstate E2), 결과 자리가 v1과 같은지 봅니다.
 // 원고 `map`("레저 2 / 밖 1")은 writing의 줄임 표기라 해석하지 않고 v1 원고와 글자 그대로 견줍니다(v1 원고와 점수표는 new-year-hobby-data 테스트가 메모 표로 대조).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -80,15 +80,18 @@ describe("가지치기 기준(Endstate E2)", () => {
   });
 });
 
-/** 글 안의 띄어쓰기를 모두 지운 사본. v2 원고만 띄어쓰기를 바로잡을 수 있어(writing #1708 "자신 있는", v1은 AQ5 범위 밖) 결과 대조에서 띄어쓰기는 보지 않습니다(AQ5-WB1). */
-function withoutSpaces<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value), (_key, item: unknown) => (typeof item === "string" ? item.replace(/\s+/g, "") : item)) as T;
-}
+/**
+ * 결과 자리는 v1과 같습니다(문항만 줄임). 결과 문장과 궁합 줄은 v2 원고만 사용자 검토를 반영해 달라질 수 있어(AQ6 #1736, 바뀐 키 98개) 견주지 않고,
+ * 결과 id, 대분류, 그림과 궁합 짝(a, b, 유형)만 봅니다.
+ */
+describe("결과 자리는 v1과 같음(문항만 줄임)", () => {
+  test("결과 id 순서, 대분류, 그림이 같음", () => {
+    const slot = (result: (typeof v1.results)[number]) => ({ id: result.id, group: result.group, imagePath: result.imagePath });
+    expect(v2.results.map(slot)).toEqual(v1.results.map(slot));
+  });
 
-describe("결과는 v1과 같음(문항만 줄임)", () => {
-  test("결과 id, 이름, 문장, 그림과 궁합 줄이 띄어쓰기 말고 같음", () => {
-    expect(withoutSpaces(v2.results)).toEqual(withoutSpaces(v1.results));
-    expect(withoutSpaces(v2.pairs)).toEqual(withoutSpaces(v1.pairs));
-    expect(v2.results.map((result) => result.id)).toEqual(v1.results.map((result) => result.id));
+  test("궁합 짝과 유형이 같음", () => {
+    const pair = (entry: (typeof v1.pairs)[number]) => ({ a: entry.a, b: entry.b, case: entry.case });
+    expect(v2.pairs.map(pair)).toEqual(v1.pairs.map(pair));
   });
 });

@@ -8,10 +8,26 @@ export function required<T extends HTMLElement = HTMLElement>(root: ParentNode, 
   return element;
 }
 
-/** `data-when` 칸은 그 이름의 깃발이 참일 때만 보입니다. */
+/**
+ * `data-when` 칸은 그 이름의 깃발이 참일 때만 보입니다. `template[data-when-template]`은 깃발이 참일 때만 내용을 바로 뒤에 꺼내 붙이고
+ * 거짓이면 뗍니다(그 상태에서만 DOM에 있어야 하는 요소, 예: 칸 밖 앱 버튼 `AppInline.astro`). 여러 번 불러도 하나만 붙습니다.
+ */
 export function showStates(root: ParentNode, flags: Readonly<Record<string, boolean>>): void {
   for (const element of root.querySelectorAll<HTMLElement>("[data-when]")) {
     element.hidden = !flags[element.dataset.when ?? ""];
+  }
+  for (const template of root.querySelectorAll<HTMLTemplateElement>("template[data-when-template]")) {
+    const next = template.nextElementSibling;
+    const placed = next instanceof HTMLElement && next.dataset.fromTemplate !== undefined ? next : null;
+    const wanted = flags[template.dataset.whenTemplate ?? ""] === true;
+    if (wanted && placed === null) {
+      const block = template.content.firstElementChild?.cloneNode(true);
+      if (!(block instanceof HTMLElement)) throw new Error("data-when-template이 비었음");
+      block.dataset.fromTemplate = "";
+      template.after(block);
+    } else if (!wanted && placed !== null) {
+      placed.remove();
+    }
   }
 }
 
@@ -22,11 +38,13 @@ export function bindSaveImage(
   fileName: string,
   setStatus: (text: string) => void,
   notices: { readonly saved: string; readonly failed: string },
+  /** 그림과 함께 보낼 글(없으면 파일만, AQ6 F29). */
+  shareText?: string,
 ): void {
   button.addEventListener("click", () => {
     button.disabled = true;
     draw()
-      .then((blob) => shareImage(blob, fileName))
+      .then((blob) => shareImage(blob, fileName, shareText))
       .then((outcome) => {
         if (outcome !== "cancelled") setStatus(notices.saved);
       })

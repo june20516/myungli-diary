@@ -344,6 +344,25 @@
 .resolution .rq.chosen .rq-opt:not([aria-checked="true"]) {
   opacity: 0.45;
 }
+/* 대사 선택지(design 신년 목표 README "AQ6 고침"): 안쪽 왼쪽 18 뒤 말풍선 22, 사이 8, 글은 매달린 들여쓰기. 흐려짐은 버튼과 함께. */
+.resolution .rq-opt.rq-speech {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: start;
+}
+.resolution .rq-bubble {
+  width: 22px;
+  height: 22px;
+  /* 글 첫 줄(16.5px x 1.4) 세로 가운데 */
+  margin-top: calc((1.4em - 22px) / 2);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(-6deg);
+}
 /* 고른 선택지에만 마커 밑줄과 체크(그려짐), 하트(톡) */
 .resolution .rq-opt:not([aria-checked="true"]) :is(.rq-underline, .rq-tick, .rq-heart) {
   display: none;

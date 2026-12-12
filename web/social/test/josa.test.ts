@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fillCopy, slashLines } from "../src/text/josa.ts";
+import { fillCopy, fillCopyParts, joinCopyParts, slashLines } from "../src/text/josa.ts";
 
 describe("fillCopy", () => {
   test("받침에 따라 조사를 고름(ㄹ 받침은 으로가 로)", () => {
@@ -28,5 +28,28 @@ describe("slashLines", () => {
   test("빗금으로 줄을 가름", () => {
     expect(slashLines("가/나")).toEqual(["가", "나"]);
     expect(slashLines("하나")).toEqual(["하나"]);
+  });
+});
+
+describe("fillCopyParts", () => {
+  test("값과 바로 뒤 조사를 조각으로 나누고, 이으면 fillCopy와 같음", () => {
+    const template = "내 응답에서는 {answer:으로} 결정됐고, 사주에선 {luck:도} 함께 추천해요.";
+    const values = { answer: "건강", luck: "재력" };
+    const parts = fillCopyParts(template, values);
+    expect(parts).toEqual([
+      { kind: "text", text: "내 응답에서는 " },
+      { kind: "value", key: "answer", value: "건강", josa: "으로" },
+      { kind: "text", text: " 결정됐고, 사주에선 " },
+      { kind: "value", key: "luck", value: "재력", josa: "도" },
+      { kind: "text", text: " 함께 추천해요." },
+    ]);
+    expect(joinCopyParts(parts)).toBe(fillCopy(template, values));
+  });
+
+  test("조사 없는 자리와 틀 끝 자리, 받침 없는 값", () => {
+    expect(fillCopyParts("{goal:으로}", { goal: "여행" })).toEqual([{ kind: "value", key: "goal", value: "여행", josa: "으로" }]);
+    expect(fillCopyParts("{goal:으로}", { goal: "성취" })).toEqual([{ kind: "value", key: "goal", value: "성취", josa: "로" }]);
+    expect(fillCopyParts("{n}명", { n: 3 })).toEqual([{ kind: "value", key: "n", value: "3", josa: "" }, { kind: "text", text: "명" }]);
+    expect(() => fillCopyParts("{x}", {})).toThrow();
   });
 });

@@ -24,7 +24,6 @@ test.beforeEach(async ({ context, page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-const RESOLUTION_ANSWERS = RESOLUTION_MODEL.questions.map((choices, index) => index % choices.length);
 const HOBBY_ANSWERS = HOBBY_MODEL.questions.map((question, index) => index % question.choices.length);
 /** 신년 목표: 이 답과 생년월일에서 카드 두 장 중 한 장이 사주 대상입니다(시험 안에서 판정으로 확인). */
 const RESOLUTION_BIRTH: BirthInput = { date: "1998.05.04", time: "20:06" };
@@ -38,6 +37,19 @@ function chartOf(birth: BirthInput): Chart {
   if (!chart.ok) throw new Error(chart.error);
   return chart.chart;
 }
+
+/**
+ * 신년 목표: RESOLUTION_BIRTH에서 카드 두 장 중 한 장이 사주 대상(경우 answer 또는 luck)인 답.
+ * 점수표가 바뀌어도(AQ6) 시험이 그 경우를 잃지 않게, 문항마다 한 칸씩 민 답 중 첫째를 찾아 씁니다.
+ */
+const RESOLUTION_ANSWERS: readonly number[] = (() => {
+  for (let shift = 0; shift < 12; shift += 1) {
+    const answers = RESOLUTION_MODEL.questions.map((choices, index) => (index + shift) % choices.length);
+    const { goalCase } = judgeResolution(answers, chartOf(RESOLUTION_BIRTH), RESOLUTION_MODEL);
+    if (goalCase === "answer" || goalCase === "luck") return answers;
+  }
+  throw new Error("카드 한 장만 사주 대상인 답을 찾지 못함");
+})();
 
 /** 숨김 속성이 붙은 요소는 어떤 CSS가 와도 그려지지 않습니다(전역 hidden 규칙, #1654). */
 async function expectHiddenNeverDrawn(page: Page): Promise<void> {
@@ -511,14 +523,12 @@ for (const viewport of V2_VIEWPORTS) {
       expect(label?.top).toBeGreaterThanOrEqual(899); // 잉크가 글꼴 상자 위로 1px 안쪽 나옴
       expect(number?.top).toBeGreaterThan(label?.bottom ?? Infinity);
       const onScreen = async (selector: string): Promise<string> => squash((await page.locator(selector).first().textContent()) ?? "");
-      const testUrl = new URL(testRoutes(HOBBY_V2).testPath, page.url()).href.replace(/^https?:\/\//, "").replace(/\/$/, "");
       for (const expected of [
         await onScreen("[data-friend-name]"),
         await onScreen("[data-my-name]"),
         `${await onScreen("[data-percent]")}%`,
         await onScreen("[data-scale-text]"),
         await onScreen("[data-pair-line]"),
-        squash(testUrl),
         squash(HOBBY_V2_UI.imageSource),
       ]) {
         expect(expected.length).toBeGreaterThan(0);
@@ -530,6 +540,10 @@ for (const viewport of V2_VIEWPORTS) {
         await onScreen("[data-year-line]"),
         "1985",
         "02.10",
+        // 테스트 주소는 그림에 넣지 않고 공유 글에 붙임(AQ6 F29)
+        "social.",
+        "/test/",
+        "127.0.0.1",
       ]) {
         expect(forbidden.length).toBeGreaterThan(0);
         expect(drawn).not.toContain(forbidden);

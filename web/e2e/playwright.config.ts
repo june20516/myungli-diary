@@ -19,6 +19,6 @@ export default defineConfig({
   projects: [
     { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
     { name: "review-artifact", testMatch: "review-artifact.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${ARTIFACT_PORT}` } },
-    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-resolution-v2.spec.ts", "social-hobby-v2.spec.ts", "social-quiz-v2-aq2.spec.ts", "social-quiz-v2-aq5.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
+    { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-resolution-v2.spec.ts", "social-hobby-v2.spec.ts", "social-quiz-v2-aq2.spec.ts", "social-quiz-v2-aq5.spec.ts", "social-quiz-v2-aq6.spec.ts", "social-quiz-v2-app-inline.spec.ts", "social-quiz-v2-pair-share.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
   ],
 });

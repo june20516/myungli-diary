@@ -111,3 +111,41 @@ def test_over_copy_reports_item_count_outside_range():
 def test_table_note_shows_item_range():
     spec = {**SPEC, "slots": [slot(slot="why.line", keys=["results[].why[]"], items=[2, 3])]}
     assert "항목 2~3개" in qs.table(spec)
+
+
+def test_values_takes_one_list_item_by_index():
+    # 대사 자리(question.speech)는 신년 목표 6번 문항(`questions[5]`)의 선택지만 본다
+    copy = {"questions": [{"options": [{"text": "가"}]}, {"options": [{"text": "나"}, {"text": "다"}]}]}
+    assert list(qs.values(copy, ["questions[1]", "options[]", "text"])) == ["나", "다"]
+    assert list(qs.values(copy, ["questions[9]", "options[]", "text"])) == []
+
+
+def test_phrase_groups_bind_number_and_unit():
+    # 수(숫자 어절, 수 관형사)는 다음 어절과 한 덩어리(staging 실측 "100만 / 원", "한 / 권")
+    assert qs.phrase_groups("비상금 100만 원 만들기") == ["비상금", "100만 원", "만들기"]
+    assert qs.phrase_groups("읽고 싶던 책 한 권 담기") == ["읽고", "싶던", "책", "한 권", "담기"]
+    assert qs.phrase_groups("첫 주 1,000원") == ["첫 주", "1,000원"]
+    # 수 관형사 "두"는 보조 용언 "두"(두기)로 앞에 붙지 않음
+    assert qs.phrase_groups("친구 두 명") == ["친구", "두 명"]
+
+
+def test_phrase_groups_bind_following_bound_words():
+    # 의존 명사, '대해' 같은 말, 보조 용언은 앞 어절에 붙음(사용자 지적 "나에 / 대해")
+    assert qs.phrase_groups("마지막으로, 나에 대해 알려 주세요") == ["마지막으로,", "나에 대해", "알려 주세요"]
+    assert qs.phrase_groups("할 수 있어요") == ["할 수", "있어요"]
+    assert qs.phrase_groups("같이 걸어 보기") == ["같이", "걸어 보기"]
+    # 본동사 "보다", 오행 "수", "수다", 주(週)는 붙이지 않음
+    assert qs.phrase_groups("바다만 보면 얼굴 보고") == ["바다만", "보면", "얼굴", "보고"]
+    assert qs.phrase_groups("모자란 수 매주 수다") == ["모자란", "수", "매주", "수다"]
+    assert qs.phrase_groups("필라테스 주 2회") == ["필라테스", "주", "2회"]
+
+
+def test_phrase_groups_bind_symbols_and_emoji_to_previous_word():
+    assert qs.phrase_groups("찰떡 궁합! 💞") == ["찰떡", "궁합! 💞"]
+    assert qs.phrase_groups("꽤 다른 우리 ..") == ["꽤", "다른", "우리 .."]
+
+
+def test_break_lines_keeps_phrase_groups_together():
+    # 줄 폭 4자: 묶음이 없으면 "가나 한" / "권", 묶으면 "가나" / "한 권"
+    assert qs.break_lines("가나 한 권", 4, 1, WIDTHS) == ["가나", "한 권"]
+    assert qs.count_lines("가나 한 권", 4, 1, WIDTHS) == 2
