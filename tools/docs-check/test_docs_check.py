@@ -803,6 +803,47 @@ class SizeLimitTest(RepoTestCase):
         write(self.root, "docs/a.md", "x" * 10)
         self.assertEqual(self.check({"docs/a.md": 10}, frozenset({"docs/a.md"})), [])
 
+    def report(self, limits: dict[str, int]) -> list[str]:
+        with mock.patch.object(docs_check, "SIZE_LIMITS", limits):
+            return docs_check.size_report(self.root)
+
+    def test_size_report_lists_size_limit_and_percent(self) -> None:
+        # 지휘 정기 일과의 크기 표(D160). CI 검사가 아니라 로컬에서 보는 표입니다.
+        write(self.root, "docs/a.md", "x" * 50)
+        lines = self.report({"docs/a.md": 100})
+        self.assertEqual(len(lines), 1)
+        for part in ("docs/a.md", "50", "100", "50%"):
+            self.assertIn(part, lines[0])
+        self.assertNotIn("줄이기", lines[0])
+
+    def test_size_report_marks_files_at_or_over_threshold(self) -> None:
+        write(self.root, "docs/a.md", "x" * 85)
+        write(self.root, "docs/b.md", "x" * 84)
+        lines = self.report({"docs/a.md": 100, "docs/b.md": 100})
+        self.assertIn("줄이기", lines[0])
+        self.assertNotIn("줄이기", lines[1])
+
+    def test_size_report_sorts_by_percent_descending(self) -> None:
+        write(self.root, "docs/low.md", "x" * 10)
+        write(self.root, "docs/high.md", "x" * 90)
+        lines = self.report({"docs/low.md": 100, "docs/high.md": 100})
+        self.assertIn("docs/high.md", lines[0])
+        self.assertIn("docs/low.md", lines[1])
+
+    def test_size_report_reports_missing_file(self) -> None:
+        lines = self.report({"docs/none.md": 100})
+        self.assertIn("없음", lines[0])
+
+    def test_main_sizes_prints_report_and_returns_zero(self) -> None:
+        write(self.root, "docs/a.md", "x" * 90)
+        with mock.patch.object(docs_check, "SIZE_LIMITS", {"docs/a.md": 100}), mock.patch(
+            "builtins.print"
+        ) as printed:
+            code = docs_check.main(["docs_check.py", "--sizes", str(self.root)])
+        self.assertEqual(code, 0)
+        output = "\n".join(str(call.args[0]) for call in printed.call_args_list)
+        self.assertIn("docs/a.md", output)
+
     def test_exempt_within_limit_warns_to_remove_exemption(self) -> None:
         write(self.root, "docs/a.md", "x" * 10)
         warnings = self.warnings({"docs/a.md": 10}, frozenset({"docs/a.md"}))

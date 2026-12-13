@@ -1,6 +1,7 @@
 """저장소 문서 검사: 상대 링크, artifacts/index.json 형식, 결정 번호 중복, IA 계약, 아이디어 함, ja 근거 용어집, 처음 읽는 문서 크기 상한.
 
 실행: python3 -I tools/docs-check/docs_check.py [저장소 루트]
+크기 표(지휘 정기 일과, D160): python3 -I tools/docs-check/docs_check.py --sizes [저장소 루트]
 규칙 근거: docs/workflow.md §7, docs/specs/2026-10-10-collab-workflow-design.md §4.1,
           docs/specs/2026-10-11-ia-design.md §5·§9 (IA),
           아이디어 함 규칙은 비공개 내부 저장소의 ideas.md(D74). 공개 저장소에 docs/ideas.md가 없으면 건너뜁니다,
@@ -29,6 +30,8 @@ SIZE_LIMITS: dict[str, int] = {
     "docs/contracts/README.md": 12288,
     **{path: 16384 for path in UNIT_CLAUDE_FILES},
 }
+# 이 비율(%) 이상이면 지휘가 그 단위에 다음 PR에 묶어 줄이라고 요청합니다(D160). `--sizes` 표의 표시에만 씁니다.
+SIZE_REQUEST_PERCENT = 85
 # 아직 정리하지 않은 파일. 상한 아래로 내려오면 검사가 면제를 지우라고 알립니다.
 SIZE_EXEMPT: frozenset[str] = frozenset()
 
@@ -700,6 +703,22 @@ def check_size_limits(root: Path) -> list[str]:
     return problems
 
 
+def size_report(root: Path) -> list[str]:
+    """처음 읽는 문서의 크기 표(지휘 정기 일과, D160). 비율이 높은 순이고, 문턱 이상이면 줄이기 요청 대상으로 표시합니다.
+    CI 검사가 아니라 `--sizes`로 로컬에서 보는 표입니다. 상한을 넘는 실패는 check_size_limits가 맡습니다."""
+    rows: list[tuple[int, str]] = []
+    for relative, limit in SIZE_LIMITS.items():
+        path = root / relative
+        if not path.is_file():
+            rows.append((-1, f"{relative}: 없음 (상한 {limit})"))
+            continue
+        size = path.stat().st_size
+        percent = size * 100 // limit
+        mark = "  <- 줄이기 요청" if percent >= SIZE_REQUEST_PERCENT else ""
+        rows.append((percent, f"{relative}: {size} / {limit} ({percent}%){mark}"))
+    return [line for _, line in sorted(rows, key=lambda row: row[0], reverse=True)]
+
+
 def size_exemption_warnings(root: Path) -> list[str]:
     """면제 중인데 상한 안인 파일. 단위가 자기 파일을 줄인 PR을 막지 않도록 실패가 아닌 경고로 알리고, 지휘가 면제를 지웁니다."""
     warnings = []
@@ -713,7 +732,13 @@ def size_exemption_warnings(root: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    root = Path(argv[1]) if len(argv) > 1 else Path.cwd()
+    arguments = argv[1:]
+    if arguments[:1] == ["--sizes"]:
+        root = Path(arguments[1]) if len(arguments) > 1 else Path.cwd()
+        for line in size_report(root):
+            print(line)
+        return 0
+    root = Path(arguments[0]) if arguments else Path.cwd()
     problems = (
         check_links(root) + check_artifacts(root) + check_decision_ids(root) + check_ledger_ids(root) + check_user_impact(root) + check_ia(root)
         + check_ideas(root) + check_review_items(root) + check_ja_terms(root) + check_size_limits(root)
