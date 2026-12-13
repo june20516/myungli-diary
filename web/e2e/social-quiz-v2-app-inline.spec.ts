@@ -47,6 +47,8 @@ interface Suite {
   readonly testId: string;
   /** 바로 위 요소와의 거리 하한(신년 목표 20, 신년 취미 한 줄 칸 34). */
   readonly gap: number;
+  /** 명세 모양: 바탕색(CSS 값)과 높이 하한(신년 목표 최소 54, 신년 취미 52). */
+  readonly look: { readonly background: string; readonly minHeight: number };
   readonly basicResult: string;
   readonly answers: readonly number[];
   /** 다섯째 상태(신년 목표 일치, 신년 취미 친구와 나)를 여는 길. */
@@ -62,6 +64,7 @@ const SUITES: readonly Suite[] = [
     name: "신년 목표",
     testId: RESOLUTION_V2,
     gap: 20,
+    look: { background: "#2b2523", minHeight: 54 },
     basicResult: judgeResolution(RESOLUTION_ANSWERS, null, RESOLUTION_MODEL).resultId,
     answers: RESOLUTION_ANSWERS,
     fifth: { name: "일치", open: (page) => finishV2(page, testRoutes(RESOLUTION_V2).testPath, RESOLUTION_MATCH, BIRTH) },
@@ -72,6 +75,7 @@ const SUITES: readonly Suite[] = [
     name: "신년 취미",
     testId: HOBBY_V2,
     gap: 34,
+    look: { background: "var(--color-neutral-900)", minHeight: 52 },
     basicResult: judge(HOBBY_MODEL, HOBBY_ANSWERS, null).resultId,
     answers: HOBBY_ANSWERS,
     fifth: {
@@ -120,6 +124,35 @@ async function expectAppInline(page: Page, suite: Suite, inSaju: boolean): Promi
     return button.offsetTop - (previous.offsetTop + previous.offsetHeight);
   });
   expect(gap).toBeGreaterThanOrEqual(suite.gap - 1);
+  // 모양(#1747): 칸 밖 버튼은 결과지와 다른 컴포넌트가 그려 scoped 규칙이 빠질 수 있으니 계산된 값을 봅니다.
+  const look = await visible.evaluate((button, expected) => {
+    // 명세 바탕색을 같은 방식으로 계산하려고 잠깐 붙였다 뗍니다(변수 값 hex를 rgb로 바꿈).
+    const probe = document.createElement("div");
+    probe.style.background = expected;
+    button.parentElement?.append(probe);
+    const expectedColor = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    const style = getComputedStyle(button);
+    return { background: style.backgroundColor, color: style.color, expectedColor, height: button.getBoundingClientRect().height };
+  }, suite.look.background);
+  expect(look.background).toBe(look.expectedColor);
+  expect(contrastRatio(look.background, look.color)).toBeGreaterThanOrEqual(4.5);
+  expect(look.height).toBeGreaterThanOrEqual(suite.look.minHeight - 1);
+}
+
+/** `rgb(r, g, b)` 두 색의 WCAG 대비. */
+function contrastRatio(first: string, second: string): number {
+  const luminance = (color: string): number => {
+    const channels = color.match(/\d+(\.\d+)?/gu)?.slice(0, 3).map(Number);
+    if (channels?.length !== 3) throw new Error(`색을 읽지 못함: ${color}`);
+    const [red, green, blue] = channels.map((value) => {
+      const unit = value / 255;
+      return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  };
+  const [light, dark] = [luminance(first), luminance(second)].sort((a, b) => b - a) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
 }
 
 async function expectBarRules(page: Page, suite: Suite): Promise<void> {
