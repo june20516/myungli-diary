@@ -205,6 +205,17 @@ a {
   background: var(--color-bg-sheet);
   box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-line);
 }
+/* v2 앱 버튼(design 앱 유도 버튼 명세 "7칸 안 앱 버튼", "화면 안 앱 버튼"): 먹색 바탕과 앱 아이콘으로 다른 주 버튼과 구분합니다.
+   칸 밖 버튼은 AppInline 컴포넌트가 그려 ResultPage의 scoped style이 닿지 않으므로 전역에 둡니다(#1747). 신년 취미는 라이트 고정이라 값 토큰을 씁니다. */
+.btn.app {
+  gap: 10px;
+  background: var(--color-neutral-900);
+  color: var(--color-white);
+}
+.btn.app .app-icon {
+  flex: none;
+  border-radius: 6px;
+}
 .btn:active {
   transform: translateY(1px);
 }

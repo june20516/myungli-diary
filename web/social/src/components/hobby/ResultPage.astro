@@ -560,16 +560,6 @@ const pairSave = appBar ? { label: variantUi(ui, "pairSaveImage") } : undefined;
   [data-when="nobirth"] .btn {
     margin-top: var(--space-12);
   }
-  /* v2 7칸 앱 버튼(design 앱 유도 버튼 명세 "7칸 안 앱 버튼"): 먹색 바탕과 앱 아이콘으로 다른 주 버튼과 구분합니다. 이 페이지는 라이트 고정이라 값 토큰을 씁니다. */
-  .btn.app {
-    gap: 10px;
-    background: var(--color-neutral-900);
-    color: var(--color-white);
-  }
-  .btn.app .app-icon {
-    flex: none;
-    border-radius: 6px;
-  }
   /* 화면 안 앱 버튼 여백(design 앱 유도 버튼 명세 "화면 안 앱 버튼", AQ6 F27): 사주 칸 안 버튼은 "2027 정미년과 나" 칸 아래 한 줄 칸,
      칸 밖 버튼(AppInline, 상태에 따라 스크립트가 붙임)은 바로 위 칸 아래 한 줄 칸. */
   .year + .btn.app,
