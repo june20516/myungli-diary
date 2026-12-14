@@ -14,7 +14,7 @@ import { quizApiRequests, stubQuizApi, unexpectedQuizRequests } from "./quiz-sta
 
 const { testPath, resultPath, sharedResultPath } = testRoutes(TEST_ID_V2);
 const UI = loadNewYearHobby(TEST_ID_V2).ui;
-const APP_LINK = `https://myungli-diary.app/get?c=${TEST_ID_V2}`;
+const APP_LINK = `https://myungli-diary.app/get?c=${TEST_ID_V2}&lang=ko`;
 const ANSWERS = MODEL_V2.questions.map((question, index) => index % question.choices.length);
 /** design 명세 신년 취미 열: `--color-neutral-900` 바탕, `--color-white` 글. */
 const APP_COLORS = { color: "rgb(255, 255, 255)", background: "rgb(43, 43, 42)" };

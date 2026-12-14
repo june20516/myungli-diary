@@ -14,7 +14,7 @@ import { quizApiRequests, stubQuizApi, unexpectedQuizRequests } from "./quiz-sta
 
 const { testPath, resultPath, sharedResultPath } = testRoutes(TEST_ID_V2);
 const UI = loadNewYearResolution(TEST_ID_V2).ui;
-const APP_LINK = `https://myungli-diary.app/get?c=${TEST_ID_V2}`;
+const APP_LINK = `https://myungli-diary.app/get?c=${TEST_ID_V2}&lang=ko`;
 const ANSWERS = MODEL_V2.questions.map((choices, index) => index % choices.length);
 
 test.setTimeout(60_000);

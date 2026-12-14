@@ -8,7 +8,7 @@ import { ClientRouter } from "astro:transitions";
 import { parse } from "node-html-parser";
 import { FAVICON_ICO_SIZES, PNG_ICONS, firstScreenFontCss, firstScreenFonts, glyphText, openingText, restFontsLoaderScript, webFontCss, type FontRef } from "@myungli/site-kit";
 import { SOCIAL_FONT_PREFIX } from "../font-faces.ts";
-import { socialConfig } from "../config/site.ts";
+import { SOCIAL_LANG, socialConfig } from "../config/site.ts";
 import { socialFonts } from "../fonts.ts";
 
 interface Props {
@@ -54,7 +54,7 @@ const fontCss = [webFontCss(fonts, "ko", "swap"), firstScreenFontCss(firstFonts)
 ---
 
 <!doctype html>
-<html lang="ko" data-color-scheme="light">
+<html lang={SOCIAL_LANG} data-color-scheme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
