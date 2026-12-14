@@ -20,7 +20,7 @@ import { LANDING_PATH, settingsJson } from "../../get/target.ts";
       import { LANDING_PATH, getTarget, parseGetSettings } from "../../get/target.ts";
 
       const settings = parseGetSettings(document.getElementById("get-settings")?.textContent ?? "");
-      const hints = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints };
+      const hints = { userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, language: navigator.language };
       location.replace(settings === undefined ? LANDING_PATH : getTarget(settings, hints, location.search));
     </script>
   </body>

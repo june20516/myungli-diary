@@ -1,5 +1,7 @@
 // 앱 받기 한 주소 /get(D150, #1545): 기기를 보고 갈 곳을 정합니다. 브라우저 스크립트와 단위 테스트가 함께 쓰는 순수 함수입니다.
 // 쿠키, 저장소, 외부 요청, 분석 없이 주소만 만듭니다.
+import { localizedAppStoreUrl } from "../config/app-store.ts";
+import { DEFAULT_LANG, isLang, type Lang } from "../config/lang.ts";
 import type { SiteSettings } from "../config/site.ts";
 
 /** /get이 갈 곳을 정하는 설정. 페이지에 JSON으로 실려 브라우저 스크립트가 읽습니다. */
@@ -9,6 +11,11 @@ export type GetSettings = Pick<SiteSettings, "release" | "stores" | "appStorePro
 export interface DeviceHints {
   readonly userAgent: string;
   readonly maxTouchPoints: number;
+}
+
+/** /get이 보는 브라우저 값. 기기 판별 값에 브라우저 언어(navigator.language)를 더합니다. */
+export interface BrowserHints extends DeviceHints {
+  readonly language: string;
 }
 
 export type Device = "ios" | "android" | "other";
@@ -38,6 +45,20 @@ export function campaignFrom(search: string): string | undefined {
   return value !== null && CAMPAIGN_PATTERN.test(value) ? value : undefined;
 }
 
+/** 언어 태그의 첫 하위 태그가 지원 언어면 그 언어(`ko-KR` → `ko`). */
+function langOf(tag: string | null): Lang | undefined {
+  const primary = (tag ?? "").split("-")[0]?.toLowerCase() ?? "";
+  return isLang(primary) ? primary : undefined;
+}
+
+/**
+ * App Store 국가를 정할 언어(#1752). 주소 쿼리 lang(셀프 테스트가 페이지 언어를 넘김), 브라우저 언어, en 순입니다.
+ * 없거나 지원하지 않는 값은 다음 차례로 넘깁니다.
+ */
+export function langFrom(search: string, browserLanguage: string): Lang {
+  return langOf(new URLSearchParams(search).get("lang")) ?? langOf(browserLanguage) ?? DEFAULT_LANG;
+}
+
 /** App Store 주소. provider token과 캠페인이 모두 있을 때만 pt, ct, mt=8을 붙입니다(Apple은 둘 다 있어야 집계). */
 export function appStoreUrl(base: string, providerToken: string, campaign: string | undefined): string {
   if (providerToken === "" || campaign === undefined) return base;
@@ -57,13 +78,16 @@ export function playUrl(base: string, campaign: string | undefined): string {
   return url.toString();
 }
 
-/** /get이 보낼 주소. 출시 전이거나 그 밖의 기기면 랜딩입니다. */
-export function getTarget(settings: GetSettings, hints: DeviceHints, search: string): string {
+/** /get이 보낼 주소. 출시 전이거나 그 밖의 기기면 랜딩입니다. App Store는 언어의 국가 경로를 붙입니다(langFrom). */
+export function getTarget(settings: GetSettings, hints: BrowserHints, search: string): string {
   if (settings.release !== "live") return LANDING_PATH;
   const campaign = campaignFrom(search);
   switch (detectDevice(hints)) {
-    case "ios":
-      return settings.stores.apple === "" ? LANDING_PATH : appStoreUrl(settings.stores.apple, settings.appStoreProviderToken, campaign);
+    case "ios": {
+      if (settings.stores.apple === "") return LANDING_PATH;
+      const localized = localizedAppStoreUrl(settings.stores.apple, langFrom(search, hints.language));
+      return appStoreUrl(localized, settings.appStoreProviderToken, campaign);
+    }
     case "android":
       return settings.stores.google === "" ? LANDING_PATH : playUrl(settings.stores.google, campaign);
     case "other":

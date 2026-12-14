@@ -408,7 +408,7 @@ test.describe("결과지: 새로 고침과 잠긴 칸", () => {
     await expect.poll(() => visibleStates(page)).toEqual(["birth", "mine", "pair"]);
     await expect(page.locator("[data-luck-title]")).toBeFocused();
     await expect(page.locator("[data-goal-name]")).toHaveText([name(luck.main), name(luck.side ?? "")]);
-    await expect(page.locator("a.press[href*='/get']")).toHaveAttribute("href", "https://myungli-diary.app/get?c=new-year-resolution");
+    await expect(page.locator("a.press[href*='/get']")).toHaveAttribute("href", "https://myungli-diary.app/get?c=new-year-resolution&lang=ko");
     await expect(page.locator("[data-goal='0'] [data-goal-seal]")).toBeVisible();
     await expect(page.locator("[data-goal='1'] [data-goal-seal]")).toBeHidden();
     await expect(page.locator("[data-why]")).toHaveText(resolutionView(luck, VIEW_CONTENT).whyLine ?? "");

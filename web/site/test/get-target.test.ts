@@ -4,51 +4,60 @@ import {
   LANDING_PATH,
   appStoreUrl,
   campaignFrom,
+  langFrom,
   detectDevice,
   getTarget,
   pageSettings,
   parseGetSettings,
   playUrl,
   settingsJson,
-  type DeviceHints,
+  type BrowserHints,
   type GetSettings,
 } from "../src/get/target.ts";
 
 const APPLE = "https://apps.apple.com/app/id6829967838";
 const GOOGLE = "https://play.google.com/store/apps/details?id=app.myungli.diary";
+/** 브라우저 언어 en-US인 기기가 받는 App Store 주소(US 국가 경로, #1752). */
+const APPLE_US = "https://apps.apple.com/us/app/id6829967838";
 const LIVE: GetSettings = { release: "live", stores: { apple: APPLE, google: GOOGLE }, appStoreProviderToken: "126895641" };
 const SOON: GetSettings = { ...LIVE, release: "soon" };
 
-const IPHONE: DeviceHints = {
+const IPHONE: BrowserHints = {
   userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1",
   maxTouchPoints: 5,
+  language: "en-US",
 };
-const IPAD_OLD: DeviceHints = {
+const IPAD_OLD: BrowserHints = {
   userAgent: "Mozilla/5.0 (iPad; CPU OS 12_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/12.1 Mobile/15E148 Safari/604.1",
   maxTouchPoints: 5,
+  language: "en-US",
 };
 /** iPadOS 13 이상 Safari는 데스크톱 Mac과 같은 UA를 냅니다. */
 const IPADOS_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
-const IPADOS: DeviceHints = { userAgent: IPADOS_UA, maxTouchPoints: 5 };
-const MAC: DeviceHints = { userAgent: IPADOS_UA, maxTouchPoints: 0 };
-const ANDROID: DeviceHints = {
+const IPADOS: BrowserHints = { userAgent: IPADOS_UA, maxTouchPoints: 5, language: "en-US" };
+const MAC: BrowserHints = { userAgent: IPADOS_UA, maxTouchPoints: 0, language: "en-US" };
+const ANDROID: BrowserHints = {
   userAgent: "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36",
   maxTouchPoints: 5,
+  language: "en-US",
 };
-const ANDROID_TABLET: DeviceHints = {
+const ANDROID_TABLET: BrowserHints = {
   userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   maxTouchPoints: 10,
+  language: "en-US",
 };
 /** Google 문서의 크롤러 UA(Chrome 판 자리는 실제 값으로 바뀜). */
-const GOOGLEBOT_SMARTPHONE: DeviceHints = {
+const GOOGLEBOT_SMARTPHONE: BrowserHints = {
   userAgent:
     "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
   maxTouchPoints: 0,
+  language: "en-US",
 };
-const GOOGLEBOT_DESKTOP: DeviceHints = { userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", maxTouchPoints: 0 };
-const WINDOWS: DeviceHints = {
+const GOOGLEBOT_DESKTOP: BrowserHints = { userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", maxTouchPoints: 0, language: "en-US" };
+const WINDOWS: BrowserHints = {
   userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
   maxTouchPoints: 10,
+  language: "en-US",
 };
 
 describe("detectDevice", () => {
@@ -85,6 +94,24 @@ describe("campaignFrom", () => {
   });
 });
 
+describe("langFrom(#1752)", () => {
+  test.each([
+    ["?lang=ko", "en-US", "ko"],
+    ["?lang=ja", "ko-KR", "ja"],
+    ["?lang=en", "ja", "en"],
+    ["?lang=ko-KR", "en-US", "ko"],
+    ["?lang=JA", "en-US", "ja"],
+    ["?lang=de", "ko-KR", "ko"],
+    ["?lang=", "ja-JP", "ja"],
+    ["", "ko", "ko"],
+    ["", "zh-TW", "en"],
+    ["?lang=xx", "", "en"],
+    ["", "", "en"],
+  ] as const)("쿼리 %s, 브라우저 %s → %s", (search, language, lang) => {
+    expect(langFrom(search, language)).toBe(lang);
+  });
+});
+
 describe("appStoreUrl", () => {
   test("token과 캠페인이 모두 있으면 pt, ct, mt=8", () => {
     expect(appStoreUrl(APPLE, "126895641", "new-year-hobby")).toBe(`${APPLE}?pt=126895641&ct=new-year-hobby&mt=8`);
@@ -117,11 +144,11 @@ describe("playUrl", () => {
 
 describe("getTarget", () => {
   test("iPhone은 App Store 캠페인 링크", () => {
-    expect(getTarget(LIVE, IPHONE, "?c=new-year-hobby")).toBe(`${APPLE}?pt=126895641&ct=new-year-hobby&mt=8`);
+    expect(getTarget(LIVE, IPHONE, "?c=new-year-hobby")).toBe(`${APPLE_US}?pt=126895641&ct=new-year-hobby&mt=8`);
   });
 
   test("iPadOS(데스크톱 UA)도 App Store", () => {
-    expect(getTarget(LIVE, IPADOS, "?c=new-year-hobby")).toBe(`${APPLE}?pt=126895641&ct=new-year-hobby&mt=8`);
+    expect(getTarget(LIVE, IPADOS, "?c=new-year-hobby")).toBe(`${APPLE_US}?pt=126895641&ct=new-year-hobby&mt=8`);
   });
 
   test("Android는 Google Play referrer", () => {
@@ -136,7 +163,7 @@ describe("getTarget", () => {
   });
 
   test("잘못된 c는 버리고 스토어 기본 주소(App Store), utm_campaign 없음(Play)", () => {
-    expect(getTarget(LIVE, IPHONE, "?c=New%20Year")).toBe(APPLE);
+    expect(getTarget(LIVE, IPHONE, "?c=New%20Year")).toBe(APPLE_US);
     expect(getTarget(LIVE, ANDROID, "?c=New%20Year")).toBe(`${GOOGLE}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb`);
   });
 
@@ -146,16 +173,31 @@ describe("getTarget", () => {
   });
 
   test("너무 긴 c도 버림", () => {
-    expect(getTarget(LIVE, IPHONE, `?c=${"a".repeat(31)}`)).toBe(APPLE);
+    expect(getTarget(LIVE, IPHONE, `?c=${"a".repeat(31)}`)).toBe(APPLE_US);
   });
 
   test("c가 없으면 App Store는 기본 주소, Play는 utm_campaign 없이", () => {
-    expect(getTarget(LIVE, IPHONE, "")).toBe(APPLE);
+    expect(getTarget(LIVE, IPHONE, "")).toBe(APPLE_US);
     expect(getTarget(LIVE, ANDROID, "")).toBe(`${GOOGLE}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb`);
   });
 
+  test.each([
+    ["?c=new-year-hobby&lang=ko", "en-US", "kr"],
+    ["?c=new-year-hobby&lang=ja", "en-US", "jp"],
+    ["?c=new-year-hobby&lang=en", "ko-KR", "us"],
+    ["?c=new-year-hobby", "ja-JP", "jp"],
+    ["?c=new-year-hobby&lang=de", "ko-KR", "kr"],
+    ["?c=new-year-hobby&lang=de", "fr-FR", "us"],
+  ] as const)("App Store 국가(#1752): %s, 브라우저 %s → /%s/", (search, language, country) => {
+    expect(getTarget(LIVE, { ...IPHONE, language }, search)).toBe(`https://apps.apple.com/${country}/app/id6829967838?pt=126895641&ct=new-year-hobby&mt=8`);
+  });
+
+  test("Google Play 주소는 언어와 상관없음", () => {
+    expect(getTarget(LIVE, { ...ANDROID, language: "ja-JP" }, "?c=new-year-hobby&lang=ja")).toBe(getTarget(LIVE, ANDROID, "?c=new-year-hobby"));
+  });
+
   test("provider token이 없으면 App Store에 캠페인을 붙이지 않음", () => {
-    expect(getTarget({ ...LIVE, appStoreProviderToken: "" }, IPADOS, "?c=new-year-hobby")).toBe(APPLE);
+    expect(getTarget({ ...LIVE, appStoreProviderToken: "" }, IPADOS, "?c=new-year-hobby")).toBe(APPLE_US);
   });
 
   test.each([

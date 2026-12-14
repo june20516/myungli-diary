@@ -1,6 +1,8 @@
 ---
 // 스토어 자리(V137): 출시 전은 곧 출시 안내 알약 하나(링크 없음), 출시 뒤는 App Store, Google Play 공식 배지.
+// App Store 주소는 페이지 언어의 국가 경로를 붙입니다(#1752). Google Play는 Accept-Language를 따라 그대로 씁니다.
 import { BADGE_HEIGHT, storeBadge } from "../assets/landing.ts";
+import { localizedAppStoreUrl } from "../config/app-store.ts";
 import type { Release, StoreLinks } from "../config/site.ts";
 import type { Copy } from "../copy/load.ts";
 
@@ -12,7 +14,7 @@ interface Props {
 
 const { copy, release, stores } = Astro.props;
 const badges = [
-  { store: "apple", href: stores.apple, label: copy.text("web-landing.store.apple") },
+  { store: "apple", href: localizedAppStoreUrl(stores.apple, copy.lang), label: copy.text("web-landing.store.apple") },
   { store: "google", href: stores.google, label: copy.text("web-landing.store.google") },
 ] as const;
 ---
