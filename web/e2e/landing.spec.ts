@@ -1,5 +1,7 @@
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { SITE_SETTINGS, createSiteConfig } from "../site/src/config/site.ts";
+import { APP_STORE_COUNTRY, localizedAppStoreUrl } from "../site/src/config/app-store.ts";
+import type { Lang } from "../site/src/config/lang.ts";
 import { settingsJson } from "../site/src/get/target.ts";
 import { loadCopy } from "../site/src/copy/load.ts";
 import { expectFirstScreenFontsPreloaded, expectNoShiftWhenFontsArrive } from "./fonts.ts";
@@ -90,7 +92,7 @@ for (const lang of ["ko", "en", "ja"] as const) {
     await expect(page.locator(".store .soon")).toHaveCount(0);
     const badges = page.locator("a.badge");
     await expect(badges).toHaveCount(2);
-    expect(await badges.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([stores.apple, stores.google]);
+    expect(await badges.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([localizedAppStoreUrl(stores.apple, lang), stores.google]);
     for (const badge of await badges.all()) await expect(badge.locator("img")).toBeVisible();
     const trademark = page.locator("[data-trademark]");
     await expect(trademark).toHaveCount(1);
@@ -243,7 +245,9 @@ test("prod가 아닌 origin은 검색 색인을 막음", async ({ page, request 
 test.describe("앱 받기 /get", () => {
   const CAMPAIGN = "new-year-hobby";
   const { stores, appStoreProviderToken } = SITE_SETTINGS;
-  const APP_STORE = `${stores.apple}?pt=${appStoreProviderToken}&ct=${CAMPAIGN}&mt=8`;
+  /** 국가별 App Store 캠페인 주소(#1752). 기기 문맥은 en-US라 기본은 us입니다. */
+  const appStore = (lang: Lang) => `${localizedAppStoreUrl(stores.apple, lang)}?pt=${appStoreProviderToken}&ct=${CAMPAIGN}&mt=8`;
+  const APP_STORE = appStore("en");
   const PLAY = `${stores.google}&referrer=utm_source%3Dmyungli-web%26utm_medium%3Dweb%26utm_campaign%3D${CAMPAIGN}`;
   const LANDING = `${BASE_URL}/en/`;
   const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
@@ -256,8 +260,8 @@ test.describe("앱 받기 /get", () => {
     ["Windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", 0, LANDING],
   ] as const;
 
-  async function deviceContext(browser: Browser, userAgent: string, maxTouchPoints: number): Promise<BrowserContext> {
-    const context = await browser.newContext({ userAgent, hasTouch: maxTouchPoints > 0, locale: "en-US" });
+  async function deviceContext(browser: Browser, userAgent: string, maxTouchPoints: number, locale = "en-US"): Promise<BrowserContext> {
+    const context = await browser.newContext({ userAgent, hasTouch: maxTouchPoints > 0, locale });
     // Chromium 터치 에뮬레이션의 터치 점 수는 1이라 기기 값으로 덮습니다(iPadOS 판별이 이 값을 봄).
     await context.addInitScript((points: number) => {
       Object.defineProperty(Navigator.prototype, "maxTouchPoints", { get: () => points });
@@ -287,6 +291,28 @@ test.describe("앱 받기 /get", () => {
       await expect(page).toHaveURL(expected);
       expect(outside).toEqual(expected === LANDING ? [] : [expected]);
       expect(await context.cookies()).toEqual([]);
+      await context.close();
+    });
+  }
+
+  // App Store 국가(#1752): 쿼리 lang이 먼저, 없거나 모르는 값이면 브라우저 언어, 그것도 모르면 en(us).
+  const [, IPHONE_UA, IPHONE_TOUCH] = DEVICES[0];
+  const LANG_CASES = [
+    ["&lang=ko", "en-US", "ko"],
+    ["&lang=ja", "en-US", "ja"],
+    ["&lang=en", "ko-KR", "en"],
+    ["", "ja-JP", "ja"],
+    ["&lang=xx", "ko-KR", "ko"],
+    ["&lang=xx", "de-DE", "en"],
+  ] as const;
+  for (const [query, locale, lang] of LANG_CASES) {
+    test(`출시 뒤 iPhone, 쿼리 "${query}", 브라우저 ${locale} → App Store /${APP_STORE_COUNTRY[lang]}/`, async ({ browser }) => {
+      const context = await deviceContext(browser, IPHONE_UA, IPHONE_TOUCH, locale);
+      const outside = await recordOutside(context);
+      const page = await context.newPage();
+      await page.goto(`/get?c=${CAMPAIGN}${query}`);
+      await expect(page).toHaveURL(appStore(lang));
+      expect(outside).toEqual([appStore(lang)]);
       await context.close();
     });
   }

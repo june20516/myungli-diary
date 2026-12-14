@@ -11,7 +11,7 @@ import AppBar from "../AppBar.astro";
 import AppInline from "../AppInline.astro";
 import { appIconSrc } from "../../data/app-icon.ts";
 import { testRoutes } from "../../config/routes.ts";
-import { socialConfig } from "../../config/site.ts";
+import { SOCIAL_LANG, socialConfig } from "../../config/site.ts";
 import { CLIENT_DATA_ID } from "../../tests/new-year-hobby/client-data.ts";
 import { resultImage } from "../../tests/new-year-hobby/images.ts";
 import { displayNewYearHobby } from "../../tests/new-year-hobby/load.ts";
@@ -39,7 +39,7 @@ const friends = result.friends.map((friend) => {
   return entry;
 });
 const image = resultImage(result.id);
-const appLink = socialConfig.appLink(testId);
+const appLink = socialConfig.appLink(testId, SOCIAL_LANG);
 const data = clientData(result.id, testId);
 const appBar = hasAppBar(testId);
 const appIcon = appBar ? await appIconSrc(28) : undefined;

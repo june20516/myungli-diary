@@ -41,6 +41,7 @@
 * **AUDESQ AQ1 퀴즈 v2(Ledger #1584):** 신년 목표 v2는 staging 확인까지 끝났습니다(#1585). 신년 취미 v2(#1595, 후보 C와 v2 사주 가점 AQ1-WB4)를 writing v2 원고(#1597)를 받아 PR로 올립니다.
 * **문장 검토 도구 생년월일 상태(#1639):** 생년월일 있음 상태 고침과 artifact 다시 게시를 PR로 올립니다. 문장 검토 도구 `/review/`는 staging과 로컬 빌드에만 있습니다(prod 빌드는 check-dist가 막음).
 * **참여 숫자(#1503):** 두 테스트에 붙인 PR 검토 중입니다. staging에서 server `/v1/quizzes/**` 응답과 숫자 칸을 확인합니다.
+* **App Store 국가 경로(#1752):** PR 검토 중입니다. plan [`docs/plans/2026-12-14-appstore-country.md`](docs/plans/2026-12-14-appstore-country.md). 병합과 배포 뒤 staging 랜딩 세 언어 배지와 `/get?lang=` 주소를 확인합니다.
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 
 ## 기준 문서와 도구
@@ -52,7 +53,7 @@
 * WB2-1 plan: [`docs/plans/2026-11-30-wb2-new-year-hobby-1.md`](docs/plans/2026-11-30-wb2-new-year-hobby-1.md)
 * WB2-2 plan: [`docs/plans/2026-12-08-wb2-new-year-resolution.md`](docs/plans/2026-12-08-wb2-new-year-resolution.md)
 * 파비콘: `packages/site-kit/src/icons.ts`(두 사이트 공용). 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").
-* 앱 받기 한 주소 `/get`(D150): 랜딩 `site/src/pages/get/`, 판별과 주소 만들기는 순수 함수 `site/src/get/target.ts`(iPhone, iPad와 Macintosh UA에 터치 점 둘 이상은 App Store, Android는 Google Play, 그 밖과 출시 전, 스크립트 꺼짐은 랜딩 `/`). 캠페인 값 `c`는 `[a-z0-9-]` 30자 이하만 받아 App Store `pt`(`site.ts` provider token), `ct`, `mt=8`과 Play `referrer`의 `utm_campaign`으로 옮깁니다. social 앱 버튼은 `appLink(테스트 id)`가 `/get?c=<테스트 id>`를 냅니다.
+* 앱 받기 한 주소 `/get`(D150): 랜딩 `site/src/pages/get/`, 판별과 주소 만들기는 순수 함수 `site/src/get/target.ts`(iPhone, iPad와 Macintosh UA에 터치 점 둘 이상은 App Store, Android는 Google Play, 그 밖과 출시 전, 스크립트 꺼짐은 랜딩 `/`). 캠페인 값 `c`는 `[a-z0-9-]` 30자 이하만 받아 App Store `pt`(`site.ts` provider token), `ct`, `mt=8`과 Play `referrer`의 `utm_campaign`으로 옮깁니다. App Store 주소는 언어의 국가 경로를 붙입니다(대응표 `site/src/config/app-store.ts`, 랜딩 배지는 페이지 언어, `/get`은 `lang` 쿼리, `navigator.language`, `en` 순, #1752). social 앱 버튼은 `appLink(테스트 id, SOCIAL_LANG)`가 `/get?c=<테스트 id>&lang=ko`를 냅니다.
 * 스토어 배지: `site/src/assets/badges/`. Apple은 `toolbox.marketingtools.apple.com` 검은 배지 SVG 그대로, Google은 `play.google.com/intl/en_us/badges/` PNG의 바깥 투명 여백만 잘라 냄. 바꾸면 `site/src/assets/badges.ts` 크기 표도 고칩니다(테스트가 대조).
 * WB1 준비 메모: [`docs/specs/2026-11-25-web-landing-design.md`](../docs/specs/2026-11-25-web-landing-design.md)
 * 지휘 plan: [`docs/plans/2026-11-25-web-landing.md`](../docs/plans/2026-11-25-web-landing.md)(web 몫은 Task 3 Step 3)
