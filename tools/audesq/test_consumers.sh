@@ -20,7 +20,7 @@ check() {
 }
 
 # AQ3: IA 글 자리와 REST 계약을 바꿨는데 Charter가 design을 빼먹은 경우(AQ3-R5)
-check "AQ3 Charter(IA와 REST)" "server:own app:drift writing:drift design:drift" \
+check "AQ3 Charter(IA와 REST)" "server:own app:drift app-rn:drift writing:drift design:drift" \
   docs/ia/screens.json server/api/openapi.yaml
 check "root 경로만이면 출력 없음" "" docs/decisions.md
 if bash "$script" >/dev/null 2>&1; then

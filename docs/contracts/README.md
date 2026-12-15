@@ -4,6 +4,8 @@
 
 표의 상태 칸은 지금 상태 한 줄입니다. 버전마다 바뀐 내용은 [`CHANGELOG.md`](CHANGELOG.md)의 계약별 절 맨 위에 적습니다(D131).
 
+RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니다. Flutter 앱 동결 중 REST API는 `app-rn/`만 따라잡습니다(계획 M11).
+
 | 계약 | 원본 위치 | 제공 | 사용 | 버전 | 상태 | 설계 근거 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 엔진 gRPC API | `proto/myungli/engine/v1/engine.proto` | core | server, writing (검사기 생성 코드, #144) | v1 | **구현 완료** | 엔진 spec §9, D41 |

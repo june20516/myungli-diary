@@ -222,5 +222,36 @@ class DriftTest(unittest.TestCase):
                                DESIGN="skipped", WEB="success")
         self.assertEqual(self.by_number(after, 432)["state"], "closed")
 
+    # app-rn: RN 이전(D161) 동안의 CI 단위. 받는 쪽 라벨은 app과 같은 `to:app`이고 제목의 단위 이름으로 가립니다.
+
+    def app_rn_issue(self, number, pr):
+        issue = drift_issue(number, "app-rn", pr)
+        issue["labels"] = ["drift", "kind:request", "to:app"]
+        return issue
+
+    def test_report_opens_app_rn_issue_with_app_label(self):
+        after = self.run_drift("report", {"issues": []}, PR="440", PR_TITLE="제목 440",
+                               CONTRACTS="server/api/openapi.yaml ", SERVER="own:success", APP="none:skipped",
+                               APP_RN="drift:failure", WRITING="none:skipped", DESIGN="none:skipped")
+        self.assertEqual([i["title"] for i in after["issues"]], ["[drift] app-rn: PR #440 계약 변경 따라잡기"])
+        self.assertEqual(after["issues"][0]["labels"], ["drift", "kind:request", "to:app", "from:server"])
+
+    def test_report_keeps_app_and_app_rn_drifts_apart(self):
+        state = {"issues": [drift_issue(412, "app", 411)]}
+        after = self.run_drift("report", state, PR="441", PR_TITLE="제목 441", CONTRACTS="docs/ia/screens.json ",
+                               SERVER="none:skipped", APP="none:skipped", APP_RN="drift:failure",
+                               WRITING="none:skipped", DESIGN="none:skipped")
+        self.assertNotIn("PR #441(", self.by_number(after, 412)["body"])
+        self.assertIn("[drift] app-rn: PR #441 계약 변경 따라잡기", [i["title"] for i in after["issues"]])
+
+    def test_close_app_rn_pass_does_not_close_app_drift(self):
+        state = {"issues": [drift_issue(412, "app", 411), self.app_rn_issue(413, 411)],
+                 "prs": {"411": {"state": "MERGED", "merge": "m411"}}, "compare": {f"m411...{SHA}": "ahead"}}
+        after = self.run_drift("close", state, SHA=SHA, SERVER="skipped", APP="failure", APP_RN="success",
+                               WRITING="skipped", DESIGN="skipped")
+        self.assertEqual(self.by_number(after, 412)["state"], "open")
+        self.assertEqual(self.by_number(after, 413)["state"], "closed")
+
+
 if __name__ == "__main__":
     unittest.main()

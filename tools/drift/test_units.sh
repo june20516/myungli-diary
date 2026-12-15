@@ -27,10 +27,11 @@ check_modes() {
   fi
 }
 
-check_modes "IA 화면 목록은 server, app, writing, design이 받음" pull_request \
-  "server=drift app=drift writing=drift design=drift" docs/ia/screens.json
+check_modes "IA 화면 목록은 server, app, app-rn, writing, design이 받음" pull_request \
+  "server=drift app=drift app-rn=drift writing=drift design=drift" docs/ia/screens.json
 check_modes "push에서는 drift를 돌리지 않음" push "" docs/ia/screens.json
-check_modes "REST 계약은 server 소유, app이 받음" pull_request "server=own app=drift" server/api/openapi.yaml
+# Flutter 앱 동결 동안(D161 계획 2-1-3) REST 계약은 RN(app-rn)만 받습니다.
+check_modes "REST 계약은 server 소유, app-rn만 받음" pull_request "server=own app-rn=drift" server/api/openapi.yaml
 check_modes "design 글자 수 상한 표는 design 소유, writing이 받음" pull_request \
   "writing=drift design=own" docs/identity/design/lengths.md
 check_modes "design 과정 문서만 바뀌면 고르지 않음" pull_request "" docs/identity/design/decisions.md
@@ -38,8 +39,24 @@ check_modes "법적 문서 원문(.md)은 server가 받음" pull_request "server
 check_modes "app의 .md만 바뀌면 고르지 않음" pull_request "" app/README.md
 check_modes "core/docs는 고르지 않음" pull_request "" core/docs/rules-map/rules_map.toml
 check_modes "단위 workflow가 바뀌면 own" pull_request "app=own" .github/workflows/app.yml
+check_modes "app-rn workflow는 app-rn만 own" pull_request "app-rn=own" .github/workflows/app-rn.yml
+check_modes "app-rn 코드는 app-rn만 own" pull_request "app-rn=own" app-rn/package.json
+check_modes "Flutter app 코드는 app만 own" pull_request "app=own" app/lib/main.dart
+check_modes "app-rn의 .md만 바뀌면 고르지 않음" pull_request "" app-rn/CLAUDE.md
+check_modes "디자인 토큰은 app, app-rn, web이 받음" pull_request \
+  "app=drift app-rn=drift design=own web=drift" docs/identity/design/tokens/color.light.tokens.json
 check_modes "ci-gate.yml만 바뀌면 모두 gate" pull_request \
-  "core=gate server=gate app=gate writing=gate design=gate web=gate" .github/workflows/ci-gate.yml
+  "core=gate server=gate app=gate app-rn=gate writing=gate design=gate web=gate" .github/workflows/ci-gate.yml
+
+# 받는 쪽 라벨: app-rn은 사람 쪽 단위 app의 일부입니다.
+for pair in app-rn=app app=app server=server; do
+  if [ "$(unit_label "${pair%%=*}")" = "${pair#*=}" ]; then
+    echo "통과: 라벨 ${pair}"
+  else
+    echo "실패: 라벨 ${pair} (실제 $(unit_label "${pair%%=*}"))"
+    failures=$((failures + 1))
+  fi
+done
 
 if [ "$failures" -ne 0 ]; then
   echo "실패 ${failures}건"

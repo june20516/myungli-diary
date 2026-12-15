@@ -1,0 +1,39 @@
+# app-rn: RN 이전(D161) 동안 `app-rn/`(React Native와 Expo 앱)을 검사하는 CI 단위 workflow
+#
+# 자리 workflow(계획 docs/plans/2026-12-15-rn-migration.md 2-1-1)입니다. 지휘가 만들었고,
+# app이 3-1(3-2 CI 골격)에서 실제 검사로 채운 뒤부터 app 소유입니다(docs/workflow.md §2).
+# * `app-rn/package.json`이 없으면 검사할 것이 없으므로 통과합니다.
+# * 있는데 이 자리 내용이 남아 있으면 실패합니다. 3-1 PR이 실제 검사로 바꾸지 않고 병합되는 것을 막습니다.
+# 전환 완료 뒤 7-2-2에서 이 자리 내용으로 되돌리고, 7-2-3에서 지웁니다.
+
+name: app-rn
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "ci-gate 판별(own, drift, gate). 자리 workflow는 모드와 상관없이 같은 확인만 합니다"
+        type: string
+        default: own
+
+permissions:
+  contents: read
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: app-rn
+      - name: 자리 workflow 확인
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          echo "모드: $MODE"
+          if [ ! -f app-rn/package.json ]; then
+            echo "app-rn/package.json이 없어 검사할 것이 없습니다. 통과합니다."
+            exit 0
+          fi
+          echo "::error title=app-rn::app-rn/package.json이 생겼는데 app-rn.yml이 아직 자리 workflow입니다. 같은 PR에서 실제 검사로 채워 주세요(계획 3-1-7, 3-2)."
+          exit 1
