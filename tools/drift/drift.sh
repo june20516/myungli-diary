@@ -2,24 +2,28 @@
 # drift Issue 열기·모으기·닫기 (ci-gate의 drift-report·drift-close, docs/workflow.md §6.1)
 #
 # 사용:
-#   drift.sh report  PR 실행에서. env: PR, PR_TITLE, CONTRACTS, RUN_URL, 단위별 SERVER·APP·WRITING·DESIGN·WEB = "<mode>:<result>"
-#   drift.sh close   staging push에서. env: SHA, RUN_URL, 단위별 SERVER·APP·WRITING·DESIGN·WEB = "<result>"
+#   drift.sh report  PR 실행에서. env: PR, PR_TITLE, CONTRACTS, RUN_URL, 단위별 SERVER·APP·APP_RN·WRITING·DESIGN·WEB = "<mode>:<result>"
+#   drift.sh close   staging push에서. env: SHA, RUN_URL, 단위별 SERVER·APP·APP_RN·WRITING·DESIGN·WEB = "<result>"
 # gh는 GH_REPO·GH_TOKEN을 읽습니다. 테스트(test_drift.py)는 PATH 앞에 가짜 gh를 둡니다.
 #
 # 단위마다 열린 drift Issue는 하나로 모읍니다. 받는 쪽이 따라잡기 전에 다른 PR이 그 단위의 계약을 또 바꾸면,
 # 새 Issue를 열지 않고 가장 오래된 Issue 본문에 "더해진 원인" 줄을 더합니다. 받는 쪽은 한 PR에서 함께 맞추고,
 # close는 제목과 더해진 원인의 PR이 모두 그 staging 커밋에 들어 있을 때만 닫습니다.
 set -euo pipefail
+# 받는 쪽 라벨(unit_label)은 단위 기준 파일 하나에서 읽습니다.
+# shellcheck source=units.sh
+. "$(dirname "$0")/units.sh"
 
 ADDED="* 더해진 원인: PR #"
-UNITS=(server app writing design web)
+UNITS=(server app app-rn writing design web)
 
 # 그 단위 앞으로 열린 drift Issue 배열(번호 오름차순)
 # `gh issue list`의 라벨 조건은 검색 색인을 거쳐 가끔 빈 결과를 돌려줍니다(그래서 #479가 열려 있는데 #490이 새로 열림).
 # REST issues 목록은 저장소 데이터를 바로 읽으므로 이것을 씁니다. 이 목록에는 PR도 섞여 오므로 뺍니다.
+# app과 app-rn은 라벨(`to:app`)이 같으므로 제목의 단위 이름(`[drift] <단위>:`)으로 가릅니다.
 open_drifts() {
-  gh api "repos/$GH_REPO/issues?state=open&labels=drift,to:$1&per_page=100" |
-    jq '[.[] | select(.pull_request | not) | {number, title, body}] | sort_by(.number)'
+  gh api "repos/$GH_REPO/issues?state=open&labels=drift,to:$(unit_label "$1")&per_page=100" |
+    jq --arg prefix "[drift] $1:" '[.[] | select(.pull_request | not) | select(.title | startswith($prefix)) | {number, title, body}] | sort_by(.number)'
 }
 
 # Issue 하나(JSON)의 원인 PR 번호: 제목의 `PR #N`과 본문의 더해진 원인 줄
@@ -34,6 +38,7 @@ unit_state() {
   case "$1" in
     server) echo "${SERVER:-}" ;;
     app) echo "${APP:-}" ;;
+    app-rn) echo "${APP_RN:-}" ;;
     writing) echo "${WRITING:-}" ;;
     design) echo "${DESIGN:-}" ;;
     web) echo "${WEB:-}" ;;
@@ -95,7 +100,7 @@ report() {
       "" \
       "## 관련" \
       "PR #$PR. 이 Issue는 ci-gate가 자동으로 열었습니다. 맞춘 PR 본문에는 \`Closes\`가 아니라 \`참고 #<이 Issue>\`를 적어 주세요. 이 Issue는 원인 PR이 모두 staging에 들어 있고 그 단위 검사가 staging에서 통과하면 자동으로 닫힙니다. 따라잡기 전에 다른 PR이 이 단위의 계약을 또 바꾸면 아래에 원인이 더해집니다." > body.md
-    gh issue create --title "$title" --label "drift,kind:request,to:$unit$from_labels" --body-file body.md
+    gh issue create --title "$title" --label "drift,kind:request,to:$(unit_label "$unit")$from_labels" --body-file body.md
   done
 }
 

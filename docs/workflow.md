@@ -9,7 +9,7 @@
 | **지휘 세션** | 저장소 루트 | 통합 로드맵, 서브 프로젝트 사이의 계약 연결, 요청함 검토·배분, 둘 이상에 걸친 결정, 통합 시점 판단 | 서브 프로젝트 코드 구현 |
 | **core 세션** | `core/` | 명리 엔진(Python)의 설계 → 계획 → 구현 → 마무리 | 다른 서브 프로젝트 코드, 루트 문서 수정 |
 | **server 세션** | `server/` | 메인 API 서버(Go)의 설계 → 계획 → 구현 → 마무리 | 위와 같음 |
-| **app 세션** | `app/` | 모바일 앱(Flutter)의 설계 → 계획 → 구현 → 마무리 | 위와 같음 |
+| **app 세션** | `app/`, `app-rn/` | 모바일 앱(Flutter, RN 이전 동안 `app-rn/`의 React Native와 Expo, D161)의 설계 → 계획 → 구현 → 마무리 | 위와 같음 |
 | **writing 세션** | `docs/identity/writing/` | 라이팅 시스템과 콘텐츠 문장의 설계 → 계획 → 실행 → 마무리 | 위와 같음 |
 | **design 세션** | `docs/identity/design/` | 시각 정체성·디자인 토큰·컴포넌트 명세의 설계 → 계획 → 실행 → 마무리 | 위와 같음 |
 
@@ -22,6 +22,7 @@
 | `core/` | core | |
 | `server/` | server | |
 | `app/` | app | |
+| `app-rn/`, `.github/workflows/app-rn.yml` | app | RN 이전 동안(D161). CI 단위 `app-rn`은 app 단위의 일부라 Issue 라벨은 `to:app`. `app-rn.yml`은 지휘가 만든 자리 workflow이고 app이 3-1에서 채운 뒤부터 app 소유 |
 | `web/` | web | 랜딩, social, 어드민(D144). 자기 workflow `web.yml`, `deploy-web.yml` 포함 |
 | `proto/myungli/engine/`, `proto/buf.yaml` | core | 엔진 gRPC 계약의 제공자 |
 | `.github/workflows/<서브 프로젝트 또는 작업 단위>.yml` | 해당 서브 프로젝트·작업 단위 | 예: `writing.yml`(검사기 자체의 CI). server·app이 자기 CI에서 검사기를 실행하는 단계는 server·app 소유 |
@@ -129,6 +130,7 @@ suberpowers skill이 기본으로 쓰는 `docs/suberpowers/specs/`, `docs/suberp
   | --- | --- |
   | `myungli-diary` (본 저장소) | 지휘 |
   | `../myungli-diary-<단위>` (`git worktree`) | core, server, app, web, writing, design |
+  | `../myungli-diary-app-rn` (`git worktree`) | app의 RN 작업(D161, 전환 완료까지) |
   | `../myungli-diary-internal` (**별도 비공개 저장소**, worktree 아님) | 지휘만. 수익화 기록·아이디어 함·제품 배경 원문(D74). 공개 저장소는 이곳을 링크하거나 CI에서 읽지 않습니다 |
 * **단위의 worktree는 한 번 만들고 재사용합니다.** 브랜치가 병합되면 디렉터리를 새로 만들지 않고 그 안에서 브랜치만 바꿉니다: `git fetch origin && git switch -c <단위>/<주제> --no-track origin/staging && git push -u origin <단위>/<주제> && git status -sb`. 단위의 worktree가 아직 없을 때만 `git worktree add ../myungli-diary-<단위> -b <브랜치> --no-track origin/staging && cd ../myungli-diary-<단위> && git push -u origin <브랜치> && git status -sb`로 만듭니다.
 * **착수 안내는 한 덩어리 명령으로 적습니다.** 그 디렉터리가 지금 어느 브랜치에 있든 따라 할 수 있게, `cd ../myungli-diary-<단위>` → 위의 브랜치 바꾸기(없으면 worktree 만들기) → `cd <시작 디렉터리> && claude` 순서로 씁니다. 다른 단위 브랜치 위에 쌓아야 하면 `origin/staging`에서 딴 뒤 그 브랜치를 `git merge`합니다.
@@ -139,6 +141,7 @@ suberpowers skill이 기본으로 쓰는 `docs/suberpowers/specs/`, `docs/suberp
 
 * **따라잡기:** 자기 앞으로 `drift` Issue가 열리면 **다음 PR에서** 맞춥니다. 맞추지 않으면 그 단위의 PR은 `own`으로 막히므로 다른 일보다 먼저 합니다. 맞춘 PR 본문에는 `Closes`가 아니라 `참고 #<drift Issue>`를 적습니다(닫는 것은 `ci-gate`).
 * **작은 요청 묶기(D100 ①):** 통합 마일스톤을 막지 않는 작은 요청(문구, 접근성 라벨, 표기)은 받는 단위의 다음 정기 작업 PR에 함께 넣고, 그로 인한 `drift`도 따라잡기만을 위한 PR을 따로 열지 않고 다음 작업 PR에서 맞춥니다. `blocking`이거나 통합 마일스톤의 선행이면 바로 처리합니다.
+* **Flutter 앱 동결 중(D161):** Flutter `app`은 REST 계약(`openapi.yaml`) drift를 받지 않고 `app-rn`만 받습니다. 앱 화면에 보이는 계약 변경(ARB, 컴포넌트, 토큰, IA)은 전환 완료 뒤로 미룹니다(계획 M11).
 * **통합 시점:** 통합 마일스톤(I1~I4)은 열린 `drift` Issue가 0이어야 시작합니다. 지휘는 정기 일과에서 `drift` Issue를 확인합니다.
 * **계약 변경의 조건:** 주는 쪽은 계약만 먼저 병합할 수 있지만, 하위 호환을 깨는 변경은 §5.1대로 사용하는 쪽마다 `kind:request`로 알립니다(D78). REST는 S3 freeze 뒤에는 추가 변경만 합니다.
 * **기본으로 쌓아서 함께 병합하지 않습니다.** 각 단위 PR을 순서대로 병합하고 받는 쪽이 drift를 따라잡습니다. 계약과 받는 쪽 구현이 한 번에 바뀌어야 의미가 맞는 경우(하위 호환을 깨는 변경 등)에만 쌓습니다.
@@ -158,7 +161,7 @@ suberpowers skill이 기본으로 쓰는 `docs/suberpowers/specs/`, `docs/suberp
   | 지휘 | `docs/artifacts/` |
   | design | `docs/identity/design/artifacts/` |
   | writing | `docs/identity/writing/artifacts/` |
-  | app | `app/docs/artifacts/` (화면 스크린샷) |
+  | app | `app/docs/artifacts/` (화면 스크린샷), RN 이전 동안 `app-rn/docs/artifacts/` |
 * **파일 이름:** `YYYY-MM-DD-<짧은 이름>.<png|svg|webp|html|pdf>`. HTML 시안에는 같은 이름의 PNG를 함께 둡니다(GitHub에서 보이도록).
 * **목록:** 같은 디렉터리의 `index.json`(JSON 배열). 예시는 `docs/artifacts/index.json`입니다.
   * 필드: `id`, `title`, `kind`(`concept`·`mockup`·`component`·`screenshot`·`token-sheet`·`copy-sample`), `file`, `source`(선택), `date`, `milestone`, `screens`(IA 화면 id, IA 전에는 빈 배열), `decisions`, `status`(`draft`·`chosen`·`rejected`·`superseded`), `note`(한 줄)
