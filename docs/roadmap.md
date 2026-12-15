@@ -14,6 +14,7 @@
 | WB1 | **랜딩과 web 단위 세우기(D144, D145):** `myungli-diary.app` 랜딩(스토어 웹사이트, `app-ads.txt`, 피처링과 광고 도착지, 세 언어)과 새 단위 `web/`(Astro, CI, 배포). 준비 메모 [`docs/specs/2026-11-25-web-landing-design.md`](specs/2026-11-25-web-landing-design.md) | 지휘 + writing + design + web + 사용자 | D144 | I4 | plan 작성 중(준비 메모 승인 2026-11-25) |
 | I4 | 스토어 심사·출시 (iOS / Android) | 지휘 + app | I3, T1, WB1 | Phase 2 | **공개 출시됨** (사용자 확인 2026-12-11. 다음 prod 빌드 19(1.0.1, D157 기기별 알림, D159 처리방침)는 2026-12-11 승격 커밋에서 올림. 첫 출시 빌드 15, main `dc2ef771`, 2026-12-04 양 스토어 제출. iOS 1.0과 광고 제거권 함께, 수동 출시. Play 프로덕션 137개국(EU 포함 유럽 41개국 제외, D128), 관리형 게시. 통과 뒤 사용자가 두 스토어 공개 시점을 맞춰 출시) |
 | WB2 | **첫 셀프 테스트(D144 ①②⑦):** `social.myungli-diary.app`, 신년 취미(결과 49, 결과별 정적 도착 페이지, 결과지에서 브라우저 안 사주 계산). 이어서 신년 목표, 추구미, 판타지 종족 × 직업, 연애, 직장. 준비 메모 `docs/specs/2026-11-30-wb2-*`, 계산 대조 #1413 #1414 | 지휘 + writing + design + web | WB1, I4 | 신년 유입 | 신년 취미 공개(2026-12-01, prod 승격 #1463). 새해 결심 메모 확정(2026-12-02), 단위 착수 core #1469, writing #1470, design #1471, web #1472 |
+| RN1 | **앱을 React Native와 Expo로 옮김(D161):** 위험 검증 spike와 진행 판정 → Flutter 동결 → 단위 정리, `app-rn/` 기반, 화면 이식, 동등성 검증 → 단계적 출시 → 전환 완료 뒤 Flutter 끊고 지움. 계획 [`docs/plans/2026-12-15-rn-migration.md`](plans/2026-12-15-rn-migration.md) | 지휘 + app + design + writing | D161 | 앱 OTA | 계획 확정(2026-12-15), 다음은 app 위험 검증 spike |
 | WB3 | **어드민 웹(D144 ④, D145 ③):** 문의함, 계정 조회, 권한 조정을 server 운영 명령 위에 얹음. 준비 메모는 WB1 뒤 | 지휘 + web + server | WB1, server #1321 | 출시 뒤 운영 | - |
 
 **통합 마일스톤(I1~I4)의 시작 조건:** 위 선행 조건에 더해 열린 `drift` Issue가 0이어야 합니다(`docs/workflow.md` §6.1).
@@ -31,7 +32,7 @@
 | 1 | 사용자 → writing | 원어민 검수 진행 중(D140, E18): 1차 반영 #1363 병합, 남은 회차는 돌려받은 시트를 writing이 `review-import`로 반영. 1차 반영분의 스토어 등록정보 글(Play en 짧은 설명, ja 설명, App Store en 홍보 문구, ja 설명)과 ja 스크린샷(#1367)은 두 스토어에 올림(2026-11-26) | I4 |
 | 1 | 사용자 | WB1 남은 것(#1332 4번, Play 프로덕션 출시 뒤): AdMob 확인할 앱에서 기존 앱에 스토어 연결, 두 스토어 등록정보 웹사이트 `https://myungli-diary.app`, AdMob `app-ads.txt` 업데이트 확인. 랜딩 A안(V137), 언어별 404, 파비콘(#1385)은 끝남 | WB1 |
 | 뒤 | server | Q1 뒤처리 #1253, staging 테스트 연결 경로 #794. 출시 뒤: 배포 계정 권한 좁히기 #1402. core #1255, #59, writing #1236은 끝남. writing #531은 MVP 밖 | I4 |
-| 승격 전 | 지휘 → 사용자 | 다음 `staging → main` 승격(AQ4와 퀴즈 v2 피드백 뒤) 준비를 시작하면 실기기 E2E 재개를 먼저 정합니다(D155 ⑧, 볼 것은 #1659): Test Lab 이행(#1651, iOS 서명 준비물 포함)이나 로컬 실기기 Patrol로 갈음 | 승격 |
+| 승격 전 | 지휘 → 사용자 | 다음 `staging → main` 승격 전 실기기 확인은 로컬 실기기 Patrol로 합니다(D155 ⑧, D161: 지금 Flutter 앱에는 Test Lab을 붙이지 않고 실기기 E2E 환경은 RN 이식 뒤 정함, 볼 것은 #1659) | 승격 |
 | I4 2주 전 | 사용자 + 지휘 | Cloud SQL tier와 예산 점검(#903, D135 ④) | I4(1월 최고 부하) |
 
 ## I4 준비물
