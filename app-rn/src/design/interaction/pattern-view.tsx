@@ -13,6 +13,7 @@ import type { Frame } from './frames';
 const AnimatedBlur = Animated.createAnimatedComponent(TargetBlur);
 
 export interface PatternViewProps {
+  testID?: string | undefined;
   /** `useDerivedValue`로 만든 지금 모습(`frames.ts`). */
   frame: SharedValue<Frame>;
   /** 흐림을 쓰는 패턴인지. 도중에 바꾸면 자식이 새로 그려집니다. */
@@ -22,7 +23,7 @@ export interface PatternViewProps {
 }
 
 /** 패턴의 지금 모습을 자식에 입힙니다. 이동은 자기 크기에 대한 비율입니다. */
-export function PatternView({ frame, blurs = false, style, children }: PatternViewProps) {
+export function PatternView({ frame, blurs = false, testID, style, children }: PatternViewProps) {
   const moved = useAnimatedStyle(() => {
     const { opacity, scaleX, scaleY, shiftX, shiftY } = frame.value;
     return {
@@ -37,7 +38,7 @@ export function PatternView({ frame, blurs = false, style, children }: PatternVi
   });
   const blurred = useAnimatedProps(() => ({ sigma: frame.value.blur }));
   return (
-    <Animated.View style={[style, moved]}>
+    <Animated.View testID={testID} style={[style, moved]}>
       {blurs ? (
         <AnimatedBlur animatedProps={blurred} sigma={0} style={styles.fill}>
           {children}
@@ -49,4 +50,4 @@ export function PatternView({ frame, blurs = false, style, children }: PatternVi
   );
 }
 
-const styles = StyleSheet.create({ fill: { flexGrow: 1 } });
+const styles = StyleSheet.create({ fill: { flexGrow: 1, flexShrink: 1 } });

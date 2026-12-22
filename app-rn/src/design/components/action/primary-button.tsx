@@ -1,8 +1,9 @@
+import type { Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppIcon, FilledIcon, iconSizeBeside } from '../../elements/app-icon';
 import type { IconName } from '../../elements/icon-names';
-import { InkPressable } from '../../interaction/ink-pressable';
+import { InkPressable, type ViewHandle } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
 import { useTheme } from '../../theme/theme';
 import { type ColorTokens, radii, space } from '../../tokens/gen/tokens';
@@ -41,6 +42,7 @@ export interface PrimaryButtonProps {
   /** 확인 창(`dialog`)의 버튼 줄에서만 켭니다. */
   compact?: boolean;
   testID?: string | undefined;
+  ref?: Ref<ViewHandle>;
 }
 
 /** 주 동작 버튼(`primary-button`). 너비는 놓인 자리를 채웁니다. */
@@ -55,6 +57,7 @@ export function PrimaryButton({
   showCaution = true,
   compact = false,
   testID,
+  ref,
 }: PrimaryButtonProps) {
   const { colors, type } = useTheme();
   const { actionBusy } = useMessages();
@@ -65,6 +68,7 @@ export function PrimaryButton({
 
   return (
     <InkPressable
+      {...(ref && { ref })}
       testID={testID}
       disabled={isOff || loading}
       onPress={onPress}

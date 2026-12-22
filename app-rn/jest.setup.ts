@@ -1,5 +1,6 @@
 import type * as nodeCrypto from 'node:crypto';
 
+import type * as reactNative from 'react-native';
 import { setUpTests } from 'react-native-reanimated';
 
 setUpTests();
@@ -14,6 +15,16 @@ jest.mock('expo-crypto', () => {
     randomUUID: () => crypto.randomUUID(),
   };
 });
+
+// 네이티브 흐림 자리에는 보통 `View`를 둡니다. 움직이는 값을 받을 수 있어야 합니다.
+jest.mock('./modules/target-blur', () => ({
+  TargetBlur: jest.requireActual<typeof reactNative>('react-native').View,
+}));
+
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
 
 // 시험은 네트워크에 나가지 않습니다. 필요한 응답은 시험이 직접 정합니다.
 beforeEach(() => {

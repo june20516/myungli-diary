@@ -2,7 +2,6 @@ import { type ReactNode, useEffect } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
-  Easing,
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
@@ -11,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { breatheOpacity } from '../interaction/frames';
+import { linearTiming } from '../interaction/linear-timing';
 import { patterns } from '../interaction/patterns';
 
 /**
@@ -28,11 +28,7 @@ export function Breathing({
 }) {
   const cycle = useSharedValue(0);
   useEffect(() => {
-    const timing = {
-      duration: patterns.loadingBreathe.duration * 2,
-      easing: Easing.linear,
-      reduceMotion: ReduceMotion.Never,
-    };
+    const timing = linearTiming(patterns.loadingBreathe.duration * 2);
     cycle.value = withRepeat(withTiming(1, timing), -1, false, undefined, ReduceMotion.Never);
     return () => {
       cancelAnimation(cycle);
