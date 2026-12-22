@@ -9,7 +9,7 @@ public class DatabaseBackupSubscriber: ExpoAppDelegateSubscriber {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
-    excludeFromBackup("RNDatabase", createIfMissing: true)
+    excludeFromBackup(appDatabaseDirectoryName, createIfMissing: true)
     excludeFromBackup("Database", createIfMissing: false)
     return true
   }

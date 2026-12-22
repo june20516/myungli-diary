@@ -1,4 +1,7 @@
 {
   "platforms": ["apple"],
-  "apple": { "appDelegateSubscribers": ["DatabaseBackupSubscriber"] }
+  "apple": {
+    "modules": ["DatabaseBackupModule"],
+    "appDelegateSubscribers": ["DatabaseBackupSubscriber"]
+  }
 }
