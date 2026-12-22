@@ -67,6 +67,17 @@ export default (): ExpoConfig => {
       [withIosInfoPlist, { isRelease: env.isRelease }],
       'expo-router',
       'expo-status-bar',
+      [
+        'expo-dev-client',
+        {
+          // 개발 서버를 여는 scheme은 개발 빌드에만 둡니다. 출시 빌드는 외부 링크를 받지 않습니다(#1254).
+          addGeneratedScheme: !env.isRelease,
+          // 화면을 찍거나 조작하는 시험을 가리지 않게 합니다.
+          skipOnboarding: true,
+          showMenuAtLaunch: false,
+          toolsButton: false,
+        },
+      ],
       'expo-splash-screen',
       [
         'expo-tracking-transparency',

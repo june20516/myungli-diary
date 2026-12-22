@@ -53,17 +53,26 @@ test('debug 평문 http는 개발용 주소에만 허용합니다', () => {
 
 describe('matchFlutterInfoPlist', () => {
   const expoDefaults = {
-    CFBundleURLTypes: [{ CFBundleURLSchemes: ['app.myungli.diary'] }],
+    CFBundleURLTypes: [
+      { CFBundleURLSchemes: ['app.myungli.diary'] },
+      { CFBundleURLSchemes: ['exp+myungli-diary'] },
+    ],
     NSUserActivityTypes: ['index_route'],
     NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
   };
 
-  test('외부 링크 scheme과 Handoff를 뺍니다', () => {
-    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: false });
+  test('release에는 외부 링크 scheme과 Handoff가 없습니다', () => {
+    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: true });
 
     expect(plist).not.toHaveProperty('CFBundleURLTypes');
     expect(plist).not.toHaveProperty('NSUserActivityTypes');
     expect(plist.CFBundleName).toBe('명리일기');
+  });
+
+  test('개발 빌드에는 개발 서버를 여는 링크만 남깁니다', () => {
+    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: false });
+
+    expect(plist.CFBundleURLTypes).toEqual([{ CFBundleURLSchemes: ['exp+myungli-diary'] }]);
   });
 
   test('로컬 평문 http는 release에서 뺍니다', () => {
