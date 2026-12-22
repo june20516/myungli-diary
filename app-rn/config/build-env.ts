@@ -9,7 +9,7 @@ export interface BuildEnv {
   readonly isRelease: boolean;
   readonly firebaseEnv: EnvironmentName;
   readonly apiBaseUrl: string;
-  /** 콘솔에 등록한 App Check debug 토큰(K4). debug이고 staging일 때만 있습니다. */
+  /** 콘솔에 등록한 App Check debug 토큰(K4). 개발 서버(`npm start`)가 staging으로 뜰 때만 있습니다. */
   readonly appCheckDebugToken?: string;
 }
 
@@ -22,6 +22,9 @@ const LOCAL_SERVER = 'http://localhost:8080';
  * `FIREBASE_ENV`를 주면 server 주소도 그 환경의 파일(`config/env/`)에서 읽어, 둘이 어긋나지 않습니다.
  * 주지 않으면 staging Firebase와 로컬 server이고, release(`BUILD_MODE=release`나 EAS 빌드)는 꼭 주어야 합니다.
  * `API_BASE_URL`은 server 주소만 바꿔 볼 때 씁니다.
+ *
+ * App Check debug 토큰은 `BUILD_MODE=debug`를 밝혔을 때만 넣습니다. 네이티브 빌드는 Release 구성이어도 이 값을
+ * 알려 주지 않으므로, 빠뜨리면 토큰이 빠지는 쪽이어야 합니다.
  */
 export function readBuildEnv(values: EnvironmentValues): BuildEnv {
   const isRelease = values.BUILD_MODE === 'release' || values.EAS_BUILD === 'true';
@@ -31,7 +34,9 @@ export function readBuildEnv(values: EnvironmentValues): BuildEnv {
   }
   const firebaseEnv = chosen ?? 'staging';
   const appCheckDebugToken =
-    !isRelease && firebaseEnv === 'staging' ? readAppCheckDebugToken(values) : undefined;
+    values.BUILD_MODE === 'debug' && !isRelease && firebaseEnv === 'staging'
+      ? readAppCheckDebugToken(values)
+      : undefined;
   return {
     isRelease,
     firebaseEnv,

@@ -4,9 +4,9 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start --dev-client --port 47391",
-    "ios": "expo run:ios --port 47391",
-    "android": "expo run:android --port 47391",
+    "start": "BUILD_MODE=debug expo start --dev-client --port 47391",
+    "ios": "expo run:ios --no-bundler",
+    "android": "expo run:android --no-bundler",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",

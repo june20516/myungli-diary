@@ -45,7 +45,7 @@ describe('readBuildEnv', () => {
     },
   );
 
-  test('App Check debug 토큰은 debug이고 staging일 때만 있습니다', () => {
+  test('App Check debug 토큰은 debug를 밝혔고 staging일 때만 있습니다', () => {
     const localDir = mkdtempSync(join(tmpdir(), 'debug-token-'));
     mkdirSync(join(localDir, 'app/staging'), { recursive: true });
     writeFileSync(
@@ -55,8 +55,12 @@ describe('readBuildEnv', () => {
     const tokenOf = (values: Record<string, string>) =>
       readBuildEnv({ MYUNGLI_LOCAL_DIR: localDir, ...values }).appCheckDebugToken;
 
-    expect(tokenOf({})).toBe('fake-token');
-    expect(tokenOf({ FIREBASE_ENV: 'prod' })).toBeUndefined();
+    expect(tokenOf({ BUILD_MODE: 'debug' })).toBe('fake-token');
+    expect(tokenOf({ FIREBASE_ENV: 'staging' })).toBeUndefined();
+    expect(tokenOf({ BUILD_MODE: 'debug', FIREBASE_ENV: 'prod' })).toBeUndefined();
+    expect(
+      tokenOf({ BUILD_MODE: 'debug', EAS_BUILD: 'true', FIREBASE_ENV: 'staging' }),
+    ).toBeUndefined();
     expect(tokenOf({ BUILD_MODE: 'release', FIREBASE_ENV: 'staging' })).toBeUndefined();
   });
 
