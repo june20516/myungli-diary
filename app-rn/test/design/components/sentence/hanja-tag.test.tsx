@@ -7,6 +7,7 @@ import {
   HanjaTag,
   type HanjaTagProps,
   HanjaTagSkeleton,
+  hanjaTagSizes,
 } from '@/design/components/sentence/hanja-tag';
 import { lightColors as colors } from '@/design/tokens/gen/tokens';
 
@@ -22,7 +23,9 @@ test('이름과 수만 읽고 한자는 글자 배율을 따르지 않습니다'
   await show({ trailing: '12일' });
   expect(screen.getByLabelText('비겁 12일')).toBeOnTheScreen();
   expect(screen.queryByRole('button')).toBeNull();
-  expect(screen.getByText('比').props.allowFontScaling).toBe(false);
+  expect(flatStyle(screen.getByText('比'))).toMatchObject({
+    fontSize: hanjaTagSizes.regular.glyphFont,
+  });
   expect(screen.getByText('비겁').props.numberOfLines).toBe(1);
   expect(flatStyle(screen.getByText('12일'))).toMatchObject({ color: colors.textSecondary });
 });

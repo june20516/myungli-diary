@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   type PressableProps,
   type StyleProp,
   StyleSheet,
   Text,
-  type TextStyle,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -14,6 +14,8 @@ import { AppIcon } from '../../elements/app-icon';
 import { Breathing } from '../../elements/breathing';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
+import { lineMetricsOf } from '../../text/line-metrics';
+import { useTextScaler } from '../../text/text-scale';
 import { type Theme, useTheme } from '../../theme/theme';
 import { iconSizes, radii, space } from '../../tokens/gen/tokens';
 
@@ -56,6 +58,10 @@ export const socialButtonSizes = {
   badgeSymbol: 14,
   disabledOpacity: 0.4,
 } as const;
+
+/** 시스템 글꼴의 위아래 높이(글자 크기의 비율). iOS는 SF Pro, Android는 Roboto입니다. */
+const systemFont =
+  Platform.OS === 'ios' ? { ascent: 0.9521, descent: 0.2412 } : { ascent: 0.9277, descent: 0.2441 };
 
 /** Google 가이드의 글자(Google Sans Medium 14/20). 앱에 그 글꼴이 없어 시스템 글꼴로 그립니다. */
 export const googleLabel = { fontSize: 14, lineHeight: 20 } as const;
@@ -211,6 +217,7 @@ function ProviderLabel({
   theme: Theme;
   children: string;
 }) {
+  const scale = useTextScaler();
   if (provider === 'kakao' || provider === 'line') {
     return (
       <AppText type="labelLg" color={color} style={styles.labelText}>
@@ -218,12 +225,24 @@ function ProviderLabel({
       </AppText>
     );
   }
-  const { fontSize, fontWeight, lineHeight, letterSpacing } = theme.type.labelLg;
-  const system: TextStyle =
-    provider === 'google'
-      ? { ...googleLabel, fontWeight: '500' }
-      : { fontSize, fontWeight, lineHeight, letterSpacing };
-  return <Text style={[styles.systemText, styles.labelText, system, { color }]}>{children}</Text>;
+  const { labelLg } = theme.type;
+  const line = provider === 'google' ? googleLabel : labelLg;
+  const { fontSize, height, shift } = lineMetricsOf(systemFont, line, scale(line.fontSize));
+  return (
+    <Text
+      allowFontScaling={false}
+      style={[
+        styles.systemText,
+        styles.labelText,
+        provider === 'google'
+          ? { fontWeight: '500' }
+          : { fontWeight: labelLg.fontWeight, letterSpacing: labelLg.letterSpacing },
+        { fontSize, lineHeight: height, top: shift, color },
+      ]}
+    >
+      {children}
+    </Text>
+  );
 }
 
 /**

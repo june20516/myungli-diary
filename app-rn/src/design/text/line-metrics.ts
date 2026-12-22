@@ -1,0 +1,70 @@
+import { Platform } from 'react-native';
+
+import { useTheme } from '../theme/theme';
+import type { TypeTokens } from '../tokens/gen/tokens';
+import type { TypeStyle } from '../tokens/token-types';
+
+import type { FontFamilyInfo } from './font-name';
+import { bundledFonts } from './gen/bundled-fonts';
+import { useTextScaler } from './text-scale';
+
+/** 글줄을 정하는 글자 토큰과, 토큰과 다른 글자 크기. `AppText`에 준 것과 같게 줍니다. */
+export interface LineStyle {
+  type: keyof TypeTokens;
+  size?: number | undefined;
+}
+
+/**
+ * 줄 높이에서 글자를 뺀 몫을 나누는 방법. 원래 앱의 글은 위아래 절반씩(`even`) 나누고, 단추 이름과 확인 창
+ * 제목처럼 `DefaultTextStyle`을 새로 끼운 자리만 글꼴의 위아래 비율(`proportional`)로 나눕니다.
+ */
+export type Leading = 'even' | 'proportional';
+
+/** 글 한 줄의 치수. 기기 글자 설정을 곱한 값입니다. */
+export interface LineMetrics {
+  readonly fontSize: number;
+  readonly height: number;
+  /** 줄 아래끝에서 기준선까지. */
+  readonly belowBaseline: number;
+  /** RN이 그린 기준선을 `belowBaseline`에 맞추려고 글을 내리는 거리. */
+  readonly shift: number;
+}
+
+export function useLineMetrics({ type, size }: LineStyle): LineMetrics {
+  const token = useTheme().type[type];
+  return lineMetricsOf(fontOf(token), token, useTextScaler()(size ?? token.fontSize));
+}
+
+/** 앱에 심은 글꼴의 치수. */
+export function fontOf({ fontFamily }: Pick<TypeStyle, 'fontFamily'>): FontHeight {
+  const font = bundledFonts[fontFamily];
+  if (!font) throw new Error(`앱에 심지 않은 글꼴입니다: ${fontFamily}`);
+  return font;
+}
+
+type FontHeight = Pick<FontFamilyInfo, 'ascent' | 'descent'>;
+
+/**
+ * `font`를 `fontSize`로 그린 줄의 치수. 줄 높이는 `line`의 비율을 따릅니다. 원래 앱(Flutter)처럼 줄 높이와
+ * 기준선의 자리를 각각 정수로 반올림합니다.
+ */
+export function lineMetricsOf(
+  { ascent, descent }: FontHeight,
+  line: Pick<TypeStyle, 'fontSize' | 'lineHeight'>,
+  fontSize: number,
+  leading: Leading = 'even',
+): LineMetrics {
+  const exactHeight = (line.lineHeight / line.fontSize) * fontSize;
+  const glyphHeight = (ascent + descent) * fontSize;
+  const aboveBaseline =
+    leading === 'even'
+      ? ascent * fontSize + (exactHeight - glyphHeight) / 2
+      : exactHeight * (ascent / (ascent + descent));
+  const height = Math.round(exactHeight);
+  const belowBaseline = height - Math.round(aboveBaseline);
+
+  // RN은 남는 몫을 절반씩 나눕니다. iOS는 글자보다 낮은 줄을 위에서만 줄입니다.
+  const space = (height - glyphHeight) / 2;
+  const belowNative = descent * fontSize + (Platform.OS === 'ios' ? Math.max(0, space) : space);
+  return { fontSize, height, belowBaseline, shift: belowNative - belowBaseline };
+}

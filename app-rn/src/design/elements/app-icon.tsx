@@ -1,6 +1,7 @@
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { FontWeight } from '../text/font-name';
+import { type ScalesWithText, useTextScaler } from '../text/text-scale';
 import { useTheme } from '../theme/theme';
 import { iconSizes } from '../tokens/gen/tokens';
 
@@ -33,7 +34,7 @@ export interface AppIconProps {
    * 기기 글자 배율을 크기에 곱합니다. 글자 옆 아이콘만 켭니다. 수를 주면 배율이 그 값에서 멈춥니다. 탭 바, 위
    * 막대, 목록 줄 앞, 빈 화면의 아이콘은 배율을 따르지 않습니다.
    */
-  scalesWithText?: boolean | { max: number };
+  scalesWithText?: ScalesWithText;
   /** 스크린리더 이름. 없으면 꾸밈이라 읽지 않습니다. */
   accessibilityLabel?: string;
   testID?: string;
@@ -62,11 +63,8 @@ function Glyph({
   testID,
 }: Omit<AppIconProps, 'weight'> & { weight?: 'light' | 'regular' | 'fill' }) {
   const { colors } = useTheme();
-  const { fontScale } = useWindowDimensions();
-  const max = typeof scalesWithText === 'object' ? scalesWithText.max : Infinity;
-  const scale = scalesWithText ? Math.min(fontScale, max) : 1;
+  const drawn = useTextScaler(scalesWithText)(size);
   const Icon = icons[name];
-  const drawn = size * scale;
   return (
     <View
       testID={testID ?? `icon-${name}-${weight}`}

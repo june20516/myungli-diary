@@ -141,7 +141,7 @@ function Pill({ isSelected, ...props }: HanjaTagProps & { isSelected: boolean })
           size={circle.glyphFont}
           weight="700"
           color={glyphColor}
-          allowFontScaling={false}
+          scalesWithText={false}
         >
           {glyph}
         </AppText>

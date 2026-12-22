@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { icons } from '../../elements/icons';
 import { AppText } from '../../text/app-text';
 import { WORD_JOINER } from '../../text/keep-all';
-import { LineBox, type LineStyle, useLineMetrics } from '../../text/line-box';
+import { LineBox } from '../../text/line-box';
+import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 
 /** 링크 이름과 화살표 사이(V29). */
 export const LINK_CARET_GAP = 2;

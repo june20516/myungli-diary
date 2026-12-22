@@ -6,7 +6,7 @@ import { verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable, type ViewHandle } from '../../interaction/ink-pressable';
 import { useIsGlintShape } from '../../interaction/unlock-glint';
 import { AppText, type AppTextProps } from '../../text/app-text';
-import { type LineStyle, useLineMetrics } from '../../text/line-box';
+import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { radii } from '../../tokens/gen/tokens';
 
