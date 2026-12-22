@@ -14,7 +14,9 @@
     "test": "jest",
     "check": "npm run format:check && npm run lint && npm run typecheck",
     "test:contract": "jest --testPathPatterns '\\.contract\\.test\\.' --passWithNoTests",
-    "check:prod-bundle": "tool/check-prod-bundle.sh"
+    "check:prod-bundle": "tool/check-prod-bundle.sh",
+    "gen:api": "tsx tool/gen-api.ts",
+    "gen:check": "npm run gen:api -- --check"
   },
   "dependencies": {
     "@react-native-firebase/app": "~27.2.0",
@@ -40,6 +42,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "expo-tracking-transparency": "~58.1.0",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -61,11 +64,13 @@
     "eslint-config-prettier": "^10.2.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.17",
+    "openapi-typescript": "~7.13.0",
     "prettier": "^3.10.3",
     "test-renderer": "^1.3.4",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "yaml": "^2.9.1"
   },
   "overrides": {
     "simple-plist": {
@@ -74,7 +79,10 @@
     "glob@9 - 14": "^14.0.6",
     "minimatch@7 - 11": "^11.0.13",
     "@grpc/grpc-js": "^1.14.7",
-    "parse5@7 - 8.1.0": "^8.1.1"
+    "parse5@7 - 8.1.0": "^8.1.1",
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   },
   "engines": {
     "node": ">=24"
