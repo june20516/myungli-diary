@@ -1,0 +1,57 @@
+// Widgetbook의 use case 전체를 라이트와 다크로 펼친 수집 목록(계획 3-0-1).
+// 앱(main_capture.dart)과 목록 출력 시험(capture_list_test.dart)이 같은 순서를 씁니다.
+import 'package:flutter/widgets.dart';
+import 'package:myungli_diary_widgetbook/main.dart';
+import 'package:widgetbook/widgetbook.dart';
+
+/// 수집할 테마 이름(Widgetbook 테마 add-on의 이름).
+const captureThemes = ['라이트', '다크'];
+
+/// 찍을 그림 하나: use case 경로와 테마 이름.
+class CaptureCase {
+  const CaptureCase(this.path, this.theme);
+
+  final String path;
+  final String theme;
+}
+
+/// `MyungliWidgetbook.build`는 context를 쓰지 않으므로 설정만 읽을 때는 빈 context를 줍니다.
+class _UnusedContext implements BuildContext {
+  const _UnusedContext();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final Widgetbook _catalog =
+    const MyungliWidgetbook().build(const _UnusedContext()) as Widgetbook;
+
+/// 라이트 전체 다음에 다크 전체.
+List<CaptureCase> captureCases() {
+  final paths = WidgetbookRoot(children: _catalog.directories).leaves
+      .whereType<WidgetbookUseCase>()
+      .map((useCase) => useCase.path)
+      .toList();
+  return [
+    for (final theme in captureThemes)
+      for (final path in paths) CaptureCase(path, theme),
+  ];
+}
+
+/// [target]만 미리보기로 띄운 Widgetbook.
+Widget captureWidgetbook(CaptureCase target) {
+  final addons = _catalog.addons!;
+  final themeGroup = addons.whereType<MaterialThemeAddon>().single.groupName;
+  return Widgetbook.material(
+    directories: _catalog.directories,
+    addons: addons,
+    initialRoute: Uri(
+      path: '/',
+      queryParameters: {
+        'path': target.path,
+        themeGroup: '{name:${target.theme}}',
+        'preview': '',
+      },
+    ).toString(),
+  );
+}

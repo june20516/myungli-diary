@@ -1,0 +1,41 @@
+# Flutter 기준 그림 수집 (계획 3-0)
+
+동결된 Flutter 앱(`app/`)과 Widgetbook을 Maestro로 찍어 RN 앱의 비교 기준으로 씁니다. `app/`은 고치지 않습니다. 산출물은 다시 만들 수 있어 `app-rn/.local/flutter-baseline/`에만 두고 커밋하지 않습니다.
+
+## 기기 조합
+| 플랫폼 | 조합 | 준비 |
+| --- | --- | --- |
+| Android | API 34 google_apis arm64, pixel_7 화면(1080×2400, 420dpi), 포트 5584 | `android_device.sh` |
+| iOS | iPhone 17 Pro, iOS 26.5 시뮬레이터 | `ios_device.sh` |
+
+두 스크립트는 기기를 만들거나 다시 쓰고, 움직임과 상태 줄을 고정한 뒤 기기 id를 출력합니다. 상태 줄은 시각이 같지 않을 수 있어 비교할 때 가립니다.
+
+## 파일
+| 파일 | 하는 일 |
+| --- | --- |
+| `flutter_capture_main.dart` | 수집용 진입점. 명령 한 줄로 시나리오, 받는 중, 실패를 정하고 원래 앱을 띄움 |
+| `screen_cases.py` | IA 화면과 상태의 사례표. 찍지 않는 상태와 이유는 `NOT_CAPTURED` |
+| `make_screen_flows.py` | 사례마다 Maestro 흐름 파일을 만듦 |
+| `prepare_widgetbook.sh` | Widgetbook 사본을 `.local/widgetbook-capture`에 만들고 수집 목록 `capture-list.tsv`를 냄 |
+| `make_widgetbook_flow.py` | 수집 목록으로 Widgetbook 흐름을 만듦(라이트와 다크) |
+| `capture.sh` | 흐름을 기기 하나에서 돌려 그림을 모음 |
+
+## 순서
+빌드는 한 번에 하나씩 합니다. iOS는 `flutter build ios --simulator --debug`에 같은 인자를 줍니다.
+
+```
+cd app && flutter build apk --debug --target-platform android-arm64 \
+  -t ../app-rn/tool/baseline/flutter_capture_main.dart \
+  --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
+cd ../app-rn && tool/baseline/prepare_widgetbook.sh
+(cd .local/widgetbook-capture && flutter build apk --debug --target-platform android-arm64 \
+  -t lib/main_capture.dart --dart-define-from-file=config/auth.json)
+
+device="$(tool/baseline/android_device.sh)"      # 앱 두 개를 설치한 뒤
+python3 tool/baseline/make_screen_flows.py .local/flutter-baseline/flows/android-screens
+tool/baseline/capture.sh "$device" .local/flutter-baseline/flows/android-screens .local/flutter-baseline/android/screens-light
+```
+
+일부만 다시 찍을 때는 `make_screen_flows.py <폴더> today__ login__error`처럼 사례 이름 조각을 줍니다.
+
+업데이트 시험(계획 3-9-6)에 쓰는 설치 파일은 원래 진입점(`lib/main.dart`)으로 만든 `install/flutter-fake-debug.apk`와 `.app`입니다. 수집용 앱과 섞지 않습니다.
