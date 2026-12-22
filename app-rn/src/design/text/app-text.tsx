@@ -1,6 +1,24 @@
-import { Children, createContext, isValidElement, type ReactNode, use, useMemo } from 'react';
-import { type StyleProp, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import {
+  Children,
+  type ComponentRef,
+  createContext,
+  isValidElement,
+  type ReactNode,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from 'react';
+import {
+  findNodeHandle,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type TextProps,
+  type TextStyle,
+} from 'react-native';
 
+import { fitEllipsisOnAndroid } from '../../../modules/text-scale';
 import { type Theme, useTheme } from '../theme/theme';
 import type { TypeTokens } from '../tokens/gen/tokens';
 
@@ -9,7 +27,7 @@ import type { FontWeight } from './font-name';
 import { splitFontRuns } from './font-runs';
 import { applyKeepAll, WORD_JOINER } from './keep-all';
 import { LineBox } from './line-box';
-import { fontOf, type Leading, type LineMetrics, lineMetricsOf } from './line-metrics';
+import { fontOf, type Leading, type LineMetrics, lineMetricsOf, lineOf } from './line-metrics';
 import { nativeFontStyle } from './native-font';
 import { type ScalesWithText, useTextScaler } from './text-scale';
 
@@ -25,6 +43,8 @@ export interface AppTextProps extends Omit<
   color?: string;
   /** 토큰과 다른 글자 크기. 줄 높이는 토큰의 비율을 지킵니다. */
   size?: number;
+  /** 토큰과 다른, 글자 크기에 대한 줄 높이의 비율. */
+  lineRatio?: number;
   /** 토큰과 다른 굵기. `style`로는 바꿀 수 없습니다. */
   weight?: FontWeight;
   /** 한자를 한자 글꼴로 그립니다. 명세가 `fontFallback: {font.family.hanja}`를 정한 자리에만 씁니다. */
@@ -56,6 +76,7 @@ export function AppText({
   type,
   color,
   size,
+  lineRatio,
   weight,
   hanjaFallback = false,
   keepAll = false,
@@ -64,6 +85,7 @@ export function AppText({
   style,
   children,
   accessibilityLabel,
+  numberOfLines,
   ...props
 }: AppTextProps) {
   const theme = useTheme();
@@ -71,7 +93,7 @@ export function AppText({
   const token = theme.type[type];
   const line = lineMetricsOf(
     fontOf(token),
-    token,
+    lineOf(token, lineRatio),
     useTextScaler(scalesWithText)(size ?? token.fontSize),
     leading,
   );
@@ -97,8 +119,17 @@ export function AppText({
     [families, fontWeight, line.fontSize, shownColor, letterSpacing, keepAll],
   );
 
+  const view = useRef<ComponentRef<typeof Text>>(null);
+  const isTruncated = numberOfLines !== undefined;
+  useLayoutEffect(() => {
+    const viewTag = isTruncated ? findNodeHandle(view.current) : null;
+    if (viewTag != null) void fitEllipsisOnAndroid?.(viewTag);
+  }, [isTruncated, families, fontWeight, line.fontSize]);
+
   return (
     <Text
+      ref={view}
+      {...(isTruncated && { numberOfLines })}
       // 줄바꿈 자리를 Flutter와 같게 앞에서부터 채웁니다.
       textBreakStrategy="simple"
       // 결합자를 넣은 글은 읽는 이름에 원문을 줍니다.

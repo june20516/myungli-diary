@@ -5,13 +5,22 @@ import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.fonts.FontStyle
 import android.os.Build
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.MetricAffectingSpan
 import android.util.TypedValue
+import android.view.Choreographer
+import android.widget.TextView
 import com.facebook.react.common.assets.ReactFontManager
 import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.functions.Queues
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
 private const val FONTS_PATH = "fonts"
+
+/** 글 view에 글이 들어오기를 기다리는 프레임 수. */
+private const val MOUNT_FRAMES = 30
 
 class TextScaleModule : Module() {
   private val context: Context
@@ -30,6 +39,28 @@ class TextScaleModule : Module() {
     Function("isBoldText") {
       isBoldText().also { if (it) prepareFonts() }
     }
+
+    AsyncFunction("fitEllipsis") { viewTag: Int ->
+      fitEllipsis(viewTag, MOUNT_FRAMES)
+    }.runOnQueue(Queues.MAIN)
+  }
+
+  /**
+   * RN은 글꼴을 글에만 입히고 글 view에는 주지 않아, view가 말줄임표의 자리를 기본 글꼴의 폭으로 잡습니다. 그보다
+   * 넓은 글꼴의 말줄임표는 끝이 잘리므로 글의 첫 글꼴과 크기를 view에도 줍니다.
+   */
+  private fun fitEllipsis(viewTag: Int, framesLeft: Int) {
+    val view = appContext.findView<TextView>(viewTag)
+    val text = view?.text as? Spanned
+    if (text == null) {
+      if (framesLeft == 0) return
+      Choreographer.getInstance().postFrameCallback { fitEllipsis(viewTag, framesLeft - 1) }
+      return
+    }
+    val paint = TextPaint(view.paint)
+    text.getSpans(0, 1, MetricAffectingSpan::class.java).forEach { it.updateMeasureState(paint) }
+    view.typeface = paint.typeface
+    view.setTextSize(TypedValue.COMPLEX_UNIT_PX, paint.textSize)
   }
 
   private fun isBoldText(): Boolean {

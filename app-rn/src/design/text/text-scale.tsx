@@ -1,3 +1,4 @@
+import { createContext, type ReactNode, use } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 
 import { scaleForAndroid } from '../../../modules/text-scale';
@@ -8,9 +9,17 @@ export type ScalesWithText = boolean | { max: number };
 /** 토큰의 크기를 받아 기기 글자 설정을 곱한 크기를 줍니다. */
 export type TextScaler = (size: number) => number;
 
+const TextScaleLimitContext = createContext(Infinity);
+
+/** 안의 모든 글이 기기 글자 설정을 `max`배까지만 따르게 합니다. 폭이 고정된 묶음이 씁니다. */
+export const TextScaleLimit = ({ max, children }: { max: number; children: ReactNode }) => (
+  <TextScaleLimitContext value={max}>{children}</TextScaleLimitContext>
+);
+
 export function useTextScaler(scalesWithText: ScalesWithText = true): TextScaler {
   const { fontScale } = useWindowDimensions();
-  const max = typeof scalesWithText === 'object' ? scalesWithText.max : Infinity;
+  const limit = use(TextScaleLimitContext);
+  const max = typeof scalesWithText === 'object' ? Math.min(scalesWithText.max, limit) : limit;
   if (scalesWithText === false) return (size) => size;
   const scale = scalerOf(fontScale);
   return (size) => Math.min(scale(size), size * max);

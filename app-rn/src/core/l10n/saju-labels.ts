@@ -58,3 +58,9 @@ export function formatBirthClock(language: AppLanguage, value: string): string {
   const match = /^(\d{1,2}):(\d{1,2})$/.exec(value);
   return match ? formatTime(language, { hour: Number(match[1]), minute: Number(match[2]) }) : value;
 }
+
+/** 간지가 든 글. 화면에는 한자와 독음을 함께 쓰고(`癸未(계미)일`), 스크린리더에는 독음만 줍니다. */
+export interface GanjiText {
+  readonly shown: string;
+  readonly spoken: string;
+}
