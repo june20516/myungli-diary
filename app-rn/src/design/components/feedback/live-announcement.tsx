@@ -1,5 +1,7 @@
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, type Ref, useEffect } from 'react';
 import { AccessibilityInfo, Platform, type StyleProp, View, type ViewStyle } from 'react-native';
+
+import type { ViewHandle } from '../../interaction/ink-pressable';
 
 /**
  * 나타나거나 문장이 바뀌면 스크린리더가 초점 없이 읽는 알림. 자식은 보이는 모습이고 따로 읽지 않습니다.
@@ -12,6 +14,7 @@ export function LiveAnnouncement({
   isLive = true,
   style,
   testID,
+  ref,
   children,
 }: {
   label: string;
@@ -20,6 +23,7 @@ export function LiveAnnouncement({
   isLive?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string | undefined;
+  ref?: Ref<ViewHandle>;
   children?: ReactNode;
 }) {
   useEffect(() => {
@@ -29,6 +33,7 @@ export function LiveAnnouncement({
   }, [label, isLive]);
   return (
     <View
+      {...(ref && { ref })}
       testID={testID}
       accessible
       role={role}

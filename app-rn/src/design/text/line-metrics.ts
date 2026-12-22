@@ -31,6 +31,8 @@ export interface LineMetrics {
   readonly belowBaseline: number;
   /** RN이 그린 기준선을 `belowBaseline`에 맞추려고 글을 내리는 거리. */
   readonly shift: number;
+  /** 입력 칸의 글을 내리는 거리. iOS의 입력 칸은 남는 줄 높이를 모두 글자 위에 둡니다. */
+  readonly inputShift: number;
 }
 
 export function useLineMetrics(
@@ -90,8 +92,15 @@ export function lineMetricsOf(
   // RN은 남는 몫을 절반씩 나눕니다. iOS는 글자보다 낮은 줄을 위에서만 줄입니다.
   const drawnSize = drawnFontSize(fontSize);
   const space = (height - (ascent + descent) * drawnSize) / 2;
-  const belowNative = descent * drawnSize + (Platform.OS === 'ios' ? Math.max(0, space) : space);
-  return { fontSize: drawnSize, height, belowBaseline, shift: belowNative - belowBaseline };
+  const isIos = Platform.OS === 'ios';
+  const shiftFrom = (spaceBelow: number) => descent * drawnSize + spaceBelow - belowBaseline;
+  return {
+    fontSize: drawnSize,
+    height,
+    belowBaseline,
+    shift: shiftFrom(isIos ? Math.max(0, space) : space),
+    inputShift: shiftFrom(isIos ? 0 : space),
+  };
 }
 
 /**

@@ -5,6 +5,7 @@ import { readContract } from '../support/contract-files';
 import { DesignHarness, flatStyle, setFontScale } from '../support/design-harness';
 
 import { iconSizeBeside, iconWeightBeside } from '@/design/elements/app-icon';
+import { keyboardDismiss } from '@/design/elements/keyboard-dismiss';
 import { lockVeilBlur, lockVeilLines } from '@/design/elements/lock-veil';
 import {
   OHAENG_TEXT_SCALE_MAX,
@@ -17,7 +18,7 @@ import { OPEN_RING_WIDTH } from '@/design/elements/open-ring';
 import { sealShape, sealSizes } from '@/design/elements/seal';
 import { MeTag, StatusTag } from '@/design/elements/tags';
 import { unlockRule } from '@/design/elements/unlock-mark';
-import { iconSizes } from '@/design/tokens/gen/tokens';
+import { iconSizes, space } from '@/design/tokens/gen/tokens';
 
 interface Px {
   value: number;
@@ -44,6 +45,7 @@ interface Elements {
   'unlock.mark': { rule: { angle: number; width: Px; offsetStart: Px } };
   'tag.me': { fontSize: Px };
   'tag.status': { padding: { x: Px; y: Px } };
+  'keyboard.dismiss': { inset: string; size: Px; icon: Record<string, string> };
 }
 
 const { elements } = JSON.parse(readContract('docs/identity/design/components/elements.json')) as {
@@ -132,5 +134,18 @@ test('tag.status, tag.me: 여백과 글자 크기', async () => {
   });
   expect(flatStyle(screen.getByText('나'))).toMatchObject({
     fontSize: elements['tag.me'].fontSize.value,
+  });
+});
+
+test('keyboard.dismiss: 지름, 키보드와의 거리, 아이콘', () => {
+  const { size, inset, icon } = elements['keyboard.dismiss'];
+  expect(size.value).toBe(keyboardDismiss.diameter);
+  expect(inset).toBe('{space.12}');
+  expect(keyboardDismiss.aboveKeyboard).toBe(space.s12);
+  expect(icon).toMatchObject({
+    icon: 'caret-down',
+    weight: 'regular',
+    size: '{size.icon.20}',
+    color: '{color.text.primary}',
   });
 });
