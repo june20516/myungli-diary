@@ -23,6 +23,10 @@ export interface AppTextInputProps extends Omit<
 > {
   /** 글자 토큰. */
   type: keyof TypeTokens;
+  /**
+   * 더 칠 수 있는 길이(UTF-16). 원래 앱은 눈에 보이는 글자를 세므로, 이모지가 많은 글은 이보다 길 수 있습니다.
+   */
+  maxLength?: number;
   /** 여러 줄이면 비어 있을 때도 지키는 줄 수. 글이 길어지면 칸이 자랍니다. */
   minLines?: number;
   style?: StyleProp<ViewStyle>;
@@ -41,6 +45,7 @@ export function AppTextInput({
   style,
   ref,
   accessibilityLabel,
+  maxLength,
   onChangeText,
   ...props
 }: AppTextInputProps) {
@@ -59,11 +64,12 @@ export function AppTextInput({
     [token, isBold, line.fontSize, color],
   );
   const [typed, setTyped] = useState(props.defaultValue ?? '');
+  const text = props.value ?? typed;
   // iOS의 여러 줄 칸은 글을 `value`로 되넘겨야 줄이 늘 때 높이를 다시 잽니다(RN).
   const growsByValue = Platform.OS === 'ios' && props.multiline === true;
   // iOS는 비어 있는 여러 줄 칸의 이름 뒤에 안내 글을 붙여 읽습니다. 이름이 안내 글이면 두 번 읽지 않게 뺍니다.
   const isNamedByPlaceholder =
-    growsByValue && accessibilityLabel === props.placeholder && (props.value ?? typed) === '';
+    growsByValue && accessibilityLabel === props.placeholder && text === '';
   return (
     <TextInput
       ref={ref}
@@ -76,10 +82,12 @@ export function AppTextInput({
       // 칸이 글만큼 자라므로 안에서 스크롤하지 않습니다.
       {...(props.multiline && { scrollEnabled: false, textAlignVertical: 'top' })}
       {...props}
-      {...(growsByValue && { value: props.value ?? typed, defaultValue: undefined })}
-      onChangeText={(text) => {
-        setTyped(text);
-        onChangeText?.(text);
+      {...(growsByValue && { value: text, defaultValue: undefined })}
+      // 이미 상한을 넘은 글을 자르지 않고, 줄일 수 있게 둡니다.
+      {...(maxLength !== undefined && { maxLength: Math.max(maxLength, text.length) })}
+      onChangeText={(next) => {
+        setTyped(next);
+        onChangeText?.(next);
       }}
       allowFontScaling={false}
       style={[

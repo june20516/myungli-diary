@@ -19,6 +19,8 @@ export interface SeepOptions {
   present: boolean;
   /** 처음부터 보일 때도 스며 나타날지. false면 다 나타난 상태로 시작합니다. */
   animateInitial?: boolean | undefined;
+  /** 움직이지 않고 바로 바꿀지. */
+  isInstant?: boolean;
   /** 사라짐이 끝났을 때. */
   onGone?: (() => void) | undefined;
 }
@@ -32,7 +34,12 @@ export interface Seep {
 }
 
 /** `present`를 따라 `appear.seep`으로 나타나고 `disappear.seep`으로 사라지는 움직임. */
-export function useSeep({ present, animateInitial = true, onGone }: SeepOptions): Seep {
+export function useSeep({
+  present,
+  animateInitial = true,
+  isInstant = false,
+  onGone,
+}: SeepOptions): Seep {
   const mode = motionModeOf(patterns.appearSeep, useMotionPrefs());
   const [phase, setPhase] = useState<'hidden' | 'showing' | 'hiding'>(
     present ? 'showing' : 'hidden',
@@ -45,6 +52,7 @@ export function useSeep({ present, animateInitial = true, onGone }: SeepOptions)
   const shown = useSharedValue(startsShown ? 1 : 0);
   const isHiding = useSharedValue(false);
 
+  const timing = (duration: number) => linearTiming(isInstant ? 0 : duration);
   const finish = () => {
     setPhase((current) => (current === 'hiding' ? 'hidden' : current));
     onGone?.();
@@ -59,14 +67,14 @@ export function useSeep({ present, animateInitial = true, onGone }: SeepOptions)
     if (phase === 'showing') {
       isHiding.value = false;
       shown.value = 0;
-      shown.value = withTiming(1, linearTiming(patterns.appearSeep.duration));
+      shown.value = withTiming(1, timing(patterns.appearSeep.duration));
       return;
     }
     isHiding.value = true;
-    shown.value = withTiming(0, linearTiming(patterns.disappearSeep.duration), (finished) => {
+    shown.value = withTiming(0, timing(patterns.disappearSeep.duration), (finished) => {
       if (finished) scheduleOnRN(finish);
     });
-    // `finish`는 그릴 때마다 새로 오지만 하는 일이 같습니다.
+    // `finish`와 `timing`은 그릴 때마다 새로 오지만, 상태가 바뀐 때의 것을 씁니다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, shown, isHiding]);
 

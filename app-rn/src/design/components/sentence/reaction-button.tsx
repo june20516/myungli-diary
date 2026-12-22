@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
-  useDerivedValue,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -11,14 +10,13 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { icons } from '../../elements/icons';
-import { Seal } from '../../elements/seal';
-import { sealEraseFrame, sealStampFrame, standard } from '../../interaction/frames';
+import { StampedSeal } from '../../elements/stamped-seal';
+import { standard } from '../../interaction/frames';
 import { haptics } from '../../interaction/haptics';
 import { MIN_TARGET } from '../../interaction/hit-slop';
 import { linearTiming } from '../../interaction/linear-timing';
 import { useMotionPrefs } from '../../interaction/motion-prefs';
-import { PatternView } from '../../interaction/pattern-view';
-import { motionModeOf, patternDuration, patterns, patternValues } from '../../interaction/patterns';
+import { patternDuration, patterns, patternValues } from '../../interaction/patterns';
 import { useTheme } from '../../theme/theme';
 import { space } from '../../tokens/gen/tokens';
 
@@ -41,7 +39,6 @@ export function ReactionButton({
 }) {
   const { colors } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
-  const changes = useChangeCount(isOn);
   return (
     <Pressable
       testID="today.reaction.label"
@@ -66,50 +63,13 @@ export function ReactionButton({
           <Heart size="100%" weight="light" color={colors.textSecondary} />
         </View>
       )}
-      {/* 바뀔 때마다 새로 그려 처음부터 움직입니다. 처음 모습은 움직이지 않습니다. */}
-      <SealMark key={changes} isOn={isOn} moves={changes > 0} />
+      <StampedSeal isStamped={isOn} style={styles.layer} testID="reaction-seal">
+        <View style={styles.heart}>
+          <Heart size="100%" weight="regular" color={colors.actionOnPrimary} />
+        </View>
+      </StampedSeal>
       <FocusRing isFocused={isFocused} />
     </Pressable>
-  );
-}
-
-/** `value`가 바뀐 횟수. */
-function useChangeCount(value: boolean): number {
-  const [last, setLast] = useState({ value, changes: 0 });
-  if (last.value === value) return last.changes;
-  setLast({ value, changes: last.changes + 1 });
-  return last.changes + 1;
-}
-
-/** 찍히거나 지워지는 도장. 다 지워지면 그리지 않습니다. */
-function SealMark({ isOn, moves }: { isOn: boolean; moves: boolean }) {
-  const { colors } = useTheme();
-  const pattern = isOn ? patterns.sealStamp : patterns.sealErase;
-  const mode = motionModeOf(pattern, useMotionPrefs());
-  const [isErased, setIsErased] = useState(!isOn && !moves);
-  const progress = useSharedValue(moves ? 0 : 1);
-
-  useEffect(() => {
-    if (!moves) return;
-    progress.value = withTiming(1, linearTiming(pattern.duration), (finished) => {
-      if (finished && !isOn) scheduleOnRN(setIsErased, true);
-    });
-  }, [moves, isOn, pattern.duration, progress]);
-
-  const frame = useDerivedValue(() =>
-    isOn ? sealStampFrame(progress.value, mode) : sealEraseFrame(progress.value, mode),
-  );
-  if (isErased) return null;
-  return (
-    <View {...hiddenFromReader} pointerEvents="none" style={styles.layer}>
-      <PatternView testID="reaction-seal" frame={frame} blurs={moves && mode === 'full'}>
-        <Seal size="row">
-          <View style={styles.heart}>
-            <Heart size="100%" weight="regular" color={colors.actionOnPrimary} />
-          </View>
-        </Seal>
-      </PatternView>
-    </View>
   );
 }
 

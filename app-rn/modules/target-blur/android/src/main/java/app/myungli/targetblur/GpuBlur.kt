@@ -1,12 +1,12 @@
 package app.myungli.targetblur
 
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.graphics.RenderEffect
 import android.graphics.RenderNode
 import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
-import kotlin.math.ceil
 
 /**
  * 내용을 따로 가진 `RenderNode`에 그리고 거기에 흐림을 겁니다.
@@ -16,13 +16,13 @@ import kotlin.math.ceil
 internal class GpuBlur {
   private val node = RenderNode("TargetBlur")
 
-  fun draw(canvas: Canvas, width: Int, height: Int, sigma: Float, drawContent: (Canvas) -> Unit) {
-    val margin = ceil(sigma * 3).toInt()
-    node.setPosition(-margin, -margin, width + margin, height + margin)
-    node.setRenderEffect(blurEffect(sigma))
+  /** `area`는 내용이 있는 자리(뷰 좌표)입니다. */
+  fun draw(canvas: Canvas, area: Rect, sigma: Float, edge: BlurEdge, drawContent: (Canvas) -> Unit) {
+    node.setPosition(area)
+    node.setRenderEffect(blurEffect(sigma, edge))
     val content = node.beginRecording()
     try {
-      content.translate(margin.toFloat(), margin.toFloat())
+      content.translate(-area.left.toFloat(), -area.top.toFloat())
       drawContent(content)
     } finally {
       node.endRecording()
@@ -30,9 +30,13 @@ internal class GpuBlur {
     canvas.drawRenderNode(node)
   }
 
-  private fun blurEffect(sigma: Float): RenderEffect? {
+  private fun blurEffect(sigma: Float, edge: BlurEdge): RenderEffect? {
     // RenderEffect는 반지름을 받아 sigma = 0.57735 * 반지름 + 0.5로 바꿉니다.
     val radius = (sigma - 0.5f) / 0.57735f
-    return if (radius > 0f) RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.DECAL) else null
+    val tileMode = when (edge) {
+      BlurEdge.TRANSPARENT -> Shader.TileMode.DECAL
+      BlurEdge.MIRROR -> Shader.TileMode.MIRROR
+    }
+    return if (radius > 0f) RenderEffect.createBlurEffect(radius, radius, tileMode) else null
   }
 }

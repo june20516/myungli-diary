@@ -107,5 +107,14 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "expo-blur"
+        ]
+      }
+    }
   }
 }

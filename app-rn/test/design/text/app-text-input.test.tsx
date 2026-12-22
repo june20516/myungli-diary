@@ -62,3 +62,16 @@ test('커서와 안내 글의 색', async () => {
   await show();
   expect(input().props.cursorColor).toBe(colors.actionPrimary);
 });
+
+test.each(['ios', 'android'] as const)(
+  '%s: 상한을 넘은 채 저장된 글은 자르지 않고, 줄이면 상한도 따라 줄어듭니다',
+  async (os) => {
+    Platform.OS = os;
+    await show({ multiline: true, maxLength: 4, defaultValue: '👍👍👍' });
+    expect(input().props.maxLength).toBe(6);
+    await fireEvent.changeText(input(), '👍👍');
+    expect(input().props.maxLength).toBe(4);
+    await fireEvent.changeText(input(), '👍');
+    expect(input().props.maxLength).toBe(4);
+  },
+);

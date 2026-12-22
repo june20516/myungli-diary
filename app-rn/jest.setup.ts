@@ -25,9 +25,10 @@ jest.mock(
 );
 
 // 네이티브 흐림 자리에는 보통 `View`를 둡니다. 움직이는 값을 받을 수 있어야 합니다.
-jest.mock('./modules/target-blur', () => ({
-  TargetBlur: jest.requireActual<typeof reactNative>('react-native').View,
-}));
+jest.mock('./modules/target-blur', () => {
+  const { View } = jest.requireActual<typeof reactNative>('react-native');
+  return { TargetBlur: View, BackdropBlur: View, BackdropSource: View };
+});
 
 jest.mock(
   'react-native-safe-area-context',

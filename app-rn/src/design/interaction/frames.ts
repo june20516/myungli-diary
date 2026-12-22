@@ -23,7 +23,7 @@ const STILL: Frame = { opacity: 1, blur: 0, scaleX: 1, scaleY: 1, shiftX: 0, shi
 
 const easingOf = ([x1, y1, x2, y2]: Curve) => Easing.bezierFn(x1, y1, x2, y2);
 
-const seep = easingOf(patterns.appearSeep.curve);
+export const seep = easingOf(patterns.appearSeep.curve);
 export const standard = easingOf(patterns.disappearSeep.curve);
 const stampPress = easingOf(patternValues.stamp.press.curve);
 const enter = easingOf(patterns.sheetEnter.curve);
