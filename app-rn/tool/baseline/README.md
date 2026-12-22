@@ -44,3 +44,8 @@ tool/baseline/capture.sh "$device" .local/flutter-baseline/flows/android-screens
 일부만 다시 찍을 때는 `make_screen_flows.py <폴더> today__ login__error`처럼 사례 이름 조각을 줍니다.
 
 업데이트 시험(계획 3-9-6)에 쓰는 설치 파일은 원래 진입점(`lib/main.dart`)으로 만든 `install/flutter-fake-debug.apk`와 `.app`입니다. 수집용 앱과 섞지 않습니다.
+
+## 찍지 않는 것
+
+- **앱이 그리지 않는 화면 7개:** `system-push`, `system-share`, `system-purchase`(OS와 스토어), `system-rewarded-ad`, `ad-consent`(광고 SDK와 OS), `system-apple-return`, `system-support`(server가 내주는 웹 페이지). 비교할 우리 그림이 없습니다.
+- **시트 상태 4개:** `explain-sheet`와 `evidence-sheet`의 `loading`, `error`. 이유는 `screen_cases.py`의 `NOT_CAPTURED`에 있습니다. 동작은 옮긴 시험으로 확인합니다.
