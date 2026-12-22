@@ -73,3 +73,15 @@ IA 화면의 `states`에 나오는 상태 7종을 어떤 컴포넌트로 보여 
 | `skeleton` | `progressbar` | `loadingSpinner` 의미 표시 |
 | `empty-state` | `group` | `container` |
 | `toast`·`notice-banner`·`error-state` | role + liveRegion | role 노드와 liveRegion 노드를 둘로 나눔(한 노드에 두면 모바일 알림이 사라짐) |
+
+## 구현 힌트 (RN)
+
+명세 값은 그대로입니다. RN 0.88.2 소스와 문서로 확인한 대응입니다(2026-12-22).
+
+| 구성 요소 | 명세 역할 | RN 대응 |
+| --- | --- | --- |
+| `skeleton` | `progressbar` | `accessibilityRole="progressbar"` + `accessibilityState={{ busy: true }}`. iOS에는 진행 표시 역할이 없어 "자주 바뀜" 특성(`UpdatesFrequently`)으로만 바뀌므로, 읽을 말은 `accessibilityLabel`로 줌 |
+| `empty-state` | `group` | 묶는 `View`에 `role="group"`. `accessible`은 켜지 않음(켜면 안의 버튼에 초점이 가지 않음) |
+| `toast`·`notice-banner`·`error-state` | role + liveRegion | Android는 `accessibilityLiveRegion`. iOS는 이 속성을 쓰지 않으므로 나타날 때 `AccessibilityInfo.announceForAccessibility`로 한 번 알림. Android에서 둘 다 쓰면 두 번 읽을 수 있어 플랫폼마다 하나만 씀 |
+
+* `appear.seep`, `disappear.seep`의 흐림은 `interaction.md` "RN 구현 메모"의 흐림 항목을 따릅니다.

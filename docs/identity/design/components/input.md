@@ -73,6 +73,7 @@
 * 항목 2~4개, 같은 너비, 글자 한 줄.
 * `none`: 아직 아무것도 고르지 않은 상태(성별 고르기 전)입니다. 표시 막대가 없고 글자는 모두 `text.secondary`입니다. 처음 고를 때 표시 막대는 미끄러지지 않고 그 자리에 스며 나타납니다(`appear.seep`). 이 상태에서 input-step 아래 버튼은 disabled.
 * 구현 힌트(Flutter): 그룹은 `radioGroup`, 항목은 `checked` + `inMutuallyExclusiveGroup` 의미 표시입니다.
+* 구현 힌트(RN): 그룹은 `accessibilityRole="radiogroup"`, 항목은 `accessibilityRole="radio"` + `accessibilityState={{ checked }}`입니다. iOS에는 라디오 특성이 없어 RN이 "radio button", "checked"를 값으로 읽어 줍니다. 선택 표시는 항목 바탕이 아니라 트랙 위에 따로 그려 `select.seep-slide`로 움직입니다.
 
 ## city-search
 
@@ -82,6 +83,7 @@
 * **고른 뒤 저장 중(`saving`, 결정 V34):** 아래 버튼이 없는 단계라 처리 중 표시를 고른 줄이 맡습니다. 고른 줄 오른쪽 끝에 점 숨쉬기(`loading.breathe`, `text.secondary`)가 나타나고, 다른 줄은 누를 수 없습니다. 스크린리더는 "처리 중"을 알립니다(`primary-button` `loading`과 같은 문구). 저장이 실패하면 input-step 오류 줄로 돌아갑니다.
 * `region`은 "행정 구역, 나라" 이름입니다. 둘은 언어별 구분자로 잇습니다(`region.join`: ko·en `, `, ja `、`). 나라 코드(`KR`)를 그대로 보이지 않습니다. 지역 이름이 없으면 `region` 줄을 그리지 않고, 결과 줄 최소 높이 56px는 그대로입니다.
 * 구현 힌트(Flutter): `combobox` 역할은 적용하지 않습니다(flutter#159741). 결과 수 알림은 그대로 둡니다.
+* 구현 힌트(RN): Flutter 앱과 같게 `combobox` 역할은 적용하지 않습니다. 결과 수 알림은 `feedback.md` "구현 힌트 (RN)"의 liveRegion 대응과 같습니다.
 
 ## check-row
 
