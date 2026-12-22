@@ -1,0 +1,51 @@
+# app-rn: 모바일 앱 (React Native, Expo)
+
+Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 시작한 세션은 **app 세션**입니다. 루트 `CLAUDE.md`와 [`docs/workflow.md`](../docs/workflow.md)를 함께 따릅니다. 할 일과 순서는 [이전 계획](../docs/plans/2026-12-15-rn-migration.md)에 있습니다.
+
+## 범위
+
+- **1:1로 옮깁니다(M3).** 기능, 문구, 모양을 더하거나 빼지 않습니다. 제품 범위와 동작의 기준은 Flutter 앱과 [`app/CLAUDE.md`](../app/CLAUDE.md)입니다.
+- `app/`은 동결입니다. 고치지 않고 읽기만 합니다.
+- 결정은 [`app/docs/decisions.md`](../app/docs/decisions.md)에 `A<n>`으로 이어 적습니다.
+
+## 고칠 수 있는 곳
+
+`app-rn/`, `.github/workflows/app-rn.yml`, `app/docs/decisions.md`, GitHub Issues. 비밀과 환경 파일은 `$MYUNGLI_LOCAL_DIR/app/<환경>/`에 있고 경로로만 다룹니다(D98). `.local/`에는 버려도 되는 산출물만 둡니다.
+
+## 구조
+
+| 위치                                   | 내용                                                                                                        |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/app/`                             | 라우트(expo-router). 화면을 조립만 함                                                                       |
+| `src/core/`                            | API, 저장소, 다국어, 시간, 플랫폼 연결                                                                      |
+| `src/design/`                          | 토큰, 컴포넌트, 움직임                                                                                      |
+| `src/features/<기능>/`                 | `model`, `data`, `application`, `presentation`. 다른 기능의 `data`와 `presentation`은 가져오지 않음(ESLint) |
+| `modules/`                             | 로컬 네이티브 모듈(Expo Modules API)                                                                        |
+| `plugins/`, `config/`, `app.config.ts` | 네이티브 설정. `ios/`와 `android/`는 prebuild가 만들고 커밋하지 않음                                        |
+| `test/`                                | Jest 시험. 폴더는 `src/`를 따름                                                                             |
+| `tool/`                                | 생성기와 검사 스크립트. Flutter 기준 그림은 `tool/baseline/`                                                |
+
+## 검사
+
+시점마다 돌리는 것은 계획의 "시험 실행 규칙"을 따릅니다. CI는 포맷, lint, 타입, 생성 코드 차이만 봅니다(M14). **나머지는 로컬 결과가 병합 판단의 근거**이므로 커밋, 기기, 통과와 건너뜀 수, 시간을 작업 Issue에 남깁니다.
+
+| 명령                                      | 하는 일                                     |
+| ----------------------------------------- | ------------------------------------------- |
+| `npm run check`                           | Prettier, ESLint, tsc(CI와 같음)            |
+| `npx jest <파일>`                         | 고치는 중: 고친 것과 직접 관련된 시험만     |
+| `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전                              |
+| `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만 |
+| `npm run check:prod-bundle`               | prod 산출물에 staging 표지가 없는지         |
+
+- **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).
+- **시간 초과:** 기계가 바쁠 때 난 시간 초과는 변경 탓으로 단정하지 않고, 그 파일만 다시 돌려 가립니다(#1696).
+- **계약을 읽는 시험**은 이름을 `*.contract.test.ts(x)`로 짓고 `test/support/contract-files.ts`로 읽습니다.
+- **구현 전인 시험**은 `checkOrPending`으로 감싸고 `test/support/pending-checks.ts`에 이유를 적습니다. 구현하는 PR이 목록에서 지웁니다.
+- 시험은 네트워크에 나가지 않습니다(`jest.setup.ts`).
+
+## 빌드
+
+- `npx expo prebuild --clean` 뒤 `npx expo run:ios`, `npx expo run:android`. 네이티브 설정은 `ios/`, `android/`가 아니라 `app.config.ts`와 `plugins/`에서 고칩니다.
+- 환경 값: `FIREBASE_ENV`(staging, prod), `API_BASE_URL`, `BUILD_MODE=release`. debug는 staging과 로컬 server가 기본값이고, release는 값이 없으면 실패합니다.
+- iOS와 Android를 동시에 빌드하지 않습니다. `adb kill-server`를 하지 않습니다.
+- 라이브러리를 더할 때는 Expo SDK가 정한 버전을 쓰고(`npx expo install`), `npm audit`이 0건인지 봅니다.

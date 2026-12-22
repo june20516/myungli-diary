@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { firebaseConfigFile, readBuildEnv } from '../../config/build-env';
+import { copyFirebaseConfig, readBuildEnv } from '../../config/build-env';
 
 const API = 'https://api.example.com';
 
@@ -33,20 +33,24 @@ describe('readBuildEnv', () => {
   });
 });
 
-describe('firebaseConfigFile', () => {
+describe('copyFirebaseConfig', () => {
   const localDir = mkdtempSync(join(tmpdir(), 'build-env-'));
-  const values = { MYUNGLI_LOCAL_DIR: localDir };
+  const projectRoot = mkdtempSync(join(tmpdir(), 'project-'));
+  const copy = (env: 'staging' | 'prod') =>
+    copyFirebaseConfig(env, 'google-services.json', { MYUNGLI_LOCAL_DIR: localDir }, projectRoot);
 
-  test('보관 폴더의 환경 폴더에서 찾습니다', () => {
-    const file = join(localDir, 'app/prod/google-services.json');
+  test('환경 폴더의 파일을 복사하고 상대 경로를 돌려줍니다', () => {
     mkdirSync(join(localDir, 'app/prod'), { recursive: true });
-    writeFileSync(file, '{}');
+    writeFileSync(join(localDir, 'app/prod/google-services.json'), 'prod 설정');
 
-    expect(firebaseConfigFile('prod', 'google-services.json', values)).toBe(file);
+    const path = copy('prod');
+
+    expect(path).toBe('./.local/firebase/prod/google-services.json');
+    expect(readFileSync(join(projectRoot, path), 'utf8')).toBe('prod 설정');
   });
 
   test('파일이 없으면 찾은 경로와 되찾는 문서를 알리며 실패합니다', () => {
-    expect(() => firebaseConfigFile('staging', 'google-services.json', values)).toThrow(
+    expect(() => copy('staging')).toThrow(
       /app\/staging\/google-services\.json.*docs\/local-values\.md/,
     );
   });

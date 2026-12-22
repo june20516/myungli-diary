@@ -9,7 +9,9 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check": "npm run format:check && npm run lint && npm run typecheck"
+    "check": "npm run format:check && npm run lint && npm run typecheck",
+    "test:contract": "jest --testPathPatterns '\\.contract\\.test\\.' --passWithNoTests",
+    "check:prod-bundle": "tool/check-prod-bundle.sh"
   },
   "dependencies": {
     "@react-native-firebase/app": "~27.2.0",
@@ -67,6 +69,10 @@
     },
     "glob@9 - 14": "^14.0.6",
     "minimatch@7 - 11": "^11.0.13",
-    "@grpc/grpc-js": "^1.14.7"
+    "@grpc/grpc-js": "^1.14.7",
+    "parse5@7 - 8.1.0": "^8.1.1"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

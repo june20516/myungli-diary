@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -46,18 +46,27 @@ function readApiBaseUrl(value: string | undefined, isRelease: boolean): string {
   return LOCAL_SERVER;
 }
 
-/** 저장소 밖 보관 폴더(D98)에 있는 Firebase 네이티브 설정 파일의 경로(대장 K5). */
-export function firebaseConfigFile(
+/** prebuild에 넘길 사본을 두는 곳. 커밋하지 않는 산출물입니다. */
+const COPY_DIR = '.local/firebase';
+
+/**
+ * 저장소 밖 보관 폴더(D98, 대장 K5)의 Firebase 설정 파일을 복사하고, 사본의 상대 경로를 돌려줍니다.
+ * 앱 설정은 앱 안에 그대로 실리므로 절대 경로를 쓰면 빌드한 사람의 폴더 이름이 배포됩니다.
+ */
+export function copyFirebaseConfig(
   env: FirebaseEnv,
   name: 'google-services.json' | 'GoogleService-Info.plist',
   values: EnvironmentValues,
+  projectRoot: string,
 ): string {
   const localDir = values.MYUNGLI_LOCAL_DIR || join(homedir(), '.config', 'myungli');
-  const file = join(localDir, 'app', env, name);
-  if (!existsSync(file)) {
+  const original = join(localDir, 'app', env, name);
+  if (!existsSync(original)) {
     throw new Error(
-      `Firebase 설정 파일이 없습니다: ${file} (docs/local-values.md K5, 되찾는 법은 §6)`,
+      `Firebase 설정 파일이 없습니다: ${original} (docs/local-values.md K5, 되찾는 법은 §6)`,
     );
   }
-  return file;
+  mkdirSync(join(projectRoot, COPY_DIR, env), { recursive: true });
+  copyFileSync(original, join(projectRoot, COPY_DIR, env, name));
+  return `./${COPY_DIR}/${env}/${name}`;
 }

@@ -3,9 +3,24 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier');
 const tseslint = require('typescript-eslint');
 
+const { featureBoundaries, featureNames } = require('./tool/eslint/feature-boundaries');
+
 module.exports = defineConfig([
   { ignores: ['.local/', '.expo/', 'ios/', 'android/', 'coverage/', 'dist/', 'expo-env.d.ts'] },
   expoConfig,
+  {
+    rules: {
+      eqeqeq: 'error',
+      'no-console': 'error',
+      'no-param-reassign': 'error',
+      'object-shorthand': 'error',
+      'import/no-extraneous-dependencies': 'error',
+      'import/order': [
+        'error',
+        { 'newlines-between': 'always', alphabetize: { order: 'asc', caseInsensitive: true } },
+      ],
+    },
+  },
   {
     files: ['*.config.js'],
     languageOptions: { globals: { __dirname: 'readonly' } },
@@ -31,5 +46,6 @@ module.exports = defineConfig([
       ],
     },
   },
+  ...featureBoundaries(featureNames(`${__dirname}/src/features`)),
   prettierConfig,
 ]);

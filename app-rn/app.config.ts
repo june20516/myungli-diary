@@ -2,7 +2,7 @@ import 'tsx/cjs';
 
 import type { ExpoConfig } from 'expo/config';
 
-import { firebaseConfigFile, readBuildEnv } from './config/build-env';
+import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
 import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
 import { withAndroidGradle } from './plugins/with-android-gradle';
 import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
@@ -20,6 +20,7 @@ export default (): ExpoConfig => {
     // iOS 프로젝트 이름이 됩니다. 로그인 확인 창이 CFBundleName을 보여 줍니다.
     name: '명리일기',
     slug: 'myungli-diary',
+    platforms: ['ios', 'android'],
     version: '2.0.0',
     orientation: 'default',
     userInterfaceStyle: 'automatic',
@@ -32,10 +33,11 @@ export default (): ExpoConfig => {
       deploymentTarget: '16.4',
       supportsTablet: false,
       usesAppleSignIn: true,
-      googleServicesFile: firebaseConfigFile(
+      googleServicesFile: copyFirebaseConfig(
         env.firebaseEnv,
         'GoogleService-Info.plist',
         process.env,
+        __dirname,
       ),
       config: { usesNonExemptEncryption: false },
       infoPlist: {
@@ -53,7 +55,12 @@ export default (): ExpoConfig => {
         'android.permission.WRITE_EXTERNAL_STORAGE',
         'android.permission.SYSTEM_ALERT_WINDOW',
       ],
-      googleServicesFile: firebaseConfigFile(env.firebaseEnv, 'google-services.json', process.env),
+      googleServicesFile: copyFirebaseConfig(
+        env.firebaseEnv,
+        'google-services.json',
+        process.env,
+        __dirname,
+      ),
     },
     plugins: [
       // 나중에 적은 plugin이 먼저 돕니다. 다른 plugin이 넣은 값까지 정리하도록 맨 앞에 둡니다.
