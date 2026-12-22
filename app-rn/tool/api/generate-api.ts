@@ -1,4 +1,4 @@
-import { format, resolveConfig } from 'prettier';
+import { formatSource } from '../common/format-source';
 
 import { generateRoutesSource } from './generate-routes';
 import { generateSchemaSource } from './generate-schema';
@@ -8,12 +8,7 @@ import { parseOpenApi } from './openapi-spec';
 export async function generateApiFiles(openApiSource: string): Promise<Record<string, string>> {
   const spec = parseOpenApi(openApiSource);
   return {
-    'src/core/api/gen/schema.ts': await formatted(await generateSchemaSource(spec)),
-    'src/core/api/gen/routes.ts': await formatted(generateRoutesSource(spec)),
+    'src/core/api/gen/schema.ts': await formatSource(await generateSchemaSource(spec)),
+    'src/core/api/gen/routes.ts': await formatSource(generateRoutesSource(spec)),
   };
-}
-
-async function formatted(source: string): Promise<string> {
-  const config = await resolveConfig(__filename);
-  return format(source, { ...config, parser: 'typescript' });
 }
