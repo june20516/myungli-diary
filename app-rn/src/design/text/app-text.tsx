@@ -1,4 +1,4 @@
-import { Children, type ReactNode } from 'react';
+import { Children, createContext, type ReactNode, use, useMemo } from 'react';
 import { type StyleProp, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { type Theme, useTheme } from '../theme/theme';
@@ -10,6 +10,7 @@ import { splitFontRuns } from './font-runs';
 import { bundledFonts } from './gen/bundled-fonts';
 import { applyKeepAll, WORD_JOINER } from './keep-all';
 
+import type { AppLanguage } from '@/core/l10n/messages';
 import { useLanguage } from '@/core/l10n/messages-context';
 
 export interface AppTextProps extends Omit<TextProps, 'style'> {
@@ -49,23 +50,17 @@ export function AppText({
   const language = useLanguage();
   const token = resize(theme.type[type], size);
   const fontWeight = weight ?? token.fontWeight;
-  const families = familiesOf(theme, token, hanjaFallback);
+  const families = useMemo(
+    () => familiesOf(theme, token.fontFamily, hanjaFallback),
+    [theme, token.fontFamily, hanjaFallback],
+  );
   const letterSpacing = StyleSheet.flatten(style)?.letterSpacing ?? token.letterSpacing;
 
   const source = textOf(children);
-  const draw = (text: string) => {
-    const shown = keepAll ? applyKeepAll(language, text) : text;
-    return splitFontRuns(shown, families).map(({ family, text: run }, index) => {
-      const content = letterSpacing === 0 ? run : withoutJoinerSpacing(run);
-      return family === families[0] ? (
-        content
-      ) : (
-        <Text key={index} style={{ fontFamily: nativeFontOf(family, fontWeight) }}>
-          {content}
-        </Text>
-      );
-    });
-  };
+  const run = useMemo(
+    () => ({ families, weight: fontWeight, isSpaced: letterSpacing !== 0, keepAll }),
+    [families, fontWeight, letterSpacing, keepAll],
+  );
 
   return (
     <Text
@@ -88,13 +83,69 @@ export function AppText({
         style,
       ]}
     >
-      {source === undefined
-        ? Children.map(children, (child) =>
-            typeof child === 'string' || typeof child === 'number' ? draw(String(child)) : child,
-          )
-        : draw(source)}
+      <RunContext value={run}>
+        {source === undefined
+          ? Children.map(children, (child) =>
+              typeof child === 'string' || typeof child === 'number' ? (
+                <Runs text={String(child)} />
+              ) : (
+                child
+              ),
+            )
+          : drawRuns(source, run, language)}
+      </RunContext>
     </Text>
   );
+}
+
+/**
+ * 자리만 차지하는 글자의 색. `transparent`(값 0)는 RN Android가 색을 정하지 않은 것으로 보아 글자가 보입니다.
+ */
+export const INVISIBLE_TEXT = 'rgba(255, 255, 255, 0)';
+
+/** 한 글 안에서 색만 다른 조각. 글꼴과 굵기, 줄바꿈 규칙은 둘러싼 `AppText`를 따릅니다. */
+export function TextSpan({ color, children }: { color: string; children: string }) {
+  return (
+    <Text style={{ color }}>
+      <Runs text={children} />
+    </Text>
+  );
+}
+
+/** 둘러싼 `AppText`가 정한, 글을 글꼴 구간으로 그리는 방법. */
+interface RunStyle {
+  readonly families: readonly string[];
+  readonly weight: FontWeight;
+  /** 자간이 있는지. */
+  readonly isSpaced: boolean;
+  readonly keepAll: boolean;
+}
+
+const RunContext = createContext<RunStyle | null>(null);
+
+function Runs({ text }: { text: string }) {
+  const run = use(RunContext);
+  const language = useLanguage();
+  if (run === null) throw new Error('AppText 안에서 써야 합니다');
+  return drawRuns(text, run, language);
+}
+
+function drawRuns(
+  text: string,
+  { families, weight, isSpaced, keepAll }: RunStyle,
+  language: AppLanguage,
+): ReactNode {
+  const shown = keepAll ? applyKeepAll(language, text) : text;
+  return splitFontRuns(shown, families).map(({ family, text: run }, index) => {
+    const content = isSpaced ? withoutJoinerSpacing(run) : run;
+    return family === families[0] ? (
+      content
+    ) : (
+      <Text key={index} style={{ fontFamily: nativeFontOf(family, weight) }}>
+        {content}
+      </Text>
+    );
+  });
 }
 
 /**
@@ -124,7 +175,7 @@ const resize = (token: TypeStyle, size = token.fontSize): TypeStyle => ({
 /** 이 글자 토큰이 차례로 쓰는 글꼴. */
 function familiesOf(
   { fontFamilies: { sentence, ui, hanja } }: Theme,
-  { fontFamily }: TypeStyle,
+  fontFamily: string,
   hanjaFallback: boolean,
 ): readonly string[] {
   const [primary = '', ...rest] = [ui, sentence, hanja].find(([first]) => first === fontFamily) ?? [

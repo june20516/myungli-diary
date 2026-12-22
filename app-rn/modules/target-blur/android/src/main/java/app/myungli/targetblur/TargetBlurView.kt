@@ -33,6 +33,9 @@ class TargetBlurView(context: Context, appContext: AppContext) : ExpoView(contex
   // 자식의 위치는 React Native가 정합니다. LinearLayout이 다시 놓지 않게 합니다.
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
 
+  // 투명도를 주면 Android는 뷰 크기의 층에 그려 밖으로 번진 흐림을 자릅니다. RN의 다른 뷰처럼 층을 쓰지 않습니다.
+  override fun hasOverlappingRendering(): Boolean = false
+
   override fun dispatchDraw(canvas: Canvas) {
     when {
       sigmaPx == 0f || width == 0 || height == 0 -> super.dispatchDraw(canvas)

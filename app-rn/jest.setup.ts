@@ -1,5 +1,9 @@
 import type * as nodeCrypto from 'node:crypto';
 
+import { setUpTests } from 'react-native-reanimated';
+
+setUpTests();
+
 // Node에는 네이티브 모듈이 없어 같은 일을 하는 Node 함수로 바꿉니다.
 jest.mock('expo-crypto', () => {
   const crypto = jest.requireActual<typeof nodeCrypto>('node:crypto');
