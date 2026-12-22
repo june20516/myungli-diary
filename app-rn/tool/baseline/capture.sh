@@ -17,5 +17,7 @@ maestro --device "$device" test --test-output-dir "$run" "$flows" > "$run/maestr
 code=$?
 find "$run" -path '*/takeScreenshot/*.png' -exec cp {} "$shots/" \;
 grep -E '^\[(Failed|Passed)\]|Flows (Passed|Failed)' "$run/maestro.log" | grep -v '^\[Passed\]'
+# 건너뛴 동작이 있으면 그 그림은 눈으로 확인해야 합니다.
+find "$run" -name commands.json -exec grep -ho '"status" *: *"\(WARNED\|SKIPPED\)"' {} + | sort | uniq -c
 echo "종료 코드 $code, $(( $(date +%s) - started ))초, 기록 $run"
 exit "$code"

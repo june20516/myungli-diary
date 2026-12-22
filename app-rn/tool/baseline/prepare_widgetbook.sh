@@ -28,8 +28,9 @@ perl -pi -e 's{path: \.\.$}{path: ../../../app}; s{\.\./assets/}{../../../app/as
 cp "$here/widgetbook_capture_main.dart" "$out/lib/main_capture.dart"
 cp "$here/widgetbook_capture_catalog.dart" "$out/lib/capture_catalog.dart"
 cp "$here/widgetbook_capture_list_test.dart" "$out/test/capture_list_test.dart"
+cp "$here/widgetbook_capture_open_test.dart" "$out/test/capture_open_test.dart"
 
 cd "$out"
 flutter pub get
-CAPTURE_LIST="$out/capture-list.tsv" flutter test test/capture_list_test.dart
+CAPTURE_LIST="$out/capture-list.tsv" flutter test test/capture_list_test.dart test/capture_open_test.dart
 wc -l < "$out/capture-list.tsv"

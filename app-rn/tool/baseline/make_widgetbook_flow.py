@@ -10,19 +10,24 @@ import sys
 from pathlib import Path
 
 
+def tap(text: str) -> dict:
+    """펼치는 동작. 한 곳이 어긋나도 뒤의 그림을 잃지 않게 건너뛰고, capture.sh가 경고로 알립니다."""
+    return {"tapOn": {"text": text, "optional": True}}
+
+
 def search_city(*after: dict) -> list[dict]:
     """도시를 검색하고, 키보드가 결과와 다음 칸을 가리지 않게 내립니다."""
-    return [{"tapOn": "예: Seoul.*"}, {"inputText": "s"}, {"pressKey": "Enter"}, *after]
+    return [tap(r"도시 이름[\s\S]*"), {"inputText": "s"}, {"pressKey": "Enter"}, *after]
 
 
 # 눌러야 펼쳐지는 use case. 경로의 앞부분과 찍기 전에 할 동작입니다.
 OPEN_STEPS = {
-    "화면-틀/sheet/": [{"tapOn": ".*시트 열기"}],
-    "피드백/dialog/": [{"tapOn": ".* 열기"}],
-    "피드백/toast/눌러서-보기": [{"tapOn": "토스트 보이기"}],
+    "화면-틀/sheet/": [tap(".*시트 열기")],
+    "피드백/dialog/": [tap(".* 열기")],
+    "피드백/toast/눌러서-보기": [tap("토스트 보이기")],
     "입력/city-search/쳐서-걸러짐": search_city(),
     "입력/city-search/loading": search_city(),
-    "입력/city-search/saving": search_city({"tapOn": "Seoul.*"}),
+    "입력/city-search/saving": search_city(tap(r"Seoul[\s\S]*")),
 }
 
 

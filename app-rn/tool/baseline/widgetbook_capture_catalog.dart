@@ -1,6 +1,7 @@
 // Widgetbook의 use case 전체를 라이트와 다크로 펼친 수집 목록(계획 3-0-1).
 // 앱(main_capture.dart)과 목록 출력 시험(capture_list_test.dart)이 같은 순서를 씁니다.
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:myungli_diary/core/l10n/gen/app_localizations.dart';
 import 'package:myungli_diary_widgetbook/main.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -41,15 +42,28 @@ List<CaptureCase> captureCases() {
 /// [target]만 미리보기로 띄운 Widgetbook.
 Widget captureWidgetbook(CaptureCase target) {
   final addons = _catalog.addons!;
-  final themeGroup = addons.whereType<MaterialThemeAddon>().single.groupName;
+  final themeAddon = addons.whereType<MaterialThemeAddon>().single;
+  final theme = themeAddon.themes.singleWhere((t) => t.name == target.theme);
   return Widgetbook.material(
     directories: _catalog.directories,
     addons: addons,
+    // add-on은 use case 안쪽에만 테마와 번역을 넣습니다. 대화창과 시트는 그 바깥 앱(appBuilder)에,
+    // 토스트는 맨 바깥 Widgetbook 앱에 뜨므로 두 곳에도 같은 값을 넣습니다.
+    lightTheme: theme.data,
+    darkTheme: theme.data,
+    appBuilder: (context, child) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: theme.data,
+      locale: const Locale('ko'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Material(child: child),
+    ),
     initialRoute: Uri(
       path: '/',
       queryParameters: {
         'path': target.path,
-        themeGroup: '{name:${target.theme}}',
+        themeAddon.groupName: '{name:${target.theme}}',
         'preview': '',
       },
     ).toString(),

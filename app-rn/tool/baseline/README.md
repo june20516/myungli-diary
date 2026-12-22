@@ -39,6 +39,8 @@ python3 tool/baseline/make_screen_flows.py .local/flutter-baseline/flows/android
 tool/baseline/capture.sh "$device" .local/flutter-baseline/flows/android-screens .local/flutter-baseline/android/screens-light
 ```
 
+다크 그림은 기기 스크립트에 `dark`를 주고 `<플랫폼>/screens-dark`에 모읍니다. 앱은 시스템 테마를 따릅니다.
+
 일부만 다시 찍을 때는 `make_screen_flows.py <폴더> today__ login__error`처럼 사례 이름 조각을 줍니다.
 
 업데이트 시험(계획 3-9-6)에 쓰는 설치 파일은 원래 진입점(`lib/main.dart`)으로 만든 `install/flutter-fake-debug.apk`와 `.app`입니다. 수집용 앱과 섞지 않습니다.
