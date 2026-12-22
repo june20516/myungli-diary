@@ -127,6 +127,7 @@ export default (): ExpoConfig => {
     extra: {
       apiBaseUrl: env.apiBaseUrl,
       ...(env.appCheckDebugToken && { appCheckDebugToken: env.appCheckDebugToken }),
+      ...(env.fakeScenario && { fakeScenario: env.fakeScenario }),
       // 보고 경로를 시험하는 빌드에만 켭니다(A105).
       crashlyticsSelfTest: process.env.CRASHLYTICS_SELF_TEST === 'true',
     } satisfies AppExtra,

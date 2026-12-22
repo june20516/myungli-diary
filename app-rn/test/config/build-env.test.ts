@@ -91,3 +91,21 @@ describe('copyFirebaseConfig', () => {
     );
   });
 });
+
+describe('fake 모드', () => {
+  test('API_MODE=fake일 때만 켜지고 시나리오를 고를 수 있습니다', () => {
+    expect(readBuildEnv({})).not.toHaveProperty('fakeScenario');
+    expect(readBuildEnv({ API_MODE: 'http', SCENARIO: 'member' })).not.toHaveProperty(
+      'fakeScenario',
+    );
+    expect(readBuildEnv({ API_MODE: 'fake' }).fakeScenario).toBe('new-user');
+    expect(readBuildEnv({ API_MODE: 'fake', SCENARIO: 'member' }).fakeScenario).toBe('member');
+  });
+
+  test('모르는 값과 release 빌드는 거절합니다', () => {
+    expect(() => readBuildEnv({ API_MODE: 'mock' })).toThrow('API_MODE');
+    expect(() =>
+      readBuildEnv({ API_MODE: 'fake', BUILD_MODE: 'release', FIREBASE_ENV: 'staging' }),
+    ).toThrow('API_MODE=fake');
+  });
+});

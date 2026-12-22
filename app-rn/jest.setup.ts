@@ -1,3 +1,16 @@
+import type * as nodeCrypto from 'node:crypto';
+
+// Node에는 네이티브 모듈이 없어 같은 일을 하는 Node 함수로 바꿉니다.
+jest.mock('expo-crypto', () => {
+  const crypto = jest.requireActual<typeof nodeCrypto>('node:crypto');
+  return {
+    CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+    digestStringAsync: (_: string, text: string) =>
+      Promise.resolve(crypto.createHash('sha256').update(text).digest('hex')),
+    randomUUID: () => crypto.randomUUID(),
+  };
+});
+
 // 시험은 네트워크에 나가지 않습니다. 필요한 응답은 시험이 직접 정합니다.
 beforeEach(() => {
   jest.spyOn(globalThis, 'fetch').mockImplementation((input) => {

@@ -1,0 +1,119 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { registerDevMenuItems } from 'expo-dev-client';
+import { useEffect } from 'react';
+import { Linking, Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { readFixtureFile } from '../support/fixture-files';
+import { countRows, openNodeDatabase } from '../support/node-database';
+
+import { prepareDatabase } from '@/core/storage/app-database';
+import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
+import { DevHost, useFakeSession } from '@/dev/dev-host';
+import type { FakeSession, OpenDatabase } from '@/dev/fake-session';
+
+jest.mock('expo-dev-client', () => ({ registerDevMenuItems: jest.fn() }));
+
+let directory: string;
+let events: string[];
+beforeEach(() => {
+  directory = mkdtempSync(join(tmpdir(), 'dev-host-'));
+  events = [];
+});
+afterEach(() => {
+  rmSync(directory, { recursive: true });
+});
+
+/** 기기처럼 시나리오가 바뀌어도 같은 파일을 엽니다. */
+const openDatabase: OpenDatabase = (name) => {
+  events.push('open');
+  const database = openNodeDatabase(join(directory, `${name}.sqlite`));
+  prepareDatabase(database, 'test');
+  return Promise.resolve(
+    Object.assign(database, {
+      closeAsync: () => {
+        events.push('close');
+        database.close();
+        return Promise.resolve();
+      },
+    }),
+  );
+};
+
+let session: FakeSession;
+function App() {
+  const current = useFakeSession();
+  useEffect(() => {
+    session = current;
+  }, [current]);
+  return <Text>{`실행 중: ${current.scenario.id}`}</Text>;
+}
+
+const NO_INSETS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+const renderHost = (scenarioId: string) =>
+  render(
+    <SafeAreaProvider initialMetrics={NO_INSETS}>
+      <DevHost
+        initialScenarioId={scenarioId}
+        readFixture={readFixtureFile}
+        openDatabase={openDatabase}
+      >
+        <App />
+      </DevHost>
+    </SafeAreaProvider>,
+  );
+
+test('시나리오의 로그인 상태, 시계, 대역 서버로 시작합니다', async () => {
+  await renderHost('member');
+  await screen.findByText('실행 중: member');
+
+  expect(await session.tokens.hasSession()).toBe(true);
+  expect(session.clock.now().toISOString()).toBe('2026-10-13T03:00:00.000Z');
+  expect(await createDeviceFlags(session.database).readBoolean(INSTALLED_KEY)).toBe(true);
+});
+
+test('메뉴에서 시나리오를 바꾸면 앞 시나리오의 값을 남기지 않고 다시 시작합니다', async () => {
+  await renderHost('member');
+  await screen.findByText('실행 중: member');
+  await createDeviceFlags(session.database).writeBoolean('dev.flag', true);
+
+  const [item] = jest.mocked(registerDevMenuItems).mock.lastCall?.[0] ?? [];
+  await act(() => {
+    item?.callback();
+  });
+  await fireEvent.press(await screen.findByTestId('scenario-new-user'));
+  await screen.findByText('실행 중: new-user');
+
+  expect(events).toEqual(['open', 'close', 'open']);
+  expect(await createDeviceFlags(session.database).readBoolean('dev.flag')).toBe(false);
+  expect(countRows(session.database, 'device_flags')).toBe(1);
+  expect(await session.tokens.hasSession()).toBe(false);
+});
+
+test('개발용 링크로도 시나리오를 바꿉니다', async () => {
+  const listen = jest.spyOn(Linking, 'addEventListener');
+  await renderHost('member');
+  await screen.findByText('실행 중: member');
+  const open = listen.mock.lastCall?.[1];
+
+  await act(() => open?.({ url: 'exp+myungli-diary://scenario/diary-day-full' }));
+  await screen.findByText('실행 중: diary-day-full');
+  await act(() => open?.({ url: 'exp+myungli-diary://other/new-user' }));
+  expect(screen.getByText('실행 중: diary-day-full')).toBeTruthy();
+});
+
+test('시작하지 못하면 이유를 보이고 다시 시작할 수 있습니다', async () => {
+  await renderHost('no-such-scenario');
+
+  await screen.findByText(/없는 시나리오입니다: no-such-scenario/);
+  await act(() => fireEvent.press(screen.getByText('처음 시나리오로 다시 시작')));
+  await screen.findByText(/없는 시나리오입니다/);
+  expect(events).toEqual([]);
+});
