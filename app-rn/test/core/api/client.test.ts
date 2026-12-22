@@ -7,7 +7,7 @@ function clientWithRequests() {
   const client = createApiClient({
     baseUrl: 'https://api.example.com',
     fetch: (request) => {
-      requests.push(request as Request);
+      requests.push(request);
       return Promise.resolve(new Response(null, { status: 204 }));
     },
   });
