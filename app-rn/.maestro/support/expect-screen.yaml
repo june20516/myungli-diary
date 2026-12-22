@@ -1,0 +1,11 @@
+# 화면에 도착했는지 보고 그림을 `<화면>__<상태>-<흐름>.png`로 남깁니다.
+# 입력: SCREEN(IA 화면 id), FLOW(흐름 이름), STATE(없으면 default).
+appId: app.myungli.diary
+env:
+  STATE: ${STATE || "default"}
+---
+- extendedWaitUntil:
+    visible:
+      id: ${SCREEN}
+    timeout: 30000
+- takeScreenshot: ${SCREEN}__${STATE}-${FLOW}

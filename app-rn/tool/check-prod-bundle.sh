@@ -15,6 +15,8 @@ markers=(
   'https://api.myungli-diary.app/problems/'
   consented-no-profile
   fake-access-token
+  # staging 시험: relay 주소
+  127.0.0.1:47283
 )
 
 export BUILD_MODE=release FIREBASE_ENV="${FIREBASE_ENV:-prod}"

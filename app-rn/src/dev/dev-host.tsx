@@ -7,53 +7,58 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { type FakeSession, type OpenDatabase, startFakeSession } from './fake-session';
-import { ScenarioPicker } from './scenario-picker';
-
-import type { ReadFixture } from '@/core/api/fake/fixtures';
+import type { DevSession } from './dev-session';
+import { type ScenarioChoice, ScenarioPicker } from './scenario-picker';
 
 // 개발용이라 문구를 원고로 옮기지 않습니다.
 
-const FakeSessionContext = createContext<FakeSession | null>(null);
+export interface DevMode {
+  readonly scenarios: readonly ScenarioChoice[];
+  readonly start: (scenarioId: string) => Promise<DevSession>;
+}
 
-/** 지금 돌고 있는 시나리오의 대역. */
-export function useFakeSession(): FakeSession {
-  const session = use(FakeSessionContext);
+/** 자동화가 시나리오를 고르는 링크. 예: `exp+myungli-diary://scenario/member` */
+const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)$/;
+
+const DevSessionContext = createContext<DevSession | null>(null);
+
+/** 지금 돌고 있는 시나리오. */
+export function useDevSession(): DevSession {
+  const session = use(DevSessionContext);
   if (session === null) throw new Error('DevHost 아래에서 불러야 합니다');
   return session;
 }
 
 type State =
-  | { readonly status: 'starting' }
-  | { readonly status: 'running'; readonly session: FakeSession }
+  | { readonly status: 'idle' | 'starting' }
+  | { readonly status: 'running'; readonly session: DevSession }
   | { readonly status: 'failed'; readonly error: unknown };
 
-/** fake 모드의 앱 최상위. 시나리오를 바꾸면 화면과 저장한 값을 모두 버리고 처음부터 시작합니다. */
+/** 개발용 앱의 최상위. 시나리오를 바꾸면 화면과 저장한 값을 모두 버리고 처음부터 시작합니다. */
 export function DevHost({
+  mode,
   initialScenarioId,
-  readFixture,
-  openDatabase,
   children,
 }: {
+  mode: DevMode;
   initialScenarioId: string;
-  readFixture: ReadFixture;
-  openDatabase: OpenDatabase;
   children: ReactNode;
 }) {
   const [state, setState] = useState<State>({ status: 'starting' });
   // 같은 DB 파일을 쓰므로 앞 시나리오를 닫은 뒤에 다음 시나리오를 엽니다.
-  const running = useRef<Promise<FakeSession | null>>(Promise.resolve(null));
+  const running = useRef<Promise<DevSession | null>>(Promise.resolve(null));
 
+  /** 앞 시나리오를 닫고 `scenarioId`로 시작합니다. 비었으면 고를 때까지 기다립니다. */
   const start = useCallback(
     (scenarioId: string) => {
       running.current = running.current
         .then((session) => session?.close())
-        .then(() => startFakeSession({ scenarioId, readFixture, openDatabase }))
+        .then(() => (scenarioId ? mode.start(scenarioId) : null))
         .then(
           (session) => {
-            setState({ status: 'running', session });
+            setState(session ? { status: 'running', session } : { status: 'idle' });
             return session;
           },
           (error: unknown) => {
@@ -62,7 +67,7 @@ export function DevHost({
           },
         );
     },
-    [readFixture, openDatabase],
+    [mode],
   );
 
   const restart = useCallback(
@@ -77,44 +82,64 @@ export function DevHost({
     start(initialScenarioId);
   }, [start, initialScenarioId]);
 
-  if (state.status === 'starting') return <Notice title="시나리오를 시작하는 중" />;
-  if (state.status === 'failed') {
-    return (
-      <Notice title="시나리오를 시작하지 못했습니다" detail={String(state.error)}>
-        <Pressable
-          onPress={() => {
-            restart(initialScenarioId);
-          }}
+  useEffect(() => {
+    const subscription = Linking.addEventListener('url', ({ url }) => {
+      const scenarioId = SCENARIO_LINK.exec(url)?.[1];
+      if (scenarioId !== undefined) restart(scenarioId);
+    });
+    return () => {
+      subscription.remove();
+    };
+  }, [restart]);
+
+  switch (state.status) {
+    case 'idle':
+      return <Notice testID="scenario-idle" title="시나리오를 기다리는 중" />;
+    case 'starting':
+      return <Notice testID="scenario-starting" title="시나리오를 시작하는 중" />;
+    case 'failed':
+      return (
+        <Notice
+          testID="scenario-failed"
+          title="시나리오를 시작하지 못했습니다"
+          detail={String(state.error)}
         >
-          <Text style={styles.retry}>처음 시나리오로 다시 시작</Text>
-        </Pressable>
-      </Notice>
-    );
+          <Pressable
+            onPress={() => {
+              restart(initialScenarioId);
+            }}
+          >
+            <Text style={styles.retry}>처음 시나리오로 다시 시작</Text>
+          </Pressable>
+        </Notice>
+      );
+    case 'running':
+      return (
+        <DevSessionContext value={state.session}>
+          {children}
+          <ScenarioPicker
+            currentId={state.session.scenarioId}
+            scenarios={mode.scenarios}
+            onSelect={restart}
+          />
+        </DevSessionContext>
+      );
   }
-  const { session } = state;
-  return (
-    <FakeSessionContext value={session}>
-      {children}
-      <ScenarioPicker
-        currentId={session.scenario.id}
-        readFixture={readFixture}
-        onSelect={restart}
-      />
-    </FakeSessionContext>
-  );
 }
 
 function Notice({
+  testID,
   title,
   detail,
   children,
 }: {
+  testID: string;
   title: string;
   detail?: string;
   children?: ReactNode;
 }) {
   return (
-    <View style={styles.notice}>
+    <View testID={testID} style={styles.notice}>
       <Text>{title}</Text>
       {detail !== undefined && <Text>{detail}</Text>}
       {children}

@@ -1,0 +1,3 @@
+# 시험은 flows/에만 둡니다. support/는 흐름이 불러 쓰는 조각입니다.
+flows:
+  - 'flows/**'

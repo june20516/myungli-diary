@@ -1,0 +1,34 @@
+import type { TokenStore } from '@/core/api/token-store';
+import type { Clock } from '@/core/clock/clock';
+import { clearAll, type Database } from '@/core/storage/app-database';
+import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
+import type { SecureStore } from '@/core/storage/secure-store';
+
+/** 시나리오 하나를 돌리는 동안 앱의 시작 흐름이 실제 것 대신 쓰는 것들. */
+export interface DevSession {
+  readonly scenarioId: string;
+  /** 요청을 보내는 자리(`createAppApi`의 `send`). */
+  readonly send: (request: Request) => Promise<Response>;
+  readonly database: Database;
+  readonly secureStore: SecureStore;
+  readonly tokens: TokenStore;
+  readonly clock: Clock;
+  readonly close: () => Promise<void>;
+}
+
+type ClosableDatabase = Database & { closeAsync(): Promise<void> };
+export type OpenDatabase = (name: string) => Promise<ClosableDatabase>;
+
+/** 운영 DB와 섞이지 않는 DB를 열고, 앞 시나리오가 남긴 값을 비웁니다. */
+export async function openEmptyDatabase(openDatabase: OpenDatabase): Promise<ClosableDatabase> {
+  const database = await openDatabase('myungli_diary_dev');
+  try {
+    clearAll(database);
+    // 비운 DB는 다시 설치한 것처럼 보입니다. 심은 토큰이 버려지지 않게 합니다.
+    await createDeviceFlags(database).writeBoolean(INSTALLED_KEY, true);
+    return database;
+  } catch (error) {
+    await database.closeAsync();
+    throw error;
+  }
+}

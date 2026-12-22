@@ -19,7 +19,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `src/app/`                             | 라우트(expo-router). 화면을 조립만 함                                                                       |
 | `src/core/`                            | API, 저장소, 다국어, 시간, 플랫폼 연결                                                                      |
 | `src/design/`                          | 토큰, 컴포넌트, 움직임                                                                                      |
-| `src/dev/`                             | 개발 번들에만 들어가는 fake 모드 최상위와 시나리오 고르기                                                   |
+| `src/dev/`                             | 개발 번들에만 들어가는 시나리오 앱(fake 모드, staging 시험)과 시나리오 고르기                               |
 | `src/features/<기능>/`                 | `model`, `data`, `application`, `presentation`. 다른 기능의 `data`와 `presentation`은 가져오지 않음(ESLint) |
 | `modules/`                             | 로컬 네이티브 모듈(Expo Modules API)                                                                        |
 | `plugins/`, `config/`, `app.config.ts` | 네이티브 설정. `ios/`와 `android/`는 prebuild가 만들고 커밋하지 않음                                        |
@@ -46,6 +46,18 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 - **계약을 읽는 시험**은 이름을 `*.contract.test.ts(x)`로 짓고 `test/support/contract-files.ts`로 읽습니다.
 - **구현 전인 시험**은 `checkOrPending`으로 감싸고 `test/support/pending-checks.ts`에 이유를 적습니다. 구현하는 PR이 목록에서 지웁니다.
 - 시험은 네트워크에 나가지 않습니다(`jest.setup.ts`).
+
+## E2E(Maestro)
+
+| 명령                                            | 하는 일                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------------- |
+| `tool/e2e/run.sh <ios\|android> [흐름 파일...]` | fake 모드로 `.maestro/flows`를 돌림. 개발 빌드가 깔려 있으면 됨             |
+| `tool/e2e/run.sh <ios\|android> --staging`      | `staging` 태그가 붙은 흐름을 staging server에 대고 돌림(gcloud 로그인 필요) |
+
+- 흐름은 `support/start-scenario.yaml`로 시작하고, 화면 도착은 `support/expect-screen.yaml`로 봅니다. 그림 이름은 `<화면>__<상태>-<흐름>.png`라 흐름 이름을 겹치지 않게 짓습니다.
+- 날짜는 박지 않고 `support/dates.js`에서 받습니다. staging은 실제 오늘로 돕니다.
+- staging 로그인은 Mac의 relay(`tool/e2e/staging/`)가 대신하고, 끝나면 테스트 계정을 지웁니다. 비밀은 relay만 들고 있습니다.
+- 결과는 `.local/e2e/<기기>/`에 남고, 다시 돌리면 지워집니다. 종료 코드는 스크립트 머리말에 있습니다.
 
 ## 빌드
 

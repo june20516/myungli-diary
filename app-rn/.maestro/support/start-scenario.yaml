@@ -1,0 +1,17 @@
+# 앱을 새로 불러와 시나리오 하나로 시작합니다. 앞 흐름이 남긴 화면과 상태가 섞이지 않습니다.
+# 입력: SCENARIO(시나리오 id). METRO는 tool/e2e/run.sh가 넘깁니다.
+appId: app.myungli.diary
+---
+- openLink: exp+myungli-diary://expo-development-client/?url=${METRO}
+- extendedWaitUntil:
+    visible:
+      id: scenario-idle
+    timeout: 90000
+- openLink: exp+myungli-diary://scenario/${SCENARIO}
+# staging은 relay가 계정을 만드는 동안 기다립니다.
+- extendedWaitUntil:
+    notVisible:
+      id: scenario-(idle|starting)
+    timeout: 120000
+- assertNotVisible:
+    id: scenario-failed
