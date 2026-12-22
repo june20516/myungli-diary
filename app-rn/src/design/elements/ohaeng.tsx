@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
+import { Rect } from 'react-native-svg';
 
 import { AppText } from '../text/app-text';
 import { OHAENG_BORDER_WIDTH, ohaengColorsOf } from '../theme/ohaeng-colors';
@@ -8,6 +8,7 @@ import { useTheme } from '../theme/theme';
 import { type ColorTokens, radii, space } from '../tokens/gen/tokens';
 
 import { hiddenFromReader } from './hidden-from-reader';
+import { Vector } from './vector';
 
 import type { components } from '@/core/api/gen/schema';
 
@@ -88,7 +89,7 @@ export function EmptyOhaengCell({ size = 'pillar' }: { size?: keyof typeof ohaen
       }}
     >
       {width > 0 && (
-        <Svg width={width} height={height}>
+        <Vector width={width} height={height}>
           <Rect
             transform="translate(0.5 0.5)"
             width={width - 1}
@@ -99,7 +100,7 @@ export function EmptyOhaengCell({ size = 'pillar' }: { size?: keyof typeof ohaen
             strokeWidth={1}
             strokeDasharray="4 3"
           />
-        </Svg>
+        </Vector>
       )}
     </View>
   );

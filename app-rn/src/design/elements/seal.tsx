@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Path } from 'react-native-svg';
 
 import { useTheme } from '../theme/theme';
 import type { ColorTokens } from '../tokens/gen/tokens';
+
+import { Vector } from './vector';
 
 export type SealVariant = 'fill' | 'soft' | 'outline';
 
@@ -74,11 +76,10 @@ export function Seal({
 function SealShape({ side, color, outline }: { side: number; color: string; outline: boolean }) {
   return (
     // 기울이면 모서리가, 테두리면 선의 절반이 영역 밖으로 나갑니다.
-    <Svg
+    <Vector
       width={side}
       height={side}
       viewBox={`0 0 ${String(sealShape.grid)} ${String(sealShape.grid)}`}
-      style={styles.shape}
     >
       <Path
         d={sealShape.path}
@@ -87,11 +88,10 @@ function SealShape({ side, color, outline }: { side: number; color: string; outl
         strokeWidth={(sealShape.outlineWidth * sealShape.grid) / side}
         strokeLinejoin="round"
       />
-    </Svg>
+    </Vector>
   );
 }
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },
-  shape: { overflow: 'visible' },
 });

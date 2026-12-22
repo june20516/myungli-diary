@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '../text/app-text';
 import { useTheme } from '../theme/theme';
 import { cssGradient } from '../tokens/css-gradient';
-import { radii } from '../tokens/gen/tokens';
+import { radii, type TypeTokens } from '../tokens/gen/tokens';
 
 import { hiddenFromReader } from './hidden-from-reader';
 import { TextMask } from './text-mask';
@@ -15,15 +16,25 @@ export const unlockRule = { width: 2, offsetStart: -12, angle: 180 } as const;
  * 구역 제목 글자를 `gradient.unlocked`로 칠합니다(`unlock.mark` `title`). 동작 줄이기에서 `unlock.glint` 대신
  * 그립니다.
  */
-export function UnlockMarkTitle({ children }: { children: ReactNode }) {
+export function UnlockMarkTitle({
+  type,
+  accessibilityRole,
+  children,
+}: {
+  type: keyof TypeTokens;
+  accessibilityRole?: 'header';
+  children: string;
+}) {
   const { gradients } = useTheme();
   return (
     <View testID="unlock-mark-title" style={styles.title}>
       <TextMask
-        text={children}
+        text={<AppText type={type}>{children}</AppText>}
         paint={
           <View style={[styles.paint, { backgroundImage: cssGradient(gradients.unlocked) }]} />
         }
+        accessibilityLabel={children}
+        accessibilityRole={accessibilityRole}
       />
     </View>
   );
