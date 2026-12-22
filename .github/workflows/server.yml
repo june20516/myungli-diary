@@ -9,6 +9,11 @@ on:
         type: string
         default: own
   workflow_dispatch:
+    inputs:
+      google_ranges:
+        description: "켜면 Google 대역 목록 검사(google-ranges)만 돌립니다"
+        type: boolean
+        default: false
   schedule:
     - cron: '17 3 * * 1'
 
@@ -22,10 +27,11 @@ env:
   GOLANGCI_LINT_VERSION: v2.14.0
 
 jobs:
-  # Google 대역 목록이 바뀌었는지 주 1회 확인합니다.
+  # Google 대역 목록이 바뀌었는지 주 1회 확인합니다. 갱신한 브랜치에서는 google_ranges 입력으로 직접 돌립니다.
   # 목록이 바뀌면 실패해 알리고, 다음 server PR에서 생성 파일을 커밋합니다(S171).
+  # 실패 로그의 차이는 생성 시각 줄까지 담은 전체라 그대로 git apply할 수 있습니다.
   google-ranges:
-    if: github.event_name == 'schedule'
+    if: github.event_name == 'schedule' || inputs.google_ranges
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -39,10 +45,13 @@ jobs:
       - run: |
           cd internal/httpapi/googleranges
           go run ./gen
-          git diff --exit-code -I '^#' -- .
+          if ! git diff --exit-code -I '^#' -- . > /dev/null; then
+            git diff -- .
+            exit 1
+          fi
 
   server:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.google_ranges
     runs-on: ubuntu-latest
     env:
       # 검사 범위(D81, docs/workflow.md §6.2). inputs.mode가 없는 실행(workflow_dispatch)은 own으로 봅니다.
