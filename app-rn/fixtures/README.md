@@ -2,6 +2,8 @@
 
 Flutter 앱의 `app/fixtures/`를 그대로 옮긴 것입니다(계획 3-9-1). **기준 그림과 비교가 끝날 때까지 Flutter 쪽과 같은 값으로 둡니다.** `daily-pair-virtue`와 `daily-pair-virtue-unlocked`의 두 문장은 writing 원고가 그 뒤 바뀌어, 생성기를 다시 돌리면 달라집니다.
 
+fake 모드를 띄우고 시나리오를 바꾸는 법은 `CLAUDE.md`의 "빌드"에 있습니다.
+
 ## 응답 파일
 
 - 파일 이름: `<operationId>.json`, 경로 매개변수가 있는 operation은 값별로 `<operationId>__<값>.json`(값이 여럿이면 `-`로 잇습니다). 쿼리 매개변수는 지원하지 않으며, 경로 매개변수가 없는 operation에 `__`가 붙으면 검증이 실패합니다.

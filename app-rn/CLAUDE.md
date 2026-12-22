@@ -19,6 +19,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `src/app/`                             | 라우트(expo-router). 화면을 조립만 함                                                                       |
 | `src/core/`                            | API, 저장소, 다국어, 시간, 플랫폼 연결                                                                      |
 | `src/design/`                          | 토큰, 컴포넌트, 움직임                                                                                      |
+| `src/dev/`                             | 개발 번들에만 들어가는 fake 모드 최상위와 시나리오 고르기                                                   |
 | `src/features/<기능>/`                 | `model`, `data`, `application`, `presentation`. 다른 기능의 `data`와 `presentation`은 가져오지 않음(ESLint) |
 | `modules/`                             | 로컬 네이티브 모듈(Expo Modules API)                                                                        |
 | `plugins/`, `config/`, `app.config.ts` | 네이티브 설정. `ios/`와 `android/`는 prebuild가 만들고 커밋하지 않음                                        |
@@ -38,7 +39,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만      |
 | `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림 |
 | `npm run check:fixtures`                  | fixture가 계약 스키마와 맞는지(uv 필요)          |
-| `npm run check:prod-bundle`               | prod 산출물에 staging 표지가 없는지              |
+| `npm run check:prod-bundle`               | prod 산출물에 staging과 fake 모드 표지가 없는지  |
 
 - **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).
 - **시간 초과:** 기계가 바쁠 때 난 시간 초과는 변경 탓으로 단정하지 않고, 그 파일만 다시 돌려 가립니다(#1696).
@@ -49,6 +50,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 ## 빌드
 
 - `npx expo prebuild --clean` 뒤 `npm run ios`, `npm run android`(개발 빌드, dev client)로 설치하고, `npm start`로 Metro를 따로 띄웁니다. 코드만 고쳤으면 Metro만 있으면 됩니다. 포트는 다른 프로젝트의 8081과 겹치지 않게 47391입니다. 네이티브 설정은 `ios/`, `android/`가 아니라 `app.config.ts`와 `plugins/`에서 고칩니다.
+- **fake 모드:** `npm run start:fake`(처음 시나리오는 `SCENARIO=<id>`, 생략하면 `new-user`)로 띄우면 server 없이 `fixtures/`로 답합니다. 시나리오는 Expo 개발 메뉴의 "시나리오 바꾸기"나 링크 `exp+myungli-diary://scenario/<id>`로 바꿉니다. 코드는 `src/core/api/fake/`와 `src/dev/`이고, `src/dev/`는 `__DEV__` 안에서만 불러와 출시 번들에서 뺍니다. 설정을 바꾸면 Metro를 다시 띄웁니다.
 - 환경 값: `FIREBASE_ENV`(staging, prod)를 주면 server 주소도 `config/env/`에서 그 환경으로 정해집니다. 주지 않으면 staging Firebase와 로컬 server이고, release(`BUILD_MODE=release`)는 꼭 주어야 합니다. server 주소만 바꿀 때는 `API_BASE_URL`입니다. App Check debug 토큰은 `npm start`(`BUILD_MODE=debug`)만 넣습니다. 네이티브 빌드에는 이 값을 주지 않습니다.
 - `app.config.ts`는 읽을 때마다 저장소 밖 Firebase 파일을 요구합니다. 이 설정을 읽는 도구를 CI에 올리려면 파일을 넣을 방법을 먼저 정합니다(계획 5-9의 입력).
 - iOS와 Android를 동시에 빌드하지 않습니다. `adb kill-server`를 하지 않습니다.

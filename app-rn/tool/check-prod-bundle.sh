@@ -6,7 +6,16 @@ cd "$(dirname "$0")/.."
 
 out=.local/prod-bundle
 # 번들에 나오면 안 되는 표지. 개발용 화면을 만드는 PR이 자기 표지를 더합니다.
-markers=(api-staging.myungli-diary.app myungli-diary-staging "$HOME/")
+markers=(
+  api-staging.myungli-diary.app
+  myungli-diary-staging
+  "$HOME/"
+  # fake 모드: 개발 메뉴, 대역 서버, fixture(시나리오 표와 응답). 번들은 한글을 코드로 바꿔 적으므로 영문 표지만 씁니다.
+  scenario-picker
+  'https://api.myungli-diary.app/problems/'
+  consented-no-profile
+  fake-access-token
+)
 
 export BUILD_MODE=release FIREBASE_ENV="${FIREBASE_ENV:-prod}"
 

@@ -1,5 +1,3 @@
-import type * as nodeCrypto from 'node:crypto';
-
 import * as SecureStorage from 'expo-secure-store';
 
 import { openTestDatabase } from '../../support/node-database';
@@ -9,16 +7,6 @@ import { createDeviceFlags, INSTALLATION_ID_KEY } from '@/core/storage/device-fl
 import { installationId } from '@/core/storage/installation-id';
 import { fingerprintCanonicalJson, sajuFingerprint } from '@/core/storage/saju-fingerprint';
 import { deviceSecureStore } from '@/core/storage/secure-store';
-
-jest.mock('expo-crypto', () => {
-  const crypto = jest.requireActual<typeof nodeCrypto>('node:crypto');
-  return {
-    CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
-    digestStringAsync: (_: string, text: string) =>
-      Promise.resolve(crypto.createHash('sha256').update(text).digest('hex')),
-    randomUUID: () => crypto.randomUUID(),
-  };
-});
 
 jest.mock('expo-secure-store', () => ({
   AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 'this-device',

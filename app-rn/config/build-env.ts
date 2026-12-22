@@ -11,11 +11,14 @@ export interface BuildEnv {
   readonly apiBaseUrl: string;
   /** 콘솔에 등록한 App Check debug 토큰(K4). 개발 서버(`npm start`)가 staging으로 뜰 때만 있습니다. */
   readonly appCheckDebugToken?: string;
+  /** fake 모드의 처음 시나리오. `API_MODE=fake`일 때만 있습니다. */
+  readonly fakeScenario?: string;
 }
 
 type EnvironmentValues = Readonly<Record<string, string | undefined>>;
 
 const LOCAL_SERVER = 'http://localhost:8080';
+const DEFAULT_SCENARIO = 'new-user';
 
 /**
  * 빌드 환경 값을 읽습니다.
@@ -37,12 +40,25 @@ export function readBuildEnv(values: EnvironmentValues): BuildEnv {
     values.BUILD_MODE === 'debug' && !isRelease && firebaseEnv === 'staging'
       ? readAppCheckDebugToken(values)
       : undefined;
+  const fakeScenario = readFakeScenario(values);
+  if (isRelease && fakeScenario) {
+    throw new Error('release 빌드에서는 API_MODE=fake를 쓸 수 없습니다.');
+  }
   return {
     isRelease,
     firebaseEnv,
     apiBaseUrl: values.API_BASE_URL || (chosen ? environments[chosen].API_BASE_URL : LOCAL_SERVER),
     ...(appCheckDebugToken && { appCheckDebugToken }),
+    ...(fakeScenario && { fakeScenario }),
   };
+}
+
+/** `API_MODE`는 `http`(기본)나 `fake`이고, 시나리오는 `SCENARIO`로 고릅니다. */
+function readFakeScenario({ API_MODE: mode, SCENARIO: scenario }: EnvironmentValues) {
+  if (mode && mode !== 'http' && mode !== 'fake') {
+    throw new Error(`API_MODE는 http, fake 중 하나여야 합니다: ${mode}`);
+  }
+  return mode === 'fake' ? scenario || DEFAULT_SCENARIO : undefined;
 }
 
 function readAppCheckDebugToken(values: EnvironmentValues): string | undefined {
