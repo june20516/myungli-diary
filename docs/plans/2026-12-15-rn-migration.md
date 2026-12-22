@@ -8,7 +8,7 @@
 | 동결(M2) | 시작(2026-12-16) |
 | 2-1 지휘 | 끝남(2026-12-16, CI 단위 `app-rn`, 자리 workflow, 동결 중 app 계약에서 openapi 뺌) |
 | 2-2, 2-3-1 | design, writing에 요청함 |
-| 3 | app 착수 안내 |
+| 3 | app 착수 안내. 3~5단계의 로컬 몫은 AUDESQ AQ7로 진행(2026-12-22, M14, 준비 중) |
 
 ## 용어
 | 용어 | 뜻 |
@@ -40,10 +40,12 @@
 - M11. 동결 중 앱 화면에 보이는 계약 변경은 전환 완료 뒤로(긴급만 예외로 Flutter와 RN 둘 다), 보이지 않는 API 추가만 RN이 따라잡음.
 - M12. 되돌리기를 하면 사용자가 다시 로그인하는 것을 받아들임.
 - M13. 데이터 이어받기 모듈은 강제 업데이트일부터 1개월 남긴 뒤 지움. 그 뒤 늦게 올라오는 사용자의 재로그인과 기기 데이터 손실을 받아들임.
+- M14(2026-12-22). 로컬 먼저, CI는 나중. 전환 작업 중 PR CI는 최소 검사(3-2)만 돌리고, 시험은 "시험 실행 규칙"대로 로컬에서 판정한다. 로컬 동등성 기준을 충족한 뒤 CI를 능률적으로 구성한다(5-9). 이유: CI 기계가 로컬보다 훨씬 느려 로컬에서 통과한 시험이 CI에서 실패해 진척이 막히고, 규모와 무관한 전체 시험 반복으로 작업이 늘어진다.
+- M15(2026-12-22). 그림 차이는 글꼴 렌더링과 OS 기본 요소 차이만 허용한다. 배치, 색, 크기, 문구 차이는 모두 고친다.
 
 ## 0. 결정과 기준
 - 0-1 결정 기록: 끝남(D161, #1755). 1-13 판정은 D161 ⑪.
-- 0-2 동등성 기준: (a) IA 화면 전체와 상태 (b) 옮긴 시험 시나리오 통과 (c) 기준 그림 비교(허용 오차는 1-11로 정함) (d) 기기 데이터 이어받기 (e) 접근성 의미 표시 (f) 시작 시간이 Flutter 앱(1-1에서 잰 값)보다 나쁘지 않음 (g) 로컬 데이터 보호 유지: iOS DB 백업 제외, Android `allowBackup=false`와 data extraction 규칙, 보안 저장소 this-device-only(지금 `first_unlock_this_device`, RN에서도 같은 등급을 명시) (h) Flutter 기본 딥링크를 끈 동작 유지(#1254) (i) staging 전용 경로와 fake 모드가 prod 바이너리와 prod OTA 번들에 없음(D101 ②) (j) 4-8에서 E2E 커버리지가 Flutter 기준선(`coverage_baseline.json`: 경로, 상태, 결정 수) 이상. 진행 중에는 RN 자체 기준선(3-9-4).
+- 0-2 동등성 기준: (a) IA 화면 전체와 상태 (b) 옮긴 시험 시나리오 통과 (c) 기준 그림 비교(허용하는 차이는 M15, 수치는 3-5-5) (d) 기기 데이터 이어받기 (e) 접근성 의미 표시 (f) 시작 시간이 Flutter 앱(1-1에서 잰 값)보다 나쁘지 않음 (g) 로컬 데이터 보호 유지: iOS DB 백업 제외, Android `allowBackup=false`와 data extraction 규칙, 보안 저장소 this-device-only(지금 `first_unlock_this_device`, RN에서도 같은 등급을 명시) (h) Flutter 기본 딥링크를 끈 동작 유지(#1254) (i) staging 전용 경로와 fake 모드가 prod 바이너리와 prod OTA 번들에 없음(D101 ②) (j) 4-8에서 E2E 커버리지가 Flutter 기준선(`coverage_baseline.json`: 경로, 상태, 결정 수) 이상. 진행 중에는 RN 자체 기준선(3-9-4).
 - 0-3 기술 선택(확정 2026-12-16, 1-13, M9. 버전과 근거는 "1단계 결과"): Expo SDK 58(RN 0.88), expo-router, TanStack Query 5, Zustand 5, react-intl, openapi-typescript + openapi-fetch, expo-sqlite, expo-secure-store, phosphor-react-native(대안 Phosphor 웹 폰트), react-hook-form + zod(>=4.6.6), `@react-native-kakao/core`·`/user`, LINE 로컬 모듈(LINE 공식 SDK 직접), expo-apple-authentication, Google 로컬 모듈 `google-id`(Credential Manager, GoogleSignIn), Android Apple 로컬 모듈 `auth-tab`, expo-web-browser, react-native-google-mobile-ads, expo-tracking-transparency, react-native-purchases(11.1.1 고정), `@react-native-firebase/*`, expo-notifications(+ expo-intent-launcher), expo-device, expo-application, expo-sharing, expo-localization, jest-expo, Testing Library, Storybook RN 11(storybook >=11.0.5), Maestro, expo-build-properties. 1-10 결과: 애니메이션, 제스처, 바텀시트, 화면 밖 그리기, 라이선스 목록 생성은 "1단계 결과" 표.
 - 0-4 시험 전략: 기능마다 Flutter 시험 시나리오를 먼저 옮긴 뒤 구현(배정은 "시험 배정 규칙"). 그림 비교 기준은 같은 시뮬레이터, 에뮬레이터에서 Maestro로 찍은 Flutter 앱 화면. 컴포넌트는 Flutter Widgetbook 화면을 같은 방식으로 찍어 기준으로 씀. Flutter Linux 골든과 `screens_test.dart` 렌더는 눈 대조 보조. 업데이트 시험은 debug 서명을 맞춘 빌드끼리(3-1-3 서명, 3-9-6 틀), 출시 서명 빌드끼리는 6-3에서.
 - 0-5 버전과 빌드 번호: RN 앱은 주 버전을 올려 시작(2.0.0). 빌드 번호 N은 두 앱이 대장 하나(app A104, `app/README.md`)를 함께 쓰고 계속 증가. 되돌리기 Flutter 빌드는 그때 RN 최신보다 큰 버전과 N으로 냄. 전환 완료 때 최소 버전은 그 시점 RN 최신 출시 버전.
@@ -68,7 +70,7 @@
 | 항목 | 판정 | 결과 칸 (이 문서의 해당 단계가 따름) |
 | --- | --- | --- |
 | 1-1 시작 시간 | 뒤로 | 기준값은 5-5 전에 같은 실기기(iPhone, Android 각 1대)로 잼. 동결 뒤 Flutter 앱은 바뀌지 않으므로 늦게 재도 같음 |
-| 1-2 iOS 링크 | 통과 | 갈래 A: RNFirebase SPM(`useFrameworks: dynamic`)과 CocoaPods 혼용. 갈래 B는 버림(CocoaPods trunk 읽기 전용, 2026-12-02부터 새 버전을 못 받음). 3-1-4, 3-2-3 |
+| 1-2 iOS 링크 | 통과 | 갈래 A: RNFirebase SPM(`useFrameworks: dynamic`)과 CocoaPods 혼용. 갈래 B는 버림(CocoaPods trunk 읽기 전용, 2026-12-02부터 새 버전을 못 받음). 3-1-4 |
 | 1-3 Firebase, App Check | 통과 | prebuild가 `FIREBASE_ENV`로 저장소 밖 환경 설정 파일을 골라 넣음(app A93 개정). App Check는 debug이고 staging이며 debug 토큰이 있을 때만 debug provider, 그 밖은 Play Integrity, DeviceCheck. prod release 번들에 debug 토큰 없음. 3-1-4, 3-7-3 |
 | 1-4 이어받기 | 통과 | 로컬 모듈(Expo Modules API). iOS는 Flutter와 같은 팀 `appleTeamId`로 서명해야 Keychain을 읽음(3-1-2 필수). Android는 Flutter debug 키를 같이 씀(3-1-3). 3-4 |
 | 1-5 로그인 4종 | 대안으로 통과 | Google: 로컬 모듈 `google-id`(무료 google-signin은 nonce를 못 넘김). LINE: 로컬 모듈(아래 "3-1에 넣을 것"). 카카오 3.2.0. Apple: iOS expo-apple-authentication, Android 로컬 모듈 `auth-tab`(Auth Tab, Chrome 137 미만은 Custom Tab과 App Link 복귀). M3 예외 없음. 실계정 성공, server nonce 검사, 허가 취소는 4-1에서 staging server와. Auth Tab 실경로(Chrome 137 이상)는 5-4 |
@@ -77,7 +79,7 @@
 | 1-8 Crashlytics | 대안으로 통과 | 네이티브 심볼은 지금 방식(app A105). JS는 출시 빌드와 OTA마다 source map을 보관하고 `metro-symbolicate`로 풂(A105 개정). Crashlytics source map 업로드는 웹 앱 전용 Preview라 쓰지 않음. 3-7-3, 6-2 |
 | 1-9 EAS Update | 일부 뒤로 | runtime version 정책 `appVersion`. prod 번들에서 staging 코드와 fixture가 빠짐(app A158 개정 근거, 0-2 i). 실제 게시, 받기, 되돌리기는 Expo 계정(E30, #1759) 뒤 6-2 |
 | 1-10 화면 기술 | 통과 | reanimated 4.7.1 + worklets 0.13.0, gesture-handler 3.3, @gorhom/bottom-sheet 5.2.14, react-native-view-shot 6.1.1(iOS는 point 기준이라 `PixelRatio`로 나눔), react-native-svg 15.16.0, phosphor-react-native 3.0.6, expo-font, license-checker-rseidelsohn 5.0.1. 한자 보조 글꼴은 구간 감싸기(구간 목록은 빌드 때 cmap에서), 어절 줄바꿈과 문장 끝 아이콘은 WORD JOINER. 3-5-1, 4-7 |
-| 1-11 Maestro CI | 통과 | Maestro 2.14.0. GitHub Actions Android 에뮬레이터, iOS 시뮬레이터에서 12/12, 실행 사이 그림 차이 0(상태 줄 제외), CI 에뮬레이터 알림 권한 창도 누름. 그림 비교 job은 PR 관문(3-2-3, 3-5-5). Flutter 기준 그림과의 허용 오차는 3-5-5 |
+| 1-11 Maestro CI | 통과 | Maestro 2.14.0. GitHub Actions Android 에뮬레이터, iOS 시뮬레이터에서 12/12, 실행 사이 그림 차이 0(상태 줄 제외), CI 에뮬레이터 알림 권한 창도 누름. 그림 비교를 CI에 둘지는 5-9에서 정함(M14). Flutter 기준 그림과의 허용 오차 수치는 3-5-5(M15) |
 | 1-12 server | 통과 | 되돌리기 때 기기는 꺼짐 표시만 되고 알림 설정은 남아, 같은 계정과 같은 설치 id로 다시 로그인하면 되살아남(30일 안). M12 그대로. 이어받기 집계는 계약 변경 없이: RN은 이어받기 실패를 오류 요약(D64)으로 남기고, server는 새 로그인과 refresh 재사용 판정 건수를 출시 전후로 비교(6-5) |
 
 3-1에 넣을 것(app 결정으로 기록):
@@ -114,7 +116,12 @@
 - 2-5 server: #1757 답만(완료: 답을 받아 1-13-2에 반영). 부하 시험 `server/load/lib/flows.js`의 app 경로 주석은 7-4.
 
 ## 3. 기반 구축 (`app-rn/`)
-담당: app. PR 순서: 3-1(CI 골격 포함) → 지휘 3-1-6 → 3-3 → 3-7(3-7-2, 3-7-4 먼저) → 3-4 → 3-9-2, 3-9-3 → 3-5 → 3-6 → 3-8 → 3-9 나머지. 각 PR은 자기가 만든 대상의 CI 검사를 같은 PR에서 `app-rn.yml`에 더함. 아직 구현이 없는 대상의 옮긴 시험은 pending 목록(3-1-5)에 넣고, 목록에서 빼는 PR이 구현 PR. 리뷰 가능한 크기로 나눔(D156 ②).
+담당: app. PR 순서: 3-0 → 3-1(최소 CI 포함) → 지휘 3-1-6 → 3-3 → 3-7(3-7-2, 3-7-4 먼저) → 3-4 → 3-9-2, 3-9-3 → 3-5 → 3-6 → 3-8 → 3-9 나머지. 각 PR은 자기가 만든 대상의 검사 명령을 `app-rn/`에 두고 로컬에서 돌림. `app-rn.yml`에는 3-2의 최소 검사만 둠(M14). 아직 구현이 없는 대상의 옮긴 시험은 pending 목록(3-1-5)에 넣고, 목록에서 빼는 PR이 구현 PR. 리뷰 가능한 크기로 나눔(D156 ②).
+- 3-0 Flutter 기준 수집(동결된 앱이라 한 번이면 됨):
+  - 3-0-1 기준 그림 수집 스크립트(`app-rn/tool/`): fake 모드의 Flutter 앱(IA 화면과 상태)과 Widgetbook을 Maestro로 iOS 시뮬레이터, Android 에뮬레이터에서 찍음. 기기 조합을 기록.
+  - 3-0-2 Flutter debug 설치 파일(APK, 시뮬레이터용 `.app`)을 보관(3-9-6 업데이트 시험과 동작 대조용).
+  - 그림과 설치 파일은 다시 만들 수 있는 산출물이라 `app-rn/.local/`에 두고 커밋하지 않음. 두 앱은 package id가 같아 한 기기에 함께 설치할 수 없으므로 기기를 따로 씀.
+  - 완료: 두 플랫폼의 기준 그림 목록이 IA 화면과 Widgetbook 화면을 모두 덮음(찍을 수 없는 것은 이유를 적음).
 - 3-1 Expo 프로젝트와 시험 골격:
   - 3-1-1 SDK 58 프로젝트, TypeScript strict, `any` 금지 ESLint 규칙, 폴더 구조(`src/app` 라우트, `src/core`, `src/design`, `src/features`).
   - 3-1-2 `app.config.ts`: bundle id, package name `app.myungli.diary`, iOS `appleTeamId`(Flutter와 같은 팀, 1-4), iOS 배포 대상 16.4와 Android minSdk 24(M4), 버전 2.0.0, N은 대장에서(0-5), 환경 축 D99(빌드 모드, `API_BASE_URL`, `FIREBASE_ENV`)를 빌드 환경 값으로.
@@ -122,20 +129,19 @@
   - 3-1-4 iOS 링크 방식(갈래 A)과 Firebase 설정 방식(prebuild가 환경 파일을 고름), "1단계 결과"의 "3-1에 넣을 것".
   - 3-1-5 Jest(jest-expo), Testing Library, 시험용 가짜(platform fakes 대응) 골격. pending 목록(Flutter `ia_pending.dart`, `component_pending.dart` 방식): 옮겼지만 구현 전인 시험은 목록에 올려 건너뛰고, 목록에 있는데 통과하는 시험은 실패(목록에서 빼라는 신호). `app-rn/.gitignore`(`ios/`, `android/`는 CNG로 만들어 커밋하지 않음, `node_modules/`, Expo 캐시).
   - 3-1-6 `app-rn/CLAUDE.md`: 범위, 검사 명령, #1696 ①③④(파이프 종료 코드, 로컬 시험 범위, 시간 초과 가리기). 병합 뒤 지휘가 `tools/docs-check/docs_check.py` 처음 읽는 문서 목록에 더하는 root PR(상한은 app과 같게, D160).
-  - 3-1-7 CI 골격: 3-2를 이 PR에 포함.
+  - 3-1-7 최소 CI: 3-2를 이 PR에 포함.
   - 완료: iOS 시뮬레이터, Android 에뮬레이터에서 빈 화면이 뜸. Flutter debug 빌드 위에 덮어 설치됨. ci-gate `app-rn` job이 실제 검사를 돌려 통과(자리 workflow의 통과 조건은 이 PR부터 쓰이지 않음).
-- 3-2 CI 골격 `app-rn.yml`(3-1 PR에 포함):
-  - 3-2-1 checks: Prettier, ESLint, `tsc`, Android 디버그 빌드(D81 own에서만). ESLint 규칙은 지금 `very_good_analysis`에 대응하는 typescript-eslint 규칙 표를 `app-rn/docs/`에 둠. `riverpod_lint`는 대응 없음.
-  - 3-2-2 tests: Jest(`own`, `drift`, `gate` 범위 나누기, D81).
-  - 3-2-3 iOS 빌드 job(갈래 A, 1-2). 그림 비교 job은 3-5-5에서 더함(1-11 안정으로 PR 관문).
-  - 완료: 일부러 깨뜨린 포맷, 타입, 시험 커밋에서 각 검사가 실패하고, 고친 커밋에서 ci-gate 통과.
+- 3-2 최소 CI `app-rn.yml`(3-1 PR에 포함, M14):
+  - 3-2-1 돌리는 것: Prettier, ESLint, `tsc`, 생성 코드 차이(3-3부터). ESLint 규칙은 지금 `very_good_analysis`에 대응하는 typescript-eslint 규칙 표를 `app-rn/docs/`에 둠. `riverpod_lint`는 대응 없음.
+  - 3-2-2 돌리지 않는 것: Jest, Android와 iOS 빌드, Storybook 빌드, Maestro, 그림 비교, 커버리지. 로컬에서 "시험 실행 규칙"대로 돌리고, CI에는 5-9에서 더함.
+  - 완료: 일부러 깨뜨린 포맷, 타입 커밋에서 각 검사가 실패하고, 고친 커밋에서 ci-gate 통과.
 - 3-3 생성기(`app-rn/tool/`):
   - 3-3-1 OpenAPI → TS 타입과 클라이언트, 열린 enum(알 수 없는 값을 받는 union, app A66 대응), 인증 필요 경로 표(`gen_api_routes` 대응).
   - 3-3-2 토큰 → TS 테마(`gen_tokens` 대응). 3-5보다 먼저 병합.
   - 3-3-3 IA → 화면 id 목록과 경로(`gen_ia` 대응).
   - 3-3-4 네이티브 문구(앱 이름, ATT 문구 등 세 언어, `gen_native_strings` 대응)와 네이티브 설정(`auth.json`, 환경 파일, `gen_native_config` 대응), 앱 아이콘(`gen_app_icons` 대응): config plugin 입력으로.
   - 3-3-5 ARB → 키마다 매개변수 타입이 있는 메시지 함수. plural 그대로, `@` 메타 키 제외, 조사 인자 누락은 타입 오류(D84 ③).
-  - 3-3-6 CI에 생성 코드 차이, ARB 검사(`mlw check-arb`), 계약 시험(3-9-5 전까지는 생성기 시험만) 더함.
+  - 3-3-6 CI에 생성 코드 차이를 더함(3-2-1). ARB 검사(`mlw check-arb`)와 계약 시험(3-9-5 전까지는 생성기 시험만)은 로컬 검사 명령으로 둠.
   - 완료: 생성기마다 Flutter 생성물과 같은 키, 같은 값 집합인지 일회성 비교 스크립트를 로컬에서 한 번 돌려 결과를 PR에 붙임(CI에 넣지 않음, 동결 중 API가 갈라지면 실패하므로). 생성 코드 차이 검사가 CI에서 돎.
 - 3-4 데이터 이어받기 모듈(Expo Modules API, iOS Swift, Android Kotlin):
   - 3-4-1 drift 파일 복사(iOS `Application Support/Database/`, Android `app_flutter/`, fake 모드 파일 포함)와 schemaVersion 4 확인, 새 위치 백업 제외.
@@ -149,8 +155,8 @@
   - 3-5-1 글꼴(고운돋움, Pretendard, 한자 글꼴)과 섞어 그리기 방식(한자 구간 감싸기, 1-10).
   - 3-5-2 토큰 테마(3-3-2), 다크 모드.
   - 3-5-3 컴포넌트: `docs/identity/design/components/README.md` 목록 순서대로 명세 파일(action, calendar, diary, elements, feedback, frame(배너 광고 자리 포함), input, interaction, saju, sentence, today). `test/design` 시험을 옮긴 뒤 구현(`*_golden_test`는 3-5-5 그림 비교로 대체, 예외는 시험 배정 규칙).
-  - 3-5-4 Storybook에 컴포넌트마다 상태 이야기, Widgetbook 화면과 1:1 이름. CI에 Storybook 빌드 더함.
-  - 3-5-5 그림 비교: Widgetbook 기준 그림(0-4)과 Storybook 화면. 기준 수집과 비교 스크립트(3-9-7)와 그림 비교 job을 이 PR에서 만듦(Maestro 틀 3-9-3 뒤).
+  - 3-5-4 Storybook에 컴포넌트마다 상태 이야기, Widgetbook 화면과 1:1 이름. Storybook 빌드는 로컬에서 확인.
+  - 3-5-5 그림 비교: Widgetbook 기준 그림(0-4)과 Storybook 화면. 기준은 3-0에서 찍은 것. 비교 스크립트와 허용 오차 수치(M15)를 이 PR에서 정함(Maestro 틀 3-9-3 뒤, 로컬 실행).
   - 3-5-6 접근성 의미 표시(Flutter Semantics 대응).
   - 완료: 컴포넌트 전부 그림 비교 허용 오차 안, 옮긴 시험 통과.
 - 3-6 라우팅 기반:
@@ -171,16 +177,16 @@
   - 3-8-1 설치 id, FCM 토큰, 기기 등록(D157 ③)과 해제(`push.deviceId`, 다음 실행 때 남은 해제 먼저, D157 ④). 설치 id는 Flutter DB에서 이어받은 값을 씀(새로 만들면 server가 다른 기기로 봐 알림 설정이 이어지지 않음, 1-12).
   - 3-8-2 Android 알림 채널 `morning`을 앱 언어 이름으로(W46).
   - 3-8-3 알림 눌러 열기(IA `system-push`), 포그라운드 수신. 알림 라이브러리 조합은 1-6 결과.
-  - 완료: 시험 배정 규칙의 3-8 몫 통과, staging에서 실기기 한 대로 알림 수신 확인(눌러 열기 flow는 4-1).
+  - 완료: 시험 배정 규칙의 3-8 몫 통과(눌러 열기 flow는 4-1). 실기기 알림 수신은 5-4에서 확인.
 - 3-9 시험 기반:
-  - 3-9-1 fixture와 Python 생성기(`gen_*_fixtures.py`, `fixture_content.py`, `gen_time_basis_cases.py`), `validate_fixtures.py`와 그 시험, `coverage_baseline.json`, `decision_targets.json`을 `app-rn/`으로 복사(경로 참조 금지). CI에 fixture 스키마 검증.
+  - 3-9-1 fixture와 Python 생성기(`gen_*_fixtures.py`, `fixture_content.py`, `gen_time_basis_cases.py`), `validate_fixtures.py`와 그 시험, `coverage_baseline.json`, `decision_targets.json`을 `app-rn/`으로 복사(경로 참조 금지). fixture 스키마 검증은 로컬 검사 명령으로 둠.
   - 3-9-2 fake server 모드와 개발 메뉴(scenario picker), `dev_restart` 시나리오. prod 번들에서 빠짐(0-2 i).
   - 3-9-3 Maestro 흐름 틀, 시뮬레이터 스크립트(`ios_sim.sh` 대응), staging 시험 로그인(`e2e_staging` relay 대응, `patrol_support` 시험 두 개의 시나리오 포함).
-  - 3-9-4 E2E 커버리지 ratchet(`ia_coverage` 대응). RN 자체 기준선 파일을 0에서 시작해 PR마다 올림(줄면 실패). Flutter 기준선(복사본)은 4-8 비교용으로만. CI에 더함.
+  - 3-9-4 E2E 커버리지 ratchet(`ia_coverage` 대응). RN 자체 기준선 파일을 0에서 시작해 PR마다 올림(줄면 실패). Flutter 기준선(복사본)은 4-8 비교용으로만. 로컬 검사 명령으로 둠.
   - 3-9-5 계약 시험 틀과 REST operation 개수 시험(계약에서 읽어 셈, #1696 ②). #1696을 이 PR에서 닫음. 개별 계약 시험은 시험 배정 규칙대로 대상 구현 PR에서.
   - 3-9-6 업데이트 시험 틀: Flutter debug 빌드 설치 → 데이터 만들기 → RN debug 빌드 덮어 설치 → 확인(Maestro).
-  - 3-9-7 스크린샷 artifacts 등록(`register_screenshots` 대응, `docs/workflow.md` §7). 그림 비교 기준 수집 스크립트는 3-5-5에서 만듦.
-  - 완료: fake 모드로 placeholder 앱 전체를 Maestro가 돌고, 커버리지 ratchet과 계약 시험이 CI에서 돎.
+  - 3-9-7 스크린샷 artifacts 등록(`register_screenshots` 대응, `docs/workflow.md` §7). 그림 비교 기준 수집 스크립트는 3-0에서 만듦.
+  - 완료: fake 모드로 placeholder 앱 전체를 Maestro가 돌고, 커버리지 ratchet과 계약 시험이 로컬 명령 하나로 돎.
 
 ## 시험 배정 규칙 (3~4단계)
 경로로 배정하고 예외만 적는다. 옮김은 시나리오를 TS 시험으로 다시 씀을 뜻한다. 이름 패턴(`fake_server*` 등)은 폴더를 가리지 않고 파일 이름에 맞춘다. 화면 시험은 화면이나 시트(`*_sheet`)를 그려서 확인하는 시험이고, 그 밖은 화면 아닌 시험이다. 구현 PR보다 늦게 배정된 시험이 없도록 구현과 같은 PR에 둔다(M10).
@@ -195,12 +201,27 @@
 | `patrol_test/*` | 묶음별 목록(4단계), Maestro로 | `diag/*` 버림 |
 | `test/patrol_support/*` | 3-9-3 | 없음 |
 | `test/contract/*` | 대상 구현 PR: `component_contract`, `token_fonts_contract`, `empty_notes_fit` → 3-5. `ia_contract`, `app_bar_title_contract` → 3-6. `open_enums_contract`, `problem_codes_contract` → 3-3-1. `contract_tags` → 3-1-7 | `feature_layering` → ESLint import 경계 규칙으로(3-1-7), `pubspec_fonts` → 글꼴 자산 등록 확인으로(3-5-1) |
-| `test/tool/*` | 대응 도구와 함께: `gen_*`, `open_enums`, `native_strings`, `native_auth_config`, `import_writing_arb`(3-3-5) → 3-3. `admob_native_config` → 3-3-4. `android_network_config` → 3-1-3. `ia_coverage`, `register_screenshots`, `e2e_staging_relay` → 3-9 | `dart_format` 버림(Prettier가 대신). `firebase_ios_compat` 버림(3-2-3 iOS 빌드 job이 SPM 조합을 직접 확인, 1-2) |
+| `test/tool/*` | 대응 도구와 함께: `gen_*`, `open_enums`, `native_strings`, `native_auth_config`, `import_writing_arb`(3-3-5) → 3-3. `admob_native_config` → 3-3-4. `android_network_config` → 3-1-3. `ia_coverage`, `register_screenshots`, `e2e_staging_relay` → 3-9 | `dart_format` 버림(Prettier가 대신). `firebase_ios_compat` 버림(로컬 iOS 빌드가 SPM 조합을 직접 확인, 1-2) |
 | `test/support/golden_scale_test` | 버림(Flutter golden 배율 도움) | 나머지 `test/support/*`는 도움 코드라 필요한 만큼 새로 씀 |
 | `test/store/*`, `test/screenshots/*` | 7-1 | 없음 |
 | `widgetbook/test/*` | 3-5-4 | 없음 |
 
 버림 목록(위 표의 "버림", "대체", 3-4-6의 drift 이력 시험)은 5-1 동등성 표에 이유와 함께 적는다.
+
+## 시험 실행 규칙 (3~5단계, M14)
+규모와 무관하게 전체 시험을 되풀이하지 않는다.
+| 시점 | 돌리는 것 |
+| --- | --- |
+| 고치는 중 | 고친 파일과 직접 관련된 시험 |
+| PR 올리기 직전 | 최소 CI와 같은 검사, 바뀐 코드에 영향받는 시험(`jest --findRelatedTests`), 바뀐 화면의 Maestro 흐름을 한 플랫폼에서 |
+| 묶음(3단계 끝, 4-0~4-7) 끝 | Jest 전체 한 번, 그 묶음의 Maestro 흐름과 그림 비교를 두 플랫폼에서 한 번 |
+| 로컬 동등성 확인(5단계) | Jest, Maestro, 그림 비교 전체를 두 플랫폼에서 한 번 |
+
+- 전체 실행이 실패하면 바로 다시 돌리지 않는다. 실패를 모두 모아 한꺼번에 고치고, 실패한 것과 수정에 영향받는 것만 다시 돌린다. 5단계 전체 실행에서 고친 것이 있으면 최종 커밋에서 전체를 한 번만 더 돌린다.
+- 공통 부분(토큰, 라우팅, API 클라이언트, 저장소)을 고쳐도 전체 대신 관련 시험과 대표 흐름만 돌리고, 나머지는 묶음 끝 실행에 맡긴다.
+- 문서, 주석만 바꾸면 그 검사만 한다.
+- 표에 없는 전체 실행은 돌리기 전에 이유를 작업 Issue에 한 줄 적는다.
+- 결과(커밋, 기기 조합, 통과와 건너뜀 수, 걸린 시간)를 작업 Issue에 남긴다. 병합 판단은 이 기록으로 한다. 시험별 시간과 불안정한 시험은 5-9의 입력이다.
 
 ## 4. 기능 이식
 담당: app. 순서는 4-0 → 4-1 → 4-3 → 4-4 → 4-5 → 4-6 → 4-2 → 4-7(4-2와 4-7의 흐름이 앞 묶음 화면을 지나가므로 뒤로). 묶음마다 세부 순서는 같음: (1) 시험 배정 규칙의 그 묶음 몫을 옮김(실패 상태) (2) 구현 (3) Maestro 흐름과 그림 비교 (4) 동등성 표(5-1) 해당 행 채움. 묶음이 크면 PR을 나눔(D156 ②). 화면 이름은 IA id. flow가 아직 이식하지 않은 묶음의 화면을 지나가면 그 flow는 그 묶음이 끝날 때까지 pending(3-1-5). 묶음 완료: 그 묶음 몫 시험 전부 통과(pending은 뒤 묶음 몫만), 그 묶음 IA 화면에 placeholder 없음, 그림 비교 허용 오차 안, 동등성 표 행 채움.
@@ -221,15 +242,20 @@
 - 4-8 끝 점검: IA 화면 44개(탭 없는 화면 17, today 6, calendar 4, diary 4, me 13) 전부 이식, pending 목록 비어 있음, E2E 커버리지가 Flutter 기준선 이상(0-2 j). 완료: 세 가지 모두.
 
 ## 5. 동등성 검증
-담당: app(5-1~5-6), app과 writing(5-7), 지휘(5-8). 완료: 5-8.
+담당: app(5-1~5-6, 5-9), app과 writing(5-7), 지휘(5-8). 순서: 로컬 동등성(5-1, 5-2, 5-3의 시뮬레이터와 에뮬레이터 몫) → 5-9와 실기기 확인(5-3 실기기, 5-4~5-7) → 5-8. 완료: 5-8.
 - 5-1 동등성 표 `app-rn/docs/parity.md`: 행 = IA 화면과 상태, 열 = 0-2 a~j, 버림 목록과 이유. 빈 칸 0.
-- 5-2 그림 비교 전체 실행. 허용 오차를 넘은 화면은 두 그림을 나란히 놓은 비교 페이지로 사용자 확인.
+- 5-2 그림 비교 전체 실행. M15 밖의 차이는 모두 고침. M15로 허용한 차이는 두 그림을 나란히 놓은 비교 페이지에 이유와 함께 남김.
 - 5-3 업데이트 시험(debug 서명, 3-9-6): iOS 16.4 시뮬레이터와 최신, Android API 24 에뮬레이터와 최신. 상태: 로그아웃, 로그인과 일기 초안, `auth.pendingRevoke` 남음, fake 모드, Flutter 앱을 지운 뒤 새 설치. 실기기 iOS, Android 각 1대. 로그인 상태와 초안이 화면에 그대로 보임.
 - 5-4 staging 실기기 점검표: 로그인 4종과 허가 취소, 결제(D99 debug + staging), 광고(배너, 보상형, UMP, ATT), 알림(등록, 시각, 눌러 열기, 권한 거절 안내), 공유, 백업 제외(iOS 백업 목록, Android 백업 거절), 딥링크 끔.
 - 5-5 접근성(VoiceOver, TalkBack 주요 흐름), 시작 시간(1-1 기준값을 이 단계 전에 재고, 같은 기기, 같은 방법으로 비교).
 - 5-6 동결 뒤 `app/`에 들어간 커밋 목록과 RN 반영 PR을 짝지은 표. 빈 짝 0.
 - 5-7 Flutter `force-update` 화면 문구가 "이 기기에서 새 버전을 받을 수 없음" 경우(iOS 16.4 미만)에도 맞는지 writing과 확인. 고칠 것이 있으면 M11 긴급 예외로 Flutter와 RN 둘 다 반영하고, 그 Flutter 출시가 RN 출시 전에 스토어에 공개돼야 함.
-- 5-8 판정: 5-1~5-7 결과를 지휘가 확인 → 사용자에게 출시 전환 시작을 여쭘.
+- 5-8 판정: 5-1~5-7과 5-9 결과를 지휘가 확인 → 사용자에게 출시 전환 시작을 여쭘.
+- 5-9 CI 구성(M14, 로컬 동등성을 충족한 뒤): 로컬에서 잰 시험별 시간과 불안정한 시험 목록으로 설계함.
+  - PR 관문에는 빠르고, CI 기계에서 반복해 통과한 시험만 둠. 바뀐 영역만 골라 나눠서 동시에 돌림.
+  - 빌드, 기기 E2E, 그림 비교는 PR마다 돌리지 않고 승격 전이나 수동 실행으로 둠.
+  - 완료 전에는 RN 앱을 스토어 트랙에 올리거나 OTA로 내지 않음. 다른 단위의 `staging → main` 승격은 막지 않음(`app-rn/` 코드가 함께 가도 배포되지 않음).
+  - 완료: 관문 시험이 CI에서 반복해 통과하고, 걸린 시간을 기록함.
 
 ## 6. 출시 전환
 완료: 6-7.
