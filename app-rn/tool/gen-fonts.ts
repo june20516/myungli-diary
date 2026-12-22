@@ -8,16 +8,18 @@ import { basename, extname, resolve } from 'node:path';
 import { type Font, openSync } from 'fontkit';
 
 import { fontFiles } from '../config/fonts';
-import { fontNameOf, FONT_WEIGHT_NAMES, type FontWeight } from '../src/design/text/font-name';
+import {
+  type FontFamilyInfo,
+  fontNameOf,
+  FONT_WEIGHT_NAMES,
+  type FontWeight,
+} from '../src/design/text/font-name';
 
 import { formatSource } from './common/format-source';
 import { APP_ROOT, writeOrCheck } from './common/generated-files';
 import { encodeRanges } from './fonts/code-point-ranges';
 
-interface FamilyEntry {
-  readonly weights: FontWeight[];
-  readonly coverage: string;
-}
+type FamilyEntry = FontFamilyInfo & { readonly weights: FontWeight[] };
 
 const WEIGHTS = Object.keys(FONT_WEIGHT_NAMES) as FontWeight[];
 
@@ -30,7 +32,8 @@ function readFont(path: string): Font {
 function readFamilies(paths: readonly string[]): Map<string, FamilyEntry> {
   const families = new Map<string, FamilyEntry>();
   for (const path of paths) {
-    const { postscriptName, characterSet } = readFont(path);
+    const font = readFont(path);
+    const { postscriptName, characterSet } = font;
     const fileName = basename(path, extname(path));
     const family = familyOf(fileName, path);
     const weight = WEIGHTS.find((candidate) => fontNameOf(family, candidate) === fileName);
@@ -39,14 +42,22 @@ function readFamilies(paths: readonly string[]): Map<string, FamilyEntry> {
     }
 
     const coverage = encodeRanges(characterSet);
-    const entry = families.get(family) ?? { weights: [], coverage };
+    const ascent = ratioOf(font.ascent, font);
+    const descent = ratioOf(-font.descent, font);
+    const entry = families.get(family) ?? { weights: [], coverage, ascent, descent };
     if (entry.coverage !== coverage) throw new Error(`굵기마다 글자 수가 다릅니다: ${path}`);
+    if (entry.ascent !== ascent || entry.descent !== descent) {
+      throw new Error(`굵기마다 글자 높이가 다릅니다: ${path}`);
+    }
     entry.weights.push(weight);
     entry.weights.sort();
     families.set(family, entry);
   }
   return families;
 }
+
+const ratioOf = (length: number, { unitsPerEm }: Font): number =>
+  Number((length / unitsPerEm).toFixed(4));
 
 /** 굵기가 이름에 섞이지 않은 family 이름. 예: `Pretendard JP` */
 function familyOf(fileName: string, path: string): string {

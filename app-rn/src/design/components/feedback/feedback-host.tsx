@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, use, useCallback, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 import {
   type DialogContent,
@@ -39,12 +39,15 @@ export function FeedbackHost({ children }: { children: ReactNode }) {
   const { add: addDialog } = dialogs;
   const { add: addToast, closeAll: closeToasts } = toasts;
 
+  const { takeFocus, returnFocus } = useInputFocus();
+
   const open = useCallback(
     (content: DialogContent) =>
       new Promise<boolean>((answer) => {
+        takeFocus();
         addDialog({ content, answer });
       }),
-    [addDialog],
+    [addDialog, takeFocus],
   );
   const dialogApi = useMemo<Dialogs>(
     () => ({
@@ -68,8 +71,12 @@ export function FeedbackHost({ children }: { children: ReactNode }) {
     <DialogsContext value={dialogApi}>
       <ShowToastContext value={showToast}>
         <View style={styles.fill}>
-          {/* iOS는 확인 창의 `accessibilityViewIsModal`이 같은 일을 합니다. */}
+          {/*
+            iOS는 확인 창의 `accessibilityViewIsModal`이 같은 일을 합니다. `collapsable`을 끄지 않으면 Android가 이
+            속성이 바뀔 때마다 안쪽 화면을 떼었다 붙여, 입력 칸의 초점이 풀립니다.
+          */}
           <View
+            collapsable={false}
             importantForAccessibility={isCovered ? 'no-hide-descendants' : 'auto'}
             style={styles.fill}
           >
@@ -82,6 +89,8 @@ export function FeedbackHost({ children }: { children: ReactNode }) {
               present={present}
               onAnswer={(isConfirmed) => {
                 dialogs.close(id);
+                const isLast = !dialogs.items.some((other) => other.present && other.id !== id);
+                if (isLast) returnFocus();
                 answer(isConfirmed);
               }}
               onGone={() => {
@@ -106,6 +115,25 @@ export function FeedbackHost({ children }: { children: ReactNode }) {
       </ShowToastContext>
     </DialogsContext>
   );
+}
+
+/**
+ * 확인 창이 열린 동안 입력 칸의 초점을 맡아 둡니다. 초점을 가져가면 키보드가 내려가 버튼을 가리지 않고, 닫히면 쓰던
+ * 칸으로 돌려줍니다.
+ */
+function useInputFocus() {
+  const input = useRef<ReturnType<typeof TextInput.State.currentlyFocusedInput>>(null);
+  const takeFocus = useCallback(() => {
+    const focused = TextInput.State.currentlyFocusedInput();
+    if (!focused) return;
+    input.current = focused;
+    focused.blur();
+  }, []);
+  const returnFocus = useCallback(() => {
+    input.current?.focus();
+    input.current = null;
+  }, []);
+  return { takeFocus, returnFocus };
 }
 
 function useFloating<T extends object>() {
