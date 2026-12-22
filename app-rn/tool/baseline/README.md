@@ -3,27 +3,30 @@
 동결된 Flutter 앱(`app/`)과 Widgetbook을 Maestro로 찍어 RN 앱의 비교 기준으로 씁니다. `app/`은 고치지 않습니다. 산출물은 다시 만들 수 있어 `app-rn/.local/flutter-baseline/`에만 두고 커밋하지 않습니다.
 
 ## 기기 조합
-| 플랫폼 | 조합 | 준비 |
-| --- | --- | --- |
+
+| 플랫폼  | 조합                                                                 | 준비                |
+| ------- | -------------------------------------------------------------------- | ------------------- |
 | Android | API 34 google_apis arm64, pixel_7 화면(1080×2400, 420dpi), 포트 5584 | `android_device.sh` |
-| iOS | iPhone 17 Pro, iOS 26.5 시뮬레이터 | `ios_device.sh` |
+| iOS     | iPhone 17 Pro, iOS 26.5 시뮬레이터                                   | `ios_device.sh`     |
 
 두 스크립트는 기기를 만들거나 다시 쓰고, 움직임과 상태 줄을 고정한 뒤 기기 id를 출력합니다. 상태 줄은 시각이 같지 않을 수 있어 비교할 때 가립니다.
 
-* Android는 시스템 애니메이션을 끄고 찍어, 움직임 줄이기에서만 보이는 모습(열린 근거 옆의 멈춘 선)이 담깁니다. iOS는 움직임을 켠 채 찍습니다. RN 그림도 플랫폼마다 같은 설정으로 찍습니다.
-* Android 그림은 가장자리 5px에 연두색 선이 나타날 때가 있습니다. 찍을 때마다 다른 그림에 나타나는 선이라 앱의 모습으로 보지 않고, 비교할 때 가장자리 6px를 가립니다.
+- Android는 시스템 애니메이션을 끄고 찍어, 움직임 줄이기에서만 보이는 모습(열린 근거 옆의 멈춘 선)이 담깁니다. iOS는 움직임을 켠 채 찍습니다. RN 그림도 플랫폼마다 같은 설정으로 찍습니다.
+- Android 그림은 가장자리 5px에 연두색 선이 나타날 때가 있습니다. 찍을 때마다 다른 그림에 나타나는 선이라 앱의 모습으로 보지 않고, 비교할 때 가장자리 6px를 가립니다.
 
 ## 파일
-| 파일 | 하는 일 |
-| --- | --- |
-| `flutter_capture_main.dart` | 수집용 진입점. 명령 한 줄로 시나리오, 받는 중, 실패를 정하고 원래 앱을 띄움 |
-| `screen_cases.py` | IA 화면과 상태의 사례표. 찍지 않는 상태와 이유는 `NOT_CAPTURED` |
-| `make_screen_flows.py` | 사례마다 Maestro 흐름 파일을 만듦 |
-| `prepare_widgetbook.sh` | Widgetbook 사본을 `.local/widgetbook-capture`에 만들고 수집 목록 `capture-list.tsv`를 냄 |
-| `make_widgetbook_flow.py` | 수집 목록으로 Widgetbook 흐름을 만듦(라이트와 다크) |
-| `capture.sh` | 흐름을 기기 하나에서 돌려 그림을 모음 |
+
+| 파일                        | 하는 일                                                                                  |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| `flutter_capture_main.dart` | 수집용 진입점. 명령 한 줄로 시나리오, 받는 중, 실패를 정하고 원래 앱을 띄움              |
+| `screen_cases.py`           | IA 화면과 상태의 사례표. 찍지 않는 상태와 이유는 `NOT_CAPTURED`                          |
+| `make_screen_flows.py`      | 사례마다 Maestro 흐름 파일을 만듦                                                        |
+| `prepare_widgetbook.sh`     | Widgetbook 사본을 `.local/widgetbook-capture`에 만들고 수집 목록 `capture-list.tsv`를 냄 |
+| `make_widgetbook_flow.py`   | 수집 목록으로 Widgetbook 흐름을 만듦(라이트와 다크)                                      |
+| `capture.sh`                | 흐름을 기기 하나에서 돌려 그림을 모음                                                    |
 
 ## 순서
+
 빌드는 한 번에 하나씩 합니다. iOS는 `flutter build ios --simulator --debug`에 같은 인자를 줍니다.
 
 ```

@@ -1,0 +1,124 @@
+import 'tsx/cjs';
+
+import type { ExpoConfig } from 'expo/config';
+
+import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
+import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
+import { withAndroidGradle } from './plugins/with-android-gradle';
+import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
+import { withAndroidQueries } from './plugins/with-android-queries';
+import { withIosInfoPlist } from './plugins/with-ios-info-plist';
+
+const APP_ID = 'app.myungli.diary';
+
+/** 스토어 빌드 번호 N. 두 플랫폼이 함께 쓰고 app/README.md 빌드 대장을 이어 갑니다(A104). */
+const BUILD_NUMBER = 20;
+
+export default (): ExpoConfig => {
+  const env = readBuildEnv(process.env);
+  return {
+    // iOS 프로젝트 이름이 됩니다. 로그인 확인 창이 CFBundleName을 보여 줍니다.
+    name: '명리일기',
+    slug: 'myungli-diary',
+    platforms: ['ios', 'android'],
+    version: '2.0.0',
+    orientation: 'default',
+    userInterfaceStyle: 'automatic',
+    // 앱이 받는 외부 링크가 없어 scheme을 두지 않습니다(#1254).
+    ios: {
+      bundleIdentifier: APP_ID,
+      buildNumber: String(BUILD_NUMBER),
+      // Flutter 앱과 같은 팀이어야 Keychain의 로그인 정보를 이어받습니다.
+      appleTeamId: '7JGP3D7B3Z',
+      deploymentTarget: '16.4',
+      supportsTablet: false,
+      usesAppleSignIn: true,
+      googleServicesFile: copyFirebaseConfig(
+        env.firebaseEnv,
+        'GoogleService-Info.plist',
+        process.env,
+        __dirname,
+      ),
+      config: { usesNonExemptEncryption: false },
+      infoPlist: {
+        CFBundleLocalizations: ['en', 'ko', 'ja'],
+        LSApplicationQueriesSchemes: ['kakaokompassauth', 'kakaolink', 'lineauth2'],
+      },
+    },
+    android: {
+      package: APP_ID,
+      versionCode: BUILD_NUMBER,
+      allowBackup: false,
+      // Expo 템플릿이 넣지만 이 앱은 쓰지 않습니다.
+      blockedPermissions: [
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.SYSTEM_ALERT_WINDOW',
+      ],
+      googleServicesFile: copyFirebaseConfig(
+        env.firebaseEnv,
+        'google-services.json',
+        process.env,
+        __dirname,
+      ),
+    },
+    plugins: [
+      // 나중에 적은 plugin이 먼저 돕니다. 다른 plugin이 넣은 값까지 정리하도록 맨 앞에 둡니다.
+      [withIosInfoPlist, { isRelease: env.isRelease }],
+      'expo-router',
+      'expo-status-bar',
+      [
+        'expo-dev-client',
+        {
+          // 개발 서버를 여는 scheme은 개발 빌드에만 둡니다. 출시 빌드는 외부 링크를 받지 않습니다(#1254).
+          addGeneratedScheme: !env.isRelease,
+          // 화면을 찍거나 조작하는 시험을 가리지 않게 합니다.
+          skipOnboarding: true,
+          showMenuAtLaunch: false,
+          toolsButton: false,
+        },
+      ],
+      'expo-splash-screen',
+      [
+        'expo-tracking-transparency',
+        {
+          // 언어별 문구는 네이티브 문구 생성기(계획 3-3-4)가 넣습니다. 여기는 기본 언어입니다.
+          userTrackingPermission:
+            "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way.",
+        },
+      ],
+      'expo-localization',
+      'expo-sqlite',
+      // 백업 제외 규칙은 with-android-backup-rules가 앱 데이터 전체에 겁니다.
+      ['expo-secure-store', { configureAndroidBackup: false, faceIDPermission: false }],
+      'expo-font',
+      '@react-native-firebase/app',
+      '@react-native-firebase/crashlytics',
+      [
+        'react-native-google-mobile-ads',
+        {
+          androidAppId: 'ca-app-pub-5703509220233743~1675843971',
+          iosAppId: 'ca-app-pub-5703509220233743~7355546068',
+          skAdNetworkItems: ['cstr6suwn9.skadnetwork'],
+        },
+      ],
+      [
+        'expo-build-properties',
+        {
+          // RNFirebase 27은 iOS에서 SPM만 쓰고 dynamic framework가 필요합니다.
+          ios: { useFrameworks: 'dynamic' },
+          android: {
+            minSdkVersion: 24,
+            // 카카오 SDK는 Maven Central에 없습니다.
+            extraMavenRepos: ['https://devrepo.kakao.com/nexus/content/groups/public/'],
+          },
+        },
+      ],
+      withAndroidBackupRules,
+      withAndroidNetworkSecurity,
+      withAndroidGradle,
+      withAndroidQueries,
+    ] as NonNullable<ExpoConfig['plugins']>,
+    extra: { firebaseEnv: env.firebaseEnv, apiBaseUrl: env.apiBaseUrl },
+  };
+};
