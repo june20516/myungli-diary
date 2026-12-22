@@ -3,10 +3,13 @@ import 'tsx/cjs';
 import type { ExpoConfig } from 'expo/config';
 
 import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
+import { nativeLocales, readNativeStrings } from './config/native-strings';
+import { withAndroidAppName } from './plugins/with-android-app-name';
 import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
 import { withAndroidGradle } from './plugins/with-android-gradle';
 import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
 import { withAndroidQueries } from './plugins/with-android-queries';
+import { withAppIcons } from './plugins/with-app-icons';
 import { withIosInfoPlist } from './plugins/with-ios-info-plist';
 
 const APP_ID = 'app.myungli.diary';
@@ -16,12 +19,15 @@ const BUILD_NUMBER = 20;
 
 export default (): ExpoConfig => {
   const env = readBuildEnv(process.env);
+  // 지원하지 않는 언어에서는 앱 화면처럼 영어를 보입니다.
+  const defaultStrings = readNativeStrings('en');
   return {
     // iOS 프로젝트 이름이 됩니다. 로그인 확인 창이 CFBundleName을 보여 줍니다.
     name: '명리일기',
     slug: 'myungli-diary',
     platforms: ['ios', 'android'],
     version: '2.0.0',
+    locales: nativeLocales(),
     orientation: 'default',
     userInterfaceStyle: 'automatic',
     // 앱이 받는 외부 링크가 없어 scheme을 두지 않습니다(#1254).
@@ -64,7 +70,7 @@ export default (): ExpoConfig => {
     },
     plugins: [
       // 나중에 적은 plugin이 먼저 돕니다. 다른 plugin이 넣은 값까지 정리하도록 맨 앞에 둡니다.
-      [withIosInfoPlist, { isRelease: env.isRelease }],
+      [withIosInfoPlist, { isRelease: env.isRelease, displayName: defaultStrings.appName }],
       'expo-router',
       'expo-status-bar',
       [
@@ -79,14 +85,7 @@ export default (): ExpoConfig => {
         },
       ],
       'expo-splash-screen',
-      [
-        'expo-tracking-transparency',
-        {
-          // 언어별 문구는 네이티브 문구 생성기(계획 3-3-4)가 넣습니다. 여기는 기본 언어입니다.
-          userTrackingPermission:
-            "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way.",
-        },
-      ],
+      ['expo-tracking-transparency', { userTrackingPermission: defaultStrings.trackingPermission }],
       'expo-localization',
       'expo-sqlite',
       // 백업 제외 규칙은 with-android-backup-rules가 앱 데이터 전체에 겁니다.
@@ -118,6 +117,8 @@ export default (): ExpoConfig => {
       withAndroidNetworkSecurity,
       withAndroidGradle,
       withAndroidQueries,
+      [withAndroidAppName, { appName: defaultStrings.appName }],
+      withAppIcons,
     ] as NonNullable<ExpoConfig['plugins']>,
     extra: { firebaseEnv: env.firebaseEnv, apiBaseUrl: env.apiBaseUrl },
   };

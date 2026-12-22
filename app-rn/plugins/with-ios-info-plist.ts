@@ -2,6 +2,8 @@ import { type ConfigPlugin, type InfoPlist, withInfoPlist } from 'expo/config-pl
 
 interface Options {
   readonly isRelease: boolean;
+  /** 지원하지 않는 언어에서 보이는 홈 화면 이름. 언어별 이름은 `locales`가 넣습니다. */
+  readonly displayName: string;
 }
 
 type UrlType = NonNullable<InfoPlist['CFBundleURLTypes']>[number];
@@ -11,7 +13,10 @@ const isDevClientLink = (type: UrlType) =>
   type.CFBundleURLSchemes.every((scheme) => scheme.startsWith('exp+'));
 
 /** Expo가 기본으로 넣는 값 가운데 원래 앱에 없던 것을 걷어 냅니다. */
-export function matchFlutterInfoPlist(plist: InfoPlist, { isRelease }: Options): InfoPlist {
+export function matchFlutterInfoPlist(
+  plist: InfoPlist,
+  { isRelease, displayName }: Options,
+): InfoPlist {
   const {
     CFBundleURLTypes: urlTypes,
     // Handoff를 쓰지 않습니다.
@@ -24,9 +29,9 @@ export function matchFlutterInfoPlist(plist: InfoPlist, { isRelease }: Options):
     ...rest,
     // 앱이 받는 외부 링크가 없습니다(#1254). 로그인 복귀 scheme은 로그인 모듈을 넣을 때 더합니다(계획 4-1).
     ...(isRelease || devClientLinks.length === 0 ? {} : { CFBundleURLTypes: devClientLinks }),
-    // 로그인 확인 창이 보여 주는 이름입니다. 홈 화면 이름은 언어별 문구가 덮습니다(계획 3-3-4).
+    // 로그인 확인 창이 보여 주는 이름입니다. 홈 화면 이름과 다릅니다.
     CFBundleName: '명리일기',
-    CFBundleDisplayName: 'Myungli Diary',
+    CFBundleDisplayName: displayName,
     UISupportedInterfaceOrientations: [
       'UIInterfaceOrientationPortrait',
       'UIInterfaceOrientationLandscapeLeft',

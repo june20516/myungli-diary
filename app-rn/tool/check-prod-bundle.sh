@@ -9,7 +9,6 @@ out=.local/prod-bundle
 markers=(api-staging.myungli-diary.app myungli-diary-staging "$HOME/")
 
 export BUILD_MODE=release FIREBASE_ENV="${FIREBASE_ENV:-prod}"
-export API_BASE_URL="${API_BASE_URL:-https://api.myungli-diary.app}"
 
 rm -rf "$out"
 npx expo export --platform ios --platform android --no-bytecode --output-dir "$out"

@@ -15,16 +15,28 @@ describe('readBuildEnv', () => {
     });
   });
 
+  test.each([
+    ['staging', 'https://api-staging.myungli-diary.app'],
+    ['prod', 'https://api.myungli-diary.app'],
+  ])('FIREBASE_ENV=%s를 주면 server도 그 환경입니다', (firebaseEnv, apiBaseUrl) => {
+    expect(readBuildEnv({ FIREBASE_ENV: firebaseEnv })).toEqual({
+      isRelease: false,
+      firebaseEnv,
+      apiBaseUrl,
+    });
+  });
+
+  test('API_BASE_URL을 주면 server 주소만 바뀝니다', () => {
+    const env = readBuildEnv({ FIREBASE_ENV: 'prod', API_BASE_URL: API });
+
+    expect(env).toMatchObject({ firebaseEnv: 'prod', apiBaseUrl: API });
+  });
+
   test.each([{ BUILD_MODE: 'release' }, { EAS_BUILD: 'true' }])(
-    'release는 값이 꼭 있어야 합니다: %j',
+    'release는 환경을 꼭 정해야 합니다: %j',
     (release) => {
       expect(() => readBuildEnv({ ...release, API_BASE_URL: API })).toThrow('FIREBASE_ENV');
-      expect(() => readBuildEnv({ ...release, FIREBASE_ENV: 'prod' })).toThrow('API_BASE_URL');
-      expect(readBuildEnv({ ...release, FIREBASE_ENV: 'prod', API_BASE_URL: API })).toEqual({
-        isRelease: true,
-        firebaseEnv: 'prod',
-        apiBaseUrl: API,
-      });
+      expect(readBuildEnv({ ...release, FIREBASE_ENV: 'prod' })).toMatchObject({ isRelease: true });
     },
   );
 

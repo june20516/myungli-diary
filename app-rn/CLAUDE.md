@@ -46,7 +46,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 ## 빌드
 
 - `npx expo prebuild --clean` 뒤 `npm run ios`, `npm run android`(개발 빌드, dev client). 코드만 고쳤으면 `npm start`로 Metro만 띄웁니다. 포트는 다른 프로젝트의 8081과 겹치지 않게 47391입니다. 네이티브 설정은 `ios/`, `android/`가 아니라 `app.config.ts`와 `plugins/`에서 고칩니다.
-- 환경 값: `FIREBASE_ENV`(staging, prod), `API_BASE_URL`, `BUILD_MODE=release`. debug는 staging과 로컬 server가 기본값이고, release는 값이 없으면 실패합니다.
+- 환경 값: `FIREBASE_ENV`(staging, prod)를 주면 server 주소도 `config/env/`에서 그 환경으로 정해집니다. 주지 않으면 staging Firebase와 로컬 server이고, release(`BUILD_MODE=release`)는 꼭 주어야 합니다. server 주소만 바꿀 때는 `API_BASE_URL`입니다.
 - `app.config.ts`는 읽을 때마다 저장소 밖 Firebase 파일을 요구합니다. 이 설정을 읽는 도구를 CI에 올리려면 파일을 넣을 방법을 먼저 정합니다(계획 5-9의 입력).
 - iOS와 Android를 동시에 빌드하지 않습니다. `adb kill-server`를 하지 않습니다.
 - 라이브러리를 더할 때는 Expo SDK가 정한 버전을 쓰고(`npx expo install`), `npm audit`이 0건인지 봅니다.

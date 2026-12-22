@@ -52,6 +52,7 @@ test('debug 평문 http는 개발용 주소에만 허용합니다', () => {
 });
 
 describe('matchFlutterInfoPlist', () => {
+  const displayName = 'Myungli Diary';
   const expoDefaults = {
     CFBundleURLTypes: [
       { CFBundleURLSchemes: ['app.myungli.diary'] },
@@ -62,22 +63,23 @@ describe('matchFlutterInfoPlist', () => {
   };
 
   test('release에는 외부 링크 scheme과 Handoff가 없습니다', () => {
-    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: true });
+    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: true, displayName });
 
     expect(plist).not.toHaveProperty('CFBundleURLTypes');
     expect(plist).not.toHaveProperty('NSUserActivityTypes');
     expect(plist.CFBundleName).toBe('명리일기');
+    expect(plist.CFBundleDisplayName).toBe(displayName);
   });
 
   test('개발 빌드에는 개발 서버를 여는 링크만 남깁니다', () => {
-    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: false });
+    const plist = matchFlutterInfoPlist(expoDefaults, { isRelease: false, displayName });
 
     expect(plist.CFBundleURLTypes).toEqual([{ CFBundleURLSchemes: ['exp+myungli-diary'] }]);
   });
 
   test('로컬 평문 http는 release에서 뺍니다', () => {
     const settings = (isRelease: boolean) =>
-      matchFlutterInfoPlist(expoDefaults, { isRelease }).NSAppTransportSecurity;
+      matchFlutterInfoPlist(expoDefaults, { isRelease, displayName }).NSAppTransportSecurity;
 
     expect(settings(false)).toEqual({ NSAllowsLocalNetworking: true });
     expect(settings(true)).toBeUndefined();
