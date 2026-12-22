@@ -8,7 +8,7 @@
 | 동결(M2) | 시작(2026-12-16) |
 | 2-1 지휘 | 끝남(2026-12-16, CI 단위 `app-rn`, 자리 workflow, 동결 중 app 계약에서 openapi 뺌) |
 | 2-2, 2-3-1 | design, writing에 요청함 |
-| 3 | app 착수 안내. 3~5단계의 로컬 몫은 AUDESQ AQ7로 진행 중(2026-12-22 시작, M14, #1770). 3-0, 3-1, 3-2 끝남 |
+| 3 | app 착수 안내. 3~5단계의 로컬 몫은 AUDESQ AQ7로 진행 중(2026-12-22 시작, M14, #1770). 3-0~3-4, 3-7과 3-9-1 끝남 |
 
 ## 용어
 | 용어 | 뜻 |
@@ -46,7 +46,7 @@
 ## 0. 결정과 기준
 - 0-1 결정 기록: 끝남(D161, #1755). 1-13 판정은 D161 ⑪.
 - 0-2 동등성 기준: (a) IA 화면 전체와 상태 (b) 옮긴 시험 시나리오 통과 (c) 기준 그림 비교(허용하는 차이는 M15, 수치는 3-5-5) (d) 기기 데이터 이어받기 (e) 접근성 의미 표시 (f) 시작 시간이 Flutter 앱(1-1에서 잰 값)보다 나쁘지 않음 (g) 로컬 데이터 보호 유지: iOS DB 백업 제외, Android `allowBackup=false`와 data extraction 규칙, 보안 저장소 this-device-only(지금 `first_unlock_this_device`, RN에서도 같은 등급을 명시) (h) Flutter 기본 딥링크를 끈 동작 유지(#1254) (i) staging 전용 경로와 fake 모드가 prod 바이너리와 prod OTA 번들에 없음(D101 ②) (j) 4-8에서 E2E 커버리지가 Flutter 기준선(`coverage_baseline.json`: 경로, 상태, 결정 수) 이상. 진행 중에는 RN 자체 기준선(3-9-4).
-- 0-3 기술 선택(확정 2026-12-16, 1-13, M9. 버전과 근거는 "1단계 결과"): Expo SDK 58(RN 0.88), expo-router, TanStack Query 5, Zustand 5, react-intl, openapi-typescript + openapi-fetch, expo-sqlite, expo-secure-store, phosphor-react-native(대안 Phosphor 웹 폰트), react-hook-form + zod(>=4.6.6), `@react-native-kakao/core`·`/user`, LINE 로컬 모듈(LINE 공식 SDK 직접), expo-apple-authentication, Google 로컬 모듈 `google-id`(Credential Manager, GoogleSignIn), Android Apple 로컬 모듈 `auth-tab`, expo-web-browser, react-native-google-mobile-ads, expo-tracking-transparency, react-native-purchases(11.1.1 고정), `@react-native-firebase/*`, expo-notifications(+ expo-intent-launcher), expo-device, expo-application, expo-sharing, expo-localization, jest-expo, Testing Library, Storybook RN 11(storybook >=11.0.5), Maestro, expo-build-properties. 1-10 결과: 애니메이션, 제스처, 바텀시트, 화면 밖 그리기, 라이선스 목록 생성은 "1단계 결과" 표.
+- 0-3 기술 선택(확정 2026-12-16, 1-13, M9. 버전과 근거는 "1단계 결과"): Expo SDK 58(RN 0.88), expo-router, TanStack Query 5, Zustand 5, 문구는 ARB를 빌드 때 TypeScript 함수로 만듦(react-intl은 뺌, AQ7-R4), openapi-typescript + openapi-fetch, expo-sqlite, expo-secure-store, phosphor-react-native(대안 Phosphor 웹 폰트), react-hook-form + zod(>=4.6.6), `@react-native-kakao/core`·`/user`, LINE 로컬 모듈(LINE 공식 SDK 직접), expo-apple-authentication, Google 로컬 모듈 `google-id`(Credential Manager, GoogleSignIn), Android Apple 로컬 모듈 `auth-tab`, expo-web-browser, react-native-google-mobile-ads, expo-tracking-transparency, react-native-purchases(11.1.1 고정), `@react-native-firebase/*`, expo-notifications(+ expo-intent-launcher), expo-device, expo-application, expo-sharing, expo-localization, jest-expo, Testing Library, Storybook RN 11(storybook >=11.0.5), Maestro, expo-build-properties. 1-10 결과: 애니메이션, 제스처, 바텀시트, 화면 밖 그리기, 라이선스 목록 생성은 "1단계 결과" 표.
 - 0-4 시험 전략: 기능마다 Flutter 시험 시나리오를 먼저 옮긴 뒤 구현(배정은 "시험 배정 규칙"). 그림 비교 기준은 같은 시뮬레이터, 에뮬레이터에서 Maestro로 찍은 Flutter 앱 화면. 컴포넌트는 Flutter Widgetbook 화면을 같은 방식으로 찍어 기준으로 씀. Flutter Linux 골든과 `screens_test.dart` 렌더는 눈 대조 보조. 업데이트 시험은 debug 서명을 맞춘 빌드끼리(3-1-3 서명, 3-9-6 틀), 출시 서명 빌드끼리는 6-3에서.
 - 0-5 버전과 빌드 번호: RN 앱은 주 버전을 올려 시작(2.0.0). 빌드 번호 N은 두 앱이 대장 하나(app A104, `app/README.md`)를 함께 쓰고 계속 증가. 되돌리기 Flutter 빌드는 그때 RN 최신보다 큰 버전과 N으로 냄. 전환 완료 때 최소 버전은 그 시점 RN 최신 출시 버전.
 - 0-6 OTA 운영: 채널은 staging, prod. prod OTA는 main 승격 커밋에서만(D141), 출시 guard 적용. prod 번들에서 staging 전용 경로, fake fixture, 개발 메뉴를 빼고 guard가 확인. runtime version 정책은 `appVersion`(1-9). OTA도 빌드 대장에 기록. 업데이트마다 source map 보관(1-8). 쓰는 범위는 긴급 수정.
@@ -74,7 +74,7 @@
 | 1-3 Firebase, App Check | 통과 | prebuild가 `FIREBASE_ENV`로 저장소 밖 환경 설정 파일을 골라 넣음(app A93 개정). App Check는 debug이고 staging이며 debug 토큰이 있을 때만 debug provider, 그 밖은 Play Integrity, DeviceCheck. prod release 번들에 debug 토큰 없음. 3-1-4, 3-7-3 |
 | 1-4 이어받기 | 통과 | 로컬 모듈(Expo Modules API). iOS는 Flutter와 같은 팀 `appleTeamId`로 서명해야 Keychain을 읽음(3-1-2 필수). Android는 Flutter debug 키를 같이 씀(3-1-3). 3-4 |
 | 1-5 로그인 4종 | 대안으로 통과 | Google: 로컬 모듈 `google-id`(무료 google-signin은 nonce를 못 넘김). LINE: 로컬 모듈(아래 "3-1에 넣을 것"). 카카오 3.2.0. Apple: iOS expo-apple-authentication, Android 로컬 모듈 `auth-tab`(Auth Tab, Chrome 137 미만은 Custom Tab과 App Link 복귀). M3 예외 없음. 실계정 성공, server nonce 검사, 허가 취소는 4-1에서 staging server와. Auth Tab 실경로(Chrome 137 이상)는 5-4 |
-| 1-6 알림 | 통과 | expo-notifications(권한, 채널, 표시) + RNFirebase messaging(FCM 토큰, 수신), expo-intent-launcher, expo-localization. iOS 원격 수신은 3-8 완료 조건의 실기기 확인 |
+| 1-6 알림 | 통과 | expo-notifications(권한, 채널, 표시) + RNFirebase messaging(FCM 토큰, 수신), expo-localization(알림 설정은 `Linking.sendIntent`로 열어 expo-intent-launcher는 뺌, 3-7-6). iOS 원격 수신은 3-8 완료 조건의 실기기 확인 |
 | 1-7 광고 | 통과 | react-native-google-mobile-ads 17.6.0, expo-tracking-transparency. UMP → ATT → 배너, 보상형. staging 보상 경로(D101 ④)는 4-2 |
 | 1-8 Crashlytics | 대안으로 통과 | 네이티브 심볼은 지금 방식(app A105). JS는 출시 빌드와 OTA마다 source map을 보관하고 `metro-symbolicate`로 풂(A105 개정). Crashlytics source map 업로드는 웹 앱 전용 Preview라 쓰지 않음. 3-7-3, 6-2 |
 | 1-9 EAS Update | 일부 뒤로 | runtime version 정책 `appVersion`. prod 번들에서 staging 코드와 fixture가 빠짐(app A158 개정 근거, 0-2 i). 실제 게시, 받기, 되돌리기는 Expo 계정(E30, #1759) 뒤 6-2 |
@@ -150,7 +150,7 @@
   - 3-4-4 비파괴(옛 파일, 옛 키 그대로). 이어받았다는 표시를 RN 저장소에 남김. 재이전: Flutter DB 수정 시각이 RN 표시보다 늦으면 다시 옮김.
   - 3-4-5 모듈 API: 앱 시작에서 재설치 판정보다 먼저 부를 함수 하나(연결은 4-1).
   - 3-4-6 시험: 단위 시험(옮길 값 없음, 일부만 있음, DB 없이 Keychain만, 손상, 다시 옮김). `migration_test`, `storage/app_database_migration_test`, `database_location_test`는 "schemaVersion 4 파일을 RN이 읽음" 시험으로 바꿔 옮기고, drift 버전 1~3 이력 시험은 버림(버림 목록). `drift_schema/*`는 시험이 아닌 생성 도움 파일이라 기준 스키마 자료로만 씀.
-  - 완료: Flutter debug 빌드에서 값을 만든 뒤 RN debug 빌드를 덮어 설치하면, 옮긴 DB 해시가 같고, 보안 값이 같고, 옛 파일과 옛 키가 남아 있음. 화면 단위 확인은 4-1과 5-3.
+  - 완료: Flutter debug 빌드에서 값을 만든 뒤 RN debug 빌드를 덮어 설치하면, 옮긴 행이 같고 옛 DB의 해시가 그대로이고(파일이 아니라 행을 옮김, AQ7-A9), 보안 값이 같고, 옛 파일과 옛 키가 남아 있음. 화면 단위 확인은 4-1과 5-3.
 - 3-5 디자인 시스템:
   - 3-5-1 글꼴(고운돋움, Pretendard, 한자 글꼴)과 섞어 그리기 방식(한자 구간 감싸기, 1-10).
   - 3-5-2 토큰 테마(3-3-2), 다크 모드.
@@ -167,9 +167,9 @@
   - 완료: `test/app/router_redirect_test.dart`, `test/app/pending_destination_test.dart`, `test/design/tab_switch_stack_test.dart` 시나리오 통과, IA의 page와 시트 38개가 모두 placeholder로 열림(system 화면 6개는 route가 없음).
 - 3-7 공통 기반:
   - 3-7-1 API 클라이언트: 공통 헤더, 인증 갱신(refresh 회전), App Check token, 오류 요약(D64), 문제 상세 필드.
-  - 3-7-2 로컬 저장: expo-sqlite 스키마(drift 4와 같은 표), 캐시 우선 읽기, Query persister, 기기 플래그, 보안 저장소.
+  - 3-7-2 로컬 저장: expo-sqlite 스키마(drift 4와 같은 표), 캐시 우선 읽기(기기에 남기는 응답은 `cached_responses` 표 하나, Query persister는 쓰지 않음, AQ7-A6), 기기 플래그, 보안 저장소.
   - 3-7-3 Crashlytics(JS source map 보관과 풀기, 1-8), App Check(1-3).
-  - 3-7-4 다국어: 기기 언어 해석, 프로필 언어, react-intl, `josaClass` TS 이식(writing `rules/josa.yaml` examples 전부 통과).
+  - 3-7-4 다국어: 기기 언어 해석, 프로필 언어, 문구 함수(3-3-5), `josaClass` TS 이식(writing `rules/josa.yaml` examples 전부 통과).
   - 3-7-5 시간: 시계 주입, 기기 시간대, 프로필 시간대, 날짜 경로.
   - 3-7-6 네이티브 연결: 알림 설정 열기, 스토어 열기, ATT 상태, TestFlight 판별(#1258), 외부 브라우저.
   - 완료: 시험 배정 규칙의 3-7 몫이 모두 통과.
