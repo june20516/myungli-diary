@@ -44,6 +44,15 @@ test.each([
   expect(line.shift).toBeCloseTo(shift);
 });
 
+test.each([
+  ['ios', 5 - 7],
+  ['android', 7.5 - 7],
+] as const)('%s 입력 칸: iOS는 남는 줄 높이를 모두 글자 위에 둡니다', (os, inputShift) => {
+  Platform.OS = os;
+  const line = lineMetricsOf(font, { fontSize: 10, lineHeight: 15 }, 20);
+  expect(line.inputShift).toBeCloseTo(inputShift);
+});
+
 test('Android에서는 RN이 올림해도 가장 가까운 px로 그려집니다', () => {
   jest.spyOn(PixelRatio, 'get').mockReturnValue(2.625);
   const drawnPixels = (fontSize: number) =>

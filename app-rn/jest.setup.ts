@@ -34,6 +34,11 @@ jest.mock(
   () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
 );
 
+// 시험에는 키보드가 없습니다. 보이는 상태는 `useKeyboardState`를 바꿔 정합니다.
+jest.mock('react-native-keyboard-controller', () =>
+  jest.requireActual<object>('react-native-keyboard-controller/jest'),
+);
+
 // 시험은 네트워크에 나가지 않습니다. 필요한 응답은 시험이 직접 정합니다.
 beforeEach(() => {
   jest.spyOn(globalThis, 'fetch').mockImplementation((input) => {

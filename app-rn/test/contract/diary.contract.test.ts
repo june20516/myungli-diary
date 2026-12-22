@@ -1,7 +1,10 @@
 import { readContract } from '../support/contract-files';
 
 import { dateBlock } from '@/design/components/diary/date-block';
+import { diaryBody } from '@/design/components/diary/diary-editor';
 import { diaryEntry } from '@/design/components/diary/diary-entries';
+import { diaryPaper } from '@/design/components/diary/diary-paper';
+import { diaryQuestion } from '@/design/components/diary/diary-question';
 import { diaryRow } from '@/design/components/diary/diary-row';
 import { dayKindBars, diarySummary } from '@/design/components/diary/diary-summary';
 import { draftIndicator } from '@/design/components/diary/draft-indicator';
@@ -209,4 +212,78 @@ test('diary-summary: 치수, 막대 순서와 색, 상한', () => {
   expect(bones.count?.width).toBe(`${String(diarySummary.skeleton.countWidth)}px`);
   expect(bones.dayKinds?.rows).toBe(diarySummary.skeleton.rows);
   expect(bones.tags?.count).toBe(diarySummary.skeleton.tags);
+});
+
+describe('diary-editor', () => {
+  const spec = specOf('diary', 'diary-editor');
+  const { question, tags } = spec.parts;
+  const edit = variantOf(spec, 'edit').question as Parts;
+
+  test('인용한 질문과 대표 태그의 치수', () => {
+    expect(question?.fontSize).toEqual(px(diaryPaper.question.size));
+    expect(spaceOf(question?.marginBottom)).toBe(diaryPaper.question.marginBottom);
+    expect(spaceOf(question?.paddingStart)).toBe(diaryPaper.question.paddingStart);
+    expect(question?.quoteLine).toMatchObject({
+      color: '{color.action.primary}',
+      width: px(diaryPaper.quoteLine.width),
+    });
+    expect(tags).toMatchObject({ component: 'hanja-tag', variant: 'default' });
+    expect(tags?.opens).toMatchObject({ diaryLink: true });
+    expect(spaceOf(tags?.gap)).toBe(diaryPaper.tags.gap);
+    expect(spaceOf(tags?.marginTop)).toBe(diaryPaper.tags.marginTop);
+  });
+
+  test('바꾸기와 떼기', () => {
+    const { swap, remove } = edit;
+    expect(spaceOf(swap?.marginStart)).toBe(diaryQuestion.actionsGap);
+    for (const [action, icon] of [
+      [swap, 'arrows-clockwise'],
+      [remove, 'x'],
+    ] as const) {
+      expect(action).toMatchObject({
+        icon,
+        weight: 'light',
+        size: `{size.icon.${String(diaryQuestion.action.iconSize)}}`,
+        color: '{color.text.secondary}',
+        minTarget: diaryQuestion.action.target,
+        align: 'first-line',
+        keepsBody: true,
+      });
+    }
+    expect(remove?.slot).toBe('diary-edit.guide.remove');
+    expect(remove?.visibleWhen).toContain('고치기(?id=)에는 떼기와 권유 글자(다시 붙이기)가 없음');
+  });
+
+  test('질문을 뗀 자리의 권유 줄', () => {
+    const { detached, guideStates } = edit;
+    expect(detached).toMatchObject({
+      slot: 'diary-edit.guide.attach',
+      type: '{type.sentence.body}',
+      fontSize: px(diaryPaper.question.size),
+      fg: '{color.invite.fg}',
+      quoteLine: { visible: false },
+      paddingStart: 0,
+      minTarget: diaryQuestion.detached.minHeight,
+      trailingIcon: {
+        icon: 'chat-teardrop-dots',
+        weight: 'light',
+        size: 'adjacent-text',
+        color: '{color.invite.fg}',
+        gap: `{space.${String(diaryQuestion.detached.iconGap)}}`,
+        decorative: true,
+      },
+    });
+    expect(guideStates?.detached).toEqual({ shows: ['detached'] });
+    expect(guideStates?.transitions).toMatchObject([
+      { from: 'attached', to: 'detached' },
+      { from: 'detached', to: 'attached' },
+    ]);
+  });
+
+  test('본문 줄 수와 뼈', () => {
+    const { body, question: questionBone } = bonesOf(spec);
+    expect(spec.parts.body?.minLines).toBe(diaryBody.minLines);
+    expect(body?.lines).toBe(diaryPaper.skeleton.bodyLines);
+    expect(questionBone?.lines).toBe(diaryPaper.skeleton.questionLines);
+  });
 });

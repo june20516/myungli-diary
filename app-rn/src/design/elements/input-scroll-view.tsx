@@ -1,0 +1,88 @@
+import { type ComponentRef, createContext, type ReactNode, use, useMemo, useRef } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from 'react-native-keyboard-controller';
+
+import { useMotionPrefs } from '../interaction/motion-prefs';
+import { motion, space } from '../tokens/gen/tokens';
+
+import { CARET_ROOM } from './keyboard-dismiss';
+
+type Revealed = ComponentRef<typeof View>;
+
+const RevealContext = createContext<((target: Revealed) => Promise<void>) | null>(null);
+
+/** 요소의 아래끝이 스크롤 뷰의 아래끝에 오게 스크롤하는 함수. 다 움직이면 끝납니다. */
+export function useRevealInScroll(): (target: Revealed) => Promise<void> {
+  const reveal = use(RevealContext);
+  if (!reveal) throw new Error('InputScrollView 안에서 써야 합니다');
+  return reveal;
+}
+
+/** 커서와 키보드 사이에 두는 거리. */
+export const CARET_OFFSET = space.s20 + CARET_ROOM;
+
+/**
+ * 입력 칸이 있는 화면의 스크롤 뷰. 커서를 키보드와 내리기 버튼 위에 두고, 끌면 키보드를 내립니다.
+ *
+ * 칸 밖을 누를 때 초점을 푸는 일은 `KeyboardDismissHost`가 하므로 스크롤 뷰는 누름을 가로채지 않습니다.
+ */
+export function InputScrollView({
+  contentContainerStyle,
+  testID,
+  children,
+}: {
+  contentContainerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+  children: ReactNode;
+}) {
+  const { reduceMotion } = useMotionPrefs();
+  const scroll = useRef<KeyboardAwareScrollViewRef>(null);
+  const content = useRef<Revealed>(null);
+  const viewportHeight = useRef(0);
+
+  const reveal = useMemo(
+    () => async (target: Revealed) => {
+      if (!content.current) return;
+      const bottom = await bottomWithin(content.current, target);
+      const y = Math.max(0, bottom - viewportHeight.current);
+      scroll.current?.scrollTo({ y, animated: !reduceMotion });
+      if (!reduceMotion) await wait(motion.medium);
+    },
+    [reduceMotion],
+  );
+
+  return (
+    <RevealContext value={reveal}>
+      <KeyboardAwareScrollView
+        ref={scroll}
+        testID={testID}
+        bottomOffset={CARET_OFFSET}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="always"
+        onLayout={({ nativeEvent }) => {
+          viewportHeight.current = nativeEvent.layout.height;
+        }}
+      >
+        <View ref={content} collapsable={false} style={contentContainerStyle}>
+          {children}
+        </View>
+      </KeyboardAwareScrollView>
+    </RevealContext>
+  );
+}
+
+/** `content` 위끝에서 `target` 아래끝까지의 거리. */
+const bottomWithin = (content: Revealed, target: Revealed) =>
+  new Promise<number>((resolve) => {
+    target.measureLayout(content, (_left, top, _width, height) => {
+      resolve(top + height);
+    });
+  });
+
+const wait = (duration: number) =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, duration);
+  });
