@@ -4,12 +4,13 @@ import { type StyleProp, StyleSheet, Text, type TextProps, type TextStyle } from
 import { type Theme, useTheme } from '../theme/theme';
 import type { TypeTokens } from '../tokens/gen/tokens';
 
-import { fontNameOf, type FontWeight } from './font-name';
+import { useBoldText } from './bold-text';
+import type { FontWeight } from './font-name';
 import { splitFontRuns } from './font-runs';
-import { bundledFonts } from './gen/bundled-fonts';
 import { applyKeepAll, WORD_JOINER } from './keep-all';
 import { LineBox } from './line-box';
 import { fontOf, type Leading, type LineMetrics, lineMetricsOf } from './line-metrics';
+import { nativeFontStyle } from './native-font';
 import { type ScalesWithText, useTextScaler } from './text-scale';
 
 import type { AppLanguage } from '@/core/l10n/messages';
@@ -74,7 +75,9 @@ export function AppText({
     useTextScaler(scalesWithText)(size ?? token.fontSize),
     leading,
   );
-  const fontWeight = weight ?? token.fontWeight;
+  const isBold = useBoldText();
+  const fontWeight = isBold ? '700' : (weight ?? token.fontWeight);
+  const shownColor = color ?? theme.colors.textPrimary;
   const families = useMemo(
     () => familiesOf(theme, token.fontFamily, hanjaFallback),
     [theme, token.fontFamily, hanjaFallback],
@@ -83,8 +86,15 @@ export function AppText({
 
   const source = textOf(children);
   const run = useMemo(
-    () => ({ families, weight: fontWeight, isSpaced: letterSpacing !== 0, keepAll }),
-    [families, fontWeight, letterSpacing, keepAll],
+    () => ({
+      families,
+      weight: fontWeight,
+      fontSize: line.fontSize,
+      color: shownColor,
+      isSpaced: letterSpacing !== 0,
+      keepAll,
+    }),
+    [families, fontWeight, line.fontSize, shownColor, letterSpacing, keepAll],
   );
 
   return (
@@ -99,12 +109,12 @@ export function AppText({
         styles.base,
         drawingRoom(line, source === undefined),
         {
-          fontFamily: nativeFontOf(families[0] ?? token.fontFamily, fontWeight),
+          ...baseFontStyle(run),
           fontSize: line.fontSize,
           letterSpacing: token.letterSpacing,
           lineHeight: line.height,
           top: line.shift,
-          color: color ?? theme.colors.textPrimary,
+          color: shownColor,
           ...(token.fontVariant && { fontVariant: token.fontVariant }),
         },
         style,
@@ -132,9 +142,13 @@ export const INVISIBLE_TEXT = 'rgba(255, 255, 255, 0)';
 
 /** 한 글 안에서 색만 다른 조각. 글꼴과 굵기, 줄바꿈 규칙은 둘러싼 `AppText`를 따릅니다. */
 export function TextSpan({ color, children }: { color: string; children: string }) {
+  const run = useRunStyle();
+  const span = useMemo(() => ({ ...run, color }), [run, color]);
   return (
-    <Text allowFontScaling={false} style={{ color }}>
-      <Runs text={children} />
+    <Text allowFontScaling={false} style={[{ color }, baseFontStyle(span)]}>
+      <RunContext value={span}>
+        <Runs text={children} />
+      </RunContext>
     </Text>
   );
 }
@@ -143,6 +157,8 @@ export function TextSpan({ color, children }: { color: string; children: string 
 interface RunStyle {
   readonly families: readonly string[];
   readonly weight: FontWeight;
+  readonly fontSize: number;
+  readonly color: string;
   /** 자간이 있는지. */
   readonly isSpaced: boolean;
   readonly keepAll: boolean;
@@ -150,28 +166,34 @@ interface RunStyle {
 
 const RunContext = createContext<RunStyle | null>(null);
 
-function Runs({ text }: { text: string }) {
+function useRunStyle(): RunStyle {
   const run = use(RunContext);
-  const language = useLanguage();
   if (run === null) throw new Error('AppText 안에서 써야 합니다');
-  return drawRuns(text, run, language);
+  return run;
 }
 
-function drawRuns(
-  text: string,
-  { families, weight, isSpaced, keepAll }: RunStyle,
-  language: AppLanguage,
-): ReactNode {
+const Runs = ({ text }: { text: string }) => drawRuns(text, useRunStyle(), useLanguage());
+
+/** 글꼴 목록의 첫 글꼴. 나머지 글꼴의 글자만 따로 감쌉니다. */
+const baseFontStyle = ({ families: [first = ''], weight, ...run }: RunStyle): TextStyle =>
+  nativeFontStyle(first, weight, run);
+
+function drawRuns(text: string, run: RunStyle, language: AppLanguage): ReactNode {
+  const { families, weight, isSpaced, keepAll } = run;
+  const isBaseEmboldened = baseFontStyle(run).textShadowColor !== undefined;
   const shown = keepAll ? applyKeepAll(language, text) : text;
-  return splitFontRuns(shown, families).map(({ family, text: run }, index) => {
-    const content = isSpaced ? withoutJoinerSpacing(run) : run;
+  return splitFontRuns(shown, families).map(({ family, text: part }, index) => {
+    const content = isSpaced ? withoutJoinerSpacing(part) : part;
     return family === families[0] ? (
       content
     ) : (
       <Text
         key={index}
         allowFontScaling={false}
-        style={{ fontFamily: nativeFontOf(family, weight) }}
+        style={[
+          isBaseEmboldened && { textShadowColor: INVISIBLE_TEXT },
+          nativeFontStyle(family, weight, run),
+        ]}
       >
         {content}
       </Text>
@@ -220,15 +242,6 @@ function familiesOf(
     fontFamily,
   ];
   return hanjaFallback ? [primary, ...hanja, ...rest] : [primary, ...rest];
-}
-
-/** 그 굵기가 없는 글꼴은 가진 것 중 가장 가까운 굵기로 그립니다. */
-function nativeFontOf(family: string, weight: FontWeight): string {
-  const distance = (candidate: FontWeight) => Math.abs(Number(candidate) - Number(weight));
-  const nearest = (bundledFonts[family]?.weights ?? [weight]).reduce((best, candidate) =>
-    distance(candidate) < distance(best) ? candidate : best,
-  );
-  return fontNameOf(family, nearest);
 }
 
 /** 자간은 폭이 없는 결합자에도 붙어 어절이 넓어집니다. 결합자만 자간을 뺍니다. */

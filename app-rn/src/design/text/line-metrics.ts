@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { PixelRatio, Platform } from 'react-native';
 
 import { useTheme } from '../theme/theme';
 import type { TypeTokens } from '../tokens/gen/tokens';
@@ -6,7 +6,7 @@ import type { TypeStyle } from '../tokens/token-types';
 
 import type { FontFamilyInfo } from './font-name';
 import { bundledFonts } from './gen/bundled-fonts';
-import { useTextScaler } from './text-scale';
+import { type ScalesWithText, useTextScaler } from './text-scale';
 
 /** 글줄을 정하는 글자 토큰과, 토큰과 다른 글자 크기. `AppText`에 준 것과 같게 줍니다. */
 export interface LineStyle {
@@ -15,8 +15,9 @@ export interface LineStyle {
 }
 
 /**
- * 줄 높이에서 글자를 뺀 몫을 나누는 방법. 원래 앱의 글은 위아래 절반씩(`even`) 나누고, 단추 이름과 확인 창
- * 제목처럼 `DefaultTextStyle`을 새로 끼운 자리만 글꼴의 위아래 비율(`proportional`)로 나눕니다.
+ * 줄 높이에서 글자를 뺀 몫을 나누는 방법. 원래 앱의 글은 위아래 절반씩(`even`) 나누고, Material의 글자 스타일을
+ * 물려받지 않은 자리(주 단추 이름, 확인 창 제목, Apple과 Google 로그인 이름)만 글꼴의 위아래 비율
+ * (`proportional`)로 나눕니다.
  */
 export type Leading = 'even' | 'proportional';
 
@@ -30,9 +31,13 @@ export interface LineMetrics {
   readonly shift: number;
 }
 
-export function useLineMetrics({ type, size }: LineStyle): LineMetrics {
+export function useLineMetrics(
+  { type, size }: LineStyle,
+  scalesWithText?: ScalesWithText,
+): LineMetrics {
   const token = useTheme().type[type];
-  return lineMetricsOf(fontOf(token), token, useTextScaler()(size ?? token.fontSize));
+  const scale = useTextScaler(scalesWithText);
+  return lineMetricsOf(fontOf(token), token, scale(size ?? token.fontSize));
 }
 
 /** 앱에 심은 글꼴의 치수. */
@@ -64,7 +69,18 @@ export function lineMetricsOf(
   const belowBaseline = height - Math.round(aboveBaseline);
 
   // RN은 남는 몫을 절반씩 나눕니다. iOS는 글자보다 낮은 줄을 위에서만 줄입니다.
-  const space = (height - glyphHeight) / 2;
-  const belowNative = descent * fontSize + (Platform.OS === 'ios' ? Math.max(0, space) : space);
-  return { fontSize, height, belowBaseline, shift: belowNative - belowBaseline };
+  const drawnSize = drawnFontSize(fontSize);
+  const space = (height - (ascent + descent) * drawnSize) / 2;
+  const belowNative = descent * drawnSize + (Platform.OS === 'ios' ? Math.max(0, space) : space);
+  return { fontSize: drawnSize, height, belowBaseline, shift: belowNative - belowBaseline };
+}
+
+/**
+ * RN에 줄 글자 크기. RN Android는 크기를 정수 px로 올려 글이 최대 3% 넓어지므로, 가장 가까운 px가 되게 합니다.
+ */
+function drawnFontSize(fontSize: number): number {
+  if (Platform.OS !== 'android') return fontSize;
+  const pixels = PixelRatio.getPixelSizeForLayoutSize(fontSize);
+  // 나누고 곱한 오차로 다음 px가 되지 않게 조금 뺍니다.
+  return (pixels - 0.01) / PixelRatio.get();
 }

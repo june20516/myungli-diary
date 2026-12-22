@@ -14,6 +14,7 @@ import { AppIcon } from '../../elements/app-icon';
 import { Breathing } from '../../elements/breathing';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
+import { useBoldText } from '../../text/bold-text';
 import { lineMetricsOf } from '../../text/line-metrics';
 import { useTextScaler } from '../../text/text-scale';
 import { type Theme, useTheme } from '../../theme/theme';
@@ -218,6 +219,7 @@ function ProviderLabel({
   children: string;
 }) {
   const scale = useTextScaler();
+  const isBold = useBoldText();
   if (provider === 'kakao' || provider === 'line') {
     return (
       <AppText type="labelLg" color={color} style={styles.labelText}>
@@ -227,7 +229,12 @@ function ProviderLabel({
   }
   const { labelLg } = theme.type;
   const line = provider === 'google' ? googleLabel : labelLg;
-  const { fontSize, height, shift } = lineMetricsOf(systemFont, line, scale(line.fontSize));
+  const { fontSize, height, shift } = lineMetricsOf(
+    systemFont,
+    line,
+    scale(line.fontSize),
+    'proportional',
+  );
   return (
     <Text
       allowFontScaling={false}
@@ -237,6 +244,7 @@ function ProviderLabel({
         provider === 'google'
           ? { fontWeight: '500' }
           : { fontWeight: labelLg.fontWeight, letterSpacing: labelLg.letterSpacing },
+        isBold && styles.bold,
         { fontSize, lineHeight: height, top: shift, color },
       ]}
     >
@@ -374,6 +382,8 @@ const styles = StyleSheet.create({
   label: { alignItems: 'center', paddingVertical: space.s8 },
   labelText: { textAlign: 'center' },
   systemText: { includeFontPadding: false },
+  // Android는 이 설정이 켜지면 RN이 300을 더합니다.
+  bold: { fontWeight: Platform.OS === 'android' ? '400' : '700' },
   logo: {
     position: 'absolute',
     left: socialButtonSizes.logoInset,

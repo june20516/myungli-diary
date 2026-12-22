@@ -16,6 +16,14 @@ jest.mock('expo-crypto', () => {
   };
 });
 
+// 시험에는 UI 스레드의 worklet 실행기가 없으므로 제스처를 거기에 잇지 않습니다.
+jest.mock(
+  'react-native-gesture-handler/lib/module/handlers/gestures/installUIRuntimeBindings',
+  () => ({
+    installUIRuntimeBindings: () => undefined,
+  }),
+);
+
 // 네이티브 흐림 자리에는 보통 `View`를 둡니다. 움직이는 값을 받을 수 있어야 합니다.
 jest.mock('./modules/target-blur', () => ({
   TargetBlur: jest.requireActual<typeof reactNative>('react-native').View,

@@ -17,7 +17,7 @@ export function SkeletonBone({
 }: {
   /** 없으면 부모가 주는 만큼입니다. */
   width?: DimensionValue;
-  height?: number;
+  height?: DimensionValue;
   borderRadius?: number;
   index?: number;
 }) {

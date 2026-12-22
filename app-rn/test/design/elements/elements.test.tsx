@@ -216,6 +216,8 @@ test('열린 구역 표시: 제목은 한 번만 읽고, 선은 구역 왼쪽 �
 });
 
 describe('LockVeil', () => {
+  const textColorOf = (span: Parameters<typeof flatStyle>[0]) =>
+    (flatStyle(span) as TextStyle).color;
   const lead = { segments: [{ text: '오늘은 ' }, { text: '용신의', term: 'yongsin' }] };
 
   test('제목, 앞부분, 상태 낱말을 읽고 자리값은 읽지 않습니다', async () => {
@@ -234,11 +236,11 @@ describe('LockVeil', () => {
     await show(<LockVeil lead={lead} lines={3} stateLabel="잠김" />);
     const layers = ['clear', 'veil'].map((layer) => byId(`lock-veil-${layer}`));
     const [clear, veil] = layers.map((layer) =>
-      layer.children.map((span) => (typeof span === 'string' ? span : flatStyle(span))),
+      layer.children.map((span) => (typeof span === 'string' ? span : textColorOf(span))),
     );
 
-    expect(clear).toEqual([{ color: lightColors.textPrimary }, { color: INVISIBLE_TEXT }]);
-    expect(veil).toEqual([{ color: INVISIBLE_TEXT }, { color: lightColors.textPrimary }]);
+    expect(clear).toEqual([lightColors.textPrimary, INVISIBLE_TEXT]);
+    expect(veil).toEqual([INVISIBLE_TEXT, lightColors.textPrimary]);
     expect(layers.map((layer) => Number(layer.props.numberOfLines))).toEqual([3, 3]);
   });
 

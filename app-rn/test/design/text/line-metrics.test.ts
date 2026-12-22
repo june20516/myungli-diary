@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { PixelRatio, Platform } from 'react-native';
 
 import { fontOf, type Leading, lineMetricsOf } from '@/design/text/line-metrics';
 import { koType, type TypeTokens } from '@/design/tokens/gen/tokens';
@@ -42,4 +42,15 @@ test.each([
   Platform.OS = os;
   const line = lineMetricsOf(font, { fontSize: 10, lineHeight }, 20, leading);
   expect(line.shift).toBeCloseTo(shift);
+});
+
+test('Android에서는 RN이 올림해도 가장 가까운 px로 그려집니다', () => {
+  jest.spyOn(PixelRatio, 'get').mockReturnValue(2.625);
+  const drawnPixels = (fontSize: number) =>
+    Math.ceil(lineMetricsOf(font, { fontSize, lineHeight: fontSize }, fontSize).fontSize * 2.625);
+  Platform.OS = 'android';
+  // 13은 34.125px, 15는 39.375px, 16은 42px입니다.
+  expect([13, 15, 16].map(drawnPixels)).toEqual([34, 39, 42]);
+  Platform.OS = 'ios';
+  expect(lineMetricsOf(font, { fontSize: 13, lineHeight: 13 }, 13).fontSize).toBe(13);
 });

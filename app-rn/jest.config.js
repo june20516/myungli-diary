@@ -3,6 +3,7 @@ const { transformIgnorePatterns } = require('jest-expo/jest-preset');
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  setupFiles: ['react-native-gesture-handler/jestSetup.js'],
   // 네이티브 대신 JS로 도는 reanimated와 worklets를 고릅니다.
   resolver: 'react-native-reanimated/jest/resolver',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
