@@ -6,7 +6,18 @@ const tseslint = require('typescript-eslint');
 const { featureBoundaries, featureNames } = require('./tool/eslint/feature-boundaries');
 
 module.exports = defineConfig([
-  { ignores: ['.local/', '.expo/', 'ios/', 'android/', 'coverage/', 'dist/', 'expo-env.d.ts'] },
+  {
+    ignores: [
+      'src/**/gen/',
+      '.local/',
+      '.expo/',
+      'ios/',
+      'android/',
+      'coverage/',
+      'dist/',
+      'expo-env.d.ts',
+    ],
+  },
   expoConfig,
   {
     rules: {
