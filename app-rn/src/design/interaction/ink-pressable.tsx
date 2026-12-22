@@ -20,6 +20,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { useTheme } from '../theme/theme';
+import { transparent } from '../theme/transparent';
 
 import { inkFrame, inkRadius } from './frames';
 import { linearTiming } from './linear-timing';
@@ -177,12 +178,6 @@ function stainGradient(color: string): string {
   const solid = `${String(patternValues.ink.solidUntil * 100)}%`;
   return `radial-gradient(circle closest-side, ${color} 0%, ${color} ${solid}, ${transparent(color)} 100%)`;
 }
-
-/** 같은 색의 알파 0. `transparent`는 검정이라 테두리가 어두워집니다. 토큰 색은 `#RRGGBB`나 `rgba()`입니다. */
-const transparent = (color: string): string =>
-  color.startsWith('#')
-    ? `${color.slice(0, 7)}00`
-    : color.replace(/rgba?\(([^,]+,[^,]+,[^,)]+).*\)/, 'rgba($1, 0)');
 
 const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, overflow: 'hidden' },

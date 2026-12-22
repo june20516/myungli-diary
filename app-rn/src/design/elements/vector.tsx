@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { View, type ViewProps } from 'react-native';
+import { type DimensionValue, View, type ViewProps } from 'react-native';
 import Svg from 'react-native-svg';
 
 /**
@@ -13,7 +13,7 @@ export function Vector({
   testID,
   children,
 }: Pick<ViewProps, 'testID'> & {
-  width: number;
+  width: DimensionValue;
   height: number;
   viewBox?: string;
   children: ReactNode;

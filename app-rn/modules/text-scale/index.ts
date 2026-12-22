@@ -3,6 +3,7 @@ import { requireOptionalNativeModule } from 'expo';
 const nativeModule = requireOptionalNativeModule<{
   scale(size: number): number;
   isBoldText(): boolean;
+  fitEllipsis(viewTag: number): Promise<void>;
 }>('TextScale');
 
 /**
@@ -16,3 +17,9 @@ export const scaleForAndroid = nativeModule?.scale.bind(nativeModule);
  * 설정이 바뀌면 화면이 새로 만들어집니다. iOS에는 없습니다.
  */
 export const isBoldTextOnAndroid = (): boolean => nativeModule?.isBoldText() ?? false;
+
+/**
+ * Android의 글 view가 말줄임표의 자리를 실제 글꼴로 잡게 합니다. RN은 기본 글꼴의 폭으로 잡아, 그보다 넓은
+ * 말줄임표의 끝이 잘립니다. iOS에는 없습니다.
+ */
+export const fitEllipsisOnAndroid = nativeModule?.fitEllipsis.bind(nativeModule);

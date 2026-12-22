@@ -8,10 +8,12 @@ import type { FontFamilyInfo } from './font-name';
 import { bundledFonts } from './gen/bundled-fonts';
 import { type ScalesWithText, useTextScaler } from './text-scale';
 
-/** 글줄을 정하는 글자 토큰과, 토큰과 다른 글자 크기. `AppText`에 준 것과 같게 줍니다. */
+/** 글줄을 정하는 글자 토큰과, 토큰과 다른 값. `AppText`에 준 것과 같게 줍니다. */
 export interface LineStyle {
   type: keyof TypeTokens;
   size?: number | undefined;
+  /** 글자 크기에 대한 줄 높이의 비율. 없으면 토큰의 비율입니다. */
+  lineRatio?: number | undefined;
 }
 
 /**
@@ -32,12 +34,29 @@ export interface LineMetrics {
 }
 
 export function useLineMetrics(
-  { type, size }: LineStyle,
+  { type, size, lineRatio }: LineStyle,
   scalesWithText?: ScalesWithText,
 ): LineMetrics {
   const token = useTheme().type[type];
   const scale = useTextScaler(scalesWithText);
-  return lineMetricsOf(fontOf(token), token, scale(size ?? token.fontSize));
+  return lineMetricsOf(fontOf(token), lineOf(token, lineRatio), scale(size ?? token.fontSize));
+}
+
+/** 줄 높이의 비율을 바꾼 글줄. */
+export const lineOf = (
+  token: Pick<TypeStyle, 'fontSize' | 'lineHeight'>,
+  lineRatio: number | undefined,
+): Pick<TypeStyle, 'fontSize' | 'lineHeight'> =>
+  lineRatio === undefined ? token : { fontSize: 1, lineHeight: lineRatio };
+
+/**
+ * 아래끝을 맞춘(`alignItems: 'flex-end'`) 두 글의 기준선이 같아지도록 각 글 아래에 둘 여백. RN의 `baseline`은
+ * `AppText`가 옮긴 자리를 모릅니다.
+ */
+export function useBaselineMargins(first: LineStyle, second: LineStyle): [number, number] {
+  const { belowBaseline: a } = useLineMetrics(first);
+  const { belowBaseline: b } = useLineMetrics(second);
+  return [Math.max(0, b - a), Math.max(0, a - b)];
 }
 
 /** 앱에 심은 글꼴의 치수. */
