@@ -1,0 +1,19 @@
+import type { Messages } from './messages';
+
+/**
+ * problem `code`의 문구 키. `error` 뒤에 code를 lowerCamelCase로 붙입니다.
+ * 예: `auth.exchange_invalid` → `errorAuthExchangeInvalid`
+ */
+export function problemMessageKey(code: string): string {
+  const words = code.split(/[._]/).filter((word) => word !== '');
+  return `error${words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('')}`;
+}
+
+/**
+ * problem `code`의 사용자 문구. 이 앱이 모르는 code이거나 사용자에게 보이지 않는 code면 undefined입니다.
+ * 보일 수 있는 code에 모두 문구가 있는지는 `test/contract/problem-codes.contract.test.ts`가 확인합니다.
+ */
+export function problemMessage(messages: Messages, code: string): string | undefined {
+  const message = messages[problemMessageKey(code) as keyof Messages] as unknown;
+  return typeof message === 'string' ? message : undefined;
+}
