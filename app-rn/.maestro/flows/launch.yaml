@@ -1,0 +1,14 @@
+# new-user 시나리오는 첫 화면에 도착합니다. 화면을 옮기기 전까지는 빈 첫 화면입니다(4-1에서 welcome으로 바꿈).
+appId: app.myungli.diary
+tags:
+  - staging
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: new-user
+- runFlow:
+    file: ../support/expect-screen.yaml
+    env:
+      SCREEN: blank
+      FLOW: launch

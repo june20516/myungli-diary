@@ -37,6 +37,11 @@ module.exports = defineConfig([
     languageOptions: { globals: { __dirname: 'readonly' } },
   },
   {
+    // Maestro가 넣어 주는 값
+    files: ['.maestro/**/*.js'],
+    languageOptions: { globals: { TODAY: 'readonly', output: 'writable' } },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {

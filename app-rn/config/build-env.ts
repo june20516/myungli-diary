@@ -2,6 +2,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+import type { DevSessionOptions } from './app-extra';
 import { type EnvironmentName, environments } from './environments';
 
 export interface BuildEnv {
@@ -11,8 +12,8 @@ export interface BuildEnv {
   readonly apiBaseUrl: string;
   /** 콘솔에 등록한 App Check debug 토큰(K4). 개발 서버(`npm start`)가 staging으로 뜰 때만 있습니다. */
   readonly appCheckDebugToken?: string;
-  /** fake 모드의 처음 시나리오. `API_MODE=fake`일 때만 있습니다. */
-  readonly fakeScenario?: string;
+  /** 시나리오로 도는 개발용 앱의 설정. `API_MODE`가 `fake`나 `staging-e2e`일 때만 있습니다. */
+  readonly devSession?: DevSessionOptions;
 }
 
 type EnvironmentValues = Readonly<Record<string, string | undefined>>;
@@ -40,25 +41,39 @@ export function readBuildEnv(values: EnvironmentValues): BuildEnv {
     values.BUILD_MODE === 'debug' && !isRelease && firebaseEnv === 'staging'
       ? readAppCheckDebugToken(values)
       : undefined;
-  const fakeScenario = readFakeScenario(values);
-  if (isRelease && fakeScenario) {
-    throw new Error('release 빌드에서는 API_MODE=fake를 쓸 수 없습니다.');
+  const devSession = readDevSession(values);
+  if (isRelease && devSession) {
+    throw new Error('release 빌드에서는 API_MODE로 fake나 staging-e2e를 쓸 수 없습니다.');
+  }
+  // 시험 계정을 만들므로 다른 환경에는 붙지 않게 합니다.
+  if (devSession?.kind === 'staging' && chosen !== 'staging') {
+    throw new Error('API_MODE=staging-e2e에는 FIREBASE_ENV=staging이 필요합니다.');
   }
   return {
     isRelease,
     firebaseEnv,
     apiBaseUrl: values.API_BASE_URL || (chosen ? environments[chosen].API_BASE_URL : LOCAL_SERVER),
     ...(appCheckDebugToken && { appCheckDebugToken }),
-    ...(fakeScenario && { fakeScenario }),
+    ...(devSession && { devSession }),
   };
 }
 
-/** `API_MODE`는 `http`(기본)나 `fake`이고, 시나리오는 `SCENARIO`로 고릅니다. */
-function readFakeScenario({ API_MODE: mode, SCENARIO: scenario }: EnvironmentValues) {
-  if (mode && mode !== 'http' && mode !== 'fake') {
-    throw new Error(`API_MODE는 http, fake 중 하나여야 합니다: ${mode}`);
+/** `API_MODE`는 `http`(기본), `fake`, `staging-e2e`이고, 시나리오는 `SCENARIO`로 고릅니다(`none`은 고를 때까지 기다림). */
+function readDevSession(values: EnvironmentValues): DevSessionOptions | undefined {
+  const chosen = values.SCENARIO || DEFAULT_SCENARIO;
+  const scenario = chosen === 'none' ? '' : chosen;
+  switch (values.API_MODE || 'http') {
+    case 'http':
+      return undefined;
+    case 'fake':
+      return { kind: 'fake', scenario };
+    case 'staging-e2e':
+      return { kind: 'staging', scenario };
+    default:
+      throw new Error(
+        `API_MODE는 http, fake, staging-e2e 중 하나여야 합니다: ${values.API_MODE ?? ''}`,
+      );
   }
-  return mode === 'fake' ? scenario || DEFAULT_SCENARIO : undefined;
 }
 
 function readAppCheckDebugToken(values: EnvironmentValues): string | undefined {

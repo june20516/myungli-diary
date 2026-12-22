@@ -13,8 +13,9 @@ import { countRows, openNodeDatabase } from '../support/node-database';
 
 import { prepareDatabase } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
-import { DevHost, useFakeSession } from '@/dev/dev-host';
-import type { FakeSession, OpenDatabase } from '@/dev/fake-session';
+import { DevHost, type DevMode, useDevSession } from '@/dev/dev-host';
+import type { DevSession, OpenDatabase } from '@/dev/dev-session';
+import { startFakeSession } from '@/dev/fake-session';
 
 jest.mock('expo-dev-client', () => ({ registerDevMenuItems: jest.fn() }));
 
@@ -44,13 +45,19 @@ const openDatabase: OpenDatabase = (name) => {
   );
 };
 
-let session: FakeSession;
+const mode: DevMode = {
+  scenarios: ['new-user', 'member'].map((id) => ({ id, detail: '' })),
+  start: (scenarioId) =>
+    startFakeSession({ scenarioId, readFixture: readFixtureFile, openDatabase }),
+};
+
+let session: DevSession;
 function App() {
-  const current = useFakeSession();
+  const current = useDevSession();
   useEffect(() => {
     session = current;
   }, [current]);
-  return <Text>{`실행 중: ${current.scenario.id}`}</Text>;
+  return <Text>{`실행 중: ${current.scenarioId}`}</Text>;
 }
 
 const NO_INSETS = {
@@ -60,11 +67,7 @@ const NO_INSETS = {
 const renderHost = (scenarioId: string) =>
   render(
     <SafeAreaProvider initialMetrics={NO_INSETS}>
-      <DevHost
-        initialScenarioId={scenarioId}
-        readFixture={readFixtureFile}
-        openDatabase={openDatabase}
-      >
+      <DevHost mode={mode} initialScenarioId={scenarioId}>
         <App />
       </DevHost>
     </SafeAreaProvider>,
@@ -97,16 +100,17 @@ test('메뉴에서 시나리오를 바꾸면 앞 시나리오의 값을 남기�
   expect(await session.tokens.hasSession()).toBe(false);
 });
 
-test('개발용 링크로도 시나리오를 바꿉니다', async () => {
+test('처음 시나리오가 없으면 링크로 고를 때까지 기다립니다', async () => {
   const listen = jest.spyOn(Linking, 'addEventListener');
-  await renderHost('member');
-  await screen.findByText('실행 중: member');
-  const open = listen.mock.lastCall?.[1];
+  await renderHost('');
+  await screen.findByTestId('scenario-idle');
+  expect(events).toEqual([]);
+  const open = (url: string) => act(() => listen.mock.lastCall?.[1]({ url }));
 
-  await act(() => open?.({ url: 'exp+myungli-diary://scenario/diary-day-full' }));
+  await open('exp+myungli-diary://other/member');
+  expect(screen.getByTestId('scenario-idle')).toBeTruthy();
+  await open('exp+myungli-diary://scenario/diary-day-full');
   await screen.findByText('실행 중: diary-day-full');
-  await act(() => open?.({ url: 'exp+myungli-diary://other/new-user' }));
-  expect(screen.getByText('실행 중: diary-day-full')).toBeTruthy();
 });
 
 test('시작하지 못하면 이유를 보이고 다시 시작할 수 있습니다', async () => {

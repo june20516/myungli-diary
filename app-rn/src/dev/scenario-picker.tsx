@@ -1,27 +1,24 @@
 import { registerDevMenuItems } from 'expo-dev-client';
-import { useEffect, useMemo, useState } from 'react';
-import { FlatList, Linking, Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, Modal, Pressable, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { readScenarios } from './fake-session';
+export interface ScenarioChoice {
+  readonly id: string;
+  readonly detail: string;
+}
 
-import type { ReadFixture } from '@/core/api/fake/fixtures';
-
-/** 자동화가 시나리오를 고르는 링크. 예: `exp+myungli-diary://scenario/member` */
-const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)$/;
-
-/** 개발 메뉴의 항목이나 링크로 시나리오를 바꿉니다. */
+/** Expo 개발 메뉴의 항목으로 여는 시나리오 목록. */
 export function ScenarioPicker({
   currentId,
-  readFixture,
+  scenarios,
   onSelect,
 }: {
   currentId: string;
-  readFixture: ReadFixture;
+  scenarios: readonly ScenarioChoice[];
   onSelect: (scenarioId: string) => void;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const scenarios = useMemo(() => readScenarios(readFixture), [readFixture]);
   const close = () => {
     setIsOpen(false);
   };
@@ -38,16 +35,6 @@ export function ScenarioPicker({
     ]);
   }, []);
 
-  useEffect(() => {
-    const subscription = Linking.addEventListener('url', ({ url }) => {
-      const scenarioId = SCENARIO_LINK.exec(url)?.[1];
-      if (scenarioId !== undefined) onSelect(scenarioId);
-    });
-    return () => {
-      subscription.remove();
-    };
-  }, [onSelect]);
-
   return (
     <Modal visible={isOpen} animationType="slide" onRequestClose={close}>
       <SafeAreaView testID="scenario-picker" style={styles.list}>
@@ -55,7 +42,7 @@ export function ScenarioPicker({
         <FlatList
           data={scenarios}
           keyExtractor={({ id }) => id}
-          renderItem={({ item: { id, today, timezone } }) => (
+          renderItem={({ item: { id, detail } }) => (
             <Pressable
               testID={`scenario-${id}`}
               accessibilityState={{ selected: id === currentId }}
@@ -66,7 +53,7 @@ export function ScenarioPicker({
               }}
             >
               <Text style={id === currentId && styles.current}>{id}</Text>
-              <Text style={styles.detail}>{`${today} ${timezone}`}</Text>
+              <Text style={styles.detail}>{detail}</Text>
             </Pressable>
           )}
         />

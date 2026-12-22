@@ -92,20 +92,32 @@ describe('copyFirebaseConfig', () => {
   });
 });
 
-describe('fake 모드', () => {
-  test('API_MODE=fake일 때만 켜지고 시나리오를 고를 수 있습니다', () => {
-    expect(readBuildEnv({})).not.toHaveProperty('fakeScenario');
-    expect(readBuildEnv({ API_MODE: 'http', SCENARIO: 'member' })).not.toHaveProperty(
-      'fakeScenario',
+describe('시나리오로 도는 개발용 앱', () => {
+  const devSessionOf = (values: Record<string, string>) => readBuildEnv(values).devSession;
+
+  test('API_MODE로 켜고 SCENARIO로 고릅니다', () => {
+    expect(devSessionOf({})).toBeUndefined();
+    expect(devSessionOf({ API_MODE: 'http', SCENARIO: 'member' })).toBeUndefined();
+    expect(devSessionOf({ API_MODE: 'fake' })).toEqual({ kind: 'fake', scenario: 'new-user' });
+    expect(devSessionOf({ API_MODE: 'fake', SCENARIO: 'none' })?.scenario).toBe('');
+    expect(
+      devSessionOf({ API_MODE: 'staging-e2e', FIREBASE_ENV: 'staging', SCENARIO: 'member' }),
+    ).toEqual({ kind: 'staging', scenario: 'member' });
+  });
+
+  test('staging 시험은 staging server에만 붙습니다', () => {
+    expect(() => devSessionOf({ API_MODE: 'staging-e2e' })).toThrow('FIREBASE_ENV=staging');
+    expect(() => devSessionOf({ API_MODE: 'staging-e2e', FIREBASE_ENV: 'prod' })).toThrow(
+      'FIREBASE_ENV=staging',
     );
-    expect(readBuildEnv({ API_MODE: 'fake' }).fakeScenario).toBe('new-user');
-    expect(readBuildEnv({ API_MODE: 'fake', SCENARIO: 'member' }).fakeScenario).toBe('member');
   });
 
   test('모르는 값과 release 빌드는 거절합니다', () => {
-    expect(() => readBuildEnv({ API_MODE: 'mock' })).toThrow('API_MODE');
-    expect(() =>
-      readBuildEnv({ API_MODE: 'fake', BUILD_MODE: 'release', FIREBASE_ENV: 'staging' }),
-    ).toThrow('API_MODE=fake');
+    expect(() => devSessionOf({ API_MODE: 'mock' })).toThrow('mock');
+    for (const API_MODE of ['fake', 'staging-e2e']) {
+      expect(() =>
+        devSessionOf({ API_MODE, BUILD_MODE: 'release', FIREBASE_ENV: 'staging' }),
+      ).toThrow('release');
+    }
   });
 });
