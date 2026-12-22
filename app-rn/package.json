@@ -16,10 +16,11 @@
     "test:contract": "jest --testPathPatterns '\\.contract\\.test\\.' --passWithNoTests",
     "check:prod-bundle": "tool/check-prod-bundle.sh",
     "gen:api": "tsx tool/gen-api.ts",
-    "gen:check": "npm run gen:api -- --check && npm run gen:tokens -- --check && npm run gen:ia -- --check",
+    "gen:check": "npm run gen:api -- --check && npm run gen:tokens -- --check && npm run gen:ia -- --check && npm run gen:messages -- --check",
     "gen:tokens": "tsx tool/gen-tokens.ts",
     "gen:ia": "tsx tool/gen-ia.ts",
-    "gen:app-icons": "tsx tool/gen-app-icons.ts"
+    "gen:app-icons": "tsx tool/gen-app-icons.ts",
+    "gen:messages": "tsx tool/gen-messages.ts"
   },
   "dependencies": {
     "@react-native-firebase/app": "~27.2.0",

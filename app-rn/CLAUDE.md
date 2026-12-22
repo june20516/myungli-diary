@@ -29,13 +29,14 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 
 시점마다 돌리는 것은 계획의 "시험 실행 규칙"을 따릅니다. CI는 포맷, lint, 타입, 생성 코드 차이만 봅니다(M14). **나머지는 로컬 결과가 병합 판단의 근거**이므로 커밋, 기기, 통과와 건너뜀 수, 시간을 작업 Issue에 남깁니다.
 
-| 명령                                      | 하는 일                                     |
-| ----------------------------------------- | ------------------------------------------- |
-| `npm run check`                           | Prettier, ESLint, tsc(CI와 같음)            |
-| `npx jest <파일>`                         | 고치는 중: 고친 것과 직접 관련된 시험만     |
-| `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전                              |
-| `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만 |
-| `npm run check:prod-bundle`               | prod 산출물에 staging 표지가 없는지         |
+| 명령                                      | 하는 일                                          |
+| ----------------------------------------- | ------------------------------------------------ |
+| `npm run check`                           | Prettier, ESLint, tsc(CI와 같음)                 |
+| `npx jest <파일>`                         | 고치는 중: 고친 것과 직접 관련된 시험만          |
+| `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전                                   |
+| `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만      |
+| `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림 |
+| `npm run check:prod-bundle`               | prod 산출물에 staging 표지가 없는지              |
 
 - **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).
 - **시간 초과:** 기계가 바쁠 때 난 시간 초과는 변경 탓으로 단정하지 않고, 그 파일만 다시 돌려 가립니다(#1696).
@@ -49,4 +50,5 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 - 환경 값: `FIREBASE_ENV`(staging, prod)를 주면 server 주소도 `config/env/`에서 그 환경으로 정해집니다. 주지 않으면 staging Firebase와 로컬 server이고, release(`BUILD_MODE=release`)는 꼭 주어야 합니다. server 주소만 바꿀 때는 `API_BASE_URL`입니다.
 - `app.config.ts`는 읽을 때마다 저장소 밖 Firebase 파일을 요구합니다. 이 설정을 읽는 도구를 CI에 올리려면 파일을 넣을 방법을 먼저 정합니다(계획 5-9의 입력).
 - iOS와 Android를 동시에 빌드하지 않습니다. `adb kill-server`를 하지 않습니다.
+- 계약에서 만든 코드(`src/**/gen/`)는 손으로 고치지 않고 `npm run gen:api`, `gen:tokens`, `gen:ia`, `gen:messages`로 다시 만듭니다.
 - 라이브러리를 더할 때는 Expo SDK가 정한 버전을 쓰고(`npx expo install`), `npm audit`이 0건인지 봅니다.

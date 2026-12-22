@@ -29,23 +29,20 @@ jobs:
         working-directory: app-rn
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      # 생성기(계획 3-3)가 생기면 생성 코드 차이 검사를 모든 모드에 더합니다(3-3-6).
-      - name: 계약을 읽는 검사 없음
-        if: env.OWN != 'true'
-        run: echo "app-rn에는 아직 계약에서 만든 코드가 없어 검사할 것이 없습니다."
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: env.OWN == 'true'
         with:
           node-version-file: app-rn/.nvmrc
           cache: npm
           cache-dependency-path: app-rn/package-lock.json
       - name: 설치(lockfile 고정)
-        if: env.OWN == 'true'
         run: npm ci
-      - name: 포맷(Prettier)
-        if: env.OWN == 'true'
-        run: npm run format:check
+      # 계약(REST, IA, 토큰, ARB)만 바뀐 PR에서도 돌아, 다시 생성해야 하는지 알려 줍니다.
+      - name: 생성 코드 차이
+        run: npm run gen:check
       # 앞 검사가 실패해도 나머지 결과를 한 번에 보여 줍니다.
+      - name: 포맷(Prettier)
+        if: env.OWN == 'true' && !cancelled()
+        run: npm run format:check
       - name: lint(ESLint)
         if: env.OWN == 'true' && !cancelled()
         run: npm run lint
