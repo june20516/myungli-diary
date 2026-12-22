@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -9,6 +9,8 @@ export interface BuildEnv {
   readonly isRelease: boolean;
   readonly firebaseEnv: EnvironmentName;
   readonly apiBaseUrl: string;
+  /** 콘솔에 등록한 App Check debug 토큰(K4). debug이고 staging일 때만 있습니다. */
+  readonly appCheckDebugToken?: string;
 }
 
 type EnvironmentValues = Readonly<Record<string, string | undefined>>;
@@ -27,12 +29,29 @@ export function readBuildEnv(values: EnvironmentValues): BuildEnv {
   if (isRelease && !chosen) {
     throw new Error('release 빌드에는 FIREBASE_ENV(staging, prod)가 필요합니다.');
   }
+  const firebaseEnv = chosen ?? 'staging';
+  const appCheckDebugToken =
+    !isRelease && firebaseEnv === 'staging' ? readAppCheckDebugToken(values) : undefined;
   return {
     isRelease,
-    firebaseEnv: chosen ?? 'staging',
+    firebaseEnv,
     apiBaseUrl: values.API_BASE_URL || (chosen ? environments[chosen].API_BASE_URL : LOCAL_SERVER),
+    ...(appCheckDebugToken && { appCheckDebugToken }),
   };
 }
+
+function readAppCheckDebugToken(values: EnvironmentValues): string | undefined {
+  const file = join(localDirOf(values), 'app', 'staging', 'dart-defines.json');
+  if (!existsSync(file)) return undefined;
+  const { APP_CHECK_DEBUG_TOKEN: token } = JSON.parse(readFileSync(file, 'utf8')) as {
+    APP_CHECK_DEBUG_TOKEN?: string;
+  };
+  return token;
+}
+
+/** 저장소 밖 보관 폴더(D98). */
+const localDirOf = (values: EnvironmentValues): string =>
+  values.MYUNGLI_LOCAL_DIR || join(homedir(), '.config', 'myungli');
 
 function readFirebaseEnv(value: string | undefined): EnvironmentName | undefined {
   if (!value) return undefined;
@@ -55,8 +74,7 @@ export function copyFirebaseConfig(
   values: EnvironmentValues,
   projectRoot: string,
 ): string {
-  const localDir = values.MYUNGLI_LOCAL_DIR || join(homedir(), '.config', 'myungli');
-  const original = join(localDir, 'app', env, name);
+  const original = join(localDirOf(values), 'app', env, name);
   if (!existsSync(original)) {
     throw new Error(
       `Firebase 설정 파일이 없습니다: ${original} (docs/local-values.md K5, 되찾는 법은 §6)`,

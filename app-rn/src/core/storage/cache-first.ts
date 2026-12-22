@@ -1,5 +1,5 @@
 import { OfflineError, TimeoutError } from '../api/app-error';
-import { type CrashReporter, crashSummaryOf } from '../platform/crash-reporter';
+import { type CrashReporter, reportError } from '../platform/crash-reporter';
 
 /** `stale`이면 server 응답을 받지 못해 캐시를 보이는 중입니다. */
 export interface CacheFirstResult<T> {
@@ -25,7 +25,7 @@ export async function writeCacheOrReport(
   try {
     await write();
   } catch (error) {
-    reporter.record(crashSummaryOf(error), error instanceof Error ? error.stack : undefined);
+    reportError(reporter, error);
   }
 }
 

@@ -2,9 +2,14 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { copyFirebaseConfig, readBuildEnv } from '../../config/build-env';
+import { copyFirebaseConfig, readBuildEnv as readBuildEnvOf } from '../../config/build-env';
 
 const API = 'https://api.example.com';
+
+/** 이 Mac의 실제 보관 폴더를 읽지 않습니다. */
+const NO_LOCAL_DIR = { MYUNGLI_LOCAL_DIR: '/no-such-dir' };
+const readBuildEnv = (values: Record<string, string>) =>
+  readBuildEnvOf({ ...NO_LOCAL_DIR, ...values });
 
 describe('readBuildEnv', () => {
   test('debug는 값이 없으면 staging과 로컬 server입니다', () => {
@@ -39,6 +44,21 @@ describe('readBuildEnv', () => {
       expect(readBuildEnv({ ...release, FIREBASE_ENV: 'prod' })).toMatchObject({ isRelease: true });
     },
   );
+
+  test('App Check debug 토큰은 debug이고 staging일 때만 있습니다', () => {
+    const localDir = mkdtempSync(join(tmpdir(), 'debug-token-'));
+    mkdirSync(join(localDir, 'app/staging'), { recursive: true });
+    writeFileSync(
+      join(localDir, 'app/staging/dart-defines.json'),
+      JSON.stringify({ APP_CHECK_DEBUG_TOKEN: 'fake-token' }),
+    );
+    const tokenOf = (values: Record<string, string>) =>
+      readBuildEnv({ MYUNGLI_LOCAL_DIR: localDir, ...values }).appCheckDebugToken;
+
+    expect(tokenOf({})).toBe('fake-token');
+    expect(tokenOf({ FIREBASE_ENV: 'prod' })).toBeUndefined();
+    expect(tokenOf({ BUILD_MODE: 'release', FIREBASE_ENV: 'staging' })).toBeUndefined();
+  });
 
   test('모르는 FIREBASE_ENV는 거절합니다', () => {
     expect(() => readBuildEnv({ FIREBASE_ENV: 'dev' })).toThrow('dev');
