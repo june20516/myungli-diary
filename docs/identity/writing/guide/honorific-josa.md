@@ -113,15 +113,36 @@ app 화면 문구(ARB)는 server를 거치지 않으므로, ko ui 원고의 조�
   | `other` | 판정할 수 없음 | `fallback`(병기형) |
 
 * 매개변수 이름은 `<원래 이름>Josa`이고, 한 메시지에서 같은 매개변수 뒤 조사가 여러 번이어도 하나입니다. template이 ko라 en·ja에서도 생성 메서드 시그니처에 들어가며 쓰이지 않습니다.
-* **app 계약:** `josaClass(String shown)`이 `'final' | 'rieul' | 'none' | 'other'`를 돌려줍니다. 판정 순서는 위 "조사 판정"과 같고(NFC → 한글 받침 → 숫자·영문·천간지지 읽는 소리 → 그 밖은 `other`), 판정표는 Dart 코드에 둡니다. app 테스트는 `rules/josa.yaml`의 `examples`로 결과를 맞춥니다. 부르는 쪽은 **화면에 보이는 문자열 그대로**(숫자·날짜·시각은 서식 적용 뒤) 넘깁니다.
+* **app 계약:** `josaClass(String shown)`이 `'final' | 'rieul' | 'none' | 'other'`를 돌려줍니다. 판정 순서는 위 "조사 판정"과 같고(NFC → 한글 받침 → 숫자·영문·천간지지 읽는 소리 → 그 밖은 `other`), 판정표는 app 코드에 둡니다(Flutter `app/lib/core/l10n/josa_class.dart`, RN `app-rn/src/core/l10n/josa-class.ts`). app 테스트는 `rules/josa.yaml`의 `examples`로 결과를 맞춥니다. 부르는 쪽은 **화면에 보이는 문자열 그대로**(숫자·날짜·시각은 서식 적용 뒤) 넘깁니다.
+* **Flutter 앱(`app/`, 전환이 끝날 때까지):** 생성 메서드는 positional 인자이고(`app/l10n.yaml`에 `use-named-parameters` 없음), `pJosa`는 원래 매개변수들 뒤에 붙습니다.
 
   ```dart
   l10n.eventDueNotice(title, josaClass(title))
   ```
 
-* 생성 메서드는 positional 인자이고(`app/l10n.yaml`에 `use-named-parameters` 없음), `pJosa`는 원래 매개변수들 뒤에 붙습니다.
+* **RN 앱(`app-rn/`, D161):** `npm run gen:messages`가 ARB를 빌드 때 TypeScript 함수로 만들고, 매개변수를 이름으로 넘깁니다(app 결정 A169).
+
+  ```ts
+  messages.eventDueNotice({ title, titleJosa: josaClass(title) })
+  ```
+
+  * 이름이 `Josa`로 끝나는 매개변수는 타입이 `JosaClass`입니다. 빠뜨리거나 다른 값을 넣으면 타입 오류입니다. 그래서 원고의 매개변수 이름은 `Josa`로 끝내지 않습니다.
+  * app 테스트는 `examples`와 함께 읽기 표(`rules/josa.yaml`의 `readings`)도 대조합니다.
 * app은 조사 표기를 문자열에서 찾아 바꾸는 후처리를 하지 않습니다.
 * 검사: `ui.josa_position`(조사 표기는 범주 없는 text·number 매개변수 바로 뒤), `ui.josa_literal`(매개변수나 그 뒤 닫는 따옴표에 바뀌는 조사를 글자로 붙임, 보조사 `는·도·만·요·의`가 이어져도 잡음), `ui.josa_name_clash`(`pJosa` 이름 충돌), `check-arb`의 `arb.josa_orphan`(원래 매개변수가 select 바로 앞에 없음). `check-arb`는 `final`·`rieul`·`none` 가지를 펼쳐 문장 규칙을 보고, 병기형은 콘텐츠 렌더와 같은 기계적 대체라 뺍니다.
+
+## ui 원고에 쓸 수 있는 ICU 문법
+
+RN 앱의 생성기(`app-rn/tool/messages/`)는 아래 문법만 받고, 다른 문법을 만나면 생성이 실패합니다. ui 원고는 이 안에서 씁니다.
+
+| 문법 | 원고에서 |
+| --- | --- |
+| 단순 자리 `{p}` | 그대로 씁니다. |
+| `plural` | 형태는 ko·ja가 `other`, en이 `one`과 `other`입니다. `other`는 반드시 있어야 합니다. 검사기 `icu.plural`이 먼저 봅니다. |
+| `select` | 직접 쓰지 않습니다. 조사 표기를 적으면 `mlw gen-docs`가 펼칩니다. |
+
+* **쓸 수 없는 것:** 날짜와 숫자 서식(`{d, date, …}`, `{n, number, …}`), `=0` 같은 값 지정 형태, `offset`. 날짜와 시각은 app이 서식을 적용한 글자로 넘기고, 숫자 매개변수(ARB `int`)는 자릿수 쉼표 없이 그대로 나옵니다.
+* **작은따옴표는 글자 그대로 나옵니다.** ICU의 이스케이프로 보지 않으므로 `Today's`처럼 한 번만 씁니다. `''`로 겹쳐 쓰면 화면에 두 개가 보입니다.
 
 ## 호칭 입력 검증
 
