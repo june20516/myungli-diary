@@ -21,3 +21,6 @@ key.properties
 
 .DS_Store
 *.log
+
+# 로컬 네이티브 모듈의 빌드 산출물
+modules/*/android/build/

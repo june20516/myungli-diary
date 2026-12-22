@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["TargetBlurModule"] },
+  "android": { "modules": ["app.myungli.targetblur.TargetBlurModule"] }
+}
