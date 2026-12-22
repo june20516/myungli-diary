@@ -67,3 +67,29 @@
 * 반투명 탭 바: `BackdropFilter`(탭 바 뒤 흐림)는 이 한 곳에만 씁니다.
 * 동작 줄이기: `MediaQuery.disableAnimations`, 투명도 줄이기: 플랫폼 접근성 설정(iOS `UIAccessibility.isReduceTransparencyEnabled`).
 * 햅틱: `HapticFeedback.selectionClick` / `lightImpact` / `mediumImpact`.
+
+## RN 구현 메모 (참고)
+
+react-native-reanimated 4.7.1, react-native-gesture-handler 3.3, `@gorhom/bottom-sheet` 5.2.14, react-native-svg 15.16.0, phosphor-react-native 3.0.6 기준입니다(RN 이전 계획 "1단계 결과" 1-10). RN 0.88.2와 위 패키지의 소스, 문서를 읽고 적었고(2026-12-22) 기기에서 돌려 보지는 않았습니다. 기기에서 확인된 것은 1-10 항목뿐이고, 방법 자체가 될지 모르는 것은 "확인 필요"로 적습니다. 값과 모습은 위 명세와 Flutter 앱이 기준이고, 라이브러리를 더 고르는 것은 app이 정합니다.
+
+* **흐림(먼저 정할 것):** RN 스타일 `filter: [{ blur }]`만으로는 명세를 다 그리지 못합니다.
+  * iOS: 기본으로 그려지지 않습니다. SwiftUI로 그리는 구현이 있지만 실험 플래그 `enableSwiftUIBasedFilters`(기본 `false`) 뒤에 있습니다.
+  * Android: 12(API 31) 이상에서만 그려집니다. 앱은 Android 7부터 지원합니다. 0.5 이하 값은 흐림 없음으로 처리됩니다.
+  * 쓰는 자리: 움직임(`appear.seep`, `disappear.seep`, `select.seep-slide`, `seal.*`)과 멈춘 흐림(`lock.veil` 본문 6px, `time-picker` 모름 휠 1.5px). Flutter `ImageFiltered`는 두 플랫폼 모두에서 그리므로, 빼면 그림 차이로 남습니다(계획 M15).
+  * 후보(확인 필요): iOS는 위 플래그를 켜기, Android 11 이하까지는 `@shopify/react-native-skia`나 로컬 모듈로 대상 자신을 흐리기. `expo-blur`는 뒤 배경을 흐리는 것이라 이 자리에 맞지 않습니다.
+  * `lowEnd`는 프레임이 떨어지는 기기를 위한 값이지, 플랫폼이 흐림을 못 그릴 때 쓰는 값이 아닙니다. 어떤 방법으로도 맞출 수 없는 자리가 나오면 흐림을 빼지 말고 design에 알려 주세요.
+  * `filter`를 준 요소는 경계 밖 자식이 잘립니다(RN 문서: `overflow: hidden`과 같음).
+* `press.ink`: Android `android_ripple`과 누름 투명도를 끕니다. `Pressable`의 누른 좌표(`locationX`, `locationY`)에 `backgroundImage`의 `radial-gradient`(멈춤 `진한 색 0%, 진한 색 70%, 투명 100%`)를 칠한 원을 두고 크기를 키웁니다. 원은 `overflow: "hidden"`과 컴포넌트 반경을 가진 별도 층 안에 두어 꼬리표는 자르지 않습니다. 투명 쪽 멈춤은 `transparent`가 아니라 같은 색의 알파 0으로 적습니다. 떼도 다 자란 크기까지 이어 가는 규칙은 같습니다.
+* 시간과 곡선: `withTiming(값, { duration, easing: Easing.bezier(x1, y1, x2, y2) })`에 토큰 값을 넣습니다. 기본 곡선과 spring은 쓰지 않습니다.
+* `seal.stamp`: `withSequence`로 두 구간(520ms의 35%, 65%), 구간마다 그 프레임의 `easing`.
+* `select.seep-slide`: 이전 표시와 새 표시를 따로 그립니다(Flutter와 같음).
+* `loading.breathe`: 1800ms는 한 방향(0.55→1) 시간이고 왕복은 3600ms입니다. 돌아올 때는 곡선을 거꾸로 되짚습니다(Flutter `repeat(reverse: true)`). `withRepeat(..., -1, true)`에 곡선을 주면 돌아올 때도 곡선을 처음부터 쓰므로, 진행 값은 `Easing.linear`로 0↔1을 오가게 하고 투명도를 구할 때 곡선을 씌웁니다. 줄 사이 150ms는 한 진행 값에서 위상만 늦춰 냅니다.
+* `page.push`: native stack의 기본 전환은 OS마다 다르고 24px 이동을 줄 수 없어 맞지 않습니다. 24px + 투명도 전환을 직접 정할 수 있는 쌓기(JS stack의 `cardStyleInterpolator` 등)를 쓰고, 이전 화면은 움직이지 않게 합니다. iOS 가장자리 밀어 뒤로 가기는 남깁니다.
+* `tab.switch`: 탭 화면을 떼지 않고 겹쳐 두고 투명도만 200ms standard로 바꿉니다. 전환 중 앞 화면은 `pointerEvents="none"`이고 스크린리더에서 숨깁니다(아래 "숨기기"). 전환 중 다른 탭을 누를 때의 규칙은 Flutter 메모와 같습니다.
+* `sheet.enter`·`sheet.exit`: 바텀시트의 `animationConfigs`에 시간과 곡선을 주고, 닫힘은 `dismiss`에 따로 줍니다(열림 420 `enter`, 닫힘 320 `exit`). 덮개 투명도는 시트 위치에 묶지 않고 280ms로 따로 움직입니다. `sheet.stack` 설정은 `frame.md` "sheet"의 힌트입니다.
+* `unlock.glint`: 글자 모양 안에만 칠해야 하므로 글자를 마스크로 쓰고(`@react-native-masked-view/masked-view` 같은 마스크, 확인 필요) 그 안에서 `linear-gradient` 띠를 `translateX`로 옮깁니다. react-native-svg의 글자는 줄바꿈과 글자 배율을 직접 맞춰야 해서 문단에는 맞지 않습니다. 한 시트의 대상은 shared value 하나를 함께 쓰고, 가려지거나 화면 밖이거나 앱이 배경이면 멈춥니다. 마스크 안 글자가 두 번 읽히지 않게 한쪽을 숨깁니다.
+* 반투명 탭 바: 뒤 배경 흐림은 이 한 곳(광고 배너 포함)에만 씁니다. `expo-blur`는 Android에서 기본 방법이 `none`(흐림 없이 반투명)이라 `blurMethod`와 `BlurTargetView`(흐릴 내용을 감쌈)를 따로 주어야 하고, `tint` 색이 덧칠되고 세기가 1~100이라 명세의 흐림 20px, 바탕 `bar.bg`와 같게 보이는지 기준 그림으로 맞춥니다.
+* 동작 줄이기: `useReducedMotion()`(앱 시작 때 값)이나 `AccessibilityInfo`의 `reduceMotionChanged`. reanimated의 기본 처리(`ReduceMotion.System`)는 움직임을 건너뛰고 끝 값으로 바로 가서 명세의 "투명도 변화만 남김"과 다릅니다. 투명도 움직임에는 `ReduceMotion.Never`를 주고, 이동, 크기, 흐림은 직접 뺍니다. 바텀시트는 `overrideReduceMotion`이 따로 있습니다.
+* 투명도 줄이기: `AccessibilityInfo.isReduceTransparencyEnabled()`와 `reduceTransparencyChanged`(iOS만).
+* 숨기기: 스크린리더에서 빼는 자리(장식, 흐린 자리값, 덮인 화면)는 iOS `accessibilityElementsHidden`, Android `importantForAccessibility="no-hide-descendants"`를 함께 씁니다.
+* 햅틱: `expo-haptics`의 `selectionAsync()` / `impactAsync(Light)` / `impactAsync(Medium)`.
