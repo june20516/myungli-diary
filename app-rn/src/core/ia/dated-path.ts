@@ -1,0 +1,23 @@
+import { type CalendarDate, isSupportedDate, parseCalendarDate } from '../clock/calendar-date';
+
+import { pathOf, type ScreenId } from './ia';
+
+/** 경로의 query 값. 같은 이름이 여러 번 오면 배열입니다. */
+export type QueryValue = string | string[] | undefined;
+
+/** 화면을 그 날로 여는 경로. 화면은 `dateOfQuery`로 읽습니다. */
+export const datedPathOf = (screenId: ScreenId, date: CalendarDate): string =>
+  `${pathOf(screenId)}?date=${date}`;
+
+/** 화면을 일기 한 편으로 여는 경로(A67). */
+export const diaryPathOf = (screenId: ScreenId, diaryId: string): string =>
+  `${pathOf(screenId)}?id=${encodeURIComponent(diaryId)}`;
+
+/** `date` query를 읽습니다. 없거나 형식, 지원 범위(D41)가 틀리면 null이고, 화면은 오늘로 엽니다. */
+export function dateOfQuery(value: QueryValue): CalendarDate | null {
+  const date = parseCalendarDate(firstOf(value) ?? '');
+  return date !== null && isSupportedDate(date) ? date : null;
+}
+
+export const firstOf = (value: QueryValue): string | undefined =>
+  Array.isArray(value) ? value[0] : value;
