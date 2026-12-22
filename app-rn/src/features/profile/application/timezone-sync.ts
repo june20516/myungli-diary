@@ -1,4 +1,4 @@
-import { type CrashReporter, crashSummaryOf } from '@/core/platform/crash-reporter';
+import { type CrashReporter, reportError } from '@/core/platform/crash-reporter';
 import { isConnectivityError } from '@/core/storage/cache-first';
 
 /**
@@ -29,8 +29,7 @@ export function createTimezoneSync(options: {
       if (device === null || device === profileTimezone) return;
       await updateProfileTimezone(device);
     } catch (error) {
-      if (isConnectivityError(error)) return;
-      reporter.record(crashSummaryOf(error), error instanceof Error ? error.stack : undefined);
+      if (!isConnectivityError(error)) reportError(reporter, error);
     }
   }
 

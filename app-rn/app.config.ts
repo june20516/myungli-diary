@@ -2,6 +2,7 @@ import 'tsx/cjs';
 
 import type { ExpoConfig } from 'expo/config';
 
+import type { AppExtra } from './config/app-extra';
 import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
 import { nativeLocales, readNativeStrings } from './config/native-strings';
 import { withAndroidAppName } from './plugins/with-android-app-name';
@@ -11,6 +12,7 @@ import { withAndroidNetworkSecurity } from './plugins/with-android-network-secur
 import { withAndroidQueries } from './plugins/with-android-queries';
 import { withAppIcons } from './plugins/with-app-icons';
 import { withIosInfoPlist } from './plugins/with-ios-info-plist';
+import { withIosSourceMap } from './plugins/with-ios-source-map';
 
 const APP_ID = 'app.myungli.diary';
 
@@ -92,6 +94,7 @@ export default (): ExpoConfig => {
       ['expo-secure-store', { configureAndroidBackup: false, faceIDPermission: false }],
       'expo-font',
       '@react-native-firebase/app',
+      '@react-native-firebase/app-check',
       '@react-native-firebase/crashlytics',
       [
         'react-native-google-mobile-ads',
@@ -117,9 +120,15 @@ export default (): ExpoConfig => {
       withAndroidNetworkSecurity,
       withAndroidGradle,
       withAndroidQueries,
+      withIosSourceMap,
       [withAndroidAppName, { appName: defaultStrings.appName }],
       withAppIcons,
     ] as NonNullable<ExpoConfig['plugins']>,
-    extra: { firebaseEnv: env.firebaseEnv, apiBaseUrl: env.apiBaseUrl },
+    extra: {
+      apiBaseUrl: env.apiBaseUrl,
+      ...(env.appCheckDebugToken && { appCheckDebugToken: env.appCheckDebugToken }),
+      // 보고 경로를 시험하는 빌드에만 켭니다(A105).
+      crashlyticsSelfTest: process.env.CRASHLYTICS_SELF_TEST === 'true',
+    } satisfies AppExtra,
   };
 };

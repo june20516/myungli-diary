@@ -20,6 +20,10 @@ if [ -z "$(find "$out/_expo" -name '*.js' -print -quit)" ]; then
 fi
 
 found=0
+if grep -q appCheckDebugToken "$out/app-config.json"; then
+  echo "prod 설정에 App Check debug 토큰이 있습니다." >&2
+  found=1
+fi
 for marker in "${markers[@]}"; do
   if grep -rlF -- "$marker" "$out"; then
     echo "prod 산출물에 '$marker'가 있습니다." >&2

@@ -7,4 +7,12 @@ export class FakeCrashReporter implements CrashReporter {
   record(summary: CrashSummary): void {
     this.errors.push(summary);
   }
+
+  setUser(): void {
+    // 시험이 보지 않습니다.
+  }
+
+  breadcrumb(): void {
+    // 시험이 보지 않습니다.
+  }
 }
