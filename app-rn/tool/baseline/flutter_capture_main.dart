@@ -12,13 +12,15 @@
 //   cut=GET:/v1/me/purchases   그 요청을 연결 오류로 끊음(오프라인)
 //   empty=GET:/v1/diaries      그 요청에 빈 목록으로 답함
 //   open=/settings             진입 화면에 도착한 뒤 그 경로를 push
-//   products=none|hold|fail    광고 제거권 상품: 없음, 받는 중, 받지 못함
+//   products=none|hold|fail|cut  광고 제거권 상품: 없음, 받는 중, 받지 못함, 연결 오류
+//   version=1.0.0              진입 계산이 보는 앱 버전(권장 업데이트 대화창용)
 import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:myungli_diary/app/bootstrap.dart';
+import 'package:myungli_diary/app/entry/entry_providers.dart';
 import 'package:myungli_diary/app/myungli_app.dart';
 import 'package:myungli_diary/app/router/app_router.dart';
 import 'package:myungli_diary/core/api/api_providers.dart';
@@ -28,6 +30,7 @@ import 'package:myungli_diary/core/ia/gen/ia.g.dart';
 import 'package:myungli_diary/core/platform/fakes.dart';
 import 'package:myungli_diary/core/platform/platform_providers.dart';
 import 'package:myungli_diary/core/platform/purchases.dart';
+import 'package:pub_semver/pub_semver.dart';
 
 void main() {
   WidgetsApp.debugAllowBannerOverride = false;
@@ -49,6 +52,7 @@ class _Command {
   String get scenario => _values['scenario']!;
   String? get open => _values['open'];
   String? get products => _values['products'];
+  String? get version => _values['version'];
 
   /// null이면 시나리오의 locale을 씁니다.
   Locale? get locale {
@@ -128,6 +132,7 @@ class _CapturePurchases implements Purchases {
   Future<List<StoreProduct>> products() => switch (mode) {
     'hold' => Completer<List<StoreProduct>>().future,
     'fail' => Future.error(const UnexpectedError('capture')),
+    'cut' => Future.error(const OfflineError()),
     _ => _inner.products(),
   };
 
@@ -167,6 +172,8 @@ class _CaptureHostState extends State<_CaptureHost> {
         overrides: [
           if (command.products case final mode?)
             purchasesProvider.overrideWithValue(_CapturePurchases(mode)),
+          if (command.version case final version?)
+            appVersionProvider.overrideWith((ref) => Version.parse(version)),
         ],
       );
       final interceptors = container.read(dioProvider).interceptors;

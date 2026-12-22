@@ -9,15 +9,37 @@ import json
 import sys
 from pathlib import Path
 
+
+def search_city(*after: dict) -> list[dict]:
+    """도시를 검색하고, 키보드가 결과와 다음 칸을 가리지 않게 내립니다."""
+    return [{"tapOn": "예: Seoul.*"}, {"inputText": "s"}, {"pressKey": "Enter"}, *after]
+
+
+# 눌러야 펼쳐지는 use case. 경로의 앞부분과 찍기 전에 할 동작입니다.
+OPEN_STEPS = {
+    "화면-틀/sheet/": [{"tapOn": ".*시트 열기"}],
+    "피드백/dialog/": [{"tapOn": ".* 열기"}],
+    "피드백/toast/눌러서-보기": [{"tapOn": "토스트 보이기"}],
+    "입력/city-search/쳐서-걸러짐": search_city(),
+    "입력/city-search/loading": search_city(),
+    "입력/city-search/saving": search_city({"tapOn": "Seoul.*"}),
+}
+
+
+def open_steps(path: str) -> list[dict]:
+    return next((steps for prefix, steps in OPEN_STEPS.items() if path.startswith(prefix)), [])
+
+
 listing, flows = map(Path, sys.argv[1:])
-indexes = [int(line.split("\t")[0]) for line in listing.read_text().splitlines()]
-assert indexes == list(range(len(indexes)))
+rows = [line.split("\t") for line in listing.read_text().splitlines()]
+assert [int(row[0]) for row in rows] == list(range(len(rows)))
 
 steps: list = [{"launchApp": {"clearState": False, "stopApp": True}}]
-for index in indexes:
+for index, (_, _, path) in enumerate(rows):
     current = {"id": rf"capture\.{index}"}
     steps += [
         {"extendedWaitUntil": {"visible": current, "timeout": 20000}},
+        *open_steps(path),
         {"waitForAnimationToEnd": {"timeout": 500}},
         {"takeScreenshot": f"{index:03}"},
         {"tapOn": {**current, "retryTapIfNoChange": False, "waitToSettleTimeoutMs": 200}},
@@ -26,4 +48,4 @@ for index in indexes:
 flows.mkdir(parents=True, exist_ok=True)
 body = "".join(f"- {json.dumps(step, ensure_ascii=False)}\n" for step in steps)
 (flows / "widgetbook.yaml").write_text(f"appId: app.myungli.capture\nname: widgetbook\n---\n{body}")
-print(f"그림 {len(indexes)}장")
+print(f"그림 {len(rows)}장")

@@ -47,7 +47,9 @@ def scroll_to(target: str) -> Step:
 
 
 def scroll_id(identifier: str) -> Step:
-    return {"scrollUntilVisible": {"element": {"id": identifier}, "direction": "DOWN", "timeout": 20000}}
+    return {"scrollUntilVisible": {"element": {"id": identifier}, "direction": "DOWN", "timeout": 20000,
+                                    # 하단 탭에 가려진 채 보인다고 판정되지 않게 가운데까지 올립니다.
+                                    "centerElement": True}}
 
 
 def onboarding(name: str, *, gender: str = "여성", next_label: str = "다음") -> dict[str, tuple[Step, ...]]:
@@ -94,10 +96,12 @@ CASES: list[Case] = [
     at("birthplace", "default", "overseas", extra="locale=en-US", arrive="welcome", steps=(*EN["done"], see("birthplace"))),
     at("birthplace", "loading", "overseas", extra="locale=en-US hold=GET:/v1/cities", arrive="welcome",
        steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "new york"})),
+    # fixture는 두 번째 검색부터 빈 목록을 주므로, 검색이 한 번만 나가게 한 글자만 넣습니다.
     at("birthplace", "results", "overseas", extra="locale=en-US", arrive="welcome",
-       steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "new york"}, see_text("New York.*"))),
+       steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "n"}, see_text("New York.*"))),
     at("birthplace", "empty", "overseas", extra="locale=en-US", arrive="welcome",
-       steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "zzzz"}, see("birthplace.empty.body"))),
+       steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "z"}, see_text("New York.*"),
+              {"inputText": "z"}, see("birthplace.empty.body"))),
     at("birthplace", "error", "cities-error", extra="locale=en-US", arrive="welcome",
        steps=(*EN["done"], see("birthplace"), tap_id("birthplace.search.hint"), {"inputText": "new york"})),
     at("preview", "default", "new-user", arrive="welcome", steps=(*KO["done"], see("preview.cta.save"))),
@@ -119,10 +123,11 @@ CASES: list[Case] = [
     at("today", "error", "daily-error"),
     at("today", "offline", "member", extra="cut=GET:/v1/daily/2026-10-13"),
     at("today", "time-unknown", "member-time-unknown"),
-    at("today", "diary-written", "diary-written"),
-    at("today", "diary-full", "diary-day-full"),
+    # 일기 상태는 아래쪽 질문 카드에만 드러나므로 내려서 찍습니다.
+    at("today", "diary-written", "diary-written", steps=("scroll",)),
+    at("today", "diary-full", "diary-day-full", steps=("scroll",)),
     at("today", "pair-virtue", "daily-pair-virtue"),
-    at("today", "update-recommend", "update-recommend", steps=(see("today.update-recommend.head"),)),
+    at("today", "update-recommend", "update-recommend", extra="version=1.0.0", arrive="today.update-recommend.head"),
     at("explain-sheet", "default", "member", arrive="today", steps=(tap_id("today.character.label"), see("explain-sheet"))),
     at("evidence-sheet", "locked", "member", arrive="today", steps=(EVIDENCE_LINK, see("evidence-sheet"))),
     at("evidence-sheet", "unlocked", "evidence-unlocked", arrive="today", steps=(EVIDENCE_LINK, see("evidence-sheet"))),
@@ -136,7 +141,6 @@ CASES: list[Case] = [
        steps=(tap("달력"), see("calendar"), scroll_to("길흉은 어떻게 정해지나요.*"), tap("길흉은 어떻게 정해지나요.*"), see("color-rule-sheet"))),
     pushed("event-edit"),
     pushed("event-edit", "loading", extra="hold=GET:/v1/calendar/2026/10"),
-    pushed("event-edit", "offline", "offline"),
     # 일기
     at("diary-list", "default", "member", arrive="today", steps=(tap("일기"), see("diary-list"))),
     at("diary-list", "multi", "diary-day-full", arrive="today", steps=(tap("일기"), see("diary-list"))),
@@ -150,7 +154,7 @@ CASES: list[Case] = [
     pushed("diary-view", path=f"/diary-view?id={DIARY_ID}"),
     pushed("diary-view", "loading", path=f"/diary-view?id={DIARY_ID}", extra=f"hold=GET:/v1/diaries/{DIARY_ID}"),
     pushed("diary-view", "error", path=f"/diary-view?id={DIARY_ID}", extra=f"fail=GET:/v1/diaries/{DIARY_ID}"),
-    pushed("tag-diary", path="/tag-diary?tag=cheoneul_gwiin"),
+    pushed("tag-diary", path="/tag-diary?tag=harmony"),
     pushed("tag-diary", "loading", path="/tag-diary?tag=cheoneul_gwiin", extra="hold=GET:/v1/diaries"),
     pushed("tag-diary", "error", path="/tag-diary?tag=cheoneul_gwiin", extra="fail=GET:/v1/diaries"),
     # 나
@@ -192,7 +196,13 @@ CASES: list[Case] = [
 
 CONSENT_ROWS = tuple(tap_id(f"consent.required.label.{document}") for document in ("terms", "privacy", "age_14"))
 TODAY_DIARY = "/diary-edit?date=2026-10-13"
-TYPE_DIARY = (tap_id("diary-edit.body.placeholder"), {"inputText": "Good talk at lunch"})
+# 본문 칸은 접근성 트리에 하나로 묶여 있어 자리로 누릅니다.
+TYPE_DIARY = ({"tapOn": {"point": "50%,40%"}}, {"inputText": "Good talk at lunch"})
+# Maestro의 hideKeyboard는 화면을 끌어 날짜 휠을 돌리므로 앱의 버튼으로 내립니다.
+CLOSE_KEYBOARD = tap("키보드 내리기")
+# 일기 쓰기는 iOS에서 "뒤로" 이름이 화면 전체에 붙어 있어 버튼 자리로 누릅니다.
+TAP_BACK = {"tapOn": {"point": "6%,10%"}}
+SAVE_EVENT = (tap_id("event-edit.title.hint"), {"inputText": "Meeting"}, CLOSE_KEYBOARD, tap_id("event-edit.save.cta"))
 
 CASES += [
     # IA가 정한 상태 가운데 요청 실패나 이어지는 동작이 필요한 것
@@ -203,41 +213,37 @@ CASES += [
               see("onboard-birth.error.range"))),
     at("consent", "error", "consent-required", extra="fail=POST:/v1/me/consents",
        steps=(*CONSENT_ROWS, tap_id("consent.cta.agree"))),
-    at("explain-sheet", "loading", "member", extra="hold=GET:/v1/glossary", arrive="today",
-       steps=(tap_id("today.character.label"), see("explain-sheet"))),
-    at("explain-sheet", "error", "member", extra="fail=GET:/v1/glossary", arrive="today",
-       steps=(tap_id("today.character.label"), see("explain-sheet"))),
-    at("tag-sheet", "default", "member", arrive="today", steps=(tap("비겁이 많은 날"), see("tag-sheet"))),
+    at("tag-sheet", "default", "member", arrive="today", steps=({"tapOn": {"text": "합", "index": 1}}, see("tag-sheet"))),
+    at("tag-sheet", "empty", "member", arrive="today", steps=(tap("비겁이 많은 날"), see("tag-sheet"))),
     at("day-sheet", "default", "member", arrive="today",
-       steps=(tap("달력"), see("calendar"), tap(".*10월 12일.*"), see("day-sheet"))),
+       steps=(tap("달력"), see("calendar"), tap(".*10월 13일.*"), see("day-sheet"))),
     at("day-sheet", "diary-full", "diary-day-full", arrive="today",
        steps=(tap("달력"), see("calendar"), tap(".*10월 13일.*"), see("day-sheet"))),
     at("day-sheet", "loading", "member", extra="hold=GET:/v1/calendar/2026/10", arrive="today",
        steps=(scroll_id("today.event.summary"), tap_id("today.event.summary"), see("day-sheet"))),
     at("day-sheet", "error", "calendar-error", arrive="today",
        steps=(scroll_id("today.event.summary"), tap_id("today.event.summary"), see("day-sheet"))),
-    at("day-sheet", "empty", "member", extra="empty=GET:/v1/schedules", arrive="today",
+    at("day-sheet", "empty", "member", arrive="today",
        steps=(tap("달력"), see("calendar"), tap(".*10월 12일.*"), see("day-sheet"))),
-    pushed("event-edit", "error", "schedule-save-error",
-           steps=(tap_id("event-edit.title.hint"), {"inputText": "Meeting"}, "hideKeyboard", tap_id("event-edit.save.cta"))),
+    pushed("event-edit", "error", "schedule-save-error", steps=SAVE_EVENT),
+    pushed("event-edit", "offline", extra="cut=POST:/v1/schedules", steps=SAVE_EVENT),
     at("diary-list", "empty", "member", extra="empty=GET:/v1/diaries", arrive="today",
        steps=(tap("일기"), see("diary-list.empty.body"))),
     pushed("diary-edit", "typing", path=TODAY_DIARY, steps=TYPE_DIARY),
     pushed("diary-edit", "error", path=TODAY_DIARY, extra="fail=POST:/v1/diaries", steps=(*TYPE_DIARY, tap_id("diary-edit.save.cta"))),
-    pushed("diary-edit", "offline", "offline", path=TODAY_DIARY),
+    pushed("diary-edit", "offline", path=TODAY_DIARY, extra="cut=POST:/v1/diaries", steps=(*TYPE_DIARY, tap_id("diary-edit.save.cta"))),
     at("diary-edit", "draft", "member", arrive="today",
        steps=(scroll_id("today.guide.cta"), tap_id("today.guide.cta"), see("diary-edit"), *TYPE_DIARY,
-              see_text("임시 저장.*"), "hideKeyboard", tap("뒤로.*"), see("today"),
+              see_text("임시 저장.*"), CLOSE_KEYBOARD, TAP_BACK, see("today"),
               scroll_id("today.guide.cta"), tap_id("today.guide.cta"), see("diary-edit"))),
     pushed("tag-diary", "empty", path="/tag-diary?tag=cheoneul_gwiin", extra="empty=GET:/v1/diaries",
            steps=(see("tag-diary.empty.body"),)),
     pushed("contact", "error", extra="fail=POST:/v1/support/inquiries",
-           steps=(tap_id("contact.message.field"), {"inputText": "Hello there"}, "hideKeyboard",
-                  tap_id("contact.email.field"), {"inputText": "a@example.com"}, "hideKeyboard",
-                  scroll_id("contact.send.cta"), tap_id("contact.send.cta"))),
+           steps=(tap_id("contact.message.field"), {"inputText": "Hello there"}, CLOSE_KEYBOARD,
+                  tap_id("contact.email.field"), {"inputText": "a@example.com"}, tap_id("contact.send.cta"))),
     pushed("ad-free", "loading", extra="products=hold"),
     pushed("ad-free", "error", extra="products=fail"),
-    pushed("ad-free", "offline", "offline"),
+    pushed("ad-free", "offline", extra="products=cut"),
     pushed("profile-edit", "changed", steps=(tap("성별.*"), see("onboard-gender"), tap("남성"), tap("저장"), see("profile-edit"))),
     pushed("profile-edit", "confirm",
            steps=(tap("성별.*"), see("onboard-gender"), tap("남성"), tap("저장"), see("profile-edit"), tap("저장"), see("profile-edit.recalc.confirm"))),
@@ -251,7 +257,8 @@ CASES += [
 
 # 기준 그림을 찍지 않는 상태와 이유. 동작은 옮긴 시험으로 확인합니다.
 NOT_CAPTURED = {
+    ("explain-sheet", "loading"): "사전을 받기 전에는 오늘 화면도 뼈대라 시트를 열 자리가 없음",
+    ("explain-sheet", "error"): "사전을 받지 못하면 오늘 화면이 먼저 멈춰 시트를 열 자리가 없음",
     ("evidence-sheet", "loading"): "오늘 응답이 있어야 열리는 시트라, 권한이 생겨 다시 받는 짧은 순간에만 보임",
     ("evidence-sheet", "error"): "잠금 해제 뒤 다시 받기가 실패할 때만 보임",
-    ("tag-sheet", "empty"): "fake 시나리오에 오늘 문장이 없는 태그가 없음",
 }

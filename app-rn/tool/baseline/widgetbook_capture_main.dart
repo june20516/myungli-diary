@@ -23,10 +23,14 @@ class _CaptureAppState extends State<CaptureApp> {
       textDirection: TextDirection.ltr,
       child: Stack(
         children: [
+          // 미리보기는 화면 맨 위부터 그리므로 상태 줄과 겹치지 않게 내립니다.
           Positioned.fill(
-            child: KeyedSubtree(
-              key: ValueKey(_index),
-              child: captureWidgetbook(_cases[_index]),
+            child: SafeArea(
+              bottom: false,
+              child: KeyedSubtree(
+                key: ValueKey(_index),
+                child: captureWidgetbook(_cases[_index]),
+              ),
             ),
           ),
           Positioned(
