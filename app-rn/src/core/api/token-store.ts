@@ -1,4 +1,4 @@
-import type { SecureStore } from '../storage/secure-store';
+import { SECURE_KEYS, type SecureStore } from '../storage/secure-store';
 
 import type { components } from './gen/schema';
 
@@ -13,7 +13,7 @@ type TokenPair = components['schemas']['TokenPair'];
  */
 export type AuthEvent = 'signedOut' | 'consentRequired';
 
-const REFRESH_KEY = 'auth.refresh';
+const REFRESH_KEY = SECURE_KEYS.refreshToken;
 
 /** 토큰 보관소. access token은 메모리에만, refresh token은 보안 저장소에 둡니다. */
 export class TokenStore {

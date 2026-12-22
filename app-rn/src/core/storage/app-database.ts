@@ -13,8 +13,8 @@ export type Database = Pick<
 >;
 
 /**
- * 스키마 판(`PRAGMA user_version`). Flutter 앱이 마지막으로 쓴 판과 표가 같아,
- * 이어받은 DB 파일을 그대로 엽니다(계획 3-7-2).
+ * 스키마 판(`PRAGMA user_version`). Flutter 앱이 마지막으로 쓴 판과 표가 같아
+ * 행을 그대로 이어받습니다(`flutter-import.ts`).
  */
 export const SCHEMA_VERSION = 4;
 
@@ -65,7 +65,7 @@ export const CACHE_CONTRACT_VERSION_KEY = 'cache.contractVersion';
  * 연 DB를 쓸 수 있게 준비합니다. 새 파일이면 표를 만듭니다.
  *
  * 응답 캐시가 지금 계약(`contractVersion`)으로 쓴 것이 아니면 모두 비웁니다. 옛 모양의 응답을 화면이 그리지
- * 않게 하는 것이고, Flutter 앱에서 이어받은 캐시도 판이 적혀 있지 않아 여기서 비워집니다(AQ7-R3).
+ * 않게 하는 것입니다(AQ7-R3).
  */
 export function prepareDatabase(database: Database, contractVersion: string): void {
   database.withTransactionSync(() => {

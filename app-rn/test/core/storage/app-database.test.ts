@@ -1,7 +1,4 @@
-import { copyFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-
+import { copyFlutterDatabase } from '../../support/flutter-database';
 import { countRows, openNodeDatabase, openTestDatabase } from '../../support/node-database';
 
 import {
@@ -13,18 +10,9 @@ import {
   SCHEMA_VERSION,
 } from '@/core/storage/app-database';
 import { createCacheStore } from '@/core/storage/cache-store';
-import { createDeviceFlags, INSTALLATION_ID_KEY, INSTALLED_KEY } from '@/core/storage/device-flags';
-
-/** Flutter 앱의 코드(drift, 스키마 4)가 만든 DB 파일입니다. */
-const FLUTTER_DATABASE = resolve(__dirname, '../../fixtures/database/flutter-v4.sqlite');
+import { createDeviceFlags } from '@/core/storage/device-flags';
 
 const TABLES = ['cached_responses', 'diary_drafts', 'onboarding_inputs', 'device_flags'];
-
-function openFlutterDatabase() {
-  const copy = join(mkdtempSync(join(tmpdir(), 'myungli-db-')), 'copy.sqlite');
-  copyFileSync(FLUTTER_DATABASE, copy);
-  return openNodeDatabase(copy);
-}
 
 async function columnsOf(database: Database, table: string) {
   const columns = await database.getAllAsync<Record<string, unknown>>(
@@ -38,7 +26,7 @@ describe('스키마', () => {
     const columns = await columnsOf(openTestDatabase(), table);
 
     expect(columns).not.toHaveLength(0);
-    expect(columns).toEqual(await columnsOf(openFlutterDatabase(), table));
+    expect(columns).toEqual(await columnsOf(openNodeDatabase(copyFlutterDatabase()), table));
   });
 
   test('새 DB의 판은 Flutter DB와 같고, 다시 준비해도 값이 남습니다', async () => {
@@ -65,23 +53,6 @@ describe('스키마', () => {
 
     expect(() => openTestDatabase().runSync(insert)).toThrow('CHECK constraint failed');
   });
-});
-
-test('Flutter DB를 열면 초안과 기기 값은 남고 응답 캐시는 비웁니다(AQ7-R3)', async () => {
-  const database = openFlutterDatabase();
-  expect(countRows(database, 'cached_responses')).toBe(1);
-
-  prepareDatabase(database, 'contract-1');
-
-  const flags = createDeviceFlags(database);
-  expect(countRows(database, 'cached_responses')).toBe(0);
-  expect(database.getFirstSync('SELECT body, guide_detached FROM diary_drafts')).toEqual({
-    body: '쓰던 일기',
-    guide_detached: 0,
-  });
-  expect(countRows(database, 'onboarding_inputs')).toBe(1);
-  expect(await flags.readBoolean(INSTALLED_KEY)).toBe(true);
-  expect(await flags.read(INSTALLATION_ID_KEY)).toBe('3b241101-e2bb-4255-8caf-4136c566a962');
 });
 
 test('계약이 같으면 응답 캐시가 남고, 바뀌면 비웁니다(AQ7-R3)', async () => {
