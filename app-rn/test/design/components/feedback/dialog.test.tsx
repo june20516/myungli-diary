@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, BackHandler, View } from 'react-native';
+import { AccessibilityInfo, BackHandler, TextInput, View } from 'react-native';
 
 import { advanceTime, DesignHarness, flatStyle } from '../../../support/design-harness';
 
@@ -260,5 +260,27 @@ describe('안내(notice)', () => {
     await notify({ body: notice.body, confirm: '확인', testID: 'x.notice' });
     expect(screen.getByTestId('x.notice').props.accessibilityLabel).toBe(notice.body);
     expect(screen.queryByRole('header')).toBeNull();
+  });
+});
+
+test('열리면 입력 칸의 초점을 가져가 키보드를 내리고, 닫히면 돌려줍니다', async () => {
+  const input = { blur: jest.fn(), focus: jest.fn() };
+  const focused = jest
+    .spyOn(TextInput.State, 'currentlyFocusedInput')
+    .mockReturnValue(input as unknown as ReturnType<typeof TextInput.State.currentlyFocusedInput>);
+  await ask(question);
+  expect(input.blur).toHaveBeenCalledTimes(1);
+  expect(input.focus).not.toHaveBeenCalled();
+
+  await fireEvent.press(screen.getByRole('button', { name: '취소' }));
+  expect(input.focus).toHaveBeenCalledTimes(1);
+  focused.mockRestore();
+});
+
+test('화면을 감싼 상자는 Android가 합치지 않습니다(합치면 열고 닫을 때 입력 칸의 초점이 풀립니다)', async () => {
+  await showHost();
+  expect(screen.getByTestId('screen').parent?.props).toMatchObject({
+    collapsable: false,
+    importantForAccessibility: 'auto',
   });
 });

@@ -1,10 +1,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { SkeletonBone } from '../../elements/skeleton-bone';
+import { type LineStyle, useLineMetrics } from '../../text/line-box';
 import { useTheme } from '../../theme/theme';
-import { radii, type TypeTokens } from '../../tokens/gen/tokens';
+import { radii } from '../../tokens/gen/tokens';
 
 import { useMessages } from '@/core/l10n/messages-context';
 
@@ -65,23 +66,21 @@ export function SkeletonBlock({
   );
 }
 
-/** 글줄 뼈. 실제 올 글자의 줄 높이마다 그 60% 높이로 줄 가운데에 둡니다. 기기 글자 배율을 따릅니다. */
+/** 글줄 뼈. 실제 올 글자의 줄 높이마다 그 60% 높이로 줄 가운데에 둡니다. 글자 토큰은 실제 올 글자와 같게 줍니다. 기기 글자 배율을 따릅니다. */
 export function SkeletonTextLines({
   lines = 1,
   type = 'bodyUi',
+  size,
   width,
   index = 0,
-}: {
+}: Partial<LineStyle> & {
   lines?: number;
-  /** 실제 올 글자의 토큰. */
-  type?: keyof TypeTokens;
   /** 모든 줄의 폭 비율(0~1). 없으면 마지막 줄만 60%이고 나머지는 꽉 찹니다. */
   width?: number;
   /** 첫 줄의 숨쉬기 순서. */
   index?: number;
 }) {
-  const { fontScale } = useWindowDimensions();
-  const lineHeight = useTheme().type[type].lineHeight * fontScale;
+  const { height: lineHeight } = useLineMetrics({ type, size });
   const height = lineHeight * textLineRatios.height;
   const widthOf = (line: number) =>
     width ?? (line === lines - 1 ? textLineRatios.lastLineWidth : 1);

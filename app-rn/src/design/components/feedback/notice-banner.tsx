@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppIcon } from '../../elements/app-icon';
 import type { IconName } from '../../elements/icon-names';
@@ -47,7 +47,9 @@ export function NoticeBanner({
         testID={testID}
         style={[styles.banner, { backgroundColor: inSheet ? colors.fillSoft : colors.bgSheet }]}
       >
-        <AppIcon name={noticeIcons[variant]} size={iconSizes.s16} color={colors.textSecondary} />
+        <View style={styles.icon}>
+          <AppIcon name={noticeIcons[variant]} size={iconSizes.s16} color={colors.textSecondary} />
+        </View>
         <AppText type="captionLg" color={colors.textSecondary} style={styles.message}>
           {message}
         </AppText>
@@ -65,5 +67,7 @@ const styles = StyleSheet.create({
     padding: space.s12,
     borderRadius: radii.md,
   },
+  // 첫 글줄의 가운데에 맞춥니다.
+  icon: { marginTop: 1 },
   message: { flex: 1 },
 });

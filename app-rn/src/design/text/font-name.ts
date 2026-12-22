@@ -11,6 +11,9 @@ export type FontWeight = keyof typeof FONT_WEIGHT_NAMES;
 export interface FontFamilyInfo {
   readonly weights: readonly FontWeight[];
   readonly coverage: string;
+  /** 기준선 위와 아래의 높이. 글자 크기에 대한 비율입니다. */
+  readonly ascent: number;
+  readonly descent: number;
 }
 
 /**
