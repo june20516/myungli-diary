@@ -1,3 +1,5 @@
+import { type AppError, OfflineError, ProblemError, TimeoutError } from '../api/app-error';
+
 import type { Messages } from './messages';
 
 /**
@@ -16,4 +18,20 @@ export function problemMessageKey(code: string): string {
 export function problemMessage(messages: Messages, code: string): string | undefined {
   const message = messages[problemMessageKey(code) as keyof Messages] as unknown;
   return typeof message === 'string' ? message : undefined;
+}
+
+/** 통신 실패를 사용자에게 보일 문구로 바꿉니다. 모르는 code는 status 대역의 문구입니다. */
+export function errorMessage(messages: Messages, error: AppError): string {
+  if (error instanceof OfflineError) return messages.errorOffline;
+  if (error instanceof TimeoutError) return messages.errorTimeout;
+  if (error instanceof ProblemError) {
+    return problemMessage(messages, error.code) ?? statusMessage(messages, error.status);
+  }
+  return messages.errorUnexpected;
+}
+
+function statusMessage(messages: Messages, status: number): string {
+  if (status >= 500) return messages.errorServer;
+  if (status >= 400) return messages.errorClient;
+  return messages.errorUnexpected;
 }
