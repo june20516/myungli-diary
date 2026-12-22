@@ -20,6 +20,15 @@ module.exports = defineConfig([
       // any는 strictTypeChecked의 no-explicit-any와 no-unsafe-*가 막습니다.
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      // 빌드 환경 값은 빈 글자를 '정하지 않음'으로 봅니다.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } },
+      ],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { varsIgnorePattern: '^_', argsIgnorePattern: '^_' },
+      ],
     },
   },
   prettierConfig,

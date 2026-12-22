@@ -12,17 +12,34 @@
     "check": "npm run format:check && npm run lint && npm run typecheck"
   },
   "dependencies": {
+    "@react-native-firebase/app": "~27.2.0",
+    "@react-native-firebase/app-check": "~27.2.0",
+    "@react-native-firebase/crashlytics": "~27.2.0",
+    "@react-native-firebase/messaging": "~27.2.0",
+    "@react-native-kakao/core": "~3.2.0",
+    "@react-native-kakao/user": "~3.2.0",
     "expo": "~58.1.4",
+    "expo-apple-authentication": "~58.0.3",
     "expo-build-properties": "~58.0.12",
     "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-intent-launcher": "~58.0.3",
     "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.1",
+    "expo-secure-store": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
+    "expo-sqlite": "~58.0.19",
     "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "expo-tracking-transparency": "~58.1.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
+    "react-native-google-mobile-ads": "~17.6.0",
+    "react-native-purchases": "11.1.1",
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
@@ -31,6 +48,7 @@
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
+    "@types/node": "^26.6.12",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
@@ -39,6 +57,7 @@
     "jest-expo": "~58.0.17",
     "prettier": "^3.10.3",
     "test-renderer": "^1.3.4",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
   },
@@ -47,6 +66,7 @@
       "plist": "^5.0.1"
     },
     "glob@9 - 14": "^14.0.6",
-    "minimatch@7 - 11": "^11.0.13"
+    "minimatch@7 - 11": "^11.0.13",
+    "@grpc/grpc-js": "^1.14.7"
   }
 }
