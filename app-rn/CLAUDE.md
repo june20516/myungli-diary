@@ -22,8 +22,9 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `src/features/<기능>/`                 | `model`, `data`, `application`, `presentation`. 다른 기능의 `data`와 `presentation`은 가져오지 않음(ESLint) |
 | `modules/`                             | 로컬 네이티브 모듈(Expo Modules API)                                                                        |
 | `plugins/`, `config/`, `app.config.ts` | 네이티브 설정. `ios/`와 `android/`는 prebuild가 만들고 커밋하지 않음                                        |
+| `fixtures/`                            | fake 모드의 시나리오와 응답. 안내는 `fixtures/README.md`                                                    |
 | `test/`                                | Jest 시험. 폴더는 `src/`를 따름                                                                             |
-| `tool/`                                | 생성기와 검사 스크립트. Flutter 기준 그림은 `tool/baseline/`                                                |
+| `tool/`                                | 생성기와 검사 스크립트. Flutter 기준 그림은 `tool/baseline/`, fixture 도구는 `tool/fixtures/`               |
 
 ## 검사
 
@@ -36,6 +37,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전                                   |
 | `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만      |
 | `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림 |
+| `npm run check:fixtures`                  | fixture가 계약 스키마와 맞는지(uv 필요)          |
 | `npm run check:prod-bundle`               | prod 산출물에 staging 표지가 없는지              |
 
 - **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).

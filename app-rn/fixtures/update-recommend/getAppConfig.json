@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "body": {
+    "minimumVersion": {
+      "ios": "1.0.0",
+      "android": "1.0.0"
+    },
+    "recommendedVersion": {
+      "ios": "1.0.1",
+      "android": "1.0.1"
+    },
+    "legal": {
+      "terms": "https://example.com/legal/terms",
+      "privacy": "https://example.com/legal/privacy"
+    }
+  }
+}

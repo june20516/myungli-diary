@@ -15,6 +15,7 @@
     "check": "npm run format:check && npm run lint && npm run typecheck",
     "test:contract": "jest --testPathPatterns '\\.contract\\.test\\.' --passWithNoTests",
     "check:prod-bundle": "tool/check-prod-bundle.sh",
+    "check:fixtures": "uv run --with jsonschema --with pyyaml --with referencing --with rfc3339-validator sh -c 'python -I tool/fixtures/test_validate_fixtures.py && python -I tool/fixtures/validate_fixtures.py'",
     "gen:api": "tsx tool/gen-api.ts",
     "gen:check": "npm run gen:api -- --check && npm run gen:tokens -- --check && npm run gen:ia -- --check && npm run gen:messages -- --check",
     "gen:tokens": "tsx tool/gen-tokens.ts",

@@ -1,0 +1,528 @@
+[
+  {
+    "id": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 토큰이 없고, 로그인하면 새 계정(약관 동의 필요, 프로필 없음)입니다."
+  },
+  {
+    "id": "member",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 약관에 동의했고 프로필이 있습니다."
+  },
+  {
+    "id": "consent-required",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인했지만 약관 동의가 필요합니다."
+  },
+  {
+    "id": "profile-required",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "약관에 동의했지만 프로필이 없습니다."
+  },
+  {
+    "id": "force-update",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "최소 앱 버전이 99.0.0이라 업데이트가 필요합니다."
+  },
+  {
+    "id": "offline",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "offline",
+    "signedIn": true,
+    "description": "네트워크에 연결할 수 없습니다."
+  },
+  {
+    "id": "member-overseas",
+    "locale": "en-US",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "America/Los_Angeles",
+    "network": "online",
+    "signedIn": true,
+    "description": "한국 밖(America/Los_Angeles) 기기의 회원입니다. 기기 시간대가 한국이 아니고 프로필 언어(updateProfile)가 en이라 앱이 영어입니다."
+  },
+  {
+    "id": "birth-hour-unavailable",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 시진 확인(getBirthHour)이 아직 501이라 확인 줄이 보이지 않습니다."
+  },
+  {
+    "id": "overseas",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "network": "online",
+    "signedIn": false,
+    "description": "한국 밖(기기 지역 US) 기기에서 처음 설치한 사용자. 시진 확인 줄과 출생지 질문 갈래를 확인합니다."
+  },
+  {
+    "id": "birth-hour-rate-limited",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 시진 확인(getBirthHour)이 분당 한도(429 rate_limited)에 걸려 확인 줄이 보이지 않습니다."
+  },
+  {
+    "id": "cities-error",
+    "extends": "overseas",
+    "today": "2026-10-13",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "network": "online",
+    "signedIn": false,
+    "description": "한국 밖 기기의 처음 설치한 사용자. 도시 검색(listCities)이 503이라 출생지 오류 상태를 확인합니다."
+  },
+  {
+    "id": "cities-slow",
+    "extends": "overseas",
+    "today": "2026-10-13",
+    "timezone": "America/New_York",
+    "locale": "en-US",
+    "delayMs": 1000,
+    "network": "online",
+    "signedIn": false,
+    "description": "한국 밖 기기의 처음 설치한 사용자. 응답마다 1초가 걸려 도시 검색 중 skeleton을 확인합니다."
+  },
+  {
+    "id": "time-unknown",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 미리보기(createPreview) 응답에 time_unknown notice가 있어 시간 모름 배너가 보입니다."
+  },
+  {
+    "id": "preview-used",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 미리보기(createPreview)가 이미 쓰여 403 preview.used로 답합니다."
+  },
+  {
+    "id": "preview-invalid",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 미리보기(createPreview)가 422 birth.invalid로 답해 입력을 다시 받아야 합니다."
+  },
+  {
+    "id": "returning-user",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "사주가 저장된 계정으로 이 기기에 처음 로그인하는 사용자. 토큰이 없고, 로그인하면 기존 계정(isNewAccount false)이며 getMe는 member와 같습니다(약관 동의, 프로필 있음)."
+  },
+  {
+    "id": "consented-no-profile",
+    "extends": "returning-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "약관에 동의했지만 사주가 없는 계정으로 이 기기에 처음 로그인하는 사용자. 토큰이 없고, 로그인하면 기존 계정(isNewAccount false, consentRequired false)이며 getMe는 로그인 직후 두 번(기존 계정의 사주 확인, 진입 계산)은 프로필 없음, 프로필을 만든 뒤 있음입니다."
+  },
+  {
+    "id": "consented-profile-invalid",
+    "extends": "consented-no-profile",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "consented-no-profile과 같지만 프로필 저장(createProfile)이 422 birth.invalid라 입력을 다시 받아야 합니다. getMe는 늘 프로필 없음입니다."
+  },
+  {
+    "id": "login-provider-down",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 카카오 로그인(loginKakao)이 503 auth.provider_unavailable이라 로그인 오류 상태와 재시도를 확인합니다."
+  },
+  {
+    "id": "login-exchange-invalid",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. Android Apple 웹 로그인 완료(completeAppleWebLogin)가 401 auth.exchange_invalid(교환 코드 만료·사용됨)라 처음부터 다시 로그인 안내를 확인합니다."
+  },
+  {
+    "id": "new-user-signin",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "미리보기 없이 welcome의 \"이미 계정이 있어요\"로 로그인한 새 계정. 약관 동의 뒤 온보딩 입력을 받고(getMe: 동의 전 → 동의 뒤 → 프로필 뒤), 미리보기 없이 프로필을 저장합니다."
+  },
+  {
+    "id": "consent-mismatch",
+    "extends": "consent-required",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인했고 약관 동의가 필요한 새 계정. 동의(agreeConsents)가 422 consent.version_mismatch이고, 다시 받은 getMe의 이용약관 버전이 바뀌어 있습니다."
+  },
+  {
+    "id": "profile-invalid",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 422 birth.invalid라 입력을 다시 받아야 합니다."
+  },
+  {
+    "id": "profile-save-unavailable",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 미리보기 뒤 로그인·약관 동의까지 하지만 프로필 저장(createProfile)이 두 번 503 service.unavailable이고 세 번째에 저장됩니다."
+  },
+  {
+    "id": "notify-register-unavailable",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 알림 허락 뒤 토큰과 함께 하는 기기 등록(registerDevice)이 한 번 503 service.unavailable이고 다음에 등록됩니다."
+  },
+  {
+    "id": "consent-renewal",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "프로필이 있는 회원. 약관이 개정돼 동의가 필요하고(첫 getMe), 동의하면 내 정보가 동의 완료로 바뀝니다(두 번째 getMe)."
+  },
+  {
+    "id": "notify-save-unavailable",
+    "extends": "member-new-device",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 이 기기 알림이 미정이라 실행하면 notify-ask로 갑니다. 이 기기 알림 저장(updateDeviceNotification)이 한 번 503 service.unavailable이고 다음에 저장됩니다. 기기 등록은 성공합니다."
+  },
+  {
+    "id": "member-notify-on",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 이 기기에서 아침 알림을 켜 두었습니다(기기 notification enabled 08:00)."
+  },
+  {
+    "id": "member-new-device",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원이 재설치하거나 새 기기에서 엽니다. 계정에 프로필이 있지만 이 기기의 알림은 정하지 않아(기기 notification not_asked) 실행하면 notify-ask로 갑니다(D157 ②)."
+  },
+  {
+    "id": "update-recommend",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 앱 설정이 최소 버전 1.0.0, 권장 버전 1.0.1을 줍니다(테스트 앱 1.0.0이라 권장 업데이트 대화창이 뜸, D154)."
+  },
+  {
+    "id": "profile-name-invalid",
+    "extends": "new-user-signin",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "미리보기 없이 로그인한 새 계정(new-user-signin과 같음). 첫 프로필 저장(createProfile)이 422 name.emoji(필드 /honorific)이고 두 번째에 저장됩니다. 호칭 칸 오류 줄을 확인합니다."
+  },
+  {
+    "id": "login-entry-unavailable",
+    "extends": "new-user",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": false,
+    "description": "처음 설치한 사용자. 로그인은 성공하지만 직후 내 정보(getMe)가 한 번 503 service.unavailable이라 진입 계산이 실패합니다. 두 번째부터는 약관 동의가 필요한 새 계정입니다."
+  },
+  {
+    "id": "member-time-unknown",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 오늘(getDaily)과 나의 사주(getChart) 응답에 time_unknown notice가 있어 시간 모름 배너가 보이고 사주 표의 시주가 빈 칸입니다."
+  },
+  {
+    "id": "daily-error",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 오늘(getDaily)이 503 service.unavailable이라 오늘 화면의 오류 상태와 다시 시도를 확인합니다."
+  },
+  {
+    "id": "diary-written",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 오늘 일기를 이미 써서(getDiary 200) 오늘 화면의 가이드 질문 카드가 쓴 뒤(after) 상태이고 쓴 일기 보기로 이어집니다."
+  },
+  {
+    "id": "diary-day-full",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 오늘 날짜에 살아 있는 일기가 이미 10편이라 새 일기 입구가 막히고, 11번째를 만들면 422 diary.day_full입니다."
+  },
+  {
+    "id": "reaction-failed",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 총운 문장에 반응을 남기는 요청(putReaction)이 503 service.unavailable이라 켠 반응이 되돌아가고 오류 toast가 뜹니다."
+  },
+  {
+    "id": "reaction-delete-failed",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 총운 문장의 반응을 지우는 요청(deleteReaction)이 503 service.unavailable이라 끈 반응이 다시 켜지고 오류 toast가 뜹니다. 켜진 채로 시작하는 응답은 테스트가 대는 getDaily 대역으로 만듭니다."
+  },
+  {
+    "id": "evidence-unlocked",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 근거 열람 권한이 있어(getMe와 getEntitlements insight 활성, 광고 한 편으로 열려 본 때부터 2시간인 오후 2:00(05:00Z)까지, D132) 오늘(getDaily)과 나의 사주(getChart)가 evidenceAccess unlocked로 오고 근거 시트가 처음부터 열려 있습니다."
+  },
+  {
+    "id": "reward-unlock",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 근거 시트에서 보상형 광고를 끝까지 보면 이용권(getEntitlements)이 세 번째 응답부터 insight 활성이 되고, 다시 받은 오늘(getDaily 두 번째 응답부터)과 나의 사주(getChart 두 번째 응답부터)가 unlocked입니다."
+  },
+  {
+    "id": "reward-timeout",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 보상형 광고를 끝까지 봐도 이용권(getEntitlements)이 계속 비활성이라 확인 시간(30초)이 지나 잠금 해제 실패 toast를 봅니다."
+  },
+  {
+    "id": "reward-unavailable",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "rewardedAd": "unavailable",
+    "description": "로그인한 회원. 볼 수 있는 보상형 광고가 없어 근거 시트의 광고 버튼이 꺼지고 안내가 보입니다."
+  },
+  {
+    "id": "reward-dismissed",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "rewardedAd": "dismissed",
+    "description": "로그인한 회원. 보상형 광고를 끝까지 보지 않고 닫아 근거 시트가 잠긴 그대로입니다."
+  },
+  {
+    "id": "reward-failed",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "rewardedAd": "failed",
+    "description": "로그인한 회원. 보상형 광고를 표시하지 못해 오류 toast를 보고 근거 시트가 잠긴 그대로입니다."
+  },
+  {
+    "id": "calendar-error",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 달력(getCalendar)이 503이라 달력 격자를 불러오지 못합니다."
+  },
+  {
+    "id": "schedule-save-error",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 일정 만들기(createSchedule)와 고치기(updateSchedule)가 503이라 저장하지 못합니다."
+  },
+  {
+    "id": "ad-free-active",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "광고 제거권이 활성인 회원(2026-11-12T03:00Z 만료, 한국 시각 11월 12일 정오). 설정의 광고 제거 줄에 만료 날짜가 보입니다."
+  },
+  {
+    "id": "merge-token-invalid",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 계정 합치기 확정(mergeAccounts)이 422 merge.token_invalid라 합치기 토큰 만료 안내와 인증 단계로 돌아가는 흐름을 확인합니다."
+  },
+  {
+    "id": "merge-in-progress",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 계정 합치기 확정(mergeAccounts)이 처음 한 번 409 idempotency.in_progress이고 같은 키로 다시 보내면 합쳐집니다."
+  },
+  {
+    "id": "daily-pair-virtue",
+    "extends": "member",
+    "today": "2026-10-19",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "로그인한 회원. 오늘(2026-10-19, 丙寅일, getDaily)이 행운 색이 둘인 날(secondColor, 내 균형 기준 검정과 원전 기준 노랑)이면서 천덕일과 월덕일이 함께 드는 날(dayVirtues 둘, 천덕일 먼저)입니다. 근거는 잠겨 있습니다(evidenceAccess locked)."
+  },
+  {
+    "id": "daily-pair-virtue-unlocked",
+    "extends": "evidence-unlocked",
+    "today": "2026-10-19",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "daily-pair-virtue와 같은 날(2026-10-19, 행운 색 둘, 천덕일과 월덕일)의 근거가 열린 응답입니다. evidence-unlocked처럼 근거 열람 권한이 있어 오늘(getDaily)이 evidenceAccess unlocked로 와 덕일과 두 색 문장의 근거 전부(evidence)를 담습니다."
+  },
+  {
+    "id": "store-ko",
+    "locale": "ko-KR",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "스토어 스크린샷(한국어, #1203, D133). member와 같은 출생 정보의 데모 프로필(언어 ko)로 로컬 server가 렌더한 응답(오늘, 달력 9~11월, 나의 사주, 용어 사전, tool/store_fixtures.sh)입니다. 근거는 잠겨 있습니다."
+  },
+  {
+    "id": "store-ko-unlocked",
+    "locale": "ko-KR",
+    "extends": "store-ko",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "store-ko와 같은 날의 근거가 열린 응답(오늘, 나의 사주)입니다. 권한(getMe, getEntitlements)은 evidence-unlocked와 같은 광고 한 편 권한이라 열림 꼬리표가 끝 시각입니다."
+  },
+  {
+    "id": "store-en",
+    "locale": "en-US",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "스토어 스크린샷(영어, #1203, D133). member와 같은 출생 정보의 데모 프로필(언어 en)로 로컬 server가 렌더한 응답(오늘, 달력 9~11월, 나의 사주, 용어 사전, tool/store_fixtures.sh)입니다. 근거는 잠겨 있습니다. 일기와 일정 글은 영어로 옮긴 데모 글입니다(tool/store_user_data.json)."
+  },
+  {
+    "id": "store-en-unlocked",
+    "locale": "en-US",
+    "extends": "store-en",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "store-en와 같은 날의 근거가 열린 응답(오늘, 나의 사주)입니다. 권한(getMe, getEntitlements)은 evidence-unlocked와 같은 광고 한 편 권한이라 열림 꼬리표가 끝 시각입니다."
+  },
+  {
+    "id": "store-ja",
+    "locale": "ja-JP",
+    "extends": "member",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "스토어 스크린샷(일본어, #1203, D133). member와 같은 출생 정보의 데모 프로필(언어 ja)로 로컬 server가 렌더한 응답(오늘, 달력 9~11월, 나의 사주, 용어 사전, tool/store_fixtures.sh)입니다. 근거는 잠겨 있습니다. 일기와 일정 글은 일본어로 옮긴 데모 글입니다(tool/store_user_data.json)."
+  },
+  {
+    "id": "store-ja-unlocked",
+    "locale": "ja-JP",
+    "extends": "store-ja",
+    "today": "2026-10-13",
+    "timezone": "Asia/Seoul",
+    "network": "online",
+    "signedIn": true,
+    "description": "store-ja와 같은 날의 근거가 열린 응답(오늘, 나의 사주)입니다. 권한(getMe, getEntitlements)은 evidence-unlocked와 같은 광고 한 편 권한이라 열림 꼬리표가 끝 시각입니다."
+  }
+]
