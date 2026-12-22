@@ -51,8 +51,9 @@ export function MotionPrefsOverride({
   return <MotionPrefsContext value={{ ...inherited, ...prefs }}>{children}</MotionPrefsContext>;
 }
 
-function useAccessibilitySetting(
-  event: 'reduceMotionChanged' | 'reduceTransparencyChanged',
+/** 스크린리더가 아닌 손쉬운 사용 설정 하나. 앱을 쓰는 중에 바꿔도 따릅니다. */
+export function useAccessibilitySetting(
+  event: 'reduceMotionChanged' | 'reduceTransparencyChanged' | 'boldTextChanged',
   read: () => Promise<boolean>,
   initial: boolean,
 ): boolean {
