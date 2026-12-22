@@ -339,27 +339,116 @@ describe('공통 헤더', () => {
 
 describe('sendRequest', () => {
   const request = new Request('https://api.test/v1/me');
+  const mockFetch = (fetchLike: typeof fetch) => {
+    jest.spyOn(globalThis, 'fetch').mockImplementation(fetchLike);
+  };
+  /** 헤더와 본문의 앞부분만 보낸 응답. `end`가 그 뒤를 정합니다. */
+  const partialResponse = (end: (body: ReadableStreamDefaultController) => void) =>
+    new Response(
+      new ReadableStream({
+        start(body) {
+          body.enqueue(new TextEncoder().encode('{"ok":'));
+          end(body);
+        },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  const stalled = () => partialResponse(() => undefined);
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  test('본문, status, 헤더를 그대로 돌려줍니다', async () => {
+    mockFetch(() => Promise.resolve(problemResponse(503, 'server.unavailable')));
+
+    const response = await sendRequest(request);
+
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Content-Type')).toBe('application/problem+json');
+    expect(await response.json()).toMatchObject({ code: 'server.unavailable' });
+  });
+
+  test.each([204, 304])('본문이 없는 %i도 돌려줍니다', async (status) => {
+    mockFetch(() => Promise.resolve(new Response(null, { status })));
+
+    expect((await sendRequest(request)).status).toBe(status);
+  });
 
   test('답을 받지 못하면 OfflineError입니다', async () => {
-    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    mockFetch(() => Promise.reject(new TypeError('Network request failed')));
 
     await expect(sendRequest(request)).rejects.toBeInstanceOf(OfflineError);
   });
 
-  test('시간 안에 답이 없으면 요청을 끊고 TimeoutError입니다', async () => {
-    jest.useFakeTimers();
-    jest.spyOn(globalThis, 'fetch').mockImplementation(
-      (_, init) =>
-        new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener('abort', () => {
-            reject(new Error('Aborted'));
-          });
+  test('본문을 받다가 끊기면 OfflineError입니다', async () => {
+    mockFetch(() =>
+      Promise.resolve(
+        partialResponse((body) => {
+          body.error(new Error('connection reset'));
         }),
+      ),
     );
+
+    await expect(sendRequest(request)).rejects.toBeInstanceOf(OfflineError);
+  });
+
+  test('본문이 잘렸는데 오류가 없어도(iOS) OfflineError입니다', async () => {
+    mockFetch(() =>
+      Promise.resolve(
+        new Response('{"ok":', { headers: { 'Content-Type': 'application/json; charset=utf-8' } }),
+      ),
+    );
+
+    await expect(sendRequest(request)).rejects.toBeInstanceOf(OfflineError);
+  });
+
+  test('성공 응답이 JSON이 아니면 UnexpectedError입니다', async () => {
+    mockFetch(() =>
+      Promise.resolve(new Response('<html></html>', { headers: { 'Content-Type': 'text/html' } })),
+    );
+
+    await expect(sendRequest(request)).rejects.toMatchObject({
+      name: 'UnexpectedError',
+      status: 200,
+    });
+  });
+
+  test.each([
+    ['답이 없으면', () => new Promise<Response>(() => undefined)],
+    ['본문이 멈추면', () => Promise.resolve(stalled())],
+  ])('%s 시간 제한에 요청을 끊고 TimeoutError입니다', async (_, respond) => {
+    jest.useFakeTimers();
+    let signal: AbortSignal | null | undefined;
+    mockFetch((_input, init) => {
+      signal = init?.signal;
+      return respond();
+    });
 
     const result = expect(sendRequest(request)).rejects.toBeInstanceOf(TimeoutError);
     await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
     await result;
-    jest.useRealTimers();
+
+    expect(signal?.aborted).toBe(true);
+  });
+
+  test('refresh의 본문이 멈춰도 다음 요청이 다시 갱신합니다', async () => {
+    jest.useFakeTimers();
+    let refreshCalls = 0;
+    const server = expiringServer(() => {
+      refreshCalls += 1;
+      return refreshCalls === 1 ? stalled() : newTokens();
+    });
+    mockFetch((input) => server.send(input as Request));
+    const { api } = apiOf(sendRequest);
+
+    const first = expect(api.GET('/v1/me')).rejects.toBeInstanceOf(TimeoutError);
+    await jest.advanceTimersByTimeAsync(REQUEST_TIMEOUT_MS);
+    await first;
+
+    expect(await tokens.refreshToken()).toBe('old-refresh');
+    await expect(api.GET('/v1/me')).resolves.toMatchObject({ data: { ok: true } });
+    expect(refreshCalls).toBe(2);
   });
 });

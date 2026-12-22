@@ -1,9 +1,10 @@
 import type { AppLanguage } from '../l10n/messages';
 
 import { matchRoute } from './api-route';
-import type { AppError } from './app-error';
 import {
+  AppError,
   appErrorFrom,
+  mediaTypeOf,
   OfflineError,
   ProblemError,
   TimeoutError,
@@ -15,21 +16,51 @@ import type { TokenStore } from './token-store';
 type TokenPair = components['schemas']['TokenPair'];
 type SendRequest = (request: Request) => Promise<Response>;
 
-/** 응답을 다 받기까지 기다리는 시간. RN의 fetch는 연결, 보내기, 받기의 시간을 따로 정할 수 없습니다. */
+/** 응답 본문을 다 받기까지 기다리는 시간. RN의 fetch는 연결, 보내기, 받기의 시간을 따로 정할 수 없습니다. */
 export const REQUEST_TIMEOUT_MS = 20_000;
 
-/** 요청을 보냅니다. 답을 받지 못하면 `OfflineError`나 `TimeoutError`를 던집니다. */
+/**
+ * 요청을 보내고 본문까지 다 받습니다. 받지 못하면 `OfflineError`나 `TimeoutError`를 던집니다.
+ *
+ * fetch는 헤더만 받아도 끝나므로, 본문이 멈추거나 끊긴 것까지 여기서 가려냅니다.
+ */
 export async function sendRequest(request: Request): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => {
-    controller.abort();
-  }, REQUEST_TIMEOUT_MS);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new TimeoutError());
+      controller.abort();
+    }, REQUEST_TIMEOUT_MS);
+  });
   try {
-    return await fetch(request, { signal: controller.signal });
-  } catch {
-    throw controller.signal.aborted ? new TimeoutError() : new OfflineError();
+    return await Promise.race([receiveAll(request, controller.signal), timeout]);
+  } catch (error) {
+    throw error instanceof AppError ? error : new OfflineError();
   } finally {
     clearTimeout(timer);
+  }
+}
+
+async function receiveAll(request: Request, signal: AbortSignal): Promise<Response> {
+  const response = await fetch(request, { signal });
+  const body = await response.text();
+  if (response.ok && body && !isJson(body)) {
+    // iOS는 본문이 도중에 끊겨도 오류 없이 앞부분만 줍니다.
+    throw mediaTypeOf(response) === 'application/json'
+      ? new OfflineError()
+      : new UnexpectedError(new Error('JSON이 아닌 응답'), response.status);
+  }
+  // 204와 304는 빈 글자도 본문으로 받지 않습니다.
+  return new Response(body || null, { status: response.status, headers: response.headers });
+}
+
+function isJson(text: string): boolean {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
   }
 }
 

@@ -61,8 +61,10 @@ export class UnexpectedError extends AppError {
 
 /** 실패한 응답을 `AppError`로 바꿉니다. 본문을 읽으므로 응답을 다시 쓸 수 없습니다. */
 export async function appErrorFrom(response: Response): Promise<AppError> {
-  const mediaType = response.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
-  const body = mediaType === 'application/problem+json' ? parseObject(await response.text()) : null;
+  const body =
+    mediaTypeOf(response) === 'application/problem+json'
+      ? parseObject(await response.text())
+      : null;
   if (typeof body?.code !== 'string' || typeof body.status !== 'number') {
     return new UnexpectedError(new Error('problem 형식이 아닌 오류 응답'), response.status);
   }
@@ -74,6 +76,10 @@ export async function appErrorFrom(response: Response): Promise<AppError> {
     traceId: typeof body.traceId === 'string' ? body.traceId : '',
   });
 }
+
+/** `Content-Type`에서 매개변수(charset 등)를 뺀 형식. */
+export const mediaTypeOf = (response: Response): string | undefined =>
+  response.headers.get('Content-Type')?.split(';')[0]?.trim().toLowerCase();
 
 function fieldProblemsOf(errors: unknown): FieldProblem[] {
   if (!Array.isArray(errors)) return [];
