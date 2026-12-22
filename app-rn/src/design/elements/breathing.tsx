@@ -39,5 +39,13 @@ export function Breathing({
     };
   }, [cycle]);
   const breathing = useAnimatedStyle(() => ({ opacity: breatheOpacity(cycle.value, index) }));
-  return <Animated.View style={[style, breathing]}>{children}</Animated.View>;
+  return (
+    // 자식이 있으면 겹친 부분이 비치지 않게 한 덩어리로 흐립니다(Android).
+    <Animated.View
+      needsOffscreenAlphaCompositing={children !== undefined}
+      style={[style, breathing]}
+    >
+      {children}
+    </Animated.View>
+  );
 }

@@ -1,6 +1,6 @@
 import MaskedView from '@react-native-masked-view/masked-view';
 import type { ComponentType, ReactElement, ReactNode } from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { type AccessibilityRole, StyleSheet, View, type ViewProps } from 'react-native';
 
 import { hiddenFromReader } from './hidden-from-reader';
 
@@ -10,12 +10,21 @@ const Mask = MaskedView as unknown as ComponentType<
 >;
 
 /**
- * `text`의 글자 모양 안에만 `paint`를 칠합니다. 배치와 크기는 글자 그대로이고, 스크린리더는 글자를 한 번만
- * 읽습니다.
+ * `text`의 글자 모양 안에만 `paint`를 칠합니다. 배치와 크기는 글자 그대로입니다. 자리를 잡는 글자는 투명해서
+ * TalkBack이 건너뛰므로, 읽는 이름은 바깥 상자가 갖습니다.
  */
-export function TextMask({ text, paint }: { text: ReactNode; paint: ReactNode }) {
+export function TextMask({
+  text,
+  paint,
+  ...accessibility
+}: {
+  text: ReactNode;
+  paint: ReactNode;
+  accessibilityLabel: string;
+  accessibilityRole?: AccessibilityRole | undefined;
+}) {
   return (
-    <View>
+    <View accessible {...accessibility}>
       <View style={styles.invisible}>{text}</View>
       <Mask
         {...hiddenFromReader}

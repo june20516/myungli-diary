@@ -199,12 +199,12 @@ test('꼬리표와 현재 강조는 정해진 색입니다', async () => {
 test('열린 구역 표시: 제목은 한 번만 읽고, 선은 구역 왼쪽 밖 12에 2dp입니다', async () => {
   await show(
     <UnlockMarkRule>
-      <UnlockMarkTitle>
-        <AppText type="labelMd">판정 근거</AppText>
+      <UnlockMarkTitle type="labelMd" accessibilityRole="header">
+        판정 근거
       </UnlockMarkTitle>
     </UnlockMarkRule>,
   );
-  expect(screen.getAllByText('판정 근거')).toHaveLength(1);
+  expect(screen.getAllByRole('header', { name: '판정 근거' })).toHaveLength(1);
   expect(flatStyle(byId('unlock-mark-rule'))).toMatchObject({ left: -12, width: 2, top: 0 });
 });
 

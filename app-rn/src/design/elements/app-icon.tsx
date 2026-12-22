@@ -75,7 +75,8 @@ function Glyph({
         ? hiddenFromReader
         : { accessible: true, accessibilityRole: 'image', accessibilityLabel })}
     >
-      <Icon size={drawn} weight={weight} color={color ?? colors.textPrimary} />
+      {/* 숫자를 주면 소수가 버려져 작아집니다(`Vector`와 같은 이유). */}
+      <Icon size="100%" weight={weight} color={color ?? colors.textPrimary} />
     </View>
   );
 }
