@@ -1,3 +1,4 @@
+import { act } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Dimensions, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
 
@@ -31,7 +32,27 @@ export function DesignHarness({
 export const flatStyle = (element: { props: Record<string, unknown> }): ViewStyle =>
   StyleSheet.flatten(element.props.style as StyleProp<ViewStyle>) ?? {};
 
+/** 움직이는 스타일의 지금 값. reanimated가 시험에서만 넣어 주는 자리에서 읽습니다. */
+export const animatedStyle = (element: { props: Record<string, unknown> }): ViewStyle => ({
+  ...flatStyle(element),
+  ...(element.props.jestAnimatedStyle as { value: ViewStyle } | undefined)?.value,
+});
+
 /** 기기 글자 배율을 정합니다. 시험이 끝나면 되돌아갑니다. */
 export function setFontScale(fontScale: number): void {
   jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: 844, scale: 3, fontScale });
+}
+
+/** 한 번에 넘기는 시간. 화면 갱신은 묶음이 끝날 때 반영되므로, 이어지는 움직임이 시작되게 잘게 넘깁니다. */
+const TIME_STEP = 50;
+
+/** 가짜 시계를 `duration`만큼 넘깁니다. 그 사이에 바뀐 상태와 이어지는 움직임도 함께 진행됩니다. */
+export async function advanceTime(duration: number): Promise<void> {
+  for (let rest = duration; rest >= 0; rest -= TIME_STEP) {
+    const step = Math.min(rest, TIME_STEP);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(step);
+    });
+    if (step === 0) return;
+  }
 }
