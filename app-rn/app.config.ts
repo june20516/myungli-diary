@@ -4,6 +4,7 @@ import type { ExpoConfig } from 'expo/config';
 
 import type { AppExtra } from './config/app-extra';
 import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
+import { fontFiles } from './config/fonts';
 import { nativeLocales, readNativeStrings } from './config/native-strings';
 import { withAndroidAppName } from './plugins/with-android-app-name';
 import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
@@ -92,7 +93,7 @@ export default (): ExpoConfig => {
       'expo-sqlite',
       // 백업 제외 규칙은 with-android-backup-rules가 앱 데이터 전체에 겁니다.
       ['expo-secure-store', { configureAndroidBackup: false, faceIDPermission: false }],
-      'expo-font',
+      ['expo-font', { fonts: fontFiles() }],
       '@react-native-firebase/app',
       '@react-native-firebase/app-check',
       '@react-native-firebase/crashlytics',
