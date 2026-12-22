@@ -5,6 +5,8 @@ import { Path } from 'react-native-svg';
 import { useTheme } from '../theme/theme';
 import type { ColorTokens } from '../tokens/gen/tokens';
 
+import { Breathing } from './breathing';
+import { hiddenFromReader } from './hidden-from-reader';
 import { Vector } from './vector';
 
 export type SealVariant = 'fill' | 'soft' | 'outline';
@@ -56,42 +58,63 @@ export function Seal({
   const side = sealSizes[size];
   return (
     <View testID={`seal-${variant}`} style={[styles.box, { width: side, height: side }]}>
-      <View
-        style={[
-          StyleSheet.absoluteFill,
-          { transform: [{ rotate: `${String(sealShape.tilt)}deg` }] },
-        ]}
-      >
-        <SealShape
-          side={side}
-          color={variant === 'soft' ? colors.sealSoft : colors.sealFill}
-          outline={variant === 'outline'}
-        />
-      </View>
+      <SealShape
+        side={side}
+        color={variant === 'soft' ? colors.sealSoft : colors.sealFill}
+        outline={variant === 'outline'}
+      />
       {children}
     </View>
   );
 }
 
-function SealShape({ side, color, outline }: { side: number; color: string; outline: boolean }) {
+/** 불러오는 중 도장 자리. 실제 도장과 모양이 같습니다. */
+export function SealBone({ size, index }: { size: keyof typeof sealSizes; index?: number }) {
+  const { colors } = useTheme();
+  const side = sealSizes[size];
   return (
-    // 기울이면 모서리가, 테두리면 선의 절반이 영역 밖으로 나갑니다.
-    <Vector
-      width={side}
-      height={side}
-      viewBox={`0 0 ${String(sealShape.grid)} ${String(sealShape.grid)}`}
-    >
-      <Path
-        d={sealShape.path}
-        fill={outline ? 'none' : color}
-        stroke={outline ? color : 'none'}
-        strokeWidth={(sealShape.outlineWidth * sealShape.grid) / side}
-        strokeLinejoin="round"
-      />
-    </Vector>
+    <View {...hiddenFromReader} testID="seal-bone" style={{ width: side, height: side }}>
+      <Breathing {...(index !== undefined && { index })} style={styles.fill}>
+        <SealShape side={side} color={colors.skeletonBone} />
+      </Breathing>
+    </View>
+  );
+}
+
+function SealShape({
+  side,
+  color,
+  outline = false,
+}: {
+  side: number;
+  color: string;
+  outline?: boolean;
+}) {
+  return (
+    <View style={styles.shape}>
+      {/* 기울이면 모서리가, 테두리면 선의 절반이 영역 밖으로 나갑니다. */}
+      <Vector
+        width={side}
+        height={side}
+        viewBox={`0 0 ${String(sealShape.grid)} ${String(sealShape.grid)}`}
+      >
+        <Path
+          d={sealShape.path}
+          fill={outline ? 'none' : color}
+          stroke={outline ? color : 'none'}
+          strokeWidth={(sealShape.outlineWidth * sealShape.grid) / side}
+          strokeLinejoin="round"
+        />
+      </Vector>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: { alignItems: 'center', justifyContent: 'center' },
+  fill: { flex: 1 },
+  shape: {
+    ...StyleSheet.absoluteFill,
+    transform: [{ rotate: `${String(sealShape.tilt)}deg` }],
+  },
 });

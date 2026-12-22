@@ -15,6 +15,22 @@ export const SKELETON_DELAY = 300;
 /** 글줄 뼈의 비율: 줄 높이에 대한 뼈 높이, 마지막 줄의 폭. */
 export const textLineRatios = { height: 0.6, lastLineWidth: 0.6 } as const;
 
+/** skeleton을 보일 때인지. 불러오기가 시작되고 `delay`가 지나야 참입니다. */
+export function useSkeletonVisible(isLoading: boolean, delay = SKELETON_DELAY): boolean {
+  const [hasWaited, setHasWaited] = useState(false);
+  if (!isLoading && hasWaited) setHasWaited(false);
+  useEffect(() => {
+    if (!isLoading) return;
+    const timer = setTimeout(() => {
+      setHasWaited(true);
+    }, delay);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isLoading, delay]);
+  return isLoading && (hasWaited || delay === 0);
+}
+
 /**
  * 불러오는 중 자리(`skeleton`). 스피너 대신 뼈가 숨 쉽니다.
  *
@@ -36,17 +52,7 @@ export function SkeletonBlock({
   children: ReactNode;
 }) {
   const { skeletonLabel } = useMessages();
-  const [hasWaited, setHasWaited] = useState(false);
-  const isVisible = hasWaited || delay === 0;
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setHasWaited(true);
-    }, delay);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [delay]);
-
+  const isVisible = useSkeletonVisible(true, delay);
   if (!isVisible) {
     return reservesSpace ? (
       <View {...hiddenFromReader} testID={testID} style={{ opacity: 0 }}>

@@ -6,8 +6,9 @@ import type { ViewHandle } from '../interaction/ink-pressable';
 export type InlineFrames = Readonly<Record<string, LayoutRectangle>>;
 
 /**
- * 글 안에 끼운 요소들이 둘러싼 상자의 어디에 놓였는지 잽니다. 그 위에 누르는 자리를 겹칠 때 씁니다. RN은 글 안
- * 요소에 `onLayout`을 보내지 않으므로, 상자의 배치가 바뀌거나 다시 그려질 때마다 잽니다.
+ * 안의 요소들이 둘러싼 상자의 어디에 어떤 크기로 놓였는지 잽니다. 글 안 요소 위에 누르는 자리를 겹치거나, 글자
+ * 폭에 따라 배치를 바꿀 때 씁니다. RN은 글 안 요소에 `onLayout`을 보내지 않으므로, 상자의 배치가 바뀌거나 다시
+ * 그려질 때마다 잽니다. 잰 값은 화면에 보이기 전에 반영됩니다.
  */
 export function useInlineFrames(): {
   frames: InlineFrames;
