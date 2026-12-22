@@ -37,11 +37,15 @@ class TargetBlurView(context: Context, appContext: AppContext) : ExpoView(contex
   override fun hasOverlappingRendering(): Boolean = false
 
   override fun dispatchDraw(canvas: Canvas) {
-    when {
-      sigmaPx == 0f || width == 0 || height == 0 -> super.dispatchDraw(canvas)
-      gpuBlur != null && canvas.isHardwareAccelerated ->
-        gpuBlur.draw(canvas, width, height, sigmaPx) { super.dispatchDraw(it) }
-      else -> bitmapBlur.draw(canvas, width, height, sigmaPx) { super.dispatchDraw(it) }
+    if (sigmaPx == 0f || width == 0 || height == 0) {
+      super.dispatchDraw(canvas)
+      return
+    }
+    val area = Rect(0, 0, width, height).spreadBy(sigmaPx)
+    if (gpuBlur != null && canvas.isHardwareAccelerated) {
+      gpuBlur.draw(canvas, area, sigmaPx, BlurEdge.TRANSPARENT) { super.dispatchDraw(it) }
+    } else {
+      bitmapBlur.draw(canvas, area, sigmaPx, BlurEdge.TRANSPARENT) { super.dispatchDraw(it) }
     }
   }
 
