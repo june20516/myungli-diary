@@ -7,3 +7,8 @@ coverage/
 dist/
 package-lock.json
 expo-env.d.ts
+# 생성기(Python)가 쓰는 형식을 지킵니다.
+fixtures/**/*.json
+test/fixtures/**/*.json
+tool/fixtures/*.json
+tool/e2e-coverage/*.json

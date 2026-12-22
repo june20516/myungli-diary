@@ -1,0 +1,11 @@
+{
+  "exits": {
+    "covered": 84
+  },
+  "states": {
+    "covered": 56
+  },
+  "decisions": {
+    "covered": 5
+  }
+}
