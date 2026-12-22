@@ -1,11 +1,18 @@
 import { render, screen } from '@testing-library/react-native';
-import { type StyleProp, StyleSheet, Text, type TextStyle } from 'react-native';
+import { type StyleProp, StyleSheet, Text, type TextStyle, View } from 'react-native';
+
+import { setFontScale } from '../../support/design-harness';
 
 import type { AppLanguage } from '@/core/l10n/messages';
 import { LanguageProvider } from '@/core/l10n/messages-context';
 import { AppText, type AppTextProps } from '@/design/text/app-text';
+import { LineBox } from '@/design/text/line-box';
 import { ThemeProvider } from '@/design/theme/theme';
 import { koType, lightColors } from '@/design/tokens/gen/tokens';
+
+beforeEach(() => {
+  setFontScale(1);
+});
 
 const renderText = (props: AppTextProps, language: AppLanguage = 'ko') =>
   render(
@@ -78,6 +85,20 @@ test('어절을 이어도 읽는 이름은 원문이고, 자간이 있으면 결
   expect(flatten(screen.getByText('\u2060').props.style).letterSpacing).toBe(0);
 });
 
+test('요소로 시작하는 글은 앞에 폭이 없는 글자를 두어 iOS에서 줄 높이를 지킵니다', async () => {
+  const inner = (
+    <LineBox key="inner" type="sentenceBody">
+      <View />
+    </LineBox>
+  );
+  await renderText({ type: 'sentenceBody', children: [inner, ' 뒤'] });
+  expect(wrappedRuns()[0]).toEqual(['\u2060', 'Pretendard-Regular']);
+
+  await screen.unmount();
+  await renderText({ type: 'sentenceBody', children: ['앞 ', inner] });
+  expect(screen.getByTestId('text').children[0]).toBe('앞 ');
+});
+
 test('안에 넣은 요소는 그대로 둡니다', async () => {
   await renderText({
     type: 'sentenceBody',
@@ -94,11 +115,41 @@ test('안에 넣은 요소는 그대로 둡니다', async () => {
   expect(screen.getByTestId('text')).toHaveTextContent('앞 가운데 뒤');
 });
 
-test('크기를 바꾸면 줄 높이도 토큰의 비율로 바뀝니다', async () => {
+test('크기를 바꾸면 줄 높이도 토큰의 비율로 바뀌고 정수로 반올림합니다', async () => {
   const { fontSize, lineHeight } = koType.labelMd;
   await renderText({ type: 'labelMd', size: fontSize * 2, children: '나' });
 
-  expect(styleOf('text')).toMatchObject({ fontSize: fontSize * 2, lineHeight: lineHeight * 2 });
+  expect(styleOf('text')).toMatchObject({
+    fontSize: fontSize * 2,
+    lineHeight: Math.round(lineHeight * 2),
+  });
+});
+
+test('기기 글자 설정은 크기와 줄 높이에만 곱하고 자간은 그대로입니다', async () => {
+  setFontScale(2);
+  const { fontSize, lineHeight, letterSpacing } = koType.bodyUi;
+  await renderText({ type: 'bodyUi', children: '오늘' });
+  expect(styleOf('text')).toMatchObject({
+    fontSize: fontSize * 2,
+    lineHeight: lineHeight * 2,
+    letterSpacing,
+  });
+  expect(screen.getByTestId('text').props.allowFontScaling).toBe(false);
+
+  await screen.unmount();
+  await renderText({ type: 'bodyUi', scalesWithText: false, children: '오늘' });
+  expect(styleOf('text')).toMatchObject({ fontSize, lineHeight });
+});
+
+test('다른 글꼴로 감싼 구간도 RN의 배율을 쓰지 않습니다', async () => {
+  await renderText({ type: 'sentenceBody', hanjaFallback: true, children: '괴강 魁罡' });
+  const scaling = screen
+    .getByTestId('text')
+    .children.flatMap((child) =>
+      typeof child === 'string' ? [] : [child.props.allowFontScaling as unknown],
+    );
+  expect(scaling).not.toHaveLength(0);
+  expect(new Set(scaling)).toEqual(new Set([false]));
 });
 
 test('줄 높이가 글자보다 낮으면 배치는 그대로 두고 그릴 자리만 넓힙니다', async () => {

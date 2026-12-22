@@ -181,7 +181,7 @@ export function DialogCard({
           style={styles.title}
         >
           {isDestructive && <FilledIcon name="warningCircle" size={iconSizes.s20} />}
-          <AppText type="subtitle" style={styles.titleText}>
+          <AppText type="subtitle" leading="proportional" style={styles.titleText}>
             {title}
           </AppText>
         </View>

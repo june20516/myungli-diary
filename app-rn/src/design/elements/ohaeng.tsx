@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import { Rect } from 'react-native-svg';
 
 import { AppText } from '../text/app-text';
+import { useTextScaler } from '../text/text-scale';
 import { OHAENG_BORDER_WIDTH, ohaengColorsOf } from '../theme/ohaeng-colors';
 import { useTheme } from '../theme/theme';
 import { type ColorTokens, radii, space } from '../tokens/gen/tokens';
@@ -56,7 +57,7 @@ export function OhaengCell({
         type="hanjaPillar"
         {...(size === 'small' && { size: ohaengCellSizes.small.hanja })}
         color={fg}
-        maxFontSizeMultiplier={OHAENG_TEXT_SCALE_MAX}
+        scalesWithText={{ max: OHAENG_TEXT_SCALE_MAX }}
       >
         {hanja}
       </AppText>
@@ -64,7 +65,7 @@ export function OhaengCell({
         <AppText
           type="captionSm"
           color={fg}
-          maxFontSizeMultiplier={OHAENG_TEXT_SCALE_MAX}
+          scalesWithText={{ max: OHAENG_TEXT_SCALE_MAX }}
           style={styles.reading}
         >
           {reading}
@@ -119,7 +120,7 @@ export function StemChip({ element, hanja }: { element: FiveElement; hanja: stri
         type="hanjaPillar"
         size={stemChipSize.hanja}
         color={ohaengColorsOf(colors, element).fg}
-        maxFontSizeMultiplier={OHAENG_TEXT_SCALE_MAX}
+        scalesWithText={{ max: OHAENG_TEXT_SCALE_MAX }}
       >
         {hanja}
       </AppText>
@@ -159,8 +160,9 @@ function ohaengSurface(colors: ColorTokens, element: FiveElement): ViewStyle {
 
 /** 칸은 글자가 커진 만큼만 늘어나고 상한에서 멈춥니다. */
 function useCellBox(size: keyof typeof ohaengCellSizes): ViewStyle {
-  const { fontScale } = useWindowDimensions();
-  const grow = Math.min(Math.max(1, fontScale), OHAENG_TEXT_SCALE_MAX);
+  const scale = useTextScaler({ max: OHAENG_TEXT_SCALE_MAX });
+  // 원래 앱은 글자 10이 커지는 비율로 칸을 늘립니다.
+  const grow = Math.max(1, scale(10) / 10);
   const { width, height } = ohaengCellSizes[size];
   return { width: width && width * grow, height: height * grow };
 }

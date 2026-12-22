@@ -1,19 +1,24 @@
-import { Children, createContext, type ReactNode, use, useMemo } from 'react';
+import { Children, createContext, isValidElement, type ReactNode, use, useMemo } from 'react';
 import { type StyleProp, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { type Theme, useTheme } from '../theme/theme';
 import type { TypeTokens } from '../tokens/gen/tokens';
-import type { TypeStyle } from '../tokens/token-types';
 
 import { fontNameOf, type FontWeight } from './font-name';
 import { splitFontRuns } from './font-runs';
 import { bundledFonts } from './gen/bundled-fonts';
 import { applyKeepAll, WORD_JOINER } from './keep-all';
+import { LineBox } from './line-box';
+import { fontOf, type Leading, type LineMetrics, lineMetricsOf } from './line-metrics';
+import { type ScalesWithText, useTextScaler } from './text-scale';
 
 import type { AppLanguage } from '@/core/l10n/messages';
 import { useLanguage } from '@/core/l10n/messages-context';
 
-export interface AppTextProps extends Omit<TextProps, 'style'> {
+export interface AppTextProps extends Omit<
+  TextProps,
+  'style' | 'allowFontScaling' | 'maxFontSizeMultiplier'
+> {
   /** 글자 토큰. */
   type: keyof TypeTokens;
   color?: string;
@@ -25,7 +30,17 @@ export interface AppTextProps extends Omit<TextProps, 'style'> {
   hanjaFallback?: boolean;
   /** 한국어를 어절 단위로만 줄바꿈합니다. */
   keepAll?: boolean;
-  style?: StyleProp<Omit<TextStyle, 'fontFamily' | 'fontSize' | 'fontWeight'>>;
+  /** 기기 글자 설정을 따를지. */
+  scalesWithText?: ScalesWithText;
+  /** 줄 높이에서 남는 몫을 나누는 방법. */
+  leading?: Leading;
+  /** 자리(`top` 등)는 글자의 세로 위치를 맞추는 데 쓰므로 감싼 `View`에 줍니다. */
+  style?: StyleProp<
+    Omit<
+      TextStyle,
+      'fontFamily' | 'fontSize' | 'fontWeight' | 'lineHeight' | 'position' | 'top' | 'bottom'
+    >
+  >;
 }
 
 /**
@@ -33,6 +48,8 @@ export interface AppTextProps extends Omit<TextProps, 'style'> {
  *
  * RN은 대체 글꼴 목록을 받지 않으므로, 글꼴에 없는 글자 구간만 다음 글꼴의 `Text`로 감쌉니다. 안에 넣은 다른
  * 요소는 그대로 둡니다.
+ *
+ * 크기와 줄 높이는 기기 글자 설정을 직접 곱해 줍니다. RN의 배율은 자간까지 키우고 원래 앱과 값이 다릅니다.
  */
 export function AppText({
   type,
@@ -41,6 +58,8 @@ export function AppText({
   weight,
   hanjaFallback = false,
   keepAll = false,
+  scalesWithText = true,
+  leading,
   style,
   children,
   accessibilityLabel,
@@ -48,7 +67,13 @@ export function AppText({
 }: AppTextProps) {
   const theme = useTheme();
   const language = useLanguage();
-  const token = resize(theme.type[type], size);
+  const token = theme.type[type];
+  const line = lineMetricsOf(
+    fontOf(token),
+    token,
+    useTextScaler(scalesWithText)(size ?? token.fontSize),
+    leading,
+  );
   const fontWeight = weight ?? token.fontWeight;
   const families = useMemo(
     () => familiesOf(theme, token.fontFamily, hanjaFallback),
@@ -69,14 +94,16 @@ export function AppText({
       // 결합자를 넣은 글은 읽는 이름에 원문을 줍니다.
       accessibilityLabel={accessibilityLabel ?? (keepAll ? source : undefined)}
       {...props}
+      allowFontScaling={false}
       style={[
         styles.base,
-        inkRoom(token),
+        drawingRoom(line, source === undefined),
         {
           fontFamily: nativeFontOf(families[0] ?? token.fontFamily, fontWeight),
-          fontSize: token.fontSize,
+          fontSize: line.fontSize,
           letterSpacing: token.letterSpacing,
-          lineHeight: token.lineHeight,
+          lineHeight: line.height,
+          top: line.shift,
           color: color ?? theme.colors.textPrimary,
           ...(token.fontVariant && { fontVariant: token.fontVariant }),
         },
@@ -85,7 +112,7 @@ export function AppText({
     >
       <RunContext value={run}>
         {source === undefined
-          ? Children.map(children, (child) =>
+          ? Children.map(keepLineHeight(children), (child) =>
               typeof child === 'string' || typeof child === 'number' ? (
                 <Runs text={String(child)} />
               ) : (
@@ -106,7 +133,7 @@ export const INVISIBLE_TEXT = 'rgba(255, 255, 255, 0)';
 /** 한 글 안에서 색만 다른 조각. 글꼴과 굵기, 줄바꿈 규칙은 둘러싼 `AppText`를 따릅니다. */
 export function TextSpan({ color, children }: { color: string; children: string }) {
   return (
-    <Text style={{ color }}>
+    <Text allowFontScaling={false} style={{ color }}>
       <Runs text={children} />
     </Text>
   );
@@ -141,7 +168,11 @@ function drawRuns(
     return family === families[0] ? (
       content
     ) : (
-      <Text key={index} style={{ fontFamily: nativeFontOf(family, weight) }}>
+      <Text
+        key={index}
+        allowFontScaling={false}
+        style={{ fontFamily: nativeFontOf(family, weight) }}
+      >
         {content}
       </Text>
     );
@@ -149,14 +180,27 @@ function drawRuns(
 }
 
 /**
- * 줄 높이가 글자보다 낮은 토큰(`hanjaPillar`)이 그릴 자리. RN은 글 상자 밖으로 나간 획을 자릅니다.
- * 안쪽 여백만큼 바깥 여백을 빼므로 배치는 그대로입니다.
+ * 글 상자 밖으로 나가는 그림이 잘리지 않게 넓힐 자리. 줄 높이가 글자보다 낮은 토큰(`hanjaPillar`)의 획과, 글을
+ * 내린 만큼 어긋나는 글 안의 요소(`LineBox`)가 밖으로 나갑니다. 안쪽 여백만큼 바깥 여백을 빼므로 배치는 그대로입니다.
  */
-function inkRoom({ fontSize, lineHeight }: TypeStyle): TextStyle | undefined {
-  const glyphHeight = fontSize * 1.3;
-  if (lineHeight >= glyphHeight) return undefined;
-  const room = Math.ceil((glyphHeight - lineHeight) / 2);
-  return { paddingVertical: room, marginVertical: -room };
+function drawingRoom(
+  { fontSize, height, shift }: LineMetrics,
+  hasElements: boolean,
+): TextStyle | undefined {
+  const forGlyphs = (fontSize * 1.3 - height) / 2;
+  const forElements = hasElements ? Math.abs(shift) : 0;
+  const room = Math.ceil(Math.max(0, forGlyphs, forElements));
+  return room === 0 ? undefined : { paddingVertical: room, marginVertical: -room };
+}
+
+/**
+ * 요소(`LineBox`)로 시작하는 글 앞에 폭이 없는 글자를 둡니다. iOS는 문단 전체에 첫 글자의 줄 높이를 쓰는데, RN은 요소
+ * 자리에 줄 높이를 주지 않아 글 전체가 줄 높이를 잃습니다.
+ */
+function keepLineHeight(children: ReactNode): ReactNode[] {
+  const parts = Children.toArray(children);
+  const [first] = parts;
+  return isValidElement(first) && first.type === LineBox ? [WORD_JOINER, ...parts] : parts;
 }
 
 /** 글자만 있으면 이은 글, 다른 요소가 섞였으면 undefined입니다. */
@@ -165,12 +209,6 @@ function textOf(children: ReactNode): string | undefined {
   const isPlain = parts.every((part) => typeof part === 'string' || typeof part === 'number');
   return isPlain ? parts.join('') : undefined;
 }
-
-const resize = (token: TypeStyle, size = token.fontSize): TypeStyle => ({
-  ...token,
-  fontSize: size,
-  lineHeight: (token.lineHeight / token.fontSize) * size,
-});
 
 /** 이 글자 토큰이 차례로 쓰는 글꼴. */
 function familiesOf(
@@ -200,7 +238,7 @@ function withoutJoinerSpacing(text: string): ReactNode {
     index === 0
       ? [part]
       : [
-          <Text key={index} style={styles.joiner}>
+          <Text key={index} allowFontScaling={false} style={styles.joiner}>
             {WORD_JOINER}
           </Text>,
           part,

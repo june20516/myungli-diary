@@ -89,7 +89,13 @@ export function PrimaryButton({
             <FilledIcon name="warningCircle" {...icon} />
           )}
           {leadingIcon && <AppIcon name={leadingIcon} weight="regular" {...icon} />}
-          <AppText type="labelLg" color={color} numberOfLines={1} style={styles.label}>
+          <AppText
+            type="labelLg"
+            leading="proportional"
+            color={color}
+            numberOfLines={1}
+            style={styles.label}
+          >
             {label}
           </AppText>
         </View>

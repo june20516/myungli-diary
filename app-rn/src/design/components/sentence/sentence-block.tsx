@@ -8,7 +8,7 @@ import { verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { UnlockGlint, UnlockGlintScope, useGlintReplaced } from '../../interaction/unlock-glint';
 import { AppText } from '../../text/app-text';
-import { type LineStyle, useLineMetrics } from '../../text/line-box';
+import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { radii, space } from '../../tokens/gen/tokens';
 import { SkeletonTextLines } from '../feedback/skeleton';

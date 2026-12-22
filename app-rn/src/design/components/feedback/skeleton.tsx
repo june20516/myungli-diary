@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { SkeletonBone } from '../../elements/skeleton-bone';
-import { type LineStyle, useLineMetrics } from '../../text/line-box';
+import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { radii } from '../../tokens/gen/tokens';
 

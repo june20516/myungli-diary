@@ -7,7 +7,8 @@ import type { ViewHandle } from '../../interaction/ink-pressable';
 import { useIsGlintShape } from '../../interaction/unlock-glint';
 import { AppText } from '../../text/app-text';
 import { WORD_JOINER } from '../../text/keep-all';
-import { LineBox, type LineStyle } from '../../text/line-box';
+import { LineBox } from '../../text/line-box';
+import type { LineStyle } from '../../text/line-metrics';
 import { useInlineFrames } from '../../text/use-inline-frames';
 
 import { EvidenceIcon, EvidenceLink, type EvidenceLinkProps } from './depth-link';

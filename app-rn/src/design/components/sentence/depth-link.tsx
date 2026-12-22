@@ -5,7 +5,7 @@ import { AppIcon } from '../../elements/app-icon';
 import { PaintedShape } from '../../elements/text-mask';
 import { MIN_TARGET, verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable } from '../../interaction/ink-pressable';
-import { type LineStyle, useLineMetrics } from '../../text/line-box';
+import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { cssGradient } from '../../tokens/css-gradient';
 import { iconSizes, radii, space } from '../../tokens/gen/tokens';

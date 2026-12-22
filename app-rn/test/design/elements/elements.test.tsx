@@ -8,7 +8,13 @@ import { AppIcon, FilledIcon, iconSizeBeside, iconWeightBeside } from '@/design/
 import { iconNames } from '@/design/elements/icon-names';
 import { icons } from '@/design/elements/icons';
 import { LockVeil, lockVeilLines, lockVeilPlaceholders } from '@/design/elements/lock-veil';
-import { EmptyOhaengCell, OhaengCell, OhaengSwatch, StemChip } from '@/design/elements/ohaeng';
+import {
+  EmptyOhaengCell,
+  OhaengCell,
+  ohaengCellSizes,
+  OhaengSwatch,
+  StemChip,
+} from '@/design/elements/ohaeng';
 import { Seal, sealContentColors, sealFontScaleMax, sealSizes } from '@/design/elements/seal';
 import { SkeletonBone } from '@/design/elements/skeleton-bone';
 import { HighlightCurrent, ListDivider } from '@/design/elements/surfaces';
@@ -16,7 +22,7 @@ import { MeTag, StatusTag } from '@/design/elements/tags';
 import { UnlockMarkRule, UnlockMarkTitle } from '@/design/elements/unlock-mark';
 import { AppText, INVISIBLE_TEXT } from '@/design/text/app-text';
 import { ohaengColorsOf } from '@/design/theme/ohaeng-colors';
-import { iconSizes, lightColors } from '@/design/tokens/gen/tokens';
+import { iconSizes, koType, lightColors } from '@/design/tokens/gen/tokens';
 
 const show = (element: ReactElement, language: 'ko' | 'en' | 'ja' = 'ko') =>
   render(<DesignHarness language={language}>{element}</DesignHarness>);
@@ -126,7 +132,8 @@ describe('오행 칸', () => {
     setFontScale(2);
     await show(<OhaengCell element="wood" hanja="甲" size="small" />);
     expect(flatStyle(byId('ohaeng-cell'))).toMatchObject({ width: 52, height: 52 });
-    expect(screen.getByText('甲', HIDDEN).props.maxFontSizeMultiplier).toBe(1.3);
+    const { fontSize } = flatStyle(screen.getByText('甲', HIDDEN)) as TextStyle;
+    expect(fontSize).toBeCloseTo(ohaengCellSizes.small.hanja * 1.3);
 
     await screen.unmount();
     await show(<EmptyOhaengCell />);
@@ -145,7 +152,7 @@ describe('오행 칸', () => {
     });
     expect(flatStyle(screen.getByText('丙', HIDDEN))).toMatchObject({
       color: fg,
-      fontSize: 13,
+      fontSize: 13 * 1.3,
       fontFamily: 'PretendardJP-Bold',
     });
   });
@@ -247,10 +254,9 @@ describe('LockVeil', () => {
   test('제목 앞 자물쇠는 옆 글자 단계의 크기이고 글자와 함께 커집니다', async () => {
     setFontScale(1.5);
     await show(<LockVeil title="판정 근거" lines={2} stateLabel="잠김" />);
-    const besideTitle = iconSizeBeside(
-      Number((flatStyle(byText('판정 근거')) as TextStyle).fontSize),
-    );
-    expect(flatStyle(byId('icon-lockSimple-regular')).width).toBe(besideTitle * 1.5);
+    const { fontSize } = koType.labelMd;
+    expect(flatStyle(byText('판정 근거'))).toMatchObject({ fontSize: fontSize * 1.5 });
+    expect(flatStyle(byId('icon-lockSimple-regular')).width).toBe(iconSizeBeside(fontSize) * 1.5);
   });
 
   test('줄 수는 구역마다 고정입니다', () => {
