@@ -13,6 +13,7 @@ import { type ColorTokens, radii, space } from '../../tokens/gen/tokens';
 import { dayKindGlyphs } from './hanja-glyphs';
 
 import type { components } from '@/core/api/gen/schema';
+import { branches, stems } from '@/core/l10n/ganji';
 
 type DayKind = components['schemas']['DayKind'];
 type FiveElement = components['schemas']['FiveElement'];
@@ -48,15 +49,9 @@ export const HANJA_TAG_SKELETON_WIDTH = 64;
 
 /** 간지 글자의 오행(`variants.ganji` `ganjiGlyphs`). */
 export const ganjiElements: ReadonlyMap<string, FiveElement> = new Map(
-  (
-    [
-      ['wood', '甲乙寅卯'],
-      ['fire', '丙丁巳午'],
-      ['earth', '戊己辰戌丑未'],
-      ['metal', '庚辛申酉'],
-      ['water', '壬癸亥子'],
-    ] as const
-  ).flatMap(([element, glyphs]) => Array.from(glyphs, (glyph) => [glyph, element] as const)),
+  [...Object.values(stems), ...Object.values(branches)].map(
+    ({ hanja, element }) => [hanja, element] as const,
+  ),
 );
 
 interface BaseProps {

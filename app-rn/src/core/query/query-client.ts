@@ -1,4 +1,4 @@
-import { CancelledError, QueryCache, QueryClient } from '@tanstack/react-query';
+import { CancelledError, type Query, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { type CrashReporter, reportUnlessAppError } from '../platform/crash-reporter';
 
@@ -36,4 +36,16 @@ export const createAppQueryClient = (reporter: CrashReporter): QueryClient =>
 export async function forgetReceived(client: QueryClient): Promise<void> {
   client.removeQueries({ type: 'inactive' });
   await client.resetQueries();
+}
+
+/**
+ * 받는 중이어도 처음부터 다시 받습니다. 앞 요청의 늦은 응답은 버려집니다. 실패하면 받아 둔 값은 남습니다.
+ *
+ * `invalidateQueries`는 값이 없는 요청이 진행 중이면 그 요청을 그대로 두어, 저장하기 전의 응답이 남을 수 있습니다.
+ */
+export async function refetchNow(client: QueryClient, queries: readonly Query[]): Promise<void> {
+  // 취소하면 query의 상태가 바뀌므로, 조건이 아니라 정해 둔 대상으로 고릅니다.
+  const predicate = (query: Query) => queries.includes(query);
+  void client.cancelQueries({ predicate }, { silent: true });
+  await client.refetchQueries({ predicate });
 }
