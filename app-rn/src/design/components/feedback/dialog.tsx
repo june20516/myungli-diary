@@ -12,6 +12,7 @@ import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FilledIcon } from '../../elements/app-icon';
+import { focusReader } from '../../elements/focus-reader';
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { haptics } from '../../interaction/haptics';
 import { InkPressable, type ViewHandle } from '../../interaction/ink-pressable';
@@ -85,10 +86,10 @@ export function DialogOverlay({
     // 다 나타난 뒤라야 스크린리더가 초점을 받습니다.
     const timer = setTimeout(() => {
       if (content.variant === 'notice') {
-        focus(confirm.current);
+        focusReader(confirm.current);
         AccessibilityInfo.announceForAccessibilityWithOptions(content.body, { queue: true });
       } else {
-        focus(name.current);
+        focusReader(name.current);
       }
     }, patterns.appearSeep.duration);
     return () => {
@@ -127,13 +128,6 @@ export function DialogOverlay({
 }
 
 const scrimEase = Easing.bezierFn(0.25, 0.1, 0.25, 1);
-
-/** 스크린리더 초점을 옮깁니다. Android는 키보드 초점도 함께 옮깁니다. */
-function focus(target: ViewHandle | null) {
-  if (!target) return;
-  if (Platform.OS === 'android') target.focus();
-  AccessibilityInfo.sendAccessibilityEvent(target, 'focus');
-}
 
 /** 확인 창의 모습(`dialog`): 제목, 본문, 버튼. */
 export function DialogCard({

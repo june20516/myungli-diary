@@ -26,7 +26,6 @@
     "gen:messages": "tsx tool/gen-messages.ts"
   },
   "dependencies": {
-    "@gorhom/bottom-sheet": "^5.2.14",
     "@react-native-firebase/app": "~27.2.0",
     "@react-native-firebase/app-check": "~27.2.0",
     "@react-native-firebase/crashlytics": "~27.2.0",
