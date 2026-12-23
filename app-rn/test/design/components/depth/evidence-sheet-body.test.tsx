@@ -190,6 +190,15 @@ describe('열림', () => {
   });
 });
 
+test('제목은 핸들 자리에 바로 붙고, 꼬리표가 내려가면 8만큼 떨어집니다', async () => {
+  await render(scene({ access: 'unlocked', unlockTag: '오후 2:00까지 열림' }));
+  expect(flatStyle(screen.getByRole('header', { name: '풀이의 근거' })).marginTop).toBe(0);
+  expect(flatStyle(screen.getByTestId('evidence-sheet.title-line'))).toMatchObject({
+    flexWrap: 'wrap',
+    gap: 8,
+  });
+});
+
 test('받는 중: 구역마다 제목은 또렷하고 문단 자리는 skeleton입니다', async () => {
   await render(scene({ access: 'unlocking', loading: true }));
   expect(all('evidence-sheet.section.skeleton')).toHaveLength(3);
