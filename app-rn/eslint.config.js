@@ -71,7 +71,7 @@ module.exports = defineConfig([
         'error',
         {
           selector:
-            'JSXOpeningElement[name.name=/^(ScrollView|FlatList|SectionList)$/]:not(:has(JSXAttribute[name.name=/^shows(Vertical|Horizontal)ScrollIndicator$/]))',
+            'JSXOpeningElement[name.name=/^(ScrollView|KeyboardAwareScrollView|FlatList|SectionList)$/]:not(:has(JSXAttribute[name.name=/^shows(Vertical|Horizontal)ScrollIndicator$/]))',
           message: '원래 앱처럼 스크롤 막대를 끕니다(showsVerticalScrollIndicator={false}).',
         },
       ],

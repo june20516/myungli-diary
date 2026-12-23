@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Dimensions, ScrollView } from 'react-native';
+import { Dimensions, PixelRatio, ScrollView } from 'react-native';
 
 import {
   advanceTime,
@@ -212,4 +212,15 @@ test('글자가 커지면 칸도 커지고 같은 칸이 가운데에 남습니�
   const { height } = flatStyle(screen.getByTestId('wheel-band')) as { height: number };
   expect(height).toBeGreaterThan(40);
   expect(scrollTo).toHaveBeenCalledWith({ y: 100 * height, animated: false });
+});
+
+test('칸 높이는 큰 글자에서도 온전한 px라, 먼 칸에서도 어긋나지 않고 멈춥니다', async () => {
+  jest.spyOn(PixelRatio, 'get').mockReturnValue(2.625);
+  setFontScale(2);
+  await render(<Host />);
+  const pixels = (flatStyle(screen.getByTestId('wheel-band', HIDDEN)).height as number) * 2.625;
+  expect(pixels).toBeGreaterThan(105);
+  expect(pixels).toBeCloseTo(Math.round(pixels), 6);
+  const { snapToInterval } = wheelScrollOf('wheel').props as { snapToInterval: number };
+  expect(Math.trunc(snapToInterval * 2.625 + 1e-6)).toBe(Math.round(pixels));
 });

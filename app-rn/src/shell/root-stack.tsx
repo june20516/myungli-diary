@@ -8,7 +8,7 @@ import { ScreenFrame } from './screen-frame';
 
 import { findScreen, isScreenId } from '@/core/ia/ia';
 import { GoBackContext } from '@/core/navigation/go-back';
-import { enteredParams, entersInPlace } from '@/core/navigation/swap-screen';
+import { enteredParams, entersInPlace, swappedScreens } from '@/core/navigation/swap-screen';
 import { useMotionPrefs } from '@/design/interaction/motion-prefs';
 import { pagePushOptions } from '@/design/interaction/page-push';
 import { motionModeOf, patterns } from '@/design/interaction/patterns';
@@ -36,6 +36,13 @@ export function RootStack() {
     >
       {/* 앱을 열 때의 첫 화면은 움직이지 않고 바로 보입니다. */}
       <Stack.Screen name="launch" options={{ animation: 'none' }} />
+      {/*
+        js-stack은 쌓인 화면의 수가 바뀔 때만 아래 화면을 떼고 붙입니다. 서로 바꿔 넣는 화면 아래에서 떼면, 바꾼 뒤
+        뒤로 갈 때 붙지 않아 빈 화면이 비칩니다.
+      */}
+      {swappedScreens.map((name) => (
+        <Stack.Screen key={name} name={name} options={{ detachPreviousScreen: false }} />
+      ))}
     </Stack>
   );
 }

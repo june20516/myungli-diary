@@ -1,10 +1,7 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { InputScrollView } from '../../elements/input-scroll-view';
 import { standard } from '../../interaction/frames';
 import { linearTiming } from '../../interaction/linear-timing';
 import { useMotionPrefs } from '../../interaction/motion-prefs';
@@ -14,8 +11,8 @@ import { motion, radii, space } from '../../tokens/gen/tokens';
 import { PrimaryButton } from '../action/primary-button';
 import { LiveAnnouncement } from '../feedback/live-announcement';
 import { SeepPresence } from '../feedback/seep-presence';
-import { ToastAnchor } from '../feedback/toast-anchor';
 import { useLastDefined } from '../feedback/use-last-defined';
+import { ActionsPage, actionsPage } from '../frame/actions-page';
 
 import { FieldErrorLine } from './field-error-line';
 
@@ -24,7 +21,7 @@ import { useMessages } from '@/core/l10n/messages-context';
 
 /** 입력 단계의 치수(`input-step`). */
 export const inputStep = {
-  paddingX: space.s20,
+  paddingX: actionsPage.paddingX,
   progressHeight: 3,
   questionTop: space.s24,
   inputTop: space.s24,
@@ -33,7 +30,7 @@ export const inputStep = {
   helpTop: space.s8,
   errorTop: space.s8,
   /** 맨 아래 버튼과 아래 안전 영역(키보드가 열리면 키보드) 사이(V106). */
-  bottomGap: space.s16,
+  bottomGap: actionsPage.bottomGap,
   /** 주 버튼과 두 번째 버튼 사이. */
   secondaryActionGap: space.s16,
 } as const;
@@ -82,46 +79,37 @@ export function InputStep({
   action,
   secondaryAction,
 }: InputStepProps) {
-  const { bottom: safeBottom } = useSafeAreaInsets();
-  const [actionsHeight, setActionsHeight] = useState(0);
   return (
     <View style={styles.screen}>
       {progress && <ProgressBar {...progress} />}
-      <View style={styles.screen}>
-        <InputScrollView
-          footerHeight={action ? actionsHeight - safeBottom : 0}
-          keyboardOverlapOffset={safeBottom}
-          contentContainerStyle={[
-            styles.content,
-            !action && { paddingBottom: inputStep.bottomGap + safeBottom },
-          ]}
+      <ActionsPage
+        actionsGap={inputStep.secondaryActionGap}
+        actions={
+          action && (
+            <StepActions
+              action={error === undefined ? action : { ...action, onPress: undefined }}
+              secondaryAction={secondaryAction}
+            />
+          )
+        }
+      >
+        <AppText
+          type="title"
+          accessibilityRole="header"
+          testID={`${screenId}.question.head`}
+          style={styles.question}
         >
-          <AppText
-            type="title"
-            accessibilityRole="header"
-            testID={`${screenId}.question.head`}
-            style={styles.question}
-          >
-            {question}
-          </AppText>
-          {preface !== undefined && <View style={styles.preface}>{preface}</View>}
-          {children}
-          {help !== undefined && (
-            <View style={styles.help}>
-              <StepNote text={help} slotId={helpSlotId} />
-            </View>
-          )}
-          <ErrorLine text={error} slotId={errorSlotId} />
-        </InputScrollView>
-      </View>
-      {action && (
-        <StepActions
-          action={error === undefined ? action : { ...action, onPress: undefined }}
-          secondaryAction={secondaryAction}
-          safeBottom={safeBottom}
-          onChangeHeight={setActionsHeight}
-        />
-      )}
+          {question}
+        </AppText>
+        {preface !== undefined && <View style={styles.preface}>{preface}</View>}
+        {children}
+        {help !== undefined && (
+          <View style={styles.help}>
+            <StepNote text={help} slotId={helpSlotId} />
+          </View>
+        )}
+        <ErrorLine text={error} slotId={errorSlotId} />
+      </ActionsPage>
     </View>
   );
 }
@@ -147,52 +135,30 @@ function ErrorLine({ text, slotId }: { text: string | undefined; slotId: SlotId 
   );
 }
 
-/** 아래 버튼들. 키보드가 열리면 함께 키보드 위로 올라갑니다. */
-function StepActions({
+const StepActions = ({
   action,
   secondaryAction,
-  safeBottom,
-  onChangeHeight,
 }: {
   action: StepAction & { isLoading?: boolean };
   secondaryAction: StepAction | undefined;
-  safeBottom: number;
-  onChangeHeight: (height: number) => void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <KeyboardStickyView offset={{ opened: safeBottom }}>
-      <View
-        testID="input-step-actions"
-        onLayout={({ nativeEvent }) => {
-          onChangeHeight(nativeEvent.layout.height);
-        }}
-        // 키보드가 열리면 스크롤되는 내용 위에 놓이므로 바탕을 채웁니다.
-        style={[
-          styles.actions,
-          { paddingBottom: inputStep.bottomGap + safeBottom, backgroundColor: colors.bgBase },
-        ]}
-      >
-        <ToastAnchor style={styles.buttons}>
-          <PrimaryButton
-            label={action.label}
-            onPress={action.onPress}
-            loading={action.isLoading ?? false}
-            testID={action.slotId}
-          />
-          {secondaryAction && (
-            <PrimaryButton
-              variant="quiet"
-              label={secondaryAction.label}
-              onPress={secondaryAction.onPress}
-              testID={secondaryAction.slotId}
-            />
-          )}
-        </ToastAnchor>
-      </View>
-    </KeyboardStickyView>
-  );
-}
+}) => (
+  <>
+    <PrimaryButton
+      label={action.label}
+      onPress={action.onPress}
+      loading={action.isLoading ?? false}
+      testID={action.slotId}
+    />
+    {secondaryAction && (
+      <PrimaryButton
+        variant="quiet"
+        label={secondaryAction.label}
+        onPress={secondaryAction.onPress}
+        testID={secondaryAction.slotId}
+      />
+    )}
+  </>
+);
 
 /** 진행 막대. 단계마다 화면이 새로 열리므로, 앞 단계의 너비에서 이번 단계의 너비로 늘어납니다. */
 function ProgressBar({ step, stepCount }: { step: number; stepCount: number }) {
@@ -231,11 +197,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   progressFill: { height: inputStep.progressHeight, borderRadius: radii.full },
-  content: { paddingHorizontal: inputStep.paddingX, paddingBottom: space.s24 },
   question: { marginTop: inputStep.questionTop, marginBottom: inputStep.inputTop },
   preface: { marginBottom: inputStep.prefaceGap },
   help: { marginTop: inputStep.helpTop },
   error: { marginTop: inputStep.errorTop },
-  actions: { paddingHorizontal: inputStep.paddingX, paddingTop: space.s8 },
-  buttons: { gap: inputStep.secondaryActionGap },
 });

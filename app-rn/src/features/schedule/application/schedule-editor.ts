@@ -8,8 +8,9 @@ import { refetchSchedulesAround } from './schedule-queries';
 
 import type { components } from '@/core/api/gen/schema';
 import { createIdempotencyKeys } from '@/core/api/idempotency-keys';
-import type { TokenStore } from '@/core/api/token-store';
 import type { CalendarDate } from '@/core/clock/calendar-date';
+
+export { ScheduleGone };
 
 type Schedule = components['schemas']['Schedule'];
 
@@ -23,17 +24,13 @@ export type ScheduleEditor = ReturnType<typeof createScheduleEditor>;
 export function createScheduleEditor(options: {
   schedules: ScheduleRepository;
   client: QueryClient;
-  tokens: Pick<TokenStore, 'subscribe'>;
 }) {
-  const { schedules, client, tokens } = options;
+  const { schedules, client } = options;
   /** 처리 중인지. 화면이 저장 단추를 막습니다. */
   const store = createStore<{ isBusy: boolean }>(() => ({ isBusy: false }));
   const idempotency = createIdempotencyKeys();
 
-  // 앞 계정의 키를 다음 계정에 넘기지 않습니다.
-  tokens.subscribe((event) => {
-    if (event === 'signedOut') idempotency.forget();
-  });
+  let handedOver: Schedule | null = null;
 
   async function create(draft: ScheduleDraft): Promise<Schedule> {
     const input = scheduleInputOf(draft);
@@ -68,6 +65,15 @@ export function createScheduleEditor(options: {
 
   return {
     store,
+
+    /** 고칠 일정을 편집 화면에 넘깁니다. 경로에는 id만 싣고(`schedulePathOf`), 제목과 메모는 남기지 않습니다. */
+    handOver(schedule: Schedule): void {
+      handedOver = schedule;
+    },
+
+    /** 넘겨받은 일정. 경로로 바로 열었거나 앱을 다시 켰으면 없습니다. */
+    received: (id: string | undefined): Schedule | undefined =>
+      handedOver?.id === id ? (handedOver ?? undefined) : undefined,
 
     /** `original`이 있으면 바뀐 것만 고치고, 없으면 만듭니다. 처리 중이면 무시하고 null입니다. */
     async save(draft: ScheduleDraft, original?: Schedule): Promise<Schedule | null> {

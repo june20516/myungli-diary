@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useToday, useWallTime } from '@/core/clock/clock-context';
 import { useLanguage } from '@/core/l10n/messages-context';
 import { failedWithoutValue } from '@/design/components/feedback/screen-state';
+import { useShownValue } from '@/design/interaction/shown-value';
 import { diariesOnOptions } from '@/features/diary/application/diary-queries';
 import { glossaryOptions } from '@/features/glossary/application/glossary-query';
 import { useSchedulesOn } from '@/features/schedule/application/schedule-queries';
@@ -31,10 +32,13 @@ function Today({ account }: { account: AccountServices }) {
   const { saju, today, glossary, diaries, schedules } = account;
   const date = useToday();
   const source = today.sourceOf(date);
+  const written = useQuery(diariesOnOptions(diaries, date, reporter));
+  // 일기를 쓰고 돌아온 뒤에 질문 카드의 도장이 찍힙니다.
+  const shownDiaries = useShownValue(date, written.data);
   const requests = {
     daily: useQuery(saju.optionsOf(source)),
     names: useQuery(glossaryOptions(glossary, useLanguage())),
-    diaries: useQuery(diariesOnOptions(diaries, date, reporter)),
+    diaries: { ...written, data: shownDiaries },
   };
   const now = useWallTime();
   const { data: todaySchedules = [] } = useSchedulesOn(schedules, date);

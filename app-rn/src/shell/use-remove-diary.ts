@@ -14,10 +14,16 @@ import { useDialogs } from '@/design/components/feedback/feedback-host';
 import { useToast } from '@/design/components/feedback/toast';
 import { isDiaryGone } from '@/features/diary/application/diary-removal';
 
-/** 확인을 받고 일기를 지운 뒤 앞 화면으로 돌아갑니다(A50). 지우는 동안에는 뒤로 갈 수 없습니다. */
-export function useRemoveDiary({
-  removeDiary,
-}: AccountServices): (diary: components['schemas']['Diary']) => Promise<void> {
+type Diary = components['schemas']['Diary'];
+
+/**
+ * 확인을 받고 일기를 지운 뒤 앞 화면으로 돌아갑니다(A50). 지우는 동안에는 뒤로 갈 수 없습니다. `removed`는
+ * 지우고 있거나 지운 일기입니다. 화면은 사라질 때까지 이것을 그립니다.
+ */
+export function useRemoveDiary({ removeDiary }: AccountServices): {
+  remove: (diary: Diary) => Promise<void>;
+  removed: Diary | null;
+} {
   const messages = useMessages();
   const dialogs = useDialogs();
   const showToast = useToast();
@@ -26,9 +32,10 @@ export function useRemoveDiary({
   const navigation = useNavigation();
   const isAsking = useRef(false);
   const [isRemoving, setRemoving] = useState(false);
+  const [removed, setRemoved] = useState<Diary | null>(null);
   const allowGoingBack = useHoldGoingBack(isRemoving);
 
-  return async (diary) => {
+  async function remove(diary: Diary): Promise<void> {
     if (isAsking.current || isRemoving) return;
     isAsking.current = true;
     const isConfirmed = await dialogs.ask({
@@ -42,14 +49,18 @@ export function useRemoveDiary({
     if (!isConfirmed || !navigation.isFocused()) return;
 
     setRemoving(true);
+    setRemoved(diary);
     const failure = await removeDiary(diary).then(() => null, appErrorOf);
+    const isStaying = failure !== null && !isDiaryGone(failure);
     setRemoving(false);
+    if (isStaying) setRemoved(null);
     allowGoingBack();
     if (!navigation.isFocused()) return;
 
     showToast(failure ? errorMessage(messages, failure) : messages.diaryViewDeleted);
-    if (failure && !isDiaryGone(failure)) return;
+    if (isStaying) return;
     if (goBack) goBack();
     else router.replace(pathOf('diary-list'));
-  };
+  }
+  return { remove, removed };
 }

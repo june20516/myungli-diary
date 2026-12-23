@@ -107,7 +107,7 @@ describe('진행 막대', () => {
 describe('아래 버튼 자리(V106)', () => {
   const setSafeBottom = (bottom: number) =>
     jest.mocked(useSafeAreaInsets).mockReturnValue({ top: 0, left: 0, right: 0, bottom });
-  const actions = () => screen.getByTestId('input-step-actions');
+  const actions = () => screen.getByTestId('page-actions');
 
   test.each([0, 24, 34, 48])('아래 안전 영역 %d 위로 16을 띄웁니다', async (safeBottom) => {
     setSafeBottom(safeBottom);
@@ -130,7 +130,7 @@ describe('아래 버튼 자리(V106)', () => {
   test('고르면 바로 넘어가는 단계에는 버튼이 없고 내용이 안전 영역 위 16까지 옵니다', async () => {
     setSafeBottom(34);
     await show({ action: undefined });
-    expect(screen.queryByTestId('input-step-actions')).toBeNull();
+    expect(screen.queryByTestId('page-actions')).toBeNull();
     const content = screen.getByTestId('input').parent;
     expect(content && flatStyle(content).paddingBottom).toBe(50);
   });

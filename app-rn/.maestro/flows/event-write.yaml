@@ -1,0 +1,52 @@
+# 일정 만들기: 달력에서 오늘의 새 일정을 열어 시각과 메모를 적고 저장하면, 오늘 화면의 일정 한 줄이 바뀝니다.
+# covers: {"states": ["event-edit:error"], "decisions": ["D39", "D47"]}
+appId: app.myungli.diary
+env:
+  FLOW: event-write
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 달력.*
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: event-edit } }
+- extendedWaitUntil: { visible: 내 사주에 필요한 기운이.*, timeout: 10000 }
+# 뒤로 가면 아무것도 남지 않습니다.
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: event-edit.title.hint }
+- inputText: Walk
+# 키보드의 완료는 저장하지 않고 키보드만 내립니다.
+- pressKey: Enter
+- extendedWaitUntil: { notVisible: 키보드 내리기, timeout: 5000 }
+- assertVisible: { id: event-edit }
+- tapOn: 시간 지정
+- scrollUntilVisible: { element: { id: event-edit.memo.hint }, centerElement: true }
+- tapOn: { id: event-edit.memo.hint }
+- inputText: Park
+- tapOn: 키보드 내리기
+- extendedWaitUntil: { notVisible: 키보드 내리기, timeout: 5000 }
+- tapOn: { id: event-edit.save.cta }
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+# 저장하지 못하면 알리고 화면과 입력이 남습니다.
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: schedule-save-error
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 달력.*
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: event-edit.title.hint }
+- inputText: Walk
+- tapOn: 키보드 내리기
+- extendedWaitUntil: { notVisible: 키보드 내리기, timeout: 5000 }
+- tapOn: { id: event-edit.save.cta }
+- extendedWaitUntil: { visible: 일정을 저장하지 못했어요.*, timeout: 5000 }
+- assertVisible: { id: event-edit }
