@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import ts from 'typescript';
 
 import { openEnumNames } from '../../tool/api/open-enums';
-import { OPENAPI_PATH, parseOpenApi } from '../../tool/api/openapi-spec';
+import { HTTP_METHODS, OPENAPI_PATH, parseOpenApi } from '../../tool/api/openapi-spec';
 import { readContract } from '../support/contract-files';
 
 import { apiRoutes } from '@/core/api/gen/routes';
@@ -17,9 +17,12 @@ describe('경로 표', () => {
   const idsWhere = (key: 'requiresBearer' | 'requiresAppCheck', value: boolean) =>
     apiRoutes.filter((route) => route[key] === value).map((route) => route.operationId);
 
-  test('operation 56개가 모두 있습니다', () => {
-    expect(new Set(apiRoutes.map((route) => route.operationId)).size).toBe(56);
-    expect(apiRoutes).toHaveLength(56);
+  test('계약의 operation이 빠짐없이 한 번씩 있습니다', () => {
+    const operationIds = Object.values(parseOpenApi(contract).paths ?? {}).flatMap((path) =>
+      HTTP_METHODS.flatMap((method) => path[method]?.operationId ?? []),
+    );
+    expect(operationIds.length).toBeGreaterThan(0);
+    expect(apiRoutes.map((route) => route.operationId).sort()).toEqual(operationIds.sort());
   });
 
   test('로그인 토큰이 필요한지가 계약과 맞습니다', () => {

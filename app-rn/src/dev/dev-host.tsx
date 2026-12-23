@@ -16,11 +16,19 @@ import { type ScenarioChoice, ScenarioPicker } from './scenario-picker';
 
 export interface DevMode {
   readonly scenarios: readonly ScenarioChoice[];
-  readonly start: (scenarioId: string) => Promise<DevSession>;
+  readonly start: (scenarioId: string, options: StartOptions) => Promise<DevSession>;
 }
 
-/** 자동화가 시나리오를 고르는 링크. 예: `exp+myungli-diary://scenario/member` */
-const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)$/;
+interface StartOptions {
+  /** 같은 기기의 Flutter 앱이 남긴 값을 이어받아 시작합니다(업데이트 시험, fake 모드만). */
+  readonly afterFlutter: boolean;
+}
+
+/**
+ * 자동화가 시나리오를 고르는 링크. 예: `exp+myungli-diary://scenario/member`,
+ * `exp+myungli-diary://scenario/member/after-flutter`
+ */
+const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)(\/after-flutter)?$/;
 
 const DevSessionContext = createContext<DevSession | null>(null);
 
@@ -52,10 +60,10 @@ export function DevHost({
 
   /** 앞 시나리오를 닫고 `scenarioId`로 시작합니다. 비었으면 고를 때까지 기다립니다. */
   const start = useCallback(
-    (scenarioId: string) => {
+    (scenarioId: string, options: StartOptions = { afterFlutter: false }) => {
       running.current = running.current
         .then((session) => session?.close())
-        .then(() => (scenarioId ? mode.start(scenarioId) : null))
+        .then(() => (scenarioId ? mode.start(scenarioId, options) : null))
         .then(
           (session) => {
             setState(session ? { status: 'running', session } : { status: 'idle' });
@@ -71,9 +79,9 @@ export function DevHost({
   );
 
   const restart = useCallback(
-    (scenarioId: string) => {
+    (scenarioId: string, options?: StartOptions) => {
       setState({ status: 'starting' });
-      start(scenarioId);
+      start(scenarioId, options);
     },
     [start],
   );
@@ -84,8 +92,10 @@ export function DevHost({
 
   useEffect(() => {
     const subscription = Linking.addEventListener('url', ({ url }) => {
-      const scenarioId = SCENARIO_LINK.exec(url)?.[1];
-      if (scenarioId !== undefined) restart(scenarioId);
+      const [, scenarioId, afterFlutter] = SCENARIO_LINK.exec(url) ?? [];
+      if (scenarioId !== undefined) {
+        restart(scenarioId, { afterFlutter: afterFlutter !== undefined });
+      }
     });
     return () => {
       subscription.remove();
@@ -120,7 +130,9 @@ export function DevHost({
           <ScenarioPicker
             currentId={state.session.scenarioId}
             scenarios={mode.scenarios}
-            onSelect={restart}
+            onSelect={(scenarioId) => {
+              restart(scenarioId);
+            }}
           />
         </DevSessionContext>
       );
