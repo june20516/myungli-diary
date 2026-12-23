@@ -7,11 +7,12 @@ import { isBlankText } from '@/core/api/rendered-text';
 import { ganjiTextOf } from '@/core/l10n/ganji';
 import type { AppLanguage, Messages } from '@/core/l10n/messages';
 import { dayKindName, type GanjiText } from '@/core/l10n/saju-labels';
+import { dayVirtueGlyphs, tenGodGroupGlyphs } from '@/design/components/sentence/hanja-glyphs';
 import {
-  dayVirtueGlyphs,
-  tagGlyphs,
-  tenGodGroupGlyphs,
-} from '@/design/components/sentence/hanja-glyphs';
+  type TagContent,
+  tagContentOf,
+  tagGapsOf,
+} from '@/features/glossary/application/tag-content';
 import type { GlossaryNames } from '@/features/glossary/model/glossary-names';
 
 type Schemas = components['schemas'];
@@ -20,12 +21,6 @@ type RenderedText = Schemas['RenderedText'];
 
 /** 오늘 화면에 보이는 대표 태그의 상한. */
 const MAX_FEATURED_TAGS = 2;
-
-/** 한자와 이름을 보이는 태그. */
-export interface TagContent {
-  readonly glyph: string;
-  readonly label: string;
-}
 
 /** 대표 태그. `rank`는 응답에서의 순서로, 사주 기운 시트가 이 순서로 엽니다(A113). */
 export interface FeaturedTag extends TagContent {
@@ -119,18 +114,15 @@ export function todayDisplayOf(options: {
 export function todayDictionaryGapsOf(daily: Daily, names: GlossaryNames): string[] {
   const group = daily.dayStemTenGodGroup;
   return [
-    ...daily.tags.featured
-      .filter(({ key }, rank) => featuredTagOf(key, rank, names) === null)
-      .map(({ key }) => `tag.${key}`),
+    ...tagGapsOf(daily.tags.featured, names),
     ...(group && !tenGodGroupOf(daily, names) ? [`ten_god_group.${group}`] : []),
   ];
 }
 
 /** 대표 태그. 사전에 이름이 없거나 한자 표에 없으면 null입니다. */
 export function featuredTagOf(key: string, rank: number, names: GlossaryNames): FeaturedTag | null {
-  const label = names.valueName('tag', key);
-  const glyph = tagGlyphs.get(key);
-  return label !== null && glyph !== undefined ? { rank, key, glyph, label } : null;
+  const tag = tagContentOf(key, names);
+  return tag && { rank, key, ...tag };
 }
 
 function tenGodGroupOf({ dayStemTenGodGroup: group }: Daily, names: GlossaryNames) {

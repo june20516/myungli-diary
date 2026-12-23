@@ -60,20 +60,20 @@ function answerOf(
     case fail:
       return Promise.resolve(serviceUnavailable());
     case empty:
-      return Promise.resolve(Response.json({ items: [] }));
+      return Promise.resolve(jsonResponse(200, 'application/json', { items: [] }));
     default:
       return undefined;
   }
 }
 
 const serviceUnavailable = () =>
-  Response.json(
-    {
-      type: 'about:blank',
-      title: 'Unavailable',
-      status: 503,
-      code: 'service.unavailable',
-      traceId: 'capture',
-    },
-    { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
-  );
+  jsonResponse(503, 'application/problem+json', {
+    type: 'about:blank',
+    title: 'Unavailable',
+    status: 503,
+    code: 'service.unavailable',
+    traceId: 'capture',
+  });
+
+const jsonResponse = (status: number, contentType: string, body: object): Response =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': contentType } });

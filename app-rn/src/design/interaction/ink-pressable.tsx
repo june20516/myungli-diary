@@ -27,6 +27,9 @@ import { linearTiming } from './linear-timing';
 import { useMotionPrefs } from './motion-prefs';
 import { type MotionMode, motionModeOf, patterns, patternValues } from './patterns';
 
+/** 누른 채 이만큼 넘게 움직이면 누름이 아니라 밀기로 봅니다. */
+const PRESS_SLOP = 18;
+
 /** 그려진 `View`. 위치를 재거나 초점을 옮길 때 씁니다. */
 export type ViewHandle = ComponentRef<typeof View>;
 
@@ -55,7 +58,7 @@ interface Splash {
 }
 
 /**
- * 먹 번짐(`press.ink`)이 나는 누름. 앱의 모든 누름은 이것을 씁니다.
+ * 먹 번짐(`press.ink`)이 나는 누름. 앱의 모든 누름은 이것을 씁니다. 누른 채 밀면 누르지 않은 것입니다.
  *
  * 얼룩은 별도 층에서만 잘리므로, 요소 밖으로 나가는 꼬리표는 잘리지 않습니다.
  */
@@ -65,6 +68,7 @@ export function InkPressable({
   style,
   children,
   ref,
+  onPress,
   onPressIn,
   onPressOut,
   ...props
@@ -75,8 +79,13 @@ export function InkPressable({
   const [splash, setSplash] = useState<Splash | null>(null);
   useImperativeHandle<ViewHandle | null, ViewHandle | null>(ref, () => box.current, []);
 
+  const start = useRef({ pageX: 0, pageY: 0 });
+  const isDragged = useRef(false);
+
   const press = (event: GestureResponderEvent) => {
     const { pageX, pageY } = event.nativeEvent;
+    start.current = { pageX, pageY };
+    isDragged.current = false;
     // 누른 자리는 안쪽 자식 기준으로 올 수 있어, 화면 위치에서 이 요소의 자리를 뺍니다.
     box.current?.measure((_x, _y, width, height, left, top) => {
       const origin = { x: pageX - left, y: pageY - top };
@@ -90,15 +99,37 @@ export function InkPressable({
     onPressIn?.(event);
   };
 
+  const releaseInk = () => {
+    setSplash((current) => current && { ...current, isReleased: true });
+  };
+
+  const drag = ({ nativeEvent: { pageX, pageY } }: GestureResponderEvent) => {
+    const distance = Math.hypot(pageX - start.current.pageX, pageY - start.current.pageY);
+    if (isDragged.current || distance <= PRESS_SLOP) return;
+    isDragged.current = true;
+    releaseInk();
+  };
+
   return (
     <Pressable
       ref={box}
       accessibilityRole="button"
       {...props}
       style={style}
+      onPress={
+        onPress &&
+        ((event) => {
+          if (!isDragged.current) onPress(event);
+        })
+      }
       onPressIn={press}
+      onPressMove={drag}
       onPressOut={(event) => {
-        setSplash((current) => current && { ...current, isReleased: true });
+        // RN은 놓을 때 `onPress`를 바로 이어서 부릅니다. 그 뒤에 지워야 스크린리더의 누름만 남습니다.
+        queueMicrotask(() => {
+          isDragged.current = false;
+        });
+        releaseInk();
         onPressOut?.(event);
       }}
     >

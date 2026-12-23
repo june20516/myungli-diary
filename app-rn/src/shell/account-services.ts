@@ -8,6 +8,8 @@ import type { Database } from '@/core/storage/app-database';
 import { createCacheStore } from '@/core/storage/cache-store';
 import { createCalendarMonths } from '@/features/calendar/application/calendar-query';
 import { createCalendarRepository } from '@/features/calendar/data/calendar-repository';
+import { createDiaryRemoval } from '@/features/diary/application/diary-removal';
+import { createDiaryDraftStore } from '@/features/diary/data/diary-draft-store';
 import { createDiaryRepository } from '@/features/diary/data/diary-repository';
 import { createGlossaryRepository } from '@/features/glossary/data/glossary-repository';
 import { createChartServices } from '@/features/me/application/chart-services';
@@ -64,6 +66,9 @@ export function createAccountServices(options: {
     repository: createCalendarRepository({ api, cache, reporter }),
   });
 
+  const diaries = createDiaryRepository(api);
+  const drafts = createDiaryDraftStore(database, accountId);
+
   const insight = createInsightService({
     ...{ accountId, me, clock },
     entitlements: createEntitlementsRepository(api),
@@ -89,7 +94,8 @@ export function createAccountServices(options: {
       await Promise.all([calendar.forgetLocked(), chart.forgetLocked(), today.unlock()]);
     },
     glossary: createGlossaryRepository({ api, cache, reporter }),
-    diaries: createDiaryRepository(api),
+    diaries,
+    removeDiary: createDiaryRemoval({ diaries, drafts, client, reporter }),
     schedules: createScheduleRepository(api),
     /** 다른 계정으로 바뀌거나 로그아웃할 때 부릅니다. */
     stop(): void {

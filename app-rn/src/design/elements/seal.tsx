@@ -40,10 +40,6 @@ export const sealContentColors = (
     ? { text: colors.sealKnock, icon: colors.actionOnPrimary }
     : { text: colors.textPrimary, icon: colors.textPrimary };
 
-/** 도장 안 글자의 배율 상한. 글자를 키워도 줄 높이가 도장 영역을 넘지 않습니다. */
-export const sealFontScaleMax = (size: keyof typeof sealSizes, lineHeight: number): number =>
-  Math.max(1, sealSizes[size] / lineHeight);
-
 /** 낙관 도장(`seal`). 도장 모양만 -8도 기울고 안의 내용은 바로 서서 가운데에 놓입니다. */
 export function Seal({
   size,

@@ -4,6 +4,7 @@ import { useDerivedValue, useSharedValue, withTiming } from 'react-native-reanim
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { Seal, sealContentColors, sealSizes } from '../../elements/seal';
+import { ShrinkToFit } from '../../elements/shrink-to-fit';
 import { sealStampFrame } from '../../interaction/frames';
 import type { ViewHandle } from '../../interaction/ink-pressable';
 import { linearTiming } from '../../interaction/linear-timing';
@@ -70,14 +71,16 @@ export function DateSeal({
     <View {...hiddenFromReader}>
       <PatternView frame={frame} blurs={isStamping && mode === 'full'}>
         <Seal size={diaryPaper.seal}>
-          <AppText
-            type="labelLg"
-            weight="400"
-            color={sealContentColors(colors, 'fill').text}
-            style={styles.sealDate}
-          >
-            {`${String(month)}.${String(day)}`}
-          </AppText>
+          <ShrinkToFit side={sealSizes[diaryPaper.seal]}>
+            <AppText
+              type="labelLg"
+              weight="400"
+              color={sealContentColors(colors, 'fill').text}
+              style={styles.sealDate}
+            >
+              {`${String(month)}.${String(day)}`}
+            </AppText>
+          </ShrinkToFit>
         </Seal>
       </PatternView>
     </View>

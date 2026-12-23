@@ -22,15 +22,6 @@ appId: app.myungli.diary
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
-# 일기 탭
-- tapOn: 일기.*
-- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-list, TO: diary-view } }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-view, TO: diary-edit } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
 # 내 사주 탭과 설정
 - tapOn: 나(,.*)?
 - extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }

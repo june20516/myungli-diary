@@ -37,6 +37,10 @@ interface AppBarActionProps {
   slotId?: SlotId;
 }
 
+/** 앱 바 오른쪽 동작. 둘까지입니다. */
+export type AppBarActions =
+  readonly [] | readonly [AppBarActionProps] | readonly [AppBarActionProps, AppBarActionProps];
+
 /** 화면 위 제목과 뒤로, 동작 아이콘(`app-bar`). 바탕과 선, 그림자가 없습니다. */
 export function AppBar({
   title,
@@ -50,9 +54,7 @@ export function AppBar({
   titleSlotId?: SlotId;
   /** 없으면(탭 첫 화면, 돌아갈 곳이 없는 화면) 뒤로 버튼과 그 자리가 없습니다. */
   onBack?: (() => void) | undefined;
-  /** 오른쪽 동작. 둘까지입니다. */
-  actions?:
-    readonly [] | readonly [AppBarActionProps] | readonly [AppBarActionProps, AppBarActionProps];
+  actions?: AppBarActions | undefined;
   /** 오른쪽 끝에 스스로 나타나고 사라지는 동작(공유 버튼). */
   trailing?: ReactNode;
 }) {

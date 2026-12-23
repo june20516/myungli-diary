@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T13:31:10.387Z",
+  "generatedAt": "2026-12-23T15:33:01.411Z",
   "exits": {
-    "covered": 44,
+    "covered": 52,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -20,12 +20,6 @@
       "day-sheet>event-edit",
       "day-sheet>explain-sheet",
       "diary-edit>diary-view",
-      "diary-list>diary-edit",
-      "diary-list>diary-view",
-      "diary-list>explain-sheet",
-      "diary-view>diary-edit",
-      "diary-view>explain-sheet",
-      "explain-sheet>tag-diary",
       "login-methods>account-merge",
       "my-saju>explain-sheet",
       "my-saju>saju-chart",
@@ -54,9 +48,7 @@
       "share-preview>system-share",
       "system-apple-return>welcome",
       "system-purchase>ad-free",
-      "system-rewarded-ad>evidence-sheet",
-      "tag-diary>diary-view",
-      "tag-diary>explain-sheet"
+      "system-rewarded-ad>evidence-sheet"
     ],
     "coveredBy": {
       "ad-consent>today": [
@@ -87,6 +79,27 @@
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
       ],
+      "diary-list>diary-edit": [
+        "test/flows/diary-list.test.tsx:349",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-list>diary-view": [
+        "test/flows/diary-list.test.tsx:283",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-list>explain-sheet": [
+        "test/flows/diary-list.test.tsx:283",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-view>diary-edit": [
+        "test/flows/diary-view.test.tsx:78",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-view>explain-sheet": [
+        "test/flows/diary-view.test.tsx:57",
+        "test/flows/diary-view.test.tsx:69",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
       "evidence-sheet>ad-free": [
         "test/flows/evidence.test.tsx:118",
         ".maestro/flows/evidence.yaml:2"
@@ -98,6 +111,11 @@
       "explain-sheet>evidence-sheet": [
         "test/flows/today.test.tsx:369",
         ".maestro/flows/today.yaml:2"
+      ],
+      "explain-sheet>tag-diary": [
+        "test/flows/diary-list.test.tsx:283",
+        "test/flows/diary-view.test.tsx:69",
+        ".maestro/flows/diary-read.yaml:3"
       ],
       "launch>ad-consent": [
         "test/flows/start.test.tsx:70"
@@ -182,6 +200,14 @@
         "test/flows/push-open.test.tsx:21",
         "test/flows/push-open.test.tsx:38"
       ],
+      "tag-diary>diary-view": [
+        "test/flows/tag-diary.test.tsx:65",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "tag-diary>explain-sheet": [
+        "test/flows/tag-diary.test.tsx:75",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
       "tag-sheet>evidence-sheet": [
         "test/flows/today.test.tsx:418",
         ".maestro/flows/today.yaml:2"
@@ -225,7 +251,7 @@
     }
   },
   "states": {
-    "covered": 20,
+    "covered": 29,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -246,12 +272,6 @@
       "diary-edit:error",
       "diary-edit:loading",
       "diary-edit:offline",
-      "diary-list:empty",
-      "diary-list:error",
-      "diary-list:loading",
-      "diary-list:offline",
-      "diary-view:error",
-      "diary-view:loading",
       "event-edit:error",
       "event-edit:loading",
       "event-edit:offline",
@@ -268,10 +288,7 @@
       "purchase-history:offline",
       "saju-chart:error",
       "saju-chart:loading",
-      "saju-chart:time-unknown",
-      "tag-diary:empty",
-      "tag-diary:error",
-      "tag-diary:loading"
+      "saju-chart:time-unknown"
     ],
     "coveredBy": {
       "birthplace:empty": [
@@ -287,8 +304,26 @@
         "test/flows/consent.test.tsx:146",
         ".maestro/flows/login-errors.yaml:2"
       ],
+      "diary-list:empty": [
+        "test/flows/diary-list.test.tsx:259"
+      ],
+      "diary-list:error": [
+        "test/flows/diary-list.test.tsx:246"
+      ],
+      "diary-list:loading": [
+        "test/flows/diary-list.test.tsx:235"
+      ],
+      "diary-list:offline": [
+        "test/flows/diary-list.test.tsx:270"
+      ],
+      "diary-view:error": [
+        "test/flows/diary-view.test.tsx:188"
+      ],
+      "diary-view:loading": [
+        "test/flows/diary-view.test.tsx:178"
+      ],
       "evidence-sheet:error": [
-        "test/flows/evidence.test.tsx:194"
+        "test/flows/evidence.test.tsx:195"
       ],
       "evidence-sheet:loading": [
         "test/flows/evidence.test.tsx:132"
@@ -324,6 +359,15 @@
       "preview:time-unknown": [
         "test/flows/preview.test.tsx:109"
       ],
+      "tag-diary:empty": [
+        "test/flows/tag-diary.test.tsx:87"
+      ],
+      "tag-diary:error": [
+        "test/flows/tag-diary.test.tsx:113"
+      ],
+      "tag-diary:loading": [
+        "test/flows/tag-diary.test.tsx:105"
+      ],
       "tag-sheet:empty": [
         "test/flows/today.test.tsx:436"
       ],
@@ -342,15 +386,21 @@
     }
   },
   "decisions": {
-    "covered": 2,
+    "covered": 4,
     "total": 6,
     "uncovered": [
       "D30",
-      "D47",
-      "D49",
       "D60"
     ],
     "coveredBy": {
+      "D47": [
+        "test/flows/tag-diary.test.tsx:52",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "D49": [
+        "test/flows/diary-list.test.tsx:349",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
       "D50": [
         "test/flows/consent.test.tsx:64",
         "test/flows/consent.test.tsx:96",
@@ -540,7 +590,7 @@
     },
     "explain-sheet": {
       "exits": {
-        "covered": 1,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -630,11 +680,11 @@
     },
     "diary-list": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       },
       "states": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       }
     },
@@ -650,21 +700,21 @@
     },
     "diary-view": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       }
     },
     "tag-diary": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },
