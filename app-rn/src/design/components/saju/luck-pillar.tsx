@@ -120,7 +120,7 @@ export function LuckPillarColumn({
         </FittedLine>
       </View>
       {labelRow('tenGod')}
-      <GanjiCells {...pillar} />
+      <GanjiCells {...pillar} maxWidth={INNER_WIDTH} />
       {labelRow('branchTenGod')}
       {labelRow('twelveStage')}
       {startYear !== undefined && (
@@ -174,10 +174,10 @@ function RowLabel({
   );
 }
 
-const GanjiCells = ({ stem, branch }: LuckGanji) => (
+const GanjiCells = ({ stem, branch, maxWidth }: LuckGanji & { maxWidth?: number }) => (
   <View style={styles.cells}>
-    <OhaengCell {...stem} size="small" />
-    <OhaengCell {...branch} size="small" />
+    <OhaengCell {...stem} size="small" {...(maxWidth !== undefined && { maxWidth })} />
+    <OhaengCell {...branch} size="small" {...(maxWidth !== undefined && { maxWidth })} />
   </View>
 );
 

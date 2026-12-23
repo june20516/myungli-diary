@@ -62,6 +62,14 @@ describe('column', () => {
     expect(flatStyle(screen.getByText('지금', HIDDEN).parent?.parent ?? highlight).opacity).toBe(1);
   });
 
+  test('큰 글자에서 칸은 기둥 안쪽 폭까지만 넓어지고 높이는 그대로 커집니다', async () => {
+    setFontScale(1.3);
+    await column();
+    for (const cell of screen.getAllByTestId('ohaeng-cell', HIDDEN)) {
+      expect(flatStyle(cell)).toMatchObject({ maxWidth: 44, height: 52 });
+    }
+  });
+
   test('지금이 아니면 바탕이 없고 꼬리표는 자리만 남깁니다', async () => {
     await column();
     expect(screen.queryByTestId('highlight-current')).toBeNull();
