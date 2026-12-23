@@ -1,12 +1,11 @@
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { FakePush } from '../../support/fake-push';
 import { openTestDatabase } from '../../support/node-database';
+import { settleAll } from '../../support/settle-all';
 import { signedInTokens } from '../../support/signed-in-tokens';
 
 import { createDeviceFlags, REGISTERED_DEVICE_ID_KEY } from '@/core/storage/device-flags';
 import { cleanOnSignOut } from '@/shell/entry/sign-out-cleaner';
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 async function setUp() {
   const database = openTestDatabase();
@@ -24,7 +23,7 @@ async function setUp() {
 test('로그아웃하면 등록을 잊고 저장한 기기 id와 FCM 토큰을 지웁니다', async () => {
   const { flags, tokens, push, reporter, releaseForSignOut } = await setUp();
   await tokens.signOut();
-  await settle();
+  await settleAll();
   expect(releaseForSignOut).toHaveBeenCalledTimes(1);
   expect(await flags.read(REGISTERED_DEVICE_ID_KEY)).toBeNull();
   expect(push.deletedTokens).toBe(1);
@@ -35,7 +34,7 @@ test('한 단계가 실패해도 보고하고 나머지를 지웁니다', async 
   const { database, flags, tokens, push, reporter } = await setUp();
   database.execSync('DROP TABLE diary_drafts');
   await tokens.signOut();
-  await settle();
+  await settleAll();
   expect(reporter.errors).toHaveLength(1);
   expect(await flags.read(REGISTERED_DEVICE_ID_KEY)).toBeNull();
   expect(push.deletedTokens).toBe(1);
@@ -44,7 +43,7 @@ test('한 단계가 실패해도 보고하고 나머지를 지웁니다', async 
 test('약관 동의가 필요하다는 알림에는 아무것도 지우지 않습니다', async () => {
   const { flags, tokens, push } = await setUp();
   tokens.notifyConsentRequired();
-  await settle();
+  await settleAll();
   expect(push.deletedTokens).toBe(0);
   expect(await flags.read(REGISTERED_DEVICE_ID_KEY)).toBe('device-1');
 });

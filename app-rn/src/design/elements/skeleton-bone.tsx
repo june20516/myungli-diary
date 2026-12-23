@@ -25,10 +25,13 @@ export function SkeletonBone({
   isStill?: boolean;
 }) {
   const { colors } = useTheme();
-  const bone = { flex: 1, borderRadius, backgroundColor: colors.skeletonBone };
   return (
     <View {...hiddenFromReader} testID="skeleton-bone" style={{ width, height }}>
-      {isStill ? <View style={bone} /> : <Breathing index={index} style={bone} />}
+      <Breathing
+        index={index}
+        isStill={isStill}
+        style={{ flex: 1, borderRadius, backgroundColor: colors.skeletonBone }}
+      />
     </View>
   );
 }

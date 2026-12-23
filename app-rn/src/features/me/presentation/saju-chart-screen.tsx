@@ -57,8 +57,10 @@ export function SajuChartScreen({
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: bottom + space.s32 }]}
       >
-        <SajuChartHead profile={profile} chart={state} />
-        <View style={styles.tabs}>
+        <View style={styles.inset}>
+          <SajuChartHead profile={profile} chart={state} />
+        </View>
+        <View style={[styles.inset, styles.tabs]}>
           <Segmented
             items={[
               { value: 'natal', label: messages.sajuChartTabNatal },
@@ -73,7 +75,11 @@ export function SajuChartScreen({
           state={state}
           onRetry={onRetry}
           isInline
-          skeleton={tab === 'natal' ? <NatalTabSkeleton /> : <LuckTabSkeleton />}
+          skeleton={
+            <View style={styles.inset}>
+              {tab === 'natal' ? <NatalTabSkeleton /> : <LuckTabSkeleton />}
+            </View>
+          }
           isStale={({ stale }) => stale}
           dataWithNotice={({ response }, notice) => (
             <Body {...body} chart={response} tab={tab} notice={notice} />
@@ -96,14 +102,16 @@ function Body({
   const messages = useMessages();
   const text = createChartText({ chart, names, messages, explain });
   return (
-    <>
+    <View style={styles.inset}>
       {notice}
       {isChartTimeUnknown(chart) && (
-        <NoticeBanner
-          variant="time-unknown"
-          message={messages.sajuChartTimeUnknownNotice}
-          testID="saju-chart.time-unknown.notice"
-        />
+        <View style={styles.notice}>
+          <NoticeBanner
+            variant="time-unknown"
+            message={messages.sajuChartTimeUnknownNotice}
+            testID="saju-chart.time-unknown.notice"
+          />
+        </View>
       )}
       <SeepOnChange changeKey={tab}>
         {tab === 'natal' ? (
@@ -112,11 +120,15 @@ function Body({
           <LuckTab chart={chart} text={text} thisYear={thisYear} />
         )}
       </SeepOnChange>
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: space.s20, paddingTop: space.s8 },
+  content: { paddingTop: space.s8 },
+  // 오류 문구는 제 여백만 두므로 스크롤 전체가 아니라 내용마다 좌우를 비웁니다.
+  inset: { paddingHorizontal: space.s20 },
+  /** 배너가 스스로 두는 간격에 더합니다. */
+  notice: { marginBottom: space.s16 },
   tabs: { paddingVertical: space.s16 },
 });

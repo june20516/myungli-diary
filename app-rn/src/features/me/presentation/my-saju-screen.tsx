@@ -128,7 +128,12 @@ function TimeUnknownNotice({ chart }: { chart: Chart }) {
   if (!isChartTimeUnknown(chart)) return null;
   const notice = chart.notices.find(({ code }) => code === 'time_unknown');
   const message = notice && noticeTextOf(notice);
-  return message ? <NoticeBanner variant="time-unknown" message={message} /> : null;
+  if (!message) return null;
+  return (
+    <View style={styles.notice}>
+      <NoticeBanner variant="time-unknown" message={message} />
+    </View>
+  );
 }
 
 /** 사주 성향 풀이: 일간을 소개하는 첫 문장과 이어지는 문장. */
@@ -152,6 +157,8 @@ function IlganCard({ chart, explain }: { chart: Chart; explain: Explain }) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { paddingHorizontal: space.s20, paddingTop: space.s8 },
+  /** 배너가 스스로 두는 간격에 더합니다. */
+  notice: { marginBottom: space.s16 },
   sections: { gap: sectionHeader.sectionGap },
   natal: { gap: space.s24 },
   ilgan: { gap: sectionHeader.contentGap },

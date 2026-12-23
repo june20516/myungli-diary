@@ -3,6 +3,7 @@ import { QueryObserver } from '@tanstack/react-query';
 import { calendarFixture, createAccountData } from '../../support/account-data';
 import { jsonResponse, pathOfRequest } from '../../support/fake-server';
 import { readFixtureFile } from '../../support/fixture-files';
+import { settleAll } from '../../support/settle-all';
 
 import type { components } from '@/core/api/gen/schema';
 import type { CalendarDate, CalendarMonth } from '@/core/clock/calendar-date';
@@ -23,8 +24,6 @@ const SEPTEMBER = '2026-09' as CalendarMonth;
 const { profile } = (
   readFixtureFile('member/updateProfile.json') as { body: { profile: Schemas['Profile'] } }
 ).body;
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** 요청을 붙잡아 두고, 시험이 정한 열람 상태로 답합니다. */
 function setUp() {

@@ -2,6 +2,7 @@ import { InfiniteQueryObserver, QueryObserver } from '@tanstack/react-query';
 
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { createFakeApi, scenarioOf } from '../../support/fixture-files';
+import { settleAll } from '../../support/settle-all';
 
 import { OfflineError, ProblemError, TimeoutError, UnexpectedError } from '@/core/api/app-error';
 import {
@@ -24,8 +25,6 @@ import { diaryStatsOptions } from '@/features/me/application/diary-stats-query';
 
 const OCTOBER = '2026-10' as CalendarMonth;
 const writtenOn = '2026-10-12' as CalendarDate;
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 20));
 
 /** member의 일기로 답합니다. `failure`가 있으면 그것을 던집니다. */
 function setUp() {
