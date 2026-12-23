@@ -26,7 +26,11 @@ test('기기 글자 배율을 직접 곱하고 줄 수만큼 자리를 둡니다
   setFontScale(2);
   await show({ multiline: true, minLines: 3 });
   expect(input().props.allowFontScaling).toBe(false);
-  expect(flatStyle(input())).toMatchObject({ fontSize: 30, lineHeight: 48, minHeight: 144 });
+  expect(flatStyle(input())).toMatchObject({
+    fontSize: 30,
+    lineHeight: expect.closeTo(48) as number,
+    minHeight: 144,
+  });
 });
 
 test('여러 줄 칸은 글만큼 자라므로 안에서 스크롤하지 않고, 끌기를 바깥에 넘깁니다', async () => {

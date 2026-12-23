@@ -229,7 +229,7 @@ function ProviderLabel({
   }
   const { labelLg } = theme.type;
   const line = provider === 'google' ? googleLabel : labelLg;
-  const { fontSize, height, shift } = lineMetricsOf(
+  const { fontSize, drawnHeight, shift } = lineMetricsOf(
     systemFont,
     line,
     scale(line.fontSize),
@@ -245,7 +245,7 @@ function ProviderLabel({
           ? { fontWeight: '500' }
           : { fontWeight: labelLg.fontWeight, letterSpacing: labelLg.letterSpacing },
         isBold && styles.bold,
-        { fontSize, lineHeight: height, top: shift, color },
+        { fontSize, lineHeight: drawnHeight, top: shift, color },
       ]}
     >
       {children}

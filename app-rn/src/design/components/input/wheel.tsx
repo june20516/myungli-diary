@@ -72,6 +72,7 @@ export function Wheel({
     count,
     selected,
     rowHeight,
+    isEnabled,
     onChange,
   });
   const [initialOffset] = useState({ x: 0, y: selected * rowHeight });
@@ -147,11 +148,13 @@ function useWheelScroll({
   count,
   selected,
   rowHeight,
+  isEnabled,
   onChange,
 }: {
   count: number;
   selected: number;
   rowHeight: number;
+  isEnabled: boolean;
   onChange: (index: number) => void;
 }) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -214,7 +217,8 @@ function useWheelScroll({
         settleLater();
         centerNow.current = index;
         setCenter(index);
-        if (index === reported.current) return;
+        // 도는 중에 잠기면 남은 관성은 알리지 않고, 멈춘 뒤에 되돌립니다.
+        if (!isEnabled || index === reported.current) return;
         reported.current = index;
         haptics.selection();
         onChange(index);

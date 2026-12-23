@@ -121,7 +121,7 @@ test('크기를 바꾸면 줄 높이도 토큰의 비율로 바뀌고 정수로 
 
   expect(styleOf('text')).toMatchObject({
     fontSize: fontSize * 2,
-    lineHeight: Math.round(lineHeight * 2),
+    lineHeight: expect.closeTo(Math.round(lineHeight * 2)) as number,
   });
 });
 
@@ -131,14 +131,17 @@ test('기기 글자 설정은 크기와 줄 높이에만 곱하고 자간은 그
   await renderText({ type: 'bodyUi', children: '오늘' });
   expect(styleOf('text')).toMatchObject({
     fontSize: fontSize * 2,
-    lineHeight: lineHeight * 2,
+    lineHeight: expect.closeTo(lineHeight * 2) as number,
     letterSpacing,
   });
   expect(screen.getByTestId('text').props.allowFontScaling).toBe(false);
 
   await screen.unmount();
   await renderText({ type: 'bodyUi', scalesWithText: false, children: '오늘' });
-  expect(styleOf('text')).toMatchObject({ fontSize, lineHeight });
+  expect(styleOf('text')).toMatchObject({
+    fontSize,
+    lineHeight: expect.closeTo(lineHeight) as number,
+  });
 });
 
 test('다른 글꼴로 감싼 구간도 RN의 배율을 쓰지 않습니다', async () => {

@@ -142,7 +142,7 @@ export function AppText({
           ...baseFontStyle(run),
           fontSize: line.fontSize,
           letterSpacing: token.letterSpacing,
-          lineHeight: line.height,
+          lineHeight: line.drawnHeight,
           top: line.shift,
           color: shownColor,
           ...(token.fontVariant && { fontVariant: token.fontVariant }),
@@ -175,17 +175,24 @@ export const INVISIBLE_TEXT = 'rgba(255, 255, 255, 0)';
 export function TextSpan({
   color: ownColor,
   weight: ownWeight,
+  isHanja = false,
   children,
 }: {
   color?: string;
   weight?: FontWeight;
+  /** 둘러싼 글꼴에 있는 글자라도 한자 글꼴로 그립니다. */
+  isHanja?: boolean;
   children: string;
 }) {
   const run = useRunStyle();
+  const { hanja } = useTheme().fontFamilies;
   const isBold = useBoldText();
   const color = ownColor ?? run.color;
   const weight = isBold ? '700' : (ownWeight ?? run.weight);
-  const span = useMemo(() => ({ ...run, color, weight }), [run, color, weight]);
+  const span = useMemo(() => {
+    const families = isHanja ? [...hanja, ...run.families] : run.families;
+    return { ...run, families, color, weight };
+  }, [run, hanja, isHanja, color, weight]);
   return (
     <Text allowFontScaling={false} style={[{ color }, baseFontStyle(span)]}>
       <RunContext value={span}>

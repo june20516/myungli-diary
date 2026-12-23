@@ -16,10 +16,15 @@ const HIDDEN = { includeHiddenElements: true };
 const opacityOf = (testID: string) => animatedStyle(screen.getByTestId(testID, HIDDEN)).opacity;
 
 /** 폭 300 안에 1000짜리 줄을 놓습니다. */
-async function show({ content = 1000, showsArrows = true, reduceMotion = false } = {}) {
+async function show({
+  content = 1000,
+  showsArrows = true,
+  reduceMotion = false,
+  initialOffset = 0,
+} = {}) {
   await render(
     <DesignHarness prefs={{ reduceMotion }}>
-      <ScrollHint testID="line" showsArrows={showsArrows}>
+      <ScrollHint testID="line" showsArrows={showsArrows} initialOffset={initialOffset}>
         <Text>칸</Text>
       </ScrollHint>
     </DesignHarness>,
@@ -49,6 +54,12 @@ test('넘치지 않으면 흐림도 화살표도 없습니다', async () => {
   expect(opacityOf('scroll-fade-start')).toBe(0);
   expect(opacityOf('scroll-fade-end')).toBe(0);
   expect(screen.queryByTestId('scroll-caretDoubleRight', HIDDEN)).toBeNull();
+});
+
+test('처음부터 넘겨 두면 그 자리에서 시작하고 앞쪽도 흐립니다', async () => {
+  await show({ initialOffset: 82 });
+  expect(screen.getByTestId('line').props.contentOffset).toEqual({ x: 82, y: 0 });
+  expect([opacityOf('scroll-fade-start'), opacityOf('scroll-fade-end')]).toEqual([1, 1]);
 });
 
 test('더 있는 쪽 끝만 흐리고 그쪽 화살표만 보입니다', async () => {

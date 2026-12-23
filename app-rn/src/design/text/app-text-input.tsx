@@ -124,7 +124,7 @@ export function AppTextInput({
         {
           fontSize: line.fontSize,
           letterSpacing: token.letterSpacing,
-          ...(!isCentered && { lineHeight: line.height }),
+          ...(!isCentered && { lineHeight: line.drawnHeight }),
           top: isCentered ? line.shift : line.inputShift,
           minHeight: line.height * minLines,
           maxHeight: maxLines === undefined ? undefined : line.height * maxLines,
