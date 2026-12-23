@@ -5,6 +5,7 @@ import type { AdConsent } from '@/core/platform/ad-consent';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
 import type { Database } from '@/core/storage/app-database';
+import type { SocialSdks } from '@/features/auth/model/social-sdks';
 
 /** 기기 설정에서 정하는 것. */
 export interface DeviceSettings {
@@ -28,5 +29,6 @@ export interface AppEnvironment {
   readonly appCheckToken: () => Promise<string | null>;
   readonly push: PushMessaging;
   readonly adConsent: AdConsent;
+  readonly socialSdks: SocialSdks;
   readonly device: DeviceSettings;
 }

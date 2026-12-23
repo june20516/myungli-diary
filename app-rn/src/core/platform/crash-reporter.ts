@@ -28,6 +28,14 @@ export class MissingDictionaryEntry extends Error {
   }
 }
 
+/** 외부 SDK의 실패. SDK의 설명 대신 우리가 정한 `code`(예: `ump.form`)만 보고합니다. */
+export class SdkFailure extends Error {
+  override readonly name: string = 'SdkFailure';
+  constructor(readonly code: string) {
+    super(code);
+  }
+}
+
 /** `error`에서 안전한 값(타입 이름, problem code와 status)만 뽑습니다. */
 export function crashSummaryOf(error: unknown): CrashSummary {
   if (error instanceof ProblemError) {
@@ -39,6 +47,9 @@ export function crashSummaryOf(error: unknown): CrashSummary {
   }
   if (error instanceof MissingDictionaryEntry) {
     return { errorType: error.name, ...(SAFE_CODE.test(error.termId) && { code: error.termId }) };
+  }
+  if (error instanceof SdkFailure) {
+    return { errorType: error.name, ...(SAFE_CODE.test(error.code) && { code: error.code }) };
   }
   if (!(error instanceof Error)) return { errorType: typeof error };
   return { errorType: SAFE_NAME.test(error.name) ? error.name : 'Error' };

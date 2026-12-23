@@ -3,6 +3,8 @@ import 'tsx/cjs';
 import type { ExpoConfig } from 'expo/config';
 
 import type { AppExtra } from './config/app-extra';
+import { loginReturnSchemes } from './config/auth-return';
+import auth from './config/auth.json';
 import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
 import { fontFiles } from './config/fonts';
 import { nativeLocales, readNativeStrings } from './config/native-strings';
@@ -12,6 +14,7 @@ import { withAndroidGradle } from './plugins/with-android-gradle';
 import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
 import { withAndroidQueries } from './plugins/with-android-queries';
 import { withAppIcons } from './plugins/with-app-icons';
+import { withAuthTabCallback } from './plugins/with-auth-tab-callback';
 import { withIosInfoPlist } from './plugins/with-ios-info-plist';
 import { withIosSourceMap } from './plugins/with-ios-source-map';
 
@@ -51,7 +54,6 @@ export default (): ExpoConfig => {
       config: { usesNonExemptEncryption: false },
       infoPlist: {
         CFBundleLocalizations: ['en', 'ko', 'ja'],
-        LSApplicationQueriesSchemes: ['kakaokompassauth', 'kakaolink', 'lineauth2'],
       },
     },
     android: {
@@ -73,7 +75,14 @@ export default (): ExpoConfig => {
     },
     plugins: [
       // 나중에 적은 plugin이 먼저 돕니다. 다른 plugin이 넣은 값까지 정리하도록 맨 앞에 둡니다.
-      [withIosInfoPlist, { isRelease: env.isRelease, displayName: defaultStrings.appName }],
+      [
+        withIosInfoPlist,
+        {
+          isRelease: env.isRelease,
+          displayName: defaultStrings.appName,
+          loginSchemes: loginReturnSchemes(APP_ID),
+        },
+      ],
       'expo-router',
       'expo-status-bar',
       // 3버튼 내비게이션 뒤에 OS가 까는 반투명 바탕을 끕니다. 화면 바탕이 바 뒤까지 이어집니다(AQ7-DS2).
@@ -119,6 +128,16 @@ export default (): ExpoConfig => {
           },
         },
       ],
+      // 로그인 복귀. LINE과 Google은 로컬 모듈이 스스로 받습니다.
+      [
+        '@react-native-kakao/core',
+        {
+          nativeAppKey: auth.KAKAO_NATIVE_APP_KEY,
+          android: { authCodeHandlerActivity: true },
+          ios: { handleKakaoOpenUrl: true },
+        },
+      ],
+      [withAuthTabCallback, { appLinkHost: env.appLinkHost }],
       withAndroidBackupRules,
       withAndroidNetworkSecurity,
       withAndroidGradle,
@@ -129,6 +148,8 @@ export default (): ExpoConfig => {
     ] as NonNullable<ExpoConfig['plugins']>,
     extra: {
       apiBaseUrl: env.apiBaseUrl,
+      appLinkHost: env.appLinkHost,
+      appleRedirectUri: env.appleRedirectUri,
       ...(env.appCheckDebugToken && { appCheckDebugToken: env.appCheckDebugToken }),
       ...(env.devSession && { devSession: env.devSession }),
       // 보고 경로를 시험하는 빌드에만 켭니다(A105).

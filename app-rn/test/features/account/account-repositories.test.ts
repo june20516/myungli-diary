@@ -39,7 +39,9 @@ test.each([
   ['/v1/auth/apple', appleNative, { idToken, authorizationCode: 'auth-code', nonce }],
   ['/v1/auth/apple/web', appleWeb, { exchangeCode: 'exchange-code', nonce }],
 ])('로그인은 증명에 맞는 곳에 보냅니다: %s', async (path, proof, body) => {
-  expect(await sentBy((api) => createAuthRepository(api).login(proof))).toMatchObject({
+  expect(
+    await sentBy((api) => createAuthRepository({ api, apiWithoutRecovery: api }).login(proof)),
+  ).toMatchObject({
     method: 'POST',
     path,
     body,
@@ -48,7 +50,9 @@ test.each([
 
 test('약관 동의는 문서와 버전을 보냅니다', async () => {
   const documents = [{ document: 'terms' as const, version: '1' }];
-  const sent = await sentBy((api) => createAuthRepository(api).agree(documents));
+  const sent = await sentBy((api) =>
+    createAuthRepository({ api, apiWithoutRecovery: api }).agree(documents),
+  );
   expect(sent).toMatchObject({ path: '/v1/me/consents', body: { documents } });
 });
 

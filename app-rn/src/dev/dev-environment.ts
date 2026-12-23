@@ -1,4 +1,5 @@
 import type { DevSession } from './dev-session';
+import { createDevSocialSdks } from './dev-social-sdks';
 
 import type { PushMessaging } from '@/core/platform/push';
 import type { AppEnvironment } from '@/shell/app-environment';
@@ -18,6 +19,7 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   appCheckToken: () => Promise.resolve(null),
   push: createDevPush(),
   device: session.device,
+  socialSdks: createDevSocialSdks(),
   adConsent: { gather: () => Promise.resolve('personalized') },
 });
 

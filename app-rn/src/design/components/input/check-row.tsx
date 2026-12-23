@@ -52,7 +52,8 @@ interface CheckRowProps {
   isChecked: boolean;
   /** 없으면 켜고 끌 수 없습니다. */
   onChange?: ((isChecked: boolean) => void) | undefined;
-  slotId?: SlotId | undefined;
+  /** 한 슬롯을 여러 줄이 나눠 쓰면 뒤에 이름을 붙입니다. 예: `consent.required.label.terms` */
+  slotId?: SlotId | `${SlotId}.${string}` | undefined;
 }
 
 /** 동의 항목 한 줄(`check-row`의 `card`). '보기'는 따로 눌리는 링크이고 체크를 바꾸지 않습니다. */

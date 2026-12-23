@@ -11,12 +11,19 @@ const NO_LOCAL_DIR = { MYUNGLI_LOCAL_DIR: '/no-such-dir' };
 const readBuildEnv = (values: Record<string, string>) =>
   readBuildEnvOf({ ...NO_LOCAL_DIR, ...values });
 
+/** Android의 Apple 웹 로그인이 거치는 주소. server를 따로 정해도 Apple에 등록한 환경의 값입니다. */
+const appleReturnOf = (host: string) => ({
+  appLinkHost: host,
+  appleRedirectUri: `https://${host}/v1/auth/apple/callback`,
+});
+
 describe('readBuildEnv', () => {
   test('debug는 값이 없으면 staging과 로컬 server입니다', () => {
     expect(readBuildEnv({})).toEqual({
       isRelease: false,
       firebaseEnv: 'staging',
       apiBaseUrl: 'http://localhost:8080',
+      ...appleReturnOf('api-staging.myungli-diary.app'),
     });
   });
 
@@ -28,6 +35,7 @@ describe('readBuildEnv', () => {
       isRelease: false,
       firebaseEnv,
       apiBaseUrl,
+      ...appleReturnOf(new URL(apiBaseUrl).host),
     });
   });
 

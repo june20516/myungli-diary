@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { CityRepository } from '../data/city-repository';
 
-import { type StepProps, useStepFrame, useSubmit } from './step-form';
+import { type StepProps, useStepFrame } from './step-form';
 
 import { type AppError, appErrorOf } from '@/core/api/app-error';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import { type City, type CityResults, CitySearch } from '@/design/components/input/city-search';
 import { InputStep, StepNote } from '@/design/components/input/input-step';
 import { PageLink } from '@/design/components/sentence/depth-link';

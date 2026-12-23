@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 
-import { type StepProps, useStepFrame, useSubmit } from './step-form';
+import { type StepProps, useStepFrame } from './step-form';
 
 import { type AppError, ProblemError } from '@/core/api/app-error';
 import { fieldProblemAt, honorificMaxLength, PROFILE_POINTERS } from '@/core/api/field-problems';
@@ -8,6 +8,7 @@ import type { Messages } from '@/core/l10n/messages';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage, problemMessage } from '@/core/l10n/problem-messages';
 import { useToast } from '@/design/components/feedback/toast';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import { InputStep } from '@/design/components/input/input-step';
 import { TextField } from '@/design/components/input/text-field';
 
