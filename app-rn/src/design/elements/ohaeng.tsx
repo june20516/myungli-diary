@@ -37,12 +37,15 @@ export function OhaengCell({
   hanja,
   reading,
   size = 'pillar',
+  maxWidth,
 }: {
   element: FiveElement;
   hanja: string;
   /** 독음. `pillar`에만 그립니다. */
   reading?: string;
   size?: keyof typeof ohaengCellSizes;
+  /** 글자가 커져도 넘지 않을 너비. 높이는 그대로 커집니다. */
+  maxWidth?: number;
 }) {
   const { colors } = useTheme();
   const box = useCellBox(size);
@@ -51,7 +54,7 @@ export function OhaengCell({
     <View
       {...hiddenFromReader}
       testID="ohaeng-cell"
-      style={[styles.cell, box, ohaengSurface(colors, element)]}
+      style={[styles.cell, box, { maxWidth }, ohaengSurface(colors, element)]}
     >
       <AppText
         type="hanjaPillar"

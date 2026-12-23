@@ -1,0 +1,40 @@
+[
+  {
+    "cases": [
+      "화면-틀/sheet/",
+      "피드백/dialog/",
+      "피드백/toast/눌러서-보기",
+      "오늘/share-image/shareimagepreview/비율을-바꾸면"
+    ],
+    "reason": "여는 버튼이 다릅니다. 원본 카탈로그의 Material 버튼 대신 앱의 버튼을 씁니다. 시트의 '더 깊이'도 앱의 글자 버튼이라 3dp 높습니다."
+  },
+  {
+    "cases": ["화면-틀/app-bar/inner", "화면-틀/app-bar/tab-root"],
+    "reason": "RN 아이콘 목록에는 앱이 쓰는 것만 있어 더보기 대신 설정 아이콘입니다. 앱의 안쪽 화면은 상태 글('저장됨')을 쓰지 않아 뺐습니다."
+  },
+  {
+    "cases": ["입력/check-row/card", "문장/reaction-button/"],
+    "reason": "원본 카탈로그가 컴포넌트를 무대 높이만큼 늘려 자리가 다릅니다. 실제 화면에서는 늘리지 않습니다."
+  },
+  {
+    "cases": ["문장/depth-link/inline-end", "오늘/day-character/*/이유-+-근거-링크"],
+    "reason": "글 끝의 링크가 글자 대신 근거 아이콘입니다. 원래 앱의 화면은 아이콘만 씁니다."
+  },
+  {
+    "cases": ["오늘/date-header/dateheader/today:-덕일-둘"],
+    "reason": "고른 덕일의 테두리는 원래 앱이 쓰지 않아 옮기지 않았습니다."
+  },
+  {
+    "cases": ["요소/term/문장-안"],
+    "reason": "원본 이야기의 둘레 글이 앱의 글자 스타일이 아니라 Material 기본값입니다."
+  },
+  {
+    "cases": ["*loading*", "화면-틀/app-bar/edit(쓰는-중-초안-상태,-저장-중)"],
+    "reason": "점이 움직이는 중이라 찍힌 순간이 다릅니다."
+  },
+  {
+    "cases": ["문장/depth-link/근거-시트-locked", "동작/offer-card/", "일기/diary-editor/view"],
+    "platforms": ["android"],
+    "reason": "글자 크기와 줄 높이를 정수 px로 맞춰(A183 ⑤) 한 글자가 다음 줄로 가거나, 줄마다 올림한 것이 쌓여 아래가 2dp까지 밀립니다. iOS는 같습니다."
+  }
+]

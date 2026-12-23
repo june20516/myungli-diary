@@ -201,10 +201,10 @@ function Terms({ price, period, renewal }: Offered) {
 /** 확인 표시와 글 한 줄. 글이 길면 표시는 첫 줄 가운데에 있습니다. */
 function TermLine({ children }: { children: string }) {
   const { colors } = useTheme();
-  const { height } = useLineMetrics({ type: 'bodyUi' });
+  const { exactHeight } = useLineMetrics({ type: 'bodyUi' });
   return (
     <View style={styles.termLine}>
-      <View style={[styles.termIcon, { height }]}>
+      <View style={[styles.termIcon, { height: exactHeight }]}>
         <AppIcon
           name="check"
           size={offerCard.terms.iconSize}

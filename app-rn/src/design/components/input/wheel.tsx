@@ -31,8 +31,8 @@ const SETTLE_DELAY = 120;
 
 /** 칸의 높이. 글자가 커져 한 줄이 들어가지 않으면 칸도 커집니다. */
 export function useWheelRowHeight(): number {
-  const { height } = useLineMetrics({ type: 'subtitle' });
-  return Math.max(wheel.rowHeight, height + space.s8 * 2);
+  const { exactHeight } = useLineMetrics({ type: 'subtitle' });
+  return Math.max(wheel.rowHeight, exactHeight + space.s8 * 2);
 }
 
 export interface WheelProps {

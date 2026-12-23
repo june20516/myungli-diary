@@ -85,7 +85,7 @@ test.each([1, 1.3, 2])(
     expect(flatStyle(screen.getByTestId('purchase-status', HIDDEN))).toMatchObject({
       justifyContent: 'center',
       maxWidth: 100,
-      minHeight: Math.round(koType.subtitle.lineHeight * scale),
+      minHeight: expect.closeTo(koType.subtitle.lineHeight * scale) as number,
     });
   },
 );

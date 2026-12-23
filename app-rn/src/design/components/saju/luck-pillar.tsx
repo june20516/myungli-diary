@@ -120,7 +120,7 @@ export function LuckPillarColumn({
         </FittedLine>
       </View>
       {labelRow('tenGod')}
-      <GanjiCells {...pillar} />
+      <GanjiCells {...pillar} maxWidth={INNER_WIDTH} />
       {labelRow('branchTenGod')}
       {labelRow('twelveStage')}
       {startYear !== undefined && (
@@ -174,10 +174,10 @@ function RowLabel({
   );
 }
 
-const GanjiCells = ({ stem, branch }: LuckGanji) => (
+const GanjiCells = ({ stem, branch, maxWidth }: LuckGanji & { maxWidth?: number }) => (
   <View style={styles.cells}>
-    <OhaengCell {...stem} size="small" />
-    <OhaengCell {...branch} size="small" />
+    <OhaengCell {...stem} size="small" {...(maxWidth !== undefined && { maxWidth })} />
+    <OhaengCell {...branch} size="small" {...(maxWidth !== undefined && { maxWidth })} />
   </View>
 );
 
@@ -246,7 +246,7 @@ function Chip({ text, onPress }: { text: string; onPress?: SheetPress | undefine
 
 /** 불러오는 중 `compact`: 칸 둘과 십성 칩. */
 export function LuckPillarSkeleton({ index = 0 }: { index?: number }) {
-  const { height } = useLineMetrics({ type: 'captionMd' });
+  const { lineHeight } = useTheme().type.captionMd;
   return (
     <View style={styles.compact}>
       <View style={styles.cells}>
@@ -255,7 +255,7 @@ export function LuckPillarSkeleton({ index = 0 }: { index?: number }) {
       </View>
       <SkeletonBone
         width={luckPillar.tenGodSkeletonWidth}
-        height={height}
+        height={lineHeight}
         borderRadius={radii.full}
         index={index + 2}
       />
@@ -265,12 +265,12 @@ export function LuckPillarSkeleton({ index = 0 }: { index?: number }) {
 
 /** 불러오는 중 `column`: 천간 십성 칩과 칸 둘. */
 export function LuckPillarColumnSkeleton({ index = 0 }: { index?: number }) {
-  const { height } = useLineMetrics({ type: 'captionMd' });
+  const { lineHeight } = useTheme().type.captionMd;
   return (
     <View testID="luck-pillar-skeleton" style={styles.columnSkeleton}>
       <SkeletonBone
         width={luckPillar.tenGodSkeletonWidth}
-        height={height}
+        height={lineHeight}
         borderRadius={radii.xs}
         index={index}
       />

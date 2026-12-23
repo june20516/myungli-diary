@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Breathing } from '../../elements/breathing';
+import { ReaderGroupName } from '../../elements/reader-group';
 import { haptics } from '../../interaction/haptics';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
@@ -58,7 +59,8 @@ export function AccountChoice({
 }) {
   const isFirst = useIsFirstChoice(selected);
   return (
-    <View testID={slotId} role="radiogroup" accessibilityLabel={label} style={styles.group}>
+    <View testID={slotId} role="radiogroup" style={styles.group}>
+      <ReaderGroupName label={label} />
       {kinds.map((kind) => (
         <ChoiceCard
           key={kind}
@@ -173,9 +175,9 @@ export function AccountChoiceSkeleton({ slotId }: { slotId?: SlotId | undefined 
 /** 글 한 줄의 자리. 막대는 줄 높이의 60%입니다. */
 function BoneLine({ type, width }: { type: keyof TypeTokens; width: `${number}%` }) {
   const { colors } = useTheme();
-  const { height } = useLineMetrics({ type });
+  const { exactHeight } = useLineMetrics({ type });
   return (
-    <View style={[styles.boneLine, { height }]}>
+    <View style={[styles.boneLine, { height: exactHeight }]}>
       <View style={[styles.bone, { width, backgroundColor: colors.skeletonBone }]} />
     </View>
   );

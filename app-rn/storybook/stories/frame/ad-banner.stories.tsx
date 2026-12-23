@@ -13,12 +13,12 @@ export default { title: '화면 틀/ad-banner (하단 틀 안)' };
 
 const AD_HEIGHT = 50;
 
-/** 곧바로 오는 광고. */
+/** 곧바로 오는 광고. Widgetbook의 가짜 광고처럼 투명합니다. */
 const LoadedAd: BannerAd = ({ onLoad }) => {
   useEffect(() => {
     onLoad(AD_HEIGHT);
   }, [onLoad]);
-  return <View style={{ width: '100%', height: AD_HEIGHT, backgroundColor: '#9E9E9E' }} />;
+  return <View style={{ width: '100%', height: AD_HEIGHT }} />;
 };
 
 /** 채울 광고가 없음. */

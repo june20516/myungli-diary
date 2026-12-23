@@ -1,10 +1,14 @@
 import type { Decorator, Preview } from '@storybook/react-native';
 import { getLocales } from 'expo-localization';
 import type { ReactNode } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { Platform, StyleSheet, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 
 import { supportedLanguageOf } from '@/core/l10n/app-locale';
 import { LanguageProvider } from '@/core/l10n/messages-context';
@@ -46,7 +50,20 @@ export function Catalog({ children }: { children: ReactNode }) {
 
 function Stage({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  return <View style={[styles.stage, { backgroundColor: colors.bgBase }]}>{children}</View>;
+  return (
+    <SafeAreaInsetsContext value={useStageInsets()}>
+      <View style={[styles.stage, { backgroundColor: colors.bgBase }]}>{children}</View>
+    </SafeAreaInsetsContext>
+  );
+}
+
+/**
+ * Android의 기준 그림(API 34)은 내비게이션 바 위에서 끝나는 앱에서 찍어 아래 안전 영역이 없습니다. 무대만 그렇게
+ * 맞추고, 화면 끝에 붙는 시트와 토스트는 기기의 값을 씁니다.
+ */
+function useStageInsets() {
+  const insets = useSafeAreaInsets();
+  return Platform.OS === 'android' ? { ...insets, bottom: 0 } : insets;
 }
 
 const inCatalog: Decorator = (Story) => (

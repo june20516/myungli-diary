@@ -202,6 +202,15 @@ function Cell({
 }) {
   const content = values && contentOf(kind, values, width);
   if (!content) return <EmptyCell name={name} kind={kind} />;
+  // 누를 수 없는 12운성은 칸 이름과 한 번에 읽습니다. 누를 수 있으면 칩이 따로 읽습니다.
+  const stage = kind === 'twelveStages' ? values.twelveStage : undefined;
+  if (stage && !stage.onPress) {
+    return (
+      <View accessible accessibilityLabel={`${name}, ${stage.text}`}>
+        {content}
+      </View>
+    );
+  }
   return (
     <>
       <ReaderGroupName label={name} />

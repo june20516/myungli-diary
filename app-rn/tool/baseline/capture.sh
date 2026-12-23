@@ -12,11 +12,14 @@ export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=tru
 
 run="$(mktemp -d "${TMPDIR:-/tmp}/baseline-run.XXXXXX")"
 mkdir -p "$shots"
-# Android 자판이 한글 상태면 흐름이 치는 영문이 한글로 들어갑니다. 찍는 동안 자판을 꺼 글자를 그대로 넣습니다.
+# Android 자판이 한글 상태면 흐름이 치는 영문이 한글로 들어갑니다. 찍는 동안 자판 앱을 꺼 글자를 그대로 넣습니다.
+# `ime disable`만으로는 다음 입력 칸에서 시스템이 자판을 다시 켭니다.
 if [[ "$device" == emulator-* ]]; then
-  ime="$(adb -s "$device" shell settings get secure default_input_method | tr -d '\r')"
-  adb -s "$device" shell ime disable "$ime" > /dev/null
-  trap 'adb -s "$device" shell "ime enable $ime && ime set $ime" > /dev/null' EXIT
+  ime=com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
+  keyboard="${ime%%/*}"
+  adb -s "$device" shell pm disable-user --user 0 "$keyboard" > /dev/null
+  # 켠 자판은 잠시 뒤에야 시스템 목록에 오릅니다.
+  trap 'adb -s "$device" shell "pm enable $keyboard; for i in 1 2 3 4 5 6 7 8 9 10; do ime enable $ime && ime set $ime && break; sleep 1; done" > /dev/null 2>&1' EXIT
 fi
 started=$(date +%s)
 maestro --device "$device" test --test-output-dir "$run" "$flows" > "$run/maestro.log" 2>&1

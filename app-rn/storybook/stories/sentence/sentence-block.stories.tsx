@@ -13,4 +13,4 @@ export const Body = story('body', () => (
   <SentenceBlock variant="body" text={sample} showsTerms onTerm={noop} />
 ));
 export const Preview = story('preview', () => <SentenceBlock variant="preview" text={sample} />);
-export const Locked = story('locked', () => <LockedSentence lead={sample} onOpen={noop} />);
+export const Locked = story('locked', () => <LockedSentence onOpen={noop} />);

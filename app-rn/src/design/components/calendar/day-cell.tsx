@@ -95,7 +95,7 @@ export function DayCell({
     dayCell.textScale,
   );
   // 음력이 없는 칸도 자리를 비워 두어 일정 점의 높이가 같습니다.
-  const dotTop = LUNAR_TOP + lunarLine.height + dayCell.dotGap;
+  const dotTop = LUNAR_TOP + lunarLine.exactHeight + dayCell.dotGap;
   const height = Math.max(dayCell.height, dotTop + dayCell.dotSize + dayCell.dotGap);
   const isDisabled = onPress === undefined;
   const isFilled = luck !== undefined && luck !== 'neutral' && !isOutsideMonth;
@@ -159,7 +159,7 @@ export function DayCell({
         </AppText>
       </Layer>
       {lunar !== undefined && (
-        <Layer top={LUNAR_TOP} height={lunarLine.height}>
+        <Layer top={LUNAR_TOP} height={lunarLine.exactHeight}>
           {isSolarTerm ? <FittedLine>{lunarText}</FittedLine> : lunarText}
         </Layer>
       )}

@@ -24,7 +24,9 @@
 | `widgetbook-cases.json`     | Widgetbook 화면의 이름과 순서(`capture-list.tsv`의 라이트 몫). RN 이야기의 이름과 번호 기준 |
 | `prepare_widgetbook.sh`     | Widgetbook 사본을 `.local/widgetbook-capture`에 만들고 수집 목록 `capture-list.tsv`를 냄    |
 | `make_widgetbook_flow.py`   | 수집 목록으로 Widgetbook 흐름을 만듦(라이트와 다크)                                         |
-| `capture.sh`                | 흐름을 기기 하나에서 돌려 그림을 모음                                                       |
+| `capture.sh`                | 흐름을 기기 하나에서 돌려 그림을 모음. Android는 찍는 동안 자판 앱을 끔                     |
+| `compare.py`                | RN 그림을 기준 그림과 견주어 다른 것만 알림                                                 |
+| `allowed-differences.json`  | 원본과 다르게 둔 이야기와 이유                                                              |
 
 ## 순서
 
@@ -54,12 +56,28 @@ tool/baseline/capture.sh "$device" .local/flutter-baseline/flows/android-screens
 RN 앱의 컴포넌트 카탈로그(`app-rn/storybook/`)는 Widgetbook과 이름이 같은 이야기를 가집니다. 개발용 앱을 연 채 Metro만 바꾸면 되고 네이티브 빌드는 필요 없습니다.
 
 - `npm run storybook`: 이야기 목록에서 골라 봅니다. 밝기, 언어, 글자 크기, 움직임은 기기 설정을 따릅니다.
-- `npm run storybook:capture`: 이야기를 기준 그림과 같은 번호로 하나씩 띄웁니다. 앱을 새로 연 뒤 아래를 돌립니다.
+- `npm run storybook:capture`: 이야기를 기준 그림과 같은 번호로 하나씩 띄웁니다. 앱을 새로 연 뒤 아래를 돌립니다. 찍는 동안 파일을 고치면 개발용 "Refreshing..." 띠가 찍힙니다. `CI=1`을 붙이면 Metro가 파일을 지켜보지 않습니다.
 
 ```
 python3 tool/baseline/make_widgetbook_flow.py .local/widgetbook-capture/capture-list.tsv .local/rn-capture/flows rn
 tool/baseline/capture.sh "$device" .local/rn-capture/flows .local/rn-capture/android
 ```
+
+일부만 찍을 때는 `rn` 뒤에 번호를 쉼표로 이어 줍니다(`rn 33,88`). Flutter 카탈로그는 같은 번호를 `--dart-define=CAPTURE_ONLY=33,88`로 넣어 빌드합니다.
+
+## 기준 그림과 비교하기
+
+```
+uv run --with pillow --with numpy tool/baseline/compare.py android \
+  .local/flutter-baseline/android/widgetbook-pretendard .local/rn-capture/android .local/rn-capture/diff
+```
+
+- 견주는 방법과 허용 오차(M15)는 `compare.py`의 상수에 있습니다. 글꼴을 그리는 방식과 1px 반올림은 거르고, 자리와 크기는 2dp부터, 색과 글은 모두 잡습니다.
+- 알고 있는 차이는 `allowed-differences.json`에 이유와 함께 둡니다. 목록에 없는 차이가 하나라도 있으면 종료 코드가 1입니다.
+- Android는 RN이 글자 크기를 정수 px로만 받아(A183) 가로로 5dp까지 봐줍니다. 자리의 정확도는 iOS로 봅니다.
+- 언어, 글자 크기, 볼드체도 같은 방법으로 견줍니다. 두 카탈로그가 모두 기기 설정을 따르므로 설정을 바꾼 뒤 두 앱을 차례로 찍습니다.
+
+`widgetbook/`은 카탈로그가 앱의 글자 스타일을 물려받지 못하던 때의 그림이라 비교에 쓰지 않습니다. `prepare_widgetbook.sh`가 고친 카탈로그로 다시 찍은 것이 `widgetbook-pretendard/`입니다.
 
 ## 찍지 않는 것
 

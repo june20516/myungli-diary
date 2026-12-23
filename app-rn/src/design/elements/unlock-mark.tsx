@@ -14,7 +14,7 @@ export const unlockRule = { width: 2, offsetStart: -12, angle: 180 } as const;
 
 /**
  * 구역 제목 글자를 `gradient.unlocked`로 칠합니다(`unlock.mark` `title`). 동작 줄이기에서 `unlock.glint` 대신
- * 그립니다.
+ * 그립니다. 색은 글자가 아니라 줄의 폭 전체에 걸쳐 바뀝니다.
  */
 export function UnlockMarkTitle({
   type,
@@ -27,7 +27,7 @@ export function UnlockMarkTitle({
 }) {
   const { gradients } = useTheme();
   return (
-    <View testID="unlock-mark-title" style={styles.title}>
+    <View testID="unlock-mark-title">
       <TextMask
         text={<AppText type={type}>{children}</AppText>}
         paint={
@@ -62,7 +62,6 @@ export function UnlockMarkRule({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  title: { alignSelf: 'flex-start' },
   paint: { flex: 1 },
   rule: {
     position: 'absolute',

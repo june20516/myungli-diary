@@ -27,6 +27,11 @@ grep -q 'app.myungli.capture' "$out/ios/Runner.xcodeproj/project.pbxproj"
 rsync -a --delete "$app/assets/fonts/" "$out/assets/fonts/"
 perl -pi -e 's{path: \.\.$}{path: ../../../app}; s{\.\./assets/}{assets/}' "$out/pubspec.yaml"
 
+# 실제 앱의 화면은 Material에서 기본 글자 스타일(줄 높이, 남는 높이를 위아래로 나누는 방법)을 물려받는데
+# Widgetbook의 무대에는 그것이 비어 있어 글자가 1~2dp 다르게 놓입니다. 실제 앱처럼 Material 위에 올립니다.
+perl -pi -e 's{child: Align\(alignment: Alignment\.topLeft, child: child\)}{child: Align(alignment: Alignment.topLeft, child: Material(type: MaterialType.transparency, child: child))}' "$out/lib/stage.dart"
+grep -q 'MaterialType.transparency' "$out/lib/stage.dart"
+
 cp "$here/widgetbook_capture_main.dart" "$out/lib/main_capture.dart"
 cp "$here/widgetbook_capture_catalog.dart" "$out/lib/capture_catalog.dart"
 cp "$here/widgetbook_capture_list_test.dart" "$out/test/capture_list_test.dart"

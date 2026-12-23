@@ -73,7 +73,11 @@ test('두 줄마다 제목과 설명이 있고, 흰 카드 안에서 따로 넘�
   ])
     expect(screen.getByText(text)).toBeOnTheScreen();
   expect(rows()).toHaveLength(2);
-  expect(flatStyle(row(0).getByLabelText('대운'))).toMatchObject({ gap: 4, paddingHorizontal: 12 });
+  expect(row(0).getByLabelText('대운').props.accessible).toBe(true);
+  expect(flatStyle(row(0).getByLabelText('대운').parent as never)).toMatchObject({
+    gap: 4,
+    paddingHorizontal: 12,
+  });
 });
 
 test('지금 대운과 올해 세운만 강조합니다', async () => {

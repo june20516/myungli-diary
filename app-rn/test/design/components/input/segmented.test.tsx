@@ -90,7 +90,9 @@ test('고를 수 없으면 색을 빼고 누름을 받지 않습니다', async (
 
 test('묶음의 이름과 고른 항목을 읽습니다', async () => {
   await show();
-  expect(screen.getByLabelText('성별').props.role).toBe('radiogroup');
+  expect(screen.getByLabelText('성별').parent?.props.role).toBe('radiogroup');
+  // iOS는 `accessible`인 요소의 이름만 읽습니다.
+  expect(screen.getByLabelText('성별').props.accessible).toBe(true);
   expect(radio('여성')).toBeChecked();
   expect(radio('남성')).not.toBeChecked();
 });
