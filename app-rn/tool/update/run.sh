@@ -50,8 +50,8 @@ pull_database() {
     find "$container" -name "$1*" -exec cp {} "$2/" \;
   else
     adb -s "$device" shell am force-stop "$APP_ID"
-    adb -s "$device" exec-out run-as "$APP_ID" sh -c "'find . -name \"$1*\" | tar -cf - -T -'" |
-      tar -xf - -C "$2" --strip-components 2
+    adb -s "$device" exec-out "run-as $APP_ID sh -c 'find . -name \"$1*\" | tar -cf - -T -'" |
+      tar -xf - -C "$2" -s '|.*/||'
   fi
   [[ -f "$2/$1" ]] || { say "DB를 가져오지 못했습니다: $1"; return 1; }
 }
