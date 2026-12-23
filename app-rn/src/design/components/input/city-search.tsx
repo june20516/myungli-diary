@@ -123,7 +123,7 @@ function Results({
 }) {
   const { colors } = useTheme();
   const { citySearchResults } = useMessages();
-  if (error && !isFetching) return <ErrorState error={error} onRetry={onRetry} />;
+  if (error && !isFetching) return <ErrorState error={error} onRetry={onRetry} isInline />;
   // 앞의 결과가 비어 있었으면, 다시 받는 동안 "찾는 도시가 없어요"가 깜빡이지 않게 skeleton을 보입니다.
   if (!cities || (cities.length === 0 && isFetching)) {
     return (
@@ -141,7 +141,7 @@ function Results({
       </SkeletonBlock>
     );
   }
-  if (cities.length === 0) return <EmptyState body={emptyBody} testID={emptySlotId} />;
+  if (cities.length === 0) return <EmptyState body={emptyBody} testID={emptySlotId} isInline />;
   return (
     <View>
       <LiveAnnouncement role="status" label={citySearchResults({ count: cities.length })} />

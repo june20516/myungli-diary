@@ -12,6 +12,7 @@ import { openScenario, settleApp } from '../support/scenario-app';
 
 import { OfflineError } from '@/core/api/app-error';
 import { messagesByLanguage } from '@/core/l10n/messages';
+import type { AdConsentResult } from '@/core/platform/ad-consent';
 import { openStore, StoreUnavailable } from '@/core/platform/store-launcher';
 import { createDeviceFlags, UPDATE_RECOMMEND_DISMISSED_KEY } from '@/core/storage/device-flags';
 import type { DevSession } from '@/dev/dev-session';
@@ -64,6 +65,37 @@ const press = async (testID: string) => {
   await fireEvent.press(screen.getByTestId(testID));
   await settleApp();
 };
+
+test('광고 동의 창은 스플래시의 책을 거둔 뒤에 뜨고, 닫히면 today로 갑니다(D157 ⑦, V151)', async () => {
+  covers({ exits: ['launch>ad-consent', 'ad-consent>today'], decisions: ['D157'] });
+  let closeWindow: ((result: AdConsentResult) => void) | undefined;
+  await openScenario('member', {
+    adConsent: {
+      gather: async ({ beforeWindow } = {}) => {
+        await beforeWindow?.();
+        return new Promise((resolve) => {
+          closeWindow = resolve;
+        });
+      },
+    },
+  });
+  const book = () => screen.queryByTestId('splash-book', { includeHiddenElements: true });
+  expect(book()).toBeTruthy();
+  expect(closeWindow).toBeUndefined();
+
+  await settleApp();
+  await settleApp();
+  expect(closeWindow).toBeDefined();
+  expect(book()).toBeNull();
+  expect(screen.getByTestId('launch')).toBeTruthy();
+
+  await act(async () => {
+    closeWindow?.('nonPersonalized');
+    await Promise.resolve();
+  });
+  await settleApp();
+  expect(screen.getByTestId('today')).toBeTruthy();
+});
 
 describe('갈래의 첫 화면', () => {
   test.each([

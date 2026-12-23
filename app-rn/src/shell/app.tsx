@@ -11,6 +11,7 @@ import { EntryGate } from './entry-gate';
 import { PushLink } from './push-link';
 import { RootStack } from './root-stack';
 import { ScreenBreadcrumbs } from './screen-breadcrumbs';
+import { SplashHost } from './splash/splash-host';
 import { useAppLocale, useProfileCopy } from './use-app-locale';
 
 import { ClockProvider } from '@/core/clock/clock-context';
@@ -37,8 +38,9 @@ export function App({ environment }: { environment: AppEnvironment }) {
 
 /** 언어와 시간대는 프로필 사본을 따르고, 사본이 없으면 기기를 따릅니다(A18, A60). */
 function AppShell({ services }: { services: AppServices }) {
-  const { clock, reporter, push, entry, login, device } = services;
+  const { clock, reporter, push, entry, login, device, splash } = services;
   const state = useStore(entry.store, ({ snapshot }) => snapshot?.entry ?? null);
+  const isComputing = useStore(entry.store, (status) => status.isComputing);
   const isLoginCompleting = useStore(login.completing, (count) => count > 0);
   const { data: profile } = useProfileCopy();
   const { language } = useAppLocale();
@@ -54,11 +56,13 @@ function AppShell({ services }: { services: AppServices }) {
         deviceTimezone={device.timezone}
         onUnknownTimezone={reportUnknownTimezone}
       >
-        <EntryGate entry={{ state, isLoginCompleting }}>
-          <ScreenBreadcrumbs />
-          <PushLink push={push} />
-          <RootStack />
-        </EntryGate>
+        <SplashHost gate={splash} isEntryReady={!isComputing}>
+          <EntryGate entry={{ state, isLoginCompleting }}>
+            <ScreenBreadcrumbs />
+            <PushLink push={push} />
+            <RootStack />
+          </EntryGate>
+        </SplashHost>
       </ClockProvider>
     </AppRoot>
   );

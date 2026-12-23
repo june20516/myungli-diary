@@ -17,6 +17,9 @@ jest.mock('expo-crypto', () => {
   };
 });
 
+// 시험에는 네이티브 스플래시가 없습니다.
+jest.mock('expo-splash-screen');
+
 // 시험에는 UI 스레드의 worklet 실행기가 없으므로 제스처를 거기에 잇지 않습니다.
 jest.mock(
   'react-native-gesture-handler/lib/module/handlers/gestures/installUIRuntimeBindings',

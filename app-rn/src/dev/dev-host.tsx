@@ -11,6 +11,9 @@ import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DevSession } from './dev-session';
 import { type ScenarioChoice, ScenarioPicker } from './scenario-picker';
+import { changeSession, type SessionChange } from './session-change';
+
+import { hideNativeSplash } from '@/core/platform/native-splash';
 
 // 개발용이라 문구를 원고로 옮기지 않습니다.
 
@@ -26,9 +29,9 @@ interface StartOptions {
 
 /**
  * 자동화가 시나리오를 고르는 링크. 예: `exp+myungli-diary://scenario/member`,
- * `exp+myungli-diary://scenario/member/after-flutter`
+ * `exp+myungli-diary://scenario/member/after-flutter`, `exp+myungli-diary://scenario/member?hold=GET:/v1/chart`
  */
-const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)(\/after-flutter)?$/;
+const SCENARIO_LINK = /:\/\/scenario\/([\w-]+)(\/after-flutter)?(?:\?(.*))?$/;
 
 const DevSessionContext = createContext<DevSession | null>(null);
 
@@ -60,10 +63,15 @@ export function DevHost({
 
   /** 앞 시나리오를 닫고 `scenarioId`로 시작합니다. 비었으면 고를 때까지 기다립니다. */
   const start = useCallback(
-    (scenarioId: string, options: StartOptions = { afterFlutter: false }) => {
+    (
+      scenarioId: string,
+      options: StartOptions = { afterFlutter: false },
+      change: SessionChange = {},
+    ) => {
       running.current = running.current
         .then((session) => session?.close())
         .then(() => (scenarioId ? mode.start(scenarioId, options) : null))
+        .then((session) => session && changeSession(session, change))
         .then(
           (session) => {
             setState(session ? { status: 'running', session } : { status: 'idle' });
@@ -79,9 +87,9 @@ export function DevHost({
   );
 
   const restart = useCallback(
-    (scenarioId: string, options?: StartOptions) => {
+    (scenarioId: string, options?: StartOptions, change?: SessionChange) => {
       setState({ status: 'starting' });
-      start(scenarioId, options);
+      start(scenarioId, options, change);
     },
     [start],
   );
@@ -92,15 +100,25 @@ export function DevHost({
 
   useEffect(() => {
     const subscription = Linking.addEventListener('url', ({ url }) => {
-      const [, scenarioId, afterFlutter] = SCENARIO_LINK.exec(url) ?? [];
+      const [, scenarioId, afterFlutter, query] = SCENARIO_LINK.exec(url) ?? [];
       if (scenarioId !== undefined) {
-        restart(scenarioId, { afterFlutter: afterFlutter !== undefined });
+        restart(
+          scenarioId,
+          { afterFlutter: afterFlutter !== undefined },
+          Object.fromEntries(new URLSearchParams(query)),
+        );
       }
     });
     return () => {
       subscription.remove();
     };
   }, [restart]);
+
+  // 앱이 뜨지 않는 상태입니다. 뜨면 앱이 스스로 걷습니다.
+  const isStopped = state.status === 'idle' || state.status === 'failed';
+  useEffect(() => {
+    if (isStopped) void hideNativeSplash();
+  }, [isStopped]);
 
   switch (state.status) {
     case 'idle':

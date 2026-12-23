@@ -65,6 +65,15 @@ tool/baseline/capture.sh "$device" .local/rn-capture/flows .local/rn-capture/and
 
 일부만 찍을 때는 `rn` 뒤에 번호를 쉼표로 이어 줍니다(`rn 33,88`). Flutter 카탈로그는 같은 번호를 `--dart-define=CAPTURE_ONLY=33,88`로 넣어 빌드합니다.
 
+## RN 앱의 화면 찍기
+
+같은 사례표로 RN 앱의 화면을 찍습니다. 답 미루기(`hold`), 실패(`fail`, `cut`), 빈 목록, 언어, 버전, 바로 열 화면은 시나리오 링크의 query로 넘깁니다(`src/dev/session-change.ts`). 고를 때까지 기다리게 `CI=1 SCENARIO=none npm run start:fake`로 Metro를 띄운 뒤 돌립니다. 옮긴 화면만 이름 조각으로 고릅니다.
+
+```
+python3 tool/baseline/make_screen_flows.py .local/rn-screens/flows rn preview__ birthplace__
+tool/baseline/capture.sh "$device" .local/rn-screens/flows .local/rn-screens/android
+```
+
 ## 기준 그림과 비교하기
 
 ```

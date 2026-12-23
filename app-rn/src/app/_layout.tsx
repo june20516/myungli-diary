@@ -1,7 +1,10 @@
 import { appExtra } from '@/core/platform/app-extra';
 import { startFirebase } from '@/core/platform/firebase-setup';
+import { keepNativeSplash } from '@/core/platform/native-splash';
 import type * as devApp from '@/dev/dev-app';
 import { DeviceApp } from '@/shell/device-app';
+
+keepNativeSplash();
 
 // 시작하다 난 오류도 보고하도록 화면을 그리기 전에 켭니다.
 const firebase = appExtra.devSession ? null : startFirebase();

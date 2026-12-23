@@ -22,11 +22,14 @@ export const errorStateIcons = { generic: 'warningCircle', offline: 'wifiSlash' 
 export function ErrorState({
   error,
   onRetry,
+  isInline,
   testID,
 }: {
   error: AppError;
   /** 없으면 다시 시도를 그리지 않습니다(되풀이해도 소용없는 오류). */
   onRetry?: (() => void) | undefined;
+  /** 스크롤되는 내용 사이에 놓이는지. */
+  isInline?: boolean;
   testID?: string | undefined;
 }) {
   const messages = useMessages();
@@ -37,6 +40,7 @@ export function ErrorState({
       icon={errorStateIcons[variant]}
       sentence={errorMessage(messages, error)}
       isAlert
+      isInline={isInline}
       testID={testID}
     >
       <View style={{ marginTop: space.s24 }}>

@@ -1,5 +1,33 @@
 [
   {
+    "cases": ["preview__loading"],
+    "only": "color",
+    "reason": "skeleton이 숨 쉬는 중이라 찍힌 순간의 진하기가 다릅니다."
+  },
+  {
+    "cases": ["birthplace__loading"],
+    "only": "color",
+    "above": 455,
+    "reason": "skeleton이 숨 쉬는 중이라 찍힌 순간의 진하기가 다릅니다. 아래는 OS의 자판입니다."
+  },
+  {
+    "cases": ["birthplace__empty"],
+    "skipTop": 270,
+    "above": 455,
+    "reason": "검색 칸의 글은 찍을 때마다 다릅니다(iOS는 두 번 들어간 검색어, Android는 자판이 긋는 밑줄). 아래는 OS의 자판입니다."
+  },
+  {
+    "cases": ["birthplace__"],
+    "above": 455,
+    "reason": "아래는 OS의 자판입니다. 두 앱을 찍을 때 켜진 자판과, 자판에 비치는 뒤의 글이 다릅니다."
+  },
+  {
+    "cases": ["calc-basis__default"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "글이 길어, 글자마다 자리가 1/3dp씩 다른 것이 쌓여 한도를 조금 넘습니다. 줄바꿈과 줄의 자리는 같습니다."
+  },
+  {
     "cases": [
       "요소/skeleton.bone/",
       "피드백/skeleton/",

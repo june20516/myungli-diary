@@ -30,7 +30,10 @@ class TargetBlurView(context: Context, appContext: AppContext) : ExpoView(contex
     invalidate()
   }
 
-  // 자식의 위치는 React Native가 정합니다. LinearLayout이 다시 놓지 않게 합니다.
+  // 자식의 크기와 위치는 React Native가 정합니다. LinearLayout이 다시 재거나 놓으면 글의 줄바꿈이 틀어집니다.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+    setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
 
   // 투명도를 주면 Android는 뷰 크기의 층에 그려 밖으로 번진 흐림을 자릅니다. RN의 다른 뷰처럼 층을 쓰지 않습니다.

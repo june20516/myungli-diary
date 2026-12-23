@@ -60,9 +60,20 @@ export const socialButtonSizes = {
   disabledOpacity: 0.4,
 } as const;
 
-/** 시스템 글꼴의 위아래 높이(글자 크기의 비율). iOS는 SF Pro, Android는 Roboto입니다. */
-const systemFont =
-  Platform.OS === 'ios' ? { ascent: 0.9521, descent: 0.2412 } : { ascent: 0.9277, descent: 0.2441 };
+/** 시스템 글꼴의 위아래 높이(글자 크기의 비율). */
+const systemFonts = {
+  sfPro: { ascent: 0.9521, descent: 0.2412 },
+  roboto: { ascent: 0.9277, descent: 0.2441 },
+  notoSansCjk: { ascent: 1.16, descent: 0.288 },
+} as const;
+
+/** `text`의 줄 높이를 정하는 시스템 글꼴. Android는 한글과 가나가 섞이면 줄 전체가 그 글자의 글꼴을 따릅니다. */
+function systemFontOf(text: string) {
+  if (Platform.OS === 'ios') return systemFonts.sfPro;
+  return /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7a3]/.test(text)
+    ? systemFonts.notoSansCjk
+    : systemFonts.roboto;
+}
 
 /** Google 가이드의 글자(Google Sans Medium 14/20). 앱에 그 글꼴이 없어 시스템 글꼴로 그립니다. */
 export const googleLabel = { fontSize: 14, lineHeight: 20 } as const;
@@ -230,7 +241,7 @@ function ProviderLabel({
   const { labelLg } = theme.type;
   const line = provider === 'google' ? googleLabel : labelLg;
   const { fontSize, drawnHeight, shift } = lineMetricsOf(
-    systemFont,
+    systemFontOf(children),
     line,
     scale(line.fontSize),
     'proportional',

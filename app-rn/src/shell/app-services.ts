@@ -9,6 +9,7 @@ import { createEntryController, type EntryStatus } from './entry/entry-controlle
 import { cleanOnSignOut } from './entry/sign-out-cleaner';
 import { createUpdateRecommendation } from './entry/update-recommendation';
 import { createOnboardingServices } from './onboarding-services';
+import { createSplashGate } from './splash/splash-gate';
 
 import { createAppApi } from '@/core/api/client';
 import { FALLBACK_TIMEZONE } from '@/core/clock/timezone';
@@ -55,7 +56,12 @@ export function createAppServices(environment: AppEnvironment) {
   tokens.subscribe((event) => {
     if (event === 'signedOut') void forgetReceived(client);
   });
-  const entry = createEntryController({ ...environment, api, flags, thisDevice, platform });
+  const splash = createSplashGate();
+  const entry = createEntryController({
+    ...environment,
+    ...{ api, flags, thisDevice, platform },
+    beforeAdConsentWindow: () => splash.clearForWindow(),
+  });
   const onboarding = createOnboardingServices({
     ...{ api, database, flags, tokens, reporter, locale },
     currentTimezone: () => device.timezone() ?? FALLBACK_TIMEZONE,
@@ -114,6 +120,7 @@ export function createAppServices(environment: AppEnvironment) {
     /** 로그인한 계정의 것들. 로그아웃 상태면 null입니다. */
     account,
     entry,
+    splash,
     thisDevice,
     onboarding,
     ...authentication,

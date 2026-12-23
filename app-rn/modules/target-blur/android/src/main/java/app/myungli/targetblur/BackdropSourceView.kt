@@ -27,7 +27,10 @@ class BackdropSourceView(context: Context, appContext: AppContext) : ExpoView(co
     super.dispatchDraw(canvas)
   }
 
-  // 자식의 위치는 React Native가 정합니다. LinearLayout이 다시 놓지 않게 합니다.
+  // 자식의 크기와 위치는 React Native가 정합니다. LinearLayout이 다시 재거나 놓으면 글의 줄바꿈이 틀어집니다.
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) =
+    setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) = Unit
 
   override fun dispatchDraw(canvas: Canvas) {

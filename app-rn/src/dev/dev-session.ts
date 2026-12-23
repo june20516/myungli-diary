@@ -17,6 +17,8 @@ export interface DevSession {
   readonly tokens: TokenStore;
   readonly clock: Clock;
   readonly device: DeviceSettings;
+  /** 첫 화면 위에 바로 열 경로. */
+  readonly openPath?: string;
   readonly close: () => Promise<void>;
 }
 

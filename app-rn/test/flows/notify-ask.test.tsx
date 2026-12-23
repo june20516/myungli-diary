@@ -2,6 +2,7 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 
 import { expectAppBarTitle } from '../support/app-bar-title';
 import { covers } from '../support/covers';
+import { problemResponse } from '../support/fake-server';
 import { endFlowTest, KOREAN_DEVICE, prepareFlowTest } from '../support/onboarding';
 import { openScenario, settleApp } from '../support/scenario-app';
 import { scrollWheel } from '../support/wheel';
@@ -104,6 +105,25 @@ test('등록한 뒤 저장만 실패했으면 다시 등록하지 않습니다',
   await press(ALLOW);
   expect(registered(app)).toHaveLength(before);
   expect(saved(app)).toHaveLength(2);
+  expect(screen.getByTestId('today')).toBeTruthy();
+});
+
+test('저장한 뒤 진입 계산이 실패하면 알리고, 다시 누르면 다시 등록하지 않고 이어 갑니다', async () => {
+  let isDown = false;
+  const app = await openScenario('member-new-device', (server) => ({
+    device: KOREAN_DEVICE,
+    send: (request) => {
+      if (!isDown || !request.url.endsWith('/v1/me')) return server.send(request);
+      isDown = false;
+      return Promise.resolve(problemResponse(503, 'service.unavailable'));
+    },
+  }));
+  isDown = true;
+  await press(ALLOW);
+  expect(screen.getByRole('alert', { name: ko.errorServiceUnavailable })).toBeTruthy();
+  const before = registered(app).length;
+  await press(ALLOW);
+  expect(registered(app)).toHaveLength(before);
   expect(screen.getByTestId('today')).toBeTruthy();
 });
 

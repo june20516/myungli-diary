@@ -11,6 +11,7 @@ export const EmptyState = ({
   body,
   icon = 'tray',
   action,
+  isInline,
   testID,
 }: {
   body: string;
@@ -18,9 +19,11 @@ export const EmptyState = ({
   icon?: IconName;
   /** `PrimaryButton` filled. */
   action?: ReactNode;
+  /** 스크롤되는 내용 사이에 놓이는지. */
+  isInline?: boolean;
   testID?: string | undefined;
 }) => (
-  <StateLayout icon={icon} sentence={body} testID={testID}>
+  <StateLayout icon={icon} sentence={body} isInline={isInline} testID={testID}>
     {action && <View style={{ marginTop: space.s24 }}>{action}</View>}
   </StateLayout>
 );

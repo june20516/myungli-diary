@@ -104,6 +104,7 @@ async function setUp({
     flags,
     thisDevice,
     adConsent: { gather },
+    beforeAdConsentWindow: () => Promise.resolve(),
     platform,
     appVersion,
     reporter,
