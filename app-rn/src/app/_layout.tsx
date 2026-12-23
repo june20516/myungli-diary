@@ -1,12 +1,15 @@
 import { appExtra } from '@/core/platform/app-extra';
 import { startFirebase } from '@/core/platform/firebase-setup';
+import { createFirebasePush } from '@/core/platform/push';
 import type * as devApp from '@/dev/dev-app';
 import { AppRoot } from '@/shell/app-root';
 import { EntryGate } from '@/shell/entry-gate';
+import { PushLink } from '@/shell/push-link';
 import { RootStack } from '@/shell/root-stack';
 import { ScreenBreadcrumbs } from '@/shell/screen-breadcrumbs';
 
 const reporter = appExtra.devSession ? null : startFirebase().reporter;
+const push = reporter && createFirebasePush(reporter);
 
 export default function RootLayout() {
   const app = (
@@ -14,6 +17,7 @@ export default function RootLayout() {
       {/* 진입 계산은 4-1에서 잇습니다. */}
       <EntryGate entry={{ state: 'ready', isLoginCompleting: false }}>
         <ScreenBreadcrumbs />
+        {push && <PushLink push={push} />}
         <RootStack />
       </EntryGate>
     </AppRoot>
