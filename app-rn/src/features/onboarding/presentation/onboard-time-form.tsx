@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { birthHourOptions } from '../application/onboarding-queries';
 import type { BirthChecksRepository, BirthDate } from '../data/birth-checks-repository';
 
-import { type StepProps, useStepFrame, useSubmit } from './step-form';
+import { type StepProps, useStepFrame } from './step-form';
 
 import type { components } from '@/core/api/gen/schema';
 import { clockText, type TimeParts } from '@/core/l10n/date-format';
@@ -12,6 +12,7 @@ import { useMessages } from '@/core/l10n/messages-context';
 import { branchName } from '@/core/l10n/saju-labels';
 import { useDebounced } from '@/core/use-debounced';
 import { useLastDefined } from '@/design/components/feedback/use-last-defined';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import { InputStep } from '@/design/components/input/input-step';
 import { BirthTimePicker } from '@/design/components/input/time-picker';
 

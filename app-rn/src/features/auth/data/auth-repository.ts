@@ -8,7 +8,13 @@ type Schemas = components['schemas'];
 export type AuthRepository = ReturnType<typeof createAuthRepository>;
 
 /** 소셜 로그인과 약관 동의(D50, D55). */
-export const createAuthRepository = (api: ApiClient) => ({
+export const createAuthRepository = ({
+  api,
+  apiWithoutRecovery,
+}: {
+  api: ApiClient;
+  apiWithoutRecovery: ApiClient;
+}) => ({
   /** 교환 코드는 한 번만 쓸 수 있어, 실패하면 같은 증명을 다시 보내지 않고 처음부터 다시 로그인합니다. */
   login({ provider, ...body }: ProviderProof): Promise<Schemas['LoginResponse']> {
     if ('exchangeCode' in body) return dataOf(api.POST('/v1/auth/apple/web', { body }));
@@ -16,6 +22,11 @@ export const createAuthRepository = (api: ApiClient) => ({
     if (provider === 'kakao') return dataOf(api.POST('/v1/auth/kakao', { body }));
     if (provider === 'line') return dataOf(api.POST('/v1/auth/line', { body }));
     return dataOf(api.POST('/v1/auth/google', { body }));
+  },
+
+  /** 세션을 server에서 끝냅니다. 실패해도 로컬 세션은 건드리지 않습니다. */
+  async revoke(refreshToken: string): Promise<void> {
+    await apiWithoutRecovery.POST('/v1/auth/logout', { body: { refreshToken } });
   },
 
   /** 로그인한 계정의 동의, 프로필, 이용권 상태. */

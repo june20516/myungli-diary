@@ -8,6 +8,8 @@ import type { DeviceSettings } from '@/shell/app-environment';
 /** 시나리오 하나를 돌리는 동안 앱의 시작 흐름이 실제 것 대신 쓰는 것들. */
 export interface DevSession {
   readonly scenarioId: string;
+  readonly appVersion: string;
+  readonly appCheckToken: () => Promise<string | null>;
   /** 요청을 보내는 자리(`createAppApi`의 `send`). */
   readonly send: (request: Request) => Promise<Response>;
   readonly database: Database;

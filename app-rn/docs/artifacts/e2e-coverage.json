@@ -1,12 +1,11 @@
 {
-  "generatedAt": "2026-12-23T07:55:00.406Z",
+  "generatedAt": "2026-12-23T08:49:37.453Z",
   "exits": {
-    "covered": 20,
+    "covered": 31,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
       "account-merge>login-methods",
-      "ad-consent>today",
       "ad-free>legal",
       "ad-free>purchase-history",
       "ad-free>system-purchase",
@@ -15,9 +14,6 @@
       "calendar>color-rule-sheet",
       "calendar>day-sheet",
       "calendar>event-edit",
-      "consent>legal",
-      "consent>notify-ask",
-      "consent>onboard-call",
       "contact>settings",
       "day-sheet>diary-edit",
       "day-sheet>diary-view",
@@ -35,15 +31,9 @@
       "explain-sheet>tag-diary",
       "launch>ad-consent",
       "login-methods>account-merge",
-      "login>ad-consent",
-      "login>consent",
-      "login>notify-ask",
-      "login>onboard-call",
-      "login>today",
       "my-saju>explain-sheet",
       "my-saju>saju-chart",
       "my-saju>settings",
-      "notify-ask>ad-consent",
       "onboard-birth>profile-edit",
       "onboard-call>profile-edit",
       "onboard-gender>profile-edit",
@@ -68,7 +58,6 @@
       "share-preview>system-share",
       "system-apple-return>welcome",
       "system-purchase>ad-free",
-      "system-push>today",
       "system-rewarded-ad>evidence-sheet",
       "tag-diary>diary-view",
       "tag-diary>explain-sheet",
@@ -83,6 +72,11 @@
       "today>tag-sheet"
     ],
     "coveredBy": {
+      "ad-consent>today": [
+        "test/flows/login.test.tsx:78",
+        ".maestro/flows/login.yaml:2",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
       "birthplace>calc-basis": [
         "test/flows/birthplace.test.tsx:54",
         ".maestro/flows/overseas.yaml:2"
@@ -94,8 +88,20 @@
         "test/flows/birthplace.test.tsx:164",
         ".maestro/flows/overseas.yaml:2"
       ],
+      "consent>legal": [
+        "test/flows/consent.test.tsx:107",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
+      "consent>notify-ask": [
+        "test/flows/consent.test.tsx:64",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "consent>onboard-call": [
+        "test/flows/consent.test.tsx:87"
+      ],
       "launch>consent": [
-        "test/flows/start.test.tsx:77"
+        "test/flows/start.test.tsx:77",
+        ".maestro/flows/login-errors.yaml:2"
       ],
       "launch>force-update": [
         "test/flows/start.test.tsx:77"
@@ -113,6 +119,26 @@
       "launch>welcome": [
         "test/flows/start.test.tsx:77",
         ".maestro/flows/launch.yaml:2"
+      ],
+      "login>ad-consent": [
+        "test/flows/login.test.tsx:78",
+        ".maestro/flows/login.yaml:2"
+      ],
+      "login>consent": [
+        "test/flows/login.test.tsx:65",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "login>notify-ask": [
+        "test/flows/login.test.tsx:130"
+      ],
+      "login>onboard-call": [
+        "test/flows/login.test.tsx:156"
+      ],
+      "login>today": [
+        "test/flows/login.test.tsx:78"
+      ],
+      "notify-ask>ad-consent": [
+        ".maestro/flows/onboarding.yaml:2"
       ],
       "notify-ask>today": [
         "test/flows/notify-ask.test.tsx:33",
@@ -149,8 +175,13 @@
         "test/flows/preview.test.tsx:88",
         ".maestro/flows/overseas.yaml:2"
       ],
+      "system-push>today": [
+        "test/flows/push-open.test.tsx:21",
+        "test/flows/push-open.test.tsx:38"
+      ],
       "welcome>login": [
-        "test/flows/onboarding.test.tsx:57"
+        "test/flows/onboarding.test.tsx:57",
+        ".maestro/flows/login.yaml:2"
       ],
       "welcome>onboard-call": [
         "test/flows/onboarding.test.tsx:57",
@@ -159,7 +190,7 @@
     }
   },
   "states": {
-    "covered": 11,
+    "covered": 13,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -172,7 +203,6 @@
       "calendar:error",
       "calendar:loading",
       "calendar:offline",
-      "consent:error",
       "contact:error",
       "day-sheet:empty",
       "day-sheet:error",
@@ -195,7 +225,6 @@
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
-      "login:error",
       "my-saju:error",
       "my-saju:loading",
       "my-saju:time-unknown",
@@ -226,11 +255,21 @@
       "birthplace:loading": [
         "test/flows/birthplace.test.tsx:67"
       ],
+      "consent:error": [
+        "test/flows/consent.test.tsx:146",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
       "launch:loading": [
         "test/flows/start.test.tsx:93"
       ],
       "launch:offline": [
         "test/flows/start.test.tsx:101"
+      ],
+      "login:error": [
+        "test/flows/login.test.tsx:178",
+        "test/flows/login.test.tsx:189",
+        "test/flows/login.test.tsx:218",
+        ".maestro/flows/login-errors.yaml:2"
       ],
       "onboard-birth:out-of-range": [
         "test/flows/onboarding.test.tsx:143"
@@ -254,19 +293,27 @@
     }
   },
   "decisions": {
-    "covered": 1,
+    "covered": 2,
     "total": 6,
     "uncovered": [
       "D30",
       "D47",
       "D49",
-      "D53",
       "D60"
     ],
     "coveredBy": {
       "D50": [
+        "test/flows/consent.test.tsx:64",
+        "test/flows/consent.test.tsx:96",
+        "test/flows/login.test.tsx:65",
         "test/flows/onboarding.test.tsx:79",
         "test/flows/preview.test.tsx:54",
+        "test/flows/push-open.test.tsx:21",
+        ".maestro/flows/login.yaml:2",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "D53": [
+        "test/flows/login.test.tsx:78",
         ".maestro/flows/onboarding.yaml:2"
       ]
     }
@@ -364,27 +411,27 @@
     },
     "login": {
       "exits": {
-        "covered": 0,
+        "covered": 5,
         "total": 5
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
     "consent": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
     "notify-ask": {
       "exits": {
-        "covered": 1,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -394,7 +441,7 @@
     },
     "system-push": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
@@ -424,7 +471,7 @@
     },
     "ad-consent": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {

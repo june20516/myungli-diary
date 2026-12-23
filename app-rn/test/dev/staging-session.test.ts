@@ -41,7 +41,8 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-const start = (scenarioId: string) => startStagingSession({ scenarioId, openDatabase });
+const start = (scenarioId: string) =>
+  startStagingSession({ scenarioId, openDatabase, appCheckToken: () => Promise.resolve('token') });
 
 test('label은 relay가 받는 형식이고 부를 때마다 다릅니다', () => {
   const label = newRelayLabel();

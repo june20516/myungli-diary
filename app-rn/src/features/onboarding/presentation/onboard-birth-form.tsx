@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { lunarBirthCheckOptions } from '../application/onboarding-queries';
 import type { BirthChecksRepository, BirthDate } from '../data/birth-checks-repository';
 
-import { type StepProps, useStepFrame, useSubmit } from './step-form';
+import { type StepProps, useStepFrame } from './step-form';
 
 import { appErrorOf } from '@/core/api/app-error';
 import { partsOfDate } from '@/core/clock/calendar-date';
@@ -13,6 +13,7 @@ import { formatDate } from '@/core/l10n/date-format';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
 import { useDebounced } from '@/core/use-debounced';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import {
   type BirthDate as PickedDate,
   BirthDatePicker,

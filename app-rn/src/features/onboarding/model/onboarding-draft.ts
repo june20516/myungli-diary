@@ -34,6 +34,12 @@ export const EMPTY_DRAFT: OnboardingDraft = {
   city: null,
 };
 
+/** 아직 아무것도 받지 않았는지. */
+export const isEmptyDraft = (draft: OnboardingDraft): boolean =>
+  (Object.keys(EMPTY_DRAFT) as (keyof OnboardingDraft)[]).every(
+    (key) => draft[key] === EMPTY_DRAFT[key],
+  );
+
 /**
  * 프로필로 보낼 출생 입력. 받지 못한 값이 있으면 null입니다.
  * 한국 기기는 출생지를 묻지 않으므로, 남은 도시가 있어도 쓰지 않습니다(D29).

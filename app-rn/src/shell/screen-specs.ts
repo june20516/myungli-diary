@@ -40,6 +40,11 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     states: ['loading', 'error', 'offline', 'time-unknown'],
     exits: ['login', 'onboard-call'],
   },
+  login: {
+    states: ['error'],
+    exits: ['consent', 'today', 'ad-consent', 'notify-ask', 'onboard-call'],
+  },
+  consent: { states: ['error'], exits: ['notify-ask', 'onboard-call', 'legal'] },
   'notify-ask': { states: [], exits: ['ad-consent', 'today'] },
   'calc-basis': { states: [], exits: [] },
   legal: { states: [], exits: [] },

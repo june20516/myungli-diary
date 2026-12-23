@@ -22,12 +22,12 @@ export function ForceUpdateScreen({
 }) {
   const messages = useMessages();
   const { colors } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top } = useSafeAreaInsets();
   const update = useOpenStore();
   useBlockedBack();
 
   return (
-    <View testID="force-update" style={[styles.fill, { paddingTop: top, paddingBottom: bottom }]}>
+    <View testID="force-update" style={[styles.fill, { paddingTop: top }]}>
       <OnboardingPageLayout
         actions={
           <PrimaryButton

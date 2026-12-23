@@ -1,3 +1,4 @@
+import { nativeApplicationVersion } from 'expo-application';
 import { randomUUID } from 'expo-crypto';
 
 import { type DevSession, type OpenDatabase, openEmptyDatabase } from './dev-session';
@@ -52,9 +53,11 @@ export const newRelayLabel = (): string =>
 export async function startStagingSession(options: {
   scenarioId: string;
   openDatabase: OpenDatabase;
+  /** staging server가 로그인 없는 요청에서도 확인하는 토큰(A95). */
+  appCheckToken: () => Promise<string | null>;
   send?: SendRequest;
 }): Promise<DevSession> {
-  const { scenarioId, openDatabase, send = sendRequest } = options;
+  const { scenarioId, openDatabase, appCheckToken, send = sendRequest } = options;
   const setup = ACCOUNT_SETUPS[scenarioId];
   if (!setup) throw new Error(`staging 준비가 정해지지 않은 시나리오입니다: ${scenarioId}`);
 
@@ -71,6 +74,9 @@ export async function startStagingSession(options: {
   const database = await openEmptyDatabase(openDatabase);
   return {
     scenarioId,
+    // staging의 최소 버전 검사를 실제 앱과 같게 받습니다.
+    appVersion: nativeApplicationVersion ?? '',
+    appCheckToken,
     send: loginThroughRelay(label, send),
     database,
     secureStore,

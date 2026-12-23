@@ -4,6 +4,7 @@ import { createStore } from 'zustand/vanilla';
 
 import { type AccountServices, createAccountServices } from './account-services';
 import type { AppEnvironment } from './app-environment';
+import { createAuthServices } from './auth-services';
 import { createEntryController, type EntryStatus } from './entry/entry-controller';
 import { cleanOnSignOut } from './entry/sign-out-cleaner';
 import { createUpdateRecommendation } from './entry/update-recommendation';
@@ -41,7 +42,10 @@ export function createAppServices(environment: AppEnvironment) {
     const profile = client.getQueryData(profileCopyOptions(null).queryKey);
     return resolveAppLocale(device.locale ?? getLocales()[0], profile?.language ?? null);
   };
-  const { api } = createAppApi({ ...environment, language: () => locale().language });
+  const { api, apiWithoutRecovery } = createAppApi({
+    ...environment,
+    language: () => locale().language,
+  });
   const devices = createDeviceRepository(api, flags);
   const thisDevice = createThisDevice({ devices, flags, push, platform, reporter });
   const registrar = startDeviceRegistrar({ thisDevice, push, reporter });
@@ -63,6 +67,11 @@ export function createAppServices(environment: AppEnvironment) {
         : null;
     },
     refreshEntry: entry.refresh,
+  });
+
+  const authentication = createAuthServices({
+    ...{ api, apiWithoutRecovery, tokens, reporter, platform },
+    ...{ sdks: environment.socialSdks, onboarding, entry },
   });
 
   const isReady = () => entry.store.getState().snapshot?.entry === 'ready';
@@ -107,6 +116,7 @@ export function createAppServices(environment: AppEnvironment) {
     entry,
     thisDevice,
     onboarding,
+    ...authentication,
     updateRecommendation: createUpdateRecommendation({ flags, platform, appVersion }),
 
     /** 앱이 다시 앞으로 왔을 때, 그사이 기기 설정에서 바뀐 것을 맞춥니다. */

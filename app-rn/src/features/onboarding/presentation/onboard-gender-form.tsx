@@ -1,9 +1,10 @@
 import { useState } from 'react';
 
-import { type StepProps, useStepFrame, useSubmit } from './step-form';
+import { type StepProps, useStepFrame } from './step-form';
 
 import type { components } from '@/core/api/gen/schema';
 import { useMessages } from '@/core/l10n/messages-context';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import { InputStep } from '@/design/components/input/input-step';
 import { Segmented } from '@/design/components/input/segmented';
 

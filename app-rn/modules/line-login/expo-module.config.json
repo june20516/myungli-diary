@@ -1,0 +1,8 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["LineLoginModule"],
+    "appDelegateSubscribers": ["LineLoginSubscriber"]
+  },
+  "android": { "modules": ["app.myungli.linelogin.LineLoginModule"] }
+}

@@ -1,6 +1,8 @@
 import { nativeApplicationVersion } from 'expo-application';
 import { getLocales } from 'expo-localization';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import { AdsConsent } from 'react-native-google-mobile-ads';
 
 import { deviceFlutterData } from '../../modules/flutter-data';
 
@@ -17,9 +19,11 @@ import { reportError } from '@/core/platform/crash-reporter';
 import { deviceTimezone } from '@/core/platform/device-timezone';
 import type { FirebaseServices } from '@/core/platform/firebase-setup';
 import { createFirebasePush } from '@/core/platform/push';
+import { createUmpAdConsent } from '@/core/platform/ump-ad-consent';
 import { importFlutterData } from '@/core/storage/flutter-import';
 import { openAppDatabase } from '@/core/storage/open-app-database';
 import { deviceSecureStore } from '@/core/storage/secure-store';
+import { createDeviceSocialSdks } from '@/features/auth/data/device-social-sdks';
 
 /** 실제 기기의 앱. 기기 DB를 열고 Flutter 앱의 값을 이어받은 뒤 시작합니다. */
 export function DeviceApp({ firebase }: { firebase: FirebaseServices }) {
@@ -60,8 +64,12 @@ export async function openEnvironment({
     reporter,
     appCheckToken,
     push: createFirebasePush(reporter),
-    // UMP와 ATT는 #1774의 로그인과 동의 PR에서 잇습니다.
+    adConsent: createUmpAdConsent({
+      ump: AdsConsent,
+      platform: Platform.OS === 'android' ? 'android' : 'ios',
+      reporter,
+    }),
+    socialSdks: createDeviceSocialSdks(appExtra),
     device: { timezone: deviceTimezone },
-    adConsent: { gather: () => Promise.resolve('nonPersonalized') },
   };
 }

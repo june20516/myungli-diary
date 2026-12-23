@@ -1,17 +1,14 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useSubmit } from './step-form';
-
 import type { AppError } from '@/core/api/app-error';
 import type { TimeParts } from '@/core/l10n/date-format';
 import { useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
-import { LiveAnnouncement } from '@/design/components/feedback/live-announcement';
+import { FailureNotice } from '@/design/components/feedback/failure-notice';
+import { useSubmit } from '@/design/components/feedback/use-submit';
 import { InputStep } from '@/design/components/input/input-step';
 import { TimePicker } from '@/design/components/input/time-picker';
-import { AppText } from '@/design/text/app-text';
-import { useTheme } from '@/design/theme/theme';
 import { space } from '@/design/tokens/gen/tokens';
 
 const DEFAULT_TIME: TimeParts = { hour: 8, minute: 0 };
@@ -25,7 +22,6 @@ export function NotifyAskForm({
   onSkip: () => Promise<void>;
 }) {
   const messages = useMessages();
-  const { colors } = useTheme();
   const [time, setTime] = useState(DEFAULT_TIME);
   const [failure, setFailure] = useState<AppError | null>(null);
   const { isSubmitting, submit } = useSubmit(setFailure);
@@ -63,16 +59,7 @@ export function NotifyAskForm({
       <View>
         <TimePicker value={time} onChange={setTime} />
         {failureText !== null && (
-          <LiveAnnouncement
-            testID="notify-ask.error"
-            label={failureText}
-            role="alert"
-            style={styles.failure}
-          >
-            <AppText type="bodyUi" color={colors.textPrimary}>
-              {failureText}
-            </AppText>
-          </LiveAnnouncement>
+          <FailureNotice testID="notify-ask.error" text={failureText} style={styles.failure} />
         )}
       </View>
     </InputStep>
