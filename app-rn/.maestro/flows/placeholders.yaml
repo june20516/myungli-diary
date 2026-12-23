@@ -7,15 +7,6 @@ appId: app.myungli.diary
     env:
       SCENARIO: member
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
-# 오늘 화면에서 연, 쌓이는 화면
-- scrollUntilVisible: { element: { id: today.guide.cta }, visibilityPercentage: 100 }
-- tapOn: { id: today.guide.cta }
-- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-edit, TO: diary-view } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
 # 달력 탭
 - tapOn: 달력.*
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }

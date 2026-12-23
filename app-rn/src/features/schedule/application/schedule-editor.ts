@@ -1,5 +1,4 @@
-import { hashKey, type QueryClient } from '@tanstack/react-query';
-import { randomUUID } from 'expo-crypto';
+import type { QueryClient } from '@tanstack/react-query';
 import { createStore } from 'zustand/vanilla';
 
 import { ScheduleGone, type ScheduleRepository } from '../data/schedule-repository';
@@ -8,6 +7,7 @@ import { type ScheduleDraft, scheduleInputOf, schedulePatchOf } from '../model/s
 import { refetchSchedulesAround } from './schedule-queries';
 
 import type { components } from '@/core/api/gen/schema';
+import { createIdempotencyKeys } from '@/core/api/idempotency-keys';
 import type { TokenStore } from '@/core/api/token-store';
 import type { CalendarDate } from '@/core/clock/calendar-date';
 
@@ -28,25 +28,17 @@ export function createScheduleEditor(options: {
   const { schedules, client, tokens } = options;
   /** 처리 중인지. 화면이 저장 단추를 막습니다. */
   const store = createStore<{ isBusy: boolean }>(() => ({ isBusy: false }));
-  /**
-   * 끝을 확인하지 못한 만들기의 내용과 키. 같은 내용을 다시 저장하면 같은 키로 보내, 응답만 잃었을 때 두 번
-   * 만들어지지 않게 합니다.
-   */
-  let unconfirmed: { content: string; idempotencyKey: string } | null = null;
+  const idempotency = createIdempotencyKeys();
 
   // 앞 계정의 키를 다음 계정에 넘기지 않습니다.
   tokens.subscribe((event) => {
-    if (event === 'signedOut') unconfirmed = null;
+    if (event === 'signedOut') idempotency.forget();
   });
 
   async function create(draft: ScheduleDraft): Promise<Schedule> {
     const input = scheduleInputOf(draft);
-    const content = hashKey([input]);
-    if (unconfirmed?.content !== content) {
-      unconfirmed = { content, idempotencyKey: randomUUID() };
-    }
-    const created = await schedules.create(input, unconfirmed.idempotencyKey);
-    unconfirmed = null;
+    const created = await schedules.create(input, idempotency.keyOf(input));
+    idempotency.forget();
     return created;
   }
 

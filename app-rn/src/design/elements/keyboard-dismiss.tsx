@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use, useMemo, useRef } from 'react';
+import { createContext, type ReactNode, use, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   type StyleProp,
@@ -7,7 +7,11 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import { KeyboardStickyView, useKeyboardState } from 'react-native-keyboard-controller';
+import {
+  KeyboardEvents,
+  KeyboardStickyView,
+  useKeyboardState,
+} from 'react-native-keyboard-controller';
 
 import { useTheme } from '../theme/theme';
 import { iconSizes, radii, shadows, space } from '../tokens/gen/tokens';
@@ -76,7 +80,7 @@ export const InputTapRegion = ({
 );
 
 function FloatingButton() {
-  const isVisible = useKeyboardState((keyboard) => keyboard.isVisible);
+  const isVisible = useIsKeyboardStaying();
   const { colors } = useTheme();
   const { keyboardDismiss: label } = useMessages();
   if (!isVisible) return null;
@@ -94,6 +98,26 @@ function FloatingButton() {
       </InputTapRegion>
     </KeyboardStickyView>
   );
+}
+
+/** 키보드가 보이고 내려가는 중이 아닌지. `useKeyboardState`는 다 내려간 뒤에야 숨었다고 알립니다. */
+function useIsKeyboardStaying(): boolean {
+  const isVisible = useKeyboardState((keyboard) => keyboard.isVisible);
+  const [isLeaving, setIsLeaving] = useState(false);
+  useEffect(() => {
+    const subscriptions = [
+      KeyboardEvents.addListener('keyboardWillHide', () => {
+        setIsLeaving(true);
+      }),
+      KeyboardEvents.addListener('keyboardWillShow', () => {
+        setIsLeaving(false);
+      }),
+    ];
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+    };
+  }, []);
+  return isVisible && !isLeaving;
 }
 
 const blurInput = () => {

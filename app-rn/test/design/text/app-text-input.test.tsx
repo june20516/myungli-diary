@@ -38,18 +38,17 @@ test('여러 줄 칸은 글만큼 자라므로 안에서 스크롤하지 않고,
   expect(input().props).toMatchObject({ scrollEnabled: false, rejectResponderTermination: false });
 });
 
-test('iOS의 여러 줄 칸은 친 글을 되넘겨 높이를 다시 재게 합니다', async () => {
-  Platform.OS = 'ios';
+test.each(['ios', 'android'] as const)('%s의 여러 줄 칸은 친 글을 되넘깁니다', async (os) => {
+  Platform.OS = os;
   await show({ multiline: true, defaultValue: '처음' });
   expect(input().props.value).toBe('처음');
   await fireEvent.changeText(input(), '처음\n다음');
   expect(input().props.value).toBe('처음\n다음');
 });
 
-test('Android의 칸은 처음 글만 줍니다', async () => {
-  Platform.OS = 'android';
-  await show({ multiline: true, defaultValue: '처음' });
-  await fireEvent.changeText(input(), '처음\n다음');
+test('한 줄 칸은 처음 글만 줍니다', async () => {
+  await show({ defaultValue: '처음' });
+  await fireEvent.changeText(input(), '다음');
   expect(input().props.value).toBeUndefined();
   expect(input().props.defaultValue).toBe('처음');
 });
@@ -64,7 +63,9 @@ test('커서와 안내 글의 색', async () => {
   await screen.unmount();
   Platform.OS = 'android';
   await show();
-  expect(input().props.cursorColor).toBe(colors.actionPrimary);
+  expect(input()).toHaveProp('cursorColor', colors.actionPrimary);
+  expect(input()).toHaveProp('selectionHandleColor', colors.actionPrimary);
+  expect(input()).toHaveProp('selectionColor', `${colors.actionPrimary}66`);
 });
 
 describe('글자 수 상한', () => {

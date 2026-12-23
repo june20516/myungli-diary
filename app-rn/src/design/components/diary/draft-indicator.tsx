@@ -8,6 +8,7 @@ import { BreathingDots } from '../action/breathing-dots';
 import { LiveAnnouncement } from '../feedback/live-announcement';
 import { SeepOnChange } from '../feedback/seep-presence';
 
+import type { SlotId } from '@/core/ia/ia';
 import { useMessages } from '@/core/l10n/messages-context';
 
 /** 초안이 있는 곳: 기기에 저장됨, 보내는 중, server에 저장됨. */
@@ -25,18 +26,20 @@ export function DraftIndicator({
   state,
   label,
   length,
+  slotId,
 }: {
   state: DraftState;
   /** 상태 글자. 스크린리더는 이것만 읽습니다. */
   label: string;
   /** 본문 글자 수. 없으면 그리지 않습니다. */
   length?: number | undefined;
+  slotId?: SlotId;
 }) {
   const { colors } = useTheme();
   const { diaryEditLengthCount } = useMessages();
   const color = colors.textSecondary;
   return (
-    <LiveAnnouncement label={label} role="status" style={styles.shrinks}>
+    <LiveAnnouncement label={label} role="status" testID={slotId} style={styles.shrinks}>
       <SeepOnChange changeKey={state} style={styles.shrinks}>
         <View style={styles.row}>
           {state === 'saving' ? (

@@ -38,6 +38,7 @@ export function DiaryEditor({
   date,
   initialBody = '',
   onChangeBody,
+  onFocusChange,
   placeholder,
   question,
   bodySlotId,
@@ -48,6 +49,8 @@ export function DiaryEditor({
   date: CalendarDate;
   initialBody?: string;
   onChangeBody?: (body: string) => void;
+  /** 본문 칸이 초점을 얻거나 잃었습니다. */
+  onFocusChange?: (isFocused: boolean) => void;
   /** 빈 본문의 안내이자 본문 칸의 스크린리더 이름. */
   placeholder: string;
   /** 없으면 질문 자리를 그리지 않습니다. 뗀 상태에서도 다시 붙일 질문을 줍니다. */
@@ -93,6 +96,8 @@ export function DiaryEditor({
             maxLength={diaryBody.maxLength}
             defaultValue={initialBody}
             onChangeText={onChangeBody}
+            onFocus={() => onFocusChange?.(true)}
+            onBlur={() => onFocusChange?.(false)}
             placeholder={placeholder}
             accessibilityLabel={placeholder}
             testID={bodySlotId}

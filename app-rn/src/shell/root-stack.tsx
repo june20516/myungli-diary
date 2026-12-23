@@ -8,6 +8,7 @@ import { ScreenFrame } from './screen-frame';
 
 import { findScreen, isScreenId } from '@/core/ia/ia';
 import { GoBackContext } from '@/core/navigation/go-back';
+import { enteredParams, entersInPlace } from '@/core/navigation/swap-screen';
 import { useMotionPrefs } from '@/design/interaction/motion-prefs';
 import { pagePushOptions } from '@/design/interaction/page-push';
 import { motionModeOf, patterns } from '@/design/interaction/patterns';
@@ -19,13 +20,14 @@ export function RootStack() {
   const mode = motionModeOf(patterns.pagePush, useMotionPrefs());
   return (
     <Stack
-      screenOptions={{
+      screenOptions={({ route }) => ({
         ...pagePushOptions(mode),
+        ...(entersInPlace(route.params) && { animation: 'none' }),
         headerShown: false,
         cardStyle: { backgroundColor: colors.bgBase },
         // Android는 시스템 뒤로 가기를 씁니다.
         gestureEnabled: Platform.OS === 'ios',
-      }}
+      })}
       screenLayout={({ route, navigation, children }: ScreenLayoutProps) => (
         <StackedScreen route={route} navigation={navigation}>
           {children}
@@ -38,10 +40,10 @@ export function RootStack() {
   );
 }
 
-type Navigation = StackNavigationProp<Record<string, undefined>>;
+type Navigation = StackNavigationProp<Record<string, object | undefined>>;
 
 interface ScreenLayoutProps {
-  route: { key: string; name: string };
+  route: { key: string; name: string; params?: object | undefined };
   navigation: Navigation;
   children: ReactNode;
 }
@@ -49,6 +51,10 @@ interface ScreenLayoutProps {
 function StackedScreen({ route, navigation, children }: ScreenLayoutProps) {
   const isActive = useIsSettled(navigation);
   const isBlocked = useIsBlocked(route.name);
+  const isInPlace = entersInPlace(route.params);
+  useEffect(() => {
+    if (isInPlace) navigation.setParams(enteredParams);
+  }, [isInPlace, navigation]);
   const isBottom = useNavigationState(({ routes }) => routes[0]?.key === route.key);
   return (
     <GoBackContext value={isBottom ? undefined : navigation.goBack}>

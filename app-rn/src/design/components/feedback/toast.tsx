@@ -1,5 +1,5 @@
 import { createContext, use, useCallback, useEffect } from 'react';
-import { Keyboard, StyleSheet, useWindowDimensions } from 'react-native';
+import { Keyboard, StyleSheet, TextInput, useWindowDimensions } from 'react-native';
 import Animated, {
   measure,
   useAnimatedStyle,
@@ -68,8 +68,10 @@ export function useToast(): (message: string, options?: Omit<ToastContent, 'mess
   );
 }
 
+/** 키보드가 가린 높이. RN은 다 내려간 뒤에야 사라졌다고 하므로, 초점이 풀려 내려가는 중이면 없는 것으로 봅니다. */
 function keyboardHeight(screen: number): number {
-  const keyboard = Keyboard.isVisible() ? Keyboard.metrics() : undefined;
+  const isUp = Keyboard.isVisible() && Boolean(TextInput.State.currentlyFocusedInput());
+  const keyboard = isUp ? Keyboard.metrics() : undefined;
   return keyboard ? screen - keyboard.screenY : 0;
 }
 

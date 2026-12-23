@@ -48,12 +48,16 @@ export function InputScrollView({
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const content = useRef<Revealed>(null);
   const viewportHeight = useRef(0);
+  const offset = useRef(0);
 
   const reveal = useMemo(
     () => async (target: Revealed) => {
       if (!content.current) return;
       const bottom = await bottomWithin(content.current, target);
+      if (bottom === null) return;
       const y = Math.max(0, bottom - viewportHeight.current);
+      // 이미 그 자리면 기다리지 않습니다.
+      if (Math.abs(y - offset.current) < 1) return;
       scroll.current?.scrollTo({ y, animated: !reduceMotion });
       if (!reduceMotion) await wait(motion.medium);
     },
@@ -69,6 +73,9 @@ export function InputScrollView({
         extraKeyboardSpace={-keyboardOverlapOffset}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="always"
+        onScroll={({ nativeEvent }) => {
+          offset.current = nativeEvent.contentOffset.y;
+        }}
         onLayout={({ nativeEvent }) => {
           viewportHeight.current = nativeEvent.layout.height;
         }}
@@ -81,12 +88,18 @@ export function InputScrollView({
   );
 }
 
-/** `content` 위끝에서 `target` 아래끝까지의 거리. */
+/** `content` 위끝에서 `target` 아래끝까지의 거리. 화면에서 사라져 재지 못하면 null입니다. */
 const bottomWithin = (content: Revealed, target: Revealed) =>
-  new Promise<number>((resolve) => {
-    target.measureLayout(content, (_left, top, _width, height) => {
-      resolve(top + height);
-    });
+  new Promise<number | null>((resolve) => {
+    target.measureLayout(
+      content,
+      (_left, top, _width, height) => {
+        resolve(top + height);
+      },
+      () => {
+        resolve(null);
+      },
+    );
   });
 
 const wait = (duration: number) =>

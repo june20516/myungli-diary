@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { signedInTokens } from './signed-in-tokens';
 
 import { createAppApi } from '@/core/api/client';
-import { createFakeServer } from '@/core/api/fake/fake-server';
+import { createFakeServer, type FakeServer } from '@/core/api/fake/fake-server';
 import type { ReadFixture } from '@/core/api/fake/fixtures';
 import { parseScenarios, type Scenario } from '@/core/api/fake/scenario';
 
@@ -32,6 +32,8 @@ export function createFakeApi(
   scenario: Scenario,
   files?: Readonly<Record<string, unknown>>,
   tokens = signedInTokens(),
+  /** 요청을 가로챕니다. 없으면 모두 대역 server가 답합니다. */
+  intercept?: (request: Request, server: FakeServer) => Promise<Response>,
 ) {
   const server = createFakeServer(scenario, files ? (path) => files[path] : readFixtureFile);
   const { api } = createAppApi({
@@ -39,7 +41,7 @@ export function createFakeApi(
     tokens,
     appCheckToken: () => Promise.resolve('app-check'),
     language: () => 'ko',
-    send: (request) => server.send(request),
+    send: (request) => (intercept ? intercept(request, server) : server.send(request)),
   });
   return { api, server, tokens };
 }

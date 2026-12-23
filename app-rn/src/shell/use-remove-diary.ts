@@ -1,7 +1,8 @@
-import { useNavigation, usePreventRemove, useRouter } from 'expo-router';
+import { useNavigation, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 
 import type { AccountServices } from './account-services';
+import { useHoldGoingBack } from './use-hold-going-back';
 
 import { appErrorOf } from '@/core/api/app-error';
 import type { components } from '@/core/api/gen/schema';
@@ -12,9 +13,6 @@ import { useGoBack } from '@/core/navigation/go-back';
 import { useDialogs } from '@/design/components/feedback/feedback-host';
 import { useToast } from '@/design/components/feedback/toast';
 import { isDiaryGone } from '@/features/diary/application/diary-removal';
-
-/** 뒤로 가기로 화면을 닫는 동작. 로그아웃처럼 앱이 화면을 걷는 것은 막지 않습니다. */
-const goingBack: ReadonlySet<string> = new Set(['GO_BACK', 'POP']);
 
 /** 확인을 받고 일기를 지운 뒤 앞 화면으로 돌아갑니다(A50). 지우는 동안에는 뒤로 갈 수 없습니다. */
 export function useRemoveDiary({
@@ -28,11 +26,7 @@ export function useRemoveDiary({
   const navigation = useNavigation();
   const isAsking = useRef(false);
   const [isRemoving, setRemoving] = useState(false);
-  const allowLeaving = usePreventRemove(isRemoving, ({ data, repeat }) => {
-    if (goingBack.has(data.action.type)) return;
-    setRemoving(false);
-    repeat();
-  });
+  const allowGoingBack = useHoldGoingBack(isRemoving);
 
   return async (diary) => {
     if (isAsking.current || isRemoving) return;
@@ -50,7 +44,7 @@ export function useRemoveDiary({
     setRemoving(true);
     const failure = await removeDiary(diary).then(() => null, appErrorOf);
     setRemoving(false);
-    allowLeaving();
+    allowGoingBack();
     if (!navigation.isFocused()) return;
 
     showToast(failure ? errorMessage(messages, failure) : messages.diaryViewDeleted);
