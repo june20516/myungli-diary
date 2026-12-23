@@ -88,7 +88,7 @@ export function EvidenceLockPanel({
           label={messages.evidenceSheetLockCta}
           busyLabel={messages.evidenceSheetA11yChecking}
           loading={lock === 'unlocking'}
-          onPress={lock === 'lockedNoAd' ? undefined : onWatchAd}
+          onPress={lock === 'locked' ? onWatchAd : undefined}
         />
       </View>
       {lock === 'lockedNoAd' && (

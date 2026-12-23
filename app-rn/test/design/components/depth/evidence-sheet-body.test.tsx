@@ -125,6 +125,10 @@ describe('잠김', () => {
     await render(scene({ access: 'unlocking' }));
     await fireEvent.press(screen.getByRole('button', { name: '확인 중' }));
     expect(onWatchAd).not.toHaveBeenCalled();
+    // 원래 앱처럼 꺼진 버튼의 색입니다.
+    expect(flatStyle(screen.getByRole('button', { name: '확인 중' })).backgroundColor).toBe(
+      colors.disabledBg,
+    );
   });
 });
 
