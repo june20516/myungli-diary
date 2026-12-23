@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { LockVeil, lockVeilLines } from '../../elements/lock-veil';
-import { UnlockMarkRule, UnlockMarkTitle } from '../../elements/unlock-mark';
+import { unlockRule, UnlockMarkRule, UnlockMarkTitle } from '../../elements/unlock-mark';
 import { haptics } from '../../interaction/haptics';
 import { patterns } from '../../interaction/patterns';
 import { UnlockGlint, UnlockGlintScope, useGlintReplaced } from '../../interaction/unlock-glint';
@@ -132,7 +132,13 @@ export function EvidenceSheetBody({
     const drawn = <Section kind={kind} isUnlocked={isUnlocked} loading={loading} {...content} />;
     return (
       <View key={kind} style={styles.section}>
-        {justUnlocked ? <SeepPresence present>{drawn}</SeepPresence> : drawn}
+        {justUnlocked ? (
+          <SeepPresence present style={styles.seepingSection}>
+            {drawn}
+          </SeepPresence>
+        ) : (
+          drawn
+        )}
       </View>
     );
   };
@@ -346,6 +352,11 @@ const styles = StyleSheet.create({
   targetTags: { flexDirection: 'row', flexWrap: 'wrap', gap: evidenceSheet.target.tagGap },
   pillars: { marginTop: evidenceSheet.pillarsGap },
   section: { marginTop: evidenceSheet.section.gapAbove },
+  // 스미는 층은 제 폭 밖을 자릅니다. 왼쪽 밖의 세로선까지 품게 넓힙니다.
+  seepingSection: {
+    marginLeft: unlockRule.offsetStart,
+    paddingLeft: -unlockRule.offsetStart,
+  },
   titleAndBody: { gap: evidenceSheet.section.titleGap },
   // 스미는 층이 안내의 폭을 모두 품도록 여기서 넓힙니다.
   lockPanel: { marginHorizontal: -evidenceLockPanel.bleedX },

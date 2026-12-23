@@ -3,8 +3,11 @@ import { Platform, useWindowDimensions } from 'react-native';
 
 import { scaleForAndroid } from '../../../modules/text-scale';
 
-/** 기기 글자 설정을 따를지. `max`는 가장 크게 키울 배율입니다. */
-export type ScalesWithText = boolean | { max: number };
+/**
+ * 기기 글자 설정을 따를지. `max`는 가장 크게 키울 배율입니다. `like`는 그 크기의 글자와 같은 배율로 키웁니다.
+ * Android는 크기마다 배율이 달라, 글 안의 그림이 옆 글자와 같이 커지려면 필요합니다.
+ */
+export type ScalesWithText = boolean | { max?: number; like?: number };
 
 /** 토큰의 크기를 받아 기기 글자 설정을 곱한 크기를 줍니다. */
 export type TextScaler = (size: number) => number;
@@ -29,9 +32,11 @@ export function useTextScaler(scalesWithText: ScalesWithText = true): TextScaler
   const { fontScale } = useWindowDimensions();
   const limit = use(TextScaleLimitContext);
   const isFixed = use(FixedTextScaleContext);
-  const max = typeof scalesWithText === 'object' ? Math.min(scalesWithText.max, limit) : limit;
+  const { max: ownMax = Infinity, like } = typeof scalesWithText === 'object' ? scalesWithText : {};
+  const max = Math.min(ownMax, limit);
   if (isFixed || scalesWithText === false) return (size) => size;
   const scale = scalerOf(fontScale);
+  if (like !== undefined) return (size) => size * Math.min(scale(like) / like, max);
   return (size) => Math.min(scale(size), size * max);
 }
 

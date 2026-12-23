@@ -42,5 +42,13 @@ export function createTodayServices(options: {
     }
   });
 
-  return { sourceOf, reactions, stop };
+  return {
+    sourceOf,
+    reactions,
+    /** 근거 열람 권한이 생긴 뒤, 잠긴 채 들고 있는 응답을 다시 받아 엽니다. */
+    unlock: () => saju.refreshHeld(['daily', 'locked'], sourceOf),
+    /** 권한이 끝난 뒤, 열린 채 들고 있는 응답을 다시 받아 잠급니다(D132). */
+    relock: () => saju.refreshHeld(['daily', 'unlocked'], sourceOf),
+    stop,
+  };
 }

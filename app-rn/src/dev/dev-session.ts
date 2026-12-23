@@ -1,3 +1,4 @@
+import type { RewardedAdResult } from '@/core/api/fake/scenario';
 import type { TokenStore } from '@/core/api/token-store';
 import type { Clock } from '@/core/clock/clock';
 import { clearAll, type Database } from '@/core/storage/app-database';
@@ -17,6 +18,8 @@ export interface DevSession {
   readonly tokens: TokenStore;
   readonly clock: Clock;
   readonly device: DeviceSettings;
+  /** 보상형 광고 대역의 결과. */
+  readonly rewardedAd: RewardedAdResult;
   /** 첫 화면 위에 바로 열 경로. */
   readonly openPath?: string;
   readonly close: () => Promise<void>;

@@ -56,3 +56,11 @@ export async function advanceTime(duration: number): Promise<void> {
     if (step === 0) return;
   }
 }
+
+/** 움직임을 보지 않는 긴 기다림. 한 번에 넘긴 뒤, 그때 시작된 움직임만 잘게 끝냅니다. */
+export async function skipTime(duration: number): Promise<void> {
+  await act(async () => {
+    await jest.advanceTimersByTimeAsync(duration);
+  });
+  await advanceTime(500);
+}

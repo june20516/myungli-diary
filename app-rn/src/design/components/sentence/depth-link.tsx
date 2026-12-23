@@ -6,6 +6,7 @@ import { PaintedShape } from '../../elements/text-mask';
 import { MIN_TARGET, verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
+import { useTextScaler } from '../../text/text-scale';
 import { useTheme } from '../../theme/theme';
 import { cssGradient } from '../../tokens/css-gradient';
 import { iconSizes, radii, space } from '../../tokens/gen/tokens';
@@ -20,7 +21,7 @@ import { useMessages } from '@/core/l10n/messages-context';
  */
 export const EvidenceUnlockedContext = createContext(false);
 
-/** 근거 진입점(`depth-link` `parts.icon`). 크기는 글자 배율을 따르지 않습니다. */
+/** 근거 진입점(`depth-link` `parts.icon`). 머리 끝에서는 크기가 글자 배율을 따르지 않습니다. */
 export const evidenceIcon = {
   name: 'bookOpenText',
   size: iconSizes.s20,
@@ -45,28 +46,35 @@ export interface EvidenceLinkProps {
   testID?: string;
 }
 
-/** 근거 진입점의 모습. 볼 수 있는 날이면 선을 `gradient.unlocked`로 칠합니다. */
-export function EvidenceIcon() {
+/**
+ * 근거 진입점의 모습. 볼 수 있는 날이면 선을 `gradient.unlocked`로 칠합니다. 문장 안에서는 원래 앱처럼 그 글자
+ * 크기(`besideFontSize`)와 같은 배율로 커집니다.
+ */
+export function EvidenceIcon({ besideFontSize }: { besideFontSize?: number }) {
   const { colors, gradients } = useTheme();
   const isUnlocked = use(EvidenceUnlockedContext);
+  const scalesWithText = besideFontSize !== undefined && { like: besideFontSize };
+  const drawn = useTextScaler(scalesWithText)(evidenceIcon.size);
+  const frame = { width: drawn, height: drawn };
   const icon = (
     <AppIcon
       name={evidenceIcon.name}
       size={evidenceIcon.size}
       weight="regular"
       color={colors.actionPrimary}
+      scalesWithText={scalesWithText}
     />
   );
   if (!isUnlocked) return icon;
   return (
-    <View style={styles.icon}>
+    <View style={frame}>
       <PaintedShape
         shape={icon}
         paint={
           <View
             testID="evidence-icon-unlocked"
             style={[
-              styles.icon,
+              frame,
               { backgroundImage: cssGradient(gradients.unlocked, evidenceIcon.unlockedAngle) },
             ]}
           />
@@ -171,7 +179,6 @@ const FirstLine = ({ line, children }: { line: LineStyle; children: ReactNode })
 );
 
 const styles = StyleSheet.create({
-  icon: { width: evidenceIcon.size, height: evidenceIcon.size },
   pageLink: { alignSelf: 'flex-start' },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: space.s12 },
   alignedToFirstLine: { alignItems: 'flex-start' },

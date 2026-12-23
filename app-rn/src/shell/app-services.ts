@@ -34,7 +34,7 @@ const profiledEntries: ReadonlySet<EntryState | undefined> = new Set([
 
 /** 앱이 떠 있는 동안 쓰는 것들을 한 번 만들어 잇습니다. */
 export function createAppServices(environment: AppEnvironment) {
-  const { database, tokens, reporter, push, appVersion, device } = environment;
+  const { database, tokens, reporter, push, appVersion, device, clock } = environment;
   const platform = Platform.OS === 'android' ? 'android' : 'ios';
   const client = createAppQueryClient(reporter);
   const flags = createDeviceFlags(database);
@@ -83,6 +83,8 @@ export function createAppServices(environment: AppEnvironment) {
 
   const isReady = () => entry.store.getState().snapshot?.entry === 'ready';
 
+  const readMe = () => entry.store.getState().snapshot?.me ?? null;
+
   function followAccount({ snapshot }: EntryStatus): void {
     const accountId = snapshot?.me?.accountId ?? null;
     const previous = account.getState();
@@ -92,7 +94,8 @@ export function createAppServices(environment: AppEnvironment) {
       accountId === null
         ? null
         : createAccountServices({
-            ...{ accountId, api, database, client, isReady, reporter },
+            ...{ accountId, api, database, client, clock, isReady, reporter },
+            me: { read: readMe, subscribe: entry.store.subscribe },
             deviceTimezone: device.timezone,
           }),
       true,

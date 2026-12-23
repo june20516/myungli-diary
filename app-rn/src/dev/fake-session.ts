@@ -53,6 +53,7 @@ export async function startFakeSession(options: {
     tokens,
     clock: noonClockOn(scenario.today, scenario.timezone),
     device: { locale: localeOf(scenario), timezone: () => scenario.timezone },
+    rewardedAd: scenario.rewardedAd,
     close: () => database.closeAsync(),
   };
 }

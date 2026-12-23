@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { AccountServices } from './account-services';
 import { useAppServices } from './app-services-context';
-import { placeholderSheet } from './placeholder-screen';
+import { DailyEvidenceSheet } from './daily-evidence-sheet';
 import { useOpenScreen } from './use-open-screen';
 
 import { taggedPathOf } from '@/core/ia/dated-path';
@@ -28,8 +28,21 @@ export function useDepthSheets(account: AccountServices): DepthSheets {
   const messages = useMessages();
   const names = glossaryOptions(account.glossary, useLanguage());
 
-  // 근거 시트의 내용은 4-3 ③에서 잇습니다.
-  const evidence = () => sheets.open(placeholderSheet('evidence-sheet'));
+  const evidence = (request: EvidenceRequest) =>
+    sheets.open({
+      size: 'full',
+      label: messages.evidenceSheetTitle,
+      screenId: 'evidence-sheet',
+      content: () => (
+        <DailyEvidenceSheet
+          account={account}
+          request={request}
+          onPass={() => {
+            openScreen('ad-free');
+          }}
+        />
+      ),
+    });
 
   /** 시트를 닫고 그 태그의 일기를 모아 봅니다. */
   const tagDiaryFrom = (close: () => void) => (tag: string) => {
@@ -44,7 +57,9 @@ export function useDepthSheets(account: AccountServices): DepthSheets {
       if (content.kind === 'term' && content.origin && known) {
         const explanation = termExplanationOf(content, known);
         // 이름과 근거 아이콘만 남을 시트 대신 근거를 바로 엽니다(A130).
-        if (explanation && isEmptyExplanation(explanation)) return evidence();
+        if (explanation && isEmptyExplanation(explanation)) {
+          return evidence({ origin: content.origin });
+        }
       }
       return sheets.open({
         size: 'half',
@@ -54,7 +69,7 @@ export function useDepthSheets(account: AccountServices): DepthSheets {
           <GlossaryExplainSheet
             account={account}
             content={content}
-            onEvidence={() => void evidence()}
+            onEvidence={(origin) => void evidence({ origin })}
             onTagDiary={tagDiaryFrom(close)}
           />
         ),
@@ -68,7 +83,7 @@ export function useDepthSheets(account: AccountServices): DepthSheets {
         content: (close) => (
           <TagSheet
             opened={opened}
-            onEvidence={() => void evidence()}
+            onEvidence={(request) => void evidence(request)}
             onTagDiary={tagDiaryFrom(close)}
           />
         ),

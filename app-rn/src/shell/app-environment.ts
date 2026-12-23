@@ -2,6 +2,7 @@ import type { TokenStore } from '@/core/api/token-store';
 import type { Clock } from '@/core/clock/clock';
 import type { DeviceLocale } from '@/core/l10n/app-locale';
 import type { AdConsent } from '@/core/platform/ad-consent';
+import type { RewardedAds } from '@/core/platform/ads';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
 import type { Database } from '@/core/storage/app-database';
@@ -29,6 +30,7 @@ export interface AppEnvironment {
   readonly appCheckToken: () => Promise<string | null>;
   readonly push: PushMessaging;
   readonly adConsent: AdConsent;
+  readonly rewardedAds: RewardedAds;
   readonly socialSdks: SocialSdks;
   readonly device: DeviceSettings;
 }

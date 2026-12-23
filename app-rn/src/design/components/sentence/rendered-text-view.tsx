@@ -11,6 +11,7 @@ import { WORD_JOINER } from '../../text/keep-all';
 import { LineBox } from '../../text/line-box';
 import type { LineStyle } from '../../text/line-metrics';
 import { useInlineFrames } from '../../text/use-inline-frames';
+import { useTheme } from '../../theme/theme';
 
 import { evidenceHitSlop, EvidenceIcon, EvidenceLink, type EvidenceLinkProps } from './depth-link';
 import { type SentencePiece, sentencePieces, type TermPiece } from './sentence-pieces';
@@ -56,6 +57,7 @@ export function RenderedTextView({
   maxLines,
 }: RenderedTextViewProps) {
   const language = useLanguage();
+  const token = useTheme().type[type];
   const isShape = useIsGlintShape();
   const { frames, box, inlineRef } = useInlineFrames();
   const pieces = sentencePieces(text.segments, { language, showsTerms: onTerm !== undefined });
@@ -95,7 +97,7 @@ export function RenderedTextView({
         {evidence && (
           <LineBox key="evidence" {...line}>
             <View ref={inlineRef('evidence')} collapsable={false}>
-              <EvidenceIcon />
+              <EvidenceIcon besideFontSize={size ?? token.fontSize} />
             </View>
           </LineBox>
         )}
