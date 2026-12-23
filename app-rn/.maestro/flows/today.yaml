@@ -10,7 +10,7 @@ env:
       SCENARIO: member
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today } }
 - tapOn: { id: today.reaction.label }
-- extendedWaitUntil: { visible: { id: today.reaction.label, checked: true }, timeout: 10000 }
+- extendedWaitUntil: { visible: { id: today.reaction.label, text: 좋아요 취소 }, timeout: 10000 }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today, STATE: liked } }
 # 총운의 태그 → 풀이 시트
 - tapOn: { id: today.character.label }
@@ -22,18 +22,17 @@ env:
 - extendedWaitUntil: { visible: { id: share-preview }, timeout: 10000 }
 - runFlow: ../support/close-sheet.yaml
 # 대표 태그 → 사주 기운 시트
-- scrollUntilVisible: { element: { id: today.featured } }
 - tapOn: { id: today.featured, point: '10%,50%' }
 - extendedWaitUntil: { visible: { id: tag-sheet }, timeout: 10000 }
-- runFlow: ../support/close-sheet.yaml
-# 일정 한 줄 → 그날 시트
-- scrollUntilVisible: { element: { id: today.event.summary } }
-- tapOn: { id: today.event.summary }
-- extendedWaitUntil: { visible: { id: day-sheet }, timeout: 10000 }
 - runFlow: ../support/close-sheet.yaml
 # 끝까지 내려도 버튼이 하단 틀에 가리지 않습니다.
 - scrollUntilVisible: { element: { id: today.guide.cta }, visibilityPercentage: 100 }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today, STATE: end } }
+# 일정 한 줄 → 그날 시트
+- tapOn: { id: today.event.summary }
+- extendedWaitUntil: { visible: { id: day-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+# 일기 쓰기
 - tapOn: { id: today.guide.cta }
 - extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml

@@ -16,7 +16,8 @@ appId: app.myungli.diary
 - extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
-- scrollUntilVisible: { element: { id: today.character.label }, direction: UP, visibilityPercentage: 100 }
+- scrollUntilVisible:
+    { element: { id: today.character.label }, direction: UP, visibilityPercentage: 100 }
 - tapOn: { id: today.character.label }
 - extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: explain-sheet, TO: tag-diary } }

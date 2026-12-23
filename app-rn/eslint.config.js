@@ -77,6 +77,17 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    // Jest는 Node에서 돌아, 앱의 엔진(Hermes)에 없는 메서드를 놓칩니다. 기기에서 확인한 것만 적습니다.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        { property: 'toSorted', message: 'Hermes에 없습니다. 복사한 뒤 sort를 씁니다.' },
+        { object: 'Array', property: 'fromAsync', message: 'Hermes에 없습니다.' },
+      ],
+    },
+  },
   ...featureBoundaries(featureNames(`${__dirname}/src/features`)),
   prettierConfig,
 ]);

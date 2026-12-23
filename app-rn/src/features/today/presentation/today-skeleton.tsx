@@ -10,7 +10,7 @@ import { HanjaTagSkeleton } from '@/design/components/sentence/hanja-tag';
 import { SentenceSkeleton } from '@/design/components/sentence/sentence-block';
 import { DateHeaderSkeleton } from '@/design/components/today/date-header';
 import { GuideQuestionCardSkeleton } from '@/design/components/today/guide-question-card';
-import { LuckyCardSkeleton } from '@/design/components/today/lucky-card';
+import { LUCKY_ROW_INSET, LuckyCardSkeleton } from '@/design/components/today/lucky-card';
 import { space } from '@/design/tokens/gen/tokens';
 
 /** 불러오는 중. 날짜와 섹션 제목은 그대로 보이고, 있을 때도 없을 때도 있는 일정은 자리를 두지 않습니다(V66). */
@@ -35,7 +35,7 @@ export function TodaySkeleton({ date }: { date: CalendarDate }) {
         </SkeletonCard>
       </TodaySection>
       <TodaySection title={messages.todayLuckyTitle}>
-        <SkeletonCard padding={space.s16}>
+        <SkeletonCard padding={space.s16} paddingVertical={space.s16 - LUCKY_ROW_INSET}>
           <LuckyCardSkeleton index={6} />
         </SkeletonCard>
       </TodaySection>

@@ -230,7 +230,7 @@ describe('새 응답이 오면', () => {
   });
 });
 
-test('일본어와 영어, 글자 3배에서도 그립니다', async () => {
+test('일본어 응답을 글자 3배로도 그립니다', async () => {
   setFontScale(3);
   await open(dailyFixture('store-ja'));
   expect(screen.getByTestId('today.fortune.head')).toBeTruthy();

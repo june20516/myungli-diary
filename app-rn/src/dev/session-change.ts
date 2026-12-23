@@ -1,6 +1,7 @@
 import type { DevSession } from './dev-session';
 
 import { OfflineError } from '@/core/api/app-error';
+import type { Clock } from '@/core/clock/clock';
 
 /**
  * 시나리오에 없는 화면 상태를 만들려고 바꾸는 것. 시나리오 링크의 query로 적습니다. 요청은 `GET:/v1/me`처럼 적습니다.
@@ -19,19 +20,27 @@ export interface SessionChange {
   readonly locale?: string | undefined;
   /** 앱 버전. */
   readonly version?: string | undefined;
+  /** 이 시각부터 흐르는 시계(예: `2026-10-13T14:59:50Z`). 없으면 시나리오의 정오에 멈춰 있습니다. */
+  readonly clock?: string | undefined;
   /** 첫 화면 위에 바로 열 경로. */
   readonly open?: string | undefined;
 }
 
 export function changeSession(session: DevSession, change: SessionChange): DevSession {
-  const { locale, version, open } = change;
+  const { locale, version, clock, open } = change;
   return {
     ...session,
     ...(version !== undefined && { appVersion: version }),
+    ...(clock !== undefined && { clock: clockFrom(new Date(clock)) }),
     ...(locale !== undefined && { device: { ...session.device, locale: deviceLocaleOf(locale) } }),
     ...(open !== undefined && { openPath: open }),
     send: (request) => answerOf(change, request) ?? session.send(request),
   };
+}
+
+function clockFrom(start: Date): Clock {
+  const offset = start.getTime() - Date.now();
+  return { now: () => new Date(Date.now() + offset), advances: true };
 }
 
 function deviceLocaleOf(locale: string) {

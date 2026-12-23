@@ -118,12 +118,20 @@ export const SkeletonChip = ({
 }) => <SkeletonBone width={width} height={height} borderRadius={radii.full} index={index} />;
 
 /** 카드 뼈. 안쪽 여백은 실제 카드와 같게 줍니다. 카드 자체는 숨 쉬지 않습니다. */
-export function SkeletonCard({ padding, children }: { padding: number; children: ReactNode }) {
+export function SkeletonCard({
+  padding,
+  paddingVertical = padding,
+  children,
+}: {
+  padding: number;
+  paddingVertical?: number;
+  children: ReactNode;
+}) {
   const { colors } = useTheme();
   return (
     <View
       testID="skeleton-card"
-      style={{ padding, borderRadius: radii.lg, backgroundColor: colors.bgSheet }}
+      style={{ padding, paddingVertical, borderRadius: radii.lg, backgroundColor: colors.bgSheet }}
     >
       {children}
     </View>

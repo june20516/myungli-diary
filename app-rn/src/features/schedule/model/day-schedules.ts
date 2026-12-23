@@ -6,7 +6,7 @@ type Schedule = components['schemas']['Schedule'];
 
 /** 하루 일정의 순서. 하루 종일이 먼저이고, 시각순, 같으면 만든 순서입니다. */
 export const inDayOrder = (schedules: readonly Schedule[]): Schedule[] =>
-  schedules.toSorted(
+  [...schedules].sort(
     (a, b) =>
       Number(b.allDay) - Number(a.allDay) ||
       compareText(a.time ?? '', b.time ?? '') ||
