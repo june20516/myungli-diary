@@ -26,7 +26,7 @@ const easingOf = ([x1, y1, x2, y2]: Curve) => Easing.bezierFn(x1, y1, x2, y2);
 export const seep = easingOf(patterns.appearSeep.curve);
 export const standard = easingOf(patterns.disappearSeep.curve);
 const stampPress = easingOf(patternValues.stamp.press.curve);
-const enter = easingOf(patterns.sheetEnter.curve);
+export const enter = easingOf(patterns.sheetEnter.curve);
 const exit = easingOf(patterns.sheetExit.curve);
 const page = easingOf(patterns.pagePush.curve);
 

@@ -5,8 +5,10 @@ import auth from '../../config/auth.json';
 import { DATA_EXTRACTION_RULES } from '../../plugins/with-android-backup-rules';
 import { patchAppBuildGradle } from '../../plugins/with-android-gradle';
 import { DEBUG_NETWORK_CONFIG } from '../../plugins/with-android-network-security';
+import { colorSplashTheme } from '../../plugins/with-android-splash-theme';
 import { withAuthTabCallback } from '../../plugins/with-auth-tab-callback';
 import { matchFlutterInfoPlist } from '../../plugins/with-ios-info-plist';
+import { renameToFlutter } from '../../plugins/with-ios-splash-names';
 
 const TEMPLATE = `android {
     signingConfigs {
@@ -144,4 +146,35 @@ describe('matchFlutterInfoPlist', () => {
     expect(settings(false)).toEqual({ NSAllowsLocalNetworking: true });
     expect(settings(true)).toBeUndefined();
   });
+});
+
+test('Android 스플래시의 시스템 바와 그 뒤의 창은 스플래시 바탕색입니다(V150)', () => {
+  const styles = colorSplashTheme({
+    resources: {
+      style: [
+        { $: { name: 'AppTheme', parent: 'Theme.AppCompat.DayNight.NoActionBar' }, item: [] },
+        { $: { name: 'Theme.App.SplashScreen', parent: 'Theme.SplashScreen' }, item: [] },
+      ],
+    },
+  });
+
+  const [app, splash] = (styles.resources.style ?? []).map(({ item }) =>
+    Object.fromEntries(item.map(({ $, _ }) => [$.name, _])),
+  );
+  expect(app).toEqual({ 'android:windowBackground': '@color/splashscreen_background' });
+  expect(splash).toMatchObject({
+    'android:statusBarColor': '@color/splashscreen_background',
+    'android:windowLightStatusBar': '@bool/splash_light_bars',
+  });
+});
+
+test('iOS 시작 화면은 업데이트한 기기에서도 보이게 Flutter 앱의 애셋 이름을 씁니다', () => {
+  const generated = `
+    <imageView userLabel="SplashScreenLogo" image="SplashScreenLogo"/>
+    <color key="backgroundColor" name="SplashScreenBackground"/>
+    <image name="SplashScreenLogo" width="288" height="288"/>`;
+
+  const names = [...renameToFlutter(generated).matchAll(/ (?:image|name)="(\w+)"/g)];
+  expect(names.map(([, name]) => name)).toEqual(['SplashMark', 'SplashBackground', 'SplashMark']);
+  expect(() => renameToFlutter('<document/>')).toThrow();
 });

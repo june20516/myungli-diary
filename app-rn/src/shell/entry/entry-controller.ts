@@ -52,12 +52,15 @@ export function createEntryController(options: {
   flags: DeviceFlags;
   thisDevice: Pick<ThisDevice, 'ensure' | 'disableIfPermissionOff'>;
   adConsent: AdConsent;
+  /** 광고 동의 창이 뜨기 직전에 부르고 끝나기를 기다립니다. */
+  beforeAdConsentWindow: () => Promise<void>;
   platform: 'ios' | 'android';
   /** 예: `2.0.0`. 빌드 번호(`+2`)는 떼고 견줍니다. */
   appVersion: string;
   reporter: CrashReporter;
 }) {
   const { api, tokens, flags, thisDevice, adConsent, platform, appVersion, reporter } = options;
+  const { beforeAdConsentWindow } = options;
   const store = createStore<EntryStatus>(() => ({
     snapshot: null,
     error: null,
@@ -126,7 +129,7 @@ export function createEntryController(options: {
 
   /** 실행마다 한 번 거칩니다(D157 ①). 결과는 기기에 남기지 않습니다. */
   function gatherAdConsent(): Promise<AdConsentResult> {
-    gathering ??= adConsent.gather();
+    gathering ??= adConsent.gather({ beforeWindow: beforeAdConsentWindow });
     return gathering;
   }
 

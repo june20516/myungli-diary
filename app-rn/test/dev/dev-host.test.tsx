@@ -12,6 +12,7 @@ import { readFixtureFile } from '../support/fixture-files';
 import { FakeFlutterData } from '../support/flutter-database';
 import { countRows, openNodeDatabase } from '../support/node-database';
 
+import { OfflineError } from '@/core/api/app-error';
 import { prepareDatabase } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import { DevHost, type DevMode, useDevSession } from '@/dev/dev-host';
@@ -119,6 +120,29 @@ test('처음 시나리오가 없으면 링크로 고를 때까지 기다립니�
   expect(screen.getByTestId('scenario-idle')).toBeTruthy();
   await open('exp+myungli-diary://scenario/diary-day-full');
   await screen.findByText('실행 중: diary-day-full');
+});
+
+test('링크의 query로 요청의 답, 언어, 버전, 열 화면을 바꿉니다', async () => {
+  const listen = jest.spyOn(Linking, 'addEventListener');
+  await renderHost('');
+  await screen.findByTestId('scenario-idle');
+  const query =
+    'fail=GET:/v1/me&cut=GET:/v1/chart&empty=GET:/v1/diaries&locale=en-US&version=9.0.0&open=%2Flegal';
+  await act(() =>
+    listen.mock.lastCall?.[1]({ url: `exp+myungli-diary://scenario/member?${query}` }),
+  );
+  await screen.findByText('실행 중: member');
+
+  const send = (path: string) => session.send(new Request(`http://localhost${path}`));
+  expect((await send('/v1/me')).status).toBe(503);
+  await expect(send('/v1/chart')).rejects.toBeInstanceOf(OfflineError);
+  expect(await (await send('/v1/diaries')).json()).toEqual({ items: [] });
+  expect((await send('/v1/app-config')).status).toBe(200);
+  expect(session).toMatchObject({
+    appVersion: '9.0.0',
+    openPath: '/legal',
+    device: { locale: { languageCode: 'en', languageRegionCode: 'US' } },
+  });
 });
 
 describe('Flutter 앱의 값을 이어받아 시작하는 링크', () => {

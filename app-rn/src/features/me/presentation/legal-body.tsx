@@ -57,7 +57,10 @@ export function LegalBody({
   }
 
   return (
-    <ScrollView contentContainerStyle={[styles.list, { paddingBottom: space.s24 + bottom }]}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={[styles.list, { paddingBottom: space.s24 + bottom }]}
+    >
       <SettingsGroup>
         <SettingsRow
           testID="legal.row.terms"

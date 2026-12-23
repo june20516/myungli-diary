@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { usePathname, useRouter } from 'expo-router';
+import { useEffect, useMemo, useRef } from 'react';
 
 import type { DevSessionOptions } from '../../config/app-extra';
 import { deviceFlutterData } from '../../modules/flutter-data';
@@ -9,6 +10,7 @@ import { DevHost, type DevMode, useDevSession } from './dev-host';
 import { readScenarios, startFakeSession } from './fake-session';
 import { STAGING_SCENARIOS, startStagingSession } from './staging-session';
 
+import { pathOf } from '@/core/ia/ia';
 import { appExtra } from '@/core/platform/app-extra';
 import { createAppCheckTokenSource } from '@/core/platform/firebase-app-check';
 import { openAppDatabase } from '@/core/storage/open-app-database';
@@ -53,5 +55,19 @@ export function DevApp({ options: { kind, scenario } }: { options: DevSessionOpt
 function ScenarioApp() {
   const session = useDevSession();
   const environment = useMemo(() => devEnvironmentOf(session, appExtra.apiBaseUrl), [session]);
+  useOpenPath(session.openPath);
   return <App environment={environment} />;
+}
+
+/** 첫 화면에 닿으면 `path`를 그 위에 엽니다. */
+function useOpenPath(path: string | undefined): void {
+  const router = useRouter();
+  const hasArrived = usePathname() !== pathOf('launch');
+  const isOpened = useRef(false);
+  useEffect(() => {
+    if (path === undefined || !hasArrived || isOpened.current) return;
+    isOpened.current = true;
+    // 링크로 받은 글자라 expo-router가 만든 경로 타입과 대조하지 않습니다.
+    router.push(path);
+  }, [path, hasArrived, router]);
 }

@@ -12,6 +12,7 @@
 - `only`: `color`면 고른 면의 작은 색 차이만, `shape`면 자리와 모양의 차이만 넘깁니다.
 - `skipTop`: 상태 줄 아래로 이만큼(dp). 여는 버튼이 다른 이야기에 씁니다. 열려야 할 것이 열리지 않으면 잡힙니다.
 - `untilEnd`: RN 그림의 내용이 끝나는 곳에서 이만큼(dp) 위부터 아래로 모두. 원본이 아래로 늘린 카드에 씁니다.
+- `above`: 상태 줄 아래로 이만큼(dp)까지만 견줍니다. 아래를 OS의 자판이 덮은 화면에 씁니다.
 결과 폴더에 `report.tsv`(다른 점이 많은 순서)와, 다른 점을 붉게 칠한 `<이름>.png`(기준, RN, 차이)를 둡니다.
 """
 
@@ -95,9 +96,9 @@ def without_allowed(
     moved: np.ndarray, flat: np.ndarray, after: np.ndarray, allowed: dict
 ) -> tuple[np.ndarray, np.ndarray]:
     """예외가 넘기는 것을 뺀 나머지 다른 점."""
-    if not any(key in allowed for key in ("only", "skipTop", "untilEnd")):
+    if not any(key in allowed for key in ("only", "skipTop", "untilEnd", "above")):
         return np.zeros_like(moved), np.zeros_like(flat)
-    top, bottom = allowed.get("skipTop", 0), len(after)
+    top, bottom = allowed.get("skipTop", 0), allowed.get("above", len(after))
     if "untilEnd" in allowed:
         differs = np.abs(after - after[-1, 0]).max(axis=2) > FLAT_COLOR_TOLERANCE
         bottom = int(np.flatnonzero(differs.any(axis=1))[-1]) + 1 - allowed["untilEnd"]
@@ -118,7 +119,7 @@ def marked(pixels: np.ndarray, mask: np.ndarray) -> np.ndarray:
 
 
 def load_cases() -> dict[str, str]:
-    """그림 이름(`042`)마다 이야기의 경로."""
+    """카탈로그 그림의 이름(`042`)마다 이야기의 경로. 화면 그림(`today__default`)은 이름이 곧 경로입니다."""
     rows = [line.split("\t") for line in CAPTURE_LIST.read_text().splitlines()]
     return {f"{int(number):03}": path for number, _, path in rows}
 
@@ -135,19 +136,19 @@ def allowance(path: str, platform: str) -> dict | None:
 
 def main() -> None:
     platform, baseline, shots, out = sys.argv[1], *map(Path, sys.argv[2:5])
-    names = sys.argv[5:] or sorted(path.stem for path in shots.glob("[0-9]*.png"))
+    names = sys.argv[5:] or sorted(path.stem for path in shots.glob("*.png"))
     out.mkdir(parents=True, exist_ok=True)
-    cases = load_cases()
+    cases = load_cases() if any(name.isdigit() for name in names) else {}
     shift = TEXT_SHIFT[platform]
     rows = []
     for name in names:
         before, after = (load(folder / f"{name}.png", platform) for folder in (baseline, shots))
-        allowed = allowance(cases[name], platform) or {}
+        allowed = allowance(cases.get(name, name), platform) or {}
         moved = thicker_than_1dp(missing(before, after, shift)) | thicker_than_1dp(missing(after, before, shift))
         flat = recolored(before, after)
         left = without_allowed(moved, flat, after, allowed) if allowed else (moved, flat)
         result = "같음" if not is_different(moved, flat) else "볼 것" if is_different(*left) else "알고 있음"
-        rows.append((int(moved.sum()), int(flat.sum()), name, cases[name], result, allowed.get("reason", "")))
+        rows.append((int(moved.sum()), int(flat.sum()), name, cases.get(name, name), result, allowed.get("reason", "")))
         joined = np.concatenate([before, after, marked(after, moved | flat)], axis=1).astype(np.uint8)
         Image.fromarray(joined).save(out / f"{name}.png")
     rows.sort(reverse=True)

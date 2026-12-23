@@ -26,3 +26,7 @@
 공유 이미지의 로고입니다. 아이콘과 워드마크의 가로 조합이고 원본은 `docs/identity/design/logo/lockup.png`입니다(V99). 같은지는 `test/contract/today.contract.test.ts`가 확인합니다.
 
 Android는 큰 그림을 한 번에 줄여 획이 거칠어집니다. 그래서 `lockup.android.png`는 내보내는 크기(높이 84px)로 미리 줄인 판입니다. 원본이 바뀌면 다시 만듭니다: `magick lockup.png -filter Lanczos -resize x84 -strip lockup.android.png`
+
+## 명리일기: `myungli/splash-open/`
+
+앱이 열릴 때 넘어가는 책의 층 그림 여섯 장입니다(V151). `tool/gen-app-icons.ts`가 디자인 원본에서 만들므로 직접 고치지 않습니다.

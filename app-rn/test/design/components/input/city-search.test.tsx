@@ -114,6 +114,11 @@ describe('결과 자리', () => {
     expect(screen.getByText('찾는 도시가 없어요.')).toBeTruthy();
   });
 
+  test('빈 상태는 화면 높이가 아니라 내용 높이만큼만 차지합니다', async () => {
+    await show({ results: found(), slotIds: { empty: 'birthplace.empty.body' } });
+    expect(flatStyle(screen.getByTestId('birthplace.empty.body')).flexGrow).toBeUndefined();
+  });
+
   test('실패하면 다시 시도할 수 있습니다', async () => {
     const error = new OfflineError();
     await show({ results: { cities: undefined, error, isFetching: false } });

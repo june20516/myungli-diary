@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T08:49:37.453Z",
+  "generatedAt": "2026-12-23T11:31:49.652Z",
   "exits": {
-    "covered": 31,
+    "covered": 32,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -29,7 +29,6 @@
       "evidence-sheet>system-rewarded-ad",
       "explain-sheet>evidence-sheet",
       "explain-sheet>tag-diary",
-      "launch>ad-consent",
       "login-methods>account-merge",
       "my-saju>explain-sheet",
       "my-saju>saju-chart",
@@ -74,6 +73,7 @@
     "coveredBy": {
       "ad-consent>today": [
         "test/flows/login.test.tsx:78",
+        "test/flows/start.test.tsx:70",
         ".maestro/flows/login.yaml:2",
         ".maestro/flows/onboarding.yaml:2"
       ],
@@ -99,25 +99,28 @@
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
       ],
+      "launch>ad-consent": [
+        "test/flows/start.test.tsx:70"
+      ],
       "launch>consent": [
-        "test/flows/start.test.tsx:77",
+        "test/flows/start.test.tsx:109",
         ".maestro/flows/login-errors.yaml:2"
       ],
       "launch>force-update": [
-        "test/flows/start.test.tsx:77"
+        "test/flows/start.test.tsx:109"
       ],
       "launch>notify-ask": [
-        "test/flows/start.test.tsx:77",
+        "test/flows/start.test.tsx:109",
         ".maestro/flows/notify-ask.yaml:2"
       ],
       "launch>onboard-call": [
-        "test/flows/start.test.tsx:77"
+        "test/flows/start.test.tsx:109"
       ],
       "launch>today": [
-        "test/flows/start.test.tsx:77"
+        "test/flows/start.test.tsx:109"
       ],
       "launch>welcome": [
-        "test/flows/start.test.tsx:77",
+        "test/flows/start.test.tsx:109",
         ".maestro/flows/launch.yaml:2"
       ],
       "login>ad-consent": [
@@ -141,7 +144,7 @@
         ".maestro/flows/onboarding.yaml:2"
       ],
       "notify-ask>today": [
-        "test/flows/notify-ask.test.tsx:33",
+        "test/flows/notify-ask.test.tsx:34",
         ".maestro/flows/notify-ask.yaml:2"
       ],
       "onboard-birth>onboard-time": [
@@ -260,10 +263,10 @@
         ".maestro/flows/login-errors.yaml:2"
       ],
       "launch:loading": [
-        "test/flows/start.test.tsx:93"
+        "test/flows/start.test.tsx:125"
       ],
       "launch:offline": [
-        "test/flows/start.test.tsx:101"
+        "test/flows/start.test.tsx:133"
       ],
       "login:error": [
         "test/flows/login.test.tsx:178",
@@ -321,7 +324,7 @@
   "byScreen": {
     "launch": {
       "exits": {
-        "covered": 6,
+        "covered": 7,
         "total": 7
       },
       "states": {

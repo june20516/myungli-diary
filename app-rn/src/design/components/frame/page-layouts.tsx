@@ -36,7 +36,9 @@ export function SectionCard({
 
 /** 안내 글 화면(계산 기준 등)의 본문. 문단을 쌓고 전체가 스크롤됩니다. */
 export const ProsePageBody = ({ children }: { children: ReactNode }) => (
-  <ScrollView contentContainerStyle={styles.prose}>{children}</ScrollView>
+  <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.prose}>
+    {children}
+  </ScrollView>
 );
 
 /**
@@ -56,7 +58,11 @@ export function OnboardingPageLayout({
 }) {
   const { bottom } = useSafeAreaInsets();
   return (
-    <ScrollView style={{ marginBottom: bottom }} contentContainerStyle={styles.onboarding}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      style={{ marginBottom: bottom }}
+      contentContainerStyle={styles.onboarding}
+    >
       {!isTopAligned && <View style={styles.spacer} />}
       {children}
       <View style={styles.actionsGap} />

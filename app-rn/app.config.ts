@@ -13,10 +13,13 @@ import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
 import { withAndroidGradle } from './plugins/with-android-gradle';
 import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
 import { withAndroidQueries } from './plugins/with-android-queries';
+import { withAndroidSplashTheme } from './plugins/with-android-splash-theme';
 import { withAppIcons } from './plugins/with-app-icons';
 import { withAuthTabCallback } from './plugins/with-auth-tab-callback';
 import { withIosInfoPlist } from './plugins/with-ios-info-plist';
 import { withIosSourceMap } from './plugins/with-ios-source-map';
+import { withIosSplashNames } from './plugins/with-ios-splash-names';
+import { darkColors, lightColors } from './src/design/tokens/gen/tokens';
 
 const APP_ID = 'app.myungli.diary';
 
@@ -98,7 +101,19 @@ export default (): ExpoConfig => {
           toolsButton: false,
         },
       ],
-      'expo-splash-screen',
+      // `expo-splash-screen`이 테마를 새로 쓰므로 그 뒤에 돌게 앞에 둡니다.
+      withAndroidSplashTheme,
+      withIosSplashNames,
+      // 앱이 그리는 첫 화면과 같은 바탕과 책입니다(V150).
+      [
+        'expo-splash-screen',
+        {
+          image: '../docs/identity/design/logo/icon-android-foreground.png',
+          imageWidth: 288,
+          backgroundColor: lightColors.bgBase,
+          dark: { backgroundColor: darkColors.bgBase },
+        },
+      ],
       ['expo-tracking-transparency', { userTrackingPermission: defaultStrings.trackingPermission }],
       'expo-localization',
       'expo-sqlite',

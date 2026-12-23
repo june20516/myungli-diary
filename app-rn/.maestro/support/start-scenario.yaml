@@ -2,6 +2,10 @@
 # 입력: SCENARIO(시나리오 id). METRO는 tool/e2e/run.sh가 넘깁니다.
 appId: app.myungli.diary
 ---
+# 켜져 있는 앱을 다시 열면 개발용 launcher가 가끔 죽습니다(Android의 "App react context shouldn't be created before").
+- runFlow:
+    when: { platform: Android }
+    commands: [stopApp]
 - openLink: exp+myungli-diary://expo-development-client/?url=${METRO}
 - extendedWaitUntil:
     visible:

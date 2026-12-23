@@ -17,6 +17,7 @@ export function StateLayout({
   icon,
   sentence,
   isAlert = false,
+  isInline = false,
   testID,
   children,
 }: {
@@ -24,6 +25,8 @@ export function StateLayout({
   sentence: string;
   /** 오류면 나타날 때 스크린리더가 바로 읽습니다. */
   isAlert?: boolean;
+  /** 스크롤되는 내용 사이에 놓이는지. 자리를 차지하지 않고 내용 높이만큼만 둡니다. */
+  isInline?: boolean | undefined;
   testID?: string | undefined;
   children?: ReactNode;
 }) {
@@ -38,6 +41,27 @@ export function StateLayout({
       </AppText>
     </>
   );
+  const content = (
+    <>
+      {isAlert ? (
+        <LiveAnnouncement label={sentence} role="alert" style={styles.visual}>
+          {visual}
+        </LiveAnnouncement>
+      ) : (
+        <View accessible accessibilityLabel={sentence} style={styles.visual}>
+          {visual}
+        </View>
+      )}
+      {children}
+    </>
+  );
+  if (isInline) {
+    return (
+      <View testID={testID} style={styles.content}>
+        {content}
+      </View>
+    );
+  }
   return (
     <View testID={testID} style={styles.screen}>
       <View style={styles.area}>
@@ -46,16 +70,7 @@ export function StateLayout({
           style={styles.scroll}
           contentContainerStyle={styles.content}
         >
-          {isAlert ? (
-            <LiveAnnouncement label={sentence} role="alert" style={styles.visual}>
-              {visual}
-            </LiveAnnouncement>
-          ) : (
-            <View accessible accessibilityLabel={sentence} style={styles.visual}>
-              {visual}
-            </View>
-          )}
-          {children}
+          {content}
         </ScrollView>
       </View>
       <View style={styles.below} />
