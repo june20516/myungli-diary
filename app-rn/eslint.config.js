@@ -16,6 +16,7 @@ module.exports = defineConfig([
       'coverage/',
       'dist/',
       'expo-env.d.ts',
+      'storybook/storybook.requires.ts',
     ],
   },
   expoConfig,

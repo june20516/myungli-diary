@@ -12,10 +12,16 @@ export MAESTRO_CLI_NO_ANALYTICS=1 MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=tru
 
 run="$(mktemp -d "${TMPDIR:-/tmp}/baseline-run.XXXXXX")"
 mkdir -p "$shots"
+# Android 자판이 한글 상태면 흐름이 치는 영문이 한글로 들어갑니다. 찍는 동안 자판을 꺼 글자를 그대로 넣습니다.
+if [[ "$device" == emulator-* ]]; then
+  ime="$(adb -s "$device" shell settings get secure default_input_method | tr -d '\r')"
+  adb -s "$device" shell ime disable "$ime" > /dev/null
+  trap 'adb -s "$device" shell "ime enable $ime && ime set $ime" > /dev/null' EXIT
+fi
 started=$(date +%s)
 maestro --device "$device" test --test-output-dir "$run" "$flows" > "$run/maestro.log" 2>&1
 code=$?
-find "$run" -path '*/takeScreenshot/*.png' -exec cp {} "$shots/" \;
+find "$run" -path '*/takeScreenshot/[0-9a-z]*.png' ! -name 'step-*' -exec cp {} "$shots/" \;
 grep -E '^\[(Failed|Passed)\]|Flows (Passed|Failed)' "$run/maestro.log" | grep -v '^\[Passed\]'
 # 건너뛴 동작이 있으면 그 그림은 눈으로 확인해야 합니다.
 find "$run" -name commands.json -exec grep -ho '"status" *: *"\(WARNED\|SKIPPED\)"' {} + | sort | uniq -c

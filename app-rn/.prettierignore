@@ -12,3 +12,5 @@ fixtures/**/*.json
 test/fixtures/**/*.json
 tool/fixtures/*.json
 tool/e2e-coverage/*.json
+# Storybook이 만듭니다.
+storybook/storybook.requires.ts
