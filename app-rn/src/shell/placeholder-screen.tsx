@@ -15,6 +15,7 @@ export function PlaceholderScreen({ id }: { id: ScreenId }) {
   const { top, bottom } = useSafeAreaInsets();
   return (
     <ScrollView
+      showsVerticalScrollIndicator={false}
       testID={id}
       style={{ backgroundColor: colors.bgBase }}
       contentContainerStyle={[styles.content, { paddingTop: top, paddingBottom: bottom }]}

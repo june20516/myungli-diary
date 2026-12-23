@@ -128,7 +128,7 @@ function PreviewFortune({
     if (wantsLogin) onLogin();
   }
   return (
-    <ScrollView>
+    <ScrollView showsVerticalScrollIndicator={false}>
       {offlineNotice}
       {timeUnknownText && (
         <NoticeBanner
@@ -179,7 +179,7 @@ function UsedInput({ draft, isKoreaRegion }: { draft: OnboardingDraft; isKoreaRe
   const language = useLanguage();
   const { colors } = useTheme();
   return (
-    <ScrollView contentContainerStyle={styles.used}>
+    <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.used}>
       <AppText testID="preview.used.notice" type="bodyUi" color={colors.textSecondary}>
         {messages.previewUsedNotice}
       </AppText>
