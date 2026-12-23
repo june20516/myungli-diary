@@ -6,6 +6,7 @@ import { matchRoute } from '@/core/api/api-route';
 import { sendRequest } from '@/core/api/session-fetch';
 import { TokenStore } from '@/core/api/token-store';
 import { systemClock } from '@/core/clock/clock';
+import { deviceTimezone } from '@/core/platform/device-timezone';
 import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
 
 /**
@@ -75,6 +76,7 @@ export async function startStagingSession(options: {
     secureStore,
     tokens,
     clock: systemClock,
+    device: { timezone: deviceTimezone },
     close: () => database.closeAsync(),
   };
 }

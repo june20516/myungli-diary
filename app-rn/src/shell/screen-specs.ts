@@ -23,4 +23,24 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     ],
   },
   'force-update': { states: [], exits: [] },
+  welcome: { states: [], exits: ['onboard-call', 'login'] },
+  // 정보 수정에서 열면 고친 값을 돌려주며 닫습니다.
+  'onboard-call': { states: [], exits: ['onboard-birth', 'profile-edit'] },
+  'onboard-birth': { states: ['out-of-range'], exits: ['onboard-time', 'profile-edit'] },
+  'onboard-time': { states: ['time-unknown'], exits: ['onboard-gender', 'profile-edit'] },
+  'onboard-gender': {
+    states: [],
+    exits: ['preview', 'birthplace', 'notify-ask', 'profile-edit'],
+  },
+  birthplace: {
+    states: ['loading', 'empty', 'error'],
+    exits: ['calc-basis', 'preview', 'notify-ask', 'profile-edit', 'settings'],
+  },
+  preview: {
+    states: ['loading', 'error', 'offline', 'time-unknown'],
+    exits: ['login', 'onboard-call'],
+  },
+  'notify-ask': { states: [], exits: ['ad-consent', 'today'] },
+  'calc-basis': { states: [], exits: [] },
+  legal: { states: [], exits: [] },
 };

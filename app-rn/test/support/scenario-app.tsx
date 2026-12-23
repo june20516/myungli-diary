@@ -7,7 +7,7 @@ import { FakePush } from './fake-push';
 import { readFixtureFile, scenarioOf } from './fixture-files';
 import { openTestDatabase } from './node-database';
 
-import { createFakeServer } from '@/core/api/fake/fake-server';
+import { createFakeServer, type FakeServer } from '@/core/api/fake/fake-server';
 import { devEnvironmentOf } from '@/dev/dev-environment';
 import type { DevSession } from '@/dev/dev-session';
 import { startFakeSession } from '@/dev/fake-session';
@@ -23,7 +23,8 @@ export const settleApp = () => advanceTime(1000);
  */
 export async function openScenario(
   scenarioId: string,
-  change: Partial<AppEnvironment> = {},
+  /** 바꿀 환경. 요청을 가로채려면 대역 server를 받는 함수를 줍니다. */
+  change: Partial<AppEnvironment> | ((server: FakeServer) => Partial<AppEnvironment>) = {},
   /** 앱을 띄우기 전에 기기에 남겨 둘 것. */
   prepare: (session: DevSession) => Promise<void> = () => Promise.resolve(),
 ) {
@@ -42,7 +43,7 @@ export async function openScenario(
     send: (request) => server.send(request),
     reporter,
     push,
-    ...change,
+    ...(typeof change === 'function' ? change(server) : change),
   };
   await renderRouter(
     { ...allRoutes(), _layout: () => <App environment={environment} /> },

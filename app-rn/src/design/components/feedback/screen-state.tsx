@@ -9,7 +9,7 @@ import { SeepPresence } from './seep-presence';
 import { SKELETON_DELAY, SkeletonBlock } from './skeleton';
 import { useRetryHold } from './use-retry-hold';
 
-import { AppError, OfflineError, UnexpectedError } from '@/core/api/app-error';
+import { type AppError, appErrorOf, OfflineError, UnexpectedError } from '@/core/api/app-error';
 import { useMessages } from '@/core/l10n/messages-context';
 
 /** 화면이 받는 값. TanStack Query의 결과를 그대로 넘길 수 있습니다. */
@@ -177,8 +177,5 @@ function Loaded<T>({
     </SeepPresence>
   );
 }
-
-const appErrorOf = (error: unknown): AppError =>
-  error instanceof AppError ? error : new UnexpectedError(error);
 
 const styles = StyleSheet.create({ fill: { flexGrow: 1, flexShrink: 1 } });

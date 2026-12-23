@@ -1,5 +1,5 @@
 import type * as localization from 'expo-localization';
-import { getCalendars, getLocales } from 'expo-localization';
+import { getLocales } from 'expo-localization';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 import { AppState } from 'react-native';
 
@@ -17,6 +17,7 @@ import { createDeviceFlags, UPDATE_RECOMMEND_DISMISSED_KEY } from '@/core/storag
 import type { DevSession } from '@/dev/dev-session';
 import { createOnboardingDraftStore } from '@/features/onboarding/data/onboarding-draft-store';
 import { EMPTY_DRAFT } from '@/features/onboarding/model/onboarding-draft';
+import type { DeviceSettings } from '@/shell/app-environment';
 
 jest.mock('expo-router/build/testing-library/mocks', () => ({}));
 jest.mock('expo-localization', () => {
@@ -26,7 +27,6 @@ jest.mock('expo-localization', () => {
     ...actual,
     getLocales,
     useLocales: getLocales,
-    getCalendars: jest.fn(actual.getCalendars),
   };
 });
 jest.mock('@/core/platform/store-launcher', () => ({
@@ -40,10 +40,9 @@ const setDeviceLanguage = (languageCode: string) => {
   const [locale] = jest.requireActual<typeof localization>('expo-localization').getLocales();
   jest.mocked(getLocales).mockReturnValue([{ ...locale, languageCode }]);
 };
-const setDeviceTimezone = (timeZone: string) => {
-  const [calendar] = jest.requireActual<typeof localization>('expo-localization').getCalendars();
-  jest.mocked(getCalendars).mockReturnValue([{ ...calendar, timeZone }]);
-};
+/** 실행 중에 바뀌는 기기 시간대. 언어는 `setDeviceLanguage`를 따릅니다. */
+let timezone: string;
+const device: DeviceSettings = { timezone: () => timezone };
 
 let back: ReturnType<typeof mockBackButton>;
 let listenAppState: jest.SpyInstance<unknown, Parameters<typeof AppState.addEventListener>>;
@@ -53,7 +52,7 @@ beforeEach(() => {
   back = mockBackButton();
   listenAppState = jest.spyOn(AppState, 'addEventListener');
   setDeviceLanguage('ko');
-  setDeviceTimezone('Asia/Seoul');
+  timezone = 'Asia/Seoul';
   jest.mocked(openStore).mockReset().mockResolvedValue();
 });
 afterEach(() => {
@@ -192,9 +191,9 @@ describe('로그아웃', () => {
 
   test('기기에 남은 것을 지우고, 이전 계정의 언어를 따르지 않습니다', async () => {
     setDeviceLanguage('ja');
-    const app = await openScenario('member');
+    const app = await openScenario('member', { device });
     // 프로필을 저장한 응답이 사본이 되어 앱 언어를 정합니다(A60).
-    setDeviceTimezone('Asia/Tokyo');
+    timezone = 'Asia/Tokyo';
     await resume();
     expect(screen.getByRole('tab', { name: '오늘' })).toBeTruthy();
     expect(countRows(app.database, 'cached_responses')).toBeGreaterThan(0);
@@ -223,11 +222,11 @@ describe('기기 시간대', () => {
     server.requestsOf('updateProfile').map(({ body }) => body);
 
   test('ready가 되면 한 번, 앱으로 돌아왔을 때 바뀌었으면 다시 알립니다', async () => {
-    const app = await openScenario('member');
+    const app = await openScenario('member', { device });
     expect(sentTimezones(app)).toEqual([{ currentTimezone: 'Asia/Seoul' }]);
     await resume();
     expect(sentTimezones(app)).toHaveLength(1);
-    setDeviceTimezone('America/Los_Angeles');
+    timezone = 'America/Los_Angeles';
     await resume();
     expect(sentTimezones(app)[1]).toEqual({ currentTimezone: 'America/Los_Angeles' });
   });

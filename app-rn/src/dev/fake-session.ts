@@ -8,6 +8,7 @@ import { parseScenarios, type Scenario } from '@/core/api/fake/scenario';
 import type { components } from '@/core/api/gen/schema';
 import { TokenStore } from '@/core/api/token-store';
 import { noonClockOn } from '@/core/clock/clock';
+import type { DeviceLocale } from '@/core/l10n/app-locale';
 import type { Database } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import { importFlutterData } from '@/core/storage/flutter-import';
@@ -46,8 +47,15 @@ export async function startFakeSession(options: {
     secureStore,
     tokens,
     clock: noonClockOn(scenario.today, scenario.timezone),
+    device: { locale: localeOf(scenario), timezone: () => scenario.timezone },
     close: () => database.closeAsync(),
   };
+}
+
+function localeOf({ locale }: Scenario): DeviceLocale | undefined {
+  if (locale === null) return undefined;
+  const [languageCode = null, languageRegionCode = null] = locale.split('-');
+  return { languageCode, languageRegionCode };
 }
 
 /** 앱은 이어받기에 실패해도 보고만 하고 시작하지만, 시험에서는 멈춰야 드러납니다. */

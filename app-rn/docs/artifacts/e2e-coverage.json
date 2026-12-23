@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T06:39:19.404Z",
+  "generatedAt": "2026-12-23T07:55:00.406Z",
   "exits": {
-    "covered": 6,
+    "covered": 20,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -10,9 +10,6 @@
       "ad-free>legal",
       "ad-free>purchase-history",
       "ad-free>system-purchase",
-      "birthplace>calc-basis",
-      "birthplace>notify-ask",
-      "birthplace>preview",
       "birthplace>profile-edit",
       "birthplace>settings",
       "calendar>color-rule-sheet",
@@ -47,19 +44,10 @@
       "my-saju>saju-chart",
       "my-saju>settings",
       "notify-ask>ad-consent",
-      "notify-ask>today",
-      "onboard-birth>onboard-time",
       "onboard-birth>profile-edit",
-      "onboard-call>onboard-birth",
       "onboard-call>profile-edit",
-      "onboard-gender>birthplace",
-      "onboard-gender>notify-ask",
-      "onboard-gender>preview",
       "onboard-gender>profile-edit",
-      "onboard-time>onboard-gender",
       "onboard-time>profile-edit",
-      "preview>login",
-      "preview>onboard-call",
       "profile-edit>birthplace",
       "profile-edit>onboard-birth",
       "profile-edit>onboard-call",
@@ -92,34 +80,86 @@
       "today>evidence-sheet",
       "today>explain-sheet",
       "today>share-preview",
-      "today>tag-sheet",
-      "welcome>login",
-      "welcome>onboard-call"
+      "today>tag-sheet"
     ],
     "coveredBy": {
+      "birthplace>calc-basis": [
+        "test/flows/birthplace.test.tsx:54",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "birthplace>notify-ask": [
+        "test/flows/birthplace.test.tsx:203"
+      ],
+      "birthplace>preview": [
+        "test/flows/birthplace.test.tsx:164",
+        ".maestro/flows/overseas.yaml:2"
+      ],
       "launch>consent": [
-        "test/flows/start.test.tsx:78"
+        "test/flows/start.test.tsx:77"
       ],
       "launch>force-update": [
-        "test/flows/start.test.tsx:78"
+        "test/flows/start.test.tsx:77"
       ],
       "launch>notify-ask": [
-        "test/flows/start.test.tsx:78"
+        "test/flows/start.test.tsx:77",
+        ".maestro/flows/notify-ask.yaml:2"
       ],
       "launch>onboard-call": [
-        "test/flows/start.test.tsx:78"
+        "test/flows/start.test.tsx:77"
       ],
       "launch>today": [
-        "test/flows/start.test.tsx:78"
+        "test/flows/start.test.tsx:77"
       ],
       "launch>welcome": [
-        "test/flows/start.test.tsx:78",
+        "test/flows/start.test.tsx:77",
         ".maestro/flows/launch.yaml:2"
+      ],
+      "notify-ask>today": [
+        "test/flows/notify-ask.test.tsx:33",
+        ".maestro/flows/notify-ask.yaml:2"
+      ],
+      "onboard-birth>onboard-time": [
+        "test/flows/onboarding.test.tsx:116",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-call>onboard-birth": [
+        "test/flows/onboarding.test.tsx:79",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-gender>birthplace": [
+        "test/flows/onboarding.test.tsx:367",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "onboard-gender>notify-ask": [
+        "test/flows/onboarding.test.tsx:377"
+      ],
+      "onboard-gender>preview": [
+        "test/flows/onboarding.test.tsx:355",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-time>onboard-gender": [
+        "test/flows/onboarding.test.tsx:277",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "preview>login": [
+        "test/flows/preview.test.tsx:54",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "preview>onboard-call": [
+        "test/flows/preview.test.tsx:88",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "welcome>login": [
+        "test/flows/onboarding.test.tsx:57"
+      ],
+      "welcome>onboard-call": [
+        "test/flows/onboarding.test.tsx:57",
+        ".maestro/flows/onboarding.yaml:2"
       ]
     }
   },
   "states": {
-    "covered": 2,
+    "covered": 11,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -129,9 +169,6 @@
       "ad-free:error",
       "ad-free:loading",
       "ad-free:offline",
-      "birthplace:empty",
-      "birthplace:error",
-      "birthplace:loading",
       "calendar:error",
       "calendar:loading",
       "calendar:offline",
@@ -162,12 +199,6 @@
       "my-saju:error",
       "my-saju:loading",
       "my-saju:time-unknown",
-      "onboard-birth:out-of-range",
-      "onboard-time:time-unknown",
-      "preview:error",
-      "preview:loading",
-      "preview:offline",
-      "preview:time-unknown",
       "profile-edit:error",
       "purchase-history:empty",
       "purchase-history:error",
@@ -186,26 +217,59 @@
       "today:time-unknown"
     ],
     "coveredBy": {
+      "birthplace:empty": [
+        "test/flows/birthplace.test.tsx:140"
+      ],
+      "birthplace:error": [
+        "test/flows/birthplace.test.tsx:153"
+      ],
+      "birthplace:loading": [
+        "test/flows/birthplace.test.tsx:67"
+      ],
       "launch:loading": [
-        "test/flows/start.test.tsx:94"
+        "test/flows/start.test.tsx:93"
       ],
       "launch:offline": [
-        "test/flows/start.test.tsx:102"
+        "test/flows/start.test.tsx:101"
+      ],
+      "onboard-birth:out-of-range": [
+        "test/flows/onboarding.test.tsx:143"
+      ],
+      "onboard-time:time-unknown": [
+        "test/flows/onboarding.test.tsx:318",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "preview:error": [
+        "test/flows/preview.test.tsx:130"
+      ],
+      "preview:loading": [
+        "test/flows/preview.test.tsx:66"
+      ],
+      "preview:offline": [
+        "test/flows/preview.test.tsx:115"
+      ],
+      "preview:time-unknown": [
+        "test/flows/preview.test.tsx:109"
       ]
     }
   },
   "decisions": {
-    "covered": 0,
+    "covered": 1,
     "total": 6,
     "uncovered": [
       "D30",
       "D47",
       "D49",
-      "D50",
       "D53",
       "D60"
     ],
-    "coveredBy": {}
+    "coveredBy": {
+      "D50": [
+        "test/flows/onboarding.test.tsx:79",
+        "test/flows/preview.test.tsx:54",
+        ".maestro/flows/onboarding.yaml:2"
+      ]
+    }
   },
   "byScreen": {
     "launch": {
@@ -230,7 +294,7 @@
     },
     "welcome": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -240,7 +304,7 @@
     },
     "onboard-call": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 2
       },
       "states": {
@@ -250,27 +314,27 @@
     },
     "onboard-birth": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
     "onboard-time": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
     "onboard-gender": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 4
       },
       "states": {
@@ -280,21 +344,21 @@
     },
     "birthplace": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 5
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },
     "preview": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       }
     },
@@ -320,7 +384,7 @@
     },
     "notify-ask": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 2
       },
       "states": {

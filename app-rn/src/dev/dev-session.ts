@@ -3,6 +3,7 @@ import type { Clock } from '@/core/clock/clock';
 import { clearAll, type Database } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import type { SecureStore } from '@/core/storage/secure-store';
+import type { DeviceSettings } from '@/shell/app-environment';
 
 /** 시나리오 하나를 돌리는 동안 앱의 시작 흐름이 실제 것 대신 쓰는 것들. */
 export interface DevSession {
@@ -13,6 +14,7 @@ export interface DevSession {
   readonly secureStore: SecureStore;
   readonly tokens: TokenStore;
   readonly clock: Clock;
+  readonly device: DeviceSettings;
   readonly close: () => Promise<void>;
 }
 

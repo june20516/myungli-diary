@@ -1,4 +1,5 @@
 import { Stack, type StackNavigationProp } from 'expo-router/js-stack';
+import { useNavigationState } from 'expo-router/react-navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
@@ -6,6 +7,7 @@ import { useIsSignedIn } from './entry-gate';
 import { ScreenFrame } from './screen-frame';
 
 import { findScreen, isScreenId } from '@/core/ia/ia';
+import { GoBackContext } from '@/core/navigation/go-back';
 import { useMotionPrefs } from '@/design/interaction/motion-prefs';
 import { pagePushOptions } from '@/design/interaction/page-push';
 import { motionModeOf, patterns } from '@/design/interaction/patterns';
@@ -25,7 +27,7 @@ export function RootStack() {
         gestureEnabled: Platform.OS === 'ios',
       }}
       screenLayout={({ route, navigation, children }: ScreenLayoutProps) => (
-        <StackedScreen name={route.name} navigation={navigation}>
+        <StackedScreen route={route} navigation={navigation}>
           {children}
         </StackedScreen>
       )}
@@ -39,19 +41,20 @@ export function RootStack() {
 type Navigation = StackNavigationProp<Record<string, undefined>>;
 
 interface ScreenLayoutProps {
-  route: { name: string };
+  route: { key: string; name: string };
   navigation: Navigation;
   children: ReactNode;
 }
 
-function StackedScreen({
-  name,
-  navigation,
-  children,
-}: Omit<ScreenLayoutProps, 'route'> & { name: string }) {
+function StackedScreen({ route, navigation, children }: ScreenLayoutProps) {
   const isActive = useIsSettled(navigation);
-  const isBlocked = useIsBlocked(name);
-  return <ScreenFrame isActive={isActive}>{!isBlocked && children}</ScreenFrame>;
+  const isBlocked = useIsBlocked(route.name);
+  const isBottom = useNavigationState(({ routes }) => routes[0]?.key === route.key);
+  return (
+    <GoBackContext value={isBottom ? undefined : navigation.goBack}>
+      <ScreenFrame isActive={isActive}>{!isBlocked && children}</ScreenFrame>
+    </GoBackContext>
+  );
 }
 
 /**

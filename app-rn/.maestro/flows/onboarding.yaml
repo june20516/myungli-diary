@@ -1,0 +1,31 @@
+# 새 사용자: 시작하기부터 첫 풀이를 보고 로그인하러 가기까지. 태어난 시간은 모른다고 해 봅니다.
+# covers: {"exits": ["welcome>onboard-call", "onboard-call>onboard-birth", "onboard-birth>onboard-time", "onboard-time>onboard-gender", "onboard-gender>preview", "preview>login"], "states": ["onboard-time:time-unknown"], "decisions": ["D50"]}
+appId: app.myungli.diary
+env:
+  FLOW: onboarding
+  LABEL: 다음
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: new-user
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: welcome } }
+- tapOn: { id: welcome.cta.start }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: onboard-call } }
+- tapOn: { id: onboard-call.input.hint }
+- inputText: Luna
+# 입력 칸 밖을 누르면 키보드가 내려갑니다.
+- tapOn: { id: onboard-call.question.head }
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-birth } }
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-time } }
+- extendedWaitUntil: { visible: { id: onboard-time.hour.confirm }, timeout: 10000 }
+- tapOn: 모름.*
+- extendedWaitUntil: { visible: { id: onboard-time.unknown.note }, timeout: 10000 }
+- takeScreenshot: onboard-time__time-unknown-onboarding
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-gender } }
+- tapOn: 여성
+- runFlow: { file: ../support/next-step.yaml, env: { TO: preview } }
+- extendedWaitUntil: { visible: { id: preview.fortune.head }, timeout: 10000 }
+- takeScreenshot: preview__default-onboarding
+- tapOn: { id: preview.cta.save }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: login } }

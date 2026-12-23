@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 
 import { useToast } from './toast';
 
-import { AppError, UnexpectedError } from '@/core/api/app-error';
+import { appErrorOf } from '@/core/api/app-error';
 import { useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
 
@@ -12,8 +12,7 @@ export function useLoadErrorToast(error: Error | null): void {
   const showToast = useToast();
   const announced = useRef(error);
   const announce = useEffectEvent((failure: Error) => {
-    const appError = failure instanceof AppError ? failure : new UnexpectedError(failure);
-    showToast(errorMessage(messages, appError));
+    showToast(errorMessage(messages, appErrorOf(failure)));
   });
   useEffect(() => {
     if (!error || error === announced.current) return;

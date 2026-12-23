@@ -1,5 +1,16 @@
-import { PlaceholderScreen } from '@/shell/placeholder-screen';
+import { WelcomeScreen } from '@/features/onboarding/presentation/welcome-screen';
+import { useOpenScreen } from '@/shell/use-open-screen';
 
 export default function WelcomeRoute() {
-  return <PlaceholderScreen id="welcome" />;
+  const openScreen = useOpenScreen();
+  return (
+    <WelcomeScreen
+      onStart={() => {
+        openScreen('onboard-call');
+      }}
+      onSignIn={() => {
+        openScreen('login');
+      }}
+    />
+  );
 }

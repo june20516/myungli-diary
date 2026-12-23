@@ -14,7 +14,7 @@ export interface AppLocale {
   readonly isKoreaRegion: boolean;
 }
 
-type DeviceLocale = Pick<Locale, 'languageCode' | 'languageRegionCode'>;
+export type DeviceLocale = Pick<Locale, 'languageCode' | 'languageRegionCode'>;
 
 /**
  * 앱의 언어를 정합니다. 프로필이 있으면 프로필 언어, 없으면 기기 언어입니다(A60).

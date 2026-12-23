@@ -54,6 +54,14 @@ export function birthOf(draft: OnboardingDraft, isKoreaRegion: boolean): Birth |
   };
 }
 
+/** 받은 생일. 아직이면 null입니다. */
+export const birthDateOf = ({
+  calendar,
+  date,
+  isLeapMonth,
+}: OnboardingDraft): Pick<Birth, 'calendar' | 'date' | 'isLeapMonth'> | null =>
+  calendar && date && { calendar, date, isLeapMonth };
+
 /** 프로필을 만들 만큼 다 받았는지. */
 export const isDraftComplete = (draft: OnboardingDraft, isKoreaRegion: boolean): boolean =>
   Boolean(draft.honorific?.trim()) && birthOf(draft, isKoreaRegion) !== null;

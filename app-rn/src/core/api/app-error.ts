@@ -59,6 +59,10 @@ export class UnexpectedError extends AppError {
   }
 }
 
+/** 던져진 값을 화면에 알릴 오류로 바꿉니다. */
+export const appErrorOf = (error: unknown): AppError =>
+  error instanceof AppError ? error : new UnexpectedError(error);
+
 /** 실패한 응답을 `AppError`로 바꿉니다. 본문을 읽으므로 응답을 다시 쓸 수 없습니다. */
 export async function appErrorFrom(response: Response): Promise<AppError> {
   const body =
