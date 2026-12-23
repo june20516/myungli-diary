@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Breathing } from '../../elements/breathing';
+import { ReaderGroupName } from '../../elements/reader-group';
 import { haptics } from '../../interaction/haptics';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
@@ -58,7 +59,8 @@ export function AccountChoice({
 }) {
   const isFirst = useIsFirstChoice(selected);
   return (
-    <View testID={slotId} role="radiogroup" accessibilityLabel={label} style={styles.group}>
+    <View testID={slotId} role="radiogroup" style={styles.group}>
+      <ReaderGroupName label={label} />
       {kinds.map((kind) => (
         <ChoiceCard
           key={kind}

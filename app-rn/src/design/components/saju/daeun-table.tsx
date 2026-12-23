@@ -2,6 +2,7 @@ import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { OHAENG_TEXT_SCALE_MAX } from '../../elements/ohaeng';
+import { ReaderGroupName } from '../../elements/reader-group';
 import { TextScaleLimit } from '../../text/text-scale';
 import { useInlineFrames } from '../../text/use-inline-frames';
 import { useTheme } from '../../theme/theme';
@@ -149,7 +150,8 @@ function PillarRow({
           testID="luck-row"
           initialOffset={initialOffset({ current, count: pillars.length, viewport })}
         >
-          <View role="list" accessibilityLabel={name} style={styles.row}>
+          <View role="list" style={styles.row}>
+            <ReaderGroupName label={name} />
             {pillars.map((pillar, index) => (
               <LuckPillarColumn
                 key={pillar.top}

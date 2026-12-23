@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReaderGroupName } from '../../elements/reader-group';
 import { haptics } from '../../interaction/haptics';
 import { verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable } from '../../interaction/ink-pressable';
@@ -54,7 +55,8 @@ export function Segmented<T extends string | number | boolean>({
   const originOf = (item: number): SelectionOrigin =>
     previous === null ? 'first' : (Math.sign(previous - item) as -1 | 0 | 1);
   return (
-    <View testID={slotId} role="radiogroup" accessibilityLabel={label} style={styles.track}>
+    <View testID={slotId} role="radiogroup" style={styles.track}>
+      <ReaderGroupName label={label} />
       <View
         testID="segmented-track"
         style={[styles.trackShape, { backgroundColor: colors.bgSheet, borderColor: colors.line }]}

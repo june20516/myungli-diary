@@ -87,7 +87,8 @@ test('카드를 누르면 알리고 진동하며, 이미 고른 카드는 그대
 
 test('묶음 이름과, 카드 안 글자를 위에서 아래로 읽습니다', async () => {
   await show();
-  expect(screen.getByLabelText('남길 프로필').props.role).toBe('radiogroup');
+  expect(screen.getByLabelText('남길 프로필').parent?.props.role).toBe('radiogroup');
+  expect(screen.getByLabelText('남길 프로필').props.accessible).toBe(true);
   expect(screen.getByRole('radio', { name: CURRENT })).toBeOnTheScreen();
   expect(card('other').props.accessibilityLabel).toMatch(/^별, .+, 음력 윤달/);
 });

@@ -118,6 +118,12 @@ test('칸마다 띠와 기둥의 이름을 읽습니다', async () => {
   expect(screen.getByLabelText('신살, 일주')).toBeOnTheScreen();
 });
 
+test('누를 수 없는 12운성은 칸 이름과 한 번에 읽습니다', async () => {
+  await show();
+  expect(screen.getByLabelText('12운성, 시주, 시주-운성').props.accessible).toBe(true);
+  expect(screen.queryByLabelText('12운성, 시주')).toBeNull();
+});
+
 test('값이 없는 칸은 첫 줄 가운데의 짧은 선이고 "없음"으로 읽습니다(V101)', async () => {
   await show({ dayShinsal: [] });
   const cell = screen.getByLabelText('신살, 일주, 없음');
