@@ -11,6 +11,8 @@ import type { components } from '../api/gen/schema';
 import type { CrashReporter } from '../platform/crash-reporter';
 import { loadCacheFirst, writeCacheOrReport } from '../storage/cache-first';
 
+import { refetchNow } from './query-client';
+
 type Profile = components['schemas']['Profile'];
 
 /** 화면이 그리는 사주 응답. */
@@ -112,14 +114,13 @@ export function createSajuQueries(options: {
     });
 
   /** 받는 중이어도 처음부터 다시 받습니다. 보는 화면이 없는 것은 버립니다. */
-  function restart(shouldRestart: (query: Query) => boolean): Promise<void> {
-    // 취소하면 query의 상태가 바뀌므로, 대상을 먼저 정해 둡니다.
-    const targets = new Set(client.getQueryCache().findAll({ predicate: shouldRestart }));
-    const predicate = (query: Query) => targets.has(query);
-    // `invalidateQueries`는 값이 없는 요청이 진행 중이면 그 요청을 그대로 둡니다.
-    void client.cancelQueries({ predicate }, { silent: true });
-    client.removeQueries({ predicate, type: 'inactive' });
-    return client.refetchQueries({ predicate });
+  function restart(predicate: (query: Query) => boolean): Promise<void> {
+    const queries = client.getQueryCache().findAll({ predicate });
+    const active = queries.filter((query) => query.isActive());
+    for (const query of queries) {
+      if (!active.includes(query)) client.getQueryCache().remove(query);
+    }
+    return refetchNow(client, active);
   }
 
   const isQueryOf =
