@@ -6,7 +6,7 @@ import { readFixtureFile } from '../../support/fixture-files';
 import { OfflineError, ProblemError } from '@/core/api/app-error';
 import type { components } from '@/core/api/gen/schema';
 import { createAppQueryClient } from '@/core/query/query-client';
-import { createSajuQueries, type SajuSource, type SajuView } from '@/core/query/saju-queries';
+import { createSajuQueries, type SajuSource } from '@/core/query/saju-queries';
 
 type Profile = components['schemas']['Profile'];
 
