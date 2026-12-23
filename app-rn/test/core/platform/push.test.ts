@@ -127,6 +127,7 @@ describe('nameMorningChannel', () => {
     expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith('morning', {
       name: '아침 운세',
       importance: 5,
+      enableVibrate: true,
     });
   });
 
