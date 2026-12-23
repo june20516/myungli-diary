@@ -14,9 +14,9 @@ import { useClock } from '@/core/clock/clock-context';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
 import { EvidenceSheetBody } from '@/design/components/depth/evidence-sheet-body';
-import { ScreenState } from '@/design/components/feedback/screen-state';
 import { useToast } from '@/design/components/feedback/toast';
 import { useLastDefined } from '@/design/components/feedback/use-last-defined';
+import { SheetScreenState } from '@/design/components/frame/sheet-screen-state';
 import type { InsightService } from '@/features/monetization/application/insight-service';
 
 export interface EvidenceSheetProps {
@@ -54,7 +54,7 @@ export function EvidenceSheet({
   const lastUnlocked = useLastDefined(status.access === 'unlocked' ? content : undefined);
   const unlockTag = useUnlockTag(insight, isUnlocked);
   return (
-    <ScreenState
+    <SheetScreenState
       state={{
         data: refreshError ? undefined : access,
         error: refreshError ?? null,

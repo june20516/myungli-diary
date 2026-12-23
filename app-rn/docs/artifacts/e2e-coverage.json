@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T17:29:33.826Z",
+  "generatedAt": "2026-12-23T19:33:33.211Z",
   "exits": {
-    "covered": 53,
+    "covered": 60,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -11,14 +11,7 @@
       "ad-free>system-purchase",
       "birthplace>profile-edit",
       "birthplace>settings",
-      "calendar>color-rule-sheet",
-      "calendar>day-sheet",
-      "calendar>event-edit",
       "contact>settings",
-      "day-sheet>diary-edit",
-      "day-sheet>diary-view",
-      "day-sheet>event-edit",
-      "day-sheet>explain-sheet",
       "login-methods>account-merge",
       "my-saju>explain-sheet",
       "my-saju>saju-chart",
@@ -67,6 +60,18 @@
         "test/flows/birthplace.test.tsx:164",
         ".maestro/flows/overseas.yaml:2"
       ],
+      "calendar>color-rule-sheet": [
+        "test/flows/calendar.test.tsx:137",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "calendar>day-sheet": [
+        "test/flows/calendar.test.tsx:127",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "calendar>event-edit": [
+        "test/flows/calendar.test.tsx:146",
+        ".maestro/flows/event-write.yaml:2"
+      ],
       "consent>legal": [
         "test/flows/consent.test.tsx:107",
         ".maestro/flows/login-errors.yaml:2"
@@ -77,6 +82,24 @@
       ],
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
+      ],
+      "day-sheet>diary-edit": [
+        "test/flows/day-sheet.test.tsx:218",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>diary-view": [
+        "test/flows/day-sheet.test.tsx:238",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>event-edit": [
+        "test/flows/day-sheet.test.tsx:156",
+        "test/flows/day-sheet.test.tsx:195",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>explain-sheet": [
+        "test/flows/day-sheet.test.tsx:87",
+        "test/flows/day-sheet.test.tsx:102",
+        ".maestro/flows/calendar.yaml:2"
       ],
       "diary-edit>diary-view": [
         "test/flows/diary-edit.test.tsx:93",
@@ -257,7 +280,7 @@
     }
   },
   "states": {
-    "covered": 36,
+    "covered": 42,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -267,13 +290,7 @@
       "ad-free:error",
       "ad-free:loading",
       "ad-free:offline",
-      "calendar:error",
-      "calendar:loading",
-      "calendar:offline",
       "contact:error",
-      "day-sheet:empty",
-      "day-sheet:error",
-      "day-sheet:loading",
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
@@ -299,9 +316,28 @@
       "birthplace:loading": [
         "test/flows/birthplace.test.tsx:67"
       ],
+      "calendar:error": [
+        "test/flows/calendar.test.tsx:227"
+      ],
+      "calendar:loading": [
+        "test/flows/calendar.test.tsx:197"
+      ],
+      "calendar:offline": [
+        "test/flows/calendar.test.tsx:239"
+      ],
       "consent:error": [
         "test/flows/consent.test.tsx:146",
         ".maestro/flows/login-errors.yaml:2"
+      ],
+      "day-sheet:empty": [
+        "test/flows/day-sheet.test.tsx:195",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet:error": [
+        "test/flows/day-sheet.test.tsx:331"
+      ],
+      "day-sheet:loading": [
+        "test/flows/day-sheet.test.tsx:304"
       ],
       "diary-edit:draft": [
         "test/flows/diary-edit.test.tsx:158",
@@ -423,8 +459,10 @@
         ".maestro/flows/event-write.yaml:2"
       ],
       "D49": [
+        "test/flows/day-sheet.test.tsx:218",
         "test/flows/diary-edit.test.tsx:173",
         "test/flows/diary-list.test.tsx:349",
+        ".maestro/flows/calendar.yaml:2",
         ".maestro/flows/diary-read.yaml:3",
         ".maestro/flows/diary-write.yaml:2"
       ],
@@ -667,21 +705,21 @@
     },
     "calendar": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },
     "day-sheet": {
       "exits": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },

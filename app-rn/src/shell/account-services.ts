@@ -64,7 +64,7 @@ export function createAccountServices(options: {
   const today = createTodayServices({ api, cache, client, saju, reporter });
   const chart = createChartServices({ api, cache, saju, reporter });
   const calendar = createCalendarMonths({
-    ...{ client, queries: saju, reporter },
+    ...{ queries: saju, reporter },
     repository: createCalendarRepository({ api, cache, reporter }),
   });
 

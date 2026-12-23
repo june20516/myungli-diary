@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import type { SheetPress } from '../../elements/open-ring';
 import { ReaderGroupName } from '../../elements/reader-group';
 import { clearHitSlop, verticalHitSlop } from '../../interaction/hit-slop';
+import type { ViewHandle } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
 import { useInlineFrames } from '../../text/use-inline-frames';
 import { useTheme } from '../../theme/theme';
@@ -38,6 +39,7 @@ export function DateHeader({
   iljin,
   virtues = [],
   trailing,
+  headingRef,
 }: {
   /** 날짜와 요일. */
   solar: string;
@@ -48,6 +50,8 @@ export function DateHeader({
   virtues?: readonly DateHeaderVirtue[];
   /** 오른쪽 끝의 날의 성격 태그. 그날 시트에만 있습니다. */
   trailing?: ReactNode;
+  /** 읽는 제목. 시트가 열릴 때 초점을 옮길 자리입니다. */
+  headingRef?: Ref<ViewHandle>;
 }) {
   const { colors } = useTheme();
   const { frames, box, inlineRef } = useInlineFrames();
@@ -55,7 +59,7 @@ export function DateHeader({
   const hasMeta = spoken.length > 1 || virtues.length > 0;
   return (
     <WithTrailing trailing={trailing}>
-      <ReaderGroupName role="heading" label={spoken.join(', ')} />
+      <ReaderGroupName ref={headingRef} role="heading" label={spoken.join(', ')} />
       <AppText {...hiddenFromReader} type="subtitle">
         {solar}
       </AppText>
