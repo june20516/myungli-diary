@@ -102,7 +102,7 @@ export function Sheet({
   present,
   layer,
   above,
-  isBottom,
+  isStacked,
   close,
   onGone,
   children,
@@ -113,10 +113,10 @@ export function Sheet({
   /** false가 되면 내려가고, 다 내려가면 `onGone`을 부릅니다. */
   present: boolean;
   layer: SheetLayer;
-  /** 바로 위에 쌓인 시트. */
-  above?: SheetLayer | undefined;
-  /** 맨 아래 시트인지. 덮개는 맨 아래 시트만 그립니다. */
-  isBottom: boolean;
+  /** 이 시트 위에 쌓인 시트. 하나가 닫히는 중에 다음 것을 열면 잠시 둘입니다. */
+  above: readonly SheetLayer[];
+  /** 다른 시트 위에 쌓였는지. 쌓인 시트는 덮개를 그리지 않습니다. */
+  isStacked: boolean;
   close: () => void;
   onGone: () => void;
   children: ReactNode;
@@ -124,7 +124,7 @@ export function Sheet({
   const { colors } = useTheme();
   const { sheetDismiss } = useMessages();
   const { bottom } = useSafeAreaInsets();
-  const maxHeight = useMaxHeight(size, !isBottom);
+  const maxHeight = useMaxHeight(size, isStacked);
   const mode = motionModeOf(patterns.sheetEnter, useMotionPrefs());
   const { height, shown, drag } = layer;
   const { gesture, scroll } = useSheetDrag(layer, { isEnabled: present, close });
@@ -157,7 +157,6 @@ export function Sheet({
     const frame = present
       ? sheetEnterFrame(shown.value, mode)
       : sheetExitFrame(1 - shown.value, mode);
-    const stacked = above ? stackFrameOf(above, height.value, mode) : undefined;
     return {
       // 높이를 알기 전에는 아래에 놓을 수 없으므로 그리지 않습니다.
       opacity: height.value === 0 ? 0 : frame.opacity,
@@ -166,7 +165,7 @@ export function Sheet({
           translateY:
             frame.shiftY * height.value +
             drag.value * shown.value +
-            (stacked ? stacked.translateY : 0),
+            stackFrameOf(above, height.value, mode).translateY,
         },
       ],
     };
@@ -175,20 +174,21 @@ export function Sheet({
     opacity: present ? scrimOpacity(shown.value, 'enter') : scrimOpacity(1 - shown.value, 'exit'),
   }));
   const veil = useAnimatedStyle(() => ({
-    opacity: above ? stackFrameOf(above, height.value, mode).veilOpacity : 0,
+    opacity: stackFrameOf(above, height.value, mode).veilOpacity,
   }));
 
   const heading = useOpeningFocus(label);
+  const isFront = present && above.length === 0;
   return (
     <View
       collapsable={false}
-      accessibilityViewIsModal={!above}
+      accessibilityViewIsModal={isFront}
       onAccessibilityEscape={close}
       pointerEvents={present ? 'auto' : 'none'}
-      {...(above && hiddenFromReader)}
+      {...(!isFront && hiddenFromReader)}
       style={StyleSheet.absoluteFill}
     >
-      {isBottom && (
+      {!isStacked && (
         <Animated.View
           testID="sheet-scrim"
           style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }, scrim]}
@@ -241,15 +241,22 @@ export function Sheet({
   );
 }
 
-/** 위 시트가 덮는 정도에 따른 이 시트의 자리와 어두움. */
-function stackFrameOf(above: SheetLayer, height: number, mode: MotionMode) {
+/** 위에 쌓인 시트가 덮는 정도에 따른 이 시트의 자리와 어두움. 둘이면 더 덮은 쪽을 따릅니다. */
+function stackFrameOf(above: readonly SheetLayer[], height: number, mode: MotionMode) {
   'worklet';
-  const aboveHeight = above.height.value;
-  if (aboveHeight === 0) return { translateY: 0, veilOpacity: 0 };
-  return sheetStackFrame(above.shown.value, mode, {
-    lift: sheetStackLift({ below: height, above: aboveHeight }),
-    drag: above.drag.value / aboveHeight,
-  });
+  let translateY = 0;
+  let veilOpacity = 0;
+  for (const sheet of above) {
+    const aboveHeight = sheet.height.value;
+    if (aboveHeight === 0) continue;
+    const frame = sheetStackFrame(sheet.shown.value, mode, {
+      lift: sheetStackLift({ below: height, above: aboveHeight }),
+      drag: sheet.drag.value / aboveHeight,
+    });
+    translateY = Math.min(translateY, frame.translateY);
+    veilOpacity = Math.max(veilOpacity, frame.veilOpacity);
+  }
+  return { translateY, veilOpacity };
 }
 
 const settle = {

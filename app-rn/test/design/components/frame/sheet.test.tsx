@@ -423,6 +423,44 @@ describe('쌓임(V110)', () => {
   });
 });
 
+describe('닫히는 중에 여는 다음 시트', () => {
+  const scrims = () =>
+    screen.getAllByTestId('sheet-scrim', HIDDEN).map((scrim) => animatedStyle(scrim).opacity);
+
+  test('화면에서 열면 쌓이지 않고 자기 덮개로 이어받습니다', async () => {
+    await show({});
+    await open('먼저', { size: 'full' });
+    await fireEvent.press(screen.getByTestId('sheet-outside'));
+    await advanceTime(100);
+    await start('다음', { size: 'full' });
+    expect(scrims()).toHaveLength(2);
+    expect(flatStyle(sheetAt(1)).maxHeight).toBe(WINDOW_HEIGHT - sheetFrame.fullTopGap);
+    await advanceTime(100);
+    expect(veil(0)).toBe(0);
+    await advanceTime(sheetEnter.duration);
+    expect(sheetCount()).toBe(1);
+    expect(scrims()).toEqual([1]);
+  });
+
+  test('시트에서 열면 아래 시트가 내려왔다 다시 올라가지 않습니다', async () => {
+    await show({});
+    await open('아래', { height: 200 });
+    await open('먼저');
+    await act(() => {
+      pressBack();
+    });
+    await advanceTime(50);
+    const lifted = topOffset(0);
+    expect(lifted).toBeLessThan(-100);
+    await start('다음');
+    await advanceTime(20);
+    expect(topOffset(0)).toBeLessThan(-100);
+    await advanceTime(sheetEnter.duration);
+    expect(topOffset(0)).toBeCloseTo(-214);
+    expect(scrims()).toHaveLength(1);
+  });
+});
+
 describe('접근성', () => {
   test('이름 있는 dialog이고 IA id로 찾을 수 있습니다', async () => {
     await show({});
