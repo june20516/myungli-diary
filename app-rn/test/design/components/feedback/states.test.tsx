@@ -12,6 +12,7 @@ import {
   TimeoutError,
   UnexpectedError,
 } from '@/core/api/app-error';
+import { CrashReporterContext } from '@/core/platform/crash-reporter-context';
 import { PrimaryButton } from '@/design/components/action/primary-button';
 import { EmptyState } from '@/design/components/feedback/empty-state';
 import { ErrorState } from '@/design/components/feedback/error-state';
@@ -181,6 +182,57 @@ describe('ScreenState', () => {
     await advanceTime(400);
     expect(screen.getByText('값:a')).toBeOnTheScreen();
     expect(part('loading')).toBeNull();
+  });
+
+  describe('값을 그리다 오류가 나면(AQ7-R3)', () => {
+    const record = jest.fn();
+    const reporter = { record, setUser: jest.fn(), breadcrumb: jest.fn() };
+    const drawing = (state: AsyncState<string>, props: Props = {}) => (
+      <CrashReporterContext value={reporter}>
+        {view(state, {
+          data: (value) => {
+            if (value === 'broken') throw new TypeError('비밀 일기');
+            return <Text>{`값:${value}`}</Text>;
+          },
+          ...props,
+        })}
+      </CrashReporterContext>
+    );
+    beforeEach(() => {
+      record.mockClear();
+      // React가 잡힌 오류도 콘솔에 적습니다.
+      jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+
+    test('error-state를 보이고, 내용 없이 요약만 보고합니다', async () => {
+      await render(drawing(loaded('broken')));
+      expect(part('error')).toBeOnTheScreen();
+      expect(part('data')).toBeNull();
+      expect(record).toHaveBeenCalledTimes(1);
+      expect(record).toHaveBeenCalledWith({ errorType: 'TypeError' }, expect.any(String));
+      expect(JSON.stringify(record.mock.calls)).not.toContain('비밀 일기');
+    });
+
+    test('빈 값인지 보다가 난 오류도 같습니다', async () => {
+      const isEmpty = () => {
+        throw new TypeError();
+      };
+      await render(drawing(loaded('a'), { isEmpty }));
+      expect(part('error')).toBeOnTheScreen();
+    });
+
+    test('새 값이 오면 다시 그립니다', async () => {
+      await render(drawing(loaded('broken')));
+      await screen.rerender(drawing(loaded('a')));
+      expect(screen.getByText('값:a')).toBeOnTheScreen();
+    });
+
+    test('다시 시도하면 값을 다시 받습니다', async () => {
+      const onRetry = jest.fn();
+      await render(drawing(loaded('broken'), { onRetry }));
+      await fireEvent.press(screen.getByText('다시 시도'));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    });
   });
 
   test('값 없는 오류는 error-state이고, 분류되지 않은 오류는 일반 문구입니다', async () => {

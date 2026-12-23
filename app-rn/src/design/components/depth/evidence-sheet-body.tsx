@@ -13,7 +13,7 @@ import { LiveAnnouncement } from '../feedback/live-announcement';
 import { SeepPresence } from '../feedback/seep-presence';
 import { SkeletonBlock, SkeletonTextLines } from '../feedback/skeleton';
 import { sheetFrame } from '../frame/sheet';
-import { SHEET_HEADING_TOP_GAP, SheetHeading } from '../frame/sheet-heading';
+import { SheetHeading } from '../frame/sheet-heading';
 import { SheetScrollView } from '../frame/sheet-scroll-view';
 import { SentenceBlock } from '../sentence/sentence-block';
 
@@ -187,8 +187,8 @@ function useUnlockMoment(access: EvidenceAccess) {
 
 /** 시트 제목과 열림 꼬리표. 한 줄에 들어가지 않으면 꼬리표가 제목 아래로 내려갑니다. */
 const TitleLine = ({ title, unlockTag }: { title: string; unlockTag: string | undefined }) => (
-  <View style={styles.titleLine}>
-    <SheetHeading>
+  <View testID="evidence-sheet.title-line" style={styles.titleLine}>
+    <SheetHeading topGap={0}>
       <AppText testID="evidence-sheet.sheet.title" type="title">
         {title}
       </AppText>
@@ -339,10 +339,9 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    columnGap: evidenceSheet.unlockTagGap,
+    gap: evidenceSheet.unlockTagGap,
   },
-  // 제목 위 여백과 같아서, 나란할 때는 제목과 가운데가 맞고 내려가면 제목과 이만큼 떨어집니다.
-  unlockTag: { maxWidth: '100%', marginTop: SHEET_HEADING_TOP_GAP },
+  unlockTag: { maxWidth: '100%' },
   target: { marginTop: evidenceSheet.target.gapAbove, gap: evidenceSheet.target.sentenceGap },
   targetTags: { flexDirection: 'row', flexWrap: 'wrap', gap: evidenceSheet.target.tagGap },
   pillars: { marginTop: evidenceSheet.pillarsGap },

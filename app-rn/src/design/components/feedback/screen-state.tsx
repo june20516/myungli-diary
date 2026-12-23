@@ -1,9 +1,10 @@
-import { type ReactNode, useEffect, useEffectEvent } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from './empty-state';
 import { ErrorState } from './error-state';
 import { NoticeBanner } from './notice-banner';
+import { RenderErrorBoundary } from './render-error-boundary';
 import { SeepPresence } from './seep-presence';
 import { SKELETON_DELAY, SkeletonBlock } from './skeleton';
 import { useRetryHold } from './use-retry-hold';
@@ -40,6 +41,7 @@ type Content<T> =
  * | --- | --- |
  * | 없음, 받는 중이나 다시 시도 중 | skeleton |
  * | 없음, 오류 | `error-state` |
+ * | 있음, 그리다 오류 | `error-state`(AQ7-R3) |
  * | 있음, 갱신 중 | 값 그대로 |
  * | 있음, 오프라인 오류나 `isStale` | 값과 `offline` 배너 |
  * | 있음, 그 밖의 오류 | 값 그대로. `onStaleError`로 알립니다. |
@@ -70,8 +72,12 @@ export function ScreenState<T>({
   onStaleError?: (error: AppError) => void;
   skeletonDelay?: number;
 } & Content<T>) {
-  const messages = useMessages();
-  const { data, error, isFetching } = state;
+  const [broken, setBroken] = useState<{ value: T; error: AppError } | null>(null);
+  // 그리지 못한 값은 받지 못한 것으로 봅니다.
+  const isBroken = broken !== null && broken.value === state.data;
+  const { isFetching } = state;
+  const data = isBroken ? undefined : state.data;
+  const error = isBroken ? broken.error : state.error;
   const { isHolding, retry } = useRetryHold(isFetching);
 
   const reportStaleError = useEffectEvent((failure: Error) => {
@@ -97,7 +103,10 @@ export function ScreenState<T>({
           onRetry={
             onRetry &&
             (() => {
-              retry(onRetry);
+              retry(async () => {
+                await onRetry();
+                setBroken(null);
+              });
             })
           }
         />
@@ -105,11 +114,46 @@ export function ScreenState<T>({
     );
   }
 
+  return (
+    <RenderErrorBoundary
+      onError={(failure) => {
+        setBroken({ value: data, error: new UnexpectedError(failure) });
+      }}
+    >
+      <Loaded
+        data={data}
+        isOffline={error instanceof OfflineError}
+        isStale={isStale}
+        isEmpty={isEmpty}
+        empty={empty}
+        content={content}
+      />
+    </RenderErrorBoundary>
+  );
+}
+
+/** 값이 있을 때. 값을 읽는 일은 모두 여기서 해서, 값의 모양이 어긋난 오류를 바깥 경계가 받습니다. */
+function Loaded<T>({
+  data,
+  isOffline,
+  isStale,
+  isEmpty,
+  empty,
+  content,
+}: {
+  data: T;
+  isOffline: boolean;
+  isStale: ((value: T) => boolean) | undefined;
+  isEmpty: ((value: T) => boolean) | undefined;
+  empty: ReactNode;
+  content: Content<T>;
+}) {
+  const messages = useMessages();
   const notice = (
     <NoticeBanner
       variant="offline"
       message={messages.noticeOffline}
-      present={error instanceof OfflineError || (isStale?.(data) ?? false)}
+      present={isOffline || (isStale?.(data) ?? false)}
     />
   );
   if (isEmpty?.(data)) {

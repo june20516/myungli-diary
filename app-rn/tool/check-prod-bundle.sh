@@ -15,6 +15,8 @@ markers=(
   'https://api.myungli-diary.app/problems/'
   consented-no-profile
   fake-access-token
+  # 컴포넌트 카탈로그
+  storybook-log
   # staging 시험: relay 주소
   127.0.0.1:47283
 )

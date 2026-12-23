@@ -125,6 +125,10 @@ describe('잠김', () => {
     await render(scene({ access: 'unlocking' }));
     await fireEvent.press(screen.getByRole('button', { name: '확인 중' }));
     expect(onWatchAd).not.toHaveBeenCalled();
+    // 원래 앱처럼 꺼진 버튼의 색입니다.
+    expect(flatStyle(screen.getByRole('button', { name: '확인 중' })).backgroundColor).toBe(
+      colors.disabledBg,
+    );
   });
 });
 
@@ -187,6 +191,15 @@ describe('열림', () => {
     await screen.rerender(scene({ target: text(' ') }));
     expect(all('evidence-sheet.target.tags')).toHaveLength(0);
     expect(all('evidence-sheet.target.body')).toHaveLength(0);
+  });
+});
+
+test('제목은 핸들 자리에 바로 붙고, 꼬리표가 내려가면 8만큼 떨어집니다', async () => {
+  await render(scene({ access: 'unlocked', unlockTag: '오후 2:00까지 열림' }));
+  expect(flatStyle(screen.getByRole('header', { name: '풀이의 근거' })).marginTop).toBe(0);
+  expect(flatStyle(screen.getByTestId('evidence-sheet.title-line'))).toMatchObject({
+    flexWrap: 'wrap',
+    gap: 8,
   });
 });
 

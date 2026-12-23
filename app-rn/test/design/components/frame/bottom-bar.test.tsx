@@ -12,7 +12,7 @@ import {
 import { type BannerAdProps, BannerAdContext } from '@/core/platform/ads';
 import { AdBanner, adBanner } from '@/design/components/frame/ad-banner';
 import { BottomBar } from '@/design/components/frame/bottom-bar';
-import { frameSurface } from '@/design/components/frame/frame-surface';
+import { BackdropHost, frameSurface } from '@/design/components/frame/frame-surface';
 import type { MotionPrefs } from '@/design/interaction/motion-prefs';
 import { lightColors } from '@/design/tokens/gen/tokens';
 
@@ -53,6 +53,15 @@ const heightOf = () => {
   const element = slot();
   return element ? (animatedStyle(element).height as number) : 0;
 };
+
+test('틀에 비치는 화면은 투명한 곳이 없게 화면 바탕을 깝니다', async () => {
+  await render(
+    <DesignHarness>
+      <BackdropHost behind={null}>{null}</BackdropHost>
+    </DesignHarness>,
+  );
+  expect(flatStyle(screen.getByTestId('frame-backdrop')).backgroundColor).toBe(lightColors.bgBase);
+});
 
 describe('AdBanner', () => {
   const banner = (isEnabled: boolean) => (

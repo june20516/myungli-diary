@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, use, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, View } from 'react-native';
 
 import { focusReader } from '../../elements/focus-reader';
 import type { ViewHandle } from '../../interaction/ink-pressable';
@@ -47,21 +47,25 @@ function createOpeningFocus(): OpeningFocus & { open(label: string): void } {
   };
 }
 
-/** 제목 위 여백(핸들 자리 아래). 제목과 나란히 놓는 것이 세로 자리를 맞출 때 씁니다. */
+/** 시트 제목의 위 여백(핸들 자리 아래). 여백 없이 두는 시트는 `topGap`으로 없앱니다. */
 export const SHEET_HEADING_TOP_GAP = space.s8;
 
 /** 시트 안의 제목. 첫 제목은 시트가 열릴 때 스크린리더 초점을 받습니다. */
-export function SheetHeading({ children }: { children: ReactNode }) {
+export function SheetHeading({
+  topGap = SHEET_HEADING_TOP_GAP,
+  children,
+}: {
+  topGap?: number;
+  children: ReactNode;
+}) {
   const focus = use(OpeningFocusContext);
   const heading = useRef<ViewHandle>(null);
   useEffect(() => {
     if (heading.current) focus?.claim(heading.current);
   }, [focus]);
   return (
-    <View ref={heading} accessible accessibilityRole="header" style={styles.heading}>
+    <View ref={heading} accessible accessibilityRole="header" style={{ marginTop: topGap }}>
       {children}
     </View>
   );
 }
-
-const styles = StyleSheet.create({ heading: { marginTop: SHEET_HEADING_TOP_GAP } });

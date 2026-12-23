@@ -22,8 +22,10 @@ perl -pi -e 's/PRODUCT_BUNDLE_IDENTIFIER = app\.myungli\.diary;/PRODUCT_BUNDLE_I
 grep -q 'app.myungli.capture' "$out/android/app/build.gradle.kts"
 grep -q 'app.myungli.capture' "$out/ios/Runner.xcodeproj/project.pbxproj"
 
-# 앱과 앱 자산의 상대 경로를 사본 위치에 맞춥니다.
-perl -pi -e 's{path: \.\.$}{path: ../../../app}; s{\.\./assets/}{../../../app/assets/}' "$out/pubspec.yaml"
+# 앱의 상대 경로를 사본 위치에 맞춥니다. 글꼴은 사본 안에 둡니다. 사본 밖을 가리키면 빌드한 앱에서 찾지 못해
+# 시스템 글꼴로 그려집니다.
+rsync -a --delete "$app/assets/fonts/" "$out/assets/fonts/"
+perl -pi -e 's{path: \.\.$}{path: ../../../app}; s{\.\./assets/}{assets/}' "$out/pubspec.yaml"
 
 cp "$here/widgetbook_capture_main.dart" "$out/lib/main_capture.dart"
 cp "$here/widgetbook_capture_catalog.dart" "$out/lib/capture_catalog.dart"
