@@ -6,13 +6,20 @@ import type { SlotId } from '@/core/ia/ia';
 type Schemas = components['schemas'];
 type RenderedText = Schemas['RenderedText'];
 
-/**
- * 근거를 찾는 응답. 오늘 응답은 시트를 연 때의 것이라, 연 채 자정을 넘겨도 그 응답에서 찾습니다(A134 ⑧, A141).
- */
-export interface EvidenceSubject {
-  readonly kind: 'daily';
-  readonly opened: Schemas['Daily'];
-}
+/** 사주 표의 칸마다 하나씩인 원국 개인 해석의 자리(A58). */
+export type PersonalReadingKey = Pick<Schemas['PersonalReading'], 'kind'> &
+  Partial<Pick<Schemas['PersonalReading'], 'position' | 'index' | 'shinsal'>>;
+
+/** 근거를 찾는 응답. `opened`는 시트를 연 때의 것입니다. */
+export type EvidenceSubject =
+  /** 오늘 응답. 연 채 자정을 넘겨도 그 응답에서 찾습니다(A134 ⑧, A141). */
+  | { readonly kind: 'daily'; readonly opened: Schemas['Daily'] }
+  /** 나의 사주. `personal`이 있으면 표 칸에서 연 것이라 그 자리의 개인 해석만 보입니다. */
+  | {
+      readonly kind: 'chart';
+      readonly opened: Schemas['Chart'];
+      readonly personal?: PersonalReadingKey;
+    };
 
 /** 근거를 볼 문장과 그 문장이 든 응답. */
 export interface TermOrigin {

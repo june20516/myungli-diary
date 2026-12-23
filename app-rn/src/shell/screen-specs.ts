@@ -84,6 +84,14 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     exits: ['diary-view', 'explain-sheet'],
   },
   'event-edit': { states: ['loading', 'error', 'offline'], exits: [] },
+  'my-saju': {
+    states: ['loading', 'error', 'time-unknown'],
+    exits: ['saju-chart', 'explain-sheet', 'settings'],
+  },
+  'saju-chart': {
+    states: ['loading', 'error', 'time-unknown'],
+    exits: ['explain-sheet', 'evidence-sheet'],
+  },
   'calc-basis': { states: [], exits: [] },
   legal: { states: [], exits: [] },
 };

@@ -12,10 +12,18 @@ export type Answer = (request: Request, server: FakeServer) => Response | Promis
 
 /** 요청을 가로챌 수 있는 앱. `network.answer`는 띄운 뒤에도 바꿀 수 있습니다. */
 export async function openWithNetwork(scenario = 'member', answer: Answer = () => null) {
-  const network = { answer };
+  const paths: string[] = [];
+  const network = {
+    answer,
+    /** 그 경로로 지금까지 온 요청의 수. */
+    countOf: (path: string) => paths.filter((item) => item === path).length,
+  };
   const app = await openScenario(scenario, (server) => ({
     device: KOREAN_DEVICE,
-    send: async (request) => (await network.answer(request, server)) ?? server.send(request),
+    send: async (request) => {
+      paths.push(pathOfRequest(request));
+      return (await network.answer(request, server)) ?? server.send(request);
+    },
   }));
   return { ...app, network };
 }

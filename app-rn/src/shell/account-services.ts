@@ -14,6 +14,7 @@ import { createDiaryDraftStore } from '@/features/diary/data/diary-draft-store';
 import { createDiaryRepository } from '@/features/diary/data/diary-repository';
 import { createGlossaryRepository } from '@/features/glossary/data/glossary-repository';
 import { createChartServices } from '@/features/me/application/chart-services';
+import { diaryStatsOptions } from '@/features/me/application/diary-stats-query';
 import {
   createInsightService,
   type MeSource,
@@ -103,6 +104,8 @@ export function createAccountServices(options: {
       ...{ diaries, drafts, client, reporter },
       fetchDaily: today.fetch,
     }),
+    /** 나 탭의 일기 회고. */
+    diaryStats: diaryStatsOptions(api),
     schedules,
     scheduleEditor: createScheduleEditor({ schedules, client }),
     /** 다른 계정으로 바뀌거나 로그아웃할 때 부릅니다. */
