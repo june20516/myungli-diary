@@ -117,10 +117,10 @@ function PurchaseRow({ product, status, isActive = false, purchased, period }: P
 /** 상태. 상품 이름의 첫 줄 가운데에 맞춥니다. 사용 중만 채운 알약입니다(V135). */
 function Status({ isActive, children }: { isActive: boolean; children: string }) {
   const { colors, type } = useTheme();
-  const { height } = useLineMetrics({ type: 'subtitle' });
+  const { exactHeight } = useLineMetrics({ type: 'subtitle' });
   const { weight } = purchaseRow.status.active;
   return (
-    <View testID="purchase-status" style={[styles.status, { minHeight: height }]}>
+    <View testID="purchase-status" style={[styles.status, { minHeight: exactHeight }]}>
       {isActive ? (
         <View
           testID="purchase-status-active"

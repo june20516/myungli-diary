@@ -27,6 +27,8 @@ export type Leading = 'even' | 'proportional';
 export interface LineMetrics {
   readonly fontSize: number;
   readonly height: number;
+  /** 반올림하지 않은 줄 높이. 원래 앱이 글자를 재지 않고 크기와 비율을 곱해 정한 자리에만 씁니다. */
+  readonly exactHeight: number;
   /** RN에 줄 줄 높이. RN이 화소에 맞추며 더하는 높이 없이 `height`대로 놓이게 합니다. */
   readonly drawnHeight: number;
   /** 줄 아래끝에서 기준선까지. */
@@ -112,6 +114,7 @@ export function lineMetricsOf(
   return {
     fontSize: drawnSize,
     height,
+    exactHeight,
     drawnHeight,
     belowBaseline,
     shift: shiftFrom(isIos ? Math.max(0, space) : space),

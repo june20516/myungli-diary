@@ -10,11 +10,11 @@ import { space } from '../../tokens/gen/tokens';
 /** 칸 아래의 오류 한 줄(`text-field`와 `input-step`의 `errorLine`). 빨간색을 쓰지 않고, 두 줄까지입니다. */
 export function FieldErrorLine({ text }: { text: string }) {
   const { type } = useTheme();
-  const { height } = useLineMetrics({ type: 'captionLg' });
+  const { exactHeight } = useLineMetrics({ type: 'captionLg' });
   return (
     <View testID="field-error-line" style={styles.row}>
       {/* 경고 표시는 첫 줄의 가운데에 놓입니다. */}
-      <View style={[styles.mark, { height }]}>
+      <View style={[styles.mark, { height: exactHeight }]}>
         <FilledIcon
           name="warningCircle"
           size={iconSizeBeside(type.captionLg.fontSize)}
