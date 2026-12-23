@@ -103,10 +103,16 @@ export function createThisDevice(options: {
     }
   }
 
+  /** 진행 중인 등록이 모두 끝날 때까지 기다립니다. 실패해도 던지지 않습니다. */
+  async function registrationSettled(): Promise<void> {
+    while (registering !== null) await registering.catch(() => undefined);
+  }
+
   return {
     store,
     ensure,
     register,
+    registrationSettled,
     /** 이 기기의 알림을 저장합니다. 등록 전이면 먼저 등록합니다. */
     updateNotification,
 

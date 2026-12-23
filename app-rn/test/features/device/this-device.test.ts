@@ -269,6 +269,22 @@ describe('토큰 변경', () => {
     expect(tokens(server)).toEqual(['t1', 't1', 't3']);
   });
 
+  test('토큰이 잇달아 바뀌는 사이 로그아웃하면 기다리던 등록을 보내지 않습니다', async () => {
+    const { server, push, registrar, current } = await registered();
+    const { promise, open } = gate();
+    server.gate = promise;
+    push.refresh('t2');
+    await settle();
+    push.refresh('t3');
+    await settle();
+    registrar.releaseForSignOut();
+    open();
+    await settle();
+    await settle();
+    expect(tokens(server)).toEqual(['t1', 't2']);
+    expect(current()).toBeNull();
+  });
+
   test('예상 밖 오류는 요약만, 오프라인은 아무것도 보고하지 않습니다', async () => {
     const { server, push, reporter } = await registered();
     server.registerError = new OfflineError();

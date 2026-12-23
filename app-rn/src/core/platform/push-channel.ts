@@ -14,6 +14,8 @@ export async function nameMorningChannel(name: string): Promise<void> {
     await setNotificationChannelAsync(MORNING_CHANNEL_ID, {
       name,
       importance: AndroidImportance.DEFAULT,
+      // 한 번 만든 채널의 진동은 앱이 바꿀 수 없습니다.
+      enableVibrate: true,
     });
   } catch {
     // 이름을 못 바꿔도 알림은 보입니다.

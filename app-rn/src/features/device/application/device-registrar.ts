@@ -22,6 +22,8 @@ export function startDeviceRegistrar(options: {
   let isSigningOut = false;
 
   async function registerAgain(): Promise<void> {
+    // 기다리는 사이 로그아웃할 수 있어, 자기 차례가 온 뒤에 봅니다.
+    await thisDevice.registrationSettled();
     if (!isReady || isSigningOut || thisDevice.store.getState() === null) return;
     try {
       await thisDevice.register();
