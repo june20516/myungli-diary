@@ -1,6 +1,7 @@
 import type { components } from '../api/gen/schema';
 
 import type { Messages } from './messages';
+import type { GanjiText } from './saju-labels';
 
 type Schemas = components['schemas'];
 type Stem = Schemas['Stem'];
@@ -84,3 +85,15 @@ export const pillarReading = (messages: Messages, stem: Stem, branch: Branch): s
     stem: stemReading(messages, stem),
     branch: branchReading(messages, branch),
   });
+
+/**
+ * 간지 두 글자(W72, A133). 화면에는 한자와 괄호 독음(`庚申(경신)`), 스크린리더에는 독음만 줍니다.
+ */
+export function ganjiTextOf(
+  messages: Messages,
+  { stem, branch }: Pick<Schemas['Pillar'], 'stem' | 'branch'>,
+): GanjiText {
+  const reading = pillarReading(messages, stem, branch);
+  const hanja = `${stems[stem].hanja}${branches[branch].hanja}`;
+  return { shown: `${hanja}${messages.ganjiReadingSuffix({ reading })}`, spoken: reading };
+}
