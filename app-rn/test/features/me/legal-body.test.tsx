@@ -14,7 +14,7 @@ beforeEach(() => {
 
 const body = (state: Parameters<typeof LegalBody>[0]['links']) => (
   <DesignHarness language="ko">
-    <LegalBody links={state} onReload={onReload} />
+    <LegalBody links={state} onReload={onReload} onOpenLicenses={jest.fn()} />
   </DesignHarness>
 );
 const terms = () => screen.getByTestId('legal.row.terms');

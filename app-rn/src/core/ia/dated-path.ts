@@ -21,6 +21,9 @@ export const schedulePathOf = (scheduleId: string): string =>
 export const taggedPathOf = (tag: string): string =>
   `${pathOf('tag-diary')}?tag=${encodeURIComponent(tag)}`;
 
+/** 온보딩 입력 화면을 저장된 값을 고치는 모드로 여는 경로(A19). */
+export const editModePathOf = (screenId: ScreenId): string => `${pathOf(screenId)}?mode=edit`;
+
 /** 사주 표를 만세력과 대운 탭으로 여는 경로(A117). */
 export const luckChartPath = (): string => `${pathOf('saju-chart')}?tab=luck`;
 

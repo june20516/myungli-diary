@@ -22,8 +22,9 @@ export function createAuthServices(
   },
 ) {
   const { sdks, platform, tokens, reporter, onboarding, entry } = options;
+  const auth = createAuthRepository(options);
   const shared = {
-    auth: createAuthRepository(options),
+    auth,
     completer: onboarding.completer,
     refreshEntry: entry.refresh,
     currentMe: () => entry.store.getState().snapshot?.me ?? null,
@@ -32,5 +33,6 @@ export function createAuthServices(
   return {
     login: createLogin({ ...shared, authenticate, tokens, input: onboarding.input, reporter }),
     agreeToConsents: createConsentAgreement(shared),
+    logout: (refreshToken: string) => auth.logout(refreshToken),
   };
 }

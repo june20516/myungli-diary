@@ -1,4 +1,4 @@
-import { nativeApplicationVersion } from 'expo-application';
+import { nativeApplicationVersion, nativeBuildVersion } from 'expo-application';
 import { getLocales } from 'expo-localization';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
@@ -58,6 +58,7 @@ export async function openEnvironment({
   return {
     baseUrl: appExtra.apiBaseUrl,
     appVersion: nativeApplicationVersion ?? '',
+    stagingBuild: appExtra.isStaging ? (nativeBuildVersion ?? '') : null,
     database,
     tokens: new TokenStore(secureStore),
     clock: systemClock,

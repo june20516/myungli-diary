@@ -6,6 +6,7 @@ import { type AccountServices, createAccountServices } from './account-services'
 import type { AppEnvironment } from './app-environment';
 import { createAuthServices } from './auth-services';
 import { createEntryController, type EntryStatus } from './entry/entry-controller';
+import { createSignOut } from './entry/sign-out';
 import { cleanOnSignOut } from './entry/sign-out-cleaner';
 import { createUpdateRecommendation } from './entry/update-recommendation';
 import { createOnboardingServices } from './onboarding-services';
@@ -81,6 +82,14 @@ export function createAppServices(environment: AppEnvironment) {
     ...{ sdks: environment.socialSdks, onboarding, entry },
   });
 
+  const signOut = createSignOut({
+    tokens,
+    revoke: authentication.logout,
+    releaseDevice: () => {
+      registrar.releaseForSignOut();
+    },
+  });
+
   const isReady = () => entry.store.getState().snapshot?.entry === 'ready';
 
   const readMe = () => entry.store.getState().snapshot?.me ?? null;
@@ -95,6 +104,7 @@ export function createAppServices(environment: AppEnvironment) {
         ? null
         : createAccountServices({
             ...{ accountId, api, database, client, clock, isReady, reporter },
+            ...{ push, thisDevice, signOut },
             me: { read: readMe, subscribe: entry.store.subscribe },
             deviceTimezone: device.timezone,
           }),

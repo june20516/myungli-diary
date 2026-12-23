@@ -168,6 +168,7 @@ export default (): ExpoConfig => {
       ...(env.appCheckDebugToken && { appCheckDebugToken: env.appCheckDebugToken }),
       ...(env.devSession && { devSession: env.devSession }),
       // 보고 경로를 시험하는 빌드에만 켭니다(A105).
+      isStaging: env.firebaseEnv === 'staging',
       crashlyticsSelfTest: process.env.CRASHLYTICS_SELF_TEST === 'true',
     } satisfies AppExtra,
   };

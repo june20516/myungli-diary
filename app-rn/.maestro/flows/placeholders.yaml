@@ -12,7 +12,8 @@ appId: app.myungli.diary
 - extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
 - tapOn: 설정
 - extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: ad-free } }
+- tapOn: { id: settings.ad-free.label }
+- extendedWaitUntil: { visible: { id: ad-free }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: ad-free, TO: purchase-history } }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: purchase-history, TO: contact } }
 - runFlow: ../support/go-back.yaml
@@ -21,19 +22,16 @@ appId: app.myungli.diary
 - extendedWaitUntil: { visible: { id: ad-free }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: profile-edit } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: login-methods } }
+- tapOn: { id: settings.row.login-methods }
+- extendedWaitUntil: { visible: { id: login-methods }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: login-methods, TO: account-merge } }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: login-methods }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: account-delete } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: legal } }
+- scrollUntilVisible: { element: { id: settings.row.account-delete }, visibilityPercentage: 100 }
+- tapOn: { id: settings.row.account-delete }
+- extendedWaitUntil: { visible: { id: account-delete }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml

@@ -8,6 +8,7 @@ import { useToast } from '@/design/components/feedback/toast';
 import { InnerPage } from '@/design/components/frame/inner-page';
 import { OnboardCallForm } from '@/features/onboarding/presentation/onboard-call-form';
 import { useOnboardingFlow } from '@/shell/use-onboarding-flow';
+import { useStepEdit } from '@/shell/use-step-edit';
 
 export default function OnboardCallRoute() {
   const { onboardCallBarTitle } = useMessages();
@@ -22,9 +23,11 @@ export default function OnboardCallRoute() {
     if (flow.needsProfile() && (await completer.isReady())) await flow.saveProfile();
     else flow.openScreen('onboard-birth');
   }
+  const edit = useStepEdit('onboard-call');
   return (
     <InnerPage screenId="onboard-call" title={onboardCallBarTitle}>
-      {!isLoading && !isResuming && (
+      {edit && <OnboardCallForm {...edit} />}
+      {!edit && !isLoading && !isResuming && (
         <OnboardCallForm
           initial={draft?.honorific ?? null}
           stepCount={stepCount}

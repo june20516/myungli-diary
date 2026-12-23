@@ -1,4 +1,4 @@
-import { pathOfRequest } from './fake-server';
+import { jsonResponse, pathOfRequest } from './fake-server';
 import { KOREAN_DEVICE } from './onboarding';
 import { openScenario } from './scenario-app';
 
@@ -45,3 +45,13 @@ export async function writeDiary(
   );
   return (await response.json()) as Schemas['Diary'];
 }
+
+/** 대역 server가 준 프로필을 바꿔 답합니다. */
+export const changingProfile =
+  (change: (profile: Schemas['Profile']) => Schemas['Profile']): Answer =>
+  async (request, server) => {
+    const response = await server.send(request);
+    if (pathOfRequest(request) !== '/v1/me/profile' || !response.ok) return response;
+    const body = (await response.json()) as { profile: Schemas['Profile'] };
+    return jsonResponse({ ...body, profile: change(body.profile) });
+  };

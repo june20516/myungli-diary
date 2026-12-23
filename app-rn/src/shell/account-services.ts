@@ -3,11 +3,16 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { ApiClient } from '@/core/api/client';
 import type { Clock } from '@/core/clock/clock';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
+import { readDeviceInfo } from '@/core/platform/device-info';
+import type { PushMessaging } from '@/core/platform/push';
 import { createSajuQueries } from '@/core/query/saju-queries';
 import type { Database } from '@/core/storage/app-database';
 import { createCacheStore } from '@/core/storage/cache-store';
 import { createCalendarMonths } from '@/features/calendar/application/calendar-query';
 import { createCalendarRepository } from '@/features/calendar/data/calendar-repository';
+import { createInquirySender, createSentNotice } from '@/features/contact/application/contact';
+import { createInquiryRepository } from '@/features/contact/data/inquiry-repository';
+import type { ThisDevice } from '@/features/device/application/this-device';
 import { createDiaryEditorOpener } from '@/features/diary/application/diary-editor';
 import { createDiaryRemoval } from '@/features/diary/application/diary-removal';
 import { createDiaryDraftStore } from '@/features/diary/data/diary-draft-store';
@@ -20,11 +25,14 @@ import {
   type MeSource,
 } from '@/features/monetization/application/insight-service';
 import { createEntitlementsRepository } from '@/features/monetization/data/entitlements-repository';
+import { createStepEdits } from '@/features/onboarding/application/step-edits';
+import { createProfileEditing } from '@/features/profile/application/profile-editing';
 import { showSavedProfile } from '@/features/profile/application/profile-queries';
 import { createTimezoneSync } from '@/features/profile/application/timezone-sync';
 import { createProfileRepository } from '@/features/profile/data/profile-repository';
 import { createScheduleEditor } from '@/features/schedule/application/schedule-editor';
 import { createScheduleRepository } from '@/features/schedule/data/schedule-repository';
+import { createSettingsService } from '@/features/settings/application/settings-service';
 import { createTodayServices } from '@/features/today/application/today-services';
 
 export type AccountServices = ReturnType<typeof createAccountServices>;
@@ -40,9 +48,12 @@ export function createAccountServices(options: {
   deviceTimezone: () => string | null;
   isReady: () => boolean;
   reporter: CrashReporter;
+  push: PushMessaging;
+  thisDevice: ThisDevice;
+  signOut: () => Promise<void>;
 }) {
   const { accountId, api, database, client, clock, me } = options;
-  const { deviceTimezone, isReady, reporter } = options;
+  const { deviceTimezone, isReady, reporter, push, thisDevice, signOut } = options;
   const cache = createCacheStore(database, accountId);
   const profile = createProfileRepository({
     api,
@@ -72,6 +83,8 @@ export function createAccountServices(options: {
   const diaries = createDiaryRepository(api);
   const drafts = createDiaryDraftStore(database, accountId);
   const schedules = createScheduleRepository(api);
+
+  const inquiries = createInquiryRepository(api);
 
   const insight = createInsightService({
     ...{ accountId, me, clock },
@@ -108,6 +121,17 @@ export function createAccountServices(options: {
     diaryStats: diaryStatsOptions(api),
     schedules,
     scheduleEditor: createScheduleEditor({ schedules, client }),
+    settings: createSettingsService({
+      ...{ push, thisDevice, signOut },
+      updateProfile: profile.update,
+    }),
+    profileEditing: createProfileEditing(profile),
+    /** 온보딩 입력 화면을 수정 모드로 열 때 넘기는 것. */
+    stepEdits: createStepEdits(),
+    inquiries: {
+      createSender: () => createInquirySender({ inquiries, readDeviceInfo }),
+      sentNotice: createSentNotice(),
+    },
     /** 다른 계정으로 바뀌거나 로그아웃할 때 부릅니다. */
     stop(): void {
       stopRelocking();

@@ -16,3 +16,6 @@ tool/e2e-coverage/*.json
 docs/artifacts/
 # Storybook이 만듭니다.
 storybook/storybook.requires.ts
+# 라이선스 전문은 생성한 그대로 둡니다.
+src/core/licenses/gen/
+tool/licenses/*.json

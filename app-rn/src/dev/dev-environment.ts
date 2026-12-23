@@ -1,3 +1,5 @@
+import { nativeBuildVersion } from 'expo-application';
+
 import type { DevSession } from './dev-session';
 import { createDevSocialSdks } from './dev-social-sdks';
 
@@ -21,6 +23,7 @@ export const SILENT_REPORTER: CrashReporter = {
 export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvironment => ({
   baseUrl,
   appVersion: session.appVersion,
+  stagingBuild: nativeBuildVersion ?? '',
   send: session.send,
   database: session.database,
   tokens: session.tokens,

@@ -1,0 +1,125 @@
+# 나 탭의 설정: 알림 켜기, 문의, 라이선스, 정보 수정으로 다시 계산하기, 언어를 바꾸고 출생지 고르기, 로그아웃.
+# covers: {"exits": ["settings>contact", "contact>settings", "settings>calc-basis", "settings>legal", "settings>profile-edit", "profile-edit>onboard-call", "onboard-call>profile-edit", "profile-edit>onboard-birth", "onboard-birth>profile-edit", "profile-edit>onboard-time", "onboard-time>profile-edit", "profile-edit>onboard-gender", "onboard-gender>profile-edit", "profile-edit>birthplace", "birthplace>profile-edit", "settings>birthplace", "birthplace>settings", "settings>welcome"], "decisions": ["D102", "D154", "D157"]}
+appId: app.myungli.diary
+env:
+  FLOW: settings
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: '언어, 한국어', timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: settings } }
+# 이 기기의 알림을 켭니다.
+- tapOn: { id: settings.row.notify }
+- extendedWaitUntil: { visible: { id: settings.notify.save }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: settings.notify.toggle }
+- takeScreenshot: settings__notify-settings
+- tapOn: { id: settings.notify.save }
+- extendedWaitUntil: { notVisible: { id: settings.notify.save }, timeout: 10000 }
+- extendedWaitUntil: { visible: '알림 시각, 오전 8:00', timeout: 10000 }
+# 계산 기준과 약관, 라이선스
+- tapOn: { id: settings.row.calc-basis }
+- extendedWaitUntil: { visible: { id: calc-basis }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings.row.legal }, timeout: 10000 }
+- tapOn: { id: settings.row.legal }
+- extendedWaitUntil: { visible: { id: legal.row.licenses }, timeout: 10000 }
+- tapOn: { id: legal.row.licenses }
+- extendedWaitUntil: { visible: '@babel/runtime', timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: legal__licenses-settings
+- tapOn: '@babel/runtime'
+- extendedWaitUntil: { visible: '(?s).*MIT License.*', timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: '@babel/runtime', timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: legal.row.licenses }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+# 문의를 보내면 설정으로 돌아와 알립니다.
+- extendedWaitUntil: { visible: { id: settings.row.contact }, timeout: 10000 }
+- tapOn: { id: settings.row.contact }
+- extendedWaitUntil: { visible: { id: contact }, timeout: 10000 }
+- tapOn: { id: contact.message.field }
+- inputText: E2E
+- tapOn: { id: contact.intro.body }
+- tapOn: { id: contact.email.field }
+- inputText: e2e@example.com
+- tapOn: { id: contact.intro.body }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: contact, STATE: filled } }
+- tapOn: { id: contact.send.cta }
+- extendedWaitUntil: { visible: { id: contact.sent.toast }, timeout: 10000 }
+- assertVisible: { id: settings }
+# 정보 수정: 입력 화면은 지금 값을 담고 열립니다.
+- tapOn: { id: settings.row.profile-edit }
+- extendedWaitUntil: { visible: '.*하늘', timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: profile-edit } }
+- tapOn: { id: profile-edit.row.call }
+- extendedWaitUntil: { visible: { id: onboard-call }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: onboard-call__edit-settings
+- tapOn: 저장
+- extendedWaitUntil: { visible: { id: profile-edit.row.birth }, timeout: 10000 }
+- tapOn: { id: profile-edit.row.birth }
+- extendedWaitUntil: { visible: { id: onboard-birth }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 저장
+- extendedWaitUntil: { visible: { id: profile-edit.row.time }, timeout: 10000 }
+- tapOn: { id: profile-edit.row.time }
+- extendedWaitUntil: { visible: { id: onboard-time.hour.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 저장
+- extendedWaitUntil: { visible: { id: profile-edit.row.birthplace }, timeout: 10000 }
+- tapOn: { id: profile-edit.row.birthplace }
+- extendedWaitUntil: { visible: { id: birthplace }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: profile-edit.row.gender }, timeout: 10000 }
+- tapOn: { id: profile-edit.row.gender }
+- extendedWaitUntil: { visible: { id: onboard-gender }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 남성
+- tapOn: 저장
+- extendedWaitUntil: { visible: '.*, 남성', timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: profile-edit.save }
+- extendedWaitUntil: { visible: { id: profile-edit.recalc.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: profile-edit__confirm-settings
+- tapOn: 바꾸기
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+# 언어를 바꾸면 새 언어로 출생지를 안내합니다. 고른 도시는 정보 수정에 들어 있습니다.
+- tapOn: 설정
+- extendedWaitUntil: { visible: '언어, 한국어', timeout: 10000 }
+- tapOn: { id: settings.row.language }
+- extendedWaitUntil: { visible: { id: settings.language.en }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: settings__language-settings
+- tapOn: { id: settings.language.en }
+- extendedWaitUntil: { visible: { id: settings.language.birthplace-notice.cta }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: settings__birthplace-notice-settings
+- tapOn: { id: settings.language.birthplace-notice.cta }
+- extendedWaitUntil: { visible: { id: birthplace.search.hint }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: birthplace.search.hint }
+- inputText: N
+- extendedWaitUntil: { visible: New York City.*, timeout: 10000 }
+- tapOn: New York City.*
+- extendedWaitUntil: { visible: '.*New York City, United States', timeout: 10000 }
+- assertVisible: { id: profile-edit }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+# 로그아웃
+- scrollUntilVisible: { element: { id: settings.row.logout }, visibilityPercentage: 100 }
+- tapOn: { id: settings.row.logout }
+- extendedWaitUntil: { visible: { id: settings.logout.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 로그아웃
+- extendedWaitUntil: { visible: { id: welcome }, timeout: 10000 }
