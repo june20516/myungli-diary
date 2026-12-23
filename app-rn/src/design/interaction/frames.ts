@@ -50,8 +50,8 @@ export function disappearFrame(progress: number, mode: MotionMode): Frame {
   return limit({ ...STILL, opacity: 1 - v, blur: patternValues.appear.blur * v }, mode);
 }
 
-/** 새 선택 표시. `from`은 이전 표시가 있던 쪽(-1 앞, 1 뒤)입니다. */
-export function selectIncomingFrame(progress: number, mode: MotionMode, from: -1 | 1): Frame {
+/** 새 선택 표시. `from`은 이전 표시가 있던 쪽(-1 앞, 1 뒤)이고, 0이면 제자리에서 스밉니다. */
+export function selectIncomingFrame(progress: number, mode: MotionMode, from: -1 | 0 | 1): Frame {
   'worklet';
   const { distance, blur, incomingScale } = patternValues.select;
   const v = seep(progress);

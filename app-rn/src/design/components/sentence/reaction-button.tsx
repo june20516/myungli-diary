@@ -1,22 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, {
-  interpolateColor,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { icons } from '../../elements/icons';
 import { StampedSeal } from '../../elements/stamped-seal';
-import { standard } from '../../interaction/frames';
+import { FocusRing } from '../../interaction/focus-ring';
 import { haptics } from '../../interaction/haptics';
 import { MIN_TARGET } from '../../interaction/hit-slop';
-import { linearTiming } from '../../interaction/linear-timing';
-import { useMotionPrefs } from '../../interaction/motion-prefs';
-import { patternDuration, patterns, patternValues } from '../../interaction/patterns';
 import { useTheme } from '../../theme/theme';
 import { space } from '../../tokens/gen/tokens';
 
@@ -68,40 +58,9 @@ export function ReactionButton({
           <Heart size="100%" weight="regular" color={colors.actionOnPrimary} />
         </View>
       </StampedSeal>
-      <FocusRing isFocused={isFocused} />
+      {/* 키보드나 스위치의 초점. */}
+      <FocusRing testID="reaction-focus-ring" isFocused={isFocused} borderRadius={MIN_TARGET / 2} />
     </Pressable>
-  );
-}
-
-/** 키보드나 스위치 초점의 테두리(`focus.ring`). */
-function FocusRing({ isFocused }: { isFocused: boolean }) {
-  const { colors } = useTheme();
-  const duration = patternDuration(patterns.focusRing, useMotionPrefs());
-  const [isVisible, setIsVisible] = useState(false);
-  if (isFocused && !isVisible) setIsVisible(true);
-  const shown = useSharedValue(0);
-
-  useEffect(() => {
-    shown.value = withTiming(isFocused ? 1 : 0, linearTiming(duration), (finished) => {
-      if (finished && !isFocused) scheduleOnRN(setIsVisible, false);
-    });
-  }, [isFocused, duration, shown]);
-
-  const [thin, thick] = patternValues.focus.width;
-  const ring = useAnimatedStyle(() => {
-    const v = standard(shown.value);
-    return {
-      borderWidth: thin + (thick - thin) * v,
-      borderColor: interpolateColor(v, [0, 1], [colors.line, colors.actionPrimary]),
-    };
-  });
-  if (!isVisible) return null;
-  return (
-    <Animated.View
-      testID="reaction-focus-ring"
-      pointerEvents="none"
-      style={[styles.layer, styles.ring, ring]}
-    />
   );
 }
 
@@ -116,5 +75,4 @@ const styles = StyleSheet.create({
   },
   layer: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   heart: { width: HEART_SIZE, height: HEART_SIZE },
-  ring: { borderRadius: MIN_TARGET / 2 },
 });
