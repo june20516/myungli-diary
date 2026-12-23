@@ -4,6 +4,8 @@ import { adBanner } from '@/design/components/frame/ad-banner';
 import { appBar } from '@/design/components/frame/app-bar';
 import { frameSurface } from '@/design/components/frame/frame-surface';
 import { sectionHeader } from '@/design/components/frame/section-header';
+import { sheetFrame } from '@/design/components/frame/sheet';
+import { SHEET_HEADING_TOP_GAP } from '@/design/components/frame/sheet-heading';
 import { tabBar, tabIcons } from '@/design/components/frame/tab-bar';
 import { sealSizes } from '@/design/elements/seal';
 import { iconSizes, space } from '@/design/tokens/gen/tokens';
@@ -80,4 +82,34 @@ test('ad-banner의 치수', () => {
     topBorder: { color: '{color.line}', width: px(frameSurface.topLine) },
   });
   expect(adBanner.paddingY).toBe(spaceOf(container?.paddingY));
+});
+
+test('sheet의 치수와 닫는 기준', () => {
+  const spec = components.find(({ id }) => id === 'sheet') as unknown as {
+    variants: { id: string; parts: Parts }[];
+    a11y: object;
+  };
+  const maxHeights = spec.variants.map(({ id, parts }) => [id, parts.container?.maxHeight]);
+  expect(Object.fromEntries(maxHeights)).toEqual({
+    half: `${String(sheetFrame.halfFraction * 100)}%`,
+    full: `100% - top-safe-area - ${String(sheetFrame.fullTopGap)}px`,
+  });
+  const { container, handleArea, handle, title, dragDismiss } = partsOf('sheet');
+  expect(container).toMatchObject({ bg: '{color.bg.sheet}', radiusTop: '{radius.xl}' });
+  expect(sheetFrame.paddingX).toBe(spaceOf(container?.paddingX));
+  expect(sheetFrame.paddingBottom).toBe(spaceOf(container?.paddingBottom));
+  expect(handleArea).toMatchObject({
+    height: px(sheetFrame.handleArea.height),
+    minTarget: sheetFrame.handleArea.touchHeight,
+    drag: true,
+  });
+  expect(handle).toMatchObject({
+    width: px(sheetFrame.handle.width),
+    height: px(sheetFrame.handle.height),
+    radius: '{radius.full}',
+    color: '{color.line}',
+  });
+  expect(SHEET_HEADING_TOP_GAP).toBe(spaceOf(title?.marginTop));
+  expect(dragDismiss).toMatchObject({ threshold: sheetFrame.dismiss.fraction, fling: true });
+  expect(spec.a11y).toMatchObject({ role: 'dialog', modal: true, focusOnOpen: 'first-heading' });
 });
