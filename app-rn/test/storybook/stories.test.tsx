@@ -21,13 +21,8 @@ const stories = globSync('storybook/stories/**/*.stories.tsx', { cwd: root }).fl
   }));
 });
 
-/** 아직 옮기지 않은 컴포넌트. `explain-sheet`는 오늘 화면과 함께 옮깁니다(#1775). */
-const NOT_YET = '문장/explain-sheet';
-
 test('Widgetbook의 화면마다 같은 이름의 이야기가 있습니다', () => {
-  expect(stories.map(({ path }) => widgetbookSlugOf(path)).sort()).toEqual(
-    cases.filter((path) => !path.startsWith(NOT_YET)).sort(),
-  );
+  expect(stories.map(({ path }) => widgetbookSlugOf(path)).sort()).toEqual([...cases].sort());
 });
 
 describe('이야기가 오류 없이 그려집니다', () => {

@@ -53,9 +53,12 @@ export const SHEET_HEADING_TOP_GAP = space.s8;
 /** 시트 안의 제목. 첫 제목은 시트가 열릴 때 스크린리더 초점을 받습니다. */
 export function SheetHeading({
   topGap = SHEET_HEADING_TOP_GAP,
+  label,
   children,
 }: {
   topGap?: number;
+  /** 읽는 이름. 없으면 안의 글을 읽습니다. */
+  label?: string;
   children: ReactNode;
 }) {
   const focus = use(OpeningFocusContext);
@@ -64,7 +67,13 @@ export function SheetHeading({
     if (heading.current) focus?.claim(heading.current);
   }, [focus]);
   return (
-    <View ref={heading} accessible accessibilityRole="header" style={{ marginTop: topGap }}>
+    <View
+      ref={heading}
+      accessible
+      accessibilityRole="header"
+      accessibilityLabel={label}
+      style={{ marginTop: topGap }}
+    >
       {children}
     </View>
   );

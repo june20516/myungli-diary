@@ -69,7 +69,7 @@ export function TodayBody({
   const scroll = useRef<ScrollViewInstance>(null);
   const stick = useStickToEnd(scroll);
   const guide = guideCards[diaryWriteEntryOf(diaries.length)];
-  const openTag = ({ rank }: FeaturedTag) => exits.tag(daily, rank);
+  const openTag = (tag: FeaturedTag) => exits.tag({ tag, daily, names });
 
   return (
     <SeepOnChange changeKey={JSON.stringify(display)} testID="today.content" style={styles.fill}>

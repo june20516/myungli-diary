@@ -1,9 +1,9 @@
 {
   "exits": {
-    "covered": 38
+    "covered": 41
   },
   "states": {
-    "covered": 17
+    "covered": 18
   },
   "decisions": {
     "covered": 2

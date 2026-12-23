@@ -1,10 +1,11 @@
 import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
-import { dailyFixture } from '../support/account-data';
+import { dailyFixture, glossaryFixture } from '../support/account-data';
 import { expectAppBarTitle } from '../support/app-bar-title';
 import { covers } from '../support/covers';
 import { advanceTime } from '../support/design-harness';
 import { jsonResponse, pathOfRequest } from '../support/fake-server';
+import { measureWidths } from '../support/measure-layout';
 import { endFlowTest, KOREAN_DEVICE, prepareFlowTest, press } from '../support/onboarding';
 import { openScenario, settleApp } from '../support/scenario-app';
 
@@ -340,6 +341,128 @@ describe('때가 바뀌면', () => {
     expect(night()).toHaveProp('accessibilityLabel', expect.stringContaining('새벽'));
     await advanceTime(MINUTE);
     expect(night()).toHaveProp('accessibilityLabel', '밤의 길한 시간, 오늘 밤 01:30~03:30');
+  });
+});
+
+/** 용어 하나의 뜻이 없는 사전을 답합니다. */
+const glossaryWithout =
+  (termId: string): Answer =>
+  (request) => {
+    if (!pathOfRequest(request).startsWith('/v1/glossary')) return undefined;
+    const glossary = glossaryFixture();
+    const { [termId]: _, ...meanings } = glossary.meanings;
+    return jsonResponse({ ...glossary, meanings });
+  };
+
+describe('풀이 시트', () => {
+  const pressTerm = () =>
+    fireEvent.press(
+      within(screen.getByTestId('today.fortune.head')).getByRole('button', { name: /^비겁/ }),
+    );
+  const withoutMeaning = glossaryWithout('ten_god_group.bigyeop');
+
+  beforeEach(() => {
+    measureWidths(40);
+  });
+
+  test('문장 안의 용어는 뜻과 오늘 그런 이유를 보이고, 그 위에 근거 시트를 쌓습니다', async () => {
+    covers({ exits: ['today>explain-sheet', 'explain-sheet>evidence-sheet'] });
+    await openToday();
+    await pressTerm();
+    await settleApp();
+    const sheet = within(screen.getByTestId('explain-sheet'));
+    expect(sheet.getByTestId('explain-sheet.term.meaning')).toBeTruthy();
+    expect(sheet.getByTestId('explain-sheet.today.reason')).toBeTruthy();
+    await fireEvent.press(sheet.getByRole('button', { name: '비겁 근거 보기' }));
+    await settleApp();
+    expect(screen.getByTestId('evidence-sheet')).toBeTruthy();
+    await goBack();
+    expect(screen.queryByTestId('evidence-sheet')).toBeNull();
+    expect(screen.getByTestId('explain-sheet')).toBeTruthy();
+  });
+
+  test('뜻이 없어도 오늘 그런 이유가 있으면 풀이 시트입니다', async () => {
+    await openToday('member', withoutMeaning);
+    await pressTerm();
+    await settleApp();
+    expect(screen.getByTestId('explain-sheet.today.reason')).toBeTruthy();
+    expect(screen.queryByTestId('explain-sheet.term.meaning')).toBeNull();
+  });
+
+  test('뜻도 이유도 없으면 풀이 시트 없이 근거 시트를 엽니다(A130)', async () => {
+    const withoutReason = dailyAnswer(({ fortune }) => {
+      delete fortune.head.todayReason;
+    });
+    await openToday('member', (request) => withoutMeaning(request) ?? withoutReason(request));
+    await pressTerm();
+    await settleApp();
+    expect(screen.queryByTestId('explain-sheet')).toBeNull();
+    expect(screen.getByTestId('evidence-sheet')).toBeTruthy();
+  });
+});
+
+describe('사주 기운 시트', () => {
+  const openTag = async (name: string) => {
+    await fireEvent.press(
+      within(screen.getByTestId('today.featured')).getByRole('button', { name }),
+    );
+    await settleApp();
+    return within(screen.getByTestId('tag-sheet'));
+  };
+  const spokenRows = (sheet: ReturnType<typeof within>) =>
+    sheet
+      .queryAllByTestId('tag-sentence-label', { includeHiddenElements: true })
+      .map((label) => textOf(label));
+
+  test('1순위는 뜻, 보조 문장과 오늘의 질문, 근거가 있습니다(A113)', async () => {
+    covers({ exits: ['tag-sheet>evidence-sheet'] });
+    await openToday();
+    const sheet = await openTag('합');
+    expect(sheet.getByRole('header', { name: '합' })).toBeTruthy();
+    const meaning = sheet.getByTestId('tag-sheet.tag.meaning');
+    expect(within(meaning).getByLabelText(/^서로 다른 기운이 맞물려/)).toBeTruthy();
+    expect(spokenRows(sheet)).toEqual([
+      ko.tagSheetSentenceKindFortune,
+      ko.tagSheetSentenceKindGuide,
+    ]);
+    expect(sheet.queryByText(ko.tagSheetSentencesEmpty)).toBeNull();
+    await fireEvent.press(sheet.getByRole('button', { name: '합 근거 보기' }));
+    await settleApp();
+    expect(screen.getByTestId('evidence-sheet')).toBeTruthy();
+    expect(screen.getByTestId('tag-sheet', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  test('2순위는 근거 없이 빈 안내이고, 사전에 없는 뜻은 그리지 않습니다', async () => {
+    covers({ states: ['tag-sheet:empty'] });
+    await openToday('member', glossaryWithout('tag.ten_god_rush.bigyeop'));
+    const sheet = await openTag('비겁이 많은 날');
+    expect(sheet.queryByRole('button', { name: / 근거 보기$/ })).toBeNull();
+    expect(sheet.getByText(ko.tagSheetSentencesEmpty)).toBeTruthy();
+    expect(spokenRows(sheet)).toEqual([]);
+    expect(sheet.queryByTestId('tag-sheet.tag.meaning')).toBeNull();
+  });
+
+  test('흉한 신살의 뜻 아래에는 마무리 한 줄이 있습니다(V120)', async () => {
+    await openToday(
+      'member',
+      dailyAnswer(({ tags }) => {
+        tags.featured = [{ key: 'gongmang', polarity: 'neutral' }];
+      }),
+    );
+    const sheet = await openTag('공망');
+    expect(sheet.getByText(ko.shinsalWeighingNote)).toBeTruthy();
+  });
+
+  test('일기 보기는 시트를 닫고 그 태그의 일기 모음을 엽니다', async () => {
+    covers({ exits: ['tag-sheet>tag-diary'] });
+    await openToday();
+    const sheet = await openTag('비겁이 많은 날');
+    const label = ko.tagSheetDiaryCta({ tag: '비겁이 많은 날' });
+    await fireEvent.press(sheet.getByRole('link', { name: label }));
+    await settleApp();
+    expect(screen).toHavePathnameWithParams('/tag-diary?tag=ten_god_rush.bigyeop');
+    await goBack();
+    expect(screen.queryByTestId('tag-sheet')).toBeNull();
   });
 });
 

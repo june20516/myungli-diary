@@ -45,9 +45,6 @@ def open_steps(path: str) -> list[dict]:
     return next((steps for prefix, steps in OPEN_STEPS.items() if path.startswith(prefix)), [])
 
 
-# RN 앱에 아직 없는 컴포넌트. storybook/capture.tsx도 같은 번호를 건너뜁니다.
-NOT_IN_RN = "문장/explain-sheet"
-
 chosen = next(({int(number) for number in option.split(",")} for option in options if "," in option), None)
 start = next((int(option) for option in options if option.isdigit()), 0)
 rows = [line.split("\t") for line in listing.read_text().splitlines()]
@@ -57,7 +54,7 @@ steps: list = [] if is_rn or start else [{"launchApp": {"clearState": False, "st
 for index, (_, _, path) in enumerate(rows):
     if chosen is not None and index not in chosen:
         continue
-    if index < start or (is_rn and path.startswith(NOT_IN_RN)):
+    if index < start:
         continue
     current = {"id": rf"capture\.{index}"}
     show = [{"extendedWaitUntil": {"visible": current, "timeout": 20000}}]

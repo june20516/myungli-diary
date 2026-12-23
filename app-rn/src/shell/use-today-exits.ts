@@ -2,7 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigation } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
+import type { AccountServices } from './account-services';
 import { placeholderSheet } from './placeholder-screen';
+import { useDepthSheets } from './use-depth-sheets';
 import { useOpenScreen } from './use-open-screen';
 
 import { datedPathOf, diaryPathOf } from '@/core/ia/dated-path';
@@ -11,16 +13,15 @@ import { refetchDiariesOf } from '@/features/diary/application/diary-queries';
 import type { TodayExits } from '@/features/today/presentation/today-exits';
 
 /** 오늘 화면에서 여는 화면과 시트. */
-export function useTodayExits(): TodayExits {
+export function useTodayExits(account: AccountServices): TodayExits {
   const sheets = useSheets();
+  const depthSheets = useDepthSheets(account);
   const openScreen = useOpenScreen();
   const refetchOnReturn = useOnReturn();
   const client = useQueryClient();
   return {
-    // 시트들의 내용은 4-3 ②와 ③, 4-5, 4-7에서 잇습니다.
-    explain: () => sheets.open(placeholderSheet('explain-sheet')),
-    evidence: () => sheets.open(placeholderSheet('evidence-sheet')),
-    tag: () => sheets.open(placeholderSheet('tag-sheet')),
+    ...depthSheets,
+    // 두 시트의 내용은 4-7과 4-5에서 잇습니다.
     sharePreview: () => sheets.open(placeholderSheet('share-preview')),
     daySheet: () => sheets.open(placeholderSheet('day-sheet')),
     writeDiary: (date) => {

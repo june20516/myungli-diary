@@ -59,7 +59,7 @@ function Today({ account }: { account: AccountServices }) {
       onRetry={retry}
       reactions={today.reactions}
       schedule={summarizeToday(todaySchedules, now)}
-      exits={useTodayExits()}
+      exits={useTodayExits(account)}
     />
   );
 }

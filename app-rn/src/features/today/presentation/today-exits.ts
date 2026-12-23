@@ -1,4 +1,5 @@
-import type { components } from '@/core/api/gen/schema';
+import type { OpenedTag } from './tag-sheet';
+
 import type { CalendarDate } from '@/core/clock/calendar-date';
 import type { EvidenceRequest, ExplainContent } from '@/features/depth/model/depth-content';
 
@@ -6,8 +7,8 @@ import type { EvidenceRequest, ExplainContent } from '@/features/depth/model/dep
 export interface TodayExits {
   readonly explain: (content: ExplainContent) => Promise<unknown>;
   readonly evidence: (request: EvidenceRequest) => Promise<unknown>;
-  /** 사주 기운 시트. `rank`는 누른 대표 태그의 응답 순서입니다(A113). */
-  readonly tag: (daily: components['schemas']['Daily'], rank: number) => Promise<unknown>;
+  /** 사주 기운 시트. */
+  readonly tag: (opened: OpenedTag) => Promise<unknown>;
   readonly sharePreview: () => Promise<unknown>;
   readonly daySheet: (date: CalendarDate) => Promise<unknown>;
   readonly writeDiary: (date: CalendarDate) => void;

@@ -39,6 +39,8 @@ export type ExplainContent =
       readonly origin?: TermOrigin;
       /** 제목 대신 놓는 태그. */
       readonly head?: ReactNode;
+      /** 그 태그가 붙은 일기를 모아 보는 링크를 둘 태그 키. 대표 태그의 뜻에만 줍니다. */
+      readonly diaryTag?: string;
     }
   /** 응답의 문장(행운 칩, 덕일). `origin`이 있으면 끝에 그 문장의 근거 진입점을 둡니다(V118). */
   | {
@@ -47,6 +49,8 @@ export type ExplainContent =
       readonly body: RenderedText;
       /** 본문 아래에 붙이는 것(시간 칩의 24시간 띠). */
       readonly attachment?: ReactNode;
+      /** 본문과 `attachment` 사이. 없으면 풀이 시트의 기본 간격입니다. */
+      readonly attachmentGap?: number;
       readonly origin?: TermOrigin;
     }
   /** 행운 색이 둘인 날의 두 색. */

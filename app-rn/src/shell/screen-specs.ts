@@ -58,6 +58,8 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
       'share-preview',
     ],
   },
+  'explain-sheet': { states: ['loading', 'error'], exits: ['evidence-sheet', 'tag-diary'] },
+  'tag-sheet': { states: ['empty'], exits: ['tag-diary', 'evidence-sheet'] },
   'calc-basis': { states: [], exits: [] },
   legal: { states: [], exits: [] },
 };
