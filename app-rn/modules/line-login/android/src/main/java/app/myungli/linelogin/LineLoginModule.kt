@@ -34,6 +34,7 @@ class LineLoginModule : Module() {
       val params = LineAuthenticationParams.Builder()
         .scopes(listOf(Scope.OPENID_CONNECT))
         .nonce(options.nonce)
+        .botPrompt(LineAuthenticationParams.BotPrompt.normal)
         .build()
       cancel(pending)
       pending = promise
@@ -57,13 +58,16 @@ class LineLoginModule : Module() {
       }
     }
 
-    AsyncFunction("signOut") {
-      val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
-      val id = channelId ?: return@AsyncFunction
-      val response = LineApiClientBuilder(context, id).build().logout()
-      if (!response.isSuccess) {
-        throw CodedException("ERR_LINE_LOGOUT", response.responseCode.name, null)
-      }
+    AsyncFunction("signOut") { signOut() }
+  }
+
+  /** 이번에 로그인한 적이 없으면 지울 것도 없습니다. */
+  private fun signOut() {
+    val id = channelId ?: return
+    val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+    val response = LineApiClientBuilder(context, id).build().logout()
+    if (!response.isSuccess) {
+      throw CodedException("ERR_LINE_LOGOUT", response.responseCode.name, null)
     }
   }
 

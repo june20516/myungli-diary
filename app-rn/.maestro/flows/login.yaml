@@ -14,4 +14,10 @@ env:
 - tapOn: { id: welcome.cta.signin }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: login } }
 - tapOn: { id: login.kakao }
+# staging의 새 계정은 알림을 정한 적이 없어 먼저 묻습니다(D157).
+- extendedWaitUntil: { visible: { id: today|notify-ask }, timeout: 30000 }
+- runFlow:
+    when: { visible: { id: notify-ask } }
+    commands:
+      - tapOn: { id: notify-ask.cta.skip }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today } }

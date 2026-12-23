@@ -37,6 +37,7 @@ public class LineLoginModule: Module {
     }
     var parameters = LoginManager.Parameters()
     parameters.IDTokenNonce = options.nonce
+    parameters.botPromptStyle = .normal
     LoginManager.shared.login(
       permissions: [.openID],
       in: appContext?.utilities?.currentViewController(),

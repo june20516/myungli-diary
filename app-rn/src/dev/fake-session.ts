@@ -18,6 +18,9 @@ import type { SecureStore } from '@/core/storage/secure-store';
 export const readScenarios = (readFixture: ReadFixture): Scenario[] =>
   parseScenarios(readFixture('scenarios.json'));
 
+/** fixture가 전제하는 앱 버전. 권장 버전(1.0.1)과 강제 업데이트(99.0.0) 시나리오가 이 값에 맞춰 있습니다. */
+const FIXTURE_APP_VERSION = '1.0.0';
+
 /** Flutter 앱의 fake 모드가 쓰는 DB 이름. */
 const FLUTTER_FAKE_DATABASE = 'myungli_diary_fake';
 
@@ -42,6 +45,8 @@ export async function startFakeSession(options: {
   const server = createFakeServer(scenario, readFixture);
   return {
     scenarioId,
+    appVersion: FIXTURE_APP_VERSION,
+    appCheckToken: () => Promise.resolve(null),
     send: (request) => server.send(request),
     database,
     secureStore,
