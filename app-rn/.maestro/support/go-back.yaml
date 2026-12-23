@@ -1,0 +1,15 @@
+# 앞 화면으로 돌아갑니다. iOS는 왼쪽 가장자리를 밀고, Android는 뒤로 가기입니다.
+appId: app.myungli.diary
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 1%, 50%
+          end: 90%, 50%
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back

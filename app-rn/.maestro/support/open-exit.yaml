@@ -1,0 +1,12 @@
+# 자리 화면(PlaceholderScreen)의 버튼으로 다음 화면을 엽니다. 입력: FROM, TO(IA 화면 id).
+appId: app.myungli.diary
+---
+- scrollUntilVisible:
+    element:
+      id: ${FROM}.exit.${TO}
+- tapOn:
+    id: ${FROM}.exit.${TO}
+- extendedWaitUntil:
+    visible:
+      id: ${TO}
+    timeout: 10000

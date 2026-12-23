@@ -20,6 +20,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `src/core/`                            | API, 저장소, 다국어, 시간, 플랫폼 연결                                                                      |
 | `src/design/`                          | 토큰, 컴포넌트, 움직임                                                                                      |
 | `src/dev/`                             | 개발 번들에만 들어가는 시나리오 앱(fake 모드, staging 시험)과 시나리오 고르기                               |
+| `src/shell/`                           | 앱 뿌리, 진입 갈래, 화면 쌓기, 탭, 자리 표시 화면, 화면 명세(`screen-specs.ts`)                             |
 | `src/features/<기능>/`                 | `model`, `data`, `application`, `presentation`. 다른 기능의 `data`와 `presentation`은 가져오지 않음(ESLint) |
 | `modules/`                             | 로컬 네이티브 모듈(Expo Modules API)                                                                        |
 | `storybook/`                           | 컴포넌트 카탈로그. 컴포넌트마다 상태 이야기가 있고 이름은 Widgetbook과 같음. 출시 번들에는 없음             |
@@ -47,6 +48,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 - **시간 초과:** 기계가 바쁠 때 난 시간 초과는 변경 탓으로 단정하지 않고, 그 파일만 다시 돌려 가립니다(#1696).
 - **계약을 읽는 시험**은 이름을 `*.contract.test.ts(x)`로 짓고 `test/support/contract-files.ts`로 읽습니다.
 - **구현 전인 시험**은 `checkOrPending`으로 감싸고 `test/support/pending-checks.ts`에 이유를 적습니다. 구현하는 PR이 목록에서 지웁니다.
+- **화면을 옮기면** 라우트의 `PlaceholderScreen`을 바꾸고 `src/shell/screen-specs.ts`에 상태와 출구를 등록합니다. 앱 바 제목은 화면 시험에서 `expectAppBarTitle`로 확인합니다. 둘 다 계약 시험이 요구합니다.
 - 시험은 네트워크에 나가지 않습니다(`jest.setup.ts`).
 
 ## E2E(Maestro)
