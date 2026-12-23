@@ -199,6 +199,29 @@ describe('용신 판정 근거', () => {
     expect(isOpen('evidence-sheet')).toBe(false);
     expect(chart().queryByText(ko.sajuChartYongsinTitle)).toBeNull();
   });
+
+  test('권한이 끝나면 다시 받아 잠급니다(D132)', async () => {
+    const offset = Date.parse('2026-10-13T13:00:00+09:00') - Date.now();
+    let received = 0;
+    await openScenario('evidence-unlocked', (server) => ({
+      device: KOREAN_DEVICE,
+      clock: { now: () => new Date(Date.now() + offset), advances: true },
+      send: (request) => {
+        if (!isGet(request, CHART)) return server.send(request);
+        received += 1;
+        return Promise.resolve(
+          jsonResponse(chartFixture(received === 1 ? 'evidence-unlocked' : 'member')),
+        );
+      },
+    }));
+    await openPath(pathOf('saju-chart'));
+    await settleApp();
+    expect(chart().queryByText(ko.sajuChartYongsinOpen)).toBeNull();
+    await skipTime(60 * 60_000);
+    await settleApp();
+    expect(received).toBe(2);
+    expect(chart().getByRole('link', { name: ko.sajuChartYongsinOpen })).toBeTruthy();
+  });
 });
 
 describe('만세력과 대운 탭', () => {
