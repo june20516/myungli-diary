@@ -1,0 +1,17 @@
+# 기존 사용자: 시작 화면에서 로그인하면 today로 갑니다.
+# covers: {"exits": ["welcome>login", "login>ad-consent", "ad-consent>today"], "decisions": ["D50"]}
+appId: app.myungli.diary
+tags:
+  - staging
+env:
+  FLOW: login
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: returning-user
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: welcome } }
+- tapOn: { id: welcome.cta.signin }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: login } }
+- tapOn: { id: login.kakao }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today } }

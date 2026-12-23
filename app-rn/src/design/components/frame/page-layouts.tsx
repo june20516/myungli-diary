@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ScrollView, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../theme/theme';
 import { radii, space } from '../../tokens/gen/tokens';
@@ -40,7 +41,7 @@ export const ProsePageBody = ({ children }: { children: ReactNode }) => (
 
 /**
  * 안내형 화면의 골격. 화면이 넉넉하면 버튼이 바닥에 붙고, 모자라면 본문 뒤에 이어져 전체가 스크롤됩니다. 아래 안전
- * 영역은 쓰는 화면이 비웁니다.
+ * 영역은 스스로 비웁니다.
  */
 export function OnboardingPageLayout({
   isTopAligned = false,
@@ -53,8 +54,9 @@ export function OnboardingPageLayout({
   actions: ReactNode;
   children: ReactNode;
 }) {
+  const { bottom } = useSafeAreaInsets();
   return (
-    <ScrollView contentContainerStyle={styles.onboarding}>
+    <ScrollView style={{ marginBottom: bottom }} contentContainerStyle={styles.onboarding}>
       {!isTopAligned && <View style={styles.spacer} />}
       {children}
       <View style={styles.actionsGap} />

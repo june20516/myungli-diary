@@ -1,6 +1,8 @@
-# 새 사용자: 시작하기부터 첫 풀이를 보고 로그인하러 가기까지. 태어난 시간은 모른다고 해 봅니다.
-# covers: {"exits": ["welcome>onboard-call", "onboard-call>onboard-birth", "onboard-birth>onboard-time", "onboard-time>onboard-gender", "onboard-gender>preview", "preview>login"], "states": ["onboard-time:time-unknown"], "decisions": ["D50"]}
+# 새 사용자: 시작하기부터 첫 풀이, 로그인, 약관 동의, 알림을 거쳐 today까지. 태어난 시간은 모른다고 해 봅니다.
+# covers: {"exits": ["welcome>onboard-call", "onboard-call>onboard-birth", "onboard-birth>onboard-time", "onboard-time>onboard-gender", "onboard-gender>preview", "preview>login", "login>consent", "consent>notify-ask", "notify-ask>ad-consent", "ad-consent>today"], "states": ["onboard-time:time-unknown"], "decisions": ["D50", "D53"]}
 appId: app.myungli.diary
+tags:
+  - staging
 env:
   FLOW: onboarding
   LABEL: 다음
@@ -29,3 +31,13 @@ env:
 - takeScreenshot: preview__default-onboarding
 - tapOn: { id: preview.cta.save }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: login } }
+- tapOn: { id: login.kakao }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: consent } }
+- tapOn: { id: consent.required.label.terms }
+- tapOn: { id: consent.required.label.privacy }
+- tapOn: { id: consent.required.label.age_14 }
+- takeScreenshot: consent__checked-onboarding
+- tapOn: { id: consent.cta.agree }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: notify-ask } }
+- tapOn: { id: notify-ask.cta.allow }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today } }
