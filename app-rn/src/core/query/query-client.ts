@@ -28,3 +28,12 @@ export const createAppQueryClient = (reporter: CrashReporter): QueryClient =>
       },
     },
   });
+
+/**
+ * 로그아웃하거나 계정이 바뀌면 부릅니다. 받아 둔 값을 모두 버리고, 받는 중인 응답도 쓰지 않습니다.
+ * 보고 있는 화면은 값이 없는 상태에서 다시 받습니다. 앞 계정의 값이 다음 계정에게 보이지 않게 하는 것입니다(#1345).
+ */
+export async function forgetReceived(client: QueryClient): Promise<void> {
+  client.removeQueries({ type: 'inactive' });
+  await client.resetQueries();
+}

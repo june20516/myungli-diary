@@ -88,7 +88,7 @@ const eastOffset = (zone: Zone, index: number): number => -(zone.offsets[index] 
 /** 그때의 서머타임 분(엔진 zoneinfo `dst()`). 서머타임이 아니면 0입니다. */
 function dstMinutesAt(timezone: string, utcMinutes: number): number {
   const index = (dstTable.zones as Partial<Record<string, number>>)[timezone];
-  const periods = (index !== undefined && dstTable.periods[index]) || [];
+  const periods = index === undefined ? [] : (dstTable.periods[index] ?? []);
   let current = 0;
   for (let i = 0; i < periods.length; i += 2) {
     const [startsAt = Infinity, minutes = 0] = periods.slice(i, i + 2);
