@@ -100,7 +100,7 @@ export function EditAppBar({
   action: AppBarTextActionProps;
 }) {
   const { reduceMotion } = useMotionPrefs();
-  const hasStatus = status !== undefined && status !== null;
+  const hasStatus = Boolean(status);
   return (
     <View style={styles.bar}>
       <View style={styles.side}>

@@ -1,7 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useRef } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
-import { KeyboardAwareScrollView, useKeyboardState } from 'react-native-keyboard-controller';
+import {
+  KeyboardAwareScrollView,
+  KeyboardEvents,
+  useKeyboardState,
+} from 'react-native-keyboard-controller';
 
 import { DesignHarness, flatStyle } from '../../support/design-harness';
 import { measureBoxes } from '../../support/measure-layout';
@@ -57,6 +61,20 @@ test('키보드가 보이는 동안만 키보드 위 12, 오른쪽 20에 버튼�
   expect(flatStyle(shown)).toMatchObject({ width: 44, height: 44, borderRadius: 9999 });
   await fireEvent.press(shown);
   expect(blur).toHaveBeenCalledTimes(1);
+});
+
+test('키보드가 내려가기 시작하면 버튼을 바로 치웁니다', async () => {
+  const listeners = new Map<string, () => void>();
+  jest.mocked(KeyboardEvents.addListener).mockImplementation((name, listener) => {
+    listeners.set(name, listener as () => void);
+    return { remove: jest.fn() };
+  });
+  setKeyboardVisible(true);
+  await show();
+  await act(() => listeners.get('keyboardWillHide')?.());
+  expect(button()).toBeNull();
+  await act(() => listeners.get('keyboardWillShow')?.());
+  expect(button()).not.toBeNull();
 });
 
 test('입력 칸 밖을 누르면 초점을 풀고, 안을 누르면 그대로 둡니다', async () => {
@@ -120,4 +138,11 @@ test('요소의 아래끝이 스크롤 뷰의 아래끝에 오게 스크롤합�
   });
   await fireEvent.press(screen.getByTestId('reveal'));
   expect(scrollTo).toHaveBeenCalledWith({ y: 164, animated: false });
+
+  // 이미 그 자리면 다시 움직이지 않습니다.
+  await fireEvent.scroll(screen.getByTestId('scroll'), {
+    nativeEvent: { contentOffset: { y: 164 } },
+  });
+  await fireEvent.press(screen.getByTestId('reveal'));
+  expect(scrollTo).toHaveBeenCalledTimes(1);
 });

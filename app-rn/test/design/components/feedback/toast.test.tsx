@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react-native';
-import { type ReactNode, useEffect } from 'react';
-import { Keyboard, View } from 'react-native';
+import { type ComponentRef, createRef, type ReactNode, useEffect } from 'react';
+import { Keyboard, TextInput, View } from 'react-native';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import {
@@ -130,14 +130,22 @@ describe('위치(V51)', () => {
     expect(bottomOf('toast')).toBe(99);
   });
 
-  test('키보드가 올라와 있으면 키보드 위 16입니다', async () => {
+  test.each([
+    ['올라와 있으면 키보드 위 16', true, 316],
+    ['초점이 풀려 내려가는 중이면 안전 영역 위 16', false, 50],
+  ])('키보드가 %s입니다', async (_name, isFocused, bottom) => {
     jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
     jest
       .spyOn(Keyboard, 'metrics')
       .mockReturnValue({ screenX: 0, screenY: SCREEN_HEIGHT - 300, width: 390, height: 300 });
+    const input = createRef<ComponentRef<typeof TextInput>>();
+    await render(<TextInput ref={input} />);
+    jest
+      .spyOn(TextInput.State, 'currentlyFocusedInput')
+      .mockReturnValue(isFocused ? (input.current ?? undefined) : undefined);
     await render(host(<Caller />, 34));
     await call('안내', toast);
-    expect(bottomOf('toast')).toBe(316);
+    expect(bottomOf('toast')).toBe(bottom);
   });
 
   test('아래 고정 버튼이 있으면 탭 바보다 먼저 그 위 16이고, 버튼 화면이 닫혀도 자리가 남습니다', async () => {

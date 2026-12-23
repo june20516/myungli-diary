@@ -69,6 +69,7 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     exits: ['diary-view', 'diary-edit', 'explain-sheet'],
   },
   'diary-view': { states: ['loading', 'error'], exits: ['diary-edit', 'explain-sheet'] },
+  'diary-edit': { states: ['loading', 'error', 'offline', 'draft'], exits: ['diary-view'] },
   'tag-diary': {
     states: ['loading', 'empty', 'error'],
     exits: ['diary-view', 'explain-sheet'],

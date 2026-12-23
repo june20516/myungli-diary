@@ -84,11 +84,15 @@ export function AppTextInput({
   const limit = maxLength === undefined ? undefined : Math.max(maxLength, text.length);
   // iOS의 `maxLength`는 상한에 닿은 마지막 한글의 조합("ㄱ" → "가")까지 막으므로, 바뀐 글을 받아 되돌립니다.
   const limitsByValue = Platform.OS === 'ios';
-  // iOS의 여러 줄 칸은 글을 `value`로 되넘겨야 줄이 늘 때 높이를 다시 잽니다(RN).
-  const growsByValue = Platform.OS === 'ios' && props.multiline === true;
+  // 여러 줄 칸은 글을 `value`로 되넘깁니다. 그러지 않으면 iOS는 줄이 늘 때 높이를 다시 재지 않고, Android는 빈 칸에
+  // 치기 시작한 글에 줄 높이를 주지 않습니다(RN).
+  const isControlled = props.multiline === true;
   // iOS는 비어 있는 여러 줄 칸의 이름 뒤에 안내 글을 붙여 읽습니다. 이름이 안내 글이면 두 번 읽지 않게 뺍니다.
   const isNamedByPlaceholder =
-    growsByValue && accessibilityLabel === props.placeholder && text === '';
+    Platform.OS === 'ios' &&
+    isControlled &&
+    accessibilityLabel === props.placeholder &&
+    text === '';
   // iOS의 한 줄 칸은 줄 높이를 주면 친 글만 안내 글보다 아래에 그립니다. 빼면 둘 다 칸 가운데에 옵니다.
   const isCentered = Platform.OS === 'ios' && props.multiline !== true;
   // 여러 줄 칸의 안내 글은 직접 그립니다. Android는 줄 높이를 쓰지 않고, 두 플랫폼 모두 줄 수를 제한하지 못합니다.
@@ -98,8 +102,10 @@ export function AppTextInput({
       ref={ref}
       {...(!isNamedByPlaceholder && { accessibilityLabel })}
       placeholderTextColor={drawsPlaceholder ? 'transparent' : theme.colors.textSecondary}
-      // iOS는 이 색으로 커서도 그립니다.
-      {...(Platform.OS === 'ios' ? { selectionColor: accent } : { cursorColor: accent })}
+      // iOS는 `selectionColor` 하나로 커서와 손잡이까지 그리고, 바탕은 스스로 옅게 합니다.
+      {...(Platform.OS === 'ios'
+        ? { selectionColor: accent }
+        : { cursorColor: accent, selectionHandleColor: accent, selectionColor: `${accent}66` })}
       // iOS는 정하지 않으면 문장의 첫 글자를 대문자로 바꿉니다.
       autoCapitalize="none"
       // iOS에서 칸 안에서 시작한 끌기를 바깥 스크롤 뷰에 넘깁니다.
@@ -110,7 +116,7 @@ export function AppTextInput({
         textAlignVertical: 'top',
       })}
       {...props}
-      {...(growsByValue && { value: text, defaultValue: undefined })}
+      {...(isControlled && { value: text, defaultValue: undefined })}
       {...(limit !== undefined && !limitsByValue && { maxLength: limit })}
       onChangeText={(next) => {
         const kept = limitsByValue ? withinLimit(next, { limit, last: text }) : next;

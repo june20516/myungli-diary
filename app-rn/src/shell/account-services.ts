@@ -8,6 +8,7 @@ import type { Database } from '@/core/storage/app-database';
 import { createCacheStore } from '@/core/storage/cache-store';
 import { createCalendarMonths } from '@/features/calendar/application/calendar-query';
 import { createCalendarRepository } from '@/features/calendar/data/calendar-repository';
+import { createDiaryEditorOpener } from '@/features/diary/application/diary-editor';
 import { createDiaryRemoval } from '@/features/diary/application/diary-removal';
 import { createDiaryDraftStore } from '@/features/diary/data/diary-draft-store';
 import { createDiaryRepository } from '@/features/diary/data/diary-repository';
@@ -96,6 +97,10 @@ export function createAccountServices(options: {
     glossary: createGlossaryRepository({ api, cache, reporter }),
     diaries,
     removeDiary: createDiaryRemoval({ diaries, drafts, client, reporter }),
+    openDiaryEditor: createDiaryEditorOpener({
+      ...{ diaries, drafts, client, reporter },
+      fetchDaily: today.fetch,
+    }),
     schedules: createScheduleRepository(api),
     /** 다른 계정으로 바뀌거나 로그아웃할 때 부릅니다. */
     stop(): void {

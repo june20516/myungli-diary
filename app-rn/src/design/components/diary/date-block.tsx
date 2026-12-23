@@ -35,7 +35,7 @@ export function DateBlock({
   const spoken = [`${monthAndWeekday} ${day}`];
   if (typeof iljin === 'object') spoken.push(iljin.spoken);
   return (
-    <View accessible role="heading" accessibilityLabel={spoken.join(', ')}>
+    <View accessible role="heading" accessibilityLabel={spoken.join(', ')} style={styles.block}>
       <View {...hiddenFromReader} style={styles.row}>
         <AppText type="bodyUi" {...dateBlock.day} style={styles.day}>
           {day}
@@ -62,6 +62,8 @@ export function DateBlock({
 }
 
 const styles = StyleSheet.create({
+  // 글만큼만 넓은 자리에 놓여도 화면을 넘지 않고 줄을 바꿉니다.
+  block: { maxWidth: '100%' },
   row: { flexDirection: 'row', alignItems: 'center', gap: dateBlock.gap },
   day: { fontVariant: ['tabular-nums'] },
   side: { flexShrink: 1 },

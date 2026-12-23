@@ -1,0 +1,63 @@
+# 일기 쓰기: 날짜를 골라 쓰고, 나갔다가 초안으로 이어 쓰고, 저장하고, 고칩니다.
+# covers: {"exits": ["diary-list>diary-edit", "diary-edit>diary-view", "diary-view>diary-edit"], "states": ["diary-edit:draft"], "decisions": ["D22", "D49"]}
+appId: app.myungli.diary
+env:
+  FLOW: diary-write
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 일기.*
+- extendedWaitUntil: { visible: 10월 12일.*, timeout: 10000 }
+- tapOn: { id: diary-list.pick-date.cta }
+- extendedWaitUntil: { visible: { id: diary-list.pick-date.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 10월 9일.*
+- tapOn: { id: diary-list.pick-date.confirm, text: .*10월 9일.* }
+- extendedWaitUntil: { visible: { id: diary-edit.guide.question }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-edit } }
+# 질문 바꾸기, 떼기, 다시 붙이기
+- tapOn: { id: diary-question-swap }
+- extendedWaitUntil: { visible: 오늘 함께해서 좋았던 사람이 있었나요.*, timeout: 5000 }
+- tapOn: { id: diary-edit.guide.remove }
+- extendedWaitUntil: { visible: { id: diary-edit.guide.attach }, timeout: 5000 }
+- tapOn: { id: diary-edit.guide.attach }
+- extendedWaitUntil: { visible: 오늘 마음이 잘 맞았던 대화가.*, timeout: 5000 }
+- tapOn: { id: diary-question-swap }
+- extendedWaitUntil: { visible: 오늘 함께해서 좋았던 사람이 있었나요.*, timeout: 5000 }
+# 쓰는 동안 머리에 초안 상태가 보이고, 버튼으로 키보드를 내립니다.
+- tapOn: { id: diary-edit.body.placeholder }
+- inputText: Good talk
+- extendedWaitUntil: { visible: 임시 저장.*, timeout: 5000 }
+- tapOn: 키보드 내리기
+- extendedWaitUntil: { notVisible: 임시 저장.*, timeout: 5000 }
+# 나갔다가 같은 날을 다시 열면 이어 씁니다.
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+- tapOn: { id: diary-list.pick-date.cta }
+- extendedWaitUntil: { visible: { id: diary-list.pick-date.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 10월 9일.*
+- tapOn: { id: diary-list.pick-date.confirm, text: .*10월 9일.* }
+- extendedWaitUntil: { visible: Good talk, timeout: 10000 }
+- assertVisible: 오늘 함께해서 좋았던 사람이 있었나요.*
+- waitForAnimationToEnd: { timeout: 1500 }
+# 저장 → 그 일기 보기. 고른 질문이 남습니다.
+- tapOn: { id: diary-edit.save.cta }
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
+- extendedWaitUntil: { visible: 오늘 함께해서 좋았던 사람이 있었나요.*, timeout: 10000 }
+# 고치기 → 저장 → 고친 글
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 일기 고치기
+- extendedWaitUntil: { visible: { id: diary-edit.body.placeholder }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: diary-edit.body.placeholder }
+- inputText: ' at lunch'
+- extendedWaitUntil: { visible: 임시 저장.*, timeout: 5000 }
+- tapOn: { id: diary-edit.save.cta }
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
+- extendedWaitUntil: { visible: Good talk at lunch.*, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: 10월 9일.*Good talk at lunch.*, timeout: 10000 }

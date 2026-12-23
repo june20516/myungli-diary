@@ -44,6 +44,8 @@ export function createTodayServices(options: {
 
   return {
     sourceOf,
+    /** 그날의 응답을 캐시 없이 받습니다. 오늘 화면이 들고 있는 값은 바뀌지 않습니다. */
+    fetch: repository.fetch,
     reactions,
     /** 근거 열람 권한이 생긴 뒤, 잠긴 채 들고 있는 응답을 다시 받아 엽니다. */
     unlock: () => saju.refreshHeld(['daily', 'locked'], sourceOf),

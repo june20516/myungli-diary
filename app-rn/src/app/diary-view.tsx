@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 
 import { diaryPathOf, firstOf } from '@/core/ia/dated-path';
+import { useSwapScreen } from '@/core/navigation/swap-screen';
 import { diaryOptions } from '@/features/diary/application/diary-queries';
 import { DiaryViewScreen } from '@/features/diary/presentation/diary-view-screen';
 import { AccountScreen } from '@/shell/account-screen';
@@ -16,7 +17,7 @@ export default function DiaryViewRoute() {
 }
 
 function DiaryView({ account, id }: { account: AccountServices; id: string | undefined }) {
-  const router = useRouter();
+  const swapScreen = useSwapScreen();
   const diary = useQuery(diaryOptions(account.diaries, id));
   const names = useGlossary(account);
   const { explain } = useDepthSheets(account);
@@ -30,7 +31,7 @@ function DiaryView({ account, id }: { account: AccountServices; id: string | und
       explain={explain}
       // 저장하면 다시 이 자리에서 그 일기를 보입니다.
       onEdit={(opened) => {
-        router.replace(diaryPathOf('diary-edit', opened.id));
+        swapScreen(diaryPathOf('diary-edit', opened.id));
       }}
       onDelete={(opened) => void remove(opened)}
     />
