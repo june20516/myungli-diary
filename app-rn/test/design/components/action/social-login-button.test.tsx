@@ -74,7 +74,11 @@ describe('SocialLoginButton', () => {
     }
     expect(styles.kakao).toHaveProperty('fontFamily', 'Pretendard-SemiBold');
     expect(styles.line).toHaveProperty('fontFamily', 'Pretendard-SemiBold');
-    expect(styles.google).toMatchObject({ fontSize: 14, lineHeight: 20, fontWeight: '500' });
+    expect(styles.google).toMatchObject({
+      fontSize: 14,
+      lineHeight: expect.closeTo(20) as number,
+      fontWeight: '500',
+    });
     expect(styles.google).not.toHaveProperty('fontFamily');
     expect(styles.apple).toMatchObject({ fontSize: 14, fontWeight: '600' });
     expect(styles.apple).not.toHaveProperty('fontFamily');

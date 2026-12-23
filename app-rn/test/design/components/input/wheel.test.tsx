@@ -179,6 +179,19 @@ test('쓸 수 없으면 끌 수도, 올리고 내릴 수도 없습니다', async
   expect(wheelActions('wheel')).toEqual([]);
 });
 
+test('도는 중에 잠기면 알리지도 진동하지도 않고, 멈춘 뒤 고른 칸으로 되돌립니다', async () => {
+  await render(<Host />);
+  await scrollWheel('wheel', 101);
+  await screen.rerender(<Host isEnabled={false} />);
+  onChange.mockClear();
+  vibrate.mockClear();
+  await scrollWheel('wheel', 104);
+  await advanceTime(500);
+  expect(onChange).not.toHaveBeenCalled();
+  expect(vibrate).not.toHaveBeenCalled();
+  expect(scrollTo).toHaveBeenLastCalledWith({ y: 4040, animated: false });
+});
+
 test('다섯 칸 높이이고 가운데 칸에 띠를 둡니다', async () => {
   await render(<Host />);
   expect(flatStyle(screen.getByTestId('wheel-group')).height).toBe(200);

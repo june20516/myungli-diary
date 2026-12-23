@@ -25,17 +25,22 @@ const TOLERANCE = 0.5;
  */
 export function ScrollHint({
   showsArrows = true,
+  initialOffset = 0,
   testID,
   children,
 }: {
   /** 끄면 흐림만 둡니다(일기 줄의 태그, V103). */
   showsArrows?: boolean;
+  /** 처음에 넘겨 둘 거리. */
+  initialOffset?: number;
   testID?: string;
   children: ReactNode;
 }) {
   const { reduceMotion } = useMotionPrefs();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const line = useRef({ offset: 0, viewport: 0, content: 0 });
+  const line = useRef({ offset: initialOffset, viewport: 0, content: 0 });
+  // 다시 그려도 넘긴 자리가 되돌아가지 않게 처음 값을 지킵니다.
+  const [start] = useState({ x: initialOffset, y: 0 });
   const [more, setMore] = useState({ before: false, after: false });
 
   const update = (change: Partial<typeof line.current>) => {
@@ -58,6 +63,7 @@ export function ScrollHint({
           testID={testID}
           horizontal
           showsHorizontalScrollIndicator={false}
+          contentOffset={start}
           scrollEventThrottle={16}
           onScroll={({ nativeEvent }) => {
             update({ offset: nativeEvent.contentOffset.x });

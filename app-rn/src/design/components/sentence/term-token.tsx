@@ -2,10 +2,11 @@ import type { ReactNode, Ref } from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { openRing, type SheetPress, useSheetOpen } from '../../elements/open-ring';
-import { verticalHitSlop } from '../../interaction/hit-slop';
+import { type HitSlop, verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable, type ViewHandle } from '../../interaction/ink-pressable';
 import { useIsGlintShape } from '../../interaction/unlock-glint';
 import { AppText, type AppTextProps } from '../../text/app-text';
+import { ClippedLines } from '../../text/clipped-lines';
 import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { radii } from '../../tokens/gen/tokens';
@@ -35,11 +36,16 @@ export function TermToken({
   onPress,
   type = 'captionMd',
   size,
+  hitSlop,
   ...text
-}: Omit<TermTokenProps, 'type'> & Partial<Pick<TermTokenProps, 'type'>>) {
+}: Omit<TermTokenProps, 'type'> &
+  Partial<Pick<TermTokenProps, 'type'>> & {
+    /** 누르는 자리를 넓힐 거리. 없으면 위아래 44까지입니다. */
+    hitSlop?: HitSlop | undefined;
+  }) {
   const { height } = useLineMetrics({ type, size });
   return (
-    <TermPressable spokenTerm={label} onPress={onPress} height={height}>
+    <TermPressable spokenTerm={label} onPress={onPress} height={height} hitSlop={hitSlop}>
       <TermChip variant="label" label={label} type={type} size={size} {...text} />
     </TermPressable>
   );
@@ -64,24 +70,32 @@ export function TermChip({
   const { colors } = useTheme();
   // 반짝임 띠는 글자에만 듭니다.
   const backgroundColor = useIsGlintShape() ? undefined : colors.termBg;
+  const text = (
+    <AppText
+      type={type}
+      color={colors.termFg}
+      keepAll
+      style={{ textAlign }}
+      {...(size !== undefined && { size })}
+      {...(weight !== undefined && { weight })}
+      {...(hanjaFallback !== undefined && { hanjaFallback })}
+    >
+      {label}
+    </AppText>
+  );
   return (
     <View
       ref={ref}
       testID="term-chip"
       style={[styles.chip, { backgroundColor, paddingHorizontal: termPadding[variant] }]}
     >
-      <AppText
-        type={type}
-        color={colors.termFg}
-        keepAll
-        style={{ textAlign }}
-        {...(size !== undefined && { size })}
-        {...(weight !== undefined && { weight })}
-        {...(hanjaFallback !== undefined && { hanjaFallback })}
-        {...(maxLines !== undefined && { numberOfLines: maxLines, ellipsizeMode: 'clip' })}
-      >
-        {label}
-      </AppText>
+      {maxLines === undefined ? (
+        text
+      ) : (
+        <ClippedLines type={type} size={size} lines={maxLines}>
+          {text}
+        </ClippedLines>
+      )}
     </View>
   );
 }
@@ -91,6 +105,7 @@ export function TermPressable({
   spokenTerm,
   onPress,
   height,
+  hitSlop = verticalHitSlop(height),
   style,
   children,
 }: {
@@ -99,6 +114,7 @@ export function TermPressable({
   onPress: SheetPress;
   /** 놓인 높이. */
   height: number;
+  hitSlop?: HitSlop | undefined;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) {
@@ -109,7 +125,7 @@ export function TermPressable({
     <InkPressable
       accessibilityLabel={termTokenSemantics({ term: spokenTerm })}
       onPress={press}
-      hitSlop={verticalHitSlop(height)}
+      hitSlop={hitSlop}
       inkColor={colors.termFg}
       borderRadius={radii.xs}
       style={style}

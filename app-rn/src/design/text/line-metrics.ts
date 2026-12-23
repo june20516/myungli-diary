@@ -27,6 +27,8 @@ export type Leading = 'even' | 'proportional';
 export interface LineMetrics {
   readonly fontSize: number;
   readonly height: number;
+  /** RN에 줄 줄 높이. RN이 화소에 맞추며 더하는 높이 없이 `height`대로 놓이게 합니다. */
+  readonly drawnHeight: number;
   /** 줄 아래끝에서 기준선까지. */
   readonly belowBaseline: number;
   /** RN이 그린 기준선을 `belowBaseline`에 맞추려고 글을 내리는 거리. */
@@ -91,12 +93,17 @@ export function lineMetricsOf(
 
   // RN은 남는 몫을 절반씩 나눕니다. iOS는 글자보다 낮은 줄을 위에서만 줄입니다.
   const drawnSize = drawnFontSize(fontSize);
-  const space = (height - (ascent + descent) * drawnSize) / 2;
+  const drawnHeight = drawnLineHeight(height);
+  const space = (drawnHeight - (ascent + descent) * drawnSize) / 2;
   const isIos = Platform.OS === 'ios';
-  const shiftFrom = (spaceBelow: number) => descent * drawnSize + spaceBelow - belowBaseline;
+  const shiftFrom = (spaceBelow: number) => {
+    const drawnBaseline = drawnHeight - descent * drawnSize - spaceBelow;
+    return height - belowBaseline - drawnBaseline;
+  };
   return {
     fontSize: drawnSize,
     height,
+    drawnHeight,
     belowBaseline,
     shift: shiftFrom(isIos ? Math.max(0, space) : space),
     inputShift: shiftFrom(isIos ? 0 : space),
@@ -106,9 +113,22 @@ export function lineMetricsOf(
 /**
  * RN에 줄 글자 크기. RN Android는 크기를 정수 px로 올려 글이 최대 3% 넓어지므로, 가장 가까운 px가 되게 합니다.
  */
-function drawnFontSize(fontSize: number): number {
-  if (Platform.OS !== 'android') return fontSize;
-  const pixels = PixelRatio.getPixelSizeForLayoutSize(fontSize);
+const drawnFontSize = (fontSize: number): number =>
+  Platform.OS === 'android' ? toNearestPixel(fontSize) : fontSize;
+
+/** iOS에서 줄 높이를 줄이는 만큼. 100줄을 쌓아도 한 화소가 되지 않습니다. */
+const IOS_SLACK_GUARD = 0.002;
+
+/**
+ * RN에 줄 줄 높이. RN iOS는 글의 높이가 화소에 꼭 맞으면 한 화소를 더하고, Android는 줄마다 정수 px로 올립니다. 글이
+ * 쌓이면 그만큼 아래로 밀립니다.
+ */
+const drawnLineHeight = (height: number): number =>
+  Platform.OS === 'android' ? toNearestPixel(height) : height - IOS_SLACK_GUARD;
+
+/** 올림하면 가장 가까운 px가 되는 값. */
+function toNearestPixel(size: number): number {
+  const pixels = PixelRatio.getPixelSizeForLayoutSize(size);
   // 나누고 곱한 오차로 다음 px가 되지 않게 조금 뺍니다.
   return (pixels - 0.01) / PixelRatio.get();
 }

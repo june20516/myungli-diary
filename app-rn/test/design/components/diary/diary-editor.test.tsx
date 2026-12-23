@@ -76,7 +76,7 @@ describe('쓰는 종이', () => {
       placeholder: PLACEHOLDER,
     });
     const { minHeight, lineHeight } = flatStyle(input()) as Record<string, number>;
-    expect(minHeight).toBe((lineHeight ?? 0) * 8);
+    expect(minHeight).toBeCloseTo((lineHeight ?? 0) * 8, 1);
     await fireEvent.changeText(input(), '새 글');
     expect(onChangeBody).toHaveBeenCalledWith('새 글');
     await fireEvent.changeText(input(), '글'.repeat(10_001));

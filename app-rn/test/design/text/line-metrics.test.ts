@@ -63,3 +63,19 @@ test('Android에서는 RN이 올림해도 가장 가까운 px로 그려집니다
   Platform.OS = 'ios';
   expect(lineMetricsOf(font, { fontSize: 13, lineHeight: 13 }, 13).fontSize).toBe(13);
 });
+
+test.each([
+  ['ios', 3, 18],
+  ['ios', 3, 21],
+  // 47.25px, 39.375px, 52.5px
+  ['android', 2.625, 47 / 2.625],
+  ['android', 2.625, 39 / 2.625],
+] as const)('%s %d배 화면: RN이 화소에 맞춰도 줄이 높아지지 않습니다', (os, ratio, laidOut) => {
+  jest.spyOn(PixelRatio, 'get').mockReturnValue(ratio);
+  Platform.OS = os;
+  const height = Math.round(laidOut);
+  const { drawnHeight } = lineMetricsOf(font, { fontSize: 10, lineHeight: height }, 10);
+  // RN iOS는 0.001을 더한 뒤 올립니다.
+  const slack = os === 'ios' ? 0.001 : 0;
+  expect(Math.ceil((drawnHeight + slack) * ratio) / ratio).toBeCloseTo(laidOut);
+});

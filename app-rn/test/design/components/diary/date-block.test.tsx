@@ -24,7 +24,7 @@ test('일 숫자는 44 굵은 고정폭이고 줄 높이가 글자와 같습니�
   await show({ iljin });
   expect(flatStyle(screen.getByText('5', HIDDEN))).toMatchObject({
     fontSize: 44,
-    lineHeight: 44,
+    lineHeight: expect.closeTo(44) as number,
     fontFamily: 'Pretendard-Bold',
     color: colors.textPrimary,
     fontVariant: ['tabular-nums'],
