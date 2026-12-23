@@ -87,6 +87,13 @@ test('근거 진입점은 문장 끝에 줄바꿈 없이 붙고 버튼으로 읽
   expect(screen.getByLabelText('오늘은 식신이 와요.')).toBeOnTheScreen();
 });
 
+test('문장 끝 근거 아이콘은 글자와 같은 배율로 커집니다', async () => {
+  setFontScale(1.5);
+  await show({ evidence: { subject: '총운', onPress: jest.fn() } });
+  const icon = screen.getByTestId('icon-bookOpenText-regular', HIDDEN);
+  expect(flatStyle(icon)).toMatchObject({ width: 30, height: 30 });
+});
+
 test('바깥에서 이미 읽는 글은 숨기고 버튼만 읽습니다', async () => {
   await show({ hidesTextFromReader: true, evidence: { subject: '총운', onPress: jest.fn() } });
   expect(screen.queryByLabelText('오늘은 식신이 와요.')).toBeNull();

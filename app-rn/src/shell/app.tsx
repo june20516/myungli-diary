@@ -8,6 +8,7 @@ import { AppRoot } from './app-root';
 import { type AppServices, createAppServices } from './app-services';
 import { AppServicesContext } from './app-services-context';
 import { EntryGate } from './entry-gate';
+import { EvidenceUnlockedScope } from './evidence-unlocked-scope';
 import { PushLink } from './push-link';
 import { RootStack } from './root-stack';
 import { ScreenBreadcrumbs } from './screen-breadcrumbs';
@@ -60,7 +61,9 @@ function AppShell({ services }: { services: AppServices }) {
           <EntryGate entry={{ state, isLoginCompleting }}>
             <ScreenBreadcrumbs />
             <PushLink push={push} />
-            <RootStack />
+            <EvidenceUnlockedScope services={services}>
+              <RootStack />
+            </EvidenceUnlockedScope>
           </EntryGate>
         </SplashHost>
       </ClockProvider>

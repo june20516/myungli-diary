@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T13:10:58.386Z",
+  "generatedAt": "2026-12-23T13:31:10.387Z",
   "exits": {
-    "covered": 41,
+    "covered": 44,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -25,8 +25,6 @@
       "diary-list>explain-sheet",
       "diary-view>diary-edit",
       "diary-view>explain-sheet",
-      "evidence-sheet>ad-free",
-      "evidence-sheet>system-rewarded-ad",
       "explain-sheet>tag-diary",
       "login-methods>account-merge",
       "my-saju>explain-sheet",
@@ -58,8 +56,7 @@
       "system-purchase>ad-free",
       "system-rewarded-ad>evidence-sheet",
       "tag-diary>diary-view",
-      "tag-diary>explain-sheet",
-      "today>evidence-sheet"
+      "tag-diary>explain-sheet"
     ],
     "coveredBy": {
       "ad-consent>today": [
@@ -89,6 +86,14 @@
       ],
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
+      ],
+      "evidence-sheet>ad-free": [
+        "test/flows/evidence.test.tsx:118",
+        ".maestro/flows/evidence.yaml:2"
+      ],
+      "evidence-sheet>system-rewarded-ad": [
+        "test/flows/evidence.test.tsx:132",
+        ".maestro/flows/evidence.yaml:2"
       ],
       "explain-sheet>evidence-sheet": [
         "test/flows/today.test.tsx:369",
@@ -196,6 +201,9 @@
       "today>diary-view": [
         "test/flows/today.test.tsx:250"
       ],
+      "today>evidence-sheet": [
+        ".maestro/flows/evidence.yaml:2"
+      ],
       "today>explain-sheet": [
         "test/flows/today.test.tsx:369",
         ".maestro/flows/today.yaml:2"
@@ -217,7 +225,7 @@
     }
   },
   "states": {
-    "covered": 18,
+    "covered": 20,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -247,8 +255,6 @@
       "event-edit:error",
       "event-edit:loading",
       "event-edit:offline",
-      "evidence-sheet:error",
-      "evidence-sheet:loading",
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
@@ -280,6 +286,12 @@
       "consent:error": [
         "test/flows/consent.test.tsx:146",
         ".maestro/flows/login-errors.yaml:2"
+      ],
+      "evidence-sheet:error": [
+        "test/flows/evidence.test.tsx:194"
+      ],
+      "evidence-sheet:loading": [
+        "test/flows/evidence.test.tsx:132"
       ],
       "launch:loading": [
         "test/flows/start.test.tsx:125"
@@ -518,7 +530,7 @@
     },
     "today": {
       "exits": {
-        "covered": 6,
+        "covered": 7,
         "total": 7
       },
       "states": {
@@ -548,11 +560,11 @@
     },
     "evidence-sheet": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       }
     },

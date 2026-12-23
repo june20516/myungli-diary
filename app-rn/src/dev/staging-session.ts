@@ -83,6 +83,8 @@ export async function startStagingSession(options: {
     tokens,
     clock: systemClock,
     device: { timezone: deviceTimezone },
+    // 실제 광고는 4-2에서 잇습니다.
+    rewardedAd: 'unavailable',
     close: () => database.closeAsync(),
   };
 }

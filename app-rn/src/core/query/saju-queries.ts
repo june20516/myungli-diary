@@ -8,12 +8,13 @@ import {
 
 import { AppError, UnexpectedError } from '../api/app-error';
 import type { components } from '../api/gen/schema';
-import type { CrashReporter } from '../platform/crash-reporter';
+import { type CrashReporter, guardUnexpected } from '../platform/crash-reporter';
 import { loadCacheFirst, writeCacheOrReport } from '../storage/cache-first';
 
 import { refetchNow } from './query-client';
 
 type Profile = components['schemas']['Profile'];
+type EvidenceAccess = components['schemas']['EvidenceAccess'];
 
 /** 화면이 그리는 사주 응답. */
 export interface SajuView<Response> {
@@ -135,6 +136,42 @@ export function createSajuQueries(options: {
     return restart(isQueryOf(source));
   }
 
+  /**
+   * 받는 중이나 오류로 바꾸지 않고 다시 받습니다(잠금 해제 뒤). 실패하면 값은 그대로이고 부른 쪽에만 던집니다.
+   * 지킬 값이 없거나 이미 받는 중이면 `reload`와 같습니다.
+   */
+  async function refreshQuietly<Response>(source: SajuSource<Response>): Promise<void> {
+    const query = viewQueryOf(source);
+    const view = query?.state.data;
+    if (!query || !view || query.state.fetchStatus !== 'idle') {
+      await reload(source);
+      throwIfFailed(viewQueryOf(source));
+      return;
+    }
+
+    const before = query.state;
+    const epoch = source.epoch?.() ?? 0;
+    const response = await source.fetch();
+    // 그사이 다시 시작됐으면 받은 값을 버리고 그 결과를 따릅니다.
+    const isSuperseded = () => query.state !== before;
+    if (!isSuperseded() && view.cacheKey !== null) {
+      const { cacheKey } = view;
+      await writeCacheOrReport(() => source.store(cacheKey, response), reporter);
+    }
+    if (isSuperseded()) {
+      await settle(query);
+      throwIfFailed(query);
+      return;
+    }
+    client.setQueryData<SajuView<Response>>(source.queryKey, {
+      response,
+      stale: false,
+      fromCache: false,
+      cacheKey: view.cacheKey,
+      epoch,
+    });
+  }
+
   const viewQueryOf = <Response>({ queryKey }: SajuSource<Response>) =>
     client.getQueryCache().find<SajuView<Response>>({ queryKey });
 
@@ -149,40 +186,31 @@ export function createSajuQueries(options: {
     /** 프로필 사본이 바뀌었을 때 부릅니다. */
     profileChanged: (): Promise<void> => restart(({ queryHash }) => profileReaders.has(queryHash)),
 
-    /**
-     * 받는 중이나 오류로 바꾸지 않고 다시 받습니다(잠금 해제 뒤). 실패하면 값은 그대로이고 부른 쪽에만 던집니다.
-     * 지킬 값이 없거나 이미 받는 중이면 `reload`와 같습니다.
-     */
-    async refreshQuietly<Response>(source: SajuSource<Response>): Promise<void> {
-      const query = viewQueryOf(source);
-      const view = query?.state.data;
-      if (!query || !view || query.state.fetchStatus !== 'idle') {
-        await reload(source);
-        throwIfFailed(viewQueryOf(source));
-        return;
-      }
+    refreshQuietly,
 
-      const before = query.state;
-      const epoch = source.epoch?.() ?? 0;
-      const response = await source.fetch();
-      // 그사이 다시 시작됐으면 받은 값을 버리고 그 결과를 따릅니다.
-      const isSuperseded = () => query.state !== before;
-      if (!isSuperseded() && view.cacheKey !== null) {
-        const { cacheKey } = view;
-        await writeCacheOrReport(() => source.store(cacheKey, response), reporter);
-      }
-      if (isSuperseded()) {
-        await settle(query);
-        throwIfFailed(query);
-        return;
-      }
-      client.setQueryData<SajuView<Response>>(source.queryKey, {
-        response,
-        stale: false,
-        fromCache: false,
-        cacheKey: view.cacheKey,
-        epoch,
+    /**
+     * `kind`의 응답 가운데 열람 상태가 `access`인 것을 조용히 다시 받습니다. 근거 열람 권한이 생기거나 끝난 뒤
+     * 부릅니다. 보는 화면이 없는 것은 버려, 다음에 열 때 받게 합니다. 실패하면 보이던 값이 남습니다.
+     */
+    async refreshHeld<Response extends { readonly evidenceAccess: EvidenceAccess }>(
+      [kind, access]: readonly [kind: string, access: EvidenceAccess],
+      sourceOf: (id: never) => SajuSource<Response>,
+    ): Promise<void> {
+      const held = client.getQueryCache().findAll({
+        queryKey: [kind],
+        predicate: ({ state }) =>
+          (state.data as SajuView<Response> | undefined)?.response.evidenceAccess === access,
       });
+      await Promise.all(
+        held.map(async (query) => {
+          if (!query.isActive()) {
+            client.getQueryCache().remove(query);
+            return;
+          }
+          const source = sourceOf(query.queryKey[1] as never);
+          await guardUnexpected(reporter, () => refreshQuietly(source)).catch(() => undefined);
+        }),
+      );
     },
   };
 }
