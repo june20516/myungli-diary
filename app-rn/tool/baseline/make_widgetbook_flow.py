@@ -4,7 +4,7 @@
 사용: make_widgetbook_flow.py <capture-list.tsv> <흐름 폴더> [rn] [시작 번호 | 번호,번호,...]
 `rn`이면 RN 앱의 카탈로그(`npm run storybook:capture`)를 찍습니다. 앱은 미리 열어 둡니다.
 시작 번호를 주면 그 번호부터 이어 찍습니다. 도중에 멈췄을 때 씁니다(Flutter 앱은 그 번호가 떠 있어야 합니다).
-번호를 쉼표로 이으면 그 그림만 찍습니다(RN만).
+번호를 쉼표로 이으면 그 그림만 찍습니다(Flutter 앱은 같은 번호를 `CAPTURE_ONLY`로 넣어 빌드해야 합니다).
 그림 이름은 `<세 자리 차례>`이고, 차례와 use case의 대응은 capture-list.tsv에 있습니다.
 """
 

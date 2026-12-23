@@ -4,6 +4,9 @@
 import 'package:flutter/material.dart';
 import 'package:myungli_diary_widgetbook/capture_catalog.dart';
 
+/// 찍을 차례만 쉼표로(`--dart-define=CAPTURE_ONLY=33,88`). 비우면 전부입니다.
+const _only = String.fromEnvironment('CAPTURE_ONLY');
+
 void main() => runApp(const CaptureApp());
 
 class CaptureApp extends StatefulWidget {
@@ -15,7 +18,12 @@ class CaptureApp extends StatefulWidget {
 
 class _CaptureAppState extends State<CaptureApp> {
   final List<CaptureCase> _cases = captureCases();
-  int _index = 0;
+  late final List<int> _shots = _only.isEmpty
+      ? List.generate(_cases.length, (index) => index)
+      : _only.split(',').map(int.parse).toList();
+  int _shot = 0;
+
+  int get _index => _shots[_shot];
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +54,7 @@ class _CaptureAppState extends State<CaptureApp> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () =>
-                    setState(() => _index = (_index + 1) % _cases.length),
+                    setState(() => _shot = (_shot + 1) % _shots.length),
               ),
             ),
           ),
