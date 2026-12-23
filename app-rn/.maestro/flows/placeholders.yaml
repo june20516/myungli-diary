@@ -1,0 +1,74 @@
+# 아직 옮기지 않은 화면(PlaceholderScreen)들을 IA 출구로 돌며 라우트, 탭, 시트가 이어지는지 봅니다.
+# 화면을 옮기는 PR이 그 화면을 여기서 빼고 실제 흐름에 넣습니다. 그래서 `covers`를 적지 않습니다.
+appId: app.myungli.diary
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+# 오늘 탭: 쌓이는 화면과, 시트에서 여는 화면
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: today, TO: diary-edit } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-edit, TO: diary-view } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: today, TO: explain-sheet } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: explain-sheet, TO: tag-diary } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+# 시트는 바깥을 눌러 닫습니다.
+- tapOn: { point: '50%,8%' }
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+# 달력 탭
+- tapOn: 달력.*
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
+# 일기 탭
+- tapOn: 일기.*
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-list, TO: diary-view } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-view, TO: diary-edit } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+# 내 사주 탭과 설정
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: my-saju, TO: saju-chart } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: my-saju, TO: settings } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: ad-free } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: ad-free, TO: purchase-history } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: purchase-history, TO: contact } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: purchase-history }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: ad-free }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: profile-edit } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: calc-basis } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: login-methods } }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: login-methods, TO: account-merge } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: login-methods }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: account-delete } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: legal } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
