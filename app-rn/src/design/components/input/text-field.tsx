@@ -109,6 +109,8 @@ export function TextField({
         <Pressable
           testID="text-field"
           accessible={false}
+          // 완료를 누르면 Android가 초점을 이 상자로 옮겨 회색으로 덮습니다. 초점은 입력 칸만 받습니다.
+          focusable={false}
           disabled={isDisabled}
           onPress={() => input.current?.focus()}
           style={[

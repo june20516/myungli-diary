@@ -17,6 +17,7 @@ import { SheetHost } from '@/design/components/frame/sheet-host';
 import { KeyboardDismissHost } from '@/design/elements/keyboard-dismiss';
 import { MotionPrefsProvider } from '@/design/interaction/motion-prefs';
 import { BoldTextProvider } from '@/design/text/bold-text';
+import { SystemBars } from '@/design/theme/system-bars';
 import { ThemeProvider, useTheme } from '@/design/theme/theme';
 import { space } from '@/design/tokens/gen/tokens';
 
@@ -30,6 +31,7 @@ export function Catalog({ children }: { children: ReactNode }) {
           <LanguageProvider language={supportedLanguageOf(getLocales()[0].languageCode)}>
             <BoldTextProvider>
               <ThemeProvider scheme={scheme}>
+                <SystemBars />
                 <MotionPrefsProvider>
                   <FeedbackHost>
                     <SheetHost>

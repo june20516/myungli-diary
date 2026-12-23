@@ -18,9 +18,16 @@ def tap(text: str) -> dict:
     return {"tapOn": {"text": text, "optional": True}}
 
 
+listing, flows = map(Path, sys.argv[1:3])
+options = sys.argv[3:]
+is_rn = "rn" in options
+
+
 def search_city(*after: dict) -> list[dict]:
     """도시를 검색하고, 키보드가 결과와 다음 칸을 가리지 않게 내립니다."""
-    return [tap(r"도시 이름[\s\S]*"), {"inputText": "s"}, {"pressKey": "Enter"}, *after]
+    # 찍는 동안에는 Android 자판 앱을 끕니다. 그때 완료 키를 보내면 RN 앱은 초점이 입력 칸에 남아 빈 곳을 누릅니다.
+    finish = {"tapOn": {"point": "50%,45%"}} if is_rn else {"pressKey": "Enter"}
+    return [tap(r"도시 이름[\s\S]*"), {"inputText": "s"}, finish, *after]
 
 
 # 눌러야 펼쳐지는 use case. 경로의 앞부분과 찍기 전에 할 동작입니다.
@@ -41,9 +48,6 @@ def open_steps(path: str) -> list[dict]:
 # RN 앱에 아직 없는 컴포넌트. storybook/capture.tsx도 같은 번호를 건너뜁니다.
 NOT_IN_RN = "문장/explain-sheet"
 
-listing, flows = map(Path, sys.argv[1:3])
-options = sys.argv[3:]
-is_rn = "rn" in options
 chosen = next(({int(number) for number in option.split(",")} for option in options if "," in option), None)
 start = next((int(option) for option in options if option.isdigit()), 0)
 rows = [line.split("\t") for line in listing.read_text().splitlines()]

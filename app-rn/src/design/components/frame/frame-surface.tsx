@@ -36,7 +36,7 @@ export function FrameSurface({
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
-  const { scheme, colors } = useTheme();
+  const { colors } = useTheme();
   const { reduceTransparency } = useMotionPrefs();
   return (
     <View style={style}>
@@ -44,7 +44,6 @@ export function FrameSurface({
         <BackdropBlur
           testID="frame-blur"
           sigma={frameSurface.backdropBlur}
-          scheme={scheme}
           style={StyleSheet.absoluteFill}
         />
       )}
