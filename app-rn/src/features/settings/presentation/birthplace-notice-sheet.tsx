@@ -11,7 +11,7 @@ import { space } from '@/design/tokens/gen/tokens';
 export function BirthplaceNoticeSheet({ onEnter }: { onEnter: () => void }) {
   const messages = useMessages();
   return (
-    <View testID="settings.language.birthplace-notice">
+    <View testID="settings.language.birthplace-notice" style={styles.sheet}>
       <SheetScrollView>
         <SheetHeading>
           <AppText type="subtitle">{messages.settingsLanguageBirthplaceNotice}</AppText>
@@ -28,4 +28,8 @@ export function BirthplaceNoticeSheet({ onEnter }: { onEnter: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({ action: { marginTop: space.s24 } });
+const styles = StyleSheet.create({
+  // 글자가 커서 넘치면 시트 높이에 맞게 줄어 스크롤됩니다.
+  sheet: { flexShrink: 1 },
+  action: { marginTop: space.s24 },
+});
