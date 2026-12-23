@@ -10,9 +10,6 @@ appId: app.myungli.diary
 # 달력 탭
 - tapOn: 달력.*
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
 # 내 사주 탭과 설정
 - tapOn: 나(,.*)?
 - extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }

@@ -1,5 +1,6 @@
 import type { components } from '@/core/api/gen/schema';
 import type { CalendarDate } from '@/core/clock/calendar-date';
+import type { TimeParts } from '@/core/l10n/date-format';
 
 type Schemas = components['schemas'];
 type Schedule = Schemas['Schedule'];
@@ -70,3 +71,12 @@ export function schedulePatchOf(
 function assertSavable(draft: ScheduleDraft): void {
   if (!isSavable(draft)) throw new Error('저장할 수 없는 일정입니다(제목이나 시각 없음)');
 }
+
+/** `HH:MM`을 휠의 값으로 바꿉니다. 분은 휠의 간격에 맞춰 내립니다(A36). */
+export function timePartsOf(time: string, minuteStep: number): TimeParts {
+  const [hour = 0, minute = 0] = time.split(':').map(Number);
+  return { hour, minute: minute - (minute % minuteStep) };
+}
+
+export const timeTextOf = ({ hour, minute }: TimeParts): string =>
+  [hour, minute].map((part) => String(part).padStart(2, '0')).join(':');

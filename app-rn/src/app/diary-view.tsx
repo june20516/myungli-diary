@@ -21,11 +21,11 @@ function DiaryView({ account, id }: { account: AccountServices; id: string | und
   const diary = useQuery(diaryOptions(account.diaries, id));
   const names = useGlossary(account);
   const { explain } = useDepthSheets(account);
-  const remove = useRemoveDiary(account);
+  const { remove, removed } = useRemoveDiary(account);
   useReportTagGaps(diary.data?.tags.featured ?? [], names);
   return (
     <DiaryViewScreen
-      state={diary}
+      state={removed ? { data: removed, error: null, isFetching: false } : diary}
       onRetry={diary.refetch}
       names={names}
       explain={explain}

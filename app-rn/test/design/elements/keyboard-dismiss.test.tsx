@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useRef } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 import {
   KeyboardAwareScrollView,
+  KeyboardController,
   KeyboardEvents,
   useKeyboardState,
 } from 'react-native-keyboard-controller';
@@ -105,12 +106,17 @@ test('입력 스크롤 뷰는 커서를 버튼 자리 위에 두고 끌면 키�
   });
 });
 
-test('요소의 아래끝이 스크롤 뷰의 아래끝에 오게 스크롤합니다', async () => {
+/** 스크롤 뷰의 `scrollTo`를 지켜봅니다. */
+function watchScrollTo() {
   const scrollTo = jest.fn();
-  (KeyboardAwareScrollView as unknown as { prototype: object }).prototype = Object.assign(
-    (KeyboardAwareScrollView as unknown as { prototype: object }).prototype,
-    { scrollTo },
-  );
+  Object.assign((KeyboardAwareScrollView as unknown as { prototype: object }).prototype, {
+    scrollTo,
+  });
+  return scrollTo;
+}
+
+test('요소의 아래끝이 스크롤 뷰의 아래끝에 오게 스크롤합니다', async () => {
+  const scrollTo = watchScrollTo();
   measureBoxes({ top: 500, height: 64 });
   function Revealing() {
     const target = useRef<ViewHandle>(null);
@@ -145,4 +151,40 @@ test('요소의 아래끝이 스크롤 뷰의 아래끝에 오게 스크롤합�
   });
   await fireEvent.press(screen.getByTestId('reveal'));
   expect(scrollTo).toHaveBeenCalledTimes(1);
+});
+
+test.each([
+  { os: 'android', scrolled: [{ y: 500 + 24 + CARET_OFFSET - (700 - 300), animated: false }] },
+  { os: 'ios', scrolled: [] },
+] as const)('$os: 키보드가 뜨면 빈 칸의 첫 줄을 키보드 위로 올립니다', async ({ os, scrolled }) => {
+  jest.replaceProperty(Platform, 'OS', os);
+  const scrollTo = watchScrollTo();
+  const listeners = new Map<string, () => void>();
+  jest.mocked(KeyboardEvents.addListener).mockImplementation((name, listener) => {
+    listeners.set(name, listener as () => void);
+    return { remove: jest.fn() };
+  });
+  type KeyboardState = ReturnType<typeof KeyboardController.state>;
+  jest.mocked(KeyboardController.state).mockReturnValue({ height: 334 } as KeyboardState);
+  const measureLayout = (_: unknown, report: (...box: number[]) => void) => {
+    report(0, 500, 300, 24);
+  };
+  jest
+    .spyOn(TextInput.State, 'currentlyFocusedInput')
+    .mockReturnValue({ blur, measureLayout } as unknown as Focused);
+  await render(
+    <DesignHarness prefs={{ reduceMotion: true }}>
+      <InputScrollView testID="scroll" keyboardOverlapOffset={34}>
+        <View />
+      </InputScrollView>
+    </DesignHarness>,
+  );
+  await fireEvent(screen.getByTestId('scroll'), 'layout', {
+    nativeEvent: { layout: { height: 700 } },
+  });
+  await act(async () => {
+    listeners.get('keyboardDidShow')?.();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(scrollTo.mock.calls.flat()).toEqual(scrolled);
 });

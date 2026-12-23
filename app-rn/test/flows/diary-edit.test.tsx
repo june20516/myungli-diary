@@ -368,3 +368,35 @@ test('날짜를 골라 쓰고, 태그로 모아 보고, 지우면 어디에도 �
   expect(screen).toHavePathname('/diary-list');
   expect(row()).toBeNull();
 });
+
+describe('화면이 바뀌는 순간', () => {
+  const HIDDEN = { includeHiddenElements: true };
+  const writeToday = async () => {
+    await openWithNetwork();
+    await press('today.guide.cta');
+    await write('비가 그친 오후');
+    await saveAndWait();
+  };
+
+  test('오늘 질문 카드의 도장은 일기를 쓰고 돌아온 뒤에 찍힙니다', async () => {
+    await writeToday();
+    expect(screen.getByTestId('diary-view')).toBeTruthy();
+    expect(screen.queryByText(ko.todayGuideCtaWritten, HIDDEN)).toBeNull();
+    await back.press();
+    await settleApp();
+    expect(screen.getByText(ko.todayGuideCtaWritten)).toBeTruthy();
+  });
+
+  test('일기를 지우고 떠나는 동안 "찾지 못했어요"를 보이지 않습니다', async () => {
+    await writeToday();
+    await fireEvent.press(screen.getByRole('button', { name: ko.diaryViewDeleteAction }));
+    await settleApp();
+    await fireEvent.press(screen.getByText(ko.diaryViewDeleteConfirmDelete));
+    await advanceTime(1);
+    expect(screen.getByText('비가 그친 오후', HIDDEN)).toBeTruthy();
+    expect(screen.queryByText(ko.errorDiaryNotFound, HIDDEN)).toBeNull();
+    await settleApp();
+    expect(screen).toHavePathname('/today');
+    expect(screen.getByText(ko.todayGuideCta)).toBeTruthy();
+  });
+});

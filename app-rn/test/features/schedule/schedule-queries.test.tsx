@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { createAccountData } from '../../support/account-data';
 import { problemResponse } from '../../support/fake-server';
 import { createScheduleServer, schedules as seeded } from '../../support/schedule-server';
-import { signedInTokens } from '../../support/signed-in-tokens';
 
 import { OfflineError } from '@/core/api/app-error';
 import {
@@ -57,8 +56,7 @@ function setUp() {
   const { api, server, reporter } = createAccountData((request) => scheduleServer.answer(request));
   const client = createAppQueryClient(reporter);
   const repository = createScheduleRepository(api);
-  const tokens = signedInTokens();
-  const editor = createScheduleEditor({ schedules: repository, client, tokens });
+  const editor = createScheduleEditor({ schedules: repository, client });
 
   function watch(range: ScheduleRange) {
     const observer = new QueryObserver(client, schedulesOptions(repository, range));
@@ -78,7 +76,6 @@ function setUp() {
     scheduleServer,
     client,
     repository,
-    tokens,
     editor,
     watch,
     requestsOf,
@@ -190,16 +187,6 @@ describe('저장', () => {
     const [failed, retried, other] = keysOf(requestsOf('POST'));
     expect(retried).toBe(failed);
     expect(other).not.toBe(retried);
-  });
-
-  test('로그아웃하면 실패한 만들기의 키를 버립니다', async () => {
-    const { editor, tokens, scheduleServer, requestsOf } = setUp();
-    scheduleServer.intercept = unavailable;
-    await expect(editor.save(walk)).rejects.toMatchObject({ status: 503 });
-    await tokens.signOut();
-    scheduleServer.intercept = () => null;
-    await editor.save(walk);
-    expect(new Set(keysOf(requestsOf('POST'))).size).toBe(2);
   });
 
   test('저장할 수 없는 입력은 묻지 않고 던집니다', async () => {

@@ -22,6 +22,7 @@ import { createEntitlementsRepository } from '@/features/monetization/data/entit
 import { showSavedProfile } from '@/features/profile/application/profile-queries';
 import { createTimezoneSync } from '@/features/profile/application/timezone-sync';
 import { createProfileRepository } from '@/features/profile/data/profile-repository';
+import { createScheduleEditor } from '@/features/schedule/application/schedule-editor';
 import { createScheduleRepository } from '@/features/schedule/data/schedule-repository';
 import { createTodayServices } from '@/features/today/application/today-services';
 
@@ -69,6 +70,7 @@ export function createAccountServices(options: {
 
   const diaries = createDiaryRepository(api);
   const drafts = createDiaryDraftStore(database, accountId);
+  const schedules = createScheduleRepository(api);
 
   const insight = createInsightService({
     ...{ accountId, me, clock },
@@ -101,7 +103,8 @@ export function createAccountServices(options: {
       ...{ diaries, drafts, client, reporter },
       fetchDaily: today.fetch,
     }),
-    schedules: createScheduleRepository(api),
+    schedules,
+    scheduleEditor: createScheduleEditor({ schedules, client }),
     /** 다른 계정으로 바뀌거나 로그아웃할 때 부릅니다. */
     stop(): void {
       stopRelocking();

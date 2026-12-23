@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { PixelRatio, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { Mask } from '../../elements/text-mask';
@@ -28,11 +28,18 @@ const ROWS_ABOVE = (wheel.visibleRows - 1) / 2;
 const DRAWN_BESIDE = 14;
 /** 마지막 스크롤에서 이만큼 지나면 멈춘 것으로 봅니다. */
 const SETTLE_DELAY = 120;
+/** 온전한 px가 계산 오차로 한 px 아래로 버려지지 않게 Android에만 더하는 값. 한 px보다 훨씬 작습니다. */
+const SNAP_ROUNDING = Platform.OS === 'android' ? 0.01 : 0;
 
-/** 칸의 높이. 글자가 커져 한 줄이 들어가지 않으면 칸도 커집니다. */
+/**
+ * 칸의 높이. 글자가 커져 한 줄이 들어가지 않으면 칸도 커집니다.
+ *
+ * 온전한 px로 올립니다. Android는 `snapToInterval`의 소수 px를 버려, 소수가 남으면 먼 칸일수록 어긋나게 멈춥니다.
+ */
 export function useWheelRowHeight(): number {
   const { exactHeight } = useLineMetrics({ type: 'subtitle' });
-  return Math.max(wheel.rowHeight, exactHeight + space.s8 * 2);
+  const height = Math.max(wheel.rowHeight, exactHeight + space.s8 * 2);
+  return Math.ceil(height * PixelRatio.get()) / PixelRatio.get();
 }
 
 export interface WheelProps {
@@ -103,7 +110,7 @@ export function Wheel({
         testID={testID && `${testID}-scroll`}
         scrollEnabled={isEnabled}
         contentOffset={initialOffset}
-        snapToInterval={rowHeight}
+        snapToInterval={rowHeight + SNAP_ROUNDING}
         nestedScrollEnabled
         showsVerticalScrollIndicator={false}
         overScrollMode="never"

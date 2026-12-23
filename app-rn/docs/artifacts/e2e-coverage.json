@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T17:08:48.463Z",
+  "generatedAt": "2026-12-23T17:29:33.826Z",
   "exits": {
     "covered": 53,
     "total": 97,
@@ -257,7 +257,7 @@
     }
   },
   "states": {
-    "covered": 33,
+    "covered": 36,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -274,9 +274,6 @@
       "day-sheet:empty",
       "day-sheet:error",
       "day-sheet:loading",
-      "event-edit:error",
-      "event-edit:loading",
-      "event-edit:offline",
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
@@ -336,6 +333,16 @@
       ],
       "diary-view:loading": [
         "test/flows/diary-view.test.tsx:178"
+      ],
+      "event-edit:error": [
+        "test/flows/event-edit.test.tsx:197",
+        ".maestro/flows/event-write.yaml:2"
+      ],
+      "event-edit:loading": [
+        "test/flows/event-edit.test.tsx:123"
+      ],
+      "event-edit:offline": [
+        "test/flows/event-edit.test.tsx:181"
       ],
       "evidence-sheet:error": [
         "test/flows/evidence.test.tsx:195"
@@ -409,8 +416,11 @@
     ],
     "coveredBy": {
       "D47": [
+        "test/flows/event-edit.test.tsx:146",
+        "test/flows/event-edit.test.tsx:181",
         "test/flows/tag-diary.test.tsx:52",
-        ".maestro/flows/diary-read.yaml:3"
+        ".maestro/flows/diary-read.yaml:3",
+        ".maestro/flows/event-write.yaml:2"
       ],
       "D49": [
         "test/flows/diary-edit.test.tsx:173",
@@ -691,7 +701,7 @@
         "total": 0
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },

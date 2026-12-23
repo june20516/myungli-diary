@@ -13,6 +13,10 @@ export const datedPathOf = (screenId: ScreenId, date: CalendarDate): string =>
 export const diaryPathOf = (screenId: ScreenId, diaryId: string): string =>
   `${pathOf(screenId)}?id=${encodeURIComponent(diaryId)}`;
 
+/** 일정 하나를 고치는 경로. 일정은 `ScheduleEditor.handOver`로 넘깁니다. */
+export const schedulePathOf = (scheduleId: string): string =>
+  `${pathOf('event-edit')}?id=${encodeURIComponent(scheduleId)}`;
+
 /** 그 태그가 붙은 일기를 모아 보는 화면의 경로. */
 export const taggedPathOf = (tag: string): string =>
   `${pathOf('tag-diary')}?tag=${encodeURIComponent(tag)}`;
