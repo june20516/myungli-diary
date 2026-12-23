@@ -40,9 +40,9 @@ test('시나리오를 바꾸면 보던 화면을 잊고 새 시나리오의 첫 
   const listen = jest.spyOn(Linking, 'addEventListener');
   await renderRouter({ ...allRoutes(), _layout: Layout }, { initialUrl: '/launch' });
   await settleApp();
-  await fireEvent.press(screen.getByTestId('today.exit.diary-view'));
+  await fireEvent.press(screen.getByTestId('today.guide.cta'));
   await settleApp();
-  expect(screen.getByTestId('diary-view')).toBeTruthy();
+  expect(screen.getByTestId('diary-edit')).toBeTruthy();
 
   const open = async (scenarioId: string) => {
     const url = `exp+myungli-diary://scenario/${scenarioId}`;
@@ -53,7 +53,7 @@ test('시나리오를 바꾸면 보던 화면을 잊고 새 시나리오의 첫 
   };
   await open('member');
   expect(screen.getByTestId('today')).toBeTruthy();
-  expect(screen.queryByTestId('diary-view', { includeHiddenElements: true })).toBeNull();
+  expect(screen.queryByTestId('diary-edit', { includeHiddenElements: true })).toBeNull();
 
   await open('new-user');
   expect(screen.getByTestId('welcome')).toBeTruthy();

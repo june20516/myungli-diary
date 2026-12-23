@@ -9,15 +9,24 @@ import type { GlossaryNames } from '@/features/glossary/model/glossary-names';
 
 type Schemas = components['schemas'];
 
-/** 칩을 눌렀을 때의 시트에 쓰는 값. */
+type LuckyOf<Variant extends LuckyItem['variant']> = Extract<LuckyItem, { variant: Variant }>;
+
+/** 칩을 눌렀을 때의 시트에 보이는 문장. */
 interface Explained {
   readonly explain: Schemas['RenderedText'];
-  /** 근거 시트가 찾는 문장. 방향과 숫자에는 근거 입구가 없습니다(V118). */
-  readonly evidenceSlotId?: string;
 }
 
-/** 행운 항목 하나와 그 시트의 값. 색이 둘인 날은 둘째 색에도 시트의 값이 있습니다. */
-export type TodayLuckyItem = LuckyItem & Explained & { readonly second?: Explained | undefined };
+/** 근거 시트로 이어지는 문장. */
+interface Evidenced extends Explained {
+  readonly evidenceSlotId: string;
+}
+
+/** 행운 항목 하나와 그 시트의 값. 방향과 숫자에는 근거 입구가 없습니다(V118). */
+export type TodayLuckyItem =
+  | (Omit<LuckyOf<'color'>, 'second'> &
+      Evidenced & { readonly second?: NonNullable<LuckyOf<'color'>['second']> & Evidenced })
+  | (LuckyOf<'direction' | 'number'> & Explained)
+  | (LuckyOf<'time'> & Evidenced);
 
 /** 시작과 끝 사이의 글자(V52, W44). */
 const rangeJoins: Record<AppLanguage, string> = { ko: '~', en: ' to ', ja: '〜' };

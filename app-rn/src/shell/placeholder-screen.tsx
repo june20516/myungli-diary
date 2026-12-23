@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { findScreen, pathOf, type ScreenId } from '@/core/ia/ia';
-import { useSheets } from '@/design/components/frame/sheet-host';
+import { type SheetRequest, useSheets } from '@/design/components/frame/sheet-host';
 import { SheetScrollView } from '@/design/components/frame/sheet-scroll-view';
 import { AppText } from '@/design/text/app-text';
 import { useTheme } from '@/design/theme/theme';
@@ -59,18 +59,21 @@ function useOpenExit(): (id: ScreenId) => void {
       router.push(pathOf(id));
       return;
     }
-    void sheets.open({
-      size: presentation === 'half-sheet' ? 'half' : 'full',
-      label: id,
-      screenId: id,
-      content: () => (
-        <SheetScrollView>
-          <Exits id={id} />
-        </SheetScrollView>
-      ),
-    });
+    void sheets.open(placeholderSheet(id));
   };
 }
+
+/** 아직 옮기지 않은 시트의 자리. */
+export const placeholderSheet = (id: ScreenId): SheetRequest<void> => ({
+  size: findScreen(id)?.presentation === 'half-sheet' ? 'half' : 'full',
+  label: id,
+  screenId: id,
+  content: () => (
+    <SheetScrollView>
+      <Exits id={id} />
+    </SheetScrollView>
+  ),
+});
 
 const styles = StyleSheet.create({
   content: { padding: space.s20, gap: space.s12 },

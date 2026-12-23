@@ -22,6 +22,7 @@ import {
   useSchedulesOn,
 } from '@/features/schedule/application/schedule-queries';
 import { createScheduleRepository } from '@/features/schedule/data/schedule-repository';
+import { summarizeToday } from '@/features/schedule/model/day-schedules';
 import { draftOfSchedule, type ScheduleDraft } from '@/features/schedule/model/schedule-draft';
 
 const TODAY = '2026-10-13' as CalendarDate;
@@ -307,6 +308,22 @@ describe('하루의 일정', () => {
       await settleAll();
     });
     expect(day.titles()).toEqual(['엄마 생신', '팀 주간 회의']);
+  });
+
+  test('오늘 일정을 만들면 오늘 화면의 요약이 바뀝니다', async () => {
+    const data = setUp();
+    const day = await openDay(data);
+    const summary = () =>
+      summarizeToday(day.result.current.data ?? [], {
+        ...{ year: 2026, month: 10, day: 13 },
+        ...{ hour: 12, minute: 0 },
+      });
+    expect(summary()).toMatchObject({ title: '요가 수업', moreCount: 2 });
+    await act(async () => {
+      await data.editor.save({ ...walk, date: TODAY, time: '15:00' });
+      await settleAll();
+    });
+    expect(summary()).toMatchObject({ title: '산책', moreCount: 3 });
   });
 
   test('격자를 받는 중이면 따로 묻지 않고 기다립니다', async () => {

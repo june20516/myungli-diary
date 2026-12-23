@@ -72,6 +72,12 @@ export function useMinute(): Date {
   return useMemo(() => new Date(minute), [minute]);
 }
 
+/** 지금이 `instant` 전인지. 그 순간에 바뀝니다(분 단위). */
+export function useIsBefore(instant: Date): boolean {
+  const { clock } = useClock();
+  return useSyncExternalStore(useMinuteSubscription(clock), () => new Date(clock.now()) < instant);
+}
+
 /** 프로필 시간대의 벽시계. 분마다 바뀝니다. */
 export function useWallTime(): WallTime {
   const { timezone } = useClock();

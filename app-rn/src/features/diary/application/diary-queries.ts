@@ -1,4 +1,4 @@
-import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, type QueryClient, queryOptions } from '@tanstack/react-query';
 
 import type { DiaryRepository } from '../data/diary-repository';
 
@@ -75,6 +75,14 @@ export const diaryDatesOptions = (
       });
     },
   });
+
+/** 그날의 일기와 달력 도장을 다시 받습니다. 보는 화면이 없는 것은 다음에 열 때 받습니다. */
+export async function refetchDiariesOf(client: QueryClient, date: CalendarDate): Promise<void> {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: ['diaries', 'on', date] }),
+    client.invalidateQueries({ queryKey: ['diaries', 'dates'] }),
+  ]);
+}
 
 /** 통신 환경이나 server가 알린 실패인지. */
 const isExpectedFailure = (error: unknown): boolean =>
