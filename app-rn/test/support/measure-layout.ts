@@ -31,3 +31,13 @@ export function measureBoxes(...boxes: readonly Box[]): void {
 export const measureWidths = (...widths: readonly number[]): void => {
   measureBoxes(...widths.map((width) => ({ width })));
 };
+
+/** `measure`가 화면 위에서 이만큼 내려온 자리라고 답하게 합니다. Jest는 답하지 않습니다. */
+export function measureAt(top: number): void {
+  type Measure = (callback: (...box: number[]) => void) => void;
+  jest
+    .spyOn(View.prototype as unknown as { measure: Measure }, 'measure')
+    .mockImplementation((callback) => {
+      callback(0, 0, 100, 48, 0, top);
+    });
+}

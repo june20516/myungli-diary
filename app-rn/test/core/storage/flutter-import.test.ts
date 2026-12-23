@@ -194,12 +194,17 @@ test('보안값을 읽지 못해도 나머지는 이어받고 값마다 보고�
   expect(reporter.errors).toEqual([failure, failure]);
 });
 
-test('DB에 쓰기 전에 끝나 버렸으면 다음 실행에서 처음부터 다시 합니다', async () => {
-  const write = jest.spyOn(database, 'withTransactionSync').mockImplementation(() => {
+test('DB에 쓰기 전에 앱이 꺼졌으면 다음 실행에서 처음부터 다시 합니다', async () => {
+  // 앱이 꺼지면 그 뒤로는 아무것도 쓰지 못합니다.
+  const poweredOff = () => {
     throw new Error('꺼짐');
-  });
+  };
+  const writes = [
+    jest.spyOn(database, 'withTransactionSync').mockImplementation(poweredOff),
+    jest.spyOn(database, 'runSync').mockImplementation(poweredOff),
+  ];
   await run();
-  write.mockRestore();
+  for (const write of writes) write.mockRestore();
   expect(await draftBodies()).toEqual([]);
 
   await run();
@@ -208,10 +213,17 @@ test('DB에 쓰기 전에 끝나 버렸으면 다음 실행에서 처음부터 �
   expect(await secureStore.read(refreshToken)).toBe('flutter-token');
 });
 
-test('시작부터 실패해도 던지지 않습니다', async () => {
+test('시작부터 실패하면 보고만 하고, 그 뒤 이 앱에 쓴 값을 다음 실행이 덮지 않습니다(#1806)', async () => {
+  const { databaseModifiedAt } = flutter;
   flutter.databaseModifiedAt = () => Promise.reject(new Error('권한 없음'));
+  await run();
+  expect(reporter.errors).toEqual([{ errorType: 'Error', code: 'flutter_import.start' }]);
 
+  await secureStore.write(refreshToken, 'rn-token');
+  writeDraft('새 앱에서 쓴 일기');
+  flutter.databaseModifiedAt = databaseModifiedAt;
   await run();
 
-  expect(reporter.errors).toEqual([{ errorType: 'Error', code: 'flutter_import.start' }]);
+  expect(await secureStore.read(refreshToken)).toBe('rn-token');
+  expect(await draftBodies()).toEqual(['새 앱에서 쓴 일기']);
 });

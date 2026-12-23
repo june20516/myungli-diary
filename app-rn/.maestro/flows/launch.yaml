@@ -1,4 +1,5 @@
-# new-user 시나리오로 앱이 뜹니다. 진입 계산을 잇기 전까지는 오늘 탭에 도착합니다(4-1에서 welcome으로 바꿈).
+# 로그인하지 않은 앱을 켜면 시작 화면이 열립니다.
+# covers: {"exits": ["launch>welcome"]}
 appId: app.myungli.diary
 tags:
   - staging
@@ -10,5 +11,5 @@ tags:
 - runFlow:
     file: ../support/expect-screen.yaml
     env:
-      SCREEN: today
+      SCREEN: welcome
       FLOW: launch

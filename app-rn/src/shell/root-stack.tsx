@@ -2,8 +2,10 @@ import { Stack, type StackNavigationProp } from 'expo-router/js-stack';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { useIsSignedIn } from './entry-gate';
 import { ScreenFrame } from './screen-frame';
 
+import { findScreen, isScreenId } from '@/core/ia/ia';
 import { useMotionPrefs } from '@/design/interaction/motion-prefs';
 import { pagePushOptions } from '@/design/interaction/page-push';
 import { motionModeOf, patterns } from '@/design/interaction/patterns';
@@ -22,8 +24,10 @@ export function RootStack() {
         // Android는 시스템 뒤로 가기를 씁니다.
         gestureEnabled: Platform.OS === 'ios',
       }}
-      screenLayout={({ navigation, children }: ScreenLayoutProps) => (
-        <StackedScreen navigation={navigation}>{children}</StackedScreen>
+      screenLayout={({ route, navigation, children }: ScreenLayoutProps) => (
+        <StackedScreen name={route.name} navigation={navigation}>
+          {children}
+        </StackedScreen>
       )}
     >
       {/* 앱을 열 때의 첫 화면은 움직이지 않고 바로 보입니다. */}
@@ -35,12 +39,31 @@ export function RootStack() {
 type Navigation = StackNavigationProp<Record<string, undefined>>;
 
 interface ScreenLayoutProps {
+  route: { name: string };
   navigation: Navigation;
   children: ReactNode;
 }
 
-function StackedScreen({ navigation, children }: ScreenLayoutProps) {
-  return <ScreenFrame isActive={useIsSettled(navigation)}>{children}</ScreenFrame>;
+function StackedScreen({
+  name,
+  navigation,
+  children,
+}: Omit<ScreenLayoutProps, 'route'> & { name: string }) {
+  const isActive = useIsSettled(navigation);
+  const isBlocked = useIsBlocked(name);
+  return <ScreenFrame isActive={isActive}>{!isBlocked && children}</ScreenFrame>;
+}
+
+/**
+ * 로그인하지 않고 연 회원 화면인지. `EntryGate`가 곧 돌려보내므로 만들지 않습니다. 보던 중에 로그아웃된 화면은 다음
+ * 화면이 덮을 때까지 그대로 둡니다.
+ */
+function useIsBlocked(name: string): boolean {
+  const isSignedIn = useIsSignedIn();
+  const [wasSignedIn] = useState(isSignedIn);
+  const isMemberOnly =
+    name === '(tabs)' || (isScreenId(name) && findScreen(name)?.auth === 'member');
+  return isMemberOnly && !isSignedIn && !wasSignedIn;
 }
 
 /** 다 들어왔고 위에 다른 화면이 없는지. */

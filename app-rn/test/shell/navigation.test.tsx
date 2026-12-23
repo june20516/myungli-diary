@@ -87,6 +87,32 @@ describe('진입', () => {
   });
 });
 
+describe('로그인하지 않고 연 회원 화면', () => {
+  test('만들지 않고 돌려보냅니다', async () => {
+    const made: string[] = [];
+    const recording = (id: string) =>
+      function Screen() {
+        made.push(id);
+        return <Text testID={id}>{id}</Text>;
+      };
+    const app = await startApp('signedOut', {
+      routes: { settings: recording('settings'), '(tabs)/today': recording('today') },
+    });
+    await app.push('/settings');
+    await app.push('/today');
+    expect(app.location()).toBe('/welcome');
+    expect(made).toEqual([]);
+    await app.enter('ready');
+    expect(made).toContain('today');
+  });
+
+  test('보던 화면은 로그아웃하는 순간 비지 않고 다음 화면이 덮습니다', async () => {
+    const app = await startApp('ready');
+    await app.enter('signedOut', {}, { until: 0 });
+    expect(screen.getByTestId('today', { includeHiddenElements: true })).toBeTruthy();
+  });
+});
+
 describe('알림에서 연 목적지', () => {
   test('쌓인 화면을 걷고 엽니다', async () => {
     const app = await startApp('ready');

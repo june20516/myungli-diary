@@ -20,8 +20,6 @@ const homes: Readonly<Record<EntryState, ScreenId>> = {
   consentRequired: 'consent',
   profileRequired: 'onboard-call',
   notifyAskRequired: 'notify-ask',
-  // 광고 동의에는 화면이 없습니다.
-  adConsentRequired: 'today',
   ready: 'today',
 };
 
@@ -68,7 +66,6 @@ function canStay(entry: EntryState, id: ScreenId, isEditMode: boolean): boolean 
       return onboardingScreens.has(id);
     case 'notifyAskRequired':
       return id === 'notify-ask';
-    case 'adConsentRequired':
     case 'ready': {
       // 끝난 갈래의 화면은 다시 열지 않습니다. 온보딩으로 프로필을 다시 만들면 있던 것을 덮어씁니다.
       const isDone = id === 'consent' || id === 'notify-ask' || (inputSteps.has(id) && !isEditMode);

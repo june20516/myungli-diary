@@ -102,12 +102,14 @@ export function createSessionFetch(options: SessionOptions): SessionFetch {
     return refreshing;
   };
 
-  /** 앱을 다시 실행한 직후에는 refresh token만 있습니다. */
+  /** 앱을 다시 실행한 직후에는 refresh token만 있습니다. 그것도 없으면 보내지 않고 던집니다. */
   async function restoreSession(request: Request): Promise<void> {
     if (hasAccessToken(tokens) || !requiresBearer(request)) return;
     const refreshToken = await tokens.refreshToken();
     // 읽는 사이 다른 요청의 refresh가 끝났을 수 있습니다.
-    if (refreshToken !== null && !hasAccessToken(tokens)) await refreshOnce();
+    if (hasAccessToken(tokens)) return;
+    if (refreshToken === null) throw noSession();
+    await refreshOnce();
   }
 
   return {
@@ -132,12 +134,7 @@ async function refresh({ tokens, refresh: requestTokens }: SessionOptions): Prom
   const refreshToken = await tokens.refreshToken();
   if (refreshToken === null) {
     await tokens.signOut();
-    throw new ProblemError({
-      code: 'auth.refresh_missing',
-      status: 401,
-      fieldErrors: [],
-      traceId: '',
-    });
+    throw noSession();
   }
   try {
     await tokens.save(await requestTokens(refreshToken));
@@ -168,6 +165,10 @@ async function sendWithHeaders(original: Request, options: SessionOptions): Prom
   if (isConsentRequired(error)) tokens.notifyConsentRequired();
   throw error;
 }
+
+/** server까지 가지 않고 끝나는, 로그인하지 않은 요청의 오류. */
+const noSession = () =>
+  new ProblemError({ code: 'auth.refresh_missing', status: 401, fieldErrors: [], traceId: '' });
 
 const hasAccessToken = (tokens: TokenStore) => tokens.accessToken !== null;
 
