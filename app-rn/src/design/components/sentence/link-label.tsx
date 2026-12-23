@@ -2,9 +2,12 @@ import { View } from 'react-native';
 
 import { icons } from '../../elements/icons';
 import { AppText } from '../../text/app-text';
+import { useBoldText } from '../../text/bold-text';
+import type { FontWeight } from '../../text/font-name';
 import { WORD_JOINER } from '../../text/keep-all';
 import { LineBox } from '../../text/line-box';
 import { type LineStyle, useLineMetrics } from '../../text/line-metrics';
+import { useTheme } from '../../theme/theme';
 
 /** 링크 이름과 화살표 사이(V29). */
 export const LINK_CARET_GAP = 2;
@@ -13,6 +16,12 @@ export const LINK_CARET_GAP = 2;
 const CARET_DESCENT = 1 / 16;
 
 const { caretRight: CaretRight } = icons;
+
+/**
+ * 화살표의 굵기. 원래 앱의 화살표는 아이콘 글꼴의 글자라, 링크 글자가 600부터는 굵은 모습을 함께 입습니다.
+ */
+export const caretWeightOf = (weight: FontWeight): 'regular' | 'bold' =>
+  Number(weight) >= 600 ? 'bold' : 'regular';
 
 /**
  * 글자 링크의 이름과 끝 화살표(V29). 줄이 바뀌면 화살표는 마지막 낱말과 함께 넘어갑니다. 읽는 이름은 감싸는
@@ -29,6 +38,8 @@ export function LinkLabel({
   color: string;
   textAlign?: 'left' | 'center' | 'right';
 }) {
+  const { type: types } = useTheme();
+  const weight = useBoldText() ? '700' : types[type].fontWeight;
   const { fontSize, belowBaseline } = useLineMetrics({ type, size });
   return (
     <AppText type={type} color={color} style={{ textAlign }} {...(size !== undefined && { size })}>
@@ -43,8 +54,7 @@ export function LinkLabel({
             marginBottom: belowBaseline - fontSize * CARET_DESCENT,
           }}
         >
-          {/* 원래 앱의 화살표는 아이콘 글꼴의 글자라, 링크 글자의 굵기를 함께 입어 `bold`만큼 두껍습니다. */}
-          <CaretRight size="100%" weight="bold" color={color} />
+          <CaretRight size="100%" weight={caretWeightOf(weight)} color={color} />
         </View>
       </LineBox>
     </AppText>

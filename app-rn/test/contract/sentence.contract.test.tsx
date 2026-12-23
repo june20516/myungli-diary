@@ -4,6 +4,13 @@ import { readContract } from '../support/contract-files';
 import { DesignHarness, flatStyle } from '../support/design-harness';
 
 import { messagesByLanguage } from '@/core/l10n/messages';
+import {
+  evidenceLockPanel,
+  evidenceLockSlots,
+} from '@/design/components/depth/evidence-lock-panel';
+import { evidenceSections, evidenceSheet } from '@/design/components/depth/evidence-sheet-body';
+import { evidenceSource } from '@/design/components/depth/evidence-source';
+import { UNLOCK_TAG_SLOT, unlockTag } from '@/design/components/depth/unlock-tag';
 import { evidenceHitSlop, evidenceIcon } from '@/design/components/sentence/depth-link';
 import {
   dayKindGlyphs,
@@ -228,5 +235,134 @@ describe('hanja-tag', () => {
       element
     ];
     expect(flatStyle(screen.getByText(glyph))).toMatchObject({ color: colorOf(glyphColor) });
+  });
+});
+
+describe('depth-link: 근거 시트', () => {
+  const sheet = specOf('depth-link').parts.evidenceSheet;
+  const sheetIn = (state: string) => specOf('depth-link').states[state]?.parts?.evidenceSheet;
+  const spaceToken = (value: number) => `{space.${String(value)}}`;
+
+  test('제목, 대상, 원국표, 구역의 순서와 간격', () => {
+    const { target, pillarsGap, section, repeatGaps } = evidenceSheet;
+    expect(sheet).toMatchObject({
+      order: [
+        'title',
+        'target',
+        'pillars',
+        'basisTitle',
+        'basis',
+        'sourceTitle',
+        'source',
+        'personalTitle',
+        'personal',
+        'personalEmpty',
+      ],
+      title: { type: '{type.title}' },
+      target: {
+        marginTop: spaceToken(target.gapAbove),
+        tags: { gap: spaceToken(target.tagGap), wrap: true, interactive: false },
+        sentence: {
+          type: '{type.caption.lg}',
+          fontFallback: '{font.family.hanja}',
+          marginTop: spaceToken(target.sentenceGap),
+          segments: 'plain',
+          maxLines: target.maxLines,
+        },
+      },
+      pillars: { marginTop: spaceToken(pillarsGap) },
+      sectionTitle: { type: '{type.label.md}', marginTop: spaceToken(section.gapAbove) },
+      basis: { repeat: { gap: spaceToken(repeatGaps.basis) } },
+      source: { repeat: { gap: spaceToken(repeatGaps.source) } },
+      personalEmpty: { type: '{type.body.ui}', marginTop: spaceToken(section.titleGap) },
+    });
+  });
+
+  test('구역마다의 슬롯과 잠겼을 때의 줄 수', () => {
+    const { basis, source, personal } = evidenceSections;
+    expect(sheet).toMatchObject({
+      basisTitle: { slot: basis.titleSlot },
+      basis: { slot: basis.bodySlot },
+      sourceTitle: { slot: source.titleSlot },
+      source: { slot: source.bodySlot },
+      personalTitle: { slot: personal.titleSlot },
+      personal: { slot: personal.bodySlot },
+    });
+    expect(sheetIn('locked')).toMatchObject({
+      basis: { element: 'lock.veil', lines: basis.lockedLines },
+      source: { element: 'lock.veil', lines: source.lockedLines, hidden: ['quote', 'cite'] },
+      personal: { element: 'lock.veil', lines: personal.lockedLines },
+    });
+  });
+
+  test('원전: 상자 없이 뜻, 원문, 출처(V113)', () => {
+    const line = { paddingStart: spaceToken(evidenceSource.indent) };
+    const gap = { marginTop: spaceToken(evidenceSource.lineGap) };
+    expect(sheet?.source).toMatchObject({
+      order: ['meaning', 'quote', 'cite'],
+      bg: 'transparent',
+      padding: 0,
+      meaning: { type: '{type.sentence.body}', fg: '{color.text.primary}' },
+      quote: { type: '{type.body.ui}', fg: '{color.text.secondary}', ...line, ...gap },
+      cite: { type: '{type.caption.md}', fg: '{color.text.secondary}', ...line, ...gap },
+    });
+  });
+
+  test('열림 꼬리표(V112)', () => {
+    expect(sheet?.unlockTag).toMatchObject({
+      slot: UNLOCK_TAG_SLOT,
+      height: px(unlockTag.height),
+      paddingStart: spaceToken(unlockTag.paddingX),
+      paddingEnd: spaceToken(unlockTag.paddingX),
+      gapFromTitle: spaceToken(evidenceSheet.unlockTagGap),
+      border: { fill: '{gradient.unlocked}', angle: 90, width: px(unlockTag.borderWidth) },
+      icon: { icon: 'clock', weight: 'regular', gap: spaceToken(unlockTag.iconGap) },
+      type: '{type.caption.md}',
+      maxLines: 1,
+      interactive: false,
+      glint: false,
+    });
+  });
+
+  test('잠금 안내: 순서와 슬롯, 원래 앱과 같은 값', () => {
+    const { head, reward, cta, unavailable, pass } = evidenceLockSlots;
+    expect(sheetIn('locked')?.lockPanel).toMatchObject({
+      position: 'pinned-bottom',
+      paddingBottom: spaceToken(evidenceLockPanel.paddingBottom),
+      head: { slot: head, icon: 'lock-simple', iconWeight: 'regular', type: '{type.label.lg}' },
+      reward: { slot: reward, type: '{type.caption.lg}' },
+      cta: { slot: cta, variant: 'filled' },
+      ctaGap: spaceToken(evidenceLockPanel.ctaGap),
+      pass: {
+        slot: pass,
+        type: '{type.label.md}',
+        marginTop: spaceToken(evidenceLockPanel.passGap),
+      },
+    });
+    expect(sheetIn('lockedNoAd')?.lockPanel).toMatchObject({
+      cta: { state: 'disabled' },
+      unavailable: {
+        slot: unavailable,
+        type: '{type.caption.lg}',
+        marginTop: spaceToken(evidenceLockPanel.unavailableGap),
+      },
+    });
+    expect(sheetIn('unlocking')?.lockPanel).toMatchObject({ cta: { state: 'loading' } });
+  });
+
+  test('열렸을 때 반짝이는 것과 동작 줄이기의 대신', () => {
+    expect(sheetIn('unlocked')).toMatchObject({
+      lockPanel: { visible: false },
+      unlockTag: { visible: true },
+      glint: {
+        pattern: 'unlock.glint',
+        targets: ['basisTitle', 'basis', 'sourceTitle', 'source', 'personalTitle', 'personal'],
+        excludes: ['title', 'unlockTag', 'target', 'pillars', 'personalEmpty'],
+      },
+      reduceMotion: {
+        element: 'unlock.mark',
+        targets: ['basisTitle', 'sourceTitle', 'personalTitle'],
+      },
+    });
   });
 });

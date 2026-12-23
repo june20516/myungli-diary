@@ -24,10 +24,13 @@ export const SheetScrollContext = createContext<SheetScroll | null>(null);
  * `ScrollView` 대신 이것으로 감쌉니다.
  */
 export function SheetScrollView({
+  bleedX = 0,
   contentContainerStyle,
   testID,
   children,
 }: {
+  /** 내용이 좌우로 이만큼 밖에 그린 것까지 보입니다. 내용의 배치는 그대로입니다. */
+  bleedX?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
   testID?: string;
   children: ReactNode;
@@ -55,8 +58,8 @@ export function SheetScrollView({
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
         animatedProps={pulls}
-        style={{ flexGrow: 0 }}
-        contentContainerStyle={contentContainerStyle}
+        style={{ flexGrow: 0, marginHorizontal: -bleedX }}
+        contentContainerStyle={[{ paddingHorizontal: bleedX }, contentContainerStyle]}
       >
         {children}
       </Animated.ScrollView>
