@@ -9,5 +9,13 @@ public class TargetBlurModule: Module {
         view.setSigma(sigma)
       }
     }
+
+    View(BackdropBlurView.self) {
+      ViewName("BackdropBlur")
+
+      Prop("sigma") { (view: BackdropBlurView, sigma: Double) in
+        view.setSigma(sigma)
+      }
+    }
   }
 }

@@ -246,3 +246,8 @@ test('큰 글자에서도 글 위아래에 8을 남깁니다', async () => {
   expect(flatStyle(input()).marginVertical).toBe(8);
   expect(flatStyle(input()).minHeight as number).toBeGreaterThan(52);
 });
+
+test('초점은 입력 칸만 받습니다', async () => {
+  await show();
+  expect(screen.getByTestId('text-field').props.focusable).toBe(false);
+});

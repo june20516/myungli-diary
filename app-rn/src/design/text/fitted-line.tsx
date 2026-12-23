@@ -19,7 +19,12 @@ export function FittedLine({ children }: { children: ReactNode }) {
   return (
     <View {...box} style={styles.box}>
       <View ref={inlineRef('place')} style={StyleSheet.absoluteFill} />
-      <View testID="fitted-line-room" style={[styles.room, { marginVertical: -spare / 2 }]}>
+      {/* Android는 부모 밖으로 나간 자식도 누름을 받아, 두면 넓은 이 상자가 옆 칸의 누름을 가로챕니다. */}
+      <View
+        testID="fitted-line-room"
+        pointerEvents="none"
+        style={[styles.room, { marginVertical: -spare / 2 }]}
+      >
         <View ref={inlineRef('line')} style={{ transform: [{ scale }] }}>
           {children}
         </View>

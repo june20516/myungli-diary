@@ -76,6 +76,8 @@ export default (): ExpoConfig => {
       [withIosInfoPlist, { isRelease: env.isRelease, displayName: defaultStrings.appName }],
       'expo-router',
       'expo-status-bar',
+      // 3버튼 내비게이션 뒤에 OS가 까는 반투명 바탕을 끕니다. 화면 바탕이 바 뒤까지 이어집니다(AQ7-DS2).
+      ['expo-navigation-bar', { enforceContrast: false }],
       [
         'expo-dev-client',
         {

@@ -24,3 +24,8 @@ test('자리에 들어가면 그대로입니다', async () => {
   await show();
   expect(flatStyle(screen.getByTestId('fitted-line-room')).marginVertical).toBeCloseTo(0);
 });
+
+test('넓게 둔 자리는 누름을 받지 않아 옆 칸을 덮지 않습니다', async () => {
+  await show();
+  expect(screen.getByTestId('fitted-line-room').props.pointerEvents).toBe('none');
+});
