@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { ExplainContent, TermOrigin } from '../model/depth-content';
 import {
@@ -14,11 +13,8 @@ import {
   ExplainSheetBody,
   ExplainSheetSkeleton,
 } from '@/design/components/depth/explain-sheet-body';
-import {
-  type AsyncState,
-  failedWithoutValue,
-  ScreenState,
-} from '@/design/components/feedback/screen-state';
+import type { AsyncState } from '@/design/components/feedback/screen-state';
+import { SheetScreenState } from '@/design/components/frame/sheet-screen-state';
 import { ColorPairSheetBody } from '@/design/components/today/color-pair-sheet-body';
 import type { GlossaryNames } from '@/features/glossary/model/glossary-names';
 import { hasWeighingNote } from '@/features/glossary/model/weighing-shinsal';
@@ -76,7 +72,6 @@ function TermSheet({
   onTagDiary,
 }: Omit<ExplainSheetProps, 'content'> & { term: ExplainTerm }) {
   const messages = useMessages();
-  const { height } = useWindowDimensions();
   const { termId, origin, head, diaryTag } = term;
   const state = explanationStateOf(term, names);
 
@@ -97,34 +92,29 @@ function TermSheet({
       : undefined;
 
   return (
-    // 오류는 시트를 가장 높이 펼쳐 놓습니다.
-    <View style={[styles.fits, failedWithoutValue(state) && { height }]}>
-      <ScreenState
-        state={state}
-        onRetry={onRetry}
-        skeleton={<ExplainSheetSkeleton head={head} titleType="title" />}
-        dataWithNotice={(explanation) => (
-          <ExplainSheetBody
-            {...explanation}
-            titleType="title"
-            head={head}
-            emptyNote={
-              isEmptyExplanation(explanation) && !origin
-                ? messages.explainSheetTermEmpty
-                : undefined
-            }
-            weighingNote={hasWeighingNote(termId) ? messages.shinsalWeighingNote : undefined}
-            onEvidence={
-              origin &&
-              (() => {
-                onEvidence(origin);
-              })
-            }
-            diaryLink={diaryLink}
-          />
-        )}
-      />
-    </View>
+    <SheetScreenState
+      state={state}
+      onRetry={onRetry}
+      skeleton={<ExplainSheetSkeleton head={head} titleType="title" />}
+      dataWithNotice={(explanation) => (
+        <ExplainSheetBody
+          {...explanation}
+          titleType="title"
+          head={head}
+          emptyNote={
+            isEmptyExplanation(explanation) && !origin ? messages.explainSheetTermEmpty : undefined
+          }
+          weighingNote={hasWeighingNote(termId) ? messages.shinsalWeighingNote : undefined}
+          onEvidence={
+            origin &&
+            (() => {
+              onEvidence(origin);
+            })
+          }
+          diaryLink={diaryLink}
+        />
+      )}
+    />
   );
 }
 
@@ -143,5 +133,3 @@ function explanationStateOf(
         isFetching: request.isFetching,
       };
 }
-
-const styles = StyleSheet.create({ fits: { flexShrink: 1 } });

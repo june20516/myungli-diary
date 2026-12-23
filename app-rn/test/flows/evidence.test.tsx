@@ -180,7 +180,8 @@ describe('광고를 보면', () => {
     await skipTime(GRANT_TIMEOUT_MS * 2);
     expect(app.server.requestsOf('getEntitlements')).toHaveLength(asked);
     expect(screen.queryByLabelText(ko.evidenceSheetUnlockFailed)).toBeNull();
-  });
+    // 가짜 시계로 30초의 움직임을 모두 돌려 오래 걸립니다.
+  }, 15_000);
 
   test('광고를 표시하지 못하면 토스트로 알립니다', async () => {
     await openToday('reward-failed');

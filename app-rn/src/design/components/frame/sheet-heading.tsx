@@ -50,7 +50,17 @@ function createOpeningFocus(): OpeningFocus & { open(label: string): void } {
 /** 시트 제목의 위 여백(핸들 자리 아래). 여백 없이 두는 시트는 `topGap`으로 없앱니다. */
 export const SHEET_HEADING_TOP_GAP = space.s8;
 
-/** 시트 안의 제목. 첫 제목은 시트가 열릴 때 스크린리더 초점을 받습니다. */
+/** 시트의 제목이 되는 요소의 ref. 첫 제목은 시트가 열릴 때 스크린리더 초점을 받습니다. */
+export function useSheetHeading() {
+  const focus = use(OpeningFocusContext);
+  const heading = useRef<ViewHandle>(null);
+  useEffect(() => {
+    if (heading.current) focus?.claim(heading.current);
+  }, [focus]);
+  return heading;
+}
+
+/** 시트 안의 제목. 안에 따로 누르는 것이 있으면 이것 대신 `useSheetHeading`을 씁니다. */
 export function SheetHeading({
   topGap = SHEET_HEADING_TOP_GAP,
   label,
@@ -61,11 +71,7 @@ export function SheetHeading({
   label?: string;
   children: ReactNode;
 }) {
-  const focus = use(OpeningFocusContext);
-  const heading = useRef<ViewHandle>(null);
-  useEffect(() => {
-    if (heading.current) focus?.claim(heading.current);
-  }, [focus]);
+  const heading = useSheetHeading();
   return (
     <View
       ref={heading}

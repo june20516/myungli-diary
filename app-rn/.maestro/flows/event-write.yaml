@@ -1,5 +1,5 @@
 # 일정 만들기: 달력에서 오늘의 새 일정을 열어 시각과 메모를 적고 저장하면, 오늘 화면의 일정 한 줄이 바뀝니다.
-# covers: {"states": ["event-edit:error"], "decisions": ["D39", "D47"]}
+# covers: {"exits": ["calendar>event-edit"], "states": ["event-edit:error"], "decisions": ["D39", "D47"]}
 appId: app.myungli.diary
 env:
   FLOW: event-write
@@ -11,13 +11,15 @@ env:
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
 - tapOn: 달력.*
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- tapOn: 일정 추가
+- extendedWaitUntil: { visible: { id: event-edit }, timeout: 10000 }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: event-edit } }
 - extendedWaitUntil: { visible: 내 사주에 필요한 기운이.*, timeout: 10000 }
 # 뒤로 가면 아무것도 남지 않습니다.
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- tapOn: 일정 추가
+- extendedWaitUntil: { visible: { id: event-edit }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: { id: event-edit.title.hint }
 - inputText: Walk
@@ -41,7 +43,8 @@ env:
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
 - tapOn: 달력.*
 - extendedWaitUntil: { visible: { id: calendar }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: calendar, TO: event-edit } }
+- tapOn: 일정 추가
+- extendedWaitUntil: { visible: { id: event-edit }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: { id: event-edit.title.hint }
 - inputText: Walk

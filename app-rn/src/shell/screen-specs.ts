@@ -58,6 +58,15 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
       'share-preview',
     ],
   },
+  calendar: {
+    states: ['loading', 'error', 'offline'],
+    exits: ['day-sheet', 'event-edit', 'color-rule-sheet'],
+  },
+  'day-sheet': {
+    states: ['loading', 'empty', 'error'],
+    exits: ['event-edit', 'diary-view', 'diary-edit', 'explain-sheet'],
+  },
+  'color-rule-sheet': { states: [], exits: [] },
   'explain-sheet': { states: ['loading', 'error'], exits: ['evidence-sheet', 'tag-diary'] },
   'evidence-sheet': {
     states: ['loading', 'error'],

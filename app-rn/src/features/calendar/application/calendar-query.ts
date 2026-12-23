@@ -1,5 +1,3 @@
-import type { QueryClient } from '@tanstack/react-query';
-
 import type { CalendarRepository } from '../data/calendar-repository';
 
 import type { components } from '@/core/api/gen/schema';
@@ -27,12 +25,11 @@ export type CalendarMonths = ReturnType<typeof createCalendarMonths>;
 
 /** 달마다 따로 받는 달 길흉(A32). 늦게 온 응답이 다른 달을 바꾸지 않습니다. */
 export function createCalendarMonths(options: {
-  client: QueryClient;
   queries: SajuQueries;
   repository: CalendarRepository;
   reporter: CrashReporter;
 }) {
-  const { client, queries, repository, reporter } = options;
+  const { queries, repository, reporter } = options;
   /** 잠긴 달을 정리한 횟수. */
   let unlockCount = 0;
 
@@ -84,14 +81,6 @@ export function createCalendarMonths(options: {
           queryKey[0] === QUERY_KEY &&
           (state.fetchStatus === 'fetching' || view?.response.evidenceAccess === 'locked')
         );
-      });
-    },
-
-    /** 달을 받지 못해 오류로 남은 것을 버립니다. 화면이 그 달을 열 때 다시 받습니다. */
-    dropFailed(month: CalendarMonth): void {
-      client.removeQueries({
-        queryKey: [QUERY_KEY, month],
-        predicate: ({ state }) => state.status === 'error',
       });
     },
   };

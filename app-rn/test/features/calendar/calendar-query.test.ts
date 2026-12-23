@@ -40,7 +40,6 @@ function setUp() {
   );
   const client = createAppQueryClient(data.reporter);
   const months = createCalendarMonths({
-    client,
     reporter: data.reporter,
     repository: createCalendarRepository(data),
     queries: createSajuQueries({
