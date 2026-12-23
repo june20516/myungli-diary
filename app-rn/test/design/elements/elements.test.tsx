@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
-import type { TextStyle } from 'react-native';
+import { type TextStyle, View } from 'react-native';
 
 import { DesignHarness, flatStyle, setFontScale } from '../../support/design-harness';
 
@@ -15,7 +15,8 @@ import {
   OhaengSwatch,
   StemChip,
 } from '@/design/elements/ohaeng';
-import { Seal, sealContentColors, sealFontScaleMax, sealSizes } from '@/design/elements/seal';
+import { Seal, sealContentColors, sealSizes } from '@/design/elements/seal';
+import { ShrinkToFit } from '@/design/elements/shrink-to-fit';
 import { SkeletonBone } from '@/design/elements/skeleton-bone';
 import { HighlightCurrent, ListDivider } from '@/design/elements/surfaces';
 import { MeTag, StatusTag } from '@/design/elements/tags';
@@ -103,9 +104,18 @@ describe('Seal', () => {
     });
   });
 
-  test('글자를 키워도 줄 높이가 도장을 넘지 않습니다', () => {
-    expect(sealFontScaleMax('cell', 20)).toBeCloseTo(1.3);
-    expect(sealFontScaleMax('cell', 40)).toBe(1);
+  test.each([
+    ['도장보다 넓으면 줄입니다', { width: 128, height: 40 }, 0.5],
+    ['들어가면 키우지 않습니다', { width: 40, height: 20 }, 1],
+  ])('안의 글이 %s', async (_name, layout, scale) => {
+    await render(
+      <ShrinkToFit side={64}>
+        <View />
+      </ShrinkToFit>,
+    );
+    const content = screen.getByTestId('shrink-to-fit');
+    await fireEvent(content, 'layout', { nativeEvent: { layout } });
+    expect(flatStyle(content)).toHaveProperty('transform', [{ scale }]);
   });
 });
 

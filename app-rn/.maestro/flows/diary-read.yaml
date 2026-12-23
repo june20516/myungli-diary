@@ -1,0 +1,92 @@
+# 일기 읽기: 목록의 카드와 카드 속 태그, 태그 모아보기, 일기 보기에서 지우기, 날짜 골라 쓰기.
+# 카드는 스크린리더에 한 요소라 카드 속 태그는 카드 안의 자리로 누릅니다.
+# covers: {"exits": ["diary-list>diary-view", "diary-list>explain-sheet", "diary-list>diary-edit", "explain-sheet>tag-diary", "tag-diary>diary-view", "tag-diary>explain-sheet", "diary-view>explain-sheet", "diary-view>diary-edit"], "decisions": ["D47", "D49"]}
+appId: app.myungli.diary
+env:
+  FLOW: diary-read
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 일기.*
+- extendedWaitUntil: { visible: 10월 12일.*, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-list } }
+# 카드를 옆으로 밀면 누른 것이 아닙니다.
+- swipe: { start: '80%,22%', end: '35%,22%', duration: 400 }
+- waitForAnimationToEnd: { timeout: 1000 }
+- assertVisible: { id: diary-list }
+# 카드의 글 → 일기 보기
+- tapOn: { text: 10월 12일.*, point: '50%,45%' }
+- extendedWaitUntil: { visible: 오랜만에 연락이 온 친구와.*, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-view } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+# 태그 줄의 빈 곳도 카드입니다.
+- tapOn: { text: 10월 8일.*, point: '88%,80%' }
+- extendedWaitUntil: { visible: 아침 공기가.*, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+# 날의 성격 → 뜻만 있는 풀이 시트
+- tapOn: { text: 10월 12일.*, point: '15%,20%' }
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertNotVisible: { id: explain-sheet.tag.diary-link }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 태그 → 풀이 시트 → 그 태그의 일기
+- tapOn: { text: 10월 12일.*, point: '14%,80%' }
+- extendedWaitUntil: { visible: { id: explain-sheet.tag.diary-link }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: explain-sheet.tag.diary-link }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: tag-diary } }
+- extendedWaitUntil: { visible: 10월 8일.*, timeout: 10000 }
+- assertNotVisible: 10월 5일.*
+# 모아 본 줄의 태그 → 풀이 시트, 줄 → 일기 보기
+- tapOn: { text: 10월 8일.*, point: '14%,80%' }
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+- tapOn: { text: 10월 8일.*, point: '50%,45%' }
+- extendedWaitUntil: { visible: 아침 공기가.*, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: tag-diary }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+# 일기 보기의 태그와 고치기
+- tapOn: { text: 10월 12일.*, point: '50%,45%' }
+- extendedWaitUntil: { visible: 오랜만에 연락이 온 친구와.*, timeout: 10000 }
+- tapOn: 합
+- extendedWaitUntil: { visible: { id: explain-sheet.tag.diary-link }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+- tapOn: 일기 고치기
+- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+# 지우기는 확인을 받고, 지우면 목록에서 사라집니다.
+- tapOn: { text: 10월 12일.*, point: '50%,45%' }
+- extendedWaitUntil: { visible: 오랜만에 연락이 온 친구와.*, timeout: 10000 }
+- tapOn: 일기 지우기
+- extendedWaitUntil: { visible: { id: diary-view.delete.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-view.delete.confirm } }
+- tapOn: 취소
+- extendedWaitUntil: { notVisible: { id: diary-view.delete.confirm }, timeout: 10000 }
+- tapOn: 일기 지우기
+- extendedWaitUntil: { visible: { id: diary-view.delete.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 지우기
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+- extendedWaitUntil: { notVisible: 10월 12일.*, timeout: 10000 }
+# 날짜를 골라 쓰기
+- tapOn: { id: diary-list.pick-date.cta }
+- extendedWaitUntil: { visible: { id: diary-list.pick-date.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 10월 9일.*
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-list.pick-date.confirm } }
+- tapOn: { id: diary-list.pick-date.confirm, text: .*10월 9일.* }
+- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }

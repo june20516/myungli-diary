@@ -10,6 +10,7 @@ import {
 } from '@/core/clock/calendar-date';
 import { type CrashReporter, reportError } from '@/core/platform/crash-reporter';
 import { isConnectivityError } from '@/core/storage/cache-first';
+import { DIARY_STATS_KEY } from '@/features/me/application/diary-stats-query';
 
 /** 목록 한 쪽의 수(A45). */
 const PAGE_SIZE = 30;
@@ -76,11 +77,34 @@ export const diaryDatesOptions = (
     },
   });
 
+/** 일기 한 편. 없거나 지운 일기, `id` 없이 연 화면은 null입니다. */
+export const diaryOptions = (diaries: DiaryRepository, id: string | undefined) =>
+  queryOptions({
+    queryKey: ['diaries', 'one', id],
+    queryFn: () => (id ? diaries.find(id) : null),
+  });
+
 /** 그날의 일기와 달력 도장을 다시 받습니다. 보는 화면이 없는 것은 다음에 열 때 받습니다. */
 export async function refetchDiariesOf(client: QueryClient, date: CalendarDate): Promise<void> {
   await Promise.all([
     client.invalidateQueries({ queryKey: ['diaries', 'on', date] }),
     client.invalidateQueries({ queryKey: ['diaries', 'dates'] }),
+  ]);
+}
+
+/**
+ * 일기 한 편이 바뀐 뒤 그 일기를 보이는 곳을 모두 다시 받습니다. 새로 쓰거나 지웠으면(`isCountChanged`) 나 탭의
+ * 집계도 받습니다(A119).
+ */
+export async function refetchChangedDiary(
+  client: QueryClient,
+  { id, date, isCountChanged }: { id: string; date: CalendarDate; isCountChanged: boolean },
+): Promise<void> {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: ['diaries', 'pages'] }),
+    client.invalidateQueries({ queryKey: ['diaries', 'one', id] }),
+    refetchDiariesOf(client, date),
+    isCountChanged && client.invalidateQueries({ queryKey: DIARY_STATS_KEY }),
   ]);
 }
 

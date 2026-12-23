@@ -13,13 +13,15 @@ type Measure = (
 ) => void;
 
 /** 화면의 (20, 100)에 놓인 80 x 60 요소입니다. */
+const reportFrame: Measure = (report) => {
+  report(0, 0, 80, 60, 20, 100);
+};
+
 beforeEach(() => {
   jest.useFakeTimers();
   jest
     .spyOn(View.prototype as unknown as { measure: Measure }, 'measure')
-    .mockImplementation((report) => {
-      report(0, 0, 80, 60, 20, 100);
-    });
+    .mockImplementation(reportFrame);
 });
 
 afterEach(() => {
@@ -86,4 +88,57 @@ test('버튼으로 읽고, 누름과 부르는 쪽의 pressIn, pressOut을 그�
   expect(onPressIn).toHaveBeenCalled();
   expect(onPressOut).toHaveBeenCalled();
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+describe('누른 채 밀 때', () => {
+  /** 실제 손가락처럼 responder로 보냅니다. RN이 부르는 콜백의 순서까지 봅니다. */
+  const touch = (name: 'Grant' | 'Move' | 'Release', pageX: number, pageY: number) => {
+    const target = screen.getByTestId('target');
+    const nativeEvent = { pageX, pageY, touches: [], changedTouches: [] };
+    const currentTarget = { measure: reportFrame };
+    return fireEvent(target, `responder${name}`, {
+      ...{ nativeEvent, currentTarget },
+      persist: () => undefined,
+    });
+  };
+  const dragTo = async (pageX: number, pageY: number) => {
+    await touch('Grant', 40, 120);
+    await wait(200);
+    await touch('Move', pageX, pageY);
+    await touch('Release', pageX, pageY);
+  };
+
+  test('18 넘게 움직이면 누르지 않은 것이고, 다음 누름은 그대로입니다', async () => {
+    const onPress = jest.fn();
+    await show({ onPress });
+    await dragTo(59, 120);
+    expect(onPress).not.toHaveBeenCalled();
+    await dragTo(40, 120);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('18까지는 누름입니다', async () => {
+    const onPress = jest.fn();
+    await show({ onPress });
+    await dragTo(40, 138);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  test('놓기 전에도 얼룩이 걷힙니다', async () => {
+    await show({ onPress: jest.fn() });
+    await touch('Grant', 40, 120);
+    expect(screen.getByTestId('press-ink')).toBeTruthy();
+    await touch('Move', 80, 120);
+    await wait(patternValues.ink.release.duration + 50);
+    expect(screen.queryByTestId('press-ink')).toBeNull();
+  });
+
+  test('밀다가 놓은 뒤 스크린리더로 누를 수 있습니다', async () => {
+    const onPress = jest.fn();
+    await show({ onPress });
+    await dragTo(80, 120);
+    await wait(0);
+    await fireEvent.press(screen.getByTestId('target'));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });

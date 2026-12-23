@@ -85,6 +85,11 @@ module.exports = defineConfig([
         'error',
         { property: 'toSorted', message: 'Hermes에 없습니다. 복사한 뒤 sort를 씁니다.' },
         { object: 'Array', property: 'fromAsync', message: 'Hermes에 없습니다.' },
+        {
+          object: 'Response',
+          property: 'json',
+          message: 'RN의 fetch에 없습니다. new Response(JSON.stringify(…))를 씁니다.',
+        },
       ],
     },
   },

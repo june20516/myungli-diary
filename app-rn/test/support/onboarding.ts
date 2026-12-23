@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { mockBackButton } from './back-button';
@@ -52,12 +52,14 @@ export function endFlowTest(): void {
   jest.useRealTimers();
 }
 
-export async function goTo(screenId: ScreenId): Promise<void> {
+export async function openPath(path: Href): Promise<void> {
   await act(() => {
-    router.push(pathOf(screenId));
+    router.push(path);
   });
   await settleApp();
 }
+
+export const goTo = (screenId: ScreenId): Promise<void> => openPath(pathOf(screenId));
 
 export async function press(testID: string): Promise<void> {
   await fireEvent.press(screen.getByTestId(testID));
