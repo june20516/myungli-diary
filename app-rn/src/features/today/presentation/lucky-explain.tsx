@@ -3,6 +3,7 @@ import { TodayTimeBand } from './today-time-band';
 
 import type { components } from '@/core/api/gen/schema';
 import type { Messages } from '@/core/l10n/messages';
+import { timeBand } from '@/design/components/today/time-band';
 import type { ExplainContent } from '@/features/depth/model/depth-content';
 import type { GlossaryNames } from '@/features/glossary/model/glossary-names';
 
@@ -52,6 +53,7 @@ export function luckyExplainOf(
     ...('evidenceSlotId' in item && { origin: originOf(item.evidenceSlotId) }),
     ...(item.variant === 'time' && {
       attachment: <TodayTimeBand {...opened} opened={item.period} />,
+      attachmentGap: timeBand.sheetGap,
     }),
   };
 }

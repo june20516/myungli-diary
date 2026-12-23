@@ -1,5 +1,5 @@
 # 오늘 화면: 좋아요, 태그와 행운과 일정과 공유가 여는 시트, 일기 쓰기와 돌아오기.
-# covers: {"exits": ["today>explain-sheet", "today>tag-sheet", "today>day-sheet", "today>share-preview", "today>diary-edit"]}
+# covers: {"exits": ["today>explain-sheet", "today>tag-sheet", "today>day-sheet", "today>share-preview", "today>diary-edit", "explain-sheet>evidence-sheet", "tag-sheet>evidence-sheet", "tag-sheet>tag-diary"]}
 appId: app.myungli.diary
 env:
   FLOW: today
@@ -23,8 +23,30 @@ env:
 - runFlow: ../support/close-sheet.yaml
 # 대표 태그 → 사주 기운 시트
 - tapOn: { id: today.featured, point: '10%,50%' }
-- extendedWaitUntil: { visible: { id: tag-sheet }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: tag-sheet, FLOW: today } }
+# 그 위에 쌓은 근거 시트를 닫으면 사주 기운 시트가 남습니다. 올라오는 도중에 누르면 바깥을 눌러 닫힙니다.
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: tag-sheet.evidence }
+- extendedWaitUntil: { visible: { id: evidence-sheet }, timeout: 10000 }
 - runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: evidence-sheet }, timeout: 10000 }
+# 시트를 닫고 그 태그의 일기를 모아 봅니다.
+- tapOn: 합.*일기.*
+- extendedWaitUntil: { visible: { id: tag-diary }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- extendedWaitUntil: { notVisible: { id: tag-sheet }, timeout: 10000 }
+# 행운 칩의 풀이 → 근거 시트
+- scrollUntilVisible: { element: { text: 행운 색.* }, visibilityPercentage: 100 }
+- tapOn: 행운 색, .*
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 행운 색 근거 보기
+- extendedWaitUntil: { visible: { id: evidence-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: evidence-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
 # 끝까지 내려도 버튼이 하단 틀에 가리지 않습니다.
 - scrollUntilVisible: { element: { id: today.guide.cta }, visibilityPercentage: 100 }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today, STATE: end } }

@@ -3,6 +3,7 @@ import { type LayoutRectangle, StyleSheet, View } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import type { SheetPress } from '../../elements/open-ring';
+import { clearHitSlop, verticalHitSlop } from '../../interaction/hit-slop';
 import type { ViewHandle } from '../../interaction/ink-pressable';
 import { useIsGlintShape } from '../../interaction/unlock-glint';
 import { AppText } from '../../text/app-text';
@@ -11,7 +12,7 @@ import { LineBox } from '../../text/line-box';
 import type { LineStyle } from '../../text/line-metrics';
 import { useInlineFrames } from '../../text/use-inline-frames';
 
-import { EvidenceIcon, EvidenceLink, type EvidenceLinkProps } from './depth-link';
+import { evidenceHitSlop, EvidenceIcon, EvidenceLink, type EvidenceLinkProps } from './depth-link';
 import { type SentencePiece, sentencePieces, type TermPiece } from './sentence-pieces';
 import { TermChip, TermPressable } from './term-token';
 
@@ -61,6 +62,7 @@ export function RenderedTextView({
   if (pieces.length === 0) return null;
 
   const line = { type, size };
+  const termFrames = pieces.map((_, index) => (onTerm ? frames[index] : undefined));
   const isTouchable = !isShape && (onTerm !== undefined || evidence !== undefined);
   return (
     <View {...box} collapsable={false}>
@@ -109,12 +111,21 @@ export function RenderedTextView({
               spokenTerm={spokenOf(piece)}
               onPress={() => onTerm(piece.term)}
               height={frame?.height ?? 0}
+              hitSlop={clearHitSlop(
+                verticalHitSlop(frame?.height ?? 0),
+                frame,
+                termFrames.slice(0, index),
+              )}
               style={over(frame)}
             />
           );
         })}
       {isTouchable && evidence && (
-        <EvidenceLink {...evidence} style={over(frames.evidence)}>
+        <EvidenceLink
+          {...evidence}
+          style={over(frames.evidence)}
+          hitSlop={clearHitSlop(evidenceHitSlop, frames.evidence, termFrames)}
+        >
           {null}
         </EvidenceLink>
       )}

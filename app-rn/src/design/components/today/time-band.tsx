@@ -13,6 +13,8 @@ import { type ColorTokens, iconSizes, radii, space } from '../../tokens/gen/toke
 
 /** 24시간 띠의 치수(`lucky-card` `parts.timeBand`). 머리와 칸의 높이는 최소값입니다. */
 export const timeBand = {
+  /** 시간 시트에서 본문과 띠 사이. */
+  sheetGap: space.s20,
   head: { height: 24, iconSize: iconSizes.s16, iconGap: space.s4, gapBelow: space.s16 },
   cell: { count: 12, height: 30, gap: space.s2, radius: radii.xs },
   now: { lineWidth: 2, overhang: 6, tagPaddingX: space.s4 },

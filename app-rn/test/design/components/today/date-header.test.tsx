@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
 
@@ -81,6 +81,10 @@ describe('덕일(V119)', () => {
     await show({ virtues: [virtue('천덕일'), virtue('월덕일')] });
     expect(slopOf('천덕일')).toEqual({ top: 11, bottom: 11 });
     expect(slopOf('월덕일')).toEqual({ top: 0, bottom: 11 });
+    // 자리는 알약을 담은 줄을 기준으로 잽니다. 형제를 기준으로 하면 기기에서는 값이 오지 않습니다.
+    const row = screen.getByTestId('date-header-meta');
+    expect(row.props.onLayout).toBeDefined();
+    expect(within(row).getByRole('button', { name: '월덕일' })).toBeOnTheScreen();
   });
 });
 

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T12:34:36.944Z",
+  "generatedAt": "2026-12-23T13:10:58.386Z",
   "exits": {
-    "covered": 38,
+    "covered": 41,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -27,7 +27,6 @@
       "diary-view>explain-sheet",
       "evidence-sheet>ad-free",
       "evidence-sheet>system-rewarded-ad",
-      "explain-sheet>evidence-sheet",
       "explain-sheet>tag-diary",
       "login-methods>account-merge",
       "my-saju>explain-sheet",
@@ -60,8 +59,6 @@
       "system-rewarded-ad>evidence-sheet",
       "tag-diary>diary-view",
       "tag-diary>explain-sheet",
-      "tag-sheet>evidence-sheet",
-      "tag-sheet>tag-diary",
       "today>evidence-sheet"
     ],
     "coveredBy": {
@@ -92,6 +89,10 @@
       ],
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
+      ],
+      "explain-sheet>evidence-sheet": [
+        "test/flows/today.test.tsx:369",
+        ".maestro/flows/today.yaml:2"
       ],
       "launch>ad-consent": [
         "test/flows/start.test.tsx:70"
@@ -176,18 +177,27 @@
         "test/flows/push-open.test.tsx:21",
         "test/flows/push-open.test.tsx:38"
       ],
+      "tag-sheet>evidence-sheet": [
+        "test/flows/today.test.tsx:418",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "tag-sheet>tag-diary": [
+        "test/flows/today.test.tsx:457",
+        ".maestro/flows/today.yaml:2"
+      ],
       "today>day-sheet": [
-        "test/flows/today.test.tsx:280",
+        "test/flows/today.test.tsx:281",
         ".maestro/flows/today.yaml:2"
       ],
       "today>diary-edit": [
-        "test/flows/today.test.tsx:238",
+        "test/flows/today.test.tsx:239",
         ".maestro/flows/today.yaml:2"
       ],
       "today>diary-view": [
-        "test/flows/today.test.tsx:249"
+        "test/flows/today.test.tsx:250"
       ],
       "today>explain-sheet": [
+        "test/flows/today.test.tsx:369",
         ".maestro/flows/today.yaml:2"
       ],
       "today>share-preview": [
@@ -207,7 +217,7 @@
     }
   },
   "states": {
-    "covered": 17,
+    "covered": 18,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -255,8 +265,7 @@
       "saju-chart:time-unknown",
       "tag-diary:empty",
       "tag-diary:error",
-      "tag-diary:loading",
-      "tag-sheet:empty"
+      "tag-diary:loading"
     ],
     "coveredBy": {
       "birthplace:empty": [
@@ -303,17 +312,20 @@
       "preview:time-unknown": [
         "test/flows/preview.test.tsx:109"
       ],
+      "tag-sheet:empty": [
+        "test/flows/today.test.tsx:436"
+      ],
       "today:error": [
-        "test/flows/today.test.tsx:124"
+        "test/flows/today.test.tsx:125"
       ],
       "today:loading": [
-        "test/flows/today.test.tsx:102"
+        "test/flows/today.test.tsx:103"
       ],
       "today:offline": [
-        "test/flows/today.test.tsx:133"
+        "test/flows/today.test.tsx:134"
       ],
       "today:time-unknown": [
-        "test/flows/today.test.tsx:161"
+        "test/flows/today.test.tsx:162"
       ]
     }
   },
@@ -516,7 +528,7 @@
     },
     "explain-sheet": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 2
       },
       "states": {
@@ -526,11 +538,11 @@
     },
     "tag-sheet": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },

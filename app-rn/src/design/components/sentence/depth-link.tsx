@@ -35,7 +35,7 @@ export const evidenceHitSlop = {
   bottom: EVIDENCE_SLOP / 2,
   left: EVIDENCE_SLOP,
   right: 0,
-} as const;
+};
 
 export interface EvidenceLinkProps {
   /** 스크린리더가 읽을 항목 이름. 문장 끝이면 앞 문장의 항목, 머리 끝이면 시트나 구역의 이름입니다. */
@@ -82,8 +82,10 @@ export function EvidenceLink({
   onPress,
   testID,
   style,
+  hitSlop = evidenceHitSlop,
   children = <EvidenceIcon />,
 }: EvidenceLinkProps & {
+  hitSlop?: typeof evidenceHitSlop;
   style?: StyleProp<ViewStyle>;
   /** 모습. 글 안에 따로 그렸으면 null을 줍니다. */
   children?: ReactNode;
@@ -94,7 +96,7 @@ export function EvidenceLink({
     <InkPressable
       accessibilityLabel={depthLinkEvidence({ subject })}
       onPress={onPress}
-      hitSlop={evidenceHitSlop}
+      hitSlop={hitSlop}
       inkColor={colors.actionPrimary}
       borderRadius={radii.xs}
       testID={testID}

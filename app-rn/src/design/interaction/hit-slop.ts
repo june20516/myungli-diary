@@ -1,3 +1,5 @@
+import type { LayoutRectangle } from 'react-native';
+
 /** 누르는 자리의 최소 크기. */
 export const MIN_TARGET = 44;
 
@@ -26,4 +28,33 @@ export function stackedHitSlop(
     top: index === 0 ? top : Math.min(top, gap),
     bottom: index === count - 1 ? bottom : 0,
   };
+}
+
+/**
+ * 먼저 그린 이웃들의 원래 자리를 덮지 않게 넓힐 거리를 줄입니다. 나중에 그린 것이 누름을 먼저 받으므로, 줄이지
+ * 않으면 이웃을 눌러도 이것이 눌립니다. 자리는 모두 같은 상자를 기준으로 잰 값입니다.
+ */
+export function clearHitSlop<Slop extends HitSlop & { readonly left?: number }>(
+  slop: Slop,
+  frame: LayoutRectangle | undefined,
+  earlier: readonly (LayoutRectangle | undefined)[],
+): Slop {
+  if (!frame) return slop;
+  const { left = 0 } = slop;
+  return earlier.reduce((cleared, other) => {
+    if (!other) return cleared;
+    const isAbove = other.y + other.height / 2 < frame.y;
+    if (isAbove) {
+      const gap = Math.max(0, frame.y - (other.y + other.height));
+      const sharesColumn =
+        other.x < frame.x + frame.width && frame.x - left < other.x + other.width;
+      return sharesColumn ? { ...cleared, top: Math.min(cleared.top, gap) } : cleared;
+    }
+    const isBefore = other.x + other.width / 2 < frame.x && other.y < frame.y + frame.height;
+    if (isBefore && cleared.left !== undefined) {
+      const gap = Math.max(0, frame.x - (other.x + other.width));
+      return { ...cleared, left: Math.min(cleared.left, gap) };
+    }
+    return cleared;
+  }, slop);
 }

@@ -142,7 +142,9 @@ test('대표 태그는 응답 순서로 사주 기운 시트를 엽니다(A113)'
   await fireEvent.press(
     within(screen.getByTestId('today.featured')).getByRole('button', { name: '비겁이 많은 날' }),
   );
-  expect(exits.tag).toHaveBeenCalledWith(daily, 1);
+  expect(exits.tag).toHaveBeenCalledWith(
+    expect.objectContaining({ daily, tag: expect.objectContaining({ rank: 1 }) as unknown }),
+  );
 });
 
 describe('행운 칩의 시트(V117, V118)', () => {
@@ -170,6 +172,7 @@ describe('행운 칩의 시트(V117, V118)', () => {
     expect(explained()).toMatchObject({
       origin: { slotId },
       attachment: { type: TodayTimeBand, props: { daily, names, opened, isBeforeDayStart: false } },
+      attachmentGap: 20,
     });
   });
 

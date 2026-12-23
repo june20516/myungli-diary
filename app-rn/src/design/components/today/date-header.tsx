@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { type LayoutRectangle, StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import type { SheetPress } from '../../elements/open-ring';
 import { ReaderGroupName } from '../../elements/reader-group';
-import { verticalHitSlop } from '../../interaction/hit-slop';
+import { clearHitSlop, verticalHitSlop } from '../../interaction/hit-slop';
 import { AppText } from '../../text/app-text';
 import { useInlineFrames } from '../../text/use-inline-frames';
 import { useTheme } from '../../theme/theme';
@@ -50,6 +50,7 @@ export function DateHeader({
   trailing?: ReactNode;
 }) {
   const { colors } = useTheme();
+  const { frames, box, inlineRef } = useInlineFrames();
   const spoken = [solar, lunar, iljin?.spoken].filter((text) => text !== undefined);
   const hasMeta = spoken.length > 1 || virtues.length > 0;
   return (
@@ -59,7 +60,7 @@ export function DateHeader({
         {solar}
       </AppText>
       {hasMeta && (
-        <View testID="date-header-meta" style={styles.meta}>
+        <View {...box} testID="date-header-meta" style={styles.meta}>
           {lunar !== undefined && (
             <AppText {...hiddenFromReader} type="captionLg" color={colors.textSecondary}>
               {lunar}
@@ -75,7 +76,7 @@ export function DateHeader({
               {iljin.shown}
             </AppText>
           )}
-          {virtues.length > 0 && <Virtues virtues={virtues} />}
+          <Virtues {...{ virtues, frames, inlineRef }} />
         </View>
       )}
     </WithTrailing>
@@ -83,15 +84,19 @@ export function DateHeader({
 }
 
 /** 덕일 알약들. 앞의 글자와 함께 줄을 바꾸므로 감싸는 상자를 배치에 넣지 않습니다. */
-function Virtues({ virtues }: { virtues: readonly DateHeaderVirtue[] }) {
-  const { frames, box, inlineRef } = useInlineFrames();
+function Virtues({
+  virtues,
+  frames,
+  inlineRef,
+}: { virtues: readonly DateHeaderVirtue[] } & Pick<
+  ReturnType<typeof useInlineFrames>,
+  'frames' | 'inlineRef'
+>) {
   const slop = verticalHitSlop(hanjaTagSizes.compact.height);
   return (
     <>
-      {/* 알약의 자리를 재는 기준. */}
-      <View {...box} collapsable={false} pointerEvents="none" style={StyleSheet.absoluteFill} />
       {virtues.map(({ label, ...virtue }, index) => {
-        const others = virtues.map((other) => frames[other.label]);
+        const earlier = virtues.slice(0, index).map((other) => frames[other.label]);
         return (
           <View key={label} ref={inlineRef(label)} collapsable={false} style={styles.virtue}>
             <HanjaTag
@@ -99,8 +104,7 @@ function Virtues({ virtues }: { virtues: readonly DateHeaderVirtue[] }) {
               label={label}
               tone="good"
               size="compact"
-              // 넓힌 자리가 바로 위 알약을 덮지 않게 합니다. 아래 알약은 나중에 그려 스스로 먼저 받습니다.
-              hitSlop={isUnderAny(others[index], others) ? { ...slop, top: 0 } : slop}
+              hitSlop={clearHitSlop(slop, frames[label], earlier)}
             />
           </View>
         );
@@ -108,19 +112,6 @@ function Virtues({ virtues }: { virtues: readonly DateHeaderVirtue[] }) {
     </>
   );
 }
-
-const isUnderAny = (
-  frame: LayoutRectangle | undefined,
-  others: readonly (LayoutRectangle | undefined)[],
-): boolean =>
-  frame !== undefined &&
-  others.some(
-    (other) =>
-      other !== undefined &&
-      other.y < frame.y &&
-      other.x < frame.x + frame.width &&
-      frame.x < other.x + other.width,
-  );
 
 /** 날짜 묶음과 오른쪽 끝의 태그. 한 줄에 들어가지 않으면 태그를 아래 왼쪽으로 내립니다. */
 const WithTrailing = ({
