@@ -116,11 +116,11 @@ describe('지우기', () => {
 describe('글자 수', () => {
   test('상한을 넘게 붙여 넣으면 자르고, 닿으면 더 치지 못하게 합니다', async () => {
     await show({ maxLength: 4 });
-    expect(input().props.maxLength).toBeUndefined();
     await fireEvent.changeText(input(), '가나다라마바');
     expect(onChangeText).toHaveBeenLastCalledWith('가나다라');
     expect(screen.getByText('4/4')).toBeOnTheScreen();
-    expect(input().props.maxLength).toBe(4);
+    await fireEvent.changeText(input(), '가나다라마');
+    expect(onChangeText).toHaveBeenLastCalledWith('가나다라');
   });
 
   test('눈에 보이는 글자를 셉니다', async () => {
@@ -161,7 +161,8 @@ describe('이름과 오류', () => {
     await show({ errorText: message });
     expect(flatStyle(border()).borderWidth).toBe(2);
     expect(flatStyle(screen.getByRole('status', { name: message })).marginTop).toBe(8);
-    expect(screen.getByText(message, HIDDEN).props.numberOfLines).toBe(2);
+    const { maxHeight } = flatStyle(screen.getByTestId('clipped-lines', HIDDEN));
+    expect(maxHeight).toBe(2 * 19);
     expect(announce).toHaveBeenCalledWith(message, { queue: true });
   });
 });

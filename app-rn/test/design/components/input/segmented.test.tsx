@@ -139,3 +139,11 @@ test('처음 고르면 제자리에 나타나고, 그다음부터 미끄러집�
   expect(settled && shiftOf(settled)).not.toBe(early);
   expect(settled && animatedStyle(settled).opacity).toBe(1);
 });
+
+test('긴 이름은 말줄임표 없이 잘립니다', async () => {
+  await show();
+  expect(screen.getByText('안 밝힘', HIDDEN).props).toMatchObject({
+    numberOfLines: 1,
+    ellipsizeMode: 'clip',
+  });
+});

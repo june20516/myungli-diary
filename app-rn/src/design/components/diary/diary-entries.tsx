@@ -79,6 +79,7 @@ export function DiaryEntryLine({
             {...timeLine}
             color={colors.textSecondary}
             numberOfLines={1}
+            ellipsizeMode="clip"
             style={{ fontVariant: ['tabular-nums'], marginBottom: belowTime }}
           >
             {time}

@@ -163,6 +163,7 @@ export function EventListRow({
                 weight={eventRow.timeWeight}
                 color={colors.textPrimary}
                 numberOfLines={1}
+                ellipsizeMode="clip"
               >
                 {time}
               </AppText>

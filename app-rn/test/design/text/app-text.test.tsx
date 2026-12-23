@@ -155,7 +155,17 @@ test('다른 글꼴로 감싼 구간도 RN의 배율을 쓰지 않습니다', as
 test('줄 높이가 글자보다 낮으면 배치는 그대로 두고 그릴 자리만 넓힙니다', async () => {
   await renderText({ type: 'hanjaPillar', children: '罡' });
 
-  const { paddingVertical, marginVertical } = styleOf('text');
-  expect(paddingVertical).toBeGreaterThan(0);
-  expect(marginVertical).toBe(-Number(paddingVertical));
+  const room = Number(styleOf('text').paddingVertical);
+  expect(room).toBeGreaterThan(0);
+  expect(styleOf('text')).toMatchObject({ marginTop: -room, marginBottom: -room });
+});
+
+test('부르는 쪽이 준 바깥 여백에서도 넓힌 자리를 뺍니다', async () => {
+  await renderText({
+    type: 'hanjaPillar',
+    style: { marginVertical: 10, marginTop: 24 },
+    children: '甲',
+  });
+  const room = Number(styleOf('text').paddingVertical);
+  expect(styleOf('text')).toMatchObject({ marginTop: 24 - room, marginBottom: 10 - room });
 });

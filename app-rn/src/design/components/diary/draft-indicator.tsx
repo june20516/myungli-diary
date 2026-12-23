@@ -52,7 +52,13 @@ export function DraftIndicator({
             {label}
           </AppText>
           {length !== undefined && (
-            <AppText type="captionMd" color={color} numberOfLines={1} style={styles.count}>
+            <AppText
+              type="captionMd"
+              color={color}
+              numberOfLines={1}
+              ellipsizeMode="clip"
+              style={styles.count}
+            >
               {diaryEditLengthCount({ count: length })}
             </AppText>
           )}

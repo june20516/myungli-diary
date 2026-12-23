@@ -108,6 +108,7 @@ export function DayCell({
       color={colors.textSecondary}
       {...(isSolarTerm && { weight: '700' })}
       numberOfLines={1}
+      ellipsizeMode="clip"
     >
       {lunar}
     </AppText>

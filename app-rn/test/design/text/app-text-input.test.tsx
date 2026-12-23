@@ -63,15 +63,57 @@ test('커서와 안내 글의 색', async () => {
   expect(input().props.cursorColor).toBe(colors.actionPrimary);
 });
 
-test.each(['ios', 'android'] as const)(
-  '%s: 상한을 넘은 채 저장된 글은 자르지 않고, 줄이면 상한도 따라 줄어듭니다',
-  async (os) => {
-    Platform.OS = os;
+describe('글자 수 상한', () => {
+  test('Android: 상한을 넘은 채 저장된 글은 자르지 않고, 줄이면 상한도 따라 줄어듭니다', async () => {
+    Platform.OS = 'android';
     await show({ multiline: true, maxLength: 4, defaultValue: '👍👍👍' });
     expect(input().props.maxLength).toBe(6);
     await fireEvent.changeText(input(), '👍👍');
     expect(input().props.maxLength).toBe(4);
     await fireEvent.changeText(input(), '👍');
     expect(input().props.maxLength).toBe(4);
-  },
-);
+  });
+
+  describe('iOS', () => {
+    const onChangeText = jest.fn();
+    const change = async (...texts: string[]) => {
+      onChangeText.mockClear();
+      for (const text of texts) await fireEvent.changeText(input(), text);
+      return onChangeText.mock.calls.flat() as string[];
+    };
+    beforeEach(() => {
+      Platform.OS = 'ios';
+    });
+
+    test('네이티브 상한을 걸지 않아 마지막 글자를 끝까지 조합합니다', async () => {
+      await show({ multiline: true, maxLength: 2, onChangeText });
+      expect(input().props.maxLength).toBeUndefined();
+      expect(await change('나ㄱ', '나가', '나각')).toEqual(['나ㄱ', '나가', '나각']);
+    });
+
+    test('이미 상한이면 더 친 글을 버리고 앞의 글을 지킵니다', async () => {
+      await show({ multiline: true, maxLength: 2, defaultValue: '나각', onChangeText });
+      expect(await change('나가가')).toEqual(['나각']);
+      expect(input().props.value).toBe('나각');
+    });
+
+    test('붙여 넣은 글은 상한까지 자르고, 이모지를 반으로 나누지 않습니다', async () => {
+      await show({ multiline: true, maxLength: 4, onChangeText });
+      expect(await change('가나다라마')).toEqual(['가나다라']);
+      await screen.unmount();
+      await show({ multiline: true, maxLength: 4, onChangeText });
+      expect(await change('가나다👍')).toEqual(['가나다']);
+    });
+
+    test('상한을 넘은 채 저장된 글은 줄일 수 있습니다', async () => {
+      await show({ multiline: true, maxLength: 4, defaultValue: '가나다라마바', onChangeText });
+      expect(input().props.value).toBe('가나다라마바');
+      expect(await change('가나다라마')).toEqual(['가나다라마']);
+    });
+  });
+});
+
+test.each([false, true])('첫 글자를 대문자로 바꾸지 않습니다(여러 줄 %s)', async (multiline) => {
+  await show({ multiline });
+  expect(input().props.autoCapitalize).toBe('none');
+});
