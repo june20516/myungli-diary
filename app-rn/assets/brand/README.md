@@ -20,3 +20,9 @@
 ## LINE — `line/line_icon.png`, Google — `google/g_logo_{light,dark}.png`
 
 출처·받은 날짜·변환은 각 디렉터리의 `SOURCE.md`에 있습니다(받은 날짜 2026-10-22). 코드가 불러오는 이미지만 번들에 들어갑니다.
+
+## 명리일기: `myungli/lockup.png`
+
+공유 이미지의 로고입니다. 아이콘과 워드마크의 가로 조합이고 원본은 `docs/identity/design/logo/lockup.png`입니다(V99). 같은지는 `test/contract/today.contract.test.ts`가 확인합니다.
+
+Android는 큰 그림을 한 번에 줄여 획이 거칠어집니다. 그래서 `lockup.android.png`는 내보내는 크기(높이 84px)로 미리 줄인 판입니다. 원본이 바뀌면 다시 만듭니다: `magick lockup.png -filter Lanczos -resize x84 -strip lockup.android.png`

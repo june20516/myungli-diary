@@ -1,4 +1,6 @@
-import { readContract } from '../support/contract-files';
+import { readFileSync } from 'node:fs';
+
+import { readContract, readContractBytes } from '../support/contract-files';
 
 import { messagesByLanguage } from '@/core/l10n/messages';
 import { primaryButtonHeights } from '@/design/components/action/primary-button';
@@ -13,12 +15,18 @@ import {
   guideQuestionStates,
 } from '@/design/components/today/guide-question-card';
 import { LUCKY_ROW_INSET, luckyChip } from '@/design/components/today/lucky-card';
+import {
+  SHARE_IMAGE_PIXEL_RATIO,
+  shareImage,
+  shareImageVariants,
+} from '@/design/components/today/share-image';
 import { tagSentenceList } from '@/design/components/today/tag-sentence-list';
 import { timeBand, timeBandRings } from '@/design/components/today/time-band';
 import { LUCKY_SWATCH_SIZE } from '@/design/elements/ohaeng';
 import { OPEN_RING_WIDTH } from '@/design/elements/open-ring';
 import { sealSizes } from '@/design/elements/seal';
 import { MIN_TARGET } from '@/design/interaction/hit-slop';
+import { patterns } from '@/design/interaction/patterns';
 
 interface Component {
   id: string;
@@ -44,6 +52,11 @@ function variantOf(id: string, variant: string) {
   return found;
 }
 const px = (value: number) => ({ value, unit: 'px' });
+/** PNG의 폭과 높이는 16바이트부터 4바이트씩입니다. */
+const pngSize = (png: Buffer) => ({
+  width: png.readUInt32BE(16),
+  height: png.readUInt32BE(20),
+});
 /** 뼈의 크기는 글자로 적혀 있습니다. */
 const pxText = (value: number) => `${String(value)}px`;
 const spaceToken = (value: number) => `{space.${String(value)}}`;
@@ -287,4 +300,51 @@ test('guide-question-card: 상태, 다 채운 날, 뼈', () => {
     { bone: 'question', lines: sentenceBlockVariants.card.skeletonLines },
     { bone: 'action', shape: 'button', height: pxText(primaryButtonHeights.regular) },
   ]);
+});
+
+describe('share-image', () => {
+  const { parts, states, a11y } = specOf('share-image');
+
+  test('비율마다의 크기와 내용', () => {
+    const variants = Object.entries(shareImageVariants);
+    expect(specOf('share-image').variants.map(({ id }) => id)).toEqual(variants.map(([id]) => id));
+    const linesOf = { story: 'all', feed: 2, square: 'first-sentence' };
+    for (const [id, { height, chips, hasReason }] of variants)
+      expect(variantOf('share-image', id).parts).toMatchObject({
+        canvas: {
+          width: px(shareImage.width * SHARE_IMAGE_PIXEL_RATIO),
+          height: px(height * SHARE_IMAGE_PIXEL_RATIO),
+        },
+        reason: { visible: hasReason },
+        sentence: { lines: linesOf[id as keyof typeof linesOf] },
+        chips: { count: chips },
+      });
+    expect(shareImageVariants.feed.sentenceLines).toBe(linesOf.feed);
+  });
+
+  test('라이트 고정, 비율이 바뀔 때의 패턴, 미리보기, 읽는 이름', () => {
+    expect(parts.canvas).toEqual({ bg: '{gradient.today}', theme: 'light-fixed' });
+    expect(states.ratioChanged).toEqual({ pattern: patterns.appearSeep.id });
+    expect(parts.preview).toEqual({ shadow: '{shadow.raised}', radius: '{radius.md}' });
+    expect(a11y).toEqual({
+      role: 'image',
+      label: messagesByLanguage.ko.shareImageSemantics,
+      altText: '문장 전체',
+    });
+  });
+
+  test('로고는 design 원본과 같은 파일이고, Android 것은 내보내는 크기로 줄인 판입니다(V99)', () => {
+    const { asset } = parts.logo as { asset: string };
+    const original = readContractBytes(`docs/identity/design/${asset}`);
+    const read = (name: string) =>
+      readFileSync(`${__dirname}/../../assets/brand/myungli/${name}.png`);
+    expect(read('lockup').equals(original)).toBe(true);
+
+    const { width, height } = shareImage.logo;
+    const ratioOf = (png: Buffer) => pngSize(png).width / pngSize(png).height;
+    expect(width / height).toBeCloseTo(ratioOf(original));
+    const reduced = read('lockup.android');
+    expect(pngSize(reduced).height).toBe(height * SHARE_IMAGE_PIXEL_RATIO);
+    expect(ratioOf(reduced)).toBeCloseTo(ratioOf(original), 1);
+  });
 });

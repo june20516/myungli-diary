@@ -16,11 +16,21 @@ export const TextScaleLimit = ({ max, children }: { max: number; children: React
   <TextScaleLimitContext value={max}>{children}</TextScaleLimitContext>
 );
 
+/**
+ * 안의 모든 글과 아이콘이 기기 글자 설정을 따르지 않게 합니다. 어느 기기에서나 같아야 하는 그림(공유 이미지)이
+ * 씁니다.
+ */
+export const FixedTextScale = ({ children }: { children: ReactNode }) => (
+  <FixedTextScaleContext value>{children}</FixedTextScaleContext>
+);
+const FixedTextScaleContext = createContext(false);
+
 export function useTextScaler(scalesWithText: ScalesWithText = true): TextScaler {
   const { fontScale } = useWindowDimensions();
   const limit = use(TextScaleLimitContext);
+  const isFixed = use(FixedTextScaleContext);
   const max = typeof scalesWithText === 'object' ? Math.min(scalesWithText.max, limit) : limit;
-  if (scalesWithText === false) return (size) => size;
+  if (isFixed || scalesWithText === false) return (size) => size;
   const scale = scalerOf(fontScale);
   return (size) => Math.min(scale(size), size * max);
 }
