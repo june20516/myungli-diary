@@ -13,6 +13,7 @@ import { pathOf } from '@/core/ia/ia';
 import { entryRedirect } from '@/core/navigation/entry-redirect';
 import type { EntryState } from '@/core/navigation/entry-state';
 import { createPendingDestination } from '@/core/navigation/pending-destination';
+import { useDialogs } from '@/design/components/feedback/feedback-host';
 
 export interface Entry {
   /** 아직 계산 전이거나 계산하지 못했으면 null입니다. */
@@ -36,25 +37,34 @@ export function useOpenLocation(): OpenLocation {
   return open;
 }
 
+const SignedInContext = createContext(false);
+
+/** 지금 갈래가 로그인한 계정의 것인지. 아니면 회원 화면을 만들지 않습니다. */
+export const useIsSignedIn = (): boolean => use(SignedInContext);
+
+const signedOutStates: ReadonlySet<EntryState | null> = new Set([null, 'signedOut', 'forceUpdate']);
+
 /** 진입 갈래가 허용하는 화면에만 머물게 합니다. 갈래나 화면이 바뀔 때마다 다시 봅니다. */
 export function EntryGate({ entry, children }: { entry: Entry; children: ReactNode }) {
   const { state, isLoginCompleting } = entry;
   const router = useRouter();
   const location = useCurrentLocation();
   const [pending] = useState(createPendingDestination);
+  const dialogs = useDialogs();
 
   const reset = useCallback(
     (target: string) => {
+      // 확인 창은 화면 밖에 그려져, 걷은 화면의 창이 남지 않게 함께 닫습니다.
+      dialogs.cancelAll();
       if (router.canDismiss()) router.dismissAll();
       // 경로는 IA에서 만들므로 expo-router가 만든 경로 타입과 대조하지 않습니다.
       router.replace(target);
     },
-    [router],
+    [router, dialogs],
   );
 
   useLayoutEffect(() => {
     const isAtLaunch = location === pathOf('launch');
-    if (state === null && !isAtLaunch) pending.remember(location);
     const target = entryRedirect({
       entry: state,
       location,
@@ -74,7 +84,11 @@ export function EntryGate({ entry, children }: { entry: Entry; children: ReactNo
     },
     [state, pending, reset],
   );
-  return <OpenLocationContext value={open}>{children}</OpenLocationContext>;
+  return (
+    <OpenLocationContext value={open}>
+      <SignedInContext value={!signedOutStates.has(state)}>{children}</SignedInContext>
+    </OpenLocationContext>
+  );
 }
 
 /** 지금 화면의 경로와 query. */

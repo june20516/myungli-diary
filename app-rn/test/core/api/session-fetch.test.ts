@@ -289,14 +289,16 @@ describe('다시 실행한 직후(refresh token만 있음)', () => {
     expect(server.count('/v1/me')).toBe(0);
   });
 
-  test('두 토큰이 모두 없으면 그대로 보냅니다', async () => {
+  test('두 토큰이 모두 없으면 로그인이 필요한 요청은 보내지 않습니다', async () => {
     await secure.delete('auth.refresh');
-    const server = createRecordingServer(() => problemResponse(401, 'auth.unauthenticated'));
+    const server = createRecordingServer(() => jsonResponse({}));
+    const { api } = apiOf(server.send);
 
-    await expect(apiOf(server.send).api.GET('/v1/me')).rejects.toMatchObject({ status: 401 });
+    await expect(api.GET('/v1/me')).rejects.toMatchObject({ status: 401 });
+    expect(server.requests).toHaveLength(0);
 
+    await api.GET('/v1/app-config');
     expect(server.requests).toHaveLength(1);
-    expect(server.requests[0]?.headers.has('Authorization')).toBe(false);
   });
 });
 

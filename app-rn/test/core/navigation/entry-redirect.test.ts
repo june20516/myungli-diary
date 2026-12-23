@@ -75,20 +75,20 @@ test('이 기기의 알림이 정해지지 않았으면 notify-ask만 엽니다(
   expect(from('notifyAskRequired', '/notify-ask')).toBeNull();
 });
 
-describe.each(['adConsentRequired', 'ready'] as const)('프로필이 있는 상태(%s)', (entry) => {
+describe('프로필이 있는 상태', () => {
   test.each(['/welcome', '/notify-ask', '/consent', ...onboardingSteps])(
     '끝난 갈래의 %s은 today로 보냅니다',
     (location) => {
-      expect(from(entry, location)).toBe('/today');
+      expect(from('ready', location)).toBe('/today');
     },
   );
   test.each(onboardingSteps)('%s은 수정 모드면 그대로 둡니다(A19)', (location) => {
-    expect(from(entry, `${location}?mode=edit`)).toBeNull();
+    expect(from('ready', `${location}?mode=edit`)).toBeNull();
   });
   test.each(['/legal', '/calc-basis', '/event-edit?date=2026-10-20'])(
     '%s은 그대로 둡니다',
     (location) => {
-      expect(from(entry, location)).toBeNull();
+      expect(from('ready', location)).toBeNull();
     },
   );
 });

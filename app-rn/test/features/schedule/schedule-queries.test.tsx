@@ -5,16 +5,15 @@ import type { ReactNode } from 'react';
 import { createAccountData } from '../../support/account-data';
 import { problemResponse } from '../../support/fake-server';
 import { createScheduleServer, schedules as seeded } from '../../support/schedule-server';
+import { signedInTokens } from '../../support/signed-in-tokens';
 
 import { OfflineError } from '@/core/api/app-error';
-import { TokenStore } from '@/core/api/token-store';
 import {
   type CalendarDate,
   type CalendarMonth,
   supportedGridRange,
 } from '@/core/clock/calendar-date';
 import { createAppQueryClient, forgetReceived } from '@/core/query/query-client';
-import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
 import { createScheduleEditor } from '@/features/schedule/application/schedule-editor';
 import {
   refetchSchedulesAround,
@@ -57,7 +56,7 @@ function setUp() {
   const { api, server, reporter } = createAccountData((request) => scheduleServer.answer(request));
   const client = createAppQueryClient(reporter);
   const repository = createScheduleRepository(api);
-  const tokens = new TokenStore(createMemorySecureStore());
+  const tokens = signedInTokens();
   const editor = createScheduleEditor({ schedules: repository, client, tokens });
 
   function watch(range: ScheduleRange) {

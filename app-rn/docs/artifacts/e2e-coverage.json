@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T03:52:51.387Z",
+  "generatedAt": "2026-12-23T06:39:19.404Z",
   "exits": {
-    "covered": 0,
+    "covered": 6,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -37,12 +37,6 @@
       "explain-sheet>evidence-sheet",
       "explain-sheet>tag-diary",
       "launch>ad-consent",
-      "launch>consent",
-      "launch>force-update",
-      "launch>notify-ask",
-      "launch>onboard-call",
-      "launch>today",
-      "launch>welcome",
       "login-methods>account-merge",
       "login>ad-consent",
       "login>consent",
@@ -102,10 +96,30 @@
       "welcome>login",
       "welcome>onboard-call"
     ],
-    "coveredBy": {}
+    "coveredBy": {
+      "launch>consent": [
+        "test/flows/start.test.tsx:78"
+      ],
+      "launch>force-update": [
+        "test/flows/start.test.tsx:78"
+      ],
+      "launch>notify-ask": [
+        "test/flows/start.test.tsx:78"
+      ],
+      "launch>onboard-call": [
+        "test/flows/start.test.tsx:78"
+      ],
+      "launch>today": [
+        "test/flows/start.test.tsx:78"
+      ],
+      "launch>welcome": [
+        "test/flows/start.test.tsx:78",
+        ".maestro/flows/launch.yaml:2"
+      ]
+    }
   },
   "states": {
-    "covered": 0,
+    "covered": 2,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -143,8 +157,6 @@
       "evidence-sheet:loading",
       "explain-sheet:error",
       "explain-sheet:loading",
-      "launch:loading",
-      "launch:offline",
       "login-methods:error",
       "login:error",
       "my-saju:error",
@@ -173,22 +185,36 @@
       "today:offline",
       "today:time-unknown"
     ],
-    "coveredBy": {}
+    "coveredBy": {
+      "launch:loading": [
+        "test/flows/start.test.tsx:94"
+      ],
+      "launch:offline": [
+        "test/flows/start.test.tsx:102"
+      ]
+    }
   },
   "decisions": {
     "covered": 0,
     "total": 6,
-    "uncovered": ["D30", "D47", "D49", "D50", "D53", "D60"],
+    "uncovered": [
+      "D30",
+      "D47",
+      "D49",
+      "D50",
+      "D53",
+      "D60"
+    ],
     "coveredBy": {}
   },
   "byScreen": {
     "launch": {
       "exits": {
-        "covered": 0,
+        "covered": 6,
         "total": 7
       },
       "states": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       }
     },

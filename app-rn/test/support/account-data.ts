@@ -2,12 +2,11 @@ import { FakeCrashReporter } from './fake-crash-reporter';
 import { createRecordingServer } from './fake-server';
 import { readFixtureFile } from './fixture-files';
 import { openTestDatabase } from './node-database';
+import { signedInTokens } from './signed-in-tokens';
 
 import { createAppApi } from '@/core/api/client';
 import type { components } from '@/core/api/gen/schema';
-import { TokenStore } from '@/core/api/token-store';
 import { createCacheStore } from '@/core/storage/cache-store';
-import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
 
 type Schemas = components['schemas'];
 
@@ -19,7 +18,7 @@ export function createAccountData(
   const server = createRecordingServer(answer);
   const { api } = createAppApi({
     baseUrl: 'https://example.test',
-    tokens: new TokenStore(createMemorySecureStore()),
+    tokens: signedInTokens(),
     appCheckToken: () => Promise.resolve(null),
     language: () => 'ko',
     send: server.send,

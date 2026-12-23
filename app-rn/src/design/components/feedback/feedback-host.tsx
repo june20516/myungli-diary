@@ -14,6 +14,8 @@ export interface Dialogs {
   ask(content: QuestionContent): Promise<boolean>;
   /** 안내를 열고, 닫히면 끝납니다. 확인, 바깥 누르기, 뒤로 가기가 모두 같습니다. */
   notify(content: Omit<NoticeContent, 'variant'>): Promise<void>;
+  /** 열린 창을 모두 취소로 닫습니다. 창을 연 화면이 사라질 때 씁니다. */
+  cancelAll(): void;
 }
 
 const DialogsContext = createContext<Dialogs | null>(null);
@@ -36,14 +38,21 @@ interface OpenDialog {
 export function FeedbackHost({ children }: { children: ReactNode }) {
   const dialogs = useFloating<OpenDialog>();
   const toasts = useFloating<{ request: ToastRequest }>();
-  const { add: addDialog } = dialogs;
+  const { add: addDialog, closeAll: closeDialogs } = dialogs;
   const { add: addToast, closeAll: closeToasts } = toasts;
 
-  const { takeFocus, returnFocus } = useInputFocus();
+  const { takeFocus, returnFocus, forgetFocus } = useInputFocus();
+  /** 아직 답하지 않은 창의 답. */
+  const waiting = useRef(new Set<(isConfirmed: boolean) => void>());
 
   const open = useCallback(
     (content: DialogContent) =>
-      new Promise<boolean>((answer) => {
+      new Promise<boolean>((resolve) => {
+        const answer = (isConfirmed: boolean) => {
+          waiting.current.delete(answer);
+          resolve(isConfirmed);
+        };
+        waiting.current.add(answer);
         takeFocus();
         addDialog({ content, answer });
       }),
@@ -55,8 +64,13 @@ export function FeedbackHost({ children }: { children: ReactNode }) {
       async notify(content) {
         await open({ ...content, variant: 'notice' });
       },
+      cancelAll() {
+        for (const answer of waiting.current) answer(false);
+        forgetFocus();
+        closeDialogs();
+      },
     }),
-    [open],
+    [open, closeDialogs, forgetFocus],
   );
   const showToast = useCallback(
     (request: ToastRequest) => {
@@ -133,7 +147,11 @@ function useInputFocus() {
     input.current?.focus();
     input.current = null;
   }, []);
-  return { takeFocus, returnFocus };
+  /** 쓰던 칸이 화면과 함께 사라질 때. 돌려주면 키보드가 다시 올라옵니다. */
+  const forgetFocus = useCallback(() => {
+    input.current = null;
+  }, []);
+  return { takeFocus, returnFocus, forgetFocus };
 }
 
 function useFloating<T extends object>() {

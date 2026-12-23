@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { signedInTokens } from './signed-in-tokens';
+
 import { createAppApi } from '@/core/api/client';
 import { createFakeServer } from '@/core/api/fake/fake-server';
 import type { ReadFixture } from '@/core/api/fake/fixtures';
 import { parseScenarios, type Scenario } from '@/core/api/fake/scenario';
-import { TokenStore } from '@/core/api/token-store';
-import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
 
 const FIXTURE_ROOT = resolve(__dirname, '../../fixtures');
 
@@ -27,11 +27,11 @@ export function scenarioOf(id: string): Scenario {
   return scenario;
 }
 
-/** 대역 서버에 이은 앱의 REST 클라이언트. `files`를 주면 `fixtures/` 대신 그 내용을 씁니다. */
+/** 대역 서버에 이은 앱의 REST 클라이언트. 따로 주지 않으면 로그인한 상태입니다. `files`를 주면 `fixtures/` 대신 그 내용을 씁니다. */
 export function createFakeApi(
   scenario: Scenario,
   files?: Readonly<Record<string, unknown>>,
-  tokens = new TokenStore(createMemorySecureStore()),
+  tokens = signedInTokens(),
 ) {
   const server = createFakeServer(scenario, files ? (path) => files[path] : readFixtureFile);
   const { api } = createAppApi({

@@ -76,6 +76,16 @@ export async function importFlutterData({
     }
   } catch (error) {
     report('start', error);
+    giveUp(database);
+  }
+}
+
+/** 지금까지의 Flutter DB를 이어받은 것으로 칩니다. 이제부터 이 앱에 쓰는 값을 다음 실행이 덮지 않게 합니다(#1806). */
+function giveUp(database: Database): void {
+  try {
+    createDeviceFlags(database).writeSync(IMPORTED_AT_KEY, String(Date.now()));
+  } catch {
+    // 쓰지 못하는 DB라면 덮일 값도 없습니다.
   }
 }
 

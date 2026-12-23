@@ -16,3 +16,9 @@ export const routePath = (name: string): string => join(ROUTES_DIR, `${name}.tsx
 
 /** 라우트 파일을 그대로 불러옵니다. */
 export const loadRoute = (name: string): object => jest.requireActual<object>(routePath(name));
+
+/** 라우트 파일 모두(탭 틀과 없는 경로 화면 포함). `renderRouter`에 넘깁니다. */
+export const allRoutes = (): Record<string, object> =>
+  Object.fromEntries(
+    [...screenRoutes, '(tabs)/_layout', '+not-found'].map((name) => [name, loadRoute(name)]),
+  );

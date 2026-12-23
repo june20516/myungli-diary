@@ -1,14 +1,17 @@
-import { type ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
 
 import type { DevSessionOptions } from '../../config/app-extra';
 import { deviceFlutterData } from '../../modules/flutter-data';
 
 import { readBundledFixture } from './bundled-fixtures';
-import { DevHost, type DevMode } from './dev-host';
+import { devEnvironmentOf } from './dev-environment';
+import { DevHost, type DevMode, useDevSession } from './dev-host';
 import { readScenarios, startFakeSession } from './fake-session';
 import { STAGING_SCENARIOS, startStagingSession } from './staging-session';
 
+import { appExtra } from '@/core/platform/app-extra';
 import { openAppDatabase } from '@/core/storage/open-app-database';
+import { App } from '@/shell/app';
 
 const createMode = {
   /** 앱에 실린 fixture로 답하는 대역 서버. */
@@ -33,17 +36,17 @@ const createMode = {
 };
 
 /** 시나리오로 도는 개발용 앱. */
-export function DevApp({
-  options: { kind, scenario },
-  children,
-}: {
-  options: DevSessionOptions;
-  children: ReactNode;
-}) {
+export function DevApp({ options: { kind, scenario } }: { options: DevSessionOptions }) {
   const mode = useMemo(() => createMode[kind](), [kind]);
   return (
     <DevHost mode={mode} initialScenarioId={scenario}>
-      {children}
+      <ScenarioApp />
     </DevHost>
   );
+}
+
+function ScenarioApp() {
+  const session = useDevSession();
+  const environment = useMemo(() => devEnvironmentOf(session, appExtra.apiBaseUrl), [session]);
+  return <App environment={environment} />;
 }
