@@ -9,6 +9,7 @@ import { Linking, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { readFixtureFile } from '../support/fixture-files';
+import { FakeFlutterData } from '../support/flutter-database';
 import { countRows, openNodeDatabase } from '../support/node-database';
 
 import { prepareDatabase } from '@/core/storage/app-database';
@@ -21,7 +22,9 @@ jest.mock('expo-dev-client', () => ({ registerDevMenuItems: jest.fn() }));
 
 let directory: string;
 let events: string[];
+let flutter: FakeFlutterData;
 beforeEach(() => {
+  flutter = new FakeFlutterData();
   directory = mkdtempSync(join(tmpdir(), 'dev-host-'));
   events = [];
 });
@@ -47,8 +50,13 @@ const openDatabase: OpenDatabase = (name) => {
 
 const mode: DevMode = {
   scenarios: ['new-user', 'member'].map((id) => ({ id, detail: '' })),
-  start: (scenarioId) =>
-    startFakeSession({ scenarioId, readFixture: readFixtureFile, openDatabase }),
+  start: (scenarioId, { afterFlutter }) =>
+    startFakeSession({
+      scenarioId,
+      readFixture: readFixtureFile,
+      openDatabase,
+      flutter: afterFlutter ? flutter : undefined,
+    }),
 };
 
 let session: DevSession;
@@ -111,6 +119,29 @@ test('처음 시나리오가 없으면 링크로 고를 때까지 기다립니�
   expect(screen.getByTestId('scenario-idle')).toBeTruthy();
   await open('exp+myungli-diary://scenario/diary-day-full');
   await screen.findByText('실행 중: diary-day-full');
+});
+
+describe('Flutter 앱의 값을 이어받아 시작하는 링크', () => {
+  const openLink = async (url: string) => {
+    const listen = jest.spyOn(Linking, 'addEventListener');
+    await renderHost('');
+    await screen.findByTestId('scenario-idle');
+    await act(() => listen.mock.lastCall?.[1]({ url }));
+  };
+
+  test('초안을 옮기고 시나리오의 계정으로 로그인합니다', async () => {
+    await openLink('exp+myungli-diary://scenario/member/after-flutter');
+    await screen.findByText('실행 중: member');
+
+    expect(countRows(session.database, 'diary_drafts')).toBeGreaterThan(0);
+    expect(await session.tokens.hasSession()).toBe(true);
+  });
+
+  test('이어받지 못하면 멈추고 이유를 보입니다', async () => {
+    flutter.copyError = new Error('복사하지 못함');
+    await openLink('exp+myungli-diary://scenario/member/after-flutter');
+    await screen.findByText(/flutter_import.copy/);
+  });
 });
 
 test('시작하지 못하면 이유를 보이고 다시 시작할 수 있습니다', async () => {

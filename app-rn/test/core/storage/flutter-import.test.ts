@@ -1,7 +1,7 @@
-import { existsSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
-import { copyFlutterDatabase } from '../../support/flutter-database';
+import { FakeFlutterData } from '../../support/flutter-database';
 import { countRows, openNodeDatabase, openTestDatabase } from '../../support/node-database';
 
 import { type Database } from '@/core/storage/app-database';
@@ -18,39 +18,6 @@ import { SECURE_KEYS, type SecureStore } from '@/core/storage/secure-store';
 
 const FLUTTER_INSTALLATION_ID = '3b241101-e2bb-4255-8caf-4136c566a962';
 const { refreshToken, pendingRevocations } = SECURE_KEYS;
-
-/** 기기에 남은 Flutter 앱의 흉내. 부를 때마다 실제 Flutter DB를 새로 복사합니다. */
-class FakeFlutterData {
-  modifiedAt: number | null = 1000;
-  secureValues = new Map<string, string>([
-    [refreshToken, 'flutter-token'],
-    [pendingRevocations, '["revoke"]'],
-  ]);
-  /** 복사본에 할 일. 판을 바꾸거나 깨뜨릴 때 씁니다. */
-  alterCopy: (path: string) => void = () => undefined;
-  secureError: Error | null = null;
-  copyError: Error | null = null;
-  copy = '';
-
-  databaseModifiedAt = () => Promise.resolve(this.modifiedAt);
-
-  copyDatabase = () => {
-    if (this.copyError) return Promise.reject(this.copyError);
-    this.copy = copyFlutterDatabase();
-    this.alterCopy(this.copy);
-    return Promise.resolve(this.copy);
-  };
-
-  deleteDatabaseCopy = () => {
-    rmSync(this.copy, { force: true });
-    return Promise.resolve();
-  };
-
-  readSecureValue = (key: string) =>
-    this.secureError
-      ? Promise.reject(this.secureError)
-      : Promise.resolve(this.secureValues.get(key) ?? null);
-}
 
 const runSql = (sql: string) => (path: string) => {
   const database = openNodeDatabase(path);

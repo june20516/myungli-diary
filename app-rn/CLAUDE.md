@@ -42,6 +42,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림                 |
 | `npm run storybook`                       | 개발용 앱에 앱 대신 컴포넌트 카탈로그를 띄움(네이티브 빌드 없음) |
 | `npm run check:fixtures`                  | fixture가 계약 스키마와 맞는지(uv 필요)                          |
+| `npm run check:e2e-coverage`              | 흐름이 덮는 IA 경로, 상태, 결정이 기준선보다 줄지 않았는지       |
 | `npm run check:prod-bundle`               | prod 산출물에 staging과 fake 모드 표지가 없는지                  |
 
 - **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).
@@ -59,6 +60,9 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 | `tool/e2e/run.sh <ios\|android> --staging`      | `staging` 태그가 붙은 흐름을 staging server에 대고 돌림(gcloud 로그인 필요) |
 
 - 흐름은 `support/start-scenario.yaml`로 시작하고, 화면 도착은 `support/expect-screen.yaml`로 봅니다. 그림 이름은 `<화면>__<상태>-<흐름>.png`라 흐름 이름을 겹치지 않게 짓습니다.
+- **덮는 범위:** 흐름이 거치는 IA 경로, 상태, 결정을 Maestro 흐름은 `# covers: {"exits": ["launch>welcome"]}` 주석으로, `test/flows`의 Jest 흐름은 `covers({ … })`로 적고, 늘었으면 `npm run check:e2e-coverage -- --update`로 기준선을 올립니다.
+- **업데이트 시험:** `tool/update/run.sh <ios|android>`가 Flutter 앱에서 값을 만들고 이 앱을 덮어 설치해, 초안과 온보딩 입력이 그대로인지 봅니다.
+- **그림 등록:** `npm run screenshots:register -- .local/e2e/ios/screenshots`가 `docs/artifacts/`에 올립니다(`docs/workflow.md` §7).
 - 날짜는 박지 않고 `support/dates.js`에서 받습니다. staging은 실제 오늘로 돕니다.
 - staging 로그인은 Mac의 relay(`tool/e2e/staging/`)가 대신하고, 끝나면 테스트 계정을 지웁니다. 비밀은 relay만 들고 있습니다.
 - 결과는 `.local/e2e/<기기>/`에 남고, 다시 돌리면 지워집니다. 종료 코드는 스크립트 머리말에 있습니다.

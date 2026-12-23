@@ -1,0 +1,13 @@
+# tool/update/run.sh가 Flutter 앱에서 값을 만든 뒤 돌립니다. 이어받지 못하면 시작 화면에 이유가 뜨고 멈춥니다.
+# 시작 흐름을 옮기면 적던 온보딩 화면에서 이어지는지도 봅니다(4-1).
+appId: app.myungli.diary
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: new-user/after-flutter
+- runFlow:
+    file: ../support/expect-screen.yaml
+    env:
+      SCREEN: today
+      FLOW: update-onboarding

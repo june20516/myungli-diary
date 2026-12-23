@@ -1,6 +1,7 @@
 import { type ReactNode, useMemo } from 'react';
 
 import type { DevSessionOptions } from '../../config/app-extra';
+import { deviceFlutterData } from '../../modules/flutter-data';
 
 import { readBundledFixture } from './bundled-fixtures';
 import { DevHost, type DevMode } from './dev-host';
@@ -16,11 +17,12 @@ const createMode = {
       id,
       detail: `${today} ${timezone}`,
     })),
-    start: (scenarioId) =>
+    start: (scenarioId, { afterFlutter }) =>
       startFakeSession({
         scenarioId,
         readFixture: readBundledFixture,
         openDatabase: openAppDatabase,
+        flutter: afterFlutter ? deviceFlutterData() : undefined,
       }),
   }),
   /** relay가 준비한 계정으로 붙는 staging server. */
