@@ -22,3 +22,6 @@ export const allRoutes = (): Record<string, object> =>
   Object.fromEntries(
     [...screenRoutes, '(tabs)/_layout', '+not-found'].map((name) => [name, loadRoute(name)]),
   );
+
+/** IA에 없는 하위 화면(A200 ⑤). */
+export const subRoutes = ['legal/license', 'legal/licenses'];

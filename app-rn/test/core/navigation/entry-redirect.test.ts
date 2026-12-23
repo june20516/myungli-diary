@@ -44,6 +44,15 @@ test('약관 동의 전에는 consent와 legal만 엽니다', () => {
   expect(from('consentRequired', '/legal')).toBeNull();
 });
 
+test.each(['/legal/licenses', '/legal/license?name=react'])(
+  '%s은 legal을 열 수 있는 곳에서만 엽니다(A200)',
+  (location) => {
+    for (const entry of entryStates) {
+      expect(from(entry, location) === null).toBe(from(entry, '/legal') === null);
+    }
+  },
+);
+
 describe('프로필이 없는 상태', () => {
   test('온보딩으로 보냅니다', () => {
     expect(from('profileRequired', '/today')).toBe('/onboard-call');

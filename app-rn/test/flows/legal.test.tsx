@@ -1,9 +1,9 @@
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, within } from 'expo-router/testing-library';
 
 import { expectAppBarTitle } from '../support/app-bar-title';
 import { covers } from '../support/covers';
 import { endFlowTest, goTo, KOREAN_DEVICE, prepareFlowTest, press } from '../support/onboarding';
-import { openScenario } from '../support/scenario-app';
+import { openScenario, settleApp } from '../support/scenario-app';
 
 import { messagesByLanguage } from '@/core/l10n/messages';
 import { BrowserUnavailable, openExternalBrowser } from '@/core/platform/external-browser';
@@ -16,8 +16,9 @@ jest.mock('@/core/platform/external-browser', () => ({
 
 const { ko } = messagesByLanguage;
 
+let back: ReturnType<typeof prepareFlowTest>;
 beforeEach(() => {
-  prepareFlowTest();
+  back = prepareFlowTest();
   jest.mocked(openExternalBrowser).mockReset().mockResolvedValue();
 });
 afterEach(endFlowTest);
@@ -55,4 +56,37 @@ test('여는 동안 다시 눌러도 한 번만 엽니다', async () => {
   await fireEvent.press(screen.getByTestId('legal.row.terms'));
   await fireEvent.press(screen.getByTestId('legal.row.privacy'));
   expect(openExternalBrowser).toHaveBeenCalledTimes(1);
+});
+
+describe('오픈소스 라이선스(A61)', () => {
+  const openLicense = async (name: string) => {
+    await press('legal.row.licenses');
+    // 목록은 보이는 것만 그리므로 끝까지 그리게 합니다.
+    const list = screen.getByTestId('licenses.list');
+    for (let page = 0; screen.queryByLabelText(name) === null && page < 30; page++) {
+      await fireEvent(list, 'endReached');
+      await fireEvent.scroll(list, {
+        nativeEvent: {
+          contentOffset: { x: 0, y: page * 600 },
+          contentSize: { width: 390, height: 8000 },
+          layoutMeasurement: { width: 390, height: 700 },
+        },
+      });
+      await settleApp();
+    }
+    await fireEvent.press(screen.getByLabelText(name));
+    await settleApp();
+  };
+
+  test('목록에서 고르면 전문이 열리고, 뒤로 가면 약관 화면입니다', async () => {
+    await openLegal();
+    await openLicense('@babel/runtime');
+    expect(within(screen.getByTestId('license')).getByText(/MIT License/)).toBeTruthy();
+    await back.press();
+    await settleApp();
+    expect(screen.getByTestId('licenses')).toBeTruthy();
+    await back.press();
+    await settleApp();
+    expect(screen.getByTestId('legal')).toBeTruthy();
+  });
 });

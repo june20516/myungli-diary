@@ -25,9 +25,11 @@ type LegalLinks = components['schemas']['LegalLinks'];
 export function LegalBody({
   links,
   onReload,
+  onOpenLicenses,
 }: {
   links: AsyncState<LegalLinks>;
   onReload: () => unknown;
+  onOpenLicenses: () => void;
 }) {
   const messages = useMessages();
   const language = useLanguage();
@@ -74,11 +76,11 @@ export function LegalBody({
           label={messages.legalPrivacyLabel}
           onPress={pressOf('privacy')}
         />
-        {/* 라이선스 화면은 4-6(#1778)에서 잇습니다. */}
         <SettingsRow
           testID="legal.row.licenses"
           variant="navigate"
           label={messages.legalLicensesLabel}
+          onPress={onOpenLicenses}
         />
       </SettingsGroup>
     </ScrollView>

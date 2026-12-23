@@ -1,6 +1,7 @@
 import { findScreen, isScreenId, pathOf, type ScreenId } from '../ia/ia';
 
 import type { EntryState } from './entry-state';
+import { LICENSE_PATH, LICENSES_PATH } from './license-paths';
 
 /** 온보딩 입력 화면. 프로필 수정 모드(`?mode=edit`, A19)로도 엽니다. */
 const inputSteps: ReadonlySet<ScreenId> = new Set([
@@ -21,6 +22,12 @@ const homes: Readonly<Record<EntryState, ScreenId>> = {
   profileRequired: 'onboard-call',
   notifyAskRequired: 'notify-ask',
   ready: 'today',
+};
+
+/** IA 화면에서 들어가는 하위 경로. 열 수 있는지는 그 화면과 같습니다. */
+const subPaths: Readonly<Record<string, ScreenId>> = {
+  [LICENSES_PATH]: 'legal',
+  [LICENSE_PATH]: 'legal',
 };
 
 const launch = pathOf('launch');
@@ -87,7 +94,7 @@ function canRestore(entry: EntryState, location: string): boolean {
 
 function parse(location: string) {
   const [path = '', query] = location.split('?');
-  const id = path.replace(/^\//, '');
+  const id = subPaths[path] ?? path.replace(/^\//, '');
   return {
     path,
     id: isScreenId(id) ? id : undefined,

@@ -24,12 +24,33 @@ export function InnerPage({
   actions?: AppBarActions;
   children: ReactNode;
 }) {
+  return (
+    <PageFrame testID={screenId} {...{ title, actions }} titleSlotId={`${screenId}.bar.title`}>
+      {children}
+    </PageFrame>
+  );
+}
+
+/** IA에 따로 없는 하위 화면의 틀. 생김새는 `InnerPage`와 같습니다. */
+export function PageFrame({
+  testID,
+  title,
+  titleSlotId,
+  actions,
+  children,
+}: {
+  testID: string;
+  title: string;
+  titleSlotId?: SlotId;
+  actions?: AppBarActions | undefined;
+  children: ReactNode;
+}) {
   const { top } = useSafeAreaInsets();
   return (
-    <View testID={screenId} style={[styles.fill, { paddingTop: top }]}>
+    <View testID={testID} style={[styles.fill, { paddingTop: top }]}>
       <AppBar
         title={title}
-        titleSlotId={`${screenId}.bar.title`}
+        {...(titleSlotId && { titleSlotId })}
         onBack={useGoBack()}
         actions={actions}
       />

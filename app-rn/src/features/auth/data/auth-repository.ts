@@ -24,7 +24,12 @@ export const createAuthRepository = ({
     return dataOf(api.POST('/v1/auth/google', { body }));
   },
 
-  /** 세션을 server에서 끝냅니다. 실패해도 로컬 세션은 건드리지 않습니다. */
+  /** 설정의 로그아웃. access token이 만료됐으면 새로 받아 세션을 끝냅니다. */
+  async logout(refreshToken: string): Promise<void> {
+    await api.POST('/v1/auth/logout', { body: { refreshToken } });
+  },
+
+  /** 새로 로그인하기 전에 앞 세션을 끝냅니다. 실패해도 로컬 세션은 건드리지 않습니다. */
   async revoke(refreshToken: string): Promise<void> {
     await apiWithoutRecovery.POST('/v1/auth/logout', { body: { refreshToken } });
   },

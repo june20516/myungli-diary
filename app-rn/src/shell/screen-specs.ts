@@ -94,4 +94,23 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
   },
   'calc-basis': { states: [], exits: [] },
   legal: { states: [], exits: [] },
+  settings: {
+    states: [],
+    exits: [
+      'ad-free',
+      'login-methods',
+      'profile-edit',
+      'birthplace',
+      'calc-basis',
+      'account-delete',
+      'legal',
+      'contact',
+      'welcome',
+    ],
+  },
+  'profile-edit': {
+    states: ['error'],
+    exits: ['onboard-call', 'onboard-birth', 'onboard-time', 'onboard-gender', 'birthplace'],
+  },
+  contact: { states: ['error'], exits: ['settings'] },
 };

@@ -1,12 +1,14 @@
 import { QueryObserver } from '@tanstack/react-query';
 
 import { chartFixture, createAccountData, dailyFixture } from '../support/account-data';
+import { FakePush } from '../support/fake-push';
 import { jsonResponse, pathOfRequest, problemResponse } from '../support/fake-server';
 import { readFixtureFile } from '../support/fixture-files';
 
 import type { components } from '@/core/api/gen/schema';
 import type { CalendarDate } from '@/core/clock/calendar-date';
 import { createAppQueryClient } from '@/core/query/query-client';
+import type { ThisDevice } from '@/features/device/application/this-device';
 import { createAccountServices } from '@/shell/account-services';
 
 type Schemas = components['schemas'];
@@ -55,6 +57,9 @@ async function openAccount(first: Access) {
     clock: { now: () => new Date(), advances: true },
     deviceTimezone: () => null,
     isReady: () => false,
+    push: new FakePush(),
+    thisDevice: {} as unknown as ThisDevice,
+    signOut: () => Promise.resolve(),
     me: {
       read: () => me,
       subscribe: (onChange) => {
