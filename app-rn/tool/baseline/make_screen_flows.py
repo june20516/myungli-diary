@@ -42,7 +42,15 @@ def start_rn(case: Case) -> list[Step]:
         {"openLink": f"{RN_SCHEME}://expo-development-client/?url={metro}"},
         {"extendedWaitUntil": {"visible": {"id": "scenario-idle"}, "timeout": 90000}},
         {"openLink": f"{RN_SCHEME}://scenario/{scenario}?{urlencode(values)}"},
+        *wait_for_splash(case),
     ]
+
+
+def wait_for_splash(case: Case) -> list[Step]:
+    """시작 표지 아래의 화면 id는 표지가 걷히기 전에도 보입니다. 내 정보를 붙들어 둔 사례는 표지가 걷히지 않습니다."""
+    if "hold=GET:/v1/me" in case.command.split():
+        return []
+    return [{"extendedWaitUntil": {"visible": {"id": "scenario-shown"}, "timeout": 40000}}]
 
 
 def flow_of(case: Case, is_rn: bool) -> str:

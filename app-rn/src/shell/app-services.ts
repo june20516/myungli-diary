@@ -58,7 +58,7 @@ export function createAppServices(environment: AppEnvironment) {
   tokens.subscribe((event) => {
     if (event === 'signedOut') void forgetReceived(client);
   });
-  const splash = createSplashGate();
+  const splash = createSplashGate(environment.onSplashGone);
   const entry = createEntryController({
     ...environment,
     ...{ api, flags, thisDevice, platform },

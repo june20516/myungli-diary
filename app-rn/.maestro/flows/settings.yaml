@@ -91,7 +91,7 @@ env:
 - extendedWaitUntil: { visible: { id: profile-edit.recalc.confirm }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: profile-edit__confirm-settings
-- tapOn: 바꾸기
+- tapOn: { id: dialog-confirm }
 - extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
 # 언어를 바꾸면 새 언어로 출생지를 안내합니다. 고른 도시는 정보 수정에 들어 있습니다.
 - tapOn: 설정
@@ -121,5 +121,5 @@ env:
 - tapOn: { id: settings.row.logout }
 - extendedWaitUntil: { visible: { id: settings.logout.confirm }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
-- tapOn: 로그아웃
+- tapOn: { id: dialog-confirm }
 - extendedWaitUntil: { visible: { id: welcome }, timeout: 10000 }

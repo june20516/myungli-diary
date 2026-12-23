@@ -27,7 +27,8 @@ async function open({
   prefs = {},
   scheme = 'light',
 }: { prefs?: Partial<MotionPrefs>; scheme?: 'light' | 'dark' } = {}) {
-  const gate = createSplashGate();
+  const onGone = jest.fn();
+  const gate = createSplashGate(onGone);
   const tree = (isEntryReady: boolean) => (
     <DesignHarness prefs={prefs} scheme={scheme}>
       <SplashHost gate={gate} isEntryReady={isEntryReady}>
@@ -36,7 +37,7 @@ async function open({
     </DesignHarness>
   );
   const { rerender } = await render(tree(false));
-  return { gate, finishEntry: () => rerender(tree(true)) };
+  return { gate, onGone, finishEntry: () => rerender(tree(true)) };
 }
 
 const cover = () => screen.queryByTestId('splash', hidden);
@@ -193,4 +194,15 @@ test('덮개는 누름을 막지 않고 스크린리더가 읽지 않습니다',
 
 test('다 펼쳐지는 데 1.22초입니다', () => {
   expect(splashOpen.duration).toBe(1220);
+});
+
+test('덮개가 다 걷힌 뒤에 알립니다', async () => {
+  const { onGone, finishEntry } = await open({ prefs: { reduceMotion: true } });
+  await loadImages();
+  await finishEntry();
+  expect(cover()).not.toBeNull();
+  expect(onGone).not.toHaveBeenCalled();
+  await advanceTime(2000);
+  expect(cover()).toBeNull();
+  expect(onGone).toHaveBeenCalledTimes(1);
 });

@@ -35,4 +35,6 @@ export interface AppEnvironment {
   readonly rewardedAds: RewardedAds;
   readonly socialSdks: SocialSdks;
   readonly device: DeviceSettings;
+  /** 스플래시 덮개가 사라지면 부릅니다. 개발용 앱이 화면을 찍어도 되는 때를 알리는 데 씁니다. */
+  readonly onSplashGone?: () => void;
 }

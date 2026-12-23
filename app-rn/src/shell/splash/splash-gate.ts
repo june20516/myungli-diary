@@ -6,7 +6,7 @@ export type SplashGate = ReturnType<typeof createSplashGate>;
  * 스플래시 덮개와 광고 동의 창의 순서를 맞춥니다(D157 ⑦, V151). 창은 책 위에 뜨지 않습니다. 창을 띄우려는 쪽이
  * `clearForWindow`를 부르면 덮개가 책을 다 펼친 뒤 거두고 `markCleared`로 알립니다.
  */
-export function createSplashGate() {
+export function createSplashGate(onGone?: () => void) {
   const store = createStore(() => ({ isClearRequested: false }));
   let isCovered = false;
   let waiting: (() => void)[] = [];
@@ -25,6 +25,7 @@ export function createSplashGate() {
     detach(): void {
       isCovered = false;
       markCleared();
+      onGone?.();
     },
     markCleared,
     /** 책을 거두고 바탕만 남으면 끝납니다. 덮개가 없으면 바로 끝납니다. */
