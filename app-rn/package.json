@@ -92,7 +92,6 @@
     "openapi-typescript": "~7.13.0",
     "prettier": "^3.10.3",
     "storybook": "~11.0.7",
-    "storybook:capture": "EXPO_PUBLIC_STORYBOOK_CAPTURE=true npm run storybook",
     "test-renderer": "^1.3.4",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
