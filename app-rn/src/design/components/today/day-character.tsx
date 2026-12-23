@@ -11,6 +11,7 @@ import type { EvidenceLinkProps } from '../sentence/depth-link';
 import { RenderedTextView } from '../sentence/rendered-text-view';
 
 import type { components } from '@/core/api/gen/schema';
+import { plainTextOf } from '@/core/api/rendered-text';
 
 type Schemas = components['schemas'];
 
@@ -37,7 +38,7 @@ export function DayCharacter({
   evidence?: EvidenceLinkProps | undefined;
 }) {
   const { colors } = useTheme();
-  const reasonText = reason?.segments.map(({ text }) => text).join('') ?? '';
+  const reasonText = reason ? plainTextOf(reason) : '';
   return (
     <View>
       <ReaderGroupName label={reasonText === '' ? label : `${label}, ${reasonText}`} />
