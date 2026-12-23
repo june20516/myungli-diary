@@ -18,7 +18,8 @@ if [[ "$device" == emulator-* ]]; then
   ime=com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME
   keyboard="${ime%%/*}"
   adb -s "$device" shell pm disable-user --user 0 "$keyboard" > /dev/null
-  trap 'adb -s "$device" shell "pm enable $keyboard && ime enable $ime && ime set $ime" > /dev/null' EXIT
+  # 켠 자판은 잠시 뒤에야 시스템 목록에 오릅니다.
+  trap 'adb -s "$device" shell "pm enable $keyboard; for i in 1 2 3 4 5 6 7 8 9 10; do ime enable $ime && ime set $ime && break; sleep 1; done" > /dev/null 2>&1' EXIT
 fi
 started=$(date +%s)
 maestro --device "$device" test --test-output-dir "$run" "$flows" > "$run/maestro.log" 2>&1

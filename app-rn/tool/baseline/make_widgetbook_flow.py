@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """수집 목록(capture-list.tsv)으로 Widgetbook 그림을 차례로 찍는 Maestro 흐름 하나를 만듭니다(계획 3-0-1).
 
-사용: make_widgetbook_flow.py <capture-list.tsv> <흐름 폴더> [rn] [시작 번호]
+사용: make_widgetbook_flow.py <capture-list.tsv> <흐름 폴더> [rn] [시작 번호 | 번호,번호,...]
 `rn`이면 RN 앱의 카탈로그(`npm run storybook:capture`)를 찍습니다. 앱은 미리 열어 둡니다.
-시작 번호를 주면 그 번호가 떠 있는 앱에서 이어 찍습니다. 도중에 멈췄을 때 씁니다.
+시작 번호를 주면 그 번호부터 이어 찍습니다. 도중에 멈췄을 때 씁니다(Flutter 앱은 그 번호가 떠 있어야 합니다).
+번호를 쉼표로 이으면 그 그림만 찍습니다(RN만).
 그림 이름은 `<세 자리 차례>`이고, 차례와 use case의 대응은 capture-list.tsv에 있습니다.
 """
 
@@ -43,23 +44,27 @@ NOT_IN_RN = "문장/explain-sheet"
 listing, flows = map(Path, sys.argv[1:3])
 options = sys.argv[3:]
 is_rn = "rn" in options
+chosen = next(({int(number) for number in option.split(",")} for option in options if "," in option), None)
 start = next((int(option) for option in options if option.isdigit()), 0)
 rows = [line.split("\t") for line in listing.read_text().splitlines()]
 assert [int(row[0]) for row in rows] == list(range(len(rows)))
 
 steps: list = [] if is_rn or start else [{"launchApp": {"clearState": False, "stopApp": True}}]
 for index, (_, _, path) in enumerate(rows):
+    if chosen is not None and index not in chosen:
+        continue
     if index < start or (is_rn and path.startswith(NOT_IN_RN)):
         continue
     current = {"id": rf"capture\.{index}"}
-    steps += [
-        {"extendedWaitUntil": {"visible": current, "timeout": 20000}},
-        *open_steps(path),
-        {"waitForAnimationToEnd": {"timeout": 500}},
-        {"takeScreenshot": f"{index:03}"},
-        # 누름이 가끔 먹지 않습니다. 화면이 그대로면 Maestro가 다시 누릅니다.
-        {"tapOn": {**current, "retryTapIfNoChange": True, "waitToSettleTimeoutMs": 200}},
-    ]
+    show = [{"extendedWaitUntil": {"visible": current, "timeout": 20000}}]
+    shoot = [*open_steps(path), {"waitForAnimationToEnd": {"timeout": 500}}, {"takeScreenshot": f"{index:03}"}]
+    if is_rn:
+        # 누름은 Mac이 바쁠 때 가끔 사라집니다. 링크는 번호를 바로 정하므로 어느 번호에서든 이어 찍을 수 있습니다.
+        steps += [{"openLink": f"exp+myungli-diary://capture/{index}"}, *show, *shoot]
+    else:
+        # 화면이 그대로면 Maestro가 다시 누릅니다.
+        next_shot = {"tapOn": {**current, "retryTapIfNoChange": True, "waitToSettleTimeoutMs": 200}}
+        steps += [*show, *shoot, next_shot]
 
 flows.mkdir(parents=True, exist_ok=True)
 body = "".join(f"- {json.dumps(step, ensure_ascii=False)}\n" for step in steps)

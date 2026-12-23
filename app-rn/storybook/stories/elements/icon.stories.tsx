@@ -10,6 +10,6 @@ export const Weights = story('Light · Regular · 경고', () => (
   <View style={{ flexDirection: 'row', gap: 16 }}>
     <AppIcon name="heart" />
     <AppIcon name="heart" weight="regular" />
-    <FilledIcon name="warningCircle" size={24} />
+    <FilledIcon name="warningCircle" size={16} />
   </View>
 ));
