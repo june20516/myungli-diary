@@ -63,13 +63,20 @@ export function useToday(): CalendarDate {
   return useSyncExternalStore(useMinuteSubscription(clock), () => todayIn(clock, timezone));
 }
 
-/** 프로필 시간대의 벽시계. 분마다 바뀝니다. */
-export function useWallTime(): WallTime {
-  const { clock, timezone } = useClock();
+/** 초를 뗀 지금. 분마다 바뀝니다. */
+export function useMinute(): Date {
+  const { clock } = useClock();
   const minute = useSyncExternalStore(useMinuteSubscription(clock), () =>
     new Date(clock.now()).setUTCSeconds(0, 0),
   );
-  return useMemo(() => wallTimeIn(new Date(minute), timezone), [minute, timezone]);
+  return useMemo(() => new Date(minute), [minute]);
+}
+
+/** 프로필 시간대의 벽시계. 분마다 바뀝니다. */
+export function useWallTime(): WallTime {
+  const { timezone } = useClock();
+  const minute = useMinute();
+  return useMemo(() => wallTimeIn(minute, timezone), [minute, timezone]);
 }
 
 const useMinuteSubscription = (clock: Clock) =>
