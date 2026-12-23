@@ -129,7 +129,8 @@ describe('ErrorState', () => {
   test('문의 번호는 두 줄까지이고, 길게 누르면 번호만 복사하고 토스트로 알립니다', async () => {
     await show(<ErrorState error={problem('trace-abc')} />);
     const label = screen.getByText('문의 번호 trace-abc');
-    expect(label.props.numberOfLines).toBe(2);
+    // 시험의 글자 배율은 2이고, 한 줄은 31입니다.
+    expect(flatStyle(screen.getByTestId('clipped-lines')).maxHeight).toBe(62);
     await fireEvent(label, 'longPress');
     await advanceTime(10);
     expect(Clipboard.setStringAsync).toHaveBeenCalledWith('trace-abc');

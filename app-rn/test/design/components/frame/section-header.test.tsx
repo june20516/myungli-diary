@@ -21,10 +21,11 @@ test('제목은 굵은 머리 이름이고 슬롯 이름이 붙습니다', async
 
 test('설명은 제목 아래 2이고 옅은 색입니다', async () => {
   await show(<SectionHeader title="제목" description="설명" />);
-  expect(flatStyle(screen.getByText('설명'))).toMatchObject({
-    marginTop: 2,
-    color: lightColors.textSecondary,
-  });
+  const description = flatStyle(screen.getByText('설명'));
+  expect(description).toMatchObject({ color: lightColors.textSecondary });
+  const { marginTop, paddingVertical } = description;
+  // 글을 그릴 자리를 넓힌 만큼 바깥 여백이 줄어 있습니다.
+  expect(Number(marginTop) + Number(paddingVertical)).toBe(2);
 });
 
 test('링크는 꺾쇠가 붙고, 링크로 읽고, 폭의 절반까지만 씁니다', async () => {

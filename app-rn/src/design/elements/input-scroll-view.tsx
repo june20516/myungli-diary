@@ -30,10 +30,16 @@ export const CARET_OFFSET = space.s20 + CARET_ROOM;
  * 칸 밖을 누를 때 초점을 푸는 일은 `KeyboardDismissHost`가 하므로 스크롤 뷰는 누름을 가로채지 않습니다.
  */
 export function InputScrollView({
+  footerHeight = 0,
+  keyboardOverlapOffset = 0,
   contentContainerStyle,
   testID,
   children,
 }: {
+  /** 키보드 위에 따라 올라와 이 스크롤 뷰를 덮는 버튼 자리의 높이. */
+  footerHeight?: number;
+  /** 스크롤 뷰와 겹치지 않는 키보드의 높이. 아래 안전 영역까지 내려간 버튼 자리만큼 겹침이 줄어듭니다. */
+  keyboardOverlapOffset?: number;
   contentContainerStyle?: StyleProp<ViewStyle>;
   testID?: string;
   children: ReactNode;
@@ -59,7 +65,8 @@ export function InputScrollView({
       <KeyboardAwareScrollView
         ref={scroll}
         testID={testID}
-        bottomOffset={CARET_OFFSET}
+        bottomOffset={CARET_OFFSET + footerHeight}
+        extraKeyboardSpace={-keyboardOverlapOffset}
         keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="always"
         onLayout={({ nativeEvent }) => {

@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { FilledIcon, iconSizeBeside } from '../../elements/app-icon';
 import { AppText } from '../../text/app-text';
+import { ClippedLines } from '../../text/clipped-lines';
 import { useLineMetrics } from '../../text/line-metrics';
 import { useTheme } from '../../theme/theme';
 import { space } from '../../tokens/gen/tokens';
@@ -20,9 +21,11 @@ export function FieldErrorLine({ text }: { text: string }) {
           scalesWithText
         />
       </View>
-      <AppText type="captionLg" leading="proportional" numberOfLines={2} style={styles.text}>
-        {text}
-      </AppText>
+      <ClippedLines type="captionLg" lines={2} style={styles.text}>
+        <AppText type="captionLg" leading="proportional">
+          {text}
+        </AppText>
+      </ClippedLines>
     </View>
   );
 }

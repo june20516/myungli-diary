@@ -138,7 +138,6 @@ export function AppText({
       allowFontScaling={false}
       style={[
         styles.base,
-        drawingRoom(line, source === undefined),
         {
           ...baseFontStyle(run),
           fontSize: line.fontSize,
@@ -149,6 +148,7 @@ export function AppText({
           ...(token.fontVariant && { fontVariant: token.fontVariant }),
         },
         style,
+        drawingRoom(line, { hasElements: source === undefined, style }),
       ]}
     >
       <RunContext value={run}>
@@ -171,10 +171,21 @@ export function AppText({
  */
 export const INVISIBLE_TEXT = 'rgba(255, 255, 255, 0)';
 
-/** 한 글 안에서 색만 다른 조각. 글꼴과 굵기, 줄바꿈 규칙은 둘러싼 `AppText`를 따릅니다. */
-export function TextSpan({ color, children }: { color: string; children: string }) {
+/** 한 글 안에서 색이나 굵기만 다른 조각. 나머지는 둘러싼 `AppText`를 따릅니다. */
+export function TextSpan({
+  color: ownColor,
+  weight: ownWeight,
+  children,
+}: {
+  color?: string;
+  weight?: FontWeight;
+  children: string;
+}) {
   const run = useRunStyle();
-  const span = useMemo(() => ({ ...run, color }), [run, color]);
+  const isBold = useBoldText();
+  const color = ownColor ?? run.color;
+  const weight = isBold ? '700' : (ownWeight ?? run.weight);
+  const span = useMemo(() => ({ ...run, color, weight }), [run, color, weight]);
   return (
     <Text allowFontScaling={false} style={[{ color }, baseFontStyle(span)]}>
       <RunContext value={span}>
@@ -238,12 +249,24 @@ function drawRuns(text: string, run: RunStyle, language: AppLanguage): ReactNode
  */
 function drawingRoom(
   { fontSize, height, shift }: LineMetrics,
-  hasElements: boolean,
+  { hasElements, style }: { hasElements: boolean; style: StyleProp<TextStyle> },
 ): TextStyle | undefined {
   const forGlyphs = (fontSize * 1.3 - height) / 2;
   const forElements = hasElements ? Math.abs(shift) : 0;
   const room = Math.ceil(Math.max(0, forGlyphs, forElements));
-  return room === 0 ? undefined : { paddingVertical: room, marginVertical: -room };
+  if (room === 0) return undefined;
+  // 부르는 쪽이 준 바깥 여백에서도 뺍니다.
+  const { margin = 0, marginVertical = margin, ...own } = StyleSheet.flatten(style) ?? {};
+  return {
+    paddingVertical: room,
+    marginTop: lessRoom(own.marginTop ?? marginVertical, room),
+    marginBottom: lessRoom(own.marginBottom ?? marginVertical, room),
+  };
+}
+
+function lessRoom(margin: TextStyle['margin'], room: number): number {
+  if (typeof margin !== 'number') throw new Error('글의 위아래 여백은 숫자로만 줍니다');
+  return margin - room;
 }
 
 /**

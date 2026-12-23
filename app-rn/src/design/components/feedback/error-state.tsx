@@ -3,6 +3,7 @@ import { Platform, Pressable, View } from 'react-native';
 
 import { haptics } from '../../interaction/haptics';
 import { AppText } from '../../text/app-text';
+import { ClippedLines } from '../../text/clipped-lines';
 import { useTheme } from '../../theme/theme';
 import { space } from '../../tokens/gen/tokens';
 import { PrimaryButton } from '../action/primary-button';
@@ -70,14 +71,11 @@ function TraceId({ traceId }: { traceId: string }) {
       style={{ marginTop: space.s12 }}
     >
       {/* 이름 뒤에서만 줄이 바뀌고, 번호는 가장 좁은 화면에서도 한 줄입니다(V138). */}
-      <AppText
-        type="captionMd"
-        color={colors.textSecondary}
-        numberOfLines={2}
-        style={{ textAlign: 'center' }}
-      >
-        {label}
-      </AppText>
+      <ClippedLines type="captionMd" lines={2}>
+        <AppText type="captionMd" color={colors.textSecondary} style={{ textAlign: 'center' }}>
+          {label}
+        </AppText>
+      </ClippedLines>
     </Pressable>
   );
 }

@@ -80,6 +80,10 @@ export function AppTextInput({
   );
   const [typed, setTyped] = useState(props.defaultValue ?? '');
   const text = props.value ?? typed;
+  // 이미 상한을 넘은 글을 자르지 않고, 줄일 수 있게 둡니다.
+  const limit = maxLength === undefined ? undefined : Math.max(maxLength, text.length);
+  // iOS의 `maxLength`는 상한에 닿은 마지막 한글의 조합("ㄱ" → "가")까지 막으므로, 바뀐 글을 받아 되돌립니다.
+  const limitsByValue = Platform.OS === 'ios';
   // iOS의 여러 줄 칸은 글을 `value`로 되넘겨야 줄이 늘 때 높이를 다시 잽니다(RN).
   const growsByValue = Platform.OS === 'ios' && props.multiline === true;
   // iOS는 비어 있는 여러 줄 칸의 이름 뒤에 안내 글을 붙여 읽습니다. 이름이 안내 글이면 두 번 읽지 않게 뺍니다.
@@ -96,6 +100,8 @@ export function AppTextInput({
       placeholderTextColor={drawsPlaceholder ? 'transparent' : theme.colors.textSecondary}
       // iOS는 이 색으로 커서도 그립니다.
       {...(Platform.OS === 'ios' ? { selectionColor: accent } : { cursorColor: accent })}
+      // iOS는 정하지 않으면 문장의 첫 글자를 대문자로 바꿉니다.
+      autoCapitalize="none"
       // iOS에서 칸 안에서 시작한 끌기를 바깥 스크롤 뷰에 넘깁니다.
       rejectResponderTermination={false}
       // 끝없이 자라는 칸은 안에서 스크롤하지 않습니다.
@@ -105,11 +111,11 @@ export function AppTextInput({
       })}
       {...props}
       {...(growsByValue && { value: text, defaultValue: undefined })}
-      // 이미 상한을 넘은 글을 자르지 않고, 줄일 수 있게 둡니다.
-      {...(maxLength !== undefined && { maxLength: Math.max(maxLength, text.length) })}
+      {...(limit !== undefined && !limitsByValue && { maxLength: limit })}
       onChangeText={(next) => {
-        setTyped(next);
-        onChangeText?.(next);
+        const kept = limitsByValue ? withinLimit(next, { limit, last: text }) : next;
+        setTyped(kept);
+        onChangeText?.(kept);
       }}
       allowFontScaling={false}
       style={[
@@ -146,6 +152,17 @@ export function AppTextInput({
       )}
     </View>
   );
+}
+
+/** 상한을 넘긴 글에서 남길 것. 이미 상한이었으면 앞의 글을 지키고, 아니면(붙여 넣기) 상한까지 자릅니다. */
+function withinLimit(
+  next: string,
+  { limit, last }: { limit: number | undefined; last: string },
+): string {
+  if (limit === undefined || next.length <= limit) return next;
+  if (last.length >= limit) return last;
+  // 코드가 둘인 글자의 앞쪽만 남기지 않습니다.
+  return next.slice(0, limit).replace(/[\uD800-\uDBFF]$/, '');
 }
 
 const styles = StyleSheet.create({

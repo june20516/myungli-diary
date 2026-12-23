@@ -1,9 +1,14 @@
 import { readContract } from '../support/contract-files';
 
+import { messagesByLanguage } from '@/core/l10n/messages';
 import { accountChoice } from '@/design/components/input/account-choice';
 import { checkRow } from '@/design/components/input/check-row';
+import { citySearch } from '@/design/components/input/city-search';
+import { inputStep } from '@/design/components/input/input-step';
 import { segmented } from '@/design/components/input/segmented';
 import { textField } from '@/design/components/input/text-field';
+import { timePicker } from '@/design/components/input/time-picker';
+import { wheel } from '@/design/components/input/wheel';
 
 type Values = Record<string, unknown>;
 interface Component {
@@ -84,4 +89,55 @@ test('account-choice: 카드와 고름 표시', () => {
     },
   });
   expect(states.selected?.parts?.mark?.dot?.size).toEqual(px(mark.dot));
+});
+
+const variantOf = (id: string, variantId: string) =>
+  specOf(id).variants?.find((variant) => variant.id === variantId)?.parts;
+
+test('date-picker와 time-picker: 휠의 칸과 "모름"', () => {
+  const wheels = { visibleRows: wheel.visibleRows, rowHeight: px(wheel.rowHeight) };
+  expect(variantOf('date-picker', 'birth')?.wheels).toMatchObject(wheels);
+  expect(variantOf('date-picker', 'solar')?.wheels).toMatchObject(wheels);
+  expect(variantOf('time-picker', 'birth')?.wheels).toMatchObject(wheels);
+  expect(variantOf('time-picker', 'notify')?.wheels).toMatchObject({
+    minuteStep: timePicker.minuteStep,
+  });
+  expect(specOf('time-picker').states.unknown?.parts?.wheels).toMatchObject({
+    opacity: timePicker.unknown.opacity,
+    blur: px(timePicker.unknown.blur),
+  });
+});
+
+test('city-search: 결과 카드, 줄, 지역 구분자, 저장 중', () => {
+  const { parts, states, a11y } = specOf('city-search');
+  expect(parts).toMatchObject({
+    results: { marginTop: spaceToken(citySearch.resultsGap) },
+    row: { minHeight: px(citySearch.rowMinHeight), paddingX: spaceToken(citySearch.rowPaddingX) },
+    region: { join: citySearch.regionJoin },
+  });
+  expect(states.loading).toMatchObject({ skeleton: [{ rows: citySearch.skeletonRows }] });
+  expect(states.saving).toMatchObject({
+    pattern: 'loading.breathe',
+    parts: { dots: { fg: '{color.text.secondary}' } },
+  });
+  expect(a11y.busyAnnounced).toBe(messagesByLanguage.ko.actionBusy);
+});
+
+test('input-step: 진행 막대와 여백', () => {
+  expect(specOf('input-step').parts).toMatchObject({
+    progress: { height: px(inputStep.progressHeight) },
+    question: { marginTop: spaceToken(inputStep.questionTop) },
+    preface: {
+      marginTop: spaceToken(inputStep.prefaceGap),
+      marginBottom: spaceToken(inputStep.prefaceGap),
+    },
+    input: { marginTop: spaceToken(inputStep.inputTop) },
+    help: { marginTop: spaceToken(inputStep.helpTop) },
+    errorLine: { marginTop: spaceToken(inputStep.errorTop) },
+    bottomAction: {
+      paddingX: spaceToken(inputStep.paddingX),
+      paddingBottom: spaceToken(inputStep.bottomGap),
+    },
+    secondaryAction: { marginTop: spaceToken(inputStep.secondaryActionGap) },
+  });
 });

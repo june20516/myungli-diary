@@ -137,7 +137,7 @@ export function TextField({
             onChangeText={(text) => {
               onChangeText(limit.cut(text));
             }}
-            {...(limit.native !== undefined && { maxLength: limit.native })}
+            {...(limit.codes !== undefined && { maxLength: limit.codes })}
             placeholder={placeholder}
             onFocus={() => {
               setIsFocused(true);
@@ -190,7 +190,6 @@ const singleLine = (onSubmit: (() => void) | undefined): TextInputProps => ({
 
 const email: TextInputProps = {
   keyboardType: 'email-address',
-  autoCapitalize: 'none',
   autoComplete: 'email',
   autoCorrect: false,
   spellCheck: false,
@@ -207,17 +206,17 @@ function useFirstLine(isMultiline: boolean): { firstLineCenter: number; textPadd
 }
 
 /**
- * 글자 수 상한. 네이티브의 상한은 코드 수를 세므로 상한에 닿았을 때만 걸어 더 치지 못하게 하고, 한 번에 넘게
- * 붙여 넣은 글은 `cut`이 자릅니다. 이미 상한을 넘은 글은 자르지 않습니다.
+ * 글자 수 상한. `AppTextInput`의 상한은 코드 수를 세므로 상한에 닿았을 때만 걸어 더 치지 못하게 하고, 한 번에
+ * 넘게 붙여 넣은 글은 `cut`이 자릅니다. 이미 상한을 넘은 글은 자르지 않습니다.
  */
 function useLimit(
   value: string,
   max: number | undefined,
-): { native: number | undefined; cut: (text: string) => string } {
-  if (max === undefined) return { native: undefined, cut: (text) => text };
+): { codes: number | undefined; cut: (text: string) => string } {
+  if (max === undefined) return { codes: undefined, cut: (text) => text };
   const count = graphemeCount(value);
   return {
-    native: count >= max ? value.length : undefined,
+    codes: count >= max ? value.length : undefined,
     cut: (text) => takeGraphemes(text, Math.max(max, count)),
   };
 }

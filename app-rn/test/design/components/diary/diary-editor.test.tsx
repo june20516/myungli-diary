@@ -73,13 +73,14 @@ describe('쓰는 종이', () => {
     expect(input().props).toMatchObject({
       value: '쓰던 글',
       multiline: true,
-      maxLength: 10_000,
       placeholder: PLACEHOLDER,
     });
     const { minHeight, lineHeight } = flatStyle(input()) as Record<string, number>;
     expect(minHeight).toBe((lineHeight ?? 0) * 8);
     await fireEvent.changeText(input(), '새 글');
     expect(onChangeBody).toHaveBeenCalledWith('새 글');
+    await fireEvent.changeText(input(), '글'.repeat(10_001));
+    expect(onChangeBody).toHaveBeenLastCalledWith('글'.repeat(10_000));
   });
 
   test('본문 칸의 이름은 안내 글입니다. iOS는 비어 있을 때 안내 글을 스스로 읽어 이름을 뺍니다', async () => {

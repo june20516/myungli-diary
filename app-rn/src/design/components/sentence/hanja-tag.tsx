@@ -150,7 +150,13 @@ function Pill({ isSelected, ...props }: HanjaTagProps & { isSelected: boolean })
         {label}
       </AppText>
       {trailing !== undefined && (
-        <AppText type={type} color={colors.textSecondary} numberOfLines={1} style={styles.trailing}>
+        <AppText
+          type={type}
+          color={colors.textSecondary}
+          numberOfLines={1}
+          ellipsizeMode="clip"
+          style={styles.trailing}
+        >
           {trailing}
         </AppText>
       )}

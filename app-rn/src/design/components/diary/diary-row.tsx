@@ -154,7 +154,13 @@ function DayFrame({
     <View style={styles.frame}>
       <DateColumn
         number={
-          <AppText type="bodyUi" {...diaryRow.number} numberOfLines={1} style={styles.number}>
+          <AppText
+            type="bodyUi"
+            {...diaryRow.number}
+            numberOfLines={1}
+            ellipsizeMode="clip"
+            style={styles.number}
+          >
             {parts.day}
           </AppText>
         }

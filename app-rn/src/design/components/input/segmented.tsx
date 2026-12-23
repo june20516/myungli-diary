@@ -123,7 +123,13 @@ function Segment({
             ]}
           />
         </SelectionMark>
-        <AppText type="labelLg" color={labelColor} numberOfLines={1} style={styles.label}>
+        <AppText
+          type="labelLg"
+          color={labelColor}
+          numberOfLines={1}
+          ellipsizeMode="clip"
+          style={styles.label}
+        >
           {label}
         </AppText>
       </View>
