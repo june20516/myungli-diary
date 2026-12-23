@@ -63,6 +63,15 @@ export function useBaselineMargins(first: LineStyle, second: LineStyle): [number
   return [Math.max(0, b - a), Math.max(0, a - b)];
 }
 
+/** 위끝을 맞춘(`alignItems: 'flex-start'`) 두 글의 첫 줄 기준선이 같아지도록 각 글 위에 둘 여백. */
+export function useFirstBaselineMargins(first: LineStyle, second: LineStyle): [number, number] {
+  const a = aboveBaselineOf(useLineMetrics(first));
+  const b = aboveBaselineOf(useLineMetrics(second));
+  return [Math.max(0, b - a), Math.max(0, a - b)];
+}
+
+const aboveBaselineOf = ({ height, belowBaseline }: LineMetrics) => height - belowBaseline;
+
 /** 앱에 심은 글꼴의 치수. */
 export function fontOf({ fontFamily }: Pick<TypeStyle, 'fontFamily'>): FontHeight {
   const font = bundledFonts[fontFamily];

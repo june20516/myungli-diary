@@ -7,6 +7,7 @@ import { ReaderGroupName } from '../../elements/reader-group';
 import { SkeletonBone } from '../../elements/skeleton-bone';
 import { HighlightCurrent } from '../../elements/surfaces';
 import { StatusTag } from '../../elements/tags';
+import { stackedHitSlop } from '../../interaction/hit-slop';
 import { AppText } from '../../text/app-text';
 import { FittedLine } from '../../text/fitted-line';
 import { useLineMetrics } from '../../text/line-metrics';
@@ -43,6 +44,12 @@ export interface LuckGanji {
 /** 라벨이 놓이는 줄: 천간 십성, 지지 십성, 12운성. */
 export type LabelRow = 'tenGod' | 'branchTenGod' | 'twelveStage';
 
+/** 칸 아래에 쌓이는 라벨 줄. */
+const rowsBelowCells: readonly LabelRow[] = ['branchTenGod', 'twelveStage'];
+
+/** 지지 십성과 12운성의 간격. */
+const STAGE_GAP = space.s2;
+
 export interface LuckPillarColumnProps {
   pillar: LuckGanji;
   /** 맨 위의 나이나 연도. */
@@ -76,6 +83,7 @@ export function LuckPillarColumn({
   onLabelHeight,
 }: LuckPillarColumnProps) {
   const { colors } = useTheme();
+  const labelsBelow = rowsBelowCells.filter((row) => rowHeights[row] !== undefined && labels[row]);
   const labelRow = (row: LabelRow) => {
     const minHeight = rowHeights[row];
     if (minHeight === undefined) return null;
@@ -83,15 +91,17 @@ export function LuckPillarColumn({
     return (
       <View testID={`label-row-${row}`} style={[labelRowStyles[row], { minHeight }]}>
         {label && (
-          <View {...(!label.onPress && hiddenFromReader)}>
-            <LuckLabelView
-              label={label}
-              width={INNER_WIDTH}
-              onHeight={(height) => {
-                onLabelHeight(row, height);
-              }}
-            />
-          </View>
+          <RowLabel
+            label={label}
+            stack={
+              row === 'tenGod'
+                ? { index: 0, count: 1 }
+                : { index: labelsBelow.indexOf(row), count: labelsBelow.length }
+            }
+            onHeight={(height) => {
+              onLabelHeight(row, height);
+            }}
+          />
         )}
       </View>
     );
@@ -138,6 +148,29 @@ export function LuckPillarColumn({
         />
       </View>
     </TextScaleLimit>
+  );
+}
+
+function RowLabel({
+  label,
+  stack,
+  onHeight,
+}: {
+  label: LuckLabel;
+  /** 위아래로 붙은 라벨 가운데의 순서. 누르는 자리가 이웃의 글자를 덮지 않게 합니다. */
+  stack: { index: number; count: number };
+  onHeight: (height: number) => void;
+}) {
+  const { height } = useLineMetrics({ type: 'captionMd' });
+  return (
+    <View {...(!label.onPress && hiddenFromReader)}>
+      <LuckLabelView
+        label={label}
+        width={INNER_WIDTH}
+        hitSlop={stackedHitSlop(height, { ...stack, gap: STAGE_GAP })}
+        onHeight={onHeight}
+      />
+    </View>
   );
 }
 
@@ -274,6 +307,5 @@ const styles = StyleSheet.create({
 const labelRowStyles = StyleSheet.create({
   tenGod: { alignItems: 'center', justifyContent: 'flex-end' },
   branchTenGod: { alignItems: 'center' },
-  // 지지 십성과의 간격은 2입니다.
-  twelveStage: { alignItems: 'center', marginTop: space.s2 - luckPillar.gap },
+  twelveStage: { alignItems: 'center', marginTop: STAGE_GAP - luckPillar.gap },
 });
