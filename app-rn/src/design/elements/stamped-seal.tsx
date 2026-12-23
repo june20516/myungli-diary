@@ -10,15 +10,17 @@ import { PatternView } from '../interaction/pattern-view';
 import { motionModeOf, patterns } from '../interaction/patterns';
 
 import { hiddenFromReader } from './hidden-from-reader';
-import { Seal } from './seal';
+import { Seal, type sealSizes, type SealVariant } from './seal';
 
 interface StampedSealProps {
   isStamped: boolean;
+  size?: keyof typeof sealSizes;
+  variant?: SealVariant;
   /** 도장을 놓을 자리. */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /** 도장에 얹을 아이콘. */
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** 켜면 찍히고(`seal.stamp`) 끄면 번지며 지워지는(`seal.erase`) 도장. 처음 모습은 움직이지 않습니다. */
@@ -39,6 +41,8 @@ function useChangeCount(value: boolean): number {
 /** 다 지워지면 그리지 않습니다. */
 function Mark({
   isStamped,
+  size = 'row',
+  variant = 'fill',
   moves,
   style,
   testID,
@@ -63,7 +67,9 @@ function Mark({
   return (
     <View {...hiddenFromReader} pointerEvents="none" style={style}>
       <PatternView testID={testID} frame={frame} blurs={moves && mode === 'full'}>
-        <Seal size="row">{children}</Seal>
+        <Seal size={size} variant={variant}>
+          {children}
+        </Seal>
       </PatternView>
     </View>
   );

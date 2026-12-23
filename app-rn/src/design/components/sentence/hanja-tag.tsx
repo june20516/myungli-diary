@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { openRing, type SheetPress, useSheetOpen } from '../../elements/open-ring';
 import { SkeletonBone } from '../../elements/skeleton-bone';
-import { verticalHitSlop } from '../../interaction/hit-slop';
+import { type HitSlop, verticalHitSlop } from '../../interaction/hit-slop';
 import { InkPressable } from '../../interaction/ink-pressable';
 import { AppText } from '../../text/app-text';
 import { type BadgeColors, dayKindBadgeColors } from '../../theme/day-kind-colors';
@@ -69,6 +69,8 @@ interface BaseProps {
   trailing?: string;
   /** 뜻 시트를 엽니다. 없으면 누를 수 없는 표시입니다. */
   onPress?: SheetPress;
+  /** 누르는 자리를 넓힐 거리. 없으면 위아래로 44까지입니다. */
+  hitSlop?: HitSlop;
 }
 
 export type HanjaTagProps = BaseProps &
@@ -90,7 +92,7 @@ interface TagColors extends BadgeColors {
  * 동안에는 고른 태그의 테두리를 두릅니다(V129).
  */
 export function HanjaTag(props: HanjaTagProps) {
-  const { label, size = 'regular', trailing, onPress } = props;
+  const { label, size = 'regular', trailing, onPress, hitSlop } = props;
   const { colors } = useTheme();
   const { isOpen, press } = useSheetOpen(onPress);
   const spoken = trailing === undefined ? label : `${label} ${trailing}`;
@@ -107,7 +109,7 @@ export function HanjaTag(props: HanjaTagProps) {
     <InkPressable
       accessibilityLabel={spoken}
       onPress={press}
-      hitSlop={verticalHitSlop(hanjaTagSizes[size].height)}
+      hitSlop={hitSlop ?? verticalHitSlop(hanjaTagSizes[size].height)}
       inkColor={colorsOf(colors, props).fg}
       borderRadius={radii.full}
       style={styles.box}

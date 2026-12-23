@@ -47,22 +47,29 @@ export function OhaengBar({
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={spoken} style={styles.box}>
       <View style={styles.bar}>
-        {filled.map((element, index) => (
-          <View
-            key={element}
-            testID={`ohaeng-segment-${element}`}
-            style={[
-              styles.segment,
-              {
-                flexGrow: Math.max(1, Math.round(shares[element].value * 100)),
-                backgroundColor: ohaengColorsOf(colors, element).swatch,
-                borderColor: colors.swatchBorder,
-              },
-              index === 0 && styles.first,
-              index === filled.length - 1 && styles.last,
-            ]}
-          />
-        ))}
+        {filled.map((element, index) => {
+          const ends = [index === 0 && styles.first, index === filled.length - 1 && styles.last];
+          return (
+            <View
+              key={element}
+              testID={`ohaeng-segment-${element}`}
+              style={[
+                styles.segment,
+                {
+                  flexGrow: Math.max(1, Math.round(shares[element].value * 100)),
+                  backgroundColor: ohaengColorsOf(colors, element).swatch,
+                },
+                ends,
+              ]}
+            >
+              {/* 칸에 테두리를 주면 그 굵기를 뺀 나머지만 비율대로 나뉩니다. */}
+              <View
+                testID="ohaeng-border"
+                style={[styles.segmentBorder, { borderColor: colors.swatchBorder }, ends]}
+              />
+            </View>
+          );
+        })}
       </View>
       <View style={styles.legend}>
         {ohaengOrder.map((element) => (
@@ -105,7 +112,8 @@ const END_RADIUS = ohaengBar.height / 2;
 const styles = StyleSheet.create({
   box: { gap: ohaengBar.legendGap },
   bar: { flexDirection: 'row', height: ohaengBar.height, gap: ohaengBar.segmentGap },
-  segment: { flexBasis: 0, borderWidth: ohaengBar.segmentBorder },
+  segment: { flexBasis: 0 },
+  segmentBorder: { ...StyleSheet.absoluteFill, borderWidth: ohaengBar.segmentBorder },
   // 막대 전체가 알약이 되게 양 끝만 둥글립니다.
   first: { borderStartStartRadius: END_RADIUS, borderEndStartRadius: END_RADIUS },
   last: { borderStartEndRadius: END_RADIUS, borderEndEndRadius: END_RADIUS },

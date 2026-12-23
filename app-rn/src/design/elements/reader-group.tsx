@@ -9,7 +9,7 @@ export const ReaderGroupName = ({
   role,
 }: {
   label: string;
-  role?: 'progressbar' | undefined;
+  role?: 'progressbar' | 'heading' | undefined;
 }) => (
   <View
     accessible

@@ -96,6 +96,25 @@ describe('column', () => {
     expect(onLabelHeight).toHaveBeenCalledWith('tenGod', 16);
   });
 
+  test('누르는 자리는 위아래로 붙은 라벨의 글자를 덮지 않습니다', async () => {
+    const chip = { text: '정관', onPress: noop };
+    const rowHeights = { tenGod: 32, branchTenGod: 32, twelveStage: 16 };
+    const slops = () =>
+      screen.getAllByRole('button').map(({ props }) => props.hitSlop as Record<string, number>);
+    await column({
+      labels: { tenGod: chip, branchTenGod: chip, twelveStage: { ...chip, text: '장생' } },
+      rowHeights,
+    });
+    expect(slops()).toEqual([
+      { top: 14, bottom: 14 },
+      { top: 14, bottom: 0 },
+      { top: 2, bottom: 14 },
+    ]);
+    await screen.unmount();
+    await column({ labels: { twelveStage: chip }, rowHeights });
+    expect(slops()).toEqual([{ top: 14, bottom: 14 }]);
+  });
+
   test('시작 연도는 있을 때만 보입니다', async () => {
     await column();
     expect(screen.queryByText('1993', HIDDEN)).toBeNull();

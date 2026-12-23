@@ -50,11 +50,15 @@ test.each([
       colors.ohaengMetalSwatch,
       colors.ohaengWaterSwatch,
     ]);
-    for (const segment of segments())
-      expect(flatStyle(segment)).toMatchObject({
+    for (const segment of segments()) {
+      // 칸에 테두리를 주면 폭이 비율에서 어긋나므로 위에 겹칩니다.
+      expect(flatStyle(segment)).not.toHaveProperty('borderWidth');
+      expect(flatStyle(within(segment).getByTestId('ohaeng-border'))).toMatchObject({
+        position: 'absolute',
         borderWidth: 1,
         borderColor: colors.swatchBorder,
       });
+    }
     expect(
       screen.getAllByTestId(/^ohaeng-legend-/).map(({ props }) => props.testID as string),
     ).toEqual(

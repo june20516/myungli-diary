@@ -33,12 +33,17 @@ export type ViewHandle = ComponentRef<typeof View>;
 export interface InkPressableProps extends Omit<PressableProps, 'children' | 'style' | 'ref'> {
   /** 얼룩 색. 그 컴포넌트의 글자색을 줍니다. 없으면 본문색입니다. */
   inkColor?: string;
-  /** 얼룩을 자를 모서리 반경. 누르는 요소 자신의 반경과 같게 줍니다. */
-  borderRadius?: number;
+  /** 얼룩을 자를 모서리 반경. 누르는 요소 자신의 반경과 같게 줍니다. 한쪽만 둥글면 그 모서리만 줍니다. */
+  borderRadius?: number | InkCorners;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
   ref?: Ref<ViewHandle>;
 }
+
+type InkCorners = Pick<
+  ViewStyle,
+  'borderStartStartRadius' | 'borderStartEndRadius' | 'borderEndStartRadius' | 'borderEndEndRadius'
+>;
 
 /** 누름 하나가 만든 얼룩. */
 interface Splash {
@@ -99,7 +104,10 @@ export function InkPressable({
     >
       {children}
       {splash && (
-        <View pointerEvents="none" style={[styles.layer, { borderRadius }]}>
+        <View
+          pointerEvents="none"
+          style={[styles.layer, typeof borderRadius === 'number' ? { borderRadius } : borderRadius]}
+        >
           <Ink
             key={splash.id}
             splash={splash}
