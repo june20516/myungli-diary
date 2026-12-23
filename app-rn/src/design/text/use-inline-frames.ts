@@ -12,7 +12,7 @@ export type InlineFrames = Readonly<Record<string, LayoutRectangle>>;
  */
 export function useInlineFrames(): {
   frames: InlineFrames;
-  /** 둘러싼 상자에 답니다. */
+  /** 둘러싼 상자에 답니다. 재는 요소들의 조상이어야 합니다(형제를 기준으로 하면 RN이 값을 주지 않습니다). */
   box: { ref: (view: ViewHandle | null) => void; onLayout: () => void };
   /** 글 안 요소에 다는 ref를 만듭니다. */
   inlineRef: (key: string) => (view: ViewHandle | null) => void;
