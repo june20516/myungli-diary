@@ -21,6 +21,11 @@ export const schedulePathOf = (scheduleId: string): string =>
 export const taggedPathOf = (tag: string): string =>
   `${pathOf('tag-diary')}?tag=${encodeURIComponent(tag)}`;
 
+/** 사주 표를 만세력과 대운 탭으로 여는 경로(A117). */
+export const luckChartPath = (): string => `${pathOf('saju-chart')}?tab=luck`;
+
+export const isLuckTabQuery = (tab: QueryValue): boolean => firstOf(tab) === 'luck';
+
 /** `date` query를 읽습니다. 없거나 형식, 지원 범위(D41)가 틀리면 null이고, 화면은 오늘로 엽니다. */
 export function dateOfQuery(value: QueryValue): CalendarDate | null {
   const date = parseCalendarDate(firstOf(value) ?? '');

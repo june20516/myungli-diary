@@ -14,18 +14,22 @@ export function SkeletonBone({
   height = SKELETON_LINE_HEIGHT,
   borderRadius = 0,
   index = 0,
+  isStill = false,
 }: {
   /** 없으면 부모가 주는 만큼입니다. */
   width?: DimensionValue;
   height?: DimensionValue;
   borderRadius?: number;
   index?: number;
+  /** 받지 못해 남은 자리는 숨 쉬지 않습니다. */
+  isStill?: boolean;
 }) {
   const { colors } = useTheme();
   return (
     <View {...hiddenFromReader} testID="skeleton-bone" style={{ width, height }}>
       <Breathing
         index={index}
+        isStill={isStill}
         style={{ flex: 1, borderRadius, backgroundColor: colors.skeletonBone }}
       />
     </View>

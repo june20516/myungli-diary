@@ -5,6 +5,7 @@ import { supportedLanguageOf } from '@/core/l10n/app-locale';
 import type { SajuSource } from '@/core/query/saju-queries';
 import { chartKey } from '@/core/storage/cache-store';
 import { sajuFingerprint } from '@/core/storage/saju-fingerprint';
+import type { PersonalReadingKey } from '@/features/depth/model/depth-content';
 
 type Schemas = components['schemas'];
 type Chart = Schemas['Chart'];
@@ -27,8 +28,7 @@ export const chartSource = (repository: ChartRepository, year: number): SajuSour
 /** 누른 용어의 개인 해석(A58). 주지 않은 조건은 보지 않습니다. 잠겼거나 원고가 없으면 null입니다. */
 export function personalReadingOf(
   chart: Chart,
-  target: Pick<PersonalReading, 'kind'> &
-    Partial<Pick<PersonalReading, 'position' | 'index' | 'shinsal'>>,
+  target: PersonalReadingKey,
 ): PersonalReading | null {
   const matches = (reading: PersonalReading) =>
     reading.kind === target.kind &&

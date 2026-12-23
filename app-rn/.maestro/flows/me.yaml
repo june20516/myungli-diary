@@ -1,0 +1,84 @@
+# 나의 사주와 사주 표: 용어 뜻 보기, 회고 태그, 두 탭, 표 칸의 뜻과 근거, 잠긴 판정 근거를 광고로 열기.
+# covers: {"exits": ["my-saju>explain-sheet", "my-saju>saju-chart", "my-saju>settings", "saju-chart>explain-sheet", "saju-chart>evidence-sheet"], "states": ["my-saju:time-unknown", "saju-chart:time-unknown"], "decisions": ["D60", "D124"]}
+appId: app.myungli.diary
+env:
+  FLOW: me
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: reward-unlock
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: my-saju } }
+- extendedWaitUntil: { visible: '일주, 庚 경.*', timeout: 10000 }
+# 원국표의 십성
+- tapOn: 비견 뜻 보기
+- extendedWaitUntil: { visible: { id: explain-sheet.term.meaning }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 회고의 태그
+- scrollUntilVisible: { element: { id: diary-summary }, visibilityPercentage: 100 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: my-saju, STATE: bottom } }
+# "대운 전체"는 만세력과 대운 탭으로 엽니다.
+- scrollUntilVisible: { element: { text: 대운 전체 }, direction: UP, visibilityPercentage: 100 }
+- tapOn: 대운 전체
+- extendedWaitUntil: { visible: { id: saju-chart }, timeout: 10000 }
+- extendedWaitUntil: { visible: 내 일간 庚.* 기준, timeout: 10000 }
+# 12운성의 설명에는 내 자리의 띠가 붙습니다.
+- tapOn: 12운성 뜻 보기
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: explain-sheet, STATE: stages } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 흉한 신살의 뜻에는 마무리 한 줄이 있고, 근거는 잠긴 개인 해석입니다.
+- scrollUntilVisible: { element: { text: 괴강 뜻 보기 }, visibilityPercentage: 100 }
+- tapOn: 괴강 뜻 보기
+- extendedWaitUntil: { visible: { id: explain-sheet.term.meaning }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: explain-sheet, STATE: weighed } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: .*근거 보기
+- extendedWaitUntil: { visible: { id: evidence-lock-panel }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: evidence-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 대운 칸의 용어 칩(가로로 넘기는 줄 안)
+- scrollUntilVisible: { element: { text: 묘 뜻 보기 }, visibilityPercentage: 100 }
+- tapOn: 묘 뜻 보기
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 원국 탭의 잠긴 용신 판정 근거를 광고로 엽니다.
+- scrollUntilVisible: { element: { text: 원국 }, direction: UP, visibilityPercentage: 100 }
+- tapOn: 원국
+- scrollUntilVisible: { element: { id: saju-chart.yongsin.open }, visibilityPercentage: 100 }
+- tapOn: { id: saju-chart.yongsin.open }
+- extendedWaitUntil: { visible: { id: evidence-lock-panel }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 광고 보고 열기
+- extendedWaitUntil: { visible: { id: evidence-sheet.basis.body }, timeout: 15000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: evidence-sheet, STATE: yongsin } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: evidence-sheet }, timeout: 10000 }
+- assertNotVisible: { id: saju-chart.yongsin.open }
+- extendedWaitUntil: { visible: { id: saju-chart.yongsin.basis }, timeout: 5000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+# 태어난 시간을 모르는 원국
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member-time-unknown
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: 태어난 시간을 몰라.*, timeout: 10000 }
+- tapOn: 사주 표
+- extendedWaitUntil: { visible: { id: saju-chart.time-unknown.notice }, timeout: 10000 }

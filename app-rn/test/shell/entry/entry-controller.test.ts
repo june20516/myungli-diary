@@ -8,6 +8,7 @@ import {
   tokenPair,
 } from '../../support/fake-server';
 import { openTestDatabase } from '../../support/node-database';
+import { settleAll } from '../../support/settle-all';
 
 import { AppError, OfflineError, UnexpectedError } from '@/core/api/app-error';
 import { createAppApi } from '@/core/api/client';
@@ -22,8 +23,6 @@ import { createEntryController } from '@/shell/entry/entry-controller';
 
 type Schemas = components['schemas'];
 type Answer = () => Response | Promise<Response>;
-
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const legal = { terms: 'https://example.com/terms', privacy: 'https://example.com/privacy' };
 const member: Schemas['Me'] = {
@@ -173,7 +172,7 @@ describe('첫 계산', () => {
     const { entry, answers, tokens, events, goes } = await setUp();
     answers['/v1/me'] = () => problemResponse(401, 'auth.unauthorized');
     await entry.start();
-    await settle();
+    await settleAll();
     expect(goes()).toBe('signedOut');
     expect(await tokens.hasSession()).toBe(false);
     expect(events).toEqual(['signedOut']);
@@ -184,7 +183,7 @@ describe('첫 계산', () => {
     await tokens.seedRefreshToken('old');
     answers['/v1/auth/refresh'] = () => problemResponse(401, 'auth.refresh_invalid');
     await entry.start();
-    await settle();
+    await settleAll();
     expect(goes()).toBe('signedOut');
     expect(events).toEqual(['signedOut']);
   });
@@ -247,12 +246,12 @@ describe('이 기기의 알림과 광고 동의(D157)', () => {
       }),
     );
     void entry.start();
-    await settle();
+    await settleAll();
     void entry.refresh();
-    await settle();
+    await settleAll();
     expect(goes()).toBeUndefined();
     finish('personalized');
-    await settle();
+    await settleAll();
     expect(goes()).toBe('ready');
   });
 
@@ -278,7 +277,7 @@ describe('이 기기의 알림과 광고 동의(D157)', () => {
     answers['/v1/devices/device-1/notification'] = offline;
     await entry.start();
     expect(goes()).toBe('ready');
-    await settle();
+    await settleAll();
     expect(server.count('/v1/devices/device-1/notification')).toBe(1);
   });
 
@@ -307,7 +306,7 @@ describe('다시 계산', () => {
       isComputing: true,
       snapshot: { entry: 'signedOut', me: null, config: { legal } },
     });
-    await settle();
+    await settleAll();
     expect(state()).toMatchObject({ isComputing: false, snapshot: { entry: 'signedOut' } });
     expect(server.count('/v1/app-config')).toBe(2);
   });
@@ -317,7 +316,7 @@ describe('다시 계산', () => {
     await entry.start();
     answers['/v1/me'] = meWith({ consentRequired: true });
     tokens.notifyConsentRequired();
-    await settle();
+    await settleAll();
     expect(goes()).toBe('consentRequired');
     expect(tokens.accessToken).toBe('access');
   });
@@ -327,10 +326,10 @@ describe('다시 계산', () => {
     const held = heldAnswer(meWith({}));
     answers['/v1/me'] = held.answer;
     void entry.start();
-    await settle();
+    await settleAll();
     await tokens.signOut();
     held.release();
-    await settle();
+    await settleAll();
     expect(state().snapshot).toMatchObject({ entry: 'signedOut', me: null });
   });
 
@@ -349,7 +348,7 @@ describe('다시 계산', () => {
     const first = heldAnswer(meWith({ accountId: 'old' }));
     answers['/v1/me'] = first.answer;
     const firstRefresh = entry.refresh();
-    await settle();
+    await settleAll();
     answers['/v1/me'] = meWith({ accountId: 'new' });
     await entry.refresh();
     first.release();
@@ -403,7 +402,7 @@ describe('reloadMe', () => {
     const held = heldAnswer(meWith({ accountId: 'reloaded' }));
     answers['/v1/me'] = held.answer;
     const reloading = entry.reloadMe();
-    await settle();
+    await settleAll();
     answers['/v1/me'] = meWith({ accountId: 'computed' });
     await entry.refresh();
     held.release();

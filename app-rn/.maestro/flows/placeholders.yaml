@@ -7,13 +7,11 @@ appId: app.myungli.diary
     env:
       SCENARIO: member
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
-# 내 사주 탭과 설정
+# 나 탭의 설정
 - tapOn: 나(,.*)?
 - extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: my-saju, TO: saju-chart } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: my-saju, TO: settings } }
+- tapOn: 설정
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: ad-free } }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: ad-free, TO: purchase-history } }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: purchase-history, TO: contact } }

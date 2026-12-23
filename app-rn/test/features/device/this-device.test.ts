@@ -1,6 +1,7 @@
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { FakePush } from '../../support/fake-push';
 import { openTestDatabase } from '../../support/node-database';
+import { settleAll } from '../../support/settle-all';
 
 import { OfflineError, ProblemError } from '@/core/api/app-error';
 import { createApiClient } from '@/core/api/client';
@@ -12,8 +13,6 @@ import {
   createDeviceRepository,
   type NotificationSetting,
 } from '@/features/device/data/device-repository';
-
-const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 interface Registration {
   installationId: string;
@@ -107,7 +106,7 @@ describe('이 기기', () => {
     server.gate = promise;
     push.isGranted = false;
     const first = device.ensure();
-    await settle();
+    await settleAll();
     // 앞선 등록이 끝나기 전에 권한을 받았습니다.
     push.isGranted = true;
     const second = device.register('retry-key');
@@ -165,7 +164,7 @@ describe('이 기기', () => {
     const { promise, open } = gate();
     server.gate = promise;
     const pending = device.ensure();
-    await settle();
+    await settleAll();
     device.forget();
     open();
     await pending;
@@ -223,7 +222,7 @@ describe('토큰 변경', () => {
   test('같은 설치 id로 새 토큰을 등록합니다', async () => {
     const { server, push } = await registered();
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1', 't2']);
     expect(new Set(server.registered.map((sent) => sent.installationId)).size).toBe(1);
     expect(server.deleted).toEqual([]);
@@ -233,7 +232,7 @@ describe('토큰 변경', () => {
     const { server, push, device, reporter } = setUp();
     startDeviceRegistrar({ thisDevice: device, push, reporter }).entryChanged(true);
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(server.registered).toEqual([]);
   });
 
@@ -241,7 +240,7 @@ describe('토큰 변경', () => {
     const { server, push, registrar } = await registered();
     registrar.entryChanged(false);
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1']);
   });
 
@@ -250,7 +249,7 @@ describe('토큰 변경', () => {
     registrar.releaseForSignOut();
     expect(current()).toBeNull();
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1']);
     expect(server.deleted).toEqual([]);
   });
@@ -260,12 +259,12 @@ describe('토큰 변경', () => {
     registrar.releaseForSignOut();
     await device.ensure();
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1', 't1']);
     registrar.entryChanged(false);
     registrar.entryChanged(true);
     push.refresh('t3');
-    await settle();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1', 't1', 't3']);
   });
 
@@ -274,13 +273,13 @@ describe('토큰 변경', () => {
     const { promise, open } = gate();
     server.gate = promise;
     push.refresh('t2');
-    await settle();
+    await settleAll();
     push.refresh('t3');
-    await settle();
+    await settleAll();
     registrar.releaseForSignOut();
     open();
-    await settle();
-    await settle();
+    await settleAll();
+    await settleAll();
     expect(tokens(server)).toEqual(['t1', 't2']);
     expect(current()).toBeNull();
   });
@@ -289,11 +288,11 @@ describe('토큰 변경', () => {
     const { server, push, reporter } = await registered();
     server.registerError = new OfflineError();
     push.refresh('t2');
-    await settle();
+    await settleAll();
     expect(reporter.errors).toEqual([]);
     server.registerError = new TypeError('플러그인 오류');
     push.refresh('t3');
-    await settle();
+    await settleAll();
     expect(reporter.errors).toEqual([{ errorType: 'TypeError' }]);
   });
 });

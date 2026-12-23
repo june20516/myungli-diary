@@ -28,10 +28,11 @@ export interface TermTokenProps extends LineStyle {
 }
 
 /**
- * 누르면 풀이 시트가 열리는 명리 용어(`term-token`의 `label`). 표 행 머리와 십성 줄에 놓습니다. 문장 안의 용어는
- * `RenderedTextView`가 그립니다.
+ * 누르면 풀이 시트가 열리는 명리 용어(`term-token`). 표 행 머리와 십성 줄에는 `label`, 글줄에 홀로 놓을 때는
+ * `inline`입니다. 문장 안의 용어는 `RenderedTextView`가 그립니다.
  */
 export function TermToken({
+  variant = 'label',
   label,
   onPress,
   type = 'captionMd',
@@ -40,13 +41,14 @@ export function TermToken({
   ...text
 }: Omit<TermTokenProps, 'type'> &
   Partial<Pick<TermTokenProps, 'type'>> & {
+    variant?: keyof typeof termPadding;
     /** 누르는 자리를 넓힐 거리. 없으면 위아래 44까지입니다. */
     hitSlop?: HitSlop | undefined;
   }) {
   const { height } = useLineMetrics({ type, size });
   return (
     <TermPressable spokenTerm={label} onPress={onPress} height={height} hitSlop={hitSlop}>
-      <TermChip variant="label" label={label} type={type} size={size} {...text} />
+      <TermChip variant={variant} label={label} type={type} size={size} {...text} />
     </TermPressable>
   );
 }

@@ -2,6 +2,7 @@ import { QueryObserver } from '@tanstack/react-query';
 
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { readFixtureFile } from '../../support/fixture-files';
+import { settleAll } from '../../support/settle-all';
 
 import type { components } from '@/core/api/gen/schema';
 import { createAppQueryClient } from '@/core/query/query-client';
@@ -15,8 +16,6 @@ type Profile = components['schemas']['Profile'];
 
 const { profile } = (readFixtureFile('member/updateProfile.json') as { body: { profile: Profile } })
   .body;
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 10));
-
 function setUp(copy: Profile | null) {
   const client = createAppQueryClient(new FakeCrashReporter());
   const repository = {

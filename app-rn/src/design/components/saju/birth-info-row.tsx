@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
@@ -132,9 +132,9 @@ function Pill({ label }: { label: string }) {
   );
 }
 
-export const BirthInfoRowSkeleton = ({ index = 0 }: { index?: number }) => (
-  <SkeletonBone width={birthInfoRow.skeletonWidth} borderRadius={radii.xs} index={index} />
-);
+export const BirthInfoRowSkeleton = (
+  props: Pick<ComponentProps<typeof SkeletonBone>, 'index' | 'isStill'>,
+) => <SkeletonBone width={birthInfoRow.skeletonWidth} borderRadius={radii.xs} {...props} />;
 
 const styles = StyleSheet.create({
   // 모든 칸 앞에 구분선을 두고 줄 앞의 것만 왼쪽으로 밀어 자릅니다. 칸이 어느 줄에 놓이는지 재지 않아도 됩니다.

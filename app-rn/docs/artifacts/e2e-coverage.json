@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T19:33:33.211Z",
+  "generatedAt": "2026-12-23T21:16:16.838Z",
   "exits": {
-    "covered": 60,
+    "covered": 65,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -13,9 +13,6 @@
       "birthplace>settings",
       "contact>settings",
       "login-methods>account-merge",
-      "my-saju>explain-sheet",
-      "my-saju>saju-chart",
-      "my-saju>settings",
       "onboard-birth>profile-edit",
       "onboard-call>profile-edit",
       "onboard-gender>profile-edit",
@@ -26,8 +23,6 @@
       "profile-edit>onboard-gender",
       "profile-edit>onboard-time",
       "purchase-history>contact",
-      "saju-chart>evidence-sheet",
-      "saju-chart>explain-sheet",
       "settings>account-delete",
       "settings>ad-free",
       "settings>birthplace",
@@ -187,6 +182,18 @@
       "login>today": [
         "test/flows/login.test.tsx:78"
       ],
+      "my-saju>explain-sheet": [
+        "test/flows/my-saju.test.tsx:89",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "my-saju>saju-chart": [
+        "test/flows/my-saju.test.tsx:121",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "my-saju>settings": [
+        "test/flows/my-saju.test.tsx:130",
+        ".maestro/flows/me.yaml:2"
+      ],
       "notify-ask>ad-consent": [
         ".maestro/flows/onboarding.yaml:2"
       ],
@@ -224,6 +231,14 @@
       "preview>onboard-call": [
         "test/flows/preview.test.tsx:88",
         ".maestro/flows/overseas.yaml:2"
+      ],
+      "saju-chart>evidence-sheet": [
+        "test/flows/saju-chart.test.tsx:155",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "saju-chart>explain-sheet": [
+        "test/flows/saju-chart.test.tsx:118",
+        ".maestro/flows/me.yaml:2"
       ],
       "system-push>today": [
         "test/flows/push-open.test.tsx:21",
@@ -280,7 +295,7 @@
     }
   },
   "states": {
-    "covered": 42,
+    "covered": 48,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -294,17 +309,11 @@
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
-      "my-saju:error",
-      "my-saju:loading",
-      "my-saju:time-unknown",
       "profile-edit:error",
       "purchase-history:empty",
       "purchase-history:error",
       "purchase-history:loading",
-      "purchase-history:offline",
-      "saju-chart:error",
-      "saju-chart:loading",
-      "saju-chart:time-unknown"
+      "purchase-history:offline"
     ],
     "coveredBy": {
       "birthplace:empty": [
@@ -334,7 +343,7 @@
         ".maestro/flows/calendar.yaml:2"
       ],
       "day-sheet:error": [
-        "test/flows/day-sheet.test.tsx:331"
+        "test/flows/day-sheet.test.tsx:325"
       ],
       "day-sheet:loading": [
         "test/flows/day-sheet.test.tsx:304"
@@ -381,7 +390,7 @@
         "test/flows/event-edit.test.tsx:181"
       ],
       "evidence-sheet:error": [
-        "test/flows/evidence.test.tsx:195"
+        "test/flows/evidence.test.tsx:196"
       ],
       "evidence-sheet:loading": [
         "test/flows/evidence.test.tsx:132"
@@ -397,6 +406,16 @@
         "test/flows/login.test.tsx:189",
         "test/flows/login.test.tsx:218",
         ".maestro/flows/login-errors.yaml:2"
+      ],
+      "my-saju:error": [
+        "test/flows/my-saju.test.tsx:164"
+      ],
+      "my-saju:loading": [
+        "test/flows/my-saju.test.tsx:149"
+      ],
+      "my-saju:time-unknown": [
+        "test/flows/my-saju.test.tsx:138",
+        ".maestro/flows/me.yaml:2"
       ],
       "onboard-birth:out-of-range": [
         "test/flows/onboarding.test.tsx:143"
@@ -416,6 +435,16 @@
       ],
       "preview:time-unknown": [
         "test/flows/preview.test.tsx:109"
+      ],
+      "saju-chart:error": [
+        "test/flows/saju-chart.test.tsx:324"
+      ],
+      "saju-chart:loading": [
+        "test/flows/saju-chart.test.tsx:307"
+      ],
+      "saju-chart:time-unknown": [
+        "test/flows/saju-chart.test.tsx:297",
+        ".maestro/flows/me.yaml:2"
       ],
       "tag-diary:empty": [
         "test/flows/tag-diary.test.tsx:87"
@@ -444,11 +473,10 @@
     }
   },
   "decisions": {
-    "covered": 4,
+    "covered": 5,
     "total": 6,
     "uncovered": [
-      "D30",
-      "D60"
+      "D30"
     ],
     "coveredBy": {
       "D47": [
@@ -479,6 +507,10 @@
       "D53": [
         "test/flows/login.test.tsx:78",
         ".maestro/flows/onboarding.yaml:2"
+      ],
+      "D60": [
+        "test/flows/saju-chart.test.tsx:155",
+        ".maestro/flows/me.yaml:2"
       ]
     }
   },
@@ -785,21 +817,21 @@
     },
     "my-saju": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },
     "saju-chart": {
       "exits": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       }
     },

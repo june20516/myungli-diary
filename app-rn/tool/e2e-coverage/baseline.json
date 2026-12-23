@@ -1,11 +1,11 @@
 {
   "exits": {
-    "covered": 60
+    "covered": 65
   },
   "states": {
-    "covered": 42
+    "covered": 48
   },
   "decisions": {
-    "covered": 4
+    "covered": 5
   }
 }

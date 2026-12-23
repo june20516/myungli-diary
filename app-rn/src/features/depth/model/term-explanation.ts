@@ -36,7 +36,7 @@ export const isEmptyExplanation = ({ meaning, todayReason }: TermExplanation): b
   meaning === null && todayReason === null;
 
 const todayReasonOf = ({ slotId, subject }: TermOrigin): RenderedText | null =>
-  nonBlank(dailySlotText(subject.opened, slotId)?.todayReason);
+  subject.kind === 'daily' ? nonBlank(dailySlotText(subject.opened, slotId)?.todayReason) : null;
 
 /** 빈 문장은 없는 것으로 봅니다(A139). */
 const nonBlank = (text: RenderedText | null | undefined): RenderedText | null =>

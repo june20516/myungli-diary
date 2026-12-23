@@ -2,6 +2,7 @@ import { QueryObserver } from '@tanstack/react-query';
 
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { readFixtureFile } from '../../support/fixture-files';
+import { settleAll } from '../../support/settle-all';
 
 import { OfflineError, ProblemError } from '@/core/api/app-error';
 import type { components } from '@/core/api/gen/schema';
@@ -13,8 +14,6 @@ type Profile = components['schemas']['Profile'];
 const { profile } = (readFixtureFile('member/updateProfile.json') as { body: { profile: Profile } })
   .body;
 const serverError = new ProblemError({ code: 'x.y', status: 500, fieldErrors: [], traceId: '' });
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 /** 직접 답할 때까지 기다리는 요청. */
 interface PendingRequest {

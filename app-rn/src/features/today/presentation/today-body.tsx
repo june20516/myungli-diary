@@ -108,7 +108,7 @@ export function TodayBody({
 
         <TodayCardSection
           title={messages.todayFortuneTitle}
-          slotId="today.fortune.title"
+          titleSlotId="today.fortune.title"
           trailing={
             display.head?.isReactable && (
               <ReactionButton
@@ -128,7 +128,7 @@ export function TodayBody({
         </TodayCardSection>
 
         {(display.hasNoFeatured || display.featured.length > 0) && (
-          <TodayCardSection title={messages.todayFeaturedTitle} slotId="today.featured.title">
+          <TodayCardSection title={messages.todayFeaturedTitle} titleSlotId="today.featured.title">
             {display.hasNoFeatured ? (
               <AppText testID="today.featured.empty" type="bodyUi" color={colors.textSecondary}>
                 {messages.todayFeaturedEmpty}
@@ -145,7 +145,7 @@ export function TodayBody({
 
         <TodayCardSection
           title={messages.todayLuckyTitle}
-          slotId="today.lucky.title"
+          titleSlotId="today.lucky.title"
           cardStyle={styles.luckyCard}
         >
           <LuckyCardRow
@@ -158,7 +158,7 @@ export function TodayBody({
 
         <TodayEventSection summary={schedule} onPress={() => void exits.daySheet(date)} />
 
-        <TodaySection title={messages.todayGuideTitle} slotId="today.guide.title">
+        <TodaySection title={messages.todayGuideTitle} titleSlotId="today.guide.title">
           <GuideQuestionCard
             state={guide.state}
             question={display.guide}

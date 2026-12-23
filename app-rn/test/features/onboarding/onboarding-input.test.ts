@@ -1,5 +1,6 @@
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
 import { openTestDatabase } from '../../support/node-database';
+import { settleAll } from '../../support/settle-all';
 
 import { TokenStore } from '@/core/api/token-store';
 import { clearSignedOutData } from '@/core/storage/app-database';
@@ -17,8 +18,6 @@ const draft: OnboardingDraft = {
   date: { year: 1990, month: 5, day: 17 },
 };
 const named = (honorific: string): OnboardingDraft => ({ ...EMPTY_DRAFT, honorific });
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 /** 열 때까지 기다리게 하는 문. */
 function createGate() {

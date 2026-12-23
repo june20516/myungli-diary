@@ -27,6 +27,14 @@ export function evidenceContentOf(
   };
 }
 
+/** 문장 자체가 근거인 자리(용신 판정 근거)의 판정 근거. 원전 구역은 없습니다(A129). */
+export const yongsinBasisContentOf = ({
+  basis,
+  basisPreview,
+}: Schemas['Yongsin']): Record<'basis', EvidenceTexts> => ({
+  basis: { texts: written([basis?.text]), lead: written([basisPreview])[0] },
+});
+
 /** 원전은 같은 것을 처음 한 번만 그립니다(#924). 문장이 없는 근거는 자리를 차지하지 않습니다. */
 function sourcesOnce(evidence: readonly Schemas['Evidence'][]): RenderedText[] {
   const byRef = new Map<string, RenderedText>();

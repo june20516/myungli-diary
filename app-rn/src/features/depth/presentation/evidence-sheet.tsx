@@ -4,7 +4,6 @@ import { useStore } from 'zustand';
 
 import type { EvidenceStatus, EvidenceUnlock } from '../application/evidence-unlock';
 import type { EvidenceRequest } from '../model/depth-content';
-import type { evidenceContentOf } from '../model/evidence-content';
 
 import { unlockUntilText } from './unlock-until-text';
 
@@ -13,7 +12,11 @@ import type { components } from '@/core/api/gen/schema';
 import { useClock } from '@/core/clock/clock-context';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
-import { EvidenceSheetBody } from '@/design/components/depth/evidence-sheet-body';
+import {
+  type EvidenceSectionContent,
+  EvidenceSheetBody,
+  type EvidenceSheetBodyProps,
+} from '@/design/components/depth/evidence-sheet-body';
 import { useToast } from '@/design/components/feedback/toast';
 import { useLastDefined } from '@/design/components/feedback/use-last-defined';
 import { SheetScreenState } from '@/design/components/frame/sheet-screen-state';
@@ -24,12 +27,14 @@ export interface EvidenceSheetProps {
   sentence: EvidenceRequest['sentence'] | undefined;
   /** 근거를 담은 응답의 지금 상태와 내용. */
   status: EvidenceStatus;
-  content: ReturnType<typeof evidenceContentOf>;
+  content: EvidenceSheetBodyProps['sections'];
   /** 이 시트의 잠금 해제 흐름을 만듭니다. 시트가 열릴 때 한 번 부릅니다. */
   createUnlock: (status: EvidenceStatus) => EvidenceUnlock;
   insight: InsightService;
   /** 광고 제거권 화면을 시트 위에 엽니다. */
   onPass: () => void;
+  /** 열렸는데 보일 문장이 하나도 없을 때. 빈 안내가 있는 구역은 없는 것으로 보지 않습니다. */
+  onEmpty?: (() => void) | undefined;
 }
 
 /**
@@ -44,6 +49,7 @@ export function EvidenceSheet({
   createUnlock,
   insight,
   onPass,
+  onEmpty,
 }: EvidenceSheetProps) {
   const messages = useMessages();
   const [unlock] = useState(() => createUnlock(status));
@@ -52,6 +58,9 @@ export function EvidenceSheet({
 
   const isUnlocked = access === 'unlocked';
   const lastUnlocked = useLastDefined(status.access === 'unlocked' ? content : undefined);
+  const sections = isUnlocked ? (lastUnlocked ?? content) : content;
+  // 흐름이 먼저 열리고 열린 응답은 다음 그리기에 옵니다. 그 응답으로만 비었는지 봅니다.
+  useNotifyEmpty(lastUnlocked && !Object.values(lastUnlocked).some(hasSomething), onEmpty);
   const unlockTag = useUnlockTag(insight, isUnlocked);
   return (
     <SheetScreenState
@@ -68,7 +77,7 @@ export function EvidenceSheet({
           title={messages.evidenceSheetTitle}
           targetTags={tags ?? []}
           target={sentence}
-          sections={isUnlocked ? (lastUnlocked ?? content) : content}
+          sections={sections}
           loading={isRefreshing ?? false}
           unlockTag={unlockTag}
           onWatchAd={isAdReady ? () => void unlock.watchAd() : undefined}
@@ -77,6 +86,16 @@ export function EvidenceSheet({
       )}
     />
   );
+}
+
+const hasSomething = ({ texts = [], emptyText }: EvidenceSectionContent): boolean =>
+  texts.length > 0 || emptyText !== undefined;
+
+function useNotifyEmpty(isEmpty: boolean | undefined, onEmpty: (() => void) | undefined): void {
+  const notify = useEffectEvent(() => onEmpty?.());
+  useEffect(() => {
+    if (isEmpty) notify();
+  }, [isEmpty]);
 }
 
 /** 시트가 열려 있는 동안 흐름을 돌리고, 광고를 봤는데 열지 못하면 토스트로 알립니다. */

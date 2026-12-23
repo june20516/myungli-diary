@@ -3,6 +3,7 @@ import { QueryObserver } from '@tanstack/react-query';
 import { createAccountData } from '../../support/account-data';
 import { jsonResponse, problemResponse } from '../../support/fake-server';
 import { createFakeApi, scenarioOf } from '../../support/fixture-files';
+import { settleAll } from '../../support/settle-all';
 
 import type { components } from '@/core/api/gen/schema';
 import { createAppQueryClient, forgetReceived } from '@/core/query/query-client';
@@ -20,8 +21,6 @@ type Schemas = components['schemas'];
 const DATE = { year: 1990, month: 5, day: 17 };
 const birthDate = { calendar: 'solar', date: DATE, isLeapMonth: true } as const;
 const installationId = () => Promise.resolve('install-1');
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 function setUp(answer: (request: Request) => Response | Promise<Response>) {
   const data = createAccountData(answer);

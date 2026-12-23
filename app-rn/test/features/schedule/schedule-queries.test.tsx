@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { createAccountData } from '../../support/account-data';
 import { problemResponse } from '../../support/fake-server';
 import { createScheduleServer, schedules as seeded } from '../../support/schedule-server';
+import { settleAll } from '../../support/settle-all';
 
 import { OfflineError } from '@/core/api/app-error';
 import {
@@ -38,7 +39,6 @@ const walk: ScheduleDraft = {
   memo: '',
 };
 
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 10));
 const offline = () => {
   throw new OfflineError();
 };

@@ -1,6 +1,7 @@
 import { QueryObserver } from '@tanstack/react-query';
 
 import { FakeCrashReporter } from '../../support/fake-crash-reporter';
+import { settleAll } from '../../support/settle-all';
 
 import { OfflineError } from '@/core/api/app-error';
 import type { components } from '@/core/api/gen/schema';
@@ -49,8 +50,6 @@ const draft: OnboardingDraft = {
 
 const SEOUL = { longitude: 127.5, correctionMinutes: -30, daylightSavingMinutes: 0 };
 const NEW_YORK = { longitude: -74.006, correctionMinutes: 4, daylightSavingMinutes: 60 };
-
-const settleAll = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 function setUp(
   input: Parameters<typeof timeBasisOptions>[1],

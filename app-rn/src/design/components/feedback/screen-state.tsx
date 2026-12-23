@@ -56,6 +56,7 @@ export function ScreenState<T>({
   empty,
   onStaleError,
   skeletonDelay = SKELETON_DELAY,
+  isInline = false,
   ...content
 }: {
   state: AsyncState<T>;
@@ -71,6 +72,8 @@ export function ScreenState<T>({
   /** 값이 있는데 오프라인이 아닌 오류가 났을 때 오류마다 한 번 불립니다. */
   onStaleError?: (error: AppError) => void;
   skeletonDelay?: number;
+  /** 스크롤되는 내용 사이에 놓이는지. 오류가 내용 높이만큼만 차지합니다. */
+  isInline?: boolean;
 } & Content<T>) {
   const [broken, setBroken] = useState<{ value: T; error: AppError } | null>(null);
   // 그리지 못한 값은 받지 못한 것으로 봅니다.
@@ -100,6 +103,7 @@ export function ScreenState<T>({
       <SeepPresence key="error" present testID="screen-state.error" style={styles.fill}>
         <ErrorState
           error={appErrorOf(error)}
+          isInline={isInline}
           onRetry={
             onRetry &&
             (() => {

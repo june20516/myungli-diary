@@ -22,7 +22,7 @@ export function TodayEventSection({
   return (
     <SeepPresence present={summary !== null} animateInitial={false}>
       {shown && (
-        <TodayCardSection title={todayEventTitle} slotId="today.event.title">
+        <TodayCardSection title={todayEventTitle} titleSlotId="today.event.title">
           <SummaryRow summary={shown} onPress={onPress} />
         </TodayCardSection>
       )}

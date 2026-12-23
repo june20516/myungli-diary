@@ -1,8 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { AccountEvidenceSheet } from './account-evidence-sheet';
 import type { AccountServices } from './account-services';
 import { useAppServices } from './app-services-context';
-import { DailyEvidenceSheet } from './daily-evidence-sheet';
 import { useOpenScreen } from './use-open-screen';
 
 import { taggedPathOf } from '@/core/ia/dated-path';
@@ -33,10 +33,11 @@ export function useDepthSheets(account: AccountServices): DepthSheets {
       size: 'full',
       label: messages.evidenceSheetTitle,
       screenId: 'evidence-sheet',
-      content: () => (
-        <DailyEvidenceSheet
+      content: (close) => (
+        <AccountEvidenceSheet
           account={account}
           request={request}
+          onClose={close}
           onPass={() => {
             openScreen('ad-free');
           }}
