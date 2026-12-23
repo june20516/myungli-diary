@@ -20,8 +20,9 @@ export const profileOptions = (repository: Pick<ProfileRepository, 'copy' | 'fet
     queryFn: async () => (await repository.copy()) ?? (await repository.fetch()),
   });
 
-/** 저장한 응답을 보고 있는 화면에 바로 보입니다. 저장소의 `onCopyChanged`에서 부릅니다. */
+/** 저장한 응답을 이미 읽은 화면에 바로 보입니다. 저장소의 `onCopyChanged`에서 부릅니다. */
 export function showSavedProfile(client: QueryClient, profile: Profile): void {
-  client.setQueryData(COPY_KEY, profile);
-  if (client.getQueryState(PROFILE_KEY)) client.setQueryData(PROFILE_KEY, profile);
+  for (const key of [COPY_KEY, PROFILE_KEY]) {
+    if (client.getQueryState(key)) client.setQueryData(key, profile);
+  }
 }
