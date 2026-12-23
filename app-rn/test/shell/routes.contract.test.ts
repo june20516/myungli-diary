@@ -1,4 +1,4 @@
-import { screenRoutes } from '../support/app-routes';
+import { screenRoutes, subRoutes } from '../support/app-routes';
 import { readContract } from '../support/contract-files';
 
 import { tabRoots } from '@/shell/tab-shell';
@@ -8,9 +8,6 @@ const ia = JSON.parse(readContract('docs/ia/screens.json')) as {
   screens: { id: string; presentation: string }[];
 };
 const roots = ia.tabs.map(({ root }) => root);
-
-/** 약관 화면에서 들어가는 라이선스 화면. IA에는 따로 없습니다(A200). */
-const subRoutes = ['legal/license', 'legal/licenses'];
 
 test('page 화면마다 라우트가 하나 있고, 그 밖에는 라이선스 화면뿐입니다', () => {
   const pages = ia.screens

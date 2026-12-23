@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { routePath, screenRoutes } from '../support/app-routes';
+import { routePath, screenRoutes, subRoutes } from '../support/app-routes';
 import { readContract } from '../support/contract-files';
 import { testFiles } from '../support/test-files';
 
@@ -21,6 +21,7 @@ const { tabs, screens } = JSON.parse(readContract('docs/ia/screens.json')) as {
 };
 
 const implementedPages = screenRoutes
+  .filter((name) => !subRoutes.includes(name))
   .filter((name) => !readFileSync(routePath(name), 'utf8').includes('PlaceholderScreen'))
   .map((name) => name.replace('(tabs)/', ''));
 

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T21:16:16.838Z",
+  "generatedAt": "2026-12-23T23:04:29.652Z",
   "exits": {
-    "covered": 65,
+    "covered": 86,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -9,29 +9,8 @@
       "ad-free>legal",
       "ad-free>purchase-history",
       "ad-free>system-purchase",
-      "birthplace>profile-edit",
-      "birthplace>settings",
-      "contact>settings",
       "login-methods>account-merge",
-      "onboard-birth>profile-edit",
-      "onboard-call>profile-edit",
-      "onboard-gender>profile-edit",
-      "onboard-time>profile-edit",
-      "profile-edit>birthplace",
-      "profile-edit>onboard-birth",
-      "profile-edit>onboard-call",
-      "profile-edit>onboard-gender",
-      "profile-edit>onboard-time",
       "purchase-history>contact",
-      "settings>account-delete",
-      "settings>ad-free",
-      "settings>birthplace",
-      "settings>calc-basis",
-      "settings>contact",
-      "settings>legal",
-      "settings>login-methods",
-      "settings>profile-edit",
-      "settings>welcome",
       "share-preview>system-share",
       "system-apple-return>welcome",
       "system-purchase>ad-free",
@@ -55,6 +34,14 @@
         "test/flows/birthplace.test.tsx:164",
         ".maestro/flows/overseas.yaml:2"
       ],
+      "birthplace>profile-edit": [
+        "test/flows/settings.test.tsx:331",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "birthplace>settings": [
+        "test/flows/profile-edit.test.tsx:328",
+        ".maestro/flows/settings.yaml:2"
+      ],
       "calendar>color-rule-sheet": [
         "test/flows/calendar.test.tsx:137",
         ".maestro/flows/calendar.yaml:2"
@@ -77,6 +64,10 @@
       ],
       "consent>onboard-call": [
         "test/flows/consent.test.tsx:87"
+      ],
+      "contact>settings": [
+        "test/flows/contact.test.tsx:74",
+        ".maestro/flows/settings.yaml:2"
       ],
       "day-sheet>diary-edit": [
         "test/flows/day-sheet.test.tsx:218",
@@ -192,6 +183,7 @@
       ],
       "my-saju>settings": [
         "test/flows/my-saju.test.tsx:130",
+        "test/flows/settings.test.tsx:96",
         ".maestro/flows/me.yaml:2"
       ],
       "notify-ask>ad-consent": [
@@ -205,9 +197,17 @@
         "test/flows/onboarding.test.tsx:116",
         ".maestro/flows/onboarding.yaml:2"
       ],
+      "onboard-birth>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
       "onboard-call>onboard-birth": [
         "test/flows/onboarding.test.tsx:79",
         ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-call>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
       ],
       "onboard-gender>birthplace": [
         "test/flows/onboarding.test.tsx:367",
@@ -220,9 +220,17 @@
         "test/flows/onboarding.test.tsx:355",
         ".maestro/flows/onboarding.yaml:2"
       ],
+      "onboard-gender>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
       "onboard-time>onboard-gender": [
         "test/flows/onboarding.test.tsx:277",
         ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-time>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
       ],
       "preview>login": [
         "test/flows/preview.test.tsx:54",
@@ -232,6 +240,26 @@
         "test/flows/preview.test.tsx:88",
         ".maestro/flows/overseas.yaml:2"
       ],
+      "profile-edit>birthplace": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-birth": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-call": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-gender": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-time": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
       "saju-chart>evidence-sheet": [
         "test/flows/saju-chart.test.tsx:155",
         ".maestro/flows/me.yaml:2"
@@ -239,6 +267,41 @@
       "saju-chart>explain-sheet": [
         "test/flows/saju-chart.test.tsx:118",
         ".maestro/flows/me.yaml:2"
+      ],
+      "settings>account-delete": [
+        "test/flows/settings.test.tsx:128"
+      ],
+      "settings>ad-free": [
+        "test/flows/settings.test.tsx:128"
+      ],
+      "settings>birthplace": [
+        "test/flows/settings.test.tsx:331",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>calc-basis": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>contact": [
+        "test/flows/contact.test.tsx:49",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>legal": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>login-methods": [
+        "test/flows/settings.test.tsx:128"
+      ],
+      "settings>profile-edit": [
+        "test/flows/profile-edit.test.tsx:328",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>welcome": [
+        "test/flows/settings.test.tsx:421",
+        ".maestro/flows/settings.yaml:2"
       ],
       "system-push>today": [
         "test/flows/push-open.test.tsx:21",
@@ -295,7 +358,7 @@
     }
   },
   "states": {
-    "covered": 48,
+    "covered": 50,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -305,11 +368,9 @@
       "ad-free:error",
       "ad-free:loading",
       "ad-free:offline",
-      "contact:error",
       "explain-sheet:error",
       "explain-sheet:loading",
       "login-methods:error",
-      "profile-edit:error",
       "purchase-history:empty",
       "purchase-history:error",
       "purchase-history:loading",
@@ -337,6 +398,9 @@
       "consent:error": [
         "test/flows/consent.test.tsx:146",
         ".maestro/flows/login-errors.yaml:2"
+      ],
+      "contact:error": [
+        "test/flows/contact.test.tsx:94"
       ],
       "day-sheet:empty": [
         "test/flows/day-sheet.test.tsx:195",
@@ -436,6 +500,9 @@
       "preview:time-unknown": [
         "test/flows/preview.test.tsx:109"
       ],
+      "profile-edit:error": [
+        "test/flows/profile-edit.test.tsx:266"
+      ],
       "saju-chart:error": [
         "test/flows/saju-chart.test.tsx:324"
       ],
@@ -506,6 +573,7 @@
       ],
       "D53": [
         "test/flows/login.test.tsx:78",
+        "test/flows/settings.test.tsx:149",
         ".maestro/flows/onboarding.yaml:2"
       ],
       "D60": [
@@ -547,7 +615,7 @@
     },
     "onboard-call": {
       "exits": {
-        "covered": 1,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -557,7 +625,7 @@
     },
     "onboard-birth": {
       "exits": {
-        "covered": 1,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -567,7 +635,7 @@
     },
     "onboard-time": {
       "exits": {
-        "covered": 1,
+        "covered": 2,
         "total": 2
       },
       "states": {
@@ -577,7 +645,7 @@
     },
     "onboard-gender": {
       "exits": {
-        "covered": 3,
+        "covered": 4,
         "total": 4
       },
       "states": {
@@ -587,7 +655,7 @@
     },
     "birthplace": {
       "exits": {
-        "covered": 3,
+        "covered": 5,
         "total": 5
       },
       "states": {
@@ -837,7 +905,7 @@
     },
     "settings": {
       "exits": {
-        "covered": 0,
+        "covered": 9,
         "total": 9
       },
       "states": {
@@ -847,11 +915,11 @@
     },
     "contact": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
@@ -897,11 +965,11 @@
     },
     "profile-edit": {
       "exits": {
-        "covered": 0,
+        "covered": 5,
         "total": 5
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
