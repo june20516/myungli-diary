@@ -43,6 +43,8 @@ interface OpenSheet {
   readonly id: number;
   /** 닫히기 시작하면 false. 다 내려가면 목록에서 빠집니다. */
   readonly present: boolean;
+  /** 이 시트를 열 때 맨 위에 열려 있던 시트. 없으면 화면에서 연 것이라 자기 덮개를 그립니다. */
+  readonly belowId: number | undefined;
   readonly size: SheetSize;
   readonly label: string;
   readonly screenId: string | undefined;
@@ -70,7 +72,7 @@ export function SheetHost({ children }: { children: ReactNode }) {
           setSheets((current) => startClosing(current, id));
           resolve(result);
         };
-        const sheet: OpenSheet = {
+        const sheet: Omit<OpenSheet, 'belowId'> = {
           id,
           present: true,
           size,
@@ -82,13 +84,13 @@ export function SheetHost({ children }: { children: ReactNode }) {
             close();
           },
         };
-        setSheets((current) => [...current, sheet]);
+        setSheets((current) => [...current, { ...sheet, belowId: topOpen(current)?.id }]);
       }),
     [],
   );
   const api = useMemo<Sheets>(() => ({ open }), [open]);
 
-  const closeTop = sheets.findLast(({ present }) => present)?.close;
+  const closeTop = topOpen(sheets)?.close;
   useEffect(() => {
     if (!closeTop || !isActive) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -109,15 +111,15 @@ export function SheetHost({ children }: { children: ReactNode }) {
         <View collapsable={false} {...(isCovered && hiddenFromReader)} style={styles.fill}>
           <SurfaceActiveContext value={isActive && !isCovered}>{children}</SurfaceActiveContext>
         </View>
-        {sheets.map(({ id, content, ...sheet }, index) => {
-          const above = sheets[index + 1];
+        {sheets.map(({ id, belowId, content, ...sheet }) => {
+          const above = sheets.filter((other) => other.belowId === id).map(({ layer }) => layer);
           return (
-            <SurfaceActiveContext key={id} value={isActive && !above}>
+            <SurfaceActiveContext key={id} value={isActive && above.length === 0}>
               <ToastScope>
                 <Sheet
                   {...sheet}
-                  above={above?.layer}
-                  isBottom={index === 0}
+                  above={above}
+                  isStacked={belowId !== undefined}
                   onGone={() => {
                     setSheets((current) => current.filter((other) => other.id !== id));
                   }}
@@ -133,12 +135,19 @@ export function SheetHost({ children }: { children: ReactNode }) {
   );
 }
 
+const topOpen = (sheets: readonly OpenSheet[]) => sheets.findLast(({ present }) => present);
+
 /** 맨 위 시트는 내려가며 닫히고, 위에 다른 시트가 덮은 시트는 보이지 않으므로 바로 뺍니다. */
 function startClosing(sheets: readonly OpenSheet[], id: number): readonly OpenSheet[] {
-  const open = sheets.filter(({ present }) => present);
-  if (!open.some((sheet) => sheet.id === id)) return sheets;
-  if (open.at(-1)?.id !== id) return sheets.filter((sheet) => sheet.id !== id);
-  return sheets.map((sheet) => (sheet.id === id ? { ...sheet, present: false } : sheet));
+  const closing = sheets.find((sheet) => sheet.id === id);
+  if (!closing?.present) return sheets;
+  if (topOpen(sheets) === closing) {
+    return sheets.map((sheet) => (sheet === closing ? { ...sheet, present: false } : sheet));
+  }
+  // 그 위의 시트는 빠진 시트가 있던 자리를 물려받습니다.
+  return sheets
+    .filter((sheet) => sheet !== closing)
+    .map((sheet) => (sheet.belowId === id ? { ...sheet, belowId: closing.belowId } : sheet));
 }
 
 const styles = StyleSheet.create({ fill: { flex: 1 } });
