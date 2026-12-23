@@ -7,19 +7,23 @@ appId: app.myungli.diary
     env:
       SCENARIO: member
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
-# 오늘 탭: 쌓이는 화면과, 시트에서 여는 화면
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: today, TO: diary-edit } }
+# 오늘 화면에서 연, 쌓이는 화면과 시트에서 여는 화면
+- scrollUntilVisible: { element: { id: today.guide.cta }, visibilityPercentage: 100 }
+- tapOn: { id: today.guide.cta }
+- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: diary-edit, TO: diary-view } }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: today, TO: explain-sheet } }
+- scrollUntilVisible:
+    { element: { id: today.character.label }, direction: UP, visibilityPercentage: 100 }
+- tapOn: { id: today.character.label }
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: explain-sheet, TO: tag-diary } }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
-# 시트는 바깥을 눌러 닫습니다.
-- tapOn: { point: '50%,8%' }
+- runFlow: ../support/close-sheet.yaml
 - extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
 # 달력 탭
 - tapOn: 달력.*

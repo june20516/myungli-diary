@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-23T11:31:49.652Z",
+  "generatedAt": "2026-12-23T12:34:36.944Z",
   "exits": {
-    "covered": 32,
+    "covered": 38,
     "total": 97,
     "uncovered": [
       "account-delete>welcome",
@@ -62,13 +62,7 @@
       "tag-diary>explain-sheet",
       "tag-sheet>evidence-sheet",
       "tag-sheet>tag-diary",
-      "today>day-sheet",
-      "today>diary-edit",
-      "today>diary-view",
-      "today>evidence-sheet",
-      "today>explain-sheet",
-      "today>share-preview",
-      "today>tag-sheet"
+      "today>evidence-sheet"
     ],
     "coveredBy": {
       "ad-consent>today": [
@@ -182,6 +176,26 @@
         "test/flows/push-open.test.tsx:21",
         "test/flows/push-open.test.tsx:38"
       ],
+      "today>day-sheet": [
+        "test/flows/today.test.tsx:280",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>diary-edit": [
+        "test/flows/today.test.tsx:238",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>diary-view": [
+        "test/flows/today.test.tsx:249"
+      ],
+      "today>explain-sheet": [
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>share-preview": [
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>tag-sheet": [
+        ".maestro/flows/today.yaml:2"
+      ],
       "welcome>login": [
         "test/flows/onboarding.test.tsx:57",
         ".maestro/flows/login.yaml:2"
@@ -193,7 +207,7 @@
     }
   },
   "states": {
-    "covered": 13,
+    "covered": 17,
     "total": 64,
     "uncovered": [
       "account-delete:error",
@@ -242,11 +256,7 @@
       "tag-diary:empty",
       "tag-diary:error",
       "tag-diary:loading",
-      "tag-sheet:empty",
-      "today:error",
-      "today:loading",
-      "today:offline",
-      "today:time-unknown"
+      "tag-sheet:empty"
     ],
     "coveredBy": {
       "birthplace:empty": [
@@ -292,6 +302,18 @@
       ],
       "preview:time-unknown": [
         "test/flows/preview.test.tsx:109"
+      ],
+      "today:error": [
+        "test/flows/today.test.tsx:124"
+      ],
+      "today:loading": [
+        "test/flows/today.test.tsx:102"
+      ],
+      "today:offline": [
+        "test/flows/today.test.tsx:133"
+      ],
+      "today:time-unknown": [
+        "test/flows/today.test.tsx:161"
       ]
     }
   },
@@ -484,11 +506,11 @@
     },
     "today": {
       "exits": {
-        "covered": 0,
+        "covered": 6,
         "total": 7
       },
       "states": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       }
     },

@@ -1,0 +1,4 @@
+# 바깥을 눌러 시트를 닫습니다.
+appId: app.myungli.diary
+---
+- tapOn: { point: '50%,8%' }

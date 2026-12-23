@@ -44,7 +44,7 @@ export const currentInsight = (
 export function latestActive(insights: readonly Insight[], now: number): Insight | null {
   const [latest = null] = insights
     .filter((insight) => insight.active && endOf(insight) > now)
-    .toSorted((a, b) => (endOf(a) === endOf(b) ? 0 : endOf(b) - endOf(a)));
+    .sort((a, b) => (endOf(a) === endOf(b) ? 0 : endOf(b) - endOf(a)));
   return latest;
 }
 

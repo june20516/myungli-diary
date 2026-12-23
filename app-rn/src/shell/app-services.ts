@@ -21,6 +21,7 @@ import { createDeviceFlags } from '@/core/storage/device-flags';
 import { startDeviceRegistrar } from '@/features/device/application/device-registrar';
 import { createThisDevice } from '@/features/device/application/this-device';
 import { createDeviceRepository } from '@/features/device/data/device-repository';
+import { createDictionaryGapReporter } from '@/features/glossary/application/dictionary-gaps';
 import { profileCopyOptions } from '@/features/profile/application/profile-queries';
 
 export type AppServices = ReturnType<typeof createAppServices>;
@@ -84,7 +85,9 @@ export function createAppServices(environment: AppEnvironment) {
 
   function followAccount({ snapshot }: EntryStatus): void {
     const accountId = snapshot?.me?.accountId ?? null;
-    if (accountId === (account.getState()?.accountId ?? null)) return;
+    const previous = account.getState();
+    if (accountId === (previous?.accountId ?? null)) return;
+    previous?.stop();
     account.setState(
       accountId === null
         ? null
@@ -123,6 +126,7 @@ export function createAppServices(environment: AppEnvironment) {
     splash,
     thisDevice,
     onboarding,
+    reportDictionaryGaps: createDictionaryGapReporter(reporter),
     ...authentication,
     updateRecommendation: createUpdateRecommendation({ flags, platform, appVersion }),
 

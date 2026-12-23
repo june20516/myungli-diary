@@ -43,6 +43,7 @@ export function AppBar({
   titleSlotId,
   onBack,
   actions = [],
+  trailing,
 }: {
   /** 비면(제목 자리가 없는 입력 화면) 머리 이름도 두지 않습니다. */
   title: string;
@@ -52,6 +53,8 @@ export function AppBar({
   /** 오른쪽 동작. 둘까지입니다. */
   actions?:
     readonly [] | readonly [AppBarActionProps] | readonly [AppBarActionProps, AppBarActionProps];
+  /** 오른쪽 끝에 스스로 나타나고 사라지는 동작(공유 버튼). */
+  trailing?: ReactNode;
 }) {
   return (
     <View style={styles.bar}>
@@ -71,6 +74,7 @@ export function AppBar({
       {actions.map((action) => (
         <AppBarAction key={action.icon} {...action} />
       ))}
+      {trailing}
     </View>
   );
 }
