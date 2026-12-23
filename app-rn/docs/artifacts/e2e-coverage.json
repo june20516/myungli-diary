@@ -1,15 +1,12 @@
 {
-  "generatedAt": "2026-12-23T23:04:29.652Z",
+  "generatedAt": "2026-12-23T23:35:29.382Z",
   "exits": {
-    "covered": 86,
+    "covered": 89,
     "total": 97,
     "uncovered": [
-      "account-delete>welcome",
-      "account-merge>login-methods",
       "ad-free>legal",
       "ad-free>purchase-history",
       "ad-free>system-purchase",
-      "login-methods>account-merge",
       "purchase-history>contact",
       "share-preview>system-share",
       "system-apple-return>welcome",
@@ -17,6 +14,14 @@
       "system-rewarded-ad>evidence-sheet"
     ],
     "coveredBy": {
+      "account-delete>welcome": [
+        "test/flows/account-delete.test.tsx:38",
+        ".maestro/flows/account-delete.yaml:2"
+      ],
+      "account-merge>login-methods": [
+        "test/flows/account-merge.test.tsx:186",
+        ".maestro/flows/account.yaml:2"
+      ],
       "ad-consent>today": [
         "test/flows/login.test.tsx:78",
         "test/flows/start.test.tsx:70",
@@ -156,6 +161,11 @@
         "test/flows/start.test.tsx:109",
         ".maestro/flows/launch.yaml:2"
       ],
+      "login-methods>account-merge": [
+        "test/flows/account-merge.test.tsx:186",
+        "test/flows/login-methods.test.tsx:115",
+        ".maestro/flows/account.yaml:2"
+      ],
       "login>ad-consent": [
         "test/flows/login.test.tsx:78",
         ".maestro/flows/login.yaml:2"
@@ -269,7 +279,8 @@
         ".maestro/flows/me.yaml:2"
       ],
       "settings>account-delete": [
-        "test/flows/settings.test.tsx:128"
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/account-delete.yaml:2"
       ],
       "settings>ad-free": [
         "test/flows/settings.test.tsx:128"
@@ -292,7 +303,9 @@
         ".maestro/flows/settings.yaml:2"
       ],
       "settings>login-methods": [
-        "test/flows/settings.test.tsx:128"
+        "test/flows/login-methods.test.tsx:115",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/account.yaml:2"
       ],
       "settings>profile-edit": [
         "test/flows/profile-edit.test.tsx:328",
@@ -358,25 +371,33 @@
     }
   },
   "states": {
-    "covered": 50,
+    "covered": 54,
     "total": 64,
     "uncovered": [
-      "account-delete:error",
-      "account-merge:error",
-      "account-merge:loading",
       "ad-free:empty",
       "ad-free:error",
       "ad-free:loading",
       "ad-free:offline",
       "explain-sheet:error",
       "explain-sheet:loading",
-      "login-methods:error",
       "purchase-history:empty",
       "purchase-history:error",
       "purchase-history:loading",
       "purchase-history:offline"
     ],
     "coveredBy": {
+      "account-delete:error": [
+        "test/flows/account-delete.test.tsx:61"
+      ],
+      "account-merge:error": [
+        "test/flows/account-merge.test.tsx:68",
+        "test/flows/account-merge.test.tsx:79",
+        "test/flows/account-merge.test.tsx:285",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "account-merge:loading": [
+        "test/flows/account-merge.test.tsx:79"
+      ],
       "birthplace:empty": [
         "test/flows/birthplace.test.tsx:140"
       ],
@@ -464,6 +485,12 @@
       ],
       "launch:offline": [
         "test/flows/start.test.tsx:133"
+      ],
+      "login-methods:error": [
+        "test/flows/login-methods.test.tsx:74",
+        "test/flows/login-methods.test.tsx:85",
+        "test/flows/login-methods.test.tsx:102",
+        ".maestro/flows/account.yaml:2"
       ],
       "login:error": [
         "test/flows/login.test.tsx:178",
@@ -985,31 +1012,31 @@
     },
     "login-methods": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },
     "account-merge": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       }
     },
     "account-delete": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       }
     },

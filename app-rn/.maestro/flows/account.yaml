@@ -1,0 +1,52 @@
+# 설정의 로그인 수단: LINE 붙이기, 이미 쓰는 Google 안내, 계정 합치기.
+# covers: {"exits": ["settings>login-methods", "login-methods>account-merge", "account-merge>login-methods"], "states": ["login-methods:error", "account-merge:error"], "decisions": ["D82", "D85"]}
+appId: app.myungli.diary
+env:
+  FLOW: account
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: { id: settings.row.login-methods }, timeout: 10000 }
+- tapOn: { id: settings.row.login-methods }
+- extendedWaitUntil: { visible: { id: login-methods.last.notice }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: login-methods } }
+# 하나뿐이던 연결에 LINE이 더해지면 안내가 사라집니다.
+- tapOn: { id: login-methods.line }
+- extendedWaitUntil: { notVisible: { id: login-methods.last.notice }, timeout: 10000 }
+# 다른 계정이 쓰는 Google은 알리기만 합니다.
+- tapOn: { id: login-methods.google }
+- extendedWaitUntil: { visible: { id: login-methods.in-use.body }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: login-methods__in-use-account
+- tapOn: { id: dialog-confirm }
+- extendedWaitUntil: { notVisible: { id: login-methods.in-use.body }, timeout: 10000 }
+# 합칠 계정이 없는 Apple은 알리고 인증에 남습니다.
+- tapOn: { id: login-methods.merge.cta }
+- extendedWaitUntil: { visible: { id: account-merge.auth.body }, timeout: 10000 }
+- tapOn: { id: account-merge.apple }
+- extendedWaitUntil: { visible: { id: account-merge.not-other.body }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: dialog-confirm }
+- extendedWaitUntil: { notVisible: { id: account-merge.not-other.body }, timeout: 10000 }
+# Google로 인증하고 다른 계정의 프로필을 고릅니다.
+- tapOn: { id: account-merge.google }
+- extendedWaitUntil: { visible: { id: account-choice-other }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: account-choice-other }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: account-merge, STATE: chosen } }
+- tapOn: { id: account-merge.cta.merge }
+- extendedWaitUntil: { visible: { id: account-merge.merge.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: account-merge__confirm-account
+- tapOn: { id: dialog-confirm }
+- extendedWaitUntil: { visible: { id: login-methods.merge.cta }, timeout: 10000 }
+- assertNotVisible: { id: login-methods.last.notice }
+# 가져온 광고 제거 기간이 설정에 보입니다.
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: '.*2026년 10월 25일.*', timeout: 10000 }

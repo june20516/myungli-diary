@@ -1,4 +1,5 @@
 import type { EntryController } from './entry/entry-controller';
+import type { PendingRevocations } from './entry/pending-revocations';
 import type { createOnboardingServices } from './onboarding-services';
 
 import type { AppApi } from '@/core/api/client';
@@ -19,9 +20,10 @@ export function createAuthServices(
     reporter: CrashReporter;
     onboarding: ReturnType<typeof createOnboardingServices>;
     entry: EntryController;
+    onRevokeFailed: PendingRevocations['keepIfRetryable'];
   },
 ) {
-  const { sdks, platform, tokens, reporter, onboarding, entry } = options;
+  const { sdks, platform, tokens, reporter, onboarding, entry, onRevokeFailed } = options;
   const auth = createAuthRepository(options);
   const shared = {
     auth,
@@ -31,7 +33,12 @@ export function createAuthServices(
   };
   const authenticate = createProviderAuthenticator(sdks, platform);
   return {
-    login: createLogin({ ...shared, authenticate, tokens, input: onboarding.input, reporter }),
+    /** 제공자 창을 띄워 로그인 증명을 받습니다. */
+    authenticate,
+    login: createLogin({
+      ...{ ...shared, authenticate, tokens, reporter, onRevokeFailed },
+      input: onboarding.input,
+    }),
     agreeToConsents: createConsentAgreement(shared),
     logout: (refreshToken: string) => auth.logout(refreshToken),
   };

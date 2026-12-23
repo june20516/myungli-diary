@@ -60,6 +60,7 @@ export async function openEnvironment({
     appVersion: nativeApplicationVersion ?? '',
     stagingBuild: appExtra.isStaging ? (nativeBuildVersion ?? '') : null,
     database,
+    secureStore,
     tokens: new TokenStore(secureStore),
     clock: systemClock,
     reporter,

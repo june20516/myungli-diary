@@ -5,10 +5,13 @@ import { createStore } from 'zustand/vanilla';
 import { type AccountServices, createAccountServices } from './account-services';
 import type { AppEnvironment } from './app-environment';
 import { createAuthServices } from './auth-services';
+import { startAccountLinker } from './entry/account-linker';
 import { createEntryController, type EntryStatus } from './entry/entry-controller';
+import { createPendingRevocations } from './entry/pending-revocations';
 import { createSignOut } from './entry/sign-out';
 import { cleanOnSignOut } from './entry/sign-out-cleaner';
 import { createUpdateRecommendation } from './entry/update-recommendation';
+import { createIdentityServices } from './identity-services';
 import { createOnboardingServices } from './onboarding-services';
 import { createSplashGate } from './splash/splash-gate';
 
@@ -35,7 +38,7 @@ const profiledEntries: ReadonlySet<EntryState | undefined> = new Set([
 
 /** 앱이 떠 있는 동안 쓰는 것들을 한 번 만들어 잇습니다. */
 export function createAppServices(environment: AppEnvironment) {
-  const { database, tokens, reporter, push, appVersion, device, clock } = environment;
+  const { database, secureStore, tokens, reporter, push, appVersion, device, clock } = environment;
   const platform = Platform.OS === 'android' ? 'android' : 'ios';
   const client = createAppQueryClient(reporter);
   const flags = createDeviceFlags(database);
@@ -45,10 +48,11 @@ export function createAppServices(environment: AppEnvironment) {
     const profile = client.getQueryData(profileCopyOptions(null).queryKey);
     return resolveAppLocale(device.locale ?? getLocales()[0], profile?.language ?? null);
   };
-  const { api, apiWithoutRecovery } = createAppApi({
+  const { api, apiWithoutRecovery, apiWithoutSession } = createAppApi({
     ...environment,
     language: () => locale().language,
   });
+  const pending = createPendingRevocations({ secureStore, apiWithoutSession, reporter });
   const devices = createDeviceRepository(api, flags);
   const thisDevice = createThisDevice({ devices, flags, push, platform, reporter });
   const registrar = startDeviceRegistrar({ thisDevice, push, reporter });
@@ -63,7 +67,10 @@ export function createAppServices(environment: AppEnvironment) {
     ...environment,
     ...{ api, flags, thisDevice, platform },
     beforeAdConsentWindow: () => splash.clearForWindow(),
+    revokePending: pending.revokeAll,
   });
+  // 구매 SDK는 4-2에서 잇습니다.
+  const linker = startAccountLinker({ entry: entry.store, tokens, sdks: [], reporter });
   const onboarding = createOnboardingServices({
     ...{ api, database, flags, tokens, reporter, locale },
     currentTimezone: () => device.timezone() ?? FALLBACK_TIMEZONE,
@@ -77,14 +84,20 @@ export function createAppServices(environment: AppEnvironment) {
     refreshEntry: entry.refresh,
   });
 
-  const authentication = createAuthServices({
+  const { authenticate, logout, ...authentication } = createAuthServices({
     ...{ api, apiWithoutRecovery, tokens, reporter, platform },
     ...{ sdks: environment.socialSdks, onboarding, entry },
+    onRevokeFailed: pending.keepIfRetryable,
+  });
+  const identity = createIdentityServices({
+    ...{ api, tokens, database, client, entry, authenticate, reporter },
+    currentAccount: account.getState,
   });
 
   const signOut = createSignOut({
     tokens,
-    revoke: authentication.logout,
+    revoke: logout,
+    onRevokeFailed: pending.keepIfRetryable,
     releaseDevice: () => {
       registrar.releaseForSignOut();
     },
@@ -141,13 +154,18 @@ export function createAppServices(environment: AppEnvironment) {
     onboarding,
     reportDictionaryGaps: createDictionaryGapReporter(reporter),
     ...authentication,
+    ...identity,
     updateRecommendation: createUpdateRecommendation({ flags, platform, appVersion }),
 
     /** 앱이 다시 앞으로 왔을 때, 그사이 기기 설정에서 바뀐 것을 맞춥니다. */
     resumed(): void {
       void account.getState()?.syncTimezone();
       void thisDevice.disableIfPermissionOff();
+      linker.retry();
     },
-    stop: registrar.stop,
+    stop: (): void => {
+      registrar.stop();
+      linker.stop();
+    },
   };
 }

@@ -33,14 +33,16 @@ export function createLogin(options: {
   tokens: Pick<TokenStore, 'refreshToken' | 'save'>;
   input: Pick<OnboardingInput, 'load' | 'clear'>;
   completer: Pick<OnboardingCompleter, 'isReady' | 'completeIfReady'>;
+  /** 끝내지 못한 앞 세션을 다음 실행 때 다시 끝내게 남깁니다(D157 ④). 던지지 않습니다. */
+  onRevokeFailed: (refreshToken: string, reason: unknown) => Promise<void>;
   /** 진입을 다시 계산합니다. */
   refreshEntry: () => Promise<AppError | null>;
   /** 마지막 진입 계산이 받은 내 정보. */
   currentMe: () => Schemas['Me'] | null;
   reporter: CrashReporter;
 }) {
-  const { authenticate, auth, tokens, input, completer, refreshEntry, currentMe, reporter } =
-    options;
+  const { authenticate, auth, tokens, input, completer, onRevokeFailed } = options;
+  const { refreshEntry, currentMe, reporter } = options;
   /** 받아 둔 입력을 프로필로 저장하고 있을 수 있는 로그인의 수. */
   const completing = createStore<number>(() => 0);
 
@@ -54,12 +56,10 @@ export function createLogin(options: {
 
   /** 앞선 로그인이 진입 계산에서 멈췄으면 그 세션이 남아 있습니다. 새 토큰이 덮어쓰기 전에 폐기합니다. */
   async function revokePreviousSession(): Promise<void> {
-    try {
-      const refreshToken = await tokens.refreshToken();
-      if (refreshToken !== null) await auth.revoke(refreshToken);
-    } catch {
-      // server의 토큰은 만료로 끝나므로 로그인을 이어 갑니다.
-    }
+    // 읽지 못한 토큰은 server에서 만료로 끝나므로 로그인을 이어 갑니다.
+    const refreshToken = await tokens.refreshToken().catch(() => null);
+    if (refreshToken === null) return;
+    await auth.revoke(refreshToken).catch((error: unknown) => onRevokeFailed(refreshToken, error));
   }
 
   /** 입력이 남았는데 이미 프로필이 있는 계정인지. 확인하지 못하면 입력을 남깁니다. */

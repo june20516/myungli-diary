@@ -3,6 +3,7 @@ import { createStore } from 'zustand/vanilla';
 
 import type { components } from '@/core/api/gen/schema';
 import type { AppLanguage } from '@/core/l10n/messages';
+import { type CrashReporter, guardUnexpected } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
 import type { ThisDevice } from '@/features/device/application/this-device';
 
@@ -19,14 +20,15 @@ export type NotifySaveOutcome = 'saved' | 'permissionDenied' | 'tokenUnavailable
 
 export type SettingsService = ReturnType<typeof createSettingsService>;
 
-/** 설정에서 저장하는 것(A59, A60, A63). 실패하면 던지고, 화면은 이전 값 그대로입니다. */
+/** 설정에서 저장하는 것(A59, A60, A63). 실패하면 `AppError`를 던지고, 화면은 이전 값 그대로입니다. */
 export function createSettingsService(options: {
   push: Pick<PushMessaging, 'requestPermission' | 'token'>;
   thisDevice: Pick<ThisDevice, 'ensure' | 'register' | 'updateNotification'>;
   updateProfile: (patch: Schemas['ProfilePatch']) => Promise<unknown>;
   signOut: () => Promise<void>;
+  reporter: CrashReporter;
 }) {
-  const { push, thisDevice, updateProfile, signOut } = options;
+  const { push, thisDevice, updateProfile, signOut, reporter } = options;
   /** 저장 중인 값들. */
   const saving = createStore<ReadonlySet<SettingsField>>(() => new Set());
   const running = new Map<SettingsField, { content: string; attempt: Promise<unknown> }>();
@@ -39,7 +41,7 @@ export function createSettingsService(options: {
       if (current.content === content) return current.attempt as Promise<T>;
       throw new Error(`${field}를 저장하는 중에는 다른 값을 저장할 수 없습니다`);
     }
-    const attempt = action().finally(() => {
+    const attempt = guardUnexpected(reporter, action).finally(() => {
       running.delete(field);
       saving.setState(new Set(running.keys()), true);
     });

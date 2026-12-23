@@ -6,6 +6,7 @@ import type { RewardedAds } from '@/core/platform/ads';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
 import type { Database } from '@/core/storage/app-database';
+import type { SecureStore } from '@/core/storage/secure-store';
 import type { SocialSdks } from '@/features/auth/model/social-sdks';
 
 /** 기기 설정에서 정하는 것. */
@@ -26,6 +27,8 @@ export interface AppEnvironment {
   /** 요청을 보내는 자리. 없으면 네트워크로 보냅니다. */
   readonly send?: (request: Request) => Promise<Response>;
   readonly database: Database;
+  readonly secureStore: SecureStore;
+  /** `secureStore`에 토큰을 두는 보관소. */
   readonly tokens: TokenStore;
   readonly clock: Clock;
   readonly reporter: CrashReporter;

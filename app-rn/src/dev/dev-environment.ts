@@ -26,6 +26,7 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   stagingBuild: nativeBuildVersion ?? '',
   send: session.send,
   database: session.database,
+  secureStore: session.secureStore,
   tokens: session.tokens,
   clock: session.clock,
   reporter: SILENT_REPORTER,

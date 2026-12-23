@@ -41,8 +41,11 @@ interface Known {
 
 export type EntryController = ReturnType<typeof createEntryController>;
 
+/** 이전에 끝내지 못한 세션을 끝내느라 진입을 막는 최대 시간. */
+export const REVOKE_TIME_LIMIT = 3000;
+
 /**
- * 진입 갈래를 계산합니다: 재설치 확인 → 앱 설정 → 로그인 확인 → 내 정보 → 이 기기의 알림 → 광고 동의.
+ * 진입 갈래를 계산합니다: 재설치 확인 → 남은 세션 끝내기 → 앱 설정 → 로그인 확인 → 내 정보 → 이 기기의 알림 → 광고 동의.
  *
  * 스스로 다시 시도하지 않습니다. 토큰 이벤트(로그아웃, 약관 동의 필요)를 받으면 다시 계산합니다.
  */
@@ -51,6 +54,8 @@ export function createEntryController(options: {
   tokens: TokenStore;
   flags: DeviceFlags;
   thisDevice: Pick<ThisDevice, 'ensure' | 'disableIfPermissionOff'>;
+  /** 이전에 server에서 끝내지 못한 세션을 끝냅니다. 던지지 않습니다. */
+  revokePending: () => Promise<void>;
   adConsent: AdConsent;
   /** 광고 동의 창이 뜨기 직전에 부르고 끝나기를 기다립니다. */
   beforeAdConsentWindow: () => Promise<void>;
@@ -60,7 +65,7 @@ export function createEntryController(options: {
   reporter: CrashReporter;
 }) {
   const { api, tokens, flags, thisDevice, adConsent, platform, appVersion, reporter } = options;
-  const { beforeAdConsentWindow } = options;
+  const { beforeAdConsentWindow, revokePending } = options;
   const store = createStore<EntryStatus>(() => ({
     snapshot: null,
     error: null,
@@ -111,6 +116,7 @@ export function createEntryController(options: {
   async function compute(known: Known): Promise<EntrySnapshot> {
     const version = requireAppVersion(appVersion);
     await discardPreviousInstall();
+    await waitAtMost(REVOKE_TIME_LIMIT, revokePending());
     const config = known.config ?? (await dataOf(api.GET('/v1/app-config')));
     const minimumVersion = requireAppVersion(config.minimumVersion[platform]);
     const isSupported = !isOlder(version, minimumVersion);
@@ -206,3 +212,13 @@ export function createEntryController(options: {
 
 const isUnauthorized = (error: unknown): boolean =>
   (error instanceof ProblemError || error instanceof UnexpectedError) && error.status === 401;
+
+/** `work`를 기다리되 `limit`ms가 지나면 뒤에서 이어지게 두고 넘어갑니다. */
+async function waitAtMost(limit: number, work: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeUp = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, limit);
+  });
+  await Promise.race([work, timeUp]);
+  clearTimeout(timer);
+}

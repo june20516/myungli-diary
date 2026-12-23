@@ -19,7 +19,7 @@ import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
 import { createThisDevice } from '@/features/device/application/this-device';
 import { createDeviceRepository } from '@/features/device/data/device-repository';
-import { createEntryController } from '@/shell/entry/entry-controller';
+import { createEntryController, REVOKE_TIME_LIMIT } from '@/shell/entry/entry-controller';
 
 type Schemas = components['schemas'];
 type Answer = () => Response | Promise<Response>;
@@ -97,12 +97,14 @@ async function setUp({
   const devices = createDeviceRepository(api, flags);
   const thisDevice = createThisDevice({ devices, flags, push, platform, reporter });
   const gather = jest.fn(() => Promise.resolve<AdConsentResult>('nonPersonalized'));
+  const revokePending = jest.fn(() => Promise.resolve());
   const entry = createEntryController({
     api,
     tokens,
     flags,
     thisDevice,
     adConsent: { gather },
+    revokePending,
     beforeAdConsentWindow: () => Promise.resolve(),
     platform,
     appVersion,
@@ -120,6 +122,7 @@ async function setUp({
       push,
       thisDevice,
       gather,
+      revokePending,
       entry,
     },
     state: () => entry.store.getState(),
@@ -194,6 +197,32 @@ describe('첫 계산', () => {
     await entry.start();
     expect(state().error).toBeInstanceOf(AppError);
     expect(events).toEqual([]);
+  });
+});
+
+describe('이전에 끝내지 못한 세션(D157)', () => {
+  test('다른 요청을 보내기 전에 끝냅니다', async () => {
+    const { entry, server, revokePending } = await setUp();
+    revokePending.mockImplementation(() => {
+      expect(server.count('/v1/app-config')).toBe(0);
+      return Promise.resolve();
+    });
+    await entry.start();
+    expect(revokePending).toHaveBeenCalledTimes(1);
+    expect(server.count('/v1/app-config')).toBe(1);
+  });
+
+  test('3초가 지나도 끝나지 않으면 기다리지 않습니다', async () => {
+    const { entry, revokePending, goes } = await setUp();
+    jest.useFakeTimers();
+    revokePending.mockReturnValue(new Promise(() => undefined));
+    const started = entry.start();
+    await jest.advanceTimersByTimeAsync(REVOKE_TIME_LIMIT - 1);
+    expect(goes()).toBeUndefined();
+    await jest.advanceTimersByTimeAsync(1);
+    jest.useRealTimers();
+    await started;
+    expect(goes()).toBe('ready');
   });
 });
 

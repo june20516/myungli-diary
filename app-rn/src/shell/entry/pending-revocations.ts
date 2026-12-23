@@ -78,7 +78,7 @@ export function createPendingRevocations(options: {
 
   return {
     /** `refreshToken`을 끝내지 못한 까닭이 다시 해 볼 만한 것이면 남깁니다. 던지지 않습니다. */
-    async keepIfRetryable(refreshToken: string, reason: unknown): Promise<void> {
+    keepIfRetryable: async (refreshToken: string, reason: unknown): Promise<void> => {
       if (!isRetryable(reason)) return;
       try {
         const tokens = await read();
@@ -89,7 +89,7 @@ export function createPendingRevocations(options: {
     },
 
     /** 남은 세션을 모두 끝냅니다. 던지지 않고, 하는 중이면 그것을 기다립니다. */
-    revokeAll(): Promise<void> {
+    revokeAll: (): Promise<void> => {
       revoking ??= revokeEach().finally(() => {
         revoking = null;
       });

@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   body: { marginBottom: space.s24 },
   providers: { gap: space.s12 },
   choiceLabel: { marginTop: space.s24, marginBottom: space.s8 },
-  overlap: { flexDirection: 'row', gap: space.s8, marginTop: space.s16 },
+  overlap: { flexDirection: 'row', alignItems: 'flex-start', gap: space.s8, marginTop: space.s16 },
   overlapIcon: { justifyContent: 'center' },
   overlapText: { flex: 1 },
 });
