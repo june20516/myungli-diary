@@ -60,18 +60,21 @@ export const useGlintReplaced = (): boolean => useMotionPrefs().reduceMotion;
 export function UnlockGlintScope({
   firstDelay = 0,
   once = false,
+  isEnabled = true,
   children,
 }: {
   /** 열린 내용이 나타나는 시간. */
   firstDelay?: number;
   /** 구매 직후처럼 한 번만 지나갑니다(V135). 쉬는 조건도 보지 않습니다. */
   once?: boolean;
+  /** false면 대상이 아직 없는 것으로 보고 쉽니다. 켜지면 그때부터 `firstDelay`를 셉니다. */
+  isEnabled?: boolean;
   children: ReactNode;
 }) {
   const isReplaced = useGlintReplaced();
   const isAppActive = useAppActive();
   const isSurfaceActive = useSurfaceActive();
-  const isRunning = !isReplaced && (once || (isAppActive && isSurfaceActive));
+  const isRunning = isEnabled && !isReplaced && (once || (isAppActive && isSurfaceActive));
 
   const targets = useRef(new Set<ViewHandle>());
   const hasGlinted = useRef(false);

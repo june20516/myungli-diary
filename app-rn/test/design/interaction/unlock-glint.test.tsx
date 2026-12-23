@@ -58,6 +58,7 @@ const scene = ({
   prefs?: Partial<MotionPrefs>;
   firstDelay?: number;
   once?: boolean;
+  isEnabled?: boolean;
 } = {}) => (
   <DesignHarness prefs={prefs}>
     <SurfaceActiveContext value={isActive}>
@@ -113,6 +114,17 @@ test('화면이 덮이면 멈추고, 한 번도 지나가지 않았으면 첫 �
   expect(bands()).toBe(0);
   await screen.rerender(scene({ firstDelay: 300 }));
   await advanceTime(400);
+  expect(bands()).toBe(2);
+});
+
+test('꺼 두면 쉬고, 켜진 때부터 첫 기다림을 셉니다', async () => {
+  await render(scene({ isEnabled: false, firstDelay: 300 }));
+  await advanceTime(interval);
+  expect(bands()).toBe(0);
+  await screen.rerender(scene({ firstDelay: 300 }));
+  await advanceTime(200);
+  expect(bands()).toBe(0);
+  await advanceTime(200);
   expect(bands()).toBe(2);
 });
 

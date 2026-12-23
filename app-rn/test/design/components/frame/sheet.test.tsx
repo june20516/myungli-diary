@@ -1,6 +1,13 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { useEffect } from 'react';
-import { AccessibilityInfo, BackHandler, Text } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  type StyleProp,
+  StyleSheet,
+  Text,
+  type ViewStyle,
+} from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
   createGestureController,
@@ -532,4 +539,25 @@ test('되풀이하는 움직임은 다 올라온 맨 위 시트에서만 켜집�
   await fireEvent.press(screen.getByTestId('sheet-outside'));
   await closing();
   expect(screen.getByText('아래 켜짐')).toBeOnTheScreen();
+});
+
+test('스크롤 자리를 좌우로 넓혀도 내용의 배치는 그대로입니다', async () => {
+  await show({});
+  await act(() => {
+    void sheets.open({
+      size: 'full',
+      label: '넓힘',
+      content: () => (
+        <SheetScrollView testID="wide" bleedX={24}>
+          <Text>내용</Text>
+        </SheetScrollView>
+      ),
+    });
+  });
+  const { style, contentContainerStyle } = screen.getByTestId('wide', HIDDEN).props as Record<
+    string,
+    StyleProp<ViewStyle>
+  >;
+  expect(StyleSheet.flatten(style)).toMatchObject({ marginHorizontal: -24 });
+  expect(StyleSheet.flatten(contentContainerStyle)).toMatchObject({ paddingHorizontal: 24 });
 });
