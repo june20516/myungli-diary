@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { readContract } from '../support/contract-files';
 
 import { breathingDots } from '@/design/components/action/breathing-dots';
+import { offerCard, offerCardSlots } from '@/design/components/action/offer-card';
 import { primaryButtonHeights } from '@/design/components/action/primary-button';
 import { KAKAO_SYMBOL, vectorLogos } from '@/design/components/action/provider-logo';
+import { purchaseRow } from '@/design/components/action/purchase-row';
 import {
   SETTINGS_NOTE_MAX_LINES,
   SETTINGS_ROW_MIN_HEIGHT,
@@ -193,5 +195,125 @@ describe('social-login-button', () => {
       expect(logo).toEqual({ viewBox: attribute(svg, 'viewBox'), path: attribute(svg, 'd') });
       expect(svg).toContain(`fill="${fill}"`);
     }
+  });
+});
+
+const spaceToken = (value: number) => `{space.${String(value)}}`;
+const iconToken = (value: number) => `{size.icon.${String(value)}}`;
+const percent = (ratio: number) => `${String(ratio * 100)}%`;
+
+describe('offer-card', () => {
+  const { terms, owned, skeleton } = offerCard;
+
+  test('치수와 글자, 채우는 슬롯', () => {
+    const slots = offerCardSlots;
+    expect(partsOf('offer-card')).toMatchObject({
+      container: { padding: spaceToken(offerCard.padding), radius: '{radius.lg}' },
+      icon: { name: 'sparkle', weight: 'light', size: iconToken(offerCard.iconSize) },
+      head: { slot: slots.head, type: '{type.subtitle}', marginTop: spaceToken(offerCard.headGap) },
+      price: { slot: slots.price, type: '{type.title}', marginTop: spaceToken(offerCard.priceGap) },
+      terms: {
+        marginTop: spaceToken(terms.gapAbove),
+        gap: spaceToken(terms.lineGap),
+        line: {
+          icon: 'check',
+          iconWeight: 'regular',
+          iconSize: iconToken(terms.iconSize),
+          iconAlign: 'first-line',
+          gap: spaceToken(terms.iconGap),
+          type: '{type.body.ui}',
+        },
+        period: { slot: slots.period },
+      },
+      owned: {
+        element: 'unlock.mark',
+        marginTop: spaceToken(owned.gapAbove),
+        label: { type: '{type.label.lg}', fill: '{gradient.unlocked}' },
+        until: {
+          slot: slots.remaining,
+          type: '{type.title}',
+          marginTop: spaceToken(owned.untilGap),
+        },
+        benefit: { type: '{type.caption.lg}', marginTop: spaceToken(owned.benefitGap) },
+      },
+      buy: { slot: slots.buy, variant: 'filled', marginTop: spaceToken(offerCard.buyGap) },
+      unavailable: {
+        slot: slots.unavailable,
+        type: '{type.body.ui}',
+        marginTop: spaceToken(offerCard.unavailableGap),
+      },
+      history: { slot: slots.history, variant: 'quiet' },
+      legal: {
+        slot: slots.legal,
+        type: '{type.caption.md}',
+        marginTop: spaceToken(offerCard.legalGap),
+      },
+    });
+    // 이용 중 표시와 구매 버튼은 같은 자리에서 바뀝니다.
+    expect(owned.gapAbove).toBe(offerCard.buyGap);
+  });
+
+  test('상태와, 구매 직후의 움직임, 뼈', () => {
+    const { states } = specOf('offer-card');
+    expect(Object.keys(states).sort()).toEqual(
+      ['loading', 'available', 'active', 'purchasing', 'offline', 'unavailable'].sort(),
+    );
+    expect(states.active).toMatchObject({
+      pattern: 'appear.seep',
+      justPurchased: { pattern: 'unlock.glint', target: 'head', repeat: false },
+    });
+    expect(states.loading).toMatchObject({
+      skeleton: [
+        { bone: 'container', shape: 'card' },
+        { bone: 'icon', shape: 'circle', size: iconToken(offerCard.iconSize) },
+        { bone: 'head', width: percent(skeleton.headWidth) },
+        { bone: 'price', width: percent(skeleton.priceWidth) },
+      ],
+    });
+  });
+});
+
+test('purchase-row: 치수, 사용 중 알약, 뼈', () => {
+  const { status, skeleton } = purchaseRow;
+  const { active } = status;
+  expect(partsOf('purchase-row')).toMatchObject({
+    group: { paddingX: spaceToken(purchaseRow.paddingX), radius: '{radius.lg}' },
+    row: {
+      paddingY: spaceToken(purchaseRow.paddingY),
+      pressable: false,
+      divider: {
+        element: 'list.divider',
+        between: 'rows-only',
+        insetX: purchaseRow.dividerInset,
+      },
+    },
+    product: { type: '{type.subtitle}', overflow: 'wrap' },
+    status: {
+      gap: spaceToken(status.gap),
+      maxWidth: { value: status.maxWidth },
+      active: {
+        bg: '{color.action.primary}',
+        fg: '{color.action.on-primary}',
+        type: '{type.label.md}',
+        weight: Number(active.weight),
+        padding: { x: { value: active.paddingX }, y: { value: active.paddingY } },
+        icon: { name: 'seal-check', weight: 'fill', gap: spaceToken(active.iconGap) },
+      },
+      other: { type: '{type.label.md}', fg: '{color.text.secondary}' },
+    },
+    meta: {
+      type: '{type.caption.lg}',
+      fontFeatures: ['tnum'],
+      marginTop: spaceToken(purchaseRow.metaGap),
+      layout: 'lines',
+      period: { marginTop: spaceToken(purchaseRow.periodGap) },
+    },
+  });
+  expect(specOf('purchase-row').states.loading).toMatchObject({
+    skeleton: [
+      { bone: 'product' },
+      { bone: 'purchased', width: percent(skeleton.metaWidth) },
+      { bone: 'period', width: percent(skeleton.metaWidth) },
+    ],
   });
 });
