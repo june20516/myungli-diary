@@ -7,8 +7,10 @@ import type { AppEnvironment } from './app-environment';
 import { createEntryController, type EntryStatus } from './entry/entry-controller';
 import { cleanOnSignOut } from './entry/sign-out-cleaner';
 import { createUpdateRecommendation } from './entry/update-recommendation';
+import { createOnboardingServices } from './onboarding-services';
 
 import { createAppApi } from '@/core/api/client';
+import { FALLBACK_TIMEZONE } from '@/core/clock/timezone';
 import { resolveAppLocale } from '@/core/l10n/app-locale';
 import type { EntryState } from '@/core/navigation/entry-state';
 import { reportError } from '@/core/platform/crash-reporter';
@@ -17,8 +19,6 @@ import { createDeviceFlags } from '@/core/storage/device-flags';
 import { startDeviceRegistrar } from '@/features/device/application/device-registrar';
 import { createThisDevice } from '@/features/device/application/this-device';
 import { createDeviceRepository } from '@/features/device/data/device-repository';
-import { createOnboardingInput } from '@/features/onboarding/application/onboarding-input';
-import { createOnboardingDraftStore } from '@/features/onboarding/data/onboarding-draft-store';
 import { profileCopyOptions } from '@/features/profile/application/profile-queries';
 
 export type AppServices = ReturnType<typeof createAppServices>;
@@ -31,19 +31,17 @@ const profiledEntries: ReadonlySet<EntryState | undefined> = new Set([
 
 /** 앱이 떠 있는 동안 쓰는 것들을 한 번 만들어 잇습니다. */
 export function createAppServices(environment: AppEnvironment) {
-  const { database, tokens, reporter, push, appVersion } = environment;
+  const { database, tokens, reporter, push, appVersion, device } = environment;
   const platform = Platform.OS === 'android' ? 'android' : 'ios';
   const client = createAppQueryClient(reporter);
   const flags = createDeviceFlags(database);
   const account = createStore<AccountServices | null>(() => null);
 
-  const { api } = createAppApi({
-    ...environment,
-    language: () => {
-      const profile = client.getQueryData(profileCopyOptions(null).queryKey);
-      return resolveAppLocale(getLocales()[0], profile?.language ?? null).language;
-    },
-  });
+  const locale = () => {
+    const profile = client.getQueryData(profileCopyOptions(null).queryKey);
+    return resolveAppLocale(device.locale ?? getLocales()[0], profile?.language ?? null);
+  };
+  const { api } = createAppApi({ ...environment, language: () => locale().language });
   const devices = createDeviceRepository(api, flags);
   const thisDevice = createThisDevice({ devices, flags, push, platform, reporter });
   const registrar = startDeviceRegistrar({ thisDevice, push, reporter });
@@ -53,12 +51,19 @@ export function createAppServices(environment: AppEnvironment) {
   tokens.subscribe((event) => {
     if (event === 'signedOut') void forgetReceived(client);
   });
-  const onboardingInput = createOnboardingInput({
-    drafts: createOnboardingDraftStore(database),
-    tokens,
-    reporter,
-  });
   const entry = createEntryController({ ...environment, api, flags, thisDevice, platform });
+  const onboarding = createOnboardingServices({
+    ...{ api, database, flags, tokens, reporter, locale },
+    currentTimezone: () => device.timezone() ?? FALLBACK_TIMEZONE,
+    account: () => {
+      const { me } = entry.store.getState().snapshot ?? {};
+      const { profile } = account.getState() ?? {};
+      return me && profile
+        ? { id: me.accountId, hasProfile: me.hasProfile, createProfile: profile.create }
+        : null;
+    },
+    refreshEntry: entry.refresh,
+  });
 
   const isReady = () => entry.store.getState().snapshot?.entry === 'ready';
 
@@ -68,14 +73,17 @@ export function createAppServices(environment: AppEnvironment) {
     account.setState(
       accountId === null
         ? null
-        : createAccountServices({ accountId, api, database, client, isReady, reporter }),
+        : createAccountServices({
+            ...{ accountId, api, database, client, isReady, reporter },
+            deviceTimezone: device.timezone,
+          }),
       true,
     );
   }
 
   /** 로그인 직후 지우지 못한 입력이 나중에 다시 쓰이지 않게 합니다. */
   function clearLeftoverInput(): void {
-    onboardingInput.clear().catch((error: unknown) => {
+    onboarding.input.clear().catch((error: unknown) => {
       reportError(reporter, error);
     });
   }
@@ -98,7 +106,7 @@ export function createAppServices(environment: AppEnvironment) {
     account,
     entry,
     thisDevice,
-    onboardingInput,
+    onboarding,
     updateRecommendation: createUpdateRecommendation({ flags, platform, appVersion }),
 
     /** 앱이 다시 앞으로 왔을 때, 그사이 기기 설정에서 바뀐 것을 맞춥니다. */

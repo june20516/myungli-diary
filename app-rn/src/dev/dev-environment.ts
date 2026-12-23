@@ -17,6 +17,7 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   reporter: { record: ignore, setUser: ignore, breadcrumb: ignore },
   appCheckToken: () => Promise.resolve(null),
   push: createDevPush(),
+  device: session.device,
   adConsent: { gather: () => Promise.resolve('personalized') },
 });
 

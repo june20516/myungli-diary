@@ -1,9 +1,18 @@
 import type { TokenStore } from '@/core/api/token-store';
 import type { Clock } from '@/core/clock/clock';
+import type { DeviceLocale } from '@/core/l10n/app-locale';
 import type { AdConsent } from '@/core/platform/ad-consent';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
 import type { Database } from '@/core/storage/app-database';
+
+/** 기기 설정에서 정하는 것. */
+export interface DeviceSettings {
+  /** 흉내 낼 언어와 지역. 없으면 OS의 값을 따릅니다. */
+  readonly locale?: DeviceLocale | undefined;
+  /** 현재 시간대(IANA 이름). 읽지 못하면 null입니다. */
+  readonly timezone: () => string | null;
+}
 
 /** 실제 앱과 개발용 시나리오 앱이 다르게 주는 것들. 나머지는 `createAppServices`가 똑같이 만듭니다. */
 export interface AppEnvironment {
@@ -19,4 +28,5 @@ export interface AppEnvironment {
   readonly appCheckToken: () => Promise<string | null>;
   readonly push: PushMessaging;
   readonly adConsent: AdConsent;
+  readonly device: DeviceSettings;
 }

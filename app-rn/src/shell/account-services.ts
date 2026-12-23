@@ -2,7 +2,6 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import type { ApiClient } from '@/core/api/client';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
-import { deviceTimezone } from '@/core/platform/device-timezone';
 import type { Database } from '@/core/storage/app-database';
 import { createCacheStore } from '@/core/storage/cache-store';
 import { showSavedProfile } from '@/features/profile/application/profile-queries';
@@ -17,10 +16,11 @@ export function createAccountServices(options: {
   api: ApiClient;
   database: Database;
   client: QueryClient;
+  deviceTimezone: () => string | null;
   isReady: () => boolean;
   reporter: CrashReporter;
 }) {
-  const { accountId, api, database, client, isReady, reporter } = options;
+  const { accountId, api, database, client, deviceTimezone, isReady, reporter } = options;
   const cache = createCacheStore(database, accountId);
   const profile = createProfileRepository({
     api,

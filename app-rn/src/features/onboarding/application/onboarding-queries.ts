@@ -18,11 +18,15 @@ const KEEP_ANSWER = { gcTime: Infinity };
 /** 시진 확인 줄(D58). 한국 기기에서만 묻고, 받지 못하면 화면이 줄을 그리지 않습니다(A20). */
 export const birthHourOptions = (
   checks: BirthChecksRepository,
-  input: { birthDate: BirthDate; time: string; isKoreaRegion: boolean },
+  {
+    birthDate,
+    time,
+    isKoreaRegion,
+  }: { birthDate: BirthDate | null; time: string; isKoreaRegion: boolean },
 ) =>
   queryOptions({
-    queryKey: ['birth-hour', input.birthDate, input.time],
-    queryFn: input.isKoreaRegion ? () => checks.birthHour(input.birthDate, input.time) : skipToken,
+    queryKey: ['birth-hour', birthDate, time],
+    queryFn: birthDate && isKoreaRegion ? () => checks.birthHour(birthDate, time) : skipToken,
     ...KEEP_ANSWER,
   });
 

@@ -134,6 +134,10 @@ export function formatTime24({ hour, minute }: TimeParts, language?: AppLanguage
 
 const twoDigits = (value: number): string => String(value).padStart(2, '0');
 
+/** 계약의 시각 글자 `HH:MM`. */
+export const clockText = ({ hour, minute }: TimeParts): string =>
+  `${twoDigits(hour)}:${twoDigits(minute)}`;
+
 /** 요일 번호(일요일 0). 기기 시간대와 섞이지 않게 UTC로만 셉니다. */
 const weekdayOf = ({ year, month, day }: DateParts): number =>
   new Date(Date.UTC(year, month - 1, day)).getUTCDay();

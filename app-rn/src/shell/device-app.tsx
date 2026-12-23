@@ -14,6 +14,7 @@ import { systemClock } from '@/core/clock/clock';
 import { resolveAppLocale } from '@/core/l10n/app-locale';
 import { appExtra } from '@/core/platform/app-extra';
 import { reportError } from '@/core/platform/crash-reporter';
+import { deviceTimezone } from '@/core/platform/device-timezone';
 import type { FirebaseServices } from '@/core/platform/firebase-setup';
 import { createFirebasePush } from '@/core/platform/push';
 import { importFlutterData } from '@/core/storage/flutter-import';
@@ -60,6 +61,7 @@ export async function openEnvironment({
     appCheckToken,
     push: createFirebasePush(reporter),
     // UMP와 ATT는 #1774의 로그인과 동의 PR에서 잇습니다.
+    device: { timezone: deviceTimezone },
     adConsent: { gather: () => Promise.resolve('nonPersonalized') },
   };
 }

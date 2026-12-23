@@ -1,0 +1,36 @@
+# 한국 밖 기기: 출생지에서 계산 기준을 읽고 돌아와 도시를 고릅니다(D29, D71).
+# covers: {"exits": ["onboard-gender>birthplace", "birthplace>calc-basis", "birthplace>preview", "preview>onboard-call"], "decisions": ["D29", "D71"]}
+appId: app.myungli.diary
+env:
+  FLOW: overseas
+  LABEL: Next
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: overseas
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: welcome } }
+- tapOn: { id: welcome.cta.start }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: onboard-call } }
+- tapOn: { id: onboard-call.input.hint }
+- inputText: Luna
+- tapOn: { id: onboard-call.question.head }
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-birth } }
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-time } }
+- runFlow: { file: ../support/next-step.yaml, env: { TO: onboard-gender } }
+- tapOn: Female
+- runFlow: { file: ../support/next-step.yaml, env: { TO: birthplace } }
+- tapOn: { id: birthplace.standard.link }
+- extendedWaitUntil: { visible: { id: calc-basis.lunar.body }, timeout: 10000 }
+- takeScreenshot: calc-basis__default-overseas
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: birthplace.search.hint }, timeout: 10000 }
+- tapOn: { id: birthplace.search.hint }
+# 한 글자만 씁니다. 글자 사이에 검색이 나가면 fixture가 두 번째부터 빈 결과로 답합니다.
+- inputText: N
+- extendedWaitUntil: { visible: New York City.*, timeout: 10000 }
+- takeScreenshot: birthplace__results-overseas
+- tapOn: New York City.*
+- extendedWaitUntil: { visible: { id: preview.fortune.head }, timeout: 10000 }
+- tapOn: { id: preview.cta.restart }
+- extendedWaitUntil: { visible: { id: onboard-call }, timeout: 10000 }

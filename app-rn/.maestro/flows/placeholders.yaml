@@ -55,9 +55,6 @@ appId: app.myungli.diary
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: profile-edit } }
 - runFlow: ../support/go-back.yaml
 - extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
-- runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: calc-basis } }
-- runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: settings, TO: login-methods } }
 - runFlow: { file: ../support/open-exit.yaml, env: { FROM: login-methods, TO: account-merge } }
 - runFlow: ../support/go-back.yaml
