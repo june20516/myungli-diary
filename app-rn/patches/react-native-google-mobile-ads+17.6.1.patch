@@ -1,0 +1,20 @@
+diff --git a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsCommon.java b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsCommon.java
+index 3704077..3ee1a2e 100644
+--- a/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsCommon.java
++++ b/node_modules/react-native-google-mobile-ads/android/src/classic/java/io/invertase/googlemobileads/ReactNativeGoogleMobileAdsCommon.java
+@@ -63,10 +63,11 @@ public class ReactNativeGoogleMobileAdsCommon {
+         return AdSize.getCurrentOrientationInlineAdaptiveBannerAdSize(
+             reactViewGroup.getContext(), adWidth);
+       }
+-      // Intentional alias: both ANCHORED_ADAPTIVE_BANNER and LARGE_ANCHORED_ADAPTIVE_BANNER
+-      // resolve via LargeAnchored. play-services-ads-api 25.4.0 deprecates the 50dp-capped
+-      // getCurrentOrientationAnchoredAdaptiveBannerAdSize (and portrait/landscape variants);
+-      // only getLargeAnchored* remain. Matches TS @deprecated ANCHORED → LARGE.
++      // myungli-diary: keep the regular (50-90dp) anchored size, as iOS does.
++      if ("ANCHORED_ADAPTIVE_BANNER".equals(preDefinedAdSize)) {
++        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
++            reactViewGroup.getContext(), adWidth);
++      }
+       return AdSize.getLargeAnchoredAdaptiveBannerAdSize(reactViewGroup.getContext(), adWidth);
+     } catch (Exception e) {
+       return AdSize.BANNER;
