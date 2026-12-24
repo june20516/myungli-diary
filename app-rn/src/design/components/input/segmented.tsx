@@ -125,15 +125,18 @@ function Segment({
             ]}
           />
         </SelectionMark>
-        <AppText
-          type="labelLg"
-          color={labelColor}
-          numberOfLines={1}
-          ellipsizeMode="clip"
-          style={styles.label}
-        >
-          {label}
-        </AppText>
+        {/* iOS는 글자를 여백 끝에서 자르므로, 여백은 글자 바깥에 둡니다. */}
+        <View testID="segmented-label" style={styles.labelBox}>
+          <AppText
+            type="labelLg"
+            color={labelColor}
+            numberOfLines={1}
+            ellipsizeMode="clip"
+            style={styles.label}
+          >
+            {label}
+          </AppText>
+        </View>
       </View>
     </InkPressable>
   );
@@ -147,9 +150,6 @@ const styles = StyleSheet.create({
   segment: { flex: 1, minHeight: trackHeight, paddingVertical: inset },
   inside: { flexGrow: 1, justifyContent: 'center' },
   pill: { flex: 1, borderRadius: radii.full },
-  label: {
-    textAlign: 'center',
-    paddingHorizontal: labelPadding.x,
-    paddingVertical: labelPadding.y,
-  },
+  labelBox: { paddingHorizontal: labelPadding.x, paddingVertical: labelPadding.y },
+  label: { textAlign: 'center' },
 });
