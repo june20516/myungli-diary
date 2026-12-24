@@ -194,7 +194,6 @@ const email: TextInputProps = {
   keyboardType: 'email-address',
   autoComplete: 'email',
   autoCorrect: false,
-  spellCheck: false,
 };
 
 /** 첫 줄의 자리. 한 줄 칸이든 여러 줄 칸이든 첫 줄은 최소 높이의 가운데입니다. */

@@ -29,7 +29,8 @@ env:
 - extendedWaitUntil: { visible: 오늘 함께해서 좋았던 사람이 있었나요.*, timeout: 5000 }
 # 쓰는 동안 머리에 초안 상태가 보이고, 버튼으로 키보드를 내립니다.
 - tapOn: { id: diary-edit.body.placeholder }
-- inputText: Good talk
+# iOS는 한국어 자판에서 영어 낱말을 누르면 커서를 두는 대신 낱말을 골라, 이어 치면 지워집니다. 그래서 숫자를 칩니다.
+- inputText: '1234'
 - extendedWaitUntil: { visible: 임시 저장.*, timeout: 5000 }
 - tapOn: 키보드 내리기
 - extendedWaitUntil: { notVisible: 임시 저장.*, timeout: 5000 }
@@ -41,7 +42,7 @@ env:
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: 10월 9일.*
 - tapOn: { id: diary-list.pick-date.confirm, text: .*10월 9일.* }
-- extendedWaitUntil: { visible: Good talk, timeout: 10000 }
+- extendedWaitUntil: { visible: '1234', timeout: 10000 }
 - assertVisible: 오늘 함께해서 좋았던 사람이 있었나요.*
 - waitForAnimationToEnd: { timeout: 1500 }
 # 저장 → 그 일기 보기. 고른 질문이 남습니다.
@@ -54,10 +55,10 @@ env:
 - extendedWaitUntil: { visible: { id: diary-edit.body.placeholder }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: { id: diary-edit.body.placeholder }
-- inputText: ' at lunch'
+- inputText: ' 5678'
 - extendedWaitUntil: { visible: 임시 저장.*, timeout: 5000 }
 - tapOn: { id: diary-edit.save.cta }
 - extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
-- extendedWaitUntil: { visible: Good talk at lunch.*, timeout: 10000 }
+- extendedWaitUntil: { visible: 1234 5678.*, timeout: 10000 }
 - runFlow: ../support/go-back.yaml
-- extendedWaitUntil: { visible: 10월 9일.*Good talk at lunch.*, timeout: 10000 }
+- extendedWaitUntil: { visible: 10월 9일.*1234 5678.*, timeout: 10000 }

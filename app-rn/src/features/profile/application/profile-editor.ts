@@ -4,6 +4,7 @@ import type { ProfileRepository } from '../data/profile-repository';
 import { applyEdits, type BirthEdits, type BirthOnScreen } from '../model/birth-edits';
 
 import { type AppError, appErrorOf } from '@/core/api/app-error';
+import { type CrashReporter, guardUnexpected } from '@/core/platform/crash-reporter';
 
 export type ProfileEditor = ReturnType<typeof createProfileEditor>;
 
@@ -24,6 +25,7 @@ export interface ProfileEditorState {
  */
 export function createProfileEditor(
   profile: Pick<ProfileRepository, 'update' | 'changeBirth'>,
+  reporter: CrashReporter,
   initial: BirthEdits = {},
 ) {
   const store = createStore<ProfileEditorState>(() => ({
@@ -45,7 +47,7 @@ export function createProfileEditor(
       if (store.getState().savingHonorific !== null) return;
       store.setState({ savingHonorific: honorific });
       try {
-        await profile.update({ honorific });
+        await guardUnexpected(reporter, () => profile.update({ honorific }));
       } finally {
         store.setState({ savingHonorific: null });
       }
@@ -57,7 +59,7 @@ export function createProfileEditor(
       if (isSavingBirth) return false;
       store.setState({ isSavingBirth: true, error: null });
       try {
-        await profile.changeBirth(applyEdits(saved, edits).birth);
+        await guardUnexpected(reporter, () => profile.changeBirth(applyEdits(saved, edits).birth));
         store.setState({ edits: {} });
         return true;
       } catch (error) {

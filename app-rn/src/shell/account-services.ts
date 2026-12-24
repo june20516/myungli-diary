@@ -122,10 +122,10 @@ export function createAccountServices(options: {
     schedules,
     scheduleEditor: createScheduleEditor({ schedules, client }),
     settings: createSettingsService({
-      ...{ push, thisDevice, signOut },
+      ...{ push, thisDevice, signOut, reporter },
       updateProfile: profile.update,
     }),
-    profileEditing: createProfileEditing(profile),
+    profileEditing: createProfileEditing(profile, reporter),
     /** 온보딩 입력 화면을 수정 모드로 열 때 넘기는 것. */
     stepEdits: createStepEdits(),
     inquiries: {

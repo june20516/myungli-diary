@@ -8,18 +8,18 @@ export function createSignOut(options: {
   tokens: Pick<TokenStore, 'refreshToken' | 'hasSession' | 'signOut'>;
   /** server의 세션을 끝냅니다. */
   revoke: (refreshToken: string) => Promise<void>;
+  /** 끝내지 못한 세션을 다음 실행 때 다시 끝내게 남깁니다(D157 ④). 던지지 않습니다. */
+  onRevokeFailed: (refreshToken: string, reason: unknown) => Promise<void>;
   /** 로그아웃하는 동안 이 기기를 다시 등록하지 않게 합니다. */
   releaseDevice: () => void;
 }): () => Promise<void> {
-  const { tokens, revoke, releaseDevice } = options;
+  const { tokens, revoke, onRevokeFailed, releaseDevice } = options;
 
   async function revokeSession(): Promise<void> {
-    try {
-      const refreshToken = await tokens.refreshToken();
-      if (refreshToken !== null) await revoke(refreshToken);
-    } catch {
-      // server의 토큰은 만료로 끝나므로 로그아웃을 이어 갑니다.
-    }
+    // 읽지 못한 토큰은 server에서 만료로 끝나므로 로그아웃을 이어 갑니다.
+    const refreshToken = await tokens.refreshToken().catch(() => null);
+    if (refreshToken === null) return;
+    await revoke(refreshToken).catch((error: unknown) => onRevokeFailed(refreshToken, error));
   }
 
   return async () => {

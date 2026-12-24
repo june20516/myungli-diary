@@ -108,6 +108,8 @@ export function AppTextInput({
         : { cursorColor: accent, selectionHandleColor: accent, selectionColor: `${accent}66` })}
       // iOS는 정하지 않으면 문장의 첫 글자를 대문자로 바꿉니다.
       autoCapitalize="none"
+      // iOS는 정하지 않으면 틀린 말에 빨간 밑줄을 긋습니다.
+      spellCheck={false}
       // iOS에서 칸 안에서 시작한 끌기를 바깥 스크롤 뷰에 넘깁니다.
       rejectResponderTermination={false}
       // 끝없이 자라는 칸은 안에서 스크롤하지 않습니다.

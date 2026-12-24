@@ -113,4 +113,7 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     exits: ['onboard-call', 'onboard-birth', 'onboard-time', 'onboard-gender', 'birthplace'],
   },
   contact: { states: ['error'], exits: ['settings'] },
+  'login-methods': { states: ['error'], exits: ['account-merge'] },
+  'account-merge': { states: ['loading', 'error'], exits: ['login-methods'] },
+  'account-delete': { states: ['error'], exits: ['welcome'] },
 };
