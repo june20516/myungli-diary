@@ -31,19 +31,20 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 
 ## 검사
 
-시점마다 돌리는 것은 계획의 "시험 실행 규칙"을 따릅니다. CI는 포맷, lint, 타입, 생성 코드 차이만 봅니다(M14). **나머지는 로컬 결과가 병합 판단의 근거**이므로 커밋, 기기, 통과와 건너뜀 수, 시간을 작업 Issue에 남깁니다.
+시점마다 돌리는 것은 계획의 "시험 실행 규칙"을 따릅니다. CI는 `npm run check`, 생성 코드 차이, Jest를 봅니다(A206). **빌드, Maestro, 그림 비교는 로컬 결과가 병합 판단의 근거**이므로 커밋, 기기, 통과와 건너뜀 수, 시간을 작업 Issue에 남깁니다.
 
-| 명령                                      | 하는 일                                                          |
-| ----------------------------------------- | ---------------------------------------------------------------- |
-| `npm run check`                           | Prettier, ESLint, tsc(CI와 같음)                                 |
-| `npx jest <파일>`                         | 고치는 중: 고친 것과 직접 관련된 시험만                          |
-| `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전                                                   |
-| `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만                      |
-| `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림                 |
-| `npm run storybook`                       | 개발용 앱에 앱 대신 컴포넌트 카탈로그를 띄움(네이티브 빌드 없음) |
-| `npm run check:fixtures`                  | fixture가 계약 스키마와 맞는지(uv 필요)                          |
-| `npm run check:e2e-coverage`              | 흐름이 덮는 IA 경로, 상태, 결정이 기준선보다 줄지 않았는지       |
-| `npm run check:prod-bundle`               | prod 산출물에 staging과 fake 모드 표지가 없는지                  |
+| 명령                                      | 하는 일                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                           | Prettier, ESLint, tsc(CI와 같음)                                                                                 |
+| `npx jest <파일>`                         | 고치는 중: 고친 것과 직접 관련된 시험만                                                                          |
+| `npx jest --findRelatedTests <바꾼 파일>` | PR 올리기 직전. 화면을 바꿔도 흐름 시험은 고르지 못하므로 `test:flows`에서 따로 고름                             |
+| `npm run test:unit`, `test:flows`         | 흐름 시험을 뺀 모두, 흐름 시험만. CI는 흐름 시험을 결과가 바뀔 수 있는 PR에서만 돌림(`tool/ci/affects-flows.sh`) |
+| `npm run test:contract`                   | 계약 파일(`docs/`, `server/`)을 읽는 시험만                                                                      |
+| `npm run gen:check`                       | 계약에서 만든 코드(`gen/`)가 최신인지. CI도 돌림                                                                 |
+| `npm run storybook`                       | 개발용 앱에 앱 대신 컴포넌트 카탈로그를 띄움(네이티브 빌드 없음)                                                 |
+| `npm run check:fixtures`                  | fixture가 계약 스키마와 맞는지(uv 필요)                                                                          |
+| `npm run check:e2e-coverage`              | 흐름이 덮는 IA 경로, 상태, 결정이 기준선보다 줄지 않았는지                                                       |
+| `npm run check:prod-bundle`               | prod 산출물에 staging과 fake 모드 표지가 없는지                                                                  |
 
 - **종료 코드:** 출력을 `| tail`이나 `| grep`으로 줄이면 실패가 가려집니다. `set -o pipefail`을 켜거나 종료 코드를 따로 봅니다(#1696).
 - **시간 초과:** 기계가 바쁠 때 난 시간 초과는 변경 탓으로 단정하지 않고, 그 파일만 다시 돌려 가립니다(#1696).

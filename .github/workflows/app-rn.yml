@@ -1,7 +1,12 @@
 # app-rn: RN 이전(D161) 동안 `app-rn/`(React Native와 Expo 앱)을 검사하는 CI 단위 workflow
 #
-# 최소 검사만 둡니다(계획 M14, 3-2). Jest, 네이티브 빌드, Maestro, 그림 비교는 로컬에서
-# "시험 실행 규칙"대로 돌리고, 로컬 동등성을 확인한 뒤 5-9에서 CI에 더합니다.
+# PR 관문에는 빠르고 CI에서 되풀이해 통과한 검사만 둡니다(계획 5-9, #1860, A206).
+#   - checks: 생성 코드, 계약, 포맷, lint, 타입
+#   - unit: 흐름 시험을 뺀 Jest 모두(컴포넌트 카탈로그 포함)
+#   - flows: 앱 전체를 그리는 흐름 시험. 결과가 바뀔 수 있는 PR에서만, 나눠서 돌립니다.
+#   - release-bundle: prod 번들 검사. staging으로 가는 PR에서는 돌지 않고, staging push, 승격 PR, 수동 실행에서 돕니다.
+# 네이티브 빌드, Maestro, 그림 비교는 CI에 두지 않습니다. 로컬에서 "시험 실행 규칙"대로 돌립니다.
+# Firebase 설정 파일(D98)이 필요한 검사는 관문에 없습니다. 비밀 값을 넣지 않아도 됩니다.
 # 전환 완료 뒤 7-2-2에서 자리 workflow로 되돌리고, 7-2-3에서 지웁니다.
 
 name: app-rn
@@ -10,12 +15,16 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: "ci-gate 판별(own, drift, gate). own은 전체, drift와 gate는 계약에서 만든 코드의 차이만"
+        description: "ci-gate 판별(own, drift, gate). own은 전체, drift와 gate는 계약을 읽는 검사만"
         type: string
         default: own
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: app-rn
 
 jobs:
   checks:
@@ -24,9 +33,6 @@ jobs:
     env:
       # drift와 gate에서 바뀐 것은 다른 단위의 계약뿐입니다. app-rn 코드는 staging과 같습니다.
       OWN: ${{ inputs.mode == 'own' }}
-    defaults:
-      run:
-        working-directory: app-rn
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -34,12 +40,23 @@ jobs:
           node-version-file: app-rn/.nvmrc
           cache: npm
           cache-dependency-path: app-rn/package-lock.json
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: 설치(lockfile 고정)
         run: npm ci
-      # 계약(REST, IA, 토큰, ARB)만 바뀐 PR에서도 돌아, 다시 생성해야 하는지 알려 줍니다.
+      # 계약(REST, IA, 토큰, ARB)만 바뀐 PR에서도 돌아, 따라잡아야 하는지 알려 줍니다.
       - name: 생성 코드 차이
         run: npm run gen:check
       # 앞 검사가 실패해도 나머지 결과를 한 번에 보여 줍니다.
+      - name: fixture와 계약 스키마
+        if: ${{ !cancelled() }}
+        run: npm run check:fixtures
+      - name: E2E 커버리지 기준선
+        if: ${{ !cancelled() }}
+        run: npm run check:e2e-coverage
+      # own에서는 unit이 함께 돌립니다.
+      - name: 계약 시험
+        if: env.OWN != 'true' && !cancelled()
+        run: npm run test:contract
       - name: 포맷(Prettier)
         if: env.OWN == 'true' && !cancelled()
         run: npm run format:check
@@ -49,3 +66,75 @@ jobs:
       - name: 타입(tsc)
         if: env.OWN == 'true' && !cancelled()
         run: npm run typecheck
+
+  unit:
+    if: inputs.mode == 'own'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app-rn/.nvmrc
+          cache: npm
+          cache-dependency-path: app-rn/package-lock.json
+      - run: npm ci
+      - name: Jest(흐름 시험 빼고 모두)
+        run: npm run test:unit -- --ci
+
+  flows:
+    if: inputs.mode == 'own'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # 한쪽이 실패해도 나머지 결과를 함께 봅니다.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # PR의 checkout은 merge ref이고, 그 first parent가 대상 브랜치입니다(ci-gate.yml).
+          fetch-depth: 2
+      - name: 돌릴지 고르기
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          run=true
+          if [ "$EVENT" = pull_request ]; then
+            run=$(git diff --name-only --no-relative HEAD^1 HEAD | tool/ci/affects-flows.sh)
+          fi
+          echo "흐름 시험 실행: $run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.select.outputs.run == 'true'
+        with:
+          node-version-file: app-rn/.nvmrc
+          cache: npm
+          cache-dependency-path: app-rn/package-lock.json
+      - if: steps.select.outputs.run == 'true'
+        run: npm ci
+      - name: Jest 흐름 시험
+        if: steps.select.outputs.run == 'true'
+        run: npm run test:flows -- --ci --shard=${{ matrix.shard }}/2
+
+  release-bundle:
+    if: inputs.mode == 'own'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: app-rn/.nvmrc
+          cache: npm
+          cache-dependency-path: app-rn/package-lock.json
+      - run: npm ci
+      # 앱 설정은 Firebase 파일이 있는지만 보고 복사합니다. 번들에는 들어가지 않으므로 빈 대역을 둡니다.
+      - name: prod 번들에 staging과 개발용 값이 없는지
+        run: |
+          export MYUNGLI_LOCAL_DIR="$RUNNER_TEMP/local-values"
+          mkdir -p "$MYUNGLI_LOCAL_DIR/app/prod"
+          touch "$MYUNGLI_LOCAL_DIR/app/prod/google-services.json" "$MYUNGLI_LOCAL_DIR/app/prod/GoogleService-Info.plist"
+          npm run check:prod-bundle
