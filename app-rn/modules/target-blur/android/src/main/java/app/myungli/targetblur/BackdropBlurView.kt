@@ -19,7 +19,7 @@ class BackdropBlurView(context: Context, appContext: AppContext) : ExpoView(cont
   private val gpuBlur = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) GpuBlur() else null
 
   fun setSigma(sigma: Float) {
-    sigmaPx = maxOf(0f, sigma) * resources.displayMetrics.density
+    sigmaPx = drawnSigmaPx(sigma, resources.displayMetrics.density)
     invalidate()
   }
 

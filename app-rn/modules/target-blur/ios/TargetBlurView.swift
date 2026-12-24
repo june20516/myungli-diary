@@ -17,7 +17,7 @@ class TargetBlurView: ExpoView {
   }
 
   func setSigma(_ sigma: Double) {
-    model.sigma = max(0, sigma)
+    model.sigma = sigma
   }
 
   override func layoutSubviews() {
@@ -42,9 +42,10 @@ private class BlurModel: ObservableObject {
 private struct BlurredContent: View {
   let content: UIView
   @ObservedObject var model: BlurModel
+  @Environment(\.displayScale) private var displayScale
 
   var body: some View {
-    HostedView(view: content).blur(radius: model.sigma)
+    HostedView(view: content).blur(radius: drawnSigma(model.sigma, scale: displayScale))
   }
 }
 
