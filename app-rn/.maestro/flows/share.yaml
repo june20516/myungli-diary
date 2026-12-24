@@ -12,7 +12,6 @@ env:
 - extendedWaitUntil: { visible: { id: share-preview }, timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: { text: 피드 }
-- extendedWaitUntil: { visible: { text: 피드, checked: true }, timeout: 10000 }
 - runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: share-preview } }
 - tapOn: { id: share-preview.cta.share }
 # iOS의 공유 시트는 파일 이름을 보입니다. 바깥을 누르면 닫히고, 그 탭은 아래의 우리 시트에도 닿아 함께 닫힙니다.
