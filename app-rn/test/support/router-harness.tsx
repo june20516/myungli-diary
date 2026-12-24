@@ -2,6 +2,7 @@ import { getLocales } from 'expo-localization';
 import { useRouter } from 'expo-router';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { type ReactNode, useState } from 'react';
+import { createStore } from 'zustand/vanilla';
 
 import { allRoutes, screenRoutes } from './app-routes';
 import { advanceTime } from './design-harness';
@@ -11,6 +12,8 @@ import type { ScreenId } from '@/core/ia/ia';
 import { resolveAppLocale } from '@/core/l10n/app-locale';
 import type { EntryState } from '@/core/navigation/entry-state';
 import { AppRoot } from '@/shell/app-root';
+import type { AppServices } from '@/shell/app-services';
+import { AppServicesContext } from '@/shell/app-services-context';
 import { type Entry, EntryGate, useOpenLocation } from '@/shell/entry-gate';
 import { PlaceholderScreen } from '@/shell/placeholder-screen';
 import { RootStack } from '@/shell/root-stack';
@@ -26,6 +29,11 @@ const placeholderRoutes = () =>
       return [name, () => <PlaceholderScreen id={id} />];
     }),
   );
+
+/** 하단 틀이 보는 내 정보. 비워 두어 배너 없이 이동만 봅니다. */
+const servicesWithoutMe = {
+  entry: { store: createStore(() => ({ snapshot: null, isComputing: false })) },
+} as unknown as AppServices;
 
 export interface TestApp {
   readonly reporter: FakeCrashReporter;
@@ -69,7 +77,9 @@ export async function startApp(
         <EntryGate entry={entry}>
           <Controls />
           <ScreenBreadcrumbs />
-          <RootStack />
+          <AppServicesContext value={servicesWithoutMe}>
+            <RootStack />
+          </AppServicesContext>
         </EntryGate>
       </AppRoot>
     );
