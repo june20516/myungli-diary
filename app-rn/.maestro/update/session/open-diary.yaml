@@ -1,7 +1,8 @@
 # 오늘 화면의 질문 카드에서 일기 쓰기를 엽니다.
 appId: app.myungli.diary
 ---
-- scrollUntilVisible: { element: { id: today.guide.cta }, visibilityPercentage: 100, timeout: 30000 }
+- scrollUntilVisible:
+    { element: { id: today.guide.cta }, visibilityPercentage: 100, timeout: 30000 }
 - tapOn: { id: today.guide.cta }
 - extendedWaitUntil: { visible: { id: diary-edit }, timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 1500 }
