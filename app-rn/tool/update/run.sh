@@ -73,6 +73,8 @@ run_case() {
   python3 tool/baseline/make_screen_flows.py "$out/flows" "$flutter_case" >/dev/null || return 1
   # 하드웨어 자판으로 인식한 시뮬레이터에는 화면 자판과 이 버튼이 없습니다.
   perl -pi -e 's/\{"tapOn": "키보드 내리기"\}/{"tapOn": {"text": "키보드 내리기", "optional": true}}/' "$out/flows/"*.yaml
+  # 뒤로 버튼의 자리는 상태 줄과 내비게이션 바의 높이에 따라 달라, Android는 시스템의 뒤로를 씁니다.
+  [[ "$platform" == ios ]] || perl -pi -e 's/\{"tapOn": \{"point": "6%,10%"\}\}/back/' "$out/flows/"*.yaml
   tool/baseline/capture.sh "$device" "$out/flows" "$out/flutter" || return 1
   pull_database "$FLUTTER_DB" "$out/before" || return 1
 
