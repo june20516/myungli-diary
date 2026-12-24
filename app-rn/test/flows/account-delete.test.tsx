@@ -1,4 +1,4 @@
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 
 import { expectAppBarTitle } from '../support/app-bar-title';
 import { inside } from '../support/chart-flow';
@@ -23,7 +23,10 @@ const { ko } = messagesByLanguage;
 const DELETE = 'account-delete.cta.delete';
 const CONFIRM = 'account-delete.delete.confirm';
 
-beforeEach(prepareFlowTest);
+let back: ReturnType<typeof prepareFlowTest>;
+beforeEach(() => {
+  back = prepareFlowTest();
+});
 afterEach(endFlowTest);
 
 async function openAccountDelete(answer?: Answer) {
@@ -31,6 +34,13 @@ async function openAccountDelete(answer?: Answer) {
   await goTo('account-delete');
   return app;
 }
+const backButton = () => inside('account-delete').queryByLabelText(ko.appBarBack);
+const goBack = async () => {
+  await act(async () => {
+    await back.press();
+  });
+  await settleApp();
+};
 const isDelete = (request: Request) =>
   request.method === 'DELETE' && pathOfRequest(request) === '/v1/me';
 
@@ -96,4 +106,27 @@ test('빠르게 두 번 눌러도 확인은 하나이고, 지우는 동안에는
   await settleApp();
   expect(screen.getByTestId('welcome')).toBeTruthy();
   expect(server.requestsOf('deleteMe')).toHaveLength(1);
+});
+
+test('지우는 동안에는 뒤로 갈 수 없고, 지우지 못하면 다시 갈 수 있습니다', async () => {
+  let fail: () => void = () => undefined;
+  const failed = new Promise<Response>((resolve) => {
+    fail = () => {
+      resolve(problemResponse(503, 'service.unavailable'));
+    };
+  });
+  await openAccountDelete((request) => (isDelete(request) ? failed : null));
+  expect(backButton()).toBeTruthy();
+  await press(DELETE);
+  await press('dialog-confirm');
+  expect(backButton()).toBeNull();
+  await goBack();
+  expect(screen.getByTestId('account-delete')).toBeTruthy();
+
+  fail();
+  await settleApp();
+  expect(screen.getByText(problemText('ko', 'service.unavailable'))).toBeTruthy();
+  expect(backButton()).toBeTruthy();
+  await goBack();
+  expect(screen.queryByTestId('account-delete')).toBeNull();
 });

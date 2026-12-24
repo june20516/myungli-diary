@@ -43,6 +43,7 @@ async function mergeWithGoogle() {
   await press(CTA);
   await press('dialog-confirm');
 }
+const backButton = () => inside('account-merge').queryByLabelText(ko.appBarBack);
 const goBack = async () => {
   await act(async () => {
     await back.press();
@@ -217,7 +218,9 @@ describe('합치기', () => {
     await openMerge((request, server) =>
       pathOfRequest(request) === MERGE ? released.then(() => server.send(request)) : null,
     );
+    expect(backButton()).toBeTruthy();
     await mergeWithGoogle();
+    expect(backButton()).toBeNull();
     await goBack();
     expect(screen.getByTestId('account-merge')).toBeTruthy();
     answerMerge();

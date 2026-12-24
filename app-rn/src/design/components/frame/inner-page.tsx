@@ -15,17 +15,24 @@ type TitledScreenId =
 export function InnerPage({
   screenId,
   title,
+  hasBack = true,
   actions,
   children,
 }: {
   screenId: ScreenId & TitledScreenId;
   title: string;
+  /** 거짓이면 돌아갈 곳이 있어도 뒤로 버튼을 숨깁니다. 떠나면 안 되는 일을 하는 동안 씁니다. */
+  hasBack?: boolean;
   /** 앱 바 오른쪽 동작. */
   actions?: AppBarActions;
   children: ReactNode;
 }) {
   return (
-    <PageFrame testID={screenId} {...{ title, actions }} titleSlotId={`${screenId}.bar.title`}>
+    <PageFrame
+      testID={screenId}
+      {...{ title, hasBack, actions }}
+      titleSlotId={`${screenId}.bar.title`}
+    >
       {children}
     </PageFrame>
   );
@@ -36,22 +43,25 @@ export function PageFrame({
   testID,
   title,
   titleSlotId,
+  hasBack = true,
   actions,
   children,
 }: {
   testID: string;
   title: string;
   titleSlotId?: SlotId;
+  hasBack?: boolean;
   actions?: AppBarActions | undefined;
   children: ReactNode;
 }) {
   const { top } = useSafeAreaInsets();
+  const goBack = useGoBack();
   return (
     <View testID={testID} style={[styles.fill, { paddingTop: top }]}>
       <AppBar
         title={title}
         {...(titleSlotId && { titleSlotId })}
-        onBack={useGoBack()}
+        onBack={hasBack ? goBack : undefined}
         actions={actions}
       />
       <View style={styles.fill}>{children}</View>

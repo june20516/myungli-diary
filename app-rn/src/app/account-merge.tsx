@@ -29,7 +29,7 @@ export default function AccountMergeRoute() {
   }
 
   return (
-    <InnerPage screenId="account-merge" title={accountMergeBarTitle}>
+    <InnerPage screenId="account-merge" title={accountMergeBarTitle} hasBack={!isMerging}>
       <AccountMergeBody merge={merge} providers={providerOrder(language)} onMerged={finish} />
     </InnerPage>
   );
