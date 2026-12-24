@@ -27,6 +27,26 @@ const APP_ID = 'app.myungli.diary';
 /** 스토어 빌드 번호 N. 두 플랫폼이 함께 쓰고 app/README.md 빌드 대장을 이어 갑니다(A104). */
 const BUILD_NUMBER = 20;
 
+/** 홈 화면 아이콘의 숫자 배지 권한. `expo-notifications`가 제조사별로 넣지만 이 앱은 배지를 쓰지 않습니다. */
+const LAUNCHER_BADGE_PERMISSIONS = [
+  'android.permission.READ_APP_BADGE',
+  'com.anddoes.launcher.permission.UPDATE_COUNT',
+  'com.htc.launcher.permission.READ_SETTINGS',
+  'com.htc.launcher.permission.UPDATE_SHORTCUT',
+  'com.huawei.android.launcher.permission.CHANGE_BADGE',
+  'com.huawei.android.launcher.permission.READ_SETTINGS',
+  'com.huawei.android.launcher.permission.WRITE_SETTINGS',
+  'com.majeur.launcher.permission.UPDATE_BADGE',
+  'com.oppo.launcher.permission.READ_SETTINGS',
+  'com.oppo.launcher.permission.WRITE_SETTINGS',
+  'com.sec.android.provider.badge.permission.READ',
+  'com.sec.android.provider.badge.permission.WRITE',
+  'com.sonyericsson.home.permission.BROADCAST_BADGE',
+  'com.sonymobile.home.permission.PROVIDER_INSERT_BADGE',
+  'me.everything.badger.permission.BADGE_COUNT_READ',
+  'me.everything.badger.permission.BADGE_COUNT_WRITE',
+];
+
 export default (): ExpoConfig => {
   const env = readBuildEnv(process.env);
   // 지원하지 않는 언어에서는 앱 화면처럼 영어를 보입니다.
@@ -69,6 +89,9 @@ export default (): ExpoConfig => {
         'android.permission.READ_EXTERNAL_STORAGE',
         'android.permission.WRITE_EXTERNAL_STORAGE',
         'android.permission.SYSTEM_ALERT_WINDOW',
+        // expo-application의 설치 출처 조회. 쓰지 않습니다.
+        'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+        ...LAUNCHER_BADGE_PERMISSIONS,
       ],
       googleServicesFile: copyFirebaseConfig(
         env.firebaseEnv,

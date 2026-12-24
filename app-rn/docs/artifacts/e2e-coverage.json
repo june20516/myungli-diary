@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T04:30:40.417Z",
+  "generatedAt": "2026-12-24T05:47:49.044Z",
   "exits": {
     "covered": 94,
     "total": 97,
@@ -117,13 +117,13 @@
         ".maestro/flows/diary-read.yaml:3"
       ],
       "diary-view>diary-edit": [
-        "test/flows/diary-view.test.tsx:78",
+        "test/flows/diary-view.test.tsx:109",
         ".maestro/flows/diary-read.yaml:3",
         ".maestro/flows/diary-write.yaml:2"
       ],
       "diary-view>explain-sheet": [
-        "test/flows/diary-view.test.tsx:57",
-        "test/flows/diary-view.test.tsx:69",
+        "test/flows/diary-view.test.tsx:58",
+        "test/flows/diary-view.test.tsx:70",
         ".maestro/flows/diary-read.yaml:3"
       ],
       "evidence-sheet>ad-free": [
@@ -141,7 +141,7 @@
       ],
       "explain-sheet>tag-diary": [
         "test/flows/diary-list.test.tsx:283",
-        "test/flows/diary-view.test.tsx:69",
+        "test/flows/diary-view.test.tsx:70",
         ".maestro/flows/diary-read.yaml:3"
       ],
       "launch>ad-consent": [
@@ -387,12 +387,9 @@
     }
   },
   "states": {
-    "covered": 62,
+    "covered": 64,
     "total": 64,
-    "uncovered": [
-      "explain-sheet:error",
-      "explain-sheet:loading"
-    ],
+    "uncovered": [],
     "coveredBy": {
       "account-delete:error": [
         "test/flows/account-delete.test.tsx:71"
@@ -480,10 +477,10 @@
         "test/flows/diary-list.test.tsx:270"
       ],
       "diary-view:error": [
-        "test/flows/diary-view.test.tsx:188"
+        "test/flows/diary-view.test.tsx:219"
       ],
       "diary-view:loading": [
-        "test/flows/diary-view.test.tsx:178"
+        "test/flows/diary-view.test.tsx:209"
       ],
       "event-edit:error": [
         "test/flows/event-edit.test.tsx:197",
@@ -500,6 +497,12 @@
       ],
       "evidence-sheet:loading": [
         "test/flows/evidence.test.tsx:132"
+      ],
+      "explain-sheet:error": [
+        "test/flows/diary-view.test.tsx:79"
+      ],
+      "explain-sheet:loading": [
+        "test/flows/diary-view.test.tsx:79"
       ],
       "launch:loading": [
         "test/flows/start.test.tsx:125"
@@ -824,7 +827,7 @@
         "total": 2
       },
       "states": {
-        "covered": 0,
+        "covered": 2,
         "total": 2
       }
     },

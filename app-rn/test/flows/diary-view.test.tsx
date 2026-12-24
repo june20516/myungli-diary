@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from 'expo-router/testing-library';
 
 import { expectAppBarTitle } from '../support/app-bar-title';
 import { covers } from '../support/covers';
+import { advanceTime } from '../support/design-harness';
 import { type Answer, isGet, openWithNetwork, writeDiary } from '../support/diary-flow';
 import { pathOfRequest, problemResponse } from '../support/fake-server';
 import { endFlowTest, goTo, openPath, prepareFlowTest, press } from '../support/onboarding';
@@ -72,6 +73,36 @@ describe('일기 한 편', () => {
     await settleApp();
     await press('explain-sheet.tag.diary-link');
     expect(screen).toHavePathnameWithParams('/tag-diary?tag=harmony');
+  });
+
+  test('뜻 시트는 사전을 받는 동안 뼈를, 받지 못하면 오류를 보이고, 다시 시도하면 뜻입니다', async () => {
+    covers({ states: ['explain-sheet:loading', 'explain-sheet:error'] });
+    let fail: (() => void) | undefined;
+    let isDown = true;
+    const app = await openWithNetwork('member', (request) =>
+      isDown && isGet(request, '/v1/glossary')
+        ? new Promise<Response>((resolve) => {
+            fail = () => {
+              resolve(problemResponse(503, 'internal'));
+            };
+          })
+        : null,
+    );
+    const { id } = await writeDiary(app.server, { date: '2026-10-13', body: '오늘 쓴 일기' });
+    await openPath(diaryPathOf('diary-view', id));
+    const character = within(screen.getByTestId('diary-view.character.label'));
+    await fireEvent.press(character.getByLabelText(ko.dayKindYongsinDay));
+    await advanceTime(1000);
+    const sheet = () => within(screen.getByTestId('explain-sheet'));
+    expect(sheet().getByTestId('screen-state.loading')).toBeTruthy();
+
+    isDown = false;
+    await act(() => fail?.());
+    await settleApp();
+    expect(sheet().getByTestId('screen-state.error')).toBeTruthy();
+    await fireEvent.press(sheet().getByText(ko.actionRetry));
+    await settleApp();
+    expect(sheet().getByTestId('explain-sheet.term.meaning')).toBeTruthy();
   });
 
   test('고치기는 이 화면을 그 일기의 쓰기 화면으로 바꿉니다', async () => {

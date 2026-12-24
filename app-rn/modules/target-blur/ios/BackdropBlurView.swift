@@ -11,17 +11,22 @@ class BackdropBlurView: ExpoView {
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
+    clipsToBounds = true
     addSubview(effectView)
   }
 
   func setSigma(_ sigma: Double) {
-    self.sigma = max(0, sigma)
-    keepOnlyBlur()
+    self.sigma = sigma
+    setNeedsLayout()
   }
+
+  private var sigmaToDraw: Double { drawnSigma(sigma, scale: traitCollection.displayScale) }
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    effectView.frame = bounds
+    // OS 흐림은 자기 틀 안만 봅니다. 가장자리에도 바깥의 색이 섞이도록 흐림이 닿는 만큼 넓히고 틀에서 자릅니다.
+    let reach = -3 * sigmaToDraw
+    effectView.frame = bounds.insetBy(dx: reach, dy: reach)
     effectView.layoutIfNeeded()
     keepOnlyBlur()
   }
@@ -41,7 +46,7 @@ class BackdropBlurView: ExpoView {
     let parts = effectView.subviews.filter { $0 !== effectView.contentView }
     let blurred = parts.lazy.compactMap { part in (part.layer.filters?.first(where: self.isBlur) as? NSObject).map { (part, $0) } }
     guard let (blurPart, blur) = blurred.first else { return }
-    blur.setValue(sigma, forKey: "inputRadius")
+    blur.setValue(sigmaToDraw, forKey: "inputRadius")
     blurPart.layer.filters = [blur]
     for part in parts where part !== blurPart { part.isHidden = true }
   }

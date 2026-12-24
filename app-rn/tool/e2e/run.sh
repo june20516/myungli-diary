@@ -4,8 +4,9 @@
 #   tool/e2e/run.sh <ios|android> [--staging] [흐름 파일...]
 #   예) tool/e2e/run.sh ios .maestro/flows/launch.yaml
 #
-# 흐름을 주지 않으면 .maestro/flows 전부입니다. 기기는 기준 그림과 같은 조합(tool/baseline/*_device.sh)이고, 개발
-# 빌드가 깔려 있어야 합니다. JS는 이 스크립트가 띄운 Metro에서 받으므로 코드만 고쳤으면 다시 빌드하지 않습니다.
+# 흐름을 주지 않으면 .maestro/flows 전부입니다. 기기는 기준 그림과 같은 조합(tool/baseline/*_device.sh)이고, 다른
+# 기기에서 돌리려면 켜 둔 기기의 id를 E2E_DEVICE로 줍니다. 개발 빌드가 깔려 있어야 합니다. JS는 이 스크립트가 띄운
+# Metro에서 받으므로 코드만 고쳤으면 다시 빌드하지 않습니다.
 #
 # 기본은 대역 서버(fake 모드)입니다. --staging은 `staging` 태그가 붙은 흐름만 staging server에 대고 돌립니다. 로그인은
 # relay(tool/e2e/staging/)가 대신하고, 끝나면(통과, 실패, 중단 모두) 만든 테스트 계정을 지웁니다. 비밀은 Secret
@@ -43,7 +44,7 @@ rm -rf "$out"
 mkdir -p "$out/screenshots"
 
 command -v maestro >/dev/null || fail "maestro가 없습니다."
-device="$("tool/baseline/${platform}_device.sh")" || exit 3
+device="${E2E_DEVICE:-$("tool/baseline/${platform}_device.sh")}" || exit 3
 if [[ "$platform" == ios ]]; then
   xcrun simctl get_app_container "$device" "$APP_ID" >/dev/null 2>&1
 else

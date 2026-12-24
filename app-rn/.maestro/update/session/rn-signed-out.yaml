@@ -1,0 +1,7 @@
+# 새 앱: 로그인하지 않은 시작 화면입니다.
+appId: app.myungli.diary
+---
+- runFlow: open-rn.yaml
+- extendedWaitUntil: { visible: { id: welcome }, timeout: 90000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: rn-welcome

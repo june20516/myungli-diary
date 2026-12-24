@@ -1,0 +1,21 @@
+# 원래 앱: 로그아웃합니다. 입력: START.
+appId: app.myungli.diary
+---
+- runFlow: { file: enter-flutter.yaml, env: { START: '${START}' } }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+# 원래 앱은 "설정" 이름이 화면 전체에 붙어 있어 버튼 자리로 누릅니다. 상태 줄이 낮은 옛 Android는 자리가 더 위입니다.
+# 높은 자리는 다른 기기에서 비어 있어, 먼저 눌러도 아무 일이 없습니다.
+- tapOn: { point: '91%,5%' }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow:
+    when: { visible: { id: my-saju } }
+    commands: [tapOn: { point: '91%,10%' }]
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- scrollUntilVisible: { element: 로그아웃, visibilityPercentage: 100 }
+- tapOn: 로그아웃
+- extendedWaitUntil: { visible: { id: settings.logout.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 로그아웃
+- extendedWaitUntil: { visible: { id: welcome }, timeout: 15000 }

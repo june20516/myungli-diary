@@ -24,7 +24,7 @@ class TargetBlurView(context: Context, appContext: AppContext) : ExpoView(contex
   }
 
   fun setSigma(sigma: Float) {
-    val next = maxOf(0f, sigma) * resources.displayMetrics.density
+    val next = drawnSigmaPx(sigma, resources.displayMetrics.density)
     if (next == sigmaPx) return
     sigmaPx = next
     invalidate()
