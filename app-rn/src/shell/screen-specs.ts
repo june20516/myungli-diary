@@ -113,6 +113,11 @@ export const screenSpecs: Partial<Record<ScreenId, ScreenSpec>> = {
     exits: ['onboard-call', 'onboard-birth', 'onboard-time', 'onboard-gender', 'birthplace'],
   },
   contact: { states: ['error'], exits: ['settings'] },
+  'ad-free': {
+    states: ['loading', 'empty', 'error', 'offline'],
+    exits: ['system-purchase', 'purchase-history', 'legal'],
+  },
+  'purchase-history': { states: ['loading', 'empty', 'error', 'offline'], exits: ['contact'] },
   'login-methods': { states: ['error'], exits: ['account-merge'] },
   'account-merge': { states: ['loading', 'error'], exits: ['login-methods'] },
   'account-delete': { states: ['error'], exits: ['welcome'] },

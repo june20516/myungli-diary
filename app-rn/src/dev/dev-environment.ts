@@ -1,10 +1,12 @@
 import { nativeBuildVersion } from 'expo-application';
 
+import { createDevPurchases } from './dev-purchases';
 import type { DevSession } from './dev-session';
 import { createDevSocialSdks } from './dev-social-sdks';
 
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { PushMessaging } from '@/core/platform/push';
+import { adFreeProductIdsFrom } from '@/features/purchase/model/purchase-labels';
 import type { AppEnvironment } from '@/shell/app-environment';
 
 const ignore = () => undefined;
@@ -32,6 +34,8 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   device: session.device,
   socialSdks: createDevSocialSdks(),
   createAds: session.createAds,
+  purchases: createDevPurchases(session.products && { products: session.products }),
+  adFreeProductIds: adFreeProductIdsFrom('', 'fake'),
   adConsent: { gather: () => Promise.resolve('personalized') },
 });
 

@@ -14,6 +14,7 @@ const readBuildEnv = (values: Record<string, string>) =>
 /** Android의 Apple 웹 로그인이 거치는 주소. server를 따로 정해도 Apple에 등록한 환경의 값입니다. */
 const appleReturnOf = (host: string) => ({
   appLinkHost: host,
+  adFreeProductIds: 'ad_free_1m',
   appleRedirectUri: `https://${host}/v1/auth/apple/callback`,
 });
 

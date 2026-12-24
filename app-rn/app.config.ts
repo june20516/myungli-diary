@@ -11,6 +11,7 @@ import { nativeLocales, readNativeStrings } from './config/native-strings';
 import { withAndroidAppName } from './plugins/with-android-app-name';
 import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
 import { withAndroidGradle } from './plugins/with-android-gradle';
+import { withAndroidLaunchMode } from './plugins/with-android-launch-mode';
 import { withAndroidNetworkSecurity } from './plugins/with-android-network-security';
 import { withAndroidQueries } from './plugins/with-android-queries';
 import { withAndroidSplashTheme } from './plugins/with-android-splash-theme';
@@ -86,6 +87,7 @@ export default (): ExpoConfig => {
           loginSchemes: loginReturnSchemes(APP_ID),
         },
       ],
+      withAndroidLaunchMode,
       'expo-router',
       'expo-status-bar',
       // 3버튼 내비게이션 뒤에 OS가 까는 반투명 바탕을 끕니다. 화면 바탕이 바 뒤까지 이어집니다(AQ7-DS2).
@@ -164,6 +166,7 @@ export default (): ExpoConfig => {
     extra: {
       apiBaseUrl: env.apiBaseUrl,
       appLinkHost: env.appLinkHost,
+      adFreeProductIds: env.adFreeProductIds,
       appleRedirectUri: env.appleRedirectUri,
       ...(env.appCheckDebugToken && { appCheckDebugToken: env.appCheckDebugToken }),
       ...(env.devSession && { devSession: env.devSession }),

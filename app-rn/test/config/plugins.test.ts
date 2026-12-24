@@ -4,6 +4,7 @@ import { loginReturnSchemes } from '../../config/auth-return';
 import auth from '../../config/auth.json';
 import { DATA_EXTRACTION_RULES } from '../../plugins/with-android-backup-rules';
 import { patchAppBuildGradle } from '../../plugins/with-android-gradle';
+import { withAndroidLaunchMode } from '../../plugins/with-android-launch-mode';
 import { DEBUG_NETWORK_CONFIG } from '../../plugins/with-android-network-security';
 import { colorSplashTheme } from '../../plugins/with-android-splash-theme';
 import { withAuthTabCallback } from '../../plugins/with-auth-tab-callback';
@@ -56,6 +57,31 @@ test('debug 평문 http는 개발용 주소에만 허용합니다', () => {
 
   expect(hosts.map((match) => match[1])).toEqual(['localhost', '127.0.0.1', '10.0.2.2']);
   expect(DEBUG_NETWORK_CONFIG).not.toContain('base-config');
+});
+
+test('결제 중에 다른 앱에 다녀와도 결제 창이 닫히지 않게 앱의 화면을 singleTop으로 엽니다', async () => {
+  const config = withAndroidLaunchMode({ name: 'app', slug: 'app' });
+  const main = {
+    $: { 'android:name': '.MainActivity', 'android:launchMode': 'singleTask' },
+    'intent-filter': [
+      {
+        action: [{ $: { 'android:name': 'android.intent.action.MAIN' } }],
+        category: [{ $: { 'android:name': 'android.intent.category.LAUNCHER' } }],
+      },
+    ],
+  };
+  await (config as ExportedConfig).mods?.android?.manifest?.({
+    ...config,
+    modRequest: {} as never,
+    modRawConfig: config,
+    modResults: {
+      manifest: {
+        $: {},
+        application: [{ $: { 'android:name': '.MainApplication' }, activity: [main] }],
+      },
+    },
+  } as never);
+  expect(main.$['android:launchMode']).toBe('singleTop');
 });
 
 test('Apple 웹 로그인은 App Link로 앱에 돌아오고, 앱의 화면은 링크를 받지 않습니다(A80)', async () => {

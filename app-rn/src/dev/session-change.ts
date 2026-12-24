@@ -1,3 +1,4 @@
+import { devProductsOf } from './dev-purchases';
 import type { DevSession } from './dev-session';
 
 import { OfflineError } from '@/core/api/app-error';
@@ -16,6 +17,8 @@ export interface SessionChange {
   readonly cut?: string | undefined;
   /** 빈 목록으로 답할 요청. */
   readonly empty?: string | undefined;
+  /** 스토어 상품을 받는 결과(`none`, `hold`, `fail`, `cut`). */
+  readonly products?: string | undefined;
   /** 기기 언어와 지역(예: `en-US`). */
   readonly locale?: string | undefined;
   /** 앱 버전. */
@@ -27,12 +30,14 @@ export interface SessionChange {
 }
 
 export function changeSession(session: DevSession, change: SessionChange): DevSession {
-  const { locale, version, clock, open } = change;
+  const { locale, version, clock, open, products } = change;
+  const answerProducts = devProductsOf(products);
   return {
     ...session,
     ...(version !== undefined && { appVersion: version }),
     ...(clock !== undefined && { clock: clockFrom(new Date(clock)) }),
     ...(locale !== undefined && { device: { ...session.device, locale: deviceLocaleOf(locale) } }),
+    ...(answerProducts && { products: answerProducts }),
     ...(open !== undefined && { openPath: open }),
     send: (request) => answerOf(change, request) ?? session.send(request),
   };

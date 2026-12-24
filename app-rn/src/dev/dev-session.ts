@@ -1,5 +1,6 @@
 import type { TokenStore } from '@/core/api/token-store';
 import type { Clock } from '@/core/clock/clock';
+import type { Purchases } from '@/core/platform/purchases';
 import { clearAll, type Database } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import type { SecureStore } from '@/core/storage/secure-store';
@@ -18,6 +19,8 @@ export interface DevSession {
   readonly clock: Clock;
   readonly device: DeviceSettings;
   readonly createAds: AppEnvironment['createAds'];
+  /** 스토어 상품의 답. 없으면 광고 제거권 하나입니다. */
+  readonly products?: Purchases['products'];
   /** 첫 화면 위에 바로 열 경로. */
   readonly openPath?: string;
   readonly close: () => Promise<void>;

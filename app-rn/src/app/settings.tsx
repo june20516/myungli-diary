@@ -5,7 +5,6 @@ import { useStore } from 'zustand';
 
 import { appErrorOf } from '@/core/api/app-error';
 import type { components } from '@/core/api/gen/schema';
-import { FALLBACK_TIMEZONE } from '@/core/clock/timezone';
 import { editModePathOf } from '@/core/ia/dated-path';
 import { pathOf } from '@/core/ia/ia';
 import { type AppLanguage, messagesByLanguage } from '@/core/l10n/messages';
@@ -16,7 +15,6 @@ import { useToast } from '@/design/components/feedback/toast';
 import { InnerPage } from '@/design/components/frame/inner-page';
 import { useSheets } from '@/design/components/frame/sheet-host';
 import { profileOptions } from '@/features/profile/application/profile-queries';
-import { adFreeExpiryText } from '@/features/purchase/model/purchase-labels';
 import { offersBirthplaceNotice } from '@/features/settings/model/settings-values';
 import { BirthplaceNoticeSheet } from '@/features/settings/presentation/birthplace-notice-sheet';
 import { LanguageSheet } from '@/features/settings/presentation/language-sheet';
@@ -25,6 +23,7 @@ import { SettingsList, type VersionLabel } from '@/features/settings/presentatio
 import { AccountScreen } from '@/shell/account-screen';
 import type { AccountServices } from '@/shell/account-services';
 import { useAppServices } from '@/shell/app-services-context';
+import { useAdFreeUntil } from '@/shell/use-ad-free-until';
 import { useOpenScreen } from '@/shell/use-open-screen';
 
 type Profile = components['schemas']['Profile'];
@@ -41,12 +40,10 @@ export default function SettingsRoute() {
 function Settings({ account }: { account: AccountServices }) {
   const { profile, profileEditing, settings } = account;
   const messages = useMessages();
-  const language = useLanguage();
   const dialogs = useDialogs();
   const openScreen = useOpenScreen();
-  const { thisDevice, entry } = useAppServices();
+  const { thisDevice } = useAppServices();
   const device = useStore(thisDevice.store);
-  const adFree = useStore(entry.store, ({ snapshot }) => snapshot?.me?.adFree);
   const state = useQuery(profileOptions(profile));
   const save = useSaveOrToast();
   const editNotification = useNotificationSheet(account);
@@ -68,11 +65,7 @@ function Settings({ account }: { account: AccountServices }) {
     <SettingsList
       profile={state}
       notification={device?.notification}
-      adFreeUntil={
-        adFree
-          ? adFreeExpiryText(language, adFree, state.data?.currentTimezone ?? FALLBACK_TIMEZONE)
-          : null
-      }
+      adFreeUntil={useAdFreeUntil(account)}
       version={useVersionLabel()}
       saving={settings.saving}
       onReload={state.refetch}

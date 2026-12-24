@@ -20,6 +20,8 @@ markers=(
   # staging 모의 광고와 보상 경로(D101 ②)
   mock-rewarded
   /test/v1/billing/rewarded-ad
+  # RevenueCat Test Store 키. 출시 앱에 있으면 SDK가 앱을 끝냅니다(D99 ②).
+  test_VAjkMbgw
   # staging 시험: relay 주소
   127.0.0.1:47283
 )
