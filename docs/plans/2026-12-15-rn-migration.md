@@ -7,8 +7,10 @@
 | 1 위험 검증 | 통과(2026-12-16, 1-13 사용자 판정, #1756, #1757). 결과는 "1단계 결과" |
 | 동결(M2) | 시작(2026-12-16) |
 | 2-1 지휘 | 끝남(2026-12-16, CI 단위 `app-rn`, 자리 workflow, 동결 중 app 계약에서 openapi 뺌) |
-| 2-2, 2-3-1 | design, writing에 요청함 |
-| 3 | app 착수 안내. 3~5단계의 로컬 몫은 AUDESQ AQ7로 진행 중(2026-12-22 시작, M14, #1770). 3-0~3-4, 3-7과 3-9-1 끝남 |
+| 2-2, 2-3 | 끝남(2026-12-22~23, #1766, #1767, #1799) |
+| 3, 4 | 끝남(2026-12-24, AUDESQ AQ7, #1770) |
+| 5-1, 5-2, 5-3 | 시뮬레이터와 에뮬레이터 몫 끝남(2026-12-24, #1859). 결과는 `app-rn/docs/parity.md` |
+| 다음 | 5-9 CI 구성(#1860) → 실기기 확인(5-3 실기기, 5-4~5-7) → 5-8 |
 
 ## 용어
 | 용어 | 뜻 |
@@ -29,7 +31,7 @@
 ## A. 정한 것 (계획 결정, 2026-12-15)
 - M1. 앱을 Flutter에서 React Native + Expo 프레임워크로 옮긴다. 이유: OTA, 로컬 환경 통일, Flutter 전용 로컬 용량(약 14G).
 - M2. 동결은 1단계 진행 판정 통과 뒤부터.
-- M3. 사용자에게 보이는 모습과 동작은 1:1. 지금 앱에 없는 기능도 더하지 않는다. 보이는 변경은 전환 완료 뒤. 코드 내부 구조는 RN 방식으로 새로 짠다.
+- M3. 사용자에게 보이는 모습과 동작은 1:1. 지금 앱에 없는 기능도 더하지 않는다. 보이는 변경은 전환 완료 뒤. 예외: 화면 전환 움직임(원래 앱은 결함으로 움직임이 없었고 RN은 V67대로 움직임, AQ7-R7). 코드 내부 구조는 RN 방식으로 새로 짠다.
 - M4. iOS 최소 16.4(지금 15.0), Android 7(같음). 옛 기기 면제 없음. 강제 업데이트 최소 버전은 필요할 때 그대로 올린다(D154 ② 개정).
 - M5. RN 앱은 `app-rn/`에서 만들고 전환 완료 뒤 PR 하나로 Flutter `app/`을 지우고 `app-rn/`을 `app/`으로(7-2-2). app 단위가 둘 다 맡고, RN 작업은 worktree `../myungli-diary-app-rn`.
 - M6. 되돌리기 기간 동안 Flutter `app/`을 빌드할 수 있게 둔다. 기간이 끝나면 강제 업데이트(server `AppConfig.minimumVersion`)로 Flutter 앱을 끊는다.
@@ -73,12 +75,12 @@
 | 1-2 iOS 링크 | 통과 | 갈래 A: RNFirebase SPM(`useFrameworks: dynamic`)과 CocoaPods 혼용. 갈래 B는 버림(CocoaPods trunk 읽기 전용, 2026-12-02부터 새 버전을 못 받음). 3-1-4 |
 | 1-3 Firebase, App Check | 통과 | prebuild가 `FIREBASE_ENV`로 저장소 밖 환경 설정 파일을 골라 넣음(app A93 개정). App Check는 debug이고 staging이며 debug 토큰이 있을 때만 debug provider, 그 밖은 Play Integrity, DeviceCheck. prod release 번들에 debug 토큰 없음. 3-1-4, 3-7-3 |
 | 1-4 이어받기 | 통과 | 로컬 모듈(Expo Modules API). iOS는 Flutter와 같은 팀 `appleTeamId`로 서명해야 Keychain을 읽음(3-1-2 필수). Android는 Flutter debug 키를 같이 씀(3-1-3). 3-4 |
-| 1-5 로그인 4종 | 대안으로 통과 | Google: 로컬 모듈 `google-id`(무료 google-signin은 nonce를 못 넘김). LINE: 로컬 모듈(아래 "3-1에 넣을 것"). 카카오 3.2.0. Apple: iOS expo-apple-authentication, Android 로컬 모듈 `auth-tab`(Auth Tab, Chrome 137 미만은 Custom Tab과 App Link 복귀). M3 예외 없음. 실계정 성공, server nonce 검사, 허가 취소는 4-1에서 staging server와. Auth Tab 실경로(Chrome 137 이상)는 5-4 |
+| 1-5 로그인 4종 | 대안으로 통과 | Google: 로컬 모듈 `google-id`(무료 google-signin은 nonce를 못 넘김). LINE: 로컬 모듈(아래 "3-1에 넣을 것"). 카카오 3.2.0. Apple: iOS expo-apple-authentication, Android 로컬 모듈 `auth-tab`(Auth Tab, Chrome 137 미만은 Custom Tab과 App Link 복귀). M3 예외 없음. 실계정 성공, server nonce 검사, 허가 취소, Auth Tab 실경로(Chrome 137 이상)는 5-4(AQ7-R6) |
 | 1-6 알림 | 통과 | expo-notifications(권한, 채널, 표시) + RNFirebase messaging(FCM 토큰, 수신), expo-localization(알림 설정은 `Linking.sendIntent`로 열어 expo-intent-launcher는 뺌, 3-7-6). iOS 원격 수신은 3-8 완료 조건의 실기기 확인 |
 | 1-7 광고 | 통과 | react-native-google-mobile-ads 17.6.0, expo-tracking-transparency. UMP → ATT → 배너, 보상형. staging 보상 경로(D101 ④)는 4-2 |
 | 1-8 Crashlytics | 대안으로 통과 | 네이티브 심볼은 지금 방식(app A105). JS는 출시 빌드와 OTA마다 source map을 보관하고 `metro-symbolicate`로 풂(A105 개정). Crashlytics source map 업로드는 웹 앱 전용 Preview라 쓰지 않음. 3-7-3, 6-2 |
 | 1-9 EAS Update | 일부 뒤로 | runtime version 정책 `appVersion`. prod 번들에서 staging 코드와 fixture가 빠짐(app A158 개정 근거, 0-2 i). 실제 게시, 받기, 되돌리기는 Expo 계정(E30, #1759) 뒤 6-2 |
-| 1-10 화면 기술 | 통과 | reanimated 4.7.1 + worklets 0.13.0, gesture-handler 3.3, @gorhom/bottom-sheet 5.2.14, react-native-view-shot 6.1.1(iOS는 point 기준이라 `PixelRatio`로 나눔), react-native-svg 15.16.0, phosphor-react-native 3.0.6, expo-font, license-checker-rseidelsohn 5.0.1. 한자 보조 글꼴은 구간 감싸기(구간 목록은 빌드 때 cmap에서), 어절 줄바꿈과 문장 끝 아이콘은 WORD JOINER. 3-5-1, 4-7 |
+| 1-10 화면 기술 | 통과 | reanimated 4.7.1 + worklets 0.13.0, gesture-handler 3.3, 시트는 gesture-handler와 reanimated로 직접 만듦(@gorhom/bottom-sheet는 뺌, AQ7-A13), react-native-view-shot 6.4.1(결과 크기를 `sizeUnit`으로 픽셀에 맞춤, AQ7-A28), react-native-svg 15.16.0, phosphor-react-native 3.0.6, expo-font, license-checker-rseidelsohn 5.0.1. 한자 보조 글꼴은 구간 감싸기(구간 목록은 빌드 때 cmap에서), 어절 줄바꿈과 문장 끝 아이콘은 WORD JOINER. 3-5-1, 4-7 |
 | 1-11 Maestro CI | 통과 | Maestro 2.14.0. GitHub Actions Android 에뮬레이터, iOS 시뮬레이터에서 12/12, 실행 사이 그림 차이 0(상태 줄 제외), CI 에뮬레이터 알림 권한 창도 누름. 그림 비교를 CI에 둘지는 5-9에서 정함(M14). Flutter 기준 그림과의 허용 오차 수치는 3-5-5(M15) |
 | 1-12 server | 통과 | 되돌리기 때 기기는 꺼짐 표시만 되고 알림 설정은 남아, 같은 계정과 같은 설치 id로 다시 로그인하면 되살아남(30일 안). M12 그대로. 이어받기 집계는 계약 변경 없이: RN은 이어받기 실패를 오류 요약(D64)으로 남기고, server는 새 로그인과 refresh 재사용 판정 건수를 출시 전후로 비교(6-5) |
 
@@ -246,8 +248,11 @@
 - 5-1 동등성 표 `app-rn/docs/parity.md`: 행 = IA 화면과 상태, 열 = 0-2 a~j, 버림 목록과 이유. 빈 칸 0.
 - 5-2 그림 비교 전체 실행. M15 밖의 차이는 모두 고침. M15로 허용한 차이는 두 그림을 나란히 놓은 비교 페이지에 이유와 함께 남김.
 - 5-3 업데이트 시험(debug 서명, 3-9-6): iOS 16.4 시뮬레이터와 최신, Android API 24 에뮬레이터와 최신. 상태: 로그아웃, 로그인과 일기 초안, `auth.pendingRevoke` 남음, fake 모드, Flutter 앱을 지운 뒤 새 설치. 실기기 iOS, Android 각 1대. 로그인 상태와 초안이 화면에 그대로 보임.
-- 5-4 staging 실기기 점검표: 로그인 4종과 허가 취소, 결제(D99 debug + staging), 광고(배너, 보상형, UMP, ATT), 알림(등록, 시각, 눌러 열기, 권한 거절 안내), 공유, 백업 제외(iOS 백업 목록, Android 백업 거절), 딥링크 끔.
-- 5-5 접근성(VoiceOver, TalkBack 주요 흐름), 시작 시간(1-1 기준값을 이 단계 전에 재고, 같은 기기, 같은 방법으로 비교).
+- 5-4 staging 실기기 점검표: 로그인 4종과 허가 취소, 결제(D99 debug + staging), 광고(배너, 보상형, UMP, ATT), 알림(등록, 시각, 눌러 열기, 권한 거절 안내), 공유, 백업 제외(iOS 백업 목록, Android 백업 거절), 딥링크 끔. AQ7에서 넘어온 것:
+  - 로그인: 실계정 네 가지의 가입, 붙이기, 합치기와 server nonce 검사, Android Google 계정 창, Chrome 137 이상의 Auth Tab, 카카오톡에서 동의 거절(AQ7-R6).
+  - 결제와 권한: 실제 구매 성공, 열림 시간이 끝나면 나의 사주가 다시 잠김.
+  - 그 밖: iOS 시작 화면 표지(app A191 ⑦), 강제 업데이트에서 스토어 앱이 열림, iOS 공유 시트의 "이미지 저장"(사진 추가 권한 문구가 두 앱 모두 없음), Crashlytics 콘솔에 오류가 도착함.
+- 5-5 접근성(VoiceOver, TalkBack 주요 흐름), 시작 시간(1-1 기준값을 이 단계 전에 재고, 같은 기기, 같은 방법으로 비교). 시트가 떠 있을 때 키보드 초점이 뒤 화면으로 가는지도 봄(AQ7-A33).
 - 5-6 동결 뒤 `app/`에 들어간 커밋 목록과 RN 반영 PR을 짝지은 표. 빈 짝 0.
 - 5-7 Flutter `force-update` 화면 문구가 "이 기기에서 새 버전을 받을 수 없음" 경우(iOS 16.4 미만)에도 맞는지 writing과 확인. 고칠 것이 있으면 M11 긴급 예외로 Flutter와 RN 둘 다 반영하고, 그 Flutter 출시가 RN 출시 전에 스토어에 공개돼야 함.
 - 5-8 판정: 5-1~5-7과 5-9 결과를 지휘가 확인 → 사용자에게 출시 전환 시작을 여쭘.
