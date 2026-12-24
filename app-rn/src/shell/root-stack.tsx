@@ -1,5 +1,5 @@
 import { Stack, type StackNavigationProp } from 'expo-router/js-stack';
-import { useNavigationState } from 'expo-router/react-navigation';
+import { useIsFocused, useNavigationState } from 'expo-router/react-navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
@@ -84,16 +84,10 @@ function useIsBlocked(name: string): boolean {
 
 /** 다 들어왔고 위에 다른 화면이 없는지. */
 function useIsSettled(navigation: Navigation): boolean {
-  const [isFocused, setIsFocused] = useState(() => navigation.isFocused());
+  const isFocused = useIsFocused();
   const [isEntering, setIsEntering] = useState(false);
   useEffect(() => {
     const stops = [
-      navigation.addListener('focus', () => {
-        setIsFocused(true);
-      }),
-      navigation.addListener('blur', () => {
-        setIsFocused(false);
-      }),
       navigation.addListener('transitionStart', ({ data }) => {
         setIsEntering(!data.closing);
       }),
