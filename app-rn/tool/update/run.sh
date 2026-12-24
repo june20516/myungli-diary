@@ -7,7 +7,8 @@
 #   .local/flutter-baseline/install/flutter-capture-debug.{app,apk}  tool/baseline/README.md의 순서로 만든 원래 앱
 #   RN 개발 빌드(npm run ios, npm run android의 산출물). 다른 곳에 있으면 RN_APP으로 줍니다.
 #
-# fake 모드의 값만 봅니다. 로그인 상태와 실기기는 계획 5-3에서 확인합니다.
+# 다른 기기에서 돌리려면 켜 둔 기기의 id를 E2E_DEVICE로 줍니다.
+# fake 모드의 값만 봅니다. staging에 로그인한 상태는 session.sh입니다.
 # 결과: .local/update/<기기>/<사례>/. 종료 코드: 0 통과, 1 실패, 3 환경 문제.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 3
@@ -30,7 +31,7 @@ shift
 flutter_app=".local/flutter-baseline/install/flutter-capture-debug.$package"
 [[ -e "$flutter_app" ]] || fail "원래 앱이 없습니다: $flutter_app"
 [[ -e "$rn_app" ]] || fail "RN 개발 빌드가 없습니다: $rn_app"
-device="$("tool/baseline/${platform}_device.sh")" || exit 3
+device="${E2E_DEVICE:-$("tool/baseline/${platform}_device.sh")}" || exit 3
 
 install() {
   if [[ "$platform" == ios ]]; then xcrun simctl install "$device" "$1"
@@ -69,8 +70,10 @@ run_case() {
 
   uninstall
   install "$flutter_app"
-  python3 tool/baseline/make_screen_flows.py "$out/flows" "$flutter_case" >/dev/null &&
-    tool/baseline/capture.sh "$device" "$out/flows" "$out/flutter" || return 1
+  python3 tool/baseline/make_screen_flows.py "$out/flows" "$flutter_case" >/dev/null || return 1
+  # 하드웨어 자판으로 인식한 시뮬레이터에는 화면 자판과 이 버튼이 없습니다.
+  perl -pi -e 's/\{"tapOn": "키보드 내리기"\}/{"tapOn": {"text": "키보드 내리기", "optional": true}}/' "$out/flows/"*.yaml
+  tool/baseline/capture.sh "$device" "$out/flows" "$out/flutter" || return 1
   pull_database "$FLUTTER_DB" "$out/before" || return 1
 
   install "$rn_app"

@@ -61,7 +61,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 
 - 흐름은 `support/start-scenario.yaml`로 시작하고, 화면 도착은 `support/expect-screen.yaml`로 봅니다. 그림 이름은 `<화면>__<상태>-<흐름>.png`라 흐름 이름을 겹치지 않게 짓습니다.
 - **덮는 범위:** 흐름이 거치는 IA 경로, 상태, 결정을 Maestro 흐름은 `# covers: {"exits": ["launch>welcome"]}` 주석으로, `test/flows`의 Jest 흐름은 `covers({ … })`로 적고, 늘었으면 `npm run check:e2e-coverage -- --update`로 기준선을 올립니다.
-- **업데이트 시험:** `tool/update/run.sh <ios|android>`가 Flutter 앱에서 값을 만들고 이 앱을 덮어 설치해, 초안과 온보딩 입력이 그대로인지 봅니다.
+- **업데이트 시험:** `tool/update/run.sh <ios|android>`가 Flutter 앱에서 값을 만들고 이 앱을 덮어 설치해, 초안과 온보딩 입력이 그대로인지 봅니다. `tool/update/session.sh <ios|android>`는 staging에 로그인한 원래 앱에서 업데이트해, 로그인과 폐기하지 못한 세션, 새 설치를 봅니다. 둘 다 `E2E_DEVICE`로 다른 기기에서 돌립니다.
 - **그림 등록:** `npm run screenshots:register -- .local/e2e/ios/screenshots`가 `docs/artifacts/`에 올립니다(`docs/workflow.md` §7).
 - 날짜는 박지 않고 `support/dates.js`에서 받습니다. staging은 실제 오늘로 돕니다.
 - staging 로그인은 Mac의 relay(`tool/e2e/staging/`)가 대신하고, 끝나면 테스트 계정을 지웁니다. 비밀은 relay만 들고 있습니다.

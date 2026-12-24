@@ -1,0 +1,7 @@
+# 원래 앱을 staging에 로그인한 채로 엽니다. 입력: START(누를 버튼).
+appId: app.myungli.diary
+---
+- launchApp
+- extendedWaitUntil: { visible: { id: '${START}' }, timeout: 30000 }
+- tapOn: { id: '${START}' }
+- runFlow: pass-asks.yaml

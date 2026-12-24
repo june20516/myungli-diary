@@ -51,6 +51,17 @@ tool/baseline/capture.sh "$device" .local/flutter-baseline/flows/android-screens
 
 업데이트 시험(계획 3-9-6)에 쓰는 설치 파일은 원래 진입점(`lib/main.dart`)으로 만든 `install/flutter-fake-debug.apk`와 `.app`입니다. 수집용 앱과 섞지 않습니다.
 
+로그인한 채 업데이트하는 시험(`tool/update/session.sh`)은 staging에 로그인하는 진입점으로 만든 `install/flutter-session-debug.apk`와 `.app`을 씁니다. `app/`에서 만들고 앱의 이름만 바꿔 옮깁니다.
+
+```bash
+flutter build ios --simulator --debug \
+  -t ../app-rn/tool/update/flutter_session_main.dart \
+  --dart-define-from-file=config/auth.json --dart-define-from-file=config/env/staging.json \
+  --dart-define=API_MODE=http --dart-define=E2E_MODE=staging
+```
+
+Android는 `flutter build apk --debug`에 같은 인자를 줍니다.
+
 ## RN 앱의 카탈로그 찍기
 
 RN 앱의 컴포넌트 카탈로그(`app-rn/storybook/`)는 Widgetbook과 이름이 같은 이야기를 가집니다. 개발용 앱을 연 채 Metro만 바꾸면 되고 네이티브 빌드는 필요 없습니다.
