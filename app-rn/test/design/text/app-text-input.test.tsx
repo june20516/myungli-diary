@@ -122,3 +122,8 @@ test.each([false, true])('첫 글자를 대문자로 바꾸지 않습니다(여�
   await show({ multiline });
   expect(input().props.autoCapitalize).toBe('none');
 });
+
+test.each([false, true])('맞춤법을 검사하지 않습니다(여러 줄 %s)', async (multiline) => {
+  await show({ multiline });
+  expect(input().props.spellCheck).toBe(false);
+});
