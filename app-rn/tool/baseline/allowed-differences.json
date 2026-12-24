@@ -6,6 +6,73 @@
   },
   {
     "cases": ["birthplace__loading"],
+    "platforms": ["android"],
+    "only": "color",
+    "skipTop": 270,
+    "above": 430,
+    "reason": "skeleton이 숨 쉬는 중이라 찍힌 순간의 진하기가 다릅니다. 검색 칸에는 자판이 밑줄을 긋고, 아래는 OS의 자판입니다."
+  },
+  {
+    "cases": ["birthplace__"],
+    "platforms": ["android"],
+    "skipTop": 270,
+    "above": 430,
+    "reason": "검색 칸에는 자판이 밑줄을 긋고, 아래는 OS의 자판입니다. 두 앱을 찍을 때 켜진 자판이 다릅니다."
+  },
+  {
+    "cases": ["diary-edit__typing"],
+    "platforms": ["android"],
+    "above": 450,
+    "reason": "아래는 OS의 자판입니다. 두 앱을 찍을 때 켜진 자판이 다릅니다."
+  },
+  {
+    "cases": [
+      "diary-list__empty",
+      "tag-diary__empty",
+      "today__error",
+      "diary-list__error",
+      "my-saju__error",
+      "tag-diary__error",
+      "ad-free__error",
+      "purchase-history__error",
+      "today__offline",
+      "diary-list__offline",
+      "purchase-history__offline",
+      "launch__loading"
+    ],
+    "platforms": ["android"],
+    "reason": "원래 앱은 내비게이션 바 위에서 끝나고 새 앱은 화면 끝까지 이어져(AQ7-A15), 가운데에 놓는 내용이 약 10dp 낮습니다. 그만큼 되돌리면 자리와 색이 같습니다(#1781)."
+  },
+  {
+    "cases": ["share-preview__default"],
+    "platforms": ["android"],
+    "reason": "시스템 바 차이(AQ7-A15)로 시트가 약 10dp 낮고 그만큼 미리보기가 작습니다(#1858)."
+  },
+  {
+    "cases": [
+      "today__default",
+      "today__time-unknown",
+      "my-saju__default",
+      "my-saju__time-unknown",
+      "calendar__error"
+    ],
+    "platforms": ["android"],
+    "reason": "하단 틀이 내비게이션 바까지 이어져(AQ7-A15), 바와 만나는 끝 18dp에 비치는 색이 0~255에서 3 안으로 다릅니다. 그 위는 그대로 견줍니다.",
+    "above": 820
+  },
+  {
+    "cases": ["calendar__offline"],
+    "platforms": ["android"],
+    "reason": "글자 크기를 정수 px로 맞춰(A183 ⑤) 안내의 마지막 글자가 앞 줄에 들어가고, 아래가 한 줄만큼 올라갑니다."
+  },
+  {
+    "cases": ["ad-free__default", "ad-free__empty", "ad-free__offline"],
+    "platforms": ["android"],
+    "only": "color",
+    "reason": "글자 크기를 정수 px로 맞춰(A183 ⑤) 안내의 마지막 글자가 다음 줄로 가고, 카드가 한 줄만큼 깁니다."
+  },
+  {
+    "cases": ["birthplace__loading"],
     "only": "color",
     "above": 455,
     "reason": "skeleton이 숨 쉬는 중이라 찍힌 순간의 진하기가 다릅니다. 아래는 OS의 자판입니다."
@@ -20,6 +87,44 @@
     "cases": ["birthplace__"],
     "above": 455,
     "reason": "아래는 OS의 자판입니다. 두 앱을 찍을 때 켜진 자판과, 자판에 비치는 뒤의 글이 다릅니다."
+  },
+  {
+    "cases": ["tag-diary__default"],
+    "platforms": ["android"],
+    "only": "shape",
+    "reason": "글자 크기를 정수 px로 맞춰(A183 ⑤) 안내의 꺾는 자리가 한 글자 다릅니다."
+  },
+  {
+    "cases": ["tag-diary__loading"],
+    "platforms": ["android"],
+    "reason": "글자 크기를 정수 px로 맞춰(A183 ⑤) 안내의 꺾는 자리가 다르고, skeleton이 숨 쉬는 중이라 진하기가 다릅니다."
+  },
+  {
+    "cases": ["*__loading"],
+    "only": "color",
+    "reason": "skeleton이 숨 쉬는 중이라 찍힌 순간의 진하기가 다릅니다."
+  },
+  {
+    "cases": ["diary-edit__error"],
+    "platforms": ["ios"],
+    "above": 600,
+    "reason": "토스트는 자판 높이만큼 위에 뜹니다. 원래 앱은 자판이 내려가는 도중의 높이로 굳어, 원래 앱의 그림끼리도 자리가 다릅니다(라이트 121dp, 다크 92dp). 토스트 위는 그대로 견줍니다."
+  },
+  {
+    "cases": ["today__diary-full"],
+    "reason": "밀어 내린 거리가 다릅니다. 그만큼 되돌리면 자리와 색이 같습니다(#1781)."
+  },
+  {
+    "cases": ["settings__default", "settings__ad-free"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "맨 아래의 버전 글자가 다릅니다(fake 모드의 고정값과 원래 앱의 버전)."
+  },
+  {
+    "cases": ["day-sheet__default", "day-sheet__empty"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "글이 많아 글자 가장자리의 차이가 쌓여 한도를 조금 넘습니다(한도 60에 66과 70). 줄바꿈과 줄의 자리는 같습니다."
   },
   {
     "cases": ["calc-basis__default"],
