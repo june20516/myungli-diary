@@ -14,6 +14,7 @@ import { STAGING_SCENARIOS, startStagingSession } from './staging-session';
 import { pathOf } from '@/core/ia/ia';
 import { appExtra } from '@/core/platform/app-extra';
 import { createAppCheckTokenSource } from '@/core/platform/firebase-app-check';
+import { osShareSheet } from '@/core/platform/os-share';
 import { openAppDatabase } from '@/core/storage/open-app-database';
 import { App } from '@/shell/app';
 
@@ -59,6 +60,8 @@ function ScenarioApp() {
   const environment = useMemo(
     () => ({
       ...devEnvironmentOf(session, appExtra.apiBaseUrl),
+      // 계정이나 거래가 남지 않아 실제 것을 씁니다.
+      shareSheet: osShareSheet,
       onSplashGone: () => {
         setIsShown(true);
       },

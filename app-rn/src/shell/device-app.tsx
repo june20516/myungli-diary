@@ -19,6 +19,7 @@ import { appExtra } from '@/core/platform/app-extra';
 import { reportError } from '@/core/platform/crash-reporter';
 import { deviceTimezone } from '@/core/platform/device-timezone';
 import type { FirebaseServices } from '@/core/platform/firebase-setup';
+import { osShareSheet } from '@/core/platform/os-share';
 import { createFirebasePush } from '@/core/platform/push';
 import { createRevenueCatPurchases, revenueCatApiKey } from '@/core/platform/revenuecat-purchases';
 import { createUmpAdConsent } from '@/core/platform/ump-ad-consent';
@@ -82,6 +83,7 @@ export async function openEnvironment({
       productIds: adFreeProductIds,
     }),
     adFreeProductIds,
+    shareSheet: osShareSheet,
     socialSdks: createDeviceSocialSdks(appExtra),
     device: { timezone: deviceTimezone },
   };

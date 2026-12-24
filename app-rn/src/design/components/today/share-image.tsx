@@ -1,3 +1,4 @@
+import { useEffect, useEffectEvent, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import lockup from '../../../../assets/brand/myungli/lockup.png';
@@ -20,12 +21,16 @@ import { LuckyChip, luckyChip, type LuckyItem } from './lucky-card';
 import type { components } from '@/core/api/gen/schema';
 import { plainTextOf } from '@/core/api/rendered-text';
 import { useMessages } from '@/core/l10n/messages-context';
+import { flatScale } from '@/core/rendering/flat-scale';
 
 type Schemas = components['schemas'];
 
 /** 그림의 폭. 세 배로 그려 1080px이 됩니다. */
 const WIDTH = 360;
 export const SHARE_IMAGE_PIXEL_RATIO = 3;
+
+/** 배치가 이만큼 그대로면 다 그려진 것으로 봅니다. */
+export const SETTLE_MS = 150;
 
 /** 비율마다의 높이와 담는 내용(`share-image` `variants`). */
 export const shareImageVariants = {
@@ -59,6 +64,8 @@ export interface ShareImageProps {
   items: readonly LuckyItem[];
   /** 아래의 앱 이름. */
   footer: string;
+  /** 로고를 읽고 문장의 줄 수와 배율까지 정해지면 부릅니다. 로고를 읽지 못하면 부르지 않습니다. */
+  onReady?: (() => void) | undefined;
 }
 
 /**
@@ -91,6 +98,7 @@ export function ShareImage(props: ShareImageProps) {
 function Canvas(props: ShareImageProps) {
   const { colors, gradients } = useTheme();
   const { height } = shareImageVariants[props.variant];
+  const [isLogoLoaded, setLogoLoaded] = useState(false);
   return (
     <View
       testID="share-image-canvas"
@@ -99,7 +107,7 @@ function Canvas(props: ShareImageProps) {
       <AppText type="captionMd" color={colors.textSecondary}>
         {props.date}
       </AppText>
-      <Content {...props} />
+      <Content {...props} onSettled={isLogoLoaded ? props.onReady : undefined} />
       <View style={styles.bottom}>
         {/* Android는 그림을 서서히 나타내므로 끕니다. 기본값 `cover`는 폭을 반올림한 만큼 끝 획을 자릅니다. */}
         <Image
@@ -107,6 +115,9 @@ function Canvas(props: ShareImageProps) {
           source={lockup}
           fadeDuration={0}
           resizeMode="stretch"
+          onLoad={() => {
+            setLogoLoaded(true);
+          }}
           style={styles.logo}
         />
         <AppText type="captionSm" color={colors.textSecondary}>
@@ -127,7 +138,11 @@ function Content({
   sentence,
   reason,
   items,
-}: Omit<ShareImageProps, 'date' | 'footer'>) {
+  onSettled,
+}: Omit<ShareImageProps, 'date' | 'footer' | 'onReady'> & {
+  /** 다시 재어도 배치가 바뀌지 않으면 부릅니다. */
+  onSettled: (() => void) | undefined;
+}) {
   const { colors, type } = useTheme();
   const { height: lineHeight } = useLineMetrics(sentenceBlockVariants.card.line);
   const { hasReason, sentenceLines } = shareImageVariants[variant];
@@ -146,13 +161,14 @@ function Content({
   const maxLines = Math.min(sentenceLines ?? Infinity, fittingLines);
   const scale = isMeasured ? Math.min(1, room.height / content.height) : 1;
   const shown = variant === 'square' ? firstSentenceOf(sentence) : sentence;
+  useSettled(isMeasured ? onSettled : undefined, [room, content, sentenceFrame]);
   return (
     <View {...box} style={styles.room}>
       <View ref={inlineRef('room')} style={StyleSheet.absoluteFill} />
       <View
         ref={inlineRef('content')}
         testID="share-image-content"
-        style={[styles.content, { transform: [{ scale }] }]}
+        style={[styles.content, { transform: flatScale(scale) }]}
       >
         <DayCharacterBadge kind={dayKind} label={dayKindLabel} />
         <View ref={inlineRef('sentence')} testID="share-image-sentence" style={styles.sentence}>
@@ -171,6 +187,22 @@ function Content({
       </View>
     </View>
   );
+}
+
+/** `frames`가 한동안 그대로면 `onSettled`를 부릅니다. */
+function useSettled(onSettled: (() => void) | undefined, frames: readonly unknown[]): void {
+  const isWaiting = onSettled !== undefined;
+  const settle = useEffectEvent(() => onSettled?.());
+  useEffect(() => {
+    if (!isWaiting) return;
+    const timer = setTimeout(() => {
+      settle();
+    }, SETTLE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isWaiting, ...frames]);
 }
 
 /** 줄어든 문장이 같은 그림 안의 이유보다 작아지지 않는 배율. 이 아래로는 줄이지 않습니다. */

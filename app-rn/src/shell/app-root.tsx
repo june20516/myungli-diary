@@ -7,6 +7,7 @@ import type { AppLanguage } from '@/core/l10n/messages';
 import { LanguageProvider } from '@/core/l10n/messages-context';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import { CrashReporterContext } from '@/core/platform/crash-reporter-context';
+import { OffscreenHost } from '@/core/rendering/offscreen-host';
 import { FeedbackHost } from '@/design/components/feedback/feedback-host';
 import { KeyboardDismissHost } from '@/design/elements/keyboard-dismiss';
 import { MotionPrefsProvider } from '@/design/interaction/motion-prefs';
@@ -34,9 +35,11 @@ export function AppRoot({
               <ThemeProvider scheme={scheme}>
                 <MotionPrefsProvider>
                   <SystemBars />
-                  <FeedbackHost>
-                    <KeyboardDismissHost>{children}</KeyboardDismissHost>
-                  </FeedbackHost>
+                  <OffscreenHost>
+                    <FeedbackHost>
+                      <KeyboardDismissHost>{children}</KeyboardDismissHost>
+                    </FeedbackHost>
+                  </OffscreenHost>
                 </MotionPrefsProvider>
               </ThemeProvider>
             </BoldTextProvider>

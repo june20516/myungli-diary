@@ -7,6 +7,7 @@ import { createStore } from 'zustand/vanilla';
 import { allRoutes, screenRoutes } from './app-routes';
 import { advanceTime } from './design-harness';
 import { FakeCrashReporter } from './fake-crash-reporter';
+import { PlaceholderScreen } from './placeholder-screen';
 
 import type { ScreenId } from '@/core/ia/ia';
 import { resolveAppLocale } from '@/core/l10n/app-locale';
@@ -15,7 +16,6 @@ import { AppRoot } from '@/shell/app-root';
 import type { AppServices } from '@/shell/app-services';
 import { AppServicesContext } from '@/shell/app-services-context';
 import { type Entry, EntryGate, useOpenLocation } from '@/shell/entry-gate';
-import { PlaceholderScreen } from '@/shell/placeholder-screen';
 import { RootStack } from '@/shell/root-stack';
 import { ScreenBreadcrumbs } from '@/shell/screen-breadcrumbs';
 

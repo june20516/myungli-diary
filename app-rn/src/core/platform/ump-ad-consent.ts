@@ -4,6 +4,7 @@ import type { AdConsent, AdConsentResult } from './ad-consent';
 import { untilActive } from './app-activity';
 import { type CrashReporter, reportError, SdkFailure } from './crash-reporter';
 import { isTrackingAuthorized } from './tracking-authorization';
+import { withinLimit } from './within-limit';
 
 /** 동의 정보를 기다리는 시간. 넘으면 앱을 막지 않고 비맞춤 광고로 엽니다(AQ4-A1). */
 export const UPDATE_TIMEOUT_MS = 5_000;
@@ -57,19 +58,9 @@ export function createUmpAdConsent(options: {
   };
 }
 
-async function updatedInfo(ump: UmpSdk) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      reject(new UmpFailure('ump.update.timeout'));
-    }, UPDATE_TIMEOUT_MS);
-  });
+function updatedInfo(ump: UmpSdk) {
   const update = ump.requestInfoUpdate().catch(() => {
     throw new UmpFailure('ump.update');
   });
-  try {
-    return await Promise.race([update, timeout]);
-  } finally {
-    clearTimeout(timer);
-  }
+  return withinLimit(update, UPDATE_TIMEOUT_MS, new UmpFailure('ump.update.timeout'));
 }

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 import { readContract, readContractBytes } from '../support/contract-files';
@@ -333,17 +334,18 @@ describe('share-image', () => {
     });
   });
 
-  test('로고는 design 원본과 같은 파일이고, Android 것은 내보내는 크기로 줄인 판입니다(V99)', () => {
+  test('로고는 design 원본(V99)을 내보내는 크기로 줄인 판입니다', () => {
     const { asset } = parts.logo as { asset: string };
     const original = readContractBytes(`docs/identity/design/${asset}`);
-    const read = (name: string) =>
-      readFileSync(`${__dirname}/../../assets/brand/myungli/${name}.png`);
-    expect(read('lockup').equals(original)).toBe(true);
+    // 다르면 원본이 바뀐 것입니다. assets/brand/README.md의 명령으로 다시 만들고 이 값을 고칩니다.
+    expect(createHash('sha256').update(original).digest('hex')).toBe(
+      'c84a366da16e298881e10bd05b507612629d6d7942f0ed74a1d6b7eea6aa6c29',
+    );
 
     const { width, height } = shareImage.logo;
+    const reduced = readFileSync(`${__dirname}/../../assets/brand/myungli/lockup.png`);
     const ratioOf = (png: Buffer) => pngSize(png).width / pngSize(png).height;
     expect(width / height).toBeCloseTo(ratioOf(original));
-    const reduced = read('lockup.android');
     expect(pngSize(reduced).height).toBe(height * SHARE_IMAGE_PIXEL_RATIO);
     expect(ratioOf(reduced)).toBeCloseTo(ratioOf(original), 1);
   });

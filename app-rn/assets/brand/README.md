@@ -23,9 +23,9 @@
 
 ## 명리일기: `myungli/lockup.png`
 
-공유 이미지의 로고입니다. 아이콘과 워드마크의 가로 조합이고 원본은 `docs/identity/design/logo/lockup.png`입니다(V99). 같은지는 `test/contract/today.contract.test.ts`가 확인합니다.
+공유 이미지의 로고입니다. 아이콘과 워드마크의 가로 조합이고 원본은 `docs/identity/design/logo/lockup.png`입니다(V99).
 
-Android는 큰 그림을 한 번에 줄여 획이 거칠어집니다. 그래서 `lockup.android.png`는 내보내는 크기(높이 84px)로 미리 줄인 판입니다. 원본이 바뀌면 다시 만듭니다: `magick lockup.png -filter Lanczos -resize x84 -strip lockup.android.png`
+큰 원본을 그릴 때 한 번에 줄이면 Android는 획이 거칠어지고 iOS는 아이콘 모서리에 회색 선이 남습니다. 그래서 내보내는 크기(높이 84px)로 미리 줄여 둡니다. 원본이 바뀌면 `test/contract/today.contract.test.ts`가 실패하며, 이 폴더에서 다시 만듭니다: `magick ../../../../docs/identity/design/logo/lockup.png -filter Lanczos -resize x84 -strip lockup.png`
 
 ## 명리일기: `myungli/splash-open/`
 

@@ -99,6 +99,18 @@ test('한 줄을 한 번에 읽고 누를 수 없습니다', async () => {
   expect(screen.queryByText('사용 중')).toBeNull();
 });
 
+test('불러오는 중에는 카드가 화면 아래까지 늘어나고, 줄이 있으면 제 높이입니다', async () => {
+  const cardGrow = () => flatStyle(screen.getByTestId('purchase-rows', HIDDEN)).flexGrow;
+  await render(
+    <DesignHarness>
+      <PurchaseRowGroupSkeleton />
+    </DesignHarness>,
+  );
+  expect(cardGrow()).toBe(1);
+  await show(row());
+  expect(cardGrow()).toBeUndefined();
+});
+
 test('불러오는 중: 세 줄마다 뼈 셋', async () => {
   await render(
     <DesignHarness>
