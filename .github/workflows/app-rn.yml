@@ -80,7 +80,7 @@ jobs:
           cache-dependency-path: app-rn/package-lock.json
       - run: npm ci
       - name: Jest(흐름 시험 빼고 모두)
-        run: npm run test:unit -- --ci
+        run: npm run test:unit -- --ci --silent --verbose
 
   flows:
     if: inputs.mode == 'own'
@@ -90,7 +90,7 @@ jobs:
       # 한쪽이 실패해도 나머지 결과를 함께 봅니다.
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -117,10 +117,11 @@ jobs:
         run: npm ci
       - name: Jest 흐름 시험
         if: steps.select.outputs.run == 'true'
-        run: npm run test:flows -- --ci --shard=${{ matrix.shard }}/2
+        run: npm run test:flows -- --ci --silent --verbose --shard=${{ matrix.shard }}/3
 
   release-bundle:
-    if: inputs.mode == 'own'
+    # 재사용 workflow의 github은 부른 쪽(ci-gate)의 값입니다.
+    if: inputs.mode == 'own' && (github.event_name != 'pull_request' || github.base_ref == 'main')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
