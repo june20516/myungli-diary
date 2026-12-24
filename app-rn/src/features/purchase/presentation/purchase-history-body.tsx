@@ -53,10 +53,11 @@ export function PurchaseHistoryBody({
       state={history}
       onRetry={onReload}
       skeleton={
-        <View style={styles.content}>
+        <View style={[styles.content, styles.fill]}>
           <PurchaseRowGroupSkeleton />
         </View>
       }
+      fillsSkeleton
       isEmpty={({ list }) => list.length === 0}
       empty={<Empty {...{ onOpenContact, bottom }} />}
       data={({ list, products }) => (
@@ -146,6 +147,7 @@ function MissingNotice({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: space.s20, paddingTop: space.s12 },
+  fill: { flexGrow: 1 },
   emptyPage: { flexGrow: 1 },
   above: { flexGrow: 2 },
   below: { flexGrow: 3 },

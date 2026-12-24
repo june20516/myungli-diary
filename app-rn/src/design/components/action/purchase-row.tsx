@@ -53,7 +53,7 @@ export const PurchaseRowGroup = ({ rows }: { rows: readonly Purchase[] }) => (
 export const PurchaseRowGroupSkeleton = () => {
   const { rows, metaWidth } = purchaseRow.skeleton;
   return (
-    <Group>
+    <Group isFilling>
       {Array.from({ length: rows }, (_, row) => (
         <View key={row} testID="purchase-row" style={styles.row}>
           <SkeletonTextLines type="subtitle" width={1} index={row * 3} />
@@ -68,10 +68,19 @@ export const PurchaseRowGroupSkeleton = () => {
 };
 
 /** 카드 바탕과, 줄 사이의 구분선. */
-function Group({ children }: { children: readonly ReactNode[] }) {
+function Group({
+  isFilling = false,
+  children,
+}: {
+  isFilling?: boolean;
+  children: readonly ReactNode[];
+}) {
   const { colors } = useTheme();
   return (
-    <View testID="purchase-rows" style={[styles.group, { backgroundColor: colors.bgSheet }]}>
+    <View
+      testID="purchase-rows"
+      style={[styles.group, isFilling && styles.filling, { backgroundColor: colors.bgSheet }]}
+    >
       {children.map((child, index) => (
         <Fragment key={index}>
           {index > 0 && <ListDivider inset={purchaseRow.dividerInset} />}
@@ -152,6 +161,7 @@ function Status({ isActive, children }: { isActive: boolean; children: string })
 
 const styles = StyleSheet.create({
   group: { paddingHorizontal: purchaseRow.paddingX, borderRadius: radii.lg },
+  filling: { flexGrow: 1 },
   row: { paddingVertical: purchaseRow.paddingY },
   firstLine: { flexDirection: 'row', alignItems: 'flex-start', gap: purchaseRow.status.gap },
   product: { flex: 1 },

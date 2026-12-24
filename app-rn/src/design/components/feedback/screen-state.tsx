@@ -56,6 +56,7 @@ export function ScreenState<T>({
   empty,
   onStaleError,
   skeletonDelay = SKELETON_DELAY,
+  fillsSkeleton = false,
   isInline = false,
   ...content
 }: {
@@ -72,6 +73,8 @@ export function ScreenState<T>({
   /** 값이 있는데 오프라인이 아닌 오류가 났을 때 오류마다 한 번 불립니다. */
   onStaleError?: (error: AppError) => void;
   skeletonDelay?: number;
+  /** skeleton이 남는 높이를 채우거나 그 높이에 맞춰 줄어드는지. 아니면 제 높이입니다. */
+  fillsSkeleton?: boolean;
   /** 스크롤되는 내용 사이에 놓이는지. 오류가 내용 높이만큼만 차지합니다. */
   isInline?: boolean;
 } & Content<T>) {
@@ -93,7 +96,11 @@ export function ScreenState<T>({
 
   if (isHolding || (data === undefined && (isFetching || error === null))) {
     return (
-      <SkeletonBlock testID="screen-state.loading" delay={isHolding ? 0 : skeletonDelay}>
+      <SkeletonBlock
+        testID="screen-state.loading"
+        delay={isHolding ? 0 : skeletonDelay}
+        style={fillsSkeleton && styles.fill}
+      >
         {skeleton}
       </SkeletonBlock>
     );

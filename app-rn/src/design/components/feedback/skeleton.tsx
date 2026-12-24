@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { hiddenFromReader } from '../../elements/hidden-from-reader';
 import { SkeletonBone } from '../../elements/skeleton-bone';
@@ -40,6 +40,7 @@ export function SkeletonBlock({
   delay = SKELETON_DELAY,
   reservesSpace = false,
   testID,
+  style,
   children,
 }: {
   delay?: number;
@@ -49,6 +50,7 @@ export function SkeletonBlock({
    */
   reservesSpace?: boolean;
   testID?: string;
+  style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
   const { skeletonLabel } = useMessages();
@@ -66,6 +68,7 @@ export function SkeletonBlock({
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={skeletonLabel}
+      style={style}
     >
       {children}
     </View>
