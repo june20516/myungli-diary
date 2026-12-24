@@ -6,11 +6,15 @@ import {
   type TabNavigationState,
   TabRouter,
   type TabRouterOptions,
+  useIsFocused,
 } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useStore } from 'zustand';
 
+import { useAppServices } from './app-services-context';
+import type { EntrySnapshot } from './entry/entry-controller';
 import { ScreenErrorBoundary } from './screen-frame';
 import { createTabReselect, TabReselectContext } from './tab-reselect';
 
@@ -32,11 +36,18 @@ export const tabRoots = {
 
 const tabs = Object.keys(tabRoots) as Tab[];
 
+/** 광고 동의를 거쳤고(`ready`) 광고 제거 기간이 아니면 배너를 보입니다(D53). */
+const canShowBanner = (snapshot: EntrySnapshot | null): boolean =>
+  snapshot?.entry === 'ready' && snapshot.me?.adFree.active === false;
+
 /** 탭 화면 넷 위에 하단 틀을 얹습니다. */
 function TabShellContent({ state, descriptors, actions }: NavigatorContentProps<object>) {
   const insets = useSafeAreaInsets();
   const [barHeight, setBarHeight] = useState(0);
   const [reselect] = useState(createTabReselect);
+  const isFocused = useIsFocused();
+  const { entry } = useAppServices();
+  const canShowAds = useStore(entry.store, ({ snapshot }) => canShowBanner(snapshot));
   const focusedRoot = state.routes[state.index]?.name;
   const selected = tabs.find((tab) => tabRoots[tab] === focusedRoot) ?? 'today';
   // 스크롤 목록의 끝이 하단 틀에 가리지 않게 틀의 높이를 안전 영역으로 줍니다.
@@ -71,9 +82,9 @@ function TabShellContent({ state, descriptors, actions }: NavigatorContentProps<
             onReselect={(tab) => {
               reselect.notify(tabRoots[tab]);
             }}
-            hasAdSlot
-            // 광고 연결은 4-2에서 잇습니다.
-            canShowAds={false}
+            // 위에 다른 화면이 쌓이면 배너를 떼고, 돌아오면 새로 불러옵니다.
+            hasAdSlot={isFocused}
+            canShowAds={canShowAds}
             onHeightChange={setBarHeight}
           />
         </View>

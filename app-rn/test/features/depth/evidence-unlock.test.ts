@@ -31,11 +31,12 @@ function gate<T>() {
   return { promise, open, fail };
 }
 
+const earned: RewardedResult = { kind: 'earned', reward: { adUnit: 'unit', item: 'insight' } };
 type Options = Parameters<typeof createEvidenceUnlock>[0];
 
 /** 시트 하나를 열고 광고를 불러 둡니다. 기본은 광고를 끝까지 보고, 권한은 없고, 다시 받으면 열립니다. */
 async function openSheet(change: Partial<Options> & { ad?: RewardedResult } = {}) {
-  const { ad = { kind: 'earned' }, ...options } = change;
+  const { ad = earned, ...options } = change;
   const reporter = new FakeCrashReporter();
   const failures: (AppError | null)[] = [];
   const show = jest.fn(() => Promise.resolve(ad));
@@ -273,7 +274,7 @@ describe('다른 길로 열리면', () => {
     });
     const watching = sheet.unlock.watchAd();
     sheet.unlock.follow(opened);
-    shown.open({ kind: 'earned' });
+    shown.open(earned);
     await watching;
     expect(sheet.state()).toEqual(unlocked);
     expect(sheet.askInsight).toHaveBeenCalledTimes(1);

@@ -29,7 +29,7 @@ function FakeAd({ width, onLoad, onFail }: BannerAdProps) {
   useEffect(() => {
     requested(width);
     if (requested.mock.calls.length > failures) onLoad(AD_HEIGHT);
-    else onFail();
+    else onFail(null);
     return () => {
       disposed();
     };

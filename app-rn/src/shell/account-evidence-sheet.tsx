@@ -104,7 +104,7 @@ function SajuEvidence<Response extends { readonly evidenceAccess: Schemas['Evide
   contentOf: (response: Response) => EvidenceSheetProps['content'];
   onEmpty?: () => void;
 }) {
-  const { rewardedAds, reporter } = useAppServices();
+  const { ads, reporter } = useAppServices();
   const { accountId, saju, insight } = account;
   // 받는 것은 아래 화면이 하고, 여기서는 다시 받은 값을 따라가기만 합니다.
   const { data: live } = useQuery({ ...saju.optionsOf(source), enabled: false });
@@ -125,7 +125,7 @@ function SajuEvidence<Response extends { readonly evidenceAccess: Schemas['Evide
             await saju.refreshQuietly(source);
             return saju.viewOf(source)?.response.evidenceAccess ?? 'locked';
           },
-          loadAd: () => rewardedAds.load(accountId),
+          loadAd: () => ads.rewarded.load(accountId),
           askInsight: () => insight.ask(),
           onUnlocked: () => void account.unlockOthers(),
           reporter,

@@ -1,5 +1,6 @@
 import type { FlutterData } from '../../modules/flutter-data';
 
+import { createDevAds } from './dev-ads';
 import { type DevSession, type OpenDatabase, openEmptyDatabase } from './dev-session';
 
 import { createFakeServer } from '@/core/api/fake/fake-server';
@@ -53,7 +54,7 @@ export async function startFakeSession(options: {
     tokens,
     clock: noonClockOn(scenario.today, scenario.timezone),
     device: { locale: localeOf(scenario), timezone: () => scenario.timezone },
-    rewardedAd: scenario.rewardedAd,
+    createAds: () => createDevAds(scenario.rewardedAd),
     close: () => database.closeAsync(),
   };
 }

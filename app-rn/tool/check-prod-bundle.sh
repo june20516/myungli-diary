@@ -17,6 +17,9 @@ markers=(
   fake-access-token
   # 컴포넌트 카탈로그
   storybook-log
+  # staging 모의 광고와 보상 경로(D101 ②)
+  mock-rewarded
+  /test/v1/billing/rewarded-ad
   # staging 시험: relay 주소
   127.0.0.1:47283
 )

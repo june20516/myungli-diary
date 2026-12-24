@@ -12,6 +12,10 @@ const withStorybook = (config) => {
   });
 };
 
+// 광고의 staging 갈래(`src/shell/device-ads.ts`)를 켤지. `config/build-env.ts`처럼 정하지 않으면 staging입니다.
+const environment = require(`./config/env/${process.env.FIREBASE_ENV || 'staging'}.json`);
+process.env.EXPO_PUBLIC_STAGING_ADS = environment.STAGING_ADS;
+
 const config = getDefaultConfig(__dirname);
 
 module.exports = process.env.STORYBOOK_ENABLED === 'true' ? withStorybook(config) : config;
