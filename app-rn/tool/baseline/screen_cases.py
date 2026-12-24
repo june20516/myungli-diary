@@ -46,6 +46,10 @@ def scroll_to(target: str) -> Step:
     return {"scrollUntilVisible": {"element": target, "direction": "DOWN", "timeout": 20000}}
 
 
+# 한 번 쓸어 올리면 멈추는 자리가 찍을 때마다 다릅니다. 끝에 닿은 뒤에도 더 쓸어 올려 맨 아래에서 멈추게 합니다.
+SCROLL_TO_END: tuple[Step, ...] = ("scroll",) * 5
+
+
 def scroll_id(identifier: str) -> Step:
     return {"scrollUntilVisible": {"element": {"id": identifier}, "direction": "DOWN", "timeout": 20000,
                                     # 하단 탭에 가려진 채 보인다고 판정되지 않게 가운데까지 올립니다.
@@ -118,14 +122,14 @@ CASES: list[Case] = [
     pushed("calc-basis"),
     # today와 깊이
     at("today", "default", "member"),
-    at("today", "scrolled", "member", steps=("scroll",)),
+    at("today", "scrolled", "member", steps=SCROLL_TO_END),
     at("today", "loading", "member", extra="hold=GET:/v1/daily/2026-10-13"),
     at("today", "error", "daily-error"),
     at("today", "offline", "member", extra="cut=GET:/v1/daily/2026-10-13"),
     at("today", "time-unknown", "member-time-unknown"),
     # 일기 상태는 아래쪽 질문 카드에만 드러나므로 내려서 찍습니다.
-    at("today", "diary-written", "diary-written", steps=("scroll",)),
-    at("today", "diary-full", "diary-day-full", steps=("scroll",)),
+    at("today", "diary-written", "diary-written", steps=SCROLL_TO_END),
+    at("today", "diary-full", "diary-day-full", steps=SCROLL_TO_END),
     at("today", "pair-virtue", "daily-pair-virtue"),
     at("today", "update-recommend", "update-recommend", extra="version=1.0.0", arrive="today.update-recommend.head"),
     at("explain-sheet", "default", "member", arrive="today", steps=(tap_id("today.character.label"), see("explain-sheet"))),
