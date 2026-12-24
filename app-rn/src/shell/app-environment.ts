@@ -7,6 +7,7 @@ import type { Ads } from '@/core/platform/ads';
 import type { CrashReporter } from '@/core/platform/crash-reporter';
 import type { Purchases } from '@/core/platform/purchases';
 import type { PushMessaging } from '@/core/platform/push';
+import type { ShareSheet } from '@/core/platform/share';
 import type { Database } from '@/core/storage/app-database';
 import type { SecureStore } from '@/core/storage/secure-store';
 import type { SocialSdks } from '@/features/auth/model/social-sdks';
@@ -42,6 +43,7 @@ export interface AppEnvironment {
   readonly purchases: Purchases;
   /** 광고 제거권 상품의 id. */
   readonly adFreeProductIds: ReadonlySet<string>;
+  readonly shareSheet: ShareSheet;
   readonly socialSdks: SocialSdks;
   readonly device: DeviceSettings;
   /** 스플래시 덮개가 사라지면 부릅니다. 개발용 앱이 화면을 찍어도 되는 때를 알리는 데 씁니다. */

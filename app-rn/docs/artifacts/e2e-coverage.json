@@ -1,10 +1,9 @@
 {
-  "generatedAt": "2026-12-24T02:11:48.920Z",
+  "generatedAt": "2026-12-24T04:30:40.417Z",
   "exits": {
-    "covered": 93,
+    "covered": 94,
     "total": 97,
     "uncovered": [
-      "share-preview>system-share",
       "system-apple-return>welcome",
       "system-purchase>ad-free",
       "system-rewarded-ad>evidence-sheet"
@@ -25,15 +24,15 @@
         ".maestro/flows/onboarding.yaml:2"
       ],
       "ad-free>legal": [
-        "test/flows/ad-free.test.tsx:257",
+        "test/flows/ad-free.test.tsx:251",
         ".maestro/flows/purchase.yaml:2"
       ],
       "ad-free>purchase-history": [
-        "test/flows/ad-free.test.tsx:257",
+        "test/flows/ad-free.test.tsx:251",
         ".maestro/flows/purchase.yaml:2"
       ],
       "ad-free>system-purchase": [
-        "test/flows/ad-free.test.tsx:171"
+        "test/flows/ad-free.test.tsx:165"
       ],
       "birthplace>calc-basis": [
         "test/flows/birthplace.test.tsx:54",
@@ -329,6 +328,9 @@
         "test/flows/settings.test.tsx:421",
         ".maestro/flows/settings.yaml:2"
       ],
+      "share-preview>system-share": [
+        ".maestro/flows/share.yaml:2"
+      ],
       "system-push>today": [
         "test/flows/push-open.test.tsx:21",
         "test/flows/push-open.test.tsx:38"
@@ -405,17 +407,17 @@
         "test/flows/account-merge.test.tsx:80"
       ],
       "ad-free:empty": [
-        "test/flows/ad-free.test.tsx:128",
+        "test/flows/ad-free.test.tsx:122",
         ".maestro/flows/purchase.yaml:2"
       ],
       "ad-free:error": [
-        "test/flows/ad-free.test.tsx:115"
+        "test/flows/ad-free.test.tsx:109"
       ],
       "ad-free:loading": [
-        "test/flows/ad-free.test.tsx:87"
+        "test/flows/ad-free.test.tsx:81"
       ],
       "ad-free:offline": [
-        "test/flows/ad-free.test.tsx:139"
+        "test/flows/ad-free.test.tsx:133"
       ],
       "birthplace:empty": [
         "test/flows/birthplace.test.tsx:140"
@@ -631,7 +633,7 @@
         ".maestro/flows/onboarding.yaml:2"
       ],
       "D53": [
-        "test/flows/ad-free.test.tsx:154",
+        "test/flows/ad-free.test.tsx:148",
         "test/flows/login.test.tsx:78",
         "test/flows/settings.test.tsx:149",
         "test/flows/tab-end-banner.test.tsx:22",
@@ -848,7 +850,7 @@
     },
     "share-preview": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {

@@ -4,6 +4,7 @@ import { OfflineError, TimeoutError } from '../api/app-error';
 
 import { SdkFailure } from './crash-reporter';
 import type { Purchases } from './purchases';
+import { withinLimit } from './within-limit';
 
 // RevenueCat의 공개 SDK 키(#632, D99 ②, A98). 앱 안에 그대로 들어가는 값입니다.
 const STORE_KEYS = {
@@ -19,6 +20,9 @@ export const revenueCatApiKey = (platform: 'android' | 'ios', testStoreKey = TES
 
 /** 상품을 받거나 내역을 맞출 때 기다리는 시간. 구매는 사용자가 스토어 창을 보는 동안이라 한계가 없습니다. */
 export const STORE_TIMEOUT_MS = 15_000;
+
+const withinStoreLimit = <T>(work: Promise<T>): Promise<T> =>
+  withinLimit(work, STORE_TIMEOUT_MS, new TimeoutError());
 
 /** 실제 인앱결제. SDK는 처음 부를 때 한 번 설정하고, 실패하면 다음에 다시 합니다(#684). */
 export function createRevenueCatPurchases({
@@ -52,14 +56,14 @@ export function createRevenueCatPurchases({
         if (!(await RevenueCat.isAnonymous())) await RevenueCat.logOut();
       }),
     sync: () =>
-      withinLimit(
+      withinStoreLimit(
         call(async () => {
           await RevenueCat.syncPurchasesForResult();
         }),
       ),
     products: async () => {
       if (productIds.size === 0) return [];
-      const products = await withinLimit(call(() => storeProducts([...productIds])));
+      const products = await withinStoreLimit(call(() => storeProducts([...productIds])));
       return products.map(({ identifier, title, priceString }) => ({
         id: identifier,
         title,
@@ -99,18 +103,4 @@ function failureOf(error: unknown): unknown {
   if (error.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) return new PurchaseCancelled();
   if (CONNECTION_ERRORS.has(error.code)) return new OfflineError();
   return new SdkFailure(`purchases.${error.code}`);
-}
-
-async function withinLimit<T>(work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeUp = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      reject(new TimeoutError());
-    }, STORE_TIMEOUT_MS);
-  });
-  try {
-    return await Promise.race([work, timeUp]);
-  } finally {
-    clearTimeout(timer);
-  }
 }

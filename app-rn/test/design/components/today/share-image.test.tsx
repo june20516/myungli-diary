@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { type TextStyle, View } from 'react-native';
 
 import {
@@ -11,10 +11,12 @@ import {
 import { measureBoxes } from '../../../support/measure-layout';
 
 import type { AppLanguage } from '@/core/l10n/messages';
+import { flatScale } from '@/core/rendering/flat-scale';
 import type { LuckyItem } from '@/design/components/today/lucky-card';
 import {
   chipsOf,
   minContentScale,
+  SETTLE_MS,
   ShareImage,
   ShareImagePreview,
   type ShareImageProps,
@@ -171,8 +173,10 @@ describe('비율마다의 내용', () => {
 
 describe('긴 문장', () => {
   const shrunk = () => {
-    const [{ scale }] = styleOf('share-image-content').transform as unknown as [{ scale: number }];
-    return scale;
+    const transform = styleOf('share-image-content').transform as unknown as [{ scaleX: number }];
+    // 세로도 같이 줄고, z축은 건드리지 않습니다.
+    expect(transform).toEqual(flatScale(transform[0].scaleX));
+    return transform[0].scaleX;
   };
 
   test('하한은 문장이 이유의 글자보다 작아지지 않는 배율입니다', () => {
@@ -228,6 +232,51 @@ test.each([
   expect(image).toHaveAccessibilityValue({ text: sentenceText });
   expect(screen.queryByLabelText('행운 색, 파랑')).toBeNull();
   expect(screen.queryByText('명리일기')).toBeNull();
+});
+
+describe('다 그려졌다고 알리기', () => {
+  const onReady = jest.fn();
+  const loadLogo = () => fireEvent(screen.getByTestId('share-image-logo', HIDDEN), 'load');
+  const show = (props: Partial<ShareImageProps> = {}) => (
+    <DesignHarness>
+      <ShareImage {...propsOf({ onReady, ...props })} />
+    </DesignHarness>
+  );
+  beforeEach(() => {
+    jest.useFakeTimers();
+    onReady.mockClear();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  test('로고를 읽지 못하면 알리지 않습니다', async () => {
+    await render(show());
+    await advanceTime(60_000);
+    expect(onReady).not.toHaveBeenCalled();
+  });
+
+  test('로고를 읽고 배치가 한동안 그대로면 한 번 알립니다', async () => {
+    await render(show());
+    await loadLogo();
+    await advanceTime(SETTLE_MS - 1);
+    expect(onReady).not.toHaveBeenCalled();
+    await advanceTime(1);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
+
+  test('줄 수가 바뀌어 다시 배치되면 그때부터 다시 기다립니다', async () => {
+    measure({ lines: 40, rest: 150, room: 500 });
+    await render(show());
+    await loadLogo();
+    await advanceTime(SETTLE_MS - 10);
+    measure({ lines: 10, rest: 150, room: 500 });
+    await screen.rerender(show());
+    await advanceTime(SETTLE_MS - 10);
+    expect(onReady).not.toHaveBeenCalled();
+    await advanceTime(10);
+    expect(onReady).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('미리보기', () => {

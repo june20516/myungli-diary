@@ -36,6 +36,7 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   createAds: session.createAds,
   purchases: createDevPurchases(session.products && { products: session.products }),
   adFreeProductIds: adFreeProductIdsFrom('', 'fake'),
+  shareSheet: { sharePng: () => Promise.resolve() },
   adConsent: { gather: () => Promise.resolve('personalized') },
 });
 

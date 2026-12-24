@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-import { routePath, screenRoutes, subRoutes } from '../support/app-routes';
+import { screenRoutes, subRoutes } from '../support/app-routes';
 import { readContract } from '../support/contract-files';
 import { testFiles } from '../support/test-files';
 
@@ -20,18 +20,18 @@ const { tabs, screens } = JSON.parse(readContract('docs/ia/screens.json')) as {
   screens: IaScreen[];
 };
 
-const implementedPages = screenRoutes
+const pages = screenRoutes
   .filter((name) => !subRoutes.includes(name))
-  .filter((name) => !readFileSync(routePath(name), 'utf8').includes('PlaceholderScreen'))
   .map((name) => name.replace('(tabs)/', ''));
 
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 const specOf = (id: string) => Object.entries(screenSpecs).find(([key]) => key === id)?.[1];
 
-test('자리 표시를 벗어난 화면은 모두 명세를 등록합니다', () => {
-  const pages = screens.filter(({ presentation }) => presentation === 'page').map(({ id }) => id);
-  const registered = Object.keys(screenSpecs).filter((id) => pages.includes(id));
-  expect(sorted(registered)).toEqual(sorted(implementedPages));
+test('OS가 그리는 것을 뺀 모든 화면과 시트가 있습니다', () => {
+  const own = screens.filter(({ presentation }) => presentation !== 'system');
+  expect(sorted(Object.keys(screenSpecs))).toEqual(sorted(own.map(({ id }) => id)));
+  const ownPages = own.filter(({ presentation }) => presentation === 'page');
+  expect(sorted(pages)).toEqual(sorted(ownPages.map(({ id }) => id)));
 });
 
 test('등록한 화면과 시트의 상태와 출구가 IA와 같습니다', () => {
@@ -71,13 +71,11 @@ describe('앱 바 제목', () => {
     expect(missing).toEqual([]);
   });
 
-  test('옮긴 화면마다 제목을 확인하는 시험이 있습니다', () => {
+  test('화면마다 제목을 확인하는 시험이 있습니다', () => {
     const checked = testFiles()
       .map((file) => readFileSync(file, 'utf8'))
       .join('\n');
-    const unchecked = titled
-      .filter(({ id }) => implementedPages.includes(id))
-      .filter(({ id }) => !checked.includes(`expectAppBarTitle('${id}'`));
+    const unchecked = titled.filter(({ id }) => !checked.includes(`expectAppBarTitle('${id}'`));
     expect(unchecked.map(({ id }) => id)).toEqual([]);
   });
 });

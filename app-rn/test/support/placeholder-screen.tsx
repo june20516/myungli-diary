@@ -9,7 +9,7 @@ import { AppText } from '@/design/text/app-text';
 import { useTheme } from '@/design/theme/theme';
 import { space } from '@/design/tokens/gen/tokens';
 
-/** 아직 옮기지 않은 화면의 자리. 화면 id와, IA에서 갈 수 있는 화면들을 여는 버튼을 보입니다. */
+/** 화면의 자리만 대신합니다. 화면 id와, IA에서 갈 수 있는 화면들을 여는 버튼을 보입니다. */
 export function PlaceholderScreen({ id }: { id: ScreenId }) {
   const { colors } = useTheme();
   const { top, bottom } = useSafeAreaInsets();
@@ -63,8 +63,7 @@ function useOpenExit(): (id: ScreenId) => void {
   };
 }
 
-/** 아직 옮기지 않은 시트의 자리. */
-export const placeholderSheet = (id: ScreenId): SheetRequest<void> => ({
+const placeholderSheet = (id: ScreenId): SheetRequest<void> => ({
   size: findScreen(id)?.presentation === 'half-sheet' ? 'half' : 'full',
   label: id,
   screenId: id,
