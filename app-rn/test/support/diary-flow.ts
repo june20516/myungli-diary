@@ -4,6 +4,7 @@ import { openScenario } from './scenario-app';
 
 import type { FakeServer } from '@/core/api/fake/fake-server';
 import type { components } from '@/core/api/gen/schema';
+import type { AppEnvironment } from '@/shell/app-environment';
 
 type Schemas = components['schemas'];
 
@@ -11,7 +12,11 @@ type Schemas = components['schemas'];
 export type Answer = (request: Request, server: FakeServer) => Response | Promise<Response> | null;
 
 /** 요청을 가로챌 수 있는 앱. `network.answer`는 띄운 뒤에도 바꿀 수 있습니다. */
-export async function openWithNetwork(scenario = 'member', answer: Answer = () => null) {
+export async function openWithNetwork(
+  scenario = 'member',
+  answer: Answer = () => null,
+  change: Partial<AppEnvironment> = {},
+) {
   const paths: string[] = [];
   const network = {
     answer,
@@ -20,6 +25,7 @@ export async function openWithNetwork(scenario = 'member', answer: Answer = () =
   };
   const app = await openScenario(scenario, (server) => ({
     device: KOREAN_DEVICE,
+    ...change,
     send: async (request) => {
       paths.push(pathOfRequest(request));
       return (await network.answer(request, server)) ?? server.send(request);

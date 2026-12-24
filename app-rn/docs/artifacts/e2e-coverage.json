@@ -1,13 +1,9 @@
 {
-  "generatedAt": "2026-12-24T02:00:04.683Z",
+  "generatedAt": "2026-12-24T02:11:48.920Z",
   "exits": {
-    "covered": 89,
+    "covered": 93,
     "total": 97,
     "uncovered": [
-      "ad-free>legal",
-      "ad-free>purchase-history",
-      "ad-free>system-purchase",
-      "purchase-history>contact",
       "share-preview>system-share",
       "system-apple-return>welcome",
       "system-purchase>ad-free",
@@ -27,6 +23,17 @@
         "test/flows/start.test.tsx:70",
         ".maestro/flows/login.yaml:2",
         ".maestro/flows/onboarding.yaml:2"
+      ],
+      "ad-free>legal": [
+        "test/flows/ad-free.test.tsx:257",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free>purchase-history": [
+        "test/flows/ad-free.test.tsx:257",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free>system-purchase": [
+        "test/flows/ad-free.test.tsx:171"
       ],
       "birthplace>calc-basis": [
         "test/flows/birthplace.test.tsx:54",
@@ -271,6 +278,10 @@
         "test/flows/profile-edit.test.tsx:118",
         ".maestro/flows/settings.yaml:2"
       ],
+      "purchase-history>contact": [
+        "test/flows/purchase-history.test.tsx:225",
+        ".maestro/flows/purchase.yaml:2"
+      ],
       "saju-chart>evidence-sheet": [
         "test/flows/saju-chart.test.tsx:155",
         ".maestro/flows/me.yaml:2"
@@ -284,7 +295,8 @@
         ".maestro/flows/account-delete.yaml:2"
       ],
       "settings>ad-free": [
-        "test/flows/settings.test.tsx:128"
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/purchase.yaml:2"
       ],
       "settings>birthplace": [
         "test/flows/settings.test.tsx:331",
@@ -373,19 +385,11 @@
     }
   },
   "states": {
-    "covered": 54,
+    "covered": 62,
     "total": 64,
     "uncovered": [
-      "ad-free:empty",
-      "ad-free:error",
-      "ad-free:loading",
-      "ad-free:offline",
       "explain-sheet:error",
-      "explain-sheet:loading",
-      "purchase-history:empty",
-      "purchase-history:error",
-      "purchase-history:loading",
-      "purchase-history:offline"
+      "explain-sheet:loading"
     ],
     "coveredBy": {
       "account-delete:error": [
@@ -399,6 +403,19 @@
       ],
       "account-merge:loading": [
         "test/flows/account-merge.test.tsx:80"
+      ],
+      "ad-free:empty": [
+        "test/flows/ad-free.test.tsx:128",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free:error": [
+        "test/flows/ad-free.test.tsx:115"
+      ],
+      "ad-free:loading": [
+        "test/flows/ad-free.test.tsx:87"
+      ],
+      "ad-free:offline": [
+        "test/flows/ad-free.test.tsx:139"
       ],
       "birthplace:empty": [
         "test/flows/birthplace.test.tsx:140"
@@ -532,6 +549,19 @@
       "profile-edit:error": [
         "test/flows/profile-edit.test.tsx:266"
       ],
+      "purchase-history:empty": [
+        "test/flows/purchase-history.test.tsx:148",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "purchase-history:error": [
+        "test/flows/purchase-history.test.tsx:163"
+      ],
+      "purchase-history:loading": [
+        "test/flows/purchase-history.test.tsx:156"
+      ],
+      "purchase-history:offline": [
+        "test/flows/purchase-history.test.tsx:178"
+      ],
       "saju-chart:error": [
         "test/flows/saju-chart.test.tsx:324"
       ],
@@ -601,10 +631,12 @@
         ".maestro/flows/onboarding.yaml:2"
       ],
       "D53": [
+        "test/flows/ad-free.test.tsx:154",
         "test/flows/login.test.tsx:78",
         "test/flows/settings.test.tsx:149",
         "test/flows/tab-end-banner.test.tsx:22",
-        ".maestro/flows/onboarding.yaml:2"
+        ".maestro/flows/onboarding.yaml:2",
+        ".maestro/flows/purchase.yaml:2"
       ],
       "D60": [
         "test/flows/saju-chart.test.tsx:155",
@@ -956,11 +988,11 @@
     },
     "ad-free": {
       "exits": {
-        "covered": 0,
+        "covered": 3,
         "total": 3
       },
       "states": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       }
     },
@@ -976,11 +1008,11 @@
     },
     "purchase-history": {
       "exits": {
-        "covered": 0,
+        "covered": 1,
         "total": 1
       },
       "states": {
-        "covered": 0,
+        "covered": 4,
         "total": 4
       }
     },

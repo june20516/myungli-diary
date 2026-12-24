@@ -11,6 +11,7 @@ export interface BuildEnv {
   readonly firebaseEnv: EnvironmentName;
   readonly apiBaseUrl: string;
   readonly appLinkHost: string;
+  readonly adFreeProductIds: string;
   readonly appleRedirectUri: string;
   /** 콘솔에 등록한 App Check debug 토큰(K4). 개발 서버(`npm start`)가 staging으로 뜰 때만 있습니다. */
   readonly appCheckDebugToken?: string;
@@ -56,6 +57,7 @@ export function readBuildEnv(values: EnvironmentValues): BuildEnv {
     firebaseEnv,
     apiBaseUrl: values.API_BASE_URL || (chosen ? environments[chosen].API_BASE_URL : LOCAL_SERVER),
     appLinkHost: environments[firebaseEnv].APP_LINK_HOST,
+    adFreeProductIds: environments[firebaseEnv].AD_FREE_PRODUCT_IDS,
     appleRedirectUri: environments[firebaseEnv].APPLE_REDIRECT_URI,
     ...(appCheckDebugToken && { appCheckDebugToken }),
     ...(devSession && { devSession }),

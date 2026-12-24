@@ -27,6 +27,8 @@ import { createThisDevice } from '@/features/device/application/this-device';
 import { createDeviceRepository } from '@/features/device/data/device-repository';
 import { createDictionaryGapReporter } from '@/features/glossary/application/dictionary-gaps';
 import { profileCopyOptions } from '@/features/profile/application/profile-queries';
+import { createPurchaseServices } from '@/features/purchase/application/purchase-services';
+import { createPurchaseRepository } from '@/features/purchase/data/purchase-repository';
 
 export type AppServices = ReturnType<typeof createAppServices>;
 
@@ -69,8 +71,17 @@ export function createAppServices(environment: AppEnvironment) {
     beforeAdConsentWindow: () => splash.clearForWindow(),
     revokePending: pending.revokeAll,
   });
-  // 구매 SDK는 4-2에서 잇습니다.
-  const linker = startAccountLinker({ entry: entry.store, tokens, sdks: [], reporter });
+  const linker = startAccountLinker({
+    entry: entry.store,
+    tokens,
+    sdks: [environment.purchases],
+    reporter,
+  });
+  const purchasing = createPurchaseServices({
+    ...environment,
+    repository: createPurchaseRepository(api),
+    reloadMe: () => entry.reloadMe(),
+  });
   const onboarding = createOnboardingServices({
     ...{ api, database, flags, tokens, reporter, locale },
     currentTimezone: () => device.timezone() ?? FALLBACK_TIMEZONE,
@@ -153,6 +164,7 @@ export function createAppServices(environment: AppEnvironment) {
     splash,
     thisDevice,
     onboarding,
+    purchasing,
     reportDictionaryGaps: createDictionaryGapReporter(reporter),
     ...authentication,
     ...identity,

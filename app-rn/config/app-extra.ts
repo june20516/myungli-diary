@@ -14,6 +14,8 @@ export interface AppExtra {
   readonly appLinkHost: string;
   /** Apple이 로그인 결과를 보낼 server 주소. Services ID에 등록한 값과 같습니다. */
   readonly appleRedirectUri: string;
+  /** 광고 제거권 상품의 id. 쉼표로 나눕니다. */
+  readonly adFreeProductIds: string;
   /** 개발 서버(`npm start`)가 staging으로 줄 때만 있습니다. 앱 안에는 들어가지 않습니다. */
   readonly appCheckDebugToken?: string;
   /** 있으면 시나리오로 도는 개발용 앱입니다. 개발 서버가 줄 때만 있습니다. */
