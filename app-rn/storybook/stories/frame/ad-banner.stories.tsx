@@ -24,7 +24,7 @@ const LoadedAd: BannerAd = ({ onLoad }) => {
 /** 채울 광고가 없음. */
 const NoFillAd: BannerAd = ({ onFail }) => {
   useEffect(() => {
-    onFail();
+    onFail(null);
   }, [onFail]);
   return null;
 };

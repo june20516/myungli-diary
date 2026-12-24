@@ -17,6 +17,7 @@ import { useAppLocale, useProfileCopy } from './use-app-locale';
 
 import { ClockProvider } from '@/core/clock/clock-context';
 import { UnknownTimezone } from '@/core/clock/timezone';
+import { BannerAdContext } from '@/core/platform/ads';
 import { reportError } from '@/core/platform/crash-reporter';
 
 /** 앱. 켜지면 진입 갈래를 계산하고 그 갈래의 화면을 엽니다. */
@@ -39,7 +40,7 @@ export function App({ environment }: { environment: AppEnvironment }) {
 
 /** 언어와 시간대는 프로필 사본을 따르고, 사본이 없으면 기기를 따릅니다(A18, A60). */
 function AppShell({ services }: { services: AppServices }) {
-  const { clock, reporter, push, entry, login, device, splash } = services;
+  const { clock, reporter, push, entry, login, device, splash, ads } = services;
   const state = useStore(entry.store, ({ snapshot }) => snapshot?.entry ?? null);
   const isComputing = useStore(entry.store, (status) => status.isComputing);
   const isLoginCompleting = useStore(login.completing, (count) => count > 0);
@@ -62,10 +63,13 @@ function AppShell({ services }: { services: AppServices }) {
             <ScreenBreadcrumbs />
             <PushLink push={push} />
             <EvidenceUnlockedScope services={services}>
-              <RootStack />
+              <BannerAdContext value={ads.Banner}>
+                <RootStack />
+              </BannerAdContext>
             </EvidenceUnlockedScope>
           </EntryGate>
         </SplashHost>
+        {ads.Overlay && <ads.Overlay />}
       </ClockProvider>
     </AppRoot>
   );

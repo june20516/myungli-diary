@@ -1,6 +1,8 @@
 import { nativeApplicationVersion } from 'expo-application';
 import { randomUUID } from 'expo-crypto';
 
+import { noAds } from './dev-ads';
+import { SILENT_REPORTER } from './dev-environment';
 import { type DevSession, type OpenDatabase, openEmptyDatabase } from './dev-session';
 
 import { matchRoute } from '@/core/api/api-route';
@@ -9,6 +11,7 @@ import { TokenStore } from '@/core/api/token-store';
 import { systemClock } from '@/core/clock/clock';
 import { deviceTimezone } from '@/core/platform/device-timezone';
 import { createMemorySecureStore } from '@/core/storage/memory-secure-store';
+import { createStagingAds } from '@/shell/staging-ads/staging-ads';
 
 /**
  * E2E의 staging 모드. 앱은 staging server에 붙고, 로그인과 계정 준비만 Mac의 relay(`tool/e2e/staging/`)를
@@ -83,8 +86,9 @@ export async function startStagingSession(options: {
     tokens,
     clock: systemClock,
     device: { timezone: deviceTimezone },
-    // 실제 광고는 4-2에서 잇습니다.
-    rewardedAd: 'unavailable',
+    // 실제 광고는 시험이 조종할 수 없어 늘 모의 광고를 보입니다.
+    createAds: (api) =>
+      createStagingAds({ real: noAds, api, clock: systemClock, reporter: SILENT_REPORTER }),
     close: () => database.closeAsync(),
   };
 }

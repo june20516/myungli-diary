@@ -1,10 +1,9 @@
-import type { RewardedAdResult } from '@/core/api/fake/scenario';
 import type { TokenStore } from '@/core/api/token-store';
 import type { Clock } from '@/core/clock/clock';
 import { clearAll, type Database } from '@/core/storage/app-database';
 import { createDeviceFlags, INSTALLED_KEY } from '@/core/storage/device-flags';
 import type { SecureStore } from '@/core/storage/secure-store';
-import type { DeviceSettings } from '@/shell/app-environment';
+import type { AppEnvironment, DeviceSettings } from '@/shell/app-environment';
 
 /** 시나리오 하나를 돌리는 동안 앱의 시작 흐름이 실제 것 대신 쓰는 것들. */
 export interface DevSession {
@@ -18,8 +17,7 @@ export interface DevSession {
   readonly tokens: TokenStore;
   readonly clock: Clock;
   readonly device: DeviceSettings;
-  /** 보상형 광고 대역의 결과. */
-  readonly rewardedAd: RewardedAdResult;
+  readonly createAds: AppEnvironment['createAds'];
   /** 첫 화면 위에 바로 열 경로. */
   readonly openPath?: string;
   readonly close: () => Promise<void>;

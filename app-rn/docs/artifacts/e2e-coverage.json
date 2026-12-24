@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T23:35:29.382Z",
+  "generatedAt": "2026-12-24T02:00:04.683Z",
   "exits": {
     "covered": 89,
     "total": 97,
@@ -15,11 +15,11 @@
     ],
     "coveredBy": {
       "account-delete>welcome": [
-        "test/flows/account-delete.test.tsx:38",
+        "test/flows/account-delete.test.tsx:48",
         ".maestro/flows/account-delete.yaml:2"
       ],
       "account-merge>login-methods": [
-        "test/flows/account-merge.test.tsx:186",
+        "test/flows/account-merge.test.tsx:193",
         ".maestro/flows/account.yaml:2"
       ],
       "ad-consent>today": [
@@ -126,7 +126,8 @@
       ],
       "evidence-sheet>system-rewarded-ad": [
         "test/flows/evidence.test.tsx:132",
-        ".maestro/flows/evidence.yaml:2"
+        ".maestro/flows/evidence.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
       ],
       "explain-sheet>evidence-sheet": [
         "test/flows/today.test.tsx:369",
@@ -162,8 +163,8 @@
         ".maestro/flows/launch.yaml:2"
       ],
       "login-methods>account-merge": [
-        "test/flows/account-merge.test.tsx:186",
-        "test/flows/login-methods.test.tsx:115",
+        "test/flows/account-merge.test.tsx:193",
+        "test/flows/login-methods.test.tsx:133",
         ".maestro/flows/account.yaml:2"
       ],
       "login>ad-consent": [
@@ -303,7 +304,7 @@
         ".maestro/flows/settings.yaml:2"
       ],
       "settings>login-methods": [
-        "test/flows/login-methods.test.tsx:115",
+        "test/flows/login-methods.test.tsx:133",
         "test/flows/settings.test.tsx:128",
         ".maestro/flows/account.yaml:2"
       ],
@@ -348,7 +349,8 @@
         "test/flows/today.test.tsx:250"
       ],
       "today>evidence-sheet": [
-        ".maestro/flows/evidence.yaml:2"
+        ".maestro/flows/evidence.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
       ],
       "today>explain-sheet": [
         "test/flows/today.test.tsx:369",
@@ -387,16 +389,16 @@
     ],
     "coveredBy": {
       "account-delete:error": [
-        "test/flows/account-delete.test.tsx:61"
+        "test/flows/account-delete.test.tsx:71"
       ],
       "account-merge:error": [
-        "test/flows/account-merge.test.tsx:68",
-        "test/flows/account-merge.test.tsx:79",
-        "test/flows/account-merge.test.tsx:285",
+        "test/flows/account-merge.test.tsx:69",
+        "test/flows/account-merge.test.tsx:80",
+        "test/flows/account-merge.test.tsx:294",
         ".maestro/flows/account.yaml:2"
       ],
       "account-merge:loading": [
-        "test/flows/account-merge.test.tsx:79"
+        "test/flows/account-merge.test.tsx:80"
       ],
       "birthplace:empty": [
         "test/flows/birthplace.test.tsx:140"
@@ -487,9 +489,9 @@
         "test/flows/start.test.tsx:133"
       ],
       "login-methods:error": [
-        "test/flows/login-methods.test.tsx:74",
-        "test/flows/login-methods.test.tsx:85",
-        "test/flows/login-methods.test.tsx:102",
+        "test/flows/login-methods.test.tsx:92",
+        "test/flows/login-methods.test.tsx:103",
+        "test/flows/login-methods.test.tsx:120",
         ".maestro/flows/account.yaml:2"
       ],
       "login:error": [
@@ -601,11 +603,13 @@
       "D53": [
         "test/flows/login.test.tsx:78",
         "test/flows/settings.test.tsx:149",
+        "test/flows/tab-end-banner.test.tsx:22",
         ".maestro/flows/onboarding.yaml:2"
       ],
       "D60": [
         "test/flows/saju-chart.test.tsx:155",
-        ".maestro/flows/me.yaml:2"
+        ".maestro/flows/me.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
       ]
     }
   },

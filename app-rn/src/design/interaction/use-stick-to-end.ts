@@ -14,6 +14,8 @@ export function useStickToEnd(scroll: RefObject<ScrollViewInstance | null>) {
   const last = useRef({ content: 0, viewport: 0, offset: 0 });
   const isMoving = useRef(false);
   const isWaiting = useRef(false);
+  /** 끝을 따라가기 시작한 자리. 따라가는 중이 아니면 null입니다. */
+  const followedFrom = useRef<number | null>(null);
 
   /** 내용이 화면보다 짧으면 맨 위가 곧 끝이지만, 길어져도 맨 위에 둡니다. */
   const isAtEnd = () => {
@@ -24,6 +26,9 @@ export function useStickToEnd(scroll: RefObject<ScrollViewInstance | null>) {
 
   const goToEnd = () => {
     isWaiting.current = false;
+    const { content, viewport, offset } = last.current;
+    followedFrom.current ??= offset;
+    last.current.offset = content - viewport;
     scroll.current?.scrollToEnd({ animated: false });
   };
 
@@ -53,12 +58,16 @@ export function useStickToEnd(scroll: RefObject<ScrollViewInstance | null>) {
     },
     onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       const { y } = nativeEvent.contentOffset;
+      // 배너가 자라는 동안 iOS는 앞서 옮긴 자리를 다음 크기보다 늦게 알려 줍니다.
+      if (followedFrom.current !== null && y >= followedFrom.current - TOLERANCE) return;
+      followedFrom.current = null;
       // 예전 끝에서 위로 떠났으면 기다리던 것을 그만둡니다.
       if (y < last.current.offset - TOLERANCE) isWaiting.current = false;
       last.current = { ...last.current, offset: y };
     },
     onScrollBeginDrag: () => {
       isMoving.current = true;
+      followedFrom.current = null;
     },
     onScrollEndDrag: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
       // 튕겨 나가면 `onMomentumScrollEnd`에서 끝납니다.

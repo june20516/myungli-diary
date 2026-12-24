@@ -36,6 +36,23 @@ test('아래 배너가 자라 화면이 낮아져도 끝에 붙습니다', async
   expect(scrollToEnd).toHaveBeenCalledTimes(1);
 });
 
+test('옮긴 자리를 뒤늦게 알려 줘도, 이어서 자라는 배너를 끝까지 따라갑니다', async () => {
+  const { list, scrollToEnd } = await listAt(END);
+  list.onContentSizeChange(0, CONTENT + 10);
+  list.onContentSizeChange(0, CONTENT + 40);
+  list.onScroll(scrolledTo(END + 10));
+  list.onContentSizeChange(0, CONTENT + 60);
+  expect(scrollToEnd).toHaveBeenCalledTimes(3);
+});
+
+test('따라간 뒤 위로 떠나면 더 붙지 않습니다', async () => {
+  const { list, scrollToEnd } = await listAt(END);
+  list.onContentSizeChange(0, CONTENT + 60);
+  list.onScroll(scrolledTo(END - 50));
+  list.onContentSizeChange(0, CONTENT + 200);
+  expect(scrollToEnd).toHaveBeenCalledTimes(1);
+});
+
 test('끝에서 떨어져 있으면 그대로 둡니다', async () => {
   const { list, scrollToEnd } = await listAt(100);
   list.onContentSizeChange(0, CONTENT + 200);

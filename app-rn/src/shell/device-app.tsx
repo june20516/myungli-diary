@@ -9,6 +9,7 @@ import { deviceFlutterData } from '../../modules/flutter-data';
 import { App } from './app';
 import type { AppEnvironment } from './app-environment';
 import { AppRoot } from './app-root';
+import { createDeviceAds } from './device-ads';
 import { StartFailure } from './start-failure';
 
 import { TokenStore } from '@/core/api/token-store';
@@ -71,8 +72,7 @@ export async function openEnvironment({
       platform: Platform.OS === 'android' ? 'android' : 'ios',
       reporter,
     }),
-    // 실제 광고는 4-2에서 잇습니다. 그때까지 광고 버튼은 꺼져 있습니다.
-    rewardedAds: { load: () => Promise.resolve(null) },
+    createAds: (api) => createDeviceAds({ api, clock: systemClock, reporter }),
     socialSdks: createDeviceSocialSdks(appExtra),
     device: { timezone: deviceTimezone },
   };

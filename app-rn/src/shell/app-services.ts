@@ -145,6 +145,7 @@ export function createAppServices(environment: AppEnvironment) {
   return {
     ...environment,
     api,
+    ads: environment.createAds(api),
     client,
     /** 로그인한 계정의 것들. 로그아웃 상태면 null입니다. */
     account,
