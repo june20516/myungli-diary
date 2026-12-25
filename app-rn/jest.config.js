@@ -13,5 +13,7 @@ module.exports = {
   ),
   testPathIgnorePatterns: ['/node_modules/', '/ios/', '/android/', '/.local/'],
   modulePathIgnorePatterns: ['<rootDir>/.local/'],
+  // 흐름 시험은 앱 전체를 그립니다. 바쁜 기계에서는 기본 5초를 부하만으로 넘깁니다(#1860).
+  testTimeout: 30_000,
   moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' },
 };
