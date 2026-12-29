@@ -55,18 +55,17 @@ export function YearSheet({ days, lit }: { readonly days: readonly Day[]; readon
 
 const TAG_BASE = 78;
 const WHOLE_LINES = 73;
-const WHOLE_STEP = DAYS / WHOLE_LINES;
+const WHOLE_STEP = 5;
+/** 글로 적지 않은 날의 막대 높이. 글로 적은 날은 TAG_BASE까지 섭니다. */
+const PLAIN_HEIGHT = 52;
 
 function Bar({ x, width, height, order }: { readonly x: number; readonly width: number; readonly height: number; readonly order: number }) {
   return <rect className="day" x={x} y={TAG_BASE - height} width={width} height={height} fill="currentColor" style={growing(order)} />;
 }
 
-/** 한 해 내내: 닷새에 선 하나씩 채우고, 높이는 열두 번 오르내립니다. */
+/** 한 해 내내: 닷새에 막대 하나씩 채웁니다. 더 좋은 날이 따로 없어 높이가 모두 같습니다. */
 function WholeYear() {
-  return Array.from({ length: WHOLE_LINES }, (_, index) => {
-    const height = 46 + 30 * Math.sin((index / WHOLE_LINES) * 24 * Math.PI - Math.PI / 2);
-    return <Bar key={index} x={index * WHOLE_STEP + 0.5} width={3} height={Number(height.toFixed(1))} order={index * 4} />;
-  });
+  return Array.from({ length: WHOLE_LINES }, (_, index) => <Bar key={index} x={index * WHOLE_STEP + 1} width={3} height={PLAIN_HEIGHT} order={index * 4} />);
 }
 
 function TagBars({ tag, days }: { readonly tag: ReportTag; readonly days: readonly Day[] }) {
@@ -74,12 +73,12 @@ function TagBars({ tag, days }: { readonly tag: ReportTag; readonly days: readon
   if (tag.period !== undefined) {
     const { start, end } = tag.period;
     const lasting = days.filter(({ date }) => start <= date && date <= end).length;
-    return <Bar x={days.findIndex(({ date }) => date >= start)} width={lasting} height={52} order={0} />;
+    return <Bar x={days.findIndex(({ date }) => date >= start)} width={lasting} height={PLAIN_HEIGHT} order={0} />;
   }
   const dates = tag.allDates ?? tag.dates;
   if (dates.length === 0) return <WholeYear />;
   const places = barPlaces(dates.map(at));
-  return dates.map((date, order) => <Bar key={date} x={places[order] ?? 0} width={BAR} height={tag.dates.includes(date) ? TAG_BASE : 52} order={order} />);
+  return dates.map((date, order) => <Bar key={date} x={places[order] ?? 0} width={BAR} height={tag.dates.includes(date) ? TAG_BASE : PLAIN_HEIGHT} order={order} />);
 }
 
 const SCALE_MONTHS = [2, 5, 8, 11, 2] as const;
