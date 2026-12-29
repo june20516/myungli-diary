@@ -8,27 +8,29 @@
 
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `toss-home.hero.title` | 화면 문구 | 첫머리 제목. 태어난 날로 한 해 366일을 읽는 리포트임을 말함 | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
-| `toss-home.hero.body` | 화면 문구 | 제목 아래 설명. 무엇을 넣으면 무엇이 나오는지 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-home.hero.title` | 화면 문구 | 첫머리 제목. 태어난 날로 2027년 한 해를 읽는 리포트임을 말함. "2027년의 366일"처럼 달력의 해와 어긋나는 수는 쓰지 않음 | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
+| `toss-home.hero.body` | 화면 문구 | 제목 아래 설명. 무엇을 넣으면 무엇이 나오는지, 2027년 2월 4일(입춘)부터 1년을 본다는 것 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-home.sample.caption` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-home.sample.person.label` | 화면 문구 | 예시 무늬의 주인을 바꾸는 버튼. 가상 인물 셋의 태어난 해와 달 (3개) | **4** | year 4, month 2 | 1 | `type.label.lg` 14 | 120 / 120 | 늘 |
-| `toss-home.resume.title` | 화면 문구 | 결제한 리포트를 이어서 만들 수 있다는 알림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | resume |
-| `toss-home.resume.body` | 화면 문구 | 사주만 넣으면 되고 다시 결제하지 않는다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | resume |
-| `toss-home.resume.cta` | 화면 문구 | 이어서 만들기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | resume |
+| `toss-home.resume.title` | 화면 문구 | 돈을 이미 냈고 리포트를 아직 만들지 않았다는 알림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | resume |
+| `toss-home.resume.body` | 화면 문구 | 다시 결제하지 않고 만들 수 있다는 설명. 사주를 이미 넣은 사람과 아직 넣지 않은 사람 모두에게 맞는 말 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | resume |
+| `toss-home.resume.cta` | 화면 문구 | 이어서 만들기 버튼. 이때는 아래에 붙은 하나뿐인 버튼이고 새로 보기와 가격은 보이지 않음 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | resume |
 | `toss-home.reports.head` | 화면 문구 | 내 리포트 묶음 제목 | **16** |  | 1 | `type.title` 20 | 280 / 350 | has-reports |
 | `toss-home.reports.all.cta` | 화면 문구 | 내 리포트를 모두 보는 링크 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | has-reports |
 | `toss-home.inside.head` | 화면 문구 | 리포트에 담긴 것 묶음 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-home.inside.note` | 화면 문구 | 아래 예시 문장이 누구의 리포트에서 왔는지 | **44** | year 4, month 2 | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-home.inside.item.title` | 화면 문구 | 담긴 것 하나의 이름(한 해, 열두 달, 366일 달력, 특별한 날, 같은 흐름) (5개) | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-home.inside.item.body` | 화면 문구 | 담긴 것 하나의 예시 문장. 견본 리포트에서 가져옴 (5개) | **51** |  | 3 | `type.sentence.body` 15 | 240 / 310 | 늘 |
+| `toss-home.inside.calendar.month.label` | 화면 문구 | 달력 견본이 어느 달인지. 2027년 10월 | **21** |  | 1 | `type.label.md` 13 | 240 / 310 | 늘 |
+| `toss-home.inside.calendar.legend.label` | 화면 문구 | 달력 견본의 표시 설명: 아주 잘 풀리는 날, 잘 풀리는 날, 조심할 날. 달력의 색 설명과 같은 말 (3개) | **18** |  | 1 | `type.caption.lg` 13 | 200 / 200 | 늘 |
 | `toss-home.others.body` | 화면 문구 | 가족이나 친구의 사주로도 볼 수 있다는 설명 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-home.notice.head` | 화면 문구 | 사기 전에 알 것 묶음 제목 | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
 | `toss-home.notice.item` | 화면 문구 | 사기 전에 알 것: 보관 기한 2029년 2월 4일, 파일로 내려받기, 환불, 태어난 시간을 모를 때, 재미와 참고로 보는 풀이 (4~6개) | **88** |  | 4 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-home.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 메일 주소는 글자로 보이고 누를 수 있음(AQ8-R3) | **44** |  | 2 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-home.legal.terms.link` | 화면 문구 | 이용약관 링크 | **10** |  | 1 | `type.caption.lg` 13 | 120 / 190 | 늘 |
 | `toss-home.legal.privacy.link` | 화면 문구 | 개인정보 처리방침 링크 | **20** |  | 2 | `type.caption.lg` 13 | 120 / 190 | 늘 |
-| `toss-home.price.note` | 화면 문구 | 버튼 위 가격 한 줄. 가격을 받기 전에는 비움 | **14** | price 9 | 1 | `type.body.ui` 14 | 280 / 350 | 늘 |
-| `toss-home.start.cta` | 화면 문구 | 새로 보기 버튼. 산 리포트가 있어도 같은 말 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
+| `toss-home.price.note` | 화면 문구 | 버튼 위 가격 한 줄. 가격을 받기 전과 이어서 만들 것이 있을 때는 비움 | **14** | price 9 | 1 | `type.body.ui` 14 | 280 / 350 | 늘 |
+| `toss-home.start.cta` | 화면 문구 | 새로 보기 버튼. 산 리포트가 있어도 같은 말. 이어서 만들 것이 있을 때는 보이지 않음 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-home.load.failed.note` | 화면 문구 | 내 리포트를 불러오지 못했을 때 안내. 산 것은 그대로 있다고 말함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | load-failed |
 | `toss-home.load.retry.cta` | 화면 문구 | 다시 불러오기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | load-failed |
 
@@ -64,6 +66,7 @@
 | `toss-birth.place.change.cta` | 화면 문구 | 고른 도시를 바꾸는 글자 버튼 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | abroad |
 | `toss-birth.place.korea.cta` | 화면 문구 | 고른 도시를 지우고 한국 출생으로 되돌리는 글자 버튼 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | abroad |
 | `toss-birth.privacy.note` | 화면 문구 | 넣은 정보를 리포트를 만들고 다시 보는 데 쓰고 언제든 지울 수 있다는 안내 | **100** |  | 4 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-birth.others.note` | 화면 문구 | 다른 사람의 정보를 넣을 때는 그 사람에게 먼저 알려 달라는 안내 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-birth.next.cta` | 화면 문구 | 다음 화면(구매 전 확인)으로 가는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-birth.name-empty.error` | 화면 문구 | 이름을 넣지 않음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.name-long.error` | 화면 문구 | 이름이 열 글자를 넘음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
@@ -91,12 +94,13 @@
 
 ## toss-same: 이미 산 리포트
 
-상태: `ready` 이미 산 것이 완성됨, `making` 이미 산 것을 만드는 중이거나 만들지 못함
+상태: `ready` 이미 산 것이 완성됨, `making` 이미 산 것을 만드는 중이거나 만들지 못함, `other-calendar` 음력과 양력으로 다르게 넣은 같은 날
 
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-same.title.head` | 화면 문구 | 같은 사주로 산 리포트가 있다는 제목. 이미 산 리포트의 이름을 씀 | **29** | name 10 | 3 | `type.display` 24 | 280 / 350 | 늘 |
 | `toss-same.title.body` | 화면 문구 | 같은 사주로 다시 사도 내용이 거의 같다는 설명 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-same.calendar.note` | 화면 문구 | 넣은 날짜와 이미 산 리포트의 날짜가 음력과 양력으로 다르게 적혔지만 같은 날이라는 말. 달력 종류가 다를 때만 보임 | **46** |  | 2 | `type.body.ui` 14 | 280 / 350 | other-calendar |
 | `toss-same.view.cta` | 화면 문구 | 이미 산 리포트 보기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-same.again.cta` | 화면 문구 | 그래도 새로 사기 버튼. 옅은 버튼이지만 숨기지 않음 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 
@@ -111,6 +115,7 @@
 | `toss-confirm.who.birth.value` | 화면 문구 | 사주 한 줄. 틀: 양력이나 음력, 윤달, 날짜, 시각이나 시간 모름 | **17** | date 13, time 10 | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.who.gender.value` | 화면 문구 | 성별 한 줄 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.who.place.value` | 화면 문구 | 도시를 고르지 않았을 때 한국 출생으로 계산한다는 말 | **40** |  | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.inside.body` | 화면 문구 | 무엇을 사는지 한 줄. 2027년 2월 4일부터 1년의 한 해 풀이, 네 주제, 열두 달, 날마다의 달력, 특별한 날 | **80** |  | 4 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.price.label` | 화면 문구 | 가격 이름표 | **10** |  | 1 | `type.body.ui` 14 | 120 / 190 | 늘 |
 | `toss-confirm.price.loading.note` | 화면 문구 | 가격을 받는 중 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | price-loading |
 | `toss-confirm.price.failed.note` | 화면 문구 | 가격을 받지 못해 아직 결제할 수 없음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | price-failed |
@@ -119,6 +124,7 @@
 | `toss-confirm.keep.body` | 화면 문구 | 그 뒤에는 지워지며, 파일로 내려받으면 계속 볼 수 있다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.refund.body` | 화면 문구 | 구매하면 바로 만들기 시작해 그 뒤 청약철회가 제한될 수 있고, 내용에 문제가 있으면 환불받을 수 있다는 안내. 결제 버튼보다 위(AQ8-R3) | **120** |  | 6 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.refund.where.body` | 화면 문구 | 환불을 신청하는 곳. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임 (2개) | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.minor.body` | 화면 문구 | 미성년자가 법정대리인의 동의 없이 구매하면 본인이나 법정대리인이 취소할 수 있다는 고지. 결제 버튼보다 위(전자상거래법 제13조 제3항) | **80** |  | 4 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 리포트 번호를 함께 알려 달라고 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.pay.note` | 화면 문구 | 결제 버튼 바로 위에 늘 보이는 짧은 한 줄. 결제 뒤에는 청약철회가 제한될 수 있음 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-confirm.pay.cta` | 화면 문구 | 가격이 든 결제 버튼. 누르면 토스 결제창이 열림 | **9** | price 9 | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
@@ -140,11 +146,13 @@
 | `toss-order.not-granted.head` | 화면 문구 | 결제는 됐고 리포트로 이어진다는 제목 | **39** |  | 3 | `type.display` 24 | 280 / 350 | not-granted |
 | `toss-order.not-granted.body` | 화면 문구 | 지금 다시 확인하거나 다음에 열면 이어지고, 다시 결제하지 않아도 됨 | **68** |  | 4 | `type.sentence.card` 17 | 280 / 350 | not-granted |
 | `toss-order.pending.head` | 화면 문구 | 결제 승인을 기다린다는 제목 | **39** |  | 3 | `type.display` 24 | 280 / 350 | pending |
-| `toss-order.pending.body` | 화면 문구 | 승인되면 다음에 열 때 이어진다는 설명 | **68** |  | 4 | `type.sentence.card` 17 | 280 / 350 | pending |
+| `toss-order.pending.body` | 화면 문구 | 누구의 승인을 기다리는지(App Store나 Google Play, 가족의 승인이 필요하면 보호자), 승인되면 이어지고 다시 결제하지 않는다는 설명 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | pending |
+| `toss-order.pending.money.note` | 화면 문구 | 돈이 나갔는지 확인하는 곳. 화면은 알 수 없으므로 나갔다거나 안 나갔다고 단정하지 않음 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | pending |
 | `toss-order.store.head` | 화면 문구 | 스토어가 결제를 확인하지 못했다는 제목 | **39** |  | 3 | `type.display` 24 | 280 / 350 | store-verification |
 | `toss-order.store.body` | 화면 문구 | 돈이 나갔다면 App Store나 Google Play에 환불을 문의하는 방법 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | store-verification |
 | `toss-order.unknown.head` | 화면 문구 | 결제가 끝났는지 아직 확인하지 못했다는 제목 | **39** |  | 3 | `type.display` 24 | 280 / 350 | unknown |
 | `toss-order.unknown.body` | 화면 문구 | 먼저 다시 확인하고, 결제됐으면 이어진다는 설명 | **68** |  | 4 | `type.sentence.card` 17 | 280 / 350 | unknown |
+| `toss-order.contact.note` | 화면 문구 | 계속 이 상태일 때 문의하는 말. 리포트 번호가 아직 없으므로 결제한 날짜와 시각을 알려 달라고 함. 바로 아래 메일 주소 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | not-granted, pending, store-verification, unknown |
 | `toss-order.check.cta` | 화면 문구 | 다시 확인하기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | not-granted, pending, unknown |
 | `toss-order.home.cta` | 화면 문구 | 처음 화면으로 가는 옅은 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 
@@ -159,9 +167,11 @@
 | `toss-making.slow.body` | 화면 문구 | 평소보다 오래 걸리지만 산 것은 그대로라는 설명 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | slow |
 | `toss-making.list.cta` | 화면 문구 | 내 리포트로 가는 옅은 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-making.failed.head` | 화면 문구 | 리포트를 만들지 못했다는 제목 | **39** |  | 3 | `type.display` 24 | 280 / 350 | failed, retry-failed |
-| `toss-making.failed.body` | 화면 문구 | 다시 만들 수 있고 돈을 다시 내지 않는다는 설명 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | failed, retry-failed |
+| `toss-making.failed.body` | 화면 문구 | 이미 낸 돈으로 다시 만들 수 있고 더 내지 않는다는 설명. "돈은 그대로 있다"처럼 돌려받은 것으로 읽히는 말은 쓰지 않음 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | failed, retry-failed |
+| `toss-making.number.label` | 화면 문구 | 리포트 번호 이름표. 바로 아래에 열두 자리 번호 | **22** |  | 1 | `type.label.md` 13 | 248 / 318 | failed, retry-failed |
+| `toss-making.contact.note` | 화면 문구 | 계속 만들지 못하면 이 번호를 메일로 보내 달라는 말. 확인한 뒤 만들어 주거나 환불 방법을 안내함. 바로 아래 메일 주소 | **80** |  | 4 | `type.body.ui` 14 | 248 / 318 | failed, retry-failed |
 | `toss-making.retry.cta` | 화면 문구 | 다시 만들기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | failed, retry-failed |
-| `toss-making.retry-failed.note` | 화면 문구 | 다시 만들기를 눌렀는데 또 만들지 못함. 낸 돈은 그대로 있고 잠시 뒤 다시 하게 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | retry-failed |
+| `toss-making.retry-failed.note` | 화면 문구 | 다시 만들기를 눌렀는데 또 만들지 못함. 잠시 뒤 다시 누르거나 위의 메일로 물어보게 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | retry-failed |
 | `toss-making.offline.note` | 화면 문구 | 연결되면 이어서 확인한다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | offline |
 
 ## toss-report: 리포트
@@ -270,7 +280,8 @@
 | `toss-list.row.delete.cta` | 화면 문구 | 지우기 글자 버튼 | **3** |  | 1 | `type.label.lg` 14 | 44 / 44 | 늘 |
 | `toss-list.keep.note` | 화면 문구 | 2029년 2월 4일까지 보관한다는 안내 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-list.new.cta` | 화면 문구 | 새로 보기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
-| `toss-list.empty.body` | 화면 문구 | 아직 산 리포트가 없을 때 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | empty |
+| `toss-list.empty.body` | 화면 문구 | 지금 볼 수 있는 리포트가 없다는 말. 처음 온 사람과 산 것을 모두 지운 사람에게 다 맞아야 하므로 "산 적이 없다"고 하지 않음 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | empty |
+| `toss-list.empty.history.note` | 화면 문구 | 지운 리포트는 다시 볼 수 없고, 구매 기록은 어디에서 보는지. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임 (2개) | **92** |  | 4 | `type.body.ui` 14 | 280 / 350 | empty |
 | `toss-list.load-failed.body` | 화면 문구 | 받지 못했을 때. 산 리포트는 그대로라고 말함 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | load-failed |
 | `toss-list.retry.cta` | 화면 문구 | 다시 불러오기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | load-failed |
 
@@ -281,7 +292,8 @@
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-delete.title.head` | 화면 문구 | 이 사람의 리포트를 지울지 묻는 제목 | **29** | name 10 | 3 | `type.title` 20 | 232 / 302 | 늘 |
-| `toss-delete.title.body` | 화면 문구 | 되돌릴 수 없고, 돈과 티켓이 돌아오지 않으며, 사주 정보도 지워진다는 설명 | **76** |  | 4 | `type.body.ui` 14 | 232 / 302 | 늘 |
+| `toss-delete.title.body` | 화면 문구 | 되돌릴 수 없고 넣은 사주 정보도 지워지며, 다시 보려면 새로 사야 한다는 설명 | **76** |  | 4 | `type.body.ui` 14 | 232 / 302 | 늘 |
+| `toss-delete.refund.note` | 화면 문구 | 지우는 것은 환불 신청이 아니라는 말. 내용에 문제가 있으면 지우기 전에 환불을 신청하게 함. 환불이 아예 막힌다고 읽히지 않게 함 | **76** |  | 4 | `type.body.ui` 14 | 232 / 302 | 늘 |
 | `toss-delete.close.cta` | 화면 문구 | 지우지 않고 닫기 | **6** |  | 1 | `type.subtitle` 16 | 84 / 119 | 늘 |
 | `toss-delete.confirm.cta` | 화면 문구 | 지우기 | **6** |  | 1 | `type.subtitle` 16 | 84 / 119 | 늘 |
 | `toss-delete.failed.note` | 화면 문구 | 지우지 못했고 다시 할 수 있다는 안내 | **57** |  | 3 | `type.body.ui` 14 | 232 / 302 | failed |
