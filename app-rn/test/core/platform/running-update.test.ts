@@ -1,4 +1,8 @@
-import { buildWithUpdate, runningUpdateId } from '@/core/platform/running-update';
+import {
+  buildWithUpdate,
+  runningUpdateId,
+  versionWithUpdate,
+} from '@/core/platform/running-update';
 
 const mockUpdates = { isEmbeddedLaunch: true, updateId: null as string | null };
 jest.mock('expo-updates', () => ({
@@ -26,4 +30,9 @@ test.each([
 test('OTA로 돌 때만 빌드 번호 뒤에 붙입니다', () => {
   expect(buildWithUpdate('20', null)).toBe('20');
   expect(buildWithUpdate('20', UPDATE_ID)).toBe('20, OTA 01a2bf53');
+});
+
+test('OTA로 돌 때만 버전 뒤에 붙입니다', () => {
+  expect(versionWithUpdate('2.0.0', null)).toBe('2.0.0');
+  expect(versionWithUpdate('2.0.0', UPDATE_ID)).toBe('2.0.0 (01a2bf53)');
 });

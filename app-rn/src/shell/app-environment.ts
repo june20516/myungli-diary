@@ -25,8 +25,10 @@ export interface AppEnvironment {
   readonly baseUrl: string;
   /** 스토어에 보이는 앱 버전. 예: `2.0.0` */
   readonly appVersion: string;
-  /** staging 빌드의 빌드 번호와 실행 중인 OTA. prod 빌드면 null입니다(D154, A207). */
+  /** staging 빌드의 빌드 번호. prod 빌드면 null입니다(D154). */
   readonly stagingBuild: string | null;
+  /** 실행 중인 OTA의 id. 스토어 빌드에 든 번들로 돌면 null입니다(A207, A209). */
+  readonly updateId: string | null;
   /** 요청을 보내는 자리. 없으면 네트워크로 보냅니다. */
   readonly send?: (request: Request) => Promise<Response>;
   readonly database: Database;
