@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-home.hero.title` | 화면 문구 | 첫머리 제목. 태어난 날로 한 해 366일을 읽는 리포트임을 말함 | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-home.hero.body` | 화면 문구 | 제목 아래 설명. 무엇을 넣으면 무엇이 나오는지 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-home.sample.caption` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-home.sample.caption` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-home.sample.person.label` | 화면 문구 | 예시 무늬의 주인을 바꾸는 버튼. 가상 인물 셋의 태어난 해와 달 (3개) | **4** | year 4, month 2 | 1 | `type.label.lg` 14 | 120 / 120 | 늘 |
 | `toss-home.resume.title` | 화면 문구 | 결제한 리포트를 이어서 만들 수 있다는 알림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | resume |
 | `toss-home.resume.body` | 화면 문구 | 사주만 넣으면 되고 다시 결제하지 않는다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | resume |
@@ -34,7 +34,7 @@
 
 ## toss-birth: 사주 입력
 
-상태: `empty` 아직 넣지 않음, `filled` 모두 맞게 넣음, `invalid` 틀린 칸이 있음, `time-unknown` 시간을 모름, `resume` 결제한 티켓으로 이어서 만듦, `abroad` 한국 밖 도시를 고름
+상태: `empty` 아직 넣지 않음, `filled` 모두 맞게 넣음, `invalid` 틀린 칸이 있음, `time-unknown` 시간을 모름, `resume` 결제한 티켓으로 이어서 만듦, `abroad` 한국 밖 도시를 고름, `checking` 다음을 눌러 확인하는 중, `check-failed` 확인하지 못함
 
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -73,6 +73,7 @@
 | `toss-birth.lunar-invalid.error` | 화면 문구 | 그해에 없는 음력 날짜나 윤달. server가 알려 줌 | **69** |  | 3 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.time-invalid.error` | 화면 문구 | 없는 시각이거나 자리가 모자람. 모르면 모름을 고르게 함 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.gender-empty.error` | 화면 문구 | 성별을 고르지 않음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
+| `toss-birth.check-failed.error` | 화면 문구 | 다음을 눌렀는데 넣은 정보를 확인하지 못함(연결이나 server). 다시 누르게 함(AQ8-R8) | **46** |  | 2 | `type.caption.lg` 13 | 256 / 326 | check-failed |
 
 ## toss-city: 한국 밖의 태어난 곳
 
@@ -118,6 +119,7 @@
 | `toss-confirm.refund.body` | 화면 문구 | 구매하면 바로 만들기 시작해 그 뒤 청약철회가 제한될 수 있고, 내용에 문제가 있으면 환불받을 수 있다는 안내. 결제 버튼보다 위(AQ8-R3) | **120** |  | 6 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.refund.where.body` | 화면 문구 | 환불을 신청하는 곳. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임 (2개) | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 리포트 번호를 함께 알려 달라고 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.pay.note` | 화면 문구 | 결제 버튼 바로 위에 늘 보이는 짧은 한 줄. 결제 뒤에는 청약철회가 제한될 수 있음 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-confirm.pay.cta` | 화면 문구 | 가격이 든 결제 버튼. 누르면 토스 결제창이 열림 | **9** | price 9 | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-confirm.ticket.note` | 화면 문구 | 이미 결제해서 돈을 내지 않는다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | ticket |
 | `toss-confirm.ticket.cta` | 화면 문구 | 돈을 내지 않고 리포트를 만드는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | ticket |

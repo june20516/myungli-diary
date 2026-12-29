@@ -1462,5 +1462,27 @@
     ],
     "status": "chosen",
     "note": "?screen=home|birth|confirm&state=로 상태를 봄. compare.html은 콘텐츠 화면과 리포트 첫 장의 세 안(육십갑자 바퀴, 달마다 한 줄, 공책 표지) 비교. 저장소 루트의 정적 서버로 엶"
+  },
+  {
+    "id": "design-aq8-toss-after",
+    "title": "신년 리포트 토스판: 만드는 중부터 목록까지(AQ8, #1907)",
+    "kind": "mockup",
+    "file": "2026-12-29-toss-report/after.html",
+    "source": "2026-12-29-toss-report/after.js",
+    "date": "2026-12-29",
+    "milestone": "AQ8",
+    "screens": [
+      "toss-city",
+      "toss-same",
+      "toss-order",
+      "toss-making",
+      "toss-list",
+      "toss-delete"
+    ],
+    "decisions": [
+      "V159"
+    ],
+    "status": "chosen",
+    "note": "?screen=city|same|order|making|list|delete&state=로 상태를 봄. 저장소 루트의 정적 서버로 엶"
   }
 ]

@@ -132,7 +132,7 @@
     {
      "id": "toss-home.sample.caption",
      "source": "ui",
-     "role": "한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날"
+     "role": "한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날"
     },
     {
      "id": "toss-home.sample.person.label",
@@ -457,6 +457,11 @@
      "id": "toss-birth.gender-empty.error",
      "source": "ui",
      "role": "성별을 고르지 않음"
+    },
+    {
+     "id": "toss-birth.check-failed.error",
+     "source": "ui",
+     "role": "다음을 눌렀는데 넣은 정보를 확인하지 못함(연결이나 server). 다시 누르게 함(AQ8-R8)"
     }
    ],
    "components": [
@@ -705,6 +710,11 @@
      "id": "toss-confirm.contact.note",
      "source": "ui",
      "role": "문의 메일 앞에 두는 말. 리포트 번호를 함께 알려 달라고 함"
+    },
+    {
+     "id": "toss-confirm.pay.note",
+     "source": "ui",
+     "role": "결제 버튼 바로 위에 늘 보이는 짧은 한 줄. 결제 뒤에는 청약철회가 제한될 수 있음"
     },
     {
      "id": "toss-confirm.pay.cta",
