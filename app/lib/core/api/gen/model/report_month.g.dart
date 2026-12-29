@@ -17,6 +17,8 @@ abstract class _$ReportMonthCWProxy {
 
   ReportMonth text(RenderedText text);
 
+  ReportMonth meeting(ReportMeeting? meeting);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportMonth(...).copyWith.fieldName(value)`.
@@ -31,6 +33,7 @@ abstract class _$ReportMonthCWProxy {
     String end,
     ReportMonthFlowEnum flow,
     RenderedText text,
+    ReportMeeting? meeting,
   });
 }
 
@@ -56,6 +59,9 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
   @override
   ReportMonth text(RenderedText text) => call(text: text);
 
+  @override
+  ReportMonth meeting(ReportMeeting? meeting) => call(meeting: meeting);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportMonth(...).copyWith.fieldName(value)`.
@@ -71,6 +77,7 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
     Object? end = const $CopyWithPlaceholder(),
     Object? flow = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
+    Object? meeting = const $CopyWithPlaceholder(),
   }) {
     return ReportMonth(
       pillar: pillar == const $CopyWithPlaceholder() || pillar == null
@@ -93,6 +100,10 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as RenderedText,
+      meeting: meeting == const $CopyWithPlaceholder()
+          ? _value.meeting
+          // ignore: cast_nullable_to_non_nullable
+          : meeting as ReportMeeting?,
     );
   }
 }
@@ -129,6 +140,12 @@ ReportMonth _$ReportMonthFromJson(Map<String, dynamic> json) =>
           'text',
           (v) => RenderedText.fromJson(v as Map<String, dynamic>),
         ),
+        meeting: $checkedConvert(
+          'meeting',
+          (v) => v == null
+              ? null
+              : ReportMeeting.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -140,6 +157,7 @@ Map<String, dynamic> _$ReportMonthToJson(ReportMonth instance) =>
       'end': instance.end,
       'flow': _$ReportMonthFlowEnumEnumMap[instance.flow]!,
       'text': instance.text.toJson(),
+      'meeting': ?instance.meeting?.toJson(),
     };
 
 const _$ReportMonthFlowEnumEnumMap = {

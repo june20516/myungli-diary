@@ -82,7 +82,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Daeun:       c.daeun(),
 		Theme:       c.theme(),
 		Topics:      topics,
-		Months:      c.months(),
+		Months:      c.months(topics),
 		Calendar:    c.calendar(days),
 		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn)), notableMonth(topics, "people", "caution")),
 		Rarity:      c.rarity(),
@@ -225,15 +225,19 @@ func (c *composer) theme() gen.ReportTheme {
 		Meetings: []gen.ReportMeeting{},
 	}
 	for _, m := range yearMeetings(meetings(year.GetRelations())) {
-		out.Meetings = append(out.Meetings, gen.ReportMeeting{
-			Kind: gen.RelationKind(m.kind), NatalPosition: gen.Position(m.position),
-			Text: c.text(c.say(meetSlot, "new_year.year.meet."+m.kind+"."+m.palace(), nil)),
-		})
+		out.Meetings = append(out.Meetings, c.meeting(m, meetSlot, "new_year.year.meet."))
 	}
 	if len(out.Meetings) == 0 {
 		out.Paragraphs = append(out.Paragraphs, c.text(c.say(meetSlot, "new_year.year.meet.none", nil)))
 	}
 	return out
+}
+
+func (c *composer) meeting(m meeting, slot, keyPrefix string) gen.ReportMeeting {
+	return gen.ReportMeeting{
+		Kind: gen.RelationKind(m.kind), NatalPosition: gen.Position(m.position),
+		Text: c.text(c.say(slot, keyPrefix+m.kind+"."+m.palace(), nil)),
+	}
 }
 
 func (c *composer) topics() []gen.ReportTopic {
@@ -295,34 +299,37 @@ func (c *composer) group(r *enginev1.LuckReading, group enginev1.TenGodGroup) *e
 	return nil
 }
 
-// notableMonths는 한 주제에서 눈여겨볼 달입니다. 힘을 받는 달 하나와 눌리는 달 하나까지입니다.
-// 조심할 달은 달 전체의 흐름도 caution일 때만 냅니다. 열두 달의 풀이와 다른 말을 하지 않기 위해서입니다(AQ8-R13).
-// 묶음이 기신이면 힘을 받는 달은 챙길 것이 많은 달(busy)이고, 눌리는 달은 조심할 달로 내지 않습니다(AQ8-R6).
+// notableMonths는 한 주제에서 눈여겨볼 달입니다. 잘 풀리는 달(good)이나 챙길 것이 많은 달(busy) 하나와 조심할 달 하나까지입니다.
+// 열두 달의 글은 그달 지지의 십성으로 쓰여서, 그 십성이 주제의 묶음에 드는 달에서만 고릅니다(AQ8-R15).
+// 흐름이 보통인 달은 묶음이 반가운 기운일 때만 good입니다. 기신이면 good과 caution을 내지 않습니다(AQ8-R6, R16).
 func (c *composer) notableMonths(group enginev1.TenGodGroup, role enginev1.YongsinRole) []gen.ReportNotableMonth {
 	const good, neutral, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL, enginev1.LuckFlow_LUCK_FLOW_CAUTION
-	heavy := role == enginev1.YongsinRole_YONGSIN_ROLE_GISIN
-	var out []gen.ReportNotableMonth
-	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPORTED, good, neutral); month != nil {
-		kind := gen.ReportNotableMonthKind("good")
-		if heavy {
-			kind = "busy"
+	pick := func(kind gen.ReportNotableMonthKind, flows ...enginev1.LuckFlow) []gen.ReportNotableMonth {
+		month := c.pickMonth(group, flows...)
+		if month == nil {
+			return nil
 		}
-		out = append(out, gen.ReportNotableMonth{Kind: kind, Start: date(month.GetStart()), End: date(month.GetEnd())})
+		return []gen.ReportNotableMonth{{Kind: kind, Start: date(month.GetStart()), End: date(month.GetEnd())}}
 	}
-	if heavy {
-		return out
+	switch welcome(role) {
+	case "heavy":
+		return pick("busy", caution, neutral)
+	case "welcome":
+		return append(pick("good", good, neutral), pick("caution", caution)...)
+	default:
+		main := pick("good", good)
+		if main == nil {
+			main = pick("busy", neutral)
+		}
+		return append(main, pick("caution", caution)...)
 	}
-	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPRESSED, caution); month != nil {
-		out = append(out, gen.ReportNotableMonth{Kind: "caution", Start: date(month.GetStart()), End: date(month.GetEnd())})
-	}
-	return out
 }
 
-// pickMonth는 묶음의 수준이 level이고 달의 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, 이른 달 차례로 고릅니다.
-func (c *composer) pickMonth(group enginev1.TenGodGroup, level enginev1.GroupLevel, flows ...enginev1.LuckFlow) *enginev1.MonthLuck {
+// pickMonth는 지지의 십성이 group에 들고 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, 이른 달 차례로 고릅니다.
+func (c *composer) pickMonth(group enginev1.TenGodGroup, flows ...enginev1.LuckFlow) *enginev1.MonthLuck {
 	for _, flow := range flows {
 		for _, month := range c.reading.year.GetMonths() {
-			if month.GetReading().GetFlow() == flow && c.group(month.GetReading(), group).GetLevel() == level {
+			if month.GetReading().GetFlow() == flow && groupOf(month.GetReading().GetBranch().GetTenGod()) == group {
 				return month
 			}
 		}
@@ -330,9 +337,22 @@ func (c *composer) pickMonth(group enginev1.TenGodGroup, level enginev1.GroupLev
 	return nil
 }
 
-func (c *composer) months() []gen.ReportMonth {
+// groupOf는 십성이 든 묶음입니다. 엔진 enum에서 묶음은 십성 두 개씩을 차례로 묶은 것입니다.
+func groupOf(tenGod enginev1.TenGod) enginev1.TenGodGroup {
+	return enginev1.TenGodGroup((tenGod + 1) / 2)
+}
+
+func (c *composer) months(topics []gen.ReportTopic) []gen.ReportMonth {
 	months := c.reading.year.GetMonths()
-	meets := monthMeetings(months)
+	people := map[int]gen.ReportNotableMonthKind{}
+	for i, month := range months {
+		for _, kind := range []gen.ReportNotableMonthKind{"good", "caution"} {
+			if m := notableMonth(topics, "people", kind); m != nil && m.Start == date(month.GetStart()) {
+				people[i] = kind
+			}
+		}
+	}
+	meets := monthMeetings(months, people)
 	out := make([]gen.ReportMonth, len(months))
 	for i, month := range months {
 		pillar := c.pillar(month.GetReading().GetPillar())
@@ -341,11 +361,12 @@ func (c *composer) months() []gen.ReportMonth {
 		if flow != "neutral" {
 			parts = append(parts, c.editionText("month_ending", c.dayStem(), string(pillar.Branch), string(flow)))
 		}
-		if m, ok := meets[i]; ok {
-			parts = append(parts, c.say("new_year.month_meet", "new_year.month.meet."+m.kind+"."+m.palace(), nil))
-		}
 		out[i] = gen.ReportMonth{
 			Pillar: pillar, Start: date(month.GetStart()), End: date(month.GetEnd()), Flow: flow, Text: c.text(parts...),
+		}
+		if m, ok := meets[i]; ok {
+			meeting := c.meeting(m, "new_year.month_meet", "new_year.month.meet.")
+			out[i].Meeting = &meeting
 		}
 	}
 	return out
@@ -441,8 +462,13 @@ func (c *composer) tripDirection() (gen.Direction, string) {
 
 func (c *composer) rarity() *gen.ReportRarity {
 	key := rarityKey(c.dayStem(), enumName(c.yongsin()), meetings(c.reading.year.GetReading().GetRelations()))
-	oneIn, under := c.edition.rarity.oneIn(key, c.reading.chart.GetPillars().GetHour() != nil)
-	return &gen.ReportRarity{OneIn: oneIn, Under: under, Text: c.text(c.say("new_year.rarity", "new_year.rarity", nil))}
+	const slot = "new_year.rarity"
+	timeKnown, textKey := c.reading.chart.GetPillars().GetHour() != nil, slot
+	if !timeKnown {
+		textKey = slot + ".time_unknown"
+	}
+	oneIn, under := c.edition.rarity.oneIn(key, timeKnown)
+	return &gen.ReportRarity{OneIn: oneIn, Under: under, Text: c.text(c.say(slot, textKey, nil))}
 }
 
 // wrap은 맺음입니다. 올해의 제목을 다시 부르고, 앞에서 본 날짜 가운데 아직 오지 않은 것을 되짚습니다(AQ8-R12).

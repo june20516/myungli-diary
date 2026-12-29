@@ -1,5 +1,6 @@
 // 토스판: 결제 뒤 상태, 만드는 중, 목록. spec 5절의 "이어 주기"와 "오류" 표를 따라갑니다.
 import { expect, test } from "@playwright/test";
+import { STATE_KEY } from "../toss/preview/shared.ts";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
@@ -115,6 +116,62 @@ for (const scenario of ["결제 뒤 지급 전에 꺼짐", "지급 뒤 리포트
     await expect(toss.heading(copy("toss-making.making.head", { name: "가람" }))).toBeVisible();
   });
 }
+
+test("결제 전에 닫으면 이어 줄 것 없이 처음부터", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.toConfirm();
+  await toss.reopen();
+  await expect(toss.button(copy("toss-home.resume.cta"))).toHaveCount(0);
+  await toss.tap(copy("toss-home.start.cta"));
+  await expect(toss.app.getByLabel(copy("toss-birth.name.label"))).toHaveValue("");
+});
+
+test("기기를 바꿔 넣은 사주가 없으면 다시 받고, 다시 결제하지 않고 만듦", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("결제 결과", "지급 뒤 리포트 전에 꺼짐");
+  await toss.toConfirm();
+  await toss.pay();
+  await expect(page.getByText("미니앱이 닫혔습니다.")).toBeVisible();
+  await page.evaluate((key) => {
+    const state = JSON.parse(localStorage.getItem(key) ?? "{}") as object;
+    localStorage.setItem(key, JSON.stringify({ ...state, stored: {} }));
+  }, STATE_KEY);
+  await toss.reopen();
+  await toss.tap(copy("toss-home.resume.cta"));
+  await expect(toss.app.getByLabel(copy("toss-birth.name.label"))).toHaveValue("");
+  await toss.fillBirth();
+  await toss.tap(copy("toss-birth.next.cta"));
+  await toss.tap(copy("toss-confirm.ticket.cta"));
+  await expect(toss.heading(copy("toss-making.making.head", { name: "가람" }))).toBeVisible();
+});
+
+test("결제는 됐고 지급되지 않은 화면: 결제 버튼 없이, 다시 확인하면 이어서 만듦", async ({ page }) => {
+  const toss = new TossApp(page);
+  // 지급되지 않은 주문을 남긴 뒤 그 화면을 엽니다. 이 화면까지 가는 판단은 단위 시험(purchase-flow)이 봅니다.
+  await toss.choose("결제 결과", "결제 뒤 지급 전에 꺼짐");
+  await toss.toConfirm();
+  await toss.pay();
+  await expect(page.getByText("미니앱이 닫혔습니다.")).toBeVisible();
+  await toss.choose("server", "연결 끊김");
+  await toss.reopen();
+  await toss.app.locator("html").evaluate(() => { location.hash = "/order/not-granted"; });
+  await expect(toss.heading(copy("toss-order.not-granted.head"))).toBeVisible();
+  await expect(toss.app.getByRole("button", { name: LOCKED_PAY })).toHaveCount(0);
+  await toss.choose("server", "리포트 완성");
+  await toss.tap(copy("toss-order.check.cta"));
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
+});
+
+test("만드는 중에 닫아도 목록에서 이어 봄", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("server", "오래 걸림");
+  await toss.buy();
+  await toss.reopen();
+  await toss.app.getByRole("button").filter({ hasText: copy("toss-list.row.making.label") }).click();
+  await expect(toss.heading(copy("toss-making.making.head", { name: "가람" }))).toBeVisible();
+  await toss.choose("server", "리포트 완성");
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
+});
 
 test("만들지 못하면 다시 만들 수 있음", async ({ page }) => {
   const toss = new TossApp(page);

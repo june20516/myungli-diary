@@ -249,7 +249,7 @@
     {"slot": "toss-report.topic.section.head", "type": "type.title", "inset": 40, "lines": 2, "cap": [32, 40], "max": 32},
     {"slot": "toss-report.topic.item.title", "type": "type.subtitle", "inset": 80, "lines": 1, "items": [4, 4], "cap": [17, 22], "max": 17},
     {"slot": "toss-report.topic.item.body", "type": "type.sentence.card", "inset": 80, "lines": 11, "items": [4, 4], "cap": [165, 209], "max": 165},
-    {"slot": "toss-report.topic.month.label", "type": "type.label.md", "inset": 72, "lines": 2, "items": [5, 5], "cap": [44, 56], "max": 44},
+    {"slot": "toss-report.topic.month.label", "type": "type.label.md", "inset": 72, "lines": 2, "items": [6, 6], "cap": [44, 56], "max": 44},
     {"slot": "toss-report.topic.month.body", "type": "type.sentence.body", "inset": 72, "lines": 5, "items": [3, 4], "cap": [90, 115], "max": 90},
     {"slot": "toss-report.month.section.head", "type": "type.title", "inset": 40, "lines": 2, "cap": [32, 40], "max": 32},
     {"slot": "toss-report.month.item.title", "type": "type.caption.lg", "inset": 120, "lines": 1, "fill": {"pillar": 2}, "items": [12, 12], "cap": [18, 24], "max": 16},

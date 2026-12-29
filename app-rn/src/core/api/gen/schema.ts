@@ -2728,7 +2728,7 @@ export interface components {
     };
     /**
      * @description `good`은 그 주제가 잘 풀리는 달, `busy`는 그 일이 커져 챙길 것이 많은 달, `caution`은 조심할 달입니다.
-     *     `rest`(몸과 마음)의 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.
+     *     `rest`(몸과 마음)의 `good`은 몸이 가벼운 달, `caution`은 몸을 아끼면 좋은 달입니다.
      *     `caution`인 달은 `months`에서도 `flow`가 `caution`입니다. `text`는 1.19.1부터 네 주제에 모두 있고, 그 전에 만든 리포트의 `rest`에는 없습니다.
      */
     ReportNotableMonth: {
@@ -2740,6 +2740,10 @@ export interface components {
       end: string;
       text?: components['schemas']['RenderedText'];
     };
+    /**
+     * @description `meeting`은 그달의 글자가 원국의 한 자리와 만나는 이야기입니다. `text`와 이어지지 않는 다른 이야기라 나눠 보여 줍니다.
+     *     한 해에 많아야 네 달에만 있고, 없으면 필드가 없습니다. 1.20.0 전에 만든 리포트에는 없고 그 문장이 `text` 끝에 들어 있습니다.
+     */
     ReportMonth: {
       pillar: components['schemas']['Pillar'];
       /** Format: date */
@@ -2755,6 +2759,7 @@ export interface components {
        */
       flow: 'good' | 'neutral' | 'caution';
       text: components['schemas']['RenderedText'];
+      meeting?: components['schemas']['ReportMeeting'];
     };
     /** @description 하루하루 달력입니다. 등급은 앱의 달력(`CalendarDay.luckLevel`)과 같은 판정입니다. */
     ReportCalendar: {

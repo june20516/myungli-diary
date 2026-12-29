@@ -1,0 +1,35 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#e8eaee);--mute:light-dark(#5b6370,#9aa3b2);--line:light-dark(#dfe3e9,#2b323d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1080px;margin:auto;padding:clamp(24px,5vw,56px) max(4vw,16px)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;font-weight:800;margin:4px 0 12px;text-wrap:balance}
+h2{font-size:23px;font-weight:800;margin:52px 0 12px}
+h3{font-size:18px;font-weight:800;margin:0;color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+p{margin:0;max-width:66ch}
+.mute,small{color:var(--mute)}
+a{color:inherit;text-underline-offset:3px}
+.turns{display:grid;grid-template-columns:repeat(var(--turns),1fr);gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.turns li{border-top:8px solid var(--line);padding-top:8px;color:var(--mute)}
+.turns .now{border-color:var(--ink);color:var(--ink);font-weight:800}
+.turns .past{border-color:#00864b}
+article{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:18px 0;border-top:1px solid var(--line)}
+.track{display:flex;align-items:center;margin:12px 0 4px;max-width:720px}
+.track i{flex:1;height:4px;background:var(--line);position:relative}
+.track i::after{content:"";position:absolute;right:0;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.track .on,.track .on::after{background:var(--c);border-color:var(--c)}
+.track .next::after{border-color:var(--c)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+summary:focus-visible,a:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+details ul{list-style:none;margin:0 0 8px;padding:0;font-size:15px}
+details li{padding:4px 0;font-weight:600}
+details li span{font-weight:400;margin-left:6px}
+.d{color:var(--mute)}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:76px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rows b{font-weight:800}
+.rows small{display:block}
+.yes{color:light-dark(#00743f,#5fd39b)}
+.part{color:light-dark(#0a5cff,#8db4ff)}
+.no{color:var(--mute)}

@@ -24,6 +24,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.20.0 (2026-12-29, 추가만):** 신년 리포트의 달(`ReportMonth`)에 선택 필드 `meeting`(`ReportMeeting`, 그달의 글자가 원국과 만나는 이야기). 새로 만드는 리포트는 이 문장을 `text`에 붙이지 않습니다. 눈여겨볼 달(`ReportNotableMonth`)의 설명에서 옛 이름표를 고쳤습니다(AQ8-R15).
+
 **1.19.1 (2026-12-29, 설명만):** 신년 리포트의 눈여겨볼 달(`ReportNotableMonth`)에서 `rest`(몸과 마음)에도 `text`가 있음, `caution`인 달은 열두 달에서도 `caution`임(AQ8-R13). 모양은 그대로입니다.
 
 **1.19.0 (2026-12-29, 추가만):** 리포트 목록의 줄(`ContentReportSummary`)에 선택 필드 `dayLevels`(하루 한 글자 등급, AQ8-R9). `ReportRarity.text`는 수를 되풀이하지 않고 계산한 방법만 말함(AQ8-R10, 설명과 견본만). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.

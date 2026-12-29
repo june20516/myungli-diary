@@ -2,7 +2,7 @@
 import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts";
 
 const SCENARIO_KEY = "toss-preview-scenario";
-const STATE_KEY = "toss-preview-state";
+export const STATE_KEY = "toss-preview-state";
 const BUYER_KEY = "toss-preview-buyer";
 export const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";

@@ -5,6 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:myungli_diary/core/api/gen/model/pillar.dart';
 import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_meeting.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -29,6 +30,8 @@ class ReportMonth {
     required this.flow,
 
     required this.text,
+
+    this.meeting,
   });
 
   @JsonKey(name: r'pillar', required: true, includeIfNull: false)
@@ -48,6 +51,9 @@ class ReportMonth {
   @JsonKey(name: r'text', required: true, includeIfNull: false)
   final RenderedText text;
 
+  @JsonKey(name: r'meeting', required: false, includeIfNull: false)
+  final ReportMeeting? meeting;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -56,7 +62,8 @@ class ReportMonth {
           other.start == start &&
           other.end == end &&
           other.flow == flow &&
-          other.text == text;
+          other.text == text &&
+          other.meeting == meeting;
 
   @override
   int get hashCode =>
@@ -64,7 +71,8 @@ class ReportMonth {
       start.hashCode +
       end.hashCode +
       flow.hashCode +
-      text.hashCode;
+      text.hashCode +
+      meeting.hashCode;
 
   factory ReportMonth.fromJson(Map<String, dynamic> json) =>
       _$ReportMonthFromJson(json);
