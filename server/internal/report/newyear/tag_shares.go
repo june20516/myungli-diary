@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"time"
 
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
@@ -32,7 +31,7 @@ func roundTwoDigits(n float64) int {
 	return int(math.Round(n/unit) * unit)
 }
 
-// tagStep은 이날(한 해의 며칠째)부터 만드는 리포트의 비율입니다. JSON에서는 [날, 비율]입니다.
+// tagStep은 이날(edition.dayNumber)부터 만드는 리포트의 비율입니다. JSON에서는 [날, 비율]입니다.
 type tagStep [2]int
 
 // tagShares는 이름표마다, 드는 수마다의 비율입니다. 늦게 만들면 남은 날에서 세므로 만드는 날에 따라 달라집니다.
@@ -61,8 +60,9 @@ func (t tagShareTable) shares(timeKnown bool) tagShares {
 	return t.TimeUnknown
 }
 
-// of는 madeOn에 만드는 리포트에서 kind가 value만큼, 또는 더 많이 드는 사람의 비율입니다. 표본에 없을 만큼 드물면 0입니다.
-func (t tagShares) of(kind gen.ReportTagKind, value int, madeOn time.Time) tagShare {
+// of는 madeOn(edition.dayNumber)에 만드는 리포트에서 kind가 value만큼, 또는 더 많이 드는 사람의 비율입니다. 표본에 없을 만큼 드물면 0입니다.
+// 표의 첫날보다 먼저 만들면 첫날의 비율입니다. 고를 날이 한 해 전체로 같기 때문입니다.
+func (t tagShares) of(kind gen.ReportTagKind, value, madeOn int) tagShare {
 	nearest := math.MaxInt
 	for counted := range t[kind] {
 		if counted >= value {
@@ -71,7 +71,7 @@ func (t tagShares) of(kind gen.ReportTagKind, value int, madeOn time.Time) tagSh
 	}
 	share := tagShare(0)
 	for i, step := range t[kind][nearest] {
-		if i == 0 || step[0] <= madeOn.YearDay() {
+		if i == 0 || step[0] <= madeOn {
 			share = tagShare(step[1])
 		}
 	}
