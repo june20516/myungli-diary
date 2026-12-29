@@ -362,7 +362,7 @@ func (q *Queries) DeleteTicketsOfOrdersBefore(ctx context.Context, cutoff time.T
 }
 
 const eraseExpiredReports = `-- name: EraseExpiredReports :execrows
-UPDATE content_reports SET name = NULL, birth = NULL, body = NULL, erased_at = $1::timestamptz
+UPDATE content_reports SET name = NULL, birth = NULL, solar_birth_date = NULL, body = NULL, erased_at = $1::timestamptz
 WHERE erase_at <= $1::timestamptz AND erased_at IS NULL
 `
 

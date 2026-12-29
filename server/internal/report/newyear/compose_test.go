@@ -53,7 +53,7 @@ func loadPerson(t *testing.T, name string) (reading, time.Time) {
 // keyTexts는 문장 대신 키를 돌려주어, 어느 문장을 골랐는지 보이게 합니다.
 func keyTexts(_, key string, _ values) (sentence, bool) { return sentence{{Text: key}}, true }
 
-func plain(text gen.RenderedText) string {
+func plain(text gen.ReportText) string {
 	var out strings.Builder
 	for _, s := range text.Segments {
 		out.WriteString(s.Text)
@@ -61,7 +61,7 @@ func plain(text gen.RenderedText) string {
 	return out.String()
 }
 
-func plains(texts []gen.RenderedText) []string {
+func plains(texts []gen.ReportText) []string {
 	out := make([]string, len(texts))
 	for i, text := range texts {
 		out[i] = plain(text)
@@ -335,5 +335,28 @@ func TestGroupOf(t *testing.T) {
 		enginev1.TenGod_TEN_GOD_JEONGIN:   enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG,
 	} {
 		assert.Equal(t, group, groupOf(tenGod))
+	}
+}
+
+func TestWithLead(t *testing.T) {
+	term := "용신"
+	for _, tc := range []struct {
+		name       string
+		in         []gen.Segment
+		lead, rest string
+	}{
+		{"조각 가운데서 끝남", []gen.Segment{{Text: "첫 문장이에요. 둘째예요."}}, "첫 문장이에요.", " 둘째예요."},
+		{"조각 경계에서 끝남", []gen.Segment{{Text: "첫 문장이에요."}, {Text: " "}, {Text: "둘째예요."}}, "첫 문장이에요.", " 둘째예요."},
+		{"용어를 지나서 끝남", []gen.Segment{{Text: "당신의 "}, {Text: "용신", Term: &term}, {Text: "이에요! 둘째예요."}}, "당신의 용신이에요!", " 둘째예요."},
+		{"한 문장", []gen.Segment{{Text: "하나뿐이에요."}}, "하나뿐이에요.", ""},
+		{"마침표 없는 제목", []gen.Segment{{Text: "말을 꺼내는 해"}}, "말을 꺼내는 해", ""},
+		{"수의 점은 문장의 끝이 아님", []gen.Segment{{Text: "3.5배예요. 둘째예요."}}, "3.5배예요.", " 둘째예요."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := withLead(tc.in)
+			require.NotNil(t, got.LeadCount)
+			assert.Equal(t, tc.lead, plain(gen.ReportText{Segments: got.Segments[:*got.LeadCount]}))
+			assert.Equal(t, tc.rest, plain(gen.ReportText{Segments: got.Segments[*got.LeadCount:]}))
+		})
 	}
 }

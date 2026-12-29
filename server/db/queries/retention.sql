@@ -120,7 +120,7 @@ DELETE FROM notification_log WHERE claimed_at < @cutoff;
 
 -- 지울 시각이 지난 리포트의 이름, 사주 정보, 본문을 비웁니다(D164). 번호와 상태는 주문 기록과 함께 남깁니다.
 -- name: EraseExpiredReports :execrows
-UPDATE content_reports SET name = NULL, birth = NULL, body = NULL, erased_at = @now::timestamptz
+UPDATE content_reports SET name = NULL, birth = NULL, solar_birth_date = NULL, body = NULL, erased_at = @now::timestamptz
 WHERE erase_at <= @now::timestamptz AND erased_at IS NULL;
 
 -- 개인정보를 지운 리포트 가운데 주문이 기준보다 앞선 것만 지웁니다. 리포트, 티켓, 주문 순서로 부릅니다.

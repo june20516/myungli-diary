@@ -153,7 +153,8 @@ func TestContentShopFlow_ChecksSubjectBeforePayment(t *testing.T) {
 		return env.do(http.MethodPost, "/v1/content/reports/check", token, map[string]any{"name": name, "birth": birth})
 	}
 	// 시계는 2026-10-13 18:00(한국 시각)입니다.
-	assert.Equal(t, http.StatusNoContent, check("하늘", contentBirth("solar", 2012, 10, 13)).status, "오늘 만 14세가 됩니다")
+	assert.Equal(t, http.StatusOK, check("하늘", contentBirth("solar", 2012, 10, 13)).status, "오늘 만 14세가 됩니다")
+	assert.Equal(t, "1990-06-15", check("하늘", contentBirth("lunar", 1990, 5, 15)).body["solarBirthDate"], "음력은 양력으로 바꿔 답합니다")
 	check("하늘", contentBirth("solar", 2012, 10, 14)).requireProblem(t, http.StatusUnprocessableEntity, "birth.too_young")
 	check("하늘", contentBirth("lunar", 2012, 9, 14)).requireProblem(t, http.StatusUnprocessableEntity, "birth.too_young")
 	check("하늘", contentBirth("solar", 1990, 2, 30)).requireProblem(t, http.StatusUnprocessableEntity, "date.invalid")
@@ -173,6 +174,25 @@ func TestContentShopFlow_ChecksSubjectBeforePayment(t *testing.T) {
 		}
 	}
 	t.Fatal("구매자별 요청 한도가 없습니다")
+}
+
+// 음력으로 산 리포트도 양력 생일을 내고, 그 값을 저장하기 전에 만든 리포트는 읽을 때 채웁니다.
+func TestContentShopFlow_SolarBirthDate(t *testing.T) {
+	env, _ := newContentShopEnv(t)
+	token := env.buyer("one")
+	made := env.do(http.MethodPost, "/v1/content/reports", token, map[string]any{
+		"ticketId": env.ticket(token, "paid-one"), "name": "하늘", "birth": contentBirth("lunar", 1990, 5, 15),
+	})
+	require.Equal(t, http.StatusCreated, made.status, "본문: %v", made.body)
+	assert.Equal(t, "1990-06-15", made.body["solarBirthDate"])
+
+	_, err := env.pool.Exec(t.Context(), "UPDATE content_reports SET solar_birth_date = NULL")
+	require.NoError(t, err)
+	list := env.do(http.MethodGet, "/v1/content/reports", token, nil)
+	assert.Equal(t, "1990-06-15", list.body["items"].([]any)[0].(map[string]any)["solarBirthDate"])
+	var filled bool
+	require.NoError(t, env.pool.QueryRow(t.Context(), "SELECT solar_birth_date = '1990-06-15' FROM content_reports").Scan(&filled))
+	assert.True(t, filled)
 }
 
 func TestContentShopFlow_FailedReportIsRetriedWithoutTicket(t *testing.T) {

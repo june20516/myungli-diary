@@ -38,8 +38,8 @@ SELECT * FROM content_tickets WHERE id = @id AND buyer_id = @buyer_id FOR UPDATE
 UPDATE content_tickets SET used_at = @now WHERE id = @id;
 
 -- name: InsertReport :one
-INSERT INTO content_reports (id, number, content_id, ticket_id, status, name, birth, created_at, started_at, erase_at)
-VALUES (@id, @number, @content_id, @ticket_id, 'making', @name, @birth, @now, @now, @erase_at)
+INSERT INTO content_reports (id, number, content_id, ticket_id, status, name, birth, solar_birth_date, created_at, started_at, erase_at)
+VALUES (@id, @number, @content_id, @ticket_id, 'making', @name, @birth, @solar_birth_date, @now, @now, @erase_at)
 RETURNING *;
 
 -- name: InsertReportViewer :exec
@@ -57,6 +57,9 @@ ORDER BY r.created_at DESC, r.id DESC;
 SELECT r.* FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
 WHERE r.number = @number AND v.buyer_id = @buyer_id AND r.erased_at IS NULL AND r.erase_at > @now;
 
+-- name: SetSolarBirthDate :exec
+UPDATE content_reports SET solar_birth_date = @solar_birth_date WHERE id = @id AND erased_at IS NULL;
+
 -- name: FinishReport :execrows
 -- 만드는 중에 지우거나 환불한 리포트, 그 사이 다시 만들기 시작한 리포트는 바꾸지 않습니다.
 UPDATE content_reports SET status = @status, body = @body
@@ -70,7 +73,7 @@ WHERE id = @id AND erased_at IS NULL
 RETURNING *;
 
 -- name: EraseReport :execrows
-UPDATE content_reports r SET name = NULL, birth = NULL, body = NULL, erased_at = @now
+UPDATE content_reports r SET name = NULL, birth = NULL, solar_birth_date = NULL, body = NULL, erased_at = @now
 FROM content_report_viewers v
 WHERE v.report_id = r.id AND v.buyer_id = @buyer_id AND r.number = @number AND r.erased_at IS NULL AND r.erase_at > @now;
 

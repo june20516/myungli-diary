@@ -749,8 +749,8 @@ func TestGetChart_Returns200(t *testing.T) {
 	assert.Equal(t, []gen.HiddenStemsAt{{Position: gen.DayBranch, Stems: []gen.HiddenStem{{Stem: gen.StemGye, TenGod: gen.Jeongin}}}}, got.HiddenStems)
 	assert.Equal(t, []gen.TwelveStageAt{{Position: gen.DayBranch, Stage: gen.TwelveStageMokyok}}, got.TwelveStages)
 	assert.Equal(t, []gen.ShinsalAt{
-		{Kind: gen.Dohwa, Position: gen.DayBranch, Positions: []gen.Position{gen.DayBranch}},
-		{Kind: gen.Goegang, Position: gen.DayBranch, Positions: []gen.Position{gen.DayStem, gen.DayBranch}},
+		{Kind: gen.ShinsalKindDohwa, Position: gen.DayBranch, Positions: []gen.Position{gen.DayBranch}},
+		{Kind: gen.ShinsalKindGoegang, Position: gen.DayBranch, Positions: []gen.Position{gen.DayStem, gen.DayBranch}},
 	}, got.Shinsal)
 	assert.Equal(t, []gen.Branch{gen.BranchSul, gen.BranchHae}, got.Gongmang)
 	assert.Equal(t, []gen.ElementWeight{{Element: gen.Wood, Weight: 1.5}}, got.ElementWeights)
@@ -870,7 +870,7 @@ func TestGetChart_UnlockedIncludesYongsinBasis(t *testing.T) {
 	assert.Nil(t, readings[0].Index, "의미 없는 index는 생략")
 	assert.Nil(t, readings[0].Shinsal, "UNSPECIFIED 신살은 생략")
 	assert.Equal(t, "내 일간은 큰 나무 같아요.", readings[0].Text.Segments[0].Text)
-	branchPos, dohwa := gen.DayBranch, gen.Dohwa
+	branchPos, dohwa := gen.DayBranch, gen.ShinsalKindDohwa
 	assert.Equal(t, gen.PersonalReadingKindShinsal, readings[1].Kind)
 	assert.Equal(t, &branchPos, readings[1].Position)
 	assert.Equal(t, &dohwa, readings[1].Shinsal)
