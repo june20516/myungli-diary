@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { Legend, MonthGrid, groupByMonth } from "../report/calendar.tsx";
+import { MonthText } from "../report/months.tsx";
 import { Pillars } from "../report/natal.tsx";
 import { rarityCount } from "../report/report.tsx";
 import { specialDayItems } from "../report/special.tsx";
@@ -36,7 +37,7 @@ function monthBlock(month: Month): ReactNode {
     <article className="topic">
       <p className="subtitle">{periodText(month)}</p>
       <p className="note">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}, {t(`toss-report.month.flow.label.${month.flow}`)}</p>
-      <Read text={month.text} />
+      <MonthText month={month} />
     </article>
   );
 }

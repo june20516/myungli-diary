@@ -52,6 +52,15 @@ test("오늘이 든 달을 펼치고, 이 해가 아니면 첫 달", () => {
   expect(render(REPORT).match(/<details open/g)).toHaveLength(1);
 });
 
+test("달의 만남은 있는 달에만 풀이 아래에 따로 놓임", () => {
+  const months = REPORT.months.map((month) => without(month, "meeting"));
+  const [first, ...rest] = months;
+  if (first === undefined) throw new Error("견본에 달이 없음");
+  expect(render({ ...REPORT, months })).not.toContain('class="meeting"');
+  const html = render({ ...REPORT, months: [{ ...first, meeting: { text: { segments: [{ text: "만남 이야기" }] } } }, ...rest] });
+  expect(html.match(/<p class="read">[^<]*<\/p><p class="meeting">만남 이야기<\/p>/g)).toHaveLength(1);
+});
+
 test("날짜: 요일, 2028년에는 해를 붙임", () => {
   expect(weekdayText("2027-07-27")).toBe("7월 27일 화요일");
   expect(periodText({ start: "2027-11-08", end: "2027-12-06" })).toBe("11월 8일 ~ 12월 6일");

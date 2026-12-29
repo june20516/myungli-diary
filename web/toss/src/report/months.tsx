@@ -2,11 +2,16 @@ import { useState } from "react";
 import { t } from "../copy/ko.ts";
 import { Part, Read } from "./text.tsx";
 import type { Month } from "./types.ts";
-import { periodText, pillarText } from "./words.ts";
+import { periodText, pillarText, plain } from "./words.ts";
 
 /** 오늘이 든 달. 이 해가 아니면 첫 달입니다. */
 export function monthIndexOf(months: readonly Month[], today: string): number {
   return Math.max(0, months.findIndex(({ start, end }) => start <= today && today <= end));
+}
+
+/** 달 풀이와, 있으면 그 아래 작은 글로 달의 만남 */
+export function MonthText({ month: { text, meeting } }: { readonly month: Month }) {
+  return <><Read text={text} />{meeting !== undefined && <p className="meeting">{plain(meeting.text)}</p>}</>;
 }
 
 export function MonthsPart({ months, today }: { readonly months: readonly Month[]; readonly today: string }) {
@@ -27,7 +32,7 @@ export function MonthsPart({ months, today }: { readonly months: readonly Month[
               </span>
               <span className={`flow ${month.flow}`}>{t(`toss-report.month.flow.label.${month.flow}`)}</span>
             </summary>
-            <Read text={month.text} />
+            <MonthText month={month} />
           </details>
         ))}
       </div>
