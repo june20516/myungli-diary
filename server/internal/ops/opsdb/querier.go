@@ -20,6 +20,22 @@ type Querier interface {
 	CountOpsDeletedSchedulesByDate(ctx context.Context, arg CountOpsDeletedSchedulesByDateParams) (int64, error)
 	// id로 연 일정이 지웠거나 본문을 비운 것이면 1입니다.
 	CountOpsDeletedSchedulesByID(ctx context.Context, arg CountOpsDeletedSchedulesByIDParams) (int64, error)
+	// 운영 지표(#1831)입니다. 합계만 내고 계정 id는 돌려주지 않습니다.
+	// 가입을 마친 계정은 프로필이 있는 활성 계정입니다(프로필은 동의 뒤에만 만들 수 있고 사주 정보가 모두 있어야 함).
+	// 날짜는 time_zone의 달력 날짜이고, from과 until은 그 시간대 0시의 시각입니다(until은 포함하지 않음).
+	// 계정 총합과 활동, 알림을 켠 계정 수입니다. 활동과 알림은 가입을 마친 계정만 셉니다.
+	CountOpsStatsAccounts(ctx context.Context, arg CountOpsStatsAccountsParams) (CountOpsStatsAccountsRow, error)
+	// 가입한 주(월요일)별로 첫 일기와 다시 오기를 셉니다. 일기 수는 가입을 마친 계정만 셉니다.
+	// 가입일이 0일째이고, 1주 뒤는 7~13일째, 4주 뒤는 28~34일째입니다. 가입이 없던 주는 행이 없습니다.
+	CountOpsStatsCohorts(ctx context.Context, arg CountOpsStatsCohortsParams) ([]CountOpsStatsCohortsRow, error)
+	// 날짜별 가입(지금 상태로 나눔), 탈퇴, 새 일기 수입니다. 아무 일도 없던 날은 행이 없습니다.
+	CountOpsStatsDaily(ctx context.Context, arg CountOpsStatsDailyParams) ([]CountOpsStatsDailyRow, error)
+	// 지우지 않은 일기 수와, 지운 일기까지 쳐서 한 편이라도 쓴 계정 수입니다.
+	CountOpsStatsDiaries(ctx context.Context) (CountOpsStatsDiariesRow, error)
+	// 기간 안에 보낸 알림의 결과를 기기별 기록으로 셉니다.
+	CountOpsStatsNotifications(ctx context.Context, arg CountOpsStatsNotificationsParams) (CountOpsStatsNotificationsRow, error)
+	// 기간 안에 일기를 쓴 날 수로 나눈 계정 수입니다. 하루에 여러 편을 써도 하루입니다.
+	CountOpsStatsWritingDays(ctx context.Context, arg CountOpsStatsWritingDaysParams) (CountOpsStatsWritingDaysRow, error)
 	// 지원 조회용 계정 한 건입니다.
 	GetOpsAccount(ctx context.Context, id uuid.UUID) (GetOpsAccountRow, error)
 	// 그날 기록(날짜 기록)의 태그입니다. 날짜 기록이 없으면 행이 없습니다.

@@ -306,3 +306,26 @@ func TestMigrate_OpsDownKeepsAudit(t *testing.T) {
 		t.Errorf("다시 up 뒤 myungli_ops ops_audit INSERT = %v (err %v), want true", canInsert, err)
 	}
 }
+
+// migration 00033을 내려도 이미 남은 stats 감사 행은 지우지 않고, 새 stats 행만 막습니다. 다시 올릴 수 있습니다.
+func TestOpsStatsMigration_DownKeepsAuditRows(t *testing.T) {
+	ctx := context.Background()
+	pool := dbtest.New(t)
+	if _, err := pool.Exec(ctx, insertOpsAudit, uuid.Must(uuid.NewV7()), "0 seconds", "stats", nil); err != nil {
+		t.Fatalf("stats 감사 INSERT: %v", err)
+	}
+
+	if err := postgres.MigrateDownTo(ctx, pool, 32); err != nil {
+		t.Fatalf("MigrateDownTo(32): %v", err)
+	}
+	var kept int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM ops_audit WHERE action = 'stats'`).Scan(&kept); err != nil || kept != 1 {
+		t.Errorf("남은 stats 행 = %d(err %v), want 1", kept, err)
+	}
+	_, err := pool.Exec(ctx, insertOpsAudit, uuid.Must(uuid.NewV7()), "0 seconds", "stats", nil)
+	requirePgError(t, err, checkViolation, "ops_audit_action_check")
+
+	if err := postgres.Migrate(ctx, pool, "up"); err != nil {
+		t.Fatalf("다시 MigrateUp: %v", err)
+	}
+}

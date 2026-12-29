@@ -389,6 +389,8 @@ func TestHandlers_InputErrors(t *testing.T) {
 		{"감사 조건 없음", "/ops/v1/audit:list", map[string]any{"reason": secretReason}},
 		{"since 형식", "/ops/v1/audit:list", map[string]any{"since": "11/20", "reason": secretReason}},
 		{"limit 음수", "/ops/v1/audit:list", map[string]any{"accountId": id, "limit": -1, "reason": secretReason}},
+		{"지표 주 수", "/ops/v1/stats", map[string]any{"weeks": 53, "reason": secretReason}},
+		{"지표 시간대", "/ops/v1/stats", map[string]any{"timeZone": "Asia/Nowhere", "reason": secretReason}},
 		{"limit 범위", "/ops/v1/audit:list", map[string]any{"accountId": id, "limit": 1001, "reason": secretReason}},
 	}
 	for _, tt := range tests {
@@ -614,6 +616,25 @@ func TestHandlers_AuditList(t *testing.T) {
 	none := env.post(t, "/ops/v1/audit:list", jsonBody(t, map[string]any{"accountId": account, "since": future, "reason": secretReason}))
 	require.Equal(t, http.StatusOK, none.Code, none.Body.String())
 	assert.Equal(t, "[]", strings.TrimSpace(none.Body.String()))
+}
+
+func TestHandlers_Stats(t *testing.T) {
+	env := newEnv(t)
+	account := env.insertAccount(t)
+
+	rec := env.post(t, "/ops/v1/stats", jsonBody(t, map[string]any{"weeks": 2, "timeZone": "Asia/Seoul", "reason": secretReason}))
+	got := decodeMap(t, rec)
+	assert.Equal(t, "Asia/Seoul", got["timeZone"])
+	assert.Len(t, got["daily"], 14)
+	assert.Len(t, got["cohorts"], 2)
+	assert.NotContains(t, rec.Body.String(), account.String(), "계정 id는 내지 않습니다")
+	audit := env.lastAudit(t)
+	assert.Equal(t, "stats", audit.Action)
+	assert.Nil(t, audit.AccountID)
+
+	withoutWeeks := decodeMap(t, env.post(t, "/ops/v1/stats", jsonBody(t, map[string]any{"reason": secretReason})))
+	assert.Equal(t, "UTC", withoutWeeks["timeZone"])
+	assert.NotContains(t, withoutWeeks, "cohorts")
 }
 
 func TestHandlers_InternalErrorIsOpaque(t *testing.T) {

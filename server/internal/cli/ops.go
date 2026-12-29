@@ -29,10 +29,12 @@ commands:
   content diary|schedule --account <uuid> (--date YYYY-MM-DD 또는 --id <uuid>) --purpose <p> --reason <s> [--json]
   content profile --account <uuid> --purpose <p> --reason <s> [--json]
   audit list (--account <uuid> 또는 --since <날짜나 시각>, 둘 다 주면 AND) [--limit n] --reason <s> [--json]
+  stats [--weeks <1~52>] [--local] --reason <s> [--json]
 
 login 외 명령은 모두 --env staging|prod가 필요하고, 먼저 그 환경으로 login해 두어야 합니다.
 --since YYYY-MM-DD는 이 컴퓨터 시간대의 그날 0시부터이고, RFC 3339 시각(오프셋 포함)도 받습니다.
-표의 시각은 이 컴퓨터 시간대로 보이고(오프셋 포함), --json은 UTC입니다.`
+표의 시각은 이 컴퓨터 시간대로 보이고(오프셋 포함), --json은 UTC입니다.
+stats의 날짜와 주는 UTC로 나누고, --local이면 이 컴퓨터 시간대로 나눕니다. --weeks는 가입 주별 표를 더합니다.`
 
 // 감사 기록 조회 --limit의 범위입니다. ops.AuditFilter의 한도와 같습니다.
 const (
@@ -94,6 +96,8 @@ func parseOps(args []string) (opsCommand, error) {
 		return parseOpsContent(rest)
 	case "audit":
 		return parseOpsAudit(rest)
+	case "stats":
+		return parseOpsStats(rest)
 	}
 	return opsCommand{}, usageErrorf("ops: 알 수 없는 하위 명령 %q\n%s", args[0], opsUsageText)
 }

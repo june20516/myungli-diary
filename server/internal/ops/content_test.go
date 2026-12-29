@@ -469,6 +469,9 @@ func TestService_AllCommandsWorkAsOpsRole(t *testing.T) {
 	_, err = svc.ViewProfile(ctx, testActor, account, PurposeInquiry, "문의")
 	require.NoError(t, err, "ViewProfile")
 
+	_, err = svc.Stats(ctx, testActor, StatsRequest{Weeks: 4, Reason: "점검"})
+	require.NoError(t, err, "Stats")
+
 	records, err := svc.AuditList(ctx, testActor, AuditFilter{AccountID: &account}, "점검")
 	require.NoError(t, err, "AuditList")
 	assert.Len(t, records, 6)
