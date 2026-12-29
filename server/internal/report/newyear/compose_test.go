@@ -208,6 +208,17 @@ func TestCompose_Daeun(t *testing.T) {
 	}
 }
 
+// 새해가 되기 전에 만들어도 그해의 첫날(입춘)에 만든 것과 같습니다. 고를 날과 비율이 모두 한 해 전체이기 때문입니다.
+func TestCompose_BeforeTheYearIsSameAsFirstDay(t *testing.T) {
+	for _, name := range []string{"known", "unknown", "earth"} {
+		firstDay := composeKeys(t, name, madeOn(time.February, 4))
+		require.NotEmpty(t, *firstDay.Tags, name)
+		for _, at := range []time.Time{madeOn(time.October, 1).AddDate(-1, 0, 0), madeOn(time.December, 30).AddDate(-1, 0, 0), madeOn(time.January, 20)} {
+			assert.Equal(t, firstDay, composeKeys(t, name, at), "%s %s", name, at.Format(time.DateOnly))
+		}
+	}
+}
+
 func TestCompose_SpecialDaysAreNeverPast(t *testing.T) {
 	made := composeKeys(t, "known", madeOn(time.November, 15)).SpecialDays
 	from := time.Date(2027, time.November, 15, 0, 0, 0, 0, time.UTC)
