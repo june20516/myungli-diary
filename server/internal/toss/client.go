@@ -56,11 +56,14 @@ const (
 	stateError State = "ERROR"
 )
 
+// Paid는 결제가 끝난 주문인지 알려 줍니다.
+func (s State) Paid() bool { return s == StatePurchased || s == StatePaymentCompleted }
+
 // OrderStatus는 주문 조회 결과입니다.
 type OrderStatus struct {
 	State State
 	SKU   string
-	// PurchaserMatched는 물어본 식별키의 사용자가 구매자일 때만 참입니다. 토스가 답하지 않으면 거짓입니다.
+	// PurchaserMatched는 물어본 식별키의 사용자가 구매자일 때만 참입니다. 결제되지 않은 주문에서 토스가 답하지 않으면 거짓입니다.
 	PurchaserMatched bool
 }
 
@@ -111,13 +114,22 @@ func (c *Client) OrderStatus(ctx context.Context, anonKey, orderID string) (Orde
 	}
 	switch success.Status {
 	case StatePurchased, StatePaymentCompleted, StateFailed, StateRefunded, StateInProgress, StateNotFound, StateMiniappMismatch:
-		matched := success.PurchaserMatched != nil && *success.PurchaserMatched
-		return OrderStatus{State: success.Status, SKU: success.SKU, PurchaserMatched: matched}, nil
+		return purchaserKnown(OrderStatus{State: success.Status, SKU: success.SKU}, success.PurchaserMatched)
 	case stateError:
 		return OrderStatus{}, fmt.Errorf("%w: 토스 내부 오류", ErrUnavailable)
 	default:
 		return OrderStatus{}, fmt.Errorf("%w: 모르는 주문 상태 %.40q", ErrUnavailable, string(success.Status))
 	}
+}
+
+// purchaserKnown은 구매자가 맞는지를 상태에 더합니다. 결제된 주문인데 토스가 구매자를 알려 주지 않으면 ErrUnavailable입니다.
+// 남의 주문으로 보면 돈을 낸 사람에게 주문이 없다고 답해 다시 결제하게 만들 수 있습니다.
+func purchaserKnown(status OrderStatus, matched *bool) (OrderStatus, error) {
+	if matched == nil && status.State.Paid() {
+		return OrderStatus{}, fmt.Errorf("%w: 결제된 주문의 구매자를 알려 주지 않음", ErrUnavailable)
+	}
+	status.PurchaserMatched = matched != nil && *matched
+	return status, nil
 }
 
 // post는 요청을 보내고 성공 값을 success에 담습니다. 토스는 HTTP 200으로도 실패를 주므로 resultType을 봅니다.

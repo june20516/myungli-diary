@@ -69,6 +69,18 @@ func (s *Service) Chart(ctx context.Context, b profile.Birth, asOf profile.Local
 	})
 }
 
+// ChartUncached는 Chart와 같은 요청을 캐시와 singleflight 없이 엔진에 바로 보냅니다. 이유는 DailyUncached와 같습니다(D50).
+func (s *Service) ChartUncached(ctx context.Context, b profile.Birth, asOf profile.LocalDate) (*enginev1.ChartResponse, error) {
+	if _, err := s.currentRuleset(ctx); err != nil {
+		return nil, err
+	}
+	info, err := toBirthInfo(b)
+	if err != nil {
+		return nil, err
+	}
+	return s.engine.GetChart(ctx, &enginev1.ChartRequest{Birth: info, AsOf: toLocalDate(asOf)})
+}
+
 // Daily는 사용자 현재 시간대의 날짜 하나의 운세를 조회합니다.
 func (s *Service) Daily(ctx context.Context, b profile.Birth, date profile.LocalDate, currentTimezone string) (*enginev1.DailyResponse, error) {
 	ruleset, err := s.currentRuleset(ctx)

@@ -3,6 +3,7 @@ package report
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"testing"
 	"time"
@@ -87,7 +88,7 @@ func TestConfirmOrder_ByTossState(t *testing.T) {
 		"결제 실패":         {[]answer{paid(toss.StateFailed)}, ErrOrderNotFound},
 		"없는 주문":         {[]answer{{status: toss.OrderStatus{State: toss.StateNotFound}}}, ErrOrderNotFound},
 		"다른 미니앱의 주문":    {[]answer{{status: toss.OrderStatus{State: toss.StateMiniappMismatch}}}, ErrOrderNotFound},
-		"설정에 없는 상품":     {[]answer{unknownProduct}, ErrOrderNotFound},
+		"설정에 없는 상품":     {[]answer{unknownProduct}, toss.ErrUnavailable},
 	} {
 		t.Run(name, func(t *testing.T) {
 			service, _, log := newService(f, tt.answers...)
@@ -96,7 +97,8 @@ func TestConfirmOrder_ByTossState(t *testing.T) {
 			if tt.want == nil {
 				assert.Equal(t, NewYear2027, ticket.ContentID)
 			}
-			assert.Equal(t, name == "설정에 없는 상품", bytes.Contains(log.Bytes(), []byte("level=ERROR")))
+			// 돈을 냈는데 지급하지 못했을 수 있는 경우는 운영자가 알아야 합니다.
+			assert.Equal(t, errors.Is(tt.want, toss.ErrUnavailable), bytes.Contains(log.Bytes(), []byte("level=ERROR")))
 		})
 	}
 	assert.Equal(t, 4, f.count(t, "SELECT count(*) FROM content_tickets"), "지급은 성공한 넷뿐입니다")
@@ -133,6 +135,19 @@ func TestRefreshRefunds(t *testing.T) {
 	f.clk.Advance(25 * time.Hour)
 	service, _, _ = newService(f, paid(toss.StateRefunded))
 	require.NoError(t, service.RefreshRefunds(t.Context(), f.buyer))
+	assertStatus(t, f, report, StatusRefunded)
+}
+
+func TestRefreshRefunds_SkipsOrderThatKeepsFailing(t *testing.T) {
+	f := newFixture(t)
+	f.grant(t, "order-1")
+	f.clk.Advance(time.Minute)
+	report := f.use(t, f.grant(t, "order-2"), "하루")
+	f.clk.Advance(25 * time.Hour)
+
+	service, fake, _ := newService(f, answer{err: toss.ErrUnavailable}, paid(toss.StateRefunded))
+	require.NoError(t, service.RefreshRefunds(t.Context(), f.buyer))
+	assert.Equal(t, 2, fake.asked)
 	assertStatus(t, f, report, StatusRefunded)
 }
 

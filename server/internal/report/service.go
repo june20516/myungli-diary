@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -140,10 +141,14 @@ func (s *Service) settledStatus(ctx context.Context, anonKey, orderID string) (t
 			lastErr = ErrOrderPending
 		}
 	}
+	if !errors.Is(lastErr, ErrOrderPending) {
+		s.logger.ErrorContext(ctx, "주문을 토스에서 확인하지 못했습니다", "error", lastErr)
+	}
 	return toss.OrderStatus{}, lastErr
 }
 
 // purchasedContent는 이 구매자가 결제를 마친 주문의 콘텐츠 id를 돌려줍니다.
+// 결제됐는데 설정에 없는 상품이면 우리 설정이 빠진 것이므로 주문이 없다고 하지 않고 toss.ErrUnavailable로 답합니다.
 func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus) (string, error) {
 	if !status.PurchaserMatched {
 		return "", ErrOrderNotFound
@@ -153,7 +158,7 @@ func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus)
 		contentID, ok := s.products[status.SKU]
 		if !ok {
 			s.logger.ErrorContext(ctx, "설정에 없는 토스 상품이 결제됐습니다", "sku", status.SKU)
-			return "", ErrOrderNotFound
+			return "", fmt.Errorf("%w: 설정에 없는 상품", toss.ErrUnavailable)
 		}
 		return contentID, nil
 	case toss.StateRefunded:
@@ -164,7 +169,7 @@ func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus)
 }
 
 // RefreshRefunds는 마지막 확인에서 하루가 지난 주문을 토스에 다시 묻고, 환불됐으면 티켓과 리포트를 닫습니다.
-// 토스에 묻지 못한 주문은 그대로 둡니다. 다음에 목록을 열 때 다시 묻습니다.
+// 토스에 묻지 못한 주문은 건너뛰고 나머지를 이어 묻습니다. 다음에 목록을 열 때 다시 묻습니다.
 func (s *Service) RefreshRefunds(ctx context.Context, buyerID uuid.UUID) error {
 	orderIDs, err := s.store.ordersToRecheck(ctx, buyerID, s.clk.Now().Add(-refundCheckEvery))
 	if err != nil || len(orderIDs) == 0 {
@@ -177,10 +182,13 @@ func (s *Service) RefreshRefunds(ctx context.Context, buyerID uuid.UUID) error {
 	askCtx, cancel := context.WithTimeout(ctx, refundCheckTimeout)
 	defer cancel()
 	for _, orderID := range orderIDs {
+		if askCtx.Err() != nil {
+			return nil
+		}
 		status, err := s.toss.OrderStatus(askCtx, anonKey, orderID)
 		if err != nil {
 			s.logger.WarnContext(ctx, "환불 확인을 건너뜁니다", "error", err)
-			return nil
+			continue
 		}
 		if err := s.recordRecheck(ctx, orderID, status.State); err != nil {
 			return err

@@ -14,7 +14,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/toss"
 )
 
-// contentEngine은 캐시를 거치는 원국 계산(fortune)과 음력 변환(엔진 직접 호출)을 묶습니다.
+// contentEngine은 캐시 없는 원국 계산(fortune)과 음력 변환(엔진 직접 호출)을 묶습니다.
 type contentEngine struct {
 	*fortune.Service
 	*engine.Client

@@ -41,7 +41,7 @@ func (fakeToss) OrderStatus(_ context.Context, anonKey, orderID string) (toss.Or
 // fakeContentEngine은 모든 사주를 받아들이고, 음력 날짜를 한 달 뒤의 양력으로 바꿉니다.
 type fakeContentEngine struct{}
 
-func (fakeContentEngine) Chart(context.Context, profile.Birth, profile.LocalDate) (*enginev1.ChartResponse, error) {
+func (fakeContentEngine) ChartUncached(context.Context, profile.Birth, profile.LocalDate) (*enginev1.ChartResponse, error) {
 	return &enginev1.ChartResponse{}, nil
 }
 
