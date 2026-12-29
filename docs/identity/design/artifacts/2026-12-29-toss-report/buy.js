@@ -16,12 +16,12 @@ function home(people) {
   <section style="margin-top:28px"><p class="read">이름과 생년월일시를 넣으면 올해의 일, 돈, 관계와 열두 달을 한 편으로 읽어요.</p></section>
   ${when(is("has-reports"), `<section><div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title">내 리포트</h2><button class="text-btn">모두 보기</button></div><div style="margin-top:8px">${row({ name: "지민", date: "12월 29일", days: me.days })}${row({ name: "엄마", date: "12월 29일", days: mother.days })}</div></section>`)}
   ${when(is("load-failed"), `<div class="banner" role="status"><p>내 리포트를 불러오지 못했어요. 산 리포트는 그대로 있어요.</p><button class="btn soft">다시 불러오기</button></div>`)}
-  <section><h2 class="title">리포트에 담긴 것</h2><p class="note" style="margin-top:6px">1997년 4월생의 리포트에서 가져온 예시예요.</p><ul class="inside">
-    <li><h3 class="subtitle">올해를 말하는 한 문장</h3><p class="read-s">하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요.</p></li>
-    <li><h3 class="subtitle">열두 달의 흐름</h3><p class="read-s">11월, 첫추위에 오히려 힘이 나는 달이에요.</p><div class="months" aria-hidden="true">${FLOW.map(([month, flow]) => `<span class="fl-${flow}">${month}</span>`).join("")}</div></li>
-    <li><h3 class="subtitle">하루하루 달력</h3><p class="read-s">366일 가운데 78일이 잘 풀리는 날이에요.</p><div class="mini" aria-hidden="true">${"<span></span>".repeat(5)}${[...octoberOf(me.days)].map((l, i) => `<span class="lv-${l}">${i + 1}</span>`).join("")}</div></li>
-    <li><h3 class="subtitle">올해 가장 좋은 날</h3><p class="read-s">10월 24일 일요일, 식사 자리나 축하 모임을 잡기 좋아요.</p></li>
-    <li><h3 class="subtitle">같은 2027년을 만나는 사람</h3><p class="read-s">약 800명 중 1명이에요.</p></li></ul></section>
+  <section><h2 class="title">리포트에 담긴 것</h2><p class="note" style="margin-top:6px">1997년 4월에 태어난 가상 인물의 리포트에서 가져왔어요.</p><ul class="inside">
+    <li><h3 class="subtitle">2027년 한 해</h3><p class="read-s">하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요.</p></li>
+    <li><h3 class="subtitle">열두 달</h3><p class="read-s">밤이 가장 길고, 여름에 쓴 힘이 다시 차는 때예요.</p><div class="months" aria-hidden="true">${FLOW.map(([month, flow]) => `<span class="fl-${flow}">${month}</span>`).join("")}</div></li>
+    <li><h3 class="subtitle">366일 달력</h3><p class="read-s">아주 잘 풀리는 날 42일, 조심할 날 73일</p><div class="mini" aria-hidden="true">${"<span></span>".repeat(5)}${[...octoberOf(me.days)].map((l, i) => `<span class="lv-${l}">${i + 1}</span>`).join("")}</div></li>
+    <li><h3 class="subtitle">특별한 날</h3><p class="read-s">2027년에 가장 좋은 날은 10월 24일 일요일이에요.</p></li>
+    <li><h3 class="subtitle">같은 2027년을 만나는 사람</h3><p class="read-s">약 800명 중 1명</p></li></ul></section>
   <section><p class="read">가족이나 친구의 사주로도 볼 수 있어요. 이름을 넣으면 그 이름으로 불러요.</p></section>
   <section><h2 class="subtitle">사기 전에 알아 둘 것</h2><ul class="bullets" style="margin-top:12px">
     <li>2029년 2월 4일까지 보관하고 그 뒤에는 지워요. 파일로 내려받으면 계속 볼 수 있어요.</li><li>태어난 시간을 몰라도 볼 수 있어요.</li><li>사면 바로 만들기 시작해서 그 뒤에는 환불이 어려울 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요.</li><li>사주로 읽는 한 해 풀이예요. 큰 결정에는 다른 정보도 함께 살펴보면 좋아요.</li><li>궁금한 점은 메일로 물어봐 주세요.<br>${mail}</li></ul>
