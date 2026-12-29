@@ -1,4 +1,5 @@
 // server 호출. 오류에는 상태와 문제 코드만 담고, 토큰과 본문(이름, 생년월일)은 담지 않습니다.
+import { CONTENT_ID } from "../config.ts";
 import type { ConfirmResult, ContentApi, Ticket } from "./port.ts";
 import type { Session, Token } from "./session.ts";
 
@@ -78,8 +79,8 @@ export function createOrderApi(request: Request): Pick<ContentApi, "confirmOrder
   return {
     confirmOrder: (orderId, signal) => request("/v1/content/orders", { method: "POST", body: { orderId }, signal }).then(() => "granted" as const, confirmResult),
     async unusedTickets() {
-      const { items } = (await request("/v1/content/tickets")) as { items: readonly Ticket[] };
-      return items.map(({ id }) => ({ id }));
+      const { items } = (await request("/v1/content/tickets")) as { items: readonly (Ticket & { contentId: string })[] };
+      return items.filter(({ contentId }) => contentId === CONTENT_ID).map(({ id }) => ({ id }));
     },
   };
 }

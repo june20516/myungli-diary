@@ -77,7 +77,7 @@ test.each([
   expect(await createOrderApi(server([status, body]).request).confirmOrder("order", signal)).toBe(expected);
 });
 
-test("쓰지 않은 티켓", async () => {
-  const { request } = server([200, { items: [{ id: "a", contentId: "new-year-2027", createdAt: "2026-12-29T00:00:00Z" }] }]);
+test("이 콘텐츠의 티켓만 냄", async () => {
+  const { request } = server([200, { items: [{ id: "a", contentId: "new-year-2027", createdAt: "2026-12-29T00:00:00Z" }, { id: "b", contentId: "new-year-2028", createdAt: "2026-12-29T00:00:00Z" }] }]);
   expect(await createOrderApi(request).unusedTickets()).toEqual([{ id: "a" }]);
 });

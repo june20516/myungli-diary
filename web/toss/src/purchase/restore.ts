@@ -5,16 +5,17 @@ import { confirmOrder } from "./grant.ts";
 
 export interface Restored {
   readonly granted: number;
-  /** 돈은 냈는데 아직 지급하지 못한 주문. 환불된 주문은 세지 않습니다. */
+  /** 돈은 냈는데 아직 지급하지 못한 주문. 남아 있으면 새로 결제하지 않습니다. */
   readonly failed: number;
 }
 
-type Outcome = "granted" | "failed" | "refunded";
+/** nothing-to-grant: 환불됐거나, server가 토스에 확인해 이 구매자의 결제된 주문이 아님을 앎 */
+type Outcome = "granted" | "failed" | "nothing-to-grant";
 
 async function restoreOrder(toss: TossPort, api: ContentApi, orderId: string): Promise<Outcome> {
   const result = await confirmOrder(api, orderId);
-  if (result === "refunded") return "refunded";
-  if (result !== "granted") return "failed";
+  if (result === "retry") return "failed";
+  if (result !== "granted") return "nothing-to-grant";
   // 토스에 알리지 못해도 티켓은 기록됐습니다. 다음에 열 때 알리기만 다시 합니다.
   await toss.completeGrant(orderId).catch(() => undefined);
   return "granted";
