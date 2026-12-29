@@ -511,7 +511,7 @@
     "sw": "남서쪽"
   },
   "toss-report.special.tag.count.label": {
-    "times": "한 해에 {n}번",
+    "times": "{n}일 있어요",
     "days": "{n}일 이어져요",
     "months": "{n}달 이어져요",
     "year": "한 해 내내"

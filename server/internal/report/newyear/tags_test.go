@@ -9,6 +9,7 @@ import (
 
 	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
+	"github.com/june20516/myungli-diary/server/internal/report"
 )
 
 const (
@@ -105,6 +106,14 @@ func TestSameNameDay_IsNeverRecommended(t *testing.T) {
 	assert.Equal(t, 9, hits[len(hits)-1].value)
 }
 
+func TestEdition_DayNumberKeepsCountingAcrossYears(t *testing.T) {
+	e := editions[report.NewYear2027]
+	assert.Equal(t, 1, e.dayNumber(on2027(time.January, 1)))
+	assert.Equal(t, 35, e.dayNumber(on2027(time.February, 4)))
+	assert.Equal(t, -1, e.dayNumber(on2027(time.December, 30).AddDate(-1, 0, 0)))
+	assert.Equal(t, 380, e.dayNumber(on2027(time.January, 15).AddDate(1, 0, 0)))
+}
+
 func TestFindTags_Runs(t *testing.T) {
 	const good, neutral, caution = enginev1.LuckLevel_LUCK_LEVEL_GOOD, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, enginev1.LuckLevel_LUCK_LEVEL_CAUTION
 	var days []day
@@ -161,7 +170,7 @@ func TestChooseTags(t *testing.T) {
 	set := func(kind gen.ReportTagKind, share int) { shares[kind] = map[int][]tagStep{1: {{35, share}}} }
 	kinds := func() []gen.ReportTagKind {
 		var out []gen.ReportTagKind
-		for _, tag := range chooseTags(hits, shares, on2027(time.February, 4)) {
+		for _, tag := range chooseTags(hits, shares, 35) {
 			out = append(out, tag.rule.kind)
 		}
 		return out
@@ -182,11 +191,13 @@ func TestChooseTags(t *testing.T) {
 
 func TestTagShares_FollowTheMakingDay(t *testing.T) {
 	shares := tagShares{"yeokma": {3: {{35, 2000}, {100, 1500}}, 8: {{35, 400}}}}
-	assert.Equal(t, tagShare(2000), shares.of("yeokma", 1, on2027(time.January, 10)))
-	assert.Equal(t, tagShare(2000), shares.of("yeokma", 3, on2027(time.April, 9)))
-	assert.Equal(t, tagShare(1500), shares.of("yeokma", 3, on2027(time.April, 10)))
-	assert.Equal(t, tagShare(400), shares.of("yeokma", 4, on2027(time.April, 10)))
-	assert.Equal(t, tagShare(0), shares.of("yeokma", 9, on2027(time.April, 10)))
+	assert.Equal(t, tagShare(2000), shares.of("yeokma", 1, 10))
+	assert.Equal(t, tagShare(2000), shares.of("yeokma", 3, 99))
+	assert.Equal(t, tagShare(1500), shares.of("yeokma", 3, 100))
+	assert.Equal(t, tagShare(400), shares.of("yeokma", 4, 100))
+	assert.Equal(t, tagShare(2000), shares.of("yeokma", 3, -1), "그해가 되기 전에는 첫날의 비율")
+	assert.Equal(t, tagShare(1500), shares.of("yeokma", 3, 380), "그해가 지나면 마지막 비율")
+	assert.Equal(t, tagShare(0), shares.of("yeokma", 9, 100))
 }
 
 func TestTagShare_OneIn(t *testing.T) {
