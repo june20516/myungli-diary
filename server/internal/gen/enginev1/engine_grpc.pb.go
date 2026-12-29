@@ -7,7 +7,7 @@
 //
 // 메시지 개요
 // * 서비스 MyungliEngine: GetChart(나의 사주), GetDaily(데일리), GetMonthCalendar(월간 캘린더), GetBirthHour(출생 시진), GetInfo(엔진·규칙 버전),
-//   ConvertLunarDate(음력 → 양력, 윤달 유무).
+//   ConvertLunarDate(음력 → 양력, 윤달 유무), GetYearLuck(한 해와 열두 달의 풀이).
 // * 입력: BirthInfo(출생 정보), ChartRequest / DailyRequest / MonthRequest. spec §3·§9 원문 그대로입니다.
 // * 공통 값: LocalDate·LocalTime(현지 달력 날짜·시각), Pillar(간지 한 기둥), FourPillars(네 기둥).
 // * 판정: Judgment(메시지 키 + 매개변수 + 근거 목록), Evidence(규칙 id + source_ref + 세부), Param(매개변수 값).
@@ -17,7 +17,8 @@
 // * DailyResponse: 일진, 날의 성격, 카드 4종(컬러·방향·숫자·집중 시간, 각각 Judgment + 원본 값),
 //   일진×원국 합충형, 태그 키(대표·전체), 총운·가이드 질문 Judgment.
 // * MonthResponse: 날짜별 MonthDay(일진, 음력, 절기, 날의 성격, 길흉 점수·수준·구성, 대표 태그 키,
-//   길흉 수준 Judgment).
+//   길흉 수준 Judgment, 월건, 원국과의 관계, 그날 드는 신살).
+// * YearLuckResponse: 한 해와 절기로 나눈 열두 달의 풀이(LuckReading), 현재 대운, 대운·해·달의 겹침(LuckOverlap).
 //
 // 관례
 // * enum의 0번은 <ENUM>_UNSPECIFIED입니다. 요청에서 UNSPECIFIED는 INVALID_ARGUMENT입니다.
@@ -54,6 +55,7 @@ const (
 	MyungliEngine_GetBirthHour_FullMethodName     = "/myungli.engine.v1.MyungliEngine/GetBirthHour"
 	MyungliEngine_GetInfo_FullMethodName          = "/myungli.engine.v1.MyungliEngine/GetInfo"
 	MyungliEngine_ConvertLunarDate_FullMethodName = "/myungli.engine.v1.MyungliEngine/ConvertLunarDate"
+	MyungliEngine_GetYearLuck_FullMethodName      = "/myungli.engine.v1.MyungliEngine/GetYearLuck"
 )
 
 // MyungliEngineClient is the client API for MyungliEngine service.
@@ -66,6 +68,7 @@ type MyungliEngineClient interface {
 	GetBirthHour(ctx context.Context, in *BirthHourRequest, opts ...grpc.CallOption) (*BirthHourResponse, error)
 	GetInfo(ctx context.Context, in *InfoRequest, opts ...grpc.CallOption) (*InfoResponse, error)
 	ConvertLunarDate(ctx context.Context, in *LunarDateRequest, opts ...grpc.CallOption) (*LunarDateResponse, error)
+	GetYearLuck(ctx context.Context, in *YearLuckRequest, opts ...grpc.CallOption) (*YearLuckResponse, error)
 }
 
 type myungliEngineClient struct {
@@ -136,6 +139,16 @@ func (c *myungliEngineClient) ConvertLunarDate(ctx context.Context, in *LunarDat
 	return out, nil
 }
 
+func (c *myungliEngineClient) GetYearLuck(ctx context.Context, in *YearLuckRequest, opts ...grpc.CallOption) (*YearLuckResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(YearLuckResponse)
+	err := c.cc.Invoke(ctx, MyungliEngine_GetYearLuck_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MyungliEngineServer is the server API for MyungliEngine service.
 // All implementations must embed UnimplementedMyungliEngineServer
 // for forward compatibility.
@@ -146,6 +159,7 @@ type MyungliEngineServer interface {
 	GetBirthHour(context.Context, *BirthHourRequest) (*BirthHourResponse, error)
 	GetInfo(context.Context, *InfoRequest) (*InfoResponse, error)
 	ConvertLunarDate(context.Context, *LunarDateRequest) (*LunarDateResponse, error)
+	GetYearLuck(context.Context, *YearLuckRequest) (*YearLuckResponse, error)
 	mustEmbedUnimplementedMyungliEngineServer()
 }
 
@@ -173,6 +187,9 @@ func (UnimplementedMyungliEngineServer) GetInfo(context.Context, *InfoRequest) (
 }
 func (UnimplementedMyungliEngineServer) ConvertLunarDate(context.Context, *LunarDateRequest) (*LunarDateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ConvertLunarDate not implemented")
+}
+func (UnimplementedMyungliEngineServer) GetYearLuck(context.Context, *YearLuckRequest) (*YearLuckResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetYearLuck not implemented")
 }
 func (UnimplementedMyungliEngineServer) mustEmbedUnimplementedMyungliEngineServer() {}
 func (UnimplementedMyungliEngineServer) testEmbeddedByValue()                       {}
@@ -303,6 +320,24 @@ func _MyungliEngine_ConvertLunarDate_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MyungliEngine_GetYearLuck_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(YearLuckRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MyungliEngineServer).GetYearLuck(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MyungliEngine_GetYearLuck_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MyungliEngineServer).GetYearLuck(ctx, req.(*YearLuckRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MyungliEngine_ServiceDesc is the grpc.ServiceDesc for MyungliEngine service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -333,6 +368,10 @@ var MyungliEngine_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ConvertLunarDate",
 			Handler:    _MyungliEngine_ConvertLunarDate_Handler,
+		},
+		{
+			MethodName: "GetYearLuck",
+			Handler:    _MyungliEngine_GetYearLuck_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
