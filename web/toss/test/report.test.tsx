@@ -2,7 +2,6 @@ import me from "@examples/new-year-report-me.json";
 import mom from "@examples/new-year-report-mom.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { fakeTags } from "../src/api/fake-tags.ts";
 import { t } from "../src/copy/ko.ts";
 import { monthIndexOf } from "../src/report/months.tsx";
 import { ReportBody } from "../src/report/report.tsx";
@@ -32,7 +31,7 @@ test.each([["나", me], ["엄마", mom]])("%s의 견본 응답이 모든 항목�
 });
 
 test("없는 항목만 빠지고 나머지는 그대로", () => {
-  const rest = without(REPORT, "rarity");
+  const rest = without(without(REPORT, "rarity"), "tags");
   const html = render({ ...rest, specialDays: {}, daeun: { paragraphs: REPORT.daeun.paragraphs }, theme: { ...REPORT.theme, meetings: [] } });
   expect(titles(html)).toEqual(headsOf(REPORT).slice(0, 6));
   expect(html).not.toContain("년 정미 대운");
@@ -102,33 +101,38 @@ test("만남의 그림: 합은 이어진 선, 부딪힘은 끊긴 선, 모르는
   expect(linesOf("chung", "elsewhere")).toBe(0);
 });
 
-const TAGS = fakeTags(REPORT.calendar.days);
+/** 견본의 이름표 가운데 앞의 셋은 날이고 하나는 한 해 내내입니다. 이어지는 기간은 견본에 없어 여기서 만듭니다. */
+const TAGS = REPORT.tags ?? [];
+const RUN: ReportTag = {
+  kind: "no_caution_run", family: "timing", title: { segments: [{ text: "조심할 날이 없는 기간" }] }, text: { segments: [{ text: "기간의 글" }] },
+  dates: [], count: { value: 32, unit: "day" }, period: { start: "2027-09-02", end: "2027-10-03" },
+};
 const tagged = (tags: readonly ReportTag[]) => render({ ...REPORT, tags });
 
 test("이름표: 있는 만큼만 차례대로, 0개이거나 필드가 없으면 자리도 없음", () => {
+  expect(TAGS).toHaveLength(4);
   const html = tagged(TAGS);
   const places = TAGS.map(({ title }) => html.indexOf(`<h3 class="big">${plain(title)}</h3>`));
   expect(places).not.toContain(-1);
   expect(places).toEqual([...places].sort((a, b) => a - b));
-  expect(tagged([])).toBe(render(REPORT));
+  expect(tagged([])).toBe(render(without(REPORT, "tags")));
   expect(tagged([])).not.toContain("tag-lines");
 });
 
-test("이름표의 날 수: 번, 이어지는 날, 한 해 내내", () => {
-  const html = tagged(TAGS);
-  expect(html).toContain(t("toss-report.special.tag.count.label.times", { n: 28 }));
+test("이름표의 날 수: 흩어진 날, 이어지는 날, 한 해 내내", () => {
+  const html = tagged([...TAGS, RUN]);
+  expect(html).toContain(t("toss-report.special.tag.count.label.times", { n: 22 }));
   expect(html).toContain(t("toss-report.special.tag.count.label.days", { n: 32 }));
   expect(html).toContain(t("toss-report.special.tag.count.label.year"));
-  const months = { ...TAGS[2], kind: "good_months_run", family: "timing", title: { segments: [{ text: "달" }] }, text: { segments: [{ text: "글" }] }, dates: [], count: { value: 3, unit: "month" as const } };
-  expect(tagged([months])).toContain(t("toss-report.special.tag.count.label.months", { n: 3 }));
+  expect(tagged([{ ...RUN, kind: "good_months_run", count: { value: 3, unit: "month" } }])).toContain(t("toss-report.special.tag.count.label.months", { n: 3 }));
 });
 
 test("이름표: 비율이 없으면 그 줄이 없고, 모르는 갈래는 건너뛰고, 모르는 종류는 보임", () => {
   const [first] = TAGS;
   if (first === undefined) throw new Error("견본에 이름표가 없음");
-  expect(tagged([first])).toContain(t("toss-report.special.tag.rare.label", { n: 14 }));
-  expect(tagged([without(first, "rarity")])).not.toContain(t("toss-report.special.tag.rare.label", { n: 14 }));
-  expect(tagged([{ ...first, family: "weather" }])).toBe(render(REPORT));
+  expect(tagged([first])).toContain(t("toss-report.special.tag.rare.label", { n: 20 }));
+  expect(tagged([without(first, "rarity")])).not.toContain(t("toss-report.special.tag.rare.label", { n: 20 }));
+  expect(tagged([{ ...first, family: "weather" }])).toBe(tagged([]));
   expect(tagged([{ ...first, kind: "brand_new" }])).toContain(plain(first.title));
 });
 
@@ -136,7 +140,7 @@ test("달력 고르기: 한 해 내내인 이름표와 날을 다 모르는 이�
   const buttons = (tags: readonly ReportTag[]) => /<div class="marks">(.*?)<\/div>/.exec(tagged(tags))?.[1]?.match(/<button/g)?.length;
   expect(buttons([])).toBe(4);
   expect(buttons(TAGS)).toBe(7);
-  expect(buttons(TAGS.map((tag) => without(tag, "allDates")))).toBe(5);
+  expect(buttons([...TAGS, RUN].map((tag) => without(tag, "allDates")))).toBe(5);
 });
 
 test("날짜: 요일, 2028년에는 해를 붙임", () => {

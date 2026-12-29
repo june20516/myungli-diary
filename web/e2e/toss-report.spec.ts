@@ -47,7 +47,7 @@ test("달력: 등급이나 이름표를 누르면 그 날만 남고, 다시 누�
   const lit = toss.app.locator(".sheet366 .lit");
   const marks = toss.app.locator(".marks button");
   await expect(marks).toHaveCount(7);
-  for (const [index, days] of [[4, 28], [6, 32]] as const) {
+  for (const [index, days] of [[4, 22], [6, 11]] as const) {
     await marks.nth(index).click();
     await expect(marks.nth(index)).toHaveAttribute("aria-pressed", "true");
     await expect(lit).toHaveCount(days);
