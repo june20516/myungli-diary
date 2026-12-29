@@ -88,7 +88,7 @@ function tagLines(tag, days) {
   const places = barPlaces(lit.map((date) => index.get(date)));
   return `<div aria-hidden="true"><svg class="lines" viewBox="0 0 366 80" preserveAspectRatio="none" style="height:80px"><rect y="78" width="366" height="2" fill="currentColor"/>${tag.whole ? wholeLines() : tag.period ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(lit[0])}" y="26" width="${lit.length}" height="52" fill="currentColor"/>` : lit.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="${tag.dates.includes(date) ? 0 : 26}" width="${BAR}" height="${tag.dates.includes(date) ? 78 : 52}" fill="currentColor"/>`).join("")}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
 }
-const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `한 해에 ${tag.count}일`);
+const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `${tag.count}일 있어요`);
 const TAG_COLOR = ["--violet", "--mint", "--sun", "--blue"];
 const tagBand = (tag, k, days) => band(TAG_COLOR[k % 4], `<h3 class="big">${tag.name}</h3><p class="facts"><span>${howMany(tag)}</span>${when(tag.oneIn, () => `<span>약 ${tag.oneIn}명 중 1명</span>`)}</p>${tagLines(tag, days)}${when(tag.dates.length, () => `<p class="dates3">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`)}${when(tag.period, () => `<p class="dates3">${range(tag.period)}</p>`)}`);
 
