@@ -386,28 +386,6 @@
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
     screen_reader: 문장 그대로 읽습니다.
 
-- id: new_year.wrap
-  where: "신년 리포트 맺음(옛 키)"
-  ia: [toss-report.closing.main.body]
-  purpose: info
-  user_state: "다 읽고 난 자리입니다."
-  structure: "한 벌뿐인 옛 맺음. wrap_open, wrap_dates, wrap_close로 바뀌었고 server가 옮기면 지웁니다(W102)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 쓰지 않습니다. server가 새 키로 옮기기 전까지만 남깁니다."
-  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
-  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
-  keys:
-    - new_year.wrap
-  pending:
-    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
-  variants: {count: 1, rotation: "변주가 하나입니다"}
-  examples:
-    good:
-      - {lang: ko, key: new_year.wrap, text: "좋은 날은 달력에 먼저 적어 두고, 조심할 날에는 쉬는 시간을 넣어 두면 든든해요. 2027년의 하루하루를 응원해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
-    bad: []
-  a11y:
-    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
-    screen_reader: 문장 그대로 읽습니다.
-
 - id: new_year.wrap_dates
   where: "신년 리포트 맺음의 가운데 문장"
   ia: [toss-report.closing.main.body]

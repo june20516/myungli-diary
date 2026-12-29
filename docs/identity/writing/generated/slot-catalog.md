@@ -168,7 +168,6 @@
 | new_year.rarity | toss-report.same.basis.note | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic | toss-report.topic.item.body | info | - | 1 | 72 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic_month | toss-report.topic.month.body | info | - | 1 | 9 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.wrap | toss-report.closing.main.body | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.wrap_dates | toss-report.closing.main.body | info | - | 1 | 3 | `month_date`: text<br>`best_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.year_meet | toss-report.year.meet.body | info | - | 1 | 17 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.year_role | toss-report.year.role.body | info | - | 1 | 8 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |

@@ -169,7 +169,6 @@
 - {slot: new_year.day, key: new_year.day.trip.west, text: "주말을 낀 날들이에요. 사는 지역보다 서쪽에 있고 노을이 보이는 곳이 잘 맞아요."}
 - {slot: new_year.day, key: new_year.day.trip.southwest, text: "주말을 낀 날들이에요. 사는 지역보다 남서쪽에 있고 들판이나 오래된 마을이 가까운 곳이 잘 맞아요."}
 - {slot: new_year.rarity, key: new_year.rarity, text: "태어날 수 있는 날짜와 시간을 넣어 보고, 태어난 날의 글자와 올해 만나는 자리, 힘이 되는 기운이 모두 같은 사람의 비율을 어림했어요. 리포트를 산 사람의 수가 아니에요."}
-- {slot: new_year.wrap, key: new_year.wrap, text: "좋은 날은 달력에 먼저 적어 두고, 조심할 날에는 쉬는 시간을 넣어 두면 든든해요. 2027년의 하루하루를 응원해요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.both, text: "몸과 마음에 힘이 붙는 달은 {month_date}부터 한 달, 가장 좋은 날은 {best_date}이에요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.month, text: "몸과 마음에 힘이 붙는 달은 {month_date}부터 한 달이에요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.best, text: "2027년에 가장 좋은 날은 {best_date}이에요."}
