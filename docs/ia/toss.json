@@ -1005,7 +1005,7 @@
     {
      "id": "toss-report.cover.pattern.note",
      "source": "ui",
-     "role": "한 해 무늬를 읽는 법. 한 칸이 하루이고 진한 금빛이 잘 풀리는 날"
+     "role": "한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날"
     },
     {
      "id": "toss-report.strip.item.label",
@@ -1110,7 +1110,7 @@
     {
      "id": "toss-report.topic.month.label",
      "source": "ui",
-     "role": "5 눈여겨볼 달 이름표. 날짜 범위는 뒤에 붙음"
+     "role": "5 눈여겨볼 달 이름표 다섯. 좋은 달, 챙길 것이 많은 달, 조심할 달, 몸과 마음의 힘이 붙는 달과 쉬어 가면 좋은 달. 날짜는 다음 줄"
     },
     {
      "id": "toss-report.topic.month.body",
@@ -1173,6 +1173,11 @@
      "role": "8 여행 가기 좋은 기간 이름"
     },
     {
+     "id": "toss-report.special.travel.direction.label",
+     "source": "ui",
+     "role": "8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음"
+    },
+    {
      "id": "toss-report.special.promise.title",
      "source": "ui",
      "role": "8 중요한 약속을 잡기 좋은 날 이름"
@@ -1194,13 +1199,13 @@
     },
     {
      "id": "toss-report.same.count.title",
-     "source": "content",
-     "role": "9 약 몇 명 중 한 명"
+     "source": "ui",
+     "role": "9 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 수는 server가 주는 값"
     },
     {
      "id": "toss-report.same.basis.note",
-     "source": "ui",
-     "role": "9 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명"
+     "source": "content",
+     "role": "9 같은 2027년을 만나는 사람의 비율과, 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명"
     },
     {
      "id": "toss-report.closing.main.body",
@@ -1210,7 +1215,7 @@
     {
      "id": "toss-report.save.open.cta",
      "source": "ui",
-     "role": "내려받기와 공유 버튼"
+     "role": "내려받기와 공유 버튼. 첫 장과 맺음 두 곳에 같은 글"
     },
     {
      "id": "toss-report.number.label",
