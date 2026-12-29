@@ -2,7 +2,13 @@
 
 from datetime import date, timedelta
 
-from myungli_engine.calendar_core.lunar_adapter import day_month_branch, month_pillar, year_months
+from myungli_engine.calendar_core.lunar_adapter import (
+    day_month_branch,
+    day_year_branch,
+    month_pillar,
+    year_months,
+)
+from myungli_engine.chart.luck_cycles import year_pillar
 from myungli_engine.domain.enums import Branch
 
 FIRST_YEAR = 1900
@@ -51,3 +57,11 @@ def test_day_month_branch_is_branch_of_month_pillar() -> None:
     for offset in range(366):
         day = date(2028, 1, 1) + timedelta(days=offset)
         assert day_month_branch(day) is month_pillar(day).branch
+
+
+def test_day_year_branch_changes_with_the_first_month() -> None:
+    """날의 해는 寅월 첫날에 바뀐다. 한 해 풀이의 범위와 같은 기준이다 (AQ9)."""
+    for year in range(FIRST_YEAR, LAST_YEAR + 1):
+        start = year_months(year)[0].start
+        assert day_year_branch(start) is year_pillar(year).branch
+        assert day_year_branch(start - ONE_DAY) is year_pillar(year - 1).branch

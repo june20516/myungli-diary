@@ -236,6 +236,11 @@ def month_pillar(civil_date: date) -> Pillar:
     return _pillar(str(lunar.getMonthGanExact()), str(lunar.getMonthZhiExact()))
 
 
+def day_year_branch(civil_date: date) -> Branch:
+    """그 날짜 정오가 속한 해의 지지. 월건과 같은 기준으로 입춘에 바뀐다."""
+    return Branch.from_hanja(str(_lunar_at_noon(civil_date).getYearZhiExact()))
+
+
 def day_month_branch(civil_date: date) -> Branch:
     """그 날짜의 월건 지지 (D124 ⑤ 택일 덕일)."""
     return month_pillar(civil_date).branch
