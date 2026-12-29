@@ -550,3 +550,36 @@ func TestSteps_DeletesOperatorGrantsEndedTwoYearsAgo(t *testing.T) {
 	assert.True(t, f.grantExists("op-active"))
 	assert.True(t, f.grantExists("pass-old"))
 }
+
+// insertContentReport는 구매자, 주문, 티켓, 리포트를 한 벌 만듭니다.
+func (f *fixture) insertContentReport(key string, orderedAt, eraseAt time.Time) {
+	f.t.Helper()
+	buyer, order, ticket := uuid.New(), uuid.New(), uuid.New()
+	f.exec("INSERT INTO content_buyers (id, channel, external_key, created_at, last_seen_at) VALUES ($1, 'toss', $2, $3, $3)", buyer, key, orderedAt)
+	f.exec("INSERT INTO content_orders (id, channel, external_id, sku, content_id, buyer_id, created_at, checked_at) VALUES ($1, 'toss', $2, 'sku', 'new-year-2027', $3, $4, $4)",
+		order, key, buyer, orderedAt)
+	f.exec("INSERT INTO content_tickets (id, content_id, buyer_id, order_id, created_at, used_at) VALUES ($1, 'new-year-2027', $2, $3, $4, $4)", ticket, buyer, order, orderedAt)
+	f.exec(`WITH r AS (INSERT INTO content_reports (id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at)
+		VALUES (gen_random_uuid(), $1, 'new-year-2027', $2, 'ready', '하늘', '{}', '{}', $3, $3, $4) RETURNING id)
+		INSERT INTO content_report_viewers SELECT id, $5 FROM r`, key, ticket, orderedAt, eraseAt, buyer)
+}
+
+func TestSteps_ContentReports(t *testing.T) {
+	f := newFixture(t)
+	f.insertContentReport("KEEPKEEPKEEP", now.AddDate(0, -1, 0), now.Add(time.Hour))
+	f.insertContentReport("ERASEERASEER", now.AddDate(-1, 0, 0), now)
+	f.insertContentReport("DEADDEADDEAD", now.AddDate(-6, 0, 0), now.AddDate(-4, 0, 0))
+	for key, seen := range map[string]time.Time{"idle": now.AddDate(0, 0, -31), "recent": now.AddDate(0, 0, -29)} {
+		f.exec("INSERT INTO content_buyers (id, channel, external_key, created_at, last_seen_at) VALUES ($1, 'toss', $2, $3, $3)", uuid.New(), key, seen)
+	}
+
+	f.runSteps()
+
+	assert.Equal(t, 1, f.count("SELECT count(*) FROM content_reports WHERE number = 'KEEPKEEPKEEP' AND name IS NOT NULL AND body IS NOT NULL"))
+	assert.Equal(t, 1, f.count("SELECT count(*) FROM content_reports WHERE number = 'ERASEERASEER' AND name IS NULL AND birth IS NULL AND body IS NULL"))
+	assert.Equal(t, 2, f.count("SELECT count(*) FROM content_reports"), "5년 지난 주문의 리포트는 지웁니다")
+	assert.Equal(t, 2, f.count("SELECT count(*) FROM content_tickets"))
+	assert.Equal(t, 2, f.count("SELECT count(*) FROM content_orders"))
+	assert.Equal(t, 0, f.count("SELECT count(*) FROM content_buyers WHERE external_key IN ('idle', 'DEADDEADDEAD')"))
+	assert.Equal(t, 3, f.count("SELECT count(*) FROM content_buyers"))
+}

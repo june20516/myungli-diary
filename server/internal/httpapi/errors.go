@@ -21,7 +21,9 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/merge"
 	"github.com/june20516/myungli-diary/server/internal/profile"
 	"github.com/june20516/myungli-diary/server/internal/profile/honorific"
+	"github.com/june20516/myungli-diary/server/internal/report"
 	"github.com/june20516/myungli-diary/server/internal/schedule"
+	"github.com/june20516/myungli-diary/server/internal/toss"
 )
 
 // 이 파일은 핸들러가 돌려준 오류를 problem 응답으로 바꾸는 단일 경로를 둡니다.
@@ -69,6 +71,9 @@ type domainError struct {
 // engineRetryAfter는 엔진에 닿지 못했을 때 클라이언트에 권하는 재시도 간격입니다.
 const engineRetryAfter = 5 * time.Second
 
+// orderRetryAfter는 토스에서 주문을 아직 확인하지 못했을 때 권하는 재시도 간격입니다.
+const orderRetryAfter = 5 * time.Second
+
 // domainErrors는 도메인 sentinel을 응답으로 바꾸는 표입니다. errors.Is로 위에서부터 찾습니다.
 // refresh token·교환 코드 오류는 bearer 인증(access token) 실패가 아니므로 WWW-Authenticate를 붙이지 않습니다.
 var domainErrors = []domainError{
@@ -102,6 +107,15 @@ var domainErrors = []domainError{
 	{target: schedule.ErrRangeReversed, code: problem.RequestInvalid, title: "Range reversed", field: "from"},
 	// 인증은 통과했는데 계정이 없는 경우입니다. access token이 가리키는 계정이 없으므로 bearer 실패입니다.
 	{target: account.ErrNotFound, code: problem.AuthTokenInvalid, title: "Token invalid", bearerChallenge: true},
+	{target: toss.ErrCodeInvalid, code: problem.TossCodeInvalid, title: "Toss code invalid"},
+	{target: toss.ErrUnavailable, code: problem.ServiceUnavailable, title: "Service unavailable", retryAfter: orderRetryAfter, logged: true},
+	{target: report.ErrOrderNotFound, code: problem.OrderNotFound, title: "Order not found"},
+	{target: report.ErrOrderPending, code: problem.OrderPending, title: "Order pending", retryAfter: orderRetryAfter},
+	{target: report.ErrOrderRefunded, code: problem.OrderRefunded, title: "Order refunded"},
+	{target: report.ErrTicketNotFound, code: problem.TicketNotFound, title: "Ticket not found"},
+	{target: report.ErrReportNotFound, code: problem.ReportNotFound, title: "Report not found"},
+	{target: report.ErrTooYoung, code: problem.BirthTooYoung, title: "Too young", field: "/birth/date"},
+	{target: report.ErrNoWriter, code: problem.ServiceUnavailable, title: "Service unavailable", logged: true},
 }
 
 // writeHandlerError는 핸들러가 돌려준 오류를 problem으로 씁니다.
