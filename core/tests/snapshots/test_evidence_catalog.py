@@ -9,6 +9,7 @@ from snapshot_samples import SAMPLE_BIRTHS, SEOUL
 from myungli_engine.composers.chart import compose_chart
 from myungli_engine.composers.daily import compose_daily
 from myungli_engine.composers.month import compose_month
+from myungli_engine.composers.year_luck import YearLuckView, compose_year_luck
 from myungli_engine.constants.evidence_rules import RULE_DETAIL_KEYS, RULES_WITHOUT_SOURCE
 from myungli_engine.domain.models import Evidence
 from myungli_engine.references.sources import source_catalog
@@ -16,21 +17,28 @@ from myungli_engine.references.sources import source_catalog
 pytestmark = pytest.mark.contract
 
 # tags/gwiin_day: 귀인의 날은 천을귀인 신살 태그가 늘 함께 붙어 보조 태그가 나오지 않는다. tests/unit/rules/test_tags.py가 다룬다.
-RULES_NOT_IN_SAMPLES = frozenset(
-    {
-        "tags/gwiin_day",
-        # GetYearLuck의 근거. 계약을 먼저 내고 계산은 다음 PR에서 더한다. 그때 다섯을 뺀다 (#1903)
-        "luck/ten_god",
-        "luck/twelve_stage",
-        "luck/ten_god_group",
-        "luck/flow",
-        "luck/overlap",
-    }
-)
+RULES_NOT_IN_SAMPLES = frozenset({"tags/gwiin_day"})
 AS_OF = date(2026, 10, 10)
 DAILY_START = date(2026, 1, 1)
 DAILY_DAYS = 20  # 데일리 규칙은 15일 안에 모두 나온다(tags/ten_god_rush가 마지막, 2026-11-05 측정). 여유를 둔다
+YEAR = 2027
 MONTH = (2026, 10)  # 월간 근거는 calendar/score 하나라 한 달로 충분하다
+
+
+def _year_luck_evidence(view: YearLuckView) -> Iterator[Evidence]:
+    overlaps = [view.daeun_overlap]
+    for month in view.months:
+        overlaps += [month.daeun_overlap, month.year_overlap]
+    yield from (item for overlap in overlaps if overlap for item in overlap.judgment.evidence)
+    for reading in (view.reading, *(month.reading for month in view.months)):
+        for judgment in (
+            reading.stem.judgment,
+            reading.branch.judgment,
+            reading.twelve_stage_judgment,
+            reading.flow_judgment,
+            *(group.judgment for group in reading.groups),
+        ):
+            yield from judgment.evidence
 
 
 def _sample_evidence() -> Iterator[Evidence]:
@@ -54,6 +62,7 @@ def _sample_evidence() -> Iterator[Evidence]:
                 *(judgment for _, judgment in daily.day_virtues),
             ):
                 yield from judgment.evidence
+        yield from _year_luck_evidence(compose_year_luck(birth, YEAR))
         for day in compose_month(birth, *MONTH, SEOUL).days:
             yield from day.judgment.evidence
 

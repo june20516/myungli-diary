@@ -56,7 +56,7 @@ def status_of(call: grpc.RpcError) -> grpc.StatusCode:
 def test_get_chart_roundtrip(stub: pb_grpc.MyungliEngineStub) -> None:
     response = stub.GetChart(pb.ChartRequest(birth=solar_birth(1985, 3, 10), as_of=AS_OF))
 
-    assert response.meta.ruleset_version == RULESET_VERSION == "2026.11.9"
+    assert response.meta.ruleset_version == RULESET_VERSION == "2026.12.0"
     assert response.meta.engine_version == ENGINE_VERSION
     assert response.pillars.HasField("hour")
     assert response.pillars.hour.stem != pb.STEM_UNSPECIFIED
@@ -595,3 +595,92 @@ def test_convert_lunar_date_out_of_range(
     with pytest.raises(grpc.RpcError) as caught:
         stub.ConvertLunarDate(request_message)
     assert status_of(caught.value) == grpc.StatusCode.OUT_OF_RANGE
+
+
+# --- GetYearLuck (#1903) ---
+
+
+def year_luck(stub: pb_grpc.MyungliEngineStub, birth: pb.BirthInfo, year: int) -> pb.YearLuckResponse:
+    response: pb.YearLuckResponse = stub.GetYearLuck(pb.YearLuckRequest(birth=birth, year=year))
+    return response
+
+
+@pytest.mark.parametrize("year", [2026, 2027, 2028])
+def test_get_year_luck_has_every_field(stub: pb_grpc.MyungliEngineStub, year: int) -> None:
+    response = year_luck(stub, solar_birth(1985, 3, 10), year)
+
+    assert response.year == year
+    assert response.meta.ruleset_version == RULESET_VERSION
+    assert response.start == response.months[0].start
+    assert response.end == response.months[-1].end
+    assert len(response.months) == 12
+    for reading in (response.reading, *(month.reading for month in response.months)):
+        assert [group.group for group in reading.groups] == list(range(1, 6))
+        for group in reading.groups:
+            assert group.level and group.stem_state and group.branch_state and group.role
+            assert group.judgment.message_key.startswith("luck.ten_god_group.")
+        for ten_god in (reading.stem, reading.branch):
+            assert ten_god.ten_god and ten_god.role
+            assert ten_god.judgment.message_key.startswith("luck.ten_god.")
+        assert reading.pillar.stem and reading.pillar.branch and reading.twelve_stage and reading.flow
+        assert reading.twelve_stage_judgment.message_key.startswith("luck.twelve_stage.")
+        assert reading.flow_judgment.message_key.startswith("luck.flow.")
+
+
+def test_get_year_luck_overlaps(stub: pb_grpc.MyungliEngineStub) -> None:
+    """丁未 대운(2025년 시작)인 사람의 丁未년. 丁未월은 해와도 대운과도 겹친다."""
+    birth = solar_birth(1997, 4, 12, gender=pb.GENDER_FEMALE)
+    response = year_luck(stub, birth, 2027)
+
+    assert (response.start.year, response.start.month, response.start.day) == (2027, 2, 4)
+    assert (response.end.year, response.end.month, response.end.day) == (2028, 2, 4)
+    assert response.daeun.start_year == 2025
+    assert response.daeun_overlap.kind == pb.OVERLAP_KIND_PILLAR
+    assert response.daeun_overlap.judgment.message_key == "luck.overlap.pillar"
+    jeongmi_month = response.months[5]
+    assert jeongmi_month.daeun_overlap.kind == pb.OVERLAP_KIND_PILLAR
+    assert jeongmi_month.year_overlap.kind == pb.OVERLAP_KIND_PILLAR
+    first_month = response.months[0]  # 壬寅: 丁未와 겹치지 않는다
+    assert not first_month.HasField("daeun_overlap")
+    assert not first_month.HasField("year_overlap")
+    chart = stub.GetChart(pb.ChartRequest(birth=birth, as_of=AS_OF))
+    assert response.daeun in chart.daeun.periods
+
+
+def test_get_year_luck_before_first_daeun(stub: pb_grpc.MyungliEngineStub) -> None:
+    response = year_luck(stub, solar_birth(2026, 3, 10), 2027)
+    assert not response.HasField("daeun")
+    assert not response.HasField("daeun_overlap")
+
+
+@pytest.mark.parametrize(
+    ("birth", "year", "code"),
+    [
+        (solar_birth(1985, 3, 10), 0, grpc.StatusCode.INVALID_ARGUMENT),
+        (None, 2027, grpc.StatusCode.INVALID_ARGUMENT),
+        (solar_birth(1985, 3, 10, gender=pb.GENDER_UNSPECIFIED), 2027, grpc.StatusCode.INVALID_ARGUMENT),
+        (solar_birth(1985, 3, 10), -1, grpc.StatusCode.OUT_OF_RANGE),
+        (solar_birth(1985, 3, 10), 1899, grpc.StatusCode.OUT_OF_RANGE),
+        (solar_birth(1985, 3, 10), 2099, grpc.StatusCode.OUT_OF_RANGE),
+    ],
+)
+def test_get_year_luck_rejects_bad_requests(
+    stub: pb_grpc.MyungliEngineStub, birth: pb.BirthInfo | None, year: int, code: grpc.StatusCode
+) -> None:
+    with pytest.raises(grpc.RpcError) as caught:
+        stub.GetYearLuck(pb.YearLuckRequest(birth=birth, year=year))
+    assert status_of(caught.value) == code
+
+
+def test_month_calendar_day_facts(stub: pb_grpc.MyungliEngineStub) -> None:
+    birth = solar_birth(1985, 3, 10)
+    month = stub.GetMonthCalendar(pb.MonthRequest(birth=birth, year=2027, month=7, current_timezone=SEOUL))
+    months = year_luck(stub, birth, 2027).months
+    assert month.days[6].month_pillar == months[4].reading.pillar  # 7월 7일은 아직 丙午월
+    assert month.days[7].month_pillar == months[5].reading.pillar  # 7월 8일부터 丁未월
+    daily = stub.GetDaily(
+        pb.DailyRequest(birth=birth, date=pb.LocalDate(year=2027, month=7, day=8), current_timezone=SEOUL)
+    )
+    assert list(month.days[7].relations) == list(daily.relations)
+    assert any(day.relations for day in month.days)
+    assert any(pb.SHINSAL_YANGIN in day.shinsal for day in month.days)

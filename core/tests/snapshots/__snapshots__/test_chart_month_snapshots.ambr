@@ -10911,6 +10911,16 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -10962,6 +10972,30 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11006,6 +11040,20 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11053,6 +11101,21 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11104,6 +11167,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11155,6 +11236,26 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11198,6 +11299,20 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11249,6 +11364,31 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': 'BRANCH_HAP',
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'YANGIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11298,6 +11438,24 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': 'BRANCH_HAP',
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11341,6 +11499,14 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11388,6 +11554,20 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11439,6 +11619,26 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11478,6 +11678,16 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11529,6 +11739,30 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11576,6 +11810,25 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11619,6 +11872,16 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11670,6 +11933,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11721,6 +12002,26 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11766,6 +12067,15 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11817,6 +12127,31 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': 'BRANCH_HAP',
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'YANGIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11860,6 +12195,24 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': 'BRANCH_HAP',
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11907,6 +12260,19 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -11958,6 +12324,20 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12009,6 +12389,26 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12056,6 +12456,21 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12107,6 +12522,25 @@
           'level': 'CAUTION',
           'score': -3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12150,6 +12584,25 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12193,6 +12646,16 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12242,6 +12705,19 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12293,6 +12769,26 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12332,6 +12828,15 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
     ]),
     'notices': list([
@@ -12379,6 +12884,14 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12422,6 +12935,20 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12470,6 +12997,35 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12513,6 +13069,15 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12564,6 +13129,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12619,6 +13202,31 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12670,6 +13278,37 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12713,6 +13352,15 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12758,6 +13406,15 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12809,6 +13466,24 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12856,6 +13531,22 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'YANGIN',
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12907,6 +13598,25 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12950,6 +13660,19 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -12993,6 +13716,20 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13044,6 +13781,30 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13091,6 +13852,20 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13142,6 +13917,34 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13193,6 +13996,26 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13246,6 +14069,27 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13289,6 +14133,15 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13328,6 +14181,15 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13379,6 +14241,24 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13430,6 +14310,27 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'YANGIN',
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13481,6 +14382,25 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13524,6 +14444,14 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13575,6 +14503,25 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13622,6 +14569,40 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13665,6 +14646,15 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13718,6 +14708,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13769,6 +14777,26 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13816,6 +14844,27 @@
           'level': 'CAUTION',
           'score': -3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GONGMANG',
+          'GOSIN',
+        ]),
       }),
     ]),
     'notices': list([
@@ -13875,6 +14924,45 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13926,6 +15014,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -13974,6 +15080,29 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14025,6 +15154,25 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14072,6 +15220,30 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14111,6 +15283,16 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14154,6 +15336,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14201,6 +15401,15 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14246,6 +15455,14 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14289,6 +15506,17 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14336,6 +15564,26 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14375,6 +15623,16 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14426,6 +15684,40 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14477,6 +15769,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14520,6 +15830,29 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14567,6 +15900,25 @@
           'level': 'CAUTION',
           'score': -3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14610,6 +15962,25 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14649,6 +16020,16 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14698,6 +16079,24 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14741,6 +16140,15 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14784,6 +16192,24 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14827,6 +16253,17 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14878,6 +16315,21 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14921,6 +16373,16 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -14972,6 +16434,40 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'HOUR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15023,6 +16519,24 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15066,6 +16580,24 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15113,6 +16645,25 @@
           'level': 'CAUTION',
           'score': -3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15162,6 +16713,25 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15205,6 +16775,16 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15252,6 +16832,34 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'HOUR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
     ]),
     'notices': list([
@@ -15308,6 +16916,16 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15355,6 +16973,20 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15403,6 +17035,20 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15446,6 +17092,16 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15493,6 +17149,24 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15544,6 +17218,31 @@
           'level': 'CAUTION',
           'score': -2,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15591,6 +17290,19 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15642,6 +17354,20 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'YU',
+          'stem': 'JEONG',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15687,6 +17413,21 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15726,6 +17467,15 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15773,6 +17523,25 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15816,6 +17585,19 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15859,6 +17641,16 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15906,6 +17698,20 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -15953,6 +17759,25 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16000,6 +17825,21 @@
           'level': 'VERY_GOOD',
           'score': 3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16051,6 +17891,24 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16102,6 +17960,26 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16147,6 +18025,14 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16194,6 +18080,20 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16237,6 +18137,21 @@
           'level': 'NEUTRAL',
           'score': 1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+          'GWASUK',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16276,6 +18191,15 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'GONGMANG',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16331,6 +18255,25 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'DOHWA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16378,6 +18321,19 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'BRANCH_HAP',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16425,6 +18381,21 @@
           'level': 'NEUTRAL',
           'score': 0,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'DAY_STEM',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'YEOKMA',
+          'GOSIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16476,6 +18447,25 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'YEAR_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'DAY_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16527,6 +18517,25 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'STEM_HAP',
+            'natal_position': 'MONTH_STEM',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16570,6 +18579,16 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+          'CHEONEUL_GWIIN',
+          'YEOKMA',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16615,6 +18634,19 @@
           'level': 'NEUTRAL',
           'score': -1,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'YEAR_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16662,6 +18694,26 @@
           'level': 'CAUTION',
           'score': -3,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+          dict({
+            'kind': 'CHUNG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+          dict({
+            'kind': 'HYEONG',
+            'natal_position': 'MONTH_BRANCH',
+            'suppressed_by': None,
+          }),
+        ]),
+        'shinsal': list([
+          'HWAGAE',
+          'WONJIN',
+        ]),
       }),
       dict({
         'day_virtues': list([
@@ -16705,6 +18757,14 @@
           'level': 'GOOD',
           'score': 2,
         }),
+        'month_pillar': dict({
+          'branch': 'SUL',
+          'stem': 'MU',
+        }),
+        'relations': list([
+        ]),
+        'shinsal': list([
+        ]),
       }),
     ]),
     'notices': list([

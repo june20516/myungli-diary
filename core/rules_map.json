@@ -1712,7 +1712,8 @@
         "C50"
       ],
       "code": [
-        "calendar_core/lunar_adapter.py"
+        "calendar_core/lunar_adapter.py",
+        "composers/year_luck.py"
       ],
       "evidence_rules": [],
       "message_keys": [],
@@ -1749,7 +1750,10 @@
         "C50",
         "C35"
       ],
-      "code": [],
+      "code": [
+        "rules/luck_messages.py",
+        "composers/year_luck.py"
+      ],
       "evidence_rules": [
         "luck/ten_god",
         "luck/twelve_stage"
@@ -1808,7 +1812,10 @@
         "D164",
         "C50"
       ],
-      "code": [],
+      "code": [
+        "rules/luck_group.py",
+        "rules/luck_messages.py"
+      ],
       "evidence_rules": [
         "luck/ten_god_group"
       ],
@@ -1910,7 +1917,10 @@
         "D164",
         "C50"
       ],
-      "code": [],
+      "code": [
+        "rules/luck_flow.py",
+        "rules/luck_messages.py"
+      ],
       "evidence_rules": [
         "luck/flow"
       ],
@@ -1971,6 +1981,8 @@
         "C50"
       ],
       "code": [
+        "rules/luck_overlap.py",
+        "rules/luck_messages.py",
         "chart/luck_cycles.py"
       ],
       "evidence_rules": [
