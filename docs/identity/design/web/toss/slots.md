@@ -217,7 +217,6 @@
 | `toss-report.month.meet.body` | 리포트 문장 | 6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌 (0~12개) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.prev.cta` | 화면 문구 | 6 앞 달 보기 | **8** |  | 1 | `type.label.lg` 14 | 106 / 141 | 늘 |
 | `toss-report.month.next.cta` | 화면 문구 | 6 다음 달 보기 | **8** |  | 1 | `type.label.lg` 14 | 106 / 141 | 늘 |
-| `toss-report.month.toggle.cta` | 화면 문구 | 6 쓰지 않게 될 자리. web이 달 고르기로 바꾼 뒤 지움. 새 원고는 필요 없음 (2개) | **20** |  | 1 | `type.label.lg` 14 | 240 / 310 | 늘 |
 | `toss-report.calendar.section.head` | 화면 문구 | 7 하루하루 달력 제목 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.calendar.legend.label` | 화면 문구 | 7 네 등급 이름과 날 수. 누르면 그 날만 남는 버튼 (4개) | **16** | n 3 | 1 | `type.label.lg` 14 | 232 / 302 | 늘 |

@@ -1238,11 +1238,6 @@
      "role": "6 다음 달 보기"
     },
     {
-     "id": "toss-report.month.toggle.cta",
-     "source": "ui",
-     "role": "6 쓰지 않게 될 자리. web이 달 고르기로 바꾼 뒤 지움. 새 원고는 필요 없음"
-    },
-    {
      "id": "toss-report.calendar.section.head",
      "source": "ui",
      "role": "7 하루하루 달력 제목"
