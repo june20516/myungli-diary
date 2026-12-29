@@ -15,6 +15,7 @@ import { SurfaceActiveContext, useSurfaceActive } from '../../interaction/surfac
 import { ToastScope } from '../feedback/toast-anchor';
 
 import { createSheetLayer, Sheet, type SheetLayer, type SheetSize } from './sheet';
+import { SheetErrorBoundary } from './sheet-screen-state';
 
 export interface SheetRequest<Result> {
   size: SheetSize;
@@ -124,7 +125,7 @@ export function SheetHost({ children }: { children: ReactNode }) {
                     setSheets((current) => current.filter((other) => other.id !== id));
                   }}
                 >
-                  {content}
+                  <SheetErrorBoundary>{content}</SheetErrorBoundary>
                 </Sheet>
               </ToastScope>
             </SurfaceActiveContext>

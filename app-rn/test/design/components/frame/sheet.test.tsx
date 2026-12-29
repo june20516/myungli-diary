@@ -21,7 +21,12 @@ import {
   flatStyle,
   setFontScale,
 } from '../../../support/design-harness';
+import { FakeCrashReporter } from '../../../support/fake-crash-reporter';
 
+import { UnexpectedError } from '@/core/api/app-error';
+import { ko } from '@/core/l10n/gen/ko';
+import { errorMessage } from '@/core/l10n/problem-messages';
+import { CrashReporterContext } from '@/core/platform/crash-reporter-context';
 import {
   sheetFrame,
   sheetStackLift,
@@ -560,4 +565,85 @@ test('스크롤 자리를 좌우로 넓혀도 내용의 배치는 그대로입�
   >;
   expect(StyleSheet.flatten(style)).toMatchObject({ marginHorizontal: -24 });
   expect(StyleSheet.flatten(contentContainerStyle)).toMatchObject({ paddingHorizontal: 24 });
+});
+
+describe('시트 안을 그리다 오류가 나면(AQ7-R3)', () => {
+  let isBroken: boolean;
+  let reporter: FakeCrashReporter;
+  function Fragile() {
+    if (isBroken) throw new TypeError('어긋난 값');
+    return <Text>시트 내용</Text>;
+  }
+  const openFragile = async () => {
+    await act(() => {
+      void sheets.open({ size: 'half', label: '깨진 시트', content: () => <Fragile /> });
+    });
+    await fireEvent(sheetAt(sheetCount() - 1), 'layout', {
+      nativeEvent: { layout: { height: HEIGHT } },
+    });
+    await advanceTime(sheetEnter.duration);
+  };
+  const retry = () => screen.queryByRole('button', { name: ko.actionRetry });
+
+  beforeEach(async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    isBroken = true;
+    reporter = new FakeCrashReporter();
+    await render(
+      <CrashReporterContext value={reporter}>
+        <GestureHandlerRootView>
+          <DesignHarness>
+            <SheetHost>
+              <Screen />
+            </SheetHost>
+          </DesignHarness>
+        </GestureHandlerRootView>
+      </CrashReporterContext>,
+    );
+  });
+
+  test('시트에 오류 상태를 보이고 요약만 보고하며, 다시 시도하면 되살아납니다', async () => {
+    await openFragile();
+    expect(screen.getByText('화면 멈춤', HIDDEN)).toBeTruthy();
+    expect(screen.getByText(errorMessage(ko, new UnexpectedError(null)))).toBeTruthy();
+    expect(reporter.errors).toEqual([{ errorType: 'TypeError' }]);
+
+    isBroken = false;
+    await fireEvent.press(screen.getByRole('button', { name: ko.actionRetry }));
+    expect(screen.getByText('시트 내용')).toBeTruthy();
+  });
+
+  test('끌어 내리기와 바깥 누르기로 닫고, 다시 열면 새로 그립니다', async () => {
+    await openFragile();
+    expect(retry()).toBeTruthy();
+    const pan = await grab();
+    await move(pan, HEIGHT / 2);
+    await release(pan, HEIGHT / 2);
+    await closing();
+    expect(sheetCount()).toBe(0);
+
+    await openFragile();
+    expect(retry()).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('sheet-outside'));
+    await closing();
+    expect(sheetCount()).toBe(0);
+
+    isBroken = false;
+    await openFragile();
+    expect(screen.getByText('시트 내용')).toBeTruthy();
+    expect(retry()).toBeNull();
+  });
+
+  test('위에 쌓인 시트만 오류가 되고, 아래 시트는 그대로입니다', async () => {
+    await open('아래');
+    await openFragile();
+    expect(sheetCount()).toBe(2);
+    expect(retry()).toBeTruthy();
+
+    await act(() => {
+      pressBack();
+    });
+    await closing();
+    expect(screen.getByText('아래 켜짐')).toBeTruthy();
+  });
 });

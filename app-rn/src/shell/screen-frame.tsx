@@ -1,9 +1,7 @@
-import { type ReactNode, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { StyleSheet } from 'react-native';
 
-import { UnexpectedError } from '@/core/api/app-error';
-import { ErrorState } from '@/design/components/feedback/error-state';
-import { RenderErrorBoundary } from '@/design/components/feedback/render-error-boundary';
+import { ErrorStateBoundary } from '@/design/components/feedback/error-state-boundary';
 import { ToastScope } from '@/design/components/feedback/toast-anchor';
 import { SheetHost } from '@/design/components/frame/sheet-host';
 import { SurfaceActiveContext } from '@/design/interaction/surface-active';
@@ -25,27 +23,10 @@ export function ScreenFrame({ isActive, children }: { isActive: boolean; childre
 /** `ScreenState` 밖(앱 바 등)에서 그리다 난 오류를 화면 하나에 가둡니다(AQ7-R3). */
 export function ScreenErrorBoundary({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
-  const [error, setError] = useState<UnexpectedError | null>(null);
-  if (error) {
-    return (
-      <View style={[styles.fill, { backgroundColor: colors.bgBase }]}>
-        <ErrorState
-          error={error}
-          onRetry={() => {
-            setError(null);
-          }}
-        />
-      </View>
-    );
-  }
   return (
-    <RenderErrorBoundary
-      onError={(failure) => {
-        setError(new UnexpectedError(failure));
-      }}
-    >
+    <ErrorStateBoundary errorStyle={[styles.fill, { backgroundColor: colors.bgBase }]}>
       {children}
-    </RenderErrorBoundary>
+    </ErrorStateBoundary>
   );
 }
 
