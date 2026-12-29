@@ -69,16 +69,21 @@ const notableRow = (topic) => (month) => `<div class="when-row"><p class="small 
 /** 한 해 내내인 이름표: 닷새에 선 하나씩 한 해를 빈틈없이 채우고, 높이는 열두 번 오르내린다 */
 const wholeLines = () => Array.from({ length: 73 }, (_, k) => { const height = 46 + 30 * Math.sin((k / 73) * 24 * Math.PI - Math.PI / 2); return `<rect class="day" style="--k:${k * 4};--base:100%" x="${k * 5 + .5}" y="${(78 - height).toFixed(1)}" width="3" height="${height.toFixed(1)}" fill="currentColor"/>`; }).join("");
 
-const BAR = 3.2, BAR_STEP = 4.2, NEAR_DAYS = 5;
-/** 가까운 날의 막대가 겹치지 않게 벌린다. 닷새 안에 붙은 날들은 가운데를 제자리에 두고 한 칸 틈으로 나란히 선다 */
+const BAR = 3.2, BAR_STEP = 4.2;
+/** 무리의 왼쪽 끝. 무리의 가운데를 제자리에 두고, 한 해의 양 끝을 넘으면 안으로 민다 */
+function leftOf(group) {
+  const width = (group.length - 1) * BAR_STEP + BAR, middle = (group[0] + group.at(-1) + 1) / 2;
+  return Math.min(Math.max(middle - width / 2, 0), 366 - width);
+}
+/** 벌린 막대가 부딪히는 날들을 한 무리로 묶어 한 칸 틈으로 나란히 세운다(web의 bar-places.ts와 같은 계산) */
 function barPlaces(indexes) {
   const groups = [];
-  indexes.forEach((at) => (groups.length && at - groups.at(-1).at(-1) < NEAR_DAYS ? groups.at(-1).push(at) : groups.push([at])));
-  return groups.flatMap((group) => {
-    const width = (group.length - 1) * BAR_STEP + BAR, middle = (group[0] + group.at(-1) + 1) / 2;
-    const left = Math.min(Math.max(middle - width / 2, 0), 366 - width);
-    return group.map((_, i) => +(left + i * BAR_STEP).toFixed(1));
+  indexes.forEach((at) => {
+    let group = [at];
+    while (groups.length && leftOf(groups.at(-1)) + groups.at(-1).length * BAR_STEP > leftOf(group)) group = [...groups.pop(), ...group];
+    groups.push(group);
   });
+  return groups.flatMap((group) => group.map((_, i) => +(leftOf(group) + i * BAR_STEP).toFixed(1)));
 }
 
 /** 이름표의 한 해 띠. 드는 날이 켜지고, 이어지는 기간은 한 덩이다 */
