@@ -836,6 +836,30 @@
     truncation: "iOS 창이 줄을 바꿉니다. 두 문장 안에 씁니다."
     screen_reader: "iOS가 제목, 본문, 버튼 순서로 읽습니다."
 
+# iOS 사진 권한 창 본문(#1887). app-rn이 ARB 값을 `InfoPlist.strings`의 NSPhotoLibraryUsageDescription과
+# NSPhotoLibraryAddUsageDescription에 옮깁니다. 추가 권한 키는 app이 기기에서 필요 없다고 확인하면 지웁니다.
+- id: ui.system.photo-library
+  where: "iOS 사진 권한 시스템 창의 본문. 제목과 버튼은 iOS가 정합니다. 접근 권한 창은 지금 앱에서 띄우지 않지만 App Store 심사에 필요합니다"
+  purpose: info
+  user_state: "공유 이미지를 사진 보관함에 저장하려다 사진 권한을 허용할지 질문받습니다."
+  structure: "한 문장. 권한을 무엇에 쓰는지만 구체적으로 적습니다. 사진을 읽거나 고른다고 쓰지 않고(앱이 하지 않는 일), 허용을 재촉하지 않습니다."
+  tone: {진지: 3, 격식: 4, 존중: 5, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  components: [dialog]
+  keys:
+    - iosPhotoLibraryUsageDescription
+    - iosPhotoLibraryAddUsageDescription
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: iosPhotoLibraryUsageDescription, text: "공유 이미지를 사진 보관함에 저장할 때 사용합니다.", why: "쓰임 하나를 한 문장으로 알림(사용자 선택 2026-12-29)", source: writing}
+    bad:
+      - {lang: ko, text: "더 나은 경험을 위해 사진 접근 권한이 필요합니다.", why: "무엇에 쓰는지 알 수 없음", source: writing}
+  endings: ["~습니다"]
+  a11y:
+    truncation: "iOS 창이 줄을 바꿉니다. 한 문장으로 씁니다."
+    screen_reader: "iOS가 제목, 본문, 버튼 순서로 읽습니다."
+
 - id: ui.keyboard.dismiss
   where: "text-field focused의 키보드 위 내리기 원형 버튼(keyboardDismiss, caret-down)의 스크린리더 이름. 입력칸에 초점이 있는 동안만 보입니다(DS1 V68, #807)"
   purpose: guide
