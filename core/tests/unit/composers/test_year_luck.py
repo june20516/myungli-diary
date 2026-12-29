@@ -147,3 +147,9 @@ def test_out_of_range_year(spring_birth: BirthInput, year: int) -> None:
 def test_gender_is_required(spring_birth: BirthInput) -> None:
     with pytest.raises(InvalidInputError):
         compose_year_luck(replace(spring_birth, gender=None), 2027)
+
+
+@pytest.mark.parametrize(("year", "expected"), [(2021, True), (2026, False), (2027, True)])
+def test_cheoneul_gwiin_year(daeun_change_birth: BirthInput, year: int, expected: bool) -> None:
+    """일간 甲의 천을귀인은 丑과 未다. 2021 辛丑, 2026 丙午, 2027 丁未."""
+    assert compose_year_luck(daeun_change_birth, year).is_cheoneul_gwiin_year is expected
