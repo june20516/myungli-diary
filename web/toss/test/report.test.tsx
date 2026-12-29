@@ -119,7 +119,7 @@ test("이름표: 있는 만큼만 차례대로, 0개이거나 필드가 없으�
   expect(tagged([])).not.toContain("tag-lines");
 });
 
-test("이름표의 날 수: 번, 이어지는 날, 한 해 내내", () => {
+test("이름표의 날 수: 흩어진 날, 이어지는 날, 한 해 내내", () => {
   const html = tagged([...TAGS, RUN]);
   expect(html).toContain(t("toss-report.special.tag.count.label.times", { n: 22 }));
   expect(html).toContain(t("toss-report.special.tag.count.label.days", { n: 32 }));

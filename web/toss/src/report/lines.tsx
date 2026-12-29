@@ -1,5 +1,6 @@
 // 선 하나가 하루인 그림들. 기준선 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날입니다.
 import { memo, type CSSProperties } from "react";
+import { BAR, barPlaces } from "./bar-places.ts";
 import type { Day, LuckLevel, ReportTag } from "./types.ts";
 import { dayNumber, groupByMonth, monthOf } from "./words.ts";
 
@@ -77,7 +78,8 @@ function TagBars({ tag, days }: { readonly tag: ReportTag; readonly days: readon
   }
   const dates = tag.allDates ?? tag.dates;
   if (dates.length === 0) return <WholeYear />;
-  return dates.map((date, order) => <Bar key={date} x={at(date)} width={3.2} height={tag.dates.includes(date) ? TAG_BASE : 52} order={order} />);
+  const places = barPlaces(dates.map(at));
+  return dates.map((date, order) => <Bar key={date} x={places[order] ?? 0} width={BAR} height={tag.dates.includes(date) ? TAG_BASE : 52} order={order} />);
 }
 
 const SCALE_MONTHS = [2, 5, 8, 11, 2] as const;
