@@ -64,7 +64,7 @@
 
 ## 현재 상태
 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(D131 ③).
-* AUDESQ AQ8(#1927) 참여 중: 리포트 조합의 계산 질문을 맡습니다. `core/aq8-followups`는 다음 core PR에 묶을 작은 수정입니다(D100 ①).
+* AUDESQ AQ9(#1986) 참여 중: 특별한 날의 엔진 값(C51)과 따로 센 값(#1987). 엔진 값 PR(`core/aq9-day-facts`)은 server가 ruleset `2026.12.1`을 받아들여 배포한 뒤에 병합합니다.
 
 ## 다음 할 일
 1. 새 작업은 `docs/workflow.md` §6대로 `origin/staging`에서 새 브랜치로 시작하고, PR은 기본 브랜치 `staging`으로 냅니다(D141).
