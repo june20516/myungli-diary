@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>내려받는 파일의 형식 비교</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../ds1/tokens.css"><link rel="stylesheet" href="fonts.css">
+<style>
+body{margin:0;padding:24px;background:#d9dbd8;font:500 15px/1.5 Pretendard;display:flex;gap:28px}
+.view{position:relative;width:360px;height:640px;background:#1b1b1a;overflow:hidden}
+iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:#fff}
+</style>
+<!-- 파일을 휴대폰에서 처음 열었을 때의 모습. B의 높이와 C의 배율은 아래 스크립트가 잰다 -->
+<figure style="margin:0"><figcaption>A. 휴대폰 비율 PDF (고름)</figcaption><div class="view"><iframe id="a" width="360" height="640" src="save.html?screen=file"></iframe></div></figure>
+<figure style="margin:0"><figcaption>B. 긴 그림 한 장: 사진 앱이 높이에 맞춰 줄임</figcaption><div class="view"><iframe id="b" width="360" height="640" src="report.html?all"></iframe></div></figure>
+<figure style="margin:0"><figcaption>C. A4 PDF: 너비에 맞춰 줄임</figcaption><div class="view"><iframe id="c" width="794" height="1123" src="report.html?all"></iframe></div></figure>
+<script>
+addEventListener("load", () => setTimeout(() => {
+  const [a, b, c] = ["a", "b", "c"].map((id) => document.getElementById(id));
+  a.contentWindow.scrollTo(0, 640 * 3);
+  const height = b.contentDocument.documentElement.scrollHeight, fit = 640 / height;
+  b.height = height; b.style.transform = `translateX(${(360 - 360 * fit) / 2}px) scale(${fit})`;
+  c.contentWindow.scrollTo(0, 1000); c.style.transform = `translateY(65px) scale(${360 / 794})`;
+  console.log("긴 그림의 높이", height, "iOS 18 전 최대 배율", Math.sqrt(16777216 / (360 * height)).toFixed(2));
+}, 1200));
+</script></html>
