@@ -1,0 +1,23 @@
+/* 본문(report.css)의 색과 각진 면을 나머지 화면에 입힌다. 고른 뒤 toss.css로 옮긴다 */
+:root{
+  --ink:#16151c;--quiet:#5d5b69;--hair:#d9d8e0;--night:#0d0b1a;--hot:#ff3d5e;--soft-hot:#ffb3c0;--pale:#f3f2f7;
+  --toss-cover:var(--night);--toss-level-great:var(--hot);
+  --color-bg-base:#fff;--color-bg-sheet:var(--pale);--color-line:var(--hair);--color-text-primary:var(--ink);--color-text-secondary:var(--quiet);
+  --color-action-primary:var(--ink);--color-status-bg:var(--pale);--color-status-fg:var(--ink);--color-sage-700:var(--ink);
+  --radius-md:0px;--radius-lg:0px;--radius-xl:0px;
+}
+.hero{font:700 1.875rem/1.24 Pretendard,sans-serif;letter-spacing:-.035em}
+.lines{display:block;width:100%;margin:20px 0 0}
+.lines .a{fill:var(--hot)}.lines .b{fill:#ff8da0}.lines .c{fill:#57536f}.lines .d{fill:#5ce1ff}
+.cover>.lines,.full .lines{margin:24px 0}
+.full .lines{height:calc(var(--toss-roomy)*252)}
+.row,.row .thumb,.leaf,.on-cover{border-radius:0}.row{background:none;border-top:1px solid var(--hair);padding:16px 0}.row+.row{margin-top:0}
+.row .thumb{padding:6px}.thumb .lines,.leaf .lines{margin:0;height:100%}.leaf{height:76px;padding:8px 6px}
+.row .tag{border-radius:0}.input,.pick span,.check i{background:#fff}.pick input:checked+span{background:var(--ink)}
+.mini span,.mini-legend i,.months span{border-radius:0}
+.mini .lv-b,.mini-legend .lv-b{box-shadow:inset 0 0 0 2px var(--hot)}.mini .lv-d,.mini-legend .lv-d{box-shadow:inset 0 -4px 0 var(--ink)}
+.fl-a{background:var(--ink);color:#fff}.fl-d{background:#fff;border:2px solid var(--ink)!important}
+.people button{border-radius:0}.toast{border-radius:0;background:var(--ink);color:#fff}
+.picture{padding:28px 24px;text-align:left}.picture .lines{height:216px;margin:0 0 20px}.picture .hero{font-size:32px}.picture .note{color:#fff}
+.first30,.thumb .lines:not(.first30),.leaf .lines:not(.first30){display:none}.thumb .first30,.leaf .first30{display:block}
+.dialog,.sheet{background:#fff}

@@ -10,7 +10,7 @@ function home(people) {
   ${when(is("resume"), `<div class="banner" role="status"><h2 class="subtitle">돈은 이미 냈고, 아직 만들지 않은 리포트가 있어요</h2><p style="margin-top:6px">다시 결제하지 않고 이어서 만들 수 있어요.</p></div>`)}
   <header class="cover"><h1 class="hero">태어난 날로 읽는<br>나의 2027년</h1>
     <div id="sample" class="draw">${wheel(me.days)}</div>
-    <p class="note" style="text-align:center;margin-top:12px">점 하나가 하루예요. 밝은 금빛일수록 잘 풀리고, 어두운 점은 조심할 날이에요.</p>
+    <p class="note" style="margin-top:12px">선 하나가 하루예요. 위로 길수록 잘 풀리고, 아래로 내려온 날은 조심할 날이에요.</p>
     <div class="people" role="group" aria-label="다른 사람의 예시">${people.slice(0, 3).map((p, i) => `<button data-days="${p.days}" aria-pressed="${!i}">${+p.born.slice(0, 4)}년 ${+p.born.slice(5, 7)}월생</button>`).join("")}</div>
   </header>
   <section style="margin-top:28px"><p class="read">태어난 날과 시간을 넣으면 2027년 2월 4일 입춘부터 1년을 한 편으로 읽어요.</p></section>
