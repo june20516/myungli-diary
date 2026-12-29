@@ -517,6 +517,8 @@ var minimalRequests = map[string]operationRequest{
 	"listContentReports":       {http.MethodGet, "/v1/content/reports", "", ""},
 	"createContentReport": {http.MethodPost, "/v1/content/reports", contentTypeJSON,
 		`{"ticketId":"0192f0a0-0000-7000-8000-000000000001","name":"하늘","birth":` + validBirth + `}`},
+	"checkContentReport": {http.MethodPost, "/v1/content/reports/check", contentTypeJSON,
+		`{"name":"하늘","birth":` + validBirth + `}`},
 	"getContentReport":    {http.MethodGet, "/v1/content/reports/7K3MPQ9XW2HD", "", ""},
 	"deleteContentReport": {http.MethodDelete, "/v1/content/reports/7K3MPQ9XW2HD", "", ""},
 	"retryContentReport":  {http.MethodPost, "/v1/content/reports/7K3MPQ9XW2HD/retry", "", ""},

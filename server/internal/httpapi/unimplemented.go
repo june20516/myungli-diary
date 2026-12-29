@@ -264,6 +264,10 @@ func (Unimplemented) ListContentReports(context.Context, gen.ListContentReportsR
 	return nil, ErrNotImplemented
 }
 
+func (Unimplemented) CheckContentReport(context.Context, gen.CheckContentReportRequestObject) (gen.CheckContentReportResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
 func (Unimplemented) CreateContentReport(context.Context, gen.CreateContentReportRequestObject) (gen.CreateContentReportResponseObject, error) {
 	return nil, ErrNotImplemented
 }

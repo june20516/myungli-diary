@@ -33,7 +33,7 @@ var expectedOperationIDs = []string{
 	"loginLine", "loginGoogle", "listIdentities", "linkIdentity", "unlinkIdentity", "previewMerge", "mergeAccounts", "listPurchases",
 	"recordQuizParticipation", "getQuizStats",
 	"createTossContentSession", "confirmContentOrder", "listContentTickets",
-	"listContentReports", "createContentReport", "getContentReport", "deleteContentReport", "retryContentReport",
+	"listContentReports", "createContentReport", "checkContentReport", "getContentReport", "deleteContentReport", "retryContentReport",
 }
 
 // securityOverrides는 최상위 bearerAuth를 덮어쓰는 operation과 그 security scheme 이름입니다.
@@ -63,6 +63,7 @@ var securityOverrides = map[string][]string{
 	"listContentTickets":       {"buyerAuth"},
 	"listContentReports":       {"buyerAuth"},
 	"createContentReport":      {"buyerAuth"},
+	"checkContentReport":       {"buyerAuth"},
 	"getContentReport":         {"buyerAuth"},
 	"deleteContentReport":      {"buyerAuth"},
 	"retryContentReport":       {"buyerAuth"},

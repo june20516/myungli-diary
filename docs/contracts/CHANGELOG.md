@@ -24,7 +24,7 @@
 
 **1.18.0 (2026-12-29, 추가만):** 콘텐츠, 티켓, 리포트(D164, AUDESQ AQ8, #1906, #1918). 토스 미니앱이 씁니다. 기존 응답과 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
 * 새 인증 `buyerAuth`(콘텐츠 구매자 토큰, 1시간). `bearerAuth`와 서로 통하지 않습니다.
-* 새 operation 8개: `createTossContentSession`, `confirmContentOrder`, `listContentTickets`, `listContentReports`, `createContentReport`, `getContentReport`, `deleteContentReport`, `retryContentReport`.
+* 새 operation 9개: `createTossContentSession`, `confirmContentOrder`, `listContentTickets`, `listContentReports`, `createContentReport`, `checkContentReport`(결제 전 확인, 204 또는 422, AQ8-R8), `getContentReport`, `deleteContentReport`, `retryContentReport`.
 * 신년 리포트 본문은 `ContentReport.newYear`(`NewYearReport`)입니다. 견본 응답은 `server/api/examples/new-year-report-{me,mom}.json`입니다.
 * 열린 enum `ContentReportStatus`, `ReportTopicKind`, 오류 코드 `birth.too_young`(만 14세 미만, AQ8-R2), `toss.code_invalid`, `order.not_found`, `order.pending`, `order.refunded`, `ticket.not_found`, `report.not_found`를 더했습니다.
 * 구현이 배포되기 전에는 `createTossContentSession`이 501, 나머지가 503입니다.

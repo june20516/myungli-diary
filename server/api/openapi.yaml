@@ -2325,6 +2325,45 @@ paths:
         default:
           $ref: '#/components/responses/UnexpectedError'
 
+  /v1/content/reports/check:
+    post:
+      operationId: checkContentReport
+      summary: 리포트를 만들 수 있는지 미리 확인
+      description: |
+        결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함).
+        * 통과하면 204이고, 아니면 `createContentReport`와 같은 422입니다.
+        * 아무것도 저장하지 않습니다.
+        * 구매자별 요청 한도를 넘으면 429 `rate_limited`이고 `Retry-After`를 따릅니다.
+      security:
+        - buyerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentReportSubject'
+      responses:
+        '204':
+          description: 이 내용으로 리포트를 만들 수 있음
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        default:
+          $ref: '#/components/responses/UnexpectedError'
+
   /v1/content/reports/{number}:
     get:
       operationId: getContentReport
@@ -4952,6 +4991,18 @@ components:
       type: string
       description: 만드는 중, 완성, 실패, 환불. 열린 enum입니다. 모르는 값이면 열 수 없는 리포트로 다룹니다.
       enum: [making, ready, failed, refunded]
+    ContentReportSubject:
+      type: object
+      description: 리포트의 주인공. 규칙은 `ContentReportInput`의 `name`, `birth`와 같습니다.
+      required: [name, birth]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 10
+          description: 부를 이름
+        birth:
+          $ref: '#/components/schemas/Birth'
     ContentReportInput:
       type: object
       required: [ticketId, name, birth]
