@@ -20,6 +20,7 @@ case "$env/$platform" in staging/android | staging/ios | prod/android | prod/ios
 esac
 [[ -z "$(git status --porcelain)" ]] || { echo "commit하지 않은 변경이 있습니다." >&2; exit 1; }
 if [[ "$env" == prod ]]; then require_promoted_commit; fi
+commit="$(git rev-parse HEAD)"
 
 export BUILD_MODE=release FIREBASE_ENV="$env" NODE_ENV=production
 unset API_MODE API_BASE_URL STORYBOOK_ENABLED CRASHLYTICS_SELF_TEST
@@ -61,6 +62,10 @@ build_ios() {
 
 npx expo prebuild --clean --platform "$platform"
 "build_$platform"
+[[ "$(git rev-parse HEAD)" == "$commit" && -z "$(git status --porcelain)" ]] || {
+  echo "빌드하는 동안 코드나 커밋이 바뀌었습니다. 다시 만듭니다." >&2
+  exit 1
+}
 tool/source-map.sh archive "$env" "$platform"
-echo "만들었습니다: $env $platform, 커밋 $(git rev-parse --short HEAD)"
+echo "만들었습니다: $env $platform, 커밋 ${commit:0:8}"
 echo "올리기 전에 release 빌드를 기기에서 한 번 실행합니다(app/README.md 빌드 번호)."
