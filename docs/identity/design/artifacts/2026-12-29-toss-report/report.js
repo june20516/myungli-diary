@@ -5,7 +5,7 @@ const BRANCH = { ja: "子자water", chuk: "丑축earth", in: "寅인wood", myo: 
 const LEVEL = { very_good: "a", good: "b", neutral: "c", caution: "d" };
 const TOPIC = { work: "일", money: "돈", people: "관계", rest: "몸과 마음" };
 const KIND = { good: "좋은 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
-const REST_KIND = { good: "힘이 붙는 달", caution: "쉬어 가면 좋은 달" };
+const REST_KIND = { good: "몸이 가벼운 달", busy: KIND.busy, caution: "몸을 아끼면 좋은 달" };
 const FLOW = { good: "좋음", neutral: "보통", caution: "조심" };
 const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", w: "서쪽", sw: "남서쪽" };
 
@@ -36,7 +36,7 @@ const MEETING_COMPARE = {
   box: ".meeting{background:var(--color-status-bg);color:inherit;border-radius:12px;padding:12px 16px!important;margin-bottom:20px}",
 }[query.get("meet")];
 if (MEETING_COMPARE) document.head.insertAdjacentHTML("beforeend", `<style>${MEETING_COMPARE}</style>`);
-const meeting = (month) => when(month.meeting, month.meeting && `<p class="meeting">${text(month.meeting)}</p>`);
+const meeting = (month) => when(month.meeting, month.meeting && `<p class="meeting">${text(month.meeting.text)}</p>`);
 
 function months(list) {
   const today = query.get("today") ?? list[0].start;
