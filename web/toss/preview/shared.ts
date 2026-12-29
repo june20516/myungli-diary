@@ -4,8 +4,11 @@ import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts"
 const SCENARIO_KEY = "toss-preview-scenario";
 const STATE_KEY = "toss-preview-state";
 const BUYER_KEY = "toss-preview-buyer";
-const OUTCOME_KEY = "toss-preview-outcome";
+export const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";
+
+/** 앱이 틀에 보내는 말: 공유한 글. */
+export interface SharedMessage { readonly shared: string }
 
 /** 앱이 틀에 보내는 말: 미니앱이 닫힘. */
 export const CLOSED_MESSAGE = "toss-preview-closed";
@@ -41,13 +44,13 @@ export const browserState = {
   write(state: FakeState): void { localStorage.setItem(STATE_KEY, JSON.stringify(state)); },
 };
 
-/** 가짜 server가 하는 일. */
-export const OUTCOMES = { ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김", error: "server 오류", staging: "진짜 staging server" } as const;
+/** 답하는 server. staging 말고는 상황을 정해 둔 가짜입니다. */
+export const OUTCOMES = { staging: "진짜 staging server", ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김", error: "server 오류" } as const;
 export type Outcome = keyof typeof OUTCOMES;
 
 export function readOutcome(): Outcome {
   const saved = localStorage.getItem(OUTCOME_KEY);
-  return saved !== null && Object.hasOwn(OUTCOMES, saved) ? (saved as Outcome) : "ready";
+  return saved !== null && Object.hasOwn(OUTCOMES, saved) ? (saved as Outcome) : "staging";
 }
 
 export function saveOutcome(outcome: string): void {

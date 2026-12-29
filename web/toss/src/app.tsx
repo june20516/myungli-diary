@@ -14,6 +14,7 @@ import { ListScreen } from "./screens/list.tsx";
 import { MakingScreen } from "./screens/making.tsx";
 import { OrderScreen } from "./screens/order.tsx";
 import { ReportScreen } from "./screens/report.tsx";
+import { SaveSheet } from "./screens/save.tsx";
 import { SameScreen } from "./screens/same.tsx";
 import { AppStateProvider } from "./state/app-state.tsx";
 
@@ -37,7 +38,7 @@ export function App({ deps, productSku }: { readonly deps: Deps; readonly produc
           <Route path="/confirm" element={<ConfirmScreen />} />
           <Route path="/order/:state" element={<OrderScreen />} />
           <Route path="/making/:number" element={<MakingScreen />} />
-          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /></Route>
+          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /><Route path="save" element={<SaveSheet />} /></Route>
           <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteFromList />} /></Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

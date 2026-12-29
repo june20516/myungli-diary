@@ -20,6 +20,9 @@ export const FONTS = {
   regular: { name: "Pretendard-Regular.otf", url: `${PRETENDARD}/Pretendard-Regular.otf`, sha256: "3ffbacde6ab8411f1d2db54bb9b1f0b3ee2a738932033722cf0388c06aed1c93" },
   medium: { name: "Pretendard-Medium.otf", url: `${PRETENDARD}/Pretendard-Medium.otf`, sha256: "d39e50e4bb52b4993b6a4eeb821a171254745bd824446af01e1f616b89fface0" },
   semiBold: { name: "Pretendard-SemiBold.otf", url: `${PRETENDARD}/Pretendard-SemiBold.otf`, sha256: "c89bc43027dc7cde5726e96223376f8eec09302b2fc1f8147fd5b57cfc376118" },
+  // PDF에 넣는 TTF판(토스판의 내려받기). 글자 모양은 OTF와 같습니다.
+  regularTtf: { name: "Pretendard-Regular.ttf", url: `${PRETENDARD}/alternative/Pretendard-Regular.ttf`, sha256: "6d0af5258997aec7354a6e340fc2325ba321c410ca48b3af858c8c3d6e92a324" },
+  semiBoldTtf: { name: "Pretendard-SemiBold.ttf", url: `${PRETENDARD}/alternative/Pretendard-SemiBold.ttf`, sha256: "5e1c548732af70873103066c16e1369b9a8a871f0b38c321a1d5bc73e43cea2d" },
   bold: { name: "Pretendard-Bold.otf", url: `${PRETENDARD}/Pretendard-Bold.otf`, sha256: "2e91915fab54df71cc9598ebf608b2bdb54c6fe3c066ac61dff0bc44fca71cc7" },
   jpRegular: { name: "PretendardJP-Regular.otf", url: `${PRETENDARD_JP}/PretendardJP-Regular.otf`, sha256: "8e45c1999c941e8237e52c650c64667638cff1e50b9492c7b02ee1d380b7d06d" },
   jpMedium: { name: "PretendardJP-Medium.otf", url: `${PRETENDARD_JP}/PretendardJP-Medium.otf`, sha256: "889ab94f484ac3dfd4bd56ec75072358a10da1460099745fe15fffe6ddcaedc4" },

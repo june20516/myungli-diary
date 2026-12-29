@@ -1,5 +1,5 @@
 // 토스 앱의 틀 흉내와 시험 도구. staging 시험 주소에만 있습니다.
-import { CLOSED_MESSAGE, OUTCOMES, SCENARIOS, clearAll, readOutcome, readScenario, saveOutcome, saveScenario } from "./shared.ts";
+import { CLOSED_MESSAGE, OUTCOMES, SCENARIOS, clearAll, readOutcome, readScenario, saveOutcome, saveScenario, type SharedMessage } from "./shared.ts";
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -55,7 +55,12 @@ element("reset", HTMLButtonElement).addEventListener("click", () => {
   open();
 });
 window.addEventListener("message", (event) => {
-  if (event.origin === location.origin && event.data === CLOSED_MESSAGE) close();
+  if (event.origin !== location.origin) return;
+  if (event.data === CLOSED_MESSAGE) close();
+  const { shared } = event.data as Partial<SharedMessage>;
+  if (shared === undefined) return;
+  element("shared", HTMLElement).textContent = `공유한 글: ${shared}`;
+  element("tool", HTMLDetailsElement).open = true;
 });
 
 open();

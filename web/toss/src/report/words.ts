@@ -1,5 +1,6 @@
 // 리포트의 날짜와 간지를 읽는 말로.
-import type { Branch, Period, Pillar, RenderedText, Stem } from "./types.ts";
+import { t } from "../copy/ko.ts";
+import type { Branch, Daeun, Period, Pillar, RenderedText, Stem } from "./types.ts";
 
 type Element = "wood" | "fire" | "earth" | "metal" | "water";
 export type Letter = readonly [hanja: string, reading: string, element: Element];
@@ -34,12 +35,13 @@ export function dayText(date: string): string {
   return yearOf(date) === FIRST_YEAR ? day : `${String(yearOf(date))}년 ${day}`;
 }
 
-export function fullDayText(date: string): string {
-  return `${String(yearOf(date))}년 ${String(monthOf(date))}월 ${String(at(date).getUTCDate())}일`;
-}
-
 export function weekdayText(date: string): string {
   return `${dayText(date)} ${"일월화수목금토".charAt(weekdayOf(date))}요일`;
+}
+
+/** 2025년 ~ 2034년 정미 대운 */
+export function decadeText({ startYear, endYear, pillar }: NonNullable<Daeun["period"]>): string {
+  return t("toss-report.decade.range.note", { range: `${String(startYear)}년 ~ ${String(endYear)}년`, pillar: pillarText(pillar) });
 }
 
 export function periodText({ start, end }: Period): string {

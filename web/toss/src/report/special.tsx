@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { Part } from "./text.tsx";
 import type { RenderedText, SpecialDays } from "./types.ts";
@@ -20,17 +20,18 @@ export function hasSpecialDays({ best, trip, promise, sameName }: SpecialDays): 
   return [best, trip, promise, sameName].some((each) => each !== undefined);
 }
 
-export function SpecialPart({ days: { best, trip, promise, sameName } }: { readonly days: SpecialDays }) {
-  return (
-    <Part id="days" title={t("toss-report.special.section.head")}>
-      {best !== undefined && <Special title={t("toss-report.special.best.title")} when={weekdayText(best.date)} text={best.text} />}
-      {trip !== undefined && (
-        <Special title={t("toss-report.special.travel.title")} when={tripText(trip)} text={trip.text} />
-      )}
-      {promise !== undefined && (
-        <Special title={t("toss-report.special.promise.title")} when={<ul className="dates">{promise.dates.map((date) => <li key={date}>{dayText(date)}</li>)}</ul>} text={promise.text} />
-      )}
-      {sameName !== undefined && <Special title={t("toss-report.special.jeongmi.title")} when={weekdayText(sameName.date)} text={sameName.text} />}
-    </Part>
-  );
+/** 있는 날만, 화면의 차례대로. */
+export function specialDayItems({ best, trip, promise, sameName }: SpecialDays): readonly ReactElement[] {
+  return [
+    best !== undefined && <Special key="best" title={t("toss-report.special.best.title")} when={weekdayText(best.date)} text={best.text} />,
+    trip !== undefined && <Special key="trip" title={t("toss-report.special.travel.title")} when={tripText(trip)} text={trip.text} />,
+    promise !== undefined && (
+      <Special key="promise" title={t("toss-report.special.promise.title")} when={<ul className="dates">{promise.dates.map((date) => <li key={date}>{dayText(date)}</li>)}</ul>} text={promise.text} />
+    ),
+    sameName !== undefined && <Special key="same-name" title={t("toss-report.special.jeongmi.title")} when={weekdayText(sameName.date)} text={sameName.text} />,
+  ].filter((item) => item !== false);
+}
+
+export function SpecialPart({ days }: { readonly days: SpecialDays }) {
+  return <Part id="days" title={t("toss-report.special.section.head")}>{specialDayItems(days)}</Part>;
 }

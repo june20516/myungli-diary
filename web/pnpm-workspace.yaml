@@ -20,3 +20,8 @@ overrides:
   uuid@<11.1.1: 11.1.1
   fflate@>=0.7.0 <0.7.5: 0.7.5
   glob@>=9.0.0 <14.0.2: 14.0.6
+  # jsPDF의 HTML, SVG 그리기에만 쓰입니다. 토스판은 글과 도형만 그리므로 설치하지 않습니다(#1919).
+  jspdf>canvg: "-"
+  jspdf>core-js: "-"
+  jspdf>dompurify: "-"
+  jspdf>html2canvas: "-"

@@ -17,3 +17,7 @@ a { color: inherit; }
 .part { scroll-margin-top: 77px; }
 .report .pattern-note { margin-top: 12px; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* 내려받는 파일과 공유 그림을 그리는 자리(save/stage.ts). PDF의 글자 폭과 맞도록 글꼴의 꾸밈을 끕니다. */
+.save-stage { position: fixed; top: 0; left: -10000px; font-kerning: none; font-feature-settings: normal; }
+.save-stage * { font-variant-numeric: normal; }
+.save-stage circle { transition: none; }

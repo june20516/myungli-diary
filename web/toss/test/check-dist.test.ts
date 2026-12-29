@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { checkDist } from "../src/check/dist.ts";
-import { COPY_MARK } from "../src/copy/mark.ts";
 import { FAKE_MARK } from "../src/fake-mark.ts";
 
 let dir: string;
@@ -18,7 +17,7 @@ const script = (text: string) => { writeFileSync(join(dir, "assets/app.js"), tex
 
 test("깨끗한 묶음은 문제가 없음(server와 법적 문서 주소는 괜찮음)", () => {
   script('fetch("https://api.myungli-diary.app/v1");open("https://myungli-diary.app/legal/privacy")');
-  expect(checkDist(dir, { release: false })).toEqual([]);
+  expect(checkDist(dir)).toEqual([]);
 });
 
 test.each([
@@ -29,21 +28,15 @@ test.each([
   ["우리 웹 주소", "https://social.myungli-diary.app/"],
 ])("%s가 있으면 문제", (name, text) => {
   script(`x("${text}")`);
-  expect(checkDist(dir, { release: false })).toEqual([expect.stringContaining(name)]);
+  expect(checkDist(dir)).toEqual([expect.stringContaining(name)]);
 });
 
 test("HTML의 iframe과 D93 글자는 문제", () => {
   writeFileSync(join(dir, "index.html"), "<title>명리 · 일기</title><iframe></iframe>");
-  expect(checkDist(dir, { release: false })).toEqual([expect.stringContaining("iframe"), expect.stringContaining("D93")]);
+  expect(checkDist(dir)).toEqual([expect.stringContaining("iframe"), expect.stringContaining("D93")]);
 });
 
 test("index.html이 없으면 문제", () => {
   rmSync(join(dir, "index.html"));
-  expect(checkDist(dir, { release: false })).toEqual([expect.stringContaining("index.html")]);
-});
-
-test("임시 문구는 진짜 앱 이름으로 묶을 때만 문제", () => {
-  script(`x("${COPY_MARK}")`);
-  expect(checkDist(dir, { release: false })).toEqual([]);
-  expect(checkDist(dir, { release: true })).toEqual([expect.stringContaining("임시 문구")]);
+  expect(checkDist(dir)).toEqual([expect.stringContaining("index.html")]);
 });

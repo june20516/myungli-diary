@@ -18,6 +18,10 @@ export interface ReportProgress {
   readonly offline: boolean;
   /** 오래 걸리거나 server가 오류로 답함 */
   readonly slow: boolean;
+  /** 다시 만들기를 보내는 중 */
+  readonly retrying: boolean;
+  /** 다시 만들었는데 또 만들지 못함 */
+  readonly retryFailed: boolean;
   readonly retry: () => Promise<void>;
 }
 
@@ -33,6 +37,8 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
   const [round, setRound] = useState(0);
+  const [retrying, setRetrying] = useState(false);
+  const [retried, setRetried] = useState(false);
 
   const showTrouble = useCallback((error: unknown) => {
     const answered = error instanceof ApiError;
@@ -70,15 +76,20 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
   }, [api, number, round, showTrouble]);
 
   const retry = useCallback(async () => {
+    setRetrying(true);
+    setRetried(false);
     try {
       setSummary(await api.retryReport(number));
+      setRetried(true);
       setSlow(false);
       setRound((before) => before + 1);
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) setGone(true);
       else showTrouble(error);
+    } finally {
+      setRetrying(false);
     }
   }, [api, number, showTrouble]);
 
-  return { summary, levels, gone, offline, slow, retry };
+  return { summary, levels, gone, offline, slow, retrying, retryFailed: retried && summary?.status === "failed", retry };
 }

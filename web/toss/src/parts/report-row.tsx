@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ReportSummary } from "../api/port.ts";
 import { dayText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
-import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
+import { Wheel, levelsOf } from "../report/wheel.tsx";
 
 /** 리포트를 열 주소. 환불됐거나 모르는 상태면 null입니다. */
 export function reportPath({ number, status }: ReportSummary): string | null {
@@ -28,8 +28,7 @@ export function ReportRow({ report, onOpen, children }: {
   const path = reportPath(report);
   const content = (
     <>
-      {/* 목록의 등급(dayLevels, AQ8-R9)이 오기 전까지는 빈 무늬입니다. */}
-      <span className="thumb"><Wheel levels={PLAIN_YEAR} /></span>
+      <span className="thumb"><Wheel levels={levelsOf(report.dayLevels)} /></span>
       <span className="words">
         <span>
           <span className="subtitle">{t("toss-list.row.title", { name: report.name })}</span><br />

@@ -11,6 +11,7 @@ import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
 import type { DeleteOutlet } from "./delete.tsx";
 import type { ListLocationState } from "./list.tsx";
+import type { SaveOutlet } from "./save.tsx";
 
 const TOAST_MS = 2_500;
 
@@ -51,29 +52,40 @@ function Loading({ name }: { readonly name: string | undefined }) {
   );
 }
 
-function AfterReport({ number }: { readonly number: string }) {
+function SaveButton({ look }: { readonly look: "paper" | "soft" }) {
+  const navigate = useNavigate();
+  return <button type="button" className={`btn ${look}`} onClick={() => { void navigate("save"); }}>{t("toss-report.save.open.cta")}</button>;
+}
+
+function useToast() {
+  const [toast, setToast] = useState<string | null>(null);
+  useEffect(() => {
+    if (toast === null) return;
+    const timer = setTimeout(() => { setToast(null); }, TOAST_MS);
+    return () => { clearTimeout(timer); };
+  }, [toast]);
+  return [toast, setToast] as const;
+}
+
+function AfterReport({ number, onCopied }: { readonly number: string; readonly onCopied: () => void }) {
   const { deps } = useApp();
   const navigate = useNavigate();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => { setCopied(false); }, TOAST_MS);
-    return () => { clearTimeout(timer); };
-  }, [copied]);
   // 복사하지 못해도 번호가 화면에 있어 옮겨 적을 수 있습니다.
-  const copy = () => { deps.toss.copyText(number).then(() => { setCopied(true); }, () => undefined); };
+  const copy = () => { deps.toss.copyText(number).then(onCopied, () => undefined); };
   return (
-    <section className="part after">
-      <h2 className="label">{t("toss-report.number.label")}</h2>
-      <p className="number">{number}</p>
-      <p className="note">{t("toss-report.number.note")}</p>
-      <button type="button" className="text-btn" onClick={copy}>{t("toss-report.number.copy.cta")}</button>
-      <p className="note">{t("toss-report.number.contact.note")}</p>
-      <SupportMail />
-      <p className="note">{t("toss-report.keep.note")}</p>
-      <button type="button" className="text-btn faint" onClick={() => { void navigate("delete"); }}>{t("toss-report.delete.cta")}</button>
-      {copied && <p className="toast" role="status">{t("toss-report.number.copied.toast")}</p>}
-    </section>
+    <>
+      <section><SaveButton look="soft" /></section>
+      <section className="part after">
+        <h2 className="label">{t("toss-report.number.label")}</h2>
+        <p className="number">{number}</p>
+        <p className="note">{t("toss-report.number.note")}</p>
+        <button type="button" className="text-btn" onClick={copy}>{t("toss-report.number.copy.cta")}</button>
+        <p className="note">{t("toss-report.number.contact.note")}</p>
+        <SupportMail />
+        <p className="note">{t("toss-report.keep.note")}</p>
+        <button type="button" className="text-btn faint" onClick={() => { void navigate("delete"); }}>{t("toss-report.delete.cta")}</button>
+      </section>
+    </>
   );
 }
 
@@ -82,6 +94,7 @@ export function ReportScreen() {
   const { number = "" } = useParams();
   const navigate = useNavigate();
   const leave = useLeave();
+  const [toast, setToast] = useToast();
   const [opened, setOpened] = useState<Opened>({ kind: "loading" });
 
   const load = useCallback(() => {
@@ -107,13 +120,18 @@ export function ReportScreen() {
     case "not-ready": return <Navigate to={`/making/${number}`} replace />;
     case "ready": break;
   }
-  const outlet: DeleteOutlet = {
+  const outlet: DeleteOutlet & SaveOutlet = {
+    name: opened.summary.name,
+    report: opened.body,
+    onSaved: () => { setToast(t("toss-save.saved.toast")); void navigate(-1); },
     reports: [opened.summary],
     onDeleted: () => { leave("/list", { deleted: true } satisfies ListLocationState); },
   };
   return (
     <>
-      <ReportBody name={opened.summary.name} report={opened.body} today={today()} after={<AfterReport number={number} />} />
+      <ReportBody name={opened.summary.name} report={opened.body} today={today()} coverAction={<SaveButton look="paper" />}
+        after={<AfterReport number={number} onCopied={() => { setToast(t("toss-report.number.copied.toast")); }} />} />
+      {toast !== null && <p className="toast" role="status">{toast}</p>}
       <Outlet context={outlet} />
     </>
   );

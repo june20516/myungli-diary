@@ -1,0 +1,75 @@
+// 토스판: 내려받기와 공유. 시험 화면에서는 토스의 저장 대신 브라우저로 내려받습니다.
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { TossApp } from "./toss-app.ts";
+import { copy } from "./toss-copy.ts";
+
+async function openSheet(page: Page): Promise<TossApp> {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  await toss.button(copy("toss-report.save.open.cta")).first().click();
+  await expect(toss.heading(copy("toss-save.title.head"))).toBeVisible();
+  return toss;
+}
+
+async function save(page: Page, toss: TossApp, button: string) {
+  const [download] = await Promise.all([page.waitForEvent("download"), toss.tap(button)]);
+  return { name: download.suggestedFilename(), data: await readFile(await download.path()) };
+}
+
+test("리포트를 PDF로 저장하면 시트가 닫히고 알림", async ({ page }) => {
+  const toss = await openSheet(page);
+  const { name, data } = await save(page, toss, copy("toss-save.file.cta"));
+  expect(name).toBe("가람의 2027년.pdf");
+  const pdf = data.toString("latin1");
+  expect(pdf.startsWith("%PDF-")).toBe(true);
+  // 견본 응답의 쪽 수(design 명세의 시안과 같음)
+  expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(21);
+  await expect(toss.app.getByText(copy("toss-save.saved.toast"))).toBeVisible();
+  await expect(toss.heading(copy("toss-save.title.head"))).toBeHidden();
+});
+
+test("기기의 글자 크기를 키워도 파일은 같음", async ({ page }) => {
+  const toss = await openSheet(page);
+  // 만든 시각과 문서 id만 다릅니다.
+  const drawn = ({ data }: { data: Buffer }) => data.toString("latin1").replace(/\/CreationDate \([^)]*\)/, "").replace(/\/ID \[[^\]]*\]/, "");
+  const usual = await save(page, toss, copy("toss-save.file.cta"));
+  await toss.app.locator("html").evaluate((html) => { html.style.fontSize = "200%"; });
+  await toss.button(copy("toss-report.save.open.cta")).first().click();
+  const zoomed = await save(page, toss, copy("toss-save.file.cta"));
+  expect(drawn(zoomed) === drawn(usual)).toBe(true);
+  expect(await toss.app.locator("html").evaluate((html) => html.style.fontSize)).toBe("200%");
+});
+
+test("공유 그림은 1080×1350 PNG이고 파일 이름에 이름이 없음", async ({ page }) => {
+  const toss = await openSheet(page);
+  const { name, data } = await save(page, toss, copy("toss-save.image.cta"));
+  expect(name).toBe("2027.png");
+  expect([data.readUInt32BE(16), data.readUInt32BE(20)]).toEqual([1080, 1350]);
+});
+
+test("글과 링크를 공유함: 이름과 생년월일은 없음", async ({ page }) => {
+  const toss = await openSheet(page);
+  await toss.tap(copy("toss-save.share.cta"));
+  const shared = page.locator("#shared");
+  await expect(shared).toContainText("토스 링크");
+  await expect(shared).not.toContainText(/가람|1990|0515/);
+});
+
+test("저장하지 못하면 시트에 남아 알리고, 다시 누르면 저장됨", async ({ page }) => {
+  const toss = await openSheet(page);
+  await toss.choose("결제 결과", "오래된 토스 앱");
+  await toss.tap(copy("toss-save.file.cta"));
+  await expect(toss.app.getByText(copy("toss-save.failed.note"))).toBeVisible();
+  await toss.choose("결제 결과", "성공");
+  await save(page, toss, copy("toss-save.file.cta"));
+  await expect(toss.app.getByText(copy("toss-save.saved.toast"))).toBeVisible();
+});
+
+test("뒤로 가면 시트만 닫힘", async ({ page }) => {
+  const toss = await openSheet(page);
+  await toss.back();
+  await expect(toss.heading(copy("toss-save.title.head"))).toBeHidden();
+  await expect(toss.reportTitle()).toBeVisible();
+});

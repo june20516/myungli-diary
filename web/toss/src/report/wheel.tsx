@@ -17,6 +17,13 @@ const DAYS = 366;
 /** 등급을 아직 모르는 무늬 */
 export const PLAIN_YEAR: readonly LuckLevel[] = Array.from({ length: DAYS }, () => "neutral");
 
+const LETTERS: Readonly<Record<string, LuckLevel>> = { v: "very_good", g: "good", c: "caution" };
+
+/** 목록의 dayLevels를 무늬로. 없으면 빈 무늬입니다. */
+export function levelsOf(dayLevels: string | undefined): readonly LuckLevel[] {
+  return dayLevels === undefined ? PLAIN_YEAR : [...dayLevels].map((letter) => LETTERS[letter] ?? "neutral");
+}
+
 function dot(index: number) {
   const angle = ((index % CYCLE) / CYCLE) * 2 * Math.PI - Math.PI / 2;
   const radius = INNER + (index / CYCLE) * PITCH;
