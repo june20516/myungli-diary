@@ -45,4 +45,5 @@ server_settings = {
   SUPPORT_MAIL_FROM               = "명리일기 <noreply@myungli-diary.app>"
   SUPPORT_MAIL_TO                 = "support@myungli-diary.app"
   TOKEN_ENCRYPTION_KEY_ID         = "tok-2026-1"
+  WEB_ORIGIN                      = "https://myungli-diary.app"
 }

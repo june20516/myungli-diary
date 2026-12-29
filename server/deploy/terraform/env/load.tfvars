@@ -49,4 +49,6 @@ server_settings = {
   SUPPORT_MAIL_FROM               = "명리일기 <noreply@myungli-diary.app>"
   SUPPORT_MAIL_TO                 = "support@myungli-diary.app"
   TOKEN_ENCRYPTION_KEY_ID         = "tok-load-1"
+  # load에는 웹 사이트가 없어 staging 웹 주소를 알립니다.
+  WEB_ORIGIN = "https://staging.myungli-diary.app"
 }
