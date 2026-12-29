@@ -167,8 +167,7 @@ Palate: 예 | 아니오
 
 **진행 페이지**(`progress/README.md`)는 도는 동안 사용자가 보는 상황판입니다. H-hour와 Landed 때, 그 사이에는 다른 일을 미루지 않는 만큼만 갱신합니다.
 
-**Debrief**는
-`report/`가 Ledger와 GitHub 기록을 모아 비공개 아티팩트로 게시합니다(`report/README.md`). 진행 중에도 다시 게시할 수 있습니다. 담는 것:
+**Debrief**는 끝난 뒤의 결과입니다. `report/`가 Ledger와 GitHub 기록을 모아 비공개 아티팩트로 게시합니다(`report/README.md`). 진행 중에도 다시 게시할 수 있습니다. 담는 것:
 
 1. 결과 보기: 결과를 직접 열어 볼 주소와 확인 방법(Landed 코멘트, 첫 화면 바로 아래)
 2. Charter와 Endstate 확인 방법
