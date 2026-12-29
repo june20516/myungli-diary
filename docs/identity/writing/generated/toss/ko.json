@@ -40,7 +40,7 @@
     "same": "같은 2027년을 만나는 사람"
   },
   "toss-home.inside.item.body": {
-    "year": "하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요.",
+    "year": "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요.",
     "months": "밤이 가장 길고, 여름에 쓴 힘이 다시 차는 때예요.",
     "calendar": "아주 잘 풀리는 날 42일, 조심할 날 73일",
     "days": "2027년에 가장 좋은 날은 10월 24일 일요일이에요.",
@@ -394,7 +394,7 @@
     "text": "{range} {pillar} 대운"
   },
   "toss-report.year.section.head": {
-    "text": "10년 만에 돌아온"
+    "text": "2027년 정미년"
   },
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
@@ -409,8 +409,8 @@
     "good": "잘 풀리는 달",
     "busy": "챙길 것이 많은 달",
     "caution": "조심할 달",
-    "restGood": "힘이 붙는 달",
-    "restCaution": "쉬어 가면 좋은 달"
+    "restGood": "몸이 가벼운 달",
+    "restCaution": "몸을 아끼면 좋은 달"
   },
   "toss-report.month.section.head": {
     "text": "열두 달"
@@ -544,8 +544,8 @@
     "text": "신년 리포트를 봤는데, 같은 2027년을 만나는 사람이 약 {n}명 중 1명이래요. 태어난 날로 366일을 하루하루 읽어 줘요."
   },
   "toss-save.image.count": {
-    "oneIn": "약 {n}명 중 1명",
-    "under": "{n}명 중 1명도 안 돼요"
+    "oneIn": "2027년 운세가 거의 같은 사람은 약 {n}명 중 1명이에요",
+    "under": "2027년 운세가 거의 같은 사람은 {n}명 중 1명도 안 돼요"
   },
   "toss-save.image.source": {
     "text": "2027 신년 리포트"
