@@ -6,8 +6,8 @@ import type { ConfirmResult, ContentApi, ReportStatus, ReportSummary } from "./p
 export interface FakeServer extends ContentApi {
   /** 다음 confirmOrder들이 차례로 낼 답. 비면 granted */
   readonly confirmAnswers: (ConfirmResult | "offline" | "hang")[];
-  /** 다음 createReport를 실패시킴 */
-  failCreate: boolean;
+  /** createReport가 끊김. before면 만들기 전, after면 만든 뒤 답만 잃음 */
+  createBreaks: "before" | "after" | null;
   /** 새로 만든 리포트의 상태 */
   newStatus: ReportStatus;
   readonly tickets: { readonly id: string; readonly orderId: string; used: boolean }[];
@@ -28,7 +28,7 @@ export function createFakeServer(): FakeServer {
   });
   const server: FakeServer = {
     confirmAnswers: [],
-    failCreate: false,
+    createBreaks: null,
     newStatus: "ready",
     tickets: [],
     made: [],
@@ -43,16 +43,16 @@ export function createFakeServer(): FakeServer {
     },
     unusedTickets: () => Promise.resolve(server.tickets.filter((ticket) => !ticket.used).map(({ id }) => ({ id }))),
     createReport(ticketId, person) {
-      if (server.failCreate) return Promise.reject(offline());
+      if (server.createBreaks === "before") return Promise.reject(offline());
       const existing = byTicket.get(ticketId);
       if (existing !== undefined) return Promise.resolve(existing);
       const ticket = server.tickets.find(({ id }) => id === ticketId);
-      if (ticket === undefined) return Promise.reject(new Error("티켓이 없음"));
+      if (ticket === undefined) return Promise.resolve(null);
       ticket.used = true;
       const report = make(person);
       server.made.push(report);
       byTicket.set(ticketId, report);
-      return Promise.resolve(report);
+      return server.createBreaks === "after" ? Promise.reject(offline()) : Promise.resolve(report);
     },
     retryReport(number) {
       const report: ReportSummary = { ...find(number), status: "making" };

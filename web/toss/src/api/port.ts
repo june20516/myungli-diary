@@ -25,8 +25,8 @@ export interface ContentApi {
   confirmOrder(orderId: string, signal: AbortSignal): Promise<ConfirmResult>;
   /** 아직 쓰지 않은 신년 리포트 티켓 */
   unusedTickets(): Promise<readonly Ticket[]>;
-  /** 같은 티켓으로 다시 부르면 처음 만든 리포트를 돌려줍니다. */
-  createReport(ticketId: string, person: Person): Promise<ReportSummary>;
+  /** 같은 티켓으로 다시 부르면 처음 만든 리포트를 돌려줍니다. 쓸 수 없는 티켓(환불됨)이면 null입니다. */
+  createReport(ticketId: string, person: Person): Promise<ReportSummary | null>;
   /** 실패한 리포트를 티켓 없이 다시 만듭니다. */
   retryReport(number: string): Promise<ReportSummary>;
   /** body의 모양은 #1918 계약에서 만든 타입으로 바꿉니다(plan Task 8). */
