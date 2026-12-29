@@ -259,6 +259,21 @@ func TestRealEngine_LunarUpperBoundIsOutOfRange(t *testing.T) {
 	require.ErrorIs(t, err, engine.ErrOutOfRange)
 }
 
+// 신년 리포트(#1918)가 기대는 모양입니다: 열두 달, 십성 묶음 다섯, 빈틈없는 날짜.
+func TestRealEngine_GetYearLuck(t *testing.T) {
+	year, err := newRealClient(t).GetYearLuck(t.Context(), &enginev1.YearLuckRequest{
+		Birth: seoulBirth(enginev1.CalendarType_CALENDAR_TYPE_SOLAR, false, &enginev1.LocalDate{Year: 1990, Month: 5, Day: 15}),
+		Year:  2027,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, enginev1.Stem_STEM_JEONG, year.GetReading().GetPillar().GetStem())
+	assert.Equal(t, enginev1.Branch_BRANCH_MI, year.GetReading().GetPillar().GetBranch())
+	assert.Len(t, year.GetReading().GetGroups(), 5)
+	require.Len(t, year.GetMonths(), 12)
+	assert.Equal(t, year.GetStart().String(), year.GetMonths()[0].GetStart().String())
+	assert.Equal(t, year.GetEnd().String(), year.GetMonths()[11].GetEnd().String())
+}
+
 func TestRealEngine_ConvertLunarDate(t *testing.T) {
 	tests := []struct {
 		name         string

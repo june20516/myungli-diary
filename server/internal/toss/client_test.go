@@ -90,6 +90,15 @@ func TestOrderStatus_MissingPurchaserIsNotMatched(t *testing.T) {
 	assert.Equal(t, OrderStatus{State: StateNotFound}, got)
 }
 
+// 결제됐는데 구매자를 알 수 없으면 남의 주문으로 보지 않습니다. 화면이 다시 결제하게 두지 않기 위해서입니다.
+func TestOrderStatus_PaidWithoutPurchaserIsUnavailable(t *testing.T) {
+	for _, state := range []State{StatePurchased, StatePaymentCompleted} {
+		client := serve(t, reply(200, `{"resultType":"SUCCESS","success":{"status":"`+string(state)+`","sku":"sku-1"}}`))
+		_, err := client.OrderStatus(t.Context(), "key-1", "order-1")
+		require.ErrorIs(t, err, ErrUnavailable, state)
+	}
+}
+
 func TestExchangeCode_InvalidCode(t *testing.T) {
 	client := serve(t, reply(200, `{"resultType":"FAIL","error":{"errorCode":"4011","reason":"secret-code"}}`))
 	_, err := client.ExchangeCode(t.Context(), "secret-code")

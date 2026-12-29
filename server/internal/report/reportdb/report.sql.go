@@ -371,8 +371,7 @@ func (q *Queries) ListOrdersToRecheck(ctx context.Context, arg ListOrdersToReche
 }
 
 const listReports = `-- name: ListReports :many
-SELECT r.id, r.number, r.content_id, r.status, r.name, r.birth, r.created_at, r.started_at, r.erase_at
-FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
+SELECT r.id, r.number, r.content_id, r.ticket_id, r.status, r.name, r.birth, r.body, r.created_at, r.started_at, r.erase_at, r.erased_at FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
 WHERE v.buyer_id = $1 AND r.erased_at IS NULL AND r.erase_at > $2
 ORDER BY r.created_at DESC, r.id DESC
 `
@@ -382,38 +381,28 @@ type ListReportsParams struct {
 	Now     time.Time
 }
 
-type ListReportsRow struct {
-	ID        uuid.UUID
-	Number    string
-	ContentID string
-	Status    string
-	Name      pgtype.Text
-	Birth     []byte
-	CreatedAt time.Time
-	StartedAt time.Time
-	EraseAt   time.Time
-}
-
-// 본문은 크므로 목록에서는 읽지 않습니다.
-func (q *Queries) ListReports(ctx context.Context, arg ListReportsParams) ([]ListReportsRow, error) {
+func (q *Queries) ListReports(ctx context.Context, arg ListReportsParams) ([]ContentReport, error) {
 	rows, err := q.db.Query(ctx, listReports, arg.BuyerID, arg.Now)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []ListReportsRow
+	var items []ContentReport
 	for rows.Next() {
-		var i ListReportsRow
+		var i ContentReport
 		if err := rows.Scan(
 			&i.ID,
 			&i.Number,
 			&i.ContentID,
+			&i.TicketID,
 			&i.Status,
 			&i.Name,
 			&i.Birth,
+			&i.Body,
 			&i.CreatedAt,
 			&i.StartedAt,
 			&i.EraseAt,
+			&i.ErasedAt,
 		); err != nil {
 			return nil, err
 		}
