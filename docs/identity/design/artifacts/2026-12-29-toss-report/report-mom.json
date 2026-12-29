@@ -1,0 +1,913 @@
+{
+  "number": "R4TN8C6YJV5B",
+  "contentId": "new-year-2027",
+  "status": "ready",
+  "name": "엄마",
+  "birth": {
+    "calendar": "lunar",
+    "date": {
+      "year": 1968,
+      "month": 7,
+      "day": 12
+    },
+    "isLeapMonth": true,
+    "time": {
+      "status": "unknown"
+    },
+    "gender": "female",
+    "timezone": "Asia/Seoul",
+    "place": {
+      "status": "not_asked"
+    }
+  },
+  "createdAt": "2027-01-20T03:00:00Z",
+  "expiresAt": "2029-02-03T15:00:00Z",
+  "newYear": {
+    "year": 2027,
+    "pillar": {
+      "stem": "jeong",
+      "branch": "mi"
+    },
+    "start": "2027-02-04",
+    "end": "2028-02-04",
+    "headline": {
+      "segments": [
+        {
+          "text": "한 줄 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+        }
+      ]
+    },
+    "natal": {
+      "pillars": {
+        "year": {
+          "stem": "mu",
+          "branch": "shin"
+        },
+        "month": {
+          "stem": "gyeong",
+          "branch": "shin"
+        },
+        "day": {
+          "stem": "jeong",
+          "branch": "chuk"
+        }
+      },
+      "strength": "very_weak",
+      "yongsin": "wood",
+      "paragraphs": [
+        {
+          "segments": [
+            {
+              "text": "일간 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        },
+        {
+          "segments": [
+            {
+              "text": "강약과 용신 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      ]
+    },
+    "daeun": {
+      "period": {
+        "pillar": {
+          "stem": "gap",
+          "branch": "in"
+        },
+        "startYear": 2027,
+        "endYear": 2036
+      },
+      "paragraphs": [
+        {
+          "segments": [
+            {
+              "text": "지금 지나는 10년의 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        },
+        {
+          "segments": [
+            {
+              "text": "대운과 올해가 겹치는 모양이 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      ]
+    },
+    "theme": {
+      "title": {
+        "segments": [
+          {
+            "text": "그해의 제목이 들어갈 자리"
+          }
+        ]
+      },
+      "paragraphs": [
+        {
+          "segments": [
+            {
+              "text": "천간 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        },
+        {
+          "segments": [
+            {
+              "text": "지지 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      ],
+      "meetings": [
+        {
+          "kind": "chung",
+          "natalPosition": "day_branch",
+          "text": {
+            "segments": [
+              {
+                "text": "만나는 자리 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "topics": [
+      {
+        "topic": "work",
+        "paragraphs": [
+          {
+            "segments": [
+              {
+                "text": "주제 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+              }
+            ]
+          }
+        ],
+        "notableMonths": [
+          {
+            "kind": "good",
+            "start": "2027-12-08",
+            "end": "2028-01-05",
+            "text": {
+              "segments": [
+                {
+                  "text": "눈여겨볼 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+                }
+              ]
+            }
+          },
+          {
+            "kind": "caution",
+            "start": "2027-06-06",
+            "end": "2027-07-07",
+            "text": {
+              "segments": [
+                {
+                  "text": "눈여겨볼 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "topic": "money",
+        "paragraphs": [
+          {
+            "segments": [
+              {
+                "text": "주제 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+              }
+            ]
+          }
+        ],
+        "notableMonths": [
+          {
+            "kind": "busy",
+            "start": "2028-01-06",
+            "end": "2028-02-04",
+            "text": {
+              "segments": [
+                {
+                  "text": "눈여겨볼 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "topic": "people",
+        "paragraphs": [
+          {
+            "segments": [
+              {
+                "text": "주제 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+              }
+            ]
+          }
+        ],
+        "notableMonths": [
+          {
+            "kind": "good",
+            "start": "2027-05-06",
+            "end": "2027-06-05",
+            "text": {
+              "segments": [
+                {
+                  "text": "눈여겨볼 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+                }
+              ]
+            }
+          },
+          {
+            "kind": "caution",
+            "start": "2027-08-08",
+            "end": "2027-09-07",
+            "text": {
+              "segments": [
+                {
+                  "text": "눈여겨볼 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "topic": "rest",
+        "paragraphs": [
+          {
+            "segments": [
+              {
+                "text": "주제 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+              }
+            ]
+          }
+        ],
+        "notableMonths": [
+          {
+            "kind": "good",
+            "start": "2027-02-04",
+            "end": "2027-03-05"
+          },
+          {
+            "kind": "caution",
+            "start": "2027-08-08",
+            "end": "2027-09-07"
+          }
+        ]
+      }
+    ],
+    "months": [
+      {
+        "pillar": {
+          "stem": "im",
+          "branch": "in"
+        },
+        "start": "2027-02-04",
+        "end": "2027-03-05",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "1째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "gye",
+          "branch": "myo"
+        },
+        "start": "2027-03-06",
+        "end": "2027-04-04",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "2째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "gap",
+          "branch": "jin"
+        },
+        "start": "2027-04-05",
+        "end": "2027-05-05",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "3째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "eul",
+          "branch": "sa"
+        },
+        "start": "2027-05-06",
+        "end": "2027-06-05",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "4째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "byeong",
+          "branch": "o"
+        },
+        "start": "2027-06-06",
+        "end": "2027-07-07",
+        "flow": "neutral",
+        "text": {
+          "segments": [
+            {
+              "text": "5째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "jeong",
+          "branch": "mi"
+        },
+        "start": "2027-07-08",
+        "end": "2027-08-07",
+        "flow": "neutral",
+        "text": {
+          "segments": [
+            {
+              "text": "6째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "mu",
+          "branch": "shin"
+        },
+        "start": "2027-08-08",
+        "end": "2027-09-07",
+        "flow": "caution",
+        "text": {
+          "segments": [
+            {
+              "text": "7째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "gi",
+          "branch": "yu"
+        },
+        "start": "2027-09-08",
+        "end": "2027-10-08",
+        "flow": "caution",
+        "text": {
+          "segments": [
+            {
+              "text": "8째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "gyeong",
+          "branch": "sul"
+        },
+        "start": "2027-10-09",
+        "end": "2027-11-07",
+        "flow": "caution",
+        "text": {
+          "segments": [
+            {
+              "text": "9째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "sin",
+          "branch": "hae"
+        },
+        "start": "2027-11-08",
+        "end": "2027-12-07",
+        "flow": "neutral",
+        "text": {
+          "segments": [
+            {
+              "text": "10째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "im",
+          "branch": "ja"
+        },
+        "start": "2027-12-08",
+        "end": "2028-01-05",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "11째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      {
+        "pillar": {
+          "stem": "gye",
+          "branch": "chuk"
+        },
+        "start": "2028-01-06",
+        "end": "2028-02-04",
+        "flow": "good",
+        "text": {
+          "segments": [
+            {
+              "text": "12째 달 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      }
+    ],
+    "calendar": {
+      "text": {
+        "segments": [
+          {
+            "text": "366일 가운데 115일이 잘 풀리는 날이고 56일이 조심할 날이에요."
+          }
+        ]
+      },
+      "counts": {
+        "veryGood": 49,
+        "good": 66,
+        "neutral": 195,
+        "caution": 56
+      },
+      "days": [
+        { "date": "2027-02-04", "luckLevel": "caution" },
+        { "date": "2027-02-05", "luckLevel": "very_good" },
+        { "date": "2027-02-06", "luckLevel": "neutral" },
+        { "date": "2027-02-07", "luckLevel": "neutral" },
+        { "date": "2027-02-08", "luckLevel": "neutral" },
+        { "date": "2027-02-09", "luckLevel": "caution" },
+        { "date": "2027-02-10", "luckLevel": "neutral" },
+        { "date": "2027-02-11", "luckLevel": "good" },
+        { "date": "2027-02-12", "luckLevel": "neutral" },
+        { "date": "2027-02-13", "luckLevel": "very_good" },
+        { "date": "2027-02-14", "luckLevel": "very_good" },
+        { "date": "2027-02-15", "luckLevel": "very_good" },
+        { "date": "2027-02-16", "luckLevel": "caution" },
+        { "date": "2027-02-17", "luckLevel": "good" },
+        { "date": "2027-02-18", "luckLevel": "neutral" },
+        { "date": "2027-02-19", "luckLevel": "neutral" },
+        { "date": "2027-02-20", "luckLevel": "neutral" },
+        { "date": "2027-02-21", "luckLevel": "caution" },
+        { "date": "2027-02-22", "luckLevel": "neutral" },
+        { "date": "2027-02-23", "luckLevel": "very_good" },
+        { "date": "2027-02-24", "luckLevel": "neutral" },
+        { "date": "2027-02-25", "luckLevel": "very_good" },
+        { "date": "2027-02-26", "luckLevel": "neutral" },
+        { "date": "2027-02-27", "luckLevel": "neutral" },
+        { "date": "2027-02-28", "luckLevel": "caution" },
+        { "date": "2027-03-01", "luckLevel": "good" },
+        { "date": "2027-03-02", "luckLevel": "neutral" },
+        { "date": "2027-03-03", "luckLevel": "neutral" },
+        { "date": "2027-03-04", "luckLevel": "neutral" },
+        { "date": "2027-03-05", "luckLevel": "caution" },
+        { "date": "2027-03-06", "luckLevel": "neutral" },
+        { "date": "2027-03-07", "luckLevel": "very_good" },
+        { "date": "2027-03-08", "luckLevel": "neutral" },
+        { "date": "2027-03-09", "luckLevel": "good" },
+        { "date": "2027-03-10", "luckLevel": "neutral" },
+        { "date": "2027-03-11", "luckLevel": "neutral" },
+        { "date": "2027-03-12", "luckLevel": "caution" },
+        { "date": "2027-03-13", "luckLevel": "neutral" },
+        { "date": "2027-03-14", "luckLevel": "neutral" },
+        { "date": "2027-03-15", "luckLevel": "neutral" },
+        { "date": "2027-03-16", "luckLevel": "good" },
+        { "date": "2027-03-17", "luckLevel": "neutral" },
+        { "date": "2027-03-18", "luckLevel": "neutral" },
+        { "date": "2027-03-19", "luckLevel": "good" },
+        { "date": "2027-03-20", "luckLevel": "neutral" },
+        { "date": "2027-03-21", "luckLevel": "good" },
+        { "date": "2027-03-22", "luckLevel": "neutral" },
+        { "date": "2027-03-23", "luckLevel": "neutral" },
+        { "date": "2027-03-24", "luckLevel": "neutral" },
+        { "date": "2027-03-25", "luckLevel": "very_good" },
+        { "date": "2027-03-26", "luckLevel": "good" },
+        { "date": "2027-03-27", "luckLevel": "good" },
+        { "date": "2027-03-28", "luckLevel": "neutral" },
+        { "date": "2027-03-29", "luckLevel": "caution" },
+        { "date": "2027-03-30", "luckLevel": "neutral" },
+        { "date": "2027-03-31", "luckLevel": "good" },
+        { "date": "2027-04-01", "luckLevel": "caution" },
+        { "date": "2027-04-02", "luckLevel": "good" },
+        { "date": "2027-04-03", "luckLevel": "neutral" },
+        { "date": "2027-04-04", "luckLevel": "neutral" },
+        { "date": "2027-04-05", "luckLevel": "caution" },
+        { "date": "2027-04-06", "luckLevel": "very_good" },
+        { "date": "2027-04-07", "luckLevel": "neutral" },
+        { "date": "2027-04-08", "luckLevel": "neutral" },
+        { "date": "2027-04-09", "luckLevel": "neutral" },
+        { "date": "2027-04-10", "luckLevel": "caution" },
+        { "date": "2027-04-11", "luckLevel": "neutral" },
+        { "date": "2027-04-12", "luckLevel": "good" },
+        { "date": "2027-04-13", "luckLevel": "neutral" },
+        { "date": "2027-04-14", "luckLevel": "very_good" },
+        { "date": "2027-04-15", "luckLevel": "very_good" },
+        { "date": "2027-04-16", "luckLevel": "very_good" },
+        { "date": "2027-04-17", "luckLevel": "caution" },
+        { "date": "2027-04-18", "luckLevel": "good" },
+        { "date": "2027-04-19", "luckLevel": "neutral" },
+        { "date": "2027-04-20", "luckLevel": "neutral" },
+        { "date": "2027-04-21", "luckLevel": "neutral" },
+        { "date": "2027-04-22", "luckLevel": "caution" },
+        { "date": "2027-04-23", "luckLevel": "neutral" },
+        { "date": "2027-04-24", "luckLevel": "very_good" },
+        { "date": "2027-04-25", "luckLevel": "neutral" },
+        { "date": "2027-04-26", "luckLevel": "very_good" },
+        { "date": "2027-04-27", "luckLevel": "neutral" },
+        { "date": "2027-04-28", "luckLevel": "neutral" },
+        { "date": "2027-04-29", "luckLevel": "caution" },
+        { "date": "2027-04-30", "luckLevel": "good" },
+        { "date": "2027-05-01", "luckLevel": "neutral" },
+        { "date": "2027-05-02", "luckLevel": "neutral" },
+        { "date": "2027-05-03", "luckLevel": "neutral" },
+        { "date": "2027-05-04", "luckLevel": "caution" },
+        { "date": "2027-05-05", "luckLevel": "neutral" },
+        { "date": "2027-05-06", "luckLevel": "very_good" },
+        { "date": "2027-05-07", "luckLevel": "neutral" },
+        { "date": "2027-05-08", "luckLevel": "good" },
+        { "date": "2027-05-09", "luckLevel": "neutral" },
+        { "date": "2027-05-10", "luckLevel": "neutral" },
+        { "date": "2027-05-11", "luckLevel": "caution" },
+        { "date": "2027-05-12", "luckLevel": "neutral" },
+        { "date": "2027-05-13", "luckLevel": "neutral" },
+        { "date": "2027-05-14", "luckLevel": "neutral" },
+        { "date": "2027-05-15", "luckLevel": "good" },
+        { "date": "2027-05-16", "luckLevel": "neutral" },
+        { "date": "2027-05-17", "luckLevel": "neutral" },
+        { "date": "2027-05-18", "luckLevel": "good" },
+        { "date": "2027-05-19", "luckLevel": "neutral" },
+        { "date": "2027-05-20", "luckLevel": "good" },
+        { "date": "2027-05-21", "luckLevel": "neutral" },
+        { "date": "2027-05-22", "luckLevel": "neutral" },
+        { "date": "2027-05-23", "luckLevel": "neutral" },
+        { "date": "2027-05-24", "luckLevel": "very_good" },
+        { "date": "2027-05-25", "luckLevel": "good" },
+        { "date": "2027-05-26", "luckLevel": "good" },
+        { "date": "2027-05-27", "luckLevel": "neutral" },
+        { "date": "2027-05-28", "luckLevel": "caution" },
+        { "date": "2027-05-29", "luckLevel": "neutral" },
+        { "date": "2027-05-30", "luckLevel": "good" },
+        { "date": "2027-05-31", "luckLevel": "caution" },
+        { "date": "2027-06-01", "luckLevel": "good" },
+        { "date": "2027-06-02", "luckLevel": "neutral" },
+        { "date": "2027-06-03", "luckLevel": "neutral" },
+        { "date": "2027-06-04", "luckLevel": "caution" },
+        { "date": "2027-06-05", "luckLevel": "very_good" },
+        { "date": "2027-06-06", "luckLevel": "neutral" },
+        { "date": "2027-06-07", "luckLevel": "neutral" },
+        { "date": "2027-06-08", "luckLevel": "neutral" },
+        { "date": "2027-06-09", "luckLevel": "caution" },
+        { "date": "2027-06-10", "luckLevel": "neutral" },
+        { "date": "2027-06-11", "luckLevel": "good" },
+        { "date": "2027-06-12", "luckLevel": "neutral" },
+        { "date": "2027-06-13", "luckLevel": "very_good" },
+        { "date": "2027-06-14", "luckLevel": "very_good" },
+        { "date": "2027-06-15", "luckLevel": "very_good" },
+        { "date": "2027-06-16", "luckLevel": "caution" },
+        { "date": "2027-06-17", "luckLevel": "good" },
+        { "date": "2027-06-18", "luckLevel": "neutral" },
+        { "date": "2027-06-19", "luckLevel": "neutral" },
+        { "date": "2027-06-20", "luckLevel": "neutral" },
+        { "date": "2027-06-21", "luckLevel": "caution" },
+        { "date": "2027-06-22", "luckLevel": "neutral" },
+        { "date": "2027-06-23", "luckLevel": "very_good" },
+        { "date": "2027-06-24", "luckLevel": "neutral" },
+        { "date": "2027-06-25", "luckLevel": "very_good" },
+        { "date": "2027-06-26", "luckLevel": "neutral" },
+        { "date": "2027-06-27", "luckLevel": "neutral" },
+        { "date": "2027-06-28", "luckLevel": "caution" },
+        { "date": "2027-06-29", "luckLevel": "good" },
+        { "date": "2027-06-30", "luckLevel": "neutral" },
+        { "date": "2027-07-01", "luckLevel": "neutral" },
+        { "date": "2027-07-02", "luckLevel": "neutral" },
+        { "date": "2027-07-03", "luckLevel": "caution" },
+        { "date": "2027-07-04", "luckLevel": "neutral" },
+        { "date": "2027-07-05", "luckLevel": "very_good" },
+        { "date": "2027-07-06", "luckLevel": "neutral" },
+        { "date": "2027-07-07", "luckLevel": "good" },
+        { "date": "2027-07-08", "luckLevel": "neutral" },
+        { "date": "2027-07-09", "luckLevel": "neutral" },
+        { "date": "2027-07-10", "luckLevel": "caution" },
+        { "date": "2027-07-11", "luckLevel": "neutral" },
+        { "date": "2027-07-12", "luckLevel": "neutral" },
+        { "date": "2027-07-13", "luckLevel": "neutral" },
+        { "date": "2027-07-14", "luckLevel": "good" },
+        { "date": "2027-07-15", "luckLevel": "neutral" },
+        { "date": "2027-07-16", "luckLevel": "neutral" },
+        { "date": "2027-07-17", "luckLevel": "good" },
+        { "date": "2027-07-18", "luckLevel": "neutral" },
+        { "date": "2027-07-19", "luckLevel": "good" },
+        { "date": "2027-07-20", "luckLevel": "neutral" },
+        { "date": "2027-07-21", "luckLevel": "neutral" },
+        { "date": "2027-07-22", "luckLevel": "neutral" },
+        { "date": "2027-07-23", "luckLevel": "very_good" },
+        { "date": "2027-07-24", "luckLevel": "good" },
+        { "date": "2027-07-25", "luckLevel": "good" },
+        { "date": "2027-07-26", "luckLevel": "neutral" },
+        { "date": "2027-07-27", "luckLevel": "caution" },
+        { "date": "2027-07-28", "luckLevel": "neutral" },
+        { "date": "2027-07-29", "luckLevel": "good" },
+        { "date": "2027-07-30", "luckLevel": "caution" },
+        { "date": "2027-07-31", "luckLevel": "good" },
+        { "date": "2027-08-01", "luckLevel": "neutral" },
+        { "date": "2027-08-02", "luckLevel": "neutral" },
+        { "date": "2027-08-03", "luckLevel": "caution" },
+        { "date": "2027-08-04", "luckLevel": "very_good" },
+        { "date": "2027-08-05", "luckLevel": "neutral" },
+        { "date": "2027-08-06", "luckLevel": "neutral" },
+        { "date": "2027-08-07", "luckLevel": "neutral" },
+        { "date": "2027-08-08", "luckLevel": "caution" },
+        { "date": "2027-08-09", "luckLevel": "neutral" },
+        { "date": "2027-08-10", "luckLevel": "good" },
+        { "date": "2027-08-11", "luckLevel": "neutral" },
+        { "date": "2027-08-12", "luckLevel": "very_good" },
+        { "date": "2027-08-13", "luckLevel": "very_good" },
+        { "date": "2027-08-14", "luckLevel": "very_good" },
+        { "date": "2027-08-15", "luckLevel": "caution" },
+        { "date": "2027-08-16", "luckLevel": "good" },
+        { "date": "2027-08-17", "luckLevel": "neutral" },
+        { "date": "2027-08-18", "luckLevel": "neutral" },
+        { "date": "2027-08-19", "luckLevel": "neutral" },
+        { "date": "2027-08-20", "luckLevel": "caution" },
+        { "date": "2027-08-21", "luckLevel": "neutral" },
+        { "date": "2027-08-22", "luckLevel": "very_good" },
+        { "date": "2027-08-23", "luckLevel": "neutral" },
+        { "date": "2027-08-24", "luckLevel": "very_good" },
+        { "date": "2027-08-25", "luckLevel": "neutral" },
+        { "date": "2027-08-26", "luckLevel": "neutral" },
+        { "date": "2027-08-27", "luckLevel": "caution" },
+        { "date": "2027-08-28", "luckLevel": "good" },
+        { "date": "2027-08-29", "luckLevel": "neutral" },
+        { "date": "2027-08-30", "luckLevel": "neutral" },
+        { "date": "2027-08-31", "luckLevel": "neutral" },
+        { "date": "2027-09-01", "luckLevel": "caution" },
+        { "date": "2027-09-02", "luckLevel": "neutral" },
+        { "date": "2027-09-03", "luckLevel": "very_good" },
+        { "date": "2027-09-04", "luckLevel": "neutral" },
+        { "date": "2027-09-05", "luckLevel": "good" },
+        { "date": "2027-09-06", "luckLevel": "neutral" },
+        { "date": "2027-09-07", "luckLevel": "neutral" },
+        { "date": "2027-09-08", "luckLevel": "caution" },
+        { "date": "2027-09-09", "luckLevel": "neutral" },
+        { "date": "2027-09-10", "luckLevel": "neutral" },
+        { "date": "2027-09-11", "luckLevel": "neutral" },
+        { "date": "2027-09-12", "luckLevel": "good" },
+        { "date": "2027-09-13", "luckLevel": "neutral" },
+        { "date": "2027-09-14", "luckLevel": "neutral" },
+        { "date": "2027-09-15", "luckLevel": "good" },
+        { "date": "2027-09-16", "luckLevel": "neutral" },
+        { "date": "2027-09-17", "luckLevel": "good" },
+        { "date": "2027-09-18", "luckLevel": "neutral" },
+        { "date": "2027-09-19", "luckLevel": "neutral" },
+        { "date": "2027-09-20", "luckLevel": "neutral" },
+        { "date": "2027-09-21", "luckLevel": "very_good" },
+        { "date": "2027-09-22", "luckLevel": "good" },
+        { "date": "2027-09-23", "luckLevel": "good" },
+        { "date": "2027-09-24", "luckLevel": "neutral" },
+        { "date": "2027-09-25", "luckLevel": "caution" },
+        { "date": "2027-09-26", "luckLevel": "neutral" },
+        { "date": "2027-09-27", "luckLevel": "good" },
+        { "date": "2027-09-28", "luckLevel": "caution" },
+        { "date": "2027-09-29", "luckLevel": "good" },
+        { "date": "2027-09-30", "luckLevel": "neutral" },
+        { "date": "2027-10-01", "luckLevel": "neutral" },
+        { "date": "2027-10-02", "luckLevel": "caution" },
+        { "date": "2027-10-03", "luckLevel": "very_good" },
+        { "date": "2027-10-04", "luckLevel": "neutral" },
+        { "date": "2027-10-05", "luckLevel": "neutral" },
+        { "date": "2027-10-06", "luckLevel": "neutral" },
+        { "date": "2027-10-07", "luckLevel": "caution" },
+        { "date": "2027-10-08", "luckLevel": "neutral" },
+        { "date": "2027-10-09", "luckLevel": "good" },
+        { "date": "2027-10-10", "luckLevel": "neutral" },
+        { "date": "2027-10-11", "luckLevel": "very_good" },
+        { "date": "2027-10-12", "luckLevel": "very_good" },
+        { "date": "2027-10-13", "luckLevel": "very_good" },
+        { "date": "2027-10-14", "luckLevel": "caution" },
+        { "date": "2027-10-15", "luckLevel": "good" },
+        { "date": "2027-10-16", "luckLevel": "neutral" },
+        { "date": "2027-10-17", "luckLevel": "neutral" },
+        { "date": "2027-10-18", "luckLevel": "neutral" },
+        { "date": "2027-10-19", "luckLevel": "caution" },
+        { "date": "2027-10-20", "luckLevel": "neutral" },
+        { "date": "2027-10-21", "luckLevel": "very_good" },
+        { "date": "2027-10-22", "luckLevel": "neutral" },
+        { "date": "2027-10-23", "luckLevel": "very_good" },
+        { "date": "2027-10-24", "luckLevel": "neutral" },
+        { "date": "2027-10-25", "luckLevel": "neutral" },
+        { "date": "2027-10-26", "luckLevel": "caution" },
+        { "date": "2027-10-27", "luckLevel": "good" },
+        { "date": "2027-10-28", "luckLevel": "neutral" },
+        { "date": "2027-10-29", "luckLevel": "neutral" },
+        { "date": "2027-10-30", "luckLevel": "neutral" },
+        { "date": "2027-10-31", "luckLevel": "caution" },
+        { "date": "2027-11-01", "luckLevel": "neutral" },
+        { "date": "2027-11-02", "luckLevel": "very_good" },
+        { "date": "2027-11-03", "luckLevel": "neutral" },
+        { "date": "2027-11-04", "luckLevel": "good" },
+        { "date": "2027-11-05", "luckLevel": "neutral" },
+        { "date": "2027-11-06", "luckLevel": "neutral" },
+        { "date": "2027-11-07", "luckLevel": "caution" },
+        { "date": "2027-11-08", "luckLevel": "neutral" },
+        { "date": "2027-11-09", "luckLevel": "neutral" },
+        { "date": "2027-11-10", "luckLevel": "neutral" },
+        { "date": "2027-11-11", "luckLevel": "good" },
+        { "date": "2027-11-12", "luckLevel": "neutral" },
+        { "date": "2027-11-13", "luckLevel": "neutral" },
+        { "date": "2027-11-14", "luckLevel": "good" },
+        { "date": "2027-11-15", "luckLevel": "neutral" },
+        { "date": "2027-11-16", "luckLevel": "good" },
+        { "date": "2027-11-17", "luckLevel": "neutral" },
+        { "date": "2027-11-18", "luckLevel": "neutral" },
+        { "date": "2027-11-19", "luckLevel": "neutral" },
+        { "date": "2027-11-20", "luckLevel": "very_good" },
+        { "date": "2027-11-21", "luckLevel": "good" },
+        { "date": "2027-11-22", "luckLevel": "good" },
+        { "date": "2027-11-23", "luckLevel": "neutral" },
+        { "date": "2027-11-24", "luckLevel": "caution" },
+        { "date": "2027-11-25", "luckLevel": "neutral" },
+        { "date": "2027-11-26", "luckLevel": "good" },
+        { "date": "2027-11-27", "luckLevel": "caution" },
+        { "date": "2027-11-28", "luckLevel": "good" },
+        { "date": "2027-11-29", "luckLevel": "neutral" },
+        { "date": "2027-11-30", "luckLevel": "neutral" },
+        { "date": "2027-12-01", "luckLevel": "caution" },
+        { "date": "2027-12-02", "luckLevel": "very_good" },
+        { "date": "2027-12-03", "luckLevel": "neutral" },
+        { "date": "2027-12-04", "luckLevel": "neutral" },
+        { "date": "2027-12-05", "luckLevel": "neutral" },
+        { "date": "2027-12-06", "luckLevel": "caution" },
+        { "date": "2027-12-07", "luckLevel": "neutral" },
+        { "date": "2027-12-08", "luckLevel": "good" },
+        { "date": "2027-12-09", "luckLevel": "neutral" },
+        { "date": "2027-12-10", "luckLevel": "very_good" },
+        { "date": "2027-12-11", "luckLevel": "very_good" },
+        { "date": "2027-12-12", "luckLevel": "very_good" },
+        { "date": "2027-12-13", "luckLevel": "caution" },
+        { "date": "2027-12-14", "luckLevel": "good" },
+        { "date": "2027-12-15", "luckLevel": "neutral" },
+        { "date": "2027-12-16", "luckLevel": "neutral" },
+        { "date": "2027-12-17", "luckLevel": "neutral" },
+        { "date": "2027-12-18", "luckLevel": "caution" },
+        { "date": "2027-12-19", "luckLevel": "neutral" },
+        { "date": "2027-12-20", "luckLevel": "very_good" },
+        { "date": "2027-12-21", "luckLevel": "neutral" },
+        { "date": "2027-12-22", "luckLevel": "very_good" },
+        { "date": "2027-12-23", "luckLevel": "neutral" },
+        { "date": "2027-12-24", "luckLevel": "neutral" },
+        { "date": "2027-12-25", "luckLevel": "caution" },
+        { "date": "2027-12-26", "luckLevel": "good" },
+        { "date": "2027-12-27", "luckLevel": "neutral" },
+        { "date": "2027-12-28", "luckLevel": "neutral" },
+        { "date": "2027-12-29", "luckLevel": "neutral" },
+        { "date": "2027-12-30", "luckLevel": "caution" },
+        { "date": "2027-12-31", "luckLevel": "neutral" },
+        { "date": "2028-01-01", "luckLevel": "very_good" },
+        { "date": "2028-01-02", "luckLevel": "neutral" },
+        { "date": "2028-01-03", "luckLevel": "good" },
+        { "date": "2028-01-04", "luckLevel": "neutral" },
+        { "date": "2028-01-05", "luckLevel": "neutral" },
+        { "date": "2028-01-06", "luckLevel": "caution" },
+        { "date": "2028-01-07", "luckLevel": "neutral" },
+        { "date": "2028-01-08", "luckLevel": "neutral" },
+        { "date": "2028-01-09", "luckLevel": "neutral" },
+        { "date": "2028-01-10", "luckLevel": "good" },
+        { "date": "2028-01-11", "luckLevel": "neutral" },
+        { "date": "2028-01-12", "luckLevel": "neutral" },
+        { "date": "2028-01-13", "luckLevel": "good" },
+        { "date": "2028-01-14", "luckLevel": "neutral" },
+        { "date": "2028-01-15", "luckLevel": "good" },
+        { "date": "2028-01-16", "luckLevel": "neutral" },
+        { "date": "2028-01-17", "luckLevel": "neutral" },
+        { "date": "2028-01-18", "luckLevel": "neutral" },
+        { "date": "2028-01-19", "luckLevel": "very_good" },
+        { "date": "2028-01-20", "luckLevel": "good" },
+        { "date": "2028-01-21", "luckLevel": "good" },
+        { "date": "2028-01-22", "luckLevel": "neutral" },
+        { "date": "2028-01-23", "luckLevel": "caution" },
+        { "date": "2028-01-24", "luckLevel": "neutral" },
+        { "date": "2028-01-25", "luckLevel": "good" },
+        { "date": "2028-01-26", "luckLevel": "caution" },
+        { "date": "2028-01-27", "luckLevel": "good" },
+        { "date": "2028-01-28", "luckLevel": "neutral" },
+        { "date": "2028-01-29", "luckLevel": "neutral" },
+        { "date": "2028-01-30", "luckLevel": "caution" },
+        { "date": "2028-01-31", "luckLevel": "very_good" },
+        { "date": "2028-02-01", "luckLevel": "neutral" },
+        { "date": "2028-02-02", "luckLevel": "neutral" },
+        { "date": "2028-02-03", "luckLevel": "neutral" },
+        { "date": "2028-02-04", "luckLevel": "caution" }
+      ]
+    },
+    "specialDays": {
+      "best": {
+        "date": "2027-12-02",
+        "text": {
+          "segments": [
+            {
+              "text": "최고의 날 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      "trip": {
+        "start": "2027-02-12",
+        "end": "2027-02-15",
+        "direction": "e",
+        "text": {
+          "segments": [
+            {
+              "text": "여행 기간 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      "promise": {
+        "dates": [
+          "2027-04-03",
+          "2027-06-02",
+          "2027-08-01",
+          "2027-09-30",
+          "2027-11-29"
+        ],
+        "text": {
+          "segments": [
+            {
+              "text": "약속의 날 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      },
+      "sameName": {
+        "date": "2027-07-27",
+        "luckLevel": "caution",
+        "text": {
+          "segments": [
+            {
+              "text": "7월 27일 풀이가 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+            }
+          ]
+        }
+      }
+    },
+    "rarity": {
+      "oneIn": 1300,
+      "under": false,
+      "text": {
+        "segments": [
+          {
+            "text": "이 리포트와 같은 2027년을 만나는 사람은 약 1300명 중 1명이에요. 태어날 수 있는 날짜와 시간으로 계산한 값이며, 실제 이용자 수가 아닙니다."
+          }
+        ]
+      }
+    },
+    "wrap": {
+      "segments": [
+        {
+          "text": "맺음이 들어갈 자리예요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요. 실제 문장과 길이가 비슷하도록 채운 견본이라 뜻은 없어요."
+        }
+      ]
+    }
+  }
+}
