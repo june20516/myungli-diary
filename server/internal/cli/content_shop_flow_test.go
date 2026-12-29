@@ -41,7 +41,7 @@ func (fakeToss) OrderStatus(_ context.Context, anonKey, orderID string) (toss.Or
 // fakeContentEngine은 모든 사주를 받아들이고, 음력 날짜를 한 달 뒤의 양력으로 바꿉니다.
 type fakeContentEngine struct{}
 
-func (fakeContentEngine) Chart(context.Context, profile.Birth, profile.LocalDate) (*enginev1.ChartResponse, error) {
+func (fakeContentEngine) ChartUncached(context.Context, profile.Birth, profile.LocalDate) (*enginev1.ChartResponse, error) {
 	return &enginev1.ChartResponse{}, nil
 }
 
@@ -53,11 +53,12 @@ func (fakeContentEngine) ConvertLunarDate(_ context.Context, req *enginev1.Lunar
 // fakeWriter는 이름이 "실패"면 만들지 못합니다.
 type fakeWriter struct{ failing bool }
 
-func (w *fakeWriter) Write(context.Context, string, report.Subject, time.Time) (json.RawMessage, error) {
+func (w *fakeWriter) Write(context.Context, report.WriteOrder) (json.RawMessage, error) {
 	if w.failing {
 		return nil, errors.New("원고 없음")
 	}
-	return json.RawMessage(`{"year": 2027}`), nil
+	return json.RawMessage(`{"year": 2027, "calendar": {"days": [
+		{"date": "2027-02-04", "luckLevel": "very_good"}, {"date": "2027-02-05", "luckLevel": "caution"}]}}`), nil
 }
 
 func newContentShopEnv(t *testing.T) (*flowEnv, *fakeWriter) {
@@ -117,7 +118,9 @@ func TestContentShopFlow_FromSessionToDelete(t *testing.T) {
 	path := "/v1/content/reports/" + made.body["number"].(string)
 	list := env.do(http.MethodGet, "/v1/content/reports", token, nil)
 	require.Len(t, list.body["items"], 1)
-	assert.Equal(t, input["name"], list.body["items"].([]any)[0].(map[string]any)["name"])
+	line := list.body["items"].([]any)[0].(map[string]any)
+	assert.Equal(t, input["name"], line["name"])
+	assert.Equal(t, "vc", line["dayLevels"])
 	assert.Equal(t, http.StatusOK, env.do(http.MethodGet, path, token, nil).status)
 	env.do(http.MethodGet, path, env.buyer("two"), nil).requireProblem(t, http.StatusNotFound, "report.not_found")
 

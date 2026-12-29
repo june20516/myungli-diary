@@ -366,7 +366,7 @@
 
 - id: new_year.rarity
   where: "신년 리포트 9 같은 2027년을 만나는 사람"
-  ia: [toss-report.same.basis.note, toss-save.image.count]
+  ia: [toss-report.same.basis.note]
   purpose: info
   user_state: "몇 명 중 1명이라는 큰 글을 본 뒤 어떻게 나온 수인지 확인합니다."
   structure: "계산한 방법과, 산 사람의 수가 아니라는 말. 수는 바로 위 화면 문구(toss-report.same.count.title)가 말하므로 되풀이하지 않습니다(AQ8-R10)."

@@ -23,8 +23,9 @@ const (
 var ErrTooYoung = errors.New("만 14세가 되지 않은 사람의 생년월일입니다")
 
 // Engine은 사주 정보를 확인하는 데 쓰는 엔진 호출입니다.
+// 이름과 사주 확인은 아무것도 저장하지 않으므로 출생 정보의 지문을 남기는 결과 캐시를 거치지 않아야 합니다(D50).
 type Engine interface {
-	profile.ChartChecker
+	ChartUncached(ctx context.Context, birth profile.Birth, asOf profile.LocalDate) (*enginev1.ChartResponse, error)
 	ConvertLunarDate(ctx context.Context, req *enginev1.LunarDateRequest) (*enginev1.LunarDateResponse, error)
 }
 
@@ -50,7 +51,7 @@ func (s *Service) CheckSubject(ctx context.Context, subject Subject) (Subject, e
 		return Subject{}, ErrTooYoung
 	}
 	asOf := profile.LocalDate{Year: today.Year(), Month: int(today.Month()), Day: today.Day()}
-	if _, err := s.engine.Chart(ctx, birth, asOf); err != nil {
+	if _, err := s.engine.ChartUncached(ctx, birth, asOf); err != nil {
 		return Subject{}, profile.EngineBirthViolation(err, "/birth")
 	}
 	return Subject{Name: name.Value, Birth: birth}, nil

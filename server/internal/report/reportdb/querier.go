@@ -26,8 +26,7 @@ type Querier interface {
 	InsertReportViewer(ctx context.Context, arg InsertReportViewerParams) error
 	InsertTicket(ctx context.Context, arg InsertTicketParams) error
 	ListOrdersToRecheck(ctx context.Context, arg ListOrdersToRecheckParams) ([]string, error)
-	// 본문은 크므로 목록에서는 읽지 않습니다.
-	ListReports(ctx context.Context, arg ListReportsParams) ([]ListReportsRow, error)
+	ListReports(ctx context.Context, arg ListReportsParams) ([]ContentReport, error)
 	ListUnusedTickets(ctx context.Context, buyerID uuid.UUID) ([]ContentTicket, error)
 	MarkTicketUsed(ctx context.Context, arg MarkTicketUsedParams) error
 	RefundOrder(ctx context.Context, arg RefundOrderParams) (uuid.UUID, error)

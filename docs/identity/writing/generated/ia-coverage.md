@@ -359,6 +359,7 @@
 | toss-birth.next.cta | ui | toss-birth |
 | toss-birth.name-empty.error | ui | toss-birth |
 | toss-birth.name-long.error | ui | toss-birth |
+| toss-birth.name-char.error | ui | toss-birth |
 | toss-birth.date-invalid.error | ui | toss-birth |
 | toss-birth.date-range.error | ui | toss-birth |
 | toss-birth.date-too-young.error | ui | toss-birth |
@@ -417,6 +418,7 @@
 | toss-making.failed.head | ui | toss-making |
 | toss-making.failed.body | ui | toss-making |
 | toss-making.retry.cta | ui | toss-making |
+| toss-making.retry-failed.note | ui | toss-making |
 | toss-making.offline.note | ui | toss-making |
 | toss-report.cover.title | ui | toss-report |
 | toss-report.cover.period.note | ui | toss-report |
@@ -489,7 +491,8 @@
 | toss-save.failed.note | ui | toss-save |
 | toss-save.share.message | ui | toss-save |
 | toss-save.image.headline | content | new_year_2027.title |
-| toss-save.image.count | content | new_year.rarity |
+| toss-save.image.count | ui | toss-save |
+| toss-save.image.source | ui | toss-save |
 | toss-save.file.footer | ui | toss-save |
 | toss-list.title.head | ui | toss-list |
 | toss-list.row.title | ui | toss-list |

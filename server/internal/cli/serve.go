@@ -39,6 +39,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/profile"
 	"github.com/june20516/myungli-diary/server/internal/quizstats"
 	"github.com/june20516/myungli-diary/server/internal/ratelimit"
+	"github.com/june20516/myungli-diary/server/internal/report/newyear"
 	"github.com/june20516/myungli-diary/server/internal/schedule"
 	"github.com/june20516/myungli-diary/server/internal/support"
 	"github.com/june20516/myungli-diary/server/legal"
@@ -208,7 +209,8 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	}
 	quizzes := quizstats.NewCounter(pool, allowlist, clock.System{}, logger)
 
-	contentShop := newContentShop(tossCfg, contentEngine{fortuneService, engineClient}, clock.System{}, logger)
+	reportWriter := newyear.NewWriter(fortuneService, contents, content.NewRenderer(logger))
+	contentShop := newContentShop(tossCfg, contentEngine{fortuneService, engineClient}, reportWriter, clock.System{}, logger)
 	if contentShop.Toss == nil {
 		logger.WarnContext(ctx, "토스 설정이 없어 콘텐츠 판매를 끈 채 시작합니다", "env", cfg.Env)
 	}
