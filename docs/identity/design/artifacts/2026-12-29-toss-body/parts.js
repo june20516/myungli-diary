@@ -7,7 +7,7 @@ const PLACE = { hour: "태어난 시간", day: "태어난 날", month: "태어�
 const TOPIC = { work: ["일", "--blue"], money: ["돈", "--sun"], people: ["관계", "--hot"], rest: ["몸과 마음", "--mint"] };
 const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
 const REST_KIND = { good: "몸이 가벼운 달", busy: "머리가 바쁜 달", caution: "몸을 아끼면 좋은 달" };
-const FLOW = { good: "힘이 붙는 달", neutral: "무난한 달", caution: "쉬어 가는 달" };
+const FLOW = { good: "힘이 붙는 달", neutral: "무난한 달", caution: "힘을 아낄 달" };
 const DIRECTION = { n: "북쪽", ne: "북동쪽", e: "동쪽", se: "남동쪽", s: "남쪽", sw: "남서쪽", w: "서쪽", nw: "북서쪽" };
 const LEVELS = [["very_good", "아주 잘 풀리는 날", "veryGood"], ["good", "잘 풀리는 날", "good"], ["neutral", "무난한 날", "neutral"], ["caution", "조심할 날", "caution"]];
 const NTH = ["첫", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
@@ -63,7 +63,7 @@ function meetFigure({ kind, natalPosition }, { pillars }) {
   const [key, part] = natalPosition.split("_"), table = part === "stem" ? STEM : BRANCH, joined = kind.includes("hap");
   return `<div class="pair">${chip(part === "stem" ? STEM.jeong : BRANCH.mi)}<svg viewBox="0 0 72 40" aria-hidden="true"><path d="${joined ? "M0 20H72" : "M0 20H26M46 20H72M30 4L42 36"}" stroke="currentColor" stroke-width="4" fill="none"/></svg>${chip(table[pillars[key][part]])}<p class="name">올해와<br>${PLACE[key]}</p></div>`;
 }
-const topicFigure = (notable, months) => `<div class="twelve" aria-hidden="true">${months.map((month, k) => `<span class="${notable.find(({ start }) => start === month.start)?.kind ?? ""}"><i style="--k:${k}"></i>${monthOf(month.start)}</span>`).join("")}</div>`;
+const topicFigure = (notable, months) => when(notable.length, () => `<div class="twelve" aria-hidden="true">${months.map((month, k) => `<span class="${notable.find(({ start }) => start === month.start)?.kind ?? ""}"><i style="--k:${k}"></i>${monthOf(month.start)}</span>`).join("")}</div>`);
 const notableRow = (topic) => (month) => `<div class="when-row"><p class="small quiet">${(topic === "rest" ? REST_KIND : KIND)[month.kind]}</p><p class="name">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
 
 /** 한 해 내내인 이름표: 닷새에 선 하나씩 한 해를 빈틈없이 채우고, 높이는 열두 번 오르내린다 */
@@ -84,7 +84,7 @@ function sampleTags(days) {
   const good = days.filter(({ luckLevel }) => luckLevel.endsWith("good")).map(({ date }) => date);
   const spread = (n, from) => Array.from({ length: n }, (_, k) => good[Math.floor(((k + from) / n) * good.length)]);
   const dated = (name, n, oneIn, from) => { const allDates = spread(n, from); return { name, count: n, unit: "day", oneIn, allDates, dates: [allDates[1], allDates[Math.floor(n / 2)], allDates[n - 2]] }; };
-  return [dated("떠나면 풀리는 날", 28, 14, .3), dated("인정받는 날", 17, undefined, .6), { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
+  return [dated("떠나면 풀리는 날", 28, 14, .3), dated("인정받는 날", 17, 12, .6), { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
 }
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";

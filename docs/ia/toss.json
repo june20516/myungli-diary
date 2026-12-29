@@ -1290,7 +1290,7 @@
     {
      "id": "toss-report.special.tag.rare.label",
      "source": "ui",
-     "role": "8 이 이름표가 약 몇 명 중 한 명에게 있는지. 날의 수 옆이나 다음 줄. 절반이 넘는 사람에게 있는 이름표에는 보이지 않음"
+     "role": "8 이 이름표가 약 몇 명 중 한 명에게 있는지. 날의 수 옆이나 다음 줄"
     },
     {
      "id": "toss-report.special.tag.body",
