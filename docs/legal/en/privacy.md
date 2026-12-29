@@ -1,5 +1,7 @@
 # Privacy Policy
 
+> **This policy changes on January 8, 2027.** To fix app errors faster, we are adding a company that delivers app updates (650 Industries, Inc. in the United States, which runs Expo). We also describe in more detail the legal basis for processing each kind of information and the information Google receives from the app for ads. From now on, changes to this policy will be announced at the top of this page. [Full text of the new policy](https://github.com/june20516/myungli-diary/blob/staging/docs/legal-next/en/privacy.md)
+
 Effective date: December 11, 2026
 
 {{business.name}} (the "Company") processes and protects the personal information of people who use the Myungli Diary app, its websites (`myungli-diary.app`, `social.myungli-diary.app`), and its services (the "Service") in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.

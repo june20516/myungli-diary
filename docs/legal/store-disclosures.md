@@ -3,6 +3,7 @@
 Google Play Console "앱 콘텐츠"와 App Store Connect "앱 개인정보 보호", "연령 등급"에 넣을 답안입니다. 근거는 수집 대장 [`data-inventory.md`](data-inventory.md)와 SDK 공식 안내이고, 수집 대장이나 SDK가 바뀌면 같이 고칩니다(D86 ⑧, E16). 사용자가 콘솔에서 입력합니다. 2026-11-13 작성.
 
 * SDK 근거: AdMob [iOS 데이터 공개](https://developers.google.com/admob/ios/privacy/data-disclosure)(충돌 로그, 성능 데이터, 기기 ID, 광고 데이터, 대략적 위치, 사용자 상호작용), AdMob [Play 데이터 공개](https://developers.google.com/admob/android/privacy/play-data-disclosure)(IP 주소, 사용자 상호작용, 진단 정보, 광고 ID와 앱 세트 ID를 수집, 공유. 목적 광고, 분석, 부정 행위 방지), Firebase [Play 데이터 공개](https://firebase.google.com/docs/android/play-data-disclosure)(Crashlytics 비정상 종료 기록과 설치 UUID, FCM과 App Check는 서비스 제공 목적, 하위 처리자 말고는 제3자에게 넘기지 않음).
+* EAS Update(RN 앱 2.0.0부터, D163): Expo [스토어 신고 안내](https://docs.expo.dev/eas-update/store-privacy-declarations/)가 권하는 기기 ID(앱 기능, 분석)와 비정상 종료 로그(분석)는 아래 두 표의 답에 이미 들어 있어, 양식의 답은 바뀌지 않습니다.
 * **수집**은 기기 밖으로 보내는 것, **공유**는 서비스 제공자(위탁) 말고 다른 회사에 넘기는 것입니다. Google Cloud, Firebase, RevenueCat, Resend는 위탁이라 공유가 아니고, AdMob은 Google이 독자 책임자라 공유입니다(대장 "처리위탁과 국외 이전").
 
 ## Google Play 데이터 보안
@@ -23,13 +24,13 @@ Google Play Console "앱 콘텐츠"와 App Store Connect "앱 개인정보 보�
 | 위치 > 대략적인 위치 | 예 | 예 | 필수 | 광고 또는 마케팅, 분석, 사기 예방 | AdMob이 IP 주소로 추정 |
 | 앱 활동 > 앱 상호작용 | 예 | 예 | 필수 | 앱 기능, 광고 또는 마케팅, 분석, 사기 예방 | 문장 반응(앱 기능), AdMob 광고 상호작용 |
 | 앱 활동 > 기타 사용자 생성 콘텐츠 | 예 | 아니요 | 선택 | 앱 기능 | 일기, 일정, 문의 내용 |
-| 앱 정보 및 성능 > 비정상 종료 로그 | 예 | 아니요 | 필수 | 분석 | Crashlytics |
+| 앱 정보 및 성능 > 비정상 종료 로그 | 예 | 아니요 | 필수 | 분석 | Crashlytics, EAS Update(실패한 업데이트 id, 앱을 켜지 못하게 한 오류) |
 | 앱 정보 및 성능 > 진단 | 예 | 예 | 필수 | 분석, 광고 또는 마케팅, 사기 예방 | Crashlytics 기기 정보, AdMob 진단 |
-| 기기 또는 기타 ID | 예 | 예 | 필수 | 앱 기능, 광고 또는 마케팅, 분석, 사기 예방 | FCM 토큰, 알림 기기 설치 id(app이 만든 무작위 값, 앱 기능, D159), Firebase 설치 ID, 광고 ID, 앱 세트 ID |
+| 기기 또는 기타 ID | 예 | 예 | 필수 | 앱 기능, 광고 또는 마케팅, 분석, 사기 예방 | FCM 토큰, 알림 기기 설치 id(app이 만든 무작위 값, 앱 기능, D159), Firebase 설치 ID, EAS Update 설치본 id, 광고 ID, 앱 세트 ID |
 
 수집하지 않음: 정확한 위치, 주소, 전화번호, 인종, 정치나 종교, 성적 지향, 결제 수단 정보(스토어가 처리), 사진, 동영상, 오디오, 파일, 캘린더, 연락처, 웹 기록, 건강, 메시지.
 
-**계정 삭제 URL(필수):** 계정을 만들 수 있는 앱은 앱 밖에서 삭제를 요청할 수 있는 웹 주소를 내야 합니다. 개인정보 처리방침 주소(9항에 앱 안 삭제 경로와 메일 요청 방법이 있음)를 넣습니다. 처리방침 주소: `https://<서비스 도메인>/legal/privacy?lang=ko`.
+**계정 삭제 URL(필수):** 계정을 만들 수 있는 앱은 앱 밖에서 삭제를 요청할 수 있는 웹 주소를 내야 합니다. 개인정보 처리방침 주소(9항에 앱 안 삭제 경로와 메일 요청 방법이 있음)를 넣습니다. 처리방침 주소: `https://myungli-diary.app/ko/legal/privacy/`(D162). 언어 없는 주소는 스크립트가 꺼져 있으면 언어 고르는 링크만 보여, 본문이 바로 나오는 언어별 주소를 넣습니다. App Store는 언어 칸마다 `/ko/`, `/en/`, `/ja/` 주소를 넣습니다.
 
 ## Google Play 앱 콘텐츠의 다른 항목
 
