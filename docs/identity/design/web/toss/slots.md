@@ -67,6 +67,7 @@
 | `toss-birth.next.cta` | 화면 문구 | 다음 화면(구매 전 확인)으로 가는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-birth.name-empty.error` | 화면 문구 | 이름을 넣지 않음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.name-long.error` | 화면 문구 | 이름이 열 글자를 넘음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
+| `toss-birth.name-char.error` | 화면 문구 | 이름에 쓸 수 없는 글자(이모지, 괄호, 제어 문자)가 있음. 무엇을 빼면 되는지 말함 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.date-invalid.error` | 화면 문구 | 없는 날짜이거나 자리가 모자람 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.date-range.error` | 화면 문구 | 1900년 1월 31일부터 2099년 12월 31일까지만 됨 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.date-too-young.error` | 화면 문구 | 리포트를 만드는 날에 만 14세가 되지 않은 사람은 만들 수 없음(AQ8-R2) | **69** |  | 3 | `type.caption.lg` 13 | 260 / 330 | invalid |

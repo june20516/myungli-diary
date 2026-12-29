@@ -164,6 +164,7 @@
     {"slot": "toss-birth.next.cta", "type": "type.subtitle", "inset": 72, "lines": 1, "cap": [18, 23], "max": 18},
     {"slot": "toss-birth.name-empty.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
     {"slot": "toss-birth.name-long.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
+    {"slot": "toss-birth.name-char.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
     {"slot": "toss-birth.date-invalid.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
     {"slot": "toss-birth.date-range.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
     {"slot": "toss-birth.date-too-young.error", "type": "type.caption.lg", "inset": 60, "lines": 3, "states": ["invalid"], "cap": [69, 90], "max": 69},
