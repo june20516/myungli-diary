@@ -90,7 +90,7 @@
 .leafpage>.body{display:flow-root;height:568px}
 .leafpage .body>div+div{margin-top:16px}
 .leafpage .body>div>*+*{margin-top:12px}
-.leafpage .band{margin:0 -24px;padding:18px 24px}.leafpage .band>*+*{margin-top:10px}
+.leafpage .band{margin:0 -24px;padding:14px 24px}.leafpage .band>*+*{margin-top:10px}
 .leafpage .body>div:first-child>.band:first-child{margin-top:-32px;padding-top:32px}
 .leafpage .rest{font-size:15px;line-height:1.7}.leafpage .first{font-size:17px}
 .leafpage .foot{position:absolute;left:24px;right:24px;bottom:14px;font-size:12px;color:var(--quiet)}
