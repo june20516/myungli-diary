@@ -44,3 +44,8 @@
 - {slot: evidence.basis, key: "basis.focus_time/day_relation", text: "오늘 일진을 돕거나 일진과 합이 되는 시간을 길하게 보고, 일진과 부딪히는 시간은 뺐어요."}
 - {slot: evidence.basis, key: "basis.focus_time/birth_year", text: "내가 태어난 해의 천간을 돕거나 그와 합이 되는 시간을 길하게 보고, 태어난 해와 부딪히는 시간은 피했어요."}
 - {slot: evidence.basis, key: "basis.focus_time/huangdao", text: "택일 원전이 황도라 해서 길하게 꼽는 시간인지도 함께 봤어요."}
+- {slot: evidence.basis, key: "basis.luck/flow", text: "천간과 지지의 오행이 사주에 반가운 기운인지 버거운 기운인지를 따로 보고, 둘을 합쳐 흐름을 정했어요."}
+- {slot: evidence.basis, key: "basis.luck/overlap", text: "대운, 해, 달 가운데 둘의 간지를 나란히 놓고 같은 글자가 있는지를 봤어요."}
+- {slot: evidence.basis, key: "basis.luck/ten_god", text: "그때 들어오는 {part}의 오행 {element}(을)를 일간과 견줘 십성을 정했어요."}
+- {slot: evidence.basis, key: "basis.luck/ten_god_group", text: "{group}의 오행이 그때의 천간, 지지와 계절에서 힘을 받는지 눌리는지를 함께 봤어요."}
+- {slot: evidence.basis, key: "basis.luck/twelve_stage", text: "일간의 기운이 그때의 지지에서 12운성 가운데 어느 단계에 놓이는지를 봤어요."}

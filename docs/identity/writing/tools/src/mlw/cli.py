@@ -50,6 +50,7 @@ from mlw.sentence import check_sentence
 from mlw.social import load_social, social_findings
 from mlw.store import is_store_slot
 from mlw.terms import check_tokens
+from mlw.toss import check_toss, is_toss_slot, load_places
 from mlw.web import is_web_slot
 
 GLOSSARY_SLOT = "glossary.value_name"
@@ -240,7 +241,9 @@ def markup_findings(slots: Mapping[str, Slot], entries: Sequence[Entry]) -> list
             continue
         per_form: list[Finding] = []
         for form in _plural_forms(entry):
-            per_form.extend(check_name_position(form, slot))
+            # 토스 화면 문구는 이름을 제목에 부르는 말로 쓰고, 이름은 늘 있습니다(#1908).
+            if not is_toss_slot(slot):
+                per_form.extend(check_name_position(form, slot))
             if is_ui_slot(slot):
                 per_form.extend(check_ui_markup(form))
                 per_form.extend(check_ui_josa(form, slot.keys.get(entry.key, {})))
@@ -418,11 +421,11 @@ def collect_findings(inputs: CheckInputs, content_dir: Path, *, partial: bool = 
     """`mlw check`의 모든 검사 결과입니다(정렬 전)."""
     rules = load_rules(inputs.rules_dir)
     all_slots = load_slots(inputs.slots_dir, rules)
-    # 하루·한 주 묶음 검사는 콘텐츠 슬롯만 봅니다. ui, store, web 원고는 완결성·문장·표기 검사만 받습니다.
+    # 하루·한 주 묶음 검사는 콘텐츠 슬롯만 봅니다. ui, store, web, toss 원고는 완결성·문장·표기 검사만 받습니다.
     content_slots = {
         slot_id: slot
         for slot_id, slot in all_slots.items()
-        if not is_ui_slot(slot) and not is_store_slot(slot) and not is_web_slot(slot)
+        if not any(is_group(slot) for is_group in (is_ui_slot, is_store_slot, is_web_slot, is_toss_slot))
     }
     entries = load_content(content_dir)
     message_keys = _read_message_keys(inputs.message_keys)
@@ -445,6 +448,7 @@ def collect_findings(inputs: CheckInputs, content_dir: Path, *, partial: bool = 
         *check_evidence(all_slots, evidence_rules, evidence_sources),
         *sentence_findings(all_slots, entries, rules),
         *markup_findings(all_slots, entries),
+        *check_toss(all_slots, entries, load_places(paths.TOSS_PLACES_FILE)),
         *plural_findings(all_slots, entries),
         *check_tokens(entries, all_slots, tag_keys),
         *check_hanja(hanja, term_ids(tag_keys)),

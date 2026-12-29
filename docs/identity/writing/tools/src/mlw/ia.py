@@ -1,9 +1,10 @@
 """IA 대조 검사: 슬롯 명세가 IA 계약의 슬롯을 빠짐없이, 맞는 자리에 담는지 봅니다.
 
 * IA는 표면별 파일로 나뉩니다(D146). writing은 `docs/ia/screens.json`(앱, server 페이지)과
-  `docs/ia/site.json`(랜딩)을 함께 읽고, 화면 id와 슬롯 id는 파일 사이에서도 유일해야 합니다.
+  `docs/ia/site.json`(랜딩), `docs/ia/toss.json`(토스 미니앱)을 함께 읽고, 화면 id와 슬롯 id는 파일 사이에서도 유일해야 합니다.
 
 * ui 슬롯은 id가 IA 슬롯 id 그대로입니다. IA 밖 공용 문구(`ui.*`)는 `components`로 자리를 적습니다.
+* toss 슬롯은 키가 IA 자리 id라 키가 곧 자리입니다(#1908).
 * content 슬롯은 `ia`나 `components`로 자리를 적습니다. 원고를 모두 비워 둔(`pending`) 슬롯은 화면이 정해지기 전일 수 있어
   자리가 없어도 warn이고, 원고가 하나라도 들어오면 error입니다(#1911).
 * ui 슬롯의 키 이름은 `lowerCamelCase(IA id)` 뒤에 숫자나 대문자로 시작하는 상태 이름을 붙일 수 있습니다(#90).
@@ -19,6 +20,7 @@ import regex
 
 from mlw.model import LANGS, Finding, LoadError, Severity, Slot
 from mlw.store import is_store_slot
+from mlw.toss import is_toss_slot, toss_placements
 
 RULE_LOAD = "load.json"
 RULE_UNKNOWN = "ia.unknown"
@@ -113,6 +115,8 @@ def is_ui_slot(slot: Slot) -> bool:
 
 def placements(slot: Slot, ia: Ia) -> tuple[str, ...]:
     """슬롯이 담는 IA 슬롯 id입니다. IA id를 그대로 쓰는 ui 슬롯은 자기 자리입니다."""
+    if is_toss_slot(slot):
+        return toss_placements(slot)
     if is_ui_slot(slot) and slot.id in ia.slots:
         return (slot.id, *slot.ia)
     return slot.ia
@@ -132,8 +136,9 @@ def _slot_findings(slot: Slot, ia: Ia) -> list[Finding]:
         # 스토어 등록정보는 앱 화면 밖이라 IA 자리가 없습니다(#1201).
         return []
     findings: list[Finding] = []
-    group = UI_GROUP if is_ui_slot(slot) else CONTENT_GROUP
-    for ia_id in slot.ia:
+    group = UI_GROUP if is_ui_slot(slot) or is_toss_slot(slot) else CONTENT_GROUP
+    places = toss_placements(slot) if is_toss_slot(slot) else slot.ia
+    for ia_id in places:
         if ia_id not in ia.slots:
             findings.append(_finding(slot, RULE_UNKNOWN, f"ia의 '{ia_id}'가 IA에 없습니다"))
         elif ia.slots[ia_id] != group:
@@ -146,8 +151,8 @@ def _slot_findings(slot: Slot, ia: Ia) -> list[Finding]:
     if own_id and ia.slots[slot.id] != UI_GROUP:
         message = f"ui 슬롯 id '{slot.id}'는 {ia.slots[slot.id]} IA 슬롯입니다"
         findings.append(_finding(slot, RULE_SOURCE, message))
-    if not own_id and not slot.ia and not slot.components:
-        severity: Severity = "warn" if _is_fully_pending(slot) else "error"
+    if not own_id and not places and not slot.components:
+        severity: Severity = "warn" if slot.unplaced or _is_fully_pending(slot) else "error"
         findings.append(_finding(slot, RULE_UNPLACED, f"슬롯 '{slot.id}'의 자리(ia·components)가 없습니다", severity))
     if own_id:
         pattern = regex.compile(regex.escape(camel(slot.id)) + KEY_SUFFIX)
