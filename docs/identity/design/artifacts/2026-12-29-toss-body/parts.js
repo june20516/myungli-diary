@@ -69,13 +69,26 @@ const notableRow = (topic) => (month) => `<div class="when-row"><p class="small 
 /** 한 해 내내인 이름표: 닷새에 선 하나씩 한 해를 빈틈없이 채우고, 높이는 열두 번 오르내린다 */
 const wholeLines = () => Array.from({ length: 73 }, (_, k) => { const height = 46 + 30 * Math.sin((k / 73) * 24 * Math.PI - Math.PI / 2); return `<rect class="day" style="--k:${k * 4};--base:100%" x="${k * 5 + .5}" y="${(78 - height).toFixed(1)}" width="3" height="${height.toFixed(1)}" fill="currentColor"/>`; }).join("");
 
-/** 이름표의 한 해 띠. 드는 날이 켜지고, 이어지는 날은 한 덩이다 */
+const BAR = 3.2, BAR_STEP = 4.2, NEAR_DAYS = 5;
+/** 가까운 날의 막대가 겹치지 않게 벌린다. 닷새 안에 붙은 날들은 가운데를 제자리에 두고 한 칸 틈으로 나란히 선다 */
+function barPlaces(indexes) {
+  const groups = [];
+  indexes.forEach((at) => (groups.length && at - groups.at(-1).at(-1) < NEAR_DAYS ? groups.at(-1).push(at) : groups.push([at])));
+  return groups.flatMap((group) => {
+    const width = (group.length - 1) * BAR_STEP + BAR, middle = (group[0] + group.at(-1) + 1) / 2;
+    const left = Math.min(Math.max(middle - width / 2, 0), 366 - width);
+    return group.map((_, i) => +(left + i * BAR_STEP).toFixed(1));
+  });
+}
+
+/** 이름표의 한 해 띠. 드는 날이 켜지고, 이어지는 기간은 한 덩이다 */
 function tagLines(tag, days) {
   const index = new Map(days.map(({ date }, i) => [date, i]));
   const lit = tag.whole ? [] : tag.period ? days.map(({ date }) => date).filter((date) => tag.period.start <= date && date <= tag.period.end) : tag.allDates;
-  return `<div aria-hidden="true"><svg class="lines" viewBox="0 0 366 80" preserveAspectRatio="none" style="height:80px"><rect y="78" width="366" height="2" fill="currentColor"/>${tag.whole ? wholeLines() : tag.period ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(lit[0])}" y="26" width="${lit.length}" height="52" fill="currentColor"/>` : lit.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${index.get(date)}" y="${tag.dates.includes(date) ? 0 : 26}" width="3.2" height="${tag.dates.includes(date) ? 78 : 52}" fill="currentColor"/>`).join("")}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
+  const places = barPlaces(lit.map((date) => index.get(date)));
+  return `<div aria-hidden="true"><svg class="lines" viewBox="0 0 366 80" preserveAspectRatio="none" style="height:80px"><rect y="78" width="366" height="2" fill="currentColor"/>${tag.whole ? wholeLines() : tag.period ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(lit[0])}" y="26" width="${lit.length}" height="52" fill="currentColor"/>` : lit.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="${tag.dates.includes(date) ? 0 : 26}" width="${BAR}" height="${tag.dates.includes(date) ? 78 : 52}" fill="currentColor"/>`).join("")}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
 }
-const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `한 해에 ${tag.count}번`);
+const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `한 해에 ${tag.count}일`);
 const TAG_COLOR = ["--violet", "--mint", "--sun", "--blue"];
 const tagBand = (tag, k, days) => band(TAG_COLOR[k % 4], `<h3 class="big">${tag.name}</h3><p class="facts"><span>${howMany(tag)}</span>${when(tag.oneIn, () => `<span>약 ${tag.oneIn}명 중 1명</span>`)}</p>${tagLines(tag, days)}${when(tag.dates.length, () => `<p class="dates3">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`)}${when(tag.period, () => `<p class="dates3">${range(tag.period)}</p>`)}`);
 
@@ -84,7 +97,8 @@ function sampleTags(days) {
   const good = days.filter(({ luckLevel }) => luckLevel.endsWith("good")).map(({ date }) => date);
   const spread = (n, from) => Array.from({ length: n }, (_, k) => good[Math.floor(((k + from) / n) * good.length)]);
   const dated = (name, n, oneIn, from) => { const allDates = spread(n, from); return { name, count: n, unit: "day", oneIn, allDates, dates: [allDates[1], allDates[Math.floor(n / 2)], allDates[n - 2]] }; };
-  return [dated("떠나면 풀리는 날", 28, 14, .3), dated("인정받는 날", 17, 12, .6), { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
+  const pairs = [6, 66, 126, 186, 246, 306].flatMap((at) => [days[at].date, days[at + 1].date]); // 이틀씩 이어지는 이름표(server 견본과 같은 모양)
+  return [dated("떠나면 풀리는 날", 28, 14, .3), { name: "인정받는 날", count: 12, unit: "day", oneIn: 12, allDates: pairs, dates: [pairs[1], pairs[5], pairs[11]] }, { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
 }
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
