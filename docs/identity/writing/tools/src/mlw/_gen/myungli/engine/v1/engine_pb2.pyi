@@ -271,6 +271,44 @@ class PersonalTermKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PERSONAL_TERM_KIND_DAEUN_BRANCH_TEN_GOD: _ClassVar[PersonalTermKind]
     PERSONAL_TERM_KIND_DAEUN_TWELVE_STAGE: _ClassVar[PersonalTermKind]
     PERSONAL_TERM_KIND_SEUN_TEN_GOD: _ClassVar[PersonalTermKind]
+
+class YongsinRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    YONGSIN_ROLE_UNSPECIFIED: _ClassVar[YongsinRole]
+    YONGSIN_ROLE_YONGSIN: _ClassVar[YongsinRole]
+    YONGSIN_ROLE_HUISIN: _ClassVar[YongsinRole]
+    YONGSIN_ROLE_GISIN: _ClassVar[YongsinRole]
+    YONGSIN_ROLE_NEUTRAL: _ClassVar[YongsinRole]
+
+class GroupLevel(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    GROUP_LEVEL_UNSPECIFIED: _ClassVar[GroupLevel]
+    GROUP_LEVEL_SUPPORTED: _ClassVar[GroupLevel]
+    GROUP_LEVEL_NEUTRAL: _ClassVar[GroupLevel]
+    GROUP_LEVEL_SUPPRESSED: _ClassVar[GroupLevel]
+
+class SeasonalState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SEASONAL_STATE_UNSPECIFIED: _ClassVar[SeasonalState]
+    SEASONAL_STATE_WANG: _ClassVar[SeasonalState]
+    SEASONAL_STATE_SANG: _ClassVar[SeasonalState]
+    SEASONAL_STATE_HYU: _ClassVar[SeasonalState]
+    SEASONAL_STATE_SU: _ClassVar[SeasonalState]
+    SEASONAL_STATE_SA: _ClassVar[SeasonalState]
+
+class LuckFlow(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    LUCK_FLOW_UNSPECIFIED: _ClassVar[LuckFlow]
+    LUCK_FLOW_GOOD: _ClassVar[LuckFlow]
+    LUCK_FLOW_NEUTRAL: _ClassVar[LuckFlow]
+    LUCK_FLOW_CAUTION: _ClassVar[LuckFlow]
+
+class OverlapKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    OVERLAP_KIND_UNSPECIFIED: _ClassVar[OverlapKind]
+    OVERLAP_KIND_PILLAR: _ClassVar[OverlapKind]
+    OVERLAP_KIND_STEM: _ClassVar[OverlapKind]
+    OVERLAP_KIND_BRANCH: _ClassVar[OverlapKind]
 CALENDAR_TYPE_UNSPECIFIED: CalendarType
 CALENDAR_TYPE_SOLAR: CalendarType
 CALENDAR_TYPE_LUNAR: CalendarType
@@ -461,6 +499,29 @@ PERSONAL_TERM_KIND_DAEUN_STEM_TEN_GOD: PersonalTermKind
 PERSONAL_TERM_KIND_DAEUN_BRANCH_TEN_GOD: PersonalTermKind
 PERSONAL_TERM_KIND_DAEUN_TWELVE_STAGE: PersonalTermKind
 PERSONAL_TERM_KIND_SEUN_TEN_GOD: PersonalTermKind
+YONGSIN_ROLE_UNSPECIFIED: YongsinRole
+YONGSIN_ROLE_YONGSIN: YongsinRole
+YONGSIN_ROLE_HUISIN: YongsinRole
+YONGSIN_ROLE_GISIN: YongsinRole
+YONGSIN_ROLE_NEUTRAL: YongsinRole
+GROUP_LEVEL_UNSPECIFIED: GroupLevel
+GROUP_LEVEL_SUPPORTED: GroupLevel
+GROUP_LEVEL_NEUTRAL: GroupLevel
+GROUP_LEVEL_SUPPRESSED: GroupLevel
+SEASONAL_STATE_UNSPECIFIED: SeasonalState
+SEASONAL_STATE_WANG: SeasonalState
+SEASONAL_STATE_SANG: SeasonalState
+SEASONAL_STATE_HYU: SeasonalState
+SEASONAL_STATE_SU: SeasonalState
+SEASONAL_STATE_SA: SeasonalState
+LUCK_FLOW_UNSPECIFIED: LuckFlow
+LUCK_FLOW_GOOD: LuckFlow
+LUCK_FLOW_NEUTRAL: LuckFlow
+LUCK_FLOW_CAUTION: LuckFlow
+OVERLAP_KIND_UNSPECIFIED: OverlapKind
+OVERLAP_KIND_PILLAR: OverlapKind
+OVERLAP_KIND_STEM: OverlapKind
+OVERLAP_KIND_BRANCH: OverlapKind
 
 class LocalDate(_message.Message):
     __slots__ = ("year", "month", "day")
@@ -928,7 +989,7 @@ class MonthResponse(_message.Message):
     def __init__(self, days: _Optional[_Iterable[_Union[MonthDay, _Mapping]]] = ..., meta: _Optional[_Union[ResponseMeta, _Mapping]] = ...) -> None: ...
 
 class MonthDay(_message.Message):
-    __slots__ = ("date", "pillar", "lunar_month", "lunar_day", "is_leap_month", "solar_term", "kind", "luck_level", "score", "score_items", "featured_tag", "judgment", "day_virtues")
+    __slots__ = ("date", "pillar", "lunar_month", "lunar_day", "is_leap_month", "solar_term", "kind", "luck_level", "score", "score_items", "featured_tag", "judgment", "day_virtues", "month_pillar", "relations", "shinsal")
     DATE_FIELD_NUMBER: _ClassVar[int]
     PILLAR_FIELD_NUMBER: _ClassVar[int]
     LUNAR_MONTH_FIELD_NUMBER: _ClassVar[int]
@@ -942,6 +1003,9 @@ class MonthDay(_message.Message):
     FEATURED_TAG_FIELD_NUMBER: _ClassVar[int]
     JUDGMENT_FIELD_NUMBER: _ClassVar[int]
     DAY_VIRTUES_FIELD_NUMBER: _ClassVar[int]
+    MONTH_PILLAR_FIELD_NUMBER: _ClassVar[int]
+    RELATIONS_FIELD_NUMBER: _ClassVar[int]
+    SHINSAL_FIELD_NUMBER: _ClassVar[int]
     date: LocalDate
     pillar: Pillar
     lunar_month: int
@@ -955,7 +1019,10 @@ class MonthDay(_message.Message):
     featured_tag: str
     judgment: Judgment
     day_virtues: _containers.RepeatedScalarFieldContainer[DayVirtue]
-    def __init__(self, date: _Optional[_Union[LocalDate, _Mapping]] = ..., pillar: _Optional[_Union[Pillar, _Mapping]] = ..., lunar_month: _Optional[int] = ..., lunar_day: _Optional[int] = ..., is_leap_month: _Optional[bool] = ..., solar_term: _Optional[_Union[SolarTerm, _Mapping]] = ..., kind: _Optional[_Union[DayKind, str]] = ..., luck_level: _Optional[_Union[LuckLevel, str]] = ..., score: _Optional[int] = ..., score_items: _Optional[_Iterable[_Union[ScoreItem, _Mapping]]] = ..., featured_tag: _Optional[str] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ..., day_virtues: _Optional[_Iterable[_Union[DayVirtue, str]]] = ...) -> None: ...
+    month_pillar: Pillar
+    relations: _containers.RepeatedCompositeFieldContainer[Relation]
+    shinsal: _containers.RepeatedScalarFieldContainer[Shinsal]
+    def __init__(self, date: _Optional[_Union[LocalDate, _Mapping]] = ..., pillar: _Optional[_Union[Pillar, _Mapping]] = ..., lunar_month: _Optional[int] = ..., lunar_day: _Optional[int] = ..., is_leap_month: _Optional[bool] = ..., solar_term: _Optional[_Union[SolarTerm, _Mapping]] = ..., kind: _Optional[_Union[DayKind, str]] = ..., luck_level: _Optional[_Union[LuckLevel, str]] = ..., score: _Optional[int] = ..., score_items: _Optional[_Iterable[_Union[ScoreItem, _Mapping]]] = ..., featured_tag: _Optional[str] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ..., day_virtues: _Optional[_Iterable[_Union[DayVirtue, str]]] = ..., month_pillar: _Optional[_Union[Pillar, _Mapping]] = ..., relations: _Optional[_Iterable[_Union[Relation, _Mapping]]] = ..., shinsal: _Optional[_Iterable[_Union[Shinsal, str]]] = ...) -> None: ...
 
 class SolarTerm(_message.Message):
     __slots__ = ("name", "at", "kind")
@@ -1022,3 +1089,105 @@ class LunarDateResponse(_message.Message):
     month_has_leap: bool
     meta: ResponseMeta
     def __init__(self, solar: _Optional[_Union[LocalDate, _Mapping]] = ..., month_has_leap: _Optional[bool] = ..., meta: _Optional[_Union[ResponseMeta, _Mapping]] = ...) -> None: ...
+
+class YearLuckRequest(_message.Message):
+    __slots__ = ("birth", "year")
+    BIRTH_FIELD_NUMBER: _ClassVar[int]
+    YEAR_FIELD_NUMBER: _ClassVar[int]
+    birth: BirthInfo
+    year: int
+    def __init__(self, birth: _Optional[_Union[BirthInfo, _Mapping]] = ..., year: _Optional[int] = ...) -> None: ...
+
+class YearLuckResponse(_message.Message):
+    __slots__ = ("year", "start", "end", "reading", "daeun", "daeun_overlap", "months", "meta")
+    YEAR_FIELD_NUMBER: _ClassVar[int]
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    READING_FIELD_NUMBER: _ClassVar[int]
+    DAEUN_FIELD_NUMBER: _ClassVar[int]
+    DAEUN_OVERLAP_FIELD_NUMBER: _ClassVar[int]
+    MONTHS_FIELD_NUMBER: _ClassVar[int]
+    META_FIELD_NUMBER: _ClassVar[int]
+    year: int
+    start: LocalDate
+    end: LocalDate
+    reading: LuckReading
+    daeun: LuckPeriod
+    daeun_overlap: LuckOverlap
+    months: _containers.RepeatedCompositeFieldContainer[MonthLuck]
+    meta: ResponseMeta
+    def __init__(self, year: _Optional[int] = ..., start: _Optional[_Union[LocalDate, _Mapping]] = ..., end: _Optional[_Union[LocalDate, _Mapping]] = ..., reading: _Optional[_Union[LuckReading, _Mapping]] = ..., daeun: _Optional[_Union[LuckPeriod, _Mapping]] = ..., daeun_overlap: _Optional[_Union[LuckOverlap, _Mapping]] = ..., months: _Optional[_Iterable[_Union[MonthLuck, _Mapping]]] = ..., meta: _Optional[_Union[ResponseMeta, _Mapping]] = ...) -> None: ...
+
+class MonthLuck(_message.Message):
+    __slots__ = ("start", "end", "reading", "daeun_overlap", "year_overlap")
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    READING_FIELD_NUMBER: _ClassVar[int]
+    DAEUN_OVERLAP_FIELD_NUMBER: _ClassVar[int]
+    YEAR_OVERLAP_FIELD_NUMBER: _ClassVar[int]
+    start: LocalDate
+    end: LocalDate
+    reading: LuckReading
+    daeun_overlap: LuckOverlap
+    year_overlap: LuckOverlap
+    def __init__(self, start: _Optional[_Union[LocalDate, _Mapping]] = ..., end: _Optional[_Union[LocalDate, _Mapping]] = ..., reading: _Optional[_Union[LuckReading, _Mapping]] = ..., daeun_overlap: _Optional[_Union[LuckOverlap, _Mapping]] = ..., year_overlap: _Optional[_Union[LuckOverlap, _Mapping]] = ...) -> None: ...
+
+class LuckReading(_message.Message):
+    __slots__ = ("pillar", "stem", "branch", "twelve_stage", "twelve_stage_judgment", "relations", "groups", "flow", "flow_judgment")
+    PILLAR_FIELD_NUMBER: _ClassVar[int]
+    STEM_FIELD_NUMBER: _ClassVar[int]
+    BRANCH_FIELD_NUMBER: _ClassVar[int]
+    TWELVE_STAGE_FIELD_NUMBER: _ClassVar[int]
+    TWELVE_STAGE_JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    RELATIONS_FIELD_NUMBER: _ClassVar[int]
+    GROUPS_FIELD_NUMBER: _ClassVar[int]
+    FLOW_FIELD_NUMBER: _ClassVar[int]
+    FLOW_JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    pillar: Pillar
+    stem: LuckTenGod
+    branch: LuckTenGod
+    twelve_stage: TwelveStage
+    twelve_stage_judgment: Judgment
+    relations: _containers.RepeatedCompositeFieldContainer[Relation]
+    groups: _containers.RepeatedCompositeFieldContainer[LuckGroupState]
+    flow: LuckFlow
+    flow_judgment: Judgment
+    def __init__(self, pillar: _Optional[_Union[Pillar, _Mapping]] = ..., stem: _Optional[_Union[LuckTenGod, _Mapping]] = ..., branch: _Optional[_Union[LuckTenGod, _Mapping]] = ..., twelve_stage: _Optional[_Union[TwelveStage, str]] = ..., twelve_stage_judgment: _Optional[_Union[Judgment, _Mapping]] = ..., relations: _Optional[_Iterable[_Union[Relation, _Mapping]]] = ..., groups: _Optional[_Iterable[_Union[LuckGroupState, _Mapping]]] = ..., flow: _Optional[_Union[LuckFlow, str]] = ..., flow_judgment: _Optional[_Union[Judgment, _Mapping]] = ...) -> None: ...
+
+class LuckTenGod(_message.Message):
+    __slots__ = ("ten_god", "role", "judgment")
+    TEN_GOD_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    ten_god: TenGod
+    role: YongsinRole
+    judgment: Judgment
+    def __init__(self, ten_god: _Optional[_Union[TenGod, str]] = ..., role: _Optional[_Union[YongsinRole, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ...) -> None: ...
+
+class LuckGroupState(_message.Message):
+    __slots__ = ("group", "level", "stem_state", "branch_state", "natal_count", "role", "judgment", "lowered_by_natal_absence")
+    GROUP_FIELD_NUMBER: _ClassVar[int]
+    LEVEL_FIELD_NUMBER: _ClassVar[int]
+    STEM_STATE_FIELD_NUMBER: _ClassVar[int]
+    BRANCH_STATE_FIELD_NUMBER: _ClassVar[int]
+    NATAL_COUNT_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    LOWERED_BY_NATAL_ABSENCE_FIELD_NUMBER: _ClassVar[int]
+    group: TenGodGroup
+    level: GroupLevel
+    stem_state: SeasonalState
+    branch_state: SeasonalState
+    natal_count: int
+    role: YongsinRole
+    judgment: Judgment
+    lowered_by_natal_absence: bool
+    def __init__(self, group: _Optional[_Union[TenGodGroup, str]] = ..., level: _Optional[_Union[GroupLevel, str]] = ..., stem_state: _Optional[_Union[SeasonalState, str]] = ..., branch_state: _Optional[_Union[SeasonalState, str]] = ..., natal_count: _Optional[int] = ..., role: _Optional[_Union[YongsinRole, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ..., lowered_by_natal_absence: _Optional[bool] = ...) -> None: ...
+
+class LuckOverlap(_message.Message):
+    __slots__ = ("kind", "judgment")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    kind: OverlapKind
+    judgment: Judgment
+    def __init__(self, kind: _Optional[_Union[OverlapKind, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ...) -> None: ...

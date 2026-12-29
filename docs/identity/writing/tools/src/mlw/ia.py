@@ -4,7 +4,8 @@
   `docs/ia/site.json`(랜딩)을 함께 읽고, 화면 id와 슬롯 id는 파일 사이에서도 유일해야 합니다.
 
 * ui 슬롯은 id가 IA 슬롯 id 그대로입니다. IA 밖 공용 문구(`ui.*`)는 `components`로 자리를 적습니다.
-* content 슬롯은 `ia`나 `components`로 자리를 적습니다.
+* content 슬롯은 `ia`나 `components`로 자리를 적습니다. 원고를 모두 비워 둔(`pending`) 슬롯은 화면이 정해지기 전일 수 있어
+  자리가 없어도 warn이고, 원고가 하나라도 들어오면 error입니다(#1911).
 * ui 슬롯의 키 이름은 `lowerCamelCase(IA id)` 뒤에 숫자나 대문자로 시작하는 상태 이름을 붙일 수 있습니다(#90).
 """
 
@@ -16,7 +17,7 @@ from typing import cast
 
 import regex
 
-from mlw.model import Finding, LoadError, Severity, Slot
+from mlw.model import LANGS, Finding, LoadError, Severity, Slot
 from mlw.store import is_store_slot
 
 RULE_LOAD = "load.json"
@@ -121,6 +122,11 @@ def _finding(slot: Slot, rule_id: str, message: str, severity: Severity = "error
     return Finding(slot.file, slot.line, rule_id, severity, message)
 
 
+def _is_fully_pending(slot: Slot) -> bool:
+    """모든 키의 모든 언어 원고를 일부러 비워 둔 슬롯인지 봅니다."""
+    return bool(slot.keys) and all(set(LANGS) <= slot.pending.get(key, {}).keys() for key in slot.keys)
+
+
 def _slot_findings(slot: Slot, ia: Ia) -> list[Finding]:
     if is_store_slot(slot):
         # 스토어 등록정보는 앱 화면 밖이라 IA 자리가 없습니다(#1201).
@@ -141,7 +147,8 @@ def _slot_findings(slot: Slot, ia: Ia) -> list[Finding]:
         message = f"ui 슬롯 id '{slot.id}'는 {ia.slots[slot.id]} IA 슬롯입니다"
         findings.append(_finding(slot, RULE_SOURCE, message))
     if not own_id and not slot.ia and not slot.components:
-        findings.append(_finding(slot, RULE_UNPLACED, f"슬롯 '{slot.id}'의 자리(ia·components)가 없습니다"))
+        severity: Severity = "warn" if _is_fully_pending(slot) else "error"
+        findings.append(_finding(slot, RULE_UNPLACED, f"슬롯 '{slot.id}'의 자리(ia·components)가 없습니다", severity))
     if own_id:
         pattern = regex.compile(regex.escape(camel(slot.id)) + KEY_SUFFIX)
         for key in slot.keys:
@@ -155,7 +162,7 @@ def _slot_findings(slot: Slot, ia: Ia) -> list[Finding]:
 
 
 def check_ia(slots: Mapping[str, Slot], ia: Ia) -> list[Finding]:
-    """IA 대조 문제를 모두 돌려줍니다. 키 없는 슬롯만 warn이고 나머지는 error입니다."""
+    """IA 대조 문제를 모두 돌려줍니다. 키 없는 슬롯과 원고를 모두 비워 둔 슬롯의 자리 없음만 warn이고 나머지는 error입니다."""
     findings = [finding for slot in slots.values() for finding in _slot_findings(slot, ia)]
     covered = {ia_id for slot in slots.values() for ia_id in placements(slot, ia)}
     for ia_id, source in ia.slots.items():
