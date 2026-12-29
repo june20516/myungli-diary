@@ -226,7 +226,7 @@
 | `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **4** |  | 1 | `toss.huge` 44 | 160 / 160 | 늘 |
 | `toss-report.special.tag.title` | 리포트 문장 | 8 이름표의 이름(열여덟 가지). 첫머리, 본문, 달력의 버튼, 파일, 공유 그림에 같은 글 (0~4개) | **36** |  | 3 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.special.tag.count.label` | 화면 문구 | 8 드는 날의 수. 네 가지: 며칠 있음(만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음. 번이 아니라 일로 셈), 며칠 이어짐, 몇 달 이어짐, 한 해 내내(수 없음) (4개) | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
-| `toss-report.special.tag.rare.label` | 화면 문구 | 8 이 이름표가 약 몇 명 중 한 명에게 있는지. 날의 수 옆이나 다음 줄 | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.tag.rare.label` | 화면 문구 | 8 이 이름표가 약 몇 명 중 한 명에게 있는지. 날의 수 옆이나 다음 줄. 3명 중 1명부터 보이고, 2명 중 1명이면 줄을 뺌 | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.tag.body` | 리포트 문장 | 8 이름표의 풀이. 첫 문장은 요점. 원문이 해나 운을 말한 것이면 그날을 직접 말한 것처럼 적지 않음(D121) (0~4개) | **153** |  | 9 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.special.jeongmi.title` | 화면 문구 | 7 달력 바로 아래 한 줄. 정미년 정미월 정미일이 겹친 7월 27일의 이름. 좋은 날이나 조심할 날로 말하지 않음. 7월 27일이 180년 만이라고 읽히지 않게(AQ8-R11) | **38** |  | 2 | `toss.name` 17 | 280 / 350 | 늘 |
