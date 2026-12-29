@@ -4962,8 +4962,8 @@ components:
         name:
           type: string
           minLength: 1
-          maxLength: 20
-          description: 부를 이름. 규칙은 프로필의 `honorific`과 같습니다.
+          maxLength: 10
+          description: 부를 이름. 10자까지이고, 세는 법과 쓸 수 있는 글자는 프로필의 `honorific`과 같습니다.
         birth:
           $ref: '#/components/schemas/Birth'
     ContentReportSummary:
@@ -5146,18 +5146,20 @@ components:
             $ref: '#/components/schemas/RenderedText'
         notableMonths:
           type: array
-          description: 눈여겨볼 달. `good`이 앞이고 종류마다 많아야 하나이며, 없으면 빈 배열입니다.
+          description: 눈여겨볼 달. `good`과 `busy` 가운데 많아야 하나, `caution`이 많아야 하나이고 `caution`이 뒤입니다. 없으면 빈 배열입니다.
           maxItems: 2
           items:
             $ref: '#/components/schemas/ReportNotableMonth'
     ReportNotableMonth:
       type: object
-      description: '`rest`(몸과 마음)는 날짜만 있고 `text`가 없습니다. 이때 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.'
+      description: |
+        `good`은 그 주제가 잘 풀리는 달, `busy`는 그 일이 커져 챙길 것이 많은 달, `caution`은 조심할 달입니다.
+        `rest`(몸과 마음)는 날짜만 있고 `text`가 없습니다. 이때 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.
       required: [kind, start, end]
       properties:
         kind:
           type: string
-          enum: [good, caution]
+          enum: [good, busy, caution]
         start:
           type: string
           format: date

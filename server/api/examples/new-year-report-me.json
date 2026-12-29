@@ -137,17 +137,6 @@
               }
             ]
           }
-        },
-        {
-          "kind": "hyeong",
-          "natalPosition": "year_branch",
-          "text": {
-            "segments": [
-              {
-                "text": "같은 자리를 다른 모양으로도 만나요. 두 번째 만남의 글이 들어갈 자리예요."
-              }
-            ]
-          }
         }
       ]
     },
@@ -203,7 +192,7 @@
         ],
         "notableMonths": [
           {
-            "kind": "good",
+            "kind": "busy",
             "start": "2027-06-06",
             "end": "2027-07-07",
             "text": {
