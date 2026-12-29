@@ -112,6 +112,19 @@ test("다시 만들기가 또 실패하면 알림을 붙이고, 다시 누르면
   await expect(note).toBeHidden();
 });
 
+test("다시 만들기에 server가 오류로 답해도 알림을 붙이고, 이어지면 만듦", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("server", "리포트를 만들지 못함");
+  await toss.buy();
+  await expect(toss.heading(copy("toss-making.failed.head"))).toBeVisible({ timeout: 15_000 });
+  await toss.choose("server", "server 오류");
+  await toss.tap(copy("toss-making.retry.cta"));
+  await expect(toss.app.getByText(copy("toss-making.retry-failed.note"))).toBeInViewport();
+  await toss.choose("server", "리포트 완성");
+  await toss.tap(copy("toss-making.retry.cta"));
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
+});
+
 test("만드는 중에 연결이 끊기면 알리고, 이어지면 사라짐", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.choose("server", "오래 걸림");
