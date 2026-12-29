@@ -18,10 +18,13 @@ var roleScores = map[enginev1.YongsinRole]int{
 
 // day는 특별한 날을 고를 때 보는 하루입니다.
 type day struct {
+	engine  *enginev1.MonthDay
 	date    time.Time
 	level   enginev1.LuckLevel
 	kind    enginev1.DayKind
 	caution bool
+	// sameName은 해, 달, 날의 간지가 같은 날입니다. 이날은 따로 말하고, 좋은 날이나 조심할 날로 권하지 않습니다.
+	sameName bool
 	// score는 앱의 등급 점수, virtues는 덕일 수, monthScore는 그날이 든 달의 기운 점수입니다.
 	score, virtues, monthScore int
 	// noble은 천을귀인, travel은 역마가 드는 날입니다.
@@ -30,14 +33,23 @@ type day struct {
 	promise bool
 }
 
-func toDays(r reading) []day {
+// isGood은 등급이 좋음이나 아주 좋음인 날인지입니다.
+func (d day) isGood() bool {
+	return d.level == enginev1.LuckLevel_LUCK_LEVEL_GOOD || d.level == enginev1.LuckLevel_LUCK_LEVEL_VERY_GOOD
+}
+
+// isPickable은 어떤 일에 좋은 날로 권할 수 있는지입니다.
+func (d day) isPickable() bool { return !d.caution && !d.sameName }
+
+func toDays(r reading, sameName time.Time) []day {
 	out := make([]day, len(r.days))
 	for i, d := range r.days {
 		date := toDate(d.GetDate())
 		meets := meetings(d.GetRelations())
 		out[i] = day{
-			date: date, level: d.GetLuckLevel(), kind: d.GetKind(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
-			score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
+			engine: d,
+			date:   date, level: d.GetLuckLevel(), kind: d.GetKind(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
+			sameName: date.Equal(sameName), score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
 			noble:  slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_CHEONEUL_GWIIN),
 			travel: slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_YEOKMA),
 			promise: slices.Contains(meets, meeting{kind: "stem_hap", position: "day_stem"}) &&
@@ -49,12 +61,27 @@ func toDays(r reading) []day {
 
 // monthScore는 date가 든 달의 천간과 지지가 이 사람에게 반가운 정도입니다.
 func monthScore(months []*enginev1.MonthLuck, date time.Time) int {
+	reading := monthOf(months, date).GetReading()
+	return roleScores[reading.GetStem().GetRole()] + roleScores[reading.GetBranch().GetRole()]
+}
+
+// monthOf는 date가 든 달입니다. 없으면 nil입니다.
+func monthOf(months []*enginev1.MonthLuck, date time.Time) *enginev1.MonthLuck {
 	for _, m := range slices.Backward(months) {
 		if !toDate(m.GetStart()).After(date) {
-			return roleScores[m.GetReading().GetStem().GetRole()] + roleScores[m.GetReading().GetBranch().GetRole()]
+			return m
 		}
 	}
-	return 0
+	return nil
+}
+
+// monthsLeft는 만드는 날에 아직 끝나지 않은 달입니다.
+func monthsLeft(months []*enginev1.MonthLuck, madeOn time.Time) []*enginev1.MonthLuck {
+	from := slices.IndexFunc(months, func(m *enginev1.MonthLuck) bool { return !toDate(m.GetEnd()).Before(madeOn) })
+	if from < 0 {
+		return nil
+	}
+	return months[from:]
 }
 
 // daysToChoose는 특별한 날을 고를 수 있는 날입니다. 만드는 날부터 그해 12월 31일까지라 해가 바뀐 뒤나 지난 날은 고르지 않습니다.
@@ -73,38 +100,41 @@ func daysToChoose(days []day, madeOn time.Time) []day {
 
 // bestDay는 올해 나의 최고의 날입니다.
 func bestDay(days []day) (day, bool) {
-	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return d.caution })
+	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isPickable() })
 	if len(candidates) == 0 {
 		return day{}, false
 	}
-	return slices.MinFunc(candidates, func(a, b day) int {
-		return cmp.Or(
-			cmp.Compare(b.score, a.score),
-			cmp.Compare(b.virtues, a.virtues),
-			cmp.Compare(b.monthScore, a.monthScore),
-			preferTrue(a.noble, b.noble),
-			a.date.Compare(b.date),
-		)
-	}), true
+	return slices.MinFunc(candidates, compareDays), true
+}
+
+// compareDays는 더 좋은 날을 앞에 둡니다. 똑같이 좋으면 이른 날이 앞입니다.
+func compareDays(a, b day) int {
+	return cmp.Or(
+		cmp.Compare(b.score, a.score),
+		cmp.Compare(b.virtues, a.virtues),
+		cmp.Compare(b.monthScore, a.monthScore),
+		preferTrue(a.noble, b.noble),
+		a.date.Compare(b.date),
+	)
 }
 
 // promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다. hardMonth(없으면 nil)에 든 날은 뺍니다.
 func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) []day {
 	return slices.DeleteFunc(slices.Clone(days), func(d day) bool {
 		hard := hardMonth != nil && !d.date.Before(hardMonth.Start.Time) && !d.date.After(hardMonth.End.Time)
-		return d.caution || !d.promise || hard
+		return !d.isPickable() || !d.promise || hard
 	})
 }
 
 // tripLengths는 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
 var tripLengths = []int{4, 3, 2}
 
-// bestTrip은 이어진 토요일과 일요일이 들고 조심할 날이 없는 기간 가운데 가장 좋은 것입니다.
+// bestTrip은 이어진 토요일과 일요일이 들고 권할 수 없는 날이 없는 기간 가운데 가장 좋은 것입니다.
 func bestTrip(days []day) ([]day, bool) {
 	for _, length := range tripLengths {
 		var candidates [][]day
 		for i := 0; i+length <= len(days); i++ {
-			if trip := days[i : i+length]; hasWeekend(trip) && !slices.ContainsFunc(trip, func(d day) bool { return d.caution }) {
+			if trip := days[i : i+length]; hasWeekend(trip) && !slices.ContainsFunc(trip, func(d day) bool { return !d.isPickable() }) {
 				candidates = append(candidates, trip)
 			}
 		}

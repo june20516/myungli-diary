@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/june20516/myungli-diary/server/internal/content"
 	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
@@ -67,6 +69,17 @@ func TestWriter_AsksThirteenMonthsAndJoinsTheYear(t *testing.T) {
 	require.Len(t, got.Calendar.Days, 366)
 	assert.Equal(t, "2027-02-04", got.Calendar.Days[0].Date.String())
 	assert.Equal(t, "2028-02-04", got.Calendar.Days[365].Date.String())
+
+	mixed := reading{chart: proto.CloneOf(r.chart), year: r.year, days: r.days}
+	mixed.chart.Meta = &enginev1.ResponseMeta{EngineVersion: "0.3.0"}
+	_, err = NewWriter(recordedEngine{reading: mixed}, anyTexts{}, renderer).Write(t.Context(), order)
+	require.ErrorContains(t, err, "여러 버전", "배포하는 동안 섞인 답")
+
+	old := reading{chart: r.chart, year: r.year, days: slices.Clone(r.days)}
+	old.days[0] = proto.CloneOf(old.days[0])
+	old.days[0].StemTenGod = nil
+	_, err = NewWriter(recordedEngine{reading: old}, anyTexts{}, renderer).Write(t.Context(), order)
+	require.ErrorContains(t, err, "십성을 모르는")
 
 	engineDown := errors.New("엔진이 답하지 않음")
 	_, err = NewWriter(recordedEngine{reading: r, err: engineDown}, anyTexts{}, renderer).Write(t.Context(), order)

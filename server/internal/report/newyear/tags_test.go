@@ -1,0 +1,212 @@
+package newyear
+
+import (
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
+	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
+)
+
+const (
+	yongsin = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN
+	plainly = enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL
+	gisin   = enginev1.YongsinRole_YONGSIN_ROLE_GISIN
+
+	siksin    = enginev1.TenGod_TEN_GOD_SIKSIN
+	jeongjae  = enginev1.TenGod_TEN_GOD_JEONGJAE
+	pyeonjae  = enginev1.TenGod_TEN_GOD_PYEONJAE
+	jeonggwan = enginev1.TenGod_TEN_GOD_JEONGGWAN
+	jeongin   = enginev1.TenGod_TEN_GOD_JEONGIN
+)
+
+// tagDay는 2027년 3월 1일부터 at번째 날입니다. 등급은 보통이고, change로 바꿉니다.
+func tagDay(at int, level enginev1.LuckLevel, engine *enginev1.MonthDay) day {
+	if engine == nil {
+		engine = &enginev1.MonthDay{}
+	}
+	return day{
+		engine: engine, date: on2027(time.March, 1).AddDate(0, 0, at), level: level,
+		caution: level == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
+	}
+}
+
+func tenGods(stem, branch enginev1.TenGod, stemRole, branchRole enginev1.YongsinRole) *enginev1.MonthDay {
+	return &enginev1.MonthDay{
+		StemTenGod:   &enginev1.DayTenGod{TenGod: stem, Role: stemRole},
+		BranchTenGod: &enginev1.DayTenGod{TenGod: branch, Role: branchRole},
+	}
+}
+
+func TestFindTags_OnDays(t *testing.T) {
+	const good, neutral, caution = enginev1.LuckLevel_LUCK_LEVEL_GOOD, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, enginev1.LuckLevel_LUCK_LEVEL_CAUTION
+	const yeokma = enginev1.Shinsal_SHINSAL_YEOKMA
+	hap := func(role enginev1.YongsinRole, withYear bool) *enginev1.MonthDay {
+		return &enginev1.MonthDay{TripleHap: &enginev1.TripleHap{Role: role, WithYear: withYear}}
+	}
+	for _, tt := range []struct {
+		name  string
+		level enginev1.LuckLevel
+		day   *enginev1.MonthDay
+		want  []gen.ReportTagKind
+	}{
+		{"재성 가득", neutral, tenGods(jeongjae, pyeonjae, yongsin, yongsin), []gen.ReportTagKind{"jaeseong_day"}},
+		{"반갑지 않은 재성", neutral, tenGods(jeongjae, pyeonjae, plainly, plainly), nil},
+		{"조심할 날의 재성 가득", caution, tenGods(jeongjae, pyeonjae, yongsin, yongsin), nil},
+		{"식신이 재를 만남", neutral, tenGods(siksin, jeongjae, plainly, plainly), []gen.ReportTagKind{"siksin_jaeseong"}},
+		{"식신이 버거운 재를 만남", neutral, tenGods(siksin, jeongjae, plainly, gisin), nil},
+		{"관이 인을 만남", neutral, tenGods(jeonggwan, jeongin, plainly, yongsin), []gen.ReportTagKind{"jeonggwan_inseong"}},
+		{"삼합", good, hap(yongsin, false), []gen.ReportTagKind{"samhap"}},
+		{"반갑지 않은 삼합", good, hap(plainly, false), nil},
+		{"보통인 날의 삼합", neutral, hap(yongsin, false), nil},
+		{"해와 함께 삼합", good, hap(plainly, true), []gen.ReportTagKind{"samhap_with_year"}},
+		{"해와 함께 버거운 삼합", good, hap(gisin, true), nil},
+		{"원국에도 있는 역마", good, &enginev1.MonthDay{Shinsal: []enginev1.Shinsal{yeokma}}, []gen.ReportTagKind{"yeokma"}},
+		{"원국에 없는 도화", good, &enginev1.MonthDay{Shinsal: []enginev1.Shinsal{enginev1.Shinsal_SHINSAL_DOHWA}}, nil},
+		{"천사일", good, &enginev1.MonthDay{IsCheonsaDay: true}, []gen.ReportTagKind{"cheonsa"}},
+		{"보통인 천사일", neutral, &enginev1.MonthDay{IsCheonsaDay: true}, nil},
+	} {
+		hits := findTags(tagPerson{days: []day{tagDay(0, tt.level, tt.day)}, natal: []enginev1.Shinsal{yeokma}})
+		var kinds []gen.ReportTagKind
+		for _, hit := range hits {
+			kinds = append(kinds, hit.rule.kind)
+			assert.Equal(t, 1, hit.value, tt.name)
+		}
+		assert.Equal(t, tt.want, kinds, tt.name)
+	}
+
+	noble := tagDay(0, neutral, nil)
+	noble.noble, noble.virtues = true, 2
+	hits := findTags(tagPerson{days: []day{noble}})
+	require.Len(t, hits, 1)
+	assert.Equal(t, gen.ReportTagKind("gwiin_virtue"), hits[0].rule.kind)
+}
+
+// 해, 달, 날의 간지가 같은 날은 따로 말하므로, 어떤 일에 좋은 날로 권하지 않습니다.
+func TestSameNameDay_IsNeverRecommended(t *testing.T) {
+	var days []day
+	for i := range 10 {
+		d := tagDay(i, enginev1.LuckLevel_LUCK_LEVEL_GOOD, &enginev1.MonthDay{IsCheonsaDay: true})
+		d.promise = true
+		days = append(days, d)
+	}
+	days[5].sameName, days[5].score = true, 10 // 3월 6일 토요일
+
+	best, _ := bestDay(days)
+	assert.Equal(t, days[0].date, best.date)
+	assert.NotContains(t, promiseDays(days, nil), days[5])
+	_, hasTrip := bestTrip(days)
+	assert.False(t, hasTrip, "주말에 이날이 든 여행")
+	hits := findTags(tagPerson{days: days})
+	require.Equal(t, gen.ReportTagKind("cheonsa"), hits[len(hits)-1].rule.kind)
+	assert.Equal(t, 9, hits[len(hits)-1].value)
+}
+
+func TestFindTags_Runs(t *testing.T) {
+	const good, neutral, caution = enginev1.LuckLevel_LUCK_LEVEL_GOOD, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, enginev1.LuckLevel_LUCK_LEVEL_CAUTION
+	var days []day
+	add := func(level enginev1.LuckLevel, count int) {
+		for range count {
+			days = append(days, tagDay(len(days), level, nil))
+		}
+	}
+	add(good, 3)
+	add(neutral, 17)
+	add(caution, 1)
+	assert.Empty(t, findTags(tagPerson{days: days}), "좋은 날 사흘, 조심할 날 없는 스무 날은 짧습니다")
+
+	add(neutral, 17)
+	add(good, 4)
+	hits := findTags(tagPerson{days: days})
+	require.Len(t, hits, 2)
+	assert.Equal(t, gen.ReportTagKind("good_days_run"), hits[0].rule.kind)
+	assert.Equal(t, 4, hits[0].value)
+	assert.Equal(t, days[38].date, hits[0].period.Start.Time)
+	assert.Equal(t, days[41].date, hits[0].period.End.Time)
+	assert.Equal(t, 21, hits[1].value)
+
+	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
+		return &enginev1.MonthLuck{
+			Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, End: &enginev1.LocalDate{Year: 2027, Month: m, Day: 28},
+			Reading: &enginev1.LuckReading{Flow: flow},
+		}
+	}
+	const goodFlow = enginev1.LuckFlow_LUCK_FLOW_GOOD
+	months := []*enginev1.MonthLuck{month(3, goodFlow), month(4, goodFlow), month(5, goodFlow), month(6, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL)}
+	hits = findTags(tagPerson{months: months})
+	require.Len(t, hits, 1)
+	assert.Equal(t, 3, hits[0].value)
+	assert.Equal(t, "2027-05-28", hits[0].period.End.String())
+	assert.Empty(t, findTags(tagPerson{months: monthsLeft(months, on2027(time.April, 1))}), "끝난 달은 세지 않습니다")
+}
+
+func TestNewTagPerson_GwiinYearNeedsMonthsAhead(t *testing.T) {
+	r := reading{chart: &enginev1.ChartResponse{}, year: &enginev1.YearLuckResponse{
+		End: &enginev1.LocalDate{Year: 2028, Month: 2, Day: 4}, IsCheoneulGwiinYear: true,
+	}}
+	assert.True(t, newTagPerson(r, nil, on2027(time.November, 4)).gwiinYear)
+	assert.False(t, newTagPerson(r, nil, on2027(time.November, 5)).gwiinYear)
+}
+
+func TestChooseTags(t *testing.T) {
+	shares := tagShares{}
+	var hits []tagHit
+	for _, rule := range tagRules {
+		hits = append(hits, tagHit{rule: rule, value: 1})
+		shares[rule.kind] = map[int][]tagStep{1: {{35, 3000}}}
+	}
+	set := func(kind gen.ReportTagKind, share int) { shares[kind] = map[int][]tagStep{1: {{35, share}}} }
+	kinds := func() []gen.ReportTagKind {
+		var out []gen.ReportTagKind
+		for _, tag := range chooseTags(hits, shares, on2027(time.February, 4)) {
+			out = append(out, tag.rule.kind)
+		}
+		return out
+	}
+	assert.Equal(t, []gen.ReportTagKind{"samhap", "siksin_jaeseong", "jeonggwan_inseong", "inseong_day"}, kinds(), "똑같이 드물면 표의 순서")
+
+	set("cheonsa", 100)
+	set("jaeseong_day", 200)
+	set("siksin_jaeseong", 300)
+	set("samhap", 5001)
+	assert.Equal(t, []gen.ReportTagKind{"cheonsa", "jaeseong_day", "samhap_with_year", "jeonggwan_inseong"}, kinds(), "같은 갈래에서는 더 드문 하나")
+
+	for _, rule := range tagRules {
+		set(rule.kind, 5001)
+	}
+	assert.Empty(t, kinds(), "절반이 넘는 사람에게 있는 것으로 채우지 않습니다")
+}
+
+func TestTagShares_FollowTheMakingDay(t *testing.T) {
+	shares := tagShares{"yeokma": {3: {{35, 2000}, {100, 1500}}, 8: {{35, 400}}}}
+	assert.Equal(t, tagShare(2000), shares.of("yeokma", 1, on2027(time.January, 10)))
+	assert.Equal(t, tagShare(2000), shares.of("yeokma", 3, on2027(time.April, 9)))
+	assert.Equal(t, tagShare(1500), shares.of("yeokma", 3, on2027(time.April, 10)))
+	assert.Equal(t, tagShare(400), shares.of("yeokma", 4, on2027(time.April, 10)))
+	assert.Equal(t, tagShare(0), shares.of("yeokma", 9, on2027(time.April, 10)))
+}
+
+func TestTagShare_OneIn(t *testing.T) {
+	for share, want := range map[tagShare]int{5000: 2, 3000: 3, 1200: 8, 750: 13, 72: 140, 3: 3300, 0: rarest} {
+		assert.Equal(t, want, share.oneIn(), share)
+	}
+}
+
+func TestBestDays(t *testing.T) {
+	var days []day
+	for i, score := range []int{1, 5, 2, 4, 3} {
+		d := tagDay(i, enginev1.LuckLevel_LUCK_LEVEL_GOOD, nil)
+		d.score = score
+		days = append(days, d)
+	}
+	assert.Equal(t, []day{days[1], days[3], days[4]}, bestDays(days, 3, nil))
+	assert.Equal(t, days[:2], bestDays(days[:2], 3, nil))
+
+	spoken := datesOf([]day{days[1], days[4]})
+	assert.Equal(t, []day{days[0], days[2], days[3]}, bestDays(days, 3, spoken), "앞에서 말한 날은 피합니다")
+	assert.Equal(t, []day{days[2]}, bestDays(days[1:3], 3, spoken), "모자라도 겹치는 날로 채우지 않습니다")
+	assert.Equal(t, []day{days[1]}, bestDays(days[1:2], 3, spoken), "모두 겹치면 그대로 씁니다")
+}

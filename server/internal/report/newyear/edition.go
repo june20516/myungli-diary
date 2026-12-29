@@ -1,12 +1,13 @@
 package newyear
 
 import (
+	"slices"
 	"time"
 
 	"github.com/june20516/myungli-diary/server/internal/report"
 )
 
-// edition은 해마다 달라지는 것입니다. 새해 리포트는 여기에 한 줄을 더하고, 그해의 원고와 희소성 표(rarity_table.py)를 넣어 만듭니다.
+// edition은 해마다 달라지는 것입니다. 새해 리포트는 여기에 한 줄을 더하고, 그해의 원고, 희소성 표(rarity_table.py), 이름표 비율 표(TestTagShareTable)를 넣어 만듭니다.
 type edition struct {
 	year int
 	// slots는 그해에만 맞는 문장의 슬롯과 키 앞부분입니다.
@@ -15,12 +16,39 @@ type edition struct {
 	sameName    time.Time
 	sameNameKey string
 	rarity      rarityTable
+	tagShares   tagShareTable
+	// holidays는 주말이 아닌 공휴일입니다(월력요항).
+	holidays []time.Time
+}
+
+func on2027(month time.Month, dayOfMonth int) time.Time {
+	return time.Date(2027, month, dayOfMonth, 0, 0, 0, 0, time.UTC)
 }
 
 var editions = map[string]edition{
 	report.NewYear2027: {
 		year: 2027, slots: "new_year_2027",
-		sameName: time.Date(2027, time.July, 27, 0, 0, 0, 0, time.UTC), sameNameKey: "jeongmi",
-		rarity: mustRarity(rarity2027),
+		sameName: on2027(time.July, 27), sameNameKey: "jeongmi",
+		rarity: mustRarity(rarity2027), tagShares: mustTagShares(tagShares2027),
+		holidays: []time.Time{
+			// 설 연휴와 대체공휴일
+			on2027(time.February, 8), on2027(time.February, 9),
+			// 삼일절
+			on2027(time.March, 1),
+			// 노동절 대체공휴일, 어린이날, 부처님오신날
+			on2027(time.May, 3), on2027(time.May, 5), on2027(time.May, 13),
+			// 제헌절과 광복절의 대체공휴일
+			on2027(time.July, 19), on2027(time.August, 16),
+			// 추석 연휴
+			on2027(time.September, 14), on2027(time.September, 15), on2027(time.September, 16),
+			// 개천절, 한글날, 성탄절의 대체공휴일
+			on2027(time.October, 4), on2027(time.October, 11), on2027(time.December, 27),
+		},
 	},
+}
+
+// isDayOff는 주말이나 공휴일인지입니다.
+func (e edition) isDayOff(date time.Time) bool {
+	weekday := date.Weekday()
+	return weekday == time.Saturday || weekday == time.Sunday || slices.ContainsFunc(e.holidays, date.Equal)
 }

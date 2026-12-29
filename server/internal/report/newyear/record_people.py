@@ -2,7 +2,9 @@
 
 실행(core/에서):
   시험용 셋: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 fixtures
-  조합 검사: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 <사람 수> <파일>   (1만 명에 약 15분)
+  이름표 비율: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 sample <사람 수> <파일>   (1만 명이면 두 벌이라 약 40분)
+             이어서 server/에서 NEW_YEAR_TAG_SAMPLE=<파일> go test ./internal/report/newyear/ -run TestTagShareTable -v
+  조합 검사: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 <사람 수> <파일>   (1만 명에 약 20분)
              이어서 server/에서 NEW_YEAR_PEOPLE=<파일> go test ./internal/report/newyear/ -run TestCompose_ManyPeople -v
 
 한 줄이 한 사람이고, 리포트가 쓰지 않는 판정 근거와 문장 매개변수는 뺀다.
@@ -23,6 +25,9 @@ from myungli_engine.grpc_api.server import MyungliEngineServicer
 PROCESSES = 6
 SEED = 20270204
 FIRST_BIRTH, LAST_BIRTH = date(1935, 1, 1), date(2012, 12, 31)
+# 비율은 조합 검사와 다른 사람으로 잰다.
+SAMPLE_SEED = 2027
+SAMPLE_FIRST_BIRTH = date(1948, 1, 1)
 
 ENGINE = MyungliEngineServicer()
 
@@ -63,6 +68,8 @@ def record(args):
     full = ENGINE.GetChart(pb.ChartRequest(birth=birth, as_of=pb.LocalDate(year=year, month=2, day=4)), Context())
     chart = pb.ChartResponse(pillars=full.pillars, strength=pb.Strength(level=full.strength.level))
     chart.yongsin.yongsin = full.yongsin.yongsin
+    for shinsal in full.shinsal:
+        chart.shinsal.add(kind=shinsal.kind)
     for period in full.daeun.periods:
         chart.daeun.periods.add(start_year=period.start_year)
 
@@ -86,6 +93,8 @@ def record(args):
             days.days.add(
                 date=d.date, luck_level=d.luck_level, score=d.score, day_virtues=d.day_virtues,
                 relations=d.relations, shinsal=d.shinsal, kind=d.kind,
+                stem_ten_god=d.stem_ten_god, branch_ten_god=d.branch_ten_god, is_cheonsa_day=d.is_cheonsa_day,
+                triple_hap=d.triple_hap if d.HasField("triple_hap") else None,
             )
     solar = person["date"]
     if person.get("lunar"):
@@ -104,6 +113,22 @@ def random_people(count):
         yield person
 
 
+def sample_people(count):
+    """이름표의 비율을 재는 사람. 태어난 날을 고르게 뽑고, 한 사람을 시간을 알 때와 모를 때로 한 번씩 낸다."""
+    rng = random.Random(SAMPLE_SEED)
+    for _ in range(count):
+        born = SAMPLE_FIRST_BIRTH + timedelta(rng.randrange((LAST_BIRTH - SAMPLE_FIRST_BIRTH).days + 1))
+        person = {"date": (born.year, born.month, born.day), "gender": rng.choice(["male", "female"])}
+        yield {**person, "time": (rng.randrange(24), rng.randrange(60))}
+        yield person
+
+
+def write_people(year, people, path):
+    with Pool(PROCESSES) as pool, gzip.open(path, "wt", compresslevel=3) as out:
+        for line in pool.imap(record, ((year, p) for p in people), chunksize=20):
+            out.write(line + "\n")
+
+
 def main():
     year = int(sys.argv[1])
     if sys.argv[2] == "fixtures":
@@ -112,9 +137,10 @@ def main():
             out.parent.mkdir(exist_ok=True)
             out.write_text(record((year, person)) + "\n")
         return
-    with Pool(PROCESSES) as pool, gzip.open(sys.argv[3], "wt", compresslevel=3) as out:
-        for line in pool.imap(record, ((year, p) for p in random_people(int(sys.argv[2]))), chunksize=20):
-            out.write(line + "\n")
+    if sys.argv[2] == "sample":
+        write_people(year, sample_people(int(sys.argv[3])), sys.argv[4])
+        return
+    write_people(year, random_people(int(sys.argv[2])), sys.argv[3])
 
 
 if __name__ == "__main__":
