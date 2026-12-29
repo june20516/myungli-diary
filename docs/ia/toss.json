@@ -1280,7 +1280,7 @@
     {
      "id": "toss-report.special.tag.count.label",
      "source": "ui",
-     "role": "8 드는 날의 수. 네 가지: 한 해에 몇 번, 며칠 이어짐, 몇 달 이어짐, 한 해 내내(수 없음)"
+     "role": "8 드는 날의 수. 네 가지: 한 해에 며칠(번이 아니라 일로 셈. 이틀 이어지면 2일), 며칠 이어짐, 몇 달 이어짐, 한 해 내내(수 없음)"
     },
     {
      "id": "toss-report.special.tag.rare.label",
