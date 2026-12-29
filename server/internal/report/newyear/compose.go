@@ -30,12 +30,12 @@ const daeunYears = 10
 var topics = []struct {
 	kind  gen.ReportTopicKind
 	group enginev1.TenGodGroup
-	// byAge는 나이에 맞는 글이 따로 있는지, monthText는 눈여겨볼 달에 글이 있는지입니다.
-	byAge, monthText bool
+	// byAge는 나이에 맞는 글이 따로 있는지입니다.
+	byAge bool
 }{
-	{kind: "work", group: enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG, byAge: true, monthText: true},
-	{kind: "money", group: enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG, byAge: true, monthText: true},
-	{kind: "people", group: enginev1.TenGodGroup_TEN_GOD_GROUP_BIGYEOP, monthText: true},
+	{kind: "work", group: enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG, byAge: true},
+	{kind: "money", group: enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG, byAge: true},
+	{kind: "people", group: enginev1.TenGodGroup_TEN_GOD_GROUP_BIGYEOP},
 	{kind: "rest", group: enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG},
 }
 
@@ -74,16 +74,17 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	c := &composer{edition: e, reading: r, bornOn: bornOn, texts: texts}
 	year := r.year
 	days := toDays(r)
+	topics := c.topics()
 	report := gen.NewYearReport{
 		Year: e.year, Pillar: c.pillar(year.GetReading().GetPillar()), Start: date(year.GetStart()), End: date(year.GetEnd()),
 		Headline:    c.headline(),
 		Natal:       c.natal(),
 		Daeun:       c.daeun(),
 		Theme:       c.theme(),
-		Topics:      c.topics(),
+		Topics:      topics,
 		Months:      c.months(),
 		Calendar:    c.calendar(days),
-		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn))),
+		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn)), notableMonth(topics, "people", "caution")),
 		Rarity:      c.rarity(),
 	}
 	report.Wrap = c.wrap(report, dayOf(madeOn))
@@ -192,17 +193,13 @@ func (c *composer) daeun() gen.ReportDaeun {
 	case end:
 		change = c.say(slot, slot+".change.last", nil)
 	}
-	overlap := "none"
-	if o := c.reading.year.GetDaeunOverlap(); o != nil {
-		overlap = enumName(o.GetKind())
-	}
 	out := gen.ReportDaeun{
 		Period:     &gen.ReportDaeunPeriod{Pillar: c.pillar(period.GetPillar()), StartYear: start, EndYear: end},
 		Paragraphs: []gen.RenderedText{c.text(c.say(slot, slot+".now."+enumName(period.GetStemTenGod()), nil), change)},
 	}
-	// 대운이 바뀌는 해라고 말한 뒤에 겹치는 것이 없다고 덧붙이지 않습니다.
-	if change == nil || overlap != "none" {
-		out.Paragraphs = append(out.Paragraphs, c.text(c.say(slot, slot+".overlap."+overlap, nil)))
+	// 대운과 해의 글자가 겹칠 때만 덧붙입니다(AQ8-R13).
+	if overlap := c.reading.year.GetDaeunOverlap(); overlap != nil {
+		out.Paragraphs = append(out.Paragraphs, c.text(c.say(slot, slot+".overlap."+enumName(overlap.GetKind()), nil)))
 	}
 	return out
 }
@@ -254,10 +251,8 @@ func (c *composer) topics() []gen.ReportTopic {
 			NotableMonths: []gen.ReportNotableMonth{},
 		}
 		for _, notable := range c.notableMonths(topic.group, state.GetRole()) {
-			if topic.monthText {
-				text := c.text(c.say("new_year.topic_month", slot+"."+string(topic.kind)+".month."+string(notable.Kind), nil))
-				notable.Text = &text
-			}
+			text := c.text(c.say("new_year.topic_month", slot+"."+string(topic.kind)+".month."+string(notable.Kind), nil))
+			notable.Text = &text
 			out[i].NotableMonths = append(out[i].NotableMonths, notable)
 		}
 	}
@@ -301,12 +296,13 @@ func (c *composer) group(r *enginev1.LuckReading, group enginev1.TenGodGroup) *e
 }
 
 // notableMonths는 한 주제에서 눈여겨볼 달입니다. 힘을 받는 달 하나와 눌리는 달 하나까지입니다.
+// 조심할 달은 달 전체의 흐름도 caution일 때만 냅니다. 열두 달의 풀이와 다른 말을 하지 않기 위해서입니다(AQ8-R13).
 // 묶음이 기신이면 힘을 받는 달은 챙길 것이 많은 달(busy)이고, 눌리는 달은 조심할 달로 내지 않습니다(AQ8-R6).
 func (c *composer) notableMonths(group enginev1.TenGodGroup, role enginev1.YongsinRole) []gen.ReportNotableMonth {
-	const good, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_CAUTION
+	const good, neutral, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL, enginev1.LuckFlow_LUCK_FLOW_CAUTION
 	heavy := role == enginev1.YongsinRole_YONGSIN_ROLE_GISIN
 	var out []gen.ReportNotableMonth
-	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPORTED, good, caution); month != nil {
+	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPORTED, good, neutral); month != nil {
 		kind := gen.ReportNotableMonthKind("good")
 		if heavy {
 			kind = "busy"
@@ -316,28 +312,22 @@ func (c *composer) notableMonths(group enginev1.TenGodGroup, role enginev1.Yongs
 	if heavy {
 		return out
 	}
-	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPRESSED, caution, good); month != nil {
+	if month := c.pickMonth(group, enginev1.GroupLevel_GROUP_LEVEL_SUPPRESSED, caution); month != nil {
 		out = append(out, gen.ReportNotableMonth{Kind: "caution", Start: date(month.GetStart()), End: date(month.GetEnd())})
 	}
 	return out
 }
 
-// pickMonth는 묶음의 수준이 level이고 달의 흐름이 opposite가 아닌 달 하나입니다. 흐름이 prefer인 달, 이른 달 차례로 고릅니다.
-func (c *composer) pickMonth(group enginev1.TenGodGroup, level enginev1.GroupLevel, prefer, opposite enginev1.LuckFlow) *enginev1.MonthLuck {
-	var picked *enginev1.MonthLuck
-	for _, month := range c.reading.year.GetMonths() {
-		flow := month.GetReading().GetFlow()
-		if flow == opposite || c.group(month.GetReading(), group).GetLevel() != level {
-			continue
-		}
-		if flow == prefer {
-			return month
-		}
-		if picked == nil {
-			picked = month
+// pickMonth는 묶음의 수준이 level이고 달의 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, 이른 달 차례로 고릅니다.
+func (c *composer) pickMonth(group enginev1.TenGodGroup, level enginev1.GroupLevel, flows ...enginev1.LuckFlow) *enginev1.MonthLuck {
+	for _, flow := range flows {
+		for _, month := range c.reading.year.GetMonths() {
+			if month.GetReading().GetFlow() == flow && c.group(month.GetReading(), group).GetLevel() == level {
+				return month
+			}
 		}
 	}
-	return picked
+	return nil
 }
 
 func (c *composer) months() []gen.ReportMonth {
@@ -388,7 +378,8 @@ func (c *composer) calendar(days []day) gen.ReportCalendar {
 func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, Text: strconv.Itoa(n)} }
 
 // specialDays는 고를 수 있는 날에서 특별한 날을 고릅니다. 고를 날이 없는 종류는 뺍니다.
-func (c *composer) specialDays(days []day) gen.ReportSpecialDays {
+// 관계에서 조심하라고 한 달(hardMonth)에는 약속을 권하지 않습니다(AQ8-R13).
+func (c *composer) specialDays(days []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
 	var out gen.ReportSpecialDays
 	if best, ok := bestDay(days); ok {
@@ -396,7 +387,7 @@ func (c *composer) specialDays(days []day) gen.ReportSpecialDays {
 		if w := best.date.Weekday(); w == time.Saturday || w == time.Sunday {
 			key = "weekend"
 		}
-		out.Best = &gen.ReportBestDay{Date: openapi_types.Date{Time: best.date}, Text: c.text(c.say(slot, slot+".best."+key, nil))}
+		out.Best = &gen.ReportBestDay{Date: openapi_types.Date{Time: best.date}, Text: c.text(append(c.bestReasons(best), c.say(slot, slot+".best."+key, nil))...)}
 	}
 	if trip, ok := bestTrip(days); ok {
 		direction, key := c.tripDirection()
@@ -405,7 +396,7 @@ func (c *composer) specialDays(days []day) gen.ReportSpecialDays {
 			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil)),
 		}
 	}
-	if promises := promiseDays(days); len(promises) > 0 {
+	if promises := promiseDays(days, hardMonth); len(promises) > 0 {
 		out.Promise = &gen.ReportPromiseDays{Text: c.text(c.say(slot, slot+".promise", nil))}
 		for _, d := range promises {
 			out.Promise.Dates = append(out.Promise.Dates, openapi_types.Date{Time: d.date})
@@ -419,6 +410,20 @@ func (c *composer) specialDays(days []day) gen.ReportSpecialDays {
 		}
 	}
 	return out
+}
+
+// bestReasons는 가장 좋은 날을 고른 까닭입니다. 등급 점수를 가장 크게 올린 날의 성격을 말하고, 덕일이 들면 덧붙입니다.
+// 늦게 만들어 다른 성격의 날이 뽑히면 틀린 까닭을 말하지 않고 비웁니다(AQ8-R14).
+func (c *composer) bestReasons(best day) []sentence {
+	const slot, key = "new_year.day", "new_year.day.best_reason."
+	if best.kind != enginev1.DayKind_DAY_KIND_YONGSIN_DAY && best.kind != enginev1.DayKind_DAY_KIND_GWIIN_DAY {
+		return nil
+	}
+	reasons := []sentence{c.say(slot, key+enumName(best.kind), nil)}
+	if best.virtues > 0 {
+		reasons = append(reasons, c.say(slot, key+"virtue", nil))
+	}
+	return reasons
 }
 
 // tripDirection은 용신 오행의 방위입니다. 土는 해의 지지가 丑이나 寅과 충하면 남서, 아니면 북동입니다(AQ8-R5, 엔진의 방위 규칙과 같음).
@@ -444,8 +449,8 @@ func (c *composer) rarity() *gen.ReportRarity {
 func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.RenderedText {
 	const slot = "new_year.wrap_dates"
 	dates := values{}
-	if month, ok := restMonth(r.Topics); ok && !month.Before(madeOn) {
-		dates["month_date"] = c.dateText(month)
+	if month := notableMonth(r.Topics, "rest", "good"); month != nil && !month.Start.Before(madeOn) {
+		dates["month_date"] = c.dateText(month.Start.Time)
 	}
 	if best := r.SpecialDays.Best; best != nil && !best.Date.Before(madeOn) {
 		dates["best_date"] = c.dateText(best.Date.Time)
@@ -464,16 +469,16 @@ func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.RenderedText 
 	return c.text(c.editionText("wrap_open", c.dayStem()), middle, c.editionText("wrap_close", c.dayStem()))
 }
 
-// restMonth는 몸과 마음에 힘이 붙는 달의 첫날입니다.
-func restMonth(topics []gen.ReportTopic) (time.Time, bool) {
+// notableMonth는 고른 달 가운데 주제와 종류가 맞는 것입니다. 없으면 nil입니다.
+func notableMonth(topics []gen.ReportTopic, kind gen.ReportTopicKind, month gen.ReportNotableMonthKind) *gen.ReportNotableMonth {
 	for _, topic := range topics {
-		for _, month := range topic.NotableMonths {
-			if topic.Topic == "rest" && month.Kind == "good" {
-				return month.Start.Time, true
+		for i := range topic.NotableMonths {
+			if topic.Topic == kind && topic.NotableMonths[i].Kind == month {
+				return &topic.NotableMonths[i]
 			}
 		}
 	}
-	return time.Time{}, false
+	return nil
 }
 
 // dateText는 문장에 넣을 날짜입니다. 이듬해 날짜는 지난 날로 읽히지 않게 해를 붙입니다.

@@ -81,20 +81,31 @@ func composeKeys(t *testing.T, name string, at time.Time) gen.NewYearReport {
 	return got
 }
 
-// 계약의 견본 응답과 같은 사람을 넣으면 문장과 희소성, 만남을 뺀 값이 모두 같습니다.
+// 계약의 견본 응답과 같은 사람을 넣으면 글을 뺀 값이 모두 같습니다. 글은 원고가 바뀔 때마다 달라져 견주지 않습니다.
+// 견본의 본문을 지금 원고로 다시 만들려면 UPDATE_EXAMPLES=1로 돌립니다.
 func TestCompose_MatchesContractExamples(t *testing.T) {
 	for name, example := range map[string]string{"known": "me", "unknown": "mom"} {
-		raw, err := os.ReadFile("../../../api/examples/new-year-report-" + example + ".json") //nolint:gosec // 저장소에 있는 시험 자료입니다.
+		path := "../../../api/examples/new-year-report-" + example + ".json"
+		raw, err := os.ReadFile(path) //nolint:gosec // 저장소에 있는 시험 자료입니다.
 		require.NoError(t, err)
 		var want gen.ContentReport
 		require.NoError(t, json.Unmarshal(raw, &want))
-		assert.JSONEq(t, onlyValues(t, *want.NewYear), onlyValues(t, composeKeys(t, name, madeOn(time.January, 20))), name)
+
+		r, bornOn := loadPerson(t, name)
+		got, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.January, 20), seedTexts(newSeedTemplates(loadSeed(t))))
+		require.NoError(t, err)
+		if os.Getenv("UPDATE_EXAMPLES") != "" {
+			want.NewYear = &got
+			updated, err := json.MarshalIndent(want, "", "  ")
+			require.NoError(t, err)
+			require.NoError(t, os.WriteFile(path, append(updated, '\n'), 0o600))
+		}
+		assert.JSONEq(t, onlyValues(t, *want.NewYear), onlyValues(t, got), name)
 	}
 }
 
 func onlyValues(t *testing.T, r gen.NewYearReport) string {
 	t.Helper()
-	r.Rarity, r.Theme.Meetings = nil, nil
 	raw, err := json.Marshal(r)
 	require.NoError(t, err)
 	var tree any
@@ -188,8 +199,7 @@ func TestCompose_Daeun(t *testing.T) {
 		})
 	}
 	same := &enginev1.LuckOverlap{Kind: enginev1.OverlapKind_OVERLAP_KIND_STEM}
-	assert.Len(t, overlaps(2027, nil), 1)
-	assert.Equal(t, "new_year.daeun.overlap.none", overlaps(2020, nil)[1])
+	assert.Len(t, overlaps(2020, nil), 1, "겹치지 않으면 덧붙이지 않습니다")
 	assert.Equal(t, "new_year.daeun.overlap.stem", overlaps(2027, same)[1])
 	for startYear, want := range map[int32]string{2030: "before_first", 1920: "after_last"} {
 		assert.Equal(t, []string{"new_year.daeun." + want}, texts(func(y *enginev1.YearLuckResponse, c *enginev1.ChartResponse) {
@@ -246,7 +256,29 @@ func TestWrap_RepeatsOnlyDatesAhead(t *testing.T) {
 	assert.Equal(t, "new_year.wrap_dates.both5월 6일11월 8일 ", wrap(&today, &best))
 	assert.Equal(t, "new_year.wrap_dates.best11월 8일 ", wrap(&past, &best))
 	assert.Equal(t, "new_year.wrap_dates.month2028년 1월 6일 ", wrap(&nextYear, nil))
+	assert.Equal(t, "new_year.wrap_dates.best11월 8일 ", wrap(nil, &best), "힘이 붙는 달이 없는 사람")
 	assert.Empty(t, wrap(&past, nil))
+	assert.Empty(t, wrap(nil, nil))
+}
+
+func TestBestReasons(t *testing.T) {
+	c := &composer{texts: keyTexts}
+	reasons := func(kind enginev1.DayKind, virtues int) string {
+		return plain(c.text(c.bestReasons(day{kind: kind, virtues: virtues})...))
+	}
+	assert.Equal(t, "new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, 2))
+	assert.Equal(t, "new_year.day.best_reason.gwiin_day", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, 0))
+	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, 1))
+}
+
+func TestPromiseDays_SkipHardMonth(t *testing.T) {
+	on := func(month time.Month, dayOfMonth int) time.Time {
+		return time.Date(2027, month, dayOfMonth, 0, 0, 0, 0, time.UTC)
+	}
+	days := []day{{date: on(8, 7), promise: true}, {date: on(8, 8), promise: true}, {date: on(9, 7), promise: true}, {date: on(9, 8), promise: true}}
+	hard := &gen.ReportNotableMonth{Start: openapi_types.Date{Time: on(8, 8)}, End: openapi_types.Date{Time: on(9, 7)}}
+	assert.Equal(t, []day{days[0], days[3]}, promiseDays(days, hard))
+	assert.Len(t, promiseDays(days, nil), 4)
 }
 
 func TestTripDirection_Earth(t *testing.T) {
@@ -276,6 +308,7 @@ func TestNotableMonths(t *testing.T) {
 		month(2, supported, caution), month(3, supported, neutral), month(4, supported, good),
 		month(5, suppressed, good), month(6, suppressed, neutral), month(7, suppressed, caution),
 	}}}}
+	withoutHardMonth := composer{reading: reading{year: &enginev1.YearLuckResponse{Months: c.reading.year.GetMonths()[:5]}}}
 	kinds := func(role enginev1.YongsinRole) map[string]int {
 		out := map[string]int{}
 		for _, m := range c.notableMonths(work, role) {
@@ -284,5 +317,6 @@ func TestNotableMonths(t *testing.T) {
 		return out
 	}
 	assert.Equal(t, map[string]int{"good": 4, "caution": 7}, kinds(enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN))
+	assert.Len(t, withoutHardMonth.notableMonths(work, enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN), 1, "흐름이 neutral인 달은 조심할 달이 아닙니다")
 	assert.Equal(t, map[string]int{"busy": 4}, kinds(enginev1.YongsinRole_YONGSIN_ROLE_GISIN))
 }
