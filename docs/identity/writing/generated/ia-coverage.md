@@ -359,6 +359,7 @@
 | toss-birth.next.cta | ui | toss-birth |
 | toss-birth.name-empty.error | ui | toss-birth |
 | toss-birth.name-long.error | ui | toss-birth |
+| toss-birth.name-char.error | ui | toss-birth |
 | toss-birth.date-invalid.error | ui | toss-birth |
 | toss-birth.date-range.error | ui | toss-birth |
 | toss-birth.date-too-young.error | ui | toss-birth |

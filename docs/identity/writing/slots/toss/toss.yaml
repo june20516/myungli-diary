@@ -98,6 +98,7 @@
     - toss-birth.next.cta
     - toss-birth.name-empty.error
     - toss-birth.name-long.error
+    - toss-birth.name-char.error
     - toss-birth.date-invalid.error
     - toss-birth.date-range.error
     - toss-birth.date-too-young.error

@@ -169,6 +169,9 @@
   "toss-birth.name-long.error": {
     "text": "이름은 열 글자까지 넣을 수 있어요."
   },
+  "toss-birth.name-char.error": {
+    "text": "이름에서 이모지나 괄호 같은 기호를 빼 주세요."
+  },
   "toss-birth.date-invalid.error": {
     "text": "날짜를 확인해 주세요. 19970412처럼 여덟 자리로 넣어 주세요."
   },

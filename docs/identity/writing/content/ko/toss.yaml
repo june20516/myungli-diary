@@ -65,6 +65,7 @@
 - {slot: toss-birth, key: "toss-birth.next.cta", text: "다음"}
 - {slot: toss-birth, key: "toss-birth.name-empty.error", text: "부를 이름을 넣어 주세요."}
 - {slot: toss-birth, key: "toss-birth.name-long.error", text: "이름은 열 글자까지 넣을 수 있어요."}
+- {slot: toss-birth, key: "toss-birth.name-char.error", text: "이름에서 이모지나 괄호 같은 기호를 빼 주세요."}
 - {slot: toss-birth, key: "toss-birth.date-invalid.error", text: "날짜를 확인해 주세요. 19970412처럼 여덟 자리로 넣어 주세요."}
 - {slot: toss-birth, key: "toss-birth.date-range.error", text: "1900년 1월 31일부터 2099년 12월 31일까지 넣을 수 있어요."}
 - {slot: toss-birth, key: "toss-birth.date-too-young.error", text: "만 14세가 되지 않은 사람의 리포트는 만들 수 없어요. 태어난 날을 다시 확인해 주세요."}
