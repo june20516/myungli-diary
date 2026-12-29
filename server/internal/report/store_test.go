@@ -67,7 +67,7 @@ func (f fixture) count(t *testing.T, query string) int {
 }
 
 func subject(name string) Subject {
-	return Subject{Name: name, Birth: profile.Birth{
+	return Subject{Name: name, BornOn: time.Date(1990, time.May, 15, 0, 0, 0, 0, time.UTC), Birth: profile.Birth{
 		Calendar: profile.CalendarSolar, Date: profile.LocalDate{Year: 1990, Month: 5, Day: 15},
 		TimeStatus: profile.TimeKnown, Time: &profile.LocalTime{Hour: 9, Minute: 30},
 		Gender: "female", Timezone: "Asia/Seoul", PlaceStatus: profile.PlaceNotAsked,
@@ -246,7 +246,7 @@ func TestDelete_ErasesPersonalData(t *testing.T) {
 	require.ErrorIs(t, f.store.Delete(t.Context(), f.newBuyer(t, "key-2"), report.Number), ErrReportNotFound)
 
 	require.NoError(t, f.store.Delete(t.Context(), f.buyer, report.Number))
-	assert.Equal(t, 1, f.count(t, "SELECT count(*) FROM content_reports WHERE name IS NULL AND birth IS NULL AND body IS NULL"))
+	assert.Equal(t, 1, f.count(t, "SELECT count(*) FROM content_reports WHERE name IS NULL AND birth IS NULL AND solar_birth_date IS NULL AND body IS NULL"))
 	require.ErrorIs(t, f.store.Delete(t.Context(), f.buyer, report.Number), ErrReportNotFound)
 
 	_, _, err := f.store.UseTicket(t.Context(), f.buyer, ticket.ID, subject("하루"))

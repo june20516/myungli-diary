@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/problem"
@@ -120,10 +121,11 @@ func (a *API) CheckContentReport(ctx context.Context, req gen.CheckContentReport
 	if err != nil {
 		return nil, err
 	}
-	if _, err := shop.CheckSubject(ctx, subject); err != nil {
+	checked, err := shop.CheckSubject(ctx, subject)
+	if err != nil {
 		return nil, err
 	}
-	return gen.CheckContentReport204Response{}, nil
+	return gen.CheckContentReport200JSONResponse{SolarBirthDate: openapi_types.Date{Time: checked.BornOn}}, nil
 }
 
 // CreateContentReport는 티켓 한 장으로 리포트를 만듭니다. 같은 티켓이면 처음 만든 리포트를 200으로 돌려줍니다.
@@ -169,7 +171,7 @@ func (a *API) ListContentReports(ctx context.Context, _ gen.ListContentReportsRe
 		items[i] = gen.ContentReportSummary{
 			Number: full.Number, ContentId: full.ContentId, Status: full.Status,
 			Name: full.Name, Birth: full.Birth, CreatedAt: full.CreatedAt, ExpiresAt: full.ExpiresAt,
-			DayLevels: dayLevels(full.NewYear),
+			SolarBirthDate: full.SolarBirthDate, DayLevels: dayLevels(full.NewYear),
 		}
 	}
 	return gen.ListContentReports200JSONResponse{Items: items}, nil
@@ -242,6 +244,9 @@ func toContentReport(r report.Report) (gen.ContentReport, error) {
 	out := gen.ContentReport{
 		Number: r.Number, ContentId: r.ContentID, Status: gen.ContentReportStatus(r.Status),
 		Name: r.Subject.Name, Birth: toGenBirth(r.Subject.Birth), CreatedAt: r.CreatedAt, ExpiresAt: r.EraseAt,
+	}
+	if bornOn := r.Subject.BornOn; !bornOn.IsZero() {
+		out.SolarBirthDate = &openapi_types.Date{Time: bornOn}
 	}
 	if r.Status != report.StatusReady {
 		return out, nil

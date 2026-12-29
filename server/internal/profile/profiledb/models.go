@@ -115,18 +115,19 @@ type ContentOrder struct {
 }
 
 type ContentReport struct {
-	ID        uuid.UUID
-	Number    string
-	ContentID string
-	TicketID  uuid.UUID
-	Status    string
-	Name      pgtype.Text
-	Birth     []byte
-	Body      []byte
-	CreatedAt time.Time
-	StartedAt time.Time
-	EraseAt   time.Time
-	ErasedAt  *time.Time
+	ID             uuid.UUID
+	Number         string
+	ContentID      string
+	TicketID       uuid.UUID
+	Status         string
+	Name           pgtype.Text
+	Birth          []byte
+	Body           []byte
+	CreatedAt      time.Time
+	StartedAt      time.Time
+	EraseAt        time.Time
+	ErasedAt       *time.Time
+	SolarBirthDate pgtype.Date
 }
 
 type ContentReportViewer struct {
