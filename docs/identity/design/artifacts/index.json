@@ -1443,5 +1443,24 @@
     ],
     "status": "chosen",
     "note": "층 그림 6장을 CSS 3D로 넘김: 커짐, 표지와 속지 두 장 넘김, 다음 화면 스밈. 다시 재생, 0.25배, 라이트와 다크, 동작 줄이기. compare.html은 Stitch가 만든 CSS 안(stitch.html, 쓰지 않음)과 나란히 본 비교"
+  },
+  {
+    "id": "design-aq8-toss-report",
+    "title": "신년 리포트 토스판(AQ8, #1907)",
+    "kind": "mockup",
+    "file": "2026-12-29-toss-report/buy.html",
+    "source": "2026-12-29-toss-report/buy.js",
+    "date": "2026-12-29",
+    "milestone": "AQ8",
+    "screens": [
+      "toss-home",
+      "toss-birth",
+      "toss-confirm"
+    ],
+    "decisions": [
+      "V158"
+    ],
+    "status": "chosen",
+    "note": "?screen=home|birth|confirm&state=로 상태를 봄. compare.html은 콘텐츠 화면과 리포트 첫 장의 세 안(육십갑자 바퀴, 달마다 한 줄, 공책 표지) 비교. 저장소 루트의 정적 서버로 엶"
   }
 ]
