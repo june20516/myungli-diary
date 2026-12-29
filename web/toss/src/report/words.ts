@@ -1,8 +1,9 @@
 // 리포트의 날짜와 간지를 읽는 말로.
 import { t } from "../copy/ko.ts";
-import type { Branch, Daeun, Period, Pillar, RenderedText, Stem } from "./types.ts";
+import type { Branch, Daeun, Day, Period, Pillar, RenderedText, Stem } from "./types.ts";
 
-type Element = "wood" | "fire" | "earth" | "metal" | "water";
+export const ELEMENTS = [["wood", "목"], ["fire", "화"], ["earth", "토"], ["metal", "금"], ["water", "수"]] as const;
+type Element = (typeof ELEMENTS)[number][0];
 export type Letter = readonly [hanja: string, reading: string, element: Element];
 
 export const STEMS: Readonly<Record<Stem, Letter>> = {
@@ -16,6 +17,12 @@ export const BRANCHES: Readonly<Record<Branch, Letter>> = {
 
 export function plain({ segments }: RenderedText): string {
   return segments.map(({ text }) => text).join("");
+}
+
+/** 굵게 보일 첫 문장과 나머지 풀이. 한 문장뿐이면 rest가 비고, leadCount가 없으면 나누지 않아 null입니다. */
+export function leadAndRest({ segments, leadCount }: RenderedText): { readonly lead: string; readonly rest: string } | null {
+  if (leadCount === undefined) return null;
+  return { lead: plain({ segments: segments.slice(0, leadCount) }), rest: plain({ segments: segments.slice(leadCount) }).trimStart() };
 }
 
 export function pillarText({ stem, branch }: Pillar): string {
@@ -35,8 +42,31 @@ export function dayText(date: string): string {
   return yearOf(date) === FIRST_YEAR ? day : `${String(yearOf(date))}년 ${day}`;
 }
 
+export const weekdayName = (date: string) => `${"일월화수목금토".charAt(weekdayOf(date))}요일`;
+
 export function weekdayText(date: string): string {
-  return `${dayText(date)} ${"일월화수목금토".charAt(weekdayOf(date))}요일`;
+  return `${dayText(date)} ${weekdayName(date)}`;
+}
+
+export const dayNumber = ({ date }: Day) => Number(date.slice(8));
+
+/** 달력의 달마다. key는 2027-02 모양입니다. */
+export function groupByMonth(days: readonly Day[]): readonly { readonly key: string; readonly days: readonly Day[] }[] {
+  const months = new Map<string, Day[]>();
+  for (const day of days) {
+    const key = day.date.slice(0, 7);
+    const month = months.get(key);
+    if (month === undefined) months.set(key, [day]);
+    else month.push(day);
+  }
+  return [...months].map(([key, month]) => ({ key, days: month }));
+}
+
+/** 2월, 2028년 1월. key는 2027-02 모양입니다. */
+export function monthTitle(key: string): string {
+  const first = `${key}-01`;
+  const month = `${String(monthOf(first))}월`;
+  return yearOf(first) === FIRST_YEAR ? month : `${String(yearOf(first))}년 ${month}`;
 }
 
 /** 2025년 ~ 2034년 정미 대운 */

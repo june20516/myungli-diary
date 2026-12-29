@@ -1,37 +1,102 @@
-import type { ReactElement, ReactNode } from "react";
+// 특별한 날: 가장 좋은 날, 여행, 사람마다 다른 이름표(0~4개), 약속의 날.
+import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { Part } from "./text.tsx";
-import type { RenderedText, SpecialDays } from "./types.ts";
-import { dayText, periodText, plain, weekdayText } from "./words.ts";
-
-function Special({ title, when, text }: { readonly title: string; readonly when: ReactNode; readonly text: RenderedText }) {
-  return <article className="special"><h3 className="label">{title}</h3><div className="display">{when}</div><p className="read-s">{plain(text)}</p></article>;
-}
+import { BEST_GROUND, Band, TRIP_GROUND, tagGround } from "./band.tsx";
+import { TagLines } from "./lines.tsx";
+import { Read, Section } from "./text.tsx";
+import { TAG_FAMILIES, type Day, type RenderedText, type ReportTag, type SpecialDays } from "./types.ts";
+import { dayText, periodText, plain, weekdayName } from "./words.ts";
 
 /** 원고에 이름이 있는 방향. 엔진은 다섯 방향만 냅니다(AQ8-R5). */
 const DIRECTIONS = ["n", "e", "s", "w", "sw"] as const;
 
-export function tripText(trip: NonNullable<SpecialDays["trip"]>): string {
-  const direction = DIRECTIONS.find((name) => name === trip.direction);
-  return direction === undefined ? periodText(trip) : `${periodText(trip)}, ${t(`toss-report.special.travel.direction.label.${direction}`)}`;
+type Trip = NonNullable<SpecialDays["trip"]>;
+
+function directionText({ direction }: Trip): string | null {
+  const known = DIRECTIONS.find((name) => name === direction);
+  return known === undefined ? null : t(`toss-report.special.travel.direction.label.${known}`);
 }
 
-export function hasSpecialDays({ best, trip, promise, sameName }: SpecialDays): boolean {
-  return [best, trip, promise, sameName].some((each) => each !== undefined);
+export function tripText(trip: Trip): string {
+  const direction = directionText(trip);
+  return direction === null ? periodText(trip) : `${periodText(trip)}, ${direction}`;
 }
 
-/** 있는 날만, 화면의 차례대로. */
-export function specialDayItems({ best, trip, promise, sameName }: SpecialDays): readonly ReactElement[] {
+/** 화면이 아는 갈래의 이름표만(계약 1.21.0). 전에 만든 리포트에는 tags가 없습니다. */
+export function knownTags(tags: readonly ReportTag[] = []): readonly ReportTag[] {
+  return tags.filter(({ family }) => TAG_FAMILIES.some((name) => name === family));
+}
+
+/** 한 해에 28번, 32일 이어져요, 한 해 내내 */
+function countText({ count, period }: ReportTag): string {
+  if (count === undefined) return t("toss-report.special.tag.count.label.year");
+  const unit = count.unit === "month" ? "months" : period === undefined ? "times" : "days";
+  return t(`toss-report.special.tag.count.label.${unit}`, { n: count.value });
+}
+
+function Dates({ dates }: { readonly dates: readonly string[] }) {
+  return <p className="dates3">{dates.map((date) => <span key={date}>{dayText(date)}</span>)}</p>;
+}
+
+function TagBand({ tag, index, days }: { readonly tag: ReportTag; readonly index: number; readonly days: readonly Day[] }) {
+  return (
+    <Band ground={tagGround(index)}>
+      <h3 className="big">{plain(tag.title)}</h3>
+      <p className="facts">
+        <span>{countText(tag)}</span>
+        {tag.rarity !== undefined && <span>{t("toss-report.special.tag.rare.label", { n: tag.rarity.oneIn.toLocaleString("ko") })}</span>}
+      </p>
+      <TagLines tag={tag} days={days} />
+      {tag.dates.length > 0 && <Dates dates={tag.dates} />}
+      {tag.period !== undefined && <p className="dates3">{periodText(tag.period)}</p>}
+    </Band>
+  );
+}
+
+function BestBand({ date }: { readonly date: string }) {
+  return (
+    <Band ground={BEST_GROUND}>
+      <h3 className="name">{t("toss-report.special.best.title")}</h3>
+      <p className="on-day"><span className="huge">{dayText(date)}</span> <span className="name">{weekdayName(date)}</span></p>
+    </Band>
+  );
+}
+
+function TripBand({ trip }: { readonly trip: Trip }) {
+  const direction = directionText(trip);
+  return (
+    <Band ground={TRIP_GROUND}>
+      <h3 className="name">{t("toss-report.special.travel.title")}</h3>
+      <p className="big">{periodText(trip)}</p>
+      {direction !== null && <p className="huge">{direction}</p>}
+    </Band>
+  );
+}
+
+export interface SpecialItem {
+  readonly key: string;
+  /** 색 띠. 약속의 날에는 없습니다. */
+  readonly band: ReactNode;
+  /** 흰 바탕의 제목과 날짜 */
+  readonly head: ReactNode;
+  readonly text: RenderedText;
+}
+
+/** 있는 것만, 화면의 차례대로. 화면과 파일이 함께 씁니다. */
+export function specialItems({ best, trip, promise }: SpecialDays, tags: readonly ReportTag[], days: readonly Day[]): readonly SpecialItem[] {
   return [
-    best !== undefined && <Special key="best" title={t("toss-report.special.best.title")} when={weekdayText(best.date)} text={best.text} />,
-    trip !== undefined && <Special key="trip" title={t("toss-report.special.travel.title")} when={tripText(trip)} text={trip.text} />,
-    promise !== undefined && (
-      <Special key="promise" title={t("toss-report.special.promise.title")} when={<ul className="dates">{promise.dates.map((date) => <li key={date}>{dayText(date)}</li>)}</ul>} text={promise.text} />
-    ),
-    sameName !== undefined && <Special key="same-name" title={t("toss-report.special.jeongmi.title")} when={weekdayText(sameName.date)} text={sameName.text} />,
-  ].filter((item) => item !== false);
+    best && { key: "best", band: <BestBand date={best.date} />, head: null, text: best.text },
+    trip && { key: "trip", band: <TripBand trip={trip} />, head: null, text: trip.text },
+    ...tags.map((tag, index) => ({ key: `tag-${tag.kind}`, band: <TagBand tag={tag} index={index} days={days} />, head: null, text: tag.text })),
+    promise && { key: "promise", band: null, head: <><h3 className="big">{t("toss-report.special.promise.title")}</h3><Dates dates={promise.dates} /></>, text: promise.text },
+  ].filter((item) => item !== undefined);
 }
 
-export function SpecialPart({ days }: { readonly days: SpecialDays }) {
-  return <Part id="days" title={t("toss-report.special.section.head")}>{specialDayItems(days)}</Part>;
+export function SpecialPart({ items }: { readonly items: readonly SpecialItem[] }) {
+  return (
+    <div id="days">
+      <h2 className="spoken">{t("toss-report.special.section.head")}</h2>
+      {items.map(({ key, band, head, text }) => <Section key={key}>{band}<div className="text">{head}<div><Read text={text} /></div></div></Section>)}
+    </div>
+  );
 }
