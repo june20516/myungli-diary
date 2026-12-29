@@ -85,8 +85,8 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Calendar:    c.calendar(days),
 		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn))),
 		Rarity:      c.rarity(),
-		Wrap:        c.text(c.say("new_year.wrap", "new_year.wrap", nil)),
 	}
+	report.Wrap = c.wrap(report, dayOf(madeOn))
 	return report, c.err
 }
 
@@ -438,6 +438,51 @@ func (c *composer) rarity() *gen.ReportRarity {
 	key := rarityKey(c.dayStem(), enumName(c.yongsin()), meetings(c.reading.year.GetReading().GetRelations()))
 	oneIn, under := c.edition.rarity.oneIn(key, c.reading.chart.GetPillars().GetHour() != nil)
 	return &gen.ReportRarity{OneIn: oneIn, Under: under, Text: c.text(c.say("new_year.rarity", "new_year.rarity", nil))}
+}
+
+// wrap은 맺음입니다. 올해의 제목을 다시 부르고, 앞에서 본 날짜 가운데 아직 오지 않은 것을 되짚습니다(AQ8-R12).
+func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.RenderedText {
+	const slot = "new_year.wrap_dates"
+	dates := values{}
+	if month, ok := restMonth(r.Topics); ok && !month.Before(madeOn) {
+		dates["month_date"] = c.dateText(month)
+	}
+	if best := r.SpecialDays.Best; best != nil && !best.Date.Before(madeOn) {
+		dates["best_date"] = c.dateText(best.Date.Time)
+	}
+	_, hasMonth := dates["month_date"]
+	_, hasBest := dates["best_date"]
+	var middle sentence
+	switch {
+	case hasMonth && hasBest:
+		middle = c.say(slot, slot+".both", dates)
+	case hasMonth:
+		middle = c.say(slot, slot+".month", dates)
+	case hasBest:
+		middle = c.say(slot, slot+".best", dates)
+	}
+	return c.text(c.editionText("wrap_open", c.dayStem()), middle, c.editionText("wrap_close", c.dayStem()))
+}
+
+// restMonth는 몸과 마음에 힘이 붙는 달의 첫날입니다.
+func restMonth(topics []gen.ReportTopic) (time.Time, bool) {
+	for _, topic := range topics {
+		for _, month := range topic.NotableMonths {
+			if topic.Topic == "rest" && month.Kind == "good" {
+				return month.Start.Time, true
+			}
+		}
+	}
+	return time.Time{}, false
+}
+
+// dateText는 문장에 넣을 날짜입니다. 이듬해 날짜는 지난 날로 읽히지 않게 해를 붙입니다.
+func (c *composer) dateText(day time.Time) render.Value {
+	text := fmt.Sprintf("%d월 %d일", day.Month(), day.Day())
+	if day.Year() != c.edition.year {
+		text = fmt.Sprintf("%d년 %s", day.Year(), text)
+	}
+	return render.Value{Kind: render.ValueText, Text: text}
 }
 
 func (c *composer) pillar(p *enginev1.Pillar) gen.Pillar {
