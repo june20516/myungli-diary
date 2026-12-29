@@ -51,7 +51,7 @@ CI는 `.github/workflows/server.yml`이고, `ci-gate`가 넘기는 `mode`로 범
 병합된 일의 경과는 적지 않습니다(PR 본문, 결정 행, git에 있음). 여기에는 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 두고 병합하면 지웁니다(`docs/workflow.md` §3 마무리).
 
 * 기준 문서: spec [`docs/specs/2026-10-11-server-mvp-design.md`](docs/specs/2026-10-11-server-mvp-design.md), 결정 [`docs/decisions.md`](docs/decisions.md)(대체된 결정의 원문은 [`docs/decisions-history.md`](docs/decisions-history.md)). 구현 단계 P1~P9의 계획은 `docs/plans/`에 있습니다.
-* **약관, 처리방침, 지원 페이지 걷어 내기(#1873, D162, S180):** 1단계(앱에 알리는 주소를 `WEB_ORIGIN`으로)는 브랜치 `server/legal-web-urls`. 2단계(옛 페이지, `server/legal`, `LEGAL_BUSINESS_INFO` 읽기 삭제)는 지휘가 스토어 주소를 바꿨다고 #1873에 알린 뒤 합니다. 그때 Secret은 별도 resource로 옮겨(`moved`) 남기고 server 읽기 권한만 뺍니다.
+* **약관, 처리방침, 지원 페이지 걷어 내기(#1873, D162, S180):** 1단계(앱에 알리는 주소를 `WEB_ORIGIN`으로)는 끝났습니다. 2단계(옛 페이지, `server/legal`, `LEGAL_BUSINESS_INFO` 읽기 삭제)는 지휘가 스토어 주소를 바꿨다고 #1873에 알린 뒤 합니다. 그 전에는 App Store가 옛 페이지를 가리키므로 원문이 바뀌면 내장 문서도 계속 맞춥니다. 그때 Secret은 별도 resource로 옮겨(`moved`) 남기고 server 읽기 권한만 뺍니다.
 * 엔진 서비스의 컨테이너 이미지는 core가 `core/`만으로 빌드되게 맞춥니다(D33, D56). 엔진 쪽 요구(포트, 헬스 체크 등)는 요청함으로 주고받습니다.
 
 ## 다음 할 일
