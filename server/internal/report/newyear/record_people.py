@@ -85,7 +85,7 @@ def record(args):
         for d in month.days:
             days.days.add(
                 date=d.date, luck_level=d.luck_level, score=d.score, day_virtues=d.day_virtues,
-                relations=d.relations, shinsal=d.shinsal,
+                relations=d.relations, shinsal=d.shinsal, kind=d.kind,
             )
     solar = person["date"]
     if person.get("lunar"):

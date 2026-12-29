@@ -2,14 +2,17 @@ package newyear
 
 import (
 	"bufio"
+	"cmp"
 	"compress/gzip"
 	"context"
 	"encoding/json"
 	"log/slog"
+	"maps"
 	"os"
 	"regexp"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -56,6 +59,15 @@ func (s seedTemplates) ValueName(category, value string) (string, bool) {
 	return s.Body("glossary.value_name", category+"."+value, seed.VariantSingle)
 }
 
+// seedTexts는 시드의 진짜 문장을 주는 textSource입니다.
+func seedTexts(templates seedTemplates) textSource {
+	renderer := content.NewRenderer(slog.New(slog.DiscardHandler))
+	return func(slot, key string, params values) (sentence, bool) {
+		text, ok := renderer.Identifier(context.Background(), templates, slot, key, params, "")
+		return text.Text, ok
+	}
+}
+
 // unfinished는 사용자에게 보이면 안 되는 글자입니다. 자리표시자, 용어 토큰, D93이 금지한 문장 부호, 임시 문구를 봅니다.
 var unfinished = regexp.MustCompile(`[{}\[\]|—–·]|TODO|들어갈 자리`)
 
@@ -69,12 +81,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 	if path == "" {
 		t.Skip("NEW_YEAR_PEOPLE이 없습니다")
 	}
-	templates := newSeedTemplates(loadSeed(t))
-	renderer := content.NewRenderer(slog.New(slog.DiscardHandler))
-	texts := func(slot, key string, params values) (sentence, bool) {
-		text, ok := renderer.Identifier(context.Background(), templates, slot, key, params, "")
-		return text.Text, ok
-	}
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
 
 	var stats peopleStats
 	lines := make(chan []byte)
@@ -148,6 +155,16 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 	fail(len(r.Topics) == 4, "주제가 넷이 아님")
 	fail(len(r.Theme.Meetings) > 0 || len(r.Theme.Paragraphs) == 3, "만나는 자리의 글이 없음")
 
+	flows := map[string]gen.ReportMonthFlow{}
+	for _, month := range r.Months {
+		flows[month.Start.String()] = month.Flow
+	}
+	for _, topic := range r.Topics {
+		for _, month := range topic.NotableMonths {
+			fail(month.Kind != "caution" || flows[month.Start.String()] == "caution", "조심할 달이 열두 달에서는 조심할 달이 아님")
+		}
+	}
+
 	levels := map[string]gen.LuckLevel{}
 	for _, day := range r.Calendar.Days {
 		levels[day.Date.String()] = day.LuckLevel
@@ -169,6 +186,8 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 	if special.Promise != nil {
 		for _, d := range special.Promise.Dates {
 			fail(calm(d.Time), "약속의 날이 조심할 날")
+			hard := notableMonth(r.Topics, "people", "caution")
+			fail(hard == nil || d.Before(hard.Start.Time) || d.After(hard.End.Time), "약속의 날이 관계의 조심할 달에 듦")
 		}
 	}
 
@@ -226,6 +245,8 @@ type peopleStats struct {
 	oneIn   []int
 	under   int
 	missing [4]map[string]int
+	// notable은 주제마다 눈여겨볼 달의 모양(good+caution 등)을 센 것입니다.
+	notable map[string]int
 }
 
 func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []string) {
@@ -252,12 +273,33 @@ func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []strin
 			s.missing[madeOnIndex][name]++
 		}
 	}
+	if madeOnIndex == 0 {
+		s.countNotable(r)
+	}
 	if madeOnIndex == 0 && r.Rarity != nil {
 		s.oneIn = append(s.oneIn, r.Rarity.OneIn)
 		if r.Rarity.Under {
 			s.under++
 		}
 	}
+}
+
+func (s *peopleStats) countNotable(r gen.NewYearReport) {
+	if s.notable == nil {
+		s.notable = map[string]int{}
+	}
+	cautions := 0
+	for _, topic := range r.Topics {
+		shape := ""
+		for _, month := range topic.NotableMonths {
+			shape += "+" + string(month.Kind)
+			if month.Kind == "caution" {
+				cautions++
+			}
+		}
+		s.notable[string(topic.Topic)+" "+cmp.Or(strings.TrimPrefix(shape, "+"), "없음")]++
+	}
+	s.notable["리포트의 조심할 달 "+strconv.Itoa(cautions)+"개"]++
 }
 
 func (s *peopleStats) report(t *testing.T) {
@@ -269,6 +311,9 @@ func (s *peopleStats) report(t *testing.T) {
 	t.Logf("희소성(명 중 1명): 흔한 10%% %d, 가운데 %d, 드문 10%% %d, 5000명 중 1명도 안 됨 %d명", at(0.1), at(0.5), at(0.9), s.under)
 	for i, day := range madeOnDays {
 		t.Logf("%s에 만들면 빠지는 특별한 날: %v", day.Format(time.DateOnly), s.missing[i])
+	}
+	for _, name := range slices.Sorted(maps.Keys(s.notable)) {
+		t.Logf("눈여겨볼 달: %s %d명", name, s.notable[name])
 	}
 	shown := 0
 	for problem, count := range s.problems {

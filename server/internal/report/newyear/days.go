@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
+	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
 
 // roleScores는 달 기운 점수입니다. 등급 점수가 같은 날끼리 순서를 가릴 때만 씁니다(준비 메모 설계 2).
@@ -19,6 +20,7 @@ var roleScores = map[enginev1.YongsinRole]int{
 type day struct {
 	date    time.Time
 	level   enginev1.LuckLevel
+	kind    enginev1.DayKind
 	caution bool
 	// score는 앱의 등급 점수, virtues는 덕일 수, monthScore는 그날이 든 달의 기운 점수입니다.
 	score, virtues, monthScore int
@@ -34,7 +36,7 @@ func toDays(r reading) []day {
 		date := toDate(d.GetDate())
 		meets := meetings(d.GetRelations())
 		out[i] = day{
-			date: date, level: d.GetLuckLevel(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
+			date: date, level: d.GetLuckLevel(), kind: d.GetKind(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
 			score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
 			noble:  slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_CHEONEUL_GWIIN),
 			travel: slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_YEOKMA),
@@ -86,9 +88,12 @@ func bestDay(days []day) (day, bool) {
 	}), true
 }
 
-// promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다.
-func promiseDays(days []day) []day {
-	return slices.DeleteFunc(slices.Clone(days), func(d day) bool { return d.caution || !d.promise })
+// promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다. hardMonth(없으면 nil)에 든 날은 뺍니다.
+func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) []day {
+	return slices.DeleteFunc(slices.Clone(days), func(d day) bool {
+		hard := hardMonth != nil && !d.date.Before(hardMonth.Start.Time) && !d.date.After(hardMonth.End.Time)
+		return d.caution || !d.promise || hard
+	})
 }
 
 // tripLengths는 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
