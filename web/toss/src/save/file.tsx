@@ -1,55 +1,77 @@
 // 내려받는 파일: 360×640 쪽의 PDF.
 import { t } from "../copy/ko.ts";
+import { YearLines } from "../report/lines.tsx";
+import { Read } from "../report/text.tsx";
 import type { NewYearReport } from "../report/types.ts";
-import { Wheel } from "../report/wheel.tsx";
-import { plain } from "../report/words.ts";
-import { chaptersOf } from "./chapters.tsx";
+import { blocksOf } from "./blocks.tsx";
 import { drawPdf } from "./pdf.ts";
 import { shapesOf, type Shape } from "./shapes.ts";
 import { onStage } from "./stage.ts";
 
 const PAGE = { width: 360, height: 640 } as const;
+/** 이름표의 그림은 그 쪽에 남은 높이만큼 키웁니다. */
+const TAG_LINES = { min: 80, max: 260 } as const;
 
-/** 쪽을 나누기 전의 모습. 표지 한 쪽과, 덩이를 모두 담은 묶음들입니다. */
+/** 쪽을 나누기 전의 모습. 표지 한 쪽과, 덩이를 모두 담은 한 쪽입니다. */
 function Draft({ name, report }: { readonly name: string; readonly report: NewYearReport }) {
   return (
-    <>
-      <div className="file-page cover" data-page="">
-        <div className="file-page-body">
-          <h1 className="hero">{t("toss-report.cover.title", { name })}</h1>
-          <Wheel levels={report.calendar.days.map(({ luckLevel }) => luckLevel)} />
-          <p className="read lead">{plain(report.headline)}</p>
-          <p className="note">{t("toss-report.cover.period.note")}</p>
+    <div className="report">
+      <div className="leafpage front">
+        <div className="body">
+          <div>
+            <h1 className="big">{t("toss-report.cover.title", { name })}</h1>
+            <YearLines levels={report.calendar.days.map(({ luckLevel }) => luckLevel)} />
+            <Read text={report.headline} />
+            <p className="small">{t("toss-report.cover.period.note")}</p>
+          </div>
         </div>
         <p className="foot" />
       </div>
-      {chaptersOf(report).map((blocks, chapter) => (
-        <div key={chapter} className="file-page" data-page="">
-          <div className="file-page-body">{blocks.map((block, index) => <div key={index}>{block}</div>)}</div>
-          <p className="foot" />
-        </div>
-      ))}
-    </>
+      <div className="leafpage">
+        <div className="body">{blocksOf(report).map((block, index) => <div key={index}>{block}</div>)}</div>
+        <p className="foot" />
+      </div>
+    </div>
   );
 }
 
-const bodyOf = (page: Element) => page.querySelector(".file-page-body") ?? page;
-const overflows = (body: Element) => body.scrollHeight > body.clientHeight;
+function bodyOf(page: Element): Element {
+  const body = page.querySelector(".body");
+  if (body === null) throw new Error("쪽에 본문 자리가 없음");
+  return body;
+}
 
-/** 넘치는 덩이를 통째로 다음 쪽으로 옮깁니다. */
-function splitPage(page: Element): void {
-  const body = bodyOf(page);
-  if (!overflows(body) || body.children.length < 2) return;
-  const next = page.cloneNode(true) as Element;
-  bodyOf(next).replaceChildren();
-  page.after(next);
-  while (overflows(body) && body.children.length > 1 && body.lastElementChild !== null) bodyOf(next).prepend(body.lastElementChild);
-  splitPage(next);
+const overflows = (body: Element) => body.scrollHeight > body.clientHeight + 1;
+
+/** 덩이를 앞에서부터 채우고, 들어가지 않으면 덩이째 다음 쪽으로 보냅니다. */
+function fillPages(first: Element): void {
+  const blocks = [...bodyOf(first).children];
+  bodyOf(first).replaceChildren();
+  const blank = first.cloneNode(true) as Element;
+  let page = first;
+  for (const block of blocks) {
+    bodyOf(page).append(block);
+    if (!overflows(bodyOf(page)) || bodyOf(page).children.length === 1) continue;
+    const next = blank.cloneNode(true) as Element;
+    page.after(next);
+    bodyOf(next).append(block);
+    page = next;
+  }
+}
+
+function growTagLines(lines: SVGElement): void {
+  const body = lines.closest(".body");
+  const last = body?.lastElementChild;
+  if (!body || !last) return;
+  const left = body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
+  lines.style.height = `${String(Math.min(TAG_LINES.max, TAG_LINES.min + Math.max(0, left)))}px`;
 }
 
 function readPages(stage: HTMLElement): readonly (readonly Shape[])[] {
-  stage.querySelectorAll("[data-page]").forEach(splitPage);
-  const pages = [...stage.querySelectorAll("[data-page]")];
+  const draft = stage.querySelector(".leafpage:not(.front)");
+  if (draft !== null) fillPages(draft);
+  stage.querySelectorAll<SVGElement>(".tag-lines").forEach(growTagLines);
+  const pages = [...stage.querySelectorAll(".leafpage")];
   pages.forEach((page, index) => {
     const foot = page.querySelector(".foot");
     if (foot !== null) foot.textContent = t("toss-save.file.footer", { page: `${String(index + 1)}/${String(pages.length)}` });

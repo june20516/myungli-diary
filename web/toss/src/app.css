@@ -10,10 +10,11 @@ a { color: inherit; }
 .confirm-title { padding: 32px var(--toss-gutter) 20px; }
 .modal { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
 .modal::backdrop { background: none; }
-/* 토스의 바는 웹뷰 밖이라 항목 띠가 맨 위에 붙습니다. 제목은 띠(49px) 아래 28px에 옵니다. */
-.strip { top: 0; }
-.part { scroll-margin-top: 77px; }
-.report .pattern-note { margin-top: 12px; }
+/* 토스의 바는 웹뷰 밖이라 항목 띠가 맨 위에 붙습니다. 항목은 띠(49px) 바로 아래에 옵니다. */
+.strip, .report .strip { top: 0; }
+.report [id] { scroll-margin-top: 49px; }
+/* report.css의 달 고르기(.pick)와 이름이 같아, 입력 화면의 고르기는 toss.css의 모습으로 되돌립니다. */
+.form .pick { display: flex; gap: 8px; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* 내려받는 파일과 공유 그림을 그리는 자리(save/stage.ts). PDF의 글자 폭과 맞도록 글꼴의 꾸밈을 끕니다. */
 .save-stage { position: fixed; top: 0; left: -10000px; font-kerning: none; font-feature-settings: normal; }

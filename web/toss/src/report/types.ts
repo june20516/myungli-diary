@@ -32,16 +32,28 @@ export interface Daeun {
   readonly paragraphs: readonly RenderedText[];
 }
 
+/** 올해의 글자와 내 사주의 글자가 만나는 이야기 */
+export interface Meeting {
+  /** stem_hap, branch_hap, chung, hyeong. 열린 enum입니다. */
+  readonly kind: string;
+  /** year_branch처럼 기둥과 글자의 자리 */
+  readonly natalPosition: string;
+  readonly text: RenderedText;
+}
+
 export interface Theme {
   readonly title: RenderedText;
   readonly paragraphs: readonly RenderedText[];
-  readonly meetings: readonly { readonly text: RenderedText }[];
+  readonly meetings: readonly Meeting[];
 }
 
 export interface NotableMonth extends Period {
   readonly kind: "good" | "busy" | "caution";
   readonly text?: RenderedText;
 }
+
+export const TOPIC_NAMES = ["work", "money", "people", "rest"] as const;
+export type TopicName = (typeof TOPIC_NAMES)[number];
 
 export interface Topic {
   /** 열린 enum: 모르는 주제는 건너뜁니다. */
@@ -77,6 +89,26 @@ export interface SpecialDays {
   readonly sameName?: { readonly date: string; readonly text: RenderedText };
 }
 
+export const TAG_FAMILIES = ["money", "work", "learning", "expression", "people", "helper", "movement", "attention", "focus", "timing", "fresh_start"] as const;
+
+/** 사람마다 다른 특별한 날(계약 1.21.0). 날, 이어지는 기간, 한 해 가운데 하나를 말합니다. */
+export interface ReportTag {
+  /** 열린 enum: 모르는 종류여도 갈래를 알면 보입니다. */
+  readonly kind: string;
+  /** 열린 enum: 모르는 갈래면 건너뜁니다. */
+  readonly family: string;
+  readonly title: RenderedText;
+  readonly text: RenderedText;
+  /** 한 해를 말하면 없습니다. */
+  readonly count?: { readonly value: number; readonly unit: "day" | "month" };
+  /** 드는 날 가운데 고른 날 셋까지. 기간이나 한 해를 말하면 비어 있습니다. */
+  readonly dates: readonly string[];
+  /** 드는 날 전부. 날을 말하는 이름표에만 있습니다. */
+  readonly allDates?: readonly string[];
+  readonly period?: Period;
+  readonly rarity?: { readonly oneIn: number };
+}
+
 export interface NewYearReport extends Period {
   readonly headline: RenderedText;
   readonly natal: Natal;
@@ -86,6 +118,8 @@ export interface NewYearReport extends Period {
   readonly months: readonly Month[];
   readonly calendar: YearCalendar;
   readonly specialDays: SpecialDays;
+  /** 0~4개. 전에 만든 리포트에는 없습니다. */
+  readonly tags?: readonly ReportTag[];
   readonly rarity?: { readonly oneIn: number; readonly under: boolean; readonly text: RenderedText };
   readonly wrap: RenderedText;
 }

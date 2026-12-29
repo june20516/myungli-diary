@@ -9,28 +9,62 @@ test("항목 띠: 위에 붙고, 누르면 그 항목으로 가며 주소는 그
   await toss.toReport();
   const strip = toss.app.getByRole("navigation");
   const url = await toss.app.locator("html").evaluate(() => location.href);
-  for (const [item, heading] of [["calendar", "toss-report.calendar.section.head"], ["months", "toss-report.month.section.head"], ["days", "toss-report.special.section.head"]] as const) {
-    const link = strip.getByRole("link", { name: copy(`toss-report.strip.item.label.${item}`) });
+  for (const item of ["calendar", "months", "days", "topics", "year"] as const) {
+    const link = strip.getByRole("link", { name: copy(`toss-report.strip.item.label.${item}`), exact: true });
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "true");
-    const top = await toss.heading(copy(heading)).evaluate((element) => element.getBoundingClientRect().top);
-    expect(top).toBeGreaterThan(60);
-    expect(top).toBeLessThan(110);
-    expect(await strip.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
+    const stripBox = await strip.evaluate((element) => element.getBoundingClientRect().toJSON() as DOMRect);
+    expect(Math.round(stripBox.top)).toBe(0);
+    const top = await toss.app.locator(`#${item}`).evaluate((element) => element.getBoundingClientRect().top);
+    expect(Math.abs(top - stripBox.bottom)).toBeLessThan(2);
   }
   expect(await toss.app.locator("html").evaluate(() => location.href)).toBe(url);
 });
 
-test("열두 달은 하나만 펼쳐져 있고, 모두 펼치고 접을 수 있음", async ({ page }) => {
+test("열두 달: 달을 고르면 그달의 글이 나오고, 끝의 버튼으로 넘기면 새 글의 처음부터 보임", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
-  const opened = toss.app.locator("details[open]");
-  await expect(opened).toHaveCount(1);
-  await toss.tap(copy("toss-report.month.toggle.cta.open"));
-  await expect(opened).toHaveCount(12);
-  await toss.tap(copy("toss-report.month.toggle.cta.close"));
-  await expect(opened).toHaveCount(0);
+  const months = toss.app.getByRole("group", { name: copy("toss-report.month.section.head") }).getByRole("button");
+  const head = toss.app.locator("#month h3");
+  await expect(months).toHaveCount(12);
+  await expect(months.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(toss.button(copy("toss-report.month.prev.cta"))).toBeDisabled();
+  await months.nth(8).click();
+  await expect(months.nth(8)).toHaveAttribute("aria-pressed", "true");
+  await expect(head).toHaveText(/^10월 \d+일 ~ 11월 \d+일$/);
+  await toss.tap(copy("toss-report.month.next.cta"));
+  await expect(head).toHaveText(/^11월 \d+일 ~ 12월 \d+일$/);
+  await expect(head).toBeInViewport({ ratio: 1 });
+  await months.nth(11).click();
+  await expect(toss.button(copy("toss-report.month.next.cta"))).toBeDisabled();
+});
+
+test("달력: 등급이나 이름표를 누르면 그 날만 남고, 다시 누르면 돌아옴", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  const lit = toss.app.locator(".sheet366 .lit");
+  const marks = toss.app.locator(".marks button");
+  await expect(marks).toHaveCount(7);
+  for (const [index, days] of [[4, 28], [6, 32]] as const) {
+    await marks.nth(index).click();
+    await expect(marks.nth(index)).toHaveAttribute("aria-pressed", "true");
+    await expect(lit).toHaveCount(days);
+  }
+  await marks.nth(0).click();
+  const [count] = /\d+/.exec(await marks.nth(0).innerText()) ?? [];
+  await expect(lit).toHaveCount(Number(count));
+  await marks.nth(0).click();
+  await expect(lit).toHaveCount(0);
+  await expect(toss.app.locator(".sheet366.only")).toHaveCount(0);
+});
+
+test("입력 화면의 고르기는 본문의 달 고르기와 섞이지 않음", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.tap(copy("toss-home.start.cta"));
+  await expect(toss.app.locator(".form .pick").first()).toHaveCSS("display", "flex");
 });
 
 test("리포트에서 지우면 목록으로 가고, 뒤로 가도 다시 열리지 않음", async ({ page }) => {
@@ -68,7 +102,6 @@ for (const [width, scale] of [[320, 1], [320, 2], [390, 1], [430, 2]] as const) 
     await toss.open();
     await toss.toReport();
     await toss.app.locator("html").evaluate((html, size) => { html.style.fontSize = `${String(size)}%`; }, scale * 100);
-    await toss.tap(copy("toss-report.month.toggle.cta.open"));
     await toss.expectNoOverflow();
   });
 }

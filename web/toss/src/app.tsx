@@ -1,6 +1,7 @@
 import "@myungli/tokens/tokens.css";
 import "@fonts/fonts.css";
 import "@design/web/toss/toss.css";
+import "@design/web/toss/report.css";
 import "./app.css";
 import { useLayoutEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";

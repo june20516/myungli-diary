@@ -6,10 +6,10 @@ import { t } from "../copy/ko.ts";
 import { SupportMail } from "../parts/basics.tsx";
 import { ReportBody } from "../report/report.tsx";
 import type { NewYearReport } from "../report/types.ts";
-import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
+import { YearLines } from "../report/lines.tsx";
+import { PLAIN_YEAR } from "../report/wheel.tsx";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
-import { DRAFT } from "../story/draft-copy.ts";
 import { scenesOf } from "../story/scenes.ts";
 import { Story } from "../story/story.tsx";
 import { useStory } from "../story/use-story.ts";
@@ -48,15 +48,15 @@ function Problem({ text, action, onAction }: { readonly text: string; readonly a
 function Loading({ name }: { readonly name: string | undefined }) {
   return (
     <main className="report" aria-busy="true">
-      <header className="cover">
-        {name !== undefined && <h1 className="hero">{t("toss-report.cover.title", { name })}</h1>}
-        <div className="breathe"><Wheel levels={PLAIN_YEAR} /></div>
+      <header className="band">
+        {name !== undefined && <h1 className="big">{t("toss-report.cover.title", { name })}</h1>}
+        <div className="breathe"><YearLines levels={PLAIN_YEAR} /></div>
       </header>
     </main>
   );
 }
 
-function SaveButton({ look }: { readonly look: "paper" | "soft" }) {
+function SaveButton({ look }: { readonly look: "paper" | "line" | "fill" }) {
   const navigate = useNavigate();
   return <button type="button" className={`btn ${look}`} onClick={() => { void navigate("save"); }}>{t("toss-report.save.open.cta")}</button>;
 }
@@ -65,10 +65,11 @@ function SaveButton({ look }: { readonly look: "paper" | "soft" }) {
 function CoverActions() {
   const { storyMode } = useApp();
   const navigate = useNavigate();
+  const hasStory = storyMode !== "off";
   return (
     <div className="stack-s">
-      <SaveButton look="paper" />
-      {storyMode !== "off" && <button type="button" className="btn line" onClick={() => { void navigate("story"); }}>{DRAFT.replay}</button>}
+      {hasStory && <button type="button" className="btn paper" onClick={() => { void navigate("story"); }}>{t("toss-report.cover.story.cta")}</button>}
+      <SaveButton look={hasStory ? "line" : "paper"} />
     </div>
   );
 }
@@ -90,17 +91,17 @@ function AfterReport({ number, onCopied }: { readonly number: string; readonly o
   const copy = () => { deps.toss.copyText(number).then(onCopied, () => undefined); };
   return (
     <>
-      <section><SaveButton look="soft" /></section>
-      <section className="part after">
-        <h2 className="label">{t("toss-report.number.label")}</h2>
+      <SaveButton look="fill" />
+      <div className="after">
+        <h2 className="small quiet">{t("toss-report.number.label")}</h2>
         <p className="number">{number}</p>
-        <p className="note">{t("toss-report.number.note")}</p>
+        <p className="small quiet">{t("toss-report.number.note")}</p>
         <button type="button" className="text-btn" onClick={copy}>{t("toss-report.number.copy.cta")}</button>
-        <p className="note">{t("toss-report.number.contact.note")}</p>
+        <p className="small quiet">{t("toss-report.number.contact.note")}</p>
         <SupportMail />
-        <p className="note">{t("toss-report.keep.note")}</p>
+        <p className="small quiet">{t("toss-report.keep.note")}</p>
         <button type="button" className="text-btn faint" onClick={() => { void navigate("delete"); }}>{t("toss-report.delete.cta")}</button>
-      </section>
+      </div>
     </>
   );
 }

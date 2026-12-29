@@ -1,17 +1,31 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RenderedText } from "./types.ts";
 import { leadAndRest, plain } from "./words.ts";
 
+/** 굵은 첫 문장과 풀이. 나눌 자리를 모르면(전에 만든 리포트) 한 단락입니다. */
 export function Read({ text }: { readonly text: RenderedText }) {
   const split = leadAndRest(text);
-  if (split === null) return <p className="read">{plain(text)}</p>;
-  return <><p className="first">{split.lead}</p>{split.rest !== "" && <p className="read rest">{split.rest}</p>}</>;
+  if (split === null) return <p className="rest">{plain(text)}</p>;
+  return <><p className="first">{split.lead}</p>{split.rest !== "" && <p className="rest">{split.rest}</p>}</>;
 }
 
 export function Paragraphs({ texts }: { readonly texts: readonly RenderedText[] }) {
-  return texts.map((text, index) => <Read key={index} text={text} />);
+  return texts.map((text, index) => <div key={index}><Read text={text} /></div>);
 }
 
-export function Part({ id, title, children }: { readonly id?: string; readonly title: string; readonly children: ReactNode }) {
-  return <section id={id} className="part"><h2 className="title">{title}</h2>{children}</section>;
+/** 항목 하나. 화면에 처음 들어올 때 안의 그림이 한 번 자랍니다(report.css의 .seen). */
+export function Section({ id, children }: { readonly id?: string; readonly children: ReactNode }) {
+  const section = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (section.current === null) return;
+    const watching = new IntersectionObserver((entries) => {
+      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      setSeen(true);
+      watching.disconnect();
+    });
+    watching.observe(section.current);
+    return () => { watching.disconnect(); };
+  }, []);
+  return <section ref={section} id={id} className={seen ? "seen" : undefined}>{children}</section>;
 }

@@ -59,6 +59,15 @@ function drawBox(pdf: jsPDF, { x, y, width, height, radius, fill, stroke }: Extr
   pdf.roundedRect(x + inset, y + inset, width - stroke.width, height - stroke.width, Math.max(0, radius - inset), Math.max(0, radius - inset), "S");
 }
 
+function drawLine(pdf: jsPDF, { x1, y1, x2, y2, width, color }: Extract<Shape, { kind: "line" }>): void {
+  const [red, green, blue, alpha] = rgba(color);
+  pdf.setGState(new GState({ "stroke-opacity": alpha }));
+  pdf.setDrawColor(red, green, blue);
+  pdf.setLineWidth(width);
+  pdf.setLineDashPattern([], 0);
+  pdf.line(x1, y1, x2, y2);
+}
+
 export interface PdfPages {
   readonly title: string;
   readonly width: number;
@@ -76,6 +85,7 @@ export async function drawPdf({ title, width, height, pages }: PdfPages): Promis
   const draw = (shape: Shape) => {
     if (shape.kind === "box") { drawBox(pdf, shape); return; }
     if (shape.kind === "text" && [...shape.text].some((letter) => !glyphs.has(letter))) { drawTextAsImage(pdf, shape); return; }
+    if (shape.kind === "line") { drawLine(pdf, shape); return; }
     setFill(pdf, shape.kind === "text" ? shape.color : shape.fill);
     if (shape.kind === "circle") { pdf.circle(shape.cx, shape.cy, shape.r, "F"); return; }
     pdf.setFont(fontName(shape.font), "normal");

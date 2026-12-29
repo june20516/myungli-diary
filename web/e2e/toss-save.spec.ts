@@ -24,8 +24,10 @@ test("리포트를 PDF로 저장하면 시트가 닫히고 알림", async ({ pag
   expect(name).toBe("가람의 2027년.pdf");
   const pdf = data.toString("latin1");
   expect(pdf.startsWith("%PDF-")).toBe(true);
-  // 쪽 수는 견본 응답의 글 길이에 따라 달라집니다. 적어도 묶음마다 한 쪽(타고난 성격, 대운, 올해, 주제 넷, 열두 달, 달력, 특별한 날, 맺음)입니다.
-  expect(pdf.match(/\/Type \/Page\b/g)?.length).toBeGreaterThanOrEqual(11);
+  // 쪽 수는 견본 응답의 글 길이에 따라 달라집니다. design의 견본은 스물네 쪽까지입니다.
+  const pages = pdf.match(/\/Type \/Page\b/g)?.length ?? 0;
+  expect(pages).toBeGreaterThanOrEqual(15);
+  expect(pages).toBeLessThanOrEqual(26);
   await expect(toss.app.getByText(copy("toss-save.saved.toast"))).toBeVisible();
   await expect(toss.heading(copy("toss-save.title.head"))).toBeHidden();
 });

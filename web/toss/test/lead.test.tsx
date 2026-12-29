@@ -23,9 +23,9 @@ test("한 문장뿐이면 첫 문장만", () => {
 });
 
 test("전에 만든 리포트에는 leadCount가 없어 한 단락", () => {
-  expect(renderToStaticMarkup(<Read text={textOf(undefined, "앞 문장.", " 뒤 문장.")} />)).toBe('<p class="read">앞 문장. 뒤 문장.</p>');
+  expect(renderToStaticMarkup(<Read text={textOf(undefined, "앞 문장.", " 뒤 문장.")} />)).toBe('<p class="rest">앞 문장. 뒤 문장.</p>');
 });
 
 test("나눈 글은 두 단락", () => {
-  expect(renderToStaticMarkup(<Read text={textOf(1, "앞 문장.", " 뒤 문장.")} />)).toBe('<p class="first">앞 문장.</p><p class="read rest">뒤 문장.</p>');
+  expect(renderToStaticMarkup(<Read text={textOf(1, "앞 문장.", " 뒤 문장.")} />)).toBe('<p class="first">앞 문장.</p><p class="rest">뒤 문장.</p>');
 });
