@@ -12,6 +12,7 @@ IA는 형식과 검사 도구를 하나로 두고, 보이는 표면마다 파일
 | --- | --- | --- |
 | `screens.json` | 앱, server가 내주는 페이지(지원, 법적 문서, Apple 복귀) | app, server, writing, design |
 | `site.json` | 랜딩(`myungli-diary.app`), social(`social.myungli-diary.app`, WB2) | web, writing |
+| `toss.json` | 토스 앱 안의 신년 리포트(D164) | web, writing, design |
 | `admin.json` | 어드민(WB3에서 만듦) | web |
 
 * 형식(최상위 `version`, `tabs`, `components`, `screens`)과 화면, 슬롯 규칙은 모두 같습니다.

@@ -1328,7 +1328,7 @@ group = "year_month"
 name = "해와 달의 경계"
 summary = "한 해를 寅월 첫날부터 다음 해 丑월 마지막 날까지로 보고, 절기로 열두 달을 나눕니다."
 decisions = ["D164", "C50"]
-code = ["calendar_core/lunar_adapter.py"]
+code = ["calendar_core/lunar_adapter.py", "composers/year_luck.py"]
 evidence_rules = []
 message_keys = []
 
@@ -1353,7 +1353,7 @@ group = "year_month"
 name = "해와 달의 십성과 12운성"
 summary = "해와 달의 천간과 지지가 일간에게 무슨 십성인지, 지지가 어느 12운성인지, 그 오행이 용신 체계에서 맡는 역할과 함께 냅니다."
 decisions = ["D164", "C50", "C35"]
-code = []
+code = ["rules/luck_messages.py", "composers/year_luck.py"]
 evidence_rules = ["luck/ten_god", "luck/twelve_stage"]
 message_keys = ["luck.ten_god.*", "luck.twelve_stage.*"]
 
@@ -1394,7 +1394,7 @@ group = "year_month"
 name = "십성 묶음이 힘을 받는 수준"
 summary = "비겁, 식상, 재성, 관성, 인성 다섯 묶음이 그 해나 달에 힘을 받는지(SUPPORTED), 보통인지(NEUTRAL), 눌리는지(SUPPRESSED) 정합니다. 오행의 旺相休囚死는 원전이고, 셋으로 나누고 천간과 지지를 합치는 법은 명리일기 해석입니다."
 decisions = ["D164", "C50"]
-code = []
+code = ["rules/luck_group.py", "rules/luck_messages.py"]
 evidence_rules = ["luck/ten_god_group"]
 message_keys = ["luck.ten_god_group.*"]
 
@@ -1475,7 +1475,7 @@ group = "year_month"
 name = "해와 달의 흐름"
 summary = "해와 달이 그 사람에게 좋은 흐름(GOOD)인지, 보통(NEUTRAL)인지, 조심할 흐름(CAUTION)인지 용신 역할로 정합니다. 날의 등급과 다른 값입니다."
 decisions = ["D164", "C50"]
-code = []
+code = ["rules/luck_flow.py", "rules/luck_messages.py"]
 evidence_rules = ["luck/flow"]
 message_keys = ["luck.flow.*"]
 
@@ -1516,7 +1516,7 @@ group = "year_month"
 name = "대운, 해, 달의 겹침"
 summary = "대운과 해, 대운과 달, 해와 달의 간지가 같은지, 천간만 같은지, 지지만 같은지 냅니다. 길흉은 붙이지 않습니다."
 decisions = ["D164", "C50"]
-code = ["chart/luck_cycles.py"]
+code = ["rules/luck_overlap.py", "rules/luck_messages.py", "chart/luck_cycles.py"]
 evidence_rules = ["luck/overlap"]
 message_keys = ["luck.overlap.*"]
 

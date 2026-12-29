@@ -14,6 +14,7 @@ abstract final class ScreenIds {
   static const String birthplace = 'birthplace';
   static const String preview = 'preview';
   static const String login = 'login';
+  static const String loginReview = 'login-review';
   static const String consent = 'consent';
   static const String notifyAsk = 'notify-ask';
   static const String systemPush = 'system-push';
@@ -516,6 +517,10 @@ const List<IaScreen> iaScreens = [
     states: ['error'],
     exits: [
       IaExit(
+        to: 'login-review',
+        trigger: '심사용 숨은 동작: 제목을 세 번 누르고 세 번째는 10초 동안 누름(D165)',
+      ),
+      IaExit(
         to: 'consent',
         trigger: '필수 동의가 없는 계정(새 계정이거나 동의 화면에서 그만둔 계정, D90 ③)',
       ),
@@ -531,6 +536,18 @@ const List<IaScreen> iaScreens = [
       IaExit(to: 'ad-consent', trigger: '사주가 저장된 계정, 이 기기에서 광고 동의를 받지 않음'),
     ],
     components: ['app-bar', 'social-login-button', 'dialog'],
+  ),
+  IaScreen(
+    id: 'login-review',
+    tab: null,
+    presentation: IaPresentation.page,
+    auth: IaAuth.guest,
+    states: ['error'],
+    exits: [
+      IaExit(to: 'today', trigger: '로그인 성공. 그다음 갈래는 login과 같음'),
+      IaExit(to: 'login', trigger: '뒤로'),
+    ],
+    components: ['app-bar', 'text-field', 'primary-button'],
   ),
   IaScreen(
     id: 'consent',
