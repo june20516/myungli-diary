@@ -4,8 +4,11 @@ import type { Day, LuckLevel, YearCalendar } from "./types.ts";
 import { monthOf, weekdayOf, yearOf } from "./words.ts";
 
 const LEVEL_CLASS: Readonly<Record<LuckLevel, string>> = { very_good: "lv-a", good: "lv-b", neutral: "lv-c", caution: "lv-d" };
+const LEGEND = { very_good: "veryGood", good: "good", neutral: "neutral", caution: "caution" } as const;
+const legendText = (level: LuckLevel, n: number | string) => t(`toss-report.calendar.legend.label.${LEGEND[level]}`, { n });
 /** 화면 낭독기로 읽어 줄 등급. 무난한 날은 건너뜁니다. */
 const SPOKEN: readonly LuckLevel[] = ["very_good", "good", "caution"];
+const LEVELS: readonly LuckLevel[] = ["very_good", "good", "neutral", "caution"];
 
 const dayNumber = ({ date }: Day) => Number(date.slice(8));
 
@@ -22,8 +25,8 @@ function groupByMonth(days: readonly Day[]): readonly (readonly Day[])[] {
 
 function spokenDays(days: readonly Day[]): string {
   return SPOKEN.flatMap((level) => {
-    const numbers = days.filter(({ luckLevel }) => luckLevel === level).map((day) => `${String(dayNumber(day))}일`);
-    return numbers.length === 0 ? [] : [`${t(`toss-report.calendar.legend.${level}.label`)} ${numbers.join(", ")}`];
+    const numbers = days.filter(({ luckLevel }) => luckLevel === level).map(dayNumber);
+    return numbers.length === 0 ? [] : [legendText(level, numbers.join(", "))];
   }).join(". ");
 }
 
@@ -44,12 +47,11 @@ function MonthGrid({ days }: { readonly days: readonly Day[] }) {
 }
 
 export function CalendarPart({ calendar: { text, counts, days } }: { readonly calendar: YearCalendar }) {
-  const legend = [["very_good", counts.veryGood], ["good", counts.good], ["neutral", counts.neutral], ["caution", counts.caution]] as const;
   return (
     <Part id="calendar" title={t("toss-report.calendar.section.head")}>
       <Read text={text} />
       <ul className="legend">
-        {legend.map(([level, count]) => <li key={level}><i className={LEVEL_CLASS[level]} />{t(`toss-report.calendar.legend.${level}.label`)} <b>{count}일</b></li>)}
+        {LEVELS.map((level) => <li key={level}><i className={LEVEL_CLASS[level]} />{legendText(level, counts[LEGEND[level]])}</li>)}
       </ul>
       <div className="year">{groupByMonth(days).map((month) => <MonthGrid key={month[0]?.date} days={month} />)}</div>
     </Part>

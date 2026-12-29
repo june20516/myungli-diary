@@ -20,7 +20,7 @@ export function NatalPart({ natal }: { readonly natal: Natal }) {
     <Part id="year" title={t("toss-report.nature.section.head")}>
       <div className="pillars">
         {COLUMNS.map((column) => (
-          <div key={column}><span className="pillar-name">{t(`toss-report.nature.pillar.${column}.label`)}</span><Letters pillar={natal.pillars[column]} /></div>
+          <div key={column}><span className="pillar-name">{t(`toss-report.nature.pillar.label.${column}`)}</span><Letters pillar={natal.pillars[column]} /></div>
         ))}
       </div>
       <Paragraphs texts={natal.paragraphs} />

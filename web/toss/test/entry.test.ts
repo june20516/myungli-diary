@@ -24,9 +24,9 @@ test("양력으로 바꾸면 윤달을 보내지 않고, 덜 넣은 숫자는 �
 });
 
 test("날짜와 시각을 읽는 말로", () => {
-  expect(dateText("lunar", { year: 1990, month: 5, day: 15 }, true)).toBe("음력 1990년 윤5월 15일");
+  expect(dateText({ calendar: "lunar", date: { year: 1990, month: 5, day: 15 }, isLeapMonth: true })).toBe("음력 윤달 1990년 5월 15일");
   expect(["00:00", "06:20", "12:00", "14:05"].map(timeText)).toEqual(["오전 12시", "오전 6시 20분", "오후 12시", "오후 2시 5분"]);
-  expect(dayText("2026-12-29T15:00:00Z")).toBe("12월 30일");
+  expect(dayText("2026-12-29T15:00:00Z")).toBe("2026년 12월 30일");
 });
 
 test("server가 받지 않은 까닭을 칸의 오류로", () => {

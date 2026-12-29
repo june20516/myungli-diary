@@ -66,7 +66,7 @@ function DateField({ entry, change, errors }: FieldProps) {
       <input className="input under" inputMode="numeric" autoComplete="off" aria-label={t("toss-birth.date.label")} placeholder={t("toss-birth.date.hint")}
         value={entry.date} onChange={(event) => { change({ date: digits(event.target.value, 8) }); }} aria-invalid={errors.date !== undefined} aria-describedby="date-error date-echo" />
       {lunar && <Check label="toss-birth.leap.label" checked={entry.isLeapMonth} onChange={(isLeapMonth) => { change({ isLeapMonth }); }} />}
-      {date !== null && errors.date === undefined && <p className="echo" id="date-echo">{dateText(entry.calendar, date, lunar && entry.isLeapMonth)}</p>}
+      {date !== null && errors.date === undefined && <p className="echo" id="date-echo">{dateText({ calendar: entry.calendar, date, isLeapMonth: entry.isLeapMonth })}</p>}
       <ErrorNote id="date-error" text={errors.date} />
     </fieldset>
   );
@@ -80,7 +80,7 @@ function TimeField({ entry, change, errors }: FieldProps) {
       <input className="input" id="time" inputMode="numeric" autoComplete="off" placeholder={t("toss-birth.time.hint")} disabled={entry.timeUnknown}
         value={entry.timeUnknown ? "" : entry.time} onChange={(event) => { change({ time: digits(event.target.value, 4) }); }}
         aria-invalid={errors.time !== undefined} aria-describedby="time-error time-echo" />
-      {time !== null && !entry.timeUnknown && errors.time === undefined && <p className="echo" id="time-echo">{timeText(time)}</p>}
+      {time !== null && !entry.timeUnknown && errors.time === undefined && <p className="echo" id="time-echo">{t("toss-birth.time.echo", { time: timeText(time) })}</p>}
       <ErrorNote id="time-error" text={errors.time} />
       <Check label="toss-birth.time.unknown.label" checked={entry.timeUnknown} onChange={(timeUnknown) => { change({ timeUnknown }); }} />
       {entry.timeUnknown && <p className="note">{t("toss-birth.time.unknown.note")}</p>}

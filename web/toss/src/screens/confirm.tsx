@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { ApiError } from "../api/error.ts";
 import type { Person } from "../birth/types.ts";
-import { dateText, timeText } from "../copy/format.ts";
+import { birthText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
 import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
@@ -20,12 +20,11 @@ export interface ConfirmLocationState {
 type Notice = "not-paid" | "unsupported" | "offline" | "update-app" | null;
 
 function Who({ person: { name, birth, placeLabel }, onEdit }: { readonly person: Person; readonly onEdit: () => void }) {
-  const time = birth.time.status === "known" ? timeText(birth.time.value) : t("toss-birth.time.unknown.label");
   return (
     <div className="sheetcard first">
       <div className="top"><p className="subtitle">{name}</p><button type="button" className="text-btn" onClick={onEdit}>{t("toss-confirm.who.edit.cta")}</button></div>
-      <p>{dateText(birth.calendar, birth.date, birth.isLeapMonth)}, {time}</p>
-      <p>{t(`toss-birth.gender.${birth.gender}.label`)}</p>
+      <p>{birthText(birth)}</p>
+      <p>{t(`toss-confirm.who.gender.value.${birth.gender}`)}</p>
       <p>{placeLabel ?? t("toss-confirm.who.place.value")}</p>
     </div>
   );
@@ -45,6 +44,8 @@ export function ConfirmScreen() {
   const needsUpdate = notice === "update-app" || !deps.toss.canPurchase();
   const price = product.status === "ready" ? product.value.displayAmount : null;
   const canPay = hasTicket || (price !== null && !needsUpdate && notice !== "unsupported");
+  /** 살 수 없는 상태면 가격 없이 "결제하기"만 적습니다. */
+  const payLabel = t("toss-confirm.pay.cta", { price: canPay && price !== null ? price : "" }).trim();
   const toOrder = (state: OrderState) => { leave(`/order/${state}`); };
 
   const finish = (result: StartResult) => {
@@ -89,15 +90,17 @@ export function ConfirmScreen() {
         </div>
         <div className="sheetcard stack">
           <p>{t("toss-confirm.refund.body")}</p>
-          <p>{t(`toss-confirm.refund.where.${deps.toss.platform()}.body`)}</p>
+          <p>{t(`toss-confirm.refund.where.body.${deps.toss.platform()}`)}</p>
           <p>{t("toss-confirm.contact.note")}<br /><SupportMail /></p>
         </div>
         {hasTicket ? <Banner className="calm"><p>{t("toss-confirm.ticket.note")}</p></Banner> : (
           <>
-            <div className="sheetcard price-row">
-              <span>{t("toss-confirm.price.label")}</span>
-              <span className="subtitle">{price ?? t(product.status === "loading" ? "toss-confirm.price.loading.note" : "toss-confirm.price.unknown.note")}</span>
-            </div>
+            {product.status !== "failed" && (
+              <div className="sheetcard price-row">
+                <span>{t("toss-confirm.price.label")}</span>
+                <span className="subtitle">{price ?? t("toss-confirm.price.loading.note")}</span>
+              </div>
+            )}
             {needsUpdate && (
               <Banner className="calm">
                 <p>{t("toss-confirm.update.note")}</p>
@@ -119,7 +122,7 @@ export function ConfirmScreen() {
       <div className="dock">
         {!hasTicket && <p className="note above">{t("toss-confirm.pay.note")}</p>}
         <button type="button" className={paying ? "btn fill breathe" : "btn fill"} disabled={!canPay} aria-busy={paying} onClick={() => { void pay(); }}>
-          {hasTicket ? t("toss-confirm.ticket.cta") : canPay && price !== null ? t("toss-confirm.pay.cta", { price }) : t("toss-confirm.pay.locked.cta")}
+          {hasTicket ? t("toss-confirm.ticket.cta") : payLabel}
         </button>
       </div>
     </>

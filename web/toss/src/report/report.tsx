@@ -10,16 +10,16 @@ import { Paragraphs, Part, Read } from "./text.tsx";
 import { TopicsPart } from "./topics.tsx";
 import type { Daeun, NewYearReport, Theme } from "./types.ts";
 import { Wheel } from "./wheel.tsx";
-import { fullDayText, pillarText, plain } from "./words.ts";
+import { pillarText, plain } from "./words.ts";
 
-function Cover({ name, report: { calendar, headline, start, end } }: { readonly name: string; readonly report: NewYearReport }) {
+function Cover({ name, report: { calendar, headline } }: { readonly name: string; readonly report: NewYearReport }) {
   return (
     <header className="cover">
-      <h1 className="hero">{t("toss-report.cover.title", { name })}</h1>
+      <h1 className="hero" id="report-title">{t("toss-report.cover.title", { name })}</h1>
       <Wheel levels={calendar.days.map(({ luckLevel }) => luckLevel)} />
       <p className="note pattern-note">{t("toss-report.cover.pattern.note")}</p>
       <p className="read lead">{plain(headline)}</p>
-      <p className="note">{t("toss-report.cover.period.note", { start: fullDayText(start), end: fullDayText(end) })}</p>
+      <p className="note">{t("toss-report.cover.period.note")}</p>
     </header>
   );
 }
@@ -28,7 +28,7 @@ function DaeunPart({ daeun: { period, paragraphs } }: { readonly daeun: Daeun })
   return (
     <Part title={t("toss-report.decade.section.head")}>
       {period !== undefined && (
-        <p className="label soft">{t("toss-report.decade.range.note", { start: period.startYear, end: period.endYear, pillar: pillarText(period.pillar) })}</p>
+        <p className="label soft">{t("toss-report.decade.range.note", { range: `${String(period.startYear)}년 ~ ${String(period.endYear)}년`, pillar: pillarText(period.pillar) })}</p>
       )}
       <Paragraphs texts={paragraphs} />
     </Part>
@@ -48,7 +48,7 @@ function ThemePart({ theme }: { readonly theme: Theme }) {
 function RarityPart({ rarity: { oneIn, under, text } }: { readonly rarity: NonNullable<NewYearReport["rarity"]> }) {
   return (
     <Part title={t("toss-report.same.section.head")}>
-      <p className="display">{t(under ? "toss-report.same.count.under.title" : "toss-report.same.count.about.title", { n: oneIn.toLocaleString("ko") })}</p>
+      <p className="display">{t(under ? "toss-report.same.count.title.under" : "toss-report.same.count.title.oneIn", { n: oneIn.toLocaleString("ko") })}</p>
       <p className="note">{plain(text)}</p>
     </Part>
   );
