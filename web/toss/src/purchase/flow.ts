@@ -1,5 +1,5 @@
 // 결제부터 리포트 만들기까지. 돈을 낸 뒤에는 어떤 실패도 "다시 결제"로 끝나지 않습니다.
-import type { ContentApi, ReportSummary } from "../api/port.ts";
+import type { ContentApi, Rejected, ReportSummary } from "../api/port.ts";
 import type { Person } from "../birth/types.ts";
 import type { PurchaseFailure, PurchaseResult, TossPort } from "../toss/port.ts";
 import { clearDraft, readDraft, saveDraft } from "./draft.ts";
@@ -9,6 +9,8 @@ import { isSameBirth } from "./same-birth.ts";
 
 export type StartResult =
   | { readonly kind: "report"; readonly report: ReportSummary }
+  /** server가 이름이나 사주 정보를 받지 않음. 다시 입력함. 티켓이 있으면 그대로 남음 */
+  | Rejected
   | { readonly kind: "canceled" }
   /** 결제는 됐음. 다시 열거나 다시 시도하면 이어짐 */
   | { readonly kind: "resume-later" }
@@ -31,10 +33,17 @@ const RESUME_LATER: StartResult = { kind: "resume-later" };
 async function createWith({ toss, api }: Deps, ticketId: string, person: Person): Promise<StartResult | null> {
   await saveDraft(toss, { person, ticketId });
   try {
-    const report = await api.createReport(ticketId, person);
-    if (report === null) return null;
-    await clearDraft(toss);
-    return { kind: "report", report };
+    const result = await api.createReport(ticketId, person);
+    switch (result.kind) {
+      case "ticket-unusable":
+        return null;
+      case "rejected":
+        await clearDraft(toss);
+        return result;
+      case "made":
+        await clearDraft(toss);
+        return { kind: "report", report: result.report };
+    }
   } catch {
     return RESUME_LATER;
   }
@@ -94,6 +103,9 @@ async function start(deps: Deps, { sku, name, birth }: StartInput): Promise<Star
   // 돈을 낸 주문이 남아 있으면 새로 결제하지 않습니다.
   if (restored.failed > 0) return RESUME_LATER;
   if (!toss.canPurchase()) return { kind: "update-app" };
+
+  const rejected = await api.check(person);
+  if (rejected !== null) return rejected;
 
   await saveDraft(toss, { person });
   const purchased = await toss.purchase(sku, (orderId) => grantOrder(api, orderId)).catch((): PurchaseResult => ({ ok: false, reason: "unknown" }));

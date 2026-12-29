@@ -3,7 +3,7 @@ import type { Birth } from "../birth/types.ts";
 
 function birthKey({ calendar, date, isLeapMonth, time, gender, timezone, place }: Birth): string {
   return JSON.stringify([
-    calendar, date, isLeapMonth, gender, timezone,
+    calendar, date.year, date.month, date.day, isLeapMonth, gender, timezone,
     time.status === "known" ? time.value : null,
     place.status === "city" ? place.cityId : null,
   ]);

@@ -7,7 +7,7 @@ import { startReport } from "../src/purchase/flow.ts";
 import { sameBirthReports } from "../src/purchase/same-birth.ts";
 import { createFakeToss, memoryState, type Scenario } from "../src/toss/fake.ts";
 
-const BIRTH: Birth = { calendar: "solar", date: "1990-05-15", isLeapMonth: false, time: { status: "known", value: "14:30" }, gender: "female", timezone: "Asia/Seoul", place: { status: "skipped" } };
+const BIRTH: Birth = { calendar: "solar", date: { year: 1990, month: 5, day: 15 }, isLeapMonth: false, time: { status: "known", value: "14:30" }, gender: "female", timezone: "Asia/Seoul", place: { status: "not_asked" } };
 const INPUT = { sku: "sku", name: "가람", birth: BIRTH };
 
 beforeEach(() => { vi.useFakeTimers(); });
@@ -117,6 +117,22 @@ test("답을 잃은 티켓이 환불됐으면 새로 살 수 있음", async () =
   app.api.tickets.length = 0;
   expect(await run(app)).toMatchObject({ kind: "report" });
   expect(app.purchase).toHaveBeenCalledTimes(2);
+});
+
+test("server가 받지 않는 사주 정보면 결제하지 않음", async () => {
+  const app = setup();
+  app.api.rejects = "birth.too_young";
+  expect(await run(app)).toEqual({ kind: "rejected", code: "birth.too_young" });
+  expect(app.purchase).not.toHaveBeenCalled();
+});
+
+test("산 뒤에 다시 넣은 사주 정보를 server가 받지 않아도 티켓이 남아, 고치면 만들어짐", async () => {
+  const app = setup("old-app");
+  await app.api.confirmOrder("before", new AbortController().signal);
+  app.api.rejects = "birth.invalid";
+  expect(await run(app)).toEqual({ kind: "rejected", code: "birth.invalid" });
+  app.api.rejects = null;
+  expect(await run(app)).toMatchObject({ kind: "report" });
 });
 
 test("결제 전에 끊기면 던지고 결제하지 않음", async () => {

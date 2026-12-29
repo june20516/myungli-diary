@@ -73,13 +73,13 @@ function confirmResult(error: unknown): ConfirmResult {
   throw error;
 }
 
-/** 주문과 티켓(#1906). 리포트 호출은 #1918 계약이 오면 더합니다. */
+/** 주문과 티켓(#1906). 리포트 호출은 계약(PR #1932)이 병합되면 더합니다. */
 export function createOrderApi(request: Request): Pick<ContentApi, "confirmOrder" | "unusedTickets"> {
   return {
     confirmOrder: (orderId, signal) => request("/v1/content/orders", { method: "POST", body: { orderId }, signal }).then(() => "granted" as const, confirmResult),
     async unusedTickets() {
-      const { tickets } = (await request("/v1/content/tickets")) as { tickets: readonly (Ticket & { usedAt: string | null })[] };
-      return tickets.filter((ticket) => ticket.usedAt === null).map(({ id }) => ({ id }));
+      const { items } = (await request("/v1/content/tickets")) as { items: readonly Ticket[] };
+      return items.map(({ id }) => ({ id }));
     },
   };
 }
