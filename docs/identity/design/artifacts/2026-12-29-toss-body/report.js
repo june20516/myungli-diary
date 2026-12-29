@@ -59,7 +59,8 @@ function chunks({ newYear: year }) {
     ...(best ? lead(bestBand(best), best.text) : []), ...(trip ? lead(tripBand(trip), trip.text) : []),
     ...tags.map((tag, k) => `${tagBand(tag, k, days)}<p class="first">이름표의 첫 문장이 놓이는 자리예요.</p><p class="rest">왜 이런 날이 많은지, 그날 무엇을 하면 좋은지 두세 문장으로 이어 적어요.</p>`),
     ...(promise ? lead(`${title("약속을 잡기 좋은 날")}<p class="dates3">${promise.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`, promise.text) : []),
-    rarityBand(year.rarity) + told(year.wrap).join("") + `<p class="small quiet">${DISCLAIMER}</p>`,
+    rarityBand(year.rarity),
+    told(year.wrap).join("") + `<p class="small quiet">${DISCLAIMER}</p>`,
   ];
 }
 function drawFile(data) {

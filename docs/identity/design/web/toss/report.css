@@ -10,8 +10,8 @@
 .band{background:var(--ground,var(--night));color:var(--on,#fff);padding:28px var(--toss-gutter) 24px;overflow:hidden}
 .band>*+*{margin-top:16px}
 .on-ink{--on:var(--ink)}
-.big{font-weight:700;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
-.huge{font-weight:700;font-size:2.75rem;line-height:1.08;letter-spacing:-.05em}
+.big{font-weight:600;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
+.huge{font-weight:600;font-size:2.75rem;line-height:1.08;letter-spacing:-.05em}
 .name{font-weight:600;font-size:1.0625rem;line-height:1.4}
 .small{font-size:.8125rem;line-height:1.5}
 .quiet{color:var(--quiet)}
@@ -56,7 +56,7 @@
 .pick [aria-pressed=true]{background:#fff}.pick [aria-pressed=true] i{background:var(--hot);opacity:1}
 .days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.875rem}
 .days7 span{display:grid;place-items:center;min-height:38px;font-weight:500}
-.days7 .d-very_good{background:var(--hot);font-weight:700}.days7 .d-good{box-shadow:inset 0 0 0 2px var(--hot)}.days7 .d-caution{box-shadow:inset 0 -4px 0 var(--ink)}
+.days7 .d-very_good{background:var(--hot);font-weight:600}.days7 .d-good{box-shadow:inset 0 0 0 2px var(--hot)}.days7 .d-caution{box-shadow:inset 0 -4px 0 var(--ink)}
 .turn{display:flex;gap:4px}.turn button{flex:1;min-height:52px;background:var(--ink);color:#fff;font-weight:600}.turn [disabled]{background:#eeedf2;color:#6d6b7a}
 /* 366칸 한 장 */
 .sheet366{display:grid;gap:2px}
@@ -70,7 +70,7 @@
 /* 특별한 날 */
 .on-day{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
-.dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700;font-size:1.25rem}
+.dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600;font-size:1.25rem}
 .scale{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;margin-top:4px!important}
 .report .btn{border-radius:0}
 .report .btn.fill{background:var(--hot);color:var(--ink)}
@@ -85,14 +85,14 @@
 @keyframes rise{from{transform:scaleY(.12)}}@keyframes widen{from{transform:scaleX(.3)}}
 
 /* 내려받는 파일의 한 쪽. 360x640, 글자 크기는 고정 */
-.leafpage{position:relative;width:360px;height:640px;padding:32px 24px 48px;overflow:hidden;background:#fff}
-.leafpage>.body{height:560px}
+.leafpage{position:relative;width:360px;height:640px;padding:32px 24px 40px;overflow:hidden;background:#fff}
+.leafpage>.body{height:568px}
 .leafpage .body>div+div{margin-top:16px}
 .leafpage .body>div>*+*{margin-top:12px}
 .leafpage .band{margin:0 -24px;padding:18px 24px}.leafpage .band>*+*{margin-top:10px}
 .leafpage .body>div:first-child>.band:first-child{margin-top:-32px;padding-top:32px}
 .leafpage .rest{font-size:15px;line-height:1.7}.leafpage .first{font-size:17px}
-.leafpage .foot{position:absolute;left:24px;right:24px;bottom:18px;font-size:12px;color:var(--quiet)}
+.leafpage .foot{position:absolute;left:24px;right:24px;bottom:14px;font-size:12px;color:var(--quiet)}
 .leafpage.front{background:var(--night);color:#fff}.leafpage.front .foot{color:#fff}
 .leafpage .days7{gap:2px;font-size:10px}.leafpage .days7 span{min-height:19px}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}
