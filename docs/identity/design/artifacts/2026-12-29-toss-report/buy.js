@@ -50,15 +50,23 @@ function birth() {
 }
 
 function confirm() {
-  const blocked = is("price-loading", "price-failed", "update-app", "unsupported");
-  const notice = { "price-failed": ["가격을 불러오지 못했어요. 가격을 확인한 뒤에 결제할 수 있어요.", "가격 다시 불러오기"], "update-app": ["토스 앱을 업데이트하면 살 수 있어요. 끊긴 결제를 이어 주는 기능이 새 버전에 있어요.", "토스 앱 업데이트"], unsupported: ["이 기기나 계정에서는 살 수 없어요. 한국 App Store나 Google Play 계정으로 바꾸면 살 수 있어요."], "not-paid": ["결제되지 않았어요. 다시 결제할 수 있어요."], ticket: ["이미 결제했어요. 돈을 다시 내지 않아요."] }[state];
+  // 결제할 수 없거나 결제되지 않은 이유. 누른 버튼과 같은 띠에 두어 바로 보이게 한다
+  const notice = {
+    "price-failed": "가격을 불러오지 못해 아직 결제할 수 없어요. 다시 불러와 주세요.",
+    "update-app": "지금 토스 앱에서는 결제할 수 없어요. 토스 앱을 업데이트하면 구매할 수 있어요.",
+    unsupported: "이 기기나 계정에서는 구매할 수 없어요. App Store나 Google Play 계정의 국가가 한국으로 되어 있는지 확인해 주세요.",
+    "not-paid": "결제되지 않았어요. 돈은 나가지 않았으니 다시 결제할 수 있어요.",
+    offline: "인터넷에 연결되어 있지 않아요. 연결되면 이어서 결제할 수 있어요.",
+  }[state];
+  const canPay = is("ready", "", "not-paid", "offline", "paying");
+  const label = { ticket: "결제 없이 만들기", "price-failed": "가격 다시 불러오기", "update-app": "토스 앱 업데이트하기" }[state] ?? (canPay ? `${PRICE} 결제하기` : "결제하기");
   return `${nav}<main><header class="cover" style="text-align:left"><h1 class="display">엄마의 리포트가 맞나요?</h1><div style="max-width:200px;margin:auto">${wheel(PLAIN)}</div></header>
   <div class="sheetcard" style="margin-top:16px"><div class="top"><p class="subtitle">엄마</p><button class="text-btn">고치기</button></div><p>양력 1964년 10월 3일, 오전 6시 20분</p><p>여성</p><p>한국에서 태어난 것으로 계산해요</p></div>
   <div class="sheetcard"><h2 class="subtitle">2029년 2월 4일까지 보관해요</h2><p style="margin-top:6px">그 뒤에는 지워요. 파일로 내려받으면 계속 볼 수 있어요.</p></div>
   <div class="sheetcard stack"><p>결제하면 바로 리포트를 만들기 시작해요. 그 뒤에는 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요.</p><p>환불은 토스 앱의 구매내역에서 신청해요.</p><p>문의할 때는 리포트 번호를 함께 알려 주세요.<br>${mail}</p></div>
   ${when(!is("ticket"), `<div class="sheetcard price-row"><span>가격</span><span class="subtitle">${is("price-loading") ? "불러오는 중" : is("price-failed") ? "확인하지 못함" : PRICE}</span></div>`)}
-  ${when(notice, notice && `<div class="banner" role="status" style="margin-top:12px;background:var(--color-status-bg)"><p>${notice[0]}</p>${when(notice[1], `<button class="btn soft" style="background:#fff">${notice[1]}</button>`)}</div>`)}
-  </main><div class="dock">${when(!is("ticket"), `<p class="note above">결제 뒤에는 청약철회가 제한될 수 있어요.</p>`)}<button class="btn fill" ${when(blocked, "disabled")}>${is("ticket") ? "리포트 만들기" : is("ready", "not-paid") ? `${PRICE} 결제하기` : "결제하기"}</button></div>`;
+  ${when(is("ticket"), `<div class="banner" style="margin-top:12px;background:var(--color-status-bg)"><p>이미 결제한 리포트예요. 돈을 다시 내지 않고 만들 수 있어요.</p></div>`)}
+  </main><div class="dock">${when(notice, `<p class="error above" role="status">${notice}</p>`)}${when(canPay, `<p class="note above">결제한 뒤에는 청약철회가 제한될 수 있습니다.</p>`)}<button class="btn fill" ${when(is("price-loading", "unsupported"), "disabled")}>${label}</button></div>`;
 }
 
 draw({ home, birth, confirm }).then(() => {

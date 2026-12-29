@@ -102,7 +102,7 @@
 
 ## toss-confirm: 구매 전 확인
 
-상태: `ready` 가격을 받음, `price-loading` 가격을 받는 중, `price-failed` 가격을 받지 못함, `ticket` 결제한 티켓이 있어 돈을 내지 않음, `paying` 결제창이 열려 있음, `not-paid` 결제되지 않고 돌아옴(취소는 말없이 돌아옴), `update-app` 토스 앱이 오래됨, `unsupported` 이 기기나 계정에서 살 수 없음
+상태: `ready` 가격을 받음, `price-loading` 가격을 받는 중, `price-failed` 가격을 받지 못함, `ticket` 결제한 티켓이 있어 돈을 내지 않음, `paying` 결제창이 열려 있음, `not-paid` 결제되지 않고 돌아옴(취소는 말없이 돌아옴), `update-app` 토스 앱이 오래됨, `unsupported` 이 기기나 계정에서 살 수 없음, `offline` 결제하려는데 연결이 끊김
 
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,7 +113,7 @@
 | `toss-confirm.who.place.value` | 화면 문구 | 도시를 고르지 않았을 때 한국 출생으로 계산한다는 말 | **40** |  | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.price.label` | 화면 문구 | 가격 이름표 | **10** |  | 1 | `type.body.ui` 14 | 120 / 190 | 늘 |
 | `toss-confirm.price.loading.note` | 화면 문구 | 가격을 받는 중 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | price-loading |
-| `toss-confirm.price.failed.note` | 화면 문구 | 가격을 받지 못해 아직 결제할 수 없음 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | price-failed |
+| `toss-confirm.price.failed.note` | 화면 문구 | 가격을 받지 못해 아직 결제할 수 없음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | price-failed |
 | `toss-confirm.price.retry.cta` | 화면 문구 | 가격 다시 받기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | price-failed |
 | `toss-confirm.keep.head` | 화면 문구 | 보관 기한 제목. 2029년 2월 4일을 숫자로 적음 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-confirm.keep.body` | 화면 문구 | 그 뒤에는 지워지며, 파일로 내려받으면 계속 볼 수 있다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
@@ -124,11 +124,11 @@
 | `toss-confirm.pay.cta` | 화면 문구 | 가격이 든 결제 버튼. 누르면 토스 결제창이 열림 | **9** | price 9 | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-confirm.ticket.note` | 화면 문구 | 이미 결제해서 돈을 내지 않는다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | ticket |
 | `toss-confirm.ticket.cta` | 화면 문구 | 돈을 내지 않고 리포트를 만드는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | ticket |
-| `toss-confirm.not-paid.note` | 화면 문구 | 결제되지 않았고 다시 할 수 있다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | not-paid |
-| `toss-confirm.update.note` | 화면 문구 | 토스 앱을 업데이트하면 살 수 있다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | update-app |
+| `toss-confirm.not-paid.note` | 화면 문구 | 결제되지 않았고 다시 할 수 있다는 안내 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | not-paid |
+| `toss-confirm.update.note` | 화면 문구 | 토스 앱을 업데이트하면 살 수 있다는 안내 | **69** |  | 3 | `type.caption.lg` 13 | 260 / 330 | update-app |
 | `toss-confirm.update.cta` | 화면 문구 | 토스 앱 업데이트 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | update-app |
-| `toss-confirm.unsupported.note` | 화면 문구 | 이 기기나 계정에서 살 수 없는 이유와 살 수 있는 방법 | **80** |  | 4 | `type.body.ui` 14 | 240 / 310 | unsupported |
-| `toss-confirm.offline.note` | 화면 문구 | 연결되면 이어 갈 수 있다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | price-failed |
+| `toss-confirm.unsupported.note` | 화면 문구 | 이 기기나 계정에서 살 수 없는 이유와 살 수 있는 방법 | **92** |  | 4 | `type.caption.lg` 13 | 260 / 330 | unsupported |
+| `toss-confirm.offline.note` | 화면 문구 | 연결되면 이어 갈 수 있다는 안내 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | offline |
 
 ## toss-order: 결제 확인
 
@@ -196,7 +196,7 @@
 | `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 다섯. 좋은 달, 챙길 것이 많은 달, 조심할 달, 몸과 마음의 힘이 붙는 달과 쉬어 가면 좋은 달. 날짜는 다음 줄 (5개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
 | `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **90** |  | 5 | `type.sentence.body` 15 | 248 / 318 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
-| `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지와 시작 달 (12개) | **12** | pillar 2 | 1 | `type.subtitle` 16 | 200 / 270 | 늘 |
+| `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임 (12개) | **16** | pillar 2 | 1 | `type.caption.lg` 13 | 200 / 270 | 늘 |
 | `toss-report.month.flow.label` | 화면 문구 | 6 달의 흐름 세 단계 꼬리표 (3개) | **7** |  | 1 | `type.label.md` 13 | 80 / 80 | 늘 |
 | `toss-report.month.item.body` | 리포트 문장 | 6 달 풀이. 본문, 만나는 자리, 끝맺음을 이은 길이 (12개) | **225** |  | 15 | `type.sentence.card` 17 | 240 / 310 | 늘 |
 | `toss-report.month.toggle.cta` | 화면 문구 | 6 접힌 달을 모두 펼치기와 접기 (2개) | **20** |  | 1 | `type.label.lg` 14 | 240 / 310 | 늘 |
@@ -248,7 +248,7 @@
 | `toss-save.failed.note` | 화면 문구 | 저장하지 못한 이유와 할 일. 기기의 저장 공간과 허락을 말함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | failed |
 | `toss-save.share.message` | 화면 문구 | 공유하는 글. 이름과 생년월일을 넣지 않음. 링크는 뒤에 붙음. 화면이 아니라 보내는 글 | **87** | n 5 | 4 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-save.image.headline` | 리포트 문장 | 공유 그림의 가장 큰 글. 정미년 제목(일간 열 가지). 그림은 폭 360 기준으로 그리고 세 배로 저장 | **20** |  | 2 | `toss.hero` 30 | 280 / 280 | 늘 |
-| `toss-save.image.count` | 화면 문구 | 공유 그림의 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준 (2개). 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
+| `toss-save.image.count` | 화면 문구 | 공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준 (2개). 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
 | `toss-save.image.source` | 화면 문구 | 공유 그림 맨 아래의 출처. 이름만 글자로 쓰고 로고와 주소는 넣지 않음 | **25** |  | 1 | `type.caption.lg` 13 | 280 / 280 | 늘 |
 | `toss-save.file.footer` | 화면 문구 | 내려받는 파일의 쪽마다 아래에 적는 말. 리포트 이름과 쪽 번호. 파일 폭 360 기준 | **22** | page 5 | 1 | `type.caption.md` 12 | 280 / 280 | 늘 |
 

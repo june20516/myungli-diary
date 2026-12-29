@@ -1135,7 +1135,7 @@
     {
      "id": "toss-report.month.item.title",
      "source": "ui",
-     "role": "6 달 이름. 간지와 시작 달"
+     "role": "6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임"
     },
     {
      "id": "toss-report.month.flow.label",
@@ -1412,7 +1412,7 @@
     {
      "id": "toss-save.image.count",
      "source": "ui",
-     "role": "공유 그림의 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준"
+     "role": "공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준"
     },
     {
      "id": "toss-save.image.source",
