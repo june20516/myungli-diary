@@ -4,15 +4,15 @@
 """
 import sys
 
+from local_browser import BASE, launch
 from playwright.sync_api import sync_playwright
 
-BASE = "http://127.0.0.1:47391/docs/identity/design/artifacts/2026-12-29-toss-report/"
 page_name, out = sys.argv[1:3]
 width = int(sys.argv[3]) if len(sys.argv) > 3 else 1280
 selector = sys.argv[4] if len(sys.argv) > 4 else None
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel="chromium")
+    browser = launch(p)
     page = browser.new_page(viewport={"width": width, "height": 844}, device_scale_factor=1)
     page.on("console", lambda message: print("console:", message.text))
     page.goto(BASE + page_name, wait_until="networkidle")

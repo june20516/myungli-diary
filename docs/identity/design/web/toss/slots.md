@@ -213,7 +213,7 @@
 | `toss-report.same.section.head` | 화면 문구 | 9 같은 2027년을 만나는 사람 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.same.count.title` | 화면 문구 | 9 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 수는 server가 주는 값 (2개) | **34** | n 5 | 3 | `type.display` 24 | 280 / 350 | 늘 |
 | `toss-report.same.basis.note` | 리포트 문장 | 9 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명. 수는 되풀이하지 않음(AQ8-R10) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-report.closing.main.body` | 리포트 문장 | 맺음 | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-report.closing.main.body` | 리포트 문장 | 맺음 | **120** |  | 8 | `type.sentence.card` 17 | 240 / 310 | 늘 |
 | `toss-report.save.open.cta` | 화면 문구 | 내려받기와 공유 버튼. 첫 장과 맺음 두 곳에 같은 글 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-report.number.label` | 화면 문구 | 리포트 번호 이름표 | **21** |  | 1 | `type.label.md` 13 | 240 / 310 | 늘 |
 | `toss-report.number.note` | 화면 문구 | 문의와 환불 때 쓰는 번호라는 설명 | **42** |  | 2 | `type.caption.lg` 13 | 240 / 310 | 늘 |
