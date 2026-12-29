@@ -52,6 +52,16 @@ test("오늘이 든 달을 펼치고, 이 해가 아니면 첫 달", () => {
   expect(render(REPORT).match(/<details open/g)).toHaveLength(1);
 });
 
+test("눈여겨볼 달의 이름표: 몸과 마음만 다른 말", () => {
+  const busy = { kind: "busy", start: "2027-05-06", end: "2027-06-05" } as const;
+  const labelsOf = (topic: string) => {
+    const html = render({ ...REPORT, topics: [{ topic, paragraphs: [], notableMonths: [busy] }] });
+    return (["busy", "restBusy"] as const).filter((label) => html.includes(t(`toss-report.topic.month.label.${label}`)));
+  };
+  expect(labelsOf("work")).toEqual(["busy"]);
+  expect(labelsOf("rest")).toEqual(["restBusy"]);
+});
+
 test("달의 만남은 있는 달에만 풀이 아래에 따로 놓임", () => {
   const months = REPORT.months.map((month) => without(month, "meeting"));
   const [first, ...rest] = months;
