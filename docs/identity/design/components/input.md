@@ -14,7 +14,7 @@
 
 ## text-field
 
-* 쓰는 화면: onboard-call, event-edit, contact
+* 쓰는 화면: onboard-call, event-edit, contact, login-review(D165)
 * `bg.sheet`, 1px `line`, `radius.md`, 높이 52px, 글자 17px(ui 글꼴 400).
 * 포커스는 `focus.ring`(1px `line` → 2px `action.primary`). 바탕은 바뀌지 않습니다. 다크 모드에서도 같은 규칙입니다.
 * **키보드 내리기(요소 `keyboard.dismiss`, 결정 V68, V83):** 입력칸에 초점이 있는 동안 키보드 바로 위 오른쪽(`space.12` 띄움)에 44 원형 버튼(`bg.sheet`, `shadow.raised`, `caret-down` Regular 20 본문색)을 띄웁니다. 기준은 플랫폼 키보드 inset이고, OS 자동완성과 추천 줄을 포함한 높이 위로 `space.12`입니다(`anchor: keyboard-inset`). 누르면 키보드가 내려가고 초점이 풀립니다. 스크린리더 이름은 writing 새 슬롯 `ui.keyboard.dismiss`입니다. 동작 구현은 app #796입니다. 일기 쓰기 본문(`diary-editor` `edit`)도 같은 버튼입니다(Q8).
