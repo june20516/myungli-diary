@@ -1,5 +1,5 @@
 {
-  "version": "70dcd7bad1ca94d8",
+  "version": "7c741dfbb01a4a9f",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -428,6 +428,15 @@
         "birth_year": {
           "kind": "none"
         },
+        "branch_role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        },
+        "branch_state": {
+          "kind": "none"
+        },
         "branch_ten_god": {
           "kind": "category",
           "categories": [
@@ -475,6 +484,9 @@
         "featured": {
           "kind": "none"
         },
+        "first": {
+          "kind": "none"
+        },
         "gisin": {
           "kind": "category",
           "categories": [
@@ -495,6 +507,12 @@
           "kind": "none"
         },
         "huangdao": {
+          "kind": "none"
+        },
+        "kind": {
+          "kind": "none"
+        },
+        "level": {
           "kind": "none"
         },
         "luck": {
@@ -552,6 +570,9 @@
         "score": {
           "kind": "number"
         },
+        "second": {
+          "kind": "none"
+        },
         "share": {
           "kind": "none"
         },
@@ -570,6 +591,15 @@
           "categories": [
             "shinsal"
           ]
+        },
+        "stem_role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        },
+        "stem_state": {
+          "kind": "none"
         },
         "stem_ten_god": {
           "kind": "category",
@@ -645,6 +675,117 @@
     "glossary.value_name": {
       "id": "glossary.value_name",
       "rotation": "none"
+    },
+    "luck.flow": {
+      "id": "luck.flow",
+      "rotation": "none",
+      "params": {
+        "branch_role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        },
+        "period": {
+          "kind": "none"
+        },
+        "stem_role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        }
+      }
+    },
+    "luck.overlap": {
+      "id": "luck.overlap",
+      "rotation": "none",
+      "params": {
+        "first": {
+          "kind": "none"
+        },
+        "second": {
+          "kind": "none"
+        }
+      }
+    },
+    "luck.ten_god": {
+      "id": "luck.ten_god",
+      "rotation": "none",
+      "params": {
+        "element": {
+          "kind": "category",
+          "categories": [
+            "element",
+            "color"
+          ]
+        },
+        "part": {
+          "kind": "category",
+          "categories": [
+            "part"
+          ]
+        },
+        "period": {
+          "kind": "none"
+        },
+        "role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        }
+      }
+    },
+    "luck.ten_god_group": {
+      "id": "luck.ten_god_group",
+      "rotation": "none",
+      "params": {
+        "element": {
+          "kind": "category",
+          "categories": [
+            "element",
+            "color"
+          ]
+        },
+        "lowered_by_natal_absence": {
+          "kind": "none"
+        },
+        "natal_count": {
+          "kind": "number"
+        },
+        "period": {
+          "kind": "none"
+        },
+        "role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        }
+      }
+    },
+    "luck.twelve_stage": {
+      "id": "luck.twelve_stage",
+      "rotation": "none",
+      "params": {
+        "element": {
+          "kind": "category",
+          "categories": [
+            "element",
+            "color"
+          ]
+        },
+        "period": {
+          "kind": "none"
+        },
+        "role": {
+          "kind": "category",
+          "categories": [
+            "role"
+          ]
+        }
+      }
     },
     "personal.day_master": {
       "id": "personal.day_master",
