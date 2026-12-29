@@ -452,7 +452,7 @@
 | toss-report.year.meet.body | content | new_year.year_meet |
 | toss-report.topic.section.head | ui | toss-report |
 | toss-report.topic.item.title | ui | toss-report |
-| toss-report.topic.item.body | content | new_year.topic |
+| toss-report.topic.item.body | content | new_year.topic, new_year.topic_recover |
 | toss-report.topic.month.label | ui | toss-report |
 | toss-report.topic.month.body | content | new_year.topic_month |
 | toss-report.month.section.head | ui | toss-report |
@@ -470,7 +470,7 @@
 | toss-report.special.travel.direction.label | ui | toss-report |
 | toss-report.special.promise.title | ui | toss-report |
 | toss-report.special.jeongmi.title | ui | toss-report |
-| toss-report.special.item.body | content | new_year.day, new_year_2027.day |
+| toss-report.special.item.body | content | new_year.day, new_year.tag, new_year_2027.day |
 | toss-report.same.section.head | ui | toss-report |
 | toss-report.same.count.title | ui | toss-report |
 | toss-report.same.basis.note | content | new_year.rarity |
