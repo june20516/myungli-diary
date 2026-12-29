@@ -93,6 +93,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.59 (2026-12-29, writing, W105, AQ9):** 토스판 돈 화면의 새 자리 12개(design V167)에 원고를 넣었습니다. 한 자리에 글이 여럿인 것은 `toss-home.inside.calendar.legend.label#veryGood`, `#good`, `#caution`과 `toss-list.empty.history.note#ios`, `#android`입니다. 토스판의 고지는 모두 해요체로 바뀌었고 키는 그대로입니다.
+
 **v1.58 (2026-12-29, writing, W104, AQ8-R15, R16):** 신년 리포트의 비율 설명에 태어난 시간을 모르는 사람의 키 `new_year.rarity.time_unknown`을 더했습니다. `new_year.month.meet.*`는 달 본문과 떨어져 따로 놓이는 문장으로 바뀌었습니다(키와 매개변수는 그대로). server가 읽지 않게 된 `new_year.daeun.overlap.none`을 지웠습니다. 만나는 달의 문장은 새 자리 `toss-report.month.meet.body`에 이었습니다. 화면 문구는 이름표 `toss-report.topic.month.label#restBusy`를 더했고, `toss-save.image.count` 두 벌은 줄바꿈(`\n`)으로 두 줄을 나눕니다.
 
 **v1.57 (2026-12-29, writing, W103, AQ8-R13, R14, 추가만):** 신년 리포트에 몸과 마음의 달 글 `new_year.topic.rest.month.<good|busy|caution>`과 가장 좋은 날의 까닭 `new_year.day.best_reason.<yongsin_day|gwiin_day|virtue>`를 더했습니다. `new_year.day.best.<weekday|weekend>`는 까닭 뒤에 이어지는 문장으로 바꿨습니다. `new_year.daeun.overlap.none`은 server가 쓰지 않게 된 뒤 지웁니다.
