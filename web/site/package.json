@@ -13,6 +13,7 @@
     "@myungli/tokens": "workspace:*",
     "@resvg/resvg-js": "2.6.2",
     "astro": "7.4.13",
+    "markdown-it": "15.0.3",
     "satori": "0.63.2",
     "sharp": "0.35.5",
     "subset-font": "2.9.0"
