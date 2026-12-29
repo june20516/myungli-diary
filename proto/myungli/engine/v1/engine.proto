@@ -687,7 +687,7 @@ message FocusSlot {
   Pillar day_pillar = 9;
 }
 
-// 일진과 원국 한 자리 사이의 관계. suppressed_by가 UNSPECIFIED가 아니면 무효가 된 관계입니다.
+// 일진, 해, 달의 간지와 원국 한 자리 사이의 관계. suppressed_by가 UNSPECIFIED가 아니면 무효가 된 관계입니다.
 message Relation {
   RelationKind kind = 1;
   Position natal_position = 2;
@@ -719,7 +719,9 @@ message MonthDay {
   // (Pro 화면의 "왜 좋은 날인가")가 담깁니다.
   Judgment judgment = 12;
   repeated DayVirtue day_virtues = 13; // 택일 덕일 (D124 ⑤). DailyResponse.day_virtues와 같은 판정
-  Pillar month_pillar = 14; // 그날의 월건. YearLuckResponse.months의 달과 같은 기준
+  // 그날의 월건. YearLuckResponse.months의 달과 같은 기준: 절이 드는 시각이 한국 시각 13시보다 앞이면 그날부터,
+  // 아니면 다음 날부터 새 달입니다. 그래서 solar_term이 있는 날에 아직 앞 달일 수 있습니다. 요청 시간대와 무관합니다.
+  Pillar month_pillar = 14;
   repeated Relation relations = 15; // 일진×원국 관계. DailyResponse.relations와 같은 값
   // 그날 드는 신살(오늘 신살 9종). 태그가 아닌 양인도 들어 있어 태그 목록과 다릅니다.
   repeated Shinsal shinsal = 16;
@@ -810,7 +812,7 @@ message YearLuckResponse {
 }
 
 message MonthLuck {
-  LocalDate start = 1; // 포함
+  LocalDate start = 1; // 포함. 절기 당일이 아니라 다음 날일 수 있음(MonthDay.month_pillar의 기준)
   LocalDate end = 2; // 포함
   LuckReading reading = 3;
   LuckOverlap daeun_overlap = 4; // 대운과 달. 겹치지 않으면 비어 있음
@@ -844,6 +846,9 @@ message LuckGroupState {
   int32 natal_count = 5; // 원국에 있는 개수(일간 제외, 지지는 정기). 0일 수 있음
   YongsinRole role = 6; // 묶음 오행의 역할
   Judgment judgment = 7; // luck.ten_god_group.<묶음>.<supported|neutral|suppressed>
+  // 받음인데 원국에 없어 보통으로 낮췄으면 true. natal_count가 0인 보통이 모두 이 이유는 아니므로
+  // (천간과 지지가 서로 반대인 경우 등) 이유는 이 값으로 가릅니다.
+  bool lowered_by_natal_absence = 8;
 }
 
 message LuckOverlap {

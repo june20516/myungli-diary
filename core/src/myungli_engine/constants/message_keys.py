@@ -129,7 +129,7 @@ KEY_PARAMS: dict[str, tuple[str, ...]] = {
     **_declare((f"luck.twelve_stage.{stage}" for stage in _TWELVE_STAGES), ("period", "element", "role")),
     **_declare(
         (f"luck.ten_god_group.{group}.{level}" for group in _GROUPS for level in _GROUP_LEVELS),
-        ("period", "element", "role", "natal_count"),
+        ("period", "element", "role", "natal_count", "lowered_by_natal_absence"),
     ),
     **_declare((f"luck.flow.{flow}" for flow in _LUCK_FLOWS), ("period", "stem_role", "branch_role")),
     **_declare((f"luck.overlap.{kind}" for kind in _OVERLAP_KINDS), ("first", "second")),

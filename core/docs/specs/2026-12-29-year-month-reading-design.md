@@ -56,7 +56,7 @@
 **② 천간과 지지를 함께 봄 [원전]** 『滴天髓』 「歲運論」 "太歲…故重天干，未嘗無地支". 방향이 같으면 그 방향, 한쪽이 보통이면 다른 쪽, **서로 반대면 보통 [해석]**입니다. 달도 같은 방법으로 봅니다 [해석]. 辰戌丑未는 土입니다(『協紀辨方書』 卷三十三 "四墓於四季之下各旺一十八日").
 
 **③ 원국에 있는지 [원전]** 『三命通會』 「論大運」 "更看四柱…原有原無…原有財，行財運發財". 결과가 받음인데 원국에 그 묶음이 없으면 보통으로 내립니다. 개수는 지금 쓰는 `natal_group_count`(일간을 뺀 천간과 지지 정기)입니다.
-* **예외:** 해의 천간이 바로 그 묶음이면 원국에 없어도 받음입니다. 「總論嵗運」 "當生天元或支中原無官星…運遇天元官星，亦可發福" [원전]. 달은 월지가 바로 그 묶음일 때입니다(월령을 무겁게 봄) [해석].
+* **예외:** 해의 천간이 바로 그 묶음이면 원국에 없어도 받음입니다. 「總論嵗運」 "運支無財而運干是財，亦可發財"는 대운을 말한 문장이고, 이를 해의 천간과 달의 월지(월령을 무겁게 봄)로 넓힌 것은 [해석]입니다.
 
 수준은 "힘"만 말하고 반가운지는 말하지 않습니다. 반가움은 묶음 오행의 용신 역할로 따로 냅니다.
 
@@ -128,6 +128,7 @@ message LuckGroupState {
   TenGodGroup group = 1; GroupLevel level = 2;
   SeasonalState stem_state = 3; SeasonalState branch_state = 4;
   int32 natal_count = 5; YongsinRole role = 6; Judgment judgment = 7;
+  bool lowered_by_natal_absence = 8;
 }
 
 message LuckOverlap { OverlapKind kind = 1; Judgment judgment = 2; }
@@ -140,7 +141,7 @@ message LuckOverlap { OverlapKind kind = 1; Judgment judgment = 2; }
 | --- | --- | --- |
 | `luck.ten_god.<십성>` | 10 | `period`, `part`, `element`, `role` |
 | `luck.twelve_stage.<단계>` | 12 | `period`, `element`, `role` |
-| `luck.ten_god_group.<묶음>.<수준>` | 15 | `period`, `element`, `role`, `natal_count` |
+| `luck.ten_god_group.<묶음>.<수준>` | 15 | `period`, `element`, `role`, `natal_count`, `lowered_by_natal_absence` |
 | `luck.flow.<수준>` | 3 | `period`, `stem_role`, `branch_role` |
 | `luck.overlap.<종류>` | 3 | `first`, `second` |
 
@@ -187,5 +188,7 @@ message LuckOverlap { OverlapKind kind = 1; Judgment judgment = 2; }
 | 흐름의 원전을 『滴天髓』 「歲運論」에서 『三命通會』 「論大運」으로 | 앞의 인용은 대운과 해가 합해 변한 기운을 말한 문장이라 쓰임이 다름 |
 | 겹침은 대운과 해의 간지가 같을 때만 원전을 붙임 | 원문이 그 경우만 말함(D121 ③) |
 | 십성 묶음 매개변수와 근거에 `natal_count` | 원국에 없어 보통이 된 사람(2027년 약 9.5%)의 근거가 결과와 어긋나 보임 |
+| `lowered_by_natal_absence`(원국에 없어 받음에서 보통으로 낮췄는지)를 proto와 매개변수에 | `natal_count`가 0인 보통의 절반 넘게는 천간과 지지가 반대이거나 둘 다 休라서 나온 것이라, 개수만 보면 이유를 틀리게 말함. 합치는 기준은 드러내지 않으므로 근거 detail에는 넣지 않음(D121) |
+| 원국에 없는 묶음의 예외 인용 | 생략한 자리에 조건이 있었고 대운을 말한 문장이라, 더 직접적인 문장으로 바꾸고 [해석]을 나눔 |
 
 새 키 43개는 준비 메모의 문장 약 290개와 별개입니다. 첫째 판이 쓰지 않는 문장은 writing이 슬롯만 열고 `pending`으로 둘 수 있게 계약 보고에 적습니다.

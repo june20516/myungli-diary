@@ -374,6 +374,7 @@ def _luck_group(group: LuckGroup) -> pb.LuckGroupState:
         stem_state=_name(_PREFIX_SEASONAL_STATE, state.stem_state),
         branch_state=_name(_PREFIX_SEASONAL_STATE, state.branch_state),
         natal_count=state.natal_count,
+        lowered_by_natal_absence=state.lowered_by_natal_absence,
         role=_name(_PREFIX_YONGSIN_ROLE, group.role),
         judgment=_judgment(group.judgment),
     )

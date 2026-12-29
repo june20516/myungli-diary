@@ -1403,7 +1403,7 @@ basis = "일간으로 정한 묶음의 오행과, 원국에 그 묶음이 몇 �
 today = "해와 달의 천간 오행, 지지 오행(辰戌丑未는 土)에서 본 묶음 오행의 자리."
 output = "묶음마다 수준 하나. 늘 다섯."
 evidence = "천간과 지지에서 본 자리, 원국 개수, 수준. 합치는 기준은 근거에 드러내지 않습니다(D121)."
-params = "period, element, role, natal_count."
+params = "period, element, role, natal_count, lowered_by_natal_absence(원국에 없어 받음에서 보통으로 낮췄는지)."
 
 [[items.rules]]
 kind = "base"
@@ -1443,7 +1443,31 @@ work = "滴天髓"
 section = "歲運論"
 quote = "太歲譬如所遇之人，故重天干，未嘗無地支"
 meaning = "해는 만나는 사람과 같아 천간을 무겁게 보되, 지지가 없는 것은 아니다."
-interpretation = "천간과 지지를 함께 보는 근거입니다. 엔진 근거에는 붙이지 않습니다."
+interpretation = "천간과 지지를 함께 보는 근거입니다. 원문은 천간을 더 무겁게 보지만 둘을 같은 무게로 합칩니다. 엔진 근거에는 붙이지 않습니다."
+
+[[items.sources]]
+file = "sammyeong-tonghoe/skqs-vol02.wikitext"
+work = "三命通會"
+section = "論大運"
+quote = "原有財行財運發財"
+meaning = "원국에 재가 있으면 재의 운에 재물이 일어난다."
+interpretation = "원국에 없는 묶음은 받음에서 보통으로 낮추는 근거입니다. 원문은 대운을 말하고, 해와 달로 넓힌 것은 명리일기입니다."
+
+[[items.sources]]
+file = "sammyeong-tonghoe/skqs-vol02.wikitext"
+work = "三命通會"
+section = "總論嵗運"
+quote = "運支無財而運干是財亦可發財"
+meaning = "운의 지지에 재가 없어도 운의 천간이 재이면 재물이 일어날 수 있다."
+interpretation = "운의 글자가 바로 그 묶음이면 받음을 그대로 두는 근거입니다. 원문은 대운을 말하고, 해의 천간과 달의 월지로 고른 것은 명리일기입니다."
+
+[[items.sources]]
+file = "xieji-bianfang/skqs-vol33.wikitext"
+work = "欽定協紀辨方書"
+section = "論正五行生旺取用"
+quote = "四墓扵四季之下各旺一十八日此土之墓也"
+meaning = "네 墓(辰戌丑未)가 네 계절 끝에 각각 열여드레씩 왕하니 이것이 토의 墓다."
+interpretation = "辰戌丑未를 토로 보는 근거입니다."
 
 [[items]]
 id = "luck_flow"

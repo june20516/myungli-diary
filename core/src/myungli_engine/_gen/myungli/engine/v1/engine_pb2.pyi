@@ -1165,7 +1165,7 @@ class LuckTenGod(_message.Message):
     def __init__(self, ten_god: _Optional[_Union[TenGod, str]] = ..., role: _Optional[_Union[YongsinRole, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ...) -> None: ...
 
 class LuckGroupState(_message.Message):
-    __slots__ = ("group", "level", "stem_state", "branch_state", "natal_count", "role", "judgment")
+    __slots__ = ("group", "level", "stem_state", "branch_state", "natal_count", "role", "judgment", "lowered_by_natal_absence")
     GROUP_FIELD_NUMBER: _ClassVar[int]
     LEVEL_FIELD_NUMBER: _ClassVar[int]
     STEM_STATE_FIELD_NUMBER: _ClassVar[int]
@@ -1173,6 +1173,7 @@ class LuckGroupState(_message.Message):
     NATAL_COUNT_FIELD_NUMBER: _ClassVar[int]
     ROLE_FIELD_NUMBER: _ClassVar[int]
     JUDGMENT_FIELD_NUMBER: _ClassVar[int]
+    LOWERED_BY_NATAL_ABSENCE_FIELD_NUMBER: _ClassVar[int]
     group: TenGodGroup
     level: GroupLevel
     stem_state: SeasonalState
@@ -1180,7 +1181,8 @@ class LuckGroupState(_message.Message):
     natal_count: int
     role: YongsinRole
     judgment: Judgment
-    def __init__(self, group: _Optional[_Union[TenGodGroup, str]] = ..., level: _Optional[_Union[GroupLevel, str]] = ..., stem_state: _Optional[_Union[SeasonalState, str]] = ..., branch_state: _Optional[_Union[SeasonalState, str]] = ..., natal_count: _Optional[int] = ..., role: _Optional[_Union[YongsinRole, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ...) -> None: ...
+    lowered_by_natal_absence: bool
+    def __init__(self, group: _Optional[_Union[TenGodGroup, str]] = ..., level: _Optional[_Union[GroupLevel, str]] = ..., stem_state: _Optional[_Union[SeasonalState, str]] = ..., branch_state: _Optional[_Union[SeasonalState, str]] = ..., natal_count: _Optional[int] = ..., role: _Optional[_Union[YongsinRole, str]] = ..., judgment: _Optional[_Union[Judgment, _Mapping]] = ..., lowered_by_natal_absence: _Optional[bool] = ...) -> None: ...
 
 class LuckOverlap(_message.Message):
     __slots__ = ("kind", "judgment")

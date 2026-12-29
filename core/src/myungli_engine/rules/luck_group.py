@@ -48,7 +48,10 @@ _LEVELS: Final[Mapping[int, GroupLevel]] = {
 
 @dataclass(frozen=True, slots=True)
 class GroupState:
-    """묶음 하나의 수준과, 그 수준이 나온 사실(천간과 지지에서 본 자리, 원국 개수)."""
+    """묶음 하나의 수준과, 그 수준이 나온 사실(천간과 지지에서 본 자리, 원국 개수).
+
+    natal_count가 0인 보통이 모두 원국에 없어서 나온 것은 아니다. 그 이유는 lowered_by_natal_absence로만 가른다.
+    """
 
     group: TenGodGroup
     element: Element
@@ -56,6 +59,7 @@ class GroupState:
     stem_state: SeasonalState
     branch_state: SeasonalState
     natal_count: int
+    lowered_by_natal_absence: bool  # 받음인데 원국에 없어 보통으로 낮췄는지
 
 
 def seasonal_state(element: Element, ruling: Element) -> SeasonalState:
@@ -98,6 +102,7 @@ def _group_state(
     branch_state = seasonal_state(element, pillar.branch.element)
     level = _LEVELS[agreed_direction(_STATE_DIRECTIONS[stem_state], _STATE_DIRECTIONS[branch_state])]
     is_missing = natal_count == 0 and element is not own_letter
-    if level is GroupLevel.SUPPORTED and is_missing:
+    is_lowered = level is GroupLevel.SUPPORTED and is_missing
+    if is_lowered:
         level = GroupLevel.NEUTRAL
-    return GroupState(group, element, level, stem_state, branch_state, natal_count)
+    return GroupState(group, element, level, stem_state, branch_state, natal_count, is_lowered)

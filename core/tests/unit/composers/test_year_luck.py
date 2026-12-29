@@ -13,12 +13,14 @@ from myungli_engine.composers.year_luck import LuckReading, YearLuckView, compos
 from myungli_engine.domain.enums import (
     CalendarType,
     Gender,
+    LuckFlow,
     NoticeCode,
     OverlapKind,
     TenGod,
     TenGodGroup,
 )
 from myungli_engine.domain.errors import InvalidInputError, OutOfRangeError
+from myungli_engine.rules.personal import PersonalRole
 from myungli_engine.rules.relations import RelationKind, find_relations
 
 HOUR_POSITIONS = {Position.HOUR_STEM, Position.HOUR_BRANCH}
@@ -57,6 +59,17 @@ def test_year_reading(daeun_change_birth: BirthInput) -> None:
         relation.kind is RelationKind.CHUNG and relation.natal_position is Position.YEAR_BRANCH
         for relation in view.reading.relations
     )
+
+
+def test_roles_follow_each_letter_element(daeun_change_birth: BirthInput) -> None:
+    """용신 水, 희신 金, 기신 土인 사람. 丁(火)은 그 밖, 未(土)는 기신이다."""
+    reading = compose_year_luck(daeun_change_birth, 2027).reading
+    assert reading.stem.role is PersonalRole.NEUTRAL
+    assert reading.branch.role is PersonalRole.GISIN
+    assert reading.twelve_stage_judgment.params["role"] == "GISIN"
+    assert reading.flow is LuckFlow.CAUTION
+    # 비겁 木, 식상 火, 재성 土, 관성 金, 인성 水
+    assert [group.role.name for group in reading.groups] == ["NEUTRAL", "NEUTRAL", "GISIN", "HUISIN", "YONGSIN"]
 
 
 def test_overlapping_daeun_year_and_month(daeun_change_birth: BirthInput) -> None:

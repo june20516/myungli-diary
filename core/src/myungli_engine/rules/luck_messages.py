@@ -49,11 +49,12 @@ def twelve_stage_judgment(
 
 
 def group_judgment(state: GroupState, span: LuckSpan, yongsin: YongsinResult) -> Judgment:
-    params: dict[str, str | int] = {
+    params: dict[str, str | int | bool] = {
         "period": span.name,
         "element": state.element.name,
         "role": element_role(state.element, yongsin).name,
         "natal_count": state.natal_count,
+        "lowered_by_natal_absence": state.lowered_by_natal_absence,
     }
     detail = {
         "period": span.name,

@@ -584,91 +584,106 @@
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.bigyeop.supported": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.bigyeop.suppressed": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.gwanseong.neutral": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.gwanseong.supported": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.gwanseong.suppressed": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.inseong.neutral": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.inseong.supported": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.inseong.suppressed": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.jaeseong.neutral": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.jaeseong.supported": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.jaeseong.suppressed": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.siksang.neutral": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.siksang.supported": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.ten_god_group.siksang.suppressed": [
     "period",
     "element",
     "role",
-    "natal_count"
+    "natal_count",
+    "lowered_by_natal_absence"
   ],
   "luck.twelve_stage.byeong": [
     "period",

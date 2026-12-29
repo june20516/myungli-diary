@@ -53,7 +53,7 @@ def test_declared_keys_and_params() -> None:
         **{f"luck.ten_god.{god}": {"period", "part", "element", "role"} for god in _names(TenGod)},
         **{f"luck.twelve_stage.{stage}": {"period", "element", "role"} for stage in _names(TwelveStage)},
         **{
-            f"luck.ten_god_group.{group}.{level}": {"period", "element", "role", "natal_count"}
+            f"luck.ten_god_group.{group}.{level}": {"period", "element", "role", "natal_count", "lowered_by_natal_absence"}
             for group, level in product(_names(TenGodGroup), _names(GroupLevel))
         },
         **{f"luck.flow.{flow}": {"period", "stem_role", "branch_role"} for flow in _names(LuckFlow)},
@@ -102,11 +102,17 @@ def test_twelve_stage_judgment(yongsin: YongsinResult) -> None:
 
 def test_group_judgment(yongsin: YongsinResult) -> None:
     state = GroupState(
-        TenGodGroup.JAESEONG, Element.EARTH, GroupLevel.NEUTRAL, SeasonalState.SANG, SeasonalState.WANG, 0
+        TenGodGroup.JAESEONG, Element.EARTH, GroupLevel.NEUTRAL, SeasonalState.SANG, SeasonalState.WANG, 0, True
     )
     judgment = luck_messages.group_judgment(state, LuckSpan.YEAR, yongsin)
     assert judgment.message_key == "luck.ten_god_group.jaeseong.neutral"
-    assert judgment.params == {"period": "YEAR", "element": "EARTH", "role": "NEUTRAL", "natal_count": 0}
+    assert judgment.params == {
+        "period": "YEAR",
+        "element": "EARTH",
+        "role": "NEUTRAL",
+        "natal_count": 0,
+        "lowered_by_natal_absence": True,
+    }
     detail = {
         "period": "YEAR",
         "group": "JAESEONG",
