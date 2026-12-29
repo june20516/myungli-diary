@@ -202,7 +202,7 @@
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#s", text: "남쪽"}
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#w", text: "서쪽"}
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#sw", text: "남서쪽"}
-- {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "한 해에 {n}번"}
+- {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "{n}일 있어요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#days", text: "{n}일 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}달 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
