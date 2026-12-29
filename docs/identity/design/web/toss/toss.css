@@ -3,6 +3,7 @@
   --toss-pattern-great:#ffd27a; --toss-pattern-good:#d9b77a; --toss-pattern-plain:rgba(255,255,255,.17); --toss-pattern-caution:rgba(20,32,23,.55);
   --toss-level-great:#ffc873; /* 달력의 아주 잘 풀리는 날. 토큰 값은 잘 풀리는 날과 가까워 작은 칸에서 구분되지 않는다(AQ8-R10) */
   --toss-cover:var(--color-sage-700); --toss-on-cover:#fff; --toss-gutter:20px;
+  --toss-roomy:clamp(0px,calc((100vh - 30rem)*1000),1px); /* 화면 높이가 글자 30줄 높이보다 크면 1px, 글자를 키워 좁아지면 0px */
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -45,6 +46,8 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .text-btn{min-height:44px;font-weight:600;font-size:.875rem;color:var(--color-action-primary);text-decoration:underline;text-underline-offset:4px;text-align:left}
 .mail{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--color-action-primary);text-underline-offset:4px;overflow-wrap:anywhere}
 .dock{position:sticky;bottom:0;z-index:2;background:var(--color-bg-base);border-top:1px solid var(--color-line);padding:12px var(--toss-gutter) calc(16px + env(safe-area-inset-bottom))}
+.dock.yield{bottom:min(0px,calc((100vh - 30rem)*1000))} /* 글자를 키워 좁아지면 붙지 않고 글 끝에 놓인다. 글을 가리지 않는다 */
+.dock.yield.tall{bottom:min(0px,calc((100vh - 40rem)*1000))} /* 버튼 둘에 알림까지 든 띠. 낮은 화면에서는 100%에서도 붙지 않는다 */
 .dock .price,.dock .above{text-align:center;margin-bottom:8px}
 .dock .error{text-align:left;margin-top:0}
 
@@ -59,6 +62,13 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;max-width:280px}
 .mini span{aspect-ratio:1.25;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:500}
 .lv-a{background:var(--toss-level-great);font-weight:700}.lv-b{background:var(--color-calendar-level-good)}.lv-d{background:var(--color-calendar-level-caution)}
+/* 색을 구분하지 못해도 읽히는 표시: 아주 잘 풀리는 날은 채움, 잘 풀리는 날은 테두리, 조심할 날은 밑줄 */
+.mini .lv-b,.mini-legend .lv-b{background:none;box-shadow:inset 0 0 0 1.5px var(--color-gold-600)}
+.mini .lv-d,.mini-legend .lv-d{background:none;box-shadow:inset 0 -3px 0 var(--color-neutral-700);border-radius:0}
+.mini-head{margin-top:14px}.mini-head+.mini{margin-top:6px}
+.mini-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px}
+.mini-legend li{display:flex;align-items:center;gap:6px;padding:0;border:0}
+.mini-legend i{flex:none;width:18px;height:18px;border-radius:5px}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:14px;max-width:280px}
 .months span{min-height:36px;border-radius:8px;display:grid;place-items:center;font-size:.8125rem;font-weight:600;border:1px solid var(--color-line)}
 .fl-a{background:var(--color-calendar-level-great);border-color:transparent!important}.fl-d{background:var(--color-calendar-level-caution);border-color:transparent!important}
@@ -116,10 +126,14 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 
 /* 만드는 중: 표지 면이 화면을 채우고, 완성되면 같은 자리의 무늬에 색이 든다 */
 .full{padding-bottom:24px}
-.full .wheel{margin:32px auto}
-.full .wheel,.report .cover .wheel{width:clamp(140px,calc(100vh - 27.5rem),min(100%,340px))} /* 화면이 낮거나 글자가 크면 무늬를 줄여 글을 보인다 */
+.full .wheel{margin:calc(var(--toss-roomy)*32) auto}
+.report .cover .wheel{width:clamp(140px,calc(100vh - 27.5rem),min(100%,340px))}
+.full .wheel{width:min(calc(var(--toss-roomy)*1000),clamp(140px,calc(100vh - 27.5rem),min(100%,340px)))}
+.full .read{margin-top:12px} /* 화면이 낮거나 글자가 크면 무늬를 줄여 글을 보인다 */
 .on-cover{color:var(--toss-on-cover);margin-top:16px;padding:14px 16px;border-radius:var(--radius-md);background:rgba(255,255,255,.12)}
 .dock .on-cover{margin-top:0}
+.on-cover .mail{color:#fff}
+.on-cover .number{margin:2px 0 10px;user-select:all;-webkit-user-select:all}
 .dock.on-dark{background:var(--toss-cover);border-top-color:transparent}
 .btn.paper{background:#fff;color:var(--color-sage-700)}
 .btn.line{color:#fff;border:1px solid rgba(255,255,255,.5)}
