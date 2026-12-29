@@ -2,7 +2,7 @@ import "@myungli/tokens/tokens.css";
 import "@fonts/fonts.css";
 import "@design/web/toss/toss.css";
 import "./app.css";
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
 import type { Deps } from "./purchase/flow.ts";
 import { BirthScreen } from "./screens/birth.tsx";
@@ -22,7 +22,8 @@ import type { StoryMode } from "./story/mode.ts";
 /** 새 화면은 맨 위에서 시작합니다. 창과 시트(둘째 마디가 있는 주소)는 뒤 화면을 그대로 둡니다. */
 function ScrollToTop() {
   const screen = useLocation().pathname.split("/")[1];
-  useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  // 새 화면이 알림을 보이려고 옮기는 것(use-reveal.ts)보다 먼저 올립니다.
+  useLayoutEffect(() => { window.scrollTo(0, 0); }, [screen]);
   return null;
 }
 

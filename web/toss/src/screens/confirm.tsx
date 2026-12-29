@@ -5,10 +5,10 @@ import type { Person } from "../birth/types.ts";
 import { birthText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
-import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
 import { startReport, type StartResult } from "../purchase/flow.ts";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
+import { useReveal } from "../state/use-reveal.ts";
 import type { BirthLocationState } from "./birth.tsx";
 import type { OrderState } from "./order.tsx";
 
@@ -31,7 +31,7 @@ function blockedBy({ needsUpdate, priceFailed, unsupported }: { readonly needsUp
 
 function Who({ person: { name, birth, placeLabel }, onEdit }: { readonly person: Person; readonly onEdit: () => void }) {
   return (
-    <div className="sheetcard first">
+    <div className="sheetcard">
       <div className="top"><p className="subtitle">{name}</p><button type="button" className="text-btn" onClick={onEdit}>{t("toss-confirm.who.edit.cta")}</button></div>
       <p>{birthText(birth)}</p>
       <p>{t(`toss-confirm.who.gender.value.${birth.gender}`)}</p>
@@ -47,6 +47,7 @@ export function ConfirmScreen() {
   const { notPaid } = (useLocation().state as ConfirmLocationState | null) ?? {};
   const [notice, setNotice] = useState<Notice>(notPaid === true ? "not-paid" : null);
   const [paying, setPaying] = useState(false);
+  const dock = useReveal(notice !== null);
   useEffect(() => { void reloadPurchases(); void reloadProduct(); }, [reloadPurchases, reloadProduct]);
   if (person === null) return <Navigate to="/" replace />;
 
@@ -88,11 +89,9 @@ export function ConfirmScreen() {
   return (
     <>
       <main>
-        <header className="cover">
-          <h1 className="display">{t("toss-confirm.title.head", { name: person.name })}</h1>
-          <div className="small-wheel"><Wheel levels={PLAIN_YEAR} /></div>
-        </header>
+        <h1 className="display confirm-title">{t("toss-confirm.title.head", { name: person.name })}</h1>
         <Who person={person} onEdit={() => { void navigate("/birth"); }} />
+        <div className="sheetcard"><p>{t("toss-confirm.inside.body")}</p></div>
         <div className="sheetcard stack">
           <h2 className="subtitle">{t("toss-confirm.keep.head")}</h2>
           <p>{t("toss-confirm.keep.body")}</p>
@@ -100,6 +99,7 @@ export function ConfirmScreen() {
         <div className="sheetcard stack">
           <p>{t("toss-confirm.refund.body")}</p>
           <p>{t(`toss-confirm.refund.where.body.${deps.toss.platform()}`)}</p>
+          <p>{t("toss-confirm.minor.body")}</p>
           <p>{t("toss-confirm.contact.note")}<br /><SupportMail /></p>
         </div>
         {hasTicket && <Banner className="calm"><p>{t("toss-confirm.ticket.note")}</p></Banner>}
@@ -111,7 +111,7 @@ export function ConfirmScreen() {
         )}
       </main>
       {/* 이유는 누른 버튼과 같은 띠에 둡니다. 본문 끝에 두면 버튼을 누른 사람에게 보이지 않습니다(design 명세 "구매 전 확인"). */}
-      <div className="dock">
+      <div ref={dock} className="dock yield">
         {reason !== null && <p className="error above" role="status">{t(`toss-confirm.${reason}.note`)}</p>}
         {canPay && <p className="note above">{t("toss-confirm.pay.note")}</p>}
         {blocked === "update" && <button type="button" className="btn fill" onClick={() => { void deps.toss.openAppUpdate(); }}>{t("toss-confirm.update.cta")}</button>}

@@ -7,8 +7,7 @@ a { color: inherit; }
 .cover .caption { margin-top: 12px; text-align: center; }
 .banner p { margin-top: 6px; }
 .banner.calm { margin-top: 12px; background: var(--color-status-bg); }
-.sheetcard.first { margin-top: 16px; }
-.small-wheel { max-width: 200px; margin: auto; }
+.confirm-title { padding: 32px var(--toss-gutter) 20px; }
 .modal { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
 .modal::backdrop { background: none; }
 /* 토스의 바는 웹뷰 밖이라 항목 띠가 맨 위에 붙습니다. 제목은 띠(49px) 아래 28px에 옵니다. */

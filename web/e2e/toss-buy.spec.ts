@@ -115,6 +115,7 @@ test("음력 윤달로 산 사람이 같은 날을 양력으로 넣어도 이미
   await toss.app.getByRole("textbox", { name: copy("toss-birth.date.label") }).fill("19900707");
   await toss.tap(copy("toss-birth.next.cta"));
   await expect(toss.heading(copy("toss-same.title.head", { name: "가람" }))).toBeVisible();
+  await expect(toss.app.getByText(copy("toss-same.calendar.note"))).toBeVisible();
 });
 
 for (const width of [320, 390, 430]) {
