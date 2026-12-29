@@ -84,6 +84,14 @@ SAMMYEONG: tuple[Entry, ...] = (
           "官欲運生不欲運傷", "食欲運生不欲運梟絶"),
     Entry("luck.twelve_stage", "sammyeong-tonghoe/skqs-vol02.wikitext", "論大運",
           "凡行運長生主有創建", "發福進財"),
+    Entry("luck.season", "sammyeong-tonghoe/skqs-vol02.wikitext", "論五行旺相休囚死並寄生十二宫",
+          "盛徳乘時曰旺", "春木尅土則死"),
+    Entry("luck.flow", "sammyeong-tonghoe/skqs-vol02.wikitext", "論大運",
+          "損用神者欲運制之", "益用神者欲運生之",
+          note="대운을 말한 문장이다."),
+    Entry("luck.overlap", "sammyeong-tonghoe/skqs-vol02.wikitext", "論太嵗",
+          "又如甲子流年", "財官印綬亦吉",
+          note="대운과 해의 간지가 같은 경우만 말한다."),
 )
 
 XIEJI = "欽定協紀辨方書"

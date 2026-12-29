@@ -493,6 +493,243 @@
     "ten_god",
     "element"
   ],
+  "luck.flow.caution": [
+    "period",
+    "stem_role",
+    "branch_role"
+  ],
+  "luck.flow.good": [
+    "period",
+    "stem_role",
+    "branch_role"
+  ],
+  "luck.flow.neutral": [
+    "period",
+    "stem_role",
+    "branch_role"
+  ],
+  "luck.overlap.branch": [
+    "first",
+    "second"
+  ],
+  "luck.overlap.pillar": [
+    "first",
+    "second"
+  ],
+  "luck.overlap.stem": [
+    "first",
+    "second"
+  ],
+  "luck.ten_god.bigyeon": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.geopjae": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.jeonggwan": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.jeongin": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.jeongjae": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.pyeongwan": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.pyeonin": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.pyeonjae": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.sanggwan": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god.siksin": [
+    "period",
+    "part",
+    "element",
+    "role"
+  ],
+  "luck.ten_god_group.bigyeop.neutral": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.bigyeop.supported": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.bigyeop.suppressed": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.gwanseong.neutral": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.gwanseong.supported": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.gwanseong.suppressed": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.inseong.neutral": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.inseong.supported": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.inseong.suppressed": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.jaeseong.neutral": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.jaeseong.supported": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.jaeseong.suppressed": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.siksang.neutral": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.siksang.supported": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.ten_god_group.siksang.suppressed": [
+    "period",
+    "element",
+    "role",
+    "natal_count"
+  ],
+  "luck.twelve_stage.byeong": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.geonrok": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.gwandae": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.jangsaeng": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.jeol": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.jewang": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.mokyok": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.myo": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.sa": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.soe": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.tae": [
+    "period",
+    "element",
+    "role"
+  ],
+  "luck.twelve_stage.yang": [
+    "period",
+    "element",
+    "role"
+  ],
   "number.gisin_day": [
     "number",
     "element",

@@ -13,7 +13,18 @@ import sys
 from collections.abc import Iterable, Mapping
 from enum import Enum
 
-from myungli_engine.domain.enums import ColorBasis, DayKind, Shinsal, Stem, TenGod, TenGodGroup, TwelveStage
+from myungli_engine.domain.enums import (
+    ColorBasis,
+    DayKind,
+    GroupLevel,
+    LuckFlow,
+    OverlapKind,
+    Shinsal,
+    Stem,
+    TenGod,
+    TenGodGroup,
+    TwelveStage,
+)
 
 
 def _lower(member: Enum) -> str:
@@ -27,6 +38,9 @@ _STEMS = tuple(_lower(stem) for stem in Stem)
 _TEN_GODS = tuple(_lower(god) for god in TenGod)
 _TWELVE_STAGES = tuple(_lower(stage) for stage in TwelveStage)
 _SHINSALS = tuple(_lower(kind) for kind in Shinsal)
+_GROUP_LEVELS = tuple(_lower(level) for level in GroupLevel)
+_LUCK_FLOWS = tuple(_lower(flow) for flow in LuckFlow)
+_OVERLAP_KINDS = tuple(_lower(kind) for kind in OverlapKind)
 
 TAG_KEYS: frozenset[str] = frozenset(
     {
@@ -110,6 +124,15 @@ KEY_PARAMS: dict[str, tuple[str, ...]] = {
     **_declare(
         (f"personal.luck.twelve_stage.{stage}" for stage in _TWELVE_STAGES), ("element", "role", "current")
     ),
+    # 해와 달의 풀이 (#1903). period는 YEAR, MONTH이고 겹침의 first, second는 DAEUN, YEAR, MONTH다
+    **_declare((f"luck.ten_god.{god}" for god in _TEN_GODS), ("period", "part", "element", "role")),
+    **_declare((f"luck.twelve_stage.{stage}" for stage in _TWELVE_STAGES), ("period", "element", "role")),
+    **_declare(
+        (f"luck.ten_god_group.{group}.{level}" for group in _GROUPS for level in _GROUP_LEVELS),
+        ("period", "element", "role", "natal_count"),
+    ),
+    **_declare((f"luck.flow.{flow}" for flow in _LUCK_FLOWS), ("period", "stem_role", "branch_role")),
+    **_declare((f"luck.overlap.{kind}" for kind in _OVERLAP_KINDS), ("first", "second")),
 }
 
 ALL_KEYS: frozenset[str] = frozenset(KEY_PARAMS)
