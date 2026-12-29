@@ -4,6 +4,8 @@
 
 ## 엔진 gRPC API
 
+**2026-12-29 (core, AQ9, C51, 추가만):** `MonthDay`에 `stem_ten_god`(17), `branch_ten_god`(18), `triple_hap`(19, 없으면 비어 있음), `is_cheonsa_day`(20), `YearLuckResponse`에 `is_cheoneul_gwiin_year`(9), 메시지 `DayTenGod`, `TripleHap`을 더함. 기존 값은 그대로. 천사일은 `day_virtues`에 들지 않음. 규칙은 `core/docs/specs/2026-12-29-day-facts-design.md`.
+
 **2026-12-29 (core, #1903 구현, C50):** `GetYearLuck`과 `MonthDay`의 `month_pillar`, `relations`, `shinsal`을 구현함. 계약 모양과 기존 호출의 값은 그대로.
 
 **2026-12-29 (core, #1903, C50, 추가만):** RPC `GetYearLuck`(한 해와 열두 달의 풀이)과 메시지 `YearLuckRequest`, `YearLuckResponse`, `MonthLuck`, `LuckReading`, `LuckTenGod`, `LuckGroupState`, `LuckOverlap`, enum `YongsinRole`, `GroupLevel`, `SeasonalState`, `LuckFlow`, `OverlapKind`를 더함. `MonthDay`에 `month_pillar`(14), `relations`(15), `shinsal`(16)을 더함. 구현 PR이 배포되기 전에는 `GetYearLuck`이 `UNIMPLEMENTED`이고 `MonthDay`의 새 필드는 비어 있음. 해의 범위는 1900~2098, 밖이면 `OUT_OF_RANGE`, 0이면 `INVALID_ARGUMENT`. 달의 시작은 절기 당일이 아니라 다음 날일 수 있음(한국 시각 13시 기준). `LuckGroupState.natal_count`가 0인 보통이 모두 원국에 없어서 나온 것은 아니며 그 이유는 `lowered_by_natal_absence`로 가름.
@@ -91,6 +93,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.59 (2026-12-29, writing, W105, AQ9):** 토스판 돈 화면의 새 자리 12개(design V167)에 원고를 넣었습니다. 한 자리에 글이 여럿인 것은 `toss-home.inside.calendar.legend.label#veryGood`, `#good`, `#caution`과 `toss-list.empty.history.note#ios`, `#android`입니다. 토스판의 고지는 모두 해요체로 바뀌었고 키는 그대로입니다.
+
 **v1.58 (2026-12-29, writing, W104, AQ8-R15, R16):** 신년 리포트의 비율 설명에 태어난 시간을 모르는 사람의 키 `new_year.rarity.time_unknown`을 더했습니다. `new_year.month.meet.*`는 달 본문과 떨어져 따로 놓이는 문장으로 바뀌었습니다(키와 매개변수는 그대로). server가 읽지 않게 된 `new_year.daeun.overlap.none`을 지웠습니다. 만나는 달의 문장은 새 자리 `toss-report.month.meet.body`에 이었습니다. 화면 문구는 이름표 `toss-report.topic.month.label#restBusy`를 더했고, `toss-save.image.count` 두 벌은 줄바꿈(`\n`)으로 두 줄을 나눕니다.
 
 **v1.57 (2026-12-29, writing, W103, AQ8-R13, R14, 추가만):** 신년 리포트에 몸과 마음의 달 글 `new_year.topic.rest.month.<good|busy|caution>`과 가장 좋은 날의 까닭 `new_year.day.best_reason.<yongsin_day|gwiin_day|virtue>`를 더했습니다. `new_year.day.best.<weekday|weekend>`는 까닭 뒤에 이어지는 문장으로 바꿨습니다. `new_year.daeun.overlap.none`은 server가 쓰지 않게 된 뒤 지웁니다.
@@ -174,6 +178,8 @@
 **2026-11-14까지 이력:** **원문 없음** (D80, #330. 초안 지휘, 확정 사용자. 원문이 바뀌면 `ci-gate` server drift로 알림, #341)
 
 ## 엔진 버전 표기 (`engine_version`, `ruleset_version`)
+
+**2026-12-29 (core, AQ9, C51):** engine `0.3.0` → `0.4.0`, ruleset `2026.12.0` → `2026.12.1`(월간 달력의 날과 한 해 풀이에 새 값). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.1`로 올려 배포한 뒤에 엔진이 배포됨.
 
 **2026-12-29 (core, #1903 구현, C50):** ruleset `2026.11.9` → `2026.12.0`(월간 달력의 날에 새 값 셋, `GetYearLuck`). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤에 엔진이 배포됨.
 

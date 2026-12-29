@@ -8,22 +8,37 @@ from datetime import date
 
 from myungli_engine.calendar_core import lunar_adapter
 from myungli_engine.calendar_core.birth import BirthInput, validate_civil_date
-from myungli_engine.calendar_core.lunar_adapter import DayInfo
+from myungli_engine.calendar_core.lunar_adapter import DayInfo, hidden_stems
 from myungli_engine.calendar_core.time_basis import load_zone
 from myungli_engine.chart.shinsal import activated
 from myungli_engine.composers.chart import NatalContext, merge_notices, prepare_natal
 from myungli_engine.constants.message_keys import require
-from myungli_engine.domain.enums import DayKind, DayVirtue, Shinsal
+from myungli_engine.domain.enums import DayKind, DayVirtue, Element, Shinsal, Stem, TenGod
 from myungli_engine.domain.errors import InvalidInputError, OutOfRangeError
 from myungli_engine.domain.models import Evidence, Judgment, Notice, Pillar
+from myungli_engine.domain.ten_gods import ten_god
 from myungli_engine.rules.calendar_luck import LuckScore, score_day
 from myungli_engine.rules.day_kind import classify_day
-from myungli_engine.rules.day_virtue import day_virtues
+from myungli_engine.rules.day_virtue import day_virtues, is_cheonsa_day
+from myungli_engine.rules.personal import PersonalRole, element_role
 from myungli_engine.rules.relations import Relation, find_relations
 from myungli_engine.rules.tags import NO_SOURCE, select_tags
+from myungli_engine.rules.triple_hap import TripleHap, complete_triple_hap
 
 FIRST_MONTH = 1
 LAST_MONTH = 12
+
+
+@dataclass(frozen=True, slots=True)
+class DayTenGod:
+    ten_god: TenGod
+    role: PersonalRole
+
+
+@dataclass(frozen=True, slots=True)
+class DayTripleHap:
+    hap: TripleHap
+    role: PersonalRole
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +52,10 @@ class MonthDay:
     month_pillar: Pillar
     relations: tuple[Relation, ...]
     shinsal: tuple[Shinsal, ...]  # 그날 드는 신살. 태그가 아닌 양인도 든다(#1903)
+    stem: DayTenGod
+    branch: DayTenGod  # 지지 정기 기준
+    triple_hap: DayTripleHap | None
+    is_cheonsa_day: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,7 +109,24 @@ def _month_day(info: DayInfo, natal: NatalContext) -> MonthDay:
         month_pillar=month_pillar,
         relations=relations,
         shinsal=shinsal,
+        stem=_ten_god(natal, info.pillar.stem, info.pillar.stem.element),
+        branch=_ten_god(natal, hidden_stems(info.pillar.branch)[0], info.pillar.branch.element),
+        triple_hap=_triple_hap(natal, info),
+        is_cheonsa_day=is_cheonsa_day(month_pillar.branch, info.pillar),
     )
+
+
+def _ten_god(natal: NatalContext, stem: Stem, element: Element) -> DayTenGod:
+    return DayTenGod(ten_god(natal.chart.pillars.day.stem, stem), element_role(element, natal.yongsin))
+
+
+def _triple_hap(natal: NatalContext, info: DayInfo) -> DayTripleHap | None:
+    hap = complete_triple_hap(
+        natal.chart.pillars, lunar_adapter.day_year_branch(info.date), info.pillar.branch
+    )
+    if hap is None:
+        return None
+    return DayTripleHap(hap, element_role(hap.element, natal.yongsin))
 
 
 def _luck_judgment(luck: LuckScore) -> Judgment:

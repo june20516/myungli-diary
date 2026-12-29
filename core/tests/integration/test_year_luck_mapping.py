@@ -9,6 +9,7 @@ import pytest
 
 from myungli_engine._gen.myungli.engine.v1 import engine_pb2 as pb
 from myungli_engine.calendar_core.birth import BirthInput
+from myungli_engine.composers.month import compose_month
 from myungli_engine.composers.year_luck import (
     LuckReading,
     LuckTenGod,
@@ -18,7 +19,7 @@ from myungli_engine.composers.year_luck import (
 )
 from myungli_engine.domain.enums import CalendarType, Gender
 from myungli_engine.domain.models import Judgment, Pillar
-from myungli_engine.grpc_api.mapping import year_luck_to_proto
+from myungli_engine.grpc_api.mapping import month_to_proto, year_luck_to_proto
 from myungli_engine.rules.luck_messages import Overlap
 
 
@@ -118,6 +119,7 @@ def test_response_carries_every_composed_value(fixture: str, request: pytest.Fix
     _assert_overlap(message, "daeun_overlap", view.daeun_overlap)
     for sent, month in zip(message.months, view.months, strict=True):
         _assert_month(sent, month)
+    assert message.is_cheoneul_gwiin_year == view.is_cheoneul_gwiin_year
     assert view.daeun is not None
     assert message.daeun.start_year == view.daeun.start_year
     _assert_pillar(message.daeun.pillar, view.daeun.pillar)
@@ -139,3 +141,28 @@ def test_samples_cover_the_cases_that_could_be_mixed_up(
     assert len({group.role for group in groups}) == 4
     relations = [relation for month in suppressed_view.months for relation in month.reading.relations]
     assert any(relation.suppressed_by for relation in relations)
+
+
+def test_month_day_carries_ten_gods_triple_hap_and_cheonsa() -> None:
+    """2027년의 모든 날. 삼합이 있는 날과 없는 날, 해가 채운 것과 아닌 것이 모두 들어 있다 (AQ9)."""
+    # 원국 지지: 亥午戌(시간 모름, 날이 寅이면 火국, 해의 未와 卯이면 木국)
+    birth = BirthInput(CalendarType.SOLAR, False, date(1995, 6, 12), None, Gender.FEMALE, "Asia/Seoul", None)
+    seen: set[bool | None] = set()
+    for month in range(1, 13):
+        view = compose_month(birth, 2027, month, "Asia/Seoul")
+        for sent, day in zip(month_to_proto(view).days, view.days, strict=True):
+            for message, value in ((sent.stem_ten_god, day.stem), (sent.branch_ten_god, day.branch)):
+                assert pb.TenGod.Name(message.ten_god) == f"TEN_GOD_{value.ten_god.name}"
+                assert pb.YongsinRole.Name(message.role) == f"YONGSIN_ROLE_{value.role.name}"
+            assert sent.is_cheonsa_day == day.is_cheonsa_day
+            assert sent.HasField("triple_hap") == (day.triple_hap is not None)
+            seen.add(day.triple_hap.hap.with_year if day.triple_hap else None)
+            if day.triple_hap is not None:
+                hap = day.triple_hap.hap
+                assert pb.Element.Name(sent.triple_hap.element) == f"ELEMENT_{hap.element.name}"
+                assert pb.YongsinRole.Name(sent.triple_hap.role) == f"YONGSIN_ROLE_{day.triple_hap.role.name}"
+                assert [pb.Position.Name(p) for p in sent.triple_hap.natal_positions] == [
+                    f"POSITION_{p.name}" for p in hap.natal_positions
+                ]
+                assert sent.triple_hap.with_year == hap.with_year
+    assert seen == {None, False, True}
