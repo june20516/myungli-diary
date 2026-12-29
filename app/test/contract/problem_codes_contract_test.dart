@@ -22,12 +22,22 @@ import '../../tool/common/openapi_spec.dart';
 /// * `quiz.not_found`는 셀프 테스트 집계(S175)의 `recordQuizParticipation`과
 ///   `getQuizStats`에서만 나옵니다. 이 API는 web social 사이트가 부르고 app은 부르지
 ///   않습니다.
+/// * `birth.*`, `toss.*`, `order.*`, `ticket.*`, `report.*`는 토스판만 부르는
+///   콘텐츠, 티켓, 리포트 API(`/v1/content`, D164)에서만 나오며 app은 부르지
+///   않습니다.
 const _notUserFacing = {
   'diary.guide_invalid',
   'quiz.not_found',
   'reward.invalid_signature',
   'reward.expired',
   'device.not_found',
+  'birth.too_young',
+  'toss.code_invalid',
+  'order.not_found',
+  'order.pending',
+  'order.refunded',
+  'ticket.not_found',
+  'report.not_found',
 };
 
 /// 오류 문구를 `problemMessages`가 아니라 화면이 직접 맡는 code와 ARB 키입니다. 화면마다 상황

@@ -7,6 +7,7 @@ import 'package:myungli_diary/core/api/gen/model/birth_hour.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_hour_request.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_place.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_time.dart';
+import 'package:myungli_diary/core/api/gen/model/buyer_session.dart';
 import 'package:myungli_diary/core/api/gen/model/calendar.dart';
 import 'package:myungli_diary/core/api/gen/model/calendar_day.dart';
 import 'package:myungli_diary/core/api/gen/model/chart.dart';
@@ -16,6 +17,14 @@ import 'package:myungli_diary/core/api/gen/model/city_list.dart';
 import 'package:myungli_diary/core/api/gen/model/color_card.dart';
 import 'package:myungli_diary/core/api/gen/model/consent_document.dart';
 import 'package:myungli_diary/core/api/gen/model/consent_request.dart';
+import 'package:myungli_diary/core/api/gen/model/content_order_request.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_input.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_list.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_subject.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_summary.dart';
+import 'package:myungli_diary/core/api/gen/model/content_ticket.dart';
+import 'package:myungli_diary/core/api/gen/model/content_ticket_list.dart';
 import 'package:myungli_diary/core/api/gen/model/daeun.dart';
 import 'package:myungli_diary/core/api/gen/model/daeun_period.dart';
 import 'package:myungli_diary/core/api/gen/model/daily.dart';
@@ -67,6 +76,7 @@ import 'package:myungli_diary/core/api/gen/model/merge_profile_summary.dart';
 import 'package:myungli_diary/core/api/gen/model/merge_request.dart';
 import 'package:myungli_diary/core/api/gen/model/merge_summary.dart';
 import 'package:myungli_diary/core/api/gen/model/minimum_version.dart';
+import 'package:myungli_diary/core/api/gen/model/new_year_report.dart';
 import 'package:myungli_diary/core/api/gen/model/notice.dart';
 import 'package:myungli_diary/core/api/gen/model/notification_setting.dart';
 import 'package:myungli_diary/core/api/gen/model/number_card.dart';
@@ -90,6 +100,23 @@ import 'package:myungli_diary/core/api/gen/model/recommended_version.dart';
 import 'package:myungli_diary/core/api/gen/model/refresh_request.dart';
 import 'package:myungli_diary/core/api/gen/model/relation.dart';
 import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_best_day.dart';
+import 'package:myungli_diary/core/api/gen/model/report_calendar.dart';
+import 'package:myungli_diary/core/api/gen/model/report_daeun.dart';
+import 'package:myungli_diary/core/api/gen/model/report_daeun_period.dart';
+import 'package:myungli_diary/core/api/gen/model/report_day.dart';
+import 'package:myungli_diary/core/api/gen/model/report_level_counts.dart';
+import 'package:myungli_diary/core/api/gen/model/report_meeting.dart';
+import 'package:myungli_diary/core/api/gen/model/report_month.dart';
+import 'package:myungli_diary/core/api/gen/model/report_natal.dart';
+import 'package:myungli_diary/core/api/gen/model/report_notable_month.dart';
+import 'package:myungli_diary/core/api/gen/model/report_promise_days.dart';
+import 'package:myungli_diary/core/api/gen/model/report_rarity.dart';
+import 'package:myungli_diary/core/api/gen/model/report_same_name_day.dart';
+import 'package:myungli_diary/core/api/gen/model/report_special_days.dart';
+import 'package:myungli_diary/core/api/gen/model/report_theme.dart';
+import 'package:myungli_diary/core/api/gen/model/report_topic.dart';
+import 'package:myungli_diary/core/api/gen/model/report_trip.dart';
 import 'package:myungli_diary/core/api/gen/model/schedule.dart';
 import 'package:myungli_diary/core/api/gen/model/schedule_input.dart';
 import 'package:myungli_diary/core/api/gen/model/schedule_list.dart';
@@ -106,6 +133,7 @@ import 'package:myungli_diary/core/api/gen/model/tag.dart';
 import 'package:myungli_diary/core/api/gen/model/tag_count.dart';
 import 'package:myungli_diary/core/api/gen/model/ten_god_at.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
+import 'package:myungli_diary/core/api/gen/model/toss_session_request.dart';
 import 'package:myungli_diary/core/api/gen/model/twelve_stage_at.dart';
 import 'package:myungli_diary/core/api/gen/model/yongsin.dart';
 
@@ -153,6 +181,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'BirthTime':
       return BirthTime.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Branch':
+    case 'BuyerSession':
+      return BuyerSession.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Calendar':
       return Calendar.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'CalendarDay':
@@ -173,6 +203,31 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ConsentRequest':
       return ConsentRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentOrderRequest':
+      return ContentOrderRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReport':
+      return ContentReport.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportInput':
+      return ContentReportInput.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportList':
+      return ContentReportList.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportStatus':
+    case 'ContentReportSubject':
+      return ContentReportSubject.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportSummary':
+      return ContentReportSummary.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentTicket':
+      return ContentTicket.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentTicketList':
+      return ContentTicketList.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'Daeun':
       return Daeun.fromJson(value as Map<String, dynamic>) as ReturnType;
@@ -305,6 +360,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'MinimumVersion':
       return MinimumVersion.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'NewYearReport':
+      return NewYearReport.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'Notice':
       return Notice.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'NoticeCode':
@@ -365,6 +423,50 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'RelationKind':
     case 'RenderedText':
       return RenderedText.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportBestDay':
+      return ReportBestDay.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportCalendar':
+      return ReportCalendar.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportDaeun':
+      return ReportDaeun.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportDaeunPeriod':
+      return ReportDaeunPeriod.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportDay':
+      return ReportDay.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportLevelCounts':
+      return ReportLevelCounts.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportMeeting':
+      return ReportMeeting.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportMonth':
+      return ReportMonth.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportNatal':
+      return ReportNatal.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportNotableMonth':
+      return ReportNotableMonth.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportPromiseDays':
+      return ReportPromiseDays.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportRarity':
+      return ReportRarity.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportSameNameDay':
+      return ReportSameNameDay.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportSpecialDays':
+      return ReportSpecialDays.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportTheme':
+      return ReportTheme.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportTopic':
+      return ReportTopic.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportTopicKind':
+    case 'ReportTrip':
+      return ReportTrip.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'Schedule':
       return Schedule.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ScheduleInput':
@@ -406,6 +508,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'TenGodGroup':
     case 'TokenPair':
       return TokenPair.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'TossSessionRequest':
+      return TossSessionRequest.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'TwelveStage':
     case 'TwelveStageAt':
       return TwelveStageAt.fromJson(value as Map<String, dynamic>)

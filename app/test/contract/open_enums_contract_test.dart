@@ -86,6 +86,8 @@ void main() {
       'YongsinMethod',
       'SlotText.reaction',
       'Language',
+      'ContentReportStatus',
+      'ReportTopicKind',
     });
     expect(targets.where((t) => !t.isEnum).map((t) => t.name), [
       'Problem.code',
@@ -166,6 +168,10 @@ void main() {
       'profile_input.dart:language',
       'profile_patch.dart:language',
       'glossary.dart:lang',
+      'content_report.dart:status',
+      'content_report_summary.dart:status',
+      'report_meeting.dart:kind',
+      'report_topic.dart:topic',
     });
   });
 }

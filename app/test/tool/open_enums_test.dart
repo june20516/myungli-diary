@@ -98,7 +98,7 @@ void main() {
       );
     });
 
-    test('실제 계약에서 15개를 읽는다', () {
+    test('실제 계약에서 17개를 읽는다', () {
       expect(contractOpenEnumNames(loadOpenApi()), [
         'NoticeCode',
         'ShinsalKind',
@@ -117,6 +117,9 @@ void main() {
         'YongsinMethod',
         'SlotText.reaction',
         'Language',
+        // 1.18.0(D164)에서 더한 토스판 리포트의 상태와 주제입니다.
+        'ContentReportStatus',
+        'ReportTopicKind',
       ]);
     });
   });
