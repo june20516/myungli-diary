@@ -5,7 +5,9 @@
     "moduleResolution": "Bundler",
     "jsx": "react-jsx",
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "resolveJsonModule": true,
+    "paths": { "@design/*": ["../../docs/identity/design/*"] }
   },
   "include": ["src", "test", "scripts", "preview", "*.ts", "../packages/site-kit/src/types"]
 }

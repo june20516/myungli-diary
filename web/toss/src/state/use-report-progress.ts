@@ -1,0 +1,67 @@
+// 만드는 중인 리포트의 상태를 다시 묻습니다. 2초부터 늘려 최대 10초 간격이고, 화면이 가려지면 멈춥니다.
+import { useCallback, useEffect, useState } from "react";
+import type { ContentApi, LuckLevel, ReportSummary } from "../api/port.ts";
+
+const FIRST_MS = 2_000;
+const GROWTH = 1.5;
+const LONGEST_MS = 10_000;
+const SLOW_MS = 30_000;
+
+export interface ReportProgress {
+  readonly summary: ReportSummary | null;
+  /** 완성된 리포트의 날마다 등급 */
+  readonly levels: readonly LuckLevel[] | null;
+  readonly offline: boolean;
+  readonly slow: boolean;
+  readonly retry: () => Promise<void>;
+}
+
+function visible(): Promise<void> {
+  if (!document.hidden) return Promise.resolve();
+  return new Promise((resolve) => { document.addEventListener("visibilitychange", () => { resolve(); }, { once: true }); });
+}
+
+export function useReportProgress(api: ContentApi, number: string): ReportProgress {
+  const [summary, setSummary] = useState<ReportSummary | null>(null);
+  const [levels, setLevels] = useState<readonly LuckLevel[] | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    const stop = new AbortController();
+    const stopped = () => stop.signal.aborted;
+    const slowTimer = setTimeout(() => { setSlow(true); }, SLOW_MS);
+    const watch = async () => {
+      for (let wait = FIRST_MS; !stopped(); wait = Math.min(wait * GROWTH, LONGEST_MS)) {
+        try {
+          const report = await api.report(number);
+          if (stopped()) return;
+          setOffline(false);
+          setSummary(report.summary);
+          setLevels(report.body?.calendar.days.map((day) => day.luckLevel) ?? null);
+          if (report.summary.status !== "making") return;
+        } catch {
+          if (stopped()) return;
+          setOffline(true);
+        }
+        await new Promise((resolve) => { setTimeout(resolve, wait); });
+        await visible();
+      }
+    };
+    void watch();
+    return () => { stop.abort(); clearTimeout(slowTimer); };
+  }, [api, number, round]);
+
+  const retry = useCallback(async () => {
+    try {
+      setSummary(await api.retryReport(number));
+      setSlow(false);
+      setRound((before) => before + 1);
+    } catch {
+      setOffline(true);
+    }
+  }, [api, number]);
+
+  return { summary, levels, offline, slow, retry };
+}

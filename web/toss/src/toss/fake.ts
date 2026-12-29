@@ -77,5 +77,7 @@ export function createFakeToss({ scenario, state = memoryState(), authCode, newO
     share: (text) => { onShare?.(text); return Promise.resolve(); },
     saveFile: (file) => onSaveFile?.(file) ?? Promise.resolve(),
     openAppUpdate: () => Promise.resolve(),
+    platform: () => (/iPhone|iPad/.test(navigator.userAgent) ? "ios" : "android"),
+    openUrl: (url) => { window.open(url, "_blank", "noopener"); return Promise.resolve(); },
   };
 }

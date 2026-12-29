@@ -20,4 +20,6 @@ export interface Birth {
 export interface Person {
   readonly name: string;
   readonly birth: Birth;
+  /** 한국 밖 도시의 이름. 화면에만 쓰고 server에 보내지 않습니다. */
+  readonly placeLabel?: string;
 }
