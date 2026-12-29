@@ -166,6 +166,16 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 		}
 	}
 
+	for _, month := range r.Months {
+		good, hard := notableMonth(r.Topics, "people", "good"), notableMonth(r.Topics, "people", "caution")
+		if month.Meeting == nil {
+			continue
+		}
+		clash := month.Meeting.Kind == "chung" || month.Meeting.Kind == "hyeong"
+		fail(good == nil || good.Start != month.Start || !clash, "관계의 좋은 달에 부딪히는 만남")
+		fail(hard == nil || hard.Start != month.Start || clash, "관계의 조심할 달에 어울리는 만남")
+	}
+
 	levels := map[string]gen.LuckLevel{}
 	for _, day := range r.Calendar.Days {
 		levels[day.Date.String()] = day.LuckLevel

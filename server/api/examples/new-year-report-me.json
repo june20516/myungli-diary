@@ -1541,17 +1541,6 @@
       {
         "end": "2027-03-05",
         "flow": "good",
-        "meeting": {
-          "kind": "chung",
-          "natalPosition": "day_branch",
-          "text": {
-            "segments": [
-              {
-                "text": "태어난 날의 글자와 부딪히는 달이에요. 가까운 사람과 약속이 엇갈리기 쉬워서, 전날 시간을 한 번 더 맞추면 기다릴 일이 줄어요."
-              }
-            ]
-          }
-        },
         "pillar": {
           "branch": "in",
           "stem": "im"
@@ -1618,6 +1607,17 @@
       {
         "end": "2027-06-05",
         "flow": "neutral",
+        "meeting": {
+          "kind": "hyeong",
+          "natalPosition": "day_branch",
+          "text": {
+            "segments": [
+              {
+                "text": "태어난 날의 글자와 조금 어긋나는 달이에요. 집에서 사소한 습관이 서로 눈에 띄면, 웃으며 한마디 하고 넘기는 편이 나아요."
+              }
+            ]
+          }
+        },
         "pillar": {
           "branch": "sa",
           "stem": "eul"
@@ -1701,11 +1701,11 @@
         "flow": "neutral",
         "meeting": {
           "kind": "stem_hap",
-          "natalPosition": "month_stem",
+          "natalPosition": "day_stem",
           "text": {
             "segments": [
               {
-                "text": "태어난 달의 글자와 짝을 이루는 달이에요. 매일 가는 곳에서 손발이 잘 맞는 사람을 만나기 쉬워요."
+                "text": "태어난 날의 글자와 짝을 이루는 달이에요. 가까운 사람과 운동이나 공부를 함께 시작하면 오래 이어져요."
               }
             ]
           }
@@ -1727,12 +1727,12 @@
         "end": "2027-11-07",
         "flow": "neutral",
         "meeting": {
-          "kind": "hyeong",
-          "natalPosition": "year_branch",
+          "kind": "chung",
+          "natalPosition": "month_branch",
           "text": {
             "segments": [
               {
-                "text": "태어난 해의 글자와 조금 어긋나는 달이에요. 집안의 묵은 이야기가 다시 나와도, 다 들어 주기만 하면 짧게 끝나요."
+                "text": "태어난 달의 글자와 부딪히는 달이에요. 매일 하던 일의 순서나 시간이 바뀌는 날에는, 꼭 할 일 하나만 정해 두면 덜 허둥대요."
               }
             ]
           }

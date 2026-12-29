@@ -82,7 +82,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Daeun:       c.daeun(),
 		Theme:       c.theme(),
 		Topics:      topics,
-		Months:      c.months(),
+		Months:      c.months(topics),
 		Calendar:    c.calendar(days),
 		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn)), notableMonth(topics, "people", "caution")),
 		Rarity:      c.rarity(),
@@ -342,9 +342,17 @@ func groupOf(tenGod enginev1.TenGod) enginev1.TenGodGroup {
 	return enginev1.TenGodGroup((tenGod + 1) / 2)
 }
 
-func (c *composer) months() []gen.ReportMonth {
+func (c *composer) months(topics []gen.ReportTopic) []gen.ReportMonth {
 	months := c.reading.year.GetMonths()
-	meets := monthMeetings(months)
+	people := map[int]gen.ReportNotableMonthKind{}
+	for i, month := range months {
+		for _, kind := range []gen.ReportNotableMonthKind{"good", "caution"} {
+			if m := notableMonth(topics, "people", kind); m != nil && m.Start == date(month.GetStart()) {
+				people[i] = kind
+			}
+		}
+	}
+	meets := monthMeetings(months, people)
 	out := make([]gen.ReportMonth, len(months))
 	for i, month := range months {
 		pillar := c.pillar(month.GetReading().GetPillar())
