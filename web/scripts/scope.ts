@@ -22,8 +22,8 @@ const RULES: readonly (readonly [pattern: RegExp, units: readonly Unit[]])[] = [
   [/^web\/(?:social|packages\/(?:saju|quiz))\//, ["social"]],
   [/^web\/e2e\/(?:social[^/]*|review-artifact)\.spec\.ts$/, ["social"]],
   [/^web\/e2e\/(?:app-bar|quiz-stats|quiz-v2)\.ts$/, ["social"]],
+  [/^web\/(?:toss\/|e2e\/toss[^/]*\.spec\.ts$)/, ["toss"]],
   [/^web\/e2e\//, SITES],
-  [/^web\/toss\//, ["toss"]],
   // 공용 패키지, 설정, lockfile과 새로 생긴 자리
   [/^web\/|^\.github\/workflows\/web\.yml$/, UNITS],
   // 다른 단위가 주는 계약 파일. 새 파일을 읽기 시작하면 여기와 tools/drift/units.sh(지휘 소유)에 더합니다.

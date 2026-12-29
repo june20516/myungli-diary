@@ -45,7 +45,7 @@ function firstScreenPreloadProblems(page: HtmlPage | undefined): string[] {
   return preloads.filter((href) => !firstUrls.has(href)).map((href) => `글꼴 preload가 첫 화면 글꼴이 아님: ${page.name} (${href})`);
 }
 
-/** 검사 선택. prod면 작업용 문장 검토 도구(`/review/`, AQ2 E12)가 빌드에 없어야 합니다. */
+/** 검사 선택. prod면 작업용 문장 검토 도구(`/review/`, AQ2 E12)와 토스판 시험 화면(`/toss/`, AQ8 E1)이 빌드에 없어야 합니다. */
 export interface DistCheckOptions {
   readonly prod: boolean;
 }
@@ -53,6 +53,7 @@ export interface DistCheckOptions {
 export function checkSocialDist(distDir: string, origin: string, tests: readonly DistTest[], options: DistCheckOptions = { prod: false }): string[] {
   const { problems, pages } = checkHtmlPages(distDir, origin, requiredSocialFiles(tests));
   if (options.prod && existsSync(join(distDir, "review"))) problems.push("prod 빌드에 문장 검토 도구가 있음: review/");
+  if (options.prod && existsSync(join(distDir, "toss"))) problems.push("prod 빌드에 토스판 시험 화면이 있음: toss/");
   for (const test of tests) {
     const { testPath, resultPath, ogPath } = testRoutes(test.id);
     problems.push(...firstScreenPreloadProblems(pages.find((candidate) => candidate.name === join(testPath.slice(1), "index.html"))));

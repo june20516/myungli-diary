@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite --port 47298",
     "build": "vite build && ait build && node scripts/check-dist.ts",
+    "build:preview": "vite build --config vite.preview.config.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

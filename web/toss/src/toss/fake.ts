@@ -24,6 +24,8 @@ export interface FakeOptions {
   readonly authCode?: () => string;
   readonly newOrderId?: () => string;
   readonly onShare?: (text: string) => void;
+  /** 결제 도중 앱이 꺼지는 상황이 됨 */
+  readonly onClosed?: () => void;
   readonly onSaveFile?: TossPort["saveFile"];
 }
 
@@ -37,11 +39,13 @@ export function memoryState(): NonNullable<FakeOptions["state"]> {
   return { read: () => state, write: (next) => { state = next; } };
 }
 
-/** 앱이 꺼져 답이 오지 않는 것. */
-const never = new Promise<never>(() => undefined);
-
-export function createFakeToss({ scenario, state = memoryState(), authCode, newOrderId, onShare, onSaveFile }: FakeOptions): TossPort {
+export function createFakeToss({ scenario, state = memoryState(), authCode, newOrderId, onShare, onSaveFile, onClosed }: FakeOptions): TossPort {
   const setPending = (pending: readonly PendingOrder[]) => { state.write({ ...state.read(), pending }); };
+  /** 앱이 꺼져 답이 오지 않습니다. */
+  const closed = () => {
+    onClosed?.();
+    return new Promise<never>(() => undefined);
+  };
   const complete = (orderId: string) => { setPending(state.read().pending.filter((order) => order.orderId !== orderId)); };
   return {
     authCode: () => Promise.resolve(authCode?.() ?? `${FAKE_MARK}-code`),
@@ -53,9 +57,9 @@ export function createFakeToss({ scenario, state = memoryState(), authCode, newO
       const orderId = newOrderId?.() ?? crypto.randomUUID();
       setPending([...state.read().pending, { orderId, sku }]);
       if (now === "store-verification") return { ok: false, reason: now };
-      if (now === "closed-before-grant") return never;
+      if (now === "closed-before-grant") return closed();
       if (now === "not-granted" || !(await grant(orderId))) return { ok: false, reason: "not-granted" };
-      if (now === "closed-after-grant") return never;
+      if (now === "closed-after-grant") return closed();
       complete(orderId);
       return { ok: true, orderId };
     },

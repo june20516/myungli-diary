@@ -12,8 +12,8 @@ case "$scope" in
     ;;
   all)
     pnpm "$1"
-    # build와 e2e의 기본 명령은 배포하는 두 사이트만 만듭니다. test는 토스판까지 모두 돕니다.
-    if [ "$1" != "test" ]; then pnpm "$1:toss"; fi
+    # 토스에 올리는 묶음은 배포하는 사이트가 아니라 기본 빌드에 없어 따로 만들어 검사합니다.
+    if [ "$1" != "test" ]; then pnpm build:toss; fi
     exit 0
     ;;
 esac

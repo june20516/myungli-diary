@@ -81,6 +81,15 @@ test("server가 계속 답하지 않으면 나중에 이어지고, 다시 눌러
   expect(app.purchase).toHaveBeenCalledTimes(1);
 });
 
+test("토스의 덜 끝난 목록에 결제되지 않은 주문이 남아 있어도 새로 살 수 있음", async () => {
+  const app = setup();
+  vi.spyOn(app.toss, "pendingOrders").mockResolvedValue([{ orderId: "stuck", sku: "sku" }]);
+  const confirm = app.api.confirmOrder;
+  vi.spyOn(app.api, "confirmOrder").mockImplementation((id, signal) => (id === "stuck" ? Promise.resolve("not-found") : confirm(id, signal)));
+  expect(await run(app)).toMatchObject({ kind: "report" });
+  expect(app.purchase).toHaveBeenCalledTimes(1);
+});
+
 test("모르는 오류인데 덜 끝난 주문이 있으면 결제된 것으로 봄", async () => {
   const app = setup();
   app.purchase.mockImplementation(() => {
