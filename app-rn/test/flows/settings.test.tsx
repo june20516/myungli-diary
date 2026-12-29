@@ -172,13 +172,22 @@ describe('목록', () => {
   });
 });
 
-describe('버전(D154)', () => {
+describe('버전(D154, A209)', () => {
+  const UPDATE_ID = '01a2bf53-8ddc-78f6-8194-6577f44ff594';
+
   test.each([
-    ['7', ko.settingsVersionLabelStaging({ version: '1.2.3', build: '7' }), 'label-staging'],
-    [null, ko.settingsVersionLabel({ version: '1.2.3' }), 'label'],
-  ])('staging 빌드 번호가 %s이면 "%s"입니다', async (stagingBuild, text, slot) => {
+    ['7', null, '버전 1.2.3 (7) staging', 'label-staging'],
+    ['7', UPDATE_ID, '버전 1.2.3 (7, OTA 01a2bf53) staging', 'label-staging'],
+    [null, null, '버전 1.2.3', 'label'],
+    [null, UPDATE_ID, '버전 1.2.3 (01a2bf53)', 'label'],
+  ])('staging 빌드 번호 %s, OTA %s: "%s"', async (stagingBuild, updateId, text, slot) => {
     covers({ decisions: ['D154'] });
-    await openScenario('member', { device: KOREAN_DEVICE, appVersion: '1.2.3', stagingBuild });
+    await openScenario('member', {
+      device: KOREAN_DEVICE,
+      appVersion: '1.2.3',
+      stagingBuild,
+      updateId,
+    });
     await goTo('settings');
     expect(row(`settings.version.${slot}`)).toHaveTextContent(text);
   });

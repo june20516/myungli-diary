@@ -23,6 +23,7 @@ export const devEnvironmentOf = (session: DevSession, baseUrl: string): AppEnvir
   baseUrl,
   appVersion: session.appVersion,
   stagingBuild: nativeBuildVersion ?? '',
+  updateId: null,
   send: session.send,
   database: session.database,
   secureStore: session.secureStore,

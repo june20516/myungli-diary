@@ -10,6 +10,7 @@ import { pathOf } from '@/core/ia/ia';
 import { type AppLanguage, messagesByLanguage } from '@/core/l10n/messages';
 import { useLanguage, useMessages } from '@/core/l10n/messages-context';
 import { errorMessage } from '@/core/l10n/problem-messages';
+import { buildWithUpdate, versionWithUpdate } from '@/core/platform/running-update';
 import { useDialogs } from '@/design/components/feedback/feedback-host';
 import { useToast } from '@/design/components/feedback/toast';
 import { InnerPage } from '@/design/components/frame/inner-page';
@@ -181,12 +182,18 @@ function useSentNotice({ inquiries }: AccountServices): void {
 
 function useVersionLabel(): VersionLabel | null {
   const messages = useMessages();
-  const { appVersion: version, stagingBuild: build } = useAppServices();
+  const { appVersion: version, stagingBuild: build, updateId } = useAppServices();
   if (version === '') return null;
   return build === null
-    ? { text: messages.settingsVersionLabel({ version }), slotId: 'settings.version.label' }
+    ? {
+        text: messages.settingsVersionLabel({ version: versionWithUpdate(version, updateId) }),
+        slotId: 'settings.version.label',
+      }
     : {
-        text: messages.settingsVersionLabelStaging({ version, build }),
+        text: messages.settingsVersionLabelStaging({
+          version,
+          build: buildWithUpdate(build, updateId),
+        }),
         slotId: 'settings.version.label-staging',
       };
 }
