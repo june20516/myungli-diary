@@ -77,7 +77,7 @@ def test_content_slots_cover_message_keys(rules: RuleSet) -> None:
         if slot.id not in IDENTIFIER_SLOTS and slot.file.parent.name not in ("ui", "store", "web")
         for key in slot.keys
     }
-    assert len(message_keys) == 186
+    assert len(message_keys) == 229
     assert covered == message_keys
 
 

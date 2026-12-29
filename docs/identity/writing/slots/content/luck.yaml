@@ -1,0 +1,191 @@
+# 한 해와 열두 달의 풀이(엔진 GetYearLuck, core C50, #1911) 슬롯입니다.
+# 앱과 신년 리포트(D164)가 함께 쓸 수 있는 자리이고, 원고는 신년 리포트 견본(#1908)을 정한 뒤 채웁니다. 그때까지 모두 `pending`입니다.
+
+- id: luck.ten_god
+  where: 한 해와 달의 풀이(GetYearLuck). 그 해나 달의 천간과 지지에 든 십성
+  purpose: info
+  user_state: 올해나 이번 달에 무엇이 들어오는지 알고 싶습니다.
+  structure: >-
+    그 해나 달의 천간 또는 지지({part})에 든 십성이 무엇을 가져오는지.
+    period(YEAR, MONTH)는 이름 범주가 없어 none으로 둡니다. 한 문장이 해와 달에 모두 맞아야 합니다.
+    읽는 사람과 사주의 주인이 다를 수 있으므로 "나", "내 사주"를 쓰지 않습니다(D164 ⑦).
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: null, en: null, ja: null}
+  keys:
+    - params: {period: none, part: [part], element: [element, color], role: [role]}
+      keys:
+        - luck.ten_god.bigyeon
+        - luck.ten_god.geopjae
+        - luck.ten_god.siksin
+        - luck.ten_god.sanggwan
+        - luck.ten_god.pyeonjae
+        - luck.ten_god.jeongjae
+        - luck.ten_god.pyeongwan
+        - luck.ten_god.jeonggwan
+        - luck.ten_god.pyeonin
+        - luck.ten_god.jeongin
+  pending:
+    luck.ten_god.bigyeon: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.geopjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.siksin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.sanggwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.pyeonjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.jeongjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.pyeongwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.jeonggwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.pyeonin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god.jeongin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 잘리지 않게 씁니다. 글자 수 상한은 design과 조정합니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: luck.twelve_stage
+  where: 한 해와 달의 풀이(GetYearLuck). 그 해나 달의 지지에서 일간이 놓인 12운성
+  purpose: info
+  user_state: 올해나 이번 달에 기운이 어느 단계인지 알고 싶습니다.
+  structure: >-
+    그 해나 달에 일간의 기운이 이 단계라는 것이 무엇을 나타내는지.
+    대운 문장(personal.luck.twelve_stage)은 "이 대운에서"로 굳어 있어 함께 쓰지 않습니다.
+    period(YEAR, MONTH)는 이름 범주가 없어 none으로 둡니다. 한 문장이 해와 달에 모두 맞아야 합니다.
+    읽는 사람과 사주의 주인이 다를 수 있으므로 "나", "내 사주"를 쓰지 않습니다(D164 ⑦).
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: null, en: null, ja: null}
+  keys:
+    - params: {period: none, element: [element, color], role: [role]}
+      keys:
+        - luck.twelve_stage.jangsaeng
+        - luck.twelve_stage.mokyok
+        - luck.twelve_stage.gwandae
+        - luck.twelve_stage.geonrok
+        - luck.twelve_stage.jewang
+        - luck.twelve_stage.soe
+        - luck.twelve_stage.byeong
+        - luck.twelve_stage.sa
+        - luck.twelve_stage.myo
+        - luck.twelve_stage.jeol
+        - luck.twelve_stage.tae
+        - luck.twelve_stage.yang
+  pending:
+    luck.twelve_stage.jangsaeng: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.mokyok: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.gwandae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.geonrok: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.jewang: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.soe: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.byeong: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.sa: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.myo: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.jeol: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.tae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.twelve_stage.yang: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 잘리지 않게 씁니다. 글자 수 상한은 design과 조정합니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: luck.ten_god_group
+  where: 한 해와 달의 풀이(GetYearLuck). 십성 묶음 다섯이 그 해나 달에 힘을 받는 수준
+  purpose: info
+  user_state: 일, 돈, 관계처럼 한 가지 주제가 올해나 이번 달에 어떤지 알고 싶습니다.
+  structure: >-
+    묶음이 힘을 받는지(supported), 보통인지(neutral), 눌리는지(suppressed)만 말하고, 반가운지는 {role}로 말합니다.
+    "타고난 사주에 없어서"는 lowered_by_natal_absence가 참일 때만 맞는 말입니다. natal_count가 0이라는 것만으로는 쓰지 않습니다(#1909).
+    period(YEAR, MONTH)는 이름 범주가 없어 none으로 둡니다. 한 문장이 해와 달에 모두 맞아야 합니다.
+    읽는 사람과 사주의 주인이 다를 수 있으므로 "나", "내 사주"를 쓰지 않습니다(D164 ⑦).
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: null, en: null, ja: null}
+  keys:
+    - params: {period: none, element: [element, color], role: [role], natal_count: number, lowered_by_natal_absence: none}
+      keys:
+        - luck.ten_god_group.bigyeop.supported
+        - luck.ten_god_group.bigyeop.neutral
+        - luck.ten_god_group.bigyeop.suppressed
+        - luck.ten_god_group.siksang.supported
+        - luck.ten_god_group.siksang.neutral
+        - luck.ten_god_group.siksang.suppressed
+        - luck.ten_god_group.jaeseong.supported
+        - luck.ten_god_group.jaeseong.neutral
+        - luck.ten_god_group.jaeseong.suppressed
+        - luck.ten_god_group.gwanseong.supported
+        - luck.ten_god_group.gwanseong.neutral
+        - luck.ten_god_group.gwanseong.suppressed
+        - luck.ten_god_group.inseong.supported
+        - luck.ten_god_group.inseong.neutral
+        - luck.ten_god_group.inseong.suppressed
+  pending:
+    luck.ten_god_group.bigyeop.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.bigyeop.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.bigyeop.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.siksang.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.siksang.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.siksang.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.jaeseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.jaeseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.jaeseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.gwanseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.gwanseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.gwanseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.inseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.inseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.ten_god_group.inseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 잘리지 않게 씁니다. 글자 수 상한은 design과 조정합니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: luck.flow
+  where: 한 해와 달의 풀이(GetYearLuck). 그 해나 달의 흐름 세 단계
+  purpose: info
+  user_state: 올해나 이번 달이 대체로 어떤 흐름인지 한눈에 알고 싶습니다.
+  structure: >-
+    천간과 지지의 기운이 사주에 반가운지를 합친 흐름. 조심(caution)은 할 수 있는 일로 맺습니다.
+    날의 등급(calendar.*)과 다른 값이므로 같은 이름으로 부르지 않습니다.
+    period(YEAR, MONTH)는 이름 범주가 없어 none으로 둡니다. 한 문장이 해와 달에 모두 맞아야 합니다.
+    읽는 사람과 사주의 주인이 다를 수 있으므로 "나", "내 사주"를 쓰지 않습니다(D164 ⑦).
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: null, en: null, ja: null}
+  keys:
+    - params: {period: none, stem_role: [role], branch_role: [role]}
+      keys:
+        - luck.flow.good
+        - luck.flow.neutral
+        - luck.flow.caution
+  pending:
+    luck.flow.good: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.flow.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.flow.caution: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 잘리지 않게 씁니다. 글자 수 상한은 design과 조정합니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: luck.overlap
+  where: 한 해와 달의 풀이(GetYearLuck). 대운, 해, 달 가운데 둘의 간지가 겹칠 때
+  purpose: info
+  user_state: 지금 지나는 10년과 올해, 올해와 이번 달이 겹친다는 말이 무슨 뜻인지 알고 싶습니다.
+  structure: >-
+    간지가 모두 같음(pillar), 천간만 같음(stem), 지지만 같음(branch). 겹침 자체를 길하거나 흉하다고 말하지 않습니다.
+    first, second(DAEUN, YEAR, MONTH)는 이름 범주에 해와 달이 없어 none으로 둡니다.
+    읽는 사람과 사주의 주인이 다를 수 있으므로 "나", "내 사주"를 쓰지 않습니다(D164 ⑦).
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: null, en: null, ja: null}
+  keys:
+    - params: {first: none, second: none}
+      keys:
+        - luck.overlap.pillar
+        - luck.overlap.stem
+        - luck.overlap.branch
+  pending:
+    luck.overlap.pillar: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.overlap.stem: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    luck.overlap.branch: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 잘리지 않게 씁니다. 글자 수 상한은 design과 조정합니다.
+    screen_reader: 문장 그대로 읽습니다.
