@@ -8,7 +8,7 @@ import { createContentApi, createRequest, exchangeCode } from "../../src/api/htt
 import { createSession } from "../../src/api/session.ts";
 import { SERVER_ORIGIN } from "../../src/config.ts";
 import { createPreviewServer } from "../server.ts";
-import { CLOSED_MESSAGE, browserState, mockBuyer, readOutcome, readScenario, type SharedMessage } from "../shared.ts";
+import { CLOSED_MESSAGE, browserState, mockBuyer, readOutcome, readScenario, readStory, type SharedMessage } from "../shared.ts";
 
 /** 토스의 저장 대신 브라우저로 내려받습니다. */
 const downloadFile: TossPort["saveFile"] = ({ base64, name, mimeType }) => {
@@ -35,4 +35,4 @@ if (root === null) throw new Error("#root가 없음");
 /** 토스에 올리는 앱(src/main.tsx)과 같은 연결. 모의 사용자와 모의 주문만 씁니다. */
 const stagingServer = () => createContentApi(createRequest(SERVER_ORIGIN, createSession(toss.authCode, exchangeCode(SERVER_ORIGIN))));
 const api = readOutcome() === "staging" ? stagingServer() : createPreviewServer();
-createRoot(root).render(<StrictMode><App deps={{ toss, api }} productSku={FAKE_PRODUCT.sku} /></StrictMode>);
+createRoot(root).render(<StrictMode><App deps={{ toss, api }} productSku={FAKE_PRODUCT.sku} storyMode={readStory()} /></StrictMode>);

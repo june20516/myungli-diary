@@ -5,6 +5,7 @@ import { EMPTY_ENTRY, type BirthEntry } from "../birth/entry.ts";
 import type { Person } from "../birth/types.ts";
 import type { Deps } from "../purchase/flow.ts";
 import { restoreOrders } from "../purchase/restore.ts";
+import type { StoryMode } from "../story/mode.ts";
 import type { Product } from "../toss/port.ts";
 
 export type Loaded<T> = { readonly status: "loading" } | { readonly status: "failed" } | { readonly status: "ready"; readonly value: T };
@@ -16,6 +17,7 @@ export interface Purchases {
 
 export interface AppState {
   readonly deps: Deps;
+  readonly storyMode: StoryMode;
   readonly purchases: Loaded<Purchases>;
   /** 덜 끝난 주문을 마치고 티켓과 목록을 다시 받습니다. */
   readonly reloadPurchases: () => Promise<void>;
@@ -51,7 +53,7 @@ function useLoaded<T>(load: () => Promise<T>): readonly [Loaded<T>, () => Promis
   return [loaded, reload];
 }
 
-export function AppStateProvider({ deps, productSku, children }: { readonly deps: Deps; readonly productSku: string; readonly children: ReactNode }) {
+export function AppStateProvider({ deps, productSku, storyMode, children }: { readonly deps: Deps; readonly productSku: string; readonly storyMode: StoryMode; readonly children: ReactNode }) {
   const { toss, api } = deps;
   const [entry, setEntry] = useState(EMPTY_ENTRY);
   const [person, setPerson] = useState<Person | null>(null);
@@ -70,8 +72,8 @@ export function AppStateProvider({ deps, productSku, children }: { readonly deps
   }, [toss, productSku]));
 
   const state = useMemo(
-    () => ({ deps, purchases, reloadPurchases, product, reloadProduct, entry, setEntry, person, setPerson }),
-    [deps, purchases, reloadPurchases, product, reloadProduct, entry, person],
+    () => ({ deps, storyMode, purchases, reloadPurchases, product, reloadProduct, entry, setEntry, person, setPerson }),
+    [deps, storyMode, purchases, reloadPurchases, product, reloadProduct, entry, person],
   );
   return <Context value={state}>{children}</Context>;
 }

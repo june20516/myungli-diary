@@ -15,6 +15,8 @@ export interface ReportSummary {
   readonly number: string;
   readonly name: string;
   readonly birth: Birth;
+  /** 1990-07-07 모양. 계약 1.21.0 전의 server는 주지 않습니다. */
+  readonly solarBirthDate?: string;
   readonly status: ReportStatus;
   readonly createdAt: string;
   /** 하루 한 글자의 등급(v, g, n, c). 완성된 리포트에만 있습니다(AQ8-R9). */
@@ -29,6 +31,9 @@ export interface Rejected {
   readonly kind: "rejected";
   readonly code: string;
 }
+
+/** 결제 전 확인의 답 */
+export type CheckResult = { readonly kind: "accepted"; readonly solarBirthDate?: string } | Rejected;
 
 export type CreateResult =
   | { readonly kind: "made"; readonly report: ReportSummary }
@@ -51,8 +56,8 @@ export interface City {
 export interface ContentApi {
   /** 이름의 앞부분으로 찾은 한국 밖 도시(AQ8-R1) */
   cities(query: string, signal: AbortSignal): Promise<readonly City[]>;
-  /** 결제 전에 이름과 사주 정보를 확인합니다. 받을 수 있으면 null입니다. */
-  check(person: Person): Promise<Rejected | null>;
+  /** 결제 전에 이름과 사주 정보를 확인합니다. */
+  check(person: Person): Promise<CheckResult>;
   /** 같은 주문을 여러 번 확인해도 티켓은 한 장입니다. */
   confirmOrder(orderId: string, signal: AbortSignal): Promise<ConfirmResult>;
   /** 아직 쓰지 않은 신년 리포트 티켓 */

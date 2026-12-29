@@ -24,7 +24,7 @@ export class TossApp {
   /** 토스가 그리는 바의 뒤로 가기 */
   back() { return this.page.getByRole("button", { name: "뒤로 가기" }).click(); }
 
-  async choose(tool: "결제 결과" | "server", label: string): Promise<void> {
+  async choose(tool: "결제 결과" | "server" | "첫머리", label: string): Promise<void> {
     const panel = this.page.locator("#tool");
     await panel.evaluate((details: HTMLDetailsElement) => { details.open = true; });
     await this.page.getByLabel(tool).selectOption({ label });

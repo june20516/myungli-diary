@@ -11,7 +11,7 @@ function Special({ title, when, text }: { readonly title: string; readonly when:
 /** 원고에 이름이 있는 방향. 엔진은 다섯 방향만 냅니다(AQ8-R5). */
 const DIRECTIONS = ["n", "e", "s", "w", "sw"] as const;
 
-function tripText(trip: NonNullable<SpecialDays["trip"]>): string {
+export function tripText(trip: NonNullable<SpecialDays["trip"]>): string {
   const direction = DIRECTIONS.find((name) => name === trip.direction);
   return direction === undefined ? periodText(trip) : `${periodText(trip)}, ${t(`toss-report.special.travel.direction.label.${direction}`)}`;
 }

@@ -159,15 +159,15 @@ export function BirthScreen() {
     }
     setChecking(true);
     try {
-      const [rejection, reports] = await Promise.all([deps.api.check(result.person), deps.api.reports()]);
-      if (rejection !== null) {
-        const found = rejectionErrors(rejection.code, entry.calendar);
+      const [checked, reports] = await Promise.all([deps.api.check(result.person), deps.api.reports()]);
+      if (checked.kind === "rejected") {
+        const found = rejectionErrors(checked.code, entry.calendar);
         if (found === null) setCheckFailed(true);
         else showErrors(found);
         return;
       }
       setPerson(entry.city === null ? result.person : { ...result.person, placeLabel: entry.city.label });
-      const [same] = sameBirthReports(reports, result.person.birth);
+      const [same] = sameBirthReports(reports, { ...checked, birth: result.person.birth });
       // 이미 낸 돈으로 만드는 중이면 "새로 사기"를 묻지 않습니다.
       void navigate(same === undefined || hasTicket ? "/confirm" : `/same/${same.number}`);
     } catch {

@@ -9,6 +9,10 @@ import type { NewYearReport } from "../report/types.ts";
 import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
+import { DRAFT } from "../story/draft-copy.ts";
+import { scenesOf } from "../story/scenes.ts";
+import { Story } from "../story/story.tsx";
+import { useStory } from "../story/use-story.ts";
 import type { DeleteOutlet } from "./delete.tsx";
 import type { ListLocationState } from "./list.tsx";
 import type { SaveOutlet } from "./save.tsx";
@@ -57,6 +61,18 @@ function SaveButton({ look }: { readonly look: "paper" | "soft" }) {
   return <button type="button" className={`btn ${look}`} onClick={() => { void navigate("save"); }}>{t("toss-report.save.open.cta")}</button>;
 }
 
+/** 첫 장의 버튼들 */
+function CoverActions() {
+  const { storyMode } = useApp();
+  const navigate = useNavigate();
+  return (
+    <div className="stack-s">
+      <SaveButton look="paper" />
+      {storyMode !== "off" && <button type="button" className="btn line" onClick={() => { void navigate("story"); }}>{DRAFT.replay}</button>}
+    </div>
+  );
+}
+
 function useToast() {
   const [toast, setToast] = useState<string | null>(null);
   useEffect(() => {
@@ -90,12 +106,22 @@ function AfterReport({ number, onCopied }: { readonly number: string; readonly o
 }
 
 export function ReportScreen() {
-  const { deps: { api }, purchases, person } = useApp();
+  const { deps: { api, toss }, storyMode, purchases, person } = useApp();
   const { number = "" } = useParams();
   const navigate = useNavigate();
   const leave = useLeave();
+  const story = useStory(toss, number, storyMode);
   const [toast, setToast] = useToast();
   const [opened, setOpened] = useState<Opened>({ kind: "loading" });
+
+  // 첫머리에서 넘어오면 본문의 맨 위에서, 화면 낭독기는 제목부터 시작합니다.
+  const [fromStory, setFromStory] = useState(false);
+  useEffect(() => {
+    if (!fromStory || story.showing) return;
+    window.scrollTo(0, 0);
+    document.getElementById("report-title")?.focus({ preventScroll: true });
+    setFromStory(false);
+  }, [fromStory, story.showing]);
 
   const load = useCallback(() => {
     let current = true;
@@ -108,6 +134,10 @@ export function ReportScreen() {
   }, [api, number]);
   useEffect(() => load(), [load]);
 
+  const finishStory = () => {
+    story.finish();
+    setFromStory(true);
+  };
   const goToList = () => { void navigate("/list", { replace: true }); };
   switch (opened.kind) {
     case "loading": {
@@ -120,6 +150,8 @@ export function ReportScreen() {
     case "not-ready": return <Navigate to={`/making/${number}`} replace />;
     case "ready": break;
   }
+  if (story.checking) return <Loading name={opened.summary.name} />;
+  if (story.showing) return <Story scenes={scenesOf(opened.summary.name, opened.body)} mode={storyMode} onDone={finishStory} />;
   const outlet: DeleteOutlet & SaveOutlet = {
     name: opened.summary.name,
     report: opened.body,
@@ -129,7 +161,7 @@ export function ReportScreen() {
   };
   return (
     <>
-      <ReportBody name={opened.summary.name} report={opened.body} today={today()} coverAction={<SaveButton look="paper" />}
+      <ReportBody name={opened.summary.name} report={opened.body} today={today()} coverAction={<CoverActions />}
         after={<AfterReport number={number} onCopied={() => { setToast(t("toss-report.number.copied.toast")); }} />} />
       {toast !== null && <p className="toast" role="status">{toast}</p>}
       <Outlet context={outlet} />
