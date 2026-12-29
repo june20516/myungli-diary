@@ -87,6 +87,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.57 (2026-12-29, writing, W103, AQ8-R13, R14, 추가만):** 신년 리포트에 몸과 마음의 달 글 `new_year.topic.rest.month.<good|busy|caution>`과 가장 좋은 날의 까닭 `new_year.day.best_reason.<yongsin_day|gwiin_day|virtue>`를 더했습니다. `new_year.day.best.<weekday|weekend>`는 까닭 뒤에 이어지는 문장으로 바꿨습니다. `new_year.daeun.overlap.none`은 server가 쓰지 않게 된 뒤 지웁니다.
+
 **v1.56 (2026-12-29, writing, W102, 하위 호환이 깨짐):** 신년 리포트의 옛 맺음 키 `new_year.wrap`을 지웠습니다. server는 #1961부터 이 키를 읽지 않습니다.
 
 **v1.55 (2026-12-29, writing, W102, AQ8-R12, 추가만):** 신년 리포트의 맺음을 `new_year_2027.wrap_open.<일간>`, `new_year.wrap_dates.<both|month|best>`(`month_date`, `best_date`, 2028년 날짜는 해를 붙임), `new_year_2027.wrap_close.<일간>` 셋을 잇는 것으로 바꿨습니다. 옛 키 `new_year.wrap`은 server가 옮긴 뒤 지웁니다.
