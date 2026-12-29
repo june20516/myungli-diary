@@ -422,6 +422,8 @@
 - {slot: ui.share.a11y, key: shareImageSemantics, text: "오늘 문장 이미지 미리보기"}
 - {slot: ui.share.a11y, key: sharePreviewRatioGroup, text: "공유 이미지 비율"}
 - {slot: ui.system.tracking, key: iosTrackingUsageDescription, text: "허용하면 광고를 관심사에 맞춰 보여 드려요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryUsageDescription, text: "공유 이미지를 사진 보관함에 저장할 때 사용합니다."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryAddUsageDescription, text: "공유 이미지를 사진 보관함에 저장할 때 사용합니다."}
 
 # 문의 화면(slots/ui/contact.yaml, D102, 라운드 R29)
 - {slot: contact.bar.title, key: contactBarTitle, text: "문의하기"}
