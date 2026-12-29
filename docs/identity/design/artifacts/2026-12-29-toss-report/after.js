@@ -16,11 +16,11 @@ function order() {
 }
 
 function making(people) {
-  const done = is("done"), failed = is("failed");
+  const done = is("done"), failed = is("failed", "retry-failed");
   const title = failed ? "리포트를 만들지 못했어요" : "엄마의 2027년을 만들고 있어요";
   const body = failed ? "다시 만들 수 있어요. 돈을 다시 내지 않아요." : is("slow") ? "평소보다 오래 걸려요. 산 리포트는 그대로 있어요." : "나가도 계속 만들어요. 내 리포트에서 볼 수 있어요.";
   return `${nav}<main class="cover full"><h1 class="display" role="status">${title}</h1><div class="${when(!done && !failed, "breathe")}">${wheel(done ? people[1].days : PLAIN)}</div>
-    <p class="read">${body}</p>${when(is("offline"), `<p class="on-cover">인터넷이 끊겼어요. 연결되면 이어서 확인해요.</p>`)}</main>
+    <p class="read">${body}</p>${when(is("offline"), `<p class="on-cover">인터넷이 끊겼어요. 연결되면 이어서 확인해요.</p>`)}${when(is("retry-failed"), `<p class="on-cover" role="status">아직 만들지 못했어요. 낸 돈은 그대로 있으니 잠시 뒤 다시 눌러 주세요.</p>`)}</main>
     <div class="dock on-dark stack-s">${when(failed, `<button class="btn paper">다시 만들기</button>`)}<button class="btn line">내 리포트로 가기</button></div>`;
 }
 

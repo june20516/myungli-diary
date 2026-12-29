@@ -16,7 +16,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": width, "height": 844}, device_scale_factor=1)
     page.on("console", lambda message: print("console:", message.text))
     page.goto(BASE + page_name, wait_until="networkidle")
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(2000)
     if selector:
         page.locator(selector).first.screenshot(path=out)
     else:
