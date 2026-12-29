@@ -146,7 +146,7 @@
 - {slot: new_year.topic, key: new_year.topic.work.neutral.plain.senior, text: "새 일을 벌이지 않아도, 늘 하던 일을 찾는 사람이 이어져요. 번거로웠던 방식은 하나쯤 덜어 내도 좋아요. 새로 배운 방법이 뜻밖에 간단해서 웃음이 나는 날도 있어요."}
 - {slot: new_year.topic, key: new_year.topic.work.neutral.heavy.senior, text: "하는 일은 지난해와 비슷한데 신경 쓸 일이 조금 더 많아요. 남의 평가가 마음에 걸리는 날도 있어요. 어디까지 맡을지를 처음에 말해 두면 혼자 걱정하는 시간이 줄어요."}
 - {slot: new_year.topic, key: new_year.topic.work.suppressed.welcome.senior, text: "스스로 시작한 일에서 보람을 찾게 돼요. 맡은 일에 고맙다는 인사는 조금 늦게 올 수 있어요. 해 온 일을 사진이나 글로 남기면 두고두고 이야깃거리가 돼요."}
-- {slot: new_year.topic, key: new_year.topic.work.suppressed.plain.senior, text: "직함이나 자리보다 하고 싶은 일에 마음이 가요. 정해진 시간에 매이지 않아 새로 배우는 재미가 커요. 끝내는 날을 정하지 않고 하루에 조금씩 해도 좋아요."}
+- {slot: new_year.topic, key: new_year.topic.work.suppressed.plain.senior, text: "직함이나 자리보다 하고 싶은 일에 마음이 가요. 정해진 시간에 매이지 않아 새로 배우는 재미가 커요. 하루에 조금씩만 해도, 계절이 바뀔 즈음이면 할 줄 아는 것이 하나 늘어요."}
 - {slot: new_year.topic, key: new_year.topic.work.suppressed.heavy.senior, text: "오래 맡아 온 책임을 조금 내려놓아요. 비는 시간에 정리나 배움을 넣기 좋아요. 눈치 볼 일이 줄어, 하고 싶던 일을 꺼내는 마음도 가벼워요."}
 - {slot: new_year.topic, key: new_year.topic.money.supported.welcome.teen, text: "용돈이나 선물로 돈이 들어올 일이 늘어나요. 돈이 생긴 날에 저축할 몫부터 떼어 두기 좋아요. 쓰는 재미만큼 모으는 재미도 알게 돼요."}
 - {slot: new_year.topic, key: new_year.topic.money.supported.plain.teen, text: "돈을 받을 일도 쓸 일도 많아져요. 쓰기 전에 모을 몫부터 떼어 두기 좋아요. 한 달 동안 쓴 돈을 적어 보다가 간식값이 이렇게 많았나 하고 놀라기도 해요."}
