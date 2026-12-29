@@ -52,9 +52,9 @@
   - `func (s *Store) UseTicket(ctx, buyerID, ticketID uuid.UUID, Subject) (Report, error)`, `type Subject struct { Name string; Birth profile.Birth }`
   - `func (s *Store) MarkReady(ctx, reportID uuid.UUID, content json.RawMessage) error`, `MarkFailed(ctx, reportID uuid.UUID) error`, `Retry(ctx, buyerID, reportID uuid.UUID) (Report, error)`
   - `func (s *Store) Refund(ctx, channel, orderID string) error`, `DeleteReport(ctx, buyerID, reportID uuid.UUID) error`
-  - 오류 `ErrNotFound`, `ErrTicketUsed`, `ErrTicketRevoked`, `ErrOrderOwnedByOther`
+  - 오류 `ErrNotFound`, `ErrTicketRevoked`, `ErrOrderOwnedByOther`. 이미 쓴 티켓의 `UseTicket`은 오류가 아니라 처음 리포트를 돌려줍니다
 
-- [ ] 실패하는 시험: `TestGrantOrder_ConcurrentCallsMakeOneTicket`(동시 10회), `TestGrantOrder_OtherBuyerIsRejected`, `TestUseTicket_CreatesMakingReportOnce`(동시 5회 중 1회만 성공), `TestUseTicket_ManyReportsPerBuyer`, `TestRetry_FailedReportNeedsNoNewTicket`, `TestRefund_RevokesTicketAndClosesReport`, `TestDeleteReport_ErasesPersonalData`(이름, 출생 열, 결과가 NULL), `TestReportNumber_FormatAndUnique`(12자, `0O1IL` 없음)
+- [ ] 실패하는 시험: `TestGrantOrder_ConcurrentCallsMakeOneTicket`(동시 10회), `TestGrantOrder_OtherBuyerIsRejected`, `TestUseTicket_ConcurrentCallsReturnSameReport`(동시 5회 모두 같은 리포트, 행은 하나, 처음 사주 정보 유지), `TestUseTicket_ManyReportsPerBuyer`, `TestRetry_FailedReportNeedsNoNewTicket`, `TestRefund_RevokesTicketAndClosesReport`, `TestDeleteReport_ErasesPersonalData`(이름, 출생 열, 결과가 NULL), `TestReportNumber_FormatAndUnique`(12자, `0O1IL` 없음)
 - [ ] migration: 상태 CHECK, 출생 정보는 지우기 전에 모두 있어야 한다는 CHECK, `content_tickets.order_id`와 `content_reports.ticket_id` UNIQUE. `myungli_ops`에는 권한을 주지 않습니다.
 - [ ] 구현, `go generate ./...`, `go test -race ./internal/report/` 통과, commit
 
@@ -86,7 +86,7 @@
 **Interfaces:**
 - Produces: `POST /v1/content/toss/session`(본문 `code`, 응답 `accessToken`, `expiresAt`), `POST /v1/content/orders`(본문 `orderId`, `buyerAuth`, 응답 `ticketId`, `contentId`, `usedAt`), `GET /v1/content/tickets`(`buyerAuth`). 문제 코드 `toss.code_invalid`(401), `order.not_found`(404), `order.pending`(409, `Retry-After`), `order.refunded`(409)
 
-- [ ] 실패하는 시험: 정상 흐름, 두 토큰의 교차 사용 401, 꺼진 환경 503, IP 한도 429, CORS 사전 요청은 설정한 주소와 `/v1/content/`에만 허용하고 다른 경로에는 헤더가 없음, 문제 코드 대조
+- [ ] 실패하는 시험: 정상 흐름, 두 토큰의 교차 사용 401, 꺼진 환경 503, IP 한도 429, CORS 사전 요청은 설정한 주소에 대해 `/v1/content/`와 `/v1/cities`에만 허용하고 다른 경로에는 헤더가 없음, 문제 코드 대조
 - [ ] 구현, `go generate ./...`, `go run ./cmd/contractgate -base origin/staging` 통과, commit
 
 ### Task 6: 설정, 배포, 보관
