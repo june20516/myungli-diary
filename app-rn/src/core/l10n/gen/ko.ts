@@ -549,6 +549,8 @@ ${email}`,
   shareImageSemantics: '오늘 문장 이미지 미리보기',
   sharePreviewRatioGroup: '공유 이미지 비율',
   shinsalWeighingNote: '원전에서 신살은 사주를 판단하는 여러 단서 중 하나일 뿐이에요.',
+  iosPhotoLibraryUsageDescription: '공유 이미지를 사진 보관함에 저장할 때 사용합니다.',
+  iosPhotoLibraryAddUsageDescription: '공유 이미지를 사진 보관함에 저장할 때 사용합니다.',
   iosTrackingUsageDescription:
     '허용하면 광고를 관심사에 맞춰 보여 드려요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.',
   tagSheetSentenceKindFortune: '총운',
