@@ -64,6 +64,7 @@ func palaceRank(m meeting) int { return slices.Index(palaceOrder, m.palace()) }
 
 // monthMeetings는 달마다 덧붙일 만남입니다(달의 순서 → 만남). 같은 글이 되풀이되지 않게 관계마다 한 번만 고릅니다.
 // 아직 쓰지 않은 기둥, palaceOrder, 이른 달 차례로 고르고, 한 달에는 하나만 붙입니다.
+// 같은 글자와 충이면서 형이면 충만 봅니다. 해의 풀이와 같은 말을 하기 위해서입니다(AQ8-R15).
 // 마지막 달(축월)은 한 해를 맺는 글이라 붙이지 않습니다.
 func monthMeetings(months []*enginev1.MonthLuck) map[int]meeting {
 	chosen := map[int]meeting{}
@@ -74,8 +75,10 @@ func monthMeetings(months []*enginev1.MonthLuck) map[int]meeting {
 			if _, taken := chosen[i]; taken {
 				continue
 			}
-			for _, candidate := range meetings(m.GetReading().GetRelations()) {
-				if candidate.kind == kind && (month < 0 || betterPalace(candidate, found, usedPalaces)) {
+			all := meetings(m.GetReading().GetRelations())
+			for _, candidate := range all {
+				clashes := kind == "hyeong" && slices.Contains(all, meeting{kind: "chung", position: candidate.position})
+				if candidate.kind == kind && !clashes && (month < 0 || betterPalace(candidate, found, usedPalaces)) {
 					month, found = i, candidate
 				}
 			}

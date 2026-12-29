@@ -22,6 +22,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/june20516/myungli-diary/server/internal/content"
+	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 	"github.com/june20516/myungli-diary/server/internal/report"
 	"github.com/june20516/myungli-diary/server/seed"
@@ -97,7 +98,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 				r, bornOn := person.reading(t)
 				for i, at := range madeOnDays {
 					got, err := compose(editions[report.NewYear2027], r, bornOn, at, texts)
-					problems := checkReport(got, i <= 1)
+					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r)...)
 					if err != nil {
 						problems = append(problems, err.Error())
 					}
@@ -201,6 +202,26 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 	return problems
 }
 
+// checkTopicMonths는 주제에서 꼽은 달이 그달 글의 주제(지지의 십성)와 같은지 봅니다(AQ8-R15).
+func checkTopicMonths(got gen.NewYearReport, r reading) []string {
+	branchGroup := map[string]enginev1.TenGodGroup{}
+	for _, month := range r.year.GetMonths() {
+		branchGroup[date(month.GetStart()).String()] = groupOf(month.GetReading().GetBranch().GetTenGod())
+	}
+	var problems []string
+	for i, topic := range got.Topics {
+		if len(topic.NotableMonths) == 0 {
+			problems = append(problems, "눈여겨볼 달이 없는 주제")
+		}
+		for _, month := range topic.NotableMonths {
+			if branchGroup[month.Start.String()] != topics[i].group {
+				problems = append(problems, "꼽은 달이 다른 주제의 달임")
+			}
+		}
+	}
+	return problems
+}
+
 // allTexts는 리포트의 모든 단락입니다.
 func allTexts(r gen.NewYearReport) []string {
 	texts := []gen.RenderedText{r.Headline, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
@@ -220,6 +241,9 @@ func allTexts(r gen.NewYearReport) []string {
 	}
 	for _, m := range r.Months {
 		texts = append(texts, m.Text)
+		if m.Meeting != nil {
+			texts = append(texts, m.Meeting.Text)
+		}
 	}
 	if s := r.SpecialDays.Best; s != nil {
 		texts = append(texts, s.Text)

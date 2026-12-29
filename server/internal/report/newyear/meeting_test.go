@@ -54,3 +54,15 @@ func TestMonthMeetings(t *testing.T) {
 		5: {"branch_hap", "month_branch"},
 	}, got, "관계마다 하나, 한 달에 하나, 쓰지 않은 기둥 먼저이고 마지막 달에는 없습니다")
 }
+
+func TestMonthMeetings_ClashIsNotHyeong(t *testing.T) {
+	month := func(relations ...*enginev1.Relation) *enginev1.MonthLuck {
+		return &enginev1.MonthLuck{Reading: &enginev1.LuckReading{Relations: relations}}
+	}
+	got := monthMeetings([]*enginev1.MonthLuck{
+		0: month(relation(chung, dayBranch)),
+		1: month(relation(chung, yearBranch), relation(hyeong, yearBranch)),
+		2: month(),
+	})
+	assert.Equal(t, map[int]meeting{0: {"chung", "day_branch"}}, got, "충이면서 형인 자리를 형으로 말하지 않습니다")
+}
