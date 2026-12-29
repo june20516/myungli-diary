@@ -2631,6 +2631,13 @@ export interface components {
        * @description 이 시각에 부를 이름, 사주 정보, 본문을 지웁니다(신년 리포트는 한국 시각 2029-02-04 0시).
        */
       expiresAt: string;
+      /**
+       * @description 달력 무늬를 그리는 값입니다(1.19.0에서 더함). 해의 첫날(신년 리포트 2027은 2027-02-04)부터 하루에 한 글자이고,
+       *     본문의 `calendar.days`와 순서와 수가 같습니다. `v`는 `very_good`, `g`는 `good`, `n`은 `neutral`, `c`는 `caution`입니다.
+       *     `status`가 `ready`일 때만 있습니다.
+       * @example ngvnncg
+       */
+      dayLevels?: string;
     };
     ContentReportList: {
       items: components['schemas']['ContentReportSummary'][];
@@ -2809,6 +2816,7 @@ export interface components {
     /**
      * @description 같은 해를 만나는 사람의 비율입니다. 가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
      *     `under`가 false면 "약 `oneIn`명 중 1명", true면 "`oneIn`명 중 1명도 안 됨"입니다.
+     *     이 말은 화면이 만들고, `text`는 계산한 방법만 말하며 수를 되풀이하지 않습니다.
      */
     ReportRarity: {
       oneIn: number;

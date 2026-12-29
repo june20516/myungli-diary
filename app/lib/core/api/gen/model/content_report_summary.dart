@@ -33,6 +33,8 @@ class ContentReportSummary {
     required this.createdAt,
 
     required this.expiresAt,
+
+    this.dayLevels,
   });
 
   /// 리포트 번호. 숫자와 영어 대문자 12자이고, 문의와 환불 때 씁니다. 번호만으로는 리포트를 열 수 없습니다.
@@ -63,6 +65,10 @@ class ContentReportSummary {
   @JsonKey(name: r'expiresAt', required: true, includeIfNull: false)
   final DateTime expiresAt;
 
+  /// 달력 무늬를 그리는 값입니다(1.19.0에서 더함). 해의 첫날(신년 리포트 2027은 2027-02-04)부터 하루에 한 글자이고, 본문의 `calendar.days`와 순서와 수가 같습니다. `v`는 `very_good`, `g`는 `good`, `n`은 `neutral`, `c`는 `caution`입니다. `status`가 `ready`일 때만 있습니다.
+  @JsonKey(name: r'dayLevels', required: false, includeIfNull: false)
+  final String? dayLevels;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -73,7 +79,8 @@ class ContentReportSummary {
           other.name == name &&
           other.birth == birth &&
           other.createdAt == createdAt &&
-          other.expiresAt == expiresAt;
+          other.expiresAt == expiresAt &&
+          other.dayLevels == dayLevels;
 
   @override
   int get hashCode =>
@@ -83,7 +90,8 @@ class ContentReportSummary {
       name.hashCode +
       birth.hashCode +
       createdAt.hashCode +
-      expiresAt.hashCode;
+      expiresAt.hashCode +
+      dayLevels.hashCode;
 
   factory ContentReportSummary.fromJson(Map<String, dynamic> json) =>
       _$ContentReportSummaryFromJson(json);

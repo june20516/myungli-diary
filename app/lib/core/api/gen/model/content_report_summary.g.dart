@@ -21,6 +21,8 @@ abstract class _$ContentReportSummaryCWProxy {
 
   ContentReportSummary expiresAt(DateTime expiresAt);
 
+  ContentReportSummary dayLevels(String? dayLevels);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ContentReportSummary(...).copyWith.fieldName(value)`.
@@ -37,6 +39,7 @@ abstract class _$ContentReportSummaryCWProxy {
     Birth birth,
     DateTime createdAt,
     DateTime expiresAt,
+    String? dayLevels,
   });
 }
 
@@ -73,6 +76,10 @@ class _$ContentReportSummaryCWProxyImpl
   ContentReportSummary expiresAt(DateTime expiresAt) =>
       call(expiresAt: expiresAt);
 
+  @override
+  ContentReportSummary dayLevels(String? dayLevels) =>
+      call(dayLevels: dayLevels);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ContentReportSummary(...).copyWith.fieldName(value)`.
@@ -90,6 +97,7 @@ class _$ContentReportSummaryCWProxyImpl
     Object? birth = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
     Object? expiresAt = const $CopyWithPlaceholder(),
+    Object? dayLevels = const $CopyWithPlaceholder(),
   }) {
     return ContentReportSummary(
       number: number == const $CopyWithPlaceholder() || number == null
@@ -120,6 +128,10 @@ class _$ContentReportSummaryCWProxyImpl
           ? _value.expiresAt
           // ignore: cast_nullable_to_non_nullable
           : expiresAt as DateTime,
+      dayLevels: dayLevels == const $CopyWithPlaceholder()
+          ? _value.dayLevels
+          // ignore: cast_nullable_to_non_nullable
+          : dayLevels as String?,
     );
   }
 }
@@ -169,6 +181,7 @@ ContentReportSummary _$ContentReportSummaryFromJson(
     ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
     expiresAt: $checkedConvert('expiresAt', (v) => DateTime.parse(v as String)),
+    dayLevels: $checkedConvert('dayLevels', (v) => v as String?),
   );
   return val;
 });
@@ -183,6 +196,7 @@ Map<String, dynamic> _$ContentReportSummaryToJson(
   'birth': instance.birth.toJson(),
   'createdAt': instance.createdAt.toIso8601String(),
   'expiresAt': instance.expiresAt.toIso8601String(),
+  'dayLevels': ?instance.dayLevels,
 };
 
 const _$ContentReportStatusEnumMap = {
