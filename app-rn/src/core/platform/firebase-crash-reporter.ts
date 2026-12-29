@@ -1,5 +1,12 @@
 import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError, setUserId } from '@react-native-firebase/crashlytics';
+import {
+  getCrashlytics,
+  log,
+  recordError,
+  setAttribute,
+  setUserId,
+} from '@react-native-firebase/crashlytics';
+import * as Updates from 'expo-updates';
 
 import { isScreenId } from '../ia/ia';
 
@@ -16,6 +23,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export function createFirebaseCrashReporter(): CrashReporter {
   const crashlytics = getCrashlytics(getApp());
+  // 호출 기록을 풀 source map을 이 값으로 고릅니다(`tool/source-map.sh`).
+  ignoreFailure(() => setAttribute(crashlytics, 'updateId', runningUpdateId()));
   return {
     record: (summary, frames) => {
       ignoreFailure(() => {
@@ -37,6 +46,10 @@ export function createFirebaseCrashReporter(): CrashReporter {
     },
   };
 }
+
+/** 실행 중인 OTA의 id. 스토어 빌드에 든 번들이면 `embedded`입니다. */
+const runningUpdateId = (): string =>
+  Updates.isEmbeddedLaunch ? 'embedded' : (Updates.updateId ?? 'embedded');
 
 function summaryText({ errorType, code, status }: CrashSummary): string {
   const fields = [
