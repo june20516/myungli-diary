@@ -959,7 +959,7 @@ def _check_references(slots: dict[str, Slot], rules: RuleSet, findings: list[Fin
 # 웹 페이지 슬롯(web, #1329)의 하위 디렉터리입니다.
 UI_GROUP = "ui"
 SLOT_GROUPS = ("content", UI_GROUP, STORE_GROUP, WEB_GROUP)
-# lowerCamelCase 키를 쓰는 묶음입니다. ui 슬롯 키는 Flutter gen-l10n getter 이름(Dart 식별자)이고,
+# lowerCamelCase 키를 쓰는 묶음입니다. ui 슬롯 키는 앱 메시지 키이고,
 # store, web 슬롯 키는 생성 JSON의 칸 이름이라 같은 규칙을 씁니다.
 CAMEL_KEY_GROUPS = (UI_GROUP, STORE_GROUP, WEB_GROUP)
 ARB_KEY_PATTERN = regex.compile(r"[a-z][A-Za-z0-9]*")

@@ -1,0 +1,14 @@
+# 로그인한 사용자(member)로 시작해 today까지 갑니다.
+appId: app.myungli.diary
+---
+- runFlow:
+    file: start-scenario.yaml
+    env:
+      SCENARIO: member
+# staging의 새 계정은 알림을 정한 적이 없어 먼저 묻습니다(D157).
+- extendedWaitUntil: { visible: { id: today|notify-ask }, timeout: 30000 }
+- runFlow:
+    when: { visible: { id: notify-ask } }
+    commands:
+      - tapOn: { id: notify-ask.cta.skip }
+- extendedWaitUntil: { visible: { id: today }, timeout: 30000 }

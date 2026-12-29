@@ -24,6 +24,7 @@
 * 선택된 탭을 다시 누르면 맨 위로 올라갑니다. 도장은 다시 찍지 않습니다.
 * **달력 탭 다시 누르기(결정 V127, #1133):** 달력의 "맨 위"는 오늘입니다. 달력 탭을 다시 누르면 한 번에 달력 첫 화면으로 돌아가(열린 그날 시트나 색 규칙 시트는 `sheet.exit`, 쌓인 화면은 걷음) 오늘이 든 달을 보이고 오늘 칸을 선택합니다(`calendar-month` `todayReselect`). 그날 시트는 열지 않습니다. 오늘, 일기, 나 탭은 그대로입니다.
 * Material 힌트: `NavigationBar`를 쓰면 indicator·표면 색조·그림자를 끄고, 선택 표시를 도장 위젯으로 바꿉니다.
+* 구현 힌트(RN): 탭 바를 직접 그려 expo-router 탭의 `tabBar`로 넣습니다. 바탕 흐림은 `interaction.md` "RN 구현 메모"의 "반투명 탭 바"입니다.
 
 ## app-bar
 
@@ -41,6 +42,7 @@
 
 * 갈래의 첫 화면이라 돌아갈 곳이 없는 화면(consent, notify-ask)은 `inner`여도 뒤로 버튼을 숨깁니다. 뒤로 자리를 비워 두지 않으므로 제목의 시작 위치는 바뀌지 않습니다.
 * Material 힌트: `AppBar`의 `scrolledUnderElevation: 0`, `surfaceTintColor: transparent`, `centerTitle: false`.
+* 구현 힌트(RN): 네이티브 머리(native stack header)는 높이, 제목 정렬, 스크롤 때 모양이 OS마다 다르므로 끄고(`headerShown: false`) 명세 값으로 직접 그립니다.
 
 ## 안내 글 본문 (레이아웃, 명세 컴포넌트 아님)
 
@@ -68,6 +70,13 @@
 
 * 깊어짐은 이동·크기·덮개만 움직입니다. 시트 높이를 움직이면 Flutter·웹 모두 끊겨 보여서 쓰지 않습니다(시안 비교에서 확인).
 * Material 힌트: `showModalBottomSheet` 대신 route 기반 시트(`ModalBottomSheetRoute` 또는 자체 route)로 쌓기를 구현합니다.
+* 구현 힌트(RN, `@gorhom/bottom-sheet` 5.2.14):
+  * 쌓기는 `BottomSheetModal`의 `stackBehavior="push"`입니다. 기본값 `switch`는 아래 시트를 내려 버려(minimize) 윗변 14px가 남지 않습니다. 아래 시트의 이동과 덮개는 라이브러리에 없어 직접 그립니다.
+  * 움직임 기본값은 spring이므로 열림과 닫힘에 토큰 시간과 곡선을 줍니다(`interaction.md` "RN 구현 메모"의 `sheet.*`).
+  * `half`와 `full`은 최대 높이라 `enableDynamicSizing` + `maxDynamicContentSize`로 내용 높이에 맞추고, 늘 가득 여는 시트만 `snapPoints`를 씁니다. 스크롤 내용은 라이브러리의 스크롤 컴포넌트(`BottomSheetScrollView`)여야 끌어 닫기와 이어집니다.
+  * `enablePanDownToClose`는 기본이 꺼짐이라 켭니다. 닫힘 기준(높이의 25%, 빠르게 튕김)은 라이브러리 기본 판정과 다를 수 있어 맞춰 봅니다. 입력이 있는 시트는 닫기 전 확인이 먼저라 바로 닫히지 않게 합니다.
+  * 접근성 기본값이 영어입니다(시트 "Bottom Sheet" `adjustable`, 핸들, 덮개). 시트는 `accessible={false}`로 안의 요소에 초점이 가게 하고, 핸들과 덮개의 이름과 힌트는 명세와 슬롯 문구로 바꿉니다.
+  * Android 뒤로 가기는 맨 위 시트 하나만 닫게 직접 잇습니다.
 
 ## ad-banner
 
@@ -85,6 +94,7 @@
 | `reduceTransparency` | 바탕 `bg.sheet` 불투명 |
 
 * 구현 힌트(Flutter): `loading`·`noFill`의 "자리를 잡지 않음"은 높이 0으로 구현합니다. 명세와 같습니다.
+* 구현 힌트(RN): 같은 방식으로, 광고 컴포넌트는 그려 두고(그려야 불러옴) 감싼 `View`의 높이를 0, `overflow: "hidden"`으로 두었다가 `onAdLoaded`에서 광고 높이로 바꿉니다. `onAdFailedToLoad`면 0으로 돌립니다. 높이 0인 동안은 스크린리더에서도 숨깁니다.
 
 * 배너 높이가 생기거나 사라지면 아래 내용 여백도 함께 바뀌고, 스크롤 위치는 지킵니다. 토스트는 배너 위 16px에 뜹니다.
 

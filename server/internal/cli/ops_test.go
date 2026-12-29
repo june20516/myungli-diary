@@ -56,6 +56,9 @@ func TestOps_UsageErrors(t *testing.T) {
 		{"audit limit 범위", []string{"ops", "audit", "list", "--account", account, "--limit", "1001", "--reason", opsReason}},
 		{"audit limit 0", []string{"ops", "audit", "list", "--account", account, "--limit", "0", "--reason", opsReason}},
 		{"audit since 형식", []string{"ops", "audit", "list", "--since", "11/20", "--reason", opsReason}},
+		{"stats 사유 없음", []string{"ops", "stats"}},
+		{"stats weeks 0", []string{"ops", "stats", "--weeks", "0", "--reason", opsReason}},
+		{"stats weeks 53", []string{"ops", "stats", "--weeks", "53", "--reason", opsReason}},
 		{"audit list 아님", []string{"ops", "audit", "--account", account, "--reason", opsReason}},
 	}
 	for _, tt := range tests {

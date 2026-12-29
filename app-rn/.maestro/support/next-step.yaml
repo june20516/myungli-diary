@@ -1,0 +1,5 @@
+# 온보딩 단계의 아래 버튼을 눌러 다음 화면으로 갑니다. 입력: LABEL(버튼 이름), TO(IA 화면 id), FLOW.
+appId: app.myungli.diary
+---
+- tapOn: ${LABEL}
+- runFlow: { file: expect-screen.yaml, env: { SCREEN: '${TO}' } }

@@ -1,0 +1,32 @@
+# 광고를 끝까지 보면 근거가 열립니다(D60). staging에서는 server가 모의 광고의 보상을 받아 이용권을 줍니다(D101 ④).
+# covers: {"exits": ["today>evidence-sheet", "evidence-sheet>system-rewarded-ad"], "decisions": ["D60"]}
+appId: app.myungli.diary
+tags:
+  - staging
+env:
+  FLOW: reward-unlock
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: reward-unlock
+# staging의 새 계정은 알림을 정한 적이 없어 먼저 묻습니다(D157).
+- extendedWaitUntil: { visible: { id: today|notify-ask }, timeout: 30000 }
+- runFlow:
+    when: { visible: { id: notify-ask } }
+    commands:
+      - tapOn: { id: notify-ask.cta.skip }
+- extendedWaitUntil: { visible: .*근거 보기, timeout: 30000 }
+- tapOn: .*근거 보기
+- extendedWaitUntil: { visible: { id: evidence-lock-panel }, timeout: 10000 }
+# 올라오는 도중에 누르면 바깥을 눌러 닫힙니다.
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 광고 보고 열기
+# 모의 광고는 staging에만 있습니다. 끝까지 보고 사용자가 닫아야 합니다.
+- runFlow:
+    when: { visible: { id: mock-rewarded.close } }
+    commands:
+      - extendedWaitUntil: { visible: { id: mock-rewarded.remaining, text: ✓ }, timeout: 30000 }
+      - tapOn: { id: mock-rewarded.close }
+- extendedWaitUntil: { notVisible: { id: evidence-lock-panel }, timeout: 40000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: evidence-sheet, STATE: unlocked } }

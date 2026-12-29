@@ -1,0 +1,3340 @@
+{
+  "sequence": [
+    {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "rulesetVersion": "r1",
+        "evidenceAccess": "locked",
+        "pillars": {
+          "year": {
+            "stem": "gyeong",
+            "branch": "o"
+          },
+          "month": {
+            "stem": "sin",
+            "branch": "sa"
+          },
+          "day": {
+            "stem": "gyeong",
+            "branch": "jin"
+          },
+          "hour": {
+            "stem": "gye",
+            "branch": "mi"
+          }
+        },
+        "tenGods": [
+          {
+            "position": "year_stem",
+            "tenGod": "bigyeon"
+          },
+          {
+            "position": "year_branch",
+            "tenGod": "jeonggwan"
+          },
+          {
+            "position": "month_stem",
+            "tenGod": "geopjae"
+          },
+          {
+            "position": "month_branch",
+            "tenGod": "pyeongwan"
+          },
+          {
+            "position": "day_branch",
+            "tenGod": "pyeonin"
+          },
+          {
+            "position": "hour_stem",
+            "tenGod": "sanggwan"
+          },
+          {
+            "position": "hour_branch",
+            "tenGod": "jeongin"
+          }
+        ],
+        "hiddenStems": [
+          {
+            "position": "year_branch",
+            "stems": [
+              {
+                "stem": "jeong",
+                "tenGod": "jeonggwan"
+              },
+              {
+                "stem": "gi",
+                "tenGod": "jeongin"
+              }
+            ]
+          },
+          {
+            "position": "month_branch",
+            "stems": [
+              {
+                "stem": "byeong",
+                "tenGod": "pyeongwan"
+              },
+              {
+                "stem": "gyeong",
+                "tenGod": "bigyeon"
+              },
+              {
+                "stem": "mu",
+                "tenGod": "pyeonin"
+              }
+            ]
+          },
+          {
+            "position": "day_branch",
+            "stems": [
+              {
+                "stem": "mu",
+                "tenGod": "pyeonin"
+              },
+              {
+                "stem": "eul",
+                "tenGod": "jeongjae"
+              },
+              {
+                "stem": "gye",
+                "tenGod": "sanggwan"
+              }
+            ]
+          },
+          {
+            "position": "hour_branch",
+            "stems": [
+              {
+                "stem": "gi",
+                "tenGod": "jeongin"
+              },
+              {
+                "stem": "jeong",
+                "tenGod": "jeonggwan"
+              },
+              {
+                "stem": "eul",
+                "tenGod": "jeongjae"
+              }
+            ]
+          }
+        ],
+        "twelveStages": [
+          {
+            "position": "year_branch",
+            "stage": "mokyok"
+          },
+          {
+            "position": "month_branch",
+            "stage": "jangsaeng"
+          },
+          {
+            "position": "day_branch",
+            "stage": "yang"
+          },
+          {
+            "position": "hour_branch",
+            "stage": "gwandae"
+          }
+        ],
+        "shinsal": [
+          {
+            "kind": "cheoneul_gwiin",
+            "position": "hour_branch",
+            "positions": [
+              "hour_branch"
+            ]
+          },
+          {
+            "kind": "hwagae",
+            "position": "day_branch",
+            "positions": [
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "cheondeok",
+            "position": "month_stem",
+            "positions": [
+              "month_stem"
+            ]
+          },
+          {
+            "kind": "woldeok",
+            "position": "year_stem",
+            "positions": [
+              "year_stem"
+            ]
+          },
+          {
+            "kind": "woldeok",
+            "position": "day_stem",
+            "positions": [
+              "day_stem"
+            ]
+          },
+          {
+            "kind": "gwasuk",
+            "position": "day_branch",
+            "positions": [
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "goegang",
+            "position": "day_branch",
+            "positions": [
+              "day_stem",
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "sipak_daepae",
+            "position": "day_branch",
+            "positions": [
+              "day_stem",
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "amrok",
+            "position": "month_branch",
+            "positions": [
+              "month_branch"
+            ]
+          }
+        ],
+        "gongmang": [
+          "shin",
+          "yu"
+        ],
+        "elementWeights": [
+          {
+            "element": "wood",
+            "weight": 0.6
+          },
+          {
+            "element": "fire",
+            "weight": 3.3
+          },
+          {
+            "element": "earth",
+            "weight": 2.55
+          },
+          {
+            "element": "metal",
+            "weight": 2.9
+          },
+          {
+            "element": "water",
+            "weight": 1.15
+          }
+        ],
+        "strength": {
+          "score": 51.9,
+          "level": "strong"
+        },
+        "yongsin": {
+          "yongsin": "water",
+          "huisin": "metal",
+          "gisin": "earth",
+          "tonggwan": "metal",
+          "method": "johu",
+          "johuStem": "im",
+          "basisPreview": {
+            "segments": [
+              {
+                "text": "태어난 계절의 온도를"
+              }
+            ]
+          }
+        },
+        "daeun": {
+          "forward": false,
+          "startYears": 3,
+          "startMonths": 2,
+          "periods": [
+            {
+              "pillar": {
+                "stem": "gyeong",
+                "branch": "jin"
+              },
+              "startAge": 3,
+              "startAgeKorean": 4,
+              "startYear": 1993,
+              "stemTenGod": "bigyeon",
+              "branchTenGod": "pyeonin",
+              "twelveStage": "yang"
+            },
+            {
+              "pillar": {
+                "stem": "gi",
+                "branch": "myo"
+              },
+              "startAge": 13,
+              "startAgeKorean": 14,
+              "startYear": 2003,
+              "stemTenGod": "jeongin",
+              "branchTenGod": "jeongjae",
+              "twelveStage": "tae"
+            },
+            {
+              "pillar": {
+                "stem": "mu",
+                "branch": "in"
+              },
+              "startAge": 23,
+              "startAgeKorean": 24,
+              "startYear": 2013,
+              "stemTenGod": "pyeonin",
+              "branchTenGod": "pyeonjae",
+              "twelveStage": "jeol"
+            },
+            {
+              "pillar": {
+                "stem": "jeong",
+                "branch": "chuk"
+              },
+              "startAge": 33,
+              "startAgeKorean": 34,
+              "startYear": 2023,
+              "stemTenGod": "jeonggwan",
+              "branchTenGod": "jeongin",
+              "twelveStage": "myo"
+            },
+            {
+              "pillar": {
+                "stem": "byeong",
+                "branch": "ja"
+              },
+              "startAge": 43,
+              "startAgeKorean": 44,
+              "startYear": 2033,
+              "stemTenGod": "pyeongwan",
+              "branchTenGod": "sanggwan",
+              "twelveStage": "sa"
+            },
+            {
+              "pillar": {
+                "stem": "eul",
+                "branch": "hae"
+              },
+              "startAge": 53,
+              "startAgeKorean": 54,
+              "startYear": 2043,
+              "stemTenGod": "jeongjae",
+              "branchTenGod": "siksin",
+              "twelveStage": "byeong"
+            },
+            {
+              "pillar": {
+                "stem": "gap",
+                "branch": "sul"
+              },
+              "startAge": 63,
+              "startAgeKorean": 64,
+              "startYear": 2053,
+              "stemTenGod": "pyeonjae",
+              "branchTenGod": "pyeonin",
+              "twelveStage": "soe"
+            },
+            {
+              "pillar": {
+                "stem": "gye",
+                "branch": "yu"
+              },
+              "startAge": 73,
+              "startAgeKorean": 74,
+              "startYear": 2063,
+              "stemTenGod": "sanggwan",
+              "branchTenGod": "geopjae",
+              "twelveStage": "jewang"
+            },
+            {
+              "pillar": {
+                "stem": "im",
+                "branch": "shin"
+              },
+              "startAge": 83,
+              "startAgeKorean": 84,
+              "startYear": 2073,
+              "stemTenGod": "siksin",
+              "branchTenGod": "bigyeon",
+              "twelveStage": "geonrok"
+            },
+            {
+              "pillar": {
+                "stem": "sin",
+                "branch": "mi"
+              },
+              "startAge": 93,
+              "startAgeKorean": 94,
+              "startYear": 2083,
+              "stemTenGod": "geopjae",
+              "branchTenGod": "jeongin",
+              "twelveStage": "gwandae"
+            }
+          ]
+        },
+        "seun": [
+          {
+            "year": 2023,
+            "pillar": {
+              "stem": "gye",
+              "branch": "myo"
+            },
+            "tenGod": "sanggwan",
+            "relationsWithNatal": []
+          },
+          {
+            "year": 2024,
+            "pillar": {
+              "stem": "gap",
+              "branch": "jin"
+            },
+            "tenGod": "pyeonjae",
+            "relationsWithNatal": [
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2025,
+            "pillar": {
+              "stem": "eul",
+              "branch": "sa"
+            },
+            "tenGod": "jeongjae",
+            "relationsWithNatal": [
+              "stem_hap"
+            ]
+          },
+          {
+            "year": 2026,
+            "pillar": {
+              "stem": "byeong",
+              "branch": "o"
+            },
+            "tenGod": "pyeongwan",
+            "relationsWithNatal": [
+              "stem_hap",
+              "branch_hap",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2027,
+            "pillar": {
+              "stem": "jeong",
+              "branch": "mi"
+            },
+            "tenGod": "jeonggwan",
+            "relationsWithNatal": [
+              "branch_hap"
+            ]
+          },
+          {
+            "year": 2028,
+            "pillar": {
+              "stem": "mu",
+              "branch": "shin"
+            },
+            "tenGod": "pyeonin",
+            "relationsWithNatal": [
+              "stem_hap",
+              "branch_hap",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2029,
+            "pillar": {
+              "stem": "gi",
+              "branch": "yu"
+            },
+            "tenGod": "jeongin",
+            "relationsWithNatal": [
+              "branch_hap"
+            ]
+          },
+          {
+            "year": 2030,
+            "pillar": {
+              "stem": "gyeong",
+              "branch": "sul"
+            },
+            "tenGod": "bigyeon",
+            "relationsWithNatal": [
+              "chung",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2031,
+            "pillar": {
+              "stem": "sin",
+              "branch": "hae"
+            },
+            "tenGod": "geopjae",
+            "relationsWithNatal": [
+              "chung"
+            ]
+          },
+          {
+            "year": 2032,
+            "pillar": {
+              "stem": "im",
+              "branch": "ja"
+            },
+            "tenGod": "siksin",
+            "relationsWithNatal": [
+              "chung"
+            ]
+          }
+        ],
+        "notices": [],
+        "ilganHead": {
+          "slot": "chart.ilgan_head",
+          "messageKey": "ilgan.head.gyeong",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "하늘님, 다듬기 전의 단단한 쇠를 닮았어요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "ilganBody": {
+          "slot": "chart.ilgan_body",
+          "messageKey": "ilgan.body.gyeong",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "옳다고 여긴 일은 바로 행동으로 옮기는 편이에요. 결단이 필요한 순간에 망설이지 않는 모습이 돋보여요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "yongsinSummary": {
+          "slot": "chart.yongsin_summary",
+          "messageKey": "yongsin.summary",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "나와 잘 맞는 오행은 "
+              },
+              {
+                "text": "수",
+                "term": "element.water"
+              },
+              {
+                "text": "예요. 색으로는 검정이 어울리니, 옷이나 소품으로 곁에 두어 보세요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "personalReadingPreviews": [
+          {
+            "kind": "day_master",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "year_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 2
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 2
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 2
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 시의 지지에"
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0,
+            "shinsal": "cheoneul_gwiin"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지에"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "hwagae"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 달의 천간에"
+                }
+              ]
+            },
+            "position": "month_stem",
+            "index": 0,
+            "shinsal": "cheondeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 해의 천간에"
+                }
+              ]
+            },
+            "position": "year_stem",
+            "index": 0,
+            "shinsal": "woldeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 천간에"
+                }
+              ]
+            },
+            "position": "day_stem",
+            "index": 0,
+            "shinsal": "woldeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지의"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "gwasuk"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지에"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "goegang"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지의"
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "sipak_daepae"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 달의 지지에"
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0,
+            "shinsal": "amrok"
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이"
+                }
+              ]
+            },
+            "index": 9
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "rulesetVersion": "r1",
+        "evidenceAccess": "unlocked",
+        "pillars": {
+          "year": {
+            "stem": "gyeong",
+            "branch": "o"
+          },
+          "month": {
+            "stem": "sin",
+            "branch": "sa"
+          },
+          "day": {
+            "stem": "gyeong",
+            "branch": "jin"
+          },
+          "hour": {
+            "stem": "gye",
+            "branch": "mi"
+          }
+        },
+        "tenGods": [
+          {
+            "position": "year_stem",
+            "tenGod": "bigyeon"
+          },
+          {
+            "position": "year_branch",
+            "tenGod": "jeonggwan"
+          },
+          {
+            "position": "month_stem",
+            "tenGod": "geopjae"
+          },
+          {
+            "position": "month_branch",
+            "tenGod": "pyeongwan"
+          },
+          {
+            "position": "day_branch",
+            "tenGod": "pyeonin"
+          },
+          {
+            "position": "hour_stem",
+            "tenGod": "sanggwan"
+          },
+          {
+            "position": "hour_branch",
+            "tenGod": "jeongin"
+          }
+        ],
+        "hiddenStems": [
+          {
+            "position": "year_branch",
+            "stems": [
+              {
+                "stem": "jeong",
+                "tenGod": "jeonggwan"
+              },
+              {
+                "stem": "gi",
+                "tenGod": "jeongin"
+              }
+            ]
+          },
+          {
+            "position": "month_branch",
+            "stems": [
+              {
+                "stem": "byeong",
+                "tenGod": "pyeongwan"
+              },
+              {
+                "stem": "gyeong",
+                "tenGod": "bigyeon"
+              },
+              {
+                "stem": "mu",
+                "tenGod": "pyeonin"
+              }
+            ]
+          },
+          {
+            "position": "day_branch",
+            "stems": [
+              {
+                "stem": "mu",
+                "tenGod": "pyeonin"
+              },
+              {
+                "stem": "eul",
+                "tenGod": "jeongjae"
+              },
+              {
+                "stem": "gye",
+                "tenGod": "sanggwan"
+              }
+            ]
+          },
+          {
+            "position": "hour_branch",
+            "stems": [
+              {
+                "stem": "gi",
+                "tenGod": "jeongin"
+              },
+              {
+                "stem": "jeong",
+                "tenGod": "jeonggwan"
+              },
+              {
+                "stem": "eul",
+                "tenGod": "jeongjae"
+              }
+            ]
+          }
+        ],
+        "twelveStages": [
+          {
+            "position": "year_branch",
+            "stage": "mokyok"
+          },
+          {
+            "position": "month_branch",
+            "stage": "jangsaeng"
+          },
+          {
+            "position": "day_branch",
+            "stage": "yang"
+          },
+          {
+            "position": "hour_branch",
+            "stage": "gwandae"
+          }
+        ],
+        "shinsal": [
+          {
+            "kind": "cheoneul_gwiin",
+            "position": "hour_branch",
+            "positions": [
+              "hour_branch"
+            ]
+          },
+          {
+            "kind": "hwagae",
+            "position": "day_branch",
+            "positions": [
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "cheondeok",
+            "position": "month_stem",
+            "positions": [
+              "month_stem"
+            ]
+          },
+          {
+            "kind": "woldeok",
+            "position": "year_stem",
+            "positions": [
+              "year_stem"
+            ]
+          },
+          {
+            "kind": "woldeok",
+            "position": "day_stem",
+            "positions": [
+              "day_stem"
+            ]
+          },
+          {
+            "kind": "gwasuk",
+            "position": "day_branch",
+            "positions": [
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "goegang",
+            "position": "day_branch",
+            "positions": [
+              "day_stem",
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "sipak_daepae",
+            "position": "day_branch",
+            "positions": [
+              "day_stem",
+              "day_branch"
+            ]
+          },
+          {
+            "kind": "amrok",
+            "position": "month_branch",
+            "positions": [
+              "month_branch"
+            ]
+          }
+        ],
+        "gongmang": [
+          "shin",
+          "yu"
+        ],
+        "elementWeights": [
+          {
+            "element": "wood",
+            "weight": 0.6
+          },
+          {
+            "element": "fire",
+            "weight": 3.3
+          },
+          {
+            "element": "earth",
+            "weight": 2.55
+          },
+          {
+            "element": "metal",
+            "weight": 2.9
+          },
+          {
+            "element": "water",
+            "weight": 1.15
+          }
+        ],
+        "strength": {
+          "score": 51.9,
+          "level": "strong"
+        },
+        "yongsin": {
+          "yongsin": "water",
+          "huisin": "metal",
+          "gisin": "earth",
+          "tonggwan": "metal",
+          "method": "johu",
+          "johuStem": "im",
+          "basis": {
+            "slot": "chart.yongsin_method",
+            "messageKey": "yongsin.method.johu",
+            "variant": "single",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 계절의 온도를 맞추는 오행으로 "
+                },
+                {
+                  "text": "용신",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 정했어요."
+                }
+              ]
+            },
+            "reactable": false
+          }
+        },
+        "daeun": {
+          "forward": false,
+          "startYears": 3,
+          "startMonths": 2,
+          "periods": [
+            {
+              "pillar": {
+                "stem": "gyeong",
+                "branch": "jin"
+              },
+              "startAge": 3,
+              "startAgeKorean": 4,
+              "startYear": 1993,
+              "stemTenGod": "bigyeon",
+              "branchTenGod": "pyeonin",
+              "twelveStage": "yang"
+            },
+            {
+              "pillar": {
+                "stem": "gi",
+                "branch": "myo"
+              },
+              "startAge": 13,
+              "startAgeKorean": 14,
+              "startYear": 2003,
+              "stemTenGod": "jeongin",
+              "branchTenGod": "jeongjae",
+              "twelveStage": "tae"
+            },
+            {
+              "pillar": {
+                "stem": "mu",
+                "branch": "in"
+              },
+              "startAge": 23,
+              "startAgeKorean": 24,
+              "startYear": 2013,
+              "stemTenGod": "pyeonin",
+              "branchTenGod": "pyeonjae",
+              "twelveStage": "jeol"
+            },
+            {
+              "pillar": {
+                "stem": "jeong",
+                "branch": "chuk"
+              },
+              "startAge": 33,
+              "startAgeKorean": 34,
+              "startYear": 2023,
+              "stemTenGod": "jeonggwan",
+              "branchTenGod": "jeongin",
+              "twelveStage": "myo"
+            },
+            {
+              "pillar": {
+                "stem": "byeong",
+                "branch": "ja"
+              },
+              "startAge": 43,
+              "startAgeKorean": 44,
+              "startYear": 2033,
+              "stemTenGod": "pyeongwan",
+              "branchTenGod": "sanggwan",
+              "twelveStage": "sa"
+            },
+            {
+              "pillar": {
+                "stem": "eul",
+                "branch": "hae"
+              },
+              "startAge": 53,
+              "startAgeKorean": 54,
+              "startYear": 2043,
+              "stemTenGod": "jeongjae",
+              "branchTenGod": "siksin",
+              "twelveStage": "byeong"
+            },
+            {
+              "pillar": {
+                "stem": "gap",
+                "branch": "sul"
+              },
+              "startAge": 63,
+              "startAgeKorean": 64,
+              "startYear": 2053,
+              "stemTenGod": "pyeonjae",
+              "branchTenGod": "pyeonin",
+              "twelveStage": "soe"
+            },
+            {
+              "pillar": {
+                "stem": "gye",
+                "branch": "yu"
+              },
+              "startAge": 73,
+              "startAgeKorean": 74,
+              "startYear": 2063,
+              "stemTenGod": "sanggwan",
+              "branchTenGod": "geopjae",
+              "twelveStage": "jewang"
+            },
+            {
+              "pillar": {
+                "stem": "im",
+                "branch": "shin"
+              },
+              "startAge": 83,
+              "startAgeKorean": 84,
+              "startYear": 2073,
+              "stemTenGod": "siksin",
+              "branchTenGod": "bigyeon",
+              "twelveStage": "geonrok"
+            },
+            {
+              "pillar": {
+                "stem": "sin",
+                "branch": "mi"
+              },
+              "startAge": 93,
+              "startAgeKorean": 94,
+              "startYear": 2083,
+              "stemTenGod": "geopjae",
+              "branchTenGod": "jeongin",
+              "twelveStage": "gwandae"
+            }
+          ]
+        },
+        "seun": [
+          {
+            "year": 2023,
+            "pillar": {
+              "stem": "gye",
+              "branch": "myo"
+            },
+            "tenGod": "sanggwan",
+            "relationsWithNatal": []
+          },
+          {
+            "year": 2024,
+            "pillar": {
+              "stem": "gap",
+              "branch": "jin"
+            },
+            "tenGod": "pyeonjae",
+            "relationsWithNatal": [
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2025,
+            "pillar": {
+              "stem": "eul",
+              "branch": "sa"
+            },
+            "tenGod": "jeongjae",
+            "relationsWithNatal": [
+              "stem_hap"
+            ]
+          },
+          {
+            "year": 2026,
+            "pillar": {
+              "stem": "byeong",
+              "branch": "o"
+            },
+            "tenGod": "pyeongwan",
+            "relationsWithNatal": [
+              "stem_hap",
+              "branch_hap",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2027,
+            "pillar": {
+              "stem": "jeong",
+              "branch": "mi"
+            },
+            "tenGod": "jeonggwan",
+            "relationsWithNatal": [
+              "branch_hap"
+            ]
+          },
+          {
+            "year": 2028,
+            "pillar": {
+              "stem": "mu",
+              "branch": "shin"
+            },
+            "tenGod": "pyeonin",
+            "relationsWithNatal": [
+              "stem_hap",
+              "branch_hap",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2029,
+            "pillar": {
+              "stem": "gi",
+              "branch": "yu"
+            },
+            "tenGod": "jeongin",
+            "relationsWithNatal": [
+              "branch_hap"
+            ]
+          },
+          {
+            "year": 2030,
+            "pillar": {
+              "stem": "gyeong",
+              "branch": "sul"
+            },
+            "tenGod": "bigyeon",
+            "relationsWithNatal": [
+              "chung",
+              "hyeong"
+            ]
+          },
+          {
+            "year": 2031,
+            "pillar": {
+              "stem": "sin",
+              "branch": "hae"
+            },
+            "tenGod": "geopjae",
+            "relationsWithNatal": [
+              "chung"
+            ]
+          },
+          {
+            "year": 2032,
+            "pillar": {
+              "stem": "im",
+              "branch": "ja"
+            },
+            "tenGod": "siksin",
+            "relationsWithNatal": [
+              "chung"
+            ]
+          }
+        ],
+        "notices": [],
+        "ilganHead": {
+          "slot": "chart.ilgan_head",
+          "messageKey": "ilgan.head.gyeong",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "하늘님, 다듬기 전의 단단한 쇠를 닮았어요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "ilganBody": {
+          "slot": "chart.ilgan_body",
+          "messageKey": "ilgan.body.gyeong",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "옳다고 여긴 일은 바로 행동으로 옮기는 편이에요. 결단이 필요한 순간에 망설이지 않는 모습이 돋보여요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "yongsinSummary": {
+          "slot": "chart.yongsin_summary",
+          "messageKey": "yongsin.summary",
+          "variant": "single",
+          "text": {
+            "segments": [
+              {
+                "text": "나와 잘 맞는 오행은 "
+              },
+              {
+                "text": "수",
+                "term": "element.water"
+              },
+              {
+                "text": "예요. 색으로는 검정이 어울리니, 옷이나 소품으로 곁에 두어 보세요."
+              }
+            ]
+          },
+          "reactable": false
+        },
+        "personalReadings": [
+          {
+            "kind": "day_master",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 일간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "year_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_stem",
+            "index": 0
+          },
+          {
+            "kind": "ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 십성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 2
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 2
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 1
+          },
+          {
+            "kind": "hidden_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 지장간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 2
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "year_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0
+          },
+          {
+            "kind": "twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 시의 지지에 "
+                },
+                {
+                  "text": "천을귀인",
+                  "term": "shinsal.cheoneul_gwiin"
+                },
+                {
+                  "text": "이 있어, 어려울 때 손을 내미는 사람을 만나기 쉬운 바탕이에요. 이 자리의 오행 "
+                },
+                {
+                  "text": "토",
+                  "term": "element.earth"
+                },
+                {
+                  "text": "는 잘 안 맞는 기운이에요."
+                }
+              ]
+            },
+            "position": "hour_branch",
+            "index": 0,
+            "shinsal": "cheoneul_gwiin"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지에 "
+                },
+                {
+                  "text": "화개",
+                  "term": "shinsal.hwagae"
+                },
+                {
+                  "text": "가 있어, 혼자 깊이 파고드는 공부나 예술에 마음이 가는 바탕이에요. 이 자리의 오행 "
+                },
+                {
+                  "text": "토",
+                  "term": "element.earth"
+                },
+                {
+                  "text": "는 잘 안 맞는 기운이에요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "hwagae"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 달의 천간에 "
+                },
+                {
+                  "text": "천덕귀인",
+                  "term": "shinsal.cheondeok"
+                },
+                {
+                  "text": "이 있어, 어려운 일을 만나도 누그러져 좋은 쪽으로 풀리기 쉬워요. 이 자리의 오행 "
+                },
+                {
+                  "text": "금",
+                  "term": "element.metal"
+                },
+                {
+                  "text": "은 곁에서 돕는 기운이에요."
+                }
+              ]
+            },
+            "position": "month_stem",
+            "index": 0,
+            "shinsal": "cheondeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 해의 천간에 "
+                },
+                {
+                  "text": "월덕귀인",
+                  "term": "shinsal.woldeok"
+                },
+                {
+                  "text": "이 있어, 흉한 기운이 와도 크게 번지지 않고 가라앉기 쉬워요. 이 자리의 오행 "
+                },
+                {
+                  "text": "금",
+                  "term": "element.metal"
+                },
+                {
+                  "text": "은 곁에서 돕는 기운이에요."
+                }
+              ]
+            },
+            "position": "year_stem",
+            "index": 0,
+            "shinsal": "woldeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 천간에 "
+                },
+                {
+                  "text": "월덕귀인",
+                  "term": "shinsal.woldeok"
+                },
+                {
+                  "text": "이 있어, 흉한 기운이 와도 크게 번지지 않고 가라앉기 쉬워요. 이 자리의 오행 "
+                },
+                {
+                  "text": "금",
+                  "term": "element.metal"
+                },
+                {
+                  "text": "은 곁에서 돕는 기운이에요."
+                }
+              ]
+            },
+            "position": "day_stem",
+            "index": 0,
+            "shinsal": "woldeok"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지의 "
+                },
+                {
+                  "text": "과숙",
+                  "term": "shinsal.gwasuk"
+                },
+                {
+                  "text": "은 가족과의 인연이 약해지기 쉽다는 뜻이라, 가까운 사람에게 먼저 마음을 표현하면 좋아요. 이 자리의 오행 "
+                },
+                {
+                  "text": "토",
+                  "term": "element.earth"
+                },
+                {
+                  "text": "는 잘 안 맞는 기운이에요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "gwasuk"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지에 "
+                },
+                {
+                  "text": "괴강",
+                  "term": "shinsal.goegang"
+                },
+                {
+                  "text": "이 있어 기운이 세고 결단이 빨라요. 잘 풀릴 때와 막힐 때가 크게 갈리기 쉬우니 기세를 조절하면 좋아요. 이 자리의 오행 "
+                },
+                {
+                  "text": "토",
+                  "term": "element.earth"
+                },
+                {
+                  "text": "는 잘 안 맞는 기운이에요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "goegang"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 날의 지지의 "
+                },
+                {
+                  "text": "십악대패",
+                  "term": "shinsal.sipak_daepae"
+                },
+                {
+                  "text": "는 타고난 복록의 자리가 비어 있다는 뜻이라, 재물을 다룰 때 여유를 두면 좋아요. 이 자리의 오행 "
+                },
+                {
+                  "text": "토",
+                  "term": "element.earth"
+                },
+                {
+                  "text": "는 잘 안 맞는 기운이에요."
+                }
+              ]
+            },
+            "position": "day_branch",
+            "index": 0,
+            "shinsal": "sipak_daepae"
+          },
+          {
+            "kind": "shinsal",
+            "text": {
+              "segments": [
+                {
+                  "text": "태어난 달의 지지에 "
+                },
+                {
+                  "text": "암록",
+                  "term": "shinsal.amrok"
+                },
+                {
+                  "text": "이 있어, 드러나지 않는 곳에서 도움이 들어오기 쉬워요. 이 자리의 오행 "
+                },
+                {
+                  "text": "화",
+                  "term": "element.fire"
+                },
+                {
+                  "text": "는 무난한 기운이에요."
+                }
+              ]
+            },
+            "position": "month_branch",
+            "index": 0,
+            "shinsal": "amrok"
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "daeun_stem_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 천간 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "daeun_branch_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 지지 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "daeun_twelve_stage",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 대운 12운성 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 9
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 0
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 1
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 2
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 3
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 4
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 5
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 6
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 7
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 8
+          },
+          {
+            "kind": "seun_ten_god",
+            "text": {
+              "segments": [
+                {
+                  "text": "내 사주에서 이 세운 자리는 "
+                },
+                {
+                  "text": "기운의 균형",
+                  "term": "role.yongsin"
+                },
+                {
+                  "text": "을 돕는 쪽으로 읽어요."
+                }
+              ]
+            },
+            "index": 9
+          }
+        ]
+      }
+    }
+  ]
+}

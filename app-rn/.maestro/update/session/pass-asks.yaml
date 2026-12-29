@@ -1,0 +1,18 @@
+# 처음 켤 때의 물음(알림, iOS의 광고 동의와 추적 허용)을 지나 오늘 화면까지 갑니다.
+appId: app.myungli.diary
+---
+- repeat:
+    times: 6
+    while: { notVisible: { id: today } }
+    commands:
+      - extendedWaitUntil:
+          visible: { id: 'today|notify-ask' }
+          timeout: 15000
+          optional: true
+      - tapOn: { id: notify-ask.cta.skip, optional: true, retryTapIfNoChange: false }
+      - tapOn:
+          {
+            text: '(계속|Continue|동의|Consent|앱에 추적 금지 요청|Ask App Not to Track)',
+            optional: true,
+          }
+- extendedWaitUntil: { visible: { id: today }, timeout: 30000 }

@@ -1,0 +1,1095 @@
+{
+  "generatedAt": "2026-12-24T05:47:49.044Z",
+  "exits": {
+    "covered": 94,
+    "total": 97,
+    "uncovered": [
+      "system-apple-return>welcome",
+      "system-purchase>ad-free",
+      "system-rewarded-ad>evidence-sheet"
+    ],
+    "coveredBy": {
+      "account-delete>welcome": [
+        "test/flows/account-delete.test.tsx:48",
+        ".maestro/flows/account-delete.yaml:2"
+      ],
+      "account-merge>login-methods": [
+        "test/flows/account-merge.test.tsx:193",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "ad-consent>today": [
+        "test/flows/login.test.tsx:78",
+        "test/flows/start.test.tsx:70",
+        ".maestro/flows/login.yaml:2",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "ad-free>legal": [
+        "test/flows/ad-free.test.tsx:251",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free>purchase-history": [
+        "test/flows/ad-free.test.tsx:251",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free>system-purchase": [
+        "test/flows/ad-free.test.tsx:165"
+      ],
+      "birthplace>calc-basis": [
+        "test/flows/birthplace.test.tsx:54",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "birthplace>notify-ask": [
+        "test/flows/birthplace.test.tsx:203"
+      ],
+      "birthplace>preview": [
+        "test/flows/birthplace.test.tsx:164",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "birthplace>profile-edit": [
+        "test/flows/settings.test.tsx:331",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "birthplace>settings": [
+        "test/flows/profile-edit.test.tsx:328",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "calendar>color-rule-sheet": [
+        "test/flows/calendar.test.tsx:137",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "calendar>day-sheet": [
+        "test/flows/calendar.test.tsx:127",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "calendar>event-edit": [
+        "test/flows/calendar.test.tsx:146",
+        ".maestro/flows/event-write.yaml:2"
+      ],
+      "consent>legal": [
+        "test/flows/consent.test.tsx:107",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
+      "consent>notify-ask": [
+        "test/flows/consent.test.tsx:64",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "consent>onboard-call": [
+        "test/flows/consent.test.tsx:87"
+      ],
+      "contact>settings": [
+        "test/flows/contact.test.tsx:74",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "day-sheet>diary-edit": [
+        "test/flows/day-sheet.test.tsx:218",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>diary-view": [
+        "test/flows/day-sheet.test.tsx:238",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>event-edit": [
+        "test/flows/day-sheet.test.tsx:156",
+        "test/flows/day-sheet.test.tsx:195",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet>explain-sheet": [
+        "test/flows/day-sheet.test.tsx:87",
+        "test/flows/day-sheet.test.tsx:102",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "diary-edit>diary-view": [
+        "test/flows/diary-edit.test.tsx:93",
+        "test/flows/diary-edit.test.tsx:173",
+        ".maestro/flows/diary-write.yaml:2"
+      ],
+      "diary-list>diary-edit": [
+        "test/flows/diary-list.test.tsx:349",
+        ".maestro/flows/diary-read.yaml:3",
+        ".maestro/flows/diary-write.yaml:2"
+      ],
+      "diary-list>diary-view": [
+        "test/flows/diary-list.test.tsx:283",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-list>explain-sheet": [
+        "test/flows/diary-list.test.tsx:283",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "diary-view>diary-edit": [
+        "test/flows/diary-view.test.tsx:109",
+        ".maestro/flows/diary-read.yaml:3",
+        ".maestro/flows/diary-write.yaml:2"
+      ],
+      "diary-view>explain-sheet": [
+        "test/flows/diary-view.test.tsx:58",
+        "test/flows/diary-view.test.tsx:70",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "evidence-sheet>ad-free": [
+        "test/flows/evidence.test.tsx:118",
+        ".maestro/flows/evidence.yaml:2"
+      ],
+      "evidence-sheet>system-rewarded-ad": [
+        "test/flows/evidence.test.tsx:132",
+        ".maestro/flows/evidence.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
+      ],
+      "explain-sheet>evidence-sheet": [
+        "test/flows/today.test.tsx:369",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "explain-sheet>tag-diary": [
+        "test/flows/diary-list.test.tsx:283",
+        "test/flows/diary-view.test.tsx:70",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "launch>ad-consent": [
+        "test/flows/start.test.tsx:70"
+      ],
+      "launch>consent": [
+        "test/flows/start.test.tsx:109",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
+      "launch>force-update": [
+        "test/flows/start.test.tsx:109"
+      ],
+      "launch>notify-ask": [
+        "test/flows/start.test.tsx:109",
+        ".maestro/flows/notify-ask.yaml:2"
+      ],
+      "launch>onboard-call": [
+        "test/flows/start.test.tsx:109"
+      ],
+      "launch>today": [
+        "test/flows/start.test.tsx:109"
+      ],
+      "launch>welcome": [
+        "test/flows/start.test.tsx:109",
+        ".maestro/flows/launch.yaml:2"
+      ],
+      "login-methods>account-merge": [
+        "test/flows/account-merge.test.tsx:193",
+        "test/flows/login-methods.test.tsx:133",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "login>ad-consent": [
+        "test/flows/login.test.tsx:78",
+        ".maestro/flows/login.yaml:2"
+      ],
+      "login>consent": [
+        "test/flows/login.test.tsx:65",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "login>notify-ask": [
+        "test/flows/login.test.tsx:130"
+      ],
+      "login>onboard-call": [
+        "test/flows/login.test.tsx:156"
+      ],
+      "login>today": [
+        "test/flows/login.test.tsx:78"
+      ],
+      "my-saju>explain-sheet": [
+        "test/flows/my-saju.test.tsx:89",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "my-saju>saju-chart": [
+        "test/flows/my-saju.test.tsx:121",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "my-saju>settings": [
+        "test/flows/my-saju.test.tsx:130",
+        "test/flows/settings.test.tsx:96",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "notify-ask>ad-consent": [
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "notify-ask>today": [
+        "test/flows/notify-ask.test.tsx:34",
+        ".maestro/flows/notify-ask.yaml:2"
+      ],
+      "onboard-birth>onboard-time": [
+        "test/flows/onboarding.test.tsx:116",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-birth>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "onboard-call>onboard-birth": [
+        "test/flows/onboarding.test.tsx:79",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-call>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "onboard-gender>birthplace": [
+        "test/flows/onboarding.test.tsx:367",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "onboard-gender>notify-ask": [
+        "test/flows/onboarding.test.tsx:377"
+      ],
+      "onboard-gender>preview": [
+        "test/flows/onboarding.test.tsx:355",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-gender>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "onboard-time>onboard-gender": [
+        "test/flows/onboarding.test.tsx:277",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "onboard-time>profile-edit": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "preview>login": [
+        "test/flows/preview.test.tsx:54",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "preview>onboard-call": [
+        "test/flows/preview.test.tsx:88",
+        ".maestro/flows/overseas.yaml:2"
+      ],
+      "profile-edit>birthplace": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-birth": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-call": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-gender": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "profile-edit>onboard-time": [
+        "test/flows/profile-edit.test.tsx:118",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "purchase-history>contact": [
+        "test/flows/purchase-history.test.tsx:225",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "saju-chart>evidence-sheet": [
+        "test/flows/saju-chart.test.tsx:155",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "saju-chart>explain-sheet": [
+        "test/flows/saju-chart.test.tsx:118",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "settings>account-delete": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/account-delete.yaml:2"
+      ],
+      "settings>ad-free": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "settings>birthplace": [
+        "test/flows/settings.test.tsx:331",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>calc-basis": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>contact": [
+        "test/flows/contact.test.tsx:49",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>legal": [
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>login-methods": [
+        "test/flows/login-methods.test.tsx:133",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "settings>profile-edit": [
+        "test/flows/profile-edit.test.tsx:328",
+        "test/flows/settings.test.tsx:128",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "settings>welcome": [
+        "test/flows/settings.test.tsx:421",
+        ".maestro/flows/settings.yaml:2"
+      ],
+      "share-preview>system-share": [
+        ".maestro/flows/share.yaml:2"
+      ],
+      "system-push>today": [
+        "test/flows/push-open.test.tsx:21",
+        "test/flows/push-open.test.tsx:38"
+      ],
+      "tag-diary>diary-view": [
+        "test/flows/tag-diary.test.tsx:65",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "tag-diary>explain-sheet": [
+        "test/flows/tag-diary.test.tsx:75",
+        ".maestro/flows/diary-read.yaml:3"
+      ],
+      "tag-sheet>evidence-sheet": [
+        "test/flows/today.test.tsx:418",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "tag-sheet>tag-diary": [
+        "test/flows/today.test.tsx:457",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>day-sheet": [
+        "test/flows/today.test.tsx:281",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>diary-edit": [
+        "test/flows/today.test.tsx:239",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>diary-view": [
+        "test/flows/today.test.tsx:250"
+      ],
+      "today>evidence-sheet": [
+        ".maestro/flows/evidence.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
+      ],
+      "today>explain-sheet": [
+        "test/flows/today.test.tsx:369",
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>share-preview": [
+        ".maestro/flows/today.yaml:2"
+      ],
+      "today>tag-sheet": [
+        ".maestro/flows/today.yaml:2"
+      ],
+      "welcome>login": [
+        "test/flows/onboarding.test.tsx:57",
+        ".maestro/flows/login.yaml:2"
+      ],
+      "welcome>onboard-call": [
+        "test/flows/onboarding.test.tsx:57",
+        ".maestro/flows/onboarding.yaml:2"
+      ]
+    }
+  },
+  "states": {
+    "covered": 64,
+    "total": 64,
+    "uncovered": [],
+    "coveredBy": {
+      "account-delete:error": [
+        "test/flows/account-delete.test.tsx:71"
+      ],
+      "account-merge:error": [
+        "test/flows/account-merge.test.tsx:69",
+        "test/flows/account-merge.test.tsx:80",
+        "test/flows/account-merge.test.tsx:294",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "account-merge:loading": [
+        "test/flows/account-merge.test.tsx:80"
+      ],
+      "ad-free:empty": [
+        "test/flows/ad-free.test.tsx:122",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "ad-free:error": [
+        "test/flows/ad-free.test.tsx:109"
+      ],
+      "ad-free:loading": [
+        "test/flows/ad-free.test.tsx:81"
+      ],
+      "ad-free:offline": [
+        "test/flows/ad-free.test.tsx:133"
+      ],
+      "birthplace:empty": [
+        "test/flows/birthplace.test.tsx:140"
+      ],
+      "birthplace:error": [
+        "test/flows/birthplace.test.tsx:153"
+      ],
+      "birthplace:loading": [
+        "test/flows/birthplace.test.tsx:67"
+      ],
+      "calendar:error": [
+        "test/flows/calendar.test.tsx:227"
+      ],
+      "calendar:loading": [
+        "test/flows/calendar.test.tsx:197"
+      ],
+      "calendar:offline": [
+        "test/flows/calendar.test.tsx:239"
+      ],
+      "consent:error": [
+        "test/flows/consent.test.tsx:146",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
+      "contact:error": [
+        "test/flows/contact.test.tsx:94"
+      ],
+      "day-sheet:empty": [
+        "test/flows/day-sheet.test.tsx:195",
+        ".maestro/flows/calendar.yaml:2"
+      ],
+      "day-sheet:error": [
+        "test/flows/day-sheet.test.tsx:325"
+      ],
+      "day-sheet:loading": [
+        "test/flows/day-sheet.test.tsx:304"
+      ],
+      "diary-edit:draft": [
+        "test/flows/diary-edit.test.tsx:158",
+        ".maestro/flows/diary-write.yaml:2"
+      ],
+      "diary-edit:error": [
+        "test/flows/diary-edit.test.tsx:317"
+      ],
+      "diary-edit:loading": [
+        "test/flows/diary-edit.test.tsx:127"
+      ],
+      "diary-edit:offline": [
+        "test/flows/diary-edit.test.tsx:242"
+      ],
+      "diary-list:empty": [
+        "test/flows/diary-list.test.tsx:259"
+      ],
+      "diary-list:error": [
+        "test/flows/diary-list.test.tsx:246"
+      ],
+      "diary-list:loading": [
+        "test/flows/diary-list.test.tsx:235"
+      ],
+      "diary-list:offline": [
+        "test/flows/diary-list.test.tsx:270"
+      ],
+      "diary-view:error": [
+        "test/flows/diary-view.test.tsx:219"
+      ],
+      "diary-view:loading": [
+        "test/flows/diary-view.test.tsx:209"
+      ],
+      "event-edit:error": [
+        "test/flows/event-edit.test.tsx:197",
+        ".maestro/flows/event-write.yaml:2"
+      ],
+      "event-edit:loading": [
+        "test/flows/event-edit.test.tsx:123"
+      ],
+      "event-edit:offline": [
+        "test/flows/event-edit.test.tsx:181"
+      ],
+      "evidence-sheet:error": [
+        "test/flows/evidence.test.tsx:196"
+      ],
+      "evidence-sheet:loading": [
+        "test/flows/evidence.test.tsx:132"
+      ],
+      "explain-sheet:error": [
+        "test/flows/diary-view.test.tsx:79"
+      ],
+      "explain-sheet:loading": [
+        "test/flows/diary-view.test.tsx:79"
+      ],
+      "launch:loading": [
+        "test/flows/start.test.tsx:125"
+      ],
+      "launch:offline": [
+        "test/flows/start.test.tsx:133"
+      ],
+      "login-methods:error": [
+        "test/flows/login-methods.test.tsx:92",
+        "test/flows/login-methods.test.tsx:103",
+        "test/flows/login-methods.test.tsx:120",
+        ".maestro/flows/account.yaml:2"
+      ],
+      "login:error": [
+        "test/flows/login.test.tsx:178",
+        "test/flows/login.test.tsx:189",
+        "test/flows/login.test.tsx:218",
+        ".maestro/flows/login-errors.yaml:2"
+      ],
+      "my-saju:error": [
+        "test/flows/my-saju.test.tsx:164"
+      ],
+      "my-saju:loading": [
+        "test/flows/my-saju.test.tsx:149"
+      ],
+      "my-saju:time-unknown": [
+        "test/flows/my-saju.test.tsx:138",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "onboard-birth:out-of-range": [
+        "test/flows/onboarding.test.tsx:143"
+      ],
+      "onboard-time:time-unknown": [
+        "test/flows/onboarding.test.tsx:318",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "preview:error": [
+        "test/flows/preview.test.tsx:130"
+      ],
+      "preview:loading": [
+        "test/flows/preview.test.tsx:66"
+      ],
+      "preview:offline": [
+        "test/flows/preview.test.tsx:115"
+      ],
+      "preview:time-unknown": [
+        "test/flows/preview.test.tsx:109"
+      ],
+      "profile-edit:error": [
+        "test/flows/profile-edit.test.tsx:266"
+      ],
+      "purchase-history:empty": [
+        "test/flows/purchase-history.test.tsx:148",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "purchase-history:error": [
+        "test/flows/purchase-history.test.tsx:163"
+      ],
+      "purchase-history:loading": [
+        "test/flows/purchase-history.test.tsx:156"
+      ],
+      "purchase-history:offline": [
+        "test/flows/purchase-history.test.tsx:178"
+      ],
+      "saju-chart:error": [
+        "test/flows/saju-chart.test.tsx:324"
+      ],
+      "saju-chart:loading": [
+        "test/flows/saju-chart.test.tsx:307"
+      ],
+      "saju-chart:time-unknown": [
+        "test/flows/saju-chart.test.tsx:297",
+        ".maestro/flows/me.yaml:2"
+      ],
+      "tag-diary:empty": [
+        "test/flows/tag-diary.test.tsx:87"
+      ],
+      "tag-diary:error": [
+        "test/flows/tag-diary.test.tsx:113"
+      ],
+      "tag-diary:loading": [
+        "test/flows/tag-diary.test.tsx:105"
+      ],
+      "tag-sheet:empty": [
+        "test/flows/today.test.tsx:436"
+      ],
+      "today:error": [
+        "test/flows/today.test.tsx:125"
+      ],
+      "today:loading": [
+        "test/flows/today.test.tsx:103"
+      ],
+      "today:offline": [
+        "test/flows/today.test.tsx:134"
+      ],
+      "today:time-unknown": [
+        "test/flows/today.test.tsx:162"
+      ]
+    }
+  },
+  "decisions": {
+    "covered": 5,
+    "total": 6,
+    "uncovered": [
+      "D30"
+    ],
+    "coveredBy": {
+      "D47": [
+        "test/flows/event-edit.test.tsx:146",
+        "test/flows/event-edit.test.tsx:181",
+        "test/flows/tag-diary.test.tsx:52",
+        ".maestro/flows/diary-read.yaml:3",
+        ".maestro/flows/event-write.yaml:2"
+      ],
+      "D49": [
+        "test/flows/day-sheet.test.tsx:218",
+        "test/flows/diary-edit.test.tsx:173",
+        "test/flows/diary-list.test.tsx:349",
+        ".maestro/flows/calendar.yaml:2",
+        ".maestro/flows/diary-read.yaml:3",
+        ".maestro/flows/diary-write.yaml:2"
+      ],
+      "D50": [
+        "test/flows/consent.test.tsx:64",
+        "test/flows/consent.test.tsx:96",
+        "test/flows/login.test.tsx:65",
+        "test/flows/onboarding.test.tsx:79",
+        "test/flows/preview.test.tsx:54",
+        "test/flows/push-open.test.tsx:21",
+        ".maestro/flows/login.yaml:2",
+        ".maestro/flows/onboarding.yaml:2"
+      ],
+      "D53": [
+        "test/flows/ad-free.test.tsx:148",
+        "test/flows/login.test.tsx:78",
+        "test/flows/settings.test.tsx:149",
+        "test/flows/tab-end-banner.test.tsx:22",
+        ".maestro/flows/onboarding.yaml:2",
+        ".maestro/flows/purchase.yaml:2"
+      ],
+      "D60": [
+        "test/flows/saju-chart.test.tsx:155",
+        ".maestro/flows/me.yaml:2",
+        ".maestro/flows/reward-unlock.yaml:2"
+      ]
+    }
+  },
+  "byScreen": {
+    "launch": {
+      "exits": {
+        "covered": 7,
+        "total": 7
+      },
+      "states": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "force-update": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "welcome": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "onboard-call": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "onboard-birth": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "onboard-time": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "onboard-gender": {
+      "exits": {
+        "covered": 4,
+        "total": 4
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "birthplace": {
+      "exits": {
+        "covered": 5,
+        "total": 5
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "preview": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "login": {
+      "exits": {
+        "covered": 5,
+        "total": 5
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "consent": {
+      "exits": {
+        "covered": 3,
+        "total": 3
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "notify-ask": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "system-push": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "system-apple-return": {
+      "exits": {
+        "covered": 0,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "system-support": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "ad-consent": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "today": {
+      "exits": {
+        "covered": 7,
+        "total": 7
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "explain-sheet": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "tag-sheet": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "evidence-sheet": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "share-preview": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "system-share": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "calendar": {
+      "exits": {
+        "covered": 3,
+        "total": 3
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "day-sheet": {
+      "exits": {
+        "covered": 4,
+        "total": 4
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "color-rule-sheet": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "event-edit": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "diary-list": {
+      "exits": {
+        "covered": 3,
+        "total": 3
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "diary-edit": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "diary-view": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "tag-diary": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "my-saju": {
+      "exits": {
+        "covered": 3,
+        "total": 3
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "saju-chart": {
+      "exits": {
+        "covered": 2,
+        "total": 2
+      },
+      "states": {
+        "covered": 3,
+        "total": 3
+      }
+    },
+    "settings": {
+      "exits": {
+        "covered": 9,
+        "total": 9
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "contact": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "ad-free": {
+      "exits": {
+        "covered": 3,
+        "total": 3
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "system-purchase": {
+      "exits": {
+        "covered": 0,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "purchase-history": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 4,
+        "total": 4
+      }
+    },
+    "system-rewarded-ad": {
+      "exits": {
+        "covered": 0,
+        "total": 1
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "profile-edit": {
+      "exits": {
+        "covered": 5,
+        "total": 5
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "calc-basis": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    },
+    "login-methods": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "account-merge": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 2,
+        "total": 2
+      }
+    },
+    "account-delete": {
+      "exits": {
+        "covered": 1,
+        "total": 1
+      },
+      "states": {
+        "covered": 1,
+        "total": 1
+      }
+    },
+    "legal": {
+      "exits": {
+        "covered": 0,
+        "total": 0
+      },
+      "states": {
+        "covered": 0,
+        "total": 0
+      }
+    }
+  }
+}

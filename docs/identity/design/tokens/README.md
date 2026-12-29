@@ -40,9 +40,9 @@
     * 원시 팔레트에 없는 색: 그라데이션, 오행 바탕·글자
     * 알파가 있는 색(위 목록). 참조에는 알파를 덧붙일 수 없기 때문입니다.
   * 다른 역할을 그대로 가리키는 역할도 있습니다: `color.seal.fill` → `action.primary`, `color.status.*` → `term.*`, `color.calendar.weekday.sun`·`.sat` → `ohaeng.fire.fg`·`ohaeng.earth.fg`, `color.timeline.line` → `line`. 같은 날 일기 사이 점선 `color.timeline.entry`는 흐름 줄보다 한 단계 뚜렷한 값(라이트 `neutral.300`, 다크 `neutral.700`. 라이트는 더 진하고 다크는 더 밝음)입니다.
-* **치수:** `{"value": 16, "unit": "px"}`. 단위는 px만 씁니다. Flutter 논리 픽셀로 그대로 씁니다.
+* **치수:** `{"value": 16, "unit": "px"}`. 단위는 px만 씁니다. 앱에서는 기기 배율과 무관한 논리 픽셀(Flutter 논리 픽셀, RN의 단위 없는 숫자)로 그대로 씁니다.
 * **움직임 시간 (`duration`):** `{"value": 320, "unit": "ms"}`.
-* **움직임 곡선 (`cubicBezier`):** `[x1, y1, x2, y2]`. Flutter `Cubic(x1, y1, x2, y2)`에 그대로 넣습니다.
+* **움직임 곡선 (`cubicBezier`):** `[x1, y1, x2, y2]`. CSS `cubic-bezier`와 같은 순서라 3차 베지에 곡선 함수에 그대로 넣습니다(Flutter `Cubic`, RN `Easing.bezier`).
 * **그림자 (`shadow`):** `color`(알파 포함)·`offsetX`·`offsetY`·`blur`·`spread`.
 * **글자:** `typography` 복합 토큰의 `fontFamily`(참조)·`fontSize`·`fontWeight`·`letterSpacing`·`lineHeight`. `lineHeight`는 글자 크기에 곱하는 배수입니다.
 * **확장 (`$extensions`의 `io.github.june20516.myungli-diary` 키, DTCG 권장 역도메인 표기):**
@@ -52,7 +52,7 @@
 
 ## 쓰는 규칙 (app)
 
-* **Dart 코드 생성과 Flutter 테마 구성은 app이 합니다.** design은 이 파일까지 제공합니다.
+* **앱 코드 생성과 테마 구성은 app이 합니다.** design은 이 파일까지 제공합니다.
 * **시스템 글자 크기:** 기기의 글자 크기 설정을 따릅니다. 원국표처럼 칸이 고정된 곳만 상한(1.3배)을 둡니다. 상한을 두는 컴포넌트는 [컴포넌트 명세](../components/README.md)의 `a11y.textScaleMax`에 있습니다.
 * **그라데이션:** `gradient.today`는 데일리 카드·온보딩·공유 이미지에만 씁니다. 공유 이미지는 라이트로 고정합니다. 단색으로 바뀌어도 깨지지 않게 씁니다.
 * **캘린더 길흉 (엔진 `LuckLevel`):** 날짜 칸을 채웁니다. 점은 쓰지 않습니다.

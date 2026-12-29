@@ -1,0 +1,253 @@
+[
+  {
+    "cases": ["preview__loading"],
+    "only": "color",
+    "reason": "사진을 찍은 순간의 차이: 불러오는 동안 보이는 회색 자리가 천천히 밝아졌다 어두워지는데, 두 앱을 찍은 순간의 밝기가 다릅니다. 자리와 크기는 같습니다."
+  },
+  {
+    "cases": ["birthplace__loading"],
+    "platforms": ["android"],
+    "only": "color",
+    "skipTop": 270,
+    "above": 430,
+    "reason": "사진을 찍은 순간의 차이: 불러오는 동안 보이는 회색 자리의 밝기가 찍은 순간마다 다릅니다. 검색 칸의 밑줄과 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다."
+  },
+  {
+    "cases": ["birthplace__"],
+    "platforms": ["android"],
+    "skipTop": 270,
+    "above": 430,
+    "reason": "사진을 찍은 순간의 차이: 검색 칸의 밑줄은 휴대폰의 자판이 긋는 것입니다. 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다."
+  },
+  {
+    "cases": ["diary-edit__typing"],
+    "platforms": ["android"],
+    "above": 450,
+    "reason": "사진을 찍은 순간의 차이: 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다."
+  },
+  {
+    "cases": [
+      "diary-list__empty",
+      "tag-diary__empty",
+      "today__error",
+      "diary-list__error",
+      "my-saju__error",
+      "tag-diary__error",
+      "ad-free__error",
+      "purchase-history__error",
+      "today__offline",
+      "diary-list__offline",
+      "purchase-history__offline",
+      "launch__loading"
+    ],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 화면 가운데의 안내가 새 앱에서 조금(약 10dp) 아래에 있습니다. 새 앱은 휴대폰 맨 아래의 내비게이션 바 뒤까지 화면을 쓰기 때문입니다. 안내의 모양, 간격, 색은 같습니다.",
+    "ref": "AQ7-A15, #1781"
+  },
+  {
+    "cases": ["share-preview__default"],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 시트가 새 앱에서 조금(약 10dp) 낮고, 그만큼 미리보기 그림이 작습니다. 새 앱은 휴대폰 맨 아래의 내비게이션 바 뒤까지 화면을 쓰기 때문입니다.",
+    "ref": "AQ7-A15, #1858"
+  },
+  {
+    "cases": [
+      "today__default",
+      "today__time-unknown",
+      "my-saju__default",
+      "my-saju__time-unknown",
+      "calendar__error"
+    ],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 휴대폰 맨 아래의 내비게이션 바 자리의 색이 눈에 띄지 않을 만큼 다릅니다. 새 앱은 하단 메뉴의 바탕을 이 자리까지 이어서 그립니다. 그 위는 같습니다.",
+    "above": 820,
+    "ref": "AQ7-A15. 끝 18dp에서 0~255 가운데 3 안"
+  },
+  {
+    "cases": ["calendar__offline"],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 안내 문장의 마지막 글자가 새 앱에서는 앞 줄에 들어가, 그 아래가 한 줄만큼 올라가 있습니다. Android의 새 앱은 글자 크기를 소수점 없이 맞춰 글자 폭이 아주 조금 다릅니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["ad-free__default", "ad-free__empty", "ad-free__offline"],
+    "platforms": ["android"],
+    "only": "color",
+    "reason": "앱의 차이: 안내 문장의 마지막 글자가 새 앱에서는 다음 줄로 넘어가, 카드가 한 줄만큼 깁니다. Android의 새 앱은 글자 크기를 소수점 없이 맞춰 글자 폭이 아주 조금 다릅니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["birthplace__loading"],
+    "only": "color",
+    "above": 455,
+    "reason": "사진을 찍은 순간의 차이: 불러오는 동안 보이는 회색 자리의 밝기가 찍은 순간마다 다릅니다. 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다."
+  },
+  {
+    "cases": ["birthplace__empty"],
+    "skipTop": 270,
+    "above": 455,
+    "reason": "사진을 찍은 순간의 차이: 검색 칸에 들어간 글자와 자판이 긋는 밑줄이 찍을 때마다 다릅니다. 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다."
+  },
+  {
+    "cases": ["birthplace__"],
+    "above": 455,
+    "reason": "사진을 찍은 순간의 차이: 화면 아래의 자판은 앱이 아니라 휴대폰이 그리는 것이고, 두 앱을 찍을 때 켜진 자판이 달랐습니다. 자판에 비치는 뒤쪽 글도 그래서 다릅니다."
+  },
+  {
+    "cases": ["tag-diary__default"],
+    "platforms": ["android"],
+    "only": "shape",
+    "reason": "앱의 차이: 안내 문장의 줄이 바뀌는 자리가 한 글자 다릅니다. Android의 새 앱은 글자 크기를 소수점 없이 맞춰 글자 폭이 아주 조금 다릅니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["tag-diary__loading"],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 안내 문장의 줄이 바뀌는 자리가 다릅니다. Android의 새 앱은 글자 크기를 소수점 없이 맞춰 글자 폭이 아주 조금 다릅니다. 회색 자리의 밝기가 다른 것은 사진을 찍은 순간의 차이입니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["*__loading"],
+    "only": "color",
+    "reason": "사진을 찍은 순간의 차이: 불러오는 동안 보이는 회색 자리가 천천히 밝아졌다 어두워지는데, 두 앱을 찍은 순간의 밝기가 다릅니다. 자리와 크기는 같습니다."
+  },
+  {
+    "cases": ["diary-edit__error"],
+    "platforms": ["ios"],
+    "above": 600,
+    "reason": "사진을 찍은 순간의 차이: 오류를 알리는 말풍선의 높이가 다릅니다. 원래 앱의 말풍선은 자판이 내려가는 도중의 높이에 멈춰, 원래 앱끼리도 찍을 때마다 다릅니다. 말풍선 위의 화면은 같습니다.",
+    "ref": "원래 앱의 자리: 라이트 121dp, 다크 92dp"
+  },
+  {
+    "cases": ["settings__default", "settings__ad-free"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "사진을 찍은 순간의 차이: 맨 아래에 적힌 버전 숫자만 다릅니다. 새 앱은 시험용으로 정해 둔 숫자를 보이고 있습니다."
+  },
+  {
+    "cases": ["day-sheet__default", "day-sheet__empty"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "앱의 차이: 글자 가장자리가 아주 조금 다르게 그려집니다. 글이 많은 화면이라 이 차이가 쌓여 기준을 조금 넘었습니다. 줄이 바뀌는 자리와 간격은 같습니다.",
+    "ref": "한도 60에 66과 70"
+  },
+  {
+    "cases": ["calc-basis__default"],
+    "platforms": ["ios"],
+    "only": "shape",
+    "reason": "앱의 차이: 글자의 자리가 눈에 띄지 않을 만큼(1dp의 3분의 1) 다릅니다. 글이 긴 화면이라 이 차이가 쌓여 기준을 조금 넘었습니다. 줄이 바뀌는 자리와 간격은 같습니다."
+  },
+  {
+    "cases": [
+      "요소/skeleton.bone/",
+      "피드백/skeleton/",
+      "일기/diary-row/목록",
+      "입력/date-picker/birth(음력,-확인-조회-중)",
+      "달력/calendar-month/loading",
+      "사주/saju-pillars/loading",
+      "문장/depth-link/근거-시트-다시-받는-중",
+      "입력/city-search/loading"
+    ],
+    "only": "color",
+    "reason": "사진을 찍은 순간의 차이: 불러오는 동안 보이는 회색 자리가 천천히 밝아졌다 어두워지는데, 두 앱을 찍은 순간의 밝기가 다릅니다. 자리와 크기는 같습니다."
+  },
+  {
+    "cases": ["동작/purchase-row/loading", "일기/diary-row/entries-skeleton"],
+    "only": "color",
+    "untilEnd": 24,
+    "reason": "견본의 차이: 원래 앱의 견본 화면이 카드를 화면 끝까지 늘려 그렸습니다. 실제 앱의 화면에서는 두 앱 모두 늘리지 않습니다. 회색 자리의 밝기가 다른 것은 사진을 찍은 순간의 차이입니다."
+  },
+  {
+    "cases": [
+      "요소/lock.veil/",
+      "문장/sentence-block/locked",
+      "문장/depth-link/근거-시트-unlocking"
+    ],
+    "only": "color",
+    "reason": "앱의 차이: 잠긴 글을 흐리게 가린 얼룩의 모양이 조금 다릅니다. 글자를 그리는 방식이 달라서이고, 전체 밝기와 색은 같습니다.",
+    "ref": "평균 색 1 안"
+  },
+  {
+    "cases": ["문장/depth-link/근거-시트-locked"],
+    "platforms": ["ios"],
+    "only": "color",
+    "reason": "앱의 차이: 잠긴 글을 흐리게 가린 얼룩의 모양이 조금 다릅니다. 글자를 그리는 방식이 달라서이고, 전체 밝기와 색은 같습니다.",
+    "ref": "평균 색 1 안"
+  },
+  {
+    "cases": ["화면-틀/tab-bar/선택", "화면-틀/ad-banner-(하단-틀-안)/"],
+    "platforms": ["android"],
+    "only": "color",
+    "reason": "견본의 차이: 하단 메뉴의 가장자리에 바깥 바탕색이 번져 보입니다. 부품만 모아 둔 견본 화면에서만 생기고, 실제 앱에서는 하단 메뉴가 화면 끝까지 닿아 생기지 않습니다."
+  },
+  {
+    "cases": ["문장/depth-link/근거-시트-locked", "일기/diary-editor/view"],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 한 글자가 다음 줄로 넘어가거나 아래쪽이 2dp까지 밀립니다. Android의 새 앱은 글자 크기와 줄 높이를 소수점 없이 맞추기 때문입니다. iOS는 같습니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["동작/offer-card/"],
+    "platforms": ["android"],
+    "only": "shape",
+    "untilEnd": 24,
+    "reason": "앱의 차이: 아래쪽이 2dp까지 밀립니다. Android의 새 앱은 글자 크기와 줄 높이를 소수점 없이 맞추기 때문입니다. 카드 길이가 다른 것은 견본의 차이입니다. 원래 앱의 견본 화면이 카드를 화면 끝까지 늘려 그렸습니다. 실제 앱의 화면에서는 두 앱 모두 늘리지 않습니다.",
+    "ref": "A183 ⑤"
+  },
+  {
+    "cases": ["피드백/toast/눌러서-보기"],
+    "platforms": ["android"],
+    "reason": "앱의 차이: 말풍선이 원래 앱에서 조금 더 위에 있습니다. 새 앱은 휴대폰 맨 아래의 내비게이션 바 뒤까지 화면을 쓰기 때문입니다. 여는 버튼이 다른 것은 견본의 차이입니다.",
+    "ref": "AQ7-A15"
+  },
+  {
+    "cases": ["피드백/dialog/", "피드백/toast/눌러서-보기"],
+    "skipTop": 74,
+    "reason": "견본의 차이: 시트나 창을 여는 버튼의 모양이 다릅니다. 부품만 모아 둔 견본 화면에서 쓰는 버튼이고, 실제 앱에는 없습니다."
+  },
+  {
+    "cases": ["화면-틀/sheet/", "오늘/share-image/shareimagepreview/비율을-바꾸면"],
+    "only": "shape",
+    "skipTop": 74,
+    "reason": "견본의 차이: 시트나 창을 여는 버튼의 모양이 다릅니다. 부품만 모아 둔 견본 화면에서 쓰는 버튼이고, 실제 앱에는 없습니다. 시트의 '더 깊이'는 실제 앱의 글자 버튼을 써서 3dp 높습니다."
+  },
+  {
+    "cases": ["화면-틀/app-bar/inner", "화면-틀/app-bar/tab-root"],
+    "only": "shape",
+    "reason": "견본의 차이: 맨 위 막대의 아이콘이 더보기 대신 설정이고, '저장됨' 글이 없습니다. 둘 다 실제 앱에서 쓰지 않는 것입니다."
+  },
+  {
+    "cases": [
+      "동작/offer-card/",
+      "동작/purchase-row/",
+      "일기/diary-row/entries",
+      "일기/diary-editor/view"
+    ],
+    "untilEnd": 24,
+    "reason": "견본의 차이: 원래 앱의 견본 화면이 카드를 화면 끝까지 늘려 그렸습니다. 실제 앱의 화면에서는 두 앱 모두 늘리지 않습니다."
+  },
+  {
+    "cases": ["입력/check-row/card", "문장/reaction-button/"],
+    "reason": "견본의 차이: 원래 앱의 견본 화면이 부품을 세로로 늘려 그려 자리가 다릅니다. 실제 앱의 화면에서는 늘리지 않습니다."
+  },
+  {
+    "cases": ["문장/depth-link/inline-end", "오늘/day-character/*/이유-+-근거-링크"],
+    "only": "shape",
+    "reason": "견본의 차이: 문장 끝의 근거 링크가 글자 대신 아이콘입니다. 원래 앱도 실제 화면에서는 아이콘만 씁니다."
+  },
+  {
+    "cases": ["오늘/date-header/dateheader/today:-덕일-둘"],
+    "only": "shape",
+    "reason": "견본의 차이: 고른 덕일을 두르는 테두리가 새 앱에 없습니다. 원래 앱도 실제 화면에서는 쓰지 않습니다."
+  },
+  {
+    "cases": ["요소/term/문장-안"],
+    "only": "shape",
+    "reason": "견본의 차이: 낱말을 둘러싼 글의 글꼴이 다릅니다. 원래 앱의 견본 화면이 앱의 글자 모양 대신 기본 모양을 썼습니다."
+  },
+  {
+    "cases": ["*loading*", "화면-틀/app-bar/edit(쓰는-중-초안-상태,-저장-중)"],
+    "only": "shape",
+    "reason": "사진을 찍은 순간의 차이: 기다리는 동안 보이는 점이 움직이는 중이라 점의 위치가 다릅니다."
+  }
+]

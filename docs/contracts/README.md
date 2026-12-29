@@ -4,6 +4,8 @@
 
 표의 상태 칸은 지금 상태 한 줄입니다. 버전마다 바뀐 내용은 [`CHANGELOG.md`](CHANGELOG.md)의 계약별 절 맨 위에 적습니다(D131).
 
+RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니다. Flutter 앱 동결 중 REST API는 `app-rn/`만 따라잡습니다(계획 M11).
+
 | 계약 | 원본 위치 | 제공 | 사용 | 버전 | 상태 | 설계 근거 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 엔진 gRPC API | `proto/myungli/engine/v1/engine.proto` | core | server, writing (검사기 생성 코드, #144) | v1 | **구현 완료** | 엔진 spec §9, D41 |
@@ -12,7 +14,7 @@
 | 엔진 버전 표기 (`engine_version`, `ruleset_version`) | 엔진 spec §12 | core | server (일기 태그 기록, 캐시 키) | ruleset `2026.11.9`, engine `0.2.0` | **구현 완료** | 엔진 spec §12, D31 |
 | REST API (앱 ↔ 서버) | `server/api/openapi.yaml` (OpenAPI 3.1, 규칙은 `info.description`) | server | app | 1.17.0 | **freeze** | server spec `server/docs/specs/2026-10-11-server-mvp-design.md`, D26·D59·D60, Issue #63 |
 | 디자인 토큰 (색·오행 팔레트·타이포·간격·반경·그라데이션·모션·그림자) | `docs/identity/design/tokens/` (읽는 문서 `tokens/README.md`) | design | app, web (WB1) | 1.12.0 | **freeze** | 브랜드 기반 spec §9, design 결정 V1~V13·V42·V57·V58·V67·V74·V84·V86·V93·V98·V102·V111·V115·V121·V136·V151, V1 spec, 같은 날 여러 편 spec, DS1 규칙 spec, DS1 화면 spec |
-| 컴포넌트 명세 | `docs/identity/design/components/` (읽는 문서 `components/README.md`, 파일마다 JSON 사실 + MD 설명) | design | app | 9.2.0 | **확정** | V2 spec, 근거 잠금 spec, design 결정 V13~V150, 구현 대응 spec, 로그인 수단·계정 합치기 spec, 같은 날 여러 편 spec, 계정 합치기·구매 내역 spec, 십성 라벨·피드백 spec, W51 상한·시간 칩 spec, 문의 화면 spec, DS1 규칙 spec, DS1 화면 spec |
+| 컴포넌트 명세 | `docs/identity/design/components/` (읽는 문서 `components/README.md`, 파일마다 JSON 사실 + MD 설명) | design | app | 9.2.1 | **확정** | V2 spec, 근거 잠금 spec, design 결정 V13~V150·V156, 구현 대응 spec, 로그인 수단·계정 합치기 spec, 같은 날 여러 편 spec, 계정 합치기·구매 내역 spec, 십성 라벨·피드백 spec, W51 상한·시간 칩 spec, 문의 화면 spec, DS1 규칙 spec, DS1 화면 spec |
 | 브랜드 기반 | `docs/identity/README.md` | 지휘 | writing, design | - | 확정 (B0) | 브랜드 기반 spec, D38 |
 | MVP 화면 목록 (IA) | `docs/ia/screens.json` (읽는 문서 `docs/ia/README.md`) | 지휘 | app, writing, design, server | 5 | **확정** | IA spec, D39·D51·D53·D58·D60·D62·D66·D67·D68·D71·D77, app A6 |
 | 웹 화면 목록 (IA, 랜딩과 social) | `docs/ia/site.json` (읽는 문서 `docs/ia/README.md` "표면별 IA 파일") | 지휘 | web, writing | 1 | **초안** (WB1 `web-landing`) | D144, D146, WB1 준비 메모 |
@@ -25,7 +27,7 @@
 | 만세력 대조 정답 (원국, 일진, 세운, 오행 분포, 십성) | `core/manseryeok_cases.json` (생성 `core/tools/manseryeok_cases.py`, 기준 `core/docs/manseryeok-cases.md`) | core | web (브라우저 만세력 계산 대조, #1414) | - | **구현 완료** | Issue #1413, D144, core C47 |
 | 메시지 키별 매개변수 | `core/message_params.json` (키 → 매개변수 이름 목록) | core | writing (슬롯 `params` 대조), server | - | **구현 완료** | D27, `writing-to-root-contracts`, Issue #38 |
 | 라운드 원고 (글자 수 측정 근거) | `docs/identity/writing/artifacts/*-round-R*.md` | writing | design (`tools/lengths.py`가 선택 문장으로 상한을 잼) | - | **사용 중** | design `lengths.md`, D73 |
-| 법적 문서 원문 (이용약관·개인정보 처리방침) | `docs/legal/<언어>/{terms,privacy}.md` (읽는 문서 `docs/legal/README.md`) | 지휘 | server (`/legal/*` 정적 페이지), app (`getAppConfig`의 주소로 엶) | - | **원문 있음** (시행일은 출시 때 적음. 원문이 바뀌면 `ci-gate` server drift로 알림, #341) | D80, D64, D74 |
+| 법적 문서 원문 (이용약관·개인정보 처리방침) | `docs/legal/<언어>/{terms,privacy}.md` (읽는 문서 `docs/legal/README.md`) | 지휘 | web (랜딩 사이트 `/<언어>/legal/*`, D162, #1871), server (`/legal/*`, 이관이 끝나면 지움 #1873), app (`getAppConfig`의 주소로 엶) | - | **원문 있음** (시행일은 출시 때 적음. 원문이 바뀌면 `ci-gate` server, web drift로 알림, #341) | D80, D162, D64, D74 |
 | 글자 수 상한 표 | `docs/identity/design/lengths.md` | design | writing (슬롯 `max_length` 대조 테스트) | - | **사용 중** | design `lengths.md`, writing W26 |
 | 스토어 이미지 명세 (장면, 틀, 스크린샷 글 상한, Play 그래픽) | `docs/identity/design/store/store.json` (읽는 문서 `store/README.md`) | design | app (스토어 이미지 생성, #1203), writing (스크린샷 위 글 상한, #1201) | 1.0.0 | **확정** | store 스크린샷 spec, D133, design 결정 V133 |
 | 로고와 앱 아이콘 원본 (워드마크, 록업, 앱 아이콘 PNG, Android 적응형 아이콘 층) | `docs/identity/design/logo/` (명세 `app-icon.json`) | design | app (`tool/gen_app_icons.dart`), web (워드마크, 파비콘과 홈 화면 아이콘), server (`wordmark.svg`를 법적 문서와 지원 페이지 머리 띠에 내장, S174) | - | **확정** | design 결정 V7, V99 |

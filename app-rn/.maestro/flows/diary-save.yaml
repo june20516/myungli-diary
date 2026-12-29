@@ -1,0 +1,33 @@
+# 사흘 전의 일기를 써서 저장하고, 목록에서 다시 엽니다. staging에서는 server가 저장한 일기입니다.
+appId: app.myungli.diary
+tags:
+  - staging
+env:
+  FLOW: diary-save
+---
+- runFlow: ../support/enter-member.yaml
+- runScript: ../support/dates.js
+- tapOn: 일기(,.*)?
+- extendedWaitUntil: { visible: { id: diary-list.pick-date.cta }, timeout: 30000 }
+- tapOn: { id: diary-list.pick-date.cta }
+- extendedWaitUntil: { visible: { id: diary-list.pick-date.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- repeat:
+    times: ${output.dates.monthsBackToDiaryDay}
+    commands:
+      - tapOn: 이전 달
+      - waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: 'day-${output.dates.diaryDay}' }
+- tapOn: { id: diary-list.pick-date.confirm }
+- extendedWaitUntil: { visible: { id: diary-edit.body.placeholder }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: diary-edit.body.placeholder }
+- inputText: '2468'
+- extendedWaitUntil: { visible: 임시 저장.*, timeout: 5000 }
+- tapOn: { id: diary-edit.save.cta }
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 30000 }
+- extendedWaitUntil: { visible: '2468', timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: diary-view } }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: diary-list }, timeout: 10000 }
+- extendedWaitUntil: { visible: .*2468.*, timeout: 30000 }

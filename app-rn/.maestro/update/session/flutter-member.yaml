@@ -1,0 +1,12 @@
+# 원래 앱: 로그인한 채로 오늘 일기를 적다가 나와 초안을 남깁니다.
+appId: app.myungli.diary
+---
+- runFlow: { file: enter-flutter.yaml, env: { START: session.start } }
+- runFlow: open-diary.yaml
+- tapOn: { point: '50%,40%' }
+- inputText: '1234'
+- extendedWaitUntil: { visible: 임시 저장.*, timeout: 10000 }
+# 하드웨어 자판으로 인식한 시뮬레이터에는 화면 자판과 이 버튼이 없습니다.
+- tapOn: { text: 키보드 내리기, optional: true }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: flutter-draft

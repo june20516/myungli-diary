@@ -1,0 +1,5 @@
+City data (birthplace search): GeoNames, https://www.geonames.org/
+
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Changes: uses the cities15000 extract (cities with a population above 15,000, and capitals) and picks Korean, English and Japanese names from the GeoNames alternate names.

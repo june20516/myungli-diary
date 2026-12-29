@@ -58,6 +58,7 @@ server는 콘텐츠 문장을 조각 배열로 보냅니다(server S9, REST `Ren
 * `inline-end`·`head-end`는 누르면 한 단계 깊은 시트가 열립니다. 이미 시트 안이면 `sheet.stack`으로 쌓입니다.
 * **화살표(결정 V29):** `navigate`의 화살표는 원고에 넣지 않습니다. 슬롯 문구는 링크 이름만이고, 컴포넌트가 그 뒤에 아이콘 `caret-right`(regular, 옆 글자 기준 크기, 링크 색, 간격 `space.2`)를 붙입니다. `›` 글리프는 ko·ja 글꼴에서 모양과 굵기가 달라 아이콘으로 바꿨습니다. 스크린리더는 읽지 않고(장식), 링크가 감기면 마지막 줄 끝에 붙어 마지막 낱말과 떨어지지 않습니다. 잠금 안내의 `pass` 링크도 같습니다. `sentence-block` 잠김의 "열기"는 꺾쇠 대신 앞에 자물쇠를 둡니다(결정 V73이 V29를 개정).
 * 구현 힌트(Flutter): `inline-end`는 문장 마지막 낱말과 아이콘을 `WidgetSpan` 하나로 담아 함께 줄을 바꿉니다(아이콘은 `TextSpan`에 담을 수 없음). 스크린리더 초점은 아이콘에 따로 줍니다.
+* 구현 힌트(RN): 아이콘을 문장 `<Text>` 안에 그대로 넣고, 마지막 어절과 아이콘 사이에 WORD JOINER(U+2060)를 두어 함께 줄을 바꿉니다(spike 1-10에서 두 플랫폼 확인). 문장 전체도 어절 안 글자 사이에 WORD JOINER를 넣어 어절 단위로만 줄을 바꿉니다(Flutter `keep_all.dart`와 같은 방식). iOS 전용 `lineBreakStrategyIOS`는 쓰지 않습니다. `<Text>` 안에 넣은 요소는 스크린리더 초점과 터치 48을 따로 갖지 못할 수 있으니 두 플랫폼에서 확인하고, 안 되면 아이콘 자리를 재어 그 위에 투명한 누름 영역을 겹칩니다. 스크린리더에 주는 글(`accessibilityLabel`)에는 WORD JOINER를 넣지 않습니다.
 
 ### 근거 시트 (`parts.evidenceSheet`)
 
@@ -78,7 +79,9 @@ server는 콘텐츠 문장을 조각 배열로 보냅니다(server S9, REST `Ren
 
 **근거가 여럿일 때(#218, app A42):** 한 슬롯의 `evidence[]`가 여러 개면 판정 근거는 항목마다 `sentence-block` `body` 문단으로 순서대로 쌓고, 원전 인용은 항목마다 뜻, 원문, 출처 묶음을 따로 둡니다(결정 V113 전에는 `bg.base` 상자). 판정 근거 문단 사이는 `space.12`(풀이 시트 `todayReason`과 같은 값), 원전 묶음 사이는 `space.16`이고, 문장이 없는 항목은 건너뜁니다(`repeat`). 원전마다 출처가 달라 한 묶음에 모으지 않습니다.
 
-**콘텐츠 문장의 한자(결정 V113, V134):** 문장 글꼴(ko 고운돋움, en Pretendard)에는 한자 글리프가 없습니다. 원전 인용뿐 아니라 판정 근거, 내 사주에서는, 대상 문장에도 "巳월", "申" 같은 한자가 섞입니다. 그래서 server 콘텐츠 문장을 그리는 자리는 모두 한글은 문장 글꼴 그대로 두고 한자만 `font.family.hanja`로 그립니다(`fontFallback`, Flutter `fontFamilyFallback`, 토큰의 대체 목록 포함). 자리는 `sentence-block` 글자 전체, `segments`가 `sentence-block`인 자리, 근거 시트 대상 문장, `lock.veil` 앞부분, 원전입니다. 시스템 글꼴에 맡기지 않습니다: 같은 시트 안에서 원전 한자와 모양이 달라지고, 시스템 글꼴이 없는 렌더(golden, 스토어 이미지)에서는 빈 네모가 됩니다. 한자가 없는 문장은 모양이 같고, ja 문장 글꼴(Zen Maru Gothic)은 한자가 있어 그대로입니다.
+**콘텐츠 문장의 한자(결정 V113, V134):** 문장 글꼴(ko 고운돋움, en Pretendard)에는 한자 글리프가 없습니다. 원전 인용뿐 아니라 판정 근거, 내 사주에서는, 대상 문장에도 "巳월", "申" 같은 한자가 섞입니다. 그래서 server 콘텐츠 문장을 그리는 자리는 모두 한글은 문장 글꼴 그대로 두고 한자만 `font.family.hanja`로 그립니다(`fontFallback`, Flutter `fontFamilyFallback`, RN은 아래 힌트, 토큰의 대체 목록 포함). 자리는 `sentence-block` 글자 전체, `segments`가 `sentence-block`인 자리, 근거 시트 대상 문장, `lock.veil` 앞부분, 원전입니다. 시스템 글꼴에 맡기지 않습니다: 같은 시트 안에서 원전 한자와 모양이 달라지고, 시스템 글꼴이 없는 렌더(golden, 스토어 이미지)에서는 빈 네모가 됩니다. 한자가 없는 문장은 모양이 같고, ja 문장 글꼴(Zen Maru Gothic)은 한자가 있어 그대로입니다.
+
+* 구현 힌트(RN): RN `fontFamily`에는 대체 목록이 없습니다. 문장 글꼴에 없는 글자 구간만 한자 글꼴을 준 `<Text>`로 감쌉니다(구간 감싸기). 구간을 가르는 글자 목록은 빌드 때 글꼴 cmap에서 만들고 손으로 적지 않습니다. `font.family.hanja`의 첫 글꼴에도 없는 글자는 `Myungli Hanja Supplement`로 감쌉니다(V121). 감싼 구간도 바깥 문장의 크기, 줄 높이, 색을 그대로 씁니다.
 
 **빈 구역:** `unlocked`에서 본문이 없는 구역(판정 근거·원전·내 사주에서는)은 제목까지 그리지 않고 자리도 남기지 않습니다. `locked`의 `lock.veil`은 본문을 내려받기 전이라 지금처럼 그립니다.
 

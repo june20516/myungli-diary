@@ -1,0 +1,92 @@
+# 달력: 달을 밀어 넘기고, 날짜에서 그날 시트를 열어 뜻 보기, 일기 쓰기와 보기, 일정 고치기와 지우기, 색 규칙 시트.
+# covers: {"exits": ["calendar>day-sheet", "calendar>color-rule-sheet", "day-sheet>explain-sheet", "day-sheet>event-edit", "day-sheet>diary-view", "day-sheet>diary-edit"], "states": ["day-sheet:empty"], "decisions": ["D18", "D48", "D49"]}
+appId: app.myungli.diary
+env:
+  FLOW: calendar
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 달력.*
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: calendar } }
+- extendedWaitUntil:
+    { visible: '10월 13일 화요일, 음력 9월 3일, 잘 풀리는 날, 일정 3개, 오늘', timeout: 10000 }
+# 밀어서 다음 달로 갔다가, 탭을 다시 눌러 오늘로 돌아옵니다.
+- swipe: { start: '80%,50%', end: '20%,50%', duration: 300 }
+- extendedWaitUntil: { visible: 2026년 11월, timeout: 5000 }
+- swipe: { start: '20%,50%', end: '80%,50%', duration: 300 }
+- extendedWaitUntil: { visible: 2026년 10월, timeout: 5000 }
+- swipe: { start: '20%,50%', end: '80%,50%', duration: 300 }
+- extendedWaitUntil: { visible: 2026년 9월, timeout: 5000 }
+- tapOn: { text: 달력.*, below: { id: calendar.legend.rule-link } }
+- extendedWaitUntil: { visible: 2026년 10월, timeout: 5000 }
+# 일정이 없는 날
+- tapOn: 10월 14일 .*
+- extendedWaitUntil: { visible: { id: day-sheet.event.empty }, timeout: 10000 }
+- assertNotVisible: { id: day-sheet.diary.open }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: day-sheet }, timeout: 10000 }
+# 오늘: 날의 성격 → 뜻 시트, 닫으면 그날 시트가 남습니다.
+- tapOn: 10월 13일 .*
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: day-sheet } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: day-sheet.character.label }
+- extendedWaitUntil: { visible: { id: explain-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: explain-sheet }, timeout: 10000 }
+# 일정 고치기: 돌아오면 바뀐 제목이 시트에 보입니다.
+- scrollUntilVisible: { element: { text: .*요가 수업 }, visibilityPercentage: 100 }
+- tapOn: .*요가 수업
+- extendedWaitUntil: { visible: { id: event-edit }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: event-edit.title.hint }
+- eraseText: 10
+- inputText: Yoga
+- tapOn: 키보드 내리기
+- extendedWaitUntil: { notVisible: 키보드 내리기, timeout: 5000 }
+- tapOn: { id: event-edit.save.cta }
+- extendedWaitUntil: { visible: .*Yoga, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: day-sheet, STATE: event-edited } }
+# 일정 지우기: 확인 창에서 한 번 취소한 뒤 지웁니다.
+- tapOn: .*Yoga
+- extendedWaitUntil: { visible: { id: event-edit }, timeout: 10000 }
+- scrollUntilVisible: { element: { id: event-edit.delete.cta }, visibilityPercentage: 100 }
+- tapOn: { id: event-edit.delete.cta }
+- extendedWaitUntil: { visible: 이 일정을 지울까요.*, timeout: 5000 }
+- tapOn: 취소
+- extendedWaitUntil: { notVisible: 이 일정을 지울까요.*, timeout: 5000 }
+- tapOn: { id: event-edit.delete.cta }
+- extendedWaitUntil: { visible: 이 일정을 지울까요.*, timeout: 5000 }
+- tapOn: 지우기
+- extendedWaitUntil: { visible: { id: day-sheet }, timeout: 10000 }
+- extendedWaitUntil: { notVisible: .*Yoga, timeout: 10000 }
+# 일기 쓰기: 쓰고 돌아오면 그 일기가 시트에 보입니다.
+- scrollUntilVisible: { element: { id: day-sheet.diary.write-cta }, visibilityPercentage: 100 }
+- tapOn: { id: day-sheet.diary.write-cta }
+- extendedWaitUntil: { visible: { id: diary-edit }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: diary-edit.body.placeholder }
+- inputText: Hello
+- tapOn: { id: diary-edit.save.cta }
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 15000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: day-sheet }, timeout: 10000 }
+- extendedWaitUntil: { visible: .*Hello, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: day-sheet, STATE: diary-written } }
+- tapOn: .*Hello
+- extendedWaitUntil: { visible: { id: diary-view }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: day-sheet }, timeout: 10000 }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: day-sheet }, timeout: 10000 }
+# 지우고 쓴 것이 달력 칸에 보입니다.
+- extendedWaitUntil: { visible: '10월 13일 .*일기 있음, 일정 2개, 오늘', timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: calendar, STATE: changed } }
+# 색 규칙
+- scrollUntilVisible: { element: { id: calendar.legend.rule-link }, visibilityPercentage: 100 }
+- tapOn: { id: calendar.legend.rule-link }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: color-rule-sheet } }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: color-rule-sheet }, timeout: 10000 }

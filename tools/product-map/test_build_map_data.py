@@ -103,6 +103,11 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(by_id["b"]["unit"], "design")
         self.assertEqual(by_id["b"]["path"], "docs/identity/design/artifacts/b.png")
 
+    def test_unit_of_maps_app_rn_to_app(self) -> None:
+        # RN 이전 동안(D161) app-rn/의 산출물도 app 단위입니다.
+        self.assertEqual(build_map_data._unit_of("app-rn/docs/artifacts/x.png"), "app")
+        self.assertEqual(build_map_data._unit_of("app/docs/artifacts/x.png"), "app")
+
     def test_collect_e2e_reduces_report(self) -> None:
         report = {
             "generatedAt": "2026-10-20T15:54:43Z",

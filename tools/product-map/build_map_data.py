@@ -43,6 +43,7 @@ ARTIFACT_UNITS = (
     ("docs/identity/design/", "design"),
     ("docs/identity/writing/", "writing"),
     ("app/", "app"),
+    ("app-rn/", "app"),  # RN 이전 동안(D161)의 RN 앱도 app 단위
     ("docs/", "root"),
 )
 # IA 파일이 없거나 깨졌을 때 쓰는 MVP 임시 화면 목록 (04 MVP 명세, D16·D18·D22·D36)

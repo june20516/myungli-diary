@@ -1,0 +1,13 @@
+# 새 앱: 다시 로그인하지 않고 오늘 화면이 열리고, 적던 글이 칸에 그대로 있습니다. 껐다 켜도 같습니다.
+appId: app.myungli.diary
+---
+- runFlow: open-rn.yaml
+- extendedWaitUntil: { visible: { id: 'today|notify-ask|welcome' }, timeout: 90000 }
+- assertNotVisible: { id: welcome }
+- runFlow: pass-asks.yaml
+- takeScreenshot: rn-today
+- runFlow: open-diary.yaml
+- extendedWaitUntil: { visible: '1234', timeout: 10000 }
+- takeScreenshot: rn-draft
+- runFlow: open-rn.yaml
+- extendedWaitUntil: { visible: { id: today }, timeout: 90000 }

@@ -462,7 +462,8 @@ def test_contract_version_is_9_1_0():
     # 7.2.0은 #1029 ①, #1034 drift(D124 ⑤, V119): 날짜 머리 덕일 virtue와 hanja-tag compact 추가라 부 버전.
     # 7.1.0은 #1020 drift(D123, V118): 행운 색, 시간 시트 근거 진입점과 시간 시트 제목 슬롯 추가라 부 버전.
     # 7.0.0은 #982, #1003(V114~V117), 6.3.0은 V110~V113, 6.2.0은 검수 회차2 묶음(V100~V109), 6.1.1은 #908(V99), 6.1.0은 #892(V98), 6.0.0은 #859 drift(V96)
-    assert VERSION == "9.2.0"
+    # 9.2.1은 #1766(V156): RN 구현 힌트와 아이콘 세트 RN 패키지 필드만 더하고 모양과 값은 같아 수 버전.
+    assert VERSION == "9.2.1"
     contracts = (DESIGN_DIR.parents[2] / "docs" / "contracts" / "README.md").read_text(encoding="utf-8")
     row = next(line for line in contracts.splitlines() if line.startswith("| 컴포넌트 명세 |"))
     assert f"| {VERSION} |" in row
@@ -737,6 +738,8 @@ def test_element_values_from_app_feedback():
     elements = load_documents(COMPONENTS_DIR)["elements"]["elements"]
     assert elements["icon"]["set"]["flutter"] == "phosphor_glyphs"
     assert elements["icon"]["set"]["flutterVersion"] == "2.1.2+1"
+    assert elements["icon"]["set"]["reactNative"] == "phosphor-react-native"
+    assert elements["icon"]["set"]["reactNativeVersion"] == "3.0.6"
     assert elements["mark.caution"]["size"] == "adjacent-text"  # V57
     # G1(결정 V80)이 server 길이 힌트를 구역별 고정 줄 수로 바꿈. 사주 표 용신 근거는 두 줄(2026-11-07, V92, origin)
     assert elements["lock.veil"]["lines"]["sentence-block locked"] == 2
@@ -1347,6 +1350,32 @@ def test_no_custom_icons():
     assert unknown == []
     markdown = "\n".join(path.read_text(encoding="utf-8") for path in COMPONENTS_DIR.glob("*.md"))
     assert "격자와 획 규칙" not in markdown
+
+
+# RN 이전 2-2(#1766, 결정 V156)
+def react_native_icon_name(name):
+    return "".join(word.capitalize() for word in name.split("-")) + "Icon"
+
+
+def test_react_native_icon_names_follow_rule():
+    icon = load_documents(COMPONENTS_DIR)["elements"]["elements"]["icon"]
+    assert icon["set"]["reactNativeName"] == "PascalCase + Icon"
+    assert react_native_icon_name("caret-right") == "CaretRightIcon"
+    names = [line.strip() for line in (TOOLS_DIR / "phosphor_names.txt").read_text(encoding="utf-8").splitlines()
+             if line.strip() and not line.startswith("#")]
+    converted = [react_native_icon_name(name) for name in names]
+    assert len(set(converted)) == len(names)  # 두 이름이 한 컴포넌트로 겹치지 않음
+    assert [name for name in converted if not re.fullmatch(r"[A-Z][A-Za-z0-9]*Icon", name)] == []
+    assert "`caret-right` → `CaretRightIcon`" in (COMPONENTS_DIR / "elements.md").read_text(encoding="utf-8")
+
+
+def test_react_native_hints_sit_next_to_flutter_hints():
+    for name in ("feedback", "frame", "input", "sentence"):
+        text = (COMPONENTS_DIR / f"{name}.md").read_text(encoding="utf-8")
+        flutter = len(re.findall(r"구현 힌트 ?\(Flutter", text))
+        assert flutter > 0 and len(re.findall(r"구현 힌트 ?\(RN", text)) >= flutter, name
+    interaction = (COMPONENTS_DIR / "interaction.md").read_text(encoding="utf-8")
+    assert "## Flutter 구현 메모" in interaction and "## RN 구현 메모" in interaction
 
 
 # DS1 spec §3·§4, 결정 V58·V59

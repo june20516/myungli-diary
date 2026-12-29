@@ -1,0 +1,25 @@
+# 설정의 계정 삭제: 확인하면 계정이 지워지고 시작 화면으로 갑니다.
+# covers: {"exits": ["settings>account-delete", "account-delete>welcome"]}
+appId: app.myungli.diary
+env:
+  FLOW: account-delete
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: { id: settings }, timeout: 10000 }
+- scrollUntilVisible: { element: { id: settings.row.account-delete }, visibilityPercentage: 100 }
+- tapOn: { id: settings.row.account-delete }
+- extendedWaitUntil: { visible: { id: account-delete }, timeout: 10000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: account-delete } }
+- tapOn: { id: account-delete.cta.delete }
+- extendedWaitUntil: { visible: { id: account-delete.delete.confirm }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: account-delete__confirm
+- tapOn: { id: dialog-confirm }
+- extendedWaitUntil: { visible: { id: welcome }, timeout: 10000 }

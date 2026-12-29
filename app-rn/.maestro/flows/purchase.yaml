@@ -1,0 +1,55 @@
+# 설정의 광고 제거와 구매 내역: 살 때, 이용 중일 때, 살 수 있는 상품이 없을 때.
+# covers: {"exits": ["settings>ad-free", "ad-free>purchase-history", "ad-free>legal", "purchase-history>contact"], "states": ["ad-free:empty", "purchase-history:empty"], "decisions": ["D53", "D102"]}
+appId: app.myungli.diary
+env:
+  FLOW: purchase
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 10000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: '언어, 한국어', timeout: 10000 }
+- tapOn: { id: settings.ad-free.label }
+- extendedWaitUntil: { visible: { id: ad-free.buy.cta }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: ad-free } }
+- tapOn: { id: ad-free.legal.notice }
+- extendedWaitUntil: { visible: { id: legal.row.licenses }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: ad-free.history.cta }, timeout: 10000 }
+# 산 것이 없으면 안내와 문의하기입니다.
+- tapOn: { id: ad-free.history.cta }
+- extendedWaitUntil: { visible: { id: purchase-history.empty.body }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: purchase-history, STATE: empty } }
+- tapOn: { id: purchase-history.contact }
+- extendedWaitUntil: { visible: { id: contact }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: purchase-history.empty.body }, timeout: 10000 }
+# 이용 중이면 끝나는 날과 내역입니다.
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: ad-free-active?open=%2Fad-free
+- extendedWaitUntil: { visible: { id: ad-free.history.cta }, timeout: 15000 }
+- assertVisible: '.*2026년 11월 12일.*'
+- assertNotVisible: { id: ad-free.buy.cta }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: ad-free, STATE: active } }
+- tapOn: { id: ad-free.history.cta }
+- extendedWaitUntil: { visible: '광고 제거 1개월.*사용 중.*', timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: purchase-history } }
+# 살 수 있는 상품이 없으면 안내 한 줄입니다.
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member?open=%2Fad-free&products=none
+- extendedWaitUntil: { visible: { id: ad-free.history.cta }, timeout: 15000 }
+- assertNotVisible: { id: ad-free.buy.cta }
+- waitForAnimationToEnd: { timeout: 1500 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: ad-free, STATE: empty } }

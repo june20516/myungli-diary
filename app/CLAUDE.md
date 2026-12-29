@@ -41,7 +41,7 @@
 * **로컬 빠른 경로(반복 중, D81):** 바꾼 범위의 테스트만 돌립니다. `flutter test <바꾼 테스트 파일·디렉터리>`(예 `flutter test test/features/me test/flows/my_saju_flow_test.dart`), 계약 파일(openapi·IA·토큰·컴포넌트·원고)을 따라잡았으면 `flutter test --tags contract`, golden은 바꾼 컴포넌트의 파일만 `tool/goldens_linux.sh test/design/<파일>`. 기기 E2E는 바꾼 흐름 파일만 `tool/patrol_local.sh patrol_test/<흐름>_test.dart`로 돌리고, 전체 Patrol은 PR 직전에 로컬에서 한 번 돌립니다(아래 로컬 E2E). 아래 전체 검사는 PR 직전에 한 번 돌립니다.
 * **CI 범위(D81):** `ci-gate`가 `mode`를 넘깁니다. `own`(app 코드나 `app.yml`이 바뀜)은 전체 `checks`·`tests`(3개로 나눈 테스트)·`goldens`·디버그 APK, `drift`·`gate`는 계약 검사만(생성 코드 차이, ARB 문구, fixture 스키마, E2E 커버리지, `contract` 태그 테스트)입니다. 계약 파일을 읽는 테스트는 `@Tags(['contract'])`를 붙이고, 빠뜨리거나 잘못 붙이면 `test/contract/contract_tags_test.dart`가 실패합니다. `app.yml`에는 `push`, `schedule` 트리거가 없습니다(D155 ⑧).
 * **로컬(PR 직전 전체):** `flutter analyze`(app·widgetbook)와 `dart analyze`(app, riverpod_lint plugin 지적까지 나옴 — `flutter analyze`는 같은 코드에서 plugin 지적이 나왔다 안 나왔다 한 적이 있어(원인 미확인) 함께 돌립니다), `flutter test --exclude-tags golden`, `dart format --set-exit-if-changed .`, `dart run tool/ia_coverage.dart --check`, golden은 Docker `tool/goldens_linux.sh`(CI와 같은 Linux 렌더링).
-* **로컬 E2E(Patrol):** 에뮬레이터 한 대를 띄우고 `tool/patrol_local.sh [대상]`(예 `tool/patrol_local.sh patrol_test/diary_test.dart`)으로 돌립니다. `patrol test`를 직접 부르지 않습니다. 스크립트가 늘 `-d <에뮬레이터>`로 지정하고(기기가 여러 대면 patrol이 고르라고 묻고 멈춤), 실행 중 기기가 60초 넘게 빠지면 끝내고, 설치 단계 `device offline`처럼 테스트가 하나도 돌지 못한 기기 문제는 기기가 돌아오면 한 번 다시 돌리며, 잠금으로 동시 실행을 막고 실행마다 새 로그(`build/patrol-local/`)를 씁니다. 종료 코드 0 통과, 1 테스트 실패, 2 기기 문제, 3 환경 문제, 4 시간 초과(2026-10-20 에뮬레이터 이탈로 patrol이 멈춘 일에서 나옴). 포트는 기본값(8081·8082) 대신 47281/47282입니다. 개발 기기에서 다른 도구(예 React Native Metro의 `adb reverse tcp:8081`)가 8081을 잡고 있으면 계측이 `BindException`으로 죽습니다. adb 서버는 다른 프로젝트와 함께 쓰므로 `adb kill-server`를 하지 않습니다. CI(`app.yml`)도 같은 포트입니다.
+* **로컬 E2E(Patrol):** 에뮬레이터 한 대를 띄우고 `tool/patrol_local.sh [대상]`(예 `tool/patrol_local.sh patrol_test/diary_test.dart`)으로 돌립니다. `patrol test`를 직접 부르지 않고 `adb kill-server`를 하지 않습니다. 종료 코드, 포트, 다시 돌리는 규칙은 [README](README.md) "기기 E2E"에 있습니다.
 * **PR 직전 기기 확인:** 로컬 Patrol, 보고에 조합을 적음(D155 ⑥): Android API 34 에뮬레이터, iOS iPhone 17 Pro와 iOS 26.5(`tool/ios_sim.sh`, 명령은 README "기기 E2E"). GitHub iOS는 `-f ios_sim=true`(`e2e-ios-sim`).
 * **GitHub(진단용):** 브랜치를 push하고 `gh workflow run app.yml --ref <브랜치>`. `e2e-android`(x86_64·API 34)는 CI 에뮬레이터가 권한 창을 읽지 못해(AQ3-R6, R7) 결과를 믿을 수 없으므로 PR 직전 확인에 쓰지 않고 진단에만 씁니다(D155 ⑧). 실패하면 artifact `e2e-gradle-reports`에 Gradle 보고서와 기기 전체 logcat이 남습니다.
 
@@ -55,31 +55,15 @@
 | MVP 화면 목록 (IA) `docs/ia/screens.json` (화면·상태·경로·슬롯·컴포넌트) | **사용** | 지휘 |
 | ui 원고 ARB `docs/identity/writing/generated/arb/app_{ko,en,ja}.arb` (`tool/import_writing_arb.dart`로 가져옴) | **사용** | writing |
 
-## 현재 상태 (2026-12-10, app 세션 갱신)
+## 현재 상태 (2026-12-23, app 세션 갱신)
 진행 중인 일만 적고, 병합하면 지웁니다(`docs/workflow.md` §3 마무리 2번). 병합된 일의 경과는 PR 본문, 결정 로그(`docs/decisions.md`), git에 있습니다.
 * **I3 prod 리허설(#1282, D139):** ① staging E2E 통과와 ③ 실기기 목록([목록](docs/plans/2026-11-25-i3-prod-device-checklist.md))은 #1316, ② prod 빌드 12를 Play 내부 테스트와 TestFlight에 올림(2026-11-25). 사용자 실기기 확인에서 `[!]`가 나오면 담당 단위로 Issue를 엽니다.
-* **빌드 15(I4 출시 빌드, #1477):** 버전 `1.0.0+15`. main 승격 `dc2ef771`에서 prod 빌드를 App Store Connect(처리 완료, 버전 1.0에 붙일 빌드)와 Play 프로덕션 트랙 출시 초안에 올림(2026-12-03, 대장). 광고 제거권 구매 화면 640×920(App Store 인앱 구입 심사 스크린샷, E12)은 시뮬레이터 sandbox 가격으로 찍어 지휘에 넘김. 빌드 14 실기기 확인 항목(카카오, LINE, Apple 로그인 뒤 복귀, LINE 로그인(OkHttp 4)과 배너(Guava 33), 로그아웃 뒤 알림 없음, 계정 전환 뒤 이전 계정 일기 안 보임(#1345))은 빌드 15 확인에 합칩니다.
+* **RN 이전(#1770, D161):** Flutter 앱(`app/`)은 동결하고 `app-rn/`으로 옮기는 중입니다. 규칙은 `app-rn/CLAUDE.md`, 순서는 [계획](../docs/plans/2026-12-15-rn-migration.md)입니다.
 * **실기기 E2E(#1651) 보류(D155 ⑧, #1659):** 브랜치 `app/e2e-test-lab-1651`(계획 포함)을 남김. 보류 전 사실은 #1651 코멘트. 에뮬레이터 36.1.9 고정 이동은 수동 진단 matrix(`"emulator_build": "latest"`)로 봄.
 
 ## 다음 할 일
-0. **실기기와 도구:**
-   * 빌드 8 실기기에서 열림 테두리, 달력 탭 재선택(스크린리더 초점 포함), 근거 아이콘 자리를 확인합니다.
-   * Flutter 3.50.0(stable 2026-11-12)으로 올리기: `tool/golden_flutter_version`, 로컬 Flutter, `pubspec.lock`, golden을 한 PR에서(A144). 그 전까지 CI는 3.47.7로 고정입니다.
-   * drift #916(PR #993) 남은 사용자 확인: TalkBack이나 VoiceOver를 켜고 일기 쓰기 질문 떼기와 다시 붙이기에서 한 번만 읽히는지.
-   * DS1에서 남긴 원고 쪽 확인거리(`stage-strip` 읽기 연결의 "와", en 윤달 태그 대소문자, 세운 연도와 나이 배치, 그날 시트 내역 "지지합 / 합")는 PR #872 본문 "남은 것"에 있습니다.
-   * staging 광고(A106): staging release 실기기에서 모의 광고와 보상 열림 확인, iPhone 광고 실패 코드 확인.
-   * Crashlytics(A105): iOS는 dSYM 업로드만 했고 보고 시험은 하지 않았습니다(사용자 결정, 아이폰 연결 때 `CRASHLYTICS_SELF_TEST` release로 확인).
-1. **계획 7 A2 남은 것(#311·#387·#484):** [spec](docs/specs/2026-10-21-real-login-design.md)·[계획](docs/plans/2026-10-22-real-login.md) "진행 순서"의 A2 열대로 합니다.
-   * **실기기 확인 목록(spec §12):** 카카오톡 로그인·계정 로그인·각 취소, LINE 앱·웹 로그인(LINE 앱 없음)·취소, Google 계정 선택·취소와 두 번째 로그인에서 계정 선택이 다시 뜨는지, iOS Apple 로그인·취소, Android Auth Tab이 server 303을 받는지·안내 페이지 intent 복귀·앱이 내려간 뒤 복귀, `assetlinks.json` 검증(`adb shell pm get-app-links app.myungli.diary`), 붙이기·떼기·합치기(LINE·Google 허가는 제공자 쪽 연결 앱 목록에 남는 것이 맞음, D95). Auth Tab이 303을 받지 못하면 안내 페이지 intent 경로를 기본으로 할지 다시 판단하고 server와 문구는 Issue로 올립니다.
-   * **App Link(#311 ③):** 패키지 이름·서명 인증서 SHA-256 지문(release·Play App Signing)과 스토어 URL을 server에 알립니다(server `ANDROID_APP_PACKAGE`·`ANDROID_CERT_SHA256`·`ANDROID_STORE_URL`, #114에서 debug 지문만 알림).
-   * **광고(A99, #686):** 실기기에서 배너와 보상형 테스트 광고 확인(로그인 뒤 탭 루트, 근거 열람), SSV 끝까지 확인(staging server와 AdMob 콘솔 SSV 콜백 URL 등록 뒤), iOS ATT 실기기 확인(UMP 동의 창이 IDFA 안내 다음에 ATT를 물음, A101), UMP 동의 메시지(E16 뒤 콘솔 게시).
-   * **수익 쪽(spec §14, A98):** debug + staging으로 결제 흐름 끝까지 시험(server staging 결제와 Test Store 상품, #683, README "결제 시험"), iOS sandbox에서 `syncPurchasesForResult`가 Apple ID 로그인 창을 띄우는지(뜨면 지휘에 알림, #493), `Purchases.products()` 시간 한계(구매 내역 `loading` 길이도 같은 기준).
-   * **`AccountLinker`:** `logIn` 실패를 진입 계산·앱 재개마다 다시 시도하므로, 실제 SDK 오류 의미에 맞춰 재시도 간격과 반복 오류 보고 억제를 정합니다.
-   * **#603 아침 알림:** 교체 키(`tag`·`apns-collapse-id`)에 대한 server 답을 확인합니다.
-   * en 십성 이름으로 대운 라벨 두 줄 규칙을 실제 글자로 확인합니다.
-2. **연결 상태 provider:** 차트·달력은 캐시가 있는 채로 오프라인 진입하면 오늘 화면과 달리 stale·오프라인 표시가 없습니다(`loadCacheFirst`의 `stale`을 버림, A32·A56). 달력·일기 목록 오프라인 배너도 지금은 요청의 `OfflineError`로 판단합니다(`calendar_screen.dart`, 일기 목록은 `ScreenStateView`). provider를 만들 때 오늘과 같은 표시로 맞춥니다.
-3. **지운 일기 아래 쌓인 `diary-view`**(태그 모아보기에서 다시 열어 지운 경우)는 돌아가면 "일기를 찾지 못했어요" 안내만 보입니다. 쌓인 화면을 정리할지는 실제 사용을 보고 정합니다.
-4. **design #211 응답**은 `ProsePageBody`·skeleton·`InputStep.preface` 간격에 반영합니다. **원전 인용 fixture**는 writing 원고(W1-3)가 오면 채웁니다.
-5. **출시 전(I4) 확인:** 실기기에서 iOS 백업 제외(설정 > iCloud > 저장 공간에 DB가 잡히지 않는지)와 기기 이전 뒤 로그아웃 상태로 시작하는지 확인합니다(기반은 빌드·단위 테스트까지만 확인).
-   * 글꼴 31M를 release 빌드 다운로드 크기로 보고 subset 여부 재판단. Pretendard 업스트림 저작권 고지(Inter·Source Han Sans·M PLUS 1p `NOTICE.txt`)가 법적으로 충분한지 라이선스 검토. Apple 로고 라이선스 검토도 출시 전에 마칩니다.
-6. 받은 요청은 `gh issue list --label to:app`으로 확인합니다. 기반 PR 때 design에 보내는 notice(아이콘 패키지 `phosphor_glyphs`, 탭 아이콘 선택, 컴포넌트 변형 등)의 답도 확인합니다.
+0. **실기기와 도구, 로그인과 광고, 출시 전 확인:** [목록](docs/plans/2026-12-23-device-checks.md)에서 합니다.
+1. **연결 상태 provider:** 차트·달력은 캐시가 있는 채로 오프라인 진입하면 오늘 화면과 달리 stale·오프라인 표시가 없습니다(`loadCacheFirst`의 `stale`을 버림, A32·A56). 달력·일기 목록 오프라인 배너도 지금은 요청의 `OfflineError`로 판단합니다(`calendar_screen.dart`, 일기 목록은 `ScreenStateView`). provider를 만들 때 오늘과 같은 표시로 맞춥니다.
+2. **지운 일기 아래 쌓인 `diary-view`**(태그 모아보기에서 다시 열어 지운 경우)는 돌아가면 "일기를 찾지 못했어요" 안내만 보입니다. 쌓인 화면을 정리할지는 실제 사용을 보고 정합니다.
+3. **design #211 응답**은 `ProsePageBody`·skeleton·`InputStep.preface` 간격에 반영합니다. **원전 인용 fixture**는 writing 원고(W1-3)가 오면 채웁니다.
+4. 받은 요청은 `gh issue list --label to:app`으로 확인합니다. 기반 PR 때 design에 보내는 notice(아이콘 패키지 `phosphor_glyphs`, 탭 아이콘 선택, 컴포넌트 변형 등)의 답도 확인합니다.

@@ -233,7 +233,7 @@ OKLCH 고정 명도 단계로 만듭니다(sage hue 150, coral hue 28, gold hue 
 
 ## 아이콘 (결정 V15·V18)
 
-* [Phosphor](https://phosphoricons.com) 2.1.2(MIT), Flutter `phosphor_flutter`. 평소·미선택 **Light**, 선택 **Regular**. Bold는 쓰지 않고, Fill은 경고 표시에만 씁니다.
+* [Phosphor](https://phosphoricons.com) 2.1.2(MIT). 앱 패키지 이름과 버전은 [`components/elements.json`](components/elements.json) `icon.set`에 있습니다. 평소·미선택 **Light**, 선택 **Regular**. Bold는 쓰지 않고, Fill은 경고 표시에만 씁니다.
 * 세트에 없는 것(오행·절기·시간 모름 등)만 Phosphor 24 격자와 획 규칙으로 직접 그립니다.
 * **빨간색을 쓰지 않습니다.** 되돌릴 수 없는 동작은 문장 앞 경고 표시(Phosphor `warning-circle` Fill, 글자색)와 굵은 본문색으로 구분합니다. Fill은 이 표시에만 씁니다.
 
@@ -260,7 +260,7 @@ OKLCH 고정 명도 단계로 만듭니다(sage hue 150, coral hue 28, gold hue 
 
 ## 스플래시와 launch (결정 V150, V151, D157 ⑦)
 
-앱을 열면 네이티브 스플래시, Flutter의 launch 화면이 차례로 나오지만 사용자에게는 한 화면으로 보이게 합니다. 새로 그리지 않고 앱 아이콘의 책 그림과 기본 바탕색만 씁니다. 정적 네이티브 스플래시가 끝나면 launch에서 책이 커진 뒤 펼쳐지는 열림 애니메이션을 한 번 보입니다(아래 "열림 애니메이션", 결정 V151).
+앱을 열면 네이티브 스플래시, 앱이 그리는 launch 화면이 차례로 나오지만 사용자에게는 한 화면으로 보이게 합니다. 새로 그리지 않고 앱 아이콘의 책 그림과 기본 바탕색만 씁니다. 정적 네이티브 스플래시가 끝나면 launch에서 책이 커진 뒤 펼쳐지는 열림 애니메이션을 한 번 보입니다(아래 "열림 애니메이션", 결정 V151).
 
 | 항목 | 값 |
 | --- | --- |
@@ -273,9 +273,9 @@ OKLCH 고정 명도 단계로 만듭니다(sage hue 150, coral hue 28, gold hue 
 | 움직임 | 정적 네이티브 스플래시는 움직이지 않습니다. launch의 첫 프레임은 같은 자리, 같은 크기의 닫힌 책이고, 그 뒤 열림 애니메이션(커짐, 표지와 속지 두 장 넘김, 다음 화면으로 스밈)을 한 번 보입니다. 동작 줄이기면 움직이지 않습니다 |
 
 * **Android 12 이상(SplashScreen API):** `windowSplashScreenBackground`는 위 바탕색(`values`와 `values-night`), `windowSplashScreenAnimatedIcon`은 표지입니다. 아이콘 배경이 없는 표지 규격은 288 × 288dp 캔버스에서 지름 192dp 원 안입니다([Android 문서](https://developer.android.com/develop/ui/views/launch/splash-screen) "App icon without an icon background: this must be 288×288 dp and fit within a circle 192 dp in diameter"). 표지의 안전 원은 108 캔버스의 66(비율 0.611)이라 192 / 288(0.667) 안이고, 그림자 끝(32.7, `app-icon.json` `anyMaxRadiusDp`)도 288 캔버스에서 반지름 87.1dp로 96 안이라 잘리지 않습니다. 브랜드 이미지(`windowSplashScreenBrandingImage`)는 두지 않습니다.
-* **Android 12 아래:** androidx `core-splashscreen`(`Theme.SplashScreen`, `postSplashScreenTheme`, `installSplashScreen()`)으로 API 23부터 같은 모습입니다(같은 문서 migrate 절 "the system displays the same splash screen on all versions of Android"). 스플래시가 끝난 뒤의 테마(`postSplashScreenTheme`) 창 바탕도 같은 `bg.base`라 첫 Flutter 프레임 전에 흰 바탕이 번쩍이지 않습니다.
+* **Android 12 아래:** androidx `core-splashscreen`(`Theme.SplashScreen`, `postSplashScreenTheme`, `installSplashScreen()`)으로 API 23부터 같은 모습입니다(같은 문서 migrate 절 "the system displays the same splash screen on all versions of Android"). 스플래시가 끝난 뒤의 테마(`postSplashScreenTheme`) 창 바탕도 같은 `bg.base`라 앱의 첫 프레임 전에 흰 바탕이 번쩍이지 않습니다.
 * **iOS(LaunchScreen.storyboard):** 바탕은 라이트와 다크 두 모습을 가진 색 애셋, 표지는 288 × 288pt 이미지(@1x 288, @2x 576, @3x 864 px)를 화면 가운데(안전 영역이 아니라 상위 뷰 가운데)에 둡니다. 지금의 흰 바탕과 `LaunchImage`는 이것으로 바꿉니다.
-* **launch 화면(Flutter):** 같은 바탕에 같은 표지를 같은 크기, 같은 자리(화면 전체 가운데)에서 시작해 열림 애니메이션을 보입니다. skeleton은 지금처럼 뼈 없이 "불러오는 중"만 스크린리더에 알리고(V66, 컴포넌트 `skeleton`), 표지는 스크린리더가 읽지 않습니다. 300ms 규칙(skeleton이 늦게 보임)과 상관없이 표지는 처음부터 보입니다. `offline`과 오류는 표지 없이 지금의 `error-state`입니다.
+* **launch 화면(앱이 그림):** 같은 바탕에 같은 표지를 같은 크기, 같은 자리(화면 전체 가운데)에서 시작해 열림 애니메이션을 보입니다. skeleton은 지금처럼 뼈 없이 "불러오는 중"만 스크린리더에 알리고(V66, 컴포넌트 `skeleton`), 표지는 스크린리더가 읽지 않습니다. 300ms 규칙(skeleton이 늦게 보임)과 상관없이 표지는 처음부터 보입니다. `offline`과 오류는 표지 없이 지금의 `error-state`입니다.
 * **기기 준비의 창**(알림, IDFA 안내, ATT)은 launch(애니메이션 포함)가 끝난 뒤 today 전에 뜹니다(D157 ⑦). 책 위에 뜨지 않습니다. 광고 동의 창(IDFA 안내와 ATT)을 띄울 실행에서만 launch가 펼친 책을 `disappear.seep`으로 거두고 `bg.base` 바탕만 남긴 뒤 그 위에 창을 띄우며, 닫히면 다음 화면입니다. 창이 없는 실행은 펼친 책 위로 다음 화면이 스며 스플래시, launch, 다음 화면이 끊김 없이 이어집니다. 알림 권한 창은 `notify-ask` 화면에서만 뜹니다(app AQ4-A3).
 * 상태 바와 내비게이션 바는 바탕과 같은 색(또는 투명)이고 아이콘은 라이트에서 어둡게, 다크에서 밝게입니다.
 * 크기별 PNG와 플랫폼 자원 내보내기는 앱 아이콘과 같이 app이 합니다. 확인 그림: [`artifacts/2026-12-10-aq4-splash/`](artifacts/2026-12-10-aq4-splash/).

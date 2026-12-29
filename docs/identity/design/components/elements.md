@@ -85,6 +85,7 @@ D60으로 잠기는 근거·해석 구역 하나의 모습입니다.
 ## 아이콘 `icon`
 
 * Phosphor 2.1.2(MIT), Flutter `phosphor_glyphs` 2.1.2+1. `phosphor_flutter` 2.1.0은 Flutter 3.47에서 컴파일되지 않아 같은 세트·버전을 담은 패키지로 바꿨습니다.
+* RN은 `phosphor-react-native` 3.0.6(MIT)입니다. 컴포넌트 이름은 명세 이름을 PascalCase로 바꾸고 `Icon`을 붙입니다(`caret-right` → `CaretRightIcon`, `reactNativeName`). `Icon`이 없는 이름(`CaretRight`)은 패키지에서 deprecated입니다. `tools/phosphor_names.txt` 1512개가 이 버전에 모두 있습니다(2026-12-22 패키지 파일과 대조). 굵기 기본값이 `regular`라 명세의 `light`는 늘 `weight`로 넘깁니다.
 * 평소·미선택 Light, 선택 Regular. Bold·Thin·Duotone은 쓰지 않고, Fill은 경고 표시와 집중 시간 칩의 해, 달(`timeOfDay`, 색 `color.time.day`·`night`, 결정 V115)만.
 * 글자 옆 아이콘의 굵기는 옆 글자와 짝입니다: 400~500 글자 옆 Light, 600 이상 옆 Regular(결정 V57).
 * 크기는 `size.icon.16`·`20`·`24`·`28` 네 단계뿐입니다. 부품의 `size`(또는 `iconSize`)는 이 토큰이거나 `adjacent-text`입니다.

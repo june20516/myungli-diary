@@ -1,0 +1,5 @@
+# 새 앱을 시나리오 없이 엽니다. 실제 기기처럼 저장소를 이어받고 staging server에 붙습니다.
+appId: app.myungli.diary
+---
+- stopApp
+- openLink: exp+myungli-diary://expo-development-client/?url=${METRO}

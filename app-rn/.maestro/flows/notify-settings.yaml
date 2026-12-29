@@ -1,0 +1,24 @@
+# 설정에서 이 기기의 알림을 켜고 저장한 뒤, 다시 열어도 켜져 있는지 봅니다. staging에서는 server가 저장한 값입니다.
+appId: app.myungli.diary
+tags:
+  - staging
+env:
+  FLOW: notify-settings
+---
+- runFlow: ../support/enter-member.yaml
+- tapOn: 나(,.*)?
+- extendedWaitUntil: { visible: { id: my-saju }, timeout: 30000 }
+- tapOn: 설정
+- extendedWaitUntil: { visible: { id: settings.row.notify }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: settings.row.notify }
+- extendedWaitUntil: { visible: { id: settings.notify.save }, timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: settings.notify.toggle }
+- tapOn: { id: settings.notify.save }
+- extendedWaitUntil: { notVisible: { id: settings.notify.save }, timeout: 30000 }
+- extendedWaitUntil: { visible: '알림 시각, 오전 8:00', timeout: 30000 }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: settings, STATE: notify-on } }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: { id: settings.row.notify }
+- extendedWaitUntil: { visible: { id: settings.notify.toggle, checked: true }, timeout: 30000 }

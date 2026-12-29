@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.myungli'
+version = '1.0.0'
+
+android {
+  namespace "app.myungli.authtab"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}
+
+dependencies {
+  implementation 'androidx.activity:activity-ktx:1.10.1'
+  implementation 'androidx.browser:browser:1.10.0'
+}

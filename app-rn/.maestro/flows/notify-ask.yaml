@@ -1,0 +1,13 @@
+# 알림을 정하지 않은 기기: 건너뛰면 today로 갑니다(D157).
+# covers: {"exits": ["launch>notify-ask", "notify-ask>today"]}
+appId: app.myungli.diary
+env:
+  FLOW: notify-ask
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member-new-device
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: notify-ask } }
+- tapOn: { id: notify-ask.cta.skip }
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: today } }

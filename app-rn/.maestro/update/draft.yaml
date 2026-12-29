@@ -1,0 +1,16 @@
+# tool/update/run.sh가 Flutter 앱에서 값을 만든 뒤 돌립니다. 이어받지 못하면 시작 화면에 이유가 뜨고 멈춥니다.
+# 적던 일기가 칸에 그대로 보입니다.
+appId: app.myungli.diary
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: member/after-flutter
+- runFlow:
+    file: ../support/expect-screen.yaml
+    env:
+      SCREEN: today
+      FLOW: update-draft
+- runFlow: session/open-diary.yaml
+- extendedWaitUntil: { visible: Good talk at lunch, timeout: 10000 }
+- takeScreenshot: diary-edit__draft-update-draft

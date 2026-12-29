@@ -1,0 +1,31 @@
+# 로그인과 동의가 실패하면 버튼 위에 이유를 보이고, 다시 할 수 있습니다.
+# covers: {"exits": ["launch>consent", "consent>legal"], "states": ["login:error", "consent:error"]}
+appId: app.myungli.diary
+env:
+  FLOW: login-errors
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: login-provider-down
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: welcome } }
+- tapOn: { id: welcome.cta.signin }
+- extendedWaitUntil: { visible: { id: login }, timeout: 10000 }
+- tapOn: { id: login.kakao }
+- extendedWaitUntil: { visible: { id: login.error.body }, timeout: 10000 }
+- takeScreenshot: login__error-login-errors
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: consent-mismatch
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: consent } }
+- tapOn: { text: 보기, index: 0 }
+- extendedWaitUntil: { visible: { id: legal }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: consent }, timeout: 10000 }
+- tapOn: { id: consent.required.label.terms }
+- tapOn: { id: consent.required.label.privacy }
+- tapOn: { id: consent.required.label.age_14 }
+- tapOn: { id: consent.cta.agree }
+- extendedWaitUntil: { visible: { id: consent.error }, timeout: 10000 }
+- takeScreenshot: consent__error-login-errors

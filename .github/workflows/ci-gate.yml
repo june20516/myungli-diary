@@ -52,12 +52,14 @@ jobs:
       core: ${{ steps.detect.outputs.core }}
       server: ${{ steps.detect.outputs.server }}
       app: ${{ steps.detect.outputs.app }}
+      app-rn: ${{ steps.detect.outputs.app-rn }}
       writing: ${{ steps.detect.outputs.writing }}
       design: ${{ steps.detect.outputs.design }}
       web: ${{ steps.detect.outputs.web }}
       core_mode: ${{ steps.detect.outputs.core_mode }}
       server_mode: ${{ steps.detect.outputs.server_mode }}
       app_mode: ${{ steps.detect.outputs.app_mode }}
+      app-rn_mode: ${{ steps.detect.outputs.app-rn_mode }}
       writing_mode: ${{ steps.detect.outputs.writing_mode }}
       design_mode: ${{ steps.detect.outputs.design_mode }}
       web_mode: ${{ steps.detect.outputs.web_mode }}
@@ -72,10 +74,13 @@ jobs:
           EVENT: ${{ github.event_name }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
+          # 단위마다 읽는 바뀐 목록, 소유 경로, 쓰는 계약 경로와 모드 판정은 tools/drift/units.sh 하나에 둡니다.
+          # tools/audesq/consumers.sh(AUDESQ Charter의 받는 단위 뽑기)도 같은 파일을 씁니다.
+          . tools/drift/units.sh
           if [ "$EVENT" = "workflow_dispatch" ]; then
             echo "수동 실행: 모든 단위를 own으로 돌립니다."
             echo "docs=true" >> "$GITHUB_OUTPUT"
-            for name in core server app writing design web; do
+            for name in $UNIT_NAMES; do
               echo "$name=true" >> "$GITHUB_OUTPUT"; echo "${name}_mode=own" >> "$GITHUB_OUTPUT"
             done
             exit 0
@@ -87,7 +92,7 @@ jobs:
           else
             # 비교 기준이 없으면 아무 검사도 고르지 않습니다.
             echo "docs=false" >> "$GITHUB_OUTPUT"
-            for name in core server app writing design web; do
+            for name in $UNIT_NAMES; do
               echo "$name=false" >> "$GITHUB_OUTPUT"; echo "${name}_mode=none" >> "$GITHUB_OUTPUT"
             done
             exit 0
@@ -99,10 +104,7 @@ jobs:
           else
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
-          # 단위마다 읽는 바뀐 목록, 소유 경로, 쓰는 계약 경로와 모드 판정은 tools/drift/units.sh 하나에 둡니다.
-          # tools/audesq/consumers.sh(AUDESQ Charter의 받는 단위 뽑기)도 같은 파일을 씁니다.
           # 모드: 소유 경로(또는 단위 workflow)가 바뀌면 own, 계약 경로만 바뀌면 drift(push에서는 돌지 않음), 이 workflow만 바뀌면 gate, 모두 아니면 돌지 않습니다.
-          . tools/drift/units.sh
           for name in $UNIT_NAMES; do
             mode=$(unit_mode "$name" "$(unit_inputs "$name" "$changed")" "$EVENT")
             if [ "$mode" = none ]; then echo "$name=false" >> "$GITHUB_OUTPUT"; else echo "$name=true" >> "$GITHUB_OUTPUT"; fi
@@ -160,6 +162,15 @@ jobs:
     with:
       mode: ${{ needs.changes.outputs.app_mode }}
 
+  # RN 이전(D161) 동안 `app-rn/`을 검사하는 CI 단위입니다. 사람 쪽 단위는 app 하나입니다(라벨 `to:app`).
+  # app-rn.yml은 계획 2-1-1의 자리 workflow로 시작하고 3-1에서 app이 실제 검사로 채웁니다. 전환 완료 뒤 7-2-3에서 지웁니다.
+  app-rn:
+    needs: changes
+    if: needs.changes.outputs.app-rn == 'true'
+    uses: ./.github/workflows/app-rn.yml
+    with:
+      mode: ${{ needs.changes.outputs.app-rn_mode }}
+
   writing:
     needs: changes
     if: needs.changes.outputs.writing == 'true'
@@ -187,7 +198,7 @@ jobs:
   # 승격 PR(staging → main)은 drift를 보고하지 않습니다. diff가 지난 승격 뒤 모든 변경이라 이미 staging PR에서 보고된 원인이
   # 겹치고, 승격 merge commit은 staging에 다시 들어오지 않아 drift-close가 그 원인을 영영 닫지 못하기 때문입니다(D141).
   drift-report:
-    needs: [changes, core, server, app, writing, design, web]
+    needs: [changes, core, server, app, app-rn, writing, design, web]
     if: always() && github.event_name == 'pull_request' && github.base_ref != 'main'
     runs-on: ubuntu-latest
     permissions:
@@ -207,6 +218,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SERVER: ${{ needs.changes.outputs.server_mode }}:${{ needs.server.result }}
           APP: ${{ needs.changes.outputs.app_mode }}:${{ needs.app.result }}
+          APP_RN: ${{ needs.changes.outputs.app-rn_mode }}:${{ needs.app-rn.result }}
           WRITING: ${{ needs.changes.outputs.writing_mode }}:${{ needs.writing.result }}
           DESIGN: ${{ needs.changes.outputs.design_mode }}:${{ needs.design.result }}
           WEB: ${{ needs.changes.outputs.web_mode }}:${{ needs.web.result }}
@@ -216,7 +228,7 @@ jobs:
   # drift Issue를 닫습니다. 원인 PR이 모두 병합 없이 닫혔으면 따라잡을 것이 없으므로 not planned로 닫습니다.
   # 받는 쪽이 PR 본문에 `Closes`를 빠뜨려도 남지 않게 하려는 것입니다(남은 drift는 gate 판정을 느슨하게 합니다).
   drift-close:
-    needs: [changes, server, app, writing, design, web]
+    needs: [changes, server, app, app-rn, writing, design, web]
     if: always() && github.event_name == 'push' && github.ref == 'refs/heads/staging'
     runs-on: ubuntu-latest
     permissions:
@@ -235,13 +247,14 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SERVER: ${{ needs.server.result }}
           APP: ${{ needs.app.result }}
+          APP_RN: ${{ needs.app-rn.result }}
           WRITING: ${{ needs.writing.result }}
           DESIGN: ${{ needs.design.result }}
           WEB: ${{ needs.web.result }}
         run: tools/drift/drift.sh close
 
   ci-gate:
-    needs: [changes, docs, core, server, app, writing, design, web]
+    needs: [changes, docs, core, server, app, app-rn, writing, design, web]
     if: always()
     runs-on: ubuntu-latest
     permissions:
@@ -255,11 +268,12 @@ jobs:
           CORE: ${{ needs.changes.outputs.core_mode }}:${{ needs.core.result }}
           SERVER: ${{ needs.changes.outputs.server_mode }}:${{ needs.server.result }}
           APP: ${{ needs.changes.outputs.app_mode }}:${{ needs.app.result }}
+          APP_RN: ${{ needs.changes.outputs.app-rn_mode }}:${{ needs.app-rn.result }}
           WRITING: ${{ needs.changes.outputs.writing_mode }}:${{ needs.writing.result }}
           DESIGN: ${{ needs.changes.outputs.design_mode }}:${{ needs.design.result }}
           WEB: ${{ needs.changes.outputs.web_mode }}:${{ needs.web.result }}
         run: |
-          echo "결과: $FIXED core=$CORE server=$SERVER app=$APP writing=$WRITING design=$DESIGN web=$WEB"
+          echo "결과: $FIXED core=$CORE server=$SERVER app=$APP app-rn=$APP_RN writing=$WRITING design=$DESIGN web=$WEB"
           failed=""
           for result in $FIXED; do
             case "$result" in
@@ -267,7 +281,7 @@ jobs:
               *) failed="$failed $result" ;;
             esac
           done
-          for pair in "core=$CORE" "server=$SERVER" "app=$APP" "writing=$WRITING" "design=$DESIGN" "web=$WEB"; do
+          for pair in "core=$CORE" "server=$SERVER" "app=$APP" "app-rn=$APP_RN" "writing=$WRITING" "design=$DESIGN" "web=$WEB"; do
             unit="${pair%%=*}"; mode="${pair#*=}"; mode_name="${mode%%:*}"; result="${mode#*:}"
             case "$result" in
               success|skipped) continue ;;
@@ -275,7 +289,9 @@ jobs:
             if [ "$mode_name" = "drift" ]; then
               echo "::warning title=drift ($unit)::계약 변경을 $unit이 아직 따라오지 않았습니다. 판정에서 빼고, 받는 쪽 다음 PR에서 맞춥니다(docs/workflow.md §6.1)."
               echo "* drift: $unit ($result)" >> "$GITHUB_STEP_SUMMARY"
-            elif [ "$mode_name" = "gate" ] && open=$(gh issue list --state open --label drift --label "to:$unit" --json number --jq 'map("#\(.number)")|join(" ")') && [ -n "$open" ]; then
+            # app과 app-rn은 라벨(`to:app`, tools/drift/units.sh의 unit_label)이 같으므로 drift Issue 제목의 단위 이름으로 가립니다.
+            # 이 job은 저장소를 받지 않으므로 라벨은 `-rn`을 떼어 얻습니다.
+            elif [ "$mode_name" = "gate" ] && open=$(gh issue list --state open --label drift --label "to:${unit%-rn}" --json number,title --jq "map(select(.title | startswith(\"[drift] $unit:\")) | \"#\\(.number)\")|join(\" \")") && [ -n "$open" ]; then
               echo "::warning title=gate ($unit)::이 workflow만 바뀌었고 $unit 앞으로 열린 drift($open)가 있어 알려진 실패로 봅니다(docs/workflow.md §6.1)."
               echo "* gate: $unit ($result, 열린 drift $open)" >> "$GITHUB_STEP_SUMMARY"
             else

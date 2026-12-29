@@ -1,0 +1,41 @@
+# 근거 시트: 잠긴 채 열기, 광고 제거권을 보고 돌아오기, 광고를 보고 열기, 권한이 오지 않을 때.
+# covers: {"exits": ["today>evidence-sheet", "evidence-sheet>ad-free", "evidence-sheet>system-rewarded-ad"]}
+appId: app.myungli.diary
+env:
+  FLOW: evidence
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: reward-unlock
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: .*근거 보기
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: evidence-sheet, STATE: locked } }
+# 올라오는 도중에 누르면 바깥을 눌러 닫힙니다.
+- waitForAnimationToEnd: { timeout: 1500 }
+# 광고 제거권을 보고 돌아오면 보던 시트가 그대로입니다.
+- tapOn: 광고 제거권이 있으면.*
+- extendedWaitUntil: { visible: { id: ad-free }, timeout: 10000 }
+- runFlow: ../support/go-back.yaml
+- extendedWaitUntil: { visible: { id: evidence-lock-panel }, timeout: 10000 }
+# 광고를 보면 권한을 확인한 뒤 열리고, 끝나는 때를 보입니다.
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 광고 보고 열기
+- extendedWaitUntil: { visible: { id: evidence-sheet.basis.body }, timeout: 15000 }
+- assertNotVisible: { id: evidence-lock-panel }
+- assertVisible: .*까지 열림
+- runFlow: { file: ../support/expect-screen.yaml, env: { SCREEN: evidence-sheet, STATE: unlocked } }
+- runFlow: ../support/close-sheet.yaml
+- extendedWaitUntil: { notVisible: { id: evidence-sheet }, timeout: 10000 }
+# 권한이 30초 안에 오지 않으면 알리고 다시 잠급니다.
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: reward-timeout
+- extendedWaitUntil: { visible: { id: today }, timeout: 10000 }
+- tapOn: .*근거 보기
+- extendedWaitUntil: { visible: { id: evidence-lock-panel }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: 광고 보고 열기
+- extendedWaitUntil: { visible: 광고 확인이 늦어지고 있어요.*, timeout: 40000 }
+- extendedWaitUntil: { visible: { text: 광고 보고 열기, enabled: true }, timeout: 10000 }

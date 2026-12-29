@@ -1,0 +1,15 @@
+# 로그인하지 않은 앱을 켜면 시작 화면이 열립니다.
+# covers: {"exits": ["launch>welcome"]}
+appId: app.myungli.diary
+tags:
+  - staging
+---
+- runFlow:
+    file: ../support/start-scenario.yaml
+    env:
+      SCENARIO: new-user
+- runFlow:
+    file: ../support/expect-screen.yaml
+    env:
+      SCREEN: welcome
+      FLOW: launch
