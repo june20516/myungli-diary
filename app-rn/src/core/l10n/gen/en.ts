@@ -158,7 +158,7 @@ ${email}`,
   explainSheetTagDiaryLink: ({ tag }) => `View entries tagged ${tag}`,
   forceUpdateCtaStore: 'Update',
   forceUpdateNoticeBody:
-    "The way readings are calculated has changed, so this version can't open them.",
+    'The app is not available on this version. Update to the latest version to continue using it.',
   forceUpdateNoticeBodyConsent: 'You need to update to see the new terms.',
   forceUpdateNoticeHead: 'Please update to the new version',
   legalBarTitle: 'Terms and policies',
