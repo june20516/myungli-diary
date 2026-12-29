@@ -311,3 +311,45 @@ class SolarTermKind(Enum):
     SOSEOL = auto()  # 소설 小雪
     DAESEOL = auto()  # 대설 大雪
     DONGJI = auto()  # 동지 冬至
+
+
+class LuckSpan(Enum):
+    """운의 길이: 대운(10년), 세운(한 해), 월운(한 달) (#1903)."""
+
+    DAEUN = auto()
+    YEAR = auto()
+    MONTH = auto()
+
+
+class SeasonalState(Enum):
+    """때를 맡은 오행에서 본 오행의 자리: 旺相休囚死 순서. 『三命通會』 「論五行旺相休囚死」 (#1903)."""
+
+    WANG = auto()  # 旺: 때의 오행과 같음
+    SANG = auto()  # 相: 때의 오행이 생함
+    HYU = auto()  # 休: 때의 오행을 생함
+    SU = auto()  # 囚: 때의 오행을 극함
+    SA = auto()  # 死: 때의 오행에게 극을 당함
+
+
+class GroupLevel(Enum):
+    """십성 묶음이 그 운에서 힘을 받는 수준 (#1903)."""
+
+    SUPPORTED = auto()
+    NEUTRAL = auto()
+    SUPPRESSED = auto()
+
+
+class LuckFlow(Enum):
+    """해와 달의 흐름. 날의 길흉 수준(LuckLevel)과 다른 값이다 (#1903)."""
+
+    GOOD = auto()
+    NEUTRAL = auto()
+    CAUTION = auto()
+
+
+class OverlapKind(Enum):
+    """두 운이 겹치는 모양 (#1903)."""
+
+    PILLAR = auto()
+    STEM = auto()
+    BRANCH = auto()

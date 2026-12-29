@@ -269,10 +269,11 @@ def year_months(year: int) -> tuple[MonthSpan, ...]:
 
 def _month_start(year: int, month: int) -> date:
     """양력 그달 초에 월건이 바뀌는 첫날. 절(節)은 늘 양력 3일과 10일 사이에 든다."""
-    candidates = [date(year, month, day) for day in range(JIE_FIRST_DAY - 1, JIE_LAST_DAY + 1)]
-    for previous, current in pairwise(candidates):
-        if month_pillar(previous) != month_pillar(current):
-            return current
+    previous_pillar = month_pillar(date(year, month, JIE_FIRST_DAY - 1))
+    for day in range(JIE_FIRST_DAY, JIE_LAST_DAY + 1):
+        candidate = date(year, month, day)
+        if month_pillar(candidate) != previous_pillar:
+            return candidate
     raise ValueError(f"월건이 바뀌는 날을 찾지 못했습니다: {year}-{month}")
 
 
