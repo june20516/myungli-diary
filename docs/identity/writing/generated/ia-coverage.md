@@ -463,7 +463,7 @@
 | toss-report.same.section.head | ui | toss-report |
 | toss-report.same.count.title | ui | toss-report |
 | toss-report.same.basis.note | content | new_year.rarity |
-| toss-report.closing.main.body | content | new_year.wrap |
+| toss-report.closing.main.body | content | new_year.wrap, new_year.wrap_dates, new_year_2027.wrap_close, new_year_2027.wrap_open |
 | toss-report.save.open.cta | ui | toss-report |
 | toss-report.number.label | ui | toss-report |
 | toss-report.number.note | ui | toss-report |

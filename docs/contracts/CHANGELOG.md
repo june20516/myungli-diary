@@ -87,6 +87,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.55 (2026-12-29, writing, W102, AQ8-R12, 추가만):** 신년 리포트의 맺음을 `new_year_2027.wrap_open.<일간>`, `new_year.wrap_dates.<both|month|best>`(`month_date`, `best_date`), `new_year_2027.wrap_close.<일간>` 셋을 잇는 것으로 바꿨습니다. 옛 키 `new_year.wrap`은 server가 옮긴 뒤 지웁니다.
+
 **v1.54 (2026-12-29, writing #1950):** 토스 화면 문구에 `toss-making.retry-failed.note`, `toss-save.image.source`, `toss-save.image.count`(`oneIn`, `under`), `toss-birth.name-char.error`를 더했습니다. content 슬롯 `new_year.rarity`는 `toss-save.image.count` 자리를 더 담지 않습니다(키와 원고는 그대로라 server 시드에 영향 없음).
 
 **v1.53 (2026-12-29, writing #1908, W101, 추가만):** 신년 리포트 문장의 content 슬롯 `new_year.*`와 `new_year_2027.*`(`slots/content/new_year.yaml`, 한국어만)를 더했습니다. 키를 고르는 법은 슬롯의 `select`, 이어 붙이는 순서는 `structure`에 있습니다. `luck.*` 43개와 근거 문구 8개의 한국어 원고를 채웠습니다. 새 묶음 `slots/toss/`(토스 미니앱 화면 문구)의 키는 IA `toss.json` 자리 id이고, 한 자리에 글이 여럿이면 `자리 id#경우`입니다. 선택 필드 `unplaced`(자리가 아직 없는 이유)와 `pending`의 `"*"`(모든 키)를 더했습니다.
