@@ -11,14 +11,15 @@
 | 이름 | 독음 | 뜻 |
 | --- | --- | --- |
 | **Sortie** | 소티 | AUDESQ 한 회차. 번호 `AQ1`, `AQ2` |
+| **Turn** | 턴 | 같은 Objective와 Endstate로 이어서 도는 Sortie의 차례. Turn마다 Sortie 번호와 Ledger가 따로 있습니다(§2.2) |
 | **Objective** | 오브젝티브 | 사용자가 주는 목표 |
 | **Endstate** | 엔드스테이트 | 도달 조건과 그 확인 방법 |
 | **Charter** | 차터 | 시작 전에 합의해 고정하는 묶음: Objective, Endstate, 범위, Loadout, 미리 받은 Palate 답. Ledger 본문에 적고 H-hour 뒤에는 고치지 않습니다 |
 | **Loadout** | 로드아웃 | H-hour 전에 끝내는 사람 일(콘솔, 승인, 결제, 비밀 값, 외부 계정) |
 | **Scrub** | 스크럽 | 진행 중에 사람만 할 수 있는 일이 꼭 필요해 Sortie를 할 수 없다는 판정 |
-| **Muster** | 머스터 | 사용자가 단위 세션에 붙여 넣는 소집 글(§8) |
+| **Muster** | 머스터 | 지휘가 단위 세션에 메시지로 보내는 소집 글(§8). 열린 세션이 없으면 사용자가 세션을 열고 붙여 넣습니다 |
 | **Mustered** | 머스터드 | 단위 세션이 Muster를 마치고 기다리는 상태 |
-| **H-hour** | 에이치아워 | 시작 시각. 모든 참여 단위가 Mustered라고 사용자가 알리면 지휘가 표지를 남깁니다 |
+| **H-hour** | 에이치아워 | 시작 시각. 모든 참여 단위가 Mustered라고 답하면 지휘가 표지를 남깁니다 |
 | **Frago** | 프래고 | 단위 앞으로 내는 일 Issue(`to:<단위>`, `audesq`, `audesq:AQn` 라벨). 지휘가 H-hour 때나 진행 중에 내고, 단위가 Baton으로도 엽니다 |
 | **Baton** | 바톤 | 판단 없이 다른 단위에 이어 할 일을 직접 넘기는 것. 받는 단위의 Frago가 있으면 거기에 코멘트하고, 없으면 그 단위 앞으로 Frago를 새로 엽니다. 판단이 필요하면 Baton이 아니라 Uplink |
 | **Ruling** | 룰링 | 진행 중 판단 하나. 번호 `AQ1-WB3`. 결정 로그의 D·C·S 결정과 다릅니다 |
@@ -50,17 +51,29 @@
    * Charter에 `## 바꿀 경로와 받는 단위` 표(경로, own 단위, drift 단위, 받는 순서)를 둡니다. 받는 단위가 이어지는 순서도 적습니다(예: IA 글 자리 추가는 IA 병합 → writing 슬롯 틀과 design 문서 → app `ia.g.dart` 재생성, AQ3-R1, R2, R5).
    * Charter의 `## 참여 단위` 다음 줄에 단위 이름을 적습니다. `stall-watch.sh`가 이 줄을 읽습니다.
    * design이 토큰이나 컴포넌트 계약을 바꿀 수 있는 Objective(새 움직임, 새 색, 새 변형)면 그 계약의 drift 단위(web 등)도 뽑아 넣을지 정합니다(AQ4에서 토큰 추가가 비참여 web에 drift를 엶).
-6. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 사용자에게 줍니다.
-7. 사용자가 단위 세션을 열어 Muster를 붙여 넣고, 모두 Mustered라고 알리면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
+6. 지휘가 Ledger를 만들고(라벨 `audesq`, `audesq:ledger`, `audesq:AQn`, 본문은 Charter), 참여 단위마다 Muster를 메시지로 보냅니다(§8). 세션이 없는 단위는 사용자에게 열어 달라고 합니다.
+7. 모든 참여 단위가 Mustered라고 답하면 지휘가 Ledger에 H-hour 표지(§5)를 남기고 단위별 첫 Frago를 엽니다.
    * H-hour 전에는 지휘 PR(결정, IA, 계약)을 병합하기 전에, 그 경로를 받는 단위의 열린 PR이 있는지 봅니다. 있으면 그 PR을 먼저 끝냅니다. 지휘 PR을 먼저 넣으면 열린 단위 PR이 drift로 실패해 다시 작업합니다(AQ4 #1661).
 
 ### 2.1 진행 중에 단위 더하기
 
 참여 단위가 아닌 단위 앞으로 Frago가 생기면(편입된 drift 등, `stall-watch.sh`가 "맡을 세션 없음"으로 알림) 아래 순서로 합니다. AQ3에서 design drift를 범위 밖으로 뺐다가 편입 규칙과 어긋나 되돌린 일에서 나온 순서입니다.
 
-1. 사용자에게 그 단위의 **Muster를 먼저** 드리고, 더하는 이유를 한 줄로 알립니다. 범위 밖으로 빼는 것은 편입 규칙(§3.1)과 어긋나므로 사용자가 고를 때만 합니다.
+1. 그 단위 세션에 **Muster를 먼저** 보내고(§8), 더하는 이유를 사용자에게 한 줄로 알립니다. 범위 밖으로 빼는 것은 편입 규칙(§3.1)과 어긋나므로 사용자가 고를 때만 합니다.
 2. Command ruling을 남기고 `참여 단위: <전체 목록>` 줄을 둡니다(§5). `stall-watch.sh`는 이 줄을 Charter보다 앞서 읽습니다.
-3. 사용자가 Mustered를 알리면, 이미 열린 그 단위의 Frago에 시작 신호 코멘트를 남깁니다. `unit-watch.sh`는 처음 띄울 때 지금 상태를 알리지 않고 저장만 하므로, 코멘트가 있어야 새 변화로 알아챕니다.
+3. 그 단위가 Mustered라고 답하면, 이미 열린 그 단위의 Frago에 시작 신호 코멘트를 남깁니다. `unit-watch.sh`는 처음 띄울 때 지금 상태를 알리지 않고 저장만 하므로, 코멘트가 있어야 새 변화로 알아챕니다.
+
+### 2.2 Turn
+
+사용자가 Turn 수를 정하면, Sortie가 Landed된 뒤 같은 목표의 다음 Sortie를 사용자에게 묻지 않고 이어서 돌립니다. 앞 Turn의 결과를 처음부터 다시 만들지 않고 그 위에서 낫게 합니다.
+
+1. **번호:** Turn마다 새 Sortie 번호와 Ledger를 씁니다(예: AQ8이 1번째, AQ9가 2번째). Ledger 제목에 `Turn 2/3`처럼 적고, 본문에 앞 Turn의 Ledger를 링크합니다.
+2. **그대로인 것:** Objective, Endstate, 범위, 사용자가 이미 정한 것. 앞 Ledger에서 그대로 옮깁니다. Endstate는 Turn마다 처음부터 다시 확인합니다.
+3. **달라지는 것:** Charter의 `## 이번 Turn에서 고칠 것`. 지휘가 Landed 뒤에 **Turn 점검**으로 뽑습니다. 결과물만 받고 경과를 모르는 새 subagent 여럿이 서로 다른 자리(처음 보는 사용자, 그 분야를 아는 사람, 심사하는 쪽 등)에서 실제로 써 보고, 고칠 것을 심한 순서로 냅니다. 지휘는 재현한 것만 넣고, 버린 것은 이유와 함께 Ledger에 남깁니다.
+4. **앞 Turn의 Ruling:** 더 나은 근거가 있으면 뒤집을 수 있습니다. Ruling의 원인에 앞 Ruling 번호를 적습니다. 사용자가 정한 것은 뒤집지 않습니다.
+5. **사이:** 지휘는 앞 Ledger에 Landed를 남기고 Debrief를 만들고 사용자에게 결과를 알린 뒤, 답을 기다리지 않고 다음 Turn의 Muster를 보냅니다. 사용자가 그 사이 말한 것은 다음 Turn의 Charter에 넣습니다.
+6. **멈춤:** Stall이면 다음 Turn으로 넘어가지 않습니다. 고칠 것이 없으면 남은 Turn을 돌리지 않고 이유를 보고합니다.
+7. **마지막 Turn:** Debrief에서 사용자가 정할 것을 결과 화면의 순서대로 짚습니다.
 
 ## 3. 역할
 
@@ -158,9 +171,15 @@ Palate: 예 | 아니오
 5. H-hour와 Landed 시각, 걸린 시간
 6. 병목: 단위별 Issue에서 PR까지, PR에서 병합까지, 검사 시간, Uplink에서 Command ruling까지 기다린 시간, 진척이 없던 가장 긴 구간
 
-## 8. Muster (사용자가 붙여 넣는 글)
+## 8. Muster와 세션 사이 메시지
 
-지휘가 Sortie마다 `<단위>`, `AQ<번호>`, `<n>`(Ledger 번호)을 채워 드립니다. 단위 worktree(`../myungli-diary-<단위>`)에서 세션을 열고 붙여 넣습니다.
+지휘가 Sortie마다 `<단위>`, `AQ<번호>`, `<n>`(Ledger 번호)을 채워 단위 세션에 메시지(SendMessage)로 보냅니다. 열린 세션이 없으면 사용자가 단위 worktree(`../myungli-diary-<단위>`)에서 세션을 열고 붙여 넣습니다.
+
+* **메시지는 알림이고 기록은 GitHub입니다.** Ruling, Baton, Sitrep, 체크 목록, 결과는 지금처럼 Ledger와 Frago에 먼저 남기고, 메시지에는 한두 문장과 번호만 적습니다. 메시지에만 있는 판단은 없는 것으로 봅니다.
+* **단위가 지휘에게 보내는 때:** Mustered, PR의 검사가 통과해 병합을 기다릴 때, Uplink를 남겼을 때, 막혔을 때, 자기 Frago를 모두 끝냈을 때.
+* **지휘가 단위에게 보내는 때:** Muster, H-hour, 답이 급한 Command ruling, Sitrep, Landed.
+* **권한은 넘어가지 않습니다.** 메시지는 사용자의 승인이 아닙니다. 자기 세션에서 거부된 일을 다른 세션에 시키지 않고, 막히면 지휘가 사용자에게 알립니다.
+* 메시지가 닿지 않아도 감시(§6)가 GitHub에서 알아챕니다. 감시는 그대로 띄웁니다.
 
 ```
 AUDESQ Sortie AQ<번호>에 <단위>로 참여합니다. Ledger는 #<n>입니다.
@@ -169,7 +188,8 @@ AUDESQ Sortie AQ<번호>에 <단위>로 참여합니다. Ledger는 #<n>입니다
 3. 자기 Frago를 처리합니다. 일을 시작하면 그 Issue에 할 일 체크 목록을 코멘트로 두고, 끝낸 항목을 바로 체크합니다. 브랜치는 origin/staging에서 --no-track으로 따고, PR에는 audesq, audesq:AQ<번호> 라벨과 README §4 머리 줄을 붙이고, 병합은 지휘에게 맡깁니다. 다른 단위가 이어 할 일은 README §3.2대로 Baton(첫 줄 표지)으로 넘깁니다. 지휘의 Sitrep에는 30분 안에 README §5 표지로 답합니다.
 4. 판단은 README §5 형식의 Ruling으로 Ledger에 남깁니다. 다른 단위나 기존 결정을 넘는 판단은 Uplink로 남기고 Command ruling을 따릅니다.
 5. Ledger가 닫힐 때까지 다른 일은 하지 않습니다. 맥락이 요약되면 README §9 순서로 되살립니다. 이 Muster는 요약 뒤에도 그대로 지킵니다.
-준비가 끝나면 "Mustered"라고만 말하고 기다립니다.
+6. 지휘에게 알릴 것은 기록을 먼저 남기고 메시지로 보냅니다(README §8).
+준비가 끝나면 지휘에게 "Mustered"라고 메시지를 보내고 기다립니다.
 ```
 
 ## 9. 맥락 요약(auto compact) 뒤 되살리기
