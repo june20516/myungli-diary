@@ -76,6 +76,8 @@
 
 ## 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`)
 
+**v0.20.0 (2026-12-29, writing #1872, W97):** `mlw gen-docs`가 content 슬롯 `system.support`를 web 생성물 `generated/web/support/<lang>.json`으로도 만듭니다. 다른 명령과 원고 형식은 바뀌지 않습니다.
+
 **v0.19.0 (2026-12-01, writing #1430, W88):** 셀프 테스트 원고에 `pairs`(친구와 나 칸의 결과 쌍 한 줄)가 있으면 `mlw check`가 모든 결과 쌍이 한 번씩 결과 순서로 있는지, 유형 번호(1~16, 5는 같은 결과끼리만이고 같은 결과끼리는 늘 5), 36자 이내, 점수 말(궁합, 퍼센트, %)이 없는지 봅니다. `mlw gen-docs`는 `pairs`를 web 생성물 `generated/social/<테스트>/<lang>.json`에 그대로 넣습니다(신년 취미 1,225쌍). 다른 명령과 원고 형식은 바뀌지 않습니다.
 
 **v0.18.0 (2026-11-30, writing #1416, W87):** WB2 셀프 테스트 원고 `social/<테스트>.<lang>.yaml`을 `mlw check`가 검사하고(D93 금지 문자, 결과 id와 친구 짝, 성향 2~3줄, 항목마다 정해진 키와 빈 값) `mlw gen-docs`가 web이 읽는 `generated/social/<테스트>/<lang>.json`을 만듭니다. 문항 선택지의 검토용 `map`은 생성물에서 뺍니다. `check`, `gen-docs`, `review-import`에 `--social-dir`(기본 `social/`)이 생겼습니다. 다른 명령과 원고 형식은 바뀌지 않습니다.
@@ -154,7 +156,9 @@
 
 **1.0.0 (2026-12-08, web #1503):** 처음 판. `web/social/contracts/self-test-results.json`은 `{ "tests": { "<테스트 id>": ["<결과 id>", ...] } }`입니다. 신년 취미(`new-year-hobby`)와 신년 목표(`new-year-resolution`) 각 49개를 design `results.json` 순서로 담습니다. 신년 목표는 공개 전이지만 새 테스트 공개 순서(계약 파일 병합, server 반영, 테스트 공개)에 맞춰 먼저 넣었습니다. social `firebase.json`에 `/v1/self-tests/**` rewrite(server Cloud Run)를 더했습니다.
 
-## 웹 페이지 문구 (랜딩)
+## 웹 페이지 문구 (랜딩, 지원 페이지)
+
+**1.2.0 (2026-12-29, writing #1872, W97, D162):** 하위 호환. 지원 페이지 글과, 법적 문서 페이지도 함께 쓰는 머리 띠와 아래쪽 글을 새 파일 `generated/web/support/<언어>.json`으로 냅니다. 형식은 같은 슬롯 → 키 → 글이고, 슬롯은 `system.support` 하나, 키는 `support.*` 12개입니다. `support.email.body`의 `{email}`은 쓰는 쪽이 메일 주소로 바꾸고 mailto 링크로 감쌉니다. 기존 `generated/web/<언어>.json`은 바뀌지 않습니다.
 
 **1.1.0 (2026-11-26, writing #1358, W85):** 404 페이지 슬롯 넷(`web-not-found.meta.title`, `web-not-found.page.title`, `web-not-found.page.body`, `web-not-found.page.home`)을 더했습니다. 같은 `generated/web/<언어>.json`에 들어갑니다. en `metaDescription`, `heroBody` 문장은 원어민 검수 1차로 바뀌었습니다.
 

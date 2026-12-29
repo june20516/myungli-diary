@@ -1,0 +1,16 @@
+{
+  "system.support": {
+    "support.title": "命理日記 お問い合わせとサポート",
+    "support.contact.head": "お問い合わせ",
+    "support.contact.body": "アプリのマイページ > 設定 > お問い合わせから送信できます。返信先のメールアドレスをご入力いただければ、そのアドレス宛てにお返事をお送りします。",
+    "support.email.body": "アプリを開けない、またはログインできないときは、{email} へメールをお送りください。",
+    "support.delete.head": "アカウント削除",
+    "support.delete.body": "アプリのマイページ > 設定 > アカウント削除から削除できます。削除したアカウントは元に戻せません。",
+    "support.delete.link": "削除される情報と保管する情報(プライバシーポリシー 第9項)",
+    "support.legal.head": "規約とポリシー",
+    "support.legal.privacy": "プライバシーポリシー",
+    "support.legal.terms": "利用規約",
+    "support.brand": "命理日記",
+    "support.nav.support": "お問い合わせとサポート"
+  }
+}

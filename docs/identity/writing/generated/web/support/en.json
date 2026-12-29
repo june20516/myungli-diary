@@ -1,0 +1,16 @@
+{
+  "system.support": {
+    "support.title": "Myungli Diary Help and Support",
+    "support.contact.head": "Contact us",
+    "support.contact.body": "In the app, go to Me > Settings > Contact us to send us a message. Enter the email address where you'd like a reply, and we'll answer there.",
+    "support.email.body": "If you can't open the app or sign in, email us at {email}.",
+    "support.delete.head": "Delete your account",
+    "support.delete.body": "In the app, go to Me > Settings > Delete account to delete your account. A deleted account can't be restored.",
+    "support.delete.link": "What we delete and what we keep (Privacy Policy, section 9)",
+    "support.legal.head": "Terms and policies",
+    "support.legal.privacy": "Privacy Policy",
+    "support.legal.terms": "Terms of Service",
+    "support.brand": "Myungli Diary",
+    "support.nav.support": "Help and Support"
+  }
+}
