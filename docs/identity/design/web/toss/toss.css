@@ -1,6 +1,7 @@
 /* 토스판 화면 명세의 스타일. 색과 크기는 tokens/의 CSS 변수이고, --toss-*만 토스판에만 있는 값이다. */
 :root{
   --toss-pattern-great:#ffd27a; --toss-pattern-good:#d9b77a; --toss-pattern-plain:rgba(255,255,255,.17); --toss-pattern-caution:rgba(20,32,23,.55);
+  --toss-level-great:#ffc873; /* 달력의 아주 잘 풀리는 날. 토큰 값은 잘 풀리는 날과 가까워 작은 칸에서 구분되지 않는다(AQ8-R10) */
   --toss-cover:var(--color-sage-700); --toss-on-cover:#fff; --toss-gutter:20px;
 }
 *{box-sizing:border-box}
@@ -57,7 +58,7 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .inside .read-s{margin-top:6px}
 .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;max-width:280px}
 .mini span{aspect-ratio:1.25;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:500}
-.lv-a{background:var(--color-calendar-level-great)}.lv-b{background:var(--color-calendar-level-good)}.lv-d{background:var(--color-calendar-level-caution)}
+.lv-a{background:var(--toss-level-great);font-weight:700}.lv-b{background:var(--color-calendar-level-good)}.lv-d{background:var(--color-calendar-level-caution)}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:14px;max-width:280px}
 .months span{min-height:36px;border-radius:8px;display:grid;place-items:center;font-size:.8125rem;font-weight:600;border:1px solid var(--color-line)}
 .fl-a{background:var(--color-calendar-level-great);border-color:transparent!important}.fl-d{background:var(--color-calendar-level-caution);border-color:transparent!important}
@@ -186,7 +187,7 @@ details[open] .flow::after{transform:translateY(2px) rotate(225deg)}
 .legend i{width:16px;height:16px;border-radius:5px}
 .legend .lv-c{box-shadow:inset 0 0 0 1px var(--color-neutral-400)}
 .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,8rem),1fr));gap:24px 16px}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
 .days span{aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font-size:.6875rem;letter-spacing:-.04em}
 
 .special{padding:20px 0;border-top:1px solid var(--color-line)}
@@ -197,3 +198,36 @@ details[open] .flow::after{transform:translateY(2px) rotate(225deg)}
 .number{font-weight:600;font-size:1.25rem;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .after>*+*{margin-top:4px}.after .mail{display:flex;margin-bottom:16px}
 .text-btn.faint{color:var(--color-text-secondary)}
+
+/* 내려받기와 공유 */
+.give{margin:0;padding:20px 0}
+.give+.give{border-top:1px solid var(--color-line)}
+.give-top{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.give-top p{margin-top:4px}
+.give .two{margin-top:0}
+.give .error{margin:0 0 12px}
+.leaf{flex:none;width:64px;padding:12px 6px;border-radius:8px;background:var(--toss-cover)}
+.leaf .wheel{width:52px;margin:0}
+.leaf.stack{box-shadow:3px 3px 0 -1px #fff,4px 4px 0 -1px var(--color-neutral-400),7px 7px 0 -2px #fff,8px 8px 0 -2px var(--color-neutral-400)} /* 여러 쪽이라는 표시 */
+
+/* 내려받는 파일의 한 쪽. 360x640, 글자 크기는 고정(기기의 글자 확대를 따르지 않는다) */
+.paper{position:relative;width:360px;height:640px;padding:36px 24px 52px;background:var(--color-bg-base);overflow:hidden}
+.paper-body{height:100%}
+.paper-body>div+div{margin-top:16px}
+.paper-body>div>*+*{margin-top:14px}
+.paper .foot{position:absolute;left:24px;right:24px;bottom:20px;font-size:12px;color:var(--color-text-secondary)}
+.paper.cover{background:var(--toss-cover);padding:36px 24px 52px}
+.paper.cover .foot{color:rgba(255,255,255,.86)}
+.paper.cover .wheel{width:264px}
+.paper .lead{font-size:1.1875rem;margin:20px 0 12px}
+.paper .topic,.paper .special{padding:14px 0 0}
+.paper .notable+.notable{margin-top:10px}
+.paper .read-s{margin-top:4px}
+.paper .year{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* 공유 그림. 360x450으로 그려 세 배(1080x1350)로 저장한다 */
+.picture{display:flex;flex-direction:column;width:360px;height:450px;padding:24px;background:var(--toss-cover);color:#fff;text-align:center}
+.picture .wheel{width:236px;margin:0 auto 14px}
+.picture .hero{font-size:30px}
+.picture .subtitle{margin-top:8px;font-weight:500}
+.picture .note{margin-top:auto;color:rgba(255,255,255,.86)}

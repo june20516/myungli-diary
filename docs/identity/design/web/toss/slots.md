@@ -182,7 +182,7 @@
 | `toss-report.decade.range.note` | 화면 문구 | 3 지금 대운의 기간과 이름 | **31** | range 13, pillar 2 | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.decade.main.body` | 리포트 문장 | 3 지금 대운과 올해가 겹치는 정도 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.decade.tip.body` | 리포트 문장 | 3 이 10년에 해 둘 일 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-report.year.section.head` | 화면 문구 | 4 정미년 제목 위 작은 말. 10년 만에 돌아왔다는 뜻 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
+| `toss-report.year.section.head` | 화면 문구 | 4 올해의 제목 위 작은 말. "10년 만에 돌아온"까지만 쓰고 제목으로 이어짐. 10년마다 오는 것은 천간 정이라 정미년을 붙이지 않음(AQ8-R10) | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.year.theme.title` | 리포트 문장 | 4 정미년 제목(일간 열 가지) | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-report.year.stem.body` | 리포트 문장 | 4 천간 풀이 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.branch.body` | 리포트 문장 | 4 지지 풀이 | **119** |  | 7 | `type.sentence.card` 17 | 280 / 350 | 늘 |
@@ -206,11 +206,11 @@
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **3** |  | 1 | `type.display` 24 | 80 / 80 | 늘 |
 | `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
-| `toss-report.special.jeongmi.title` | 화면 문구 | 8 180년 만의 7월 27일 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.jeongmi.title` | 화면 문구 | 8 정미년 정미월 정미일이 겹치는 날이 180년 만이라는 이름. 7월 27일이 180년 만이라고 읽히지 않게(AQ8-R11) | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.item.body` | 리포트 문장 | 8 그날을 쓰는 법 (1~4개) | **120** |  | 6 | `type.sentence.body` 15 | 280 / 350 | 늘 |
 | `toss-report.same.section.head` | 화면 문구 | 9 같은 2027년을 만나는 사람 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.same.count.title` | 화면 문구 | 9 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 수는 server가 주는 값 (2개) | **34** | n 5 | 3 | `type.display` 24 | 280 / 350 | 늘 |
-| `toss-report.same.basis.note` | 리포트 문장 | 9 같은 2027년을 만나는 사람의 비율과, 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명 | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-report.same.basis.note` | 리포트 문장 | 9 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명. 수는 되풀이하지 않음(AQ8-R10) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.closing.main.body` | 리포트 문장 | 맺음 | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.save.open.cta` | 화면 문구 | 내려받기와 공유 버튼. 첫 장과 맺음 두 곳에 같은 글 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-report.number.label` | 화면 문구 | 리포트 번호 이름표 | **21** |  | 1 | `type.label.md` 13 | 240 / 310 | 늘 |
@@ -235,18 +235,19 @@
 | `toss-save.title.head` | 화면 문구 | 시트 제목 | **13** |  | 1 | `type.title` 20 | 232 / 302 | 늘 |
 | `toss-save.close.label` | 화면 문구 | 시트 닫기 글자 버튼 | **3** |  | 1 | `type.label.lg` 14 | 44 / 44 | 늘 |
 | `toss-save.file.title` | 화면 문구 | 리포트 전체를 파일로 받기 제목 | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-save.file.body` | 화면 문구 | 이름이 들어 있고 생년월일은 없다는 것, 기한이 지나도 볼 수 있다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-save.file.body` | 화면 문구 | PDF 한 개라는 것, 이름이 들어 있고 생년월일은 없다는 것, 기한이 지나도 볼 수 있다는 설명 | **96** |  | 6 | `type.body.ui` 14 | 200 / 270 | 늘 |
 | `toss-save.file.cta` | 화면 문구 | 파일로 내려받기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-save.image.title` | 화면 문구 | 공유 그림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-save.image.body` | 화면 문구 | 그림에 이름과 생년월일이 없다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-save.image.body` | 화면 문구 | 그림에 이름과 생년월일이 없다는 설명 | **64** |  | 4 | `type.body.ui` 14 | 200 / 270 | 늘 |
 | `toss-save.image.cta` | 화면 문구 | 그림을 기기에 저장하는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-save.share.cta` | 화면 문구 | 글과 링크를 공유하는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-save.saving.note` | 화면 문구 | 만드는 동안 버튼 자리에 보이는 말 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | saving |
 | `toss-save.saved.toast` | 화면 문구 | 저장했다는 toast | **38** |  | 2 | `type.label.lg` 14 | 232 / 302 | 늘 |
 | `toss-save.failed.note` | 화면 문구 | 저장하지 못한 이유와 할 일. 기기의 저장 공간과 허락을 말함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | failed |
 | `toss-save.share.message` | 화면 문구 | 공유하는 글. 이름과 생년월일을 넣지 않음. 링크는 뒤에 붙음. 화면이 아니라 보내는 글 | **87** | n 5 | 4 | `type.body.ui` 14 | 280 / 350 | 늘 |
-| `toss-save.image.headline` | 리포트 문장 | 공유 그림의 가장 큰 글. 정미년 제목(일간 열 가지). 그림은 폭 360 기준으로 그리고 세 배로 저장 | **30** |  | 3 | `toss.hero` 30 | 280 / 280 | 늘 |
-| `toss-save.image.count` | 리포트 문장 | 공유 그림의 약 몇 명 중 한 명. 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
+| `toss-save.image.headline` | 리포트 문장 | 공유 그림의 가장 큰 글. 정미년 제목(일간 열 가지). 그림은 폭 360 기준으로 그리고 세 배로 저장 | **20** |  | 2 | `toss.hero` 30 | 280 / 280 | 늘 |
+| `toss-save.image.count` | 리포트 문장 | 공유 그림의 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준 (2개). 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
+| `toss-save.image.source` | 화면 문구 | 공유 그림 맨 아래의 출처. 이름만 글자로 쓰고 로고와 주소는 넣지 않음 | **25** |  | 1 | `type.caption.lg` 13 | 280 / 280 | 늘 |
 | `toss-save.file.footer` | 화면 문구 | 내려받는 파일의 쪽마다 아래에 적는 말. 리포트 이름과 쪽 번호. 파일 폭 360 기준 | **22** | page 5 | 1 | `type.caption.md` 12 | 280 / 280 | 늘 |
 
 ## toss-list: 내 리포트

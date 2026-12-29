@@ -1501,5 +1501,22 @@
     ],
     "status": "chosen",
     "note": "?who=me|mom&state=part-empty|loading|load-failed|refunded|gone&today=날짜. report-me.json과 report-mom.json은 server 견본 응답(PR #1932)의 사본이고 가상 인물. 저장소 루트의 정적 서버로 엶"
+  },
+  {
+    "id": "design-aq8-toss-save",
+    "title": "신년 리포트 토스판: 내려받는 파일과 공유 그림(AQ8, #1907)",
+    "kind": "mockup",
+    "file": "2026-12-29-toss-report/save.html",
+    "source": "2026-12-29-toss-report/save.js",
+    "date": "2026-12-29",
+    "milestone": "AQ8",
+    "screens": [
+      "toss-save"
+    ],
+    "decisions": [
+      "V161"
+    ],
+    "status": "chosen",
+    "note": "?screen=save|file|image|images. compare-file.html은 파일 형식 세 안을 휴대폰에서 처음 열었을 때의 비교. 저장소 루트의 정적 서버로 엶"
   }
 ]

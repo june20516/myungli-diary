@@ -33,7 +33,7 @@ const topics = (list) => list.map(({ topic, paragraphs, notableMonths }) => `<ar
 function months(list) {
   const today = query.get("today") ?? list[0].start;
   const opened = list.findIndex((month) => month.start <= today && today <= month.end);
-  return `<div class="month-list">${list.map((month, i) => `<details ${when(i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${at(month.start).getUTCMonth() + 1}월 ${readable(month.pillar)}월</span><span class="note">${range(month)}</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}</details>`).join("")}</div>`;
+  return `<div class="month-list">${list.map((month, i) => `<details ${when(query.has("all") || i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${at(month.start).getUTCMonth() + 1}월 ${readable(month.pillar)}월</span><span class="note">${range(month)}</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}</details>`).join("")}</div>`;
 }
 
 function calendar({ counts, days, text: words }) {
@@ -52,7 +52,7 @@ function special({ best, trip, promise, sameName }) {
     best && item("올해 가장 좋은 날", dated(best.date), best.text),
     trip && item("여행 가기 좋은 기간", `${range(trip)}, ${DIRECTION[trip.direction]}`, trip.text),
     promise && item("중요한 약속을 잡기 좋은 날", `<ul class="dates">${promise.dates.map((date) => `<li>${day(date)}</li>`).join("")}</ul>`, promise.text),
-    sameName && item("180년 만의 7월 27일", dated(sameName.date), sameName.text),
+    sameName && item("180년 만에 정미가 세 번 겹치는 날", dated(sameName.date), sameName.text),
   ].filter(Boolean).join("");
 }
 
@@ -71,7 +71,7 @@ function report({ name, number, newYear }) {
     <nav class="strip" data-scroll aria-label="항목">${strip.map(([id, label], i) => `<a href="#${id}" ${when(!i, 'aria-current="true"')}>${label}</a>`).join("")}</nav>
     ${section("year", "타고난 사주", pillars(natal) + natal.paragraphs.map(read).join(""))}
     ${section("decade", "지금 지나는 10년", when(daeun.period, daeun.period && `<p class="label soft">${daeun.period.startYear}년 ~ ${daeun.period.endYear}년, ${readable(daeun.period.pillar)} 대운</p>`) + daeun.paragraphs.map(read).join(""))}
-    <section class="part"><h2 class="label soft">10년 만에 돌아온 정미년</h2><p class="hero">${text(theme.title)}</p>${theme.paragraphs.map(read).join("")}${theme.meetings.map((meeting) => read(meeting.text)).join("")}</section>
+    <section class="part"><h2 class="label soft">10년 만에 돌아온</h2><p class="hero">${text(theme.title)}</p>${theme.paragraphs.map(read).join("")}${theme.meetings.map((meeting) => read(meeting.text)).join("")}</section>
     ${section("topics", "일, 돈, 관계, 몸과 마음", topics(four))}
     ${section("months", "열두 달의 흐름", months(twelve) + `<button class="text-btn" id="all">열두 달 모두 펼치기</button>`)}
     ${section("calendar", "하루하루 달력", calendar(year))}
@@ -96,4 +96,4 @@ async function drawReport() {
     target.textContent = open ? "열두 달 모두 접기" : "열두 달 모두 펼치기";
   });
 }
-drawReport();
+if (document.body.dataset.first === "report") drawReport();
