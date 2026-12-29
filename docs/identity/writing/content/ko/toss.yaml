@@ -159,7 +159,7 @@
 - {slot: toss-report, key: "toss-report.topic.month.label#busy", text: "챙길 것이 많은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "조심할 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "몸이 가벼운 달"}
-- {slot: toss-report, key: "toss-report.topic.month.label#restCaution", text: "쉬어 가면 좋은 달"}
+- {slot: toss-report, key: "toss-report.topic.month.label#restCaution", text: "몸을 아끼면 좋은 달"}
 - {slot: toss-report, key: "toss-report.month.section.head", text: "열두 달"}
 - {slot: toss-report, key: "toss-report.month.item.title", text: "{pillar}월"}
 - {slot: toss-report, key: "toss-report.month.flow.label#good", text: "힘이 붙는 달"}
@@ -211,8 +211,8 @@
 - {slot: toss-save, key: "toss-save.saved.toast", text: "기기에 저장했어요"}
 - {slot: toss-save, key: "toss-save.failed.note", text: "저장하지 못했어요. 기기에 남은 공간이 있는지, 사진과 파일 접근을 허용했는지 확인해 주세요."}
 - {slot: toss-save, key: "toss-save.share.message", text: "신년 리포트를 봤는데, 같은 2027년을 만나는 사람이 약 {n}명 중 1명이래요. 태어난 날로 366일을 하루하루 읽어 줘요."}
-- {slot: toss-save, key: "toss-save.image.count#oneIn", text: "약 {n}명 중 1명"}
-- {slot: toss-save, key: "toss-save.image.count#under", text: "{n}명 중 1명도 안 돼요"}
+- {slot: toss-save, key: "toss-save.image.count#oneIn", text: "2027년 운세가 거의 같은 사람은 약 {n}명 중 1명이에요"}
+- {slot: toss-save, key: "toss-save.image.count#under", text: "2027년 운세가 거의 같은 사람은 {n}명 중 1명도 안 돼요"}
 - {slot: toss-save, key: "toss-save.image.source", text: "2027 신년 리포트"}
 - {slot: toss-save, key: "toss-save.file.footer", text: "2027 정미년 신년 리포트 {page}"}
 - {slot: toss-list, key: "toss-list.title.head", text: "내 리포트"}
