@@ -15,10 +15,18 @@ import 'package:myungli_diary/core/api/gen/model/apple_login_request.dart';
 import 'package:myungli_diary/core/api/gen/model/apple_web_login_request.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_hour.dart';
 import 'package:myungli_diary/core/api/gen/model/birth_hour_request.dart';
+import 'package:myungli_diary/core/api/gen/model/buyer_session.dart';
 import 'package:myungli_diary/core/api/gen/model/calendar.dart';
 import 'package:myungli_diary/core/api/gen/model/chart.dart';
 import 'package:myungli_diary/core/api/gen/model/city_list.dart';
 import 'package:myungli_diary/core/api/gen/model/consent_request.dart';
+import 'package:myungli_diary/core/api/gen/model/content_order_request.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_input.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_list.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_subject.dart';
+import 'package:myungli_diary/core/api/gen/model/content_ticket.dart';
+import 'package:myungli_diary/core/api/gen/model/content_ticket_list.dart';
 import 'package:myungli_diary/core/api/gen/model/daily.dart';
 import 'package:myungli_diary/core/api/gen/model/device.dart';
 import 'package:myungli_diary/core/api/gen/model/device_input.dart';
@@ -64,6 +72,7 @@ import 'package:myungli_diary/core/api/gen/model/schedule_list.dart';
 import 'package:myungli_diary/core/api/gen/model/schedule_patch.dart';
 import 'package:myungli_diary/core/api/gen/model/server_version.dart';
 import 'package:myungli_diary/core/api/gen/model/token_pair.dart';
+import 'package:myungli_diary/core/api/gen/model/toss_session_request.dart';
 
 class DefaultApi {
   final Dio _dio;
@@ -303,6 +312,68 @@ class DefaultApi {
     );
   }
 
+  /// 리포트를 만들 수 있는지 미리 확인
+  /// 결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함). * 통과하면 204이고, 아니면 &#x60;createContentReport&#x60;와 같은 422입니다. * 아무것도 저장하지 않습니다. * 구매자별 요청 한도를 넘으면 429 &#x60;rate_limited&#x60;이고 &#x60;Retry-After&#x60;를 따릅니다.
+  ///
+  /// Parameters:
+  /// * [contentReportSubject]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> checkContentReport({
+    required ContentReportSubject contentReportSubject,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports/check';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(contentReportSubject);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
+  }
+
   /// 헬스 체크
   /// 정상(DB 연결 확인)이면 200, 비정상이면 503입니다. 외부 uptime check는 이 경로를 씁니다. Cloud Run 앞단이 &#x60;z&#x60;로 끝나는 일부 경로를 가로채므로 &#x60;/healthz&#x60;(&#x60;getHealth&#x60;) 대신 이 경로를 씁니다(1.3.0에서 더함).
   ///
@@ -456,6 +527,98 @@ class DefaultApi {
     );
   }
 
+  /// 주문 확인과 티켓 지급
+  /// 결제한 주문을 토스에서 확인하고 티켓을 지급합니다. 지급 콜백과 덜 끝난 주문 복원에서 같은 호출을 씁니다. 12초 안에 답합니다(1.18.0에서 더함). 같은 주문을 여러 번 불러도 티켓은 한 장이고 같은 응답입니다. 이미 쓴 티켓이면 &#x60;ContentTicket.reportNumber&#x60;가 있습니다. * 주문이 없거나, 이 구매자의 주문이 아니거나, 결제에 실패했으면 404 &#x60;order.not_found&#x60;입니다. 셋을 구분하지 않습니다. * 결제가 아직 처리 중이면 409 &#x60;order.pending&#x60;입니다. 잠시 뒤 다시 부릅니다. * 환불된 주문이면 409 &#x60;order.refunded&#x60;입니다. * 토스가 답하지 않으면 503 &#x60;service.unavailable&#x60;입니다. 다시 부르면 이어집니다.
+  ///
+  /// Parameters:
+  /// * [contentOrderRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentTicket] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentTicket>> confirmContentOrder({
+    required ContentOrderRequest contentOrderRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/orders';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(contentOrderRequest);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentTicket? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentTicket, ContentTicket>(
+              rawData,
+              'ContentTicket',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentTicket>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
   /// 음력 날짜를 양력으로 변환
   /// 음력 연·월·일을 양력 날짜로 바꾸고, 그해 그 음력 달에 윤달이 있는지 알려줍니다. 입력은 저장하지 않습니다. app은 윤달 선택을 보일지 정하려고 &#x60;day: 1&#x60;, &#x60;isLeapMonth: false&#x60;로 먼저 물을 수 있습니다. App Check가 필요하며, IP별 요청 한도(분당 30회)가 있습니다(429 &#x60;rate_limited&#x60;). 없는 음력 날짜(윤달이 없는 달의 윤달, 그 달에 없는 30일)는 422 &#x60;date.invalid&#x60;(&#x60;errors[].field&#x60;는 &#x60;/date&#x60; 또는 &#x60;/isLeapMonth&#x60;), D41 지원 범위 밖이면 422 &#x60;date.out_of_range&#x60;입니다.
   ///
@@ -542,6 +705,98 @@ class DefaultApi {
     }
 
     return Response<LunarConversion>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 리포트 만들기
+  /// 티켓 한 장으로 리포트 한 편을 만듭니다(1.18.0에서 더함). 응답의 &#x60;status&#x60;가 &#x60;making&#x60;이면 &#x60;getContentReport&#x60;로 상태를 다시 묻습니다. 같은 티켓으로 다시 부르면 처음 만든 리포트를 200으로 돌려주고, 두 번째 호출의 이름과 사주 정보는 쓰지 않습니다. * 티켓이 없거나 이 구매자의 것이 아니면 404 &#x60;ticket.not_found&#x60;, 환불로 거둔 티켓이면 409 &#x60;order.refunded&#x60;입니다. * 사주 정보와 이름의 검사는 프로필 저장과 같습니다(422 &#x60;birth.invalid&#x60;, &#x60;birth.out_of_range&#x60;, &#x60;request.inconsistent&#x60;, &#x60;name.*&#x60;, &#x60;city.not_found&#x60;, &#x60;timezone.invalid&#x60;). 이때 티켓은 쓰지 않은 채로 남습니다. * 만드는 날(한국 시각)에 만 14세가 되지 않은 사람의 생년월일이면 422 &#x60;birth.too_young&#x60;입니다. 음력 생일은 양력으로 바꾼 날짜로 셉니다. 아무것도 저장하지 않고 티켓도 쓰지 않은 채로 남습니다.
+  ///
+  /// Parameters:
+  /// * [contentReportInput]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentReport] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentReport>> createContentReport({
+    required ContentReportInput contentReportInput,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(contentReportInput);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentReport? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentReport, ContentReport>(
+              rawData,
+              'ContentReport',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentReport>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -993,6 +1248,145 @@ class DefaultApi {
       statusMessage: _response.statusMessage,
       extra: _response.extra,
     );
+  }
+
+  /// 토스 사용자 확인
+  /// 토스 미니앱이 SDK로 받은 인증 코드(300초, 한 번)를 보내면 server가 토스에서 사용자를 확인하고 구매자 토큰을 줍니다(D164, 1.18.0에서 더함). 앱 계정과 따로이고 refresh token은 없습니다. 토큰이 만료되거나 이 응답을 잃으면 화면이 인증 코드를 새로 받아 다시 부릅니다. * 코드가 틀렸거나 만료됐거나 이미 썼으면 401 &#x60;toss.code_invalid&#x60;입니다. * 토스가 답하지 않거나 토스 연결을 켜지 않은 환경이면 503 &#x60;service.unavailable&#x60;입니다. * 클라이언트 IP별 요청 한도를 넘으면 429 &#x60;rate_limited&#x60;이고 &#x60;Retry-After&#x60;를 따릅니다.
+  ///
+  /// Parameters:
+  /// * [tossSessionRequest]
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [BuyerSession] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<BuyerSession>> createTossContentSession({
+    required TossSessionRequest tossSessionRequest,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/toss/session';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{'secure': <Map<String, String>>[], ...?extra},
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+      _bodyData = jsonEncode(tossSessionRequest);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    BuyerSession? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<BuyerSession, BuyerSession>(
+              rawData,
+              'BuyerSession',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<BuyerSession>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 리포트 지우기
+  /// 부를 이름, 사주 정보, 본문을 바로 지웁니다. 되돌릴 수 없고 티켓도 돌아오지 않습니다(1.18.0에서 더함). 이미 지웠거나 볼 수 없는 리포트면 404 &#x60;report.not_found&#x60;입니다.
+  ///
+  /// Parameters:
+  /// * [number] - 리포트 번호
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> deleteContentReport({
+    required String number,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports/{number}'.replaceAll(
+      '{'
+      r'number'
+      '}',
+      number.toString(),
+    );
+    final _options = Options(
+      method: r'DELETE',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
   }
 
   /// 알림 기기 해제
@@ -1575,6 +1969,88 @@ class DefaultApi {
     }
 
     return Response<Chart>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 리포트 읽기
+  /// 리포트 한 편입니다. 본문(&#x60;newYear&#x60;)은 &#x60;status&#x60;가 &#x60;ready&#x60;일 때만 있습니다(1.18.0에서 더함). 만든 리포트는 저장한 그대로이고 다시 계산하지 않습니다. 없거나 이 구매자가 볼 수 없으면 404 &#x60;report.not_found&#x60;입니다.
+  ///
+  /// Parameters:
+  /// * [number] - 리포트 번호
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentReport] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentReport>> getContentReport({
+    required String number,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports/{number}'.replaceAll(
+      '{'
+      r'number'
+      '}',
+      number.toString(),
+    );
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentReport? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentReport, ContentReport>(
+              rawData,
+              'ContentReport',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentReport>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -2509,6 +2985,156 @@ class DefaultApi {
     }
 
     return Response<CityList>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 리포트 목록
+  /// 구매자가 볼 수 있는 리포트입니다. 나중에 만든 것이 앞입니다. 지웠거나 보관 기한이 지난 리포트는 없습니다(1.18.0에서 더함). 사주 정보와 부를 이름이 있어, 화면이 결제 전에 같은 사주로 산 리포트를 찾을 수 있습니다. 본문은 &#x60;getContentReport&#x60;로 받습니다. 환불은 이 목록을 열 때 확인합니다. 환불된 리포트는 &#x60;status&#x60;가 &#x60;refunded&#x60;이고 사주 정보는 30일 뒤 지워지며, 그때 목록에서도 빠집니다.
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentReportList] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentReportList>> listContentReports({
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentReportList? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentReportList, ContentReportList>(
+              rawData,
+              'ContentReportList',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentReportList>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 쓰지 않은 티켓 목록
+  /// 구매자가 아직 쓰지 않은 티켓입니다. 먼저 산 것이 앞입니다. 쓴 티켓과 환불로 거둔 티켓은 없습니다(1.18.0에서 더함).
+  ///
+  /// Parameters:
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentTicketList] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentTicketList>> listContentTickets({
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/tickets';
+    final _options = Options(
+      method: r'GET',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentTicketList? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentTicketList, ContentTicketList>(
+              rawData,
+              'ContentTicketList',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentTicketList>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -3987,6 +4613,88 @@ class DefaultApi {
     }
 
     return Response<Schedule>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// 실패한 리포트 다시 만들기
+  /// &#x60;status&#x60;가 &#x60;failed&#x60;인 리포트를 같은 사주 정보로 다시 만듭니다. 티켓을 더 쓰지 않습니다(1.18.0에서 더함). &#x60;failed&#x60;가 아니면 아무것도 바꾸지 않고 지금 상태를 그대로 돌려줍니다. 없거나 볼 수 없으면 404 &#x60;report.not_found&#x60;입니다.
+  ///
+  /// Parameters:
+  /// * [number] - 리포트 번호
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ContentReport] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ContentReport>> retryContentReport({
+    required String number,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/content/reports/{number}/retry'.replaceAll(
+      '{'
+      r'number'
+      '}',
+      number.toString(),
+    );
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{...?headers},
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {'type': 'http', 'scheme': 'bearer', 'name': 'buyerAuth'},
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ContentReport? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentReport, ContentReport>(
+              rawData,
+              'ContentReport',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentReport>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

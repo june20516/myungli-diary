@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"time"
 
@@ -35,8 +36,17 @@ type Toss interface {
 
 // Writer는 리포트 본문을 만듭니다.
 type Writer interface {
-	// Write는 madeOn에 만드는 리포트의 본문입니다. 특별한 날은 madeOn 뒤에서 고릅니다.
-	Write(ctx context.Context, contentID string, subject Subject, madeOn time.Time) (json.RawMessage, error)
+	Write(ctx context.Context, order WriteOrder) (json.RawMessage, error)
+}
+
+// WriteOrder는 만들 리포트 한 편입니다.
+type WriteOrder struct {
+	ContentID string
+	Subject   Subject
+	// BornOn은 태어난 날의 양력 날짜입니다.
+	BornOn time.Time
+	// MadeOn은 만드는 때입니다. 특별한 날은 이날부터 고릅니다.
+	MadeOn time.Time
 }
 
 // ErrNoWriter는 리포트를 만드는 부분이 조립되지 않은 server라는 뜻입니다.
@@ -140,10 +150,14 @@ func (s *Service) settledStatus(ctx context.Context, anonKey, orderID string) (t
 			lastErr = ErrOrderPending
 		}
 	}
+	if !errors.Is(lastErr, ErrOrderPending) {
+		s.logger.ErrorContext(ctx, "주문을 토스에서 확인하지 못했습니다", "error", lastErr)
+	}
 	return toss.OrderStatus{}, lastErr
 }
 
 // purchasedContent는 이 구매자가 결제를 마친 주문의 콘텐츠 id를 돌려줍니다.
+// 결제됐는데 설정에 없는 상품이면 우리 설정이 빠진 것이므로 주문이 없다고 하지 않고 toss.ErrUnavailable로 답합니다.
 func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus) (string, error) {
 	if !status.PurchaserMatched {
 		return "", ErrOrderNotFound
@@ -153,7 +167,7 @@ func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus)
 		contentID, ok := s.products[status.SKU]
 		if !ok {
 			s.logger.ErrorContext(ctx, "설정에 없는 토스 상품이 결제됐습니다", "sku", status.SKU)
-			return "", ErrOrderNotFound
+			return "", fmt.Errorf("%w: 설정에 없는 상품", toss.ErrUnavailable)
 		}
 		return contentID, nil
 	case toss.StateRefunded:
@@ -164,7 +178,7 @@ func (s *Service) purchasedContent(ctx context.Context, status toss.OrderStatus)
 }
 
 // RefreshRefunds는 마지막 확인에서 하루가 지난 주문을 토스에 다시 묻고, 환불됐으면 티켓과 리포트를 닫습니다.
-// 토스에 묻지 못한 주문은 그대로 둡니다. 다음에 목록을 열 때 다시 묻습니다.
+// 토스에 묻지 못한 주문은 건너뛰고 나머지를 이어 묻습니다. 다음에 목록을 열 때 다시 묻습니다.
 func (s *Service) RefreshRefunds(ctx context.Context, buyerID uuid.UUID) error {
 	orderIDs, err := s.store.ordersToRecheck(ctx, buyerID, s.clk.Now().Add(-refundCheckEvery))
 	if err != nil || len(orderIDs) == 0 {
@@ -177,10 +191,13 @@ func (s *Service) RefreshRefunds(ctx context.Context, buyerID uuid.UUID) error {
 	askCtx, cancel := context.WithTimeout(ctx, refundCheckTimeout)
 	defer cancel()
 	for _, orderID := range orderIDs {
+		if askCtx.Err() != nil {
+			return nil
+		}
 		status, err := s.toss.OrderStatus(askCtx, anonKey, orderID)
 		if err != nil {
 			s.logger.WarnContext(ctx, "환불 확인을 건너뜁니다", "error", err)
-			return nil
+			continue
 		}
 		if err := s.recordRecheck(ctx, orderID, status.State); err != nil {
 			return err
@@ -201,7 +218,7 @@ func (s *Service) Tickets(ctx context.Context, buyerID uuid.UUID) ([]Ticket, err
 	return s.store.ListUnusedTickets(ctx, buyerID)
 }
 
-// Reports는 환불을 확인한 뒤 구매자가 볼 수 있는 리포트를 본문 없이 돌려줍니다.
+// Reports는 환불을 확인한 뒤 구매자가 볼 수 있는 리포트를 돌려줍니다.
 func (s *Service) Reports(ctx context.Context, buyerID uuid.UUID) ([]Report, error) {
 	if err := s.RefreshRefunds(ctx, buyerID); err != nil {
 		return nil, err
@@ -263,11 +280,21 @@ func (s *Service) Retry(ctx context.Context, buyerID uuid.UUID, number string) (
 func (s *Service) write(ctx context.Context, report Report) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), writeTimeout)
 	defer cancel()
-	body, err := s.writer.Write(ctx, report.ContentID, report.Subject, report.StartedAt)
+	body, err := s.body(ctx, report)
 	if err != nil {
 		s.logger.ErrorContext(ctx, "리포트를 만들지 못했습니다", "number", report.Number, "error", err)
 		body = nil
 	}
 	// 만드는 시간이 다 됐어도 실패는 적어야 하므로 시간 상한이 없는 ctx로 적습니다.
 	return s.store.Finish(context.WithoutCancel(ctx), report, body)
+}
+
+func (s *Service) body(ctx context.Context, report Report) (json.RawMessage, error) {
+	bornOn, err := s.solarBirthday(ctx, report.Subject.Birth)
+	if err != nil {
+		return nil, err
+	}
+	return s.writer.Write(ctx, WriteOrder{
+		ContentID: report.ContentID, Subject: report.Subject, BornOn: bornOn, MadeOn: report.StartedAt,
+	})
 }

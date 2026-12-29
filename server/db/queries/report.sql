@@ -49,9 +49,7 @@ INSERT INTO content_report_viewers (report_id, buyer_id) VALUES (@report_id, @bu
 SELECT * FROM content_reports WHERE ticket_id = @ticket_id;
 
 -- name: ListReports :many
--- 본문은 크므로 목록에서는 읽지 않습니다.
-SELECT r.id, r.number, r.content_id, r.status, r.name, r.birth, r.created_at, r.started_at, r.erase_at
-FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
+SELECT r.* FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
 WHERE v.buyer_id = @buyer_id AND r.erased_at IS NULL AND r.erase_at > @now
 ORDER BY r.created_at DESC, r.id DESC;
 

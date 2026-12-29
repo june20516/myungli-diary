@@ -222,7 +222,7 @@ func (s *Store) Retry(ctx context.Context, buyerID uuid.UUID, number string) (re
 	return report, err == nil, err
 }
 
-// List는 구매자가 볼 수 있는 리포트를 최근 것부터 본문 없이 돌려줍니다.
+// List는 구매자가 볼 수 있는 리포트를 최근 것부터 돌려줍니다.
 func (s *Store) List(ctx context.Context, buyerID uuid.UUID) ([]Report, error) {
 	rows, err := s.q.ListReports(ctx, reportdb.ListReportsParams{BuyerID: buyerID, Now: s.clk.Now()})
 	if err != nil {
@@ -230,10 +230,7 @@ func (s *Store) List(ctx context.Context, buyerID uuid.UUID) ([]Report, error) {
 	}
 	reports := make([]Report, len(rows))
 	for i, row := range rows {
-		report, err := toReport(reportdb.ContentReport{
-			ID: row.ID, Number: row.Number, ContentID: row.ContentID, Status: row.Status, Name: row.Name, Birth: row.Birth,
-			CreatedAt: row.CreatedAt, StartedAt: row.StartedAt, EraseAt: row.EraseAt,
-		})
+		report, err := toReport(row)
 		if err != nil {
 			return nil, err
 		}

@@ -14,7 +14,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/toss"
 )
 
-// contentEngine은 캐시를 거치는 원국 계산(fortune)과 음력 변환(엔진 직접 호출)을 묶습니다.
+// contentEngine은 캐시 없는 원국 계산(fortune)과 음력 변환(엔진 직접 호출)을 묶습니다.
 type contentEngine struct {
 	*fortune.Service
 	*engine.Client
@@ -33,9 +33,9 @@ type contentShopParts struct {
 	Writer report.Writer
 }
 
-// newContentShop은 설정으로 바깥 연결을 만듭니다. 토스 설정이 없으면 Toss가 nil입니다(staging 빌드는 모의 연결이 대신함).
-func newContentShop(cfg config.TossConfig, engine report.Engine, clk clock.Clock, logger *slog.Logger) contentShopParts {
-	parts := contentShopParts{Products: cfg.Products, Origins: cfg.Origins, Engine: engine}
+// newContentShop은 설정으로 바깥 연결을 만들고 리포트 만들기를 붙입니다. 토스 설정이 없으면 Toss가 nil입니다(staging 빌드는 모의 연결이 대신함).
+func newContentShop(cfg config.TossConfig, engine report.Engine, writer report.Writer, clk clock.Clock, logger *slog.Logger) contentShopParts {
+	parts := contentShopParts{Products: cfg.Products, Origins: cfg.Origins, Engine: engine, Writer: writer}
 	if cfg.Configured() {
 		parts.Toss = toss.New(toss.BaseURL, cfg.Certificate, clk, logger)
 	}

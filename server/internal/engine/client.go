@@ -86,6 +86,10 @@ func (c *Client) GetInfo(ctx context.Context) (*enginev1.InfoResponse, error) {
 	return call(ctx, "GetInfo", c.engine.GetInfo, &enginev1.InfoRequest{})
 }
 
+func (c *Client) GetYearLuck(ctx context.Context, req *enginev1.YearLuckRequest) (*enginev1.YearLuckResponse, error) {
+	return call(ctx, "GetYearLuck", c.engine.GetYearLuck, req)
+}
+
 func (c *Client) ConvertLunarDate(ctx context.Context, req *enginev1.LunarDateRequest) (*enginev1.LunarDateResponse, error) {
 	return call(ctx, "ConvertLunarDate", c.engine.ConvertLunarDate, req)
 }
