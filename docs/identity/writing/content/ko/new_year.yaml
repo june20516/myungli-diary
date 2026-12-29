@@ -82,11 +82,11 @@
 - {slot: new_year.year_meet, key: new_year.year.meet.stem_hap.hour, text: "앞으로 하고 싶은 일에 함께할 사람이 생기기 쉬워요. 올해 하늘의 글자가 태어난 시간의 글자와 짝을 이뤄요. 혼자 세운 계획도 둘이 되면 빨라져요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.branch_hap.year, text: "고향, 친척, 옛 친구와 다시 가까워지기 쉬워요. 올해 땅의 글자가 태어난 해의 글자와 잘 어울려요. 집안 행사도 순하게 지나가요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.branch_hap.month, text: "자주 가는 곳의 분위기가 편해져요. 올해 땅의 글자가 태어난 달의 글자와 잘 어울려요. 함께 하는 일에서도 손발이 잘 맞아요."}
-- {slot: new_year.year_meet, key: new_year.year.meet.branch_hap.day, text: "집에서 지내는 시간이 편안해져요. 태어난 날의 글자는 집안을 보는 자리인데, 올해 땅의 글자와 잘 어울려요. 가장 가까운 사람과는 긴말 없이도 뜻이 통하는 날이 많아요."}
+- {slot: new_year.year_meet, key: new_year.year.meet.branch_hap.day, text: "곁에 있는 사람과 지내기가 한결 편안해져요. 태어난 날의 글자는 자신과 가장 가까운 사람을 보는 자리인데, 올해 땅의 글자와 잘 어울려요. 긴말을 하지 않아도 뜻이 통하는 날이 많아요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.branch_hap.hour, text: "오래 바라던 계획을 도와줄 사람이 생기기 쉬워요. 올해 땅의 글자가 태어난 시간의 글자와 잘 어울려요. 첫걸음을 떼기 좋은 해예요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.chung.year, text: "이사나 집수리, 집안 행사처럼 집에 관한 일정이 생기기 쉬워요. 집안과 오래 살아온 터전을 뜻하는 태어난 해의 글자가 올해 땅의 글자와 부딪혀요. 날짜가 일찍 정해질수록 덜 바빠요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.chung.month, text: "자주 다니는 곳에서 함께하는 사람이나 하는 일이 바뀔 수 있어요. 일터나 학교, 모임을 뜻하는 태어난 달의 글자가 올해 땅의 글자와 부딪혀요. 낯선 얼굴도 한 계절이 지나면 익숙해져요."}
-- {slot: new_year.year_meet, key: new_year.year.meet.chung.day, text: "익숙하던 생활 방식을 바꿀 일이 생기기 쉬워요. 태어난 날의 글자는 집안을 보는 자리인데, 올해 땅의 글자와 부딪혀요. 큰 결정은 문자로 끝내지 않고 마주 앉아 정하는 편이 나아요."}
+- {slot: new_year.year_meet, key: new_year.year.meet.chung.day, text: "익숙하던 생활 방식을 바꿀 일이 생기기 쉬워요. 태어난 날의 글자는 자신과 가장 가까운 사람을 보는 자리인데, 올해 땅의 글자와 부딪혀요. 다툰다는 뜻이 아니라, 맞춰 둔 방식을 다시 정할 때가 온다는 뜻이에요. 큰 결정은 마주 앉아 정하는 편이 나아요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.chung.hour, text: "세워 둔 계획의 순서가 바뀔 수 있어요. 앞으로의 일을 뜻하는 태어난 시간의 글자가 올해 땅의 글자와 부딪혀요. 늦어진 일이 오히려 좋은 때를 만나기도 해요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.hyeong.year, text: "집안일이나 오래된 약속에서 고칠 부분이 드러나기 쉬워요. 올해 땅의 글자가 태어난 해의 글자와 조금 어긋나요. 말로만 정한 일은 글로 남겨야 다툴 일이 줄어요."}
 - {slot: new_year.year_meet, key: new_year.year.meet.hyeong.month, text: "함께 하는 일에서 방식을 두고 작은 마찰이 생길 수 있어요. 올해 땅의 글자가 태어난 달의 글자와 조금 어긋나요. 누가 무엇을 맡는지부터 확인하면 같은 말을 두 번 하지 않아도 돼요."}
