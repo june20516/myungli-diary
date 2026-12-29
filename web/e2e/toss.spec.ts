@@ -1,7 +1,8 @@
 // 토스판 시험 주소(social 사이트의 /toss/). 토스 앱의 틀과 시험 도구를 봅니다.
 import { expect, test } from "@playwright/test";
+import { TossApp } from "./toss-app.ts";
 
-test.beforeEach(async ({ page }) => { await page.goto("/toss/"); });
+test.beforeEach(async ({ page }) => { await new TossApp(page).open(); });
 
 test("검색에 걸리지 않고, 앱이 높이 54의 바 아래에서 시작함", async ({ page }) => {
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
