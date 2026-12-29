@@ -22,21 +22,49 @@ test("취소하면 확인 화면에 그대로 있음", async ({ page }) => {
   await expect(toss.button(copy("toss-confirm.pay.cta", { price: "가격 표시" }))).toBeEnabled();
 });
 
-test("살 수 없는 기기나 계정이면 이유를 말하고 버튼을 잠금", async ({ page }) => {
+const LOCKED_PAY = copy("toss-confirm.pay.cta", { price: "" }).trim();
+const PAY = copy("toss-confirm.pay.cta", { price: "가격 표시" });
+const payNote = (toss: TossApp) => toss.app.getByText(copy("toss-confirm.pay.note"));
+
+test("살 수 없는 기기나 계정이면 버튼을 잠그고 바로 위에 이유를 보임", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.choose("결제 결과", "살 수 없는 기기나 계정");
   await toss.toConfirm();
   await toss.pay();
-  await expect(toss.app.getByText(copy("toss-confirm.unsupported.note"))).toBeVisible();
-  await expect(toss.button(copy("toss-confirm.pay.cta", { price: "" }).trim())).toBeDisabled();
+  await toss.expectNoticeByButton(copy("toss-confirm.unsupported.note"), LOCKED_PAY);
+  await expect(toss.button(LOCKED_PAY)).toBeDisabled();
+  await expect(payNote(toss)).toBeHidden();
 });
 
-test("오래된 토스 앱이면 업데이트를 안내하고 버튼을 잠금", async ({ page }) => {
+test("오래된 토스 앱이면 결제 버튼이 업데이트 버튼으로 바뀜", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.choose("결제 결과", "오래된 토스 앱");
   await toss.toConfirm();
-  await expect(toss.button(copy("toss-confirm.update.cta"))).toBeVisible();
-  await expect(toss.button(copy("toss-confirm.pay.cta", { price: "" }).trim())).toBeDisabled();
+  await toss.expectNoticeByButton(copy("toss-confirm.update.note"), copy("toss-confirm.update.cta"));
+  await expect(toss.button(LOCKED_PAY)).toHaveCount(0);
+  await expect(payNote(toss)).toBeHidden();
+});
+
+test("가격을 못 받으면 버튼이 다시 불러오기로 바뀌고, 받으면 결제할 수 있음", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("결제 결과", "가격을 못 받음");
+  await toss.reopen();
+  await toss.toConfirm();
+  await toss.expectNoticeByButton(copy("toss-confirm.price.failed.note"), copy("toss-confirm.price.retry.cta"));
+  await expect(payNote(toss)).toBeHidden();
+  await toss.choose("결제 결과", "성공");
+  await toss.tap(copy("toss-confirm.price.retry.cta"));
+  await expect(toss.button(PAY)).toBeEnabled();
+  await expect(payNote(toss)).toBeVisible();
+});
+
+test("결제하려는데 연결이 끊기면 이유와 청약철회 안내, 결제 버튼이 함께 보임", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.toConfirm();
+  await toss.choose("server", "연결 끊김");
+  await toss.pay();
+  await toss.expectNoticeByButton(copy("toss-confirm.offline.note"), PAY);
+  await expect(payNote(toss)).toBeInViewport({ ratio: 1 });
 });
 
 for (const [scenario, heading, canCheck] of [
@@ -61,7 +89,7 @@ test("모르는 오류 뒤 결제되지 않은 것이 확인되면 확인 화면
   await toss.toConfirm();
   await toss.pay();
   await toss.tap(copy("toss-order.check.cta"));
-  await expect(toss.app.getByText(copy("toss-confirm.not-paid.note"))).toBeVisible();
+  await toss.expectNoticeByButton(copy("toss-confirm.not-paid.note"), PAY);
 });
 
 test("결제됐지만 지급되지 않아도 이어서 만듦", async ({ page }) => {
@@ -110,6 +138,19 @@ test("다시 만들기가 또 실패하면 알림을 붙이고, 다시 누르면
   await expect(note).toBeVisible({ timeout: 15_000 });
   await toss.tap(copy("toss-making.retry.cta"));
   await expect(note).toBeHidden();
+});
+
+test("다시 만들기에 server가 오류로 답해도 알림을 붙이고, 이어지면 만듦", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("server", "리포트를 만들지 못함");
+  await toss.buy();
+  await expect(toss.heading(copy("toss-making.failed.head"))).toBeVisible({ timeout: 15_000 });
+  await toss.choose("server", "server 오류");
+  await toss.tap(copy("toss-making.retry.cta"));
+  await toss.expectNoticeByButton(copy("toss-making.retry-failed.note"), copy("toss-making.retry.cta"));
+  await toss.choose("server", "리포트 완성");
+  await toss.tap(copy("toss-making.retry.cta"));
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
 });
 
 test("만드는 중에 연결이 끊기면 알리고, 이어지면 사라짐", async ({ page }) => {

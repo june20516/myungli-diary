@@ -24,6 +24,7 @@ export const SCENARIOS: Readonly<Record<Scenario, string>> = {
   "closed-before-grant": "결제 뒤 지급 전에 꺼짐",
   "closed-after-grant": "지급 뒤 리포트 전에 꺼짐",
   "old-app": "오래된 토스 앱",
+  "no-price": "가격을 못 받음",
 };
 
 export function readScenario(): Scenario {

@@ -20,7 +20,7 @@ export interface ReportProgress {
   readonly slow: boolean;
   /** 다시 만들기를 보내는 중 */
   readonly retrying: boolean;
-  /** 다시 만들었는데 또 만들지 못함 */
+  /** 다시 만들었는데 또 만들지 못했거나, server가 다시 만들기를 받지 않음 */
   readonly retryFailed: boolean;
   readonly retry: () => Promise<void>;
 }
@@ -84,12 +84,16 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
       setSlow(false);
       setRound((before) => before + 1);
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) setGone(true);
-      else showTrouble(error);
+      if (!(error instanceof ApiError)) setOffline(true);
+      else if (error.status === 404) setGone(true);
+      else {
+        setOffline(false);
+        setRetried(true);
+      }
     } finally {
       setRetrying(false);
     }
-  }, [api, number, showTrouble]);
+  }, [api, number]);
 
   return { summary, levels, gone, offline, slow, retrying, retryFailed: retried && summary?.status === "failed", retry };
 }
