@@ -170,11 +170,10 @@ func TestCompose_TopicTextsFollowAge(t *testing.T) {
 		require.NoError(t, err)
 		for _, topic := range got.Topics {
 			key := plain(topic.Paragraphs[0])
-			byAge := topic.Topic == "work" || topic.Topic == "money"
-			assert.Equal(t, byAge && tt.want != "", strings.HasSuffix(key, ".teen") || strings.HasSuffix(key, ".senior"), name+key)
-			if byAge {
-				assert.True(t, strings.HasSuffix(key, tt.want), name+key)
-			}
+			key, recover, _ := strings.Cut(key, " ")
+			assert.Equal(t, tt.want != "", strings.HasSuffix(key, ".teen") || strings.HasSuffix(key, ".senior"), name+key)
+			assert.True(t, strings.HasSuffix(key, tt.want), name+key)
+			assert.Equal(t, topic.Topic == "rest", strings.HasPrefix(recover, "new_year.topic.rest.recover."), name+recover)
 		}
 	}
 }
@@ -231,7 +230,7 @@ func TestCompose_MissingTextIsError(t *testing.T) {
 
 func TestWrap_RepeatsOnlyDatesAhead(t *testing.T) {
 	r, _ := loadPerson(t, "known")
-	c := &composer{edition: editions[report.NewYear2027], reading: r, texts: func(_, key string, params values) (sentence, bool) {
+	c := &composer{edition: editions[report.NewYear2027], reading: r, madeOn: time.Date(2027, 5, 6, 0, 0, 0, 0, time.UTC), texts: func(_, key string, params values) (sentence, bool) {
 		return sentence{{Text: key + params["month_date"].Text + params["best_date"].Text}}, true
 	}}
 	date := func(year int, month time.Month, day int) openapi_types.Date {
@@ -248,10 +247,10 @@ func TestWrap_RepeatsOnlyDatesAhead(t *testing.T) {
 		if best != nil {
 			full.SpecialDays.Best = &gen.ReportBestDay{Date: *best}
 		}
-		text := plain(c.wrap(full, date(2027, 5, 6).Time))
+		text := plain(c.wrap(full))
 		stem := c.dayStem()
-		assert.True(t, strings.HasPrefix(text, "new_year_2027.wrap_open."+stem) && strings.HasSuffix(text, "new_year_2027.wrap_close."+stem), text)
-		return strings.TrimSuffix(strings.TrimPrefix(text, "new_year_2027.wrap_open."+stem+" "), "new_year_2027.wrap_close."+stem)
+		assert.True(t, strings.HasPrefix(text, "new_year_2027.wrap_open."+stem) && strings.HasSuffix(text, "new_year_2027.wrap_close."+stem+"."+c.tone()), text)
+		return strings.TrimSuffix(strings.TrimPrefix(text, "new_year_2027.wrap_open."+stem+" "), "new_year_2027.wrap_close."+stem+"."+c.tone())
 	}
 	today, past, nextYear, best := date(2027, 5, 6), date(2027, 5, 5), date(2028, 1, 6), date(2027, 11, 8)
 	assert.Equal(t, "new_year.wrap_dates.both5월 6일11월 8일 ", wrap(&today, &best))
@@ -270,6 +269,47 @@ func TestBestReasons(t *testing.T) {
 	assert.Equal(t, "new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, 2))
 	assert.Equal(t, "new_year.day.best_reason.gwiin_day", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, 0))
 	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, 1))
+}
+
+func TestBestText(t *testing.T) {
+	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
+		return &enginev1.MonthLuck{Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, Reading: &enginev1.LuckReading{Flow: flow}}
+	}
+	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, reading: reading{year: &enginev1.YearLuckResponse{
+		Months: []*enginev1.MonthLuck{month(2, enginev1.LuckFlow_LUCK_FLOW_GOOD), month(9, enginev1.LuckFlow_LUCK_FLOW_CAUTION)},
+	}}}
+	text := func(month time.Month, dayOfMonth int, trip ...day) string {
+		return strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
+	}
+	assert.Equal(t, "weekday", text(time.March, 2))
+	assert.Equal(t, "weekend", text(time.March, 6))
+	assert.Equal(t, "weekend", text(time.March, 1), "평일인 공휴일")
+	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
+	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
+	assert.Equal(t, "weekday caution_month", text(time.September, 7))
+}
+
+// 주말과 겹친 공휴일은 이미 쉬는 날이라 표에 넣지 않습니다.
+func TestEditions_HolidaysAreWeekdays(t *testing.T) {
+	for id, e := range editions {
+		for _, holiday := range e.holidays {
+			assert.Equal(t, e.year, holiday.Year(), id)
+			assert.NotContains(t, []time.Weekday{time.Saturday, time.Sunday}, holiday.Weekday(), holiday)
+		}
+	}
+}
+
+func TestCompose_LateReportPicksMonthsAhead(t *testing.T) {
+	for _, name := range []string{"known", "unknown", "earth"} {
+		for month := time.March; month <= time.December; month++ {
+			at := madeOn(month, 20)
+			for _, topic := range composeKeys(t, name, at).Topics {
+				for _, notable := range topic.NotableMonths {
+					assert.False(t, notable.End.Before(dayOf(at)), "%s %s에 만든 리포트의 %s: %s", name, at.Format(time.DateOnly), topic.Topic, notable.End)
+				}
+			}
+		}
+	}
 }
 
 func TestPromiseDays_SkipHardMonth(t *testing.T) {
@@ -303,6 +343,7 @@ func TestNotableMonths(t *testing.T) {
 	month := func(m int32, branch enginev1.TenGod, flow enginev1.LuckFlow) *enginev1.MonthLuck {
 		return &enginev1.MonthLuck{
 			Start:   &enginev1.LocalDate{Year: 2027, Month: m, Day: 1},
+			End:     &enginev1.LocalDate{Year: 2027, Month: m, Day: 28},
 			Reading: &enginev1.LuckReading{Flow: flow, Branch: &enginev1.LuckTenGod{TenGod: branch}},
 		}
 	}

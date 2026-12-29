@@ -5,6 +5,7 @@ package newyear
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
@@ -113,7 +114,27 @@ func (w *Writer) read(ctx context.Context, birth profile.Birth, year int) (readi
 		return reading{}, err
 	}
 	out.days = daysOfYear(out.year, calendar)
-	return out, nil
+	return out, checkVersions(out, calendar)
+}
+
+// checkVersions는 엔진의 답이 모두 한 버전에서 왔고, 이름표에 쓰는 값이 들어 있는지 봅니다.
+// 엔진을 배포하는 동안에는 옛 답과 새 답이 섞일 수 있습니다. 섞인 값으로 만들지 않고 실패로 두어 다시 만들게 합니다.
+func checkVersions(r reading, calendar []*enginev1.MonthResponse) error {
+	metas := []*enginev1.ResponseMeta{r.chart.GetMeta(), r.year.GetMeta()}
+	for _, month := range calendar {
+		metas = append(metas, month.GetMeta())
+	}
+	for _, meta := range metas[1:] {
+		if meta.GetRulesetVersion() != metas[0].GetRulesetVersion() || meta.GetEngineVersion() != metas[0].GetEngineVersion() {
+			return errors.New("엔진의 답이 여러 버전에서 왔습니다")
+		}
+	}
+	for _, day := range r.days {
+		if day.GetStemTenGod() == nil || day.GetBranchTenGod() == nil {
+			return errors.New("엔진이 날의 십성을 모르는 버전입니다")
+		}
+	}
+	return nil
 }
 
 // daysOfYear는 달력에서 그해의 첫날부터 마지막 날까지를 뽑습니다.
