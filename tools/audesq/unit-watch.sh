@@ -27,7 +27,8 @@ snapshot() {
       --json number,state,title,headRefName,statusCheckRollup,reviews,comments \
       --jq ".[] | select(.headRefName | startswith(\"$UNIT/\")) |
             ([.statusCheckRollup[]? | (.conclusion // .state // \"\")] as \$c |
-             if any(\$c[]; . == \"FAILURE\" or . == \"ERROR\" or . == \"CANCELLED\" or . == \"TIMED_OUT\") then \"실패\"
+             if (\$c | length) == 0 then \"없음(충돌이면 CI가 돌지 않음)\"
+             elif any(\$c[]; . == \"FAILURE\" or . == \"ERROR\" or . == \"CANCELLED\" or . == \"TIMED_OUT\") then \"실패\"
              elif any(\$c[]; . == \"\" or . == \"PENDING\" or . == \"IN_PROGRESS\" or . == \"QUEUED\" or . == \"EXPECTED\") then \"도는 중\"
              else \"통과\" end) as \$checks |
             \"PR #\(.number) \(.state) 검사 \(\$checks) 리뷰 \(.reviews | length) 코멘트 \(.comments | length) \(.title)\""
