@@ -79,6 +79,8 @@ export function blocksOf(report: NewYearReport): Blocks {
     ...monthBlocks(months),
     ...calendarBlocks(report),
     ...specialItems(specialDays, knownTags(report.tags), calendar.days).map(({ band, head, text }) => <>{band}{head}<Read text={text} /></>),
-    <>{rarity !== undefined && <RarityBand rarity={rarity} />}<Read text={wrap} /><FunNote /></>,
+    // 끝의 둘을 나누어, 짧은 쪽이 생기면 리포트 중간이 아니라 마지막 쪽이 되게 합니다.
+    ...(rarity === undefined ? [] : [<RarityBand rarity={rarity} />]),
+    <><Read text={wrap} /><FunNote /></>,
   ];
 }

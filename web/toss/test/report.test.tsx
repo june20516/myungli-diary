@@ -136,6 +136,23 @@ test("이름표: 비율이 없으면 그 줄이 없고, 모르는 갈래는 건�
   expect(tagged([{ ...first, kind: "brand_new" }])).toContain(plain(first.title));
 });
 
+test("이름표의 비율은 3명 중 1명부터 적음", () => {
+  const [first] = TAGS;
+  if (first === undefined) throw new Error("견본에 이름표가 없음");
+  const rare = (oneIn: number) => t("toss-report.special.tag.rare.label", { n: oneIn });
+  expect(tagged([{ ...first, rarity: { oneIn: 3 } }])).toContain(rare(3));
+  expect(tagged([{ ...first, rarity: { oneIn: 2 } }])).not.toContain(rare(2));
+});
+
+test("한 해 내내인 이름표의 막대는 높이가 모두 같고 띠를 넘지 않음", () => {
+  const wholeYear = TAGS.filter(({ kind }) => kind === "gwiin_year");
+  const svg = /<svg class="lines tag-lines".*?<\/svg>/.exec(tagged(wholeYear))?.[0] ?? "";
+  const bars = [...svg.matchAll(/<rect class="day" x="([\d.]+)" y="[\d.]+" width="3" height="([\d.]+)"/g)];
+  expect(bars).toHaveLength(73);
+  expect(new Set(bars.map(([, , height]) => height)).size).toBe(1);
+  expect(Number(bars.at(-1)?.[1]) + 3).toBeLessThanOrEqual(366);
+});
+
 test("달력 고르기: 한 해 내내인 이름표와 날을 다 모르는 이름표는 버튼이 없음", () => {
   const buttons = (tags: readonly ReportTag[]) => /<div class="marks">(.*?)<\/div>/.exec(tagged(tags))?.[1]?.match(/<button/g)?.length;
   expect(buttons([])).toBe(4);
