@@ -223,6 +223,12 @@ type API struct {
 	Inquiries InquirySubmitter
 	// Quizzes는 셀프 테스트 참여 집계입니다. 비어 있으면 셀프 테스트 operation은 503 service.unavailable입니다.
 	Quizzes QuizCounter
+	// ContentShop은 콘텐츠 구매자, 주문, 티켓, 리포트입니다. 비어 있으면(토스 설정 없음) 콘텐츠 operation은 503 service.unavailable입니다.
+	ContentShop ContentShop
+	// BuyerTokens는 구매자 토큰을 발급합니다. ContentShop과 함께 있어야 합니다.
+	BuyerTokens BuyerTokenIssuer
+	// BuyerLimiter는 구매자별 요청 한도(checkContentReport)입니다. ContentShop과 함께 있어야 합니다.
+	BuyerLimiter Limiter
 	// DB는 헬스 체크의 ping에 씁니다.
 	DB *pgxpool.Pool
 	// Logger는 오류를 응답 대신 redirect로 알리는 핸들러(Apple 웹 콜백)와 결제 핸들러(webhook·구매 복원)가 원인을 남길 때 씁니다.

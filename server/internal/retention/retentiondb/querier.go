@@ -15,6 +15,7 @@ type Querier interface {
 	// job retention의 정리 쿼리입니다(spec §8.3, S113, S119, S120). 기준 시각은 모두 호출하는 쪽이 계산해 넘깁니다.
 	DeleteChartCacheBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteChartCacheOtherVersions(ctx context.Context, current string) (int64, error)
+	DeleteContentOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteDailyCacheBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteDailyCacheOtherVersions(ctx context.Context, current string) (int64, error)
 	// 창 길이가 지난 창, 곧 window_start가 now − 창 길이 이하인 행을 지웁니다.
@@ -24,6 +25,7 @@ type Querier interface {
 	// 뒤집힌 사슬(살아 있는 앞 토큰이 만료된 뒤 토큰을 가리킴)에서도 가리켜지는 행만 지우는 일이 없습니다.
 	DeleteExpiredRefreshTokens(ctx context.Context, now time.Time) (int64, error)
 	DeleteIdempotencyKeysBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	DeleteIdleBuyersBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteInactiveDevicesSeenBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteMergeTicketsExpiredBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteMonthCacheBefore(ctx context.Context, cutoff time.Time) (int64, error)
@@ -41,11 +43,16 @@ type Querier interface {
 	// 구매는 결제일이 기준보다 앞이고 그 구매의 구간이 남아 있지 않을 때 지웁니다(구간을 먼저 지운 뒤 부릅니다).
 	// 앞 구간 끝에 이어 붙어 늦게 끝난 구매는 구간과 함께 남습니다.
 	DeletePurchasesBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	// 개인정보를 지운 리포트 가운데 주문이 기준보다 앞선 것만 지웁니다. 리포트, 티켓, 주문 순서로 부릅니다.
+	DeleteReportsOfOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	DeleteRewardEventsBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	// 보상형 광고 구간은 보상 기록이라 1년 기준이고, 끝난 시각으로 셉니다.
 	DeleteRewardGrantsEndedBefore(ctx context.Context, cutoff time.Time) (int64, error)
 	// staging 테스트 광고 제거 기간(S125)은 끝나거나 회수된 뒤 1년이 지나면 지웁니다. 회수한 행은 원래 만료가 멀어도 회수 시각으로 셉니다.
 	DeleteTestGrantsEndedBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	DeleteTicketsOfOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error)
+	// 지울 시각이 지난 리포트의 이름, 사주 정보, 본문을 비웁니다(D164). 번호와 상태는 주문 기록과 함께 남깁니다.
+	EraseExpiredReports(ctx context.Context, now time.Time) (int64, error)
 	// 복구 기간이 지난 지운 일기의 본문을 비웁니다(S6). 가이드 질문과 태그는 날짜 기록(diary_days)에 남깁니다(S95).
 	PurgeDeletedDiaries(ctx context.Context, arg PurgeDeletedDiariesParams) (int64, error)
 	PurgeDeletedSchedules(ctx context.Context, arg PurgeDeletedSchedulesParams) (int64, error)
