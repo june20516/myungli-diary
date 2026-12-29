@@ -98,6 +98,7 @@
     - toss-birth.next.cta
     - toss-birth.name-empty.error
     - toss-birth.name-long.error
+    - toss-birth.name-char.error
     - toss-birth.date-invalid.error
     - toss-birth.date-range.error
     - toss-birth.date-too-young.error
@@ -240,6 +241,7 @@
     - toss-making.failed.head
     - toss-making.failed.body
     - toss-making.retry.cta
+    - toss-making.retry-failed.note
     - toss-making.offline.note
   examples: {good: [], bad: []}
   a11y:
@@ -356,6 +358,11 @@
     - toss-save.failed.note
     - params: {n: text}
       keys: [toss-save.share.message]
+    - params: {n: text}
+      keys: ["toss-save.image.count#oneIn"]
+    - params: {n: text}
+      keys: ["toss-save.image.count#under"]
+    - toss-save.image.source
     - params: {page: text}
       keys: [toss-save.file.footer]
   examples: {good: [], bad: []}
