@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { RenderedText } from "./types.ts";
-import { plain } from "./words.ts";
+import { leadAndRest, plain } from "./words.ts";
 
 export function Read({ text }: { readonly text: RenderedText }) {
-  return <p className="read">{plain(text)}</p>;
+  const split = leadAndRest(text);
+  if (split === null) return <p className="read">{plain(text)}</p>;
+  return <><p className="first">{split.lead}</p>{split.rest !== "" && <p className="read rest">{split.rest}</p>}</>;
 }
 
 export function Paragraphs({ texts }: { readonly texts: readonly RenderedText[] }) {

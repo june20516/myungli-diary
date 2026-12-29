@@ -68,7 +68,7 @@ test("달의 만남은 있는 달에만 풀이 아래에 따로 놓임", () => {
   if (first === undefined) throw new Error("견본에 달이 없음");
   expect(render({ ...REPORT, months })).not.toContain('class="meeting"');
   const html = render({ ...REPORT, months: [{ ...first, meeting: { text: { segments: [{ text: "만남 이야기" }] } } }, ...rest] });
-  expect(html.match(/<p class="read">[^<]*<\/p><p class="meeting">만남 이야기<\/p>/g)).toHaveLength(1);
+  expect(html.match(/<p class="read(?: rest)?">[^<]*<\/p><p class="meeting">만남 이야기<\/p>/g)).toHaveLength(1);
 });
 
 test("날짜: 요일, 2028년에는 해를 붙임", () => {

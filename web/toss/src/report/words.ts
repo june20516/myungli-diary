@@ -18,6 +18,12 @@ export function plain({ segments }: RenderedText): string {
   return segments.map(({ text }) => text).join("");
 }
 
+/** 굵게 보일 첫 문장과 나머지 풀이. 한 문장뿐이면 rest가 비고, leadCount가 없으면 나누지 않아 null입니다. */
+export function leadAndRest({ segments, leadCount }: RenderedText): { readonly lead: string; readonly rest: string } | null {
+  if (leadCount === undefined) return null;
+  return { lead: plain({ segments: segments.slice(0, leadCount) }), rest: plain({ segments: segments.slice(leadCount) }).trimStart() };
+}
+
 export function pillarText({ stem, branch }: Pillar): string {
   return STEMS[stem][1] + BRANCHES[branch][1];
 }

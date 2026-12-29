@@ -11,6 +11,8 @@ export interface Pillar {
 
 export interface RenderedText {
   readonly segments: readonly { readonly text: string }[];
+  /** 첫 문장이 앞에서 몇 조각인지. 계약 1.21.0 전에 만든 리포트에는 없습니다. */
+  readonly leadCount?: number;
 }
 
 /** 날짜는 모두 2027-02-04 모양이고, end는 마지막 날을 포함합니다. */
