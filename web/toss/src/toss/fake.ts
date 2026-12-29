@@ -10,7 +10,9 @@ export type Scenario =
   /** server에는 지급이 기록됐고, 토스가 결과를 알리기 전에 앱이 꺼짐 */
   | "closed-after-grant"
   /** 오래된 토스 앱 */
-  | "old-app";
+  | "old-app"
+  /** 상품과 가격을 받지 못함 */
+  | "no-price";
 
 export interface FakeState {
   readonly pending: readonly PendingOrder[];
@@ -50,7 +52,7 @@ export function createFakeToss({ scenario, state = memoryState(), authCode, newO
   return {
     authCode: () => Promise.resolve(authCode?.() ?? `${FAKE_MARK}-code`),
     canPurchase: () => scenario() !== "old-app",
-    products: () => Promise.resolve([FAKE_PRODUCT]),
+    products: () => (scenario() === "no-price" ? Promise.reject(new Error(`${FAKE_MARK} 상품을 받지 못함`)) : Promise.resolve([FAKE_PRODUCT])),
     async purchase(sku, grant) {
       const now = scenario();
       if (UNPAID.has(now)) return { ok: false, reason: now as PurchaseFailure };

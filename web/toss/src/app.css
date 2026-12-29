@@ -7,7 +7,6 @@ a { color: inherit; }
 .cover .caption { margin-top: 12px; text-align: center; }
 .banner p { margin-top: 6px; }
 .banner.calm { margin-top: 12px; background: var(--color-status-bg); }
-.banner.calm .btn { background: var(--color-bg-sheet); }
 .sheetcard.first { margin-top: 16px; }
 .small-wheel { max-width: 200px; margin: auto; }
 .modal { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }

@@ -17,7 +17,17 @@ export interface ConfirmLocationState {
   readonly notPaid?: boolean;
 }
 
-type Notice = "not-paid" | "unsupported" | "offline" | "update-app" | null;
+/** 결제 버튼을 누른 뒤나 결제 확인에서 돌아왔을 때 알게 된 것 */
+type Notice = "not-paid" | "unsupported" | "offline" | "update" | null;
+/** 지금 결제할 수 없는 까닭 */
+type Blocked = "update" | "price.failed" | "unsupported" | null;
+
+/** 여럿이면 먼저 풀어야 하는 것 하나 */
+function blockedBy({ needsUpdate, priceFailed, unsupported }: { readonly needsUpdate: boolean; readonly priceFailed: boolean; readonly unsupported: boolean }): Blocked {
+  if (needsUpdate) return "update";
+  if (priceFailed) return "price.failed";
+  return unsupported ? "unsupported" : null;
+}
 
 function Who({ person: { name, birth, placeLabel }, onEdit }: { readonly person: Person; readonly onEdit: () => void }) {
   return (
@@ -41,11 +51,10 @@ export function ConfirmScreen() {
   if (person === null) return <Navigate to="/" replace />;
 
   const hasTicket = purchases.status === "ready" && purchases.value.hasTicket;
-  const needsUpdate = notice === "update-app" || !deps.toss.canPurchase();
   const price = product.status === "ready" ? product.value.displayAmount : null;
-  const canPay = hasTicket || (price !== null && !needsUpdate && notice !== "unsupported");
-  /** 살 수 없는 상태면 가격 없이 "결제하기"만 적습니다. */
-  const payLabel = t("toss-confirm.pay.cta", { price: canPay && price !== null ? price : "" }).trim();
+  const blocked = hasTicket ? null : blockedBy({ needsUpdate: notice === "update" || !deps.toss.canPurchase(), priceFailed: product.status === "failed", unsupported: notice === "unsupported" });
+  const canPay = !hasTicket && blocked === null && price !== null;
+  const reason = blocked ?? notice;
   const toOrder = (state: OrderState) => { leave(`/order/${state}`); };
 
   const finish = (result: StartResult) => {
@@ -54,7 +63,7 @@ export function ConfirmScreen() {
       case "rejected": void navigate("/birth", { state: { rejected: result.code } satisfies BirthLocationState }); return;
       case "canceled": return;
       case "resume-later": toOrder("not-granted"); return;
-      case "update-app": setNotice("update-app"); return;
+      case "update-app": setNotice("update"); return;
       case "no-ticket": void reloadPurchases(); return;
       case "failed": break;
     }
@@ -93,37 +102,25 @@ export function ConfirmScreen() {
           <p>{t(`toss-confirm.refund.where.body.${deps.toss.platform()}`)}</p>
           <p>{t("toss-confirm.contact.note")}<br /><SupportMail /></p>
         </div>
-        {hasTicket ? <Banner className="calm"><p>{t("toss-confirm.ticket.note")}</p></Banner> : (
-          <>
-            {product.status !== "failed" && (
-              <div className="sheetcard price-row">
-                <span>{t("toss-confirm.price.label")}</span>
-                <span className="subtitle">{price ?? t("toss-confirm.price.loading.note")}</span>
-              </div>
-            )}
-            {needsUpdate && (
-              <Banner className="calm">
-                <p>{t("toss-confirm.update.note")}</p>
-                <button type="button" className="btn soft" onClick={() => { void deps.toss.openAppUpdate(); }}>{t("toss-confirm.update.cta")}</button>
-              </Banner>
-            )}
-            {!needsUpdate && product.status === "failed" && (
-              <Banner className="calm">
-                <p>{t("toss-confirm.price.failed.note")}</p>
-                <button type="button" className="btn soft" onClick={() => { void reloadProduct(); }}>{t("toss-confirm.price.retry.cta")}</button>
-              </Banner>
-            )}
-          </>
+        {hasTicket && <Banner className="calm"><p>{t("toss-confirm.ticket.note")}</p></Banner>}
+        {!hasTicket && product.status !== "failed" && (
+          <div className="sheetcard price-row">
+            <span>{t("toss-confirm.price.label")}</span>
+            <span className="subtitle">{price ?? t("toss-confirm.price.loading.note")}</span>
+          </div>
         )}
-        {notice === "not-paid" && <Banner className="calm"><p>{t("toss-confirm.not-paid.note")}</p></Banner>}
-        {notice === "unsupported" && <Banner className="calm"><p>{t("toss-confirm.unsupported.note")}</p></Banner>}
-        {notice === "offline" && <Banner className="calm"><p>{t("toss-confirm.offline.note")}</p></Banner>}
       </main>
+      {/* 이유는 누른 버튼과 같은 띠에 둡니다. 본문 끝에 두면 버튼을 누른 사람에게 보이지 않습니다(design 명세 "구매 전 확인"). */}
       <div className="dock">
-        {!hasTicket && <p className="note above">{t("toss-confirm.pay.note")}</p>}
-        <button type="button" className={paying ? "btn fill breathe" : "btn fill"} disabled={!canPay} aria-busy={paying} onClick={() => { void pay(); }}>
-          {hasTicket ? t("toss-confirm.ticket.cta") : payLabel}
-        </button>
+        {reason !== null && <p className="error above" role="status">{t(`toss-confirm.${reason}.note`)}</p>}
+        {canPay && <p className="note above">{t("toss-confirm.pay.note")}</p>}
+        {blocked === "update" && <button type="button" className="btn fill" onClick={() => { void deps.toss.openAppUpdate(); }}>{t("toss-confirm.update.cta")}</button>}
+        {blocked === "price.failed" && <button type="button" className="btn fill" onClick={() => { void reloadProduct(); }}>{t("toss-confirm.price.retry.cta")}</button>}
+        {(blocked === null || blocked === "unsupported") && (
+          <button type="button" className={paying ? "btn fill breathe" : "btn fill"} disabled={!canPay && !hasTicket} aria-busy={paying} onClick={() => { void pay(); }}>
+            {hasTicket ? t("toss-confirm.ticket.cta") : t("toss-confirm.pay.cta", { price: canPay ? price : "" }).trim()}
+          </button>
+        )}
       </div>
     </>
   );

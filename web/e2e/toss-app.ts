@@ -74,6 +74,22 @@ export class TossApp {
     await expect(this.heading(copy("toss-making.making.head", { name: name }))).toBeVisible();
   }
 
+  /** 두 크기: 보통 폭, 가장 좁은 폭에 글자 두 배. 높이는 토스의 바를 뺀 앱 화면이 726입니다. */
+  async resize(size: "normal" | "small-large-text"): Promise<void> {
+    await this.page.setViewportSize({ width: size === "normal" ? 390 : 320, height: 780 });
+    await this.app.locator("html").evaluate((html, fontSize) => { html.style.fontSize = fontSize; }, size === "normal" ? "" : "200%");
+  }
+
+  /** 두 크기 모두에서 안내와 버튼이 함께 화면 안에 다 보이는지 */
+  async expectNoticeByButton(notice: string, button: string): Promise<void> {
+    for (const size of ["normal", "small-large-text"] as const) {
+      await this.resize(size);
+      await expect(this.app.getByText(notice)).toBeInViewport({ ratio: 1 });
+      await expect(this.button(button)).toBeInViewport({ ratio: 1 });
+      await this.expectNoOverflow();
+    }
+  }
+
   /** 화면이 가로로 넘치지 않는지 */
   async expectNoOverflow(): Promise<void> {
     const extra = await this.app.locator("html").evaluate((html) => html.scrollWidth - html.clientWidth);

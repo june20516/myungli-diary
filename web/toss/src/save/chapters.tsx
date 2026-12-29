@@ -34,8 +34,8 @@ function themeBlocks(theme: Theme): Blocks {
 function monthBlock(month: Month): ReactNode {
   return (
     <article className="topic">
-      <p className="subtitle">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}, {t(`toss-report.month.flow.label.${month.flow}`)}</p>
-      <p className="note">{periodText(month)}</p>
+      <p className="subtitle">{periodText(month)}</p>
+      <p className="note">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}, {t(`toss-report.month.flow.label.${month.flow}`)}</p>
       <Read text={month.text} />
     </article>
   );

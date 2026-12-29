@@ -22,8 +22,8 @@ export function MonthsPart({ months, today }: { readonly months: readonly Month[
           }}>
             <summary>
               <span>
-                <span className="subtitle">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}</span>
-                <span className="note">{periodText(month)}</span>
+                <span className="subtitle">{periodText(month)}</span>
+                <span className="note">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}</span>
               </span>
               <span className={`flow ${month.flow}`}>{t(`toss-report.month.flow.label.${month.flow}`)}</span>
             </summary>
