@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"maps"
 	"os"
+	"reflect"
 	"regexp"
 	"runtime"
 	"slices"
@@ -72,8 +73,8 @@ func seedTexts(templates seedTemplates) textSource {
 // unfinished는 사용자에게 보이면 안 되는 글자입니다. 자리표시자, 용어 토큰, D93이 금지한 문장 부호, 임시 문구를 봅니다.
 var unfinished = regexp.MustCompile(`[{}\[\]|—–·]|TODO|들어갈 자리`)
 
-// 판매를 시작하는 날과 늦게 만드는 날들입니다. 늦게 만들면 고를 날이 없는 특별한 날은 빠집니다.
-var madeOnDays = []time.Time{madeOn(time.January, 20), madeOn(time.February, 4), madeOn(time.November, 15), madeOn(time.December, 28)}
+// 새해 전에 만드는 날, 그해의 첫날, 늦게 만드는 날들, 해가 바뀐 뒤입니다. 늦게 만들면 고를 날이 없는 특별한 날은 빠집니다.
+var madeOnDays = []time.Time{madeOn(time.December, 30).AddDate(-1, 0, 0), madeOn(time.February, 4), madeOn(time.November, 15), madeOn(time.December, 28), madeOn(time.January, 15).AddDate(1, 0, 0)}
 
 // 가상의 사람마다 진짜 원고로 리포트를 만들어, 빈 곳과 모순이 없는지 봅니다(준비 메모 설계 5의 4번과 5번, AQ8 E2와 E5).
 // NEW_YEAR_PEOPLE은 record_people.py가 적은 파일이고, NEW_YEAR_SEED로 아직 병합하지 않은 시드를 넣을 수 있습니다.
@@ -101,8 +102,16 @@ func TestCompose_ManyPeople(t *testing.T) {
 				for i, at := range madeOnDays {
 					got, err := compose(editions[report.NewYear2027], r, bornOn, at, texts)
 					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r, dayOf(at))...)
-					// 마지막 만드는 날(12월 28일)에는 남은 날이 적어 이름표가 없을 수 있습니다.
-					problems = append(problems, checkTags(got, i < len(madeOnDays)-1)...)
+					// 12월 28일부터는 남은 날이 적거나 없어 이름표가 없을 수 있습니다.
+					problems = append(problems, checkTags(got, i <= 2)...)
+					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
+					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
+						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
+					}
+					// 새해 전에 만들어도 그해의 첫날에 만든 것과 같아야 합니다.
+					if i == 1 && !reflect.DeepEqual(got, reports[0]) {
+						problems = append(problems, "새해 전에 만든 리포트가 첫날의 것과 다름")
+					}
 					if err != nil {
 						problems = append(problems, err.Error())
 					}
@@ -298,14 +307,14 @@ type peopleStats struct {
 	// oneIn은 희소성, missing은 만드는 날(madeOnDays의 순서)마다 빠진 특별한 날의 수입니다.
 	oneIn   []int
 	under   int
-	missing [4]map[string]int
+	missing [5]map[string]int
 	// notable은 주제마다 눈여겨볼 달의 모양(good+caution 등)을 센 것입니다.
 	notable map[string]int
 	// tagCounts는 만드는 날마다 이름표가 몇 개인 사람이 몇 명인지(시간 앎, 모름), tagKinds는 이름표마다 몇 명에게 나왔는지입니다.
-	tagCounts [4][2][maxTags + 1]int
-	tagKinds  [4]map[gen.ReportTagKind]int
+	tagCounts [5][2][maxTags + 1]int
+	tagKinds  [5]map[gen.ReportTagKind]int
 	// repeated는 이름표의 날짜가 앞에서 말한 날과 겹치는 리포트의 수입니다. 드는 날이 모자랄 때만 겹칩니다.
-	repeated [4]int
+	repeated [5]int
 }
 
 func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []string) {

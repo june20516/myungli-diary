@@ -108,8 +108,8 @@ type chosenTag struct {
 }
 
 // chooseTags는 드문 차례로 많아야 넷을 고릅니다. 같은 갈래에서는 하나만 고르고, 절반이 넘는 사람에게 있는 것은 고르지 않습니다.
-// 남는 것이 적으면 채우지 않습니다.
-func chooseTags(hits []tagHit, shares tagShares, madeOn time.Time) []chosenTag {
+// 남는 것이 적으면 채우지 않습니다. madeOn은 edition.dayNumber입니다.
+func chooseTags(hits []tagHit, shares tagShares, madeOn int) []chosenTag {
 	var candidates []chosenTag
 	for _, hit := range hits {
 		if share := shares.of(hit.rule.kind, hit.value, madeOn); !share.common() {
@@ -133,7 +133,7 @@ func (c *composer) tags(days []day, special gen.ReportSpecialDays) *[]gen.Report
 	spoken := datesSpoken(special)
 	person := newTagPerson(c.reading, days, c.madeOn)
 	out := []gen.ReportTag{}
-	for _, tag := range chooseTags(findTags(person), c.edition.tagShares.shares(c.timeKnown()), c.madeOn) {
+	for _, tag := range chooseTags(findTags(person), c.edition.tagShares.shares(c.timeKnown()), c.edition.dayNumber(c.madeOn)) {
 		written := c.tag(tag, spoken)
 		spoken = append(spoken, written.Dates...)
 		out = append(out, written)

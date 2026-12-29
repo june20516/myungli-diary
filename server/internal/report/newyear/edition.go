@@ -21,6 +21,11 @@ type edition struct {
 	holidays []time.Time
 }
 
+// dayNumber는 그해 1월 1일을 1로 센 날입니다. 그해가 되기 전은 0 이하이고, 그해가 지나면 365(윤년은 366)보다 큽니다.
+func (e edition) dayNumber(date time.Time) int {
+	return int(date.Sub(time.Date(e.year, time.January, 1, 0, 0, 0, 0, time.UTC)).Hours()/24) + 1
+}
+
 func on2027(month time.Month, dayOfMonth int) time.Time {
 	return time.Date(2027, month, dayOfMonth, 0, 0, 0, 0, time.UTC)
 }

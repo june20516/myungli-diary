@@ -95,6 +95,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.61 (2026-12-30, writing, W107, AQ9):** 신년 리포트 네 주제에 만 40세부터 59세의 키 `new_year.topic.<주제>.<수준>.<역할>.middle` 36개를 더했습니다. 끝이 없는 키는 만 19세부터 39세가 씁니다. 지우거나 이름을 바꾼 키는 없습니다. server가 고르기 전까지 새 키는 쓰이지 않습니다.
+
 **v1.60 (2026-12-29, writing, W106, AQ9):** 신년 리포트의 키를 나누고 더했습니다. server는 시드를 이 원고로 다시 만들 때 고르는 법도 함께 바꿉니다.
 * 바뀜(옛 키는 지움): `new_year.year.stem_role.<역할>`, `branch_role.<역할>` → `<십성 묶음>.<역할>`, `new_year_2027.wrap_close.<일간>` → `<일간>.<open|careful>`, `new_year_2027.day.jeongmi.<등급>` → `new_year_2027.day.jeongmi`
 * 더함: `new_year.topic.<people|rest>.*.<teen|senior>`, `new_year.topic.rest.recover.<십성 묶음>`, `new_year.year.meet.none.time_unknown`, `new_year.day.best.trip`, `new_year.day.best.caution_month`, `new_year.tag.<종류>.<title|text>`

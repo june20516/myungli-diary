@@ -188,8 +188,8 @@
   ia: [toss-report.topic.item.body]
   purpose: info
   user_state: "올해 일이나 돈, 사람 사이가 어떨지 한 단락으로 읽습니다."
-  structure: "어떤 해인지, 왜 그렇게 느끼는지, 할 수 있는 일. 나이에 맞는 장면으로 세 벌입니다(W106). 몸과 마음은 병이나 장기 이름, 치료 효과를 말하지 않습니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. <work|money|people|rest>.<십성 묶음 수준>.<welcome(용신, 희신)|plain(그 밖)|heavy(기신)>. 네 주제 모두 해가 시작하는 날 만 19세 미만이면 뒤에 .teen, 만 60세 이상이면 .senior를 붙입니다."
+  structure: "어떤 해인지, 왜 그렇게 느끼는지, 할 수 있는 일. 나이에 맞는 장면으로 네 벌입니다(W106, W107). 몸과 마음은 병이나 장기 이름, 치료 효과를 말하지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. <work|money|people|rest>.<십성 묶음 수준>.<welcome(용신, 희신)|plain(그 밖)|heavy(기신)>. 네 주제 모두 해가 시작하는 날 만 19세 미만이면 뒤에 .teen, 만 40세부터 만 59세까지면 .middle, 만 60세 이상이면 .senior를 붙입니다. 붙이지 않은 키는 만 19세부터 만 39세의 글입니다(W107)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -301,6 +301,42 @@
     - new_year.topic.rest.suppressed.welcome.senior
     - new_year.topic.rest.suppressed.plain.senior
     - new_year.topic.rest.suppressed.heavy.senior
+    - new_year.topic.work.supported.welcome.middle
+    - new_year.topic.work.supported.plain.middle
+    - new_year.topic.work.supported.heavy.middle
+    - new_year.topic.work.neutral.welcome.middle
+    - new_year.topic.work.neutral.plain.middle
+    - new_year.topic.work.neutral.heavy.middle
+    - new_year.topic.work.suppressed.welcome.middle
+    - new_year.topic.work.suppressed.plain.middle
+    - new_year.topic.work.suppressed.heavy.middle
+    - new_year.topic.money.supported.welcome.middle
+    - new_year.topic.money.supported.plain.middle
+    - new_year.topic.money.supported.heavy.middle
+    - new_year.topic.money.neutral.welcome.middle
+    - new_year.topic.money.neutral.plain.middle
+    - new_year.topic.money.neutral.heavy.middle
+    - new_year.topic.money.suppressed.welcome.middle
+    - new_year.topic.money.suppressed.plain.middle
+    - new_year.topic.money.suppressed.heavy.middle
+    - new_year.topic.people.supported.welcome.middle
+    - new_year.topic.people.supported.plain.middle
+    - new_year.topic.people.supported.heavy.middle
+    - new_year.topic.people.neutral.welcome.middle
+    - new_year.topic.people.neutral.plain.middle
+    - new_year.topic.people.neutral.heavy.middle
+    - new_year.topic.people.suppressed.welcome.middle
+    - new_year.topic.people.suppressed.plain.middle
+    - new_year.topic.people.suppressed.heavy.middle
+    - new_year.topic.rest.supported.welcome.middle
+    - new_year.topic.rest.supported.plain.middle
+    - new_year.topic.rest.supported.heavy.middle
+    - new_year.topic.rest.neutral.welcome.middle
+    - new_year.topic.rest.neutral.plain.middle
+    - new_year.topic.rest.neutral.heavy.middle
+    - new_year.topic.rest.suppressed.welcome.middle
+    - new_year.topic.rest.suppressed.plain.middle
+    - new_year.topic.rest.suppressed.heavy.middle
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -540,7 +576,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람이 이만큼 있어요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

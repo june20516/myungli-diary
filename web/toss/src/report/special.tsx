@@ -27,7 +27,7 @@ export function knownTags(tags: readonly ReportTag[] = []): readonly ReportTag[]
   return tags.filter(({ family }) => TAG_FAMILIES.some((name) => name === family));
 }
 
-/** 한 해에 28번, 32일 이어져요, 한 해 내내 */
+/** 28일 있어요, 32일 이어져요, 한 해 내내 */
 function countText({ count, period }: ReportTag): string {
   if (count === undefined) return t("toss-report.special.tag.count.label.year");
   const unit = count.unit === "month" ? "months" : period === undefined ? "times" : "days";
