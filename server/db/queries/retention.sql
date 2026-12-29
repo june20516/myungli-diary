@@ -117,3 +117,28 @@ DELETE FROM apple_web_logins WHERE expires_at < @cutoff;
 -- name: DeleteNotificationLogClaimedBefore :execrows
 -- 알림 기록은 하루 한 번 판정에만 쓰므로 30일 뒤 지웁니다(S129).
 DELETE FROM notification_log WHERE claimed_at < @cutoff;
+
+-- 지울 시각이 지난 리포트의 이름, 사주 정보, 본문을 비웁니다(D164). 번호와 상태는 주문 기록과 함께 남깁니다.
+-- name: EraseExpiredReports :execrows
+UPDATE content_reports SET name = NULL, birth = NULL, body = NULL, erased_at = @now::timestamptz
+WHERE erase_at <= @now::timestamptz AND erased_at IS NULL;
+
+-- 개인정보를 지운 리포트 가운데 주문이 기준보다 앞선 것만 지웁니다. 리포트, 티켓, 주문 순서로 부릅니다.
+-- name: DeleteReportsOfOrdersBefore :execrows
+DELETE FROM content_reports AS r USING content_tickets AS t, content_orders AS o
+WHERE r.ticket_id = t.id AND t.order_id = o.id AND o.created_at < @cutoff AND r.erased_at IS NOT NULL;
+
+-- name: DeleteTicketsOfOrdersBefore :execrows
+DELETE FROM content_tickets AS t USING content_orders AS o
+WHERE t.order_id = o.id AND o.created_at < @cutoff
+  AND NOT EXISTS (SELECT 1 FROM content_reports AS r WHERE r.ticket_id = t.id);
+
+-- name: DeleteContentOrdersBefore :execrows
+DELETE FROM content_orders AS o
+WHERE o.created_at < @cutoff AND NOT EXISTS (SELECT 1 FROM content_tickets AS t WHERE t.order_id = o.id);
+
+-- name: DeleteIdleBuyersBefore :execrows
+DELETE FROM content_buyers AS b
+WHERE b.last_seen_at < @cutoff
+  AND NOT EXISTS (SELECT 1 FROM content_orders AS o WHERE o.buyer_id = b.id)
+  AND NOT EXISTS (SELECT 1 FROM content_report_viewers AS v WHERE v.buyer_id = b.id);

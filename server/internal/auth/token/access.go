@@ -109,7 +109,7 @@ func (i *AccessIssuer) Issue(accountID, sessionID uuid.UUID) (string, time.Time,
 	}
 	now := i.clk.Now()
 	expiresAt := now.Add(AccessTTL).Truncate(time.Second)
-	tok := jwt.NewWithClaims(jwt.SigningMethodES256, accessJWTClaims{
+	raw, err := i.sign(accessJWTClaims{
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   accountID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -118,8 +118,6 @@ func (i *AccessIssuer) Issue(accountID, sessionID uuid.UUID) (string, time.Time,
 		},
 		SessionID: sessionID.String(),
 	})
-	tok.Header["kid"] = i.current.ID
-	raw, err := tok.SignedString(i.current.Private)
 	if err != nil {
 		return "", time.Time{}, fmt.Errorf("access token 서명: %w", err)
 	}
@@ -131,15 +129,11 @@ func (i *AccessIssuer) Issue(accountID, sessionID uuid.UUID) (string, time.Time,
 // 오류는 ErrAccessExpired 또는 ErrAccessInvalid 중 하나로 판별됩니다.
 func (i *AccessIssuer) Verify(raw string) (AccessClaims, error) {
 	claims := &accessJWTClaims{}
-	_, err := jwt.ParseWithClaims(raw, claims, i.keyFunc,
-		jwt.WithValidMethods([]string{jwt.SigningMethodES256.Alg()}),
-		jwt.WithTimeFunc(i.clk.Now),
-		jwt.WithExpirationRequired(),
-	)
-	if err != nil {
-		if errors.Is(err, jwt.ErrTokenExpired) {
-			return AccessClaims{}, ErrAccessExpired
-		}
+	if err := i.parse(raw, claims); err != nil {
+		return AccessClaims{}, err
+	}
+	// 앱 계정 토큰에는 aud가 없습니다. 있으면 다른 쓰임으로 발급한 토큰(구매자 토큰)입니다.
+	if len(claims.Audience) > 0 {
 		return AccessClaims{}, ErrAccessInvalid
 	}
 	id, err := uuid.Parse(claims.Subject)

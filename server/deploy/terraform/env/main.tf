@@ -20,6 +20,7 @@ locals {
   secret_ids = concat(
     ["JWT_SIGNING_KEY", "TOKEN_ENCRYPTION_KEY", "KAKAO_ADMIN_KEY", "APPLE_PRIVATE_KEY", "REVENUECAT_API_KEY", "REVENUECAT_WEBHOOK_AUTH", "RESEND_API_KEY", "LEGAL_BUSINESS_INFO", "RATE_LIMIT_HASH_KEY"],
     var.test_login_enabled ? ["TEST_LOGIN_SECRET"] : [],
+    var.toss_enabled ? local.toss_secrets : [],
     var.jwt_previous_key_id != "" ? ["JWT_PREVIOUS_KEY"] : [],
     var.token_previous_key_id != "" ? ["TOKEN_PREVIOUS_KEY"] : [],
   )
@@ -29,6 +30,11 @@ locals {
   billing_settings = ["AD_FREE_PRODUCT_IDS", "REVENUECAT_PROJECT_ID"]
   billing_secrets  = ["REVENUECAT_API_KEY", "REVENUECAT_WEBHOOK_AUTH"]
 
+  # 토스 미니앱의 콘텐츠 판매 값입니다(D164, S182). toss_enabled가 false면 Secret 틀도 만들지 않고 server에 아무것도 붙이지 않습니다.
+  # server는 셋 중 일부만 있으면 시작하지 않으므로 함께 붙이고 함께 뺍니다.
+  toss_settings = ["TOSS_APP_ORIGINS", "TOSS_CONTENT_SKUS"]
+  toss_secrets  = ["TOSS_MTLS_PEM"]
+
   # serve가 APP_ENV non-local에서 요구하는 비밀이 아닌 설정입니다(config.LoadAuth·LoadBilling·LoadAppCheck).
   # 하나라도 비어 있으면 workflow가 server 배포를 건너뜁니다.
   required_server_settings = concat([
@@ -36,7 +42,7 @@ locals {
     "APPLE_BUNDLE_ID", "APPLE_KEY_ID", "APPLE_SERVICES_ID", "APPLE_TEAM_ID", "APPLE_WEB_REDIRECT_URI",
     "GOOGLE_CLIENT_IDS", "JWT_SIGNING_KEY_ID", "KAKAO_APP_KEY", "LINE_CHANNEL_ID",
     "TOKEN_ENCRYPTION_KEY_ID", "WEB_ORIGIN",
-  ], var.billing_enabled ? local.billing_settings : [])
+  ], var.billing_enabled ? local.billing_settings : [], var.toss_enabled ? local.toss_settings : [])
 
   # 문의 메일(Resend, S134)입니다. support_mail_enabled가 false면 키를 붙이지 않고, server는 문의 접수만 503으로 둡니다.
   support_secrets = ["RESEND_API_KEY"]
@@ -47,7 +53,7 @@ locals {
   ]
 
   server_env = merge(
-    { for name, value in var.server_settings : name => value if value != "" && (var.billing_enabled || !contains(local.billing_settings, name)) },
+    { for name, value in var.server_settings : name => value if value != "" && (var.billing_enabled || !contains(local.billing_settings, name)) && (var.toss_enabled || !contains(local.toss_settings, name)) },
     {
       APP_ENV                 = var.environment
       GOOGLE_CLOUD_PROJECT    = var.project_id

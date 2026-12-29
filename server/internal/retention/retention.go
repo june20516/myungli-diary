@@ -30,6 +30,8 @@ const (
 	InactiveDeviceTTL = 30 * 24 * time.Hour
 	// NotificationLogTTL은 아침 알림 기록을 남겨 두는 기간입니다(S129).
 	NotificationLogTTL = 30 * 24 * time.Hour
+	// IdleBuyerTTL은 주문이 없는 콘텐츠 구매자를 마지막으로 확인한 뒤 남겨 두는 기간입니다(D164).
+	IdleBuyerTTL = 30 * 24 * time.Hour
 	// SoftDeleteTTL은 사용자가 지운 일기·일정을 복구할 수 있는 기간입니다. 지나면 내용을 비웁니다(S6).
 	SoftDeleteTTL = 30 * 24 * time.Hour
 )
@@ -88,6 +90,11 @@ func (s *Store) Steps() []Step {
 		{Name: "운영 감사 기록", Run: s.yearsBefore(OpsAuditYears, s.q.DeleteOpsAuditBefore)},
 		{Name: "운영자 부여 권한", Run: s.yearsBefore(OpsAuditYears, s.q.DeleteOperatorGrantsEndedBefore)},
 		{Name: "결제 기록", Run: s.deleteBillingRecords},
+		{Name: "기한이 지난 리포트", Run: func(ctx context.Context) (int64, error) {
+			return s.q.EraseExpiredReports(ctx, s.clk.Now())
+		}},
+		{Name: "콘텐츠 주문 기록", Run: s.deleteContentRecords},
+		{Name: "주문이 없는 콘텐츠 구매자", Run: s.before(IdleBuyerTTL, s.q.DeleteIdleBuyersBefore)},
 		{Name: "지운 일기", Run: s.purgeDeletedDiaries},
 		{Name: "지운 일정", Run: s.purgeDeletedSchedules},
 	}
@@ -121,6 +128,19 @@ func (s *Store) deleteBillingRecords(ctx context.Context) (int64, error) {
 	err := postgres.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		n, err := sum(ctx, cutoff, q.DeletePaidGrantsEndedBefore, q.DeletePurchasesBefore, q.DeleteBillingEventsBefore)
+		total = n
+		return err
+	})
+	return total, err
+}
+
+// deleteContentRecords는 주문일부터 5년 지난 콘텐츠 주문, 티켓, 리포트 껍데기를 지웁니다. 보관 기간은 결제 기록과 같습니다.
+func (s *Store) deleteContentRecords(ctx context.Context) (int64, error) {
+	cutoff := s.clk.Now().AddDate(-BillingYears, 0, 0)
+	var total int64
+	err := postgres.InTx(ctx, s.pool, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		n, err := sum(ctx, cutoff, q.DeleteReportsOfOrdersBefore, q.DeleteTicketsOfOrdersBefore, q.DeleteContentOrdersBefore)
 		total = n
 		return err
 	})

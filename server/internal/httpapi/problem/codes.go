@@ -61,6 +61,13 @@ var (
 	ScheduleNotFound         = Code{"schedule.not_found", http.StatusNotFound}
 	DeviceNotFound           = Code{"device.not_found", http.StatusNotFound}
 	QuizNotFound             = Code{"quiz.not_found", http.StatusNotFound}
+	TossCodeInvalid          = Code{"toss.code_invalid", http.StatusUnauthorized}
+	OrderNotFound            = Code{"order.not_found", http.StatusNotFound}
+	OrderPending             = Code{"order.pending", http.StatusConflict}
+	OrderRefunded            = Code{"order.refunded", http.StatusConflict}
+	TicketNotFound           = Code{"ticket.not_found", http.StatusNotFound}
+	ReportNotFound           = Code{"report.not_found", http.StatusNotFound}
+	BirthTooYoung            = Code{"birth.too_young", http.StatusUnprocessableEntity}
 	ProfileRequired          = Code{"profile.required", http.StatusConflict}
 	IdempotencyInProgress    = Code{"idempotency.in_progress", http.StatusConflict}
 	AuthProviderTaken        = Code{"auth.provider_taken", http.StatusConflict}
@@ -94,6 +101,7 @@ func AllCodes() []Code {
 		AuthTokenExpired, AuthTokenInvalid, AuthRefreshReused, AuthProviderTokenInvalid, AuthExchangeInvalid, AppCheckInvalid,
 		ConsentRequired, PreviewUsed, DiaryNotFound, ReactionNotFound, ScheduleNotFound, DeviceNotFound, QuizNotFound, ProfileRequired, IdempotencyInProgress,
 		AuthProviderTaken, AuthIdentityInUse, AuthLastIdentity, AuthIdentityNotFound,
+		TossCodeInvalid, OrderNotFound, OrderPending, OrderRefunded, TicketNotFound, ReportNotFound, BirthTooYoung,
 		RateLimited, NotImplemented,
 		EngineUnavailable, EngineTimeout, EngineError, AuthProviderUnavailable, BillingUnavailable,
 		RewardInvalidSignature, RewardExpired, ServiceUnavailable, Internal,

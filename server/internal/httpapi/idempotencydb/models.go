@@ -88,10 +88,50 @@ type Consent struct {
 	CreatedAt time.Time
 }
 
+type ContentBuyer struct {
+	ID          uuid.UUID
+	Channel     string
+	ExternalKey string
+	CreatedAt   time.Time
+	LastSeenAt  time.Time
+}
+
 type ContentHanja struct {
 	SeedVersion string
 	Term        string
 	Hanja       string
+}
+
+type ContentOrder struct {
+	ID         uuid.UUID
+	Channel    string
+	ExternalID string
+	Sku        string
+	ContentID  string
+	BuyerID    uuid.UUID
+	CreatedAt  time.Time
+	CheckedAt  time.Time
+	RefundedAt *time.Time
+}
+
+type ContentReport struct {
+	ID        uuid.UUID
+	Number    string
+	ContentID string
+	TicketID  uuid.UUID
+	Status    string
+	Name      pgtype.Text
+	Birth     []byte
+	Body      []byte
+	CreatedAt time.Time
+	StartedAt time.Time
+	EraseAt   time.Time
+	ErasedAt  *time.Time
+}
+
+type ContentReportViewer struct {
+	ReportID uuid.UUID
+	BuyerID  uuid.UUID
 }
 
 type ContentSeed struct {
@@ -108,6 +148,16 @@ type ContentTemplate struct {
 	Variant     string
 	Lang        string
 	Body        string
+}
+
+type ContentTicket struct {
+	ID        uuid.UUID
+	ContentID string
+	BuyerID   uuid.UUID
+	OrderID   uuid.UUID
+	CreatedAt time.Time
+	UsedAt    *time.Time
+	RevokedAt *time.Time
 }
 
 type DailyCache struct {

@@ -85,6 +85,12 @@ variable "support_mail_enabled" {
   default     = false
 }
 
+variable "toss_enabled" {
+  description = "토스 미니앱의 콘텐츠 판매를 server에 붙일지(D164, S182). true면 Secret TOSS_MTLS_PEM의 틀을 만들고 TOSS_APP_ORIGINS, TOSS_CONTENT_SKUS를 필수로 봅니다. false면 콘텐츠 경로가 503입니다(staging 빌드의 모의 토스는 이 값과 상관없이 됩니다)"
+  type        = bool
+  default     = false
+}
+
 variable "min_instances" {
   description = "server와 엔진 서비스가 늘 띄워 두는 인스턴스 수. I4 전까지 모든 환경이 0입니다(D135, S163). 아침 알림 몰림의 첫 증설 지연(L1 1회차 10~13초)을 줄이려고 prod를 1로 둘지는 I4 2주 전 점검(#903)에서 정하고, load는 prod와 같게 둡니다(#817 ④, S143)"
   type        = number
