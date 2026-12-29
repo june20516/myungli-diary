@@ -91,6 +91,10 @@ PERSONAL_TWELVE_STAGE_REF: Final = "sammyeong-tonghoe/personal#twelve_stage"
 PERSONAL_YANGIN_REF: Final = "sammyeong-tonghoe/personal#yangin"
 LUCK_TEN_GOD_REF: Final = "sammyeong-tonghoe/personal#luck.ten_god"
 LUCK_TWELVE_STAGE_REF: Final = "sammyeong-tonghoe/personal#luck.twelve_stage"
+# 해와 달의 풀이 (#1903)
+LUCK_SEASON_REF: Final = "sammyeong-tonghoe/personal#luck.season"
+LUCK_FLOW_REF: Final = "sammyeong-tonghoe/personal#luck.flow"
+LUCK_OVERLAP_REF: Final = "sammyeong-tonghoe/personal#luck.overlap"
 
 
 # 집중 시간(시진 고르기) 원전 (#980, D122). 『欽定協紀辨方書』 四庫全書本. 원문 대조: core/docs/references/hour-sources-survey.md
@@ -120,6 +124,9 @@ def personal_refs() -> Iterator[str]:
         PERSONAL_YANGIN_REF,
         LUCK_TEN_GOD_REF,
         LUCK_TWELVE_STAGE_REF,
+        LUCK_SEASON_REF,
+        LUCK_FLOW_REF,
+        LUCK_OVERLAP_REF,
     }
     yield from sorted(refs)
 

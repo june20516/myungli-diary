@@ -67,6 +67,12 @@ RULE_DETAIL_KEYS: Final[dict[str, tuple[str, ...]]] = {
     "personal/shinsal": ("element", "part", "place", "role"),
     "personal/luck_ten_god": ("current", "element", "luck", "part", "role"),
     "personal/luck_twelve_stage": ("current", "element", "role"),
+    # 해와 달의 풀이 (#1903). 묶음을 합치는 기준은 detail에 넣지 않는다(D121, 규칙 지도에 적음)
+    "luck/ten_god": ("element", "part", "period", "role"),
+    "luck/twelve_stage": ("element", "period", "role"),
+    "luck/ten_god_group": ("branch_state", "group", "level", "natal_count", "period", "stem_state"),
+    "luck/flow": ("branch_role", "period", "stem_role"),
+    "luck/overlap": ("first", "kind", "second"),
     # 용신 (spec 6.2)
     "yongsin/johu": ("month_branch", "share", "threshold"),
     "yongsin/johu_neutral": ("strength_level",),
@@ -77,8 +83,9 @@ RULE_DETAIL_KEYS: Final[dict[str, tuple[str, ...]]] = {
 # source_ref가 빈 문자열(원전 없음)일 수 있는 규칙 (C28). 그 밖의 규칙은 늘 근거 원전 목록에 있는 source_ref를 낸다.
 # 태그 선택 순서와 십성 몰림은 명리일기가 정한 규칙이고, 총운 보조 문장과 가이드 질문은 근거로 삼은 태그를 따른다.
 # 달력 길흉은 원전 개념(날의 성격, 합충형)의 점수 합이라 원전 조목 하나로 대지 않는다(#998, D121).
+# 운의 겹침은 원문이 말한 경우(대운과 해의 간지가 같음)에만 원전을 댄다(#1903).
 RULES_WITHOUT_SOURCE: Final[frozenset[str]] = frozenset(
-    {"tags/select", "tags/ten_god_rush", "fortune/tag", "guide/question", "calendar/score"}
+    {"tags/select", "tags/ten_god_rush", "fortune/tag", "guide/question", "calendar/score", "luck/overlap"}
 )
 
 

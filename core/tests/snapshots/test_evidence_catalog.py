@@ -16,7 +16,17 @@ from myungli_engine.references.sources import source_catalog
 pytestmark = pytest.mark.contract
 
 # tags/gwiin_day: 귀인의 날은 천을귀인 신살 태그가 늘 함께 붙어 보조 태그가 나오지 않는다. tests/unit/rules/test_tags.py가 다룬다.
-RULES_NOT_IN_SAMPLES = frozenset({"tags/gwiin_day"})
+RULES_NOT_IN_SAMPLES = frozenset(
+    {
+        "tags/gwiin_day",
+        # GetYearLuck의 근거. 계약을 먼저 내고 계산은 다음 PR에서 더한다. 그때 다섯을 뺀다 (#1903)
+        "luck/ten_god",
+        "luck/twelve_stage",
+        "luck/ten_god_group",
+        "luck/flow",
+        "luck/overlap",
+    }
+)
 AS_OF = date(2026, 10, 10)
 DAILY_START = date(2026, 1, 1)
 DAILY_DAYS = 20  # 데일리 규칙은 15일 안에 모두 나온다(tags/ten_god_rush가 마지막, 2026-11-05 측정). 여유를 둔다

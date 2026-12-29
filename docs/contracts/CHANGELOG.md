@@ -4,9 +4,13 @@
 
 ## 엔진 gRPC API
 
+**2026-12-29 (core, #1903, C50, 추가만):** RPC `GetYearLuck`(한 해와 열두 달의 풀이)과 메시지 `YearLuckRequest`, `YearLuckResponse`, `MonthLuck`, `LuckReading`, `LuckTenGod`, `LuckGroupState`, `LuckOverlap`, enum `YongsinRole`, `GroupLevel`, `SeasonalState`, `LuckFlow`, `OverlapKind`를 더함. `MonthDay`에 `month_pillar`(14), `relations`(15), `shinsal`(16)을 더함. 구현 PR이 배포되기 전에는 `GetYearLuck`이 `UNIMPLEMENTED`이고 `MonthDay`의 새 필드는 비어 있음. 해의 범위는 1900~2098, 밖이면 `OUT_OF_RANGE`, 0이면 `INVALID_ARGUMENT`. 달의 시작은 절기 당일이 아니라 다음 날일 수 있음(한국 시각 13시 기준). `LuckGroupState.natal_count`가 0인 보통이 모두 원국에 없어서 나온 것은 아니며 그 이유는 `lowered_by_natal_absence`로 가름.
+
 **2026-11-14까지 이력:** **구현 완료** (main 병합 완료, PR #1 `ec4fc90`). RPC 6개: `GetChart`·`GetDaily`·`GetMonthCalendar`·`GetBirthHour`(D58)·`GetInfo`(PR #67)·`ConvertLunarDate`(음력 → 양력과 윤달 유무, #164, 추가만). `LuckPeriod.start_year`(대운이 시작하는 양력 연도, `start_age_korean = start_year - 출생 양력 연도 + 1`, #378, 추가만). `GetBirthHour`는 `birth.gender`를 보지 않아 `GENDER_UNSPECIFIED`도 받음(다른 RPC는 `INVALID_ARGUMENT`, #304, 완화만). 패키지 `myungli.engine.v1`, 서비스 `MyungliEngine`(이름 변경 PR #77, D63). 지원 범위 양력 1900-01-31 ~ 2099-12-31, 밖이면 `OUT_OF_RANGE`. #804(추가만): `DailyResponse.day_stem_ten_god`(14)·`day_stem_ten_god_group`(15, 새 enum `TenGodGroup`)·`guide_candidates`(16, 첫 항목이 `guide`), `LuckLevel.LUCK_LEVEL_VERY_GOOD`(4, 점수 3 이상), `tag_evidence`가 태그마다 하나로 늘어남(core C28·C30). server의 REST `LuckLevel`은 닫힌 enum이라 `very_good` 대응 뒤에 엔진 2026.11.0을 배포. #834(추가만, ruleset 2026.11.1): `DailyResponse.lunar_month`(17)·`lunar_day`(18)·`is_leap_month`(19), 그날 한국 음력 날짜로 같은 날짜의 `MonthDay` 값과 같음. #853(설명만): `PositionHiddenStems.stems`는 첫 항목이 정기이고 둘째, 셋째는 寅申巳가 중기, 여기, 辰戌丑未가 여기, 중기, 午와 亥는 정기, 중기 둘(lunar-python 순서, core C31, #878에서 亥를 바로잡음). #937(추가와 뜻 변경, ruleset 2026.11.2): 새 enum `ColorShift`, `ColorCard.base_element`(4, 바탕 오행)·`twelve_stage`(5)·`shift`(6). `ColorCard.element`는 변역 뒤 행운 색 오행(전에는 바탕 오행과 같았음), `role`은 바탕 오행의 역할(core C33). #981(추가와 뜻 변경, ruleset 2026.11.3): 새 enum `ColorBasis`(`SOURCE` 원전 기준, `BALANCE` 내 균형 기준), `ColorCard.basis`(7), `DailyResponse.second_color`(20, optional, 원전 기준 색이 기신인 날만). 그날 `color`(3)는 내 균형 기준 카드이고 `second_color`가 원전 기준(D119, core C34). #980(추가와 뜻 변경, ruleset 2026.11.4): 새 enum `FocusPeriod`, `FocusTimeCard.period`(4), `DailyResponse.night_focus_time`(21, 밤 1등), `focus_time`(6)은 낮 1등이고 `picks`는 늘 1개. `FocusTimeCard.fallback`, `FocusSlot.score`, `reasons`, `NOTICE_CODE_FOCUS_TIME_FALLBACK`은 남기되 쓰지 않음(D122, core C36). #1008(추가만, ruleset 2026.11.5): `FocusSlot.day_date`(8), `day_pillar`(9)는 시진이 속한 일진의 날짜와 일진. 밤 카드는 그날 해시와 다음 날 자시~묘시(core C38). #1028(추가만, ruleset 2026.11.7): `Shinsal` 7~19(D124 열셋, 오늘 태그로도 발동하는 것은 고신, 과숙, 원진), `ShinsalHit.positions`(3, 신살이 걸친 자리 전부, `position`은 대표 자리), 새 enum `DayVirtue`, 새 message `DayVirtueCard`, `DailyResponse.day_virtues`(22), `MonthDay.day_virtues`(13)(core C40). #1078(추가만, ruleset 2026.11.8): `FocusTimeCard.hours`(5, 그 구간의 시진 전부, 시간 순. 밤 칩 전환 시각은 낮 카드 `hours[0].start`), 같은 ruleset에서 도화 태그가 중립으로 바뀌어 도화 날의 대표 태그 순서가 달라짐(core C43)
 
 ## 메시지 키 목록
+
+**2026-12-29 (core, #1903, C50, 추가만):** 해와 달의 풀이 키 43개를 더함(전체 229개): `luck.ten_god.<십성>` 10, `luck.twelve_stage.<단계>` 12, `luck.ten_god_group.<묶음>.<수준>` 15, `luck.flow.<흐름>` 3, `luck.overlap.<모양>` 3. 기존 키는 그대로.
 
 **2026-11-14까지 이력:** **구현 완료**, 162개 (PR #1 `ec4fc90`, 원국 개인 해석 `personal.*` 60개 PR #67). #804: `tag.big_change`·`fortune.tag.big_change`·`guide.big_change` 삭제(하위 호환이 깨짐), `*.clash_day_branch`·`*.clash_month_branch` 6개와 `calendar.very_good` 추가(core C29). #981: 색 카드가 둘인 날의 `color.balance.<날의 성격>`, `color.source.<날의 성격>` 8개 추가(core C34). #980: `focus_time.gwiin`, `.yongsin`, `.huisin`, `.hap`, `.fallback` 삭제, `focus_time.day`, `.night` 추가(하위 호환이 깨짐, core C36). #1028: `tag.gosin`, `.gwasuk`, `.wonjin`과 그 `fortune.tag.*`, `guide.*`, `personal.shinsal.*` 13개, `day_virtue.cheondeok`, `.woldeok` 추가(전체 186개, core C40)
 
@@ -98,13 +102,19 @@
 
 ## 근거 규칙 목록 (`rule_id` → `detail` 키)
 
+**2026-12-29 (core, #1903, C50, 추가만):** `luck/ten_god`, `luck/twelve_stage`, `luck/ten_god_group`, `luck/flow`, `luck/overlap`을 더함(전체 49개). `luck/overlap`은 대운과 해의 간지가 같을 때만 원전이 있고 나머지는 `source_ref`가 빈 값.
+
 **2026-11-14까지 이력:** **구현 완료**, 규칙 39개 (#130. #804: 태그마다 `tags/<태그 이름>` 12개 추가, core C28. #937: `color/shift` 추가, detail `base_element`·`day_branch`·`element`·`shift`·`twelve_stage`, core C33. #981: `color/balance` 추가, detail `element`·`gisin`·`shifted_element`, core C34). gRPC 응답의 모든 `Evidence`가 이 선언과 대조됨. `detail` 키는 그 규칙에 들어갈 수 있는 키 전부 #998: `calendar/score`는 `source_ref`가 늘 빈 값(`RULES_WITHOUT_SOURCE`에 추가, core C35) #980: `focus_time/score`, `/fallback` 삭제, `focus_time/day_relation`(`day_pillar`, `hour_branch`, `period`), `/birth_year`(`birth_year`, `hour_branch`, `period`), `/huangdao`(`hour_branch`, `huangdao`, `period`) 추가(core C36). #1028: `tags/gosin`, `/gwasuk`, `/wonjin`(`day_branch`, `shinsal`), `day_virtue/cheondeok`, `/woldeok`(`day_stem`, `month_branch`) 추가, `personal/shinsal`에 `part`(구교만) 추가(전체 44개, core C40)
 
 ## 근거 원전 목록 (`source_ref` → 원전 이름·대목·원문)
 
+**2026-12-29 (core, #1903, C50, 추가만):** `sammyeong-tonghoe/personal#luck.season`, `#luck.flow`, `#luck.overlap`을 더함(전체 175개).
+
 **2026-11-14까지 이력:** **구현 완료**, 156개(조후 120칸 + 오행 근거 4개, #130. 색 변역 원전 `sammyeong-tonghoe/five_elements#color_change`, #937, core C33. 태그 원전 10개 `sammyeong-tonghoe/tags#*`·`jeokcheonsu/tags#clash_month_branch`, #804). `gungtong-bogam/five_elements#color`의 `note`를 "수집본 누락, 다른 판본은 金白"으로 고침(ref와 항목 이름은 그대로, ruleset 2026.11.2, core C32, #937). 항목 `work`·`section`·`quote`·`passage`·`evidence_level`·`note`. #998(ruleset 2026.11.4, core C35): 개인 해석과 십성 묶음 원전 18개 추가(`sammyeong-tonghoe/personal#*` 17개, `jeokcheonsu/personal#day_master`), 개인 해석, 총운 본문, 십성 묶음 가이드 질문의 `source_ref`가 임시 `five_elements#balance_principle`에서 이 조목으로 바뀜. #980(core C36): 집중 시간 원전 3개 추가(`xieji-bianfang/hours#use_hour`, `#birth_year`, `#huangdao`, 『欽定協紀辨方書』). #625(ruleset 2026.11.5, core C37): 조후 22칸의 `quote`를 용신을 말하는 문장으로 옮기고, 3칸(丁寅, 己申, 己酉)의 용신 순서를 원문 정리 문장대로 고침(ref는 그대로). #625 남은 두 칸(ruleset 2026.11.6, core C39): 乙申 용신 순서 己丙癸, 丁酉 `quote`는 같은 계절 七月丁 문장을 빌리고 `note`로 밝힘. #1028(ruleset 2026.11.7, core C40): `sammyeong-tonghoe/shinsal#*` 13개(D124 신살 12개와 흉한 신살 마무리 문장 `#weighing`), `xingxue-dacheng/shinsal#amrok`(새 자료 『星學大成』), `xieji-bianfang/days#tiande`, `#yuede`(택일 덕일) 추가(전체 172개). 태그 `gosin`, `gwasuk`, `wonjin`은 `sammyeong-tonghoe/shinsal#*`를 씀
 
 ## 계산 규칙 지도 (공통 틀, 그룹, 항목별 규칙과 원전, 바탕지식, 불일치 목록)
+
+**2026-12-29 (core, #1903, C50, 추가만):** 그룹 `year_month`와 항목 다섯을 더함. 형식(`meta.version` 2)은 그대로. 항목의 `code` 가운데 아직 없는 모듈은 구현 PR에서 채움.
 
 **2026-11-14까지 이력:** **구현 완료**, 그룹 5개, 항목 13개, 바탕지식 13단계, 불일치 6건. 지금 규칙을 그대로 옮김(규칙 변경 없음). 근거 규칙 id, 메시지 키, `rules/*.py`가 지도에 빠지면 core 테스트가 실패. #997(version 2): 원전 상태를 규칙 줄마다 다섯 단계(`source`, `concept_quantified`, `principle_selected`, `product`, `no_source`)로 나누고 항목의 `source_status`를 줄 분류 개수 `source_status_counts`로 바꿈(항목 `source_status` 삭제), `sources[].file`(저장 원문 경로), `values`(규칙 기준값과 상수, 테스트가 대조), 불일치에 `intent`, `continuity`, `disclosure`, `handling`, `issues` 추가(`issue` 삭제)
 
@@ -113,6 +123,8 @@
 **2026-11-30 (core, #1413, C47):** 새 계약. 원국 631건(입력, 네 기둥, 보정 시각, 엔진 오행 분포와 겉 글자 개수, 안내 코드), 세운 2020~2040, 일진 77일, 십성 100쌍, 오행 분포를 다시 셀 표. 기준은 `core/docs/manseryeok-cases.md`(자시 통합, 127.5° 경도 보정, 진태양시 없음, 절기는 lunar-python)
 
 ## 메시지 키별 매개변수
+
+**2026-12-29 (core, #1903, C50, 추가만):** 새 키 43개의 매개변수를 더함. 십성 묶음 키의 `lowered_by_natal_absence`는 참, 거짓(`Param.flag`).
 
 **2026-11-14까지 이력:** **구현 완료**, 162개 키 (PR #57 `d33573e`, PR #67). `message_keys.json`과 키 집합이 같고, 엔진이 판정을 만들 때 선언과 대조함. `message_keys.json` 형식은 그대로. #937: `color.*` 네 키에 `base_element`·`day_branch`·`shift`·`twelve_stage` 추가, `element`는 변역 뒤 행운 색 오행(core C33). #981, #970(core C34): `color.balance.*`, `color.source.*` 8개 키(`color.*`와 같은 매개변수), `number.*`에 `day_stem`·`parity`·`pair`, `direction.day_kind.gwiin`에 `day_branch`, `.yongsin`·`.gisin`에 `element`·`role`, `.ordinary`에 `element`·`role`·`deity`, `focus_time.*`에 `hour_branch`와 이유별 `element`(yongsin, huisin)·`natal_branch`(hap). `number.*`의 `element`는 첫째 색 카드 오행. #980(core C36): `focus_time.day`, `.night`의 매개변수는 `hour_branch` 하나. #1028(core C40): `personal.shinsal.gugyo`는 `part`(GOU, JIAO, UNKNOWN)를 더함, 새 신살의 `element`, `role`은 대표 자리 글자(천간 또는 지지)의 오행, `day_virtue.*`는 `month_branch`, `day_stem`. #1131(core C44, D130, 추가만): `color.*`에 `relation`, `direction.day_kind.{yongsin,gisin,ordinary}`와 `number.*`에 `base_element`, `relation`(바탕 오행에서 본 `element`의 관계: SAME, MO, JA, CHEO, GWI). 키는 나누지 않음
 
@@ -125,6 +137,8 @@
 **2026-11-14까지 이력:** **원문 없음** (D80, #330. 초안 지휘, 확정 사용자. 원문이 바뀌면 `ci-gate` server drift로 알림, #341)
 
 ## 엔진 버전 표기 (`engine_version`, `ruleset_version`)
+
+**2026-12-29 (core, #1903, C50, 추가만):** engine `0.2.0` → `0.3.0`(응답 표면이 늘어남). ruleset은 그대로이고 구현 PR에서 `2026.12.0`으로 올림. 엔진 배포는 server가 `SupportedRulesetVersion`을 먼저 올린 뒤.
 
 **2026-11-26:** engine `0.1.0` → `0.2.0`. 응답 표면(proto, 메시지 키, 매개변수, 근거 detail 키)이 바뀌면 `engine_version`을 올리는 규칙과 표면 해시 검사를 더했습니다(D147 ③, core C45, #1338). 값 의미와 형식은 그대로입니다.
 
