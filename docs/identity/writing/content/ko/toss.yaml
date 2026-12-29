@@ -15,7 +15,7 @@
 - {slot: toss-home, key: "toss-home.inside.item.title#calendar", text: "366일 달력"}
 - {slot: toss-home, key: "toss-home.inside.item.title#days", text: "특별한 날"}
 - {slot: toss-home, key: "toss-home.inside.item.title#same", text: "같은 2027년을 만나는 사람"}
-- {slot: toss-home, key: "toss-home.inside.item.body#year", text: "하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요."}
+- {slot: toss-home, key: "toss-home.inside.item.body#year", text: "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#months", text: "밤이 가장 길고, 여름에 쓴 힘이 다시 차는 때예요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#calendar", text: "아주 잘 풀리는 날 42일, 조심할 날 73일"}
 - {slot: toss-home, key: "toss-home.inside.item.body#days", text: "2027년에 가장 좋은 날은 10월 24일 일요일이에요."}
@@ -149,7 +149,7 @@
 - {slot: toss-report, key: "toss-report.nature.time-unknown.label", text: "시간 모름"}
 - {slot: toss-report, key: "toss-report.decade.section.head", text: "지금 지나는 10년"}
 - {slot: toss-report, key: "toss-report.decade.range.note", text: "{range} {pillar} 대운"}
-- {slot: toss-report, key: "toss-report.year.section.head", text: "10년 만에 돌아온"}
+- {slot: toss-report, key: "toss-report.year.section.head", text: "2027년 정미년"}
 - {slot: toss-report, key: "toss-report.topic.section.head", text: "일, 돈, 관계, 몸과 마음"}
 - {slot: toss-report, key: "toss-report.topic.item.title#work", text: "일"}
 - {slot: toss-report, key: "toss-report.topic.item.title#money", text: "돈"}
@@ -158,7 +158,7 @@
 - {slot: toss-report, key: "toss-report.topic.month.label#good", text: "잘 풀리는 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#busy", text: "챙길 것이 많은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "조심할 달"}
-- {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "힘이 붙는 달"}
+- {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "몸이 가벼운 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restCaution", text: "쉬어 가면 좋은 달"}
 - {slot: toss-report, key: "toss-report.month.section.head", text: "열두 달"}
 - {slot: toss-report, key: "toss-report.month.item.title", text: "{pillar}월"}

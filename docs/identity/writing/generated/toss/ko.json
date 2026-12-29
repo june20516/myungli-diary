@@ -40,7 +40,7 @@
     "same": "같은 2027년을 만나는 사람"
   },
   "toss-home.inside.item.body": {
-    "year": "하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요.",
+    "year": "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요.",
     "months": "밤이 가장 길고, 여름에 쓴 힘이 다시 차는 때예요.",
     "calendar": "아주 잘 풀리는 날 42일, 조심할 날 73일",
     "days": "2027년에 가장 좋은 날은 10월 24일 일요일이에요.",
@@ -394,7 +394,7 @@
     "text": "{range} {pillar} 대운"
   },
   "toss-report.year.section.head": {
-    "text": "10년 만에 돌아온"
+    "text": "2027년 정미년"
   },
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
@@ -409,7 +409,7 @@
     "good": "잘 풀리는 달",
     "busy": "챙길 것이 많은 달",
     "caution": "조심할 달",
-    "restGood": "힘이 붙는 달",
+    "restGood": "몸이 가벼운 달",
     "restCaution": "쉬어 가면 좋은 달"
   },
   "toss-report.month.section.head": {
