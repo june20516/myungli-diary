@@ -9,7 +9,7 @@ part of 'report_best_day.dart';
 abstract class _$ReportBestDayCWProxy {
   ReportBestDay date(String date);
 
-  ReportBestDay text(RenderedText text);
+  ReportBestDay text(ReportText text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -19,7 +19,7 @@ abstract class _$ReportBestDayCWProxy {
   /// ```dart
   /// ReportBestDay(...).copyWith(id: 12, name: "My name")
   /// ```
-  ReportBestDay call({String date, RenderedText text});
+  ReportBestDay call({String date, ReportText text});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -33,7 +33,7 @@ class _$ReportBestDayCWProxyImpl implements _$ReportBestDayCWProxy {
   ReportBestDay date(String date) => call(date: date);
 
   @override
-  ReportBestDay text(RenderedText text) => call(text: text);
+  ReportBestDay text(ReportText text) => call(text: text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -56,7 +56,7 @@ class _$ReportBestDayCWProxyImpl implements _$ReportBestDayCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
     );
   }
 }
@@ -79,7 +79,7 @@ ReportBestDay _$ReportBestDayFromJson(Map<String, dynamic> json) =>
         date: $checkedConvert('date', (v) => v as String),
         text: $checkedConvert(
           'text',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;

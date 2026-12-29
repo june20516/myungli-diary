@@ -22,6 +22,7 @@ import 'package:myungli_diary/core/api/gen/model/city_list.dart';
 import 'package:myungli_diary/core/api/gen/model/consent_request.dart';
 import 'package:myungli_diary/core/api/gen/model/content_order_request.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_check.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_input.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_list.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_subject.dart';
@@ -313,7 +314,7 @@ class DefaultApi {
   }
 
   /// 리포트를 만들 수 있는지 미리 확인
-  /// 결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함). * 통과하면 204이고, 아니면 &#x60;createContentReport&#x60;와 같은 422입니다. * 아무것도 저장하지 않습니다. * 구매자별 요청 한도를 넘으면 429 &#x60;rate_limited&#x60;이고 &#x60;Retry-After&#x60;를 따릅니다.
+  /// 결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함). * 통과하면 200(1.21.0 전에는 204)이고, 아니면 &#x60;createContentReport&#x60;와 같은 422입니다. * 아무것도 저장하지 않습니다. * 구매자별 요청 한도를 넘으면 429 &#x60;rate_limited&#x60;이고 &#x60;Retry-After&#x60;를 따릅니다.
   ///
   /// Parameters:
   /// * [contentReportSubject]
@@ -324,9 +325,9 @@ class DefaultApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future]
+  /// Returns a [Future] containing a [Response] with a [ContentReportCheck] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<void>> checkContentReport({
+  Future<Response<ContentReportCheck>> checkContentReport({
     required ContentReportSubject contentReportSubject,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -371,7 +372,37 @@ class DefaultApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    return _response;
+    ContentReportCheck? _responseData;
+
+    try {
+      final rawData = _response.data;
+      _responseData = rawData == null
+          ? null
+          : deserialize<ContentReportCheck, ContentReportCheck>(
+              rawData,
+              'ContentReportCheck',
+              growable: true,
+            );
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ContentReportCheck>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
   }
 
   /// 헬스 체크

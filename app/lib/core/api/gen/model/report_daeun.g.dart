@@ -9,7 +9,7 @@ part of 'report_daeun.dart';
 abstract class _$ReportDaeunCWProxy {
   ReportDaeun period(ReportDaeunPeriod? period);
 
-  ReportDaeun paragraphs(List<RenderedText> paragraphs);
+  ReportDaeun paragraphs(List<ReportText> paragraphs);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -19,7 +19,7 @@ abstract class _$ReportDaeunCWProxy {
   /// ```dart
   /// ReportDaeun(...).copyWith(id: 12, name: "My name")
   /// ```
-  ReportDaeun call({ReportDaeunPeriod? period, List<RenderedText> paragraphs});
+  ReportDaeun call({ReportDaeunPeriod? period, List<ReportText> paragraphs});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -33,7 +33,7 @@ class _$ReportDaeunCWProxyImpl implements _$ReportDaeunCWProxy {
   ReportDaeun period(ReportDaeunPeriod? period) => call(period: period);
 
   @override
-  ReportDaeun paragraphs(List<RenderedText> paragraphs) =>
+  ReportDaeun paragraphs(List<ReportText> paragraphs) =>
       call(paragraphs: paragraphs);
 
   /// Creates a new instance with the provided field values.
@@ -58,7 +58,7 @@ class _$ReportDaeunCWProxyImpl implements _$ReportDaeunCWProxy {
           paragraphs == const $CopyWithPlaceholder() || paragraphs == null
           ? _value.paragraphs
           // ignore: cast_nullable_to_non_nullable
-          : paragraphs as List<RenderedText>,
+          : paragraphs as List<ReportText>,
     );
   }
 }
@@ -87,7 +87,7 @@ ReportDaeun _$ReportDaeunFromJson(Map<String, dynamic> json) =>
         paragraphs: $checkedConvert(
           'paragraphs',
           (v) => (v as List<dynamic>)
-              .map((e) => RenderedText.fromJson(e as Map<String, dynamic>))
+              .map((e) => ReportText.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
       );

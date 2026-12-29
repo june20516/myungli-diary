@@ -1,0 +1,49 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:myungli_diary/core/api/gen/model/segment.dart';
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'report_text.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class ReportText {
+  /// Returns a new [ReportText] instance.
+  ReportText({required this.segments, this.leadCount});
+
+  @JsonKey(name: r'segments', required: true, includeIfNull: false)
+  final List<Segment> segments;
+
+  // minimum: 1
+  @JsonKey(name: r'leadCount', required: false, includeIfNull: false)
+  final int? leadCount;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportText &&
+          other.segments == segments &&
+          other.leadCount == leadCount;
+
+  @override
+  int get hashCode => segments.hashCode + leadCount.hashCode;
+
+  factory ReportText.fromJson(Map<String, dynamic> json) =>
+      _$ReportTextFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ReportTextToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}

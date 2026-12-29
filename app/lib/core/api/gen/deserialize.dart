@@ -19,6 +19,7 @@ import 'package:myungli_diary/core/api/gen/model/consent_document.dart';
 import 'package:myungli_diary/core/api/gen/model/consent_request.dart';
 import 'package:myungli_diary/core/api/gen/model/content_order_request.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report.dart';
+import 'package:myungli_diary/core/api/gen/model/content_report_check.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_input.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_list.dart';
 import 'package:myungli_diary/core/api/gen/model/content_report_subject.dart';
@@ -114,6 +115,11 @@ import 'package:myungli_diary/core/api/gen/model/report_promise_days.dart';
 import 'package:myungli_diary/core/api/gen/model/report_rarity.dart';
 import 'package:myungli_diary/core/api/gen/model/report_same_name_day.dart';
 import 'package:myungli_diary/core/api/gen/model/report_special_days.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_count.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_period.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_rarity.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_theme.dart';
 import 'package:myungli_diary/core/api/gen/model/report_topic.dart';
 import 'package:myungli_diary/core/api/gen/model/report_trip.dart';
@@ -209,6 +215,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ContentReport':
       return ContentReport.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ContentReportCheck':
+      return ContentReportCheck.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ContentReportInput':
       return ContentReportInput.fromJson(value as Map<String, dynamic>)
@@ -460,6 +469,21 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ReportSpecialDays':
       return ReportSpecialDays.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ReportTag':
+      return ReportTag.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportTagCount':
+      return ReportTagCount.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportTagFamily':
+    case 'ReportTagKind':
+    case 'ReportTagPeriod':
+      return ReportTagPeriod.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportTagRarity':
+      return ReportTagRarity.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportText':
+      return ReportText.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportTheme':
       return ReportTheme.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportTopic':

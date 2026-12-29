@@ -13,7 +13,7 @@ abstract class _$ReportNotableMonthCWProxy {
 
   ReportNotableMonth end(String end);
 
-  ReportNotableMonth text(RenderedText? text);
+  ReportNotableMonth text(ReportText? text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -27,7 +27,7 @@ abstract class _$ReportNotableMonthCWProxy {
     ReportNotableMonthKindEnum kind,
     String start,
     String end,
-    RenderedText? text,
+    ReportText? text,
   });
 }
 
@@ -48,7 +48,7 @@ class _$ReportNotableMonthCWProxyImpl implements _$ReportNotableMonthCWProxy {
   ReportNotableMonth end(String end) => call(end: end);
 
   @override
-  ReportNotableMonth text(RenderedText? text) => call(text: text);
+  ReportNotableMonth text(ReportText? text) => call(text: text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -81,7 +81,7 @@ class _$ReportNotableMonthCWProxyImpl implements _$ReportNotableMonthCWProxy {
       text: text == const $CopyWithPlaceholder()
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText?,
+          : text as ReportText?,
     );
   }
 }
@@ -110,9 +110,8 @@ ReportNotableMonth _$ReportNotableMonthFromJson(Map<String, dynamic> json) =>
         end: $checkedConvert('end', (v) => v as String),
         text: $checkedConvert(
           'text',
-          (v) => v == null
-              ? null
-              : RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) =>
+              v == null ? null : ReportText.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;

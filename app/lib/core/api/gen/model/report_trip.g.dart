@@ -13,7 +13,7 @@ abstract class _$ReportTripCWProxy {
 
   ReportTrip direction(Direction direction);
 
-  ReportTrip text(RenderedText text);
+  ReportTrip text(ReportText text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -27,7 +27,7 @@ abstract class _$ReportTripCWProxy {
     String start,
     String end,
     Direction direction,
-    RenderedText text,
+    ReportText text,
   });
 }
 
@@ -48,7 +48,7 @@ class _$ReportTripCWProxyImpl implements _$ReportTripCWProxy {
   ReportTrip direction(Direction direction) => call(direction: direction);
 
   @override
-  ReportTrip text(RenderedText text) => call(text: text);
+  ReportTrip text(ReportText text) => call(text: text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -81,7 +81,7 @@ class _$ReportTripCWProxyImpl implements _$ReportTripCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
     );
   }
 }
@@ -111,7 +111,7 @@ ReportTrip _$ReportTripFromJson(Map<String, dynamic> json) => $checkedCreate(
       ),
       text: $checkedConvert(
         'text',
-        (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+        (v) => ReportText.fromJson(v as Map<String, dynamic>),
       ),
     );
     return val;

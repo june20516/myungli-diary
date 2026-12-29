@@ -88,6 +88,8 @@ void main() {
       'Language',
       'ContentReportStatus',
       'ReportTopicKind',
+      'ReportTagKind',
+      'ReportTagFamily',
     });
     expect(targets.where((t) => !t.isEnum).map((t) => t.name), [
       'Problem.code',
@@ -172,6 +174,8 @@ void main() {
       'content_report_summary.dart:status',
       'report_meeting.dart:kind',
       'report_topic.dart:topic',
+      'report_tag.dart:kind',
+      'report_tag.dart:family',
     });
   });
 }
