@@ -56,6 +56,13 @@ const picture = (data, kind) => {
   return `<div class="picture ${kind}">${kind === "words" ? title + count + wheel(levelsOf(data)) + source : wheel(levelsOf(data)) + title + count + source}</div>`;
 };
 
+// 고르지 않은 밝은 바탕 안의 색. 비교 화면에서만 쓰므로 toss.css에 두지 않는다
+const COMPARE_STYLE = `<style>
+  .pictures{display:flex;gap:16px}
+  .light{background:#f7f7f5;color:#2b2b2a;--toss-pattern-great:#c98a1e;--toss-pattern-good:#e6c27e;--toss-pattern-plain:#dcddd9;--toss-pattern-caution:#7d7f7b}
+  .light .note{color:#5c5d5a}
+</style>`;
+
 function save(data) {
   const saving = is("saving");
   return `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="t"><div class="sheet-top"><h2 class="title" id="t">내려받기와 공유</h2><button class="text-btn">닫기</button></div>
@@ -67,5 +74,5 @@ function save(data) {
 fetch(`report-${query.get("who") ?? "me"}.json`).then((response) => response.json()).then(async (data) => {
   await document.fonts.load('17px "Gowun Dodum"');
   if (screen === "file") return file(data);
-  document.body.innerHTML = { save: () => save(data), image: () => picture(data, "wheel-first"), images: () => `<div class="pictures">${picture(data, "wheel-first")}${picture(data, "words")}${picture(data, "wheel-first light")}</div>` }[screen]();
+  document.body.innerHTML = { save: () => save(data), image: () => picture(data, "wheel-first"), images: () => `${COMPARE_STYLE}<div class="pictures">${picture(data, "wheel-first")}${picture(data, "words")}${picture(data, "wheel-first light")}</div>` }[screen]();
 });
