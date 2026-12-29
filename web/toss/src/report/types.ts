@@ -52,6 +52,8 @@ export interface Month extends Period {
   readonly pillar: Pillar;
   readonly flow: "good" | "neutral" | "caution";
   readonly text: RenderedText;
+  /** 이달의 글자가 사주의 글자와 만나는 이야기. 없는 달이 많고, 계약 1.20.0 전에 만든 리포트에서는 text 끝에 들어 있습니다. */
+  readonly meeting?: { readonly text: RenderedText };
 }
 
 export interface Day {

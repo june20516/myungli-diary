@@ -193,12 +193,13 @@
 | `toss-report.topic.section.head` | 화면 문구 | 5 네 주제 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.topic.item.title` | 화면 문구 | 5 주제 이름(일, 돈, 관계, 몸과 마음) (4개) | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-report.topic.item.body` | 리포트 문장 | 5 주제 풀이 (4개) | **165** |  | 11 | `type.sentence.card` 17 | 240 / 310 | 늘 |
-| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 다섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달과 몸을 아끼면 좋은 달. 날짜는 다음 줄 (5개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
+| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄 (5개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
 | `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **90** |  | 5 | `type.sentence.body` 15 | 248 / 318 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임 (12개) | **16** | pillar 2 | 1 | `type.caption.lg` 13 | 200 / 270 | 늘 |
 | `toss-report.month.flow.label` | 화면 문구 | 6 달의 흐름 세 단계 꼬리표 (3개) | **7** |  | 1 | `type.label.md` 13 | 80 / 80 | 늘 |
-| `toss-report.month.item.body` | 리포트 문장 | 6 달 풀이. 본문, 만나는 자리, 끝맺음을 이은 길이 (12개) | **225** |  | 15 | `type.sentence.card` 17 | 240 / 310 | 늘 |
+| `toss-report.month.item.body` | 리포트 문장 | 6 달 풀이 (12개) | **225** |  | 15 | `type.sentence.card` 17 | 240 / 310 | 늘 |
+| `toss-report.month.meet.body` | 리포트 문장 | 6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌 (0~12개) | **115** |  | 5 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-report.month.toggle.cta` | 화면 문구 | 6 접힌 달을 모두 펼치기와 접기 (2개) | **20** |  | 1 | `type.label.lg` 14 | 240 / 310 | 늘 |
 | `toss-report.calendar.section.head` | 화면 문구 | 7 하루하루 달력 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
@@ -248,7 +249,7 @@
 | `toss-save.failed.note` | 화면 문구 | 저장하지 못한 이유와 할 일. 기기의 저장 공간과 허락을 말함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | failed |
 | `toss-save.share.message` | 화면 문구 | 공유하는 글. 이름과 생년월일을 넣지 않음. 링크는 뒤에 붙음. 화면이 아니라 보내는 글 | **87** | n 5 | 4 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-save.image.headline` | 리포트 문장 | 공유 그림의 가장 큰 글. 정미년 제목(일간 열 가지). 그림은 폭 360 기준으로 그리고 세 배로 저장 | **20** |  | 2 | `toss.hero` 30 | 280 / 280 | 늘 |
-| `toss-save.image.count` | 화면 문구 | 공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준 (2개). 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
+| `toss-save.image.count` | 화면 문구 | 공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 줄은 원고가 나눔(\n): 둘째 줄에 수와 "1명"이 함께 놓임. 그림 폭 360 기준 (2개). 그림 폭 360 기준 | **35** | n 5 | 2 | `type.subtitle` 16 | 280 / 280 | 늘 |
 | `toss-save.image.source` | 화면 문구 | 공유 그림 맨 아래의 출처. 이름만 글자로 쓰고 로고와 주소는 넣지 않음 | **25** |  | 1 | `type.caption.lg` 13 | 280 / 280 | 늘 |
 | `toss-save.file.footer` | 화면 문구 | 내려받는 파일의 쪽마다 아래에 적는 말. 리포트 이름과 쪽 번호. 파일 폭 360 기준 | **22** | page 5 | 1 | `type.caption.md` 12 | 280 / 280 | 늘 |
 

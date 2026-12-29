@@ -1120,7 +1120,7 @@
     {
      "id": "toss-report.topic.month.label",
      "source": "ui",
-     "role": "5 눈여겨볼 달 이름표 다섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달과 몸을 아끼면 좋은 달. 날짜는 다음 줄"
+     "role": "5 눈여겨볼 달 이름표 여섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄"
     },
     {
      "id": "toss-report.topic.month.body",
@@ -1145,7 +1145,12 @@
     {
      "id": "toss-report.month.item.body",
      "source": "content",
-     "role": "6 달 풀이. 본문, 만나는 자리, 끝맺음을 이은 길이"
+     "role": "6 달 풀이"
+    },
+    {
+     "id": "toss-report.month.meet.body",
+     "source": "content",
+     "role": "6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌"
     },
     {
      "id": "toss-report.month.toggle.cta",
@@ -1412,7 +1417,7 @@
     {
      "id": "toss-save.image.count",
      "source": "ui",
-     "role": "공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 그림 폭 360 기준"
+     "role": "공유 그림의 희소성. 그림만 받은 사람도 무엇이 몇 명 중 한 명인지 알게 한 문장으로. 1명도 안 될 때의 말까지 둘. 줄은 원고가 나눔(\\n): 둘째 줄에 수와 \"1명\"이 함께 놓임. 그림 폭 360 기준"
     },
     {
      "id": "toss-save.image.source",
