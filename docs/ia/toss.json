@@ -429,6 +429,11 @@
      "role": "이름이 열 글자를 넘음"
     },
     {
+     "id": "toss-birth.name-char.error",
+     "source": "ui",
+     "role": "이름에 쓸 수 없는 글자(이모지, 괄호, 제어 문자)가 있음. 무엇을 빼면 되는지 말함"
+    },
+    {
      "id": "toss-birth.date-invalid.error",
      "source": "ui",
      "role": "없는 날짜이거나 자리가 모자람"
