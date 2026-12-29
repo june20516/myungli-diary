@@ -89,6 +89,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.58 (2026-12-29, writing, W104, AQ8-R15, R16):** 신년 리포트의 비율 설명에 태어난 시간을 모르는 사람의 키 `new_year.rarity.time_unknown`을 더했습니다. `new_year.month.meet.*`는 달 본문과 떨어져 따로 놓이는 문장으로 바뀌었습니다(키와 매개변수는 그대로). server가 읽지 않게 된 `new_year.daeun.overlap.none`을 지웠습니다. 만나는 달의 문장은 새 자리 `toss-report.month.meet.body`에 이었습니다. 화면 문구는 이름표 `toss-report.topic.month.label#restBusy`를 더했고, `toss-save.image.count` 두 벌은 줄바꿈(`\n`)으로 두 줄을 나눕니다.
+
 **v1.57 (2026-12-29, writing, W103, AQ8-R13, R14, 추가만):** 신년 리포트에 몸과 마음의 달 글 `new_year.topic.rest.month.<good|busy|caution>`과 가장 좋은 날의 까닭 `new_year.day.best_reason.<yongsin_day|gwiin_day|virtue>`를 더했습니다. `new_year.day.best.<weekday|weekend>`는 까닭 뒤에 이어지는 문장으로 바꿨습니다. `new_year.daeun.overlap.none`은 server가 쓰지 않게 된 뒤 지웁니다.
 
 **v1.56 (2026-12-29, writing, W102, 하위 호환이 깨짐):** 신년 리포트의 옛 맺음 키 `new_year.wrap`을 지웠습니다. server는 #1961부터 이 키를 읽지 않습니다.

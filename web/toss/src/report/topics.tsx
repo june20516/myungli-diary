@@ -6,7 +6,7 @@ import { periodText, plain } from "./words.ts";
 const KNOWN = ["work", "money", "people", "rest"] as const;
 type KnownTopic = (typeof KNOWN)[number];
 
-const REST_LABELS = { good: "restGood", busy: "busy", caution: "restCaution" } as const;
+const REST_LABELS = { good: "restGood", busy: "restBusy", caution: "restCaution" } as const;
 
 function monthLabel(topic: KnownTopic, kind: NotableMonth["kind"]): string {
   // 몸과 마음은 이름표가 다릅니다.

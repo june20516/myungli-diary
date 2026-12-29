@@ -284,6 +284,7 @@
     - "toss-report.topic.month.label#busy"
     - "toss-report.topic.month.label#caution"
     - "toss-report.topic.month.label#restGood"
+    - "toss-report.topic.month.label#restBusy"
     - "toss-report.topic.month.label#restCaution"
     - toss-report.month.section.head
     - params: {pillar: text}
