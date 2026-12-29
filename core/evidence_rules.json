@@ -96,6 +96,35 @@
     "basis",
     "ten_god"
   ],
+  "luck/flow": [
+    "branch_role",
+    "period",
+    "stem_role"
+  ],
+  "luck/overlap": [
+    "first",
+    "kind",
+    "second"
+  ],
+  "luck/ten_god": [
+    "element",
+    "part",
+    "period",
+    "role"
+  ],
+  "luck/ten_god_group": [
+    "branch_state",
+    "group",
+    "level",
+    "natal_count",
+    "period",
+    "stem_state"
+  ],
+  "luck/twelve_stage": [
+    "element",
+    "period",
+    "role"
+  ],
   "number/hado": [
     "day_stem",
     "element",

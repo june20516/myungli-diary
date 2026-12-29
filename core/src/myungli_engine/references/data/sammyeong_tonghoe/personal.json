@@ -173,6 +173,36 @@
       ],
       "source_file": "sammyeong-tonghoe/skqs-vol02.wikitext",
       "note": null
+    },
+    "season": {
+      "work": "三命通會",
+      "section": "論五行旺相休囚死並寄生十二宫",
+      "quote": "盛徳乘時曰旺如春木旺旺則生火火乃木之子子乗父業故火相木用水生生我者父母今子嗣得時登髙明顯赫之地而生我者當知退矣故水休休者羙之無極休然無事之義火能尅金金乃木之鬼被火尅制不能施設故金囚火能生土土為木之財財為隠藏之物草木發生土散氣塵所以春木尅土則死",
+      "passage": [
+        "盛徳乘時曰旺如春木旺旺則生火火乃木之子子乗父業故火相木用水生生我者父母今子嗣得時登髙明顯赫之地而生我者當知退矣故水休休者羙之無極休然無事之義火能尅金金乃木之鬼被火尅制不能施設故金囚火能生土土為木之財財為隠藏之物草木發生土散氣塵所以春木尅土則死"
+      ],
+      "source_file": "sammyeong-tonghoe/skqs-vol02.wikitext",
+      "note": "계절의 오행을 말한 문장이다."
+    },
+    "flow": {
+      "work": "三命通會",
+      "section": "論大運",
+      "quote": "損用神者欲運制之益用神者欲運生之",
+      "passage": [
+        "損用神者欲運制之益用神者欲運生之"
+      ],
+      "source_file": "sammyeong-tonghoe/skqs-vol02.wikitext",
+      "note": "대운을 말한 문장이다."
+    },
+    "overlap": {
+      "work": "三命通會",
+      "section": "論太嵗",
+      "quote": "又如甲子流年又是甲子運謂之嵗運并臨獨羊刃七煞為凶財官印綬亦吉",
+      "passage": [
+        "又如甲子流年又是甲子運謂之嵗運并臨獨羊刃七煞為凶財官印綬亦吉"
+      ],
+      "source_file": "sammyeong-tonghoe/skqs-vol02.wikitext",
+      "note": "대운과 해의 간지가 같은 경우만 말한다."
     }
   }
 }
