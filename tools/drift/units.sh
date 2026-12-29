@@ -22,8 +22,10 @@ unit_inputs() {
   case "$unit" in
     # core/docs/(원전 근거 자료와 그 도구)는 core 검사가 읽지 않으므로 고르지 않습니다(docs 검사만 돕니다).
     core) echo "$code_changed" | grep -vE '^core/docs/' || true ;;
-    # code_changed는 .md를 빼므로, server와 web이 읽는 법적 문서 원문(docs/legal/<언어>/*.md)은 다시 넣습니다.
-    server | web) { echo "$code_changed"; echo "$changed" | grep -E '^docs/legal/[^/]+/' || true; } | grep -v '^$' || true ;;
+    # code_changed는 .md를 빼므로, web이 읽는 법적 문서 원문(docs/legal/<언어>/*.md)은 다시 넣습니다.
+    # server의 옛 페이지 사본은 더 갱신하지 않으므로(D163 ⑤) server에는 넣지 않습니다.
+    server) echo "$code_changed" ;;
+    web) { echo "$code_changed"; echo "$changed" | grep -E '^docs/legal/[^/]+/' || true; } | grep -v '^$' || true ;;
     app | app-rn) echo "$code_changed" ;;
     # 검사기가 읽지 않는 과정 문서(CLAUDE.md, 결정, spec, 계획, 산출물)만 바뀐 것은 고르지 않습니다(docs 검사만 돕니다).
     writing) echo "$changed" | grep -vE '^docs/identity/writing/(CLAUDE\.md|decisions\.md|specs/|plans/|artifacts/)' || true ;;
@@ -51,10 +53,9 @@ unit_contract() {
     core) echo '' ;;
     # server: proto, 메시지 키와 매개변수, IA(시드 CI의 `mlw check`가 IA 대조까지 함),
     # writing 원고, 슬롯 명세, 조사 규칙과 그 검사기(seed/convert와 `mlw check`가 읽는 content, slots, rules, tools),
-    # 법적 문서 원문(`go generate ./legal/`이 내장 파일로 바꿈, D80, #341),
-    # 그 페이지에 내장하는 design 스타일과 워드마크(`legal.css`, `logo/wordmark.svg`, server S174, #1531),
+    # 법적 문서 옛 페이지(#1873 2단계에서 지움)에 내장하는 design 스타일과 워드마크(`legal.css`, `logo/wordmark.svg`, server S174, #1531),
     # 셀프 테스트 참여 집계 허용 목록(web이 내는 테스트별 결과 id, D148, #1533).
-    server) echo '^proto/|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^docs/identity/writing/(content|slots|rules|tools)/|^docs/ia/screens\.json$|^docs/legal/[^/]+/|^docs/identity/design/web/legal/legal\.css$|^docs/identity/design/logo/wordmark\.svg$|^web/social/contracts/quiz-results\.json$' ;;
+    server) echo '^proto/|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^docs/identity/writing/(content|slots|rules|tools)/|^docs/ia/screens\.json$|^docs/identity/design/web/legal/legal\.css$|^docs/identity/design/logo/wordmark\.svg$|^web/social/contracts/quiz-results\.json$' ;;
     # app: REST, IA, 디자인 토큰과 컴포넌트, 슬롯 명세와 ARB 검사기(#85).
     # Flutter 앱 동결 동안(D161, 계획 2-1-3) Flutter `app`은 REST(openapi)를 받지 않습니다. 보이지 않는 API 추가는 RN(`app-rn`)만 따라잡습니다.
     # 전환 완료 뒤 7-2-3에서 openapi를 되돌립니다.
