@@ -89,11 +89,12 @@ const PERSON: Person = {
   birth: { calendar: "lunar", date: { year: 1990, month: 5, day: 30 }, isLeapMonth: true, time: { status: "unknown" }, gender: "male", timezone: "Asia/Seoul", place: { status: "not_asked" } },
 };
 
-test("결제 전 확인: 204면 통과, 422면 까닭, 답이 없으면 던짐", async () => {
-  const { fetchMock, request } = server([422, { code: "birth.too_young" }], [503, {}]);
+test("결제 전 확인: 통과면 양력 생일(전의 server는 204), 422면 까닭, 답이 없으면 던짐", async () => {
+  const { fetchMock, request } = server([200, { solarBirthDate: "1990-07-21" }], [422, { code: "birth.too_young" }], [503, {}]);
   fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
   const api = createContentApi(request);
-  expect(await api.check(PERSON)).toBeNull();
+  expect(await api.check(PERSON)).toEqual({ kind: "accepted" });
+  expect(await api.check(PERSON)).toEqual({ kind: "accepted", solarBirthDate: "1990-07-21" });
   expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(PERSON);
   expect(await api.check(PERSON)).toEqual({ kind: "rejected", code: "birth.too_young" });
   await expect(api.check(PERSON)).rejects.toMatchObject({ status: 503 });

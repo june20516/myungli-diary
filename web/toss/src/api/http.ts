@@ -1,7 +1,7 @@
 // server 호출. 오류에는 상태와 문제 코드만 담고, 토큰과 본문(이름, 생년월일)은 담지 않습니다.
 import { CONTENT_ID } from "../config.ts";
 import { ApiError } from "./error.ts";
-import type { City, ConfirmResult, ContentApi, CreateResult, Rejected, ReportSummary, Ticket } from "./port.ts";
+import type { CheckResult, City, ConfirmResult, ContentApi, CreateResult, Rejected, ReportSummary, Ticket } from "./port.ts";
 import type { NewYearReport } from "../report/types.ts";
 import type { Session, Token } from "./session.ts";
 
@@ -64,6 +64,11 @@ function confirmResult(error: unknown): ConfirmResult {
   throw error;
 }
 
+/** 계약 1.21.0 전의 server는 본문 없이(204) 답합니다. */
+function accepted(answer: unknown): CheckResult {
+  return { kind: "accepted", ...(answer as { solarBirthDate: string } | null) };
+}
+
 /** 이름이나 사주 정보를 받지 않은 답이면 그 까닭, 다른 오류면 던집니다. */
 function rejection(error: unknown): Rejected {
   if (error instanceof ApiError && error.status === 422 && error.code !== null) return { kind: "rejected", code: error.code };
@@ -85,7 +90,7 @@ export function createContentApi(request: Request): ContentApi {
       const { items } = (await request(`/v1/cities?lang=ko&q=${encodeURIComponent(query)}`, { signal })) as { items: readonly City[] };
       return items.filter(({ country }) => country !== "KR");
     },
-    check: ({ name, birth }) => request("/v1/content/reports/check", { method: "POST", body: { name, birth } }).then(() => null, rejection),
+    check: ({ name, birth }) => request("/v1/content/reports/check", { method: "POST", body: { name, birth } }).then(accepted, rejection),
     createReport: (ticketId, { name, birth }) =>
       request("/v1/content/reports", { method: "POST", body: { ticketId, name, birth } }).then((report): CreateResult => ({ kind: "made", report: report as ReportSummary }), createFailure),
     retryReport: async (number) => (await request(`${reportPath(number)}/retry`, { method: "POST" })) as ReportSummary,

@@ -17,6 +17,7 @@ import { ReportScreen } from "./screens/report.tsx";
 import { SaveSheet } from "./screens/save.tsx";
 import { SameScreen } from "./screens/same.tsx";
 import { AppStateProvider } from "./state/app-state.tsx";
+import type { StoryMode } from "./story/mode.ts";
 
 /** 새 화면은 맨 위에서 시작합니다. 창과 시트(둘째 마디가 있는 주소)는 뒤 화면을 그대로 둡니다. */
 function ScrollToTop() {
@@ -26,9 +27,9 @@ function ScrollToTop() {
 }
 
 /** 앱의 뿌리. 토스에 올리는 묶음(main.tsx)과 시험 주소(preview/app)가 연결부만 바꿔 함께 씁니다. */
-export function App({ deps, productSku }: { readonly deps: Deps; readonly productSku: string }) {
+export function App({ deps, productSku, storyMode }: { readonly deps: Deps; readonly productSku: string; readonly storyMode: StoryMode }) {
   return (
-    <AppStateProvider deps={deps} productSku={productSku}>
+    <AppStateProvider deps={deps} productSku={productSku} storyMode={storyMode}>
       <HashRouter>
         <ScrollToTop />
         <Routes>
@@ -38,7 +39,7 @@ export function App({ deps, productSku }: { readonly deps: Deps; readonly produc
           <Route path="/confirm" element={<ConfirmScreen />} />
           <Route path="/order/:state" element={<OrderScreen />} />
           <Route path="/making/:number" element={<MakingScreen />} />
-          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /><Route path="save" element={<SaveSheet />} /></Route>
+          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /><Route path="save" element={<SaveSheet />} /><Route path="story" element={null} /></Route>
           <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteFromList />} /></Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

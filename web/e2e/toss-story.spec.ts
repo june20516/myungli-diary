@@ -1,0 +1,106 @@
+// 토스판: 넘겨 보는 첫머리. 그림이 오기 전이라 시험 도구에서 켜고 봅니다(#1991).
+import { expect, test, type Page } from "@playwright/test";
+import { DRAFT } from "../toss/src/story/draft-copy.ts";
+import { TossApp } from "./toss-app.ts";
+
+async function openStory(page: Page, picture = "움직이는 그림"): Promise<TossApp> {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.choose("첫머리", picture);
+  await toss.buy();
+  await expect(toss.button(DRAFT.skip)).toBeVisible({ timeout: 15_000 });
+  return toss;
+}
+const position = (toss: TossApp) => toss.app.getByRole("img", { name: /장면 가운데/ });
+const backdrop = (toss: TossApp) => toss.app.locator(".story-backdrop");
+
+test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위", async ({ page }) => {
+  const toss = await openStory(page);
+  const all = Number((await position(toss).textContent())?.split("/")[1]);
+  await expect(toss.button(DRAFT.previous)).toHaveCount(0);
+  for (let at = 1; at < all; at++) {
+    await expect(position(toss)).toHaveText(`${at} / ${all}`);
+    await expect(toss.app.getByRole("heading", { level: 1 })).toBeFocused();
+    await toss.tap(DRAFT.next);
+  }
+  await toss.tap(DRAFT.finish);
+  await expect(toss.reportTitle()).toBeFocused();
+  await expect(toss.reportTitle()).toBeInViewport();
+  await toss.reopen();
+  await toss.readyRow().click();
+  await expect(toss.app.getByRole("navigation")).toBeVisible();
+  await expect(toss.button(DRAFT.skip)).toHaveCount(0);
+});
+
+test("표지에서 다시 보고, 뒤로 가면 본문", async ({ page }) => {
+  const toss = await openStory(page);
+  await toss.tap(DRAFT.skip);
+  await toss.tap(DRAFT.replay);
+  await toss.tap(DRAFT.next);
+  await toss.back();
+  await expect(toss.app.getByRole("navigation")).toBeVisible();
+  await toss.tap(DRAFT.replay);
+  await expect(position(toss)).toHaveText(/^1 /);
+  await toss.tap(DRAFT.skip);
+  await expect(toss.reportTitle()).toBeFocused();
+});
+
+test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면만", async ({ page }) => {
+  const toss = await openStory(page);
+  const scene = toss.app.locator(".story-scene");
+  const box = await scene.boundingBox();
+  if (box === null) throw new Error("장면이 보이지 않음");
+  const y = box.y + 60;
+  const swipe = async (from: number, to: number) => {
+    await page.mouse.move(box.x + box.width * from, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * to, y, { steps: 4 });
+    await page.mouse.up();
+  };
+  await page.mouse.click(box.x + box.width * 0.8, y);
+  await expect(position(toss)).toHaveText(/^2 /);
+  await page.mouse.click(box.x + box.width * 0.1, y);
+  await expect(position(toss)).toHaveText(/^1 /);
+  await swipe(0.8, 0.3);
+  await expect(position(toss)).toHaveText(/^2 /);
+  await swipe(0.3, 0.8);
+  await expect(position(toss)).toHaveText(/^1 /);
+  await page.keyboard.press("ArrowRight");
+  await expect(position(toss)).toHaveText(/^2 /);
+  await page.keyboard.press("ArrowLeft");
+  await expect(position(toss)).toHaveText(/^1 /);
+});
+
+test("움직이는 그림은 스위치를 켜고 동작 줄이기가 아닐 때만", async ({ page }) => {
+  const toss = await openStory(page);
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
+});
+
+test("동작 줄이기면 멈춘 그림", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(backdrop(await openStory(page))).toHaveAttribute("data-picture", "still");
+});
+
+test("스위치로 멈춘 그림", async ({ page }) => {
+  await expect(backdrop(await openStory(page, "멈춘 그림"))).toHaveAttribute("data-picture", "still");
+});
+
+test("WebGL이 안 되면 멈춘 그림", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await expect(backdrop(await openStory(page))).toHaveAttribute("data-picture", "still");
+});
+
+test("끄면 첫머리도 다시 보기도 없이 본문부터", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  await expect(toss.button(DRAFT.replay)).toHaveCount(0);
+});
+
+test("가장 좁은 폭에 글자 두 배여도 넘치지 않고 버튼이 보임", async ({ page }) => {
+  const toss = await openStory(page);
+  await toss.resize("small-large-text");
+  await toss.tap(DRAFT.next);
+  for (const name of [DRAFT.skip, DRAFT.previous, DRAFT.next]) await expect(toss.button(name)).toBeInViewport({ ratio: 1 });
+  await toss.expectNoOverflow();
+});

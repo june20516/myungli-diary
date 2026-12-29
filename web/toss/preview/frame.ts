@@ -1,5 +1,5 @@
 // 토스 앱의 틀 흉내와 시험 도구. staging 시험 주소에만 있습니다.
-import { CLOSED_MESSAGE, OUTCOMES, SCENARIOS, clearAll, readOutcome, readScenario, saveOutcome, saveScenario, type SharedMessage } from "./shared.ts";
+import { CLOSED_MESSAGE, OUTCOMES, SCENARIOS, STORIES, clearAll, readOutcome, readScenario, readStory, saveOutcome, saveScenario, saveStory, type SharedMessage } from "./shared.ts";
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -11,6 +11,7 @@ const app = element("app", HTMLIFrameElement);
 const closed = element("closed", HTMLElement);
 const scenario = element("scenario", HTMLSelectElement);
 const outcome = element("outcome", HTMLSelectElement);
+const story = element("story", HTMLSelectElement);
 
 function open(): void {
   closed.hidden = true;
@@ -41,6 +42,12 @@ outcome.addEventListener("change", () => {
   // 진짜 server와 가짜 server는 앱을 열 때 고릅니다.
   if ([before, readOutcome()].includes("staging")) open();
 });
+for (const [value, label] of Object.entries(STORIES)) story.add(new Option(label, value));
+story.value = readStory();
+story.addEventListener("change", () => {
+  saveStory(story.value);
+  open();
+});
 
 element("back", HTMLButtonElement).addEventListener("click", () => {
   if (isFirstScreen()) close();
@@ -52,6 +59,7 @@ element("reset", HTMLButtonElement).addEventListener("click", () => {
   clearAll();
   outcome.value = readOutcome();
   scenario.value = readScenario();
+  story.value = readStory();
   open();
 });
 window.addEventListener("message", (event) => {

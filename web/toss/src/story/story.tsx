@@ -1,0 +1,79 @@
+// 넘겨 보는 첫머리. 저절로 넘어가지 않습니다. 화면 누르기, 밀기, 아래 버튼, 방향키가 같은 일을 합니다.
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { Backdrop } from "./backdrop.tsx";
+import { DRAFT } from "./draft-copy.ts";
+import type { StoryMode } from "./mode.ts";
+import type { Scene } from "./scenes.ts";
+import "./story.css";
+
+const SWIPE_PX = 40;
+
+/** 밀면 다음(1)이나 이전(-1), 누르면 왼쪽 3분의 1이 이전입니다. */
+function useTurnByTouch(turn: (step: 1 | -1) => void) {
+  const startX = useRef<number | null>(null);
+  const swiped = useRef(false);
+  return {
+    onPointerDown: (event: PointerEvent) => { startX.current = event.clientX; swiped.current = false; },
+    onPointerCancel: () => { startX.current = null; },
+    onPointerUp: (event: PointerEvent) => {
+      if (startX.current === null) return;
+      const moved = event.clientX - startX.current;
+      startX.current = null;
+      if (Math.abs(moved) < SWIPE_PX) return;
+      swiped.current = true;
+      turn(moved < 0 ? 1 : -1);
+    },
+    onClick: (event: MouseEvent) => {
+      // 마우스로 밀면 click도 함께 옵니다.
+      if (swiped.current || (event.target as Element).closest("button") !== null) return;
+      turn(event.clientX < window.innerWidth / 3 ? -1 : 1);
+    },
+  };
+}
+
+export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scene[]; readonly mode: StoryMode; readonly onDone: () => void }) {
+  const [at, setAt] = useState(0);
+  const title = useRef<HTMLHeadingElement>(null);
+  const last = scenes.length - 1;
+  const turn = (step: 1 | -1) => {
+    if (at + step > last) onDone();
+    else setAt(Math.max(0, at + step));
+  };
+  const touch = useTurnByTouch(turn);
+
+  // 화면 낭독기가 새 장면의 제목부터 읽습니다.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, [at]);
+  useEffect(() => {
+    const onKey = ({ key }: KeyboardEvent) => {
+      if (key === "ArrowRight") turn(1);
+      if (key === "ArrowLeft") turn(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); };
+  });
+
+  const scene = scenes[at];
+  if (scene === undefined) return null;
+  return (
+    <main className="story">
+      <Backdrop mode={mode} scene={scene.kind} />
+      <div className="story-top">
+        <p className="note" role="img" aria-label={DRAFT.position(at + 1, scenes.length)}>{at + 1} / {scenes.length}</p>
+        <button type="button" className="text-btn" onClick={onDone}>{DRAFT.skip}</button>
+      </div>
+      <div className="story-scene" {...touch}>
+        {scene.over !== undefined && <p className="label">{scene.over}</p>}
+        <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>
+        {scene.line !== undefined && <p className="read">{scene.line}</p>}
+        {at === last && <button type="button" className="text-btn" onClick={() => { setAt(0); }}>{DRAFT.restart}</button>}
+      </div>
+      <div className="story-foot">
+        {at > 0 && <button type="button" className="btn line" onClick={() => { turn(-1); }}>{DRAFT.previous}</button>}
+        <button type="button" className="btn paper" onClick={() => { turn(1); }}>{at === last ? DRAFT.finish : DRAFT.next}</button>
+      </div>
+    </main>
+  );
+}

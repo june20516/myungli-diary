@@ -99,6 +99,24 @@ test("같은 사주의 리포트가 있으면 이미 산 것을 먼저 보임", 
   await expect(toss.heading(copy("toss-confirm.title.head", { name: "다른이름" }))).toBeVisible();
 });
 
+test("음력 윤달로 산 사람이 같은 날을 양력으로 넣어도 이미 산 것을 먼저 보임", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.tap(copy("toss-home.start.cta"));
+  await toss.fillBirth();
+  await toss.app.getByRole("radio", { name: copy("toss-birth.calendar.lunar.label") }).check();
+  await toss.app.getByRole("checkbox", { name: copy("toss-birth.leap.label") }).check();
+  await toss.tap(copy("toss-birth.next.cta"));
+  await toss.pay();
+  await expect(toss.heading(copy("toss-making.making.head", { name: "가람" }))).toBeVisible();
+  await toss.reopen();
+  await toss.tap(copy("toss-home.start.cta"));
+  await toss.fillBirth();
+  await toss.app.getByRole("textbox", { name: copy("toss-birth.date.label") }).fill("19900707");
+  await toss.tap(copy("toss-birth.next.cta"));
+  await expect(toss.heading(copy("toss-same.title.head", { name: "가람" }))).toBeVisible();
+});
+
 for (const width of [320, 390, 430]) {
   for (const scale of [1, 2]) {
     test(`폭 ${String(width)}, 글자 ${String(scale * 100)}%에서 가로로 넘치지 않음`, async ({ page }) => {
