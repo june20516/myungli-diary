@@ -1,3 +1,3 @@
 // 생성 코드: npm run gen:api. 손으로 고치지 않습니다.
 /** 계약 타입의 해시. 모양이 바뀌면 달라집니다. */
-export const contractVersion = '7873183eca0b9e27';
+export const contractVersion = '81d7a9c029b3b381';
