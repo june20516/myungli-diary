@@ -2,7 +2,7 @@
 
 실행(core/에서):
   시험용 셋: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 fixtures
-  조합 검사: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 <사람 수> <파일>   (1만 명에 약 5분)
+  조합 검사: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 <사람 수> <파일>   (1만 명에 약 15분)
              이어서 server/에서 NEW_YEAR_PEOPLE=<파일> go test ./internal/report/newyear/ -run TestCompose_ManyPeople -v
 
 한 줄이 한 사람이고, 리포트가 쓰지 않는 판정 근거와 문장 매개변수는 뺀다.
