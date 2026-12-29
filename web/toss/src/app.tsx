@@ -8,7 +8,7 @@ import type { Deps } from "./purchase/flow.ts";
 import { BirthScreen } from "./screens/birth.tsx";
 import { CitySheet } from "./screens/city.tsx";
 import { ConfirmScreen } from "./screens/confirm.tsx";
-import { DeleteDialog } from "./screens/delete.tsx";
+import { DeleteFromList, DeleteFromReport } from "./screens/delete.tsx";
 import { Home } from "./screens/home.tsx";
 import { ListScreen } from "./screens/list.tsx";
 import { MakingScreen } from "./screens/making.tsx";
@@ -25,9 +25,9 @@ function ScrollToTop() {
 }
 
 /** 앱의 뿌리. 토스에 올리는 묶음(main.tsx)과 시험 주소(preview/app)가 연결부만 바꿔 함께 씁니다. */
-export function App({ deps }: { readonly deps: Deps }) {
+export function App({ deps, productSku }: { readonly deps: Deps; readonly productSku: string }) {
   return (
-    <AppStateProvider deps={deps}>
+    <AppStateProvider deps={deps} productSku={productSku}>
       <HashRouter>
         <ScrollToTop />
         <Routes>
@@ -37,8 +37,8 @@ export function App({ deps }: { readonly deps: Deps }) {
           <Route path="/confirm" element={<ConfirmScreen />} />
           <Route path="/order/:state" element={<OrderScreen />} />
           <Route path="/making/:number" element={<MakingScreen />} />
-          <Route path="/report/:number" element={<ReportScreen />} />
-          <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteDialog />} /></Route>
+          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /></Route>
+          <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteFromList />} /></Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

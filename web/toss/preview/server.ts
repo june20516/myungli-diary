@@ -1,4 +1,5 @@
 // 시험 화면의 가짜 server. 앱을 다시 열어도 티켓과 리포트가 남고, 만드는 데 잠깐 걸립니다.
+import { ApiError } from "../src/api/error.ts";
 import { createFakeServer, type FakeServer } from "../src/api/fake.ts";
 import type { ContentApi, ReportSummary } from "../src/api/port.ts";
 import { SERVER_KEY, readOutcome } from "./shared.ts";
@@ -32,6 +33,7 @@ export function createPreviewServer(): ContentApi {
   const answer = async <T,>(call: () => Promise<T>): Promise<T> => {
     await new Promise((resolve) => { setTimeout(resolve, ANSWER_MS); });
     if (readOutcome() === "offline") throw new Error("연결 끊김");
+    if (readOutcome() === "error") throw new ApiError(503, "unavailable");
     server.made.splice(0, server.made.length, ...server.made.map(settle));
     const result = await call();
     localStorage.setItem(SERVER_KEY, JSON.stringify({ tickets: server.tickets, made: server.made } satisfies Saved));

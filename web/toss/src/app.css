@@ -12,3 +12,8 @@ a { color: inherit; }
 .small-wheel { max-width: 200px; margin: auto; }
 .modal { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; }
 .modal::backdrop { background: none; }
+/* 토스의 바는 웹뷰 밖이라 항목 띠가 맨 위에 붙습니다. 제목은 띠(49px) 아래 28px에 옵니다. */
+.strip { top: 0; }
+.part { scroll-margin-top: 77px; }
+.report .pattern-note { margin-top: 12px; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

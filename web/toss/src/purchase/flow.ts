@@ -39,6 +39,8 @@ async function createWith({ toss, api }: Deps, ticketId: string, person: Person)
     const result = await api.createReport(ticketId, person);
     switch (result.kind) {
       case "ticket-unusable":
+        // 남겨 두면 같은 사주로 살 때마다 이 티켓을 다시 부릅니다.
+        await clearDraft(toss);
         return null;
       case "rejected":
         await clearDraft(toss);

@@ -17,6 +17,8 @@ on:
       - "docs/identity/writing/generated/web/**"
       - "docs/identity/writing/generated/store/**"
       - "docs/identity/writing/generated/social/**"
+      - "docs/identity/writing/generated/toss/**"
+      - "server/api/examples/new-year-report-*.json"
       - "docs/identity/design/web/**"
       - "docs/identity/design/logo/**"
       - "docs/legal/*/**"

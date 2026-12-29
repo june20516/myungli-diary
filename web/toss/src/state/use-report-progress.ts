@@ -1,6 +1,8 @@
 // 만드는 중인 리포트의 상태를 다시 묻습니다. 2초부터 늘려 최대 10초 간격이고, 화면이 가려지면 멈춥니다.
 import { useCallback, useEffect, useState } from "react";
-import type { ContentApi, LuckLevel, ReportSummary } from "../api/port.ts";
+import { ApiError } from "../api/error.ts";
+import type { ContentApi, ReportSummary } from "../api/port.ts";
+import type { LuckLevel } from "../report/types.ts";
 
 const FIRST_MS = 2_000;
 const GROWTH = 1.5;
@@ -11,7 +13,10 @@ export interface ReportProgress {
   readonly summary: ReportSummary | null;
   /** 완성된 리포트의 날마다 등급 */
   readonly levels: readonly LuckLevel[] | null;
+  /** 지웠거나 볼 수 없는 리포트 */
+  readonly gone: boolean;
   readonly offline: boolean;
+  /** 오래 걸리거나 server가 오류로 답함 */
   readonly slow: boolean;
   readonly retry: () => Promise<void>;
 }
@@ -24,9 +29,16 @@ function visible(): Promise<void> {
 export function useReportProgress(api: ContentApi, number: string): ReportProgress {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
   const [levels, setLevels] = useState<readonly LuckLevel[] | null>(null);
+  const [gone, setGone] = useState(false);
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
   const [round, setRound] = useState(0);
+
+  const showTrouble = useCallback((error: unknown) => {
+    const answered = error instanceof ApiError;
+    setOffline(!answered);
+    if (answered) setSlow(true);
+  }, []);
 
   useEffect(() => {
     const stop = new AbortController();
@@ -38,12 +50,16 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
           const report = await api.report(number);
           if (stopped()) return;
           setOffline(false);
+          if (report === null) {
+            setGone(true);
+            return;
+          }
           setSummary(report.summary);
           setLevels(report.body?.calendar.days.map((day) => day.luckLevel) ?? null);
           if (report.summary.status !== "making") return;
-        } catch {
+        } catch (error) {
           if (stopped()) return;
-          setOffline(true);
+          showTrouble(error);
         }
         await new Promise((resolve) => { setTimeout(resolve, wait); });
         await visible();
@@ -51,17 +67,18 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
     };
     void watch();
     return () => { stop.abort(); clearTimeout(slowTimer); };
-  }, [api, number, round]);
+  }, [api, number, round, showTrouble]);
 
   const retry = useCallback(async () => {
     try {
       setSummary(await api.retryReport(number));
       setSlow(false);
       setRound((before) => before + 1);
-    } catch {
-      setOffline(true);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) setGone(true);
+      else showTrouble(error);
     }
-  }, [api, number]);
+  }, [api, number, showTrouble]);
 
-  return { summary, levels, offline, slow, retry };
+  return { summary, levels, gone, offline, slow, retry };
 }

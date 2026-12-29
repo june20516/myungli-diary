@@ -26,6 +26,7 @@ test.each([
   ["토스판과 랜딩", ["web/toss/src/main.tsx", "web/site/src/a.ts"], ["site", "toss"]],
   ["토스판 화면 명세", ["docs/identity/design/web/toss/a.png"], ["toss"]],
   ["토스판 화면 목록", ["docs/ia/toss.json"], ["toss"]],
+  ["토스판 원고와 server 견본 응답", ["docs/identity/writing/generated/toss/ko.json", "server/api/examples/new-year-report-me.json"], ["toss"]],
   ["디자인 토큰", ["docs/identity/design/tokens/color.light.tokens.json"], ["site", "social", "toss"]],
   ["바뀐 것 없음", [], []],
 ] as const)("%s", (_name, changed, expected) => {

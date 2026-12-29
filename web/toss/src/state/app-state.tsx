@@ -51,7 +51,7 @@ function useLoaded<T>(load: () => Promise<T>): readonly [Loaded<T>, () => Promis
   return [loaded, reload];
 }
 
-export function AppStateProvider({ deps, children }: { readonly deps: Deps; readonly children: ReactNode }) {
+export function AppStateProvider({ deps, productSku, children }: { readonly deps: Deps; readonly productSku: string; readonly children: ReactNode }) {
   const { toss, api } = deps;
   const [entry, setEntry] = useState(EMPTY_ENTRY);
   const [person, setPerson] = useState<Person | null>(null);
@@ -63,11 +63,11 @@ export function AppStateProvider({ deps, children }: { readonly deps: Deps; read
   }, [toss, api]));
 
   const [product, reloadProduct] = useLoaded(useCallback(async (): Promise<Product> => {
-    // 이 앱이 파는 상품은 하나입니다.
-    const [only] = await toss.products();
-    if (only === undefined) throw new Error("상품이 없음");
-    return only;
-  }, [toss]));
+    // 콘솔에 다른 상품이 생겨도 이 콘텐츠의 상품만 팝니다.
+    const found = (await toss.products()).find(({ sku }) => sku === productSku);
+    if (found === undefined) throw new Error("신년 리포트 상품이 없음");
+    return found;
+  }, [toss, productSku]));
 
   const state = useMemo(
     () => ({ deps, purchases, reloadPurchases, product, reloadProduct, entry, setEntry, person, setPerson }),

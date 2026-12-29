@@ -1,6 +1,6 @@
 // 한 해 무늬(design web/toss/pattern.js의 wheel). 점 하나가 하루이고 60일에 한 바퀴를 돕니다.
 import { memo, type CSSProperties } from "react";
-import type { LuckLevel } from "../api/port.ts";
+import type { LuckLevel } from "./types.ts";
 
 const FILL: Readonly<Record<LuckLevel, string>> = {
   very_good: "var(--toss-pattern-great)",

@@ -1,7 +1,9 @@
 // 메모리 server. 시험에서 씁니다. 토스에 올리는 묶음에는 들어가지 않습니다(check/dist.ts).
+import example from "@examples/new-year-report-me.json";
 import type { Person } from "../birth/types.ts";
 import { FAKE_MARK } from "../fake-mark.ts";
-import type { City, ConfirmResult, ContentApi, CreateResult, LuckLevel, NewYearReport, ReportStatus, ReportSummary } from "./port.ts";
+import type { City, ConfirmResult, ContentApi, CreateResult, ReportStatus, ReportSummary } from "./port.ts";
+import type { NewYearReport } from "../report/types.ts";
 
 export interface FakeServer extends ContentApi {
   /** 다음 confirmOrder들이 차례로 낼 답. 비면 granted */
@@ -23,16 +25,7 @@ const FAKE_CITIES: readonly City[] = [
   { id: "1261481", name: "뉴델리", country: "IN", countryName: "인도", timezone: "Asia/Kolkata" },
 ];
 
-/** 육십갑자 한 바퀴를 되풀이하는 가짜 등급 */
-const LEVELS: readonly LuckLevel[] = ["very_good", "neutral", "caution", "good", "neutral"];
-const FAKE_BODY: NewYearReport = {
-  calendar: {
-    days: Array.from({ length: 366 }, (_, index) => ({
-      date: new Date(Date.UTC(2027, 1, 4 + index)).toISOString().slice(0, 10),
-      luckLevel: LEVELS[(index % 60) % LEVELS.length] ?? "neutral",
-    })),
-  },
-};
+const EXAMPLE = example.newYear as NewYearReport;
 
 const offline = () => new Error(`${FAKE_MARK} 연결 실패`);
 
@@ -70,7 +63,10 @@ export function createFakeServer(): FakeServer {
     createReport(ticketId, person) {
       if (server.createBreaks === "before") return Promise.reject(offline());
       const ticket = server.tickets.find(({ id }) => id === ticketId);
-      if (ticket?.reportNumber !== undefined) return Promise.resolve(made(find(ticket.reportNumber)));
+      if (ticket?.reportNumber !== undefined) {
+        const existing = server.made.find(({ number }) => number === ticket.reportNumber);
+        return Promise.resolve(existing === undefined ? { kind: "ticket-unusable" } : made(existing));
+      }
       if (ticket === undefined) return Promise.resolve({ kind: "ticket-unusable" });
       const rejection = rejected();
       if (rejection !== null) return Promise.resolve(rejection);
@@ -86,8 +82,8 @@ export function createFakeServer(): FakeServer {
       return Promise.resolve(report);
     },
     report(number) {
-      const summary = find(number);
-      return Promise.resolve({ summary, body: summary.status === "ready" ? FAKE_BODY : null });
+      const summary = server.made.find((made) => made.number === number);
+      return Promise.resolve(summary === undefined ? null : { summary, body: summary.status === "ready" ? EXAMPLE : null });
     },
     reports: () => Promise.resolve([...server.made]),
     deleteReport(number) {

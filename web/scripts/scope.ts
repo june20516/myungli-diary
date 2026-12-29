@@ -37,6 +37,8 @@ const RULES: readonly (readonly [pattern: RegExp, units: readonly Unit[]])[] = [
   [/^docs\/identity\/writing\/(?:generated\/)?social\//, ["social"]],
   [/^docs\/ia\/site\.json$/, ["site"]],
   [/^docs\/ia\/toss\.json$/, ["toss"]],
+  [/^docs\/identity\/writing\/generated\/toss\//, ["toss"]],
+  [/^server\/api\/examples\/new-year-report-[^/]*\.json$/, ["toss"]],
   [/^core\/manseryeok_cases\.json$/, ["social"]],
 ];
 

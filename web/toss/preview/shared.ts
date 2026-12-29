@@ -41,7 +41,7 @@ export const browserState = {
 };
 
 /** 가짜 server가 하는 일. */
-export const OUTCOMES = { ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김" } as const;
+export const OUTCOMES = { ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김", error: "server 오류" } as const;
 export type Outcome = keyof typeof OUTCOMES;
 
 export function readOutcome(): Outcome {

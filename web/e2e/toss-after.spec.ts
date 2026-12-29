@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => { await new TossApp(page).open(); });
 test("결제하면 리포트가 만들어지고, 리포트에서 뒤로 가면 첫 화면", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.buy();
-  await expect(toss.heading("가람의 2027년").and(toss.app.locator("h1.display"))).toHaveText("가람의 2027년", { timeout: 15_000 });
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
   await toss.back();
   await expect(toss.heading("태어난 날로 읽는 2027년의 366일")).toBeVisible();
   await expect(toss.app.getByRole("button", { name: /가람의 2027년.*읽기/ })).toBeVisible();
@@ -95,7 +95,7 @@ test("만들지 못하면 다시 만들 수 있음", async ({ page }) => {
   await toss.choose("server", "리포트 완성");
   await toss.tap("다시 만들기");
   await expect(toss.heading("가람의 2027년을 만들고 있어요")).toBeVisible();
-  await expect(toss.app.locator("h1", { hasText: /^가람의 2027년$/ })).toBeVisible({ timeout: 15_000 });
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
 });
 
 test("만드는 중에 연결이 끊기면 알리고, 이어지면 사라짐", async ({ page }) => {
@@ -109,10 +109,19 @@ test("만드는 중에 연결이 끊기면 알리고, 이어지면 사라짐", a
   await expect(note).toBeHidden({ timeout: 15_000 });
 });
 
+test("만드는 중에 server가 오류로 답하면 인터넷이 끊겼다고 하지 않음", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("server", "오래 걸림");
+  await toss.buy();
+  await toss.choose("server", "server 오류");
+  await expect(toss.app.getByText("평소보다 오래 걸려요.")).toBeVisible({ timeout: 10_000 });
+  await expect(toss.app.getByText("인터넷이 끊겼어요.")).toBeHidden();
+});
+
 test("지우면 목록에서 사라지고, 닫기를 누르면 그대로임", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.buy();
-  await expect(toss.app.locator("h1", { hasText: /^가람의 2027년$/ })).toBeVisible({ timeout: 15_000 });
+  await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
   await toss.back();
   await toss.tap("모두 보기");
   await toss.tap("지우기");

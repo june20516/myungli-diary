@@ -1,5 +1,6 @@
 // server에서 쓰는 것의 전부. 진짜는 http.ts, 가짜는 fake.ts입니다.
 import type { Birth, Person } from "../birth/types.ts";
+import type { NewYearReport } from "../report/types.ts";
 
 /** server가 모르는 상태를 더 줄 수 있습니다. 그때는 열 수 없는 리포트로 다룹니다. */
 export type ReportStatus = "making" | "ready" | "failed" | "refunded" | (string & {});
@@ -16,13 +17,6 @@ export interface ReportSummary {
   readonly birth: Birth;
   readonly status: ReportStatus;
   readonly createdAt: string;
-}
-
-export type LuckLevel = "very_good" | "good" | "neutral" | "caution";
-
-/** 신년 리포트 본문. 지금 화면이 쓰는 것만 적고, 리포트 화면(plan Task 8)에서 나머지를 더합니다. */
-export interface NewYearReport {
-  readonly calendar: { readonly days: readonly { readonly date: string; readonly luckLevel: LuckLevel }[] };
 }
 
 /** granted: 티켓이 기록됨(이미 있어도). retry: 잠시 뒤 다시. */
@@ -65,8 +59,8 @@ export interface ContentApi {
   createReport(ticketId: string, person: Person): Promise<CreateResult>;
   /** 실패한 리포트를 티켓 없이 다시 만듭니다. */
   retryReport(number: string): Promise<ReportSummary>;
-  /** body는 완성된 리포트에만 있습니다. */
-  report(number: string): Promise<{ readonly summary: ReportSummary; readonly body: NewYearReport | null }>;
+  /** 지웠거나 볼 수 없는 리포트면 null, body는 완성된 리포트에만 있습니다. */
+  report(number: string): Promise<{ readonly summary: ReportSummary; readonly body: NewYearReport | null } | null>;
   reports(): Promise<readonly ReportSummary[]>;
   deleteReport(number: string): Promise<void>;
 }
