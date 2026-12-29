@@ -33,6 +33,7 @@ type Querier interface {
 	// 실패했거나, 만들다가 멈춘(stalled_before 전에 시작한) 리포트만 다시 시작합니다.
 	RestartReport(ctx context.Context, arg RestartReportParams) (ContentReport, error)
 	RevokeTicketByOrder(ctx context.Context, arg RevokeTicketByOrderParams) error
+	SetSolarBirthDate(ctx context.Context, arg SetSolarBirthDateParams) error
 	TouchOrder(ctx context.Context, arg TouchOrderParams) error
 	// 콘텐츠 구매자, 주문, 티켓, 리포트 쿼리입니다(D164, #1906).
 	UpsertBuyer(ctx context.Context, arg UpsertBuyerParams) (uuid.UUID, error)

@@ -234,7 +234,7 @@ func checkTopicMonths(got gen.NewYearReport, r reading) []string {
 
 // allTexts는 리포트의 모든 단락입니다.
 func allTexts(r gen.NewYearReport) []string {
-	texts := []gen.RenderedText{r.Headline, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
+	texts := []gen.ReportText{r.Headline, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
 	texts = append(texts, r.Natal.Paragraphs...)
 	texts = append(texts, r.Daeun.Paragraphs...)
 	texts = append(texts, r.Theme.Paragraphs...)

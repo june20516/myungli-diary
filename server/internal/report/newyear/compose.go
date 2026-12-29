@@ -115,7 +115,7 @@ func (c *composer) editionText(slot string, key ...string) sentence {
 }
 
 // text는 문장들을 띄어쓰기로 이어 한 단락으로 만듭니다. 빈 문장은 건너뜁니다.
-func (c *composer) text(sentences ...sentence) gen.RenderedText {
+func (c *composer) text(sentences ...sentence) gen.ReportText {
 	segments := []gen.Segment{}
 	for _, s := range sentences {
 		if len(s) > 0 && len(segments) > 0 {
@@ -129,14 +129,49 @@ func (c *composer) text(sentences ...sentence) gen.RenderedText {
 			segments = append(segments, segment)
 		}
 	}
-	return gen.RenderedText{Segments: segments}
+	return withLead(segments)
+}
+
+// withLead는 첫 문장이 끝나는 곳에서 조각을 나누고, 첫 문장이 몇 조각인지 적습니다. 한 문장뿐이면 모든 조각입니다.
+func withLead(segments []gen.Segment) gen.ReportText {
+	for i, segment := range segments {
+		last := i == len(segments)-1
+		end := sentenceEnd(segment.Text, last || strings.HasPrefix(segments[i+1].Text, " "))
+		if end < 0 {
+			continue
+		}
+		if end < len(segment.Text) {
+			lead, rest := segment, segment
+			lead.Text, rest.Text = segment.Text[:end], segment.Text[end:]
+			segments = slices.Replace(segments, i, i+1, lead, rest)
+		}
+		count := i + 1
+		return gen.ReportText{Segments: segments, LeadCount: &count}
+	}
+	count := len(segments)
+	return gen.ReportText{Segments: segments, LeadCount: &count}
+}
+
+// sentenceEnd는 text 안에서 첫 문장이 끝나는 자리입니다. 없으면 -1입니다.
+// 마침표, 물음표, 느낌표 다음이 띄어쓰기일 때만 문장의 끝이라 "3.5" 같은 수는 나누지 않습니다.
+// spaceAfter는 text 바로 뒤가 띄어쓰기거나 글의 끝인지입니다.
+func sentenceEnd(text string, spaceAfter bool) int {
+	for i := range len(text) {
+		if !strings.ContainsRune(".?!", rune(text[i])) {
+			continue
+		}
+		if next := i + 1; next < len(text) && text[next] == ' ' || next == len(text) && spaceAfter {
+			return next
+		}
+	}
+	return -1
 }
 
 func (c *composer) dayStem() string { return enumName(c.reading.chart.GetPillars().GetDay().GetStem()) }
 
 func (c *composer) yongsin() enginev1.Element { return c.reading.chart.GetYongsin().GetYongsin() }
 
-func (c *composer) headline() gen.RenderedText {
+func (c *composer) headline() gen.ReportText {
 	tone := "open"
 	if c.reading.year.GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
 		tone = "careful"
@@ -152,7 +187,7 @@ func (c *composer) natal() gen.ReportNatal {
 	out := gen.ReportNatal{
 		Pillars:  gen.ChartPillars{Year: c.pillar(pillars.GetYear()), Month: c.pillar(pillars.GetMonth()), Day: c.pillar(pillars.GetDay())},
 		Strength: strength, Yongsin: yongsin,
-		Paragraphs: []gen.RenderedText{
+		Paragraphs: []gen.ReportText{
 			c.text(c.say(slot, slot+".day_stem."+c.dayStem(), nil)),
 			c.text(
 				c.say(slot, slot+".strength."+string(strength), nil),
@@ -182,7 +217,7 @@ func (c *composer) daeun() gen.ReportDaeun {
 	const slot = "new_year.daeun"
 	period := c.reading.year.GetDaeun()
 	if period == nil {
-		return gen.ReportDaeun{Paragraphs: []gen.RenderedText{c.text(c.say(slot, slot+"."+c.missingDaeun(), nil))}}
+		return gen.ReportDaeun{Paragraphs: []gen.ReportText{c.text(c.say(slot, slot+"."+c.missingDaeun(), nil))}}
 	}
 	start := int(period.GetStartYear())
 	end := start + daeunYears - 1
@@ -195,7 +230,7 @@ func (c *composer) daeun() gen.ReportDaeun {
 	}
 	out := gen.ReportDaeun{
 		Period:     &gen.ReportDaeunPeriod{Pillar: c.pillar(period.GetPillar()), StartYear: start, EndYear: end},
-		Paragraphs: []gen.RenderedText{c.text(c.say(slot, slot+".now."+enumName(period.GetStemTenGod()), nil), change)},
+		Paragraphs: []gen.ReportText{c.text(c.say(slot, slot+".now."+enumName(period.GetStemTenGod()), nil), change)},
 	}
 	// 대운과 해의 글자가 겹칠 때만 덧붙입니다(AQ8-R13).
 	if overlap := c.reading.year.GetDaeunOverlap(); overlap != nil {
@@ -218,7 +253,7 @@ func (c *composer) theme() gen.ReportTheme {
 	year := c.reading.year.GetReading()
 	out := gen.ReportTheme{
 		Title: c.text(c.editionText("title", c.dayStem())),
-		Paragraphs: []gen.RenderedText{
+		Paragraphs: []gen.ReportText{
 			c.text(c.editionText("stem", c.dayStem()), c.say(roleSlot, "new_year.year.stem_role."+enumName(year.GetStem().GetRole()), nil)),
 			c.text(c.editionText("branch", c.dayStem()), c.say(roleSlot, "new_year.year.branch_role."+enumName(year.GetBranch().GetRole()), nil)),
 		},
@@ -251,7 +286,7 @@ func (c *composer) topics() []gen.ReportTopic {
 		}
 		out[i] = gen.ReportTopic{
 			Topic:         topic.kind,
-			Paragraphs:    []gen.RenderedText{c.text(c.say(slot, strings.Join(key, "."), nil))},
+			Paragraphs:    []gen.ReportText{c.text(c.say(slot, strings.Join(key, "."), nil))},
 			NotableMonths: []gen.ReportNotableMonth{},
 		}
 		for _, notable := range c.notableMonths(topic.group, state.GetRole()) {
@@ -472,7 +507,7 @@ func (c *composer) rarity() *gen.ReportRarity {
 }
 
 // wrap은 맺음입니다. 올해의 제목을 다시 부르고, 앞에서 본 날짜 가운데 아직 오지 않은 것을 되짚습니다(AQ8-R12).
-func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.RenderedText {
+func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.ReportText {
 	const slot = "new_year.wrap_dates"
 	dates := values{}
 	if month := notableMonth(r.Topics, "rest", "good"); month != nil && !month.Start.Before(madeOn) {

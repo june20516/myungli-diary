@@ -223,12 +223,41 @@ func (s *Service) Reports(ctx context.Context, buyerID uuid.UUID) ([]Report, err
 	if err := s.RefreshRefunds(ctx, buyerID); err != nil {
 		return nil, err
 	}
-	return s.store.List(ctx, buyerID)
+	reports, err := s.store.List(ctx, buyerID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range reports {
+		reports[i] = s.withBornOn(ctx, reports[i])
+	}
+	return reports, nil
 }
 
 // Report는 리포트 하나를 본문과 함께 돌려줍니다.
 func (s *Service) Report(ctx context.Context, buyerID uuid.UUID, number string) (Report, error) {
-	return s.store.Get(ctx, buyerID, number)
+	report, err := s.store.Get(ctx, buyerID, number)
+	if err != nil {
+		return Report{}, err
+	}
+	return s.withBornOn(ctx, report), nil
+}
+
+// withBornOn은 양력 생일을 저장하기 전에 만든 리포트에 그 값을 채웁니다.
+// 같은 생일을 알아보는 데만 쓰는 값이라, 채우지 못해도 리포트는 그대로 보입니다.
+func (s *Service) withBornOn(ctx context.Context, report Report) Report {
+	if !report.Subject.BornOn.IsZero() {
+		return report
+	}
+	bornOn, err := s.solarBirthday(ctx, report.Subject.Birth)
+	if err == nil {
+		err = s.store.setBornOn(ctx, report, bornOn)
+	}
+	if err != nil {
+		s.logger.WarnContext(ctx, "리포트의 양력 생일을 채우지 못했습니다", "number", report.Number, "error", err)
+		return report
+	}
+	report.Subject.BornOn = bornOn
+	return report
 }
 
 // Delete는 리포트의 개인정보와 본문을 지웁니다.

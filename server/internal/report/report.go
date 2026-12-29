@@ -91,6 +91,8 @@ type Ticket struct {
 type Subject struct {
 	Name  string
 	Birth profile.Birth
+	// BornOn은 태어난 날의 양력 날짜입니다. 이 값을 저장하기 전에 만든 리포트를 읽으면 비어 있습니다.
+	BornOn time.Time
 }
 
 // Report는 구매자가 받은 리포트입니다.
