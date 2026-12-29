@@ -1,9 +1,9 @@
 {
   "toss-home.hero.title": {
-    "text": "태어난 날로 읽는 2027년의 366일"
+    "text": "태어난 날로 읽는 2027년 한 해"
   },
   "toss-home.hero.body": {
-    "text": "태어난 날과 시간을 넣으면 2027년 2월 4일부터 한 해의 흐름과 하루하루 달력이 나와요."
+    "text": "태어난 날과 시간으로 2027년 2월 4일 입춘부터 1년을 읽어요."
   },
   "toss-home.sample.caption": {
     "text": "점 하나가 하루예요. 밝은 금빛일수록 잘 풀리는 날이고, 어두운 점은 조심할 날이에요."
@@ -12,10 +12,10 @@
     "text": "{year}년 {month}월"
   },
   "toss-home.resume.title": {
-    "text": "결제하고 아직 만들지 않은 리포트가 있어요"
+    "text": "결제를 마치고 아직 만들지 않은 리포트가 있어요"
   },
   "toss-home.resume.body": {
-    "text": "사주만 넣으면 바로 만들어 드려요. 다시 결제하지 않아요."
+    "text": "다시 결제하지 않고 이어서 만들 수 있어요."
   },
   "toss-home.resume.cta": {
     "text": "이어서 만들기"
@@ -46,6 +46,14 @@
     "days": "2027년에 가장 좋은 날은 10월 24일 일요일이에요.",
     "same": "약 800명 중 1명"
   },
+  "toss-home.inside.calendar.month.label": {
+    "text": "2027년 10월"
+  },
+  "toss-home.inside.calendar.legend.label": {
+    "veryGood": "아주 잘 풀리는 날",
+    "good": "잘 풀리는 날",
+    "caution": "조심할 날"
+  },
   "toss-home.others.body": {
     "text": "엄마, 아빠, 친구의 2027년도 볼 수 있어요. 태어난 날과 성별만 알면 돼요."
   },
@@ -53,11 +61,11 @@
     "text": "구매 전에 확인할 것"
   },
   "toss-home.notice.item": {
-    "keep": "리포트는 2029년 2월 4일까지 보관하고, 그 뒤에는 지웁니다.",
-    "download": "리포트를 파일로 내려받을 수 있습니다. 내려받은 파일은 보관 기한이 지나도 볼 수 있습니다.",
-    "refund": "구매하면 바로 리포트를 만들기 시작해, 그 뒤에는 청약철회가 제한될 수 있습니다. 내용에 문제가 있으면 환불받을 수 있습니다.",
-    "time": "태어난 시간을 몰라도 볼 수 있습니다. 시간으로 읽는 부분은 빼고 풀이합니다.",
-    "reference": "사주 풀이는 재미와 참고를 위한 것입니다. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."
+    "keep": "리포트는 2029년 2월 4일까지 보관하고, 그 뒤에는 지워요.",
+    "download": "리포트를 파일로 내려받을 수 있어요. 내려받은 파일은 보관 기한이 지나도 볼 수 있어요.",
+    "refund": "구매하면 바로 리포트를 만들기 시작해서, 그 뒤에는 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요.",
+    "time": "태어난 시간을 몰라도 볼 수 있어요. 시간으로 읽는 부분은 빼고 풀이해요.",
+    "reference": "사주 풀이는 재미와 참고를 위한 것이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."
   },
   "toss-home.contact.note": {
     "text": "구매한 뒤 문의할 때는 리포트 맨 아래의 번호를 함께 알려 주세요."
@@ -158,7 +166,10 @@
     "text": "한국에서 태어났어요"
   },
   "toss-birth.privacy.note": {
-    "text": "입력한 정보는 리포트를 만들고 다시 보여 드리는 데 씁니다. 리포트를 지우면 이름과 태어난 날 정보도 함께 지웁니다."
+    "text": "입력한 정보는 리포트를 만들고 다시 보여 주는 데 써요. 리포트를 지우면 이름과 태어난 날 정보도 함께 지워요."
+  },
+  "toss-birth.others.note": {
+    "text": "다른 사람의 정보를 넣을 때는 그 사람에게 먼저 알려 주세요."
   },
   "toss-birth.next.cta": {
     "text": "다음"
@@ -203,7 +214,7 @@
     "text": "예: 부산, 도쿄"
   },
   "toss-city.empty.body": {
-    "text": "찾는 도시가 없어요. 가까운 큰 도시의 이름으로 찾아 주세요."
+    "text": "찾는 도시가 목록에 없으면 가까운 큰 도시의 이름으로 찾아 주세요."
   },
   "toss-city.error.body": {
     "text": "도시 목록을 불러오지 못했어요. 잠시 뒤에 다시 불러와 주세요."
@@ -216,6 +227,9 @@
   },
   "toss-same.title.body": {
     "text": "다시 구매해도 내용은 거의 같아요. 이미 구매한 리포트를 먼저 확인해 주세요."
+  },
+  "toss-same.calendar.note": {
+    "text": "음력과 양력으로 다르게 적혀 있지만 같은 날이에요."
   },
   "toss-same.view.cta": {
     "text": "구매한 리포트 보기"
@@ -244,6 +258,9 @@
   "toss-confirm.who.place.value": {
     "text": "한국에서 태어난 것으로 계산"
   },
+  "toss-confirm.inside.body": {
+    "text": "2027년 2월 4일부터 1년의 풀이예요. 일, 돈, 관계, 몸과 마음, 열두 달, 날마다 보는 달력과 특별한 날을 담아요."
+  },
   "toss-confirm.price.label": {
     "text": "가격"
   },
@@ -257,23 +274,26 @@
     "text": "가격 다시 불러오기"
   },
   "toss-confirm.keep.head": {
-    "text": "2029년 2월 4일까지 볼 수 있습니다"
+    "text": "2029년 2월 4일까지 볼 수 있어요"
   },
   "toss-confirm.keep.body": {
-    "text": "그 뒤에는 리포트를 지웁니다. 파일로 내려받으면 기한이 지나도 볼 수 있습니다."
+    "text": "그 뒤에는 리포트를 지워요. 파일로 내려받으면 기한이 지나도 볼 수 있어요."
   },
   "toss-confirm.refund.body": {
-    "text": "구매하면 바로 리포트를 만들기 시작합니다. 그 뒤에는 단순 변심에 따른 청약철회가 제한될 수 있습니다. 내용에 문제가 있으면 환불받을 수 있습니다."
+    "text": "구매하면 바로 리포트를 만들기 시작해요. 그 뒤에는 단순 변심에 따른 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요."
   },
   "toss-confirm.refund.where.body": {
-    "ios": "환불은 Apple에 신청합니다. 환불 여부는 Apple이 판단합니다.",
-    "android": "환불은 토스 앱의 구매내역에서 신청합니다. 환불 여부는 Google Play가 판단합니다."
+    "ios": "환불은 Apple에 신청해요. 환불 여부는 Apple이 판단해요.",
+    "android": "환불은 토스 앱의 구매내역에서 신청해요. 환불 여부는 Google Play가 판단해요."
+  },
+  "toss-confirm.minor.body": {
+    "text": "미성년자가 부모님 같은 법정대리인의 동의 없이 구매하면, 본인이나 법정대리인이 계약을 취소할 수 있어요."
   },
   "toss-confirm.contact.note": {
     "text": "문의할 때는 리포트 맨 아래의 리포트 번호를 함께 알려 주세요."
   },
   "toss-confirm.pay.note": {
-    "text": "결제한 뒤에는 청약철회가 제한될 수 있습니다."
+    "text": "결제한 뒤에는 청약철회가 제한될 수 있어요."
   },
   "toss-confirm.pay.cta": {
     "text": "{price} 결제하기"
@@ -312,7 +332,10 @@
     "text": "결제 승인을 기다리고 있어요"
   },
   "toss-order.pending.body": {
-    "text": "승인이 끝난 뒤 신년 리포트를 다시 열면 이어서 만들 수 있어요. 다시 결제하지 않아도 돼요."
+    "text": "App Store나 Google Play에서 확인하고 있어요. 보호자의 승인이 필요할 수도 있어요. 승인되면 다시 결제하지 않고 이어서 만들어요."
+  },
+  "toss-order.pending.money.note": {
+    "text": "돈이 나갔는지는 이 화면에서 알 수 없어요. 결제 수단의 사용 내역에서 확인해 주세요."
   },
   "toss-order.store.head": {
     "text": "스토어에서 결제를 확인하지 못했어요"
@@ -325,6 +348,9 @@
   },
   "toss-order.unknown.body": {
     "text": "다시 결제하기 전에 먼저 확인해 주세요. 결제됐다면 이어서 리포트를 만들 수 있어요."
+  },
+  "toss-order.contact.note": {
+    "text": "이 화면이 계속 보이면 결제한 날짜와 시각을 메일로 알려 주세요."
   },
   "toss-order.check.cta": {
     "text": "다시 확인하기"
@@ -348,13 +374,19 @@
     "text": "리포트를 만들지 못했어요"
   },
   "toss-making.failed.body": {
-    "text": "다시 만들 수 있어요. 돈을 다시 내지 않아요."
+    "text": "이미 결제한 리포트라 돈을 더 내지 않고 다시 만들 수 있어요."
+  },
+  "toss-making.number.label": {
+    "text": "리포트 번호"
+  },
+  "toss-making.contact.note": {
+    "text": "계속 만들지 못하면 이 번호를 메일로 보내 주세요. 확인한 뒤 리포트를 만들거나 환불 방법을 안내해요."
   },
   "toss-making.retry.cta": {
     "text": "다시 만들기"
   },
   "toss-making.retry-failed.note": {
-    "text": "아직 다시 만들지 못했어요. 낸 돈은 그대로 있으니 잠시 뒤에 다시 눌러 주세요."
+    "text": "이번에도 만들지 못했어요. 잠시 뒤에 다시 누르거나 위의 메일로 알려 주세요."
   },
   "toss-making.offline.note": {
     "text": "인터넷에 연결되어 있지 않아요. 연결되면 이어서 확인할게요."
@@ -366,7 +398,7 @@
     "text": "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요."
   },
   "toss-report.cover.pattern.note": {
-    "text": "점 하나가 하루예요. 밝은 금빛일수록 잘 풀리는 날이고, 어두운 점은 조심할 날이에요."
+    "text": "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."
   },
   "toss-report.strip.item.label": {
     "year": "한 해",
@@ -374,6 +406,9 @@
     "months": "열두 달",
     "calendar": "달력",
     "days": "특별한 날"
+  },
+  "toss-report.cover.story.cta": {
+    "text": "첫 장면 다시 보기"
   },
   "toss-report.nature.section.head": {
     "text": "타고난 사주"
@@ -393,8 +428,21 @@
   "toss-report.decade.range.note": {
     "text": "{range} {pillar} 대운"
   },
+  "toss-report.decade.place.note": {
+    "text": "올해는 이 10년 가운데 {n} 해예요."
+  },
   "toss-report.year.section.head": {
     "text": "2027년 정미년"
+  },
+  "toss-report.year.letter.label": {
+    "stem": "올해 하늘의 글자 정, 등불 같은 불",
+    "branch": "올해 땅의 글자 미, 한여름의 마른 흙"
+  },
+  "toss-report.year.meet.label": {
+    "year": "태어난 해",
+    "month": "태어난 달",
+    "day": "태어난 날",
+    "hour": "태어난 시간"
   },
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
@@ -416,13 +464,22 @@
   "toss-report.month.section.head": {
     "text": "열두 달"
   },
+  "toss-report.month.pick.note": {
+    "text": "달을 누르면 그달 이야기가 나와요. 막대가 높을수록 힘이 붙는 달이에요."
+  },
   "toss-report.month.item.title": {
     "text": "{pillar}월"
   },
   "toss-report.month.flow.label": {
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
-    "caution": "쉬어 가는 달"
+    "caution": "힘을 아낄 달"
+  },
+  "toss-report.month.prev.cta": {
+    "text": "앞 달"
+  },
+  "toss-report.month.next.cta": {
+    "text": "다음 달"
   },
   "toss-report.month.toggle.cta": {
     "open": "열두 달 모두 펼치기",
@@ -453,11 +510,20 @@
     "w": "서쪽",
     "sw": "남서쪽"
   },
+  "toss-report.special.tag.count.label": {
+    "times": "한 해에 {n}번",
+    "days": "{n}일 이어져요",
+    "months": "{n}달 이어져요",
+    "year": "한 해 내내"
+  },
+  "toss-report.special.tag.rare.label": {
+    "text": "약 {n}명 중 1명에게 와요"
+  },
   "toss-report.special.promise.title": {
     "text": "중요한 약속을 잡기 좋은 날"
   },
   "toss-report.special.jeongmi.title": {
-    "text": "정미년 정미월 정미일, 180년 만에 세 번 겹치는 날"
+    "text": "7월 27일, 정미가 세 번 겹치는 날"
   },
   "toss-report.same.section.head": {
     "text": "같은 2027년을 만나는 사람"
@@ -465,6 +531,9 @@
   "toss-report.same.count.title": {
     "oneIn": "약 {n}명 중 1명",
     "under": "{n}명 중 1명도 안 돼요"
+  },
+  "toss-report.closing.fun.note": {
+    "text": "사주 풀이는 재미와 참고를 위한 글이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."
   },
   "toss-report.save.open.cta": {
     "text": "내려받기와 공유"
@@ -485,7 +554,7 @@
     "text": "리포트 번호를 복사했어요"
   },
   "toss-report.keep.note": {
-    "text": "이 리포트는 2029년 2월 4일까지 볼 수 있습니다."
+    "text": "이 리포트는 2029년 2월 4일까지 볼 수 있어요."
   },
   "toss-report.delete.cta": {
     "text": "리포트 지우기"
@@ -515,7 +584,7 @@
     "text": "리포트 전체 파일"
   },
   "toss-save.file.body": {
-    "text": "리포트 전체를 PDF 파일 한 개로 저장합니다. 파일에 이름은 들어가고 태어난 날은 들어가지 않습니다. 보관 기한이 지나도 볼 수 있습니다."
+    "text": "리포트 전체를 PDF 파일 한 개로 저장해요. 파일에 이름은 들어가고 태어난 날은 들어가지 않아요. 보관 기한이 지나도 볼 수 있어요."
   },
   "toss-save.file.cta": {
     "text": "파일로 내려받기"
@@ -524,7 +593,7 @@
     "text": "공유할 그림"
   },
   "toss-save.image.body": {
-    "text": "한 해 무늬와 2027년의 제목, 몇 명 중 한 명인지를 담은 그림입니다. 이름과 태어난 날은 들어가지 않습니다."
+    "text": "한 해 무늬와 2027년의 제목, 몇 명 중 한 명인지를 담은 그림이에요. 이름과 태어난 날은 들어가지 않아요."
   },
   "toss-save.image.cta": {
     "text": "그림 저장하기"
@@ -552,7 +621,7 @@
     "text": "2027 신년 리포트"
   },
   "toss-save.file.footer": {
-    "text": "2027 정미년 신년 리포트 {page}"
+    "text": "2027 신년 리포트 {page}"
   },
   "toss-list.title.head": {
     "text": "내 리포트"
@@ -582,13 +651,17 @@
     "text": "지우기"
   },
   "toss-list.keep.note": {
-    "text": "리포트는 2029년 2월 4일까지 보관합니다. 오래 두고 보려면 파일로 내려받아 주세요."
+    "text": "리포트는 2029년 2월 4일까지 보관해요. 오래 두고 보려면 파일로 내려받아 주세요."
   },
   "toss-list.new.cta": {
     "text": "새 리포트 만들기"
   },
   "toss-list.empty.body": {
-    "text": "아직 구매한 리포트가 없어요. 태어난 날을 넣으면 2027년을 볼 수 있어요."
+    "text": "지금은 볼 수 있는 리포트가 없어요. 태어난 날을 넣으면 새로 만들 수 있어요."
+  },
+  "toss-list.empty.history.note": {
+    "ios": "지운 리포트는 다시 볼 수 없어요. 구매한 기록은 Apple의 구입 내역에서 볼 수 있어요.",
+    "android": "지운 리포트는 다시 볼 수 없어요. 구매한 기록은 토스 앱의 구매내역에서 볼 수 있어요."
   },
   "toss-list.load-failed.body": {
     "text": "내 리포트를 불러오지 못했어요. 구매한 리포트는 그대로 있으니 다시 불러와 주세요."
@@ -600,7 +673,10 @@
     "text": "{name}의 리포트를 지울까요?"
   },
   "toss-delete.title.body": {
-    "text": "지우면 되돌릴 수 없고, 지워도 환불되지 않습니다. 이름과 태어난 날 정보도 함께 지웁니다."
+    "text": "지우면 되돌릴 수 없어요. 이름과 태어난 날 정보도 함께 지워요. 다시 보려면 새로 구매해야 해요."
+  },
+  "toss-delete.refund.note": {
+    "text": "지우는 것은 환불 신청이 아니에요. 내용에 문제가 있으면 지우기 전에 환불을 신청해 주세요."
   },
   "toss-delete.close.cta": {
     "text": "닫기"

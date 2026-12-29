@@ -1,4 +1,4 @@
-// 본문(?screen 없음)과 내려받는 파일(?screen=file). ?who=me|mom, ?tags=0~4, ?month=0~11, ?still
+// 본문(?screen 없음)과 내려받는 파일(?screen=file). ?who=me|mom, ?tags=0~4, ?month=0~11, ?late(눈여겨볼 달 없음), ?still
 const TOPICS_TITLE = "일, 돈, 관계, 몸과 마음";
 const themeBand = (theme) => band("--hot", `<p class="name">2027년 정미년</p><h2 class="big">${text(theme.title)}</h2><div class="letters" lang="ko-Hani" aria-hidden="true"><b>丁</b><b>未</b></div>`);
 const topicBand = ({ topic, notableMonths }, months) => band(TOPIC[topic][1], `<h3 class="big">${TOPIC[topic][0]}</h3>${topicFigure(notableMonths, months)}`);
@@ -88,6 +88,7 @@ fetch(`../2026-12-29-toss-report/report-${query.get("who") ?? "me"}.json`).then(
   await document.fonts.load('17px "Gowun Dodum"'); await document.fonts.load("600 17px Pretendard"); await document.fonts.load("700 17px Pretendard");
   if (query.get("screen") === "file") return drawFile(data);
   const year = data.newYear;
+  if (query.has("late")) year.topics.forEach((one) => (one.notableMonths = [])); // 늦게 만든 리포트
   document.body.innerHTML = screenReport(data);
   openMonth(year, Number(query.get("month") ?? 0));
   document.addEventListener("click", ({ target }) => {

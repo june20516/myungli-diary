@@ -4,6 +4,8 @@
 
 ## 엔진 gRPC API
 
+**2026-12-29 (core, AQ9, C51, 추가만):** `MonthDay`에 `stem_ten_god`(17), `branch_ten_god`(18), `triple_hap`(19, 없으면 비어 있음), `is_cheonsa_day`(20), `YearLuckResponse`에 `is_cheoneul_gwiin_year`(9), 메시지 `DayTenGod`, `TripleHap`을 더함. 기존 값은 그대로. 천사일은 `day_virtues`에 들지 않음. 규칙은 `core/docs/specs/2026-12-29-day-facts-design.md`.
+
 **2026-12-29 (core, #1903 구현, C50):** `GetYearLuck`과 `MonthDay`의 `month_pillar`, `relations`, `shinsal`을 구현함. 계약 모양과 기존 호출의 값은 그대로.
 
 **2026-12-29 (core, #1903, C50, 추가만):** RPC `GetYearLuck`(한 해와 열두 달의 풀이)과 메시지 `YearLuckRequest`, `YearLuckResponse`, `MonthLuck`, `LuckReading`, `LuckTenGod`, `LuckGroupState`, `LuckOverlap`, enum `YongsinRole`, `GroupLevel`, `SeasonalState`, `LuckFlow`, `OverlapKind`를 더함. `MonthDay`에 `month_pillar`(14), `relations`(15), `shinsal`(16)을 더함. 구현 PR이 배포되기 전에는 `GetYearLuck`이 `UNIMPLEMENTED`이고 `MonthDay`의 새 필드는 비어 있음. 해의 범위는 1900~2098, 밖이면 `OUT_OF_RANGE`, 0이면 `INVALID_ARGUMENT`. 달의 시작은 절기 당일이 아니라 다음 날일 수 있음(한국 시각 13시 기준). `LuckGroupState.natal_count`가 0인 보통이 모두 원국에 없어서 나온 것은 아니며 그 이유는 `lowered_by_natal_absence`로 가름.
@@ -21,6 +23,8 @@
 **2026-11-14까지 이력:** **구현 완료** (PR #1). #804: 원전이 없는 근거는 빈 문자열(`tags/select`, `tags/ten_god_rush`, `fortune/tag`, `guide/question`에서만, core C28)
 
 ## REST API (앱 ↔ 서버)
+
+**1.21.0 (2026-12-29, 추가만):** 신년 리포트(AQ9, #1988). ① 본문의 글이 `ReportText`가 되고 선택 필드 `leadCount`(첫 문장이 앞에서 몇 조각인지)가 있음. `segments`는 그대로 ② 선택 필드 `newYear.tags`(`ReportTag`, 그 사람에게 유난한 특별한 날의 이름표 0~4개. 드문 정도 `rarity`는 절반이 넘는 사람에게 있으면 없음). 모양만 먼저이고 값은 조합 PR부터 나옴 ③ 목록과 리포트에 선택 필드 `solarBirthDate`(양력 생일), `checkContentReport`는 200과 `solarBirthDate`로 답함(204는 전의 답). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
 
 **1.20.0 (2026-12-29, 추가만):** 신년 리포트의 달(`ReportMonth`)에 선택 필드 `meeting`(`ReportMeeting`, 그달의 글자가 원국과 만나는 이야기). 새로 만드는 리포트는 이 문장을 `text`에 붙이지 않습니다. 눈여겨볼 달(`ReportNotableMonth`)의 설명에서 옛 이름표를 고쳤습니다(AQ8-R15).
 
@@ -90,6 +94,13 @@
 **1 (2026-12-29, 지휘, AQ8 #1927, D164):** 처음 판. 토스 앱 안의 신년 리포트 화면 11개. design의 화면 목록(#1929, V157)을 그대로 옮겼습니다. 결제 갈래 같은 자세한 상태와 글 자리의 상한은 design의 `web/toss/slots.json`에 있습니다.
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
+
+**v1.60 (2026-12-29, writing, W106, AQ9):** 신년 리포트의 키를 나누고 더했습니다. server는 시드를 이 원고로 다시 만들 때 고르는 법도 함께 바꿉니다.
+* 바뀜(옛 키는 지움): `new_year.year.stem_role.<역할>`, `branch_role.<역할>` → `<십성 묶음>.<역할>`, `new_year_2027.wrap_close.<일간>` → `<일간>.<open|careful>`, `new_year_2027.day.jeongmi.<등급>` → `new_year_2027.day.jeongmi`
+* 더함: `new_year.topic.<people|rest>.*.<teen|senior>`, `new_year.topic.rest.recover.<십성 묶음>`, `new_year.year.meet.none.time_unknown`, `new_year.day.best.trip`, `new_year.day.best.caution_month`, `new_year.tag.<종류>.<title|text>`
+* 화면 문구: 본문의 새 자리(design V168)에 원고를 넣었습니다. 글이 여럿인 키는 `toss-report.year.letter.label#stem`, `#branch`, `toss-report.year.meet.label#year`, `#month`, `#day`, `#hour`, `toss-report.special.tag.count.label#times`, `#days`, `#months`, `#year`입니다. `toss-report.decade.place.note`의 `{n}`에는 "첫째"부터 "열째"까지 한글로 넣습니다. 파일 바닥글의 이름은 공유 그림의 출처와 같은 "2027 신년 리포트"입니다.
+
+**v1.59 (2026-12-29, writing, W105, AQ9):** 토스판 돈 화면의 새 자리 12개(design V167)에 원고를 넣었습니다. 한 자리에 글이 여럿인 것은 `toss-home.inside.calendar.legend.label#veryGood`, `#good`, `#caution`과 `toss-list.empty.history.note#ios`, `#android`입니다. 토스판의 고지는 모두 해요체로 바뀌었고 키는 그대로입니다.
 
 **v1.58 (2026-12-29, writing, W104, AQ8-R15, R16):** 신년 리포트의 비율 설명에 태어난 시간을 모르는 사람의 키 `new_year.rarity.time_unknown`을 더했습니다. `new_year.month.meet.*`는 달 본문과 떨어져 따로 놓이는 문장으로 바뀌었습니다(키와 매개변수는 그대로). server가 읽지 않게 된 `new_year.daeun.overlap.none`을 지웠습니다. 만나는 달의 문장은 새 자리 `toss-report.month.meet.body`에 이었습니다. 화면 문구는 이름표 `toss-report.topic.month.label#restBusy`를 더했고, `toss-save.image.count` 두 벌은 줄바꿈(`\n`)으로 두 줄을 나눕니다.
 
@@ -174,6 +185,8 @@
 **2026-11-14까지 이력:** **원문 없음** (D80, #330. 초안 지휘, 확정 사용자. 원문이 바뀌면 `ci-gate` server drift로 알림, #341)
 
 ## 엔진 버전 표기 (`engine_version`, `ruleset_version`)
+
+**2026-12-29 (core, AQ9, C51):** engine `0.3.0` → `0.4.0`, ruleset `2026.12.0` → `2026.12.1`(월간 달력의 날과 한 해 풀이에 새 값). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.1`로 올려 배포한 뒤에 엔진이 배포됨.
 
 **2026-12-29 (core, #1903 구현, C50):** ruleset `2026.11.9` → `2026.12.0`(월간 달력의 날에 새 값 셋, `GetYearLuck`). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤에 엔진이 배포됨.
 

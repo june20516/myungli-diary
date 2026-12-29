@@ -29,7 +29,7 @@ func (q *Queries) CloseReportByOrder(ctx context.Context, arg CloseReportByOrder
 }
 
 const eraseReport = `-- name: EraseReport :execrows
-UPDATE content_reports r SET name = NULL, birth = NULL, body = NULL, erased_at = $1
+UPDATE content_reports r SET name = NULL, birth = NULL, solar_birth_date = NULL, body = NULL, erased_at = $1
 FROM content_report_viewers v
 WHERE v.report_id = r.id AND v.buyer_id = $2 AND r.number = $3 AND r.erased_at IS NULL AND r.erase_at > $1
 `
@@ -112,7 +112,7 @@ func (q *Queries) GetOrder(ctx context.Context, arg GetOrderParams) (ContentOrde
 }
 
 const getReport = `-- name: GetReport :one
-SELECT r.id, r.number, r.content_id, r.ticket_id, r.status, r.name, r.birth, r.body, r.created_at, r.started_at, r.erase_at, r.erased_at FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
+SELECT r.id, r.number, r.content_id, r.ticket_id, r.status, r.name, r.birth, r.body, r.created_at, r.started_at, r.erase_at, r.erased_at, r.solar_birth_date FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
 WHERE r.number = $1 AND v.buyer_id = $2 AND r.erased_at IS NULL AND r.erase_at > $3
 `
 
@@ -138,12 +138,13 @@ func (q *Queries) GetReport(ctx context.Context, arg GetReportParams) (ContentRe
 		&i.StartedAt,
 		&i.EraseAt,
 		&i.ErasedAt,
+		&i.SolarBirthDate,
 	)
 	return i, err
 }
 
 const getReportByTicket = `-- name: GetReportByTicket :one
-SELECT id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at FROM content_reports WHERE ticket_id = $1
+SELECT id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at, solar_birth_date FROM content_reports WHERE ticket_id = $1
 `
 
 func (q *Queries) GetReportByTicket(ctx context.Context, ticketID uuid.UUID) (ContentReport, error) {
@@ -162,6 +163,7 @@ func (q *Queries) GetReportByTicket(ctx context.Context, ticketID uuid.UUID) (Co
 		&i.StartedAt,
 		&i.EraseAt,
 		&i.ErasedAt,
+		&i.SolarBirthDate,
 	)
 	return i, err
 }
@@ -256,20 +258,21 @@ func (q *Queries) InsertOrder(ctx context.Context, arg InsertOrderParams) (int64
 }
 
 const insertReport = `-- name: InsertReport :one
-INSERT INTO content_reports (id, number, content_id, ticket_id, status, name, birth, created_at, started_at, erase_at)
-VALUES ($1, $2, $3, $4, 'making', $5, $6, $7, $7, $8)
-RETURNING id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at
+INSERT INTO content_reports (id, number, content_id, ticket_id, status, name, birth, solar_birth_date, created_at, started_at, erase_at)
+VALUES ($1, $2, $3, $4, 'making', $5, $6, $7, $8, $8, $9)
+RETURNING id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at, solar_birth_date
 `
 
 type InsertReportParams struct {
-	ID        uuid.UUID
-	Number    string
-	ContentID string
-	TicketID  uuid.UUID
-	Name      pgtype.Text
-	Birth     []byte
-	Now       time.Time
-	EraseAt   time.Time
+	ID             uuid.UUID
+	Number         string
+	ContentID      string
+	TicketID       uuid.UUID
+	Name           pgtype.Text
+	Birth          []byte
+	SolarBirthDate pgtype.Date
+	Now            time.Time
+	EraseAt        time.Time
 }
 
 func (q *Queries) InsertReport(ctx context.Context, arg InsertReportParams) (ContentReport, error) {
@@ -280,6 +283,7 @@ func (q *Queries) InsertReport(ctx context.Context, arg InsertReportParams) (Con
 		arg.TicketID,
 		arg.Name,
 		arg.Birth,
+		arg.SolarBirthDate,
 		arg.Now,
 		arg.EraseAt,
 	)
@@ -297,6 +301,7 @@ func (q *Queries) InsertReport(ctx context.Context, arg InsertReportParams) (Con
 		&i.StartedAt,
 		&i.EraseAt,
 		&i.ErasedAt,
+		&i.SolarBirthDate,
 	)
 	return i, err
 }
@@ -371,7 +376,7 @@ func (q *Queries) ListOrdersToRecheck(ctx context.Context, arg ListOrdersToReche
 }
 
 const listReports = `-- name: ListReports :many
-SELECT r.id, r.number, r.content_id, r.ticket_id, r.status, r.name, r.birth, r.body, r.created_at, r.started_at, r.erase_at, r.erased_at FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
+SELECT r.id, r.number, r.content_id, r.ticket_id, r.status, r.name, r.birth, r.body, r.created_at, r.started_at, r.erase_at, r.erased_at, r.solar_birth_date FROM content_reports r JOIN content_report_viewers v ON v.report_id = r.id
 WHERE v.buyer_id = $1 AND r.erased_at IS NULL AND r.erase_at > $2
 ORDER BY r.created_at DESC, r.id DESC
 `
@@ -403,6 +408,7 @@ func (q *Queries) ListReports(ctx context.Context, arg ListReportsParams) ([]Con
 			&i.StartedAt,
 			&i.EraseAt,
 			&i.ErasedAt,
+			&i.SolarBirthDate,
 		); err != nil {
 			return nil, err
 		}
@@ -485,7 +491,7 @@ const restartReport = `-- name: RestartReport :one
 UPDATE content_reports SET status = 'making', started_at = $1
 WHERE id = $2 AND erased_at IS NULL
   AND (status = 'failed' OR (status = 'making' AND started_at < $3))
-RETURNING id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at
+RETURNING id, number, content_id, ticket_id, status, name, birth, body, created_at, started_at, erase_at, erased_at, solar_birth_date
 `
 
 type RestartReportParams struct {
@@ -511,6 +517,7 @@ func (q *Queries) RestartReport(ctx context.Context, arg RestartReportParams) (C
 		&i.StartedAt,
 		&i.EraseAt,
 		&i.ErasedAt,
+		&i.SolarBirthDate,
 	)
 	return i, err
 }
@@ -526,6 +533,20 @@ type RevokeTicketByOrderParams struct {
 
 func (q *Queries) RevokeTicketByOrder(ctx context.Context, arg RevokeTicketByOrderParams) error {
 	_, err := q.db.Exec(ctx, revokeTicketByOrder, arg.Now, arg.OrderID)
+	return err
+}
+
+const setSolarBirthDate = `-- name: SetSolarBirthDate :exec
+UPDATE content_reports SET solar_birth_date = $1 WHERE id = $2 AND erased_at IS NULL
+`
+
+type SetSolarBirthDateParams struct {
+	SolarBirthDate pgtype.Date
+	ID             uuid.UUID
+}
+
+func (q *Queries) SetSolarBirthDate(ctx context.Context, arg SetSolarBirthDateParams) error {
+	_, err := q.db.Exec(ctx, setSolarBirthDate, arg.SolarBirthDate, arg.ID)
 	return err
 }
 

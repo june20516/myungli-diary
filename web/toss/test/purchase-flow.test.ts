@@ -4,7 +4,7 @@ import type { ReportSummary } from "../src/api/port.ts";
 import type { Birth } from "../src/birth/types.ts";
 import { readDraft } from "../src/purchase/draft.ts";
 import { resumePurchase, startReport } from "../src/purchase/flow.ts";
-import { sameBirthReports } from "../src/purchase/same-birth.ts";
+import { isSameBirth, sameBirthReports } from "../src/purchase/same-birth.ts";
 import { createFakeToss, memoryState, type Scenario } from "../src/toss/fake.ts";
 
 const BIRTH: Birth = { calendar: "solar", date: { year: 1990, month: 5, day: 15 }, isLeapMonth: false, time: { status: "known", value: "14:30" }, gender: "female", timezone: "Asia/Seoul", place: { status: "not_asked" } };
@@ -183,10 +183,21 @@ test("같은 사주 찾기: 이름은 보지 않고, 환불된 것은 뺌", () =
     report("시간 모름", { birth: { ...BIRTH, time: { status: "unknown" } } }),
     report("음력", { birth: { ...BIRTH, calendar: "lunar" } }),
     report("도시", { birth: { ...BIRTH, place: { status: "city", cityId: "seoul" } } }),
-  ], BIRTH);
+  ], { birth: BIRTH });
   expect(found.map(({ number }) => number)).toEqual(["같음"]);
   const midnight: Birth = { ...BIRTH, time: { status: "known", value: "00:00" } };
-  expect(sameBirthReports([report("시간 모름", { birth: { ...BIRTH, time: { status: "unknown" } } })], midnight)).toEqual([]);
+  expect(sameBirthReports([report("시간 모름", { birth: { ...BIRTH, time: { status: "unknown" } } })], { birth: midnight })).toEqual([]);
+});
+
+test("같은 사주 찾기: 양력 생일이 같으면 음력으로 넣었어도 같고, 한쪽이라도 모르면 넣은 날짜로", () => {
+  const lunar: Birth = { ...BIRTH, calendar: "lunar", date: { year: 1990, month: 5, day: 15 }, isLeapMonth: true };
+  const solar: Birth = { ...BIRTH, calendar: "solar", date: { year: 1990, month: 7, day: 7 }, isLeapMonth: false };
+  const solarBirthDate = "1990-07-07";
+  expect(isSameBirth({ birth: lunar, solarBirthDate }, { birth: solar, solarBirthDate })).toBe(true);
+  expect(isSameBirth({ birth: lunar, solarBirthDate }, { birth: lunar, solarBirthDate: "1990-06-07" })).toBe(false);
+  expect(isSameBirth({ birth: lunar, solarBirthDate }, { birth: { ...solar, gender: "male" }, solarBirthDate })).toBe(false);
+  expect(isSameBirth({ birth: lunar, solarBirthDate }, { birth: solar })).toBe(false);
+  expect(isSameBirth({ birth: lunar, solarBirthDate }, { birth: lunar })).toBe(true);
 });
 
 test("다시 확인하기: 저장된 입력으로 이어 만들고, 결제하지 않음", async () => {

@@ -706,8 +706,8 @@ func TestContract_ProblemCodesSurviveLoad(t *testing.T) {
 // 1.5.0의 LuckLevel very_good은 출시 전이라 닫힌 enum에 값을 더한 예외입니다(S138).
 func TestContract_VersionIsFrozen(t *testing.T) {
 	doc := loadDoc(t)
-	if doc.Info.Version != "1.20.0" {
-		t.Errorf("info.version = %q, want 1.20.0", doc.Info.Version)
+	if doc.Info.Version != "1.21.0" {
+		t.Errorf("info.version = %q, want 1.21.0", doc.Info.Version)
 	}
 }
 
@@ -718,6 +718,7 @@ func TestContract_FreezeOpenEnums(t *testing.T) {
 	for _, name := range []string{
 		"NoticeCode", "ShinsalKind", "DayVirtueKind", "RelationKind", "PersonalReading.kind", "FocusSlot.reasons", "SlotText.variant", "Insight.source",
 		"ConsentDocument.document", "Problem.code", "LoginProvider", "PurchaseStatus", "YongsinMethod", "SlotText.reaction", "Language", "ContentReportStatus", "ReportTopicKind",
+		"ReportTagKind", "ReportTagFamily",
 	} {
 		if !strings.Contains(doc.Info.Description, "`"+name+"`") {
 			t.Errorf("info.description의 열린 enum 목록에 %s가 없음", name)

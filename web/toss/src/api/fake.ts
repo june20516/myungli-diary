@@ -1,6 +1,6 @@
 // 메모리 server. 시험에서 씁니다. 토스에 올리는 묶음에는 들어가지 않습니다(check/dist.ts).
 import example from "@examples/new-year-report-me.json";
-import type { Person } from "../birth/types.ts";
+import type { Birth, Person } from "../birth/types.ts";
 import { FAKE_MARK } from "../fake-mark.ts";
 import type { City, ConfirmResult, ContentApi, CreateResult, ReportStatus, ReportSummary } from "./port.ts";
 import type { LuckLevel, NewYearReport } from "../report/types.ts";
@@ -30,6 +30,14 @@ const EXAMPLE = example.newYear as NewYearReport;
 const LETTERS: Readonly<Record<LuckLevel, string>> = { very_good: "v", good: "g", neutral: "n", caution: "c" };
 const DAY_LEVELS = EXAMPLE.calendar.days.map(({ luckLevel }) => LETTERS[luckLevel]).join("");
 
+const twoDigits = (value: number) => String(value).padStart(2, "0");
+
+/** 양력 생일. 음력은 시험에 쓰는 하루(1990년 윤5월 15일)만 압니다. */
+function solarBirthDate({ calendar, date: { year, month, day }, isLeapMonth }: Birth): { readonly solarBirthDate?: string } {
+  if (calendar === "solar") return { solarBirthDate: `${String(year)}-${twoDigits(month)}-${twoDigits(day)}` };
+  return year === 1990 && month === 5 && day === 15 && isLeapMonth ? { solarBirthDate: "1990-07-07" } : {};
+}
+
 const offline = () => new Error(`${FAKE_MARK} 연결 실패`);
 
 export function createFakeServer(): FakeServer {
@@ -39,7 +47,7 @@ export function createFakeServer(): FakeServer {
     return report;
   };
   const make = (person: Person): ReportSummary => ({
-    ...person, number: `TEST${String(server.tickets.length).padStart(8, "0")}`, status: server.newStatus, createdAt: server.now().toISOString(),
+    ...person, ...solarBirthDate(person.birth), number: `TEST${String(server.tickets.length).padStart(8, "0")}`, status: server.newStatus, createdAt: server.now().toISOString(),
   });
   const made = (report: ReportSummary): CreateResult => ({ kind: "made", report });
   const rejected = () => (server.rejects === null ? null : { kind: "rejected" as const, code: server.rejects });
@@ -52,7 +60,7 @@ export function createFakeServer(): FakeServer {
     tickets: [],
     made: [],
     cities: (query) => Promise.resolve(FAKE_CITIES.filter(({ name }) => name.startsWith(query))),
-    check: () => Promise.resolve(rejected()),
+    check: ({ birth }) => Promise.resolve(rejected() ?? { kind: "accepted", ...solarBirthDate(birth) }),
     confirmOrder(orderId) {
       const answer = server.confirmAnswers.shift() ?? "granted";
       if (answer === "hang") return new Promise(() => undefined);

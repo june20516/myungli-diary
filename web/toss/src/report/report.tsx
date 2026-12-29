@@ -15,7 +15,7 @@ import { decadeText, plain } from "./words.ts";
 function Cover({ name, report: { calendar, headline }, action }: { readonly name: string; readonly report: NewYearReport; readonly action: ReactNode }) {
   return (
     <header className="cover">
-      <h1 className="hero" id="report-title">{t("toss-report.cover.title", { name })}</h1>
+      <h1 className="hero" id="report-title" tabIndex={-1}>{t("toss-report.cover.title", { name })}</h1>
       <Wheel levels={calendar.days.map(({ luckLevel }) => luckLevel)} />
       <p className="note pattern-note">{t("toss-report.cover.pattern.note")}</p>
       <p className="read lead">{plain(headline)}</p>

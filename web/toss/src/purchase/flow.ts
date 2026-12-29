@@ -57,7 +57,7 @@ async function createWith({ toss, api }: Deps, ticketId: string, person: Person)
 /** 만들기의 답을 잃은 티켓이 있으면 같은 티켓으로 다시 부릅니다. */
 async function finishLostReport(deps: Deps, person: Person): Promise<StartResult | null> {
   const draft = await readDraft(deps.toss);
-  if (draft?.ticketId === undefined || !isSameBirth(draft.person.birth, person.birth)) return null;
+  if (draft?.ticketId === undefined || !isSameBirth(draft.person, person)) return null;
   return createWith(deps, draft.ticketId, person);
 }
 
@@ -109,8 +109,8 @@ async function start(deps: Deps, { sku, ...person }: StartInput): Promise<StartR
   if (sku === null) return { kind: "no-ticket" };
   if (!toss.canPurchase()) return { kind: "update-app" };
 
-  const rejected = await api.check(person);
-  if (rejected !== null) return rejected;
+  const checked = await api.check(person);
+  if (checked.kind === "rejected") return checked;
 
   await saveDraft(toss, { person });
   const purchased = await toss.purchase(sku, (orderId) => grantOrder(api, orderId)).catch((): PurchaseResult => ({ ok: false, reason: "unknown" }));

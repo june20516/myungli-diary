@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.20.0
+  version: 1.21.0
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -12,7 +12,7 @@ info:
     * `info.version`은 freeze 때 `1.0.0`이 되고, 그 뒤 하위 호환 추가마다 minor를, 설명만 바꾸면 patch를 올립니다.
     * 열린 enum: 값이 늘어날 수 있는 응답 enum입니다. app은 모르는 값이 와도 응답 전체를 실패로 보지 않고 그 항목만 건너뛰거나 기본 표시를 씁니다.
       `NoticeCode`, `ShinsalKind`, `DayVirtueKind`, `RelationKind`, `PersonalReading.kind`, `FocusSlot.reasons`의 항목, `SlotText.variant`, `Insight.source`,
-      `ConsentDocument.document`, `Problem.code`, `LoginProvider`, `PurchaseStatus`, `YongsinMethod`, `SlotText.reaction`, `Language`, `ContentReportStatus`, `ReportTopicKind`입니다. 그 밖의 enum은 닫힌 enum이라 값을 더하면 하위 호환을 깨는 변경으로 봅니다.
+      `ConsentDocument.document`, `Problem.code`, `LoginProvider`, `PurchaseStatus`, `YongsinMethod`, `SlotText.reaction`, `Language`, `ContentReportStatus`, `ReportTopicKind`, `ReportTagKind`, `ReportTagFamily`입니다. 그 밖의 enum은 닫힌 enum이라 값을 더하면 하위 호환을 깨는 변경으로 봅니다.
 
     공통 규약
     * JSON 필드는 camelCase입니다. 단, Apple이 보내는 `appleCallback`의 form 필드는 Apple이 정한 이름을 그대로 씁니다.
@@ -2331,7 +2331,7 @@ paths:
       summary: 리포트를 만들 수 있는지 미리 확인
       description: |
         결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함).
-        * 통과하면 204이고, 아니면 `createContentReport`와 같은 422입니다.
+        * 통과하면 200(1.21.0 전에는 204)이고, 아니면 `createContentReport`와 같은 422입니다.
         * 아무것도 저장하지 않습니다.
         * 구매자별 요청 한도를 넘으면 429 `rate_limited`이고 `Retry-After`를 따릅니다.
       security:
@@ -2343,8 +2343,14 @@ paths:
             schema:
               $ref: '#/components/schemas/ContentReportSubject'
       responses:
-        '204':
+        '200':
           description: 이 내용으로 리포트를 만들 수 있음
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentReportCheck'
+        '204':
+          description: 이 내용으로 리포트를 만들 수 있음(1.21.0 전의 답). 지금은 200으로 답합니다.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -5017,6 +5023,14 @@ components:
           description: 부를 이름. 10자까지이고, 세는 법과 쓸 수 있는 글자는 프로필의 `honorific`과 같습니다.
         birth:
           $ref: '#/components/schemas/Birth'
+    ContentReportCheck:
+      type: object
+      required: [solarBirthDate]
+      properties:
+        solarBirthDate:
+          type: string
+          format: date
+          description: 태어난 날의 양력 날짜. 이미 산 리포트의 `solarBirthDate`와 견줍니다.
     ContentReportSummary:
       type: object
       required: [number, contentId, status, name, birth, createdAt, expiresAt]
@@ -5032,6 +5046,10 @@ components:
           type: string
         birth:
           $ref: '#/components/schemas/Birth'
+        solarBirthDate:
+          type: string
+          format: date
+          description: 태어난 날의 양력 날짜(1.21.0에서 더함). 음력과 양력으로 다르게 넣은 같은 생일을 견주는 값입니다. 음력을 양력으로 바꾸지 못한 때에는 없습니다.
         createdAt:
           type: string
           format: date-time
@@ -5070,6 +5088,10 @@ components:
           type: string
         birth:
           $ref: '#/components/schemas/Birth'
+        solarBirthDate:
+          type: string
+          format: date
+          description: 태어난 날의 양력 날짜(1.21.0에서 더함). 음력과 양력으로 다르게 넣은 같은 생일을 견주는 값입니다. 음력을 양력으로 바꾸지 못한 때에는 없습니다.
         createdAt:
           type: string
           format: date-time
@@ -5099,7 +5121,7 @@ components:
           format: date
           description: 이 해의 마지막 날(포함)
         headline:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
         natal:
           $ref: '#/components/schemas/ReportNatal'
         daeun:
@@ -5122,10 +5144,18 @@ components:
           $ref: '#/components/schemas/ReportCalendar'
         specialDays:
           $ref: '#/components/schemas/ReportSpecialDays'
+        tags:
+          type: array
+          description: |
+            그 사람에게 유난한 특별한 날의 이름표입니다(1.21.0에서 더함). 유난한 차례이고, 이 순서대로 보여 줍니다.
+            같은 `family`는 하나뿐입니다. 해당하는 것이 없으면 빈 배열이고, 이 기능 전에 만든 리포트에는 필드가 없습니다.
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/ReportTag'
         rarity:
           $ref: '#/components/schemas/ReportRarity'
         wrap:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportNatal:
       type: object
       description: 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다.
@@ -5140,7 +5170,7 @@ components:
         paragraphs:
           type: array
           items:
-            $ref: '#/components/schemas/RenderedText'
+            $ref: '#/components/schemas/ReportText'
     ReportDaeun:
       type: object
       description: 지금 지나는 10년입니다. 첫 대운 전이면 `period`가 없고 글만 있습니다.
@@ -5151,7 +5181,7 @@ components:
         paragraphs:
           type: array
           items:
-            $ref: '#/components/schemas/RenderedText'
+            $ref: '#/components/schemas/ReportText'
     ReportDaeunPeriod:
       type: object
       required: [pillar, startYear, endYear]
@@ -5169,11 +5199,11 @@ components:
       required: [title, paragraphs, meetings]
       properties:
         title:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
         paragraphs:
           type: array
           items:
-            $ref: '#/components/schemas/RenderedText'
+            $ref: '#/components/schemas/ReportText'
         meetings:
           type: array
           maxItems: 2
@@ -5188,7 +5218,7 @@ components:
         natalPosition:
           $ref: '#/components/schemas/Position'
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportTopicKind:
       type: string
       description: 일, 돈, 관계, 몸과 마음. 열린 enum입니다. 모르는 값이면 그 주제를 건너뜁니다.
@@ -5202,7 +5232,7 @@ components:
         paragraphs:
           type: array
           items:
-            $ref: '#/components/schemas/RenderedText'
+            $ref: '#/components/schemas/ReportText'
         notableMonths:
           type: array
           description: 눈여겨볼 달. `good`과 `busy` 가운데 많아야 하나, `caution`이 많아야 하나이고 `caution`이 뒤입니다. 없으면 빈 배열입니다.
@@ -5227,7 +5257,7 @@ components:
           type: string
           format: date
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportMonth:
       type: object
       description: |
@@ -5249,7 +5279,7 @@ components:
           enum: [good, neutral, caution]
           description: 그 달의 흐름. 날의 등급(`LuckLevel`)과 다른 값입니다.
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
         meeting:
           $ref: '#/components/schemas/ReportMeeting'
     ReportCalendar:
@@ -5258,7 +5288,7 @@ components:
       required: [text, counts, days]
       properties:
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
         counts:
           $ref: '#/components/schemas/ReportLevelCounts'
         days:
@@ -5310,7 +5340,7 @@ components:
           type: string
           format: date
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportTrip:
       type: object
       description: 여행 가기 최고의 기간. 이틀에서 나흘이고 토요일과 일요일이 들어 있습니다.
@@ -5326,7 +5356,7 @@ components:
         direction:
           $ref: '#/components/schemas/Direction'
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportPromiseDays:
       type: object
       description: 중요한 약속을 잡기 좋은 날
@@ -5339,7 +5369,7 @@ components:
             type: string
             format: date
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportSameNameDay:
       type: object
       description: 해, 달, 날의 간지가 모두 같은 날(2027년은 7월 27일). 날짜는 누구나 같고 등급과 글은 사람마다 다릅니다.
@@ -5351,7 +5381,7 @@ components:
         luckLevel:
           $ref: '#/components/schemas/LuckLevel'
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
     ReportRarity:
       type: object
       description: |
@@ -5366,7 +5396,109 @@ components:
         under:
           type: boolean
         text:
-          $ref: '#/components/schemas/RenderedText'
+          $ref: '#/components/schemas/ReportText'
+    ReportText:
+      type: object
+      description: |
+        리포트의 글입니다. `segments`를 이으면 글 전체입니다.
+        `leadCount`는 첫 문장이 `segments`의 앞에서 몇 조각인지입니다(1.21.0에서 더함). 화면은 첫 문장을 굵게, 나머지를 풀이로 보입니다.
+        한 문장뿐인 글은 조각 수와 같고, 1.21.0 전에 만든 리포트에는 없습니다. 없으면 나누지 않고 보입니다.
+      required: [segments]
+      properties:
+        segments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Segment'
+        leadCount:
+          type: integer
+          minimum: 1
+    ReportTagKind:
+      type: string
+      description: |
+        이름표의 종류. 열린 enum입니다. 모르는 값이어도 `family`를 알면 그대로 보입니다.
+        * `jaeseong_day`, `gwanseong_day`, `inseong_day`, `siksang_day`, `bigyeop_day`: 하루의 천간과 지지가 모두 그 십성 묶음이고 나에게 반가운 날
+        * `siksin_jaeseong`, `jeonggwan_inseong`: 천간의 식신과 지지의 재성, 천간의 정관과 지지의 인성이 만나는 날
+        * `samhap`, `samhap_with_year`: 원국의 글자(또는 원국과 올해의 글자)에 그날이 더해져 삼합이 차는 날
+        * `gwiin_virtue`: 천을귀인, 천덕일, 월덕일이 겹치는 날. `gwiin_year`: 올해의 글자가 천을귀인인 해
+        * `yeokma`, `dohwa`, `hwagae`: 원국에도 있는 그 신살이 드는 좋은 날
+        * `good_days_run`: 좋은 날이 이어지는 기간. `no_caution_run`: 조심할 날이 없는 기간. `good_months_run`: 좋은 흐름이 이어지는 달
+        * `cheonsa`: 천사일이면서 나에게도 좋은 날
+      enum: [jaeseong_day, siksin_jaeseong, gwanseong_day, jeonggwan_inseong, inseong_day, siksang_day, bigyeop_day, samhap, samhap_with_year, gwiin_virtue, gwiin_year, yeokma, dohwa, hwagae, good_days_run, no_caution_run, good_months_run, cheonsa]
+    ReportTagFamily:
+      type: string
+      description: |
+        이름표의 갈래. 그림과 색을 고르는 값입니다. 열린 enum입니다. 모르는 값이면 그 이름표를 건너뜁니다.
+        돈, 일, 배움, 표현, 사람, 귀인, 이동, 눈길, 몰두, 때, 새출발입니다.
+      enum: [money, work, learning, expression, people, helper, movement, attention, focus, timing, fresh_start]
+    ReportTag:
+      type: object
+      description: |
+        이름표 하나입니다. 날, 기간, 한 해 가운데 하나를 말합니다.
+        * 날: `count`, `dates`, `allDates`가 있습니다.
+        * 이어지는 기간(`good_days_run`, `no_caution_run`, `good_months_run`): `count`와 `period`가 있고 `dates`는 빈 배열입니다.
+        * 한 해(`gwiin_year`): `count`와 `period`가 없고 `dates`는 빈 배열입니다.
+      required: [kind, family, title, text, dates]
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReportTagKind'
+        family:
+          $ref: '#/components/schemas/ReportTagFamily'
+        title:
+          $ref: '#/components/schemas/ReportText'
+        text:
+          $ref: '#/components/schemas/ReportText'
+        count:
+          $ref: '#/components/schemas/ReportTagCount'
+        dates:
+          type: array
+          description: 드는 날 가운데 가장 좋은 날 셋까지. 날짜 순서입니다. 드는 날의 수는 `count`입니다.
+          maxItems: 3
+          items:
+            type: string
+            format: date
+        allDates:
+          type: array
+          description: 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다.
+          items:
+            type: string
+            format: date
+        period:
+          $ref: '#/components/schemas/ReportTagPeriod'
+        rarity:
+          $ref: '#/components/schemas/ReportTagRarity'
+    ReportTagCount:
+      type: object
+      description: 드는 날의 수, 또는 이어지는 날이나 달의 수
+      required: [value, unit]
+      properties:
+        value:
+          type: integer
+          minimum: 1
+        unit:
+          type: string
+          enum: [day, month]
+    ReportTagPeriod:
+      type: object
+      required: [start, end]
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          description: 마지막 날(포함)
+    ReportTagRarity:
+      type: object
+      description: |
+        이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
+        절반이 넘는 사람에게 있는 이름표에는 없습니다. 그때는 드문 정도를 말하지 않습니다.
+        가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
+      required: [oneIn]
+      properties:
+        oneIn:
+          type: integer
+          minimum: 2
     ServerVersion:
       type: object
       required: [supportedRulesetVersion]
