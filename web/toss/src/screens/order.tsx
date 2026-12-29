@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { t, type CopyKey } from "../copy/ko.ts";
 import { resumePurchase, type ResumeResult } from "../purchase/flow.ts";
+import { SupportMail } from "../parts/basics.tsx";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
 import type { BirthLocationState } from "./birth.tsx";
@@ -55,9 +56,15 @@ export function OrderScreen() {
     <>
       <main className="page" aria-live="polite">
         <h1 className={checking ? "display breathe" : "display"}>{t(checking ? "toss-order.checking.head" : head)}</h1>
-        {!checking && <p className="read">{t(body)}</p>}
+        {!checking && (
+          <>
+            <p className="read">{t(body)}</p>
+            {state === "pending" && <p>{t("toss-order.pending.money.note")}</p>}
+            <p>{t("toss-order.contact.note")}<br /><SupportMail /></p>
+          </>
+        )}
       </main>
-      <div className="dock stack-s">
+      <div className="dock stack-s yield">
         {!checking && state !== "store-verification" && <button type="button" className="btn fill" onClick={() => { void check(); }}>{t("toss-order.check.cta")}</button>}
         <button type="button" className="btn quiet" onClick={() => { void navigate("/"); }}>{t("toss-order.home.cta")}</button>
       </div>

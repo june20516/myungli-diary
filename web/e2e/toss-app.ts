@@ -80,10 +80,11 @@ export class TossApp {
     await this.app.locator("html").evaluate((html, fontSize) => { html.style.fontSize = fontSize; }, size === "normal" ? "" : "200%");
   }
 
-  /** 두 크기 모두에서 안내와 버튼이 함께 화면 안에 다 보이는지 */
+  /** 두 크기 모두에서 버튼이 있는 곳까지 가면 안내도 함께 화면 안에 다 보이는지. 작은 화면에서는 띠가 글 끝에 있습니다. */
   async expectNoticeByButton(notice: string, button: string): Promise<void> {
     for (const size of ["normal", "small-large-text"] as const) {
       await this.resize(size);
+      await this.app.locator(".dock").evaluate((dock) => { dock.scrollIntoView({ block: "nearest" }); });
       await expect(this.app.getByText(notice)).toBeInViewport({ ratio: 1 });
       await expect(this.button(button)).toBeInViewport({ ratio: 1 });
       await this.expectNoOverflow();
