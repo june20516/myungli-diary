@@ -48,6 +48,7 @@ build_ios() {
   rm -rf "$archive" "$ipa_dir"
   xcodebuild archive -quiet -workspace ios/app.xcworkspace -scheme app -configuration Release \
     -destination 'generic/platform=iOS' -archivePath "$archive" "${auth[@]}"
+  tool/add_prebuilt_dsyms.sh "$archive"
   # 올릴 때와 같은 서명으로 IPA를 만들어 권한을 확인합니다.
   xcodebuild -exportArchive -archivePath "$archive" -exportPath "$ipa_dir" \
     -exportOptionsPlist tool/release/ExportOptions.plist "${auth[@]}"
