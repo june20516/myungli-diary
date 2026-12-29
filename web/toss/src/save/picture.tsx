@@ -16,7 +16,7 @@ function Picture({ report: { calendar, theme, rarity } }: { readonly report: New
     <div className="picture">
       <Wheel levels={calendar.days.map(({ luckLevel }) => luckLevel)} />
       <p className="hero">{plain(theme.title)}</p>
-      {rarity !== undefined && <p className="subtitle">{rarityCount(rarity)}</p>}
+      {rarity !== undefined && <p className="subtitle">{rarityCount(rarity, "toss-save.image.count")}</p>}
       <p className="note">{t("toss-save.image.source")}</p>
     </div>
   );

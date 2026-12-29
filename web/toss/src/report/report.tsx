@@ -49,8 +49,8 @@ function ThemePart({ theme }: { readonly theme: Theme }) {
 type Rarity = NonNullable<NewYearReport["rarity"]>;
 
 /** 약 800명 중 1명 */
-export function rarityCount({ oneIn, under }: Rarity): string {
-  return t(under ? "toss-report.same.count.title.under" : "toss-report.same.count.title.oneIn", { n: oneIn.toLocaleString("ko") });
+export function rarityCount({ oneIn, under }: Rarity, slot: "toss-report.same.count.title" | "toss-save.image.count" = "toss-report.same.count.title"): string {
+  return t(`${slot}.${under ? "under" : "oneIn"}`, { n: oneIn.toLocaleString("ko") });
 }
 
 function RarityPart({ rarity }: { readonly rarity: Rarity }) {
