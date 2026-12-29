@@ -43,7 +43,7 @@
 | SSR 없음 | 됨 | Vite로 만든 정적 묶음 |
 | WebSocket | 해당 없음 | |
 | HTTPS만 | 됨 | 올릴 묶음은 우리 server의 https 주소가 아니면 거절(`check/release.ts`) |
-| 민감 정보 암호화 저장, 전송 암호화 | server 확인 | #1906 |
+| 민감 정보 암호화 저장, 전송 암호화 | 됨 | DB와 백업은 암호화된 상태로 저장(Cloud SQL 기본, 처리방침에 적음), 통신은 HTTPS만. 주문 기록을 열마다 따로 암호화하지는 않음. 토스가 그것까지 요구하는지는 상담이 열리면 물음 |
 
 ## 서비스 이용 동작
 | 항목 | 상태 | 근거와 할 일 |
@@ -87,3 +87,5 @@
 
 ## 묶음
 `TOSS_APP_NAME`, `VITE_SERVER_ORIGIN`, `VITE_PRODUCT_SKU`를 적어 `pnpm build:toss`로 만듭니다. 하나라도 빠지거나, 가짜 연결부가 남아 있으면 실패합니다. 콘솔에 올리는 일과 검토 요청은 사용자 확인 뒤에 합니다.
+
+**올리기 전에 할 일:** 출시 묶음이면 `VITE_SERVER_ORIGIN`이 prod server(`https://api.myungli-diary.app`)인지 봅니다. 실기기 시험에 쓰도록 staging server 주소도 묶음 검사를 통과합니다. 검사의 마지막 줄에 묶음이 부르는 server가 나옵니다.
