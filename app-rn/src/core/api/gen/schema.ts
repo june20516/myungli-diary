@@ -2728,7 +2728,8 @@ export interface components {
     };
     /**
      * @description `good`은 그 주제가 잘 풀리는 달, `busy`는 그 일이 커져 챙길 것이 많은 달, `caution`은 조심할 달입니다.
-     *     `rest`(몸과 마음)는 날짜만 있고 `text`가 없습니다. 이때 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.
+     *     `rest`(몸과 마음)의 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.
+     *     `caution`인 달은 `months`에서도 `flow`가 `caution`입니다. `text`는 1.19.1부터 네 주제에 모두 있고, 그 전에 만든 리포트의 `rest`에는 없습니다.
      */
     ReportNotableMonth: {
       /** @enum {string} */
