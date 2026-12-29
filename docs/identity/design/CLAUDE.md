@@ -43,6 +43,7 @@
 * 글자 수 상한: [`lengths.md`](lengths.md), 도구 `tools/lengths.py`. 표는 도구 출력과 같아야 합니다.
 * 시안 도구: `tools/token_css.py`(토큰을 CSS 변수로, `artifacts/ds1/tokens.css`), `tools/rules_audit.py`(간격 전수 점검), `tools/phosphor_names.txt`(Phosphor 이름 목록). 시안 기록은 [`artifacts/index.json`](artifacts/index.json).
 * 웹 랜딩: [`web/README.md`](web/README.md)(간격, 크기, 토큰 이름, 폭별 배치). 화면 사진은 app 스토어 이미지에서 `uv run --with pillow==11.0.0 python docs/identity/design/tools/landing_shots.py <스토어 이미지 폴더>`로 다시 만듭니다.
+* 신년 리포트 토스판(AQ8): [`web/toss/README.md`](web/toss/README.md). 화면 목록, 글 자리, 상한 표는 `python3 docs/identity/design/tools/toss_slots.py --write`(V157).
 * 법적 문서와 지원 페이지: [`web/legal/README.md`](web/legal/README.md). 스타일은 저장소 루트에서 `python3 docs/identity/design/tools/legal_css.py`로 토큰에서 다시 만들고 손으로 고치지 않습니다(V145). 시안은 `artifacts/2026-12-08-web-legal/build.py`.
 * 셀프 테스트 v2 글 자리(AQ2): 테스트마다 `web/quiz/<테스트>/slots-v2.json`(자리 사실), 공통 규칙 [`web/quiz/v2.md`](web/quiz/v2.md). 상한 계산과 README 표는 `python3 docs/identity/design/tools/quiz_slots.py --write`, 원고 대조는 `--copy`(V148).
 * 셀프 테스트(WB2): 테스트마다 `web/quiz/<테스트>/`에 명세 `README.md`, 결과 목록 `results.json`, 그림 `results/<결과 id>.webp`. 글 자리는 시안에 writing 원고 전체를 얹어 `uv run --with playwright python docs/identity/design/tools/quiz_fit.py`로 잽니다(신년 목표, V143). 그림은 Stitch(skill `stitch-assets`)로 그립니다. 새해 결심부터는 3:4(AGNOSTIC, "Portrait 3:4")로 그립니다(취미는 720×1290 그대로). 원본이 2MB를 넘으면 새 프로젝트를 열고, 받은 그림은 `tools/flat_background.py`로 빈 바탕을 편 뒤 720×960 webp로 줄입니다(V142, 새해 결심 README "결과 그림").
