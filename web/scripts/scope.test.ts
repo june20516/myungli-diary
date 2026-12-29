@@ -22,6 +22,7 @@ test.each([
   ["다른 단위", ["server/api/openapi.yaml", "app-rn/src/a.ts"], []],
   ["다른 단위와 랜딩", ["server/api/openapi.yaml", "web/site/src/a.ts"], ["site"]],
   ["토스판 코드", ["web/toss/src/main.tsx"], ["toss"]],
+  ["토스판 e2e", ["web/e2e/toss.spec.ts"], ["toss"]],
   ["토스판과 랜딩", ["web/toss/src/main.tsx", "web/site/src/a.ts"], ["site", "toss"]],
   ["토스판 화면 명세", ["docs/identity/design/web/toss/a.png"], ["toss"]],
   ["토스판 화면 목록", ["docs/ia/toss.json"], ["toss"]],

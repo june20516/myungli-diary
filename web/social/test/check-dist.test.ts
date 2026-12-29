@@ -52,10 +52,13 @@ describe("checkSocialDist", () => {
     expect(checkSocialDist(fixture(complete()), ORIGIN, TESTS)).toEqual([]);
   });
 
-  test("prod 빌드에 문장 검토 도구가 있으면 문제(AQ2 E12), staging은 괜찮음", () => {
+  test.each([
+    ["문장 검토 도구", "review"],
+    ["토스판 시험 화면", "toss"],
+  ])("prod 빌드에 %s 있으면 문제(AQ2 E12, AQ8 E1), staging은 괜찮음", (name, folder) => {
     const files = complete();
-    files["review/index.html"] = page("ok");
-    const message = "prod 빌드에 문장 검토 도구가 있음: review/";
+    files[`${folder}/index.html`] = page("ok");
+    const message = expect.stringMatching(new RegExp(`^prod 빌드에 ${name}[이가] 있음: ${folder}/$`)) as string;
     expect(checkSocialDist(fixture(files), ORIGIN, TESTS, { prod: true })).toContain(message);
     expect(checkSocialDist(fixture(files), ORIGIN, TESTS, { prod: false })).not.toContain(message);
     expect(checkSocialDist(fixture(complete()), ORIGIN, TESTS, { prod: true })).toEqual([]);

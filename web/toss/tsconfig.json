@@ -7,5 +7,5 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "test", "scripts", "*.ts", "../packages/site-kit/src/types"]
+  "include": ["src", "test", "scripts", "preview", "*.ts", "../packages/site-kit/src/types"]
 }
