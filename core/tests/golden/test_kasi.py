@@ -7,14 +7,14 @@ KASI가 제공하지 않는 구간과 해결하지 못한 불일치는 kasi_know
 
 import json
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from functools import cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from myungli_engine.calendar_core.lunar_adapter import DayInfo, lunar_to_solar, month_days
+from myungli_engine.calendar_core.lunar_adapter import DayInfo, lunar_to_solar, month_days, year_months
 from myungli_engine.domain.errors import InvalidInputError
 
 # 음력 검사가 1,800여 개월의 month_days를 계산해 30초 남짓 걸린다.
@@ -54,6 +54,7 @@ JIE_QI_BY_KOREAN_NAME = {
     "동지": "冬至",
 }
 TERMS_PER_YEAR = 24
+MONTH_BOUNDARY_KST = time(13)
 
 
 @dataclass(frozen=True)
@@ -160,6 +161,29 @@ def test_solar_terms_match_kasi() -> None:
         if (reason := _solar_term_mismatch(term)) is not None
     }
     assert set(mismatches) == _known_differences("solar_terms"), mismatches
+
+
+def _expected_month_starts() -> dict[date, str]:
+    """KASI 절(節) 시각에 월건 기준을 적용한 달의 첫날. 엔진은 절기를 UTC+8로 읽어 정오와 견주므로 한국 시각 13:00이다."""
+    jie_names = list(JIE_QI_BY_KOREAN_NAME)[::2]
+    starts: dict[date, str] = {}
+    for term in _solar_terms():
+        if term.name in jie_names:
+            noon_in_seoul = datetime.combine(term.date, MONTH_BOUNDARY_KST, tzinfo=SEOUL_ZONE)
+            first_day = term.date if term.kst <= noon_in_seoul else term.date + timedelta(days=1)
+            starts[first_day] = term.name
+    return starts
+
+
+def test_year_months_match_kasi() -> None:
+    expected = _expected_month_starts()
+    engine = {
+        month.start
+        for year in range(1999, 2029)
+        for month in year_months(year)
+        if month.start.year in range(2000, 2029)
+    }
+    assert engine == set(expected)
 
 
 def test_lunar_fixture_covers_kasi_range() -> None:

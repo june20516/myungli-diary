@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from enum import Enum, auto
 from functools import cache
+from itertools import pairwise
 from typing import TYPE_CHECKING, Final
 from zoneinfo import ZoneInfo
 
@@ -102,6 +103,11 @@ _PINYIN_TERM_NAMES: Final[dict[str, str]] = {
     "JING_ZHE": "惊蛰",
     "DA_XUE": "大雪",
 }
+
+
+# 절(節)이 드는 양력 날짜의 범위
+JIE_FIRST_DAY: Final = 3
+JIE_LAST_DAY: Final = 10
 
 
 class DeityKind(Enum):
@@ -221,9 +227,53 @@ def day_pillar(civil_date: date) -> Pillar:
     return _pillar(str(lunar.getDayGan()), str(lunar.getDayZhi()))
 
 
+def month_pillar(civil_date: date) -> Pillar:
+    """그 날짜 정오가 속한 달의 월건(절기 기준). 일진과 같은 정오 기준이다.
+
+    절기 시각은 UTC+8 벽시계라, 한국에서는 절기가 13시 이전에 들면 그날부터 새 달이다 (#1903).
+    """
+    lunar = _lunar_at_noon(civil_date)
+    return _pillar(str(lunar.getMonthGanExact()), str(lunar.getMonthZhiExact()))
+
+
 def day_month_branch(civil_date: date) -> Branch:
-    """그 날짜 현지 정오가 속한 달의 월건 지지(절기 기준). 일진과 같은 정오 기준이다 (D124 ⑤ 택일 덕일)."""
-    return Branch.from_hanja(str(_lunar_at_noon(civil_date).getMonthZhiExact()))
+    """그 날짜의 월건 지지 (D124 ⑤ 택일 덕일)."""
+    return month_pillar(civil_date).branch
+
+
+# --- 해의 열두 달 ---
+
+
+@dataclass(frozen=True, slots=True)
+class MonthSpan:
+    """월건 하나가 이어지는 날짜 범위. end는 포함한다."""
+
+    pillar: Pillar
+    start: date
+    end: date
+
+
+def year_months(year: int) -> tuple[MonthSpan, ...]:
+    """그해 寅월부터 다음 해 丑월까지 열두 달. 지원 범위는 부르는 쪽이 검사한다."""
+    # 寅월은 양력 2월, 子월은 12월, 丑월은 다음 해 1월에 시작한다. 마지막은 다음 해 寅월이다.
+    starts = [
+        *(_month_start(year, month) for month in range(2, 13)),
+        _month_start(year + 1, 1),
+        _month_start(year + 1, 2),
+    ]
+    return tuple(
+        MonthSpan(pillar=month_pillar(start), start=start, end=next_start - timedelta(days=1))
+        for start, next_start in pairwise(starts)
+    )
+
+
+def _month_start(year: int, month: int) -> date:
+    """양력 그달 초에 월건이 바뀌는 첫날. 절(節)은 늘 양력 3일과 10일 사이에 든다."""
+    candidates = [date(year, month, day) for day in range(JIE_FIRST_DAY - 1, JIE_LAST_DAY + 1)]
+    for previous, current in pairwise(candidates):
+        if month_pillar(previous) != month_pillar(current):
+            return current
+    raise ValueError(f"월건이 바뀌는 날을 찾지 못했습니다: {year}-{month}")
 
 
 def deity_directions(civil_date: date) -> tuple[tuple[DeityKind, Direction8], ...]:
