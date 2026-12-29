@@ -56,6 +56,7 @@
   "node_modules/expo-status-bar",
   "node_modules/expo-system-ui",
   "node_modules/expo-tracking-transparency",
+  "node_modules/expo-updates",
   "node_modules/expo/node_modules/@expo/cli",
   "node_modules/flow-enums-runtime",
   "node_modules/invariant",

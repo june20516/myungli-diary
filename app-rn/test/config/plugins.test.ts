@@ -3,7 +3,7 @@ import type { ExportedConfig } from 'expo/config-plugins';
 import { loginReturnSchemes } from '../../config/auth-return';
 import auth from '../../config/auth.json';
 import { DATA_EXTRACTION_RULES } from '../../plugins/with-android-backup-rules';
-import { patchAppBuildGradle } from '../../plugins/with-android-gradle';
+import { patchAppBuildGradle, signWithUploadKey } from '../../plugins/with-android-gradle';
 import { withAndroidLaunchMode } from '../../plugins/with-android-launch-mode';
 import { DEBUG_NETWORK_CONFIG } from '../../plugins/with-android-network-security';
 import { colorSplashTheme } from '../../plugins/with-android-splash-theme';
@@ -43,6 +43,38 @@ describe('patchAppBuildGradle', () => {
     expect(() => patchAppBuildGradle(TEMPLATE.replace('dependencies', 'deps'))).toThrow(
       'dependencies',
     );
+  });
+});
+
+describe('signWithUploadKey', () => {
+  const template = `android {
+    signingConfigs {
+        debug {
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            // see https://reactnative.dev/docs/signed-apk-android.
+            signingConfig signingConfigs.debug
+        }
+    }
+}`;
+
+  test('release만 업로드 키로 서명합니다', () => {
+    const signed = signWithUploadKey(template);
+
+    expect(signed.match(/signingConfig signingConfigs\.\w+/g)).toEqual([
+      'signingConfig signingConfigs.debug',
+      'signingConfig signingConfigs.upload',
+    ]);
+    expect(signWithUploadKey(signed)).toBe(signed);
+  });
+
+  test('Expo 템플릿이 바뀌어 자리를 못 찾으면 실패합니다', () => {
+    expect(() => signWithUploadKey(template.replace('// see', '//'))).toThrow('release 서명');
   });
 });
 
