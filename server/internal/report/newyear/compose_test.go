@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	openapi_types "github.com/oapi-codegen/runtime/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -212,9 +213,40 @@ func TestCompose_SpecialDaysAreNeverPast(t *testing.T) {
 func TestCompose_MissingTextIsError(t *testing.T) {
 	r, bornOn := loadPerson(t, "known")
 	_, err := compose(editions[report.NewYear2027], r, bornOn, bornOn, func(slot, key string, params values) (sentence, bool) {
-		return nil, key != "new_year.wrap"
+		return nil, key != "new_year.calendar"
 	})
-	require.ErrorContains(t, err, "new_year.wrap")
+	require.ErrorContains(t, err, "new_year.calendar")
+}
+
+func TestWrap_RepeatsOnlyDatesAhead(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	c := &composer{edition: editions[report.NewYear2027], reading: r, texts: func(_, key string, params values) (sentence, bool) {
+		return sentence{{Text: key + params["month_date"].Text + params["best_date"].Text}}, true
+	}}
+	date := func(year int, month time.Month, day int) openapi_types.Date {
+		return openapi_types.Date{Time: time.Date(year, month, day, 0, 0, 0, 0, time.UTC)}
+	}
+	wrap := func(month, best *openapi_types.Date) string {
+		var full gen.NewYearReport
+		if month != nil {
+			full.Topics = []gen.ReportTopic{
+				{Topic: "work", NotableMonths: []gen.ReportNotableMonth{{Kind: "good", Start: date(2027, 9, 8)}}},
+				{Topic: "rest", NotableMonths: []gen.ReportNotableMonth{{Kind: "good", Start: *month}, {Kind: "caution", Start: date(2027, 10, 9)}}},
+			}
+		}
+		if best != nil {
+			full.SpecialDays.Best = &gen.ReportBestDay{Date: *best}
+		}
+		text := plain(c.wrap(full, date(2027, 5, 6).Time))
+		stem := c.dayStem()
+		assert.True(t, strings.HasPrefix(text, "new_year_2027.wrap_open."+stem) && strings.HasSuffix(text, "new_year_2027.wrap_close."+stem), text)
+		return strings.TrimSuffix(strings.TrimPrefix(text, "new_year_2027.wrap_open."+stem+" "), "new_year_2027.wrap_close."+stem)
+	}
+	today, past, nextYear, best := date(2027, 5, 6), date(2027, 5, 5), date(2028, 1, 6), date(2027, 11, 8)
+	assert.Equal(t, "new_year.wrap_dates.both5월 6일11월 8일 ", wrap(&today, &best))
+	assert.Equal(t, "new_year.wrap_dates.best11월 8일 ", wrap(&past, &best))
+	assert.Equal(t, "new_year.wrap_dates.month2028년 1월 6일 ", wrap(&nextYear, nil))
+	assert.Empty(t, wrap(&past, nil))
 }
 
 func TestTripDirection_Earth(t *testing.T) {
