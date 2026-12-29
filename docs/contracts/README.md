@@ -18,6 +18,7 @@ RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니
 | 브랜드 기반 | `docs/identity/README.md` | 지휘 | writing, design | - | 확정 (B0) | 브랜드 기반 spec, D38 |
 | MVP 화면 목록 (IA) | `docs/ia/screens.json` (읽는 문서 `docs/ia/README.md`) | 지휘 | app, writing, design, server | 5 | **확정** | IA spec, D39·D51·D53·D58·D60·D62·D66·D67·D68·D71·D77, app A6 |
 | 웹 화면 목록 (IA, 랜딩과 social) | `docs/ia/site.json` (읽는 문서 `docs/ia/README.md` "표면별 IA 파일") | 지휘 | web, writing | 1 | **초안** (WB1 `web-landing`) | D144, D146, WB1 준비 메모 |
+| 토스판 화면 목록 (IA) | `docs/ia/toss.json` (읽는 문서 `docs/ia/README.md` "표면별 IA 파일") | 지휘 (초안은 design) | web, writing, design | 1 | **초안** (화면 11개, AQ8) | D146, D164, design V157 |
 | 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`) | `docs/identity/writing/slots/` (`_schema.yaml`, `content/`, `ui/`, `store/`, `web/`, 읽는 문서 `generated/slot-catalog.md`) | writing | server, app | v1.52 | **확정** | 브랜드 기반 spec §8, W0 spec, writing 결정 W1~W67(W15·W17 D79 개정) |
 | 호칭·조사 처리 규칙 (렌더 순서 포함) | `docs/identity/writing/guide/honorific-josa.md`, `rules/josa.yaml` | writing | server (콘텐츠 모듈), app (ui ARB 조사 `josaClass`) | v1.2 | **확정** | D36, W0 spec |
 | 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`) | `docs/identity/writing/tools/`. 저장소 루트에서 `uv run --project docs/identity/writing/tools mlw <명령>` | writing | server (시드 CI), app (CI, `check-arb`), web (`generated/social/`) | v0.21.0 | **확정** | 브랜드 기반 spec §8, W0 spec |
