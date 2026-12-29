@@ -193,7 +193,7 @@
 | `toss-report.topic.section.head` | 화면 문구 | 5 네 주제 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.topic.item.title` | 화면 문구 | 5 주제 이름(일, 돈, 관계, 몸과 마음) (4개) | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-report.topic.item.body` | 리포트 문장 | 5 주제 풀이 (4개) | **165** |  | 11 | `type.sentence.card` 17 | 240 / 310 | 늘 |
-| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄 (5개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
+| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄 (6개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
 | `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **90** |  | 5 | `type.sentence.body` 15 | 248 / 318 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임 (12개) | **16** | pillar 2 | 1 | `type.caption.lg` 13 | 200 / 270 | 늘 |
