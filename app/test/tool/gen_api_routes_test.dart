@@ -91,12 +91,13 @@ void main() {
     // 1.9.0에서 `getDiaryStats`(#862)와 `getServerVersion`이 더해져 53개,
     // 1.15.0(S175)에서 셀프 테스트 집계 `recordQuizParticipation`과
     // `getQuizStats`가 더해져 55개, 1.17.0(AQ4)에서 기기 알림 `updateDeviceNotification`이
-    // 더해져 56개입니다(계약 `operationId` 수).
-    test('operation 56개가 route 표에 모두 있다', () {
-      expect(apiRoutes, hasLength(56));
+    // 더해져 56개, 1.18.0에서 토스판의 콘텐츠, 티켓, 리포트 API가
+    // 더해져 65개입니다(계약 `operationId` 수).
+    test('operation 65개가 route 표에 모두 있다', () {
+      expect(apiRoutes, hasLength(65));
       expect(
         apiRoutes.map((route) => route.operationId).toSet(),
-        hasLength(56),
+        hasLength(65),
       );
     });
 
