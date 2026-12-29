@@ -1,0 +1,413 @@
+# 신년 리포트 토스판의 화면 문구(#1908, D164). 화면마다 슬롯 하나이고, 키는 IA 자리 id(docs/ia/toss.json)입니다.
+# 한 자리에 글이 여럿이면 `자리 id#경우`로 나눕니다. 글자 수 상한과 채움은 design의 docs/identity/design/web/toss/slots.json이 기준이고 검사기가 바로 읽습니다.
+# 원고는 content/ko/toss.yaml(한국어만), web이 읽는 생성물은 generated/toss/ko.json입니다.
+
+- id: toss-home
+  where: "toss-home: 신년 리포트"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 신년 리포트 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-home.hero.title
+    - toss-home.hero.body
+    - toss-home.sample.caption
+    - params: {year: text, month: text}
+      keys: [toss-home.sample.person.label]
+    - toss-home.resume.title
+    - toss-home.resume.body
+    - toss-home.resume.cta
+    - toss-home.reports.head
+    - toss-home.reports.all.cta
+    - toss-home.inside.head
+    - params: {year: text, month: text}
+      keys: [toss-home.inside.note]
+    - "toss-home.inside.item.title#year"
+    - "toss-home.inside.item.title#months"
+    - "toss-home.inside.item.title#calendar"
+    - "toss-home.inside.item.title#days"
+    - "toss-home.inside.item.title#same"
+    - "toss-home.inside.item.body#year"
+    - "toss-home.inside.item.body#months"
+    - "toss-home.inside.item.body#calendar"
+    - "toss-home.inside.item.body#days"
+    - "toss-home.inside.item.body#same"
+    - toss-home.others.body
+    - toss-home.notice.head
+    - "toss-home.notice.item#keep"
+    - "toss-home.notice.item#download"
+    - "toss-home.notice.item#refund"
+    - "toss-home.notice.item#time"
+    - "toss-home.notice.item#reference"
+    - toss-home.contact.note
+    - toss-home.legal.terms.link
+    - toss-home.legal.privacy.link
+    - params: {price: text}
+      keys: [toss-home.price.note]
+    - toss-home.start.cta
+    - toss-home.load.failed.note
+    - toss-home.load.retry.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-birth
+  where: "toss-birth: 사주 입력"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 사주 입력 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-birth.title.head
+    - toss-birth.resume.note
+    - toss-birth.name.label
+    - toss-birth.name.hint
+    - toss-birth.name.help
+    - toss-birth.date.label
+    - toss-birth.calendar.solar.label
+    - toss-birth.calendar.lunar.label
+    - toss-birth.date.hint
+    - params: {date: text}
+      keys: ["toss-birth.date.echo#solar"]
+    - params: {date: text}
+      keys: ["toss-birth.date.echo#lunar"]
+    - params: {date: text}
+      keys: ["toss-birth.date.echo#leap"]
+    - toss-birth.leap.label
+    - toss-birth.time.label
+    - toss-birth.time.hint
+    - params: {time: text}
+      keys: [toss-birth.time.echo]
+    - toss-birth.time.unknown.label
+    - toss-birth.time.unknown.note
+    - toss-birth.gender.label
+    - toss-birth.gender.help
+    - toss-birth.gender.female.label
+    - toss-birth.gender.male.label
+    - toss-birth.place.label
+    - toss-birth.place.help
+    - toss-birth.place.abroad.cta
+    - toss-birth.place.change.cta
+    - toss-birth.place.korea.cta
+    - toss-birth.privacy.note
+    - toss-birth.next.cta
+    - toss-birth.name-empty.error
+    - toss-birth.name-long.error
+    - toss-birth.date-invalid.error
+    - toss-birth.date-range.error
+    - toss-birth.date-too-young.error
+    - toss-birth.lunar-invalid.error
+    - toss-birth.time-invalid.error
+    - toss-birth.gender-empty.error
+    - toss-birth.check-failed.error
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-city
+  where: "toss-city: 한국 밖의 태어난 곳"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 한국 밖의 태어난 곳 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-city.title.head
+    - toss-city.close.label
+    - toss-city.search.hint
+    - toss-city.empty.body
+    - toss-city.error.body
+    - toss-city.retry.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-same
+  where: "toss-same: 이미 산 리포트"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 이미 산 리포트 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-same.title.head
+    - toss-same.title.body
+    - toss-same.view.cta
+    - toss-same.again.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-confirm
+  where: "toss-confirm: 구매 전 확인"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 구매 전 확인 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-confirm.title.head
+    - toss-confirm.who.edit.cta
+    - params: {date: text, time: text}
+      keys: ["toss-confirm.who.birth.value#solar"]
+    - params: {date: text, time: text}
+      keys: ["toss-confirm.who.birth.value#lunar"]
+    - params: {date: text, time: text}
+      keys: ["toss-confirm.who.birth.value#leap"]
+    - params: {date: text}
+      keys: ["toss-confirm.who.birth.value#solarTimeUnknown"]
+    - params: {date: text}
+      keys: ["toss-confirm.who.birth.value#lunarTimeUnknown"]
+    - params: {date: text}
+      keys: ["toss-confirm.who.birth.value#leapTimeUnknown"]
+    - "toss-confirm.who.gender.value#female"
+    - "toss-confirm.who.gender.value#male"
+    - toss-confirm.who.place.value
+    - toss-confirm.price.label
+    - toss-confirm.price.loading.note
+    - toss-confirm.price.failed.note
+    - toss-confirm.price.retry.cta
+    - toss-confirm.keep.head
+    - toss-confirm.keep.body
+    - toss-confirm.refund.body
+    - "toss-confirm.refund.where.body#ios"
+    - "toss-confirm.refund.where.body#android"
+    - toss-confirm.contact.note
+    - toss-confirm.pay.note
+    - params: {price: text}
+      keys: [toss-confirm.pay.cta]
+    - toss-confirm.ticket.note
+    - toss-confirm.ticket.cta
+    - toss-confirm.not-paid.note
+    - toss-confirm.update.note
+    - toss-confirm.update.cta
+    - toss-confirm.unsupported.note
+    - toss-confirm.offline.note
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-order
+  where: "toss-order: 결제 확인"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 결제 확인 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-order.checking.head
+    - toss-order.not-granted.head
+    - toss-order.not-granted.body
+    - toss-order.pending.head
+    - toss-order.pending.body
+    - toss-order.store.head
+    - toss-order.store.body
+    - toss-order.unknown.head
+    - toss-order.unknown.body
+    - toss-order.check.cta
+    - toss-order.home.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-making
+  where: "toss-making: 만드는 중"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 만드는 중 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-making.making.head
+    - toss-making.making.body
+    - toss-making.slow.body
+    - toss-making.list.cta
+    - toss-making.failed.head
+    - toss-making.failed.body
+    - toss-making.retry.cta
+    - toss-making.offline.note
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-report
+  where: "toss-report: 리포트"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 리포트 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-report.cover.title
+    - toss-report.cover.period.note
+    - toss-report.cover.pattern.note
+    - "toss-report.strip.item.label#year"
+    - "toss-report.strip.item.label#topics"
+    - "toss-report.strip.item.label#months"
+    - "toss-report.strip.item.label#calendar"
+    - "toss-report.strip.item.label#days"
+    - toss-report.nature.section.head
+    - "toss-report.nature.pillar.label#year"
+    - "toss-report.nature.pillar.label#month"
+    - "toss-report.nature.pillar.label#day"
+    - "toss-report.nature.pillar.label#hour"
+    - toss-report.nature.time-unknown.label
+    - toss-report.decade.section.head
+    - params: {range: text, pillar: text}
+      keys: [toss-report.decade.range.note]
+    - toss-report.year.section.head
+    - toss-report.topic.section.head
+    - "toss-report.topic.item.title#work"
+    - "toss-report.topic.item.title#money"
+    - "toss-report.topic.item.title#people"
+    - "toss-report.topic.item.title#rest"
+    - "toss-report.topic.month.label#good"
+    - "toss-report.topic.month.label#busy"
+    - "toss-report.topic.month.label#caution"
+    - "toss-report.topic.month.label#restGood"
+    - "toss-report.topic.month.label#restCaution"
+    - toss-report.month.section.head
+    - params: {pillar: text}
+      keys: [toss-report.month.item.title]
+    - "toss-report.month.flow.label#good"
+    - "toss-report.month.flow.label#neutral"
+    - "toss-report.month.flow.label#caution"
+    - "toss-report.month.toggle.cta#open"
+    - "toss-report.month.toggle.cta#close"
+    - toss-report.calendar.section.head
+    - params: {n: text}
+      keys: ["toss-report.calendar.legend.label#veryGood"]
+    - params: {n: text}
+      keys: ["toss-report.calendar.legend.label#good"]
+    - params: {n: text}
+      keys: ["toss-report.calendar.legend.label#neutral"]
+    - params: {n: text}
+      keys: ["toss-report.calendar.legend.label#caution"]
+    - toss-report.special.section.head
+    - toss-report.special.best.title
+    - toss-report.special.travel.title
+    - "toss-report.special.travel.direction.label#n"
+    - "toss-report.special.travel.direction.label#e"
+    - "toss-report.special.travel.direction.label#s"
+    - "toss-report.special.travel.direction.label#w"
+    - "toss-report.special.travel.direction.label#sw"
+    - toss-report.special.promise.title
+    - toss-report.special.jeongmi.title
+    - toss-report.same.section.head
+    - params: {n: text}
+      keys: ["toss-report.same.count.title#oneIn"]
+    - params: {n: text}
+      keys: ["toss-report.same.count.title#under"]
+    - toss-report.save.open.cta
+    - toss-report.number.label
+    - toss-report.number.note
+    - toss-report.number.contact.note
+    - toss-report.number.copy.cta
+    - toss-report.number.copied.toast
+    - toss-report.keep.note
+    - toss-report.delete.cta
+    - toss-report.load-failed.body
+    - toss-report.retry.cta
+    - toss-report.refunded.body
+    - toss-report.gone.body
+    - toss-report.list.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-save
+  where: "toss-save: 내려받기와 공유"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 내려받기와 공유 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-save.title.head
+    - toss-save.close.label
+    - toss-save.file.title
+    - toss-save.file.body
+    - toss-save.file.cta
+    - toss-save.image.title
+    - toss-save.image.body
+    - toss-save.image.cta
+    - toss-save.share.cta
+    - toss-save.saving.note
+    - toss-save.saved.toast
+    - toss-save.failed.note
+    - params: {n: text}
+      keys: [toss-save.share.message]
+    - params: {page: text}
+      keys: [toss-save.file.footer]
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-list
+  where: "toss-list: 내 리포트"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 내 리포트 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-list.title.head
+    - toss-list.row.title
+    - params: {date: text}
+      keys: [toss-list.row.date.note]
+    - toss-list.row.open.label
+    - toss-list.row.making.label
+    - toss-list.row.failed.label
+    - toss-list.row.refunded.label
+    - toss-list.row.refunded.note
+    - toss-list.row.delete.cta
+    - toss-list.keep.note
+    - toss-list.new.cta
+    - toss-list.empty.body
+    - toss-list.load-failed.body
+    - toss-list.retry.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-delete
+  where: "toss-delete: 지우기 확인"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 지우기 확인 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-delete.title.head
+    - toss-delete.title.body
+    - toss-delete.close.cta
+    - toss-delete.confirm.cta
+    - toss-delete.failed.note
+    - toss-delete.deleted.toast
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
