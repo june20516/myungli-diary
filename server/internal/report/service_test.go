@@ -43,7 +43,10 @@ func paid(state toss.State) answer {
 
 func newService(f fixture, answers ...answer) (*Service, *fakeToss, *bytes.Buffer) {
 	fake, log := &fakeToss{answers: answers}, &bytes.Buffer{}
-	service := NewService(f.store, fake, map[string]string{"sku-1": NewYear2027}, f.clk, slog.New(slog.NewTextHandler(log, nil)))
+	service := NewService(Deps{
+		Store: f.store, Toss: fake, Products: map[string]string{"sku-1": NewYear2027},
+		Clock: f.clk, Logger: slog.New(slog.NewTextHandler(log, nil)),
+	})
 	service.wait = func(_ context.Context, d time.Duration) error {
 		f.clk.Advance(d)
 		return nil

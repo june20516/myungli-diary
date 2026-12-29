@@ -32,7 +32,7 @@ func NewStore(pool *pgxpool.Pool, clk clock.Clock) *Store {
 // FindOrCreateBuyer는 산 곳의 식별키로 구매자를 찾고, 없으면 만듭니다.
 func (s *Store) FindOrCreateBuyer(ctx context.Context, channel, externalKey string) (uuid.UUID, error) {
 	id, err := s.q.UpsertBuyer(ctx, reportdb.UpsertBuyerParams{
-		ID: uuid.New(), Channel: channel, ExternalKey: externalKey, Now: s.clk.Now(),
+		ID: uuid.Must(uuid.NewV7()), Channel: channel, ExternalKey: externalKey, Now: s.clk.Now(),
 	})
 	if err != nil {
 		return uuid.Nil, fmt.Errorf("구매자 기록: %w", err)
@@ -61,7 +61,7 @@ func (s *Store) GrantOrder(ctx context.Context, order Order) (Ticket, error) {
 	err := postgres.InTx(ctx, s.pool, func(tx pgx.Tx) error {
 		q := s.q.WithTx(tx)
 		now := s.clk.Now()
-		orderID := uuid.New()
+		orderID := uuid.Must(uuid.NewV7())
 		inserted, err := q.InsertOrder(ctx, reportdb.InsertOrderParams{
 			ID: orderID, Channel: order.Channel, ExternalID: order.OrderID, Sku: order.SKU,
 			ContentID: order.ContentID, BuyerID: order.BuyerID, Now: now,
@@ -71,7 +71,7 @@ func (s *Store) GrantOrder(ctx context.Context, order Order) (Ticket, error) {
 		}
 		if inserted == 1 {
 			err := q.InsertTicket(ctx, reportdb.InsertTicketParams{
-				ID: uuid.New(), ContentID: order.ContentID, BuyerID: order.BuyerID, OrderID: orderID, Now: now,
+				ID: uuid.Must(uuid.NewV7()), ContentID: order.ContentID, BuyerID: order.BuyerID, OrderID: orderID, Now: now,
 			})
 			if err != nil {
 				return fmt.Errorf("티켓 기록: %w", err)
@@ -170,7 +170,7 @@ func (s *Store) insertReport(ctx context.Context, q *reportdb.Queries, ticket re
 	}
 	now := s.clk.Now()
 	row, err := q.InsertReport(ctx, reportdb.InsertReportParams{
-		ID: uuid.New(), Number: number, ContentID: ticket.ContentID, TicketID: ticket.ID,
+		ID: uuid.Must(uuid.NewV7()), Number: number, ContentID: ticket.ContentID, TicketID: ticket.ID,
 		Name: pgtype.Text{String: name, Valid: true}, Birth: birth, Now: now, EraseAt: content.EraseAt,
 	})
 	if err != nil {

@@ -60,6 +60,19 @@ func (q *Queries) DeleteChartCacheOtherVersions(ctx context.Context, current str
 	return result.RowsAffected(), nil
 }
 
+const deleteContentOrdersBefore = `-- name: DeleteContentOrdersBefore :execrows
+DELETE FROM content_orders AS o
+WHERE o.created_at < $1 AND NOT EXISTS (SELECT 1 FROM content_tickets AS t WHERE t.order_id = o.id)
+`
+
+func (q *Queries) DeleteContentOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteContentOrdersBefore, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteDailyCacheBefore = `-- name: DeleteDailyCacheBefore :execrows
 DELETE FROM daily_cache WHERE created_at < $1
 `
@@ -123,6 +136,21 @@ DELETE FROM idempotency_keys WHERE created_at < $1
 
 func (q *Queries) DeleteIdempotencyKeysBefore(ctx context.Context, cutoff time.Time) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteIdempotencyKeysBefore, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const deleteIdleBuyersBefore = `-- name: DeleteIdleBuyersBefore :execrows
+DELETE FROM content_buyers AS b
+WHERE b.last_seen_at < $1
+  AND NOT EXISTS (SELECT 1 FROM content_orders AS o WHERE o.buyer_id = b.id)
+  AND NOT EXISTS (SELECT 1 FROM content_report_viewers AS v WHERE v.buyer_id = b.id)
+`
+
+func (q *Queries) DeleteIdleBuyersBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteIdleBuyersBefore, cutoff)
 	if err != nil {
 		return 0, err
 	}
@@ -265,6 +293,20 @@ func (q *Queries) DeletePurchasesBefore(ctx context.Context, cutoff time.Time) (
 	return result.RowsAffected(), nil
 }
 
+const deleteReportsOfOrdersBefore = `-- name: DeleteReportsOfOrdersBefore :execrows
+DELETE FROM content_reports AS r USING content_tickets AS t, content_orders AS o
+WHERE r.ticket_id = t.id AND t.order_id = o.id AND o.created_at < $1 AND r.erased_at IS NOT NULL
+`
+
+// 개인정보를 지운 리포트 가운데 주문이 기준보다 앞선 것만 지웁니다. 리포트, 티켓, 주문 순서로 부릅니다.
+func (q *Queries) DeleteReportsOfOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteReportsOfOrdersBefore, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const deleteRewardEventsBefore = `-- name: DeleteRewardEventsBefore :execrows
 DELETE FROM reward_events WHERE received_at < $1
 `
@@ -299,6 +341,34 @@ WHERE source = 'test_grant'
 // staging 테스트 광고 제거 기간(S125)은 끝나거나 회수된 뒤 1년이 지나면 지웁니다. 회수한 행은 원래 만료가 멀어도 회수 시각으로 셉니다.
 func (q *Queries) DeleteTestGrantsEndedBefore(ctx context.Context, cutoff time.Time) (int64, error) {
 	result, err := q.db.Exec(ctx, deleteTestGrantsEndedBefore, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const deleteTicketsOfOrdersBefore = `-- name: DeleteTicketsOfOrdersBefore :execrows
+DELETE FROM content_tickets AS t USING content_orders AS o
+WHERE t.order_id = o.id AND o.created_at < $1
+  AND NOT EXISTS (SELECT 1 FROM content_reports AS r WHERE r.ticket_id = t.id)
+`
+
+func (q *Queries) DeleteTicketsOfOrdersBefore(ctx context.Context, cutoff time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteTicketsOfOrdersBefore, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
+const eraseExpiredReports = `-- name: EraseExpiredReports :execrows
+UPDATE content_reports SET name = NULL, birth = NULL, body = NULL, erased_at = $1::timestamptz
+WHERE erase_at <= $1::timestamptz AND erased_at IS NULL
+`
+
+// 지울 시각이 지난 리포트의 이름, 사주 정보, 본문을 비웁니다(D164). 번호와 상태는 주문 기록과 함께 남깁니다.
+func (q *Queries) EraseExpiredReports(ctx context.Context, now time.Time) (int64, error) {
+	result, err := q.db.Exec(ctx, eraseExpiredReports, now)
 	if err != nil {
 		return 0, err
 	}

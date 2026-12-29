@@ -2,6 +2,7 @@ package report
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"time"
@@ -22,6 +23,8 @@ const (
 	refundCheckEvery = 24 * time.Hour
 	// refundCheckTimeout은 목록을 열 때 환불 확인에 쓰는 전체 시간의 상한입니다.
 	refundCheckTimeout = 3 * time.Second
+	// writeTimeout은 리포트 한 편을 만드는 시간의 상한입니다. StalledAfter보다 짧아야 합니다.
+	writeTimeout = 60 * time.Second
 )
 
 // Toss는 토스에 사용자와 주문을 묻는 연결입니다. *toss.Client가 만족합니다.
@@ -30,10 +33,21 @@ type Toss interface {
 	OrderStatus(ctx context.Context, anonKey, orderID string) (toss.OrderStatus, error)
 }
 
-// Service는 구매자를 확인하고, 주문을 확인해 티켓을 지급합니다.
+// Writer는 리포트 본문을 만듭니다.
+type Writer interface {
+	// Write는 madeOn에 만드는 리포트의 본문입니다. 특별한 날은 madeOn 뒤에서 고릅니다.
+	Write(ctx context.Context, contentID string, subject Subject, madeOn time.Time) (json.RawMessage, error)
+}
+
+// ErrNoWriter는 리포트를 만드는 부분이 조립되지 않은 server라는 뜻입니다.
+var ErrNoWriter = errors.New("리포트를 만들 수 없는 server입니다")
+
+// Service는 구매자와 주문을 확인하고, 티켓으로 리포트를 만듭니다.
 type Service struct {
-	store *Store
-	toss  Toss
+	store  *Store
+	toss   Toss
+	engine Engine
+	writer Writer
 	// products는 토스 상품 id(sku)와 콘텐츠 id의 표입니다.
 	products map[string]string
 	clk      clock.Clock
@@ -42,9 +56,25 @@ type Service struct {
 	wait func(ctx context.Context, d time.Duration) error
 }
 
-// NewService는 저장소와 토스 연결로 서비스를 만듭니다.
-func NewService(store *Store, tossClient Toss, products map[string]string, clk clock.Clock, logger *slog.Logger) *Service {
-	return &Service{store: store, toss: tossClient, products: products, clk: clk, logger: logger, wait: sleep}
+// Deps는 Service의 의존성입니다.
+type Deps struct {
+	Store  *Store
+	Toss   Toss
+	Engine Engine
+	// Writer가 없으면 티켓을 쓰지 않고 ErrNoWriter로 답합니다.
+	Writer Writer
+	// Products는 토스 상품 id(sku)에서 콘텐츠 id로 가는 표입니다.
+	Products map[string]string
+	Clock    clock.Clock
+	Logger   *slog.Logger
+}
+
+// NewService는 서비스를 만듭니다.
+func NewService(d Deps) *Service {
+	return &Service{
+		store: d.Store, toss: d.Toss, engine: d.Engine, writer: d.Writer,
+		products: d.Products, clk: d.Clock, logger: d.Logger, wait: sleep,
+	}
 }
 
 func sleep(ctx context.Context, d time.Duration) error {
@@ -164,4 +194,80 @@ func (s *Service) recordRecheck(ctx context.Context, orderID string, state toss.
 		return s.store.Refund(ctx, ChannelToss, orderID)
 	}
 	return s.store.touchOrder(ctx, ChannelToss, orderID)
+}
+
+// Tickets는 아직 쓰지 않은 티켓입니다.
+func (s *Service) Tickets(ctx context.Context, buyerID uuid.UUID) ([]Ticket, error) {
+	return s.store.ListUnusedTickets(ctx, buyerID)
+}
+
+// Reports는 환불을 확인한 뒤 구매자가 볼 수 있는 리포트를 본문 없이 돌려줍니다.
+func (s *Service) Reports(ctx context.Context, buyerID uuid.UUID) ([]Report, error) {
+	if err := s.RefreshRefunds(ctx, buyerID); err != nil {
+		return nil, err
+	}
+	return s.store.List(ctx, buyerID)
+}
+
+// Report는 리포트 하나를 본문과 함께 돌려줍니다.
+func (s *Service) Report(ctx context.Context, buyerID uuid.UUID, number string) (Report, error) {
+	return s.store.Get(ctx, buyerID, number)
+}
+
+// Delete는 리포트의 개인정보와 본문을 지웁니다.
+func (s *Service) Delete(ctx context.Context, buyerID uuid.UUID, number string) error {
+	return s.store.Delete(ctx, buyerID, number)
+}
+
+// Create는 티켓 한 장으로 리포트를 만듭니다. created는 이번에 만들었을 때만 참입니다.
+// 만들기에 실패해도 오류가 아니라 failed 리포트를 돌려줍니다. 티켓 없이 Retry로 다시 만들 수 있습니다.
+func (s *Service) Create(ctx context.Context, buyerID, ticketID uuid.UUID, subject Subject) (report Report, created bool, err error) {
+	if s.writer == nil {
+		return Report{}, false, ErrNoWriter
+	}
+	subject, err = s.CheckSubject(ctx, subject)
+	if err != nil {
+		return Report{}, false, err
+	}
+	report, created, err = s.store.UseTicket(ctx, buyerID, ticketID, subject)
+	if err != nil {
+		return Report{}, false, err
+	}
+	if created {
+		err = s.write(ctx, report)
+	}
+	if err != nil {
+		return Report{}, false, err
+	}
+	report, err = s.store.Get(ctx, buyerID, report.Number)
+	return report, created, err
+}
+
+// Retry는 실패한 리포트를 다시 만듭니다. 실패하지 않은 리포트는 그대로 돌려줍니다.
+func (s *Service) Retry(ctx context.Context, buyerID uuid.UUID, number string) (Report, error) {
+	if s.writer == nil {
+		return Report{}, ErrNoWriter
+	}
+	report, restarted, err := s.store.Retry(ctx, buyerID, number)
+	if err != nil || !restarted {
+		return report, err
+	}
+	if err := s.write(ctx, report); err != nil {
+		return Report{}, err
+	}
+	return s.store.Get(ctx, buyerID, number)
+}
+
+// write는 본문을 만들어 저장합니다. 화면이 연결을 끊어도 끝까지 만들어 둡니다.
+// Cloud Run은 응답 뒤의 CPU를 보장하지 않으므로 응답 뒤로 미루지 않고 요청 안에서 만듭니다.
+func (s *Service) write(ctx context.Context, report Report) error {
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), writeTimeout)
+	defer cancel()
+	body, err := s.writer.Write(ctx, report.ContentID, report.Subject, report.StartedAt)
+	if err != nil {
+		s.logger.ErrorContext(ctx, "리포트를 만들지 못했습니다", "number", report.Number, "error", err)
+		body = nil
+	}
+	// 만드는 시간이 다 됐어도 실패는 적어야 하므로 시간 상한이 없는 ctx로 적습니다.
+	return s.store.Finish(context.WithoutCancel(ctx), report, body)
 }

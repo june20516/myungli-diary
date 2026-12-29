@@ -126,6 +126,10 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	if err != nil {
 		return err
 	}
+	tossCfg, err := config.LoadToss(getenv)
+	if err != nil {
+		return err
+	}
 	logger := logging.New(stderr, cfg.LogLevel, cfg.GCPProjectID)
 	if !billingCfg.Configured() {
 		// local과 결제 값이 아직 없는 staging(#654)입니다. 구매 복원은 503 billing.provider_unavailable, webhook은 500으로 답합니다.
@@ -204,6 +208,11 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	}
 	quizzes := quizstats.NewCounter(pool, allowlist, clock.System{}, logger)
 
+	contentShop := newContentShop(tossCfg, contentEngine{fortuneService, engineClient}, clock.System{}, logger)
+	if contentShop.Toss == nil {
+		logger.WarnContext(ctx, "토스 설정이 없어 콘텐츠 판매를 끈 채 시작합니다", "env", cfg.Env)
+	}
+
 	handler, err := newServer(settings, serverDeps{
 		Pool:         pool,
 		Quizzes:      quizzes,
@@ -233,6 +242,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 			RecommendedAndroid: appVersions.RecommendedAndroid,
 		},
 		LegalBusiness: legalBusiness,
+		ContentShop:   contentShop,
 		NoIndex:       noIndexFor(cfg.Env),
 	})
 	if err != nil {
@@ -467,6 +477,8 @@ type serverDeps struct {
 	TestLogin testLoginSettings
 	// Support는 문의 메일(S134)의 받는 곳과 발송 서비스입니다. To가 비면 문의 접수를 조립하지 않아 503입니다.
 	Support supportMail
+	// ContentShop은 콘텐츠 판매(D164)의 토스 연결과 상품입니다. 비어 있으면 콘텐츠 operation은 503입니다.
+	ContentShop contentShopParts
 	// NoIndex는 응답을 검색에서 막습니다(X-Robots-Tag, robots.txt). noIndexFor(APP_ENV)로 정합니다.
 	NoIndex bool
 }
@@ -674,6 +686,8 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		// appleCallback도 걸지 않습니다. 브라우저 form_post 콜백이라 429 JSON을 주면 웹 로그인 흐름이 깨지고,
 		// Apple이 서명한 id_token과 일회용 code가 있어야 진행되며 응답은 App Link로의 303입니다(state가 없을 때만 계약 검증이 400).
 		RateLimit: httpapi.RateLimit(ratelimit.New(deps.Pool, deps.Clock), deps.RateLimitHashKey, rateLimitRules()...),
+		// 콘텐츠 구매자 토큰은 앱 계정 토큰과 서로 통하지 않습니다.
+		AuthenticateBuyer: httpapi.BuyerAuth(access),
 	}
 	// 검증기가 없으면 nil로 두어 App Check operation이 503입니다(nil 인터페이스를 RequireAppCheck에 넘기지 않음).
 	if deps.AppCheck != nil {
@@ -720,9 +734,11 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		})
 	}
 	deps.TestLogin.enable(api, authService, deps.Pool, deps.Clock, deps.Logger)
-	return httpapi.NewHandler(httpDeps, func(mux *http.ServeMux) {
+	deps.ContentShop.enable(api, access, ratelimit.New(deps.Pool, deps.Clock), deps)
+	handler := httpapi.NewHandler(httpDeps, func(mux *http.ServeMux) {
 		httpapi.RegisterAPI(mux, api, httpDeps, routes)
-	}), nil
+	})
+	return deps.ContentShop.allowOrigins(handler), nil
 }
 
 // closer는 종료 때 마지막으로 정리할 대상입니다(셀프 테스트 집계기).
@@ -786,7 +802,7 @@ func serveHTTP(ctx context.Context, listener net.Listener, handler http.Handler,
 func rateLimitRules() []httpapi.LimitRule {
 	return []httpapi.LimitRule{
 		{Limit: publicRateLimit, Window: time.Minute, Operations: []string{"createPreview", "getBirthHour", "convertLunarDate"}},
-		{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin"}},
+		{Limit: loginRateLimit, Window: time.Minute, Operations: []string{"loginKakao", "loginApple", "loginLine", "loginGoogle", "completeAppleWebLogin", "createTossContentSession"}},
 		{Limit: quizRateLimit, Window: time.Minute, Operations: []string{"recordQuizParticipation"}},
 	}
 }
