@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -297,26 +298,42 @@ func TestTripDirection_Earth(t *testing.T) {
 func TestNotableMonths(t *testing.T) {
 	const work = enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG
 	const good, neutral, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL, enginev1.LuckFlow_LUCK_FLOW_CAUTION
-	const supported, suppressed = enginev1.GroupLevel_GROUP_LEVEL_SUPPORTED, enginev1.GroupLevel_GROUP_LEVEL_SUPPRESSED
-	month := func(m int32, level enginev1.GroupLevel, flow enginev1.LuckFlow) *enginev1.MonthLuck {
+	const pyeongwan, jeonggwan, jeongjae = enginev1.TenGod_TEN_GOD_PYEONGWAN, enginev1.TenGod_TEN_GOD_JEONGGWAN, enginev1.TenGod_TEN_GOD_JEONGJAE
+	const helpful, plainRole, heavy = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN, enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL, enginev1.YongsinRole_YONGSIN_ROLE_GISIN
+	month := func(m int32, branch enginev1.TenGod, flow enginev1.LuckFlow) *enginev1.MonthLuck {
 		return &enginev1.MonthLuck{
 			Start:   &enginev1.LocalDate{Year: 2027, Month: m, Day: 1},
-			Reading: &enginev1.LuckReading{Flow: flow, Groups: []*enginev1.LuckGroupState{{Group: work, Level: level}}},
+			Reading: &enginev1.LuckReading{Flow: flow, Branch: &enginev1.LuckTenGod{TenGod: branch}},
 		}
 	}
-	c := composer{reading: reading{year: &enginev1.YearLuckResponse{Months: []*enginev1.MonthLuck{
-		month(2, supported, caution), month(3, supported, neutral), month(4, supported, good),
-		month(5, suppressed, good), month(6, suppressed, neutral), month(7, suppressed, caution),
-	}}}}
-	withoutHardMonth := composer{reading: reading{year: &enginev1.YearLuckResponse{Months: c.reading.year.GetMonths()[:5]}}}
-	kinds := func(role enginev1.YongsinRole) map[string]int {
+	kinds := func(role enginev1.YongsinRole, months ...*enginev1.MonthLuck) map[string]int {
+		c := composer{reading: reading{year: &enginev1.YearLuckResponse{Months: months}}}
 		out := map[string]int{}
 		for _, m := range c.notableMonths(work, role) {
 			out[string(m.Kind)] = int(m.Start.Month())
 		}
 		return out
 	}
-	assert.Equal(t, map[string]int{"good": 4, "caution": 7}, kinds(enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN))
-	assert.Len(t, withoutHardMonth.notableMonths(work, enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN), 1, "흐름이 neutral인 달은 조심할 달이 아닙니다")
-	assert.Equal(t, map[string]int{"busy": 4}, kinds(enginev1.YongsinRole_YONGSIN_ROLE_GISIN))
+	otherTopic := []*enginev1.MonthLuck{month(2, jeongjae, good), month(3, jeongjae, caution)}
+	assert.Empty(t, kinds(helpful, otherTopic...), "다른 주제의 달은 꼽지 않습니다")
+
+	months := append(slices.Clone(otherTopic), month(4, pyeongwan, neutral), month(5, jeonggwan, good), month(6, pyeongwan, caution))
+	assert.Equal(t, map[string]int{"good": 5, "caution": 6}, kinds(helpful, months...))
+	assert.Equal(t, map[string]int{"busy": 6}, kinds(heavy, months...))
+	assert.Equal(t, map[string]int{"good": 4}, kinds(helpful, months[2]), "좋은 달이 없으면 보통인 달")
+	assert.Equal(t, map[string]int{"good": 5, "caution": 6}, kinds(plainRole, months...))
+	assert.Equal(t, map[string]int{"busy": 4, "caution": 6}, kinds(plainRole, months[2], months[4]), "반갑지도 버겁지도 않으면 보통인 달은 챙길 달")
+	assert.Empty(t, kinds(heavy, months[3]), "잘 풀리는 달은 챙길 달이 아닙니다")
+}
+
+func TestGroupOf(t *testing.T) {
+	for tenGod, group := range map[enginev1.TenGod]enginev1.TenGodGroup{
+		enginev1.TenGod_TEN_GOD_BIGYEON:   enginev1.TenGodGroup_TEN_GOD_GROUP_BIGYEOP,
+		enginev1.TenGod_TEN_GOD_SANGGWAN:  enginev1.TenGodGroup_TEN_GOD_GROUP_SIKSANG,
+		enginev1.TenGod_TEN_GOD_JEONGJAE:  enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG,
+		enginev1.TenGod_TEN_GOD_PYEONGWAN: enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG,
+		enginev1.TenGod_TEN_GOD_JEONGIN:   enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG,
+	} {
+		assert.Equal(t, group, groupOf(tenGod))
+	}
 }
