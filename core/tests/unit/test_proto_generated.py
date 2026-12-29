@@ -12,6 +12,7 @@ import pytest
 from myungli_engine.chart.positions import Position
 from myungli_engine.domain import enums
 from myungli_engine.rules.color import ElementRole
+from myungli_engine.rules.personal import PersonalRole
 from myungli_engine.rules.relations import RelationKind
 
 CORE_DIR = Path(__file__).resolve().parents[2]
@@ -41,6 +42,11 @@ DOMAIN_TO_PROTO_ENUMS: tuple[tuple[type[Enum], str, str], ...] = (
     (ElementRole, "ElementRole", "ELEMENT_ROLE"),
     (enums.SolarTermKind, "SolarTermKind", "SOLAR_TERM_KIND"),
     (enums.PersonalTermKind, "PersonalTermKind", "PERSONAL_TERM_KIND"),
+    (PersonalRole, "YongsinRole", "YONGSIN_ROLE"),
+    (enums.GroupLevel, "GroupLevel", "GROUP_LEVEL"),
+    (enums.SeasonalState, "SeasonalState", "SEASONAL_STATE"),
+    (enums.LuckFlow, "LuckFlow", "LUCK_FLOW"),
+    (enums.OverlapKind, "OverlapKind", "OVERLAP_KIND"),
 )
 
 
@@ -81,6 +87,7 @@ def test_generated_modules_import_by_package_path() -> None:
         "GetBirthHour",
         "GetInfo",
         "ConvertLunarDate",
+        "GetYearLuck",
     ]
     assert hasattr(pb2_grpc, "MyungliEngineServicer")
     assert hasattr(pb2_grpc, "add_MyungliEngineServicer_to_server")

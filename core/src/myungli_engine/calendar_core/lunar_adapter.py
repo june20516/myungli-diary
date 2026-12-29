@@ -253,8 +253,12 @@ class MonthSpan:
     end: date
 
 
+@cache
 def year_months(year: int) -> tuple[MonthSpan, ...]:
-    """그해 寅월부터 다음 해 丑월까지 열두 달. 지원 범위는 부르는 쪽이 검사한다."""
+    """그해 寅월부터 다음 해 丑월까지 열두 달. 지원 범위는 부르는 쪽이 검사한다.
+
+    모두에게 같은 달력 값이고 해가 200개가 안 되어 한 번 찾은 해는 기억해 둔다.
+    """
     # 寅월은 양력 2월, 子월은 12월, 丑월은 다음 해 1월에 시작한다. 마지막은 다음 해 寅월이다.
     starts = [
         *(_month_start(year, month) for month in range(2, 13)),
