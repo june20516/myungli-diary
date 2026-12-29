@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { screenRoutes, subRoutes } from '../support/app-routes';
 import { readContract } from '../support/contract-files';
+import { PENDING_SCREENS, withoutPendingScreens } from '../support/pending-screens';
 import { testFiles } from '../support/test-files';
 
 import { messagesByLanguage } from '@/core/l10n/messages';
@@ -15,10 +16,12 @@ interface IaScreen {
   slots: { id: string }[];
   components: string[];
 }
-const { tabs, screens } = JSON.parse(readContract('docs/ia/screens.json')) as {
+const ia = JSON.parse(readContract('docs/ia/screens.json')) as {
   tabs: { root: string }[];
   screens: IaScreen[];
 };
+const { tabs } = ia;
+const screens = withoutPendingScreens(ia.screens);
 
 const pages = screenRoutes
   .filter((name) => !subRoutes.includes(name))
@@ -26,6 +29,11 @@ const pages = screenRoutes
 
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 const specOf = (id: string) => Object.entries(screenSpecs).find(([key]) => key === id)?.[1];
+
+test('대기 화면은 모두 IA에 있습니다', () => {
+  const ids = ia.screens.map(({ id }) => id);
+  expect(Object.keys(PENDING_SCREENS).filter((id) => !ids.includes(id))).toEqual([]);
+});
 
 test('OS가 그리는 것을 뺀 모든 화면과 시트가 있습니다', () => {
   const own = screens.filter(({ presentation }) => presentation !== 'system');
