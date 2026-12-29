@@ -70,12 +70,15 @@
 1. **번호:** Turn마다 새 Sortie 번호와 Ledger를 씁니다(예: AQ8이 1번째, AQ9가 2번째). Ledger 제목에 `Turn 2/3`처럼 적고, 본문에 앞 Turn의 Ledger를 링크합니다.
 2. **그대로인 것:** Objective, Endstate, 범위, 사용자가 이미 정한 것. 앞 Ledger에서 그대로 옮깁니다. Endstate는 Turn마다 처음부터 다시 확인합니다.
 3. **달라지는 것:** Charter의 `## 이번 Turn에서 고칠 것`. 지휘가 Landed 뒤에 **Turn 점검**으로 뽑습니다. 결과물만 받고 경과를 모르는 새 subagent 여럿이 서로 다른 자리(처음 보는 사용자, 그 분야를 아는 사람, 심사하는 쪽 등)에서 실제로 써 보고, 고칠 것을 심한 순서로 냅니다. 지휘는 재현한 것만 넣고, 버린 것은 이유와 함께 Ledger에 남깁니다.
+   * **글이 결과물에 들어가면 글을 가장 무겁게 봅니다.** 서로 많이 다른 가상 인물 여럿의 결과를 통째로 읽습니다. 경과를 모르는 새 subagent 둘 이상과 지휘가 따로 읽고, 걸리는 문장을 그대로 옮겨 짚습니다. 점수로 갈음하지 않습니다. 둘 이상이 짚은 문장은 고치고, 짚인 문장과 고친 문장을 Debrief에 나란히 둡니다.
 4. **앞 Turn의 Ruling:** 더 나은 근거가 있으면 뒤집을 수 있습니다. Ruling의 원인에 앞 Ruling 번호를 적습니다. 사용자가 정한 것은 뒤집지 않습니다.
 5. **사이:** 지휘는 앞 Ledger에 Landed를 남기고 Debrief를 만들고 사용자에게 결과를 알린 뒤, 답을 기다리지 않고 다음 Turn의 Muster를 보냅니다. 사용자가 그 사이 말한 것은 다음 Turn의 Charter에 넣습니다.
 6. **멈춤:** Stall이면 다음 Turn으로 넘어가지 않습니다. 고칠 것이 없으면 남은 Turn을 돌리지 않고 이유를 보고합니다.
 7. **마지막 Turn:** Debrief에서 사용자가 정할 것을 결과 화면의 순서대로 짚습니다.
 
 ## 3. 역할
+
+* **시험용 브라우저(모든 세션):** 로컬 시험은 바깥 요청을 막고 돌립니다(Chromium은 `--host-resolver-rules=MAP * ^NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1`). 새 브라우저가 자꾸 바깥에 요청하면 사용자의 방화벽에서 공격과 구분되지 않습니다. staging은 지휘만 브라우저 하나로 열고, 열기 직전에 주소와 이유를 사용자에게 알립니다. 단위가 staging 화면을 봐야 하면 지휘에게 부탁합니다.
 
 ### 3.1 지휘
 * 감시: `tools/repo-watch/watch.sh <상태 폴더>`와 함께 `tools/audesq/stall-watch.sh AQn <상태 폴더>`를 Monitor로 띄웁니다(만료마다 다시).
@@ -160,9 +163,11 @@ Palate: 예 | 아니오
 * 단위: `tools/audesq/unit-watch.sh <단위> AQn`(3분, 띄울 때마다 되살리기 안내). 자기 Frago(Baton으로 온 코멘트와 새 Frago 포함), 자기 PR의 검사와 리뷰, Ledger의 새 코멘트만 알립니다.
 * 모든 세션이 `gh` 토큰 하나의 한도를 나눠 씁니다. 간격을 줄이지 않습니다.
 
-## 7. Debrief
+## 7. 진행 페이지와 Debrief
 
-`report/`가 Ledger와 GitHub 기록을 모아 비공개 아티팩트로 게시합니다(`report/README.md`). 진행 중에도 다시 게시할 수 있습니다. 담는 것:
+**진행 페이지**(`progress/README.md`)는 도는 동안 사용자가 보는 상황판입니다. H-hour와 Landed 때, 그 사이에는 다른 일을 미루지 않는 만큼만 갱신합니다.
+
+**Debrief**는 끝난 뒤의 결과입니다. `report/`가 Ledger와 GitHub 기록을 모아 비공개 아티팩트로 게시합니다(`report/README.md`). 진행 중에도 다시 게시할 수 있습니다. 담는 것:
 
 1. 결과 보기: 결과를 직접 열어 볼 주소와 확인 방법(Landed 코멘트, 첫 화면 바로 아래)
 2. Charter와 Endstate 확인 방법
