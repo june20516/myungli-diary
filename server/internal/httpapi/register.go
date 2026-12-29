@@ -26,6 +26,9 @@ type Routes struct {
 	// AppCheck는 security 요구에 appCheck가 있는 라우트만 감쌉니다(보통 RequireAppCheck의 결과).
 	// nil이면 appCheck 라우트는 검증할 수 없으므로 503 service.unavailable로 답합니다.
 	AppCheck func(op Operation, next http.Handler) http.Handler
+	// AuthenticateBuyer는 security 요구에 buyerAuth가 있는 라우트만 감쌉니다.
+	// nil이면 구매자를 확인할 수 없으므로 503 service.unavailable로 답합니다.
+	AuthenticateBuyer func(op Operation, next http.Handler) http.Handler
 	// Idempotency는 Idempotency-Key를 다루는 operation을 감쌉니다(보통 Idempotency의 결과). nil이면 멱등 처리가 없습니다.
 	// 인증 뒤, 계약 검증 뒤에 끼므로 계정을 알고, 검증에 실패한 요청은 멱등 표를 건드리지 않습니다.
 	Idempotency func(op Operation, next http.Handler) http.Handler
@@ -90,6 +93,13 @@ func (c contractMux) HandleFunc(pattern string, handler func(http.ResponseWriter
 	if op.Bearer {
 		wrapped = c.routes.Authenticate(op, wrapped)
 	}
+	if op.Buyer {
+		authenticateBuyer := c.routes.AuthenticateBuyer
+		if authenticateBuyer == nil {
+			authenticateBuyer = buyerAuthUnconfigured
+		}
+		wrapped = authenticateBuyer(op, wrapped)
+	}
 	if c.routes.RateLimit != nil {
 		wrapped = c.routes.RateLimit(op, wrapped)
 	}
@@ -117,6 +127,14 @@ const securitySchemeBearer = "bearerAuth"
 // securitySchemeAppCheck는 계약의 App Check security scheme 이름입니다.
 const securitySchemeAppCheck = "appCheck"
 
+// securitySchemeBuyer는 계약의 콘텐츠 구매자 인증 security scheme 이름입니다.
+const securitySchemeBuyer = "buyerAuth"
+
+// buyerAuthUnconfigured는 구매자 인증이 조립되지 않은 환경에서 구매자 라우트를 503으로 닫습니다.
+func buyerAuthUnconfigured(_ Operation, _ http.Handler) http.Handler {
+	return http.HandlerFunc(writeServiceUnavailable)
+}
+
 // operationFor는 생성 코드의 ServeMux pattern("METHOD /path")에 맞는 계약 operation을 찾습니다.
 // 생성 코드의 path는 계약의 path 템플릿({date} 등)을 그대로 쓰므로 문자열로 맞춥니다. 없으면 panic합니다.
 // operation에 security가 없으면 문서 전체의 security를 따릅니다(OpenAPI 규칙). security: []는 공개 라우트입니다.
@@ -141,16 +159,23 @@ func operationFor(spec *openapi3.T, pattern string) Operation {
 	if hasSecurityAlternatives(requirements) {
 		panic(fmt.Sprintf("httpapi.RegisterAPI: 라우트 %q의 security 대안(OR)은 지원하지 않습니다", pattern))
 	}
-	var bearer, appCheck bool
+	op := Operation{ID: contractOperationID(operation.OperationID)}
 	for _, requirement := range requirements {
-		if _, ok := requirement[securitySchemeBearer]; ok {
-			bearer = true
-		}
-		if _, ok := requirement[securitySchemeAppCheck]; ok {
-			appCheck = true
+		for scheme := range requirement {
+			switch scheme {
+			case securitySchemeBearer:
+				op.Bearer = true
+			case securitySchemeAppCheck:
+				op.AppCheck = true
+			case securitySchemeBuyer:
+				op.Buyer = true
+			default:
+				// 모르는 scheme을 건너뛰면 인증이 필요한 라우트가 공개로 등록됩니다.
+				panic(fmt.Sprintf("httpapi.RegisterAPI: 라우트 %q의 security scheme %q를 모릅니다", pattern, scheme))
+			}
 		}
 	}
-	return Operation{ID: contractOperationID(operation.OperationID), Bearer: bearer, AppCheck: appCheck}
+	return op
 }
 
 // hasSecurityAlternatives는 requirement가 둘 이상이고 서로 다른 scheme을 요구하는지 판별합니다.

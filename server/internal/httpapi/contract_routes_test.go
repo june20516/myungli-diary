@@ -40,6 +40,8 @@ func newAPIHandler(t *testing.T) (http.Handler, *bytes.Buffer) {
 		Validate:     httpapi.ValidateRequests(spec, deps.Logger),
 		Authenticate: authenticateFixedAccount,
 		AppCheck:     passAppCheck,
+		// 구매자 토큰도 보지 않고 통과시킵니다.
+		AuthenticateBuyer: func(_ httpapi.Operation, next http.Handler) http.Handler { return next },
 	}
 	handler := httpapi.NewHandler(deps, func(mux *http.ServeMux) {
 		httpapi.RegisterAPI(mux, httpapi.Unimplemented{}, deps, routes)
@@ -502,13 +504,24 @@ var minimalRequests = map[string]operationRequest{
 	"revenuecatWebhook":        {http.MethodPost, "/webhooks/revenuecat", contentTypeJSON, `{"event":{"type":"TEST"}}`},
 	"admobRewardCallback": {http.MethodGet,
 		"/webhooks/admob-ssv?ad_network=1&key_id=3335741209&signature=MEUCIQ&timestamp=1507770365237823&transaction_id=18fa792de1bca816048293fc71035638", "", ""},
-	"listCities":              {http.MethodGet, "/v1/cities?q=Seoul", "", ""},
-	"getAppConfig":            {http.MethodGet, "/v1/app-config", "", ""},
-	"checkHealth":             {http.MethodGet, "/health", "", ""},
-	"getHealth":               {http.MethodGet, "/healthz", "", ""},
-	"getServerVersion":        {http.MethodGet, "/version", "", ""},
-	"recordQuizParticipation": {http.MethodPost, "/v1/quizzes/hiking-test/participations", contentTypeJSON, `{"resultId":"hiking"}`},
-	"getQuizStats":            {http.MethodGet, "/v1/quizzes/hiking-test/stats", "", ""},
+	"listCities":               {http.MethodGet, "/v1/cities?q=Seoul", "", ""},
+	"getAppConfig":             {http.MethodGet, "/v1/app-config", "", ""},
+	"checkHealth":              {http.MethodGet, "/health", "", ""},
+	"getHealth":                {http.MethodGet, "/healthz", "", ""},
+	"getServerVersion":         {http.MethodGet, "/version", "", ""},
+	"recordQuizParticipation":  {http.MethodPost, "/v1/quizzes/hiking-test/participations", contentTypeJSON, `{"resultId":"hiking"}`},
+	"getQuizStats":             {http.MethodGet, "/v1/quizzes/hiking-test/stats", "", ""},
+	"createTossContentSession": {http.MethodPost, "/v1/content/toss/session", contentTypeJSON, `{"code":"c"}`},
+	"confirmContentOrder":      {http.MethodPost, "/v1/content/orders", contentTypeJSON, `{"orderId":"o"}`},
+	"listContentTickets":       {http.MethodGet, "/v1/content/tickets", "", ""},
+	"listContentReports":       {http.MethodGet, "/v1/content/reports", "", ""},
+	"createContentReport": {http.MethodPost, "/v1/content/reports", contentTypeJSON,
+		`{"ticketId":"0192f0a0-0000-7000-8000-000000000001","name":"하늘","birth":` + validBirth + `}`},
+	"checkContentReport": {http.MethodPost, "/v1/content/reports/check", contentTypeJSON,
+		`{"name":"하늘","birth":` + validBirth + `}`},
+	"getContentReport":    {http.MethodGet, "/v1/content/reports/7K3MPQ9XW2HD", "", ""},
+	"deleteContentReport": {http.MethodDelete, "/v1/content/reports/7K3MPQ9XW2HD", "", ""},
+	"retryContentReport":  {http.MethodPost, "/v1/content/reports/7K3MPQ9XW2HD/retry", "", ""},
 }
 
 func TestAPI_EveryOperationIsRouted(t *testing.T) {

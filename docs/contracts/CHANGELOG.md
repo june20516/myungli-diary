@@ -22,6 +22,13 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.18.0 (2026-12-29, 추가만):** 콘텐츠, 티켓, 리포트(D164, AUDESQ AQ8, #1906, #1918). 토스 미니앱이 씁니다. 기존 응답과 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
+* 새 인증 `buyerAuth`(콘텐츠 구매자 토큰, 1시간). `bearerAuth`와 서로 통하지 않습니다.
+* 새 operation 9개: `createTossContentSession`, `confirmContentOrder`, `listContentTickets`, `listContentReports`, `createContentReport`, `checkContentReport`(결제 전 확인, 204 또는 422, AQ8-R8), `getContentReport`, `deleteContentReport`, `retryContentReport`.
+* 신년 리포트 본문은 `ContentReport.newYear`(`NewYearReport`)입니다. 견본 응답은 `server/api/examples/new-year-report-{me,mom}.json`입니다.
+* 열린 enum `ContentReportStatus`, `ReportTopicKind`, 오류 코드 `birth.too_young`(만 14세 미만, AQ8-R2), `toss.code_invalid`, `order.not_found`, `order.pending`, `order.refunded`, `ticket.not_found`, `report.not_found`를 더했습니다.
+* 구현이 배포되기 전에는 `createTossContentSession`이 501, 나머지가 503입니다.
+
 **1.17.1 (2026-12-29, 설명과 값):** `getAppConfig`의 `legal.terms`, `legal.privacy`가 server 대신 랜딩 사이트 주소(`https://myungli-diary.app/legal/terms`, `/legal/privacy`, staging은 `https://staging.myungli-diary.app`)를 알립니다(D162, #1873, server S180). 응답 모양과 app이 `?lang=ko|en|ja`를 붙여 여는 규칙은 그대로입니다. 달라지는 점은 `lang`이 없거나 모르는 값일 때 web이 브라우저 언어를 먼저 본다는 것입니다.
 
 **1.17.0 (2026-12-10):** 알림 설정을 계정에서 기기로 옮깁니다(D157 ③④⑤, AUDESQ AQ4, #1670, server AQ4-S2). `DeviceInput`에 선택 필드 `installationId`(uuid, 설치본마다 app이 만듦)를 더하고 `fcmToken`을 선택으로 바꿨습니다(`installationId`가 없으면 필수, 없으면 400 `request.invalid` `/fcmToken` `required`). `Device`에 `installationId`(선택)와 `notification`(`NotificationSetting`, 필수)을 더했습니다. 새 operation `updateDeviceNotification`(`PUT /v1/devices/{id}/notification`, 본문 `NotificationSetting`, 200 `Device`, 남의 기기 404 `device.not_found`). 프로필 `notification`은 deprecated이고 server가 요청 세션의 활성 기기 설정으로 읽고 쓰며, `ProfileInput`에서 생략할 수 있습니다. `registerDevice`는 기기를 요청 세션에 묶고, 다른 계정의 기기를 옮기면 알림을 `not_asked`로 되돌립니다. `logout`은 그 세션의 기기를 비활성으로 바꾸므로 `deleteDevice`를 먼저 부르지 않아도 됩니다. 추가와 필수 완화만이라 하위 호환입니다(contractgate 통과). 기기 알림 동작은 server의 다음 PR에서 채우며, 그 전 staging에서는 토큰 없는 등록과 `updateDeviceNotification`이 501이고 응답 `notification`은 프로필 값입니다.
