@@ -1,0 +1,24 @@
+/* 토스 앱의 틀 흉내. 내비게이션 바 높이는 토스 devtools의 실측값(iOS 54px, Android는 실측 없음)이고 본문은 바 아래에서 시작합니다. */
+:root { font: 15px/1.5 system-ui, sans-serif; color: #1a1a1a; background: #e9e9e6; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select { font: inherit; }
+[hidden] { display: none !important; }
+
+.phone { position: relative; display: flex; flex-direction: column; height: 100dvh; background: #fff; }
+.nav { display: flex; align-items: center; flex: none; height: 54px; padding: 0 12px; }
+.nav .name { flex: 1; font-weight: 600; }
+.nav button { width: 40px; height: 40px; border: 0; background: none; font-size: 24px; line-height: 1; }
+iframe { flex: 1; width: 100%; border: 0; }
+.closed { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; background: #fff; }
+
+/* 앱 화면을 가리지 않게 위쪽 바 안에 접어 둡니다. */
+.tool { position: fixed; top: 10px; right: 60px; z-index: 1; padding: 4px 10px; border: 1px solid #bbb; border-radius: 8px; background: #fffbe6; font-size: 13px; }
+.tool[open] { max-width: 260px; }
+.tool label, .tool button { display: block; margin: 8px 0; }
+
+@media (min-width: 700px) {
+  body { display: grid; place-items: center; min-height: 100dvh; }
+  .phone { width: 390px; height: min(100dvh, 803px); }
+  .tool { top: 24px; right: 24px; }
+}

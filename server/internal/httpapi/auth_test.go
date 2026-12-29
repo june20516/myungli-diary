@@ -401,3 +401,21 @@ func TestRegisterAPI_PanicsOnPatternMissingFromSpec(t *testing.T) {
 		httpapi.RegisterAPI(http.NewServeMux(), httpapi.Unimplemented{}, deps, routes)
 	})
 }
+
+// 구매자 인증을 조립하지 않은 환경에서 buyerAuth 라우트가 공개로 열리지 않고 503으로 닫히는지 봅니다.
+func TestRegisterAPI_BuyerRoutesCloseWithoutBuyerAuth(t *testing.T) {
+	spec, err := gen.GetSpec()
+	require.NoError(t, err)
+	deps, _ := newTestDeps()
+	mux := http.NewServeMux()
+	httpapi.RegisterAPI(mux, httpapi.Unimplemented{}, deps, httpapi.Routes{
+		Spec:         spec,
+		Validate:     func(next http.Handler) http.Handler { return next },
+		Authenticate: func(_ httpapi.Operation, next http.Handler) http.Handler { return next },
+	})
+
+	recorder := httptest.NewRecorder()
+	mux.ServeHTTP(recorder, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/v1/content/reports", nil))
+
+	assert.Equal(t, http.StatusServiceUnavailable, recorder.Code)
+}

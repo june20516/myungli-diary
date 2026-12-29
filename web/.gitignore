@@ -3,6 +3,8 @@ site/dist/
 site/.astro/
 social/dist/
 social/.astro/
+toss/dist/
+toss/*.ait
 test-results/
 playwright-report/
 .firebase/

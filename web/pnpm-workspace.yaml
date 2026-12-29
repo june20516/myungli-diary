@@ -2,6 +2,7 @@ packages:
   - packages/*
   - site
   - social
+  - toss
 minimumReleaseAgeExclude:
   - '@types/node@26.6.7'
 

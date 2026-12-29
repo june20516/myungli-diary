@@ -101,6 +101,7 @@ func TestOpenEnums_ReadsCurrentContract(t *testing.T) {
 	assert.ElementsMatch(t, []string{
 		"NoticeCode", "ShinsalKind", "DayVirtueKind", "RelationKind", "PersonalReading.kind", "FocusSlot.reasons", "SlotText.variant", "Insight.source",
 		"ConsentDocument.document", "Problem.code", "LoginProvider", "PurchaseStatus", "YongsinMethod", "SlotText.reaction", "Language",
+		"ContentReportStatus", "ReportTopicKind",
 	}, names)
 }
 

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>토스판 시험 화면</title>
+    <link rel="stylesheet" href="./frame.css" />
+  </head>
+  <body>
+    <main class="phone">
+      <header class="nav">
+        <button type="button" id="back" aria-label="뒤로 가기">‹</button>
+        <span class="name">명리일기</span>
+        <button type="button" id="close" aria-label="닫기">×</button>
+      </header>
+      <iframe id="app" title="토스판 앱"></iframe>
+      <div class="closed" id="closed" hidden>
+        <p>미니앱이 닫혔습니다.</p>
+        <button type="button" id="reopen">다시 열기</button>
+      </div>
+    </main>
+    <details class="tool" id="tool">
+      <summary>시험 도구</summary>
+      <label>결제 결과 <select id="scenario"></select></label>
+      <button type="button" id="reset">처음 상태로 지우기</button>
+      <p>결제는 가짜입니다. 이 화면은 staging에만 있습니다.</p>
+    </details>
+    <script type="module" src="./frame.ts"></script>
+  </body>
+</html>

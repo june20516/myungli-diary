@@ -1,0 +1,44 @@
+// 틀(frame.ts)과 앱(app/main.tsx)이 함께 쓰는 것. 둘은 같은 주소라 localStorage를 나눕니다.
+import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts";
+
+const SCENARIO_KEY = "toss-preview-scenario";
+const STATE_KEY = "toss-preview-state";
+
+/** 앱이 틀에 보내는 말: 미니앱이 닫힘. */
+export const CLOSED_MESSAGE = "toss-preview-closed";
+
+export const SCENARIOS: Readonly<Record<Scenario, string>> = {
+  success: "성공",
+  canceled: "사용자가 취소",
+  pending: "승인 대기",
+  "not-granted": "결제됐지만 지급 안 됨",
+  "store-verification": "스토어 확인 실패",
+  "unsupported-environment": "살 수 없는 기기나 계정",
+  unknown: "모르는 오류",
+  "closed-before-grant": "결제 뒤 지급 전에 꺼짐",
+  "closed-after-grant": "지급 뒤 리포트 전에 꺼짐",
+  "old-app": "오래된 토스 앱",
+};
+
+export function readScenario(): Scenario {
+  const saved = localStorage.getItem(SCENARIO_KEY);
+  return saved !== null && Object.hasOwn(SCENARIOS, saved) ? (saved as Scenario) : "success";
+}
+
+export function saveScenario(scenario: string): void {
+  localStorage.setItem(SCENARIO_KEY, scenario);
+}
+
+/** 앱을 다시 열어도 남는 가짜 토스의 주문과 기기 저장소. */
+export const browserState = {
+  read(): FakeState {
+    const saved = localStorage.getItem(STATE_KEY);
+    return saved === null ? memoryState().read() : (JSON.parse(saved) as FakeState);
+  },
+  write(state: FakeState): void { localStorage.setItem(STATE_KEY, JSON.stringify(state)); },
+};
+
+export function clearAll(): void {
+  localStorage.removeItem(SCENARIO_KEY);
+  localStorage.removeItem(STATE_KEY);
+}

@@ -1,0 +1,51 @@
+// 토스 앱의 틀 흉내와 시험 도구. staging 시험 주소에만 있습니다.
+import { CLOSED_MESSAGE, SCENARIOS, clearAll, readScenario, saveScenario } from "./shared.ts";
+
+function element<T extends HTMLElement>(id: string, type: new () => T): T {
+  const found = document.getElementById(id);
+  if (!(found instanceof type)) throw new Error(`#${id}가 없음`);
+  return found;
+}
+
+const app = element("app", HTMLIFrameElement);
+const closed = element("closed", HTMLElement);
+const scenario = element("scenario", HTMLSelectElement);
+
+function open(): void {
+  closed.hidden = true;
+  app.hidden = false;
+  app.src = "./app/";
+}
+
+function close(): void {
+  closed.hidden = false;
+  app.hidden = true;
+  app.src = "about:blank";
+}
+
+/** 첫 화면인지. react-router가 이동 기록의 차례를 history.state.idx에 둡니다. */
+function isFirstScreen(): boolean {
+  const state = app.contentWindow?.history.state as { idx?: number } | null | undefined;
+  return (state?.idx ?? 0) === 0;
+}
+
+for (const [value, label] of Object.entries(SCENARIOS)) scenario.add(new Option(label, value));
+scenario.value = readScenario();
+scenario.addEventListener("change", () => { saveScenario(scenario.value); });
+
+element("back", HTMLButtonElement).addEventListener("click", () => {
+  if (isFirstScreen()) close();
+  else app.contentWindow?.history.back();
+});
+element("close", HTMLButtonElement).addEventListener("click", close);
+element("reopen", HTMLButtonElement).addEventListener("click", open);
+element("reset", HTMLButtonElement).addEventListener("click", () => {
+  clearAll();
+  scenario.value = readScenario();
+  open();
+});
+window.addEventListener("message", (event) => {
+  if (event.origin === location.origin && event.data === CLOSED_MESSAGE) close();
+});
+
+open();

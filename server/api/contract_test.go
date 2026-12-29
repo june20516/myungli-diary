@@ -32,30 +32,41 @@ var expectedOperationIDs = []string{
 	"listCities", "getAppConfig", "checkHealth", "getHealth", "getServerVersion",
 	"loginLine", "loginGoogle", "listIdentities", "linkIdentity", "unlinkIdentity", "previewMerge", "mergeAccounts", "listPurchases",
 	"recordQuizParticipation", "getQuizStats",
+	"createTossContentSession", "confirmContentOrder", "listContentTickets",
+	"listContentReports", "createContentReport", "checkContentReport", "getContentReport", "deleteContentReport", "retryContentReport",
 }
 
 // securityOverrides는 최상위 bearerAuth를 덮어쓰는 operation과 그 security scheme 이름입니다.
 // 빈 목록은 인증 없음(security: [])입니다.
 var securityOverrides = map[string][]string{
-	"loginKakao":                  {},
-	"loginApple":                  {},
-	"loginLine":                   {},
-	"loginGoogle":                 {},
-	"appleCallback":               {},
-	"completeAppleWebLogin":       {},
-	"refreshToken":                {},
-	"revenuecatWebhook":           {},
-	"admobRewardCallback":         {},
-	"listCities":                  {},
-	"getAppConfig":                {},
-	"checkHealth":                 {},
-	"getHealth":                   {},
-	"getServerVersion":            {},
-	"recordQuizParticipation": {},
-	"getQuizStats":            {},
-	"createPreview":               {"appCheck"},
-	"getBirthHour":                {"appCheck"},
-	"convertLunarDate":            {"appCheck"},
+	"loginKakao":               {},
+	"loginApple":               {},
+	"loginLine":                {},
+	"loginGoogle":              {},
+	"appleCallback":            {},
+	"completeAppleWebLogin":    {},
+	"refreshToken":             {},
+	"revenuecatWebhook":        {},
+	"admobRewardCallback":      {},
+	"listCities":               {},
+	"getAppConfig":             {},
+	"checkHealth":              {},
+	"getHealth":                {},
+	"getServerVersion":         {},
+	"recordQuizParticipation":  {},
+	"getQuizStats":             {},
+	"createPreview":            {"appCheck"},
+	"getBirthHour":             {"appCheck"},
+	"convertLunarDate":         {"appCheck"},
+	"createTossContentSession": {},
+	"confirmContentOrder":      {"buyerAuth"},
+	"listContentTickets":       {"buyerAuth"},
+	"listContentReports":       {"buyerAuth"},
+	"createContentReport":      {"buyerAuth"},
+	"checkContentReport":       {"buyerAuth"},
+	"getContentReport":         {"buyerAuth"},
+	"deleteContentReport":      {"buyerAuth"},
+	"retryContentReport":       {"buyerAuth"},
 }
 
 func loadDoc(t *testing.T) *openapi3.T {
@@ -695,8 +706,8 @@ func TestContract_ProblemCodesSurviveLoad(t *testing.T) {
 // 1.5.0의 LuckLevel very_good은 출시 전이라 닫힌 enum에 값을 더한 예외입니다(S138).
 func TestContract_VersionIsFrozen(t *testing.T) {
 	doc := loadDoc(t)
-	if doc.Info.Version != "1.17.1" {
-		t.Errorf("info.version = %q, want 1.17.1", doc.Info.Version)
+	if doc.Info.Version != "1.18.0" {
+		t.Errorf("info.version = %q, want 1.18.0", doc.Info.Version)
 	}
 }
 
@@ -706,7 +717,7 @@ func TestContract_FreezeOpenEnums(t *testing.T) {
 	doc := loadDoc(t)
 	for _, name := range []string{
 		"NoticeCode", "ShinsalKind", "DayVirtueKind", "RelationKind", "PersonalReading.kind", "FocusSlot.reasons", "SlotText.variant", "Insight.source",
-		"ConsentDocument.document", "Problem.code", "LoginProvider", "PurchaseStatus", "YongsinMethod", "SlotText.reaction", "Language",
+		"ConsentDocument.document", "Problem.code", "LoginProvider", "PurchaseStatus", "YongsinMethod", "SlotText.reaction", "Language", "ContentReportStatus", "ReportTopicKind",
 	} {
 		if !strings.Contains(doc.Info.Description, "`"+name+"`") {
 			t.Errorf("info.description의 열린 enum 목록에 %s가 없음", name)

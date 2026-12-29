@@ -1,47 +1,58 @@
-// 바뀐 파일로 검사 범위를 정합니다. 랜딩(site)과 셀프 테스트(social)는 서로의 코드를 쓰지 않아 따로 검사할 수 있습니다.
-// 쓰는 법: node scripts/scope.ts <비교 기준 ref> → all, site, social, none 중 하나를 출력
+// 바뀐 파일로 검사 범위를 정합니다. 랜딩(site), 셀프 테스트(social), 토스판(toss)은 서로의 코드를 쓰지 않아 따로 검사할 수 있습니다.
+// 쓰는 법: node scripts/scope.ts <비교 기준 ref> → all, none, 또는 빈칸으로 나눈 단위 이름을 출력(예: site toss)
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-export type Scope = "all" | "site" | "social" | "none";
+const UNITS = ["site", "social", "toss"] as const;
+export type Unit = (typeof UNITS)[number];
+
+const SITES: readonly Unit[] = ["site", "social"];
 
 /** 위에서부터 처음 맞는 규칙을 씁니다. */
-const RULES: readonly (readonly [pattern: RegExp, scope: Scope])[] = [
+const RULES: readonly (readonly [pattern: RegExp, units: readonly Unit[]])[] = [
   // 시험이 읽는 문서
-  [/^docs\/legal\/[^/]+\//, "site"],
-  [/^docs\/specs\/[^/]*-wb2-[^/]*\.md$/, "social"],
+  [/^docs\/legal\/[^/]+\//, ["site"]],
+  [/^docs\/specs\/[^/]*-wb2-[^/]*\.md$/, ["social"]],
   // 빌드와 시험이 읽지 않는 것
-  [/\.md$/, "none"],
-  [/^web\/(?:docs|deploy)\//, "none"],
+  [/\.md$/, []],
+  [/^web\/(?:docs|deploy)\//, []],
   // 한 사이트만 쓰는 것
-  [/^web\/site\//, "site"],
-  [/^web\/e2e\/(?:landing|legal)\.spec\.ts$/, "site"],
-  [/^web\/(?:social|packages\/(?:saju|quiz))\//, "social"],
-  [/^web\/e2e\/(?:social[^/]*|review-artifact)\.spec\.ts$/, "social"],
-  [/^web\/e2e\/(?:app-bar|quiz-stats|quiz-v2)\.ts$/, "social"],
+  [/^web\/site\//, ["site"]],
+  [/^web\/e2e\/(?:landing|legal)\.spec\.ts$/, ["site"]],
+  [/^web\/(?:social|packages\/(?:saju|quiz))\//, ["social"]],
+  [/^web\/e2e\/(?:social[^/]*|review-artifact)\.spec\.ts$/, ["social"]],
+  [/^web\/e2e\/(?:app-bar|quiz-stats|quiz-v2)\.ts$/, ["social"]],
+  [/^web\/(?:toss\/|e2e\/toss[^/]*\.spec\.ts$)/, ["toss"]],
+  [/^web\/e2e\//, SITES],
   // 공용 패키지, 설정, lockfile과 새로 생긴 자리
-  [/^web\/|^\.github\/workflows\/web\.yml$/, "all"],
+  [/^web\/|^\.github\/workflows\/web\.yml$/, UNITS],
   // 다른 단위가 주는 계약 파일. 새 파일을 읽기 시작하면 여기와 tools/drift/units.sh(지휘 소유)에 더합니다.
-  [/^docs\/identity\/design\/web\/quiz\//, "social"],
-  [/^docs\/identity\/design\/web\//, "site"],
-  [/^docs\/identity\/design\/(?:tokens|logo)\//, "all"],
+  [/^docs\/identity\/design\/web\/quiz\//, ["social"]],
+  [/^docs\/identity\/design\/web\/toss\//, ["toss"]],
+  [/^docs\/identity\/design\/web\//, ["site"]],
+  [/^docs\/identity\/design\/(?:tokens|logo)\//, UNITS],
   // ko 원고는 셀프 테스트의 404 페이지도 읽습니다.
-  [/^docs\/identity\/writing\/generated\/(?:web\/ko\.json$|store\/)/, "all"],
-  [/^docs\/identity\/writing\/generated\/web\//, "site"],
-  [/^docs\/identity\/writing\/(?:generated\/)?social\//, "social"],
-  [/^docs\/ia\/site\.json$/, "site"],
-  [/^core\/manseryeok_cases\.json$/, "social"],
+  [/^docs\/identity\/writing\/generated\/(?:web\/ko\.json$|store\/)/, SITES],
+  [/^docs\/identity\/writing\/generated\/web\//, ["site"]],
+  [/^docs\/identity\/writing\/(?:generated\/)?social\//, ["social"]],
+  [/^docs\/ia\/site\.json$/, ["site"]],
+  [/^docs\/ia\/toss\.json$/, ["toss"]],
+  [/^core\/manseryeok_cases\.json$/, ["social"]],
 ];
 
-function fileScope(path: string): Scope {
-  return RULES.find(([pattern]) => pattern.test(path))?.[1] ?? "none";
+function fileUnits(path: string): readonly Unit[] {
+  return RULES.find(([pattern]) => pattern.test(path))?.[1] ?? [];
 }
 
-export function scopeOf(changed: readonly string[]): Scope {
-  const scopes = new Set(changed.map(fileScope));
-  if (scopes.has("all") || (scopes.has("site") && scopes.has("social"))) return "all";
-  if (scopes.has("site")) return "site";
-  return scopes.has("social") ? "social" : "none";
+export function scopeOf(changed: readonly string[]): readonly Unit[] {
+  const units = new Set(changed.flatMap(fileUnits));
+  return UNITS.filter((unit) => units.has(unit));
+}
+
+/** scripts/run-scoped.sh와 CI의 WEB_SCOPE가 읽는 이름. */
+export function scopeName(units: readonly Unit[]): string {
+  if (units.length === UNITS.length) return "all";
+  return units.length === 0 ? "none" : units.join(" ");
 }
 
 /** 기준 ref에서 갈라진 뒤 바뀐 파일. commit하지 않은 것과 새 파일도 넣습니다. */
@@ -57,5 +68,5 @@ function changedFiles(base: string): string[] {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const base = process.argv[2];
   if (base === undefined) throw new Error("비교 기준 ref가 필요합니다. 예: node scripts/scope.ts origin/staging");
-  console.log(scopeOf(changedFiles(base)));
+  console.log(scopeName(scopeOf(changedFiles(base))));
 }
