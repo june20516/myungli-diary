@@ -151,6 +151,8 @@ type AuthConfig struct {
 	AndroidCertSHA256 string
 	// AndroidStoreURL은 앱이 설치되지 않았을 때 안내 페이지가 보내는 스토어 주소입니다.
 	AndroidStoreURL string
+	// WebOrigin은 랜딩 사이트 주소(https, path 없음)입니다. getAppConfig가 알리는 법적 문서 주소에 씁니다(D162).
+	WebOrigin string
 }
 
 // LoadAuth는 getenv로 인증 설정을 읽습니다. 값은 앞뒤 공백(줄바꿈 포함)을 지운 뒤 쓰므로 공백뿐인 값은 빈 값입니다.
@@ -190,6 +192,7 @@ func LoadAuth(getenv func(string) string) (AuthConfig, error) {
 		AndroidAppPackage:   require("ANDROID_APP_PACKAGE"),
 		AndroidCertSHA256:   require("ANDROID_CERT_SHA256"),
 		AndroidStoreURL:     require("ANDROID_STORE_URL"),
+		WebOrigin:           require("WEB_ORIGIN"),
 	}
 
 	// 쉼표뿐인 값처럼 항목이 하나도 남지 않으면 비어 있는 것으로 봅니다.

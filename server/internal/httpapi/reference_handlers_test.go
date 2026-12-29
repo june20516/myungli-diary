@@ -126,6 +126,6 @@ func TestGetAppConfig_ReturnsVersionsAndLegalLinks(t *testing.T) {
 	assert.JSONEq(t, `{
 		"minimumVersion":{"ios":"1.2.0","android":"3.4.5"},
 		"recommendedVersion":{"ios":"1.3.0","android":"0.0.0"},
-		"legal":{"terms":"`+testAppLinkBase+`/legal/terms","privacy":"`+testAppLinkBase+`/legal/privacy"}
+		"legal":{"terms":"`+testWebOrigin+`/legal/terms","privacy":"`+testWebOrigin+`/legal/privacy"}
 	}`, rec.Body.String())
 }

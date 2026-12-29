@@ -24,7 +24,7 @@ func legalPath(name string) string {
 	return legalPathPrefix + name
 }
 
-// legalURL은 base(서비스 도메인, App Link 주소와 같음)의 문서 주소입니다. base의 path·query·fragment는 쓰지 않습니다.
+// legalURL은 랜딩 사이트 base의 문서 주소입니다. 경로는 server의 옛 페이지와 같습니다(D162). base의 path·query·fragment는 쓰지 않습니다.
 func legalURL(base *url.URL, name string) string {
 	u := url.URL{Scheme: base.Scheme, Host: base.Host, Path: legalPath(name)}
 	return u.String()

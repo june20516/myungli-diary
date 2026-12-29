@@ -326,6 +326,9 @@ func TestRun_ServeRejectsUnparsableAuthSettings(t *testing.T) {
 		{"App Link 주소에 query가 있음", "APP_LINK_BASE", "https://app.myungli.example/?q=" + secret},
 		{"App Link 주소를 해석할 수 없음", "APP_LINK_BASE", "https://app.myungli.example/%zz" + secret},
 		{"App Link 주소가 scheme 없는 값", "APP_LINK_BASE", secret},
+		{"웹 주소가 http", "WEB_ORIGIN", "http://" + secret + ".example"},
+		{"웹 주소에 path가 있음", "WEB_ORIGIN", "https://web.myungli.example/" + secret},
+		{"웹 주소에 query가 있음", "WEB_ORIGIN", "https://web.myungli.example/?q=" + secret},
 		{"스토어 주소가 http", "ANDROID_STORE_URL", "http://play.example/" + secret},
 		{"스토어 주소에 host가 없음", "ANDROID_STORE_URL", "https:///" + secret},
 		{"스토어 주소가 javascript", "ANDROID_STORE_URL", "javascript:alert('" + secret + "')"},
@@ -459,6 +462,7 @@ func testAuthEnv(t *testing.T) map[string]string {
 		"ANDROID_APP_PACKAGE":     "app.myungli.test",
 		"ANDROID_CERT_SHA256":     testCertSHA256,
 		"ANDROID_STORE_URL":       testStoreURL,
+		"WEB_ORIGIN":              "https://web.myungli.example",
 		// 닫힌 로컬 포트입니다. 엔진 연결은 lazy라 서버는 시작합니다.
 		"ENGINE_ADDR": testClosedEngineAddr,
 		// staging 빌드에서만 읽는 테스트 로그인 비밀입니다(S24). prod 빌드는 읽지 않습니다.
