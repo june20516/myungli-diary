@@ -247,3 +247,35 @@ func (Unimplemented) GetQuizStats(context.Context, gen.GetQuizStatsRequestObject
 func (Unimplemented) UpdateDeviceNotification(context.Context, gen.UpdateDeviceNotificationRequestObject) (gen.UpdateDeviceNotificationResponseObject, error) {
 	return nil, ErrNotImplemented
 }
+
+func (Unimplemented) CreateTossContentSession(context.Context, gen.CreateTossContentSessionRequestObject) (gen.CreateTossContentSessionResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) ConfirmContentOrder(context.Context, gen.ConfirmContentOrderRequestObject) (gen.ConfirmContentOrderResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) ListContentTickets(context.Context, gen.ListContentTicketsRequestObject) (gen.ListContentTicketsResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) ListContentReports(context.Context, gen.ListContentReportsRequestObject) (gen.ListContentReportsResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) CreateContentReport(context.Context, gen.CreateContentReportRequestObject) (gen.CreateContentReportResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) GetContentReport(context.Context, gen.GetContentReportRequestObject) (gen.GetContentReportResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) DeleteContentReport(context.Context, gen.DeleteContentReportRequestObject) (gen.DeleteContentReportResponseObject, error) {
+	return nil, ErrNotImplemented
+}
+
+func (Unimplemented) RetryContentReport(context.Context, gen.RetryContentReportRequestObject) (gen.RetryContentReportResponseObject, error) {
+	return nil, ErrNotImplemented
+}
