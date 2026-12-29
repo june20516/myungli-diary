@@ -1,6 +1,6 @@
 # 토스판 글 자리 표
 
-`tools/toss_slots.py --write`가 `slots.json`과 `screens.json`에서 만듭니다. 손으로 고치지 않습니다. 읽는 법은 [`README.md`](README.md)에 있습니다.
+`tools/toss_slots.py --write`가 `slots.json`과 `docs/ia/toss.json`에서 만듭니다. 손으로 고치지 않습니다. 읽는 법은 [`README.md`](README.md)에 있습니다.
 
 ## toss-home: 신년 리포트
 
@@ -10,18 +10,21 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-home.hero.title` | 화면 문구 | 첫머리 제목. 태어난 날로 한 해 366일을 읽는 리포트임을 말함 | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-home.hero.body` | 화면 문구 | 제목 아래 설명. 무엇을 넣으면 무엇이 나오는지 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-home.sample.caption` | 화면 문구 | 한 해 무늬가 가상 인물의 예시라는 설명 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-home.sample.caption` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-home.sample.person.label` | 화면 문구 | 예시 무늬의 주인을 바꾸는 버튼. 가상 인물 셋의 태어난 해와 달 (3개) | **4** | year 4, month 2 | 1 | `type.label.lg` 14 | 120 / 120 | 늘 |
 | `toss-home.resume.title` | 화면 문구 | 결제한 리포트를 이어서 만들 수 있다는 알림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | resume |
 | `toss-home.resume.body` | 화면 문구 | 사주만 넣으면 되고 다시 결제하지 않는다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | resume |
 | `toss-home.resume.cta` | 화면 문구 | 이어서 만들기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | resume |
 | `toss-home.reports.head` | 화면 문구 | 내 리포트 묶음 제목 | **16** |  | 1 | `type.title` 20 | 280 / 350 | has-reports |
 | `toss-home.reports.all.cta` | 화면 문구 | 내 리포트를 모두 보는 링크 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | has-reports |
 | `toss-home.inside.head` | 화면 문구 | 리포트에 담긴 것 묶음 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
+| `toss-home.inside.note` | 화면 문구 | 아래 예시 문장이 누구의 리포트에서 왔는지 | **44** | year 4, month 2 | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-home.inside.item.title` | 화면 문구 | 담긴 것 하나의 이름(한 해, 열두 달, 366일 달력, 특별한 날, 같은 흐름) (5개) | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-home.inside.item.body` | 화면 문구 | 담긴 것 하나의 예시 문장. 견본 리포트에서 가져옴 (5개) | **51** |  | 3 | `type.sentence.body` 15 | 240 / 310 | 늘 |
 | `toss-home.others.body` | 화면 문구 | 가족이나 친구의 사주로도 볼 수 있다는 설명 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-home.notice.head` | 화면 문구 | 사기 전에 알 것 묶음 제목 | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
 | `toss-home.notice.item` | 화면 문구 | 사기 전에 알 것: 보관 기한 2029년 2월 4일, 파일로 내려받기, 환불, 태어난 시간을 모를 때, 재미와 참고로 보는 풀이 (4~6개) | **88** |  | 4 | `type.body.ui` 14 | 264 / 334 | 늘 |
+| `toss-home.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 메일 주소는 글자로 보이고 누를 수 있음(AQ8-R3) | **44** |  | 2 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-home.legal.terms.link` | 화면 문구 | 이용약관 링크 | **10** |  | 1 | `type.caption.lg` 13 | 120 / 190 | 늘 |
 | `toss-home.legal.privacy.link` | 화면 문구 | 개인정보 처리방침 링크 | **20** |  | 2 | `type.caption.lg` 13 | 120 / 190 | 늘 |
 | `toss-home.price.note` | 화면 문구 | 버튼 위 가격 한 줄. 가격을 받기 전에는 비움 | **14** | price 9 | 1 | `type.body.ui` 14 | 280 / 350 | 늘 |
@@ -31,7 +34,7 @@
 
 ## toss-birth: 사주 입력
 
-상태: `empty` 아직 넣지 않음, `filled` 모두 맞게 넣음, `invalid` 틀린 칸이 있음, `time-unknown` 시간을 모름, `resume` 결제한 티켓으로 이어서 만듦
+상태: `empty` 아직 넣지 않음, `filled` 모두 맞게 넣음, `invalid` 틀린 칸이 있음, `time-unknown` 시간을 모름, `resume` 결제한 티켓으로 이어서 만듦, `abroad` 한국 밖 도시를 고름, `checking` 다음을 눌러 확인하는 중, `check-failed` 확인하지 못함
 
 | 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,20 +58,24 @@
 | `toss-birth.gender.help` | 화면 문구 | 10년 흐름의 방향을 정하는 데 쓴다는 도움말 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-birth.gender.female.label` | 화면 문구 | 여성 고르기 | **10** |  | 1 | `type.label.lg` 14 | 120 / 155 | 늘 |
 | `toss-birth.gender.male.label` | 화면 문구 | 남성 고르기 | **10** |  | 1 | `type.label.lg` 14 | 120 / 155 | 늘 |
-| `toss-birth.place.label` | 화면 문구 | 태어난 곳 줄 이름표. 넣지 않아도 된다는 말을 함께 적음 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
-| `toss-birth.place.empty.label` | 화면 문구 | 고르기 전 줄에 보이는 말(도시 고르기) | **15** |  | 1 | `toss.input` 17 | 224 / 294 | 늘 |
-| `toss-birth.place.help` | 화면 문구 | 넣지 않으면 한국 표준으로 계산한다는 도움말 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-birth.place.label` | 화면 문구 | 태어난 곳 이름표. 한국 밖 도시를 고른 뒤에만 보임 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | abroad |
+| `toss-birth.place.help` | 화면 문구 | 한국에서 태어난 것으로 계산한다는 한 줄. 도시를 고르면 사라짐 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-birth.place.abroad.cta` | 화면 문구 | 한국 밖에서 태어났을 때 누르는 글자 버튼. 도시 고르기를 엶 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-birth.place.change.cta` | 화면 문구 | 고른 도시를 바꾸는 글자 버튼 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | abroad |
+| `toss-birth.place.korea.cta` | 화면 문구 | 고른 도시를 지우고 한국 출생으로 되돌리는 글자 버튼 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | abroad |
 | `toss-birth.privacy.note` | 화면 문구 | 넣은 정보를 리포트를 만들고 다시 보는 데 쓰고 언제든 지울 수 있다는 안내 | **100** |  | 4 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-birth.next.cta` | 화면 문구 | 다음 화면(구매 전 확인)으로 가는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-birth.name-empty.error` | 화면 문구 | 이름을 넣지 않음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.name-long.error` | 화면 문구 | 이름이 열 글자를 넘음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.date-invalid.error` | 화면 문구 | 없는 날짜이거나 자리가 모자람 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.date-range.error` | 화면 문구 | 1900년 1월 31일부터 2099년 12월 31일까지만 됨 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
+| `toss-birth.date-too-young.error` | 화면 문구 | 리포트를 만드는 날에 만 14세가 되지 않은 사람은 만들 수 없음(AQ8-R2) | **69** |  | 3 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.lunar-invalid.error` | 화면 문구 | 그해에 없는 음력 날짜나 윤달. server가 알려 줌 | **69** |  | 3 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.time-invalid.error` | 화면 문구 | 없는 시각이거나 자리가 모자람. 모르면 모름을 고르게 함 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
 | `toss-birth.gender-empty.error` | 화면 문구 | 성별을 고르지 않음 | **46** |  | 2 | `type.caption.lg` 13 | 260 / 330 | invalid |
+| `toss-birth.check-failed.error` | 화면 문구 | 다음을 눌렀는데 넣은 정보를 확인하지 못함(연결이나 server). 다시 누르게 함(AQ8-R8) | **46** |  | 2 | `type.caption.lg` 13 | 256 / 326 | check-failed |
 
-## toss-city: 태어난 곳
+## toss-city: 한국 밖의 태어난 곳
 
 상태: `default` 찾기 전과 결과, `empty` 결과 없음, `error` 받지 못함
 
@@ -77,9 +84,8 @@
 | `toss-city.title.head` | 화면 문구 | 시트 제목 | **13** |  | 1 | `type.title` 20 | 232 / 302 | 늘 |
 | `toss-city.close.label` | 화면 문구 | 시트 닫기 글자 버튼 | **3** |  | 1 | `type.label.lg` 14 | 44 / 44 | 늘 |
 | `toss-city.search.hint` | 화면 문구 | 찾기 칸 안 예시 | **14** |  | 1 | `toss.input` 17 | 220 / 290 | 늘 |
-| `toss-city.skip.cta` | 화면 문구 | 태어난 곳을 넣지 않기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-city.empty.body` | 화면 문구 | 결과가 없을 때. 가까운 큰 도시를 찾게 함 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | empty |
-| `toss-city.error.body` | 화면 문구 | 목록을 받지 못했을 때. 넣지 않고도 이어 갈 수 있다고 말함 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | error |
+| `toss-city.error.body` | 화면 문구 | 도시 목록을 받지 못했을 때. 잠시 뒤 다시 하게 함 | **69** |  | 3 | `type.body.ui` 14 | 280 / 350 | error |
 | `toss-city.retry.cta` | 화면 문구 | 다시 불러오기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | error |
 
 ## toss-same: 이미 산 리포트
@@ -103,14 +109,17 @@
 | `toss-confirm.who.edit.cta` | 화면 문구 | 사주 고치기 글자 버튼 | **6** |  | 1 | `type.label.lg` 14 | 72 / 72 | 늘 |
 | `toss-confirm.who.birth.value` | 화면 문구 | 사주 한 줄. 틀: 양력이나 음력, 윤달, 날짜, 시각이나 시간 모름 | **17** | date 13, time 10 | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.who.gender.value` | 화면 문구 | 성별 한 줄 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | 늘 |
-| `toss-confirm.who.place.value` | 화면 문구 | 태어난 곳을 넣지 않았을 때 보일 말 | **40** |  | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.who.place.value` | 화면 문구 | 도시를 고르지 않았을 때 한국 출생으로 계산한다는 말 | **40** |  | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.price.label` | 화면 문구 | 가격 이름표 | **10** |  | 1 | `type.body.ui` 14 | 120 / 190 | 늘 |
 | `toss-confirm.price.loading.note` | 화면 문구 | 가격을 받는 중 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | price-loading |
 | `toss-confirm.price.failed.note` | 화면 문구 | 가격을 받지 못해 아직 결제할 수 없음 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | price-failed |
 | `toss-confirm.price.retry.cta` | 화면 문구 | 가격 다시 받기 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | price-failed |
 | `toss-confirm.keep.head` | 화면 문구 | 보관 기한 제목. 2029년 2월 4일을 숫자로 적음 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-confirm.keep.body` | 화면 문구 | 그 뒤에는 지워지며, 파일로 내려받으면 계속 볼 수 있다는 설명 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
-| `toss-confirm.refund.body` | 화면 문구 | 환불 안내. 리포트 번호로 문의한다는 말 | **80** |  | 4 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.refund.body` | 화면 문구 | 구매하면 바로 만들기 시작해 그 뒤 청약철회가 제한될 수 있고, 내용에 문제가 있으면 환불받을 수 있다는 안내. 결제 버튼보다 위(AQ8-R3) | **120** |  | 6 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.refund.where.body` | 화면 문구 | 환불을 신청하는 곳. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임 (2개) | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 리포트 번호를 함께 알려 달라고 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | 늘 |
+| `toss-confirm.pay.note` | 화면 문구 | 결제 버튼 바로 위에 늘 보이는 짧은 한 줄. 결제 뒤에는 청약철회가 제한될 수 있음 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-confirm.pay.cta` | 화면 문구 | 가격이 든 결제 버튼. 누르면 토스 결제창이 열림 | **9** | price 9 | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-confirm.ticket.note` | 화면 문구 | 이미 결제해서 돈을 내지 않는다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | ticket |
 | `toss-confirm.ticket.cta` | 화면 문구 | 돈을 내지 않고 리포트를 만드는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | ticket |
@@ -161,9 +170,9 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-report.cover.title` | 화면 문구 | 첫 장 제목. 이 사람의 2027년 | **10** | name 10 | 2 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-report.cover.period.note` | 화면 문구 | 2027년 2월 4일부터 2028년 2월 4일까지의 풀이라는 설명 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-report.cover.pattern.note` | 화면 문구 | 한 해 무늬를 읽는 법. 한 칸이 하루이고 진한 금빛이 잘 풀리는 날 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-report.cover.pattern.note` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.strip.item.label` | 화면 문구 | 항목 띠의 이름(한 해, 주제, 열두 달, 달력, 특별한 날) (5개). 가로로 밀리는 띠라 한 칸 폭 | **8** |  | 1 | `type.label.lg` 14 | 96 / 96 | 늘 |
-| `toss-report.headline.main.body` | 리포트 문장 | 1 한 줄. 올해를 말하는 첫 문장 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-report.headline.main.body` | 리포트 문장 | 1 한 줄. 올해를 말하는 첫 문장 | **96** |  | 6 | `toss.lead` 19 | 280 / 350 | 늘 |
 | `toss-report.nature.section.head` | 화면 문구 | 2 타고난 사주 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.nature.pillar.label` | 화면 문구 | 2 사주 네 기둥 이름표(태어난 해, 달, 날, 시간) (4개) | **6** |  | 1 | `type.caption.md` 12 | 64 / 81 | 늘 |
 | `toss-report.nature.time-unknown.label` | 화면 문구 | 2 시간을 모를 때 시간 기둥 자리에 보이는 말 | **10** |  | 2 | `type.caption.md` 12 | 56 / 73 | time-unknown |
@@ -174,7 +183,7 @@
 | `toss-report.decade.main.body` | 리포트 문장 | 3 지금 대운과 올해가 겹치는 정도 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.decade.tip.body` | 리포트 문장 | 3 이 10년에 해 둘 일 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.section.head` | 화면 문구 | 4 정미년 제목 위 작은 말. 10년 만에 돌아왔다는 뜻 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
-| `toss-report.year.theme.title` | 리포트 문장 | 4 정미년 제목(일간 열 가지) | **26** |  | 2 | `type.display` 24 | 280 / 350 | 늘 |
+| `toss-report.year.theme.title` | 리포트 문장 | 4 정미년 제목(일간 열 가지) | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-report.year.stem.body` | 리포트 문장 | 4 천간 풀이 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.branch.body` | 리포트 문장 | 4 지지 풀이 | **119** |  | 7 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.role.body` | 리포트 문장 | 4 반가운 기운인지 버거운 기운인지 | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
@@ -182,8 +191,8 @@
 | `toss-report.topic.section.head` | 화면 문구 | 5 네 주제 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.topic.item.title` | 화면 문구 | 5 주제 이름(일, 돈, 관계, 몸과 마음) (4개) | **17** |  | 1 | `type.subtitle` 16 | 240 / 310 | 늘 |
 | `toss-report.topic.item.body` | 리포트 문장 | 5 주제 풀이 (4개) | **165** |  | 11 | `type.sentence.card` 17 | 240 / 310 | 늘 |
-| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표. 날짜 범위는 뒤에 붙음 (4~5개) | **27** | range 15 | 2 | `type.label.md` 13 | 240 / 310 | 늘 |
-| `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **85** |  | 5 | `type.sentence.body` 15 | 240 / 310 | 늘 |
+| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 다섯. 좋은 달, 챙길 것이 많은 달, 조심할 달, 몸과 마음의 힘이 붙는 달과 쉬어 가면 좋은 달. 날짜는 다음 줄 (5개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
+| `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **90** |  | 5 | `type.sentence.body` 15 | 248 / 318 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지와 시작 달 (12개) | **12** | pillar 2 | 1 | `type.subtitle` 16 | 200 / 270 | 늘 |
 | `toss-report.month.flow.label` | 화면 문구 | 6 달의 흐름 세 단계 꼬리표 (3개) | **7** |  | 1 | `type.label.md` 13 | 80 / 80 | 늘 |
@@ -193,18 +202,20 @@
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.calendar.legend.label` | 화면 문구 | 7 네 등급 이름과 날 수 (4개) | **10** | n 3 | 1 | `type.caption.md` 12 | 132 / 167 | 늘 |
 | `toss-report.special.section.head` | 화면 문구 | 8 특별한 날 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
-| `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-report.special.jeongmi.title` | 화면 문구 | 8 180년 만의 7월 27일 이름 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | 늘 |
-| `toss-report.special.item.body` | 리포트 문장 | 8 그날을 쓰는 법 (1~4개) | **102** |  | 6 | `type.sentence.body` 15 | 240 / 310 | 늘 |
+| `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **3** |  | 1 | `type.display` 24 | 80 / 80 | 늘 |
+| `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.jeongmi.title` | 화면 문구 | 8 180년 만의 7월 27일 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.special.item.body` | 리포트 문장 | 8 그날을 쓰는 법 (1~4개) | **120** |  | 6 | `type.sentence.body` 15 | 280 / 350 | 늘 |
 | `toss-report.same.section.head` | 화면 문구 | 9 같은 2027년을 만나는 사람 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
-| `toss-report.same.count.title` | 리포트 문장 | 9 약 몇 명 중 한 명 | **34** | n 5 | 3 | `type.display` 24 | 280 / 350 | 늘 |
-| `toss-report.same.basis.note` | 화면 문구 | 9 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-report.same.count.title` | 화면 문구 | 9 약 몇 명 중 한 명. 1명도 안 될 때의 말까지 둘. 수는 server가 주는 값 (2개) | **34** | n 5 | 3 | `type.display` 24 | 280 / 350 | 늘 |
+| `toss-report.same.basis.note` | 리포트 문장 | 9 같은 2027년을 만나는 사람의 비율과, 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명 | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.closing.main.body` | 리포트 문장 | 맺음 | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-report.save.open.cta` | 화면 문구 | 내려받기와 공유 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
+| `toss-report.save.open.cta` | 화면 문구 | 내려받기와 공유 버튼. 첫 장과 맺음 두 곳에 같은 글 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |
 | `toss-report.number.label` | 화면 문구 | 리포트 번호 이름표 | **21** |  | 1 | `type.label.md` 13 | 240 / 310 | 늘 |
 | `toss-report.number.note` | 화면 문구 | 문의와 환불 때 쓰는 번호라는 설명 | **42** |  | 2 | `type.caption.lg` 13 | 240 / 310 | 늘 |
+| `toss-report.number.contact.note` | 화면 문구 | 문의 메일 앞에 두는 말. 이 번호를 함께 알려 달라고 함 | **42** |  | 2 | `type.caption.lg` 13 | 240 / 310 | 늘 |
 | `toss-report.number.copy.cta` | 화면 문구 | 번호 복사 글자 버튼 | **6** |  | 1 | `type.label.lg` 14 | 72 / 72 | 늘 |
 | `toss-report.number.copied.toast` | 화면 문구 | 번호를 복사했다는 toast | **19** |  | 1 | `type.label.lg` 14 | 232 / 302 | 늘 |
 | `toss-report.keep.note` | 화면 문구 | 2029년 2월 4일까지 보관한다는 안내 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
@@ -247,6 +258,7 @@
 | `toss-list.title.head` | 화면 문구 | 화면 제목 | **13** |  | 1 | `type.display` 24 | 280 / 350 | 늘 |
 | `toss-list.row.title` | 화면 문구 | 줄 제목. 이 사람의 2027년 | **16** | name 10 | 2 | `type.subtitle` 16 | 176 / 246 | 늘 |
 | `toss-list.row.date.note` | 화면 문구 | 산 날 | **19** | date 13 | 2 | `type.caption.lg` 13 | 176 / 246 | 늘 |
+| `toss-list.row.open.label` | 화면 문구 | 완성된 줄 끝의 읽기 표시. 첫 화면의 줄에도 씀 | **3** |  | 1 | `type.label.lg` 14 | 44 / 44 | 늘 |
 | `toss-list.row.making.label` | 화면 문구 | 만드는 중 꼬리표 | **8** |  | 1 | `type.label.md` 13 | 88 / 88 | 늘 |
 | `toss-list.row.failed.label` | 화면 문구 | 만들지 못해 다시 만들 수 있음 꼬리표 | **8** |  | 1 | `type.label.md` 13 | 88 / 88 | 늘 |
 | `toss-list.row.refunded.label` | 화면 문구 | 환불됨 꼬리표 | **8** |  | 1 | `type.label.md` 13 | 88 / 88 | 늘 |

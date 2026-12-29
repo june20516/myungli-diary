@@ -1,0 +1,26 @@
+{
+  "name": "toss",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 47298",
+    "build": "vite build && ait build && node scripts/check-dist.ts",
+    "build:preview": "vite build --config vite.preview.config.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.13.0",
+    "@myungli/tokens": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@apps-in-toss/devtools": "3.13.0",
+    "@myungli/site-kit": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}

@@ -13,6 +13,7 @@ on:
       # 사이트가 빌드 때 읽는 계약 파일이 바뀌어도 다시 배포합니다.
       - "docs/identity/design/tokens/**"
       - "docs/ia/site.json"
+      - "docs/ia/toss.json"
       - "docs/identity/writing/generated/web/**"
       - "docs/identity/writing/generated/store/**"
       - "docs/identity/writing/generated/social/**"
@@ -113,6 +114,10 @@ jobs:
       - name: 사업자 정보 파일 지우기
         if: always()
         run: rm -f "$RUNNER_TEMP/legal-business.json"
+      # 가짜 결제로 토스판을 눌러 보는 화면(<social 주소>/toss/, #1919). staging에만 만들고, prod 주소면 빌드가 멈춥니다.
+      - name: 토스판 시험 화면(staging만)
+        if: github.ref == 'refs/heads/staging'
+        run: pnpm --filter toss build:preview
       # Firebase 프로젝트 폴더는 web/(firebase.json, .firebaserc). public은 그 안이어야 합니다(#1379).
       - name: Firebase Hosting(사이트 target landing)
         run: pnpm exec firebase deploy --only hosting:landing --project "$PROJECT" --non-interactive

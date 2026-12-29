@@ -19,13 +19,15 @@ from pathlib import Path
 
 DESIGN = Path(__file__).resolve().parents[1]
 TOSS = DESIGN / "web/toss"
+SLOTS = TOSS / "slots.json"
+IA = DESIGN.parents[1] / "ia/toss.json"
 TYPOGRAPHY = DESIGN / "tokens/typography.tokens.json"
 SOURCES = {"ui": "화면 문구", "content": "리포트 문장"}
 COMPUTED = ("cap", "max")
 
 
-def load(name: str) -> dict:
-    return json.loads((TOSS / name).read_text(encoding="utf-8"))
+def load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def text_styles(spec: dict) -> dict[str, dict]:
@@ -84,10 +86,10 @@ def errors(spec: dict, ia: dict) -> list[str]:
     in_ia = {slot["id"]: screen["id"] for screen in ia["screens"] for slot in screen["slots"]}
     names = [slot["slot"] for slot in spec["slots"]]
     out += [f"{name}: 자리 이름이 겹침" for name in sorted({n for n in names if names.count(n) > 1})]
-    out += [f"{name}: screens.json에만 있음" for name in in_ia if name not in names]
+    out += [f"{name}: toss.json에만 있음" for name in in_ia if name not in names]
     out += [f"{name}: slots.json에만 있음" for name in names if name not in in_ia]
     if set(spec["states"]) != {screen["id"] for screen in ia["screens"]}:
-        out.append("states의 화면이 screens.json과 다름")
+        out.append("states의 화면이 toss.json과 다름")
     for slot in spec["slots"]:
         name = slot["slot"]
         if slot["type"] not in styles:
@@ -111,7 +113,7 @@ def table(spec: dict, ia: dict) -> str:
     lines = [
         "# 토스판 글 자리 표",
         "",
-        "`tools/toss_slots.py --write`가 `slots.json`과 `screens.json`에서 만듭니다. 손으로 고치지 않습니다. 읽는 법은 [`README.md`](README.md)에 있습니다.",
+        "`tools/toss_slots.py --write`가 `slots.json`과 `docs/ia/toss.json`에서 만듭니다. 손으로 고치지 않습니다. 읽는 법은 [`README.md`](README.md)에 있습니다.",
     ]
     for screen in ia["screens"]:
         states = ", ".join(f"`{key}` {note}" for key, note in spec["states"][screen["id"]].items())
@@ -140,7 +142,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    spec, ia = load("slots.json"), load("screens.json")
+    spec, ia = load(SLOTS), load(IA)
     problems = errors(spec, ia)
     if not problems:
         outputs = {"slots.json": dump(with_limits(spec)), "slots.md": table(with_limits(spec), ia)}
