@@ -16,8 +16,16 @@ function packed(n, part) {
 const FIGURE = {
   // 떠나는 돛배: 돛부터 금빛이 된다
   move: (n) => packed(n, ([x, y]) => (x > .05 && x < .8 && y > -.95 + 1.7 * (x - .05) && y < .32 ? 0 : x < -.05 && x > -.62 && y > -.72 - 1.8 * (x + .05) && y < .32 ? 1 : y > .42 && y < .7 && Math.abs(x) < .9 - (y - .42) * 1.1 ? 2 : Math.abs(y - .86 - .05 * Math.sin(x * 11)) < .045 && Math.abs(x) < .97 ? 3 : -1)),
-  // 눈: 눈꺼풀 두 줄과 가운데 눈동자
-  eyes: (n) => Array.from({ length: n }, (_, k) => { const iris = Math.round(n * .36); if (k < iris) return disc(0, 0, .36, k, iris); const m = k - iris, rows = 4, row = m % rows, t = Math.floor(m / rows) / Math.ceil((n - iris) / rows) * 2 * Math.PI, x = Math.cos(t); return [x * (.96 - row * .05), Math.sign(Math.sin(t)) * (1 - x * x) * (.66 - row * .06)]; }),
+  // 눈: 눈꺼풀 선과 가운데 눈동자. 점이 적으면 눈꺼풀은 한 줄이라 작은 그림에서도 끊기지 않는다
+  eyes: (n) => {
+    const iris = Math.round(n * .36), rows = Math.max(1, Math.round(n / 120)), perLid = Math.ceil((n - iris) / rows / 2);
+    return Array.from({ length: n }, (_, k) => {
+      if (k < iris) return disc(0, 0, .33, k, iris);
+      const m = k - iris, row = m % rows, along = Math.floor(m / rows), lid = along < perLid ? -1 : 1;
+      const x = -1 + (2 * ((along % perLid) + .5)) / perLid;
+      return [x * (.98 - row * .05), lid * (1 - x * x) * (.68 - row * .075)];
+    });
+  },
   // 소용돌이: 안으로 감긴다
   deep: (n) => Array.from({ length: n }, (_, k) => { const t = Math.sqrt(k / n); return circle(0, 0, .04 + .92 * t, -t * 19); }),
   // 이어진 날: 한 해를 줄 세우고 이어진 날만 밝힌다

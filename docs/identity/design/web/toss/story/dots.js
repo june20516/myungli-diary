@@ -73,8 +73,8 @@ const LAYOUT = {
   },
   rarity({ cx, cy, left, width, height }) {
     const n = year.rarity.oneIn, unit = n <= 1500 ? 1 : n <= 15000 ? 10 : 100, total = Math.round(n / unit);
-    const pitch = Math.min(Math.sqrt((width * (height - 40)) / total), 22), cols = Math.floor(width / pitch), rows = Math.ceil(total / cols);
-    const at = (k) => ({ x: cx + ((k % cols) - (cols - 1) / 2) * pitch, y: cy - 14 + (Math.floor(k / cols) - (rows - 1) / 2) * pitch });
+    const pitch = Math.min(Math.sqrt((width * (height - 64)) / total), 22), cols = Math.floor(width / pitch), rows = Math.ceil(total / cols);
+    const at = (k) => ({ x: cx + ((k % cols) - (cols - 1) / 2) * pitch, y: cy - 2 + (Math.floor(k / cols) - (rows - 1) / 2) * pitch });
     const me = Math.floor(rows / 2) * cols + Math.floor(cols * .62), extra = Math.max(0, total - 366);
     const place = color.map((_, i) => ({ ...at(i % total), r: i === me ? pitch * .9 : pitch * .3, c: i === me ? COLOR.very_good : i < total ? [255, 255, 255, .3] : [255, 255, 255, 0] }));
     const rest = (alpha) => { for (let k = 366; k < 366 + extra; k++) { const p = at(k); ctx.beginPath(); ctx.arc(p.x, p.y, k === me ? pitch * .9 : pitch * .3, 0, TURN); ctx.fillStyle = k === me ? `rgba(255,210,122,${alpha})` : `rgba(255,255,255,${.3 * alpha})`; ctx.fill(); } };
