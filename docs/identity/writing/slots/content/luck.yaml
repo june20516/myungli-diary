@@ -1,5 +1,5 @@
 # 한 해와 열두 달의 풀이(엔진 GetYearLuck, core C50, #1911) 슬롯입니다.
-# 앱과 신년 리포트(D164)가 함께 쓸 수 있는 자리이고, 원고는 신년 리포트 견본(#1908)을 정한 뒤 채웁니다. 그때까지 모두 `pending`입니다.
+# 한국어 원고가 있습니다(#1908). 신년 리포트는 더 구체적인 new_year.*를 쓰므로, 이 문장은 앱에 한 해나 달의 풀이 자리가 생기면 씁니다.
 
 - id: luck.ten_god
   where: 한 해와 달의 풀이(GetYearLuck). 그 해나 달의 천간과 지지에 든 십성
@@ -25,16 +25,8 @@
         - luck.ten_god.pyeonin
         - luck.ten_god.jeongin
   pending:
-    luck.ten_god.bigyeon: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.geopjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.siksin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.sanggwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.pyeonjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.jeongjae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.pyeongwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.jeonggwan: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.pyeonin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god.jeongin: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "*": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+  unplaced: "앱의 자리는 IA가 정해지면 적음. 신년 리포트는 new_year.*를 씀(#1908)"
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:
@@ -68,18 +60,8 @@
         - luck.twelve_stage.tae
         - luck.twelve_stage.yang
   pending:
-    luck.twelve_stage.jangsaeng: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.mokyok: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.gwandae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.geonrok: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.jewang: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.soe: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.byeong: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.sa: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.myo: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.jeol: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.tae: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.twelve_stage.yang: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "*": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+  unplaced: "앱의 자리는 IA가 정해지면 적음. 신년 리포트는 new_year.*를 씀(#1908)"
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:
@@ -116,21 +98,8 @@
         - luck.ten_god_group.inseong.neutral
         - luck.ten_god_group.inseong.suppressed
   pending:
-    luck.ten_god_group.bigyeop.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.bigyeop.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.bigyeop.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.siksang.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.siksang.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.siksang.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.jaeseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.jaeseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.jaeseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.gwanseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.gwanseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.gwanseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.inseong.supported: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.inseong.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.ten_god_group.inseong.suppressed: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "*": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+  unplaced: "앱의 자리는 IA가 정해지면 적음. 신년 리포트는 new_year.*를 씀(#1908)"
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:
@@ -155,9 +124,8 @@
         - luck.flow.neutral
         - luck.flow.caution
   pending:
-    luck.flow.good: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.flow.neutral: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.flow.caution: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "*": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+  unplaced: "앱의 자리는 IA가 정해지면 적음. 신년 리포트는 new_year.*를 씀(#1908)"
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:
@@ -181,9 +149,8 @@
         - luck.overlap.stem
         - luck.overlap.branch
   pending:
-    luck.overlap.pillar: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.overlap.stem: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    luck.overlap.branch: {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "*": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+  unplaced: "앱의 자리는 IA가 정해지면 적음. 신년 리포트는 new_year.*를 씀(#1908)"
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:

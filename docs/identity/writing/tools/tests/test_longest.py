@@ -17,6 +17,7 @@ from mlw.longest import (
 )
 from mlw.model import Entry
 from mlw.paths import RULES_DIR, SLOTS_DIR
+from mlw.toss import is_toss_slot
 
 
 def entry(slot: str, key: str, text: str, lang: str = "en") -> Entry:
@@ -76,10 +77,12 @@ def test_unmeasured_and_unknown_give_none() -> None:
 
 def test_every_number_and_text_param_has_a_source() -> None:
     # 새 매개변수를 더하면 여기서 값 출처나 재지 않는 이유를 정하게 합니다.
+    # 토스 화면 문구는 design 글 자리 표의 채움 길이로 따로 재므로(toss.length) 뺍니다.
     slots = load_slots(SLOTS_DIR, load_rules(RULES_DIR))
     missing = sorted(
         f"{slot.id}.{name}"
         for slot in slots.values()
+        if not is_toss_slot(slot)
         for params in slot.keys.values()
         for name, kind in params.items()
         if kind.kind in ("number", "text") and name not in PARAM_SOURCES and (slot.id, name) not in SLOT_PARAM_SOURCES
