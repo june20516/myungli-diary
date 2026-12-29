@@ -1132,7 +1132,7 @@ message_keys = ["direction.*"]
 [items.steps]
 basis = "귀인의 날은 오늘 지지(귀인 지지), 용신의 날 용신, 기신의 날 통관, 평범한 날 용신 다음 희신."
 today = "날의 성격, 오늘 지지(토의 방위와 귀인 방위), 그날의 길신 방위(희신, 복신, 재신, 양귀, 음귀, lunar-python)."
-output = "8방위. 오행 대표 방위는 수 북, 화 남, 목 동, 금 서이고, 토는 오늘 지지와의 충으로 북동과 남서 중에서 고릅니다. 지지 방위는 子 북, 丑寅 북동, 卯 동, 辰巳 남동, 午 남, 未申 남서, 酉 서, 戌亥 북서."
+output = "8방위. 오행 대표 방위는 수 북, 화 남, 목 동, 금 서이고, 토는 북동이 기본이고, 오늘 지지가 未나 申이면(북동 쪽 지지 丑, 寅과 충) 남서입니다. 지지 방위는 子 북, 丑寅 북동, 卯 동, 辰巳 남동, 午 남, 未申 남서, 酉 서, 戌亥 북서."
 evidence = "적용한 규칙 id(direction/*)와 五行總論 방위 대목."
 params = "direction, rule_id, 그리고 날의 성격에 따라 day_branch 또는 element, role(YONGSIN, TONGGWAN, HUISIN), base_element(필요한 기운), relation(SAME, MO 등, D130), deity."
 

@@ -63,7 +63,7 @@
 
 ## 현재 상태
 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(D131 ③).
-* #1903(해와 달의 풀이 `GetYearLuck`, C50): 구현 PR(`core/1903-year-month-reading`) 사용자 병합 대기. 엔진 배포는 server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤입니다(#1910).
+* AUDESQ AQ8(#1927) 참여 중: 리포트 조합의 계산 질문을 맡습니다. `core/aq8-followups`는 다음 core PR에 묶을 작은 수정입니다(D100 ①).
 
 ## 다음 할 일
 1. 새 작업은 `docs/workflow.md` §6대로 `origin/staging`에서 새 브랜치로 시작하고, PR은 기본 브랜치 `staging`으로 냅니다(D141).
