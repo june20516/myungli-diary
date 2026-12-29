@@ -1070,6 +1070,175 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/v1/content/toss/session': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 토스 사용자 확인
+     * @description 토스 미니앱이 SDK로 받은 인증 코드(300초, 한 번)를 보내면 server가 토스에서 사용자를 확인하고 구매자 토큰을 줍니다(D164, 1.18.0에서 더함).
+     *     앱 계정과 따로이고 refresh token은 없습니다. 토큰이 만료되거나 이 응답을 잃으면 화면이 인증 코드를 새로 받아 다시 부릅니다.
+     *     * 코드가 틀렸거나 만료됐거나 이미 썼으면 401 `toss.code_invalid`입니다.
+     *     * 토스가 답하지 않거나 토스 연결을 켜지 않은 환경이면 503 `service.unavailable`입니다.
+     *     * 클라이언트 IP별 요청 한도를 넘으면 429 `rate_limited`이고 `Retry-After`를 따릅니다.
+     */
+    post: operations['createTossContentSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/orders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 주문 확인과 티켓 지급
+     * @description 결제한 주문을 토스에서 확인하고 티켓을 지급합니다. 지급 콜백과 덜 끝난 주문 복원에서 같은 호출을 씁니다. 12초 안에 답합니다(1.18.0에서 더함).
+     *     같은 주문을 여러 번 불러도 티켓은 한 장이고 같은 응답입니다. 이미 쓴 티켓이면 `ContentTicket.reportNumber`가 있습니다.
+     *     * 주문이 없거나, 이 구매자의 주문이 아니거나, 결제에 실패했으면 404 `order.not_found`입니다. 셋을 구분하지 않습니다.
+     *     * 결제가 아직 처리 중이면 409 `order.pending`입니다. 잠시 뒤 다시 부릅니다.
+     *     * 환불된 주문이면 409 `order.refunded`입니다.
+     *     * 토스가 답하지 않으면 503 `service.unavailable`입니다. 다시 부르면 이어집니다.
+     */
+    post: operations['confirmContentOrder'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/tickets': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 쓰지 않은 티켓 목록
+     * @description 구매자가 아직 쓰지 않은 티켓입니다. 먼저 산 것이 앞입니다. 쓴 티켓과 환불로 거둔 티켓은 없습니다(1.18.0에서 더함).
+     */
+    get: operations['listContentTickets'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/reports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 리포트 목록
+     * @description 구매자가 볼 수 있는 리포트입니다. 나중에 만든 것이 앞입니다. 지웠거나 보관 기한이 지난 리포트는 없습니다(1.18.0에서 더함).
+     *     사주 정보와 부를 이름이 있어, 화면이 결제 전에 같은 사주로 산 리포트를 찾을 수 있습니다. 본문은 `getContentReport`로 받습니다.
+     *     환불은 이 목록을 열 때 확인합니다. 환불된 리포트는 `status`가 `refunded`이고 사주 정보는 30일 뒤 지워지며, 그때 목록에서도 빠집니다.
+     */
+    get: operations['listContentReports'];
+    put?: never;
+    /**
+     * 리포트 만들기
+     * @description 티켓 한 장으로 리포트 한 편을 만듭니다(1.18.0에서 더함). 응답의 `status`가 `making`이면 `getContentReport`로 상태를 다시 묻습니다.
+     *     같은 티켓으로 다시 부르면 처음 만든 리포트를 200으로 돌려주고, 두 번째 호출의 이름과 사주 정보는 쓰지 않습니다.
+     *     * 티켓이 없거나 이 구매자의 것이 아니면 404 `ticket.not_found`, 환불로 거둔 티켓이면 409 `order.refunded`입니다.
+     *     * 사주 정보와 이름의 검사는 프로필 저장과 같습니다(422 `birth.invalid`, `birth.out_of_range`, `request.inconsistent`, `name.*`, `city.not_found`, `timezone.invalid`). 이때 티켓은 쓰지 않은 채로 남습니다.
+     *     * 만드는 날(한국 시각)에 만 14세가 되지 않은 사람의 생년월일이면 422 `birth.too_young`입니다. 음력 생일은 양력으로 바꾼 날짜로 셉니다. 아무것도 저장하지 않고 티켓도 쓰지 않은 채로 남습니다.
+     */
+    post: operations['createContentReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/reports/check': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 리포트를 만들 수 있는지 미리 확인
+     * @description 결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함).
+     *     * 통과하면 204이고, 아니면 `createContentReport`와 같은 422입니다.
+     *     * 아무것도 저장하지 않습니다.
+     *     * 구매자별 요청 한도를 넘으면 429 `rate_limited`이고 `Retry-After`를 따릅니다.
+     */
+    post: operations['checkContentReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/reports/{number}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * 리포트 읽기
+     * @description 리포트 한 편입니다. 본문(`newYear`)은 `status`가 `ready`일 때만 있습니다(1.18.0에서 더함).
+     *     만든 리포트는 저장한 그대로이고 다시 계산하지 않습니다. 없거나 이 구매자가 볼 수 없으면 404 `report.not_found`입니다.
+     */
+    get: operations['getContentReport'];
+    put?: never;
+    post?: never;
+    /**
+     * 리포트 지우기
+     * @description 부를 이름, 사주 정보, 본문을 바로 지웁니다. 되돌릴 수 없고 티켓도 돌아오지 않습니다(1.18.0에서 더함).
+     *     이미 지웠거나 볼 수 없는 리포트면 404 `report.not_found`입니다.
+     */
+    delete: operations['deleteContentReport'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/v1/content/reports/{number}/retry': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * 실패한 리포트 다시 만들기
+     * @description `status`가 `failed`인 리포트를 같은 사주 정보로 다시 만듭니다. 티켓을 더 쓰지 않습니다(1.18.0에서 더함).
+     *     `failed`가 아니면 아무것도 바꾸지 않고 지금 상태를 그대로 돌려줍니다. 없거나 볼 수 없으면 404 `report.not_found`입니다.
+     */
+    post: operations['retryContentReport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/health': {
     parameters: {
       query?: never;
@@ -2404,6 +2573,248 @@ export interface components {
       /** Format: int64 */
       count: number;
     };
+    TossSessionRequest: {
+      /** @description 토스 SDK가 준 인증 코드. 식별키는 받지 않습니다. */
+      code: string;
+    };
+    BuyerSession: {
+      accessToken: string;
+      /** Format: date-time */
+      expiresAt: string;
+    };
+    ContentOrderRequest: {
+      /** @description 토스 주문 id */
+      orderId: string;
+    };
+    /** @description 콘텐츠를 한 번 쓰는 티켓입니다. `reportNumber`는 이미 쓴 티켓에만 있습니다. */
+    ContentTicket: {
+      /** Format: uuid */
+      id: string;
+      /** @description 콘텐츠 id(예 `new-year-2027`) */
+      contentId: string;
+      /** Format: date-time */
+      createdAt: string;
+      reportNumber?: string;
+    };
+    ContentTicketList: {
+      items: components['schemas']['ContentTicket'][];
+    };
+    /**
+     * @description 만드는 중, 완성, 실패, 환불. 열린 enum입니다. 모르는 값이면 열 수 없는 리포트로 다룹니다.
+     * @enum {string}
+     */
+    ContentReportStatus: 'making' | 'ready' | 'failed' | 'refunded' | UnknownEnumValue;
+    /** @description 리포트의 주인공. 규칙은 `ContentReportInput`의 `name`, `birth`와 같습니다. */
+    ContentReportSubject: {
+      /** @description 부를 이름 */
+      name: string;
+      birth: components['schemas']['Birth'];
+    };
+    ContentReportInput: {
+      /** Format: uuid */
+      ticketId: string;
+      /** @description 부를 이름. 10자까지이고, 세는 법과 쓸 수 있는 글자는 프로필의 `honorific`과 같습니다. */
+      name: string;
+      birth: components['schemas']['Birth'];
+    };
+    ContentReportSummary: {
+      /** @description 리포트 번호. 숫자와 영어 대문자 12자이고, 문의와 환불 때 씁니다. 번호만으로는 리포트를 열 수 없습니다. */
+      number: string;
+      contentId: string;
+      status: components['schemas']['ContentReportStatus'];
+      name: string;
+      birth: components['schemas']['Birth'];
+      /** Format: date-time */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description 이 시각에 부를 이름, 사주 정보, 본문을 지웁니다(신년 리포트는 한국 시각 2029-02-04 0시).
+       */
+      expiresAt: string;
+    };
+    ContentReportList: {
+      items: components['schemas']['ContentReportSummary'][];
+    };
+    /** @description 본문은 콘텐츠마다 필드가 따로입니다. 신년 리포트는 `newYear`이고 `status`가 `ready`일 때만 있습니다. */
+    ContentReport: {
+      number: string;
+      contentId: string;
+      status: components['schemas']['ContentReportStatus'];
+      name: string;
+      birth: components['schemas']['Birth'];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      expiresAt: string;
+      newYear?: components['schemas']['NewYearReport'];
+    };
+    /**
+     * @description 신년 리포트 본문입니다. 필드 순서가 화면 순서입니다.
+     *     문장은 server가 골라 이어 붙인 완성된 글이고, 간지, 날짜, 등급은 화면이 그릴 값입니다. `paragraphs`는 단락마다 하나입니다.
+     *     해당하는 것이 없는 항목은 필드를 뺍니다. 화면은 그 자리를 통째로 뺍니다.
+     */
+    NewYearReport: {
+      year: number;
+      pillar: components['schemas']['Pillar'];
+      /**
+       * Format: date
+       * @description 이 해의 첫날(입춘 기준, 포함)
+       */
+      start: string;
+      /**
+       * Format: date
+       * @description 이 해의 마지막 날(포함)
+       */
+      end: string;
+      headline: components['schemas']['RenderedText'];
+      natal: components['schemas']['ReportNatal'];
+      daeun: components['schemas']['ReportDaeun'];
+      theme: components['schemas']['ReportTheme'];
+      /** @description 일, 돈, 관계, 몸과 마음 순서로 네 개 */
+      topics: components['schemas']['ReportTopic'][];
+      /** @description 寅월부터 열두 달. 날짜가 빈틈없이 이어집니다. */
+      months: components['schemas']['ReportMonth'][];
+      calendar: components['schemas']['ReportCalendar'];
+      specialDays: components['schemas']['ReportSpecialDays'];
+      rarity?: components['schemas']['ReportRarity'];
+      wrap: components['schemas']['RenderedText'];
+    };
+    /** @description 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다. */
+    ReportNatal: {
+      pillars: components['schemas']['ChartPillars'];
+      strength: components['schemas']['StrengthLevel'];
+      yongsin: components['schemas']['FiveElement'];
+      paragraphs: components['schemas']['RenderedText'][];
+    };
+    /** @description 지금 지나는 10년입니다. 첫 대운 전이면 `period`가 없고 글만 있습니다. */
+    ReportDaeun: {
+      period?: components['schemas']['ReportDaeunPeriod'];
+      paragraphs: components['schemas']['RenderedText'][];
+    };
+    ReportDaeunPeriod: {
+      pillar: components['schemas']['Pillar'];
+      startYear: number;
+      /** @description 마지막 해(포함). `startYear`의 9년 뒤입니다. */
+      endYear: number;
+    };
+    /** @description 그해의 제목과 풀이입니다. `meetings`는 해의 간지가 원국과 만나는 자리이고 없으면 빈 배열입니다. 그때도 `paragraphs`에 그에 맞는 글이 있습니다. */
+    ReportTheme: {
+      title: components['schemas']['RenderedText'];
+      paragraphs: components['schemas']['RenderedText'][];
+      meetings: components['schemas']['ReportMeeting'][];
+    };
+    ReportMeeting: {
+      kind: components['schemas']['RelationKind'];
+      natalPosition: components['schemas']['Position'];
+      text: components['schemas']['RenderedText'];
+    };
+    /**
+     * @description 일, 돈, 관계, 몸과 마음. 열린 enum입니다. 모르는 값이면 그 주제를 건너뜁니다.
+     * @enum {string}
+     */
+    ReportTopicKind: 'work' | 'money' | 'people' | 'rest' | UnknownEnumValue;
+    ReportTopic: {
+      topic: components['schemas']['ReportTopicKind'];
+      paragraphs: components['schemas']['RenderedText'][];
+      /** @description 눈여겨볼 달. `good`과 `busy` 가운데 많아야 하나, `caution`이 많아야 하나이고 `caution`이 뒤입니다. 없으면 빈 배열입니다. */
+      notableMonths: components['schemas']['ReportNotableMonth'][];
+    };
+    /**
+     * @description `good`은 그 주제가 잘 풀리는 달, `busy`는 그 일이 커져 챙길 것이 많은 달, `caution`은 조심할 달입니다.
+     *     `rest`(몸과 마음)는 날짜만 있고 `text`가 없습니다. 이때 `good`은 힘이 붙는 달, `caution`은 쉬어 가면 좋은 달입니다.
+     */
+    ReportNotableMonth: {
+      /** @enum {string} */
+      kind: 'good' | 'busy' | 'caution';
+      /** Format: date */
+      start: string;
+      /** Format: date */
+      end: string;
+      text?: components['schemas']['RenderedText'];
+    };
+    ReportMonth: {
+      pillar: components['schemas']['Pillar'];
+      /** Format: date */
+      start: string;
+      /**
+       * Format: date
+       * @description 마지막 날(포함)
+       */
+      end: string;
+      /**
+       * @description 그 달의 흐름. 날의 등급(`LuckLevel`)과 다른 값입니다.
+       * @enum {string}
+       */
+      flow: 'good' | 'neutral' | 'caution';
+      text: components['schemas']['RenderedText'];
+    };
+    /** @description 하루하루 달력입니다. 등급은 앱의 달력(`CalendarDay.luckLevel`)과 같은 판정입니다. */
+    ReportCalendar: {
+      text: components['schemas']['RenderedText'];
+      counts: components['schemas']['ReportLevelCounts'];
+      /** @description `start`부터 `end`까지 하루도 빠짐없이 */
+      days: components['schemas']['ReportDay'][];
+    };
+    ReportLevelCounts: {
+      veryGood: number;
+      good: number;
+      neutral: number;
+      caution: number;
+    };
+    ReportDay: {
+      /** Format: date */
+      date: string;
+      luckLevel: components['schemas']['LuckLevel'];
+    };
+    /**
+     * @description 특별한 날입니다. 리포트를 만든 날부터 그해 12월 31일 사이에서만 고르므로, 늦게 만들면 비는 종류가 있고 그 필드를 뺍니다.
+     *     모두 비면 빈 객체이고 화면은 이 항목을 통째로 뺍니다.
+     */
+    ReportSpecialDays: {
+      best?: components['schemas']['ReportBestDay'];
+      trip?: components['schemas']['ReportTrip'];
+      promise?: components['schemas']['ReportPromiseDays'];
+      sameName?: components['schemas']['ReportSameNameDay'];
+    };
+    /** @description 올해 최고의 날 */
+    ReportBestDay: {
+      /** Format: date */
+      date: string;
+      text: components['schemas']['RenderedText'];
+    };
+    /** @description 여행 가기 최고의 기간. 이틀에서 나흘이고 토요일과 일요일이 들어 있습니다. */
+    ReportTrip: {
+      /** Format: date */
+      start: string;
+      /**
+       * Format: date
+       * @description 마지막 날(포함)
+       */
+      end: string;
+      direction: components['schemas']['Direction'];
+      text: components['schemas']['RenderedText'];
+    };
+    /** @description 중요한 약속을 잡기 좋은 날 */
+    ReportPromiseDays: {
+      dates: string[];
+      text: components['schemas']['RenderedText'];
+    };
+    /** @description 해, 달, 날의 간지가 모두 같은 날(2027년은 7월 27일). 날짜는 누구나 같고 등급과 글은 사람마다 다릅니다. */
+    ReportSameNameDay: {
+      /** Format: date */
+      date: string;
+      luckLevel: components['schemas']['LuckLevel'];
+      text: components['schemas']['RenderedText'];
+    };
+    /**
+     * @description 같은 해를 만나는 사람의 비율입니다. 가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
+     *     `under`가 false면 "약 `oneIn`명 중 1명", true면 "`oneIn`명 중 1명도 안 됨"입니다.
+     */
+    ReportRarity: {
+      oneIn: number;
+      under: boolean;
+      text: components['schemas']['RenderedText'];
+    };
     ServerVersion: {
       /**
        * @description 이 server 빌드가 값과 메시지 키를 모두 다루는 엔진 `ruleset_version`의 가장 높은 값입니다(D110).
@@ -2575,6 +2986,8 @@ export interface components {
     };
   };
   parameters: {
+    /** @description 리포트 번호 */
+    ReportNumber: string;
     /** @description 셀프 테스트 id. 서버의 허용 목록에 있는 값만 받습니다. */
     QuizId: string;
     Date: string;
@@ -4290,6 +4703,278 @@ export interface operations {
       default: components['responses']['UnexpectedError'];
     };
   };
+  createTossContentSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TossSessionRequest'];
+      };
+    };
+    responses: {
+      /** @description 구매자 토큰 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BuyerSession'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  confirmContentOrder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContentOrderRequest'];
+      };
+    };
+    responses: {
+      /** @description 지급한 티켓 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentTicket'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  listContentTickets: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 쓰지 않은 티켓 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentTicketList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  listContentReports: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 리포트 목록 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReportList'];
+        };
+      };
+      401: components['responses']['Unauthorized'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  createContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContentReportInput'];
+      };
+    };
+    responses: {
+      /** @description 같은 티켓으로 이미 만든 리포트 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReport'];
+        };
+      };
+      /** @description 만들기 시작한 리포트 */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReport'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      409: components['responses']['Conflict'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      422: components['responses']['UnprocessableEntity'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  checkContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ContentReportSubject'];
+      };
+    };
+    responses: {
+      /** @description 이 내용으로 리포트를 만들 수 있음 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      413: components['responses']['PayloadTooLarge'];
+      415: components['responses']['UnsupportedMediaType'];
+      422: components['responses']['UnprocessableEntity'];
+      429: components['responses']['TooManyRequests'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  getContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 리포트 번호 */
+        number: components['parameters']['ReportNumber'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 리포트 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReport'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  deleteContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 리포트 번호 */
+        number: components['parameters']['ReportNumber'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 지움 */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
+  retryContentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description 리포트 번호 */
+        number: components['parameters']['ReportNumber'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description 지금 상태의 리포트 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReport'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['Unauthorized'];
+      404: components['responses']['NotFound'];
+      500: components['responses']['InternalError'];
+      503: components['responses']['ServiceUnavailable'];
+      default: components['responses']['UnexpectedError'];
+    };
+  };
   checkHealth: {
     parameters: {
       query?: never;
@@ -4414,4 +5099,6 @@ export const openEnumValues = {
   YongsinMethod: ['johu', 'johu_neutral', 'eokbu'],
   'SlotText.reaction': ['like'],
   Language: ['ko', 'en', 'ja'],
+  ContentReportStatus: ['making', 'ready', 'failed', 'refunded'],
+  ReportTopicKind: ['work', 'money', 'people', 'rest'],
 } as const;

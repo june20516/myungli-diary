@@ -15,6 +15,14 @@ const NOT_USER_FACING = [
   'reward.expired',
   // 화면 없이 부르는 기기 해제에서만 나옵니다(A66).
   'device.not_found',
+  // 토스판만 부르는 콘텐츠, 티켓, 리포트 API(`/v1/content`)에서만 나옵니다(D164).
+  'birth.too_young',
+  'toss.code_invalid',
+  'order.not_found',
+  'order.pending',
+  'order.refunded',
+  'ticket.not_found',
+  'report.not_found',
 ];
 
 /** 화면이 상황에 맞는 문구를 직접 고르는 code(계정 합치기, writing W42). */
