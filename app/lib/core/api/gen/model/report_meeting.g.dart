@@ -11,7 +11,7 @@ abstract class _$ReportMeetingCWProxy {
 
   ReportMeeting natalPosition(Position natalPosition);
 
-  ReportMeeting text(RenderedText text);
+  ReportMeeting text(ReportText text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -24,7 +24,7 @@ abstract class _$ReportMeetingCWProxy {
   ReportMeeting call({
     RelationKind kind,
     Position natalPosition,
-    RenderedText text,
+    ReportText text,
   });
 }
 
@@ -43,7 +43,7 @@ class _$ReportMeetingCWProxyImpl implements _$ReportMeetingCWProxy {
       call(natalPosition: natalPosition);
 
   @override
-  ReportMeeting text(RenderedText text) => call(text: text);
+  ReportMeeting text(ReportText text) => call(text: text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -72,7 +72,7 @@ class _$ReportMeetingCWProxyImpl implements _$ReportMeetingCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
     );
   }
 }
@@ -106,7 +106,7 @@ ReportMeeting _$ReportMeetingFromJson(Map<String, dynamic> json) =>
         ),
         text: $checkedConvert(
           'text',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;

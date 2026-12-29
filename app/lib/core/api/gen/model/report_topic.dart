@@ -4,8 +4,8 @@
 
 // ignore_for_file: unused_element
 import 'package:myungli_diary/core/api/gen/model/report_notable_month.dart';
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_topic_kind.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -37,7 +37,7 @@ class ReportTopic {
   final ReportTopicKind topic;
 
   @JsonKey(name: r'paragraphs', required: true, includeIfNull: false)
-  final List<RenderedText> paragraphs;
+  final List<ReportText> paragraphs;
 
   /// 눈여겨볼 달. `good`과 `busy` 가운데 많아야 하나, `caution`이 많아야 하나이고 `caution`이 뒤입니다. 없으면 빈 배열입니다.
   @JsonKey(name: r'notableMonths', required: true, includeIfNull: false)

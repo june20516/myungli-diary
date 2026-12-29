@@ -7,9 +7,9 @@ part of 'report_theme.dart';
 // **************************************************************************
 
 abstract class _$ReportThemeCWProxy {
-  ReportTheme title(RenderedText title);
+  ReportTheme title(ReportText title);
 
-  ReportTheme paragraphs(List<RenderedText> paragraphs);
+  ReportTheme paragraphs(List<ReportText> paragraphs);
 
   ReportTheme meetings(List<ReportMeeting> meetings);
 
@@ -22,8 +22,8 @@ abstract class _$ReportThemeCWProxy {
   /// ReportTheme(...).copyWith(id: 12, name: "My name")
   /// ```
   ReportTheme call({
-    RenderedText title,
-    List<RenderedText> paragraphs,
+    ReportText title,
+    List<ReportText> paragraphs,
     List<ReportMeeting> meetings,
   });
 }
@@ -36,10 +36,10 @@ class _$ReportThemeCWProxyImpl implements _$ReportThemeCWProxy {
   final ReportTheme _value;
 
   @override
-  ReportTheme title(RenderedText title) => call(title: title);
+  ReportTheme title(ReportText title) => call(title: title);
 
   @override
-  ReportTheme paragraphs(List<RenderedText> paragraphs) =>
+  ReportTheme paragraphs(List<ReportText> paragraphs) =>
       call(paragraphs: paragraphs);
 
   @override
@@ -64,12 +64,12 @@ class _$ReportThemeCWProxyImpl implements _$ReportThemeCWProxy {
       title: title == const $CopyWithPlaceholder() || title == null
           ? _value.title
           // ignore: cast_nullable_to_non_nullable
-          : title as RenderedText,
+          : title as ReportText,
       paragraphs:
           paragraphs == const $CopyWithPlaceholder() || paragraphs == null
           ? _value.paragraphs
           // ignore: cast_nullable_to_non_nullable
-          : paragraphs as List<RenderedText>,
+          : paragraphs as List<ReportText>,
       meetings: meetings == const $CopyWithPlaceholder() || meetings == null
           ? _value.meetings
           // ignore: cast_nullable_to_non_nullable
@@ -95,12 +95,12 @@ ReportTheme _$ReportThemeFromJson(Map<String, dynamic> json) =>
       final val = ReportTheme(
         title: $checkedConvert(
           'title',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
         paragraphs: $checkedConvert(
           'paragraphs',
           (v) => (v as List<dynamic>)
-              .map((e) => RenderedText.fromJson(e as Map<String, dynamic>))
+              .map((e) => ReportText.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
         meetings: $checkedConvert(

@@ -15,7 +15,7 @@ abstract class _$ReportMonthCWProxy {
 
   ReportMonth flow(ReportMonthFlowEnum flow);
 
-  ReportMonth text(RenderedText text);
+  ReportMonth text(ReportText text);
 
   ReportMonth meeting(ReportMeeting? meeting);
 
@@ -32,7 +32,7 @@ abstract class _$ReportMonthCWProxy {
     String start,
     String end,
     ReportMonthFlowEnum flow,
-    RenderedText text,
+    ReportText text,
     ReportMeeting? meeting,
   });
 }
@@ -57,7 +57,7 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
   ReportMonth flow(ReportMonthFlowEnum flow) => call(flow: flow);
 
   @override
-  ReportMonth text(RenderedText text) => call(text: text);
+  ReportMonth text(ReportText text) => call(text: text);
 
   @override
   ReportMonth meeting(ReportMeeting? meeting) => call(meeting: meeting);
@@ -99,7 +99,7 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
       meeting: meeting == const $CopyWithPlaceholder()
           ? _value.meeting
           // ignore: cast_nullable_to_non_nullable
@@ -138,7 +138,7 @@ ReportMonth _$ReportMonthFromJson(Map<String, dynamic> json) =>
         ),
         text: $checkedConvert(
           'text',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
         meeting: $checkedConvert(
           'meeting',

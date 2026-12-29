@@ -17,6 +17,8 @@ abstract class _$ContentReportCWProxy {
 
   ContentReport birth(Birth birth);
 
+  ContentReport solarBirthDate(String? solarBirthDate);
+
   ContentReport createdAt(DateTime createdAt);
 
   ContentReport expiresAt(DateTime expiresAt);
@@ -37,6 +39,7 @@ abstract class _$ContentReportCWProxy {
     ContentReportStatus status,
     String name,
     Birth birth,
+    String? solarBirthDate,
     DateTime createdAt,
     DateTime expiresAt,
     NewYearReport? newYear,
@@ -66,6 +69,10 @@ class _$ContentReportCWProxyImpl implements _$ContentReportCWProxy {
   ContentReport birth(Birth birth) => call(birth: birth);
 
   @override
+  ContentReport solarBirthDate(String? solarBirthDate) =>
+      call(solarBirthDate: solarBirthDate);
+
+  @override
   ContentReport createdAt(DateTime createdAt) => call(createdAt: createdAt);
 
   @override
@@ -89,6 +96,7 @@ class _$ContentReportCWProxyImpl implements _$ContentReportCWProxy {
     Object? status = const $CopyWithPlaceholder(),
     Object? name = const $CopyWithPlaceholder(),
     Object? birth = const $CopyWithPlaceholder(),
+    Object? solarBirthDate = const $CopyWithPlaceholder(),
     Object? createdAt = const $CopyWithPlaceholder(),
     Object? expiresAt = const $CopyWithPlaceholder(),
     Object? newYear = const $CopyWithPlaceholder(),
@@ -114,6 +122,10 @@ class _$ContentReportCWProxyImpl implements _$ContentReportCWProxy {
           ? _value.birth
           // ignore: cast_nullable_to_non_nullable
           : birth as Birth,
+      solarBirthDate: solarBirthDate == const $CopyWithPlaceholder()
+          ? _value.solarBirthDate
+          // ignore: cast_nullable_to_non_nullable
+          : solarBirthDate as String?,
       createdAt: createdAt == const $CopyWithPlaceholder() || createdAt == null
           ? _value.createdAt
           // ignore: cast_nullable_to_non_nullable
@@ -172,6 +184,7 @@ ContentReport _$ContentReportFromJson(
       'birth',
       (v) => Birth.fromJson(v as Map<String, dynamic>),
     ),
+    solarBirthDate: $checkedConvert('solarBirthDate', (v) => v as String?),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
     expiresAt: $checkedConvert('expiresAt', (v) => DateTime.parse(v as String)),
     newYear: $checkedConvert(
@@ -190,6 +203,7 @@ Map<String, dynamic> _$ContentReportToJson(ContentReport instance) =>
       'status': _$ContentReportStatusEnumMap[instance.status]!,
       'name': instance.name,
       'birth': instance.birth.toJson(),
+      'solarBirthDate': ?instance.solarBirthDate,
       'createdAt': instance.createdAt.toIso8601String(),
       'expiresAt': instance.expiresAt.toIso8601String(),
       'newYear': ?instance.newYear?.toJson(),

@@ -31,6 +31,8 @@ class ContentReport {
 
     required this.birth,
 
+    this.solarBirthDate,
+
     required this.createdAt,
 
     required this.expiresAt,
@@ -58,6 +60,10 @@ class ContentReport {
   @JsonKey(name: r'birth', required: true, includeIfNull: false)
   final Birth birth;
 
+  /// 태어난 날의 양력 날짜(1.21.0에서 더함). 음력과 양력으로 다르게 넣은 같은 생일을 견주는 값입니다. 음력을 양력으로 바꾸지 못한 때에는 없습니다.
+  @JsonKey(name: r'solarBirthDate', required: false, includeIfNull: false)
+  final String? solarBirthDate;
+
   @JsonKey(name: r'createdAt', required: true, includeIfNull: false)
   final DateTime createdAt;
 
@@ -76,6 +82,7 @@ class ContentReport {
           other.status == status &&
           other.name == name &&
           other.birth == birth &&
+          other.solarBirthDate == solarBirthDate &&
           other.createdAt == createdAt &&
           other.expiresAt == expiresAt &&
           other.newYear == newYear;
@@ -87,6 +94,7 @@ class ContentReport {
       status.hashCode +
       name.hashCode +
       birth.hashCode +
+      solarBirthDate.hashCode +
       createdAt.hashCode +
       expiresAt.hashCode +
       newYear.hashCode;
