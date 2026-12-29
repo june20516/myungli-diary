@@ -95,6 +95,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.61 (2026-12-30, writing, AQ9):** 화면 문구 `toss-report.month.toggle.cta#open`, `#close`를 지웠습니다. web이 달 고르기로 바꿔(#2006) 쓰는 곳이 없습니다.
+
 **v1.60 (2026-12-29, writing, W106, AQ9):** 신년 리포트의 키를 나누고 더했습니다. server는 시드를 이 원고로 다시 만들 때 고르는 법도 함께 바꿉니다.
 * 바뀜(옛 키는 지움): `new_year.year.stem_role.<역할>`, `branch_role.<역할>` → `<십성 묶음>.<역할>`, `new_year_2027.wrap_close.<일간>` → `<일간>.<open|careful>`, `new_year_2027.day.jeongmi.<등급>` → `new_year_2027.day.jeongmi`
 * 더함: `new_year.topic.<people|rest>.*.<teen|senior>`, `new_year.topic.rest.recover.<십성 묶음>`, `new_year.year.meet.none.time_unknown`, `new_year.day.best.trip`, `new_year.day.best.caution_month`, `new_year.tag.<종류>.<title|text>`

@@ -467,7 +467,6 @@
 | toss-report.month.meet.body | content | new_year.month_meet |
 | toss-report.month.prev.cta | ui | toss-report |
 | toss-report.month.next.cta | ui | toss-report |
-| toss-report.month.toggle.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
 | toss-report.calendar.main.body | content | new_year.calendar |
 | toss-report.calendar.legend.label | ui | toss-report |

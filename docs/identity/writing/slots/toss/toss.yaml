@@ -316,8 +316,6 @@
     - "toss-report.month.flow.label#caution"
     - toss-report.month.prev.cta
     - toss-report.month.next.cta
-    - "toss-report.month.toggle.cta#open"
-    - "toss-report.month.toggle.cta#close"
     - toss-report.calendar.section.head
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#veryGood"]

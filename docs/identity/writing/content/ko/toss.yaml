@@ -189,8 +189,6 @@
 - {slot: toss-report, key: "toss-report.month.flow.label#caution", text: "힘을 아낄 달"}
 - {slot: toss-report, key: "toss-report.month.prev.cta", text: "앞 달"}
 - {slot: toss-report, key: "toss-report.month.next.cta", text: "다음 달"}
-- {slot: toss-report, key: "toss-report.month.toggle.cta#open", text: "열두 달 모두 펼치기"}
-- {slot: toss-report, key: "toss-report.month.toggle.cta#close", text: "열두 달 접기"}
 - {slot: toss-report, key: "toss-report.calendar.section.head", text: "하루하루 달력"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#veryGood", text: "아주 잘 풀림 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#good", text: "잘 풀림 {n}일"}

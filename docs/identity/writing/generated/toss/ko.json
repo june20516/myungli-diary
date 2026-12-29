@@ -481,10 +481,6 @@
   "toss-report.month.next.cta": {
     "text": "다음 달"
   },
-  "toss-report.month.toggle.cta": {
-    "open": "열두 달 모두 펼치기",
-    "close": "열두 달 접기"
-  },
   "toss-report.calendar.section.head": {
     "text": "하루하루 달력"
   },
