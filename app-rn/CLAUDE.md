@@ -86,7 +86,7 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 2. `tool/build_release.sh <staging|prod> <android|ios>`: 빌드, 서명 확인, source map 보관. 한 번에 한 플랫폼만 돌립니다.
 3. 기기에서 release 빌드를 한 번 실행합니다.
 4. `tool/upload_crashlytics_symbols.sh <staging|prod> <android|ios>`: 다시 빌드하기 전에.
-5. `tool/upload_play.sh .local/release/android.aab [트랙] [상태]`, `tool/upload_testflight.sh`. 대장에 적습니다.
+5. `tool/upload_play.sh .local/release/android.aab [트랙] [상태]`, `tool/upload_testflight.sh`. staging 빌드는 Play의 `internal` 트랙만 받습니다. 대장에 적습니다.
 
 - **OTA:** `tool/ota.sh publish <staging|prod> "<설명>"`, `list`, `rollback`. 긴급 수정에만 씁니다. 앱을 켤 때 받아 두고 다음에 켤 때 바뀝니다. 마지막 스토어 빌드 뒤에 네이티브 입력이 바뀌었으면 게시하지 않습니다.
 - **출시 guard**(`tool/common/release-guard.sh`)는 산출물 안의 server 주소와 OTA 채널로 환경을 가립니다. prod는 main의 승격 커밋(D141)이고 staging 표지가 없어야 합니다. 개발용 화면을 만들면 `tool/common/staging-markers.sh`에 표지를 더합니다.

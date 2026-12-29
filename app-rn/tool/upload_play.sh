@@ -48,6 +48,7 @@ channel="$(bundletool dump manifest --bundle "$aab" --xpath \
   "/manifest/application/meta-data[@android:name='expo.modules.updates.UPDATES_CONFIGURATION_REQUEST_HEADERS_KEY']/@android:value" |
   jq -r '."expo-channel-name" // empty')"
 build_env="$(guard_release "$work_dir/app.config" "$channel" "$work_dir/index.android.bundle")"
+require_track_for_env "$build_env" "$track"
 echo "빌드 설정: $build_env"
 
 version_code="$(bundletool dump manifest --bundle "$aab" \

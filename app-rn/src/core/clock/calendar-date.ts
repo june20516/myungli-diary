@@ -25,7 +25,8 @@ export function calendarDate(year: number, month: number, day: number): Calendar
   const date = dateOfUtc(Date.UTC(year, month - 1, day));
   const { year: y, month: m, day: d } = partsOfDate(date);
   if (y !== year || m !== month || d !== day) {
-    throw new RangeError(`없는 날짜입니다: ${[year, month, day].join('-')}`);
+    // 생년월일일 수 있어 값은 적지 않습니다(M17).
+    throw new RangeError('없는 날짜입니다');
   }
   return date;
 }

@@ -56,3 +56,11 @@ guard_release() {
   fi
   echo "$env"
 }
+
+# staging 빌드는 내부 트랙에만 올립니다. 다른 트랙은 시험하는 사람 밖으로 나갈 수 있습니다.
+#   require_track_for_env <환경> <Play 트랙>
+require_track_for_env() {
+  local env="$1" track="$2"
+  [[ "$env" == prod || "$track" == internal ]] ||
+    guard_fail "$env 빌드는 internal 트랙에만 올립니다. 받은 트랙: $track"
+}
