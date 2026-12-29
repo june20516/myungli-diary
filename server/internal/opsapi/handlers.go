@@ -29,6 +29,7 @@ func commands() map[string]command {
 		"/ops/v1/content:schedule": viewSchedule,
 		"/ops/v1/content:profile":  viewProfile,
 		"/ops/v1/audit:list":       listAudit,
+		"/ops/v1/stats":            showStats,
 	}
 }
 
@@ -284,6 +285,20 @@ func listAudit(ctx context.Context, svc *ops.Service, actor ops.Actor, body []by
 		filter.Since = &since
 	}
 	return svc.AuditList(ctx, actor, filter, req.Reason)
+}
+
+type showStatsRequest struct {
+	Weeks    int    `json:"weeks"`
+	TimeZone string `json:"timeZone"`
+	Reason   string `json:"reason"`
+}
+
+func showStats(ctx context.Context, svc *ops.Service, actor ops.Actor, body []byte) (any, error) {
+	req, err := decodeBody[showStatsRequest](body)
+	if err != nil {
+		return nil, err
+	}
+	return svc.Stats(ctx, actor, ops.StatsRequest{Weeks: req.Weeks, TimeZone: req.TimeZone, Reason: req.Reason})
 }
 
 // parseSince는 감사 기록 조회의 시작 시각을 읽습니다. 클라이언트는 운영자 시간대의 0시를 오프셋이 붙은

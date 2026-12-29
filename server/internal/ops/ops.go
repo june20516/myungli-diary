@@ -59,11 +59,13 @@ type Service struct {
 	// now는 트랜잭션 안에서 지금 시각을 돌려줍니다. 기본은 DB의 now()입니다.
 	// 운영자 노트북 시계로 부여 시작, 회수 시각, 기간 검사가 어긋나지 않게 하려는 것이고, 테스트만 고정 시각으로 바꿉니다.
 	now func(ctx context.Context, tx pgx.Tx) (time.Time, error)
+	// statsTimeout은 지표 집계 쿼리 하나의 시간 상한입니다. 테스트만 짧게 바꿉니다.
+	statsTimeout time.Duration
 }
 
 // NewService는 Service를 만듭니다. 시각은 DB의 now()를 씁니다.
 func NewService(pool *pgxpool.Pool) *Service {
-	return &Service{pool: pool, now: dbNow}
+	return &Service{pool: pool, now: dbNow, statsTimeout: defaultStatsTimeout}
 }
 
 // dbNow는 트랜잭션 시작 시각(now())을 UTC로 돌려줍니다. 같은 트랜잭션의 감사 행 at(trigger)과 같은 값입니다.
