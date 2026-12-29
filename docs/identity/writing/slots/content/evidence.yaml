@@ -84,6 +84,17 @@
       keys: ["basis.guide/question"]
     - params: {day_stem: text, element: [element, color], number: number, parity: none}
       keys: ["basis.number/hado"]
+    # 해와 달의 풀이(#1911). period, kind, first, second, level, stem_state, branch_state는 이름 범주가 없어 문장에 쓰지 않습니다.
+    - params: {branch_role: [role], period: none, stem_role: [role]}
+      keys: ["basis.luck/flow"]
+    - params: {first: none, kind: none, second: none}
+      keys: ["basis.luck/overlap"]
+    - params: {element: [element, color], part: [part], period: none, role: [role]}
+      keys: ["basis.luck/ten_god"]
+    - params: {branch_state: none, group: [ten_god_group], level: none, natal_count: number, period: none, stem_state: none}
+      keys: ["basis.luck/ten_god_group"]
+    - params: {element: [element, color], period: none, role: [role]}
+      keys: ["basis.luck/twelve_stage"]
     - params: {gisin: [element, color], strength: [strength], yongsin: [element, color]}
       keys: ["basis.personal/day_master"]
     - params: {current: none, element: [element, color], luck: [luck], part: [part], role: [role]}
@@ -138,6 +149,12 @@
       keys: ["basis.yongsin/johu"]
     - params: {strength_level: [strength]}
       keys: ["basis.yongsin/johu_neutral"]
+  pending:
+    "basis.luck/flow": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "basis.luck/overlap": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "basis.luck/ten_god": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "basis.luck/ten_god_group": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "basis.luck/twelve_stage": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
@@ -285,6 +302,9 @@
     - "source.jeokcheonsu/personal#day_master"
     - "source.jeokcheonsu/tags#clash_month_branch"
     - "source.sammyeong-tonghoe/five_elements#color_change"
+    - "source.sammyeong-tonghoe/personal#luck.flow"
+    - "source.sammyeong-tonghoe/personal#luck.overlap"
+    - "source.sammyeong-tonghoe/personal#luck.season"
     - "source.sammyeong-tonghoe/personal#luck.ten_god"
     - "source.sammyeong-tonghoe/personal#luck.twelve_stage"
     - "source.sammyeong-tonghoe/personal#ten_god.geonrok"
@@ -330,6 +350,10 @@
     - "source.xieji-bianfang/hours#huangdao"
     - "source.xieji-bianfang/hours#use_hour"
     - "source.xingxue-dacheng/shinsal#amrok"
+  pending:
+    "source.sammyeong-tonghoe/personal#luck.flow": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "source.sammyeong-tonghoe/personal#luck.overlap": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "source.sammyeong-tonghoe/personal#luck.season": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:
