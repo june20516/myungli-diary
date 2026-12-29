@@ -52,7 +52,7 @@ CI는 `.github/workflows/server.yml`이고, `ci-gate`가 넘기는 `mode`로 범
 
 * 기준 문서: spec [`docs/specs/2026-10-11-server-mvp-design.md`](docs/specs/2026-10-11-server-mvp-design.md), 결정 [`docs/decisions.md`](docs/decisions.md)(대체된 결정의 원문은 [`docs/decisions-history.md`](docs/decisions-history.md)). 구현 단계 P1~P9의 계획은 `docs/plans/`에 있습니다.
 * **약관, 처리방침, 지원 페이지 걷어 내기(#1873, D162, S180):** 1단계(앱에 알리는 주소를 `WEB_ORIGIN`으로)는 끝났습니다. 내장 문서는 2단계까지 지금 내용으로 고정합니다(S181). 2단계(옛 페이지, `server/legal`, `LEGAL_BUSINESS_INFO` 읽기 삭제)는 지휘가 스토어 주소를 바꿨다고 #1873에 알린 뒤 합니다. 그때 Secret은 별도 resource로 옮겨(`moved`) 남기고 server 읽기 권한만 뺍니다.
-* **신년 리포트 토스판(AUDESQ AQ8, Ledger #1927):** #1906(구매자, 주문, 티켓, 저장, 모의 토스)을 PR로 올립니다. 이어서 #1918의 조합(글 고르기, 희소성 표, `dayLevels`)을 별도 PR로 올립니다. 그 전에는 리포트 만들기만 503입니다. 실제 토스 연결(인증서, 상품 id)은 사용자 준비 뒤 `toss_enabled`로 켭니다(S182).
+* **신년 리포트 토스판(AUDESQ AQ8, Ledger #1927):** #1906(구매자, 주문, 티켓, 저장, 모의 토스)은 병합됐습니다. #1918의 조합(글 고르기, 희소성 표, `dayLevels`, S183)을 PR로 올립니다. writing 원고(#1908)가 시드에 들어오기 전에 만든 리포트는 실패로 남고 다시 만들 수 있습니다. 실제 토스 연결(인증서, 상품 id)은 사용자 준비 뒤 `toss_enabled`로 켭니다(S182).
 * 엔진 서비스의 컨테이너 이미지는 core가 `core/`만으로 빌드되게 맞춥니다(D33, D56). 엔진 쪽 요구(포트, 헬스 체크 등)는 요청함으로 주고받습니다.
 
 ## 다음 할 일

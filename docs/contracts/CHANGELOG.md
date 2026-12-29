@@ -22,6 +22,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.19.0 (2026-12-29, 추가만):** 리포트 목록의 줄(`ContentReportSummary`)에 선택 필드 `dayLevels`(하루 한 글자 등급, AQ8-R9). `ReportRarity.text`는 수를 되풀이하지 않고 계산한 방법만 말함(AQ8-R10, 설명과 견본만). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
+
 **1.18.0 (2026-12-29, 추가만):** 콘텐츠, 티켓, 리포트(D164, AUDESQ AQ8, #1906, #1918). 토스 미니앱이 씁니다. 기존 응답과 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
 * 새 인증 `buyerAuth`(콘텐츠 구매자 토큰, 1시간). `bearerAuth`와 서로 통하지 않습니다.
 * 새 operation 9개: `createTossContentSession`, `confirmContentOrder`, `listContentTickets`, `listContentReports`, `createContentReport`, `checkContentReport`(결제 전 확인, 204 또는 422, AQ8-R8), `getContentReport`, `deleteContentReport`, `retryContentReport`.

@@ -17,8 +17,7 @@ import (
 // staging 빌드는 토스 설정 없이 모의 사용자와 모의 주문으로 리포트까지 갑니다(AQ8 E1).
 func TestContentShopFlow_MockTossReachesReport(t *testing.T) {
 	env := newFlowEnvWith(t, func(deps *serverDeps) {
-		deps.ContentShop = newContentShop(config.TossConfig{}, fakeContentEngine{}, deps.Clock, slog.New(slog.DiscardHandler))
-		deps.ContentShop.Writer = &fakeWriter{}
+		deps.ContentShop = newContentShop(config.TossConfig{}, fakeContentEngine{}, &fakeWriter{}, deps.Clock, slog.New(slog.DiscardHandler))
 	})
 	token := env.buyer("mock.tester")
 	order := func(outcome, buyer string) string {

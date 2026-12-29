@@ -1,0 +1,148 @@
+package newyear
+
+import (
+	"cmp"
+	"slices"
+	"time"
+
+	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
+)
+
+// roleScores는 달 기운 점수입니다. 등급 점수가 같은 날끼리 순서를 가릴 때만 씁니다(준비 메모 설계 2).
+var roleScores = map[enginev1.YongsinRole]int{
+	enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN: 2,
+	enginev1.YongsinRole_YONGSIN_ROLE_HUISIN:  1,
+	enginev1.YongsinRole_YONGSIN_ROLE_GISIN:   -2,
+}
+
+// day는 특별한 날을 고를 때 보는 하루입니다.
+type day struct {
+	date    time.Time
+	level   enginev1.LuckLevel
+	caution bool
+	// score는 앱의 등급 점수, virtues는 덕일 수, monthScore는 그날이 든 달의 기운 점수입니다.
+	score, virtues, monthScore int
+	// noble은 천을귀인, travel은 역마가 드는 날입니다.
+	noble, travel bool
+	// promise는 천간이 일간과, 지지가 일지와 합하는 날입니다.
+	promise bool
+}
+
+func toDays(r reading) []day {
+	out := make([]day, len(r.days))
+	for i, d := range r.days {
+		date := toDate(d.GetDate())
+		meets := meetings(d.GetRelations())
+		out[i] = day{
+			date: date, level: d.GetLuckLevel(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
+			score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
+			noble:  slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_CHEONEUL_GWIIN),
+			travel: slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_YEOKMA),
+			promise: slices.Contains(meets, meeting{kind: "stem_hap", position: "day_stem"}) &&
+				slices.Contains(meets, meeting{kind: "branch_hap", position: "day_branch"}),
+		}
+	}
+	return out
+}
+
+// monthScore는 date가 든 달의 천간과 지지가 이 사람에게 반가운 정도입니다.
+func monthScore(months []*enginev1.MonthLuck, date time.Time) int {
+	for _, m := range slices.Backward(months) {
+		if !toDate(m.GetStart()).After(date) {
+			return roleScores[m.GetReading().GetStem().GetRole()] + roleScores[m.GetReading().GetBranch().GetRole()]
+		}
+	}
+	return 0
+}
+
+// daysToChoose는 특별한 날을 고를 수 있는 날입니다. 만드는 날부터 그해 12월 31일까지라 해가 바뀐 뒤나 지난 날은 고르지 않습니다.
+func daysToChoose(days []day, madeOn time.Time) []day {
+	from := slices.IndexFunc(days, func(d day) bool { return !d.date.Before(madeOn) })
+	if from < 0 {
+		return nil
+	}
+	year := days[0].date.Year()
+	out := days[from:]
+	if to := slices.IndexFunc(out, func(d day) bool { return d.date.Year() > year }); to >= 0 {
+		out = out[:to]
+	}
+	return out
+}
+
+// bestDay는 올해 나의 최고의 날입니다.
+func bestDay(days []day) (day, bool) {
+	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return d.caution })
+	if len(candidates) == 0 {
+		return day{}, false
+	}
+	return slices.MinFunc(candidates, func(a, b day) int {
+		return cmp.Or(
+			cmp.Compare(b.score, a.score),
+			cmp.Compare(b.virtues, a.virtues),
+			cmp.Compare(b.monthScore, a.monthScore),
+			preferTrue(a.noble, b.noble),
+			a.date.Compare(b.date),
+		)
+	}), true
+}
+
+// promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다.
+func promiseDays(days []day) []day {
+	return slices.DeleteFunc(slices.Clone(days), func(d day) bool { return d.caution || !d.promise })
+}
+
+// tripLengths는 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
+var tripLengths = []int{4, 3, 2}
+
+// bestTrip은 이어진 토요일과 일요일이 들고 조심할 날이 없는 기간 가운데 가장 좋은 것입니다.
+func bestTrip(days []day) ([]day, bool) {
+	for _, length := range tripLengths {
+		var candidates [][]day
+		for i := 0; i+length <= len(days); i++ {
+			if trip := days[i : i+length]; hasWeekend(trip) && !slices.ContainsFunc(trip, func(d day) bool { return d.caution }) {
+				candidates = append(candidates, trip)
+			}
+		}
+		if len(candidates) > 0 {
+			return slices.MinFunc(candidates, compareTrips), true
+		}
+	}
+	return nil, false
+}
+
+func hasWeekend(trip []day) bool {
+	saturday := slices.IndexFunc(trip, func(d day) bool { return d.date.Weekday() == time.Saturday })
+	return saturday >= 0 && saturday+1 < len(trip)
+}
+
+func compareTrips(a, b []day) int {
+	return cmp.Or(
+		preferTrue(slices.ContainsFunc(a, isTravelDay), slices.ContainsFunc(b, isTravelDay)),
+		cmp.Compare(total(b, func(d day) int { return d.score }), total(a, func(d day) int { return d.score })),
+		cmp.Compare(total(b, func(d day) int { return d.monthScore }), total(a, func(d day) int { return d.monthScore })),
+		cmp.Compare(total(b, func(d day) int { return d.virtues }), total(a, func(d day) int { return d.virtues })),
+		a[0].date.Compare(b[0].date),
+	)
+}
+
+func isTravelDay(d day) bool { return d.travel }
+
+func total(days []day, value func(day) int) int {
+	sum := 0
+	for _, d := range days {
+		sum += value(d)
+	}
+	return sum
+}
+
+// preferTrue는 참인 쪽을 앞에 둡니다.
+func preferTrue(a, b bool) int {
+	switch {
+	case a == b:
+		return 0
+	case a:
+		return -1
+	default:
+		return 1
+	}
+}

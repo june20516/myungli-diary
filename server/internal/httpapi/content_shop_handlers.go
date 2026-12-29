@@ -150,7 +150,7 @@ func (a *API) CreateContentReport(ctx context.Context, req gen.CreateContentRepo
 	return gen.CreateContentReport200JSONResponse(out), nil
 }
 
-// ListContentReports는 구매자가 볼 수 있는 리포트를 본문 없이 돌려줍니다.
+// ListContentReports는 구매자가 볼 수 있는 리포트를 돌려줍니다. 본문 대신 달력 무늬를 그릴 값만 담습니다.
 func (a *API) ListContentReports(ctx context.Context, _ gen.ListContentReportsRequestObject) (gen.ListContentReportsResponseObject, error) {
 	shop, buyerID, err := a.contentShop(ctx)
 	if err != nil {
@@ -162,9 +162,14 @@ func (a *API) ListContentReports(ctx context.Context, _ gen.ListContentReportsRe
 	}
 	items := make([]gen.ContentReportSummary, len(reports))
 	for i, r := range reports {
+		full, err := toContentReport(r)
+		if err != nil {
+			return nil, err
+		}
 		items[i] = gen.ContentReportSummary{
-			Number: r.Number, ContentId: r.ContentID, Status: gen.ContentReportStatus(r.Status),
-			Name: r.Subject.Name, Birth: toGenBirth(r.Subject.Birth), CreatedAt: r.CreatedAt, ExpiresAt: r.EraseAt,
+			Number: full.Number, ContentId: full.ContentId, Status: full.Status,
+			Name: full.Name, Birth: full.Birth, CreatedAt: full.CreatedAt, ExpiresAt: full.ExpiresAt,
+			DayLevels: dayLevels(full.NewYear),
 		}
 	}
 	return gen.ListContentReports200JSONResponse{Items: items}, nil
@@ -248,4 +253,20 @@ func toContentReport(r report.Report) (gen.ContentReport, error) {
 		return gen.ContentReport{}, fmt.Errorf("저장한 리포트 읽기: %w", err)
 	}
 	return out, nil
+}
+
+// dayLevelLetters는 목록의 달력 무늬에서 하루의 등급을 나타내는 글자입니다(계약 ContentReportSummary.dayLevels).
+var dayLevelLetters = map[gen.LuckLevel]byte{"very_good": 'v', "good": 'g', "neutral": 'n', "caution": 'c'}
+
+// dayLevels는 본문의 하루하루 등급을 한 글자씩 잇습니다. 본문이 없으면 nil입니다.
+func dayLevels(body *gen.NewYearReport) *string {
+	if body == nil {
+		return nil
+	}
+	letters := make([]byte, len(body.Calendar.Days))
+	for i, day := range body.Calendar.Days {
+		letters[i] = dayLevelLetters[day.LuckLevel]
+	}
+	out := string(letters)
+	return &out
 }

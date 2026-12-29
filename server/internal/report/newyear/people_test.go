@@ -1,0 +1,283 @@
+package newyear
+
+import (
+	"bufio"
+	"compress/gzip"
+	"context"
+	"encoding/json"
+	"log/slog"
+	"os"
+	"regexp"
+	"runtime"
+	"slices"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/june20516/myungli-diary/server/internal/content"
+	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
+	"github.com/june20516/myungli-diary/server/internal/report"
+	"github.com/june20516/myungli-diary/server/seed"
+)
+
+// seedTemplates는 시드 파일에서 바로 읽은 한국어 문장 틀입니다.
+type seedTemplates struct {
+	seed   seed.Seed
+	bodies map[[3]string]string
+}
+
+func newSeedTemplates(s seed.Seed) seedTemplates {
+	out := seedTemplates{seed: s, bodies: map[[3]string]string{}}
+	for _, tpl := range s.Templates {
+		if tpl.Lang == language {
+			out.bodies[[3]string{tpl.Slot, tpl.Key, tpl.Variant}] = tpl.Body
+		}
+	}
+	return out
+}
+
+func (s seedTemplates) Lang() string { return language }
+
+func (s seedTemplates) Slot(id string) (seed.Slot, bool) {
+	slot, ok := s.seed.Slots[id]
+	return slot, ok
+}
+
+func (s seedTemplates) Body(slot, key, variant string) (string, bool) {
+	body, ok := s.bodies[[3]string{slot, key, variant}]
+	return body, ok
+}
+
+func (s seedTemplates) ValueName(category, value string) (string, bool) {
+	return s.Body("glossary.value_name", category+"."+value, seed.VariantSingle)
+}
+
+// unfinished는 사용자에게 보이면 안 되는 글자입니다. 자리표시자, 용어 토큰, D93이 금지한 문장 부호, 임시 문구를 봅니다.
+var unfinished = regexp.MustCompile(`[{}\[\]|—–·]|TODO|들어갈 자리`)
+
+// 판매를 시작하는 날과 늦게 만드는 날들입니다. 늦게 만들면 고를 날이 없는 특별한 날은 빠집니다.
+var madeOnDays = []time.Time{madeOn(time.January, 20), madeOn(time.February, 4), madeOn(time.November, 15), madeOn(time.December, 28)}
+
+// 가상의 사람마다 진짜 원고로 리포트를 만들어, 빈 곳과 모순이 없는지 봅니다(준비 메모 설계 5의 4번과 5번, AQ8 E2와 E5).
+// NEW_YEAR_PEOPLE은 record_people.py가 적은 파일이고, NEW_YEAR_SEED로 아직 병합하지 않은 시드를 넣을 수 있습니다.
+func TestCompose_ManyPeople(t *testing.T) {
+	path := os.Getenv("NEW_YEAR_PEOPLE")
+	if path == "" {
+		t.Skip("NEW_YEAR_PEOPLE이 없습니다")
+	}
+	templates := newSeedTemplates(loadSeed(t))
+	renderer := content.NewRenderer(slog.New(slog.DiscardHandler))
+	texts := func(slot, key string, params values) (sentence, bool) {
+		text, ok := renderer.Identifier(context.Background(), templates, slot, key, params, "")
+		return text.Text, ok
+	}
+
+	var stats peopleStats
+	lines := make(chan []byte)
+	var workers sync.WaitGroup
+	for range runtime.NumCPU() - 2 {
+		workers.Go(func() {
+			for line := range lines {
+				var person recorded
+				if err := json.Unmarshal(line, &person); err != nil {
+					t.Errorf("기록 읽기: %v", err)
+					continue
+				}
+				r, bornOn := person.reading(t)
+				for i, at := range madeOnDays {
+					got, err := compose(editions[report.NewYear2027], r, bornOn, at, texts)
+					problems := checkReport(got, i <= 1)
+					if err != nil {
+						problems = append(problems, err.Error())
+					}
+					stats.add(got, i, problems)
+				}
+			}
+		})
+	}
+	readLines(t, path, lines)
+	workers.Wait()
+	stats.report(t)
+}
+
+func loadSeed(t *testing.T) seed.Seed {
+	t.Helper()
+	path := os.Getenv("NEW_YEAR_SEED")
+	if path == "" {
+		s, err := seed.Load()
+		require.NoError(t, err)
+		return s
+	}
+	raw, err := os.ReadFile(path) //nolint:gosec // 시험을 돌리는 사람이 고른 파일입니다.
+	require.NoError(t, err)
+	s, err := seed.Parse(raw)
+	require.NoError(t, err)
+	return s
+}
+
+func readLines(t *testing.T, path string, lines chan<- []byte) {
+	t.Helper()
+	defer close(lines)
+	file, err := os.Open(path) //nolint:gosec // 시험을 돌리는 사람이 고른 파일입니다.
+	require.NoError(t, err)
+	defer func() { _ = file.Close() }()
+	unzipped, err := gzip.NewReader(file)
+	require.NoError(t, err)
+	scanner := bufio.NewScanner(unzipped)
+	scanner.Buffer(nil, 1<<20)
+	for scanner.Scan() {
+		lines <- slices.Clone(scanner.Bytes())
+	}
+	require.NoError(t, scanner.Err())
+}
+
+// checkReport는 리포트 한 편의 문제를 모두 돌려줍니다. full이면 모든 항목이 있어야 하는 때(2월 4일까지)입니다.
+func checkReport(r gen.NewYearReport, full bool) []string {
+	var problems []string
+	fail := func(ok bool, problem string) {
+		if !ok {
+			problems = append(problems, problem)
+		}
+	}
+	fail(len(r.Months) == 12, "달이 열둘이 아님")
+	fail(len(r.Calendar.Days) == 366, "날이 366일이 아님")
+	fail(len(r.Topics) == 4, "주제가 넷이 아님")
+	fail(len(r.Theme.Meetings) > 0 || len(r.Theme.Paragraphs) == 3, "만나는 자리의 글이 없음")
+
+	levels := map[string]gen.LuckLevel{}
+	for _, day := range r.Calendar.Days {
+		levels[day.Date.String()] = day.LuckLevel
+	}
+	special := r.SpecialDays
+	fail(!full || (special.Best != nil && special.Trip != nil && special.Promise != nil && special.SameName != nil), "특별한 날이 빠짐")
+	calm := func(date time.Time) bool {
+		level, known := levels[date.Format(time.DateOnly)]
+		return known && level != "caution"
+	}
+	if special.Best != nil {
+		fail(calm(special.Best.Date.Time), "최고의 날이 조심할 날")
+	}
+	if special.Trip != nil {
+		for d := special.Trip.Start.Time; !d.After(special.Trip.End.Time); d = d.AddDate(0, 0, 1) {
+			fail(calm(d), "여행 기간에 조심할 날")
+		}
+	}
+	if special.Promise != nil {
+		for _, d := range special.Promise.Dates {
+			fail(calm(d.Time), "약속의 날이 조심할 날")
+		}
+	}
+
+	seen := map[string]bool{}
+	for _, text := range allTexts(r) {
+		fail(strings.TrimSpace(text) != "" && !strings.Contains(text, "  "), "빈 글이나 겹친 띄어쓰기")
+		fail(!unfinished.MatchString(text), "쓰면 안 되는 글자: "+text)
+		fail(!seen[text], "되풀이된 단락: "+text)
+		seen[text] = true
+	}
+	return problems
+}
+
+// allTexts는 리포트의 모든 단락입니다.
+func allTexts(r gen.NewYearReport) []string {
+	texts := []gen.RenderedText{r.Headline, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
+	texts = append(texts, r.Natal.Paragraphs...)
+	texts = append(texts, r.Daeun.Paragraphs...)
+	texts = append(texts, r.Theme.Paragraphs...)
+	for _, m := range r.Theme.Meetings {
+		texts = append(texts, m.Text)
+	}
+	for _, topic := range r.Topics {
+		texts = append(texts, topic.Paragraphs...)
+		for _, m := range topic.NotableMonths {
+			if m.Text != nil {
+				texts = append(texts, *m.Text)
+			}
+		}
+	}
+	for _, m := range r.Months {
+		texts = append(texts, m.Text)
+	}
+	if s := r.SpecialDays.Best; s != nil {
+		texts = append(texts, s.Text)
+	}
+	if s := r.SpecialDays.Trip; s != nil {
+		texts = append(texts, s.Text)
+	}
+	if s := r.SpecialDays.Promise; s != nil {
+		texts = append(texts, s.Text)
+	}
+	if s := r.SpecialDays.SameName; s != nil {
+		texts = append(texts, s.Text)
+	}
+	return plains(texts)
+}
+
+// peopleStats는 조합 검사의 기록입니다.
+type peopleStats struct {
+	made, broken atomic.Int64
+	mu           sync.Mutex
+	problems     map[string]int
+	// oneIn은 희소성, missing은 만드는 날(madeOnDays의 순서)마다 빠진 특별한 날의 수입니다.
+	oneIn   []int
+	under   int
+	missing [4]map[string]int
+}
+
+func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []string) {
+	s.made.Add(1)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(problems) > 0 {
+		s.broken.Add(1)
+	}
+	if s.problems == nil {
+		s.problems = map[string]int{}
+	}
+	for _, p := range problems {
+		s.problems[p]++
+	}
+	if s.missing[madeOnIndex] == nil {
+		s.missing[madeOnIndex] = map[string]int{}
+	}
+	for name, absent := range map[string]bool{
+		"최고의 날": r.SpecialDays.Best == nil, "여행": r.SpecialDays.Trip == nil,
+		"약속": r.SpecialDays.Promise == nil, "7월 27일": r.SpecialDays.SameName == nil,
+	} {
+		if absent {
+			s.missing[madeOnIndex][name]++
+		}
+	}
+	if madeOnIndex == 0 && r.Rarity != nil {
+		s.oneIn = append(s.oneIn, r.Rarity.OneIn)
+		if r.Rarity.Under {
+			s.under++
+		}
+	}
+}
+
+func (s *peopleStats) report(t *testing.T) {
+	t.Helper()
+	slices.Sort(s.oneIn)
+	require.NotEmpty(t, s.oneIn)
+	at := func(share float64) int { return s.oneIn[int(share*float64(len(s.oneIn)-1))] }
+	t.Logf("리포트 %d편, 문제 있는 리포트 %d편", s.made.Load(), s.broken.Load())
+	t.Logf("희소성(명 중 1명): 흔한 10%% %d, 가운데 %d, 드문 10%% %d, 5000명 중 1명도 안 됨 %d명", at(0.1), at(0.5), at(0.9), s.under)
+	for i, day := range madeOnDays {
+		t.Logf("%s에 만들면 빠지는 특별한 날: %v", day.Format(time.DateOnly), s.missing[i])
+	}
+	shown := 0
+	for problem, count := range s.problems {
+		if shown++; shown > 20 {
+			break
+		}
+		t.Errorf("%d편: %s", count, problem)
+	}
+	if len(s.problems) > shown {
+		t.Errorf("문제의 종류가 모두 %d가지입니다", len(s.problems))
+	}
+}

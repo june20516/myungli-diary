@@ -53,11 +53,12 @@ func (fakeContentEngine) ConvertLunarDate(_ context.Context, req *enginev1.Lunar
 // fakeWriter는 이름이 "실패"면 만들지 못합니다.
 type fakeWriter struct{ failing bool }
 
-func (w *fakeWriter) Write(context.Context, string, report.Subject, time.Time) (json.RawMessage, error) {
+func (w *fakeWriter) Write(context.Context, report.WriteOrder) (json.RawMessage, error) {
 	if w.failing {
 		return nil, errors.New("원고 없음")
 	}
-	return json.RawMessage(`{"year": 2027}`), nil
+	return json.RawMessage(`{"year": 2027, "calendar": {"days": [
+		{"date": "2027-02-04", "luckLevel": "very_good"}, {"date": "2027-02-05", "luckLevel": "caution"}]}}`), nil
 }
 
 func newContentShopEnv(t *testing.T) (*flowEnv, *fakeWriter) {
@@ -117,7 +118,9 @@ func TestContentShopFlow_FromSessionToDelete(t *testing.T) {
 	path := "/v1/content/reports/" + made.body["number"].(string)
 	list := env.do(http.MethodGet, "/v1/content/reports", token, nil)
 	require.Len(t, list.body["items"], 1)
-	assert.Equal(t, input["name"], list.body["items"].([]any)[0].(map[string]any)["name"])
+	line := list.body["items"].([]any)[0].(map[string]any)
+	assert.Equal(t, input["name"], line["name"])
+	assert.Equal(t, "vc", line["dayLevels"])
 	assert.Equal(t, http.StatusOK, env.do(http.MethodGet, path, token, nil).status)
 	env.do(http.MethodGet, path, env.buyer("two"), nil).requireProblem(t, http.StatusNotFound, "report.not_found")
 
