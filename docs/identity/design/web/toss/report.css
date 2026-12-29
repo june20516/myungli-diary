@@ -68,10 +68,10 @@
 .marks [aria-pressed=true]{background:var(--ink);color:#fff}
 .marks svg{flex:none;width:8px;height:28px}.marks [aria-pressed=true] .caution{fill:#fff}
 /* 특별한 날 */
+.on-day{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
 .dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:700;font-size:1.25rem}
 .scale{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;margin-top:4px!important}
-.whole{outline:3px solid currentColor;outline-offset:3px}
 .report .btn{border-radius:0}
 .report .btn.fill{background:var(--hot);color:var(--ink)}
 .report .btn.paper,.report .text-btn,.report .mail{color:var(--ink)}
@@ -89,7 +89,7 @@
 .leafpage>.body{height:560px}
 .leafpage .body>div+div{margin-top:16px}
 .leafpage .body>div>*+*{margin-top:12px}
-.leafpage .band{margin:0 -24px;padding:20px 24px}
+.leafpage .band{margin:0 -24px;padding:18px 24px}.leafpage .band>*+*{margin-top:10px}
 .leafpage .body>div:first-child>.band:first-child{margin-top:-32px;padding-top:32px}
 .leafpage .rest{font-size:15px;line-height:1.7}.leafpage .first{font-size:17px}
 .leafpage .foot{position:absolute;left:24px;right:24px;bottom:18px;font-size:12px;color:var(--quiet)}
