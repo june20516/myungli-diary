@@ -132,7 +132,7 @@
   "evidenceSheetUnlockUntilDate": "{date}まで閲覧可",
   "explainSheetTagDiaryLink": "{tag}のタグが付いた日記を見る",
   "forceUpdateCtaStore": "アップデートする",
-  "forceUpdateNoticeBody": "読み解きの計算方法が変わったため、このバージョンでは開けません。",
+  "forceUpdateNoticeBody": "現在のバージョンではサービスをご利用いただけません。最新バージョンにアップデートすると、引き続きご利用いただけます。",
   "forceUpdateNoticeBodyConsent": "新しい規約を確認するには、アップデートが必要です。",
   "forceUpdateNoticeHead": "新しいバージョンにアップデートしてください",
   "legalBarTitle": "規約とポリシー",

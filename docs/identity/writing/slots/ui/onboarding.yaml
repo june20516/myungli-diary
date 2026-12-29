@@ -28,7 +28,7 @@
   where: "업데이트 필요 화면(force-update): 업데이트해야 하는 이유"
   purpose: info
   user_state: "왜 막혔는지 궁금합니다."
-  structure: "한 문장. 업데이트가 필요한 이유를 말합니다. 기술 용어를 쓰지 않습니다."
+  structure: "forceUpdateNoticeBody는 두 문장, 합니다체(정보 안내). 현재 버전으로는 이용할 수 없다는 것과 업데이트하면 계속 이용할 수 있다는 것만 말하고, 최소 버전을 올린 까닭은 말하지 않습니다(까닭이 때마다 다름, W98). forceUpdateNoticeBodyConsent는 한 문장으로 약관 확인에 업데이트가 필요하다고 말합니다. 기술 용어를 쓰지 않습니다."
   tone: {진지: 3, 격식: 2, 존중: 4, 담백: 5}
   max_length: {ko: null, en: null, ja: null}
   keys:
@@ -38,12 +38,13 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: forceUpdateNoticeBody, text: "풀이를 계산하는 방식이 바뀌어서 지금 버전으로는 열 수 없어요.", why: "가이드 규칙(W6·W10)으로 쓴 원고", source: writing}
+      - {lang: ko, key: forceUpdateNoticeBody, text: "현재 버전에서는 서비스를 이용할 수 없습니다. 최신 버전으로 업데이트하면 계속 이용할 수 있습니다.", why: "사용자 선택(2026-12-29, W98). 어떤 까닭으로 최소 버전을 올려도 맞는 정보 안내", source: writing}
       - {lang: ko, key: forceUpdateNoticeBodyConsent, text: "새 약관을 확인하려면 업데이트가 필요해요.", why: "라운드 R21-1 선택(W45)", source: writing}
     bad:
+      - {lang: ko, key: forceUpdateNoticeBody, text: "풀이를 계산하는 방식이 바뀌어서 지금 버전으로는 열 수 없어요.", why: "다른 까닭으로 최소 버전을 올리면 사실과 다름(#1875)", source: writing}
       - {lang: ko, text: "API 버전이 호환되지 않습니다.", why: "기술 어휘 slop.P9", source: writing}
       - {lang: ko, key: forceUpdateNoticeBodyConsent, text: "더 나은 서비스를 위해 새로운 약관이 준비되었어요! 업데이트하고 확인해 보세요.", why: "들뜬 강조(slop.P8), 라운드 R21-1 대조군", source: writing}
-  endings: ["~해요", "~어요"]
+  endings: ["~습니다", "~해요"]
   a11y:
     truncation: "잘리지 않게 씁니다."
     screen_reader: "문장 그대로 읽습니다."
