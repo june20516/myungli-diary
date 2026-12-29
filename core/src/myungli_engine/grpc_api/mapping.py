@@ -21,7 +21,7 @@ from myungli_engine.chart.personal_target import PersonalReading
 from myungli_engine.chart.positions import Position
 from myungli_engine.composers.chart import ChartView
 from myungli_engine.composers.daily import DailyView
-from myungli_engine.composers.month import MonthDay, MonthView
+from myungli_engine.composers.month import DayTenGod, DayTripleHap, MonthDay, MonthView
 from myungli_engine.composers.year_luck import LuckGroup, LuckReading, LuckTenGod, MonthLuck, YearLuckView
 from myungli_engine.constants.evidence_rules import require_rule
 from myungli_engine.domain.enums import CalendarType, Gender
@@ -209,7 +209,9 @@ def chart_to_proto(view: ChartView) -> pb.ChartResponse:
                 pillar=_pillar(year.pillar),
                 ten_god=_name(_PREFIX_TEN_GOD, year.ten_god),
                 # 도메인은 RelationKind 멤버 이름(str)으로 담는다
-                relations_with_natal=[f"{_PREFIX_RELATION_KIND}_{kind}" for kind in year.relations_with_natal],
+                relations_with_natal=[
+                    f"{_PREFIX_RELATION_KIND}_{kind}" for kind in year.relations_with_natal
+                ],
             )
             for year in luck.years
         ],
@@ -306,6 +308,10 @@ def _month_day(day: MonthDay) -> pb.MonthDay:
         month_pillar=_pillar(day.month_pillar),
         relations=[_relation(relation) for relation in day.relations],
         shinsal=[_name(_PREFIX_SHINSAL, kind) for kind in day.shinsal],
+        stem_ten_god=_day_ten_god(day.stem),
+        branch_ten_god=_day_ten_god(day.branch),
+        triple_hap=_triple_hap(day.triple_hap),
+        is_cheonsa_day=day.is_cheonsa_day,
     )
     if info.solar_term is not None:
         term = info.solar_term
@@ -321,6 +327,23 @@ def _month_day(day: MonthDay) -> pb.MonthDay:
     return message
 
 
+def _day_ten_god(value: DayTenGod) -> pb.DayTenGod:
+    return pb.DayTenGod(
+        ten_god=_name(_PREFIX_TEN_GOD, value.ten_god), role=_name(_PREFIX_YONGSIN_ROLE, value.role)
+    )
+
+
+def _triple_hap(value: DayTripleHap | None) -> pb.TripleHap | None:
+    if value is None:
+        return None
+    return pb.TripleHap(
+        element=_name(_PREFIX_ELEMENT, value.hap.element),
+        role=_name(_PREFIX_YONGSIN_ROLE, value.role),
+        natal_positions=[_name(_PREFIX_POSITION, position) for position in value.hap.natal_positions],
+        with_year=value.hap.with_year,
+    )
+
+
 def year_luck_to_proto(view: YearLuckView) -> pb.YearLuckResponse:
     return pb.YearLuckResponse(
         year=view.year,
@@ -331,6 +354,7 @@ def year_luck_to_proto(view: YearLuckView) -> pb.YearLuckResponse:
         daeun_overlap=_luck_overlap(view.daeun_overlap),
         months=[_month_luck(month) for month in view.months],
         meta=_meta(view.notices),
+        is_cheoneul_gwiin_year=view.is_cheoneul_gwiin_year,
     )
 
 

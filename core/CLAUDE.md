@@ -42,10 +42,11 @@
 | 태그 근거 다시 세우기 계획 (#804) | `core/docs/plans/2026-11-05-tag-evidence.md` |
 | 신살 도입 D124 계획 (#1028) | `core/docs/plans/2026-11-12-shinsal-d124.md` |
 | 해와 달의 풀이 spec과 계획 (#1903) | `core/docs/specs/2026-12-29-year-month-reading-design.md`, `core/docs/plans/2026-12-29-year-month-reading.md` |
+| 날의 십성, 삼합, 천사일과 해의 귀인 spec (AQ9) | `core/docs/specs/2026-12-29-day-facts-design.md` |
 | 원전 근거 자료 | `core/docs/references/` |
 | 만세력 대조 정답 기준 (#1413) | `core/docs/manseryeok-cases.md` |
 | 계산 규칙 지도 (#988, 규칙을 바꾸면 함께 고침) | `core/docs/rules-map/rules_map.toml` → `core/rules_map.json` |
-| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C50, 번호 `C1`부터) |
+| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C51, 번호 `C1`부터) |
 | 대체된 core 결정의 원문 | `core/docs/decisions-history.md` |
 | 위키 검토 이력 | `core/docs/engine-logic-wiki-review.md` |
 | 관련 루트 결정 | `docs/decisions.md`의 D5~D10, D13~D14, D19~D21, D24~D27, D29~D32, D34, D41, D56, D58, D60, D63, D65, D71, D73, D74, D78, D108, D124, D125, D130, D136, D141, D144, D147, D164 |
@@ -63,7 +64,7 @@
 
 ## 현재 상태
 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(D131 ③).
-* #1903(해와 달의 풀이 `GetYearLuck`, C50): 구현 PR(`core/1903-year-month-reading`) 사용자 병합 대기. 엔진 배포는 server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤입니다(#1910).
+* AUDESQ AQ9(#1986) 참여 중: 특별한 날의 엔진 값(C51)과 따로 센 값(#1987). 엔진 값 PR(`core/aq9-day-facts`)은 server가 ruleset `2026.12.1`을 받아들여 배포한 뒤에 병합합니다.
 
 ## 다음 할 일
 1. 새 작업은 `docs/workflow.md` §6대로 `origin/staging`에서 새 브랜치로 시작하고, PR은 기본 브랜치 `staging`으로 냅니다(D141).

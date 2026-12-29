@@ -4,6 +4,8 @@
 
 ## 엔진 gRPC API
 
+**2026-12-29 (core, AQ9, C51, 추가만):** `MonthDay`에 `stem_ten_god`(17), `branch_ten_god`(18), `triple_hap`(19, 없으면 비어 있음), `is_cheonsa_day`(20), `YearLuckResponse`에 `is_cheoneul_gwiin_year`(9), 메시지 `DayTenGod`, `TripleHap`을 더함. 기존 값은 그대로. 천사일은 `day_virtues`에 들지 않음. 규칙은 `core/docs/specs/2026-12-29-day-facts-design.md`.
+
 **2026-12-29 (core, #1903 구현, C50):** `GetYearLuck`과 `MonthDay`의 `month_pillar`, `relations`, `shinsal`을 구현함. 계약 모양과 기존 호출의 값은 그대로.
 
 **2026-12-29 (core, #1903, C50, 추가만):** RPC `GetYearLuck`(한 해와 열두 달의 풀이)과 메시지 `YearLuckRequest`, `YearLuckResponse`, `MonthLuck`, `LuckReading`, `LuckTenGod`, `LuckGroupState`, `LuckOverlap`, enum `YongsinRole`, `GroupLevel`, `SeasonalState`, `LuckFlow`, `OverlapKind`를 더함. `MonthDay`에 `month_pillar`(14), `relations`(15), `shinsal`(16)을 더함. 구현 PR이 배포되기 전에는 `GetYearLuck`이 `UNIMPLEMENTED`이고 `MonthDay`의 새 필드는 비어 있음. 해의 범위는 1900~2098, 밖이면 `OUT_OF_RANGE`, 0이면 `INVALID_ARGUMENT`. 달의 시작은 절기 당일이 아니라 다음 날일 수 있음(한국 시각 13시 기준). `LuckGroupState.natal_count`가 0인 보통이 모두 원국에 없어서 나온 것은 아니며 그 이유는 `lowered_by_natal_absence`로 가름.
@@ -181,6 +183,8 @@
 **2026-11-14까지 이력:** **원문 없음** (D80, #330. 초안 지휘, 확정 사용자. 원문이 바뀌면 `ci-gate` server drift로 알림, #341)
 
 ## 엔진 버전 표기 (`engine_version`, `ruleset_version`)
+
+**2026-12-29 (core, AQ9, C51):** engine `0.3.0` → `0.4.0`, ruleset `2026.12.0` → `2026.12.1`(월간 달력의 날과 한 해 풀이에 새 값). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.1`로 올려 배포한 뒤에 엔진이 배포됨.
 
 **2026-12-29 (core, #1903 구현, C50):** ruleset `2026.11.9` → `2026.12.0`(월간 달력의 날에 새 값 셋, `GetYearLuck`). 기존 값은 그대로. server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤에 엔진이 배포됨.
 
