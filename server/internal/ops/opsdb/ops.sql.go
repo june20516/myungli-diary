@@ -93,6 +93,285 @@ func (q *Queries) CountOpsDeletedSchedulesByID(ctx context.Context, arg CountOps
 	return count, err
 }
 
+const countOpsStatsAccounts = `-- name: CountOpsStatsAccounts :one
+
+SELECT
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NOT NULL) AS completed,
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NULL) AS incomplete,
+    count(*) FILTER (WHERE a.status = 'deleted') AS deleted,
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NOT NULL AND a.last_active_at >= $1::timestamptz) AS active_1d,
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NOT NULL AND a.last_active_at >= $2::timestamptz) AS active_7d,
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NOT NULL AND a.last_active_at >= $3::timestamptz) AS active_30d,
+    count(*) FILTER (WHERE a.status = 'active' AND p.account_id IS NOT NULL AND n.account_id IS NOT NULL) AS notify_enabled
+FROM accounts a
+LEFT JOIN profiles p ON p.account_id = a.id
+LEFT JOIN (
+    SELECT DISTINCT account_id FROM devices WHERE active AND notify_status = 'enabled'
+) n ON n.account_id = a.id
+`
+
+type CountOpsStatsAccountsParams struct {
+	Active1dSince  time.Time
+	Active7dSince  time.Time
+	Active30dSince time.Time
+}
+
+type CountOpsStatsAccountsRow struct {
+	Completed     int64
+	Incomplete    int64
+	Deleted       int64
+	Active1d      int64
+	Active7d      int64
+	Active30d     int64
+	NotifyEnabled int64
+}
+
+// 운영 지표(#1831)입니다. 합계만 내고 계정 id는 돌려주지 않습니다.
+// 가입을 마친 계정은 프로필이 있는 활성 계정입니다(프로필은 동의 뒤에만 만들 수 있고 사주 정보가 모두 있어야 함).
+// 날짜는 time_zone의 달력 날짜이고, from과 until은 그 시간대 0시의 시각입니다(until은 포함하지 않음).
+// 계정 총합과 활동, 알림을 켠 계정 수입니다. 활동과 알림은 가입을 마친 계정만 셉니다.
+func (q *Queries) CountOpsStatsAccounts(ctx context.Context, arg CountOpsStatsAccountsParams) (CountOpsStatsAccountsRow, error) {
+	row := q.db.QueryRow(ctx, countOpsStatsAccounts, arg.Active1dSince, arg.Active7dSince, arg.Active30dSince)
+	var i CountOpsStatsAccountsRow
+	err := row.Scan(
+		&i.Completed,
+		&i.Incomplete,
+		&i.Deleted,
+		&i.Active1d,
+		&i.Active7d,
+		&i.Active30d,
+		&i.NotifyEnabled,
+	)
+	return i, err
+}
+
+const countOpsStatsCohorts = `-- name: CountOpsStatsCohorts :many
+WITH cohort AS (
+    SELECT a.id, a.status, p.account_id IS NOT NULL AS has_profile,
+        (a.created_at AT TIME ZONE $1::text)::date AS signup_day
+    FROM accounts a
+    LEFT JOIN profiles p ON p.account_id = a.id
+    WHERE a.created_at >= $2::timestamptz AND a.created_at < $3::timestamptz
+), wrote AS (
+    SELECT c.id,
+        bool_or(d.day = c.signup_day) AS on_signup_day,
+        bool_or(d.day - c.signup_day BETWEEN 7 AND 13) AS after_1_week,
+        bool_or(d.day - c.signup_day BETWEEN 28 AND 34) AS after_4_weeks
+    FROM cohort c
+    JOIN (
+        SELECT account_id, (created_at AT TIME ZONE $1::text)::date AS day FROM diaries
+    ) d ON d.account_id = c.id
+    WHERE c.has_profile
+    GROUP BY c.id
+)
+SELECT date_trunc('week', c.signup_day::timestamp)::date AS week,
+    count(*) FILTER (WHERE c.status = 'active' AND c.has_profile) AS completed,
+    count(*) FILTER (WHERE c.status = 'active' AND NOT c.has_profile) AS incomplete,
+    count(*) FILTER (WHERE c.status = 'deleted') AS deleted,
+    count(w.id) AS wrote,
+    count(*) FILTER (WHERE w.on_signup_day) AS wrote_on_signup_day,
+    count(*) FILTER (WHERE w.after_1_week) AS wrote_after_1_week,
+    count(*) FILTER (WHERE w.after_4_weeks) AS wrote_after_4_weeks
+FROM cohort c
+LEFT JOIN wrote w ON w.id = c.id
+GROUP BY week
+ORDER BY week
+`
+
+type CountOpsStatsCohortsParams struct {
+	TimeZone string
+	FromAt   time.Time
+	UntilAt  time.Time
+}
+
+type CountOpsStatsCohortsRow struct {
+	Week             pgtype.Date
+	Completed        int64
+	Incomplete       int64
+	Deleted          int64
+	Wrote            int64
+	WroteOnSignupDay int64
+	WroteAfter1Week  int64
+	WroteAfter4Weeks int64
+}
+
+// 가입한 주(월요일)별로 첫 일기와 다시 오기를 셉니다. 일기 수는 가입을 마친 계정만 셉니다.
+// 가입일이 0일째이고, 1주 뒤는 7~13일째, 4주 뒤는 28~34일째입니다. 가입이 없던 주는 행이 없습니다.
+func (q *Queries) CountOpsStatsCohorts(ctx context.Context, arg CountOpsStatsCohortsParams) ([]CountOpsStatsCohortsRow, error) {
+	rows, err := q.db.Query(ctx, countOpsStatsCohorts, arg.TimeZone, arg.FromAt, arg.UntilAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CountOpsStatsCohortsRow
+	for rows.Next() {
+		var i CountOpsStatsCohortsRow
+		if err := rows.Scan(
+			&i.Week,
+			&i.Completed,
+			&i.Incomplete,
+			&i.Deleted,
+			&i.Wrote,
+			&i.WroteOnSignupDay,
+			&i.WroteAfter1Week,
+			&i.WroteAfter4Weeks,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const countOpsStatsDaily = `-- name: CountOpsStatsDaily :many
+SELECT event.day::date AS day,
+    count(*) FILTER (WHERE event.kind = 'signup_completed') AS signup_completed,
+    count(*) FILTER (WHERE event.kind = 'signup_incomplete') AS signup_incomplete,
+    count(*) FILTER (WHERE event.kind = 'signup_deleted') AS signup_deleted,
+    count(*) FILTER (WHERE event.kind = 'withdrawal') AS withdrawals,
+    count(*) FILTER (WHERE event.kind = 'diary') AS diaries
+FROM (
+    SELECT (a.created_at AT TIME ZONE $1::text)::date AS day,
+        CASE WHEN a.status = 'deleted' THEN 'signup_deleted'
+             WHEN p.account_id IS NULL THEN 'signup_incomplete'
+             ELSE 'signup_completed' END AS kind
+    FROM accounts a
+    LEFT JOIN profiles p ON p.account_id = a.id
+    WHERE a.created_at >= $2::timestamptz AND a.created_at < $3::timestamptz
+    UNION ALL
+    SELECT (deleted_at AT TIME ZONE $1::text)::date, 'withdrawal'
+    FROM accounts
+    WHERE status = 'deleted' AND deleted_at >= $2::timestamptz AND deleted_at < $3::timestamptz
+    UNION ALL
+    SELECT (created_at AT TIME ZONE $1::text)::date, 'diary'
+    FROM diaries
+    WHERE created_at >= $2::timestamptz AND created_at < $3::timestamptz
+) AS event
+GROUP BY event.day
+ORDER BY event.day
+`
+
+type CountOpsStatsDailyParams struct {
+	TimeZone string
+	FromAt   time.Time
+	UntilAt  time.Time
+}
+
+type CountOpsStatsDailyRow struct {
+	Day              pgtype.Date
+	SignupCompleted  int64
+	SignupIncomplete int64
+	SignupDeleted    int64
+	Withdrawals      int64
+	Diaries          int64
+}
+
+// 날짜별 가입(지금 상태로 나눔), 탈퇴, 새 일기 수입니다. 아무 일도 없던 날은 행이 없습니다.
+func (q *Queries) CountOpsStatsDaily(ctx context.Context, arg CountOpsStatsDailyParams) ([]CountOpsStatsDailyRow, error) {
+	rows, err := q.db.Query(ctx, countOpsStatsDaily, arg.TimeZone, arg.FromAt, arg.UntilAt)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []CountOpsStatsDailyRow
+	for rows.Next() {
+		var i CountOpsStatsDailyRow
+		if err := rows.Scan(
+			&i.Day,
+			&i.SignupCompleted,
+			&i.SignupIncomplete,
+			&i.SignupDeleted,
+			&i.Withdrawals,
+			&i.Diaries,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const countOpsStatsDiaries = `-- name: CountOpsStatsDiaries :one
+SELECT count(*) FILTER (WHERE deleted_at IS NULL) AS live, count(DISTINCT account_id) AS writers
+FROM diaries
+`
+
+type CountOpsStatsDiariesRow struct {
+	Live    int64
+	Writers int64
+}
+
+// 지우지 않은 일기 수와, 지운 일기까지 쳐서 한 편이라도 쓴 계정 수입니다.
+func (q *Queries) CountOpsStatsDiaries(ctx context.Context) (CountOpsStatsDiariesRow, error) {
+	row := q.db.QueryRow(ctx, countOpsStatsDiaries)
+	var i CountOpsStatsDiariesRow
+	err := row.Scan(&i.Live, &i.Writers)
+	return i, err
+}
+
+const countOpsStatsNotifications = `-- name: CountOpsStatsNotifications :one
+SELECT count(*) FILTER (WHERE result = 'sent') AS sent, count(*) FILTER (WHERE result = 'failed') AS failed
+FROM notification_log
+WHERE claimed_at >= $1::timestamptz AND claimed_at < $2::timestamptz
+`
+
+type CountOpsStatsNotificationsParams struct {
+	FromAt  time.Time
+	UntilAt time.Time
+}
+
+type CountOpsStatsNotificationsRow struct {
+	Sent   int64
+	Failed int64
+}
+
+// 기간 안에 보낸 알림의 결과를 기기별 기록으로 셉니다.
+func (q *Queries) CountOpsStatsNotifications(ctx context.Context, arg CountOpsStatsNotificationsParams) (CountOpsStatsNotificationsRow, error) {
+	row := q.db.QueryRow(ctx, countOpsStatsNotifications, arg.FromAt, arg.UntilAt)
+	var i CountOpsStatsNotificationsRow
+	err := row.Scan(&i.Sent, &i.Failed)
+	return i, err
+}
+
+const countOpsStatsWritingDays = `-- name: CountOpsStatsWritingDays :one
+SELECT
+    count(*) FILTER (WHERE days = 1) AS one_day,
+    count(*) FILTER (WHERE days BETWEEN 2 AND 3) AS two_to_three_days,
+    count(*) FILTER (WHERE days >= 4) AS four_or_more_days
+FROM (
+    SELECT count(DISTINCT (created_at AT TIME ZONE $1::text)::date) AS days
+    FROM diaries
+    WHERE created_at >= $2::timestamptz AND created_at < $3::timestamptz
+    GROUP BY account_id
+) AS writer
+`
+
+type CountOpsStatsWritingDaysParams struct {
+	TimeZone string
+	FromAt   time.Time
+	UntilAt  time.Time
+}
+
+type CountOpsStatsWritingDaysRow struct {
+	OneDay         int64
+	TwoToThreeDays int64
+	FourOrMoreDays int64
+}
+
+// 기간 안에 일기를 쓴 날 수로 나눈 계정 수입니다. 하루에 여러 편을 써도 하루입니다.
+func (q *Queries) CountOpsStatsWritingDays(ctx context.Context, arg CountOpsStatsWritingDaysParams) (CountOpsStatsWritingDaysRow, error) {
+	row := q.db.QueryRow(ctx, countOpsStatsWritingDays, arg.TimeZone, arg.FromAt, arg.UntilAt)
+	var i CountOpsStatsWritingDaysRow
+	err := row.Scan(&i.OneDay, &i.TwoToThreeDays, &i.FourOrMoreDays)
+	return i, err
+}
+
 const getOpsAccount = `-- name: GetOpsAccount :one
 SELECT id, status, created_at, deleted_at, last_active_at
 FROM accounts

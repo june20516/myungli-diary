@@ -210,6 +210,16 @@ func TestOpsClient_Commands(t *testing.T) {
 			response: summary, print: func(w io.Writer) error { return printAccountSummary(w, summary) },
 		},
 		{
+			name: "stats 기본", args: []string{"stats"},
+			path: "/ops/v1/stats", body: map[string]any{"reason": opsReason},
+			response: sampleStats(), print: func(w io.Writer) error { return printStats(w, sampleStats()) },
+		},
+		{
+			name: "stats 주별", args: []string{"stats", "--weeks", "8"},
+			path: "/ops/v1/stats", body: map[string]any{"weeks": float64(8), "reason": opsReason},
+			response: sampleStats(), print: func(w io.Writer) error { return printStats(w, sampleStats()) },
+		},
+		{
 			name: "grant days", args: []string{"grant", "--account", account.String(), "--entitlement", "ad_free", "--days", "30"},
 			path: "/ops/v1/grants", body: map[string]any{"accountId": account.String(), "entitlement": "ad_free", "days": float64(30), "reason": opsReason},
 			response: ops.GrantResult{AuditID: auditID, Grants: rows},

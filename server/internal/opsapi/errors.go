@@ -83,6 +83,7 @@ func classify(err error) (*apiError, bool) {
 	for _, input := range []error{
 		ops.ErrReason, ops.ErrPurpose, ops.ErrAccountKey, ops.ErrStoreTransaction,
 		ops.ErrAuditFilter, ops.ErrGrantPeriod, ops.ErrGrantKind, ops.ErrContentTarget,
+		ops.ErrStatsWeeks, ops.ErrStatsTimeZone,
 	} {
 		if errors.Is(err, input) {
 			return newAPIError(http.StatusBadRequest, codeInvalidInput, input.Error()), true
@@ -95,6 +96,8 @@ func classify(err error) (*apiError, bool) {
 		return newAPIError(http.StatusNotFound, codeNotFound, billing.ErrGrantNotFound.Error()), true
 	case errors.Is(err, ops.ErrProfileNotFound):
 		return newAPIError(http.StatusNotFound, codeProfileNotFound, ops.ErrProfileNotFound.Error()), true
+	case errors.Is(err, ops.ErrStatsTimeout):
+		return newAPIError(http.StatusServiceUnavailable, codeUnavailable, ops.ErrStatsTimeout.Error()), true
 	}
 	for _, conflict := range []error{billing.ErrAccountNotActive, billing.ErrGrantNotRevocable, billing.ErrGrantAlreadyEnded} {
 		if errors.Is(err, conflict) {

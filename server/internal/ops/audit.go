@@ -168,6 +168,7 @@ const (
 	ActionRevoke      Action = "revoke"
 	ActionContentView Action = "content_view"
 	ActionAuditList   Action = "audit_list"
+	ActionStats       Action = "stats"
 	// ActionDenied는 IAP 검증은 통과했지만 허용 목록 밖이라 거절한 요청입니다. 실행자와 경로만 남깁니다.
 	ActionDenied Action = "denied"
 )

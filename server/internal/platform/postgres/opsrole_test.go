@@ -233,6 +233,9 @@ func TestOpsRole_SensitiveColumnsHidden(t *testing.T) {
 		{"devices", "token_hash"},
 		{"profiles", "birth_hash"},
 		{"profiles", "notify_time"},
+		{"devices", "notify_time"},
+		{"notification_log", "account_id"},
+		{"notification_log", "device_id"},
 	} {
 		var canRead bool
 		if err := pool.QueryRow(ctx, `SELECT has_column_privilege($1, $2, $3, 'SELECT')`, postgres.OpsRole, c.table, c.column).Scan(&canRead); err != nil {
