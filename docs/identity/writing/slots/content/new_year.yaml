@@ -50,8 +50,8 @@
   ia: [toss-report.decade.main.body, toss-report.decade.tip.body]
   purpose: info
   user_state: "지금 대운이 무엇을 가져왔는지 읽습니다."
-  structure: "now(대운 천간의 십성), 대운의 첫해나 마지막 해면 change, 이어서 overlap(대운과 해가 겹치는 정도). change가 붙으면 overlap.none은 붙이지 않습니다. 기간과 간지는 화면이 따로 보입니다. 대운이 없으면 before_first나 after_last 하나만 냅니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. now.<대운 천간 십성>, change.<starts|last>, overlap.<pillar|stem|branch|none>. 첫 대운 전이면 before_first, 마지막 대운 뒤면 after_last."
+  structure: "now(대운 천간의 십성), 대운의 첫해나 마지막 해면 change, 이어서 overlap(대운과 해가 겹치는 정도). 겹치지 않으면 overlap은 없습니다. 기간과 간지는 화면이 따로 보입니다. 대운이 없으면 before_first나 after_last 하나만 냅니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. now.<대운 천간 십성>, change.<starts|last>, overlap.<pillar|stem|branch>. 첫 대운 전이면 before_first, 마지막 대운 뒤면 after_last."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -72,7 +72,6 @@
     - new_year.daeun.overlap.pillar
     - new_year.daeun.overlap.stem
     - new_year.daeun.overlap.branch
-    - new_year.daeun.overlap.none
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -279,10 +278,10 @@
 
 - id: new_year.month_meet
   where: "신년 리포트 6 달. 그 달이 원국과 만나는 자리"
-  ia: [toss-report.month.item.body]
+  ia: [toss-report.month.meet.body]
   purpose: info
   user_state: "그 달이 사주의 어느 자리와 만나는지 읽습니다."
-  structure: "달 본문과 끝맺음 뒤에 붙는 덧붙임. 생활 이야기를 먼저 하고 글자 이야기는 짧게 뒤에 둡니다. 한 리포트에 많아야 넷이라 같은 문장이 되풀이되지 않습니다."
+  structure: "달 본문 아래에 따로 놓는 덧붙임(AQ8-R15). 본문 없이 홀로 읽혀야 합니다. 어느 글자와 어떻게 만나는지 먼저, 생활 이야기를 뒤에 둡니다. 한 리포트에 많아야 넷이라 같은 문장이 되풀이되지 않습니다."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. meet.<관계>.<자리>. 충, 천간합, 지지합, 형의 차례로 관계마다 하나씩만 냅니다. 자리는 아직 쓰지 않은 것 먼저, 날, 달, 시간, 해 차례이고, 같으면 이른 달입니다. 한 달에는 하나만 붙이고, 마지막 달(축월)에는 붙이지 않습니다(AQ8-WR5)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -308,7 +307,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.month.meet.stem_hap.year, text: "소식이 끊겼던 친척이나 옛 친구가 먼저 연락해 올 수도 있어요. 이달의 글자가 태어난 해의 글자와 짝을 이루는 때라 그래요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.month.meet.stem_hap.year, text: "태어난 해의 글자와 짝을 이루는 달이에요. 소식이 끊겼던 친척이나 옛 친구가 먼저 연락해 올 수도 있어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -332,7 +331,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.calendar, text: "366일 가운데 {good_days}일이 잘 풀리는 날이에요. 조심할 날은 {caution_days}일인데, 큰 결정만 다른 날로 옮기면 평소처럼 지내도 괜찮아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.calendar, text: "2027년 2월 4일부터 이듬해 2월 4일까지 366일 가운데 {good_days}일이 잘 풀리는 날이에요. 조심할 날은 {caution_days}일인데, 큰 결정만 다른 날로 옮기면 평소처럼 지내도 괜찮아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -376,11 +375,12 @@
   purpose: info
   user_state: "몇 명 중 1명이라는 큰 글을 본 뒤 어떻게 나온 수인지 확인합니다."
   structure: "계산한 방법과, 산 사람의 수가 아니라는 말. 수는 바로 위 화면 문구(toss-report.same.count.title)가 말하므로 되풀이하지 않습니다(AQ8-R10)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 키가 하나입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 태어난 시간을 알면 new_year.rarity, 모르면 new_year.rarity.time_unknown."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - new_year.rarity
+    - new_year.rarity.time_unknown
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
