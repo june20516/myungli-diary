@@ -3,7 +3,7 @@ import example from "@examples/new-year-report-me.json";
 import type { Person } from "../birth/types.ts";
 import { FAKE_MARK } from "../fake-mark.ts";
 import type { City, ConfirmResult, ContentApi, CreateResult, ReportStatus, ReportSummary } from "./port.ts";
-import type { NewYearReport } from "../report/types.ts";
+import type { LuckLevel, NewYearReport } from "../report/types.ts";
 
 export interface FakeServer extends ContentApi {
   /** 다음 confirmOrder들이 차례로 낼 답. 비면 granted */
@@ -26,6 +26,9 @@ const FAKE_CITIES: readonly City[] = [
 ];
 
 const EXAMPLE = example.newYear as NewYearReport;
+
+const LETTERS: Readonly<Record<LuckLevel, string>> = { very_good: "v", good: "g", neutral: "n", caution: "c" };
+const DAY_LEVELS = EXAMPLE.calendar.days.map(({ luckLevel }) => LETTERS[luckLevel]).join("");
 
 const offline = () => new Error(`${FAKE_MARK} 연결 실패`);
 
@@ -85,7 +88,7 @@ export function createFakeServer(): FakeServer {
       const summary = server.made.find((made) => made.number === number);
       return Promise.resolve(summary === undefined ? null : { summary, body: summary.status === "ready" ? EXAMPLE : null });
     },
-    reports: () => Promise.resolve([...server.made]),
+    reports: () => Promise.resolve(server.made.map((report) => (report.status === "ready" ? { ...report, dayLevels: DAY_LEVELS } : report))),
     deleteReport(number) {
       server.made.splice(server.made.indexOf(find(number)), 1);
       return Promise.resolve();

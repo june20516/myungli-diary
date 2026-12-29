@@ -64,6 +64,16 @@ export async function buildWebFonts(
   );
 }
 
+/** text 글자만 남긴 TTF. 이름 → 파일 내용. */
+export async function buildTtfFonts(sources: Readonly<Record<string, FontSource>>, text: string): Promise<ReadonlyMap<string, Uint8Array>> {
+  const originals = await ensureFonts(Object.values(sources));
+  return new Map(await Promise.all(Object.entries(sources).map(async ([name, source]) => {
+    const original = originals.get(source.name);
+    if (original === undefined) throw new Error(`글꼴 원본이 없음: ${source.name}`);
+    return [name, new Uint8Array(await subsetFont(original, text, { targetFormat: "truetype" }))] as const;
+  })));
+}
+
 /**
  * 웹 글꼴을 기다리는 방식(#1576). 사이트가 글꼴 크기와 첫 방문 경로를 보고 고릅니다.
  * fallback: 100ms 동안 글자를 그리지 않고 기다려 preload한 글꼴이 그 안에 오면 처음부터 웹 글꼴로 그리고, 3초 안에 오지 않으면 그 문서에서는 대체 글꼴로 남습니다.

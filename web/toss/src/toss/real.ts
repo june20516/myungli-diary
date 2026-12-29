@@ -1,5 +1,6 @@
 // 토스 SDK를 부르는 유일한 파일입니다(eslint가 다른 곳의 import를 막음).
 import { Clipboard, Device, Environment, File, IAP, Share, Storage, User, getPlatformOS } from "@apps-in-toss/web-framework";
+import { APP_NAME } from "../config.ts";
 import { purchaseFailure } from "./errors.ts";
 import type { PurchaseResult, TossPort } from "./port.ts";
 
@@ -34,8 +35,15 @@ export const realToss: TossPort = {
     if (!(await IAP.completeProductGrant({ params: { orderId } }))) throw new Error("토스가 지급 완료를 받지 않음");
   },
   storage: { get: Storage.getItem, set: Storage.setItem, remove: Storage.removeItem },
-  share: (message) => Share.sendMessage({ message }),
-  saveFile: ({ base64, name, mimeType }) => File.saveBase64({ data: base64, fileName: name, mimeType }),
+  share: async (text) => {
+    const link = await Share.createLink({ path: `intoss://${APP_NAME}` });
+    await Share.sendMessage({ message: `${text}\n${link}` });
+  },
+  saveFile: async ({ base64, name, mimeType }) => {
+    // 오래된 토스 앱은 오류 없이 아무 일도 하지 않습니다.
+    if (!File.saveBase64.isSupported()) throw new Error("파일을 저장할 수 없는 토스 앱");
+    await File.saveBase64({ data: base64, fileName: name, mimeType });
+  },
   copyText: (text) => Clipboard.setText(text),
   platform: getPlatformOS,
   openUrl: (url) => Device.openURL(url),

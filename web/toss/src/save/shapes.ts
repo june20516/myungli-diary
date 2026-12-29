@@ -1,0 +1,109 @@
+// 화면에 놓인 것을 그릴 도형으로 읽습니다. 자리와 색은 브라우저가 design CSS로 정한 그대로입니다.
+export interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+export interface Stroke { readonly color: string; readonly width: number; readonly dashed: boolean }
+
+export type Shape =
+  | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
+  | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
+  | { readonly kind: "text"; readonly text: string; readonly x: number; readonly baseline: number; readonly width: number; readonly font: Font; readonly color: string };
+
+export interface Font { readonly family: string; readonly weight: number; readonly size: number; readonly spacing: number }
+
+/** 화면 낭독기만 읽는 글(리포트 달력)은 그리지 않습니다. */
+const NOT_DRAWN = ".spoken";
+const TRANSPARENT = "rgba(0, 0, 0, 0)";
+
+const px = (value: string) => Number.parseFloat(value) || 0;
+
+/** "rgb(…) 0px 0px 0px 1px inset"처럼 테두리로 쓰는 안쪽 그림자 */
+function insetStroke(shadow: string): Stroke | null {
+  const [, color, width] = /^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset$/.exec(shadow) ?? [];
+  return color === undefined || width === undefined ? null : { color, width: Number(width), dashed: false };
+}
+
+function borderStroke(style: CSSStyleDeclaration): Stroke | null {
+  const width = px(style.borderLeftWidth);
+  return width === 0 ? null : { color: style.borderLeftColor, width, dashed: style.borderLeftStyle === "dashed" };
+}
+
+function boxShapes(element: Element, origin: DOMRect): Shape[] {
+  const style = getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  const place = { x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height };
+  const fill = style.backgroundColor === TRANSPARENT ? null : style.backgroundColor;
+  const stroke = insetStroke(style.boxShadow) ?? borderStroke(style);
+  const radius = Math.min(px(style.borderTopLeftRadius), rect.width / 2, rect.height / 2);
+  const shapes: Shape[] = fill === null && stroke === null ? [] : [{ kind: "box", ...place, radius, fill, stroke }];
+  const topLine = px(style.borderTopWidth);
+  // 위에만 있는 테두리는 항목을 나누는 가는 줄입니다.
+  if (stroke === null && topLine > 0) shapes.push({ kind: "box", ...place, height: topLine, radius: 0, fill: style.borderTopColor, stroke: null });
+  return shapes;
+}
+
+function circleShape(circle: SVGCircleElement, origin: DOMRect): Shape {
+  const { left, top, width } = circle.getBoundingClientRect();
+  return { kind: "circle", cx: left - origin.left + width / 2, cy: top - origin.top + width / 2, r: width / 2, fill: getComputedStyle(circle).fill };
+}
+
+const measuring = document.createElement("canvas").getContext("2d");
+
+export const cssFont = ({ family, weight, size }: Font) => `${String(weight)} ${String(size)}px "${family}", sans-serif`;
+
+/** 글자 상자의 위에서 밑줄(baseline)까지 */
+function ascentOf(font: Font): number {
+  if (measuring === null) throw new Error("canvas를 쓸 수 없음");
+  measuring.font = cssFont(font);
+  return measuring.measureText("가").fontBoundingBoxAscent;
+}
+
+function fontOf(style: CSSStyleDeclaration): Font {
+  return {
+    family: style.fontFamily.split(",")[0]?.replaceAll(/["']/g, "").trim() ?? "",
+    weight: Number(style.fontWeight),
+    size: px(style.fontSize),
+    spacing: px(style.letterSpacing),
+  };
+}
+
+/** 글을 화면의 줄마다 한 조각으로 나눕니다. */
+function textShapes(node: Text, origin: DOMRect): Shape[] {
+  const parent = node.parentElement;
+  if (parent === null || node.data.trim() === "") return [];
+  const style = getComputedStyle(parent);
+  const font = fontOf(style);
+  const ascent = ascentOf(font);
+  const lines: { text: string; left: number; right: number; top: number }[] = [];
+  const range = document.createRange();
+  let index = 0;
+  for (const letter of node.data) {
+    range.setStart(node, index);
+    range.setEnd(node, index += letter.length);
+    const rect = range.getClientRects()[0];
+    if (rect === undefined || rect.width === 0) continue;
+    const line = lines.at(-1);
+    if (line !== undefined && Math.abs(line.top - rect.top) < font.size / 2) Object.assign(line, { text: line.text + letter, right: rect.right });
+    else lines.push({ text: letter, left: rect.left, right: rect.right, top: rect.top });
+  }
+  return lines.map(({ text, left, right, top }) => ({
+    kind: "text", text: text.trimEnd(), x: left - origin.left, baseline: top - origin.top + ascent, width: right - left, font, color: style.color,
+  }));
+}
+
+/** page 안의 것을 아래에 깔린 차례대로. 자리는 page의 왼쪽 위에서 잽니다. */
+export function shapesOf(page: Element): readonly Shape[] {
+  const origin = page.getBoundingClientRect();
+  const read = (node: Node): Shape[] => {
+    if (node instanceof Text) return textShapes(node, origin);
+    if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
+    if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
+    return [...boxShapes(node, origin), ...[...node.childNodes].flatMap(read)];
+  };
+  return read(page);
+}
+
+/** "rgb(1, 2, 3)", "rgba(1, 2, 3, 0.5)" */
+export function rgba(color: string): readonly [red: number, green: number, blue: number, alpha: number] {
+  const [red, green, blue, alpha = 1] = [...color.matchAll(/[\d.]+/g)].map(Number);
+  if (!color.startsWith("rgb") || red === undefined || green === undefined || blue === undefined) throw new Error(`읽지 못하는 색: ${color}`);
+  return [red, green, blue, alpha];
+}

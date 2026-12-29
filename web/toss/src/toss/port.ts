@@ -44,7 +44,9 @@ export interface TossPort {
     set(key: string, value: string): Promise<void>;
     remove(key: string): Promise<void>;
   };
+  /** 글 뒤에 이 앱을 여는 토스 링크를 붙여 보냅니다. */
   share(text: string): Promise<void>;
+  /** 저장할 수 없는 토스 앱이면 던집니다. */
   saveFile(file: { readonly base64: string; readonly name: string; readonly mimeType: string }): Promise<void>;
   openAppUpdate(): Promise<void>;
   copyText(text: string): Promise<void>;

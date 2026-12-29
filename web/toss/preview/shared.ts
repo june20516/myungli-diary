@@ -7,6 +7,9 @@ const BUYER_KEY = "toss-preview-buyer";
 const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";
 
+/** 앱이 틀에 보내는 말: 공유한 글. */
+export interface SharedMessage { readonly shared: string }
+
 /** 앱이 틀에 보내는 말: 미니앱이 닫힘. */
 export const CLOSED_MESSAGE = "toss-preview-closed";
 

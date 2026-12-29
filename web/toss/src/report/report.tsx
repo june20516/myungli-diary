@@ -10,9 +10,9 @@ import { Paragraphs, Part, Read } from "./text.tsx";
 import { TopicsPart } from "./topics.tsx";
 import type { Daeun, NewYearReport, Theme } from "./types.ts";
 import { Wheel } from "./wheel.tsx";
-import { pillarText, plain } from "./words.ts";
+import { decadeText, plain } from "./words.ts";
 
-function Cover({ name, report: { calendar, headline } }: { readonly name: string; readonly report: NewYearReport }) {
+function Cover({ name, report: { calendar, headline }, action }: { readonly name: string; readonly report: NewYearReport; readonly action: ReactNode }) {
   return (
     <header className="cover">
       <h1 className="hero" id="report-title">{t("toss-report.cover.title", { name })}</h1>
@@ -20,6 +20,7 @@ function Cover({ name, report: { calendar, headline } }: { readonly name: string
       <p className="note pattern-note">{t("toss-report.cover.pattern.note")}</p>
       <p className="read lead">{plain(headline)}</p>
       <p className="note">{t("toss-report.cover.period.note")}</p>
+      {action}
     </header>
   );
 }
@@ -28,7 +29,7 @@ function DaeunPart({ daeun: { period, paragraphs } }: { readonly daeun: Daeun })
   return (
     <Part title={t("toss-report.decade.section.head")}>
       {period !== undefined && (
-        <p className="label soft">{t("toss-report.decade.range.note", { range: `${String(period.startYear)}년 ~ ${String(period.endYear)}년`, pillar: pillarText(period.pillar) })}</p>
+        <p className="label soft">{decadeText(period)}</p>
       )}
       <Paragraphs texts={paragraphs} />
     </Part>
@@ -45,27 +46,36 @@ function ThemePart({ theme }: { readonly theme: Theme }) {
   );
 }
 
-function RarityPart({ rarity: { oneIn, under, text } }: { readonly rarity: NonNullable<NewYearReport["rarity"]> }) {
+type Rarity = NonNullable<NewYearReport["rarity"]>;
+
+/** 약 800명 중 1명 */
+export function rarityCount({ oneIn, under }: Rarity): string {
+  return t(under ? "toss-report.same.count.title.under" : "toss-report.same.count.title.oneIn", { n: oneIn.toLocaleString("ko") });
+}
+
+function RarityPart({ rarity }: { readonly rarity: Rarity }) {
   return (
     <Part title={t("toss-report.same.section.head")}>
-      <p className="display">{t(under ? "toss-report.same.count.title.under" : "toss-report.same.count.title.oneIn", { n: oneIn.toLocaleString("ko") })}</p>
-      <p className="note">{plain(text)}</p>
+      <p className="display">{rarityCount(rarity)}</p>
+      <p className="note">{plain(rarity.text)}</p>
     </Part>
   );
 }
 
-export function ReportBody({ name, report, today, after }: {
+export function ReportBody({ name, report, today, coverAction, after }: {
   readonly name: string;
   readonly report: NewYearReport;
   /** 한국의 오늘. 2027-02-04 */
   readonly today: string;
+  /** 첫 장 맨 아래의 버튼 */
+  readonly coverAction?: ReactNode;
   /** 맺음 뒤에 붙는 것(번호, 문의, 지우기) */
   readonly after: ReactNode;
 }) {
   const hasSpecial = hasSpecialDays(report.specialDays);
   return (
     <main className="report">
-      <Cover name={name} report={report} />
+      <Cover name={name} report={report} action={coverAction} />
       <Strip hasSpecial={hasSpecial} />
       <NatalPart natal={report.natal} />
       <DaeunPart daeun={report.daeun} />

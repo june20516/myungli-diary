@@ -99,6 +99,19 @@ test("만들지 못하면 다시 만들 수 있음", async ({ page }) => {
   await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
 });
 
+test("다시 만들기가 또 실패하면 알림을 붙이고, 다시 누르면 지움", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.choose("server", "리포트를 만들지 못함");
+  await toss.buy();
+  const note = toss.app.getByText(copy("toss-making.retry-failed.note"));
+  await expect(toss.heading(copy("toss-making.failed.head"))).toBeVisible({ timeout: 15_000 });
+  await expect(note).toBeHidden();
+  await toss.tap(copy("toss-making.retry.cta"));
+  await expect(note).toBeVisible({ timeout: 15_000 });
+  await toss.tap(copy("toss-making.retry.cta"));
+  await expect(note).toBeHidden();
+});
+
 test("만드는 중에 연결이 끊기면 알리고, 이어지면 사라짐", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.choose("server", "오래 걸림");

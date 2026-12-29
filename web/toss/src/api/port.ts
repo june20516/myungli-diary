@@ -17,6 +17,8 @@ export interface ReportSummary {
   readonly birth: Birth;
   readonly status: ReportStatus;
   readonly createdAt: string;
+  /** 하루 한 글자의 등급(v, g, n, c). 완성된 리포트에만 있습니다(AQ8-R9). */
+  readonly dayLevels?: string;
 }
 
 /** granted: 티켓이 기록됨(이미 있어도). retry: 잠시 뒤 다시. */

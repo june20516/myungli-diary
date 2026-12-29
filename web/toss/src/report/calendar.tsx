@@ -12,7 +12,7 @@ const LEVELS: readonly LuckLevel[] = ["very_good", "good", "neutral", "caution"]
 
 const dayNumber = ({ date }: Day) => Number(date.slice(8));
 
-function groupByMonth(days: readonly Day[]): readonly (readonly Day[])[] {
+export function groupByMonth(days: readonly Day[]): readonly (readonly Day[])[] {
   const months = new Map<string, Day[]>();
   for (const day of days) {
     const key = day.date.slice(0, 7);
@@ -30,7 +30,7 @@ function spokenDays(days: readonly Day[]): string {
   }).join(". ");
 }
 
-function MonthGrid({ days }: { readonly days: readonly Day[] }) {
+export function MonthGrid({ days }: { readonly days: readonly Day[] }) {
   const [first] = days;
   if (first === undefined) return null;
   const year = yearOf(first.date);
@@ -46,13 +46,19 @@ function MonthGrid({ days }: { readonly days: readonly Day[] }) {
   );
 }
 
+export function Legend({ counts }: { readonly counts: YearCalendar["counts"] }) {
+  return (
+    <ul className="legend">
+      {LEVELS.map((level) => <li key={level}><i className={LEVEL_CLASS[level]} />{legendText(level, counts[LEGEND[level]])}</li>)}
+    </ul>
+  );
+}
+
 export function CalendarPart({ calendar: { text, counts, days } }: { readonly calendar: YearCalendar }) {
   return (
     <Part id="calendar" title={t("toss-report.calendar.section.head")}>
       <Read text={text} />
-      <ul className="legend">
-        {LEVELS.map((level) => <li key={level}><i className={LEVEL_CLASS[level]} />{legendText(level, counts[LEGEND[level]])}</li>)}
-      </ul>
+      <Legend counts={counts} />
       <div className="year">{groupByMonth(days).map((month) => <MonthGrid key={month[0]?.date} days={month} />)}</div>
     </Part>
   );

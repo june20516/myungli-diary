@@ -12,7 +12,7 @@ export function MakingScreen() {
   const { deps: { api }, person } = useApp();
   const { number = "" } = useParams();
   const navigate = useNavigate();
-  const { summary, levels, gone, offline, slow, retry } = useReportProgress(api, number);
+  const { summary, levels, gone, offline, slow, retrying, retryFailed, retry } = useReportProgress(api, number);
   const status = summary?.status ?? "making";
   const name = summary?.name ?? person?.name;
 
@@ -39,10 +39,11 @@ export function MakingScreen() {
         <h1 className="display" aria-live="polite">{failed ? t("toss-making.failed.head") : name === undefined ? "" : t("toss-making.making.head", { name })}</h1>
         <div className={status === "making" ? "breathe" : ""}><Wheel levels={levels ?? PLAIN_YEAR} /></div>
         <p className="read">{t(body)}</p>
+        {retryFailed && <p className="on-cover" role="status">{t("toss-making.retry-failed.note")}</p>}
         {offline && <p className="on-cover" role="status">{t("toss-making.offline.note")}</p>}
       </main>
       <div className="dock on-dark stack-s">
-        {failed && <button type="button" className="btn paper" onClick={() => { void retry(); }}>{t("toss-making.retry.cta")}</button>}
+        {failed && <button type="button" className={retrying ? "btn paper breathe" : "btn paper"} disabled={retrying} aria-busy={retrying} onClick={() => { void retry(); }}>{t("toss-making.retry.cta")}</button>}
         <button type="button" className="btn line" onClick={() => { void navigate("/list", { replace: true }); }}>{t("toss-making.list.cta")}</button>
       </div>
     </>

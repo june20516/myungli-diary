@@ -13,7 +13,7 @@ function monthLabel(topic: KnownTopic, kind: NotableMonth["kind"]): string {
   return t(`toss-report.topic.month.label.${topic === "rest" ? REST_LABELS[kind] : kind}`);
 }
 
-function Notable({ topic, month }: { readonly topic: KnownTopic; readonly month: NotableMonth }) {
+export function Notable({ topic, month }: { readonly topic: KnownTopic; readonly month: NotableMonth }) {
   return (
     <div className={`notable ${month.kind}`}>
       <p className="label">{monthLabel(topic, month.kind)}</p>
@@ -23,14 +23,18 @@ function Notable({ topic, month }: { readonly topic: KnownTopic; readonly month:
   );
 }
 
-export function TopicsPart({ topics }: { readonly topics: readonly Topic[] }) {
-  const known = topics.flatMap((each) => {
+/** 화면이 아는 주제만. */
+export function knownTopics(topics: readonly Topic[]) {
+  return topics.flatMap((each) => {
     const topic = KNOWN.find((name) => name === each.topic);
     return topic === undefined ? [] : [{ ...each, topic }];
   });
+}
+
+export function TopicsPart({ topics }: { readonly topics: readonly Topic[] }) {
   return (
     <Part id="topics" title={t("toss-report.topic.section.head")}>
-      {known.map(({ topic, paragraphs, notableMonths }) => (
+      {knownTopics(topics).map(({ topic, paragraphs, notableMonths }) => (
         <article key={topic} className="topic">
           <h3 className="subtitle">{t(`toss-report.topic.item.title.${topic}`)}</h3>
           <Paragraphs texts={paragraphs} />
