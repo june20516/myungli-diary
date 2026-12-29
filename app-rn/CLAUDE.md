@@ -77,3 +77,18 @@ Flutter 앱(`app/`)을 옮기는 자리입니다(D161). 이 디렉터리에서 �
 - iOS와 Android를 동시에 빌드하지 않습니다. `adb kill-server`를 하지 않습니다.
 - 계약에서 만든 코드(`src/**/gen/`)는 손으로 고치지 않고 `npm run gen:api`, `gen:tokens`, `gen:ia`, `gen:messages`로 다시 만듭니다.
 - 라이브러리를 더할 때는 Expo SDK가 정한 버전을 쓰고(`npx expo install`), `npm audit`이 0건인지 봅니다.
+
+## 출시와 OTA
+
+빌드 대장은 [`app/README.md`](../app/README.md)의 "스토어 빌드 대장" 하나입니다(계획 0-5). 스토어 트랙 업로드(내부 트랙 포함)와 prod OTA 게시는 실행 직전에 지휘를 거쳐 사용자 확인을 받습니다.
+
+1. `app.config.ts`의 `BUILD_NUMBER`를 대장의 다음 번호로 올려 commit합니다. 네이티브 코드가 바뀐 출시는 `version`도 올립니다(OTA가 앱 버전으로 갈립니다).
+2. `tool/build_release.sh <staging|prod> <android|ios>`: 빌드, 서명 확인, source map 보관. 한 번에 한 플랫폼만 돌립니다.
+3. 기기에서 release 빌드를 한 번 실행합니다.
+4. `tool/upload_crashlytics_symbols.sh <staging|prod> <android|ios>`: 다시 빌드하기 전에.
+5. `tool/upload_play.sh .local/release/android.aab [트랙] [상태]`, `tool/upload_testflight.sh`. staging 빌드는 Play의 `internal` 트랙만 받습니다. TestFlight는 파일을 보낸 뒤 처리 단계에서 거부될 수 있으니, App Store Connect에서 처리가 끝났는지 보고 대장에 적습니다.
+
+- **OTA:** `tool/ota.sh publish <staging|prod> "<설명>"`, `list`, `rollback`. 긴급 수정에만 씁니다. 앱을 켤 때 받아 두고 다음에 켤 때 바뀝니다. 마지막 스토어 빌드 뒤에 네이티브 입력이 바뀌었으면 게시하지 않습니다.
+- **출시 guard**(`tool/common/release-guard.sh`)는 산출물 안의 server 주소와 OTA 채널로 환경을 가립니다. prod는 main의 승격 커밋(D141)이고 staging 표지가 없어야 합니다. 개발용 화면을 만들면 `tool/common/staging-markers.sh`에 표지를 더합니다.
+- **호출 기록 풀기:** Crashlytics 보고의 `updateId`가 `embedded`이면 `버전+빌드`로, 아니면 그 id로 `tool/source-map.sh symbolicate`를 부릅니다.
+- **Expo로 가는 값:** 업데이트 요청에 계정 id나 다른 값을 더 붙이지 않습니다(`setExtraParamAsync`를 쓰지 않음, M17).

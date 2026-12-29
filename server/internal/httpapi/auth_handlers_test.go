@@ -32,6 +32,9 @@ import (
 // testAppLinkBase는 테스트의 App Link 주소입니다.
 const testAppLinkBase = "https://app.myungli.example"
 
+// testWebOrigin은 테스트의 랜딩 사이트 주소입니다. App Link와 다른 도메인이라 둘을 바꿔 쓰면 시험이 실패합니다.
+const testWebOrigin = "https://web.myungli.example"
+
 // testExchangeCode는 교환 코드 형식(256비트 난수의 base64url, 43자)의 테스트 값입니다.
 const testExchangeCode = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCdE"
 
@@ -173,7 +176,7 @@ func newHandlerAPI(t *testing.T, api *httpapi.API) (http.Handler, *openapi3.T) {
 }
 
 // newHandlerAPIWithLogs는 newHandlerAPI와 같고, 요청 로그와 핸들러 로그가 쌓이는 buffer를 함께 돌려줍니다.
-// api의 Logger와 AppLink가 비어 있으면 테스트 기본값(로그 buffer, testAppLink)을 넣습니다.
+// api의 Logger, AppLink, WebOrigin이 비어 있으면 테스트 기본값(로그 buffer, testAppLink, testWebOrigin)을 넣습니다.
 func newHandlerAPIWithLogs(t *testing.T, api *httpapi.API) (http.Handler, *openapi3.T, *bytes.Buffer) {
 	t.Helper()
 	spec, err := gen.GetSpec()
@@ -184,6 +187,10 @@ func newHandlerAPIWithLogs(t *testing.T, api *httpapi.API) (http.Handler, *opena
 	}
 	if api.AppLink.Base == nil {
 		api.AppLink = testAppLink(t)
+	}
+	if api.WebOrigin == nil {
+		api.WebOrigin, err = url.Parse(testWebOrigin)
+		require.NoError(t, err)
 	}
 	routes := httpapi.Routes{
 		Spec:         spec,

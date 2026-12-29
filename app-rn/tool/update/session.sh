@@ -39,7 +39,7 @@ flutter_app=".local/flutter-baseline/install/flutter-session-debug.$package"
 [[ -e "$flutter_app" ]] || fail "원래 앱이 없습니다: $flutter_app"
 [[ -e "$rn_app" ]] || fail "RN 개발 빌드가 없습니다: $rn_app"
 for port in "$METRO_PORT" "$RELAY_PORT" "$LOG_PORT"; do
-  if nc -z localhost "$port" 2>/dev/null; then fail "포트 $port을 쓰고 있습니다."; fi
+  if nc -z localhost "$port" 2>/dev/null; then fail "포트 ${port}을 쓰고 있습니다."; fi
 done
 gcloud auth print-access-token >/dev/null 2>&1 || fail "gcloud에 로그인되어 있지 않습니다."
 device="${E2E_DEVICE:-$("tool/baseline/${platform}_device.sh")}" || exit 3
@@ -70,7 +70,7 @@ CI=1 BUILD_MODE=debug FIREBASE_ENV=staging API_BASE_URL="http://localhost:$LOG_P
 servers+=($!)
 for port in "$METRO_PORT" "$RELAY_PORT" "$LOG_PORT"; do
   for _ in $(seq 120); do nc -z localhost "$port" 2>/dev/null && break; sleep 0.5; done
-  nc -z localhost "$port" 2>/dev/null || fail "포트 $port의 server가 뜨지 않았습니다(기록 $out)"
+  nc -z localhost "$port" 2>/dev/null || fail "포트 ${port}의 server가 뜨지 않았습니다(기록 $out)"
   if [[ "$platform" == android ]]; then adb -s "$device" reverse "tcp:$port" "tcp:$port" >/dev/null || exit 3; fi
 done
 

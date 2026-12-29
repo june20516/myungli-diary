@@ -1,6 +1,6 @@
 # 화면 문구 원고(en). 원어민 검수 전 초안입니다(W1에서 검수). 슬롯 명세는 slots/ui/입니다.
 - {slot: force-update.notice.head, key: forceUpdateNoticeHead, text: "Please update to the new version"}
-- {slot: force-update.notice.body, key: forceUpdateNoticeBody, text: "The way readings are calculated has changed, so this version can't open them."}
+- {slot: force-update.notice.body, key: forceUpdateNoticeBody, text: "The app is not available on this version. Update to the latest version to continue using it."}
 - {slot: force-update.notice.body, key: forceUpdateNoticeBodyConsent, text: "You need to update to see the new terms."}
 - {slot: force-update.cta.store, key: forceUpdateCtaStore, text: "Update"}
 - {slot: welcome.concept.head, key: welcomeConceptHead, text: "Today's day pillar, read for your own chart"}
@@ -422,6 +422,8 @@
 - {slot: ui.share.a11y, key: shareImageSemantics, text: "Preview of today's sentence image"}
 - {slot: ui.share.a11y, key: sharePreviewRatioGroup, text: "Share image ratio"}
 - {slot: ui.system.tracking, key: iosTrackingUsageDescription, text: "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryUsageDescription, text: "Myungli Diary uses this to save share images to your photo library."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryAddUsageDescription, text: "Myungli Diary uses this to save share images to your photo library."}
 
 # 문의 화면(slots/ui/contact.yaml, D102, 라운드 R29)
 - {slot: contact.bar.title, key: contactBarTitle, text: "Contact us"}

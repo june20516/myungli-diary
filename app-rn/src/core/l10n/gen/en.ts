@@ -158,7 +158,7 @@ ${email}`,
   explainSheetTagDiaryLink: ({ tag }) => `View entries tagged ${tag}`,
   forceUpdateCtaStore: 'Update',
   forceUpdateNoticeBody:
-    "The way readings are calculated has changed, so this version can't open them.",
+    'The app is not available on this version. Update to the latest version to continue using it.',
   forceUpdateNoticeBodyConsent: 'You need to update to see the new terms.',
   forceUpdateNoticeHead: 'Please update to the new version',
   legalBarTitle: 'Terms and policies',
@@ -579,6 +579,10 @@ Today, Calendar, and My Chart will be recalculated. Diary entries and tags you'v
   shareImageSemantics: "Preview of today's sentence image",
   sharePreviewRatioGroup: 'Share image ratio',
   shinsalWeighingNote: 'In the classics, shinsal are just one of many clues for reading a chart.',
+  iosPhotoLibraryUsageDescription:
+    'Myungli Diary uses this to save share images to your photo library.',
+  iosPhotoLibraryAddUsageDescription:
+    'Myungli Diary uses this to save share images to your photo library.',
   iosTrackingUsageDescription:
     "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way.",
   tagSheetSentenceKindFortune: 'Main reading',

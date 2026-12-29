@@ -12,13 +12,29 @@ import { createFirebaseCrashReporter } from '@/core/platform/firebase-crash-repo
 import { startFirebase } from '@/core/platform/firebase-setup';
 import { installGlobalErrorHandlers } from '@/core/platform/global-error-handlers';
 
-const mockCrashlytics = { recordError: jest.fn(), setUserId: jest.fn(), log: jest.fn() };
+const mockCrashlytics = {
+  recordError: jest.fn(),
+  setAttribute: jest.fn(),
+  setUserId: jest.fn(),
+  log: jest.fn(),
+};
+const mockUpdates = { isEmbeddedLaunch: true, updateId: null as string | null };
 const mockAppCheck = { initializeAppCheck: jest.fn(), getToken: jest.fn() };
 
+jest.mock('expo-updates', () => ({
+  __esModule: true,
+  get isEmbeddedLaunch() {
+    return mockUpdates.isEmbeddedLaunch;
+  },
+  get updateId() {
+    return mockUpdates.updateId;
+  },
+}));
 jest.mock('@react-native-firebase/app', () => ({ getApp: () => 'app' }));
 jest.mock('@react-native-firebase/crashlytics', (): Partial<typeof Crashlytics> => ({
   getCrashlytics: jest.fn(),
   recordError: (_, ...args) => mockCrashlytics.recordError(...args) as undefined,
+  setAttribute: (_, name, value) => mockCrashlytics.setAttribute(name, value) as Promise<null>,
   setUserId: (_, id) => mockCrashlytics.setUserId(id) as Promise<null>,
   log: (_, message) => mockCrashlytics.log(message) as undefined,
 }));
@@ -71,6 +87,17 @@ describe('createFirebaseCrashReporter', () => {
 
     expect(mockCrashlytics.setUserId.mock.calls).toEqual([[ACCOUNT_ID], [''], ['']]);
     expect(mockCrashlytics.log.mock.calls).toEqual([['screen: today']]);
+  });
+
+  test('실행 중인 업데이트를 붙입니다', () => {
+    createFirebaseCrashReporter();
+    Object.assign(mockUpdates, { isEmbeddedLaunch: false, updateId: ACCOUNT_ID });
+    createFirebaseCrashReporter();
+
+    expect(mockCrashlytics.setAttribute.mock.calls).toEqual([
+      ['updateId', 'embedded'],
+      ['updateId', ACCOUNT_ID],
+    ]);
   });
 
   test('SDK가 실패해도 던지지 않습니다', async () => {

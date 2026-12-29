@@ -7,7 +7,7 @@ import { loginReturnSchemes } from './config/auth-return';
 import auth from './config/auth.json';
 import { copyFirebaseConfig, readBuildEnv } from './config/build-env';
 import { fontFiles } from './config/fonts';
-import { nativeLocales, readNativeStrings } from './config/native-strings';
+import { nativeLocales, photoUsageDescriptions, readNativeStrings } from './config/native-strings';
 import { withAndroidAppName } from './plugins/with-android-app-name';
 import { withAndroidBackupRules } from './plugins/with-android-backup-rules';
 import { withAndroidGradle } from './plugins/with-android-gradle';
@@ -24,8 +24,11 @@ import { darkColors, lightColors } from './src/design/tokens/gen/tokens';
 
 const APP_ID = 'app.myungli.diary';
 
+/** OTA를 내려 주는 EAS 프로젝트(`@bran02/myungli-diary`). 공개 값입니다. */
+const EAS_PROJECT_ID = 'a7f65098-126d-46e7-9bf9-b8a6d897f218';
+
 /** 스토어 빌드 번호 N. 두 플랫폼이 함께 쓰고 app/README.md 빌드 대장을 이어 갑니다(A104). */
-const BUILD_NUMBER = 20;
+const BUILD_NUMBER = 21;
 
 /** 홈 화면 아이콘의 숫자 배지 권한. `expo-notifications`가 제조사별로 넣지만 이 앱은 배지를 쓰지 않습니다. */
 const LAUNCHER_BADGE_PERMISSIONS = [
@@ -55,8 +58,18 @@ export default (): ExpoConfig => {
     // iOS 프로젝트 이름이 됩니다. 로그인 확인 창이 CFBundleName을 보여 줍니다.
     name: '명리일기',
     slug: 'myungli-diary',
+    owner: 'bran02',
     platforms: ['ios', 'android'],
     version: '2.0.0',
+    // OTA는 같은 앱 버전에만 갑니다. 네이티브 코드가 바뀌면 버전을 올립니다(계획 0-6).
+    runtimeVersion: { policy: 'appVersion' },
+    // 스토어나 테스트 트랙에 낼 빌드만 OTA를 받습니다. 채널 이름은 환경 이름과 같습니다.
+    updates: env.isRelease
+      ? {
+          url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+          requestHeaders: { 'expo-channel-name': env.firebaseEnv },
+        }
+      : { enabled: false },
     locales: nativeLocales(),
     orientation: 'default',
     userInterfaceStyle: 'automatic',
@@ -78,6 +91,7 @@ export default (): ExpoConfig => {
       config: { usesNonExemptEncryption: false },
       infoPlist: {
         CFBundleLocalizations: ['en', 'ko', 'ja'],
+        ...photoUsageDescriptions(defaultStrings),
       },
     },
     android: {
@@ -180,13 +194,14 @@ export default (): ExpoConfig => {
       [withAuthTabCallback, { appLinkHost: env.appLinkHost }],
       withAndroidBackupRules,
       withAndroidNetworkSecurity,
-      withAndroidGradle,
+      [withAndroidGradle, { isRelease: env.isRelease }],
       withAndroidQueries,
       withIosSourceMap,
       [withAndroidAppName, { appName: defaultStrings.appName }],
       withAppIcons,
     ] as NonNullable<ExpoConfig['plugins']>,
     extra: {
+      eas: { projectId: EAS_PROJECT_ID },
       apiBaseUrl: env.apiBaseUrl,
       appLinkHost: env.appLinkHost,
       adFreeProductIds: env.adFreeProductIds,

@@ -274,9 +274,11 @@ type authSettings struct {
 	applePrivate *ecdsa.PrivateKey
 	// appLink는 Apple 웹 콜백의 redirect 주소, 안내 페이지, assetlinks.json에 쓰는 Android App Link 설정입니다.
 	appLink httpapi.AppLinkConfig
+	// webOrigin은 법적 문서를 내는 랜딩 사이트 주소입니다(D162).
+	webOrigin *url.URL
 }
 
-// parseAuthSettings는 키를 파싱하고 App Link 설정을 검증합니다. 실패하면 문제가 된 환경 변수 이름을 담은 오류를 돌려줍니다.
+// parseAuthSettings는 키를 파싱하고 App Link와 웹 주소 설정을 검증합니다. 실패하면 문제가 된 환경 변수 이름을 담은 오류를 돌려줍니다.
 // 오류 문구에는 설정 값을 넣지 않습니다(url.Parse 오류처럼 값을 담는 오류는 감싸지 않습니다).
 func parseAuthSettings(cfg config.AuthConfig) (authSettings, error) {
 	signing, err := token.ParseSigningKey(cfg.JWTKeyID, cfg.JWTKeyPEM)
@@ -306,6 +308,10 @@ func parseAuthSettings(cfg config.AuthConfig) (authSettings, error) {
 	if err != nil {
 		return authSettings{}, err
 	}
+	webOrigin, ok := parseHTTPSOrigin(cfg.WebOrigin)
+	if !ok {
+		return authSettings{}, errors.New("WEB_ORIGIN은 path·query가 없는 https URL이어야 합니다")
+	}
 
 	return authSettings{
 		config:          cfg,
@@ -314,6 +320,7 @@ func parseAuthSettings(cfg config.AuthConfig) (authSettings, error) {
 		box:             box,
 		applePrivate:    appleKey.Private,
 		appLink:         appLink,
+		webOrigin:       webOrigin,
 	}, nil
 }
 
@@ -358,8 +365,8 @@ var certSHA256Pattern = regexp.MustCompile(`^[0-9A-F]{2}(:[0-9A-F]{2}){31}$`)
 // 오류 문구에는 변수 이름만 담고 값은 담지 않습니다.
 func parseAppLink(cfg config.AuthConfig) (httpapi.AppLinkConfig, error) {
 	// Apple 웹 콜백이 이 주소의 /auth/apple로 redirect하므로 path가 없어야 하고, App Link는 https만 됩니다.
-	base, ok := parseHTTPSURL(cfg.AppLinkBase)
-	if !ok || (base.Path != "" && base.Path != "/") || base.RawQuery != "" || base.Fragment != "" || base.User != nil {
+	base, ok := parseHTTPSOrigin(cfg.AppLinkBase)
+	if !ok {
 		return httpapi.AppLinkConfig{}, errors.New("APP_LINK_BASE는 path·query가 없는 https URL이어야 합니다")
 	}
 	if !androidPackagePattern.MatchString(cfg.AndroidAppPackage) {
@@ -389,6 +396,15 @@ func parseAppLink(cfg config.AuthConfig) (httpapi.AppLinkConfig, error) {
 func parseHTTPSURL(raw string) (*url.URL, bool) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return nil, false
+	}
+	return u, true
+}
+
+// parseHTTPSOrigin은 host만 있는 https URL을 읽습니다. path(/ 제외), query, fragment, 사용자 정보가 있으면 false입니다.
+func parseHTTPSOrigin(raw string) (*url.URL, bool) {
+	u, ok := parseHTTPSURL(raw)
+	if !ok || (u.Path != "" && u.Path != "/") || u.RawQuery != "" || u.Fragment != "" || u.User != nil {
 		return nil, false
 	}
 	return u, true
@@ -677,6 +693,7 @@ func newServer(settings authSettings, deps serverDeps) (http.Handler, error) {
 		DB:        deps.Pool,
 		Logger:    deps.Logger,
 		AppLink:   settings.appLink,
+		WebOrigin: settings.webOrigin,
 		AppConfig: deps.AppConfig,
 		Legal:     legalDocs,
 		Quizzes:   deps.Quizzes,

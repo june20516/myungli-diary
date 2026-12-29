@@ -16,6 +16,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.17.1 (2026-12-29, 설명과 값):** `getAppConfig`의 `legal.terms`, `legal.privacy`가 server 대신 랜딩 사이트 주소(`https://myungli-diary.app/legal/terms`, `/legal/privacy`, staging은 `https://staging.myungli-diary.app`)를 알립니다(D162, #1873, server S180). 응답 모양과 app이 `?lang=ko|en|ja`를 붙여 여는 규칙은 그대로입니다. 달라지는 점은 `lang`이 없거나 모르는 값일 때 web이 브라우저 언어를 먼저 본다는 것입니다.
+
 **1.17.0 (2026-12-10):** 알림 설정을 계정에서 기기로 옮깁니다(D157 ③④⑤, AUDESQ AQ4, #1670, server AQ4-S2). `DeviceInput`에 선택 필드 `installationId`(uuid, 설치본마다 app이 만듦)를 더하고 `fcmToken`을 선택으로 바꿨습니다(`installationId`가 없으면 필수, 없으면 400 `request.invalid` `/fcmToken` `required`). `Device`에 `installationId`(선택)와 `notification`(`NotificationSetting`, 필수)을 더했습니다. 새 operation `updateDeviceNotification`(`PUT /v1/devices/{id}/notification`, 본문 `NotificationSetting`, 200 `Device`, 남의 기기 404 `device.not_found`). 프로필 `notification`은 deprecated이고 server가 요청 세션의 활성 기기 설정으로 읽고 쓰며, `ProfileInput`에서 생략할 수 있습니다. `registerDevice`는 기기를 요청 세션에 묶고, 다른 계정의 기기를 옮기면 알림을 `not_asked`로 되돌립니다. `logout`은 그 세션의 기기를 비활성으로 바꾸므로 `deleteDevice`를 먼저 부르지 않아도 됩니다. 추가와 필수 완화만이라 하위 호환입니다(contractgate 통과). 기기 알림 동작은 server의 다음 PR에서 채우며, 그 전 staging에서는 토큰 없는 등록과 `updateDeviceNotification`이 501이고 응답 `notification`은 프로필 값입니다.
 
 **1.16.0 (2026-12-10):** `AppConfig`에 선택 필드 `recommendedVersion`{`ios`, `android`}(스키마 `RecommendedVersion`, semver 문자열)을 더했습니다(D154, AUDESQ AQ3, #1628, server S178). 앱 버전이 최소 버전 이상이고 권장 버전보다 낮으면 app이 업데이트를 권합니다. `0.0.0`은 권장 없음이고, server는 늘 보내지만 필드가 없는 응답도 권장 없음으로 봅니다. 권장 버전이 최소 버전보다 낮아도 오류가 아닙니다. 추가만이라 하위 호환입니다.
@@ -75,6 +77,8 @@
 **2026-11-14까지 이력:** **확정** (W0, PR #36. v1.1 PR #132: 호칭 덩어리와 생략(#69), 용어 id `[[글자\|용어 id]]`(W18·W19), en 첫 글자 대문자화. server 반영 요청 #129). v1.2 W38: ko ui 원고의 조사 표기를 ARB 생성 때 ICU `select`(`pJosa`, 가지 `final`·`rieul`·`none`·`other`)로 펼치고 app이 `josaClass(화면 글자)`로 채움, 판정표 테스트는 `josa.yaml` `examples`(spec `specs/2026-10-22-ui-josa-design.md`). 호칭 접미사는 원고에 직접 씀(렌더러는 붙이지 않음)
 
 ## 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`)
+
+**v0.20.0 (2026-12-29, writing #1872, W97):** `mlw gen-docs`가 content 슬롯 `system.support`를 web 생성물 `generated/web/support/<lang>.json`으로도 만듭니다. 다른 명령과 원고 형식은 바뀌지 않습니다.
 
 **v0.19.0 (2026-12-01, writing #1430, W88):** 셀프 테스트 원고에 `pairs`(친구와 나 칸의 결과 쌍 한 줄)가 있으면 `mlw check`가 모든 결과 쌍이 한 번씩 결과 순서로 있는지, 유형 번호(1~16, 5는 같은 결과끼리만이고 같은 결과끼리는 늘 5), 36자 이내, 점수 말(궁합, 퍼센트, %)이 없는지 봅니다. `mlw gen-docs`는 `pairs`를 web 생성물 `generated/social/<테스트>/<lang>.json`에 그대로 넣습니다(신년 취미 1,225쌍). 다른 명령과 원고 형식은 바뀌지 않습니다.
 
@@ -154,7 +158,9 @@
 
 **1.0.0 (2026-12-08, web #1503):** 처음 판. `web/social/contracts/self-test-results.json`은 `{ "tests": { "<테스트 id>": ["<결과 id>", ...] } }`입니다. 신년 취미(`new-year-hobby`)와 신년 목표(`new-year-resolution`) 각 49개를 design `results.json` 순서로 담습니다. 신년 목표는 공개 전이지만 새 테스트 공개 순서(계약 파일 병합, server 반영, 테스트 공개)에 맞춰 먼저 넣었습니다. social `firebase.json`에 `/v1/self-tests/**` rewrite(server Cloud Run)를 더했습니다.
 
-## 웹 페이지 문구 (랜딩)
+## 웹 페이지 문구 (랜딩, 지원 페이지)
+
+**1.2.0 (2026-12-29, writing #1872, W97, D162):** 하위 호환. 지원 페이지 글과, 법적 문서 페이지도 함께 쓰는 머리 띠와 아래쪽 글을 새 파일 `generated/web/support/<언어>.json`으로 냅니다. 형식은 같은 슬롯 → 키 → 글이고, 슬롯은 `system.support` 하나, 키는 `support.*` 12개입니다. `support.email.body`의 `{email}`은 쓰는 쪽이 메일 주소로 바꾸고 mailto 링크로 감쌉니다. 기존 `generated/web/<언어>.json`은 바뀌지 않습니다.
 
 **1.1.0 (2026-11-26, writing #1358, W85):** 404 페이지 슬롯 넷(`web-not-found.meta.title`, `web-not-found.page.title`, `web-not-found.page.body`, `web-not-found.page.home`)을 더했습니다. 같은 `generated/web/<언어>.json`에 들어갑니다. en `metaDescription`, `heroBody` 문장은 원어민 검수 1차로 바뀌었습니다.
 

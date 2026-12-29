@@ -12,7 +12,7 @@ RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니
 | 메시지 키 목록 | `core/message_keys.json` | core | server (콘텐츠 시드 검사), writing (W1 콘텐츠 작성) | - | **구현 완료** | 엔진 spec §10 |
 | 근거 참조 형식 (`source_ref`) | 엔진 spec §11 | core | server, app (`evidence` 단계) | - | **구현 완료** | 엔진 spec §11 |
 | 엔진 버전 표기 (`engine_version`, `ruleset_version`) | 엔진 spec §12 | core | server (일기 태그 기록, 캐시 키) | ruleset `2026.11.9`, engine `0.2.0` | **구현 완료** | 엔진 spec §12, D31 |
-| REST API (앱 ↔ 서버) | `server/api/openapi.yaml` (OpenAPI 3.1, 규칙은 `info.description`) | server | app | 1.17.0 | **freeze** | server spec `server/docs/specs/2026-10-11-server-mvp-design.md`, D26·D59·D60, Issue #63 |
+| REST API (앱 ↔ 서버) | `server/api/openapi.yaml` (OpenAPI 3.1, 규칙은 `info.description`) | server | app | 1.17.1 | **freeze** | server spec `server/docs/specs/2026-10-11-server-mvp-design.md`, D26·D59·D60, Issue #63 |
 | 디자인 토큰 (색·오행 팔레트·타이포·간격·반경·그라데이션·모션·그림자) | `docs/identity/design/tokens/` (읽는 문서 `tokens/README.md`) | design | app, web (WB1) | 1.12.0 | **freeze** | 브랜드 기반 spec §9, design 결정 V1~V13·V42·V57·V58·V67·V74·V84·V86·V93·V98·V102·V111·V115·V121·V136·V151, V1 spec, 같은 날 여러 편 spec, DS1 규칙 spec, DS1 화면 spec |
 | 컴포넌트 명세 | `docs/identity/design/components/` (읽는 문서 `components/README.md`, 파일마다 JSON 사실 + MD 설명) | design | app | 9.2.1 | **확정** | V2 spec, 근거 잠금 spec, design 결정 V13~V150·V156, 구현 대응 spec, 로그인 수단·계정 합치기 spec, 같은 날 여러 편 spec, 계정 합치기·구매 내역 spec, 십성 라벨·피드백 spec, W51 상한·시간 칩 spec, 문의 화면 spec, DS1 규칙 spec, DS1 화면 spec |
 | 브랜드 기반 | `docs/identity/README.md` | 지휘 | writing, design | - | 확정 (B0) | 브랜드 기반 spec, D38 |
@@ -20,7 +20,7 @@ RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니
 | 웹 화면 목록 (IA, 랜딩과 social) | `docs/ia/site.json` (읽는 문서 `docs/ia/README.md` "표면별 IA 파일") | 지휘 | web, writing | 1 | **초안** (WB1 `web-landing`) | D144, D146, WB1 준비 메모 |
 | 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`) | `docs/identity/writing/slots/` (`_schema.yaml`, `content/`, `ui/`, `store/`, `web/`, 읽는 문서 `generated/slot-catalog.md`) | writing | server, app | v1.51 | **확정** | 브랜드 기반 spec §8, W0 spec, writing 결정 W1~W67(W15·W17 D79 개정) |
 | 호칭·조사 처리 규칙 (렌더 순서 포함) | `docs/identity/writing/guide/honorific-josa.md`, `rules/josa.yaml` | writing | server (콘텐츠 모듈), app (ui ARB 조사 `josaClass`) | v1.2 | **확정** | D36, W0 spec |
-| 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`) | `docs/identity/writing/tools/`. 저장소 루트에서 `uv run --project docs/identity/writing/tools mlw <명령>` | writing | server (시드 CI), app (CI, `check-arb`), web (`generated/social/`) | v0.19.0 | **확정** | 브랜드 기반 spec §8, W0 spec |
+| 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`) | `docs/identity/writing/tools/`. 저장소 루트에서 `uv run --project docs/identity/writing/tools mlw <명령>` | writing | server (시드 CI), app (CI, `check-arb`), web (`generated/social/`) | v0.20.0 | **확정** | 브랜드 기반 spec §8, W0 spec |
 | 근거 규칙 목록 (`rule_id` → `detail` 키) | `core/evidence_rules.json` (선언 `core/src/myungli_engine/constants/evidence_rules.py`) | core | writing (`evidence.basis`·`explain.today_reason` 키), server | - | **구현 완료** | 엔진 spec §11, Issue #130 |
 | 근거 원전 목록 (`source_ref` → 원전 이름·대목·원문) | `core/evidence_sources.json` (생성 `core/src/myungli_engine/references/sources.py`) | core | writing (`evidence.source` 키), server | - | **구현 완료** | 엔진 spec §11, Issue #130 |
 | 계산 규칙 지도 (공통 틀, 그룹, 항목별 규칙과 원전, 바탕지식, 불일치 목록) | `core/rules_map.json` (원본 `core/docs/rules-map/rules_map.toml`, 생성 `core/tools/rules_map.py`) | core | root (제품 지도 "계산 규칙" 탭) | `meta.version` 2 | **구현 완료** | Issue #988 |
@@ -35,7 +35,7 @@ RN 이전 동안(D161) 사용 칸의 app은 app(`app/`, `app-rn/`) 둘 다입니
 | 셀프 테스트 결과 허용 목록 (공개한 테스트별 결과 id, 참여 집계가 받는 값) | `web/social/contracts/quiz-results.json` (web이 design `results.json`과 대응표에서 만들고 테스트가 대조) | web | server (`go generate`로 내장해 목록 밖 id 거절) | 2.2.0 | **확정** (web #1503 제공, 2.1.0에 신년 목표 v2 `new-year-resolution-v2` 추가(#1585), 2.2.0에 신년 취미 v2 `new-year-hobby-v2` 추가(#1595), server #1588이 `go generate`로 내장) | D148, 지휘 메모 `docs/specs/2026-12-04-wb2-result-stats-design.md` 3절 |
 | 앱 화면 문구 생성물 (ui ARB) | `docs/identity/writing/generated/arb/app_<언어>.arb` (원고 `content/<언어>/ui.yaml`, 슬롯 `slots/ui/`) | writing | app (`tool/import_writing_arb.dart`로 `lib/core/l10n/arb/`에 합침, #128) | - | **사용 중** (원고가 바뀌면 app drift) | writing 결정 W1~, IA `screens.json` |
 | 스토어 등록정보 문구 (앱 이름, 부제, 설명, 키워드, 스크린샷 위 글) | `docs/identity/writing/generated/store/listing.json` (원고 `content/<언어>/store.yaml`, 슬롯 `slots/store/`) | writing | app (스크린샷 위 글, #1203), 지휘 (콘솔 업로드), web (랜딩 앱 이름, WB1 #1342) | - | **사용 중** | writing 결정 W80, 라운드 R49, D133 |
-| 웹 페이지 문구 (랜딩) | `docs/identity/writing/generated/web/<언어>.json` (슬롯 → 키 → 글, 원고 `content/<언어>/web.yaml`, 슬롯 `slots/web/`) | writing | web (WB1 랜딩, #1329) | 1.1.0 | **초안** (404 페이지 en, ja는 원어민 검수 전) | writing 결정 W83, IA `site.json`, D146 |
+| 웹 페이지 문구 (랜딩, 지원 페이지) | `docs/identity/writing/generated/web/<언어>.json` (슬롯 → 키 → 글, 원고 `content/<언어>/web.yaml`, 슬롯 `slots/web/`), 지원 페이지와 법적 문서 머리 띠, 아래쪽 글 `generated/web/support/<언어>.json` (원고 `content/<언어>/system.yaml`의 `system.support`) | writing | web (WB1 랜딩 #1329, 지원과 법적 문서 페이지 #1871) | 1.2.0 | **초안** (404 페이지 en, ja는 원어민 검수 전) | writing 결정 W83, W97, IA `site.json`, D146 |
 
 ## 생성 코드
 * proto에서 생성한 코드는 사용하는 서비스마다 자기 디렉터리에 commit합니다(D33).

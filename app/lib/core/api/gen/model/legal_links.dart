@@ -19,11 +19,11 @@ class LegalLinks {
   /// Returns a new [LegalLinks] instance.
   LegalLinks({required this.terms, required this.privacy});
 
-  /// 이용약관 주소(예 `https://<서비스 도메인>/legal/terms`)
+  /// 이용약관 주소(예 `https://<랜딩 사이트>/legal/terms`)
   @JsonKey(name: r'terms', required: true, includeIfNull: false)
   final String terms;
 
-  /// 개인정보 처리방침 주소(예 `https://<서비스 도메인>/legal/privacy`)
+  /// 개인정보 처리방침 주소(예 `https://<랜딩 사이트>/legal/privacy`)
   @JsonKey(name: r'privacy', required: true, includeIfNull: false)
   final String privacy;
 

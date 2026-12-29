@@ -23,7 +23,7 @@ const (
 	statsRecentDays = 7
 
 	// 가입한 주의 마지막 날(일요일) 가입자까지 13일째와 34일째가 지나야 그 주의 다시 오기 비율을 냅니다.
-	statsWeekLastDay      = 6
+	statsWeekLastDay     = 6
 	statsAfter1WeekLast  = 13
 	statsAfter4WeeksLast = 34
 

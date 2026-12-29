@@ -35,7 +35,7 @@ locals {
     "ANDROID_APP_PACKAGE", "ANDROID_CERT_SHA256", "ANDROID_STORE_URL", "APP_LINK_BASE",
     "APPLE_BUNDLE_ID", "APPLE_KEY_ID", "APPLE_SERVICES_ID", "APPLE_TEAM_ID", "APPLE_WEB_REDIRECT_URI",
     "GOOGLE_CLIENT_IDS", "JWT_SIGNING_KEY_ID", "KAKAO_APP_KEY", "LINE_CHANNEL_ID",
-    "TOKEN_ENCRYPTION_KEY_ID",
+    "TOKEN_ENCRYPTION_KEY_ID", "WEB_ORIGIN",
   ], var.billing_enabled ? local.billing_settings : [])
 
   # 문의 메일(Resend, S134)입니다. support_mail_enabled가 false면 키를 붙이지 않고, server는 문의 접수만 503으로 둡니다.

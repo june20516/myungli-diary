@@ -1,0 +1,16 @@
+---
+// 이용약관과 개인정보 처리방침(D162). 원문은 docs/legal/<언어>/입니다.
+import { LANGS } from "../../../config/lang.ts";
+import { LEGAL_DOCUMENTS } from "../../../config/legal.ts";
+import Legal from "../../../layouts/Legal.astro";
+import { loadLegalDocument } from "../../../legal/documents.ts";
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => LEGAL_DOCUMENTS.map((document) => ({ params: { lang, document }, props: { lang, document } })));
+}
+
+const { lang, document } = Astro.props;
+const { title, html } = loadLegalDocument(lang, document);
+---
+
+<Legal lang={lang} page={document} title={title}><Fragment set:html={html} /></Legal>

@@ -7,6 +7,8 @@ export interface DevSessionOptions {
 
 /** 빌드할 때 정해 앱에 싣는 값(app config의 `extra`). 앱 안에 그대로 들어가므로 비밀을 두지 않습니다. */
 export interface AppExtra {
+  /** EAS CLI가 프로젝트를 찾는 값. */
+  readonly eas: { readonly projectId: string };
   readonly apiBaseUrl: string;
   /** staging 빌드인지. 설정의 버전 표기가 씁니다(D154). */
   readonly isStaging: boolean;

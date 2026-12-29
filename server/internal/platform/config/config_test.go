@@ -168,6 +168,7 @@ var requiredAuthVars = []string{
 	"APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY", "APPLE_BUNDLE_ID",
 	"APPLE_SERVICES_ID", "APPLE_WEB_REDIRECT_URI",
 	"APP_LINK_BASE", "ANDROID_APP_PACKAGE", "ANDROID_CERT_SHA256", "ANDROID_STORE_URL",
+	"WEB_ORIGIN",
 }
 
 // completeAuthEnv는 필수 변수를 모두 채운 환경을 만듭니다. 값은 "v-<이름>"입니다.
@@ -206,6 +207,7 @@ func TestLoadAuth_ReadsAllValues(t *testing.T) {
 		AndroidAppPackage:   "v-ANDROID_APP_PACKAGE",
 		AndroidCertSHA256:   "v-ANDROID_CERT_SHA256",
 		AndroidStoreURL:     "v-ANDROID_STORE_URL",
+		WebOrigin:           "v-WEB_ORIGIN",
 	}
 	if !reflect.DeepEqual(cfg, want) {
 		t.Errorf("LoadAuth() = %+v, want %+v", cfg, want)
@@ -213,8 +215,8 @@ func TestLoadAuth_ReadsAllValues(t *testing.T) {
 }
 
 func TestLoadAuth_ReportsAllMissingRequired(t *testing.T) {
-	if len(requiredAuthVars) != 18 {
-		t.Fatalf("필수 변수 표 = %d개, want 18", len(requiredAuthVars))
+	if len(requiredAuthVars) != 19 {
+		t.Fatalf("필수 변수 표 = %d개, want 19", len(requiredAuthVars))
 	}
 	_, err := LoadAuth(fakeEnv(nil))
 	if err == nil {

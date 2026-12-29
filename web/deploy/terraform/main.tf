@@ -82,6 +82,15 @@ resource "google_project_iam_member" "web_deployer" {
   member  = "serviceAccount:${google_service_account.web_deployer.email}"
 }
 
+# 배포 빌드가 약관과 처리방침의 사업자 정보를 채울 때 읽습니다(D162 ④, #1871).
+# Secret은 server env Terraform이 만듭니다. 여기서는 이름으로만 가리키고 이 Secret 하나만 읽게 합니다.
+resource "google_secret_manager_secret_iam_member" "web_deployer_legal_business" {
+  project   = var.project_id
+  secret_id = "LEGAL_BUSINESS_INFO"
+  role      = "roles/secretmanager.secretAccessor"
+  member    = "serviceAccount:${google_service_account.web_deployer.email}"
+}
+
 # 이 프로젝트의 web environment가 배포 브랜치에서 도는 job만 씁니다. server의 staging, prod environment job은 쓸 수 없고,
 # 반대로 web job은 server deployer를 쓸 수 없습니다(두 계정의 env_ref가 다름).
 resource "google_service_account_iam_member" "web_deployer_wif" {

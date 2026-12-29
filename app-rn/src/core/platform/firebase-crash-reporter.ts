@@ -1,9 +1,16 @@
 import { getApp } from '@react-native-firebase/app';
-import { getCrashlytics, log, recordError, setUserId } from '@react-native-firebase/crashlytics';
+import {
+  getCrashlytics,
+  log,
+  recordError,
+  setAttribute,
+  setUserId,
+} from '@react-native-firebase/crashlytics';
 
 import { isScreenId } from '../ia/ia';
 
 import type { CrashReporter, CrashSummary } from './crash-reporter';
+import { runningUpdateId } from './running-update';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -16,6 +23,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export function createFirebaseCrashReporter(): CrashReporter {
   const crashlytics = getCrashlytics(getApp());
+  // 호출 기록을 풀 source map을 이 값으로 고릅니다(`tool/source-map.sh`).
+  ignoreFailure(() => setAttribute(crashlytics, 'updateId', runningUpdateId() ?? 'embedded'));
   return {
     record: (summary, frames) => {
       ignoreFailure(() => {

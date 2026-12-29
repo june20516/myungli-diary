@@ -127,6 +127,7 @@ func flowAuthConfig(t *testing.T) config.AuthConfig {
 		AndroidAppPackage:   "app.myungli.test",
 		AndroidCertSHA256:   testCertSHA256,
 		AndroidStoreURL:     testStoreURL,
+		WebOrigin:           "https://web.myungli.example",
 	}
 }
 

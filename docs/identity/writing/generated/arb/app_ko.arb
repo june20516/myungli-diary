@@ -682,7 +682,7 @@
   "@forceUpdateCtaStore": {
     "description": "force-update.cta.store: 스토어로 가는 버튼"
   },
-  "forceUpdateNoticeBody": "풀이를 계산하는 방식이 바뀌어서 지금 버전으로는 열 수 없어요.",
+  "forceUpdateNoticeBody": "현재 버전에서는 서비스를 이용할 수 없습니다. 최신 버전으로 업데이트하면 계속 이용할 수 있습니다.",
   "@forceUpdateNoticeBody": {
     "description": "force-update.notice.body: 업데이트해야 하는 이유"
   },
@@ -2630,6 +2630,14 @@
   "shinsalWeighingNote": "원전에서 신살은 사주를 판단하는 여러 단서 중 하나일 뿐이에요.",
   "@shinsalWeighingNote": {
     "description": "아래 '붙는 신살'의 풀이 시트(explain-sheet, 원국 `term.shinsal.*`)와 사주 기운 시트(tag-sheet, 오늘 태그 `term.tag.*`)에서 뜻 바로 아래 뉴트럴 상자 한두 줄(D124 ⑦, design V120, IA 밖)"
+  },
+  "iosPhotoLibraryUsageDescription": "공유 이미지를 사진 보관함에 저장할 때 사용합니다.",
+  "@iosPhotoLibraryUsageDescription": {
+    "description": "iOS 사진 권한 시스템 창의 본문. 제목과 버튼은 iOS가 정합니다. 접근 권한 창은 지금 앱에서 띄우지 않지만 App Store 심사에 필요합니다"
+  },
+  "iosPhotoLibraryAddUsageDescription": "공유 이미지를 사진 보관함에 저장할 때 사용합니다.",
+  "@iosPhotoLibraryAddUsageDescription": {
+    "description": "iOS 사진 권한 시스템 창의 본문. 제목과 버튼은 iOS가 정합니다. 접근 권한 창은 지금 앱에서 띄우지 않지만 App Store 심사에 필요합니다"
   },
   "iosTrackingUsageDescription": "허용하면 광고를 관심사에 맞춰 보여 드려요. 허용하지 않아도 앱은 똑같이 쓸 수 있어요.",
   "@iosTrackingUsageDescription": {

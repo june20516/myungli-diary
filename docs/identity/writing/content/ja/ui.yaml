@@ -1,6 +1,6 @@
 # 화면 문구 원고(ja). 원어민 검수 전 초안입니다(W1에서 검수). 슬롯 명세는 slots/ui/입니다.
 - {slot: force-update.notice.head, key: forceUpdateNoticeHead, text: "新しいバージョンにアップデートしてください"}
-- {slot: force-update.notice.body, key: forceUpdateNoticeBody, text: "読み解きの計算方法が変わったため、このバージョンでは開けません。"}
+- {slot: force-update.notice.body, key: forceUpdateNoticeBody, text: "現在のバージョンではサービスをご利用いただけません。最新バージョンにアップデートすると、引き続きご利用いただけます。"}
 - {slot: force-update.notice.body, key: forceUpdateNoticeBodyConsent, text: "新しい規約を確認するには、アップデートが必要です。"}
 - {slot: force-update.cta.store, key: forceUpdateCtaStore, text: "アップデートする"}
 - {slot: welcome.concept.head, key: welcomeConceptHead, text: "今日の干支を、自分の命式に合わせて読み解きます"}
@@ -422,6 +422,8 @@
 - {slot: ui.share.a11y, key: shareImageSemantics, text: "今日の一文の画像プレビュー"}
 - {slot: ui.share.a11y, key: sharePreviewRatioGroup, text: "共有画像の比率"}
 - {slot: ui.system.tracking, key: iosTrackingUsageDescription, text: "許可すると、興味に合わせた広告を表示します。許可しなくても、アプリはこれまでどおり使えます。"}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryUsageDescription, text: "共有画像を写真ライブラリに保存するために使用します。"}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryAddUsageDescription, text: "共有画像を写真ライブラリに保存するために使用します。"}
 
 # 문의 화면(slots/ui/contact.yaml, D102, 라운드 R29)
 - {slot: contact.bar.title, key: contactBarTitle, text: "お問い合わせ"}
