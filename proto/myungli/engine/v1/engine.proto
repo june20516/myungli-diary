@@ -725,6 +725,7 @@ message MonthDay {
   repeated Relation relations = 15; // 일진×원국 관계. DailyResponse.relations와 같은 값
   // 그날 드는 신살(오늘 신살 9종). 태그가 아닌 양인도 들어 있어 태그 목록과 다릅니다.
   repeated Shinsal shinsal = 16;
+  // 17, 18은 늘 있습니다. 비어 있으면 이 필드들(17~20)을 모르는 engine 0.4.0 앞의 엔진이 낸 답입니다.
   DayTenGod stem_ten_god = 17; // 일진 천간
   DayTenGod branch_ten_god = 18; // 일진 지지 (정기 기준)
   TripleHap triple_hap = 19; // 그날 지지가 삼합의 마지막 글자이면 있음. 아니면 비어 있음
@@ -742,7 +743,8 @@ message TripleHap {
   Element element = 1; // 삼합의 오행
   YongsinRole role = 2; // 그 오행의 역할
   repeated Position natal_positions = 3; // 원국에서 삼합 글자가 있는 자리 전부
-  // 원국에 글자가 하나뿐이라 해의 지지가 함께 채웠으면 true. 해는 입춘에 바뀝니다.
+  // 원국에 글자가 하나뿐이라 해의 지지가 함께 채웠으면 true.
+  // 해는 寅월 첫날에 바뀝니다. YearLuckResponse의 start, end와 같은 기준입니다.
   bool with_year = 4;
 }
 
