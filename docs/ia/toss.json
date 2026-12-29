@@ -122,12 +122,12 @@
     {
      "id": "toss-home.hero.title",
      "source": "ui",
-     "role": "첫머리 제목. 태어난 날로 한 해 366일을 읽는 리포트임을 말함"
+     "role": "첫머리 제목. 태어난 날로 2027년 한 해를 읽는 리포트임을 말함. \"2027년의 366일\"처럼 달력의 해와 어긋나는 수는 쓰지 않음"
     },
     {
      "id": "toss-home.hero.body",
      "source": "ui",
-     "role": "제목 아래 설명. 무엇을 넣으면 무엇이 나오는지"
+     "role": "제목 아래 설명. 무엇을 넣으면 무엇이 나오는지, 2027년 2월 4일(입춘)부터 1년을 본다는 것"
     },
     {
      "id": "toss-home.sample.caption",
@@ -142,17 +142,17 @@
     {
      "id": "toss-home.resume.title",
      "source": "ui",
-     "role": "결제한 리포트를 이어서 만들 수 있다는 알림 제목"
+     "role": "돈을 이미 냈고 리포트를 아직 만들지 않았다는 알림 제목"
     },
     {
      "id": "toss-home.resume.body",
      "source": "ui",
-     "role": "사주만 넣으면 되고 다시 결제하지 않는다는 설명"
+     "role": "다시 결제하지 않고 만들 수 있다는 설명. 사주를 이미 넣은 사람과 아직 넣지 않은 사람 모두에게 맞는 말"
     },
     {
      "id": "toss-home.resume.cta",
      "source": "ui",
-     "role": "이어서 만들기 버튼"
+     "role": "이어서 만들기 버튼. 이때는 아래에 붙은 하나뿐인 버튼이고 새로 보기와 가격은 보이지 않음"
     },
     {
      "id": "toss-home.reports.head",
@@ -183,6 +183,16 @@
      "id": "toss-home.inside.item.body",
      "source": "ui",
      "role": "담긴 것 하나의 예시 문장. 견본 리포트에서 가져옴"
+    },
+    {
+     "id": "toss-home.inside.calendar.month.label",
+     "source": "ui",
+     "role": "달력 견본이 어느 달인지. 2027년 10월"
+    },
+    {
+     "id": "toss-home.inside.calendar.legend.label",
+     "source": "ui",
+     "role": "달력 견본의 표시 설명: 아주 잘 풀리는 날, 잘 풀리는 날, 조심할 날. 달력의 색 설명과 같은 말"
     },
     {
      "id": "toss-home.others.body",
@@ -217,12 +227,12 @@
     {
      "id": "toss-home.price.note",
      "source": "ui",
-     "role": "버튼 위 가격 한 줄. 가격을 받기 전에는 비움"
+     "role": "버튼 위 가격 한 줄. 가격을 받기 전과 이어서 만들 것이 있을 때는 비움"
     },
     {
      "id": "toss-home.start.cta",
      "source": "ui",
-     "role": "새로 보기 버튼. 산 리포트가 있어도 같은 말"
+     "role": "새로 보기 버튼. 산 리포트가 있어도 같은 말. 이어서 만들 것이 있을 때는 보이지 않음"
     },
     {
      "id": "toss-home.load.failed.note",
@@ -414,6 +424,11 @@
      "role": "넣은 정보를 리포트를 만들고 다시 보는 데 쓰고 언제든 지울 수 있다는 안내"
     },
     {
+     "id": "toss-birth.others.note",
+     "source": "ui",
+     "role": "다른 사람의 정보를 넣을 때는 그 사람에게 먼저 알려 달라는 안내"
+    },
+    {
      "id": "toss-birth.next.cta",
      "source": "ui",
      "role": "다음 화면(구매 전 확인)으로 가는 버튼"
@@ -590,6 +605,11 @@
      "role": "같은 사주로 다시 사도 내용이 거의 같다는 설명"
     },
     {
+     "id": "toss-same.calendar.note",
+     "source": "ui",
+     "role": "넣은 날짜와 이미 산 리포트의 날짜가 음력과 양력으로 다르게 적혔지만 같은 날이라는 말. 달력 종류가 다를 때만 보임"
+    },
+    {
      "id": "toss-same.view.cta",
      "source": "ui",
      "role": "이미 산 리포트 보기 버튼"
@@ -672,6 +692,11 @@
      "role": "도시를 고르지 않았을 때 한국 출생으로 계산한다는 말"
     },
     {
+     "id": "toss-confirm.inside.body",
+     "source": "ui",
+     "role": "무엇을 사는지 한 줄. 2027년 2월 4일부터 1년의 한 해 풀이, 네 주제, 열두 달, 날마다의 달력, 특별한 날"
+    },
+    {
      "id": "toss-confirm.price.label",
      "source": "ui",
      "role": "가격 이름표"
@@ -710,6 +735,11 @@
      "id": "toss-confirm.refund.where.body",
      "source": "ui",
      "role": "환불을 신청하는 곳. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임"
+    },
+    {
+     "id": "toss-confirm.minor.body",
+     "source": "ui",
+     "role": "미성년자가 법정대리인의 동의 없이 구매하면 본인이나 법정대리인이 취소할 수 있다는 고지. 결제 버튼보다 위(전자상거래법 제13조 제3항)"
     },
     {
      "id": "toss-confirm.contact.note",
@@ -828,7 +858,12 @@
     {
      "id": "toss-order.pending.body",
      "source": "ui",
-     "role": "승인되면 다음에 열 때 이어진다는 설명"
+     "role": "누구의 승인을 기다리는지(App Store나 Google Play, 가족의 승인이 필요하면 보호자), 승인되면 이어지고 다시 결제하지 않는다는 설명"
+    },
+    {
+     "id": "toss-order.pending.money.note",
+     "source": "ui",
+     "role": "돈이 나갔는지 확인하는 곳. 화면은 알 수 없으므로 나갔다거나 안 나갔다고 단정하지 않음"
     },
     {
      "id": "toss-order.store.head",
@@ -849,6 +884,11 @@
      "id": "toss-order.unknown.body",
      "source": "ui",
      "role": "먼저 다시 확인하고, 결제됐으면 이어진다는 설명"
+    },
+    {
+     "id": "toss-order.contact.note",
+     "source": "ui",
+     "role": "계속 이 상태일 때 문의하는 말. 리포트 번호가 아직 없으므로 결제한 날짜와 시각을 알려 달라고 함. 바로 아래 메일 주소"
     },
     {
      "id": "toss-order.check.cta",
@@ -935,7 +975,17 @@
     {
      "id": "toss-making.failed.body",
      "source": "ui",
-     "role": "다시 만들 수 있고 돈을 다시 내지 않는다는 설명"
+     "role": "이미 낸 돈으로 다시 만들 수 있고 더 내지 않는다는 설명. \"돈은 그대로 있다\"처럼 돌려받은 것으로 읽히는 말은 쓰지 않음"
+    },
+    {
+     "id": "toss-making.number.label",
+     "source": "ui",
+     "role": "리포트 번호 이름표. 바로 아래에 열두 자리 번호"
+    },
+    {
+     "id": "toss-making.contact.note",
+     "source": "ui",
+     "role": "계속 만들지 못하면 이 번호를 메일로 보내 달라는 말. 확인한 뒤 만들어 주거나 환불 방법을 안내함. 바로 아래 메일 주소"
     },
     {
      "id": "toss-making.retry.cta",
@@ -945,7 +995,7 @@
     {
      "id": "toss-making.retry-failed.note",
      "source": "ui",
-     "role": "다시 만들기를 눌렀는데 또 만들지 못함. 낸 돈은 그대로 있고 잠시 뒤 다시 하게 함"
+     "role": "다시 만들기를 눌렀는데 또 만들지 못함. 잠시 뒤 다시 누르거나 위의 메일로 물어보게 함"
     },
     {
      "id": "toss-making.offline.note",
@@ -1528,7 +1578,12 @@
     {
      "id": "toss-list.empty.body",
      "source": "ui",
-     "role": "아직 산 리포트가 없을 때"
+     "role": "지금 볼 수 있는 리포트가 없다는 말. 처음 온 사람과 산 것을 모두 지운 사람에게 다 맞아야 하므로 \"산 적이 없다\"고 하지 않음"
+    },
+    {
+     "id": "toss-list.empty.history.note",
+     "source": "ui",
+     "role": "지운 리포트는 다시 볼 수 없고, 구매 기록은 어디에서 보는지. 아이폰은 Apple, 안드로이드는 토스 앱의 구매내역. 기기에 맞는 하나만 보임"
     },
     {
      "id": "toss-list.load-failed.body",
@@ -1598,7 +1653,12 @@
     {
      "id": "toss-delete.title.body",
      "source": "ui",
-     "role": "되돌릴 수 없고, 돈과 티켓이 돌아오지 않으며, 사주 정보도 지워진다는 설명"
+     "role": "되돌릴 수 없고 넣은 사주 정보도 지워지며, 다시 보려면 새로 사야 한다는 설명"
+    },
+    {
+     "id": "toss-delete.refund.note",
+     "source": "ui",
+     "role": "지우는 것은 환불 신청이 아니라는 말. 내용에 문제가 있으면 지우기 전에 환불을 신청하게 함. 환불이 아예 막힌다고 읽히지 않게 함"
     },
     {
      "id": "toss-delete.close.cta",
