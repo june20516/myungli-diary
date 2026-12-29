@@ -2282,6 +2282,7 @@ paths:
         같은 티켓으로 다시 부르면 처음 만든 리포트를 200으로 돌려주고, 두 번째 호출의 이름과 사주 정보는 쓰지 않습니다.
         * 티켓이 없거나 이 구매자의 것이 아니면 404 `ticket.not_found`, 환불로 거둔 티켓이면 409 `order.refunded`입니다.
         * 사주 정보와 이름의 검사는 프로필 저장과 같습니다(422 `birth.invalid`, `birth.out_of_range`, `request.inconsistent`, `name.*`, `city.not_found`, `timezone.invalid`). 이때 티켓은 쓰지 않은 채로 남습니다.
+        * 만드는 날(한국 시각)에 만 14세가 되지 않은 사람의 생년월일이면 422 `birth.too_young`입니다. 음력 생일은 양력으로 바꾼 날짜로 셉니다. 아무것도 저장하지 않고 티켓도 쓰지 않은 채로 남습니다.
       security:
         - buyerAuth: []
       requestBody:
@@ -2846,6 +2847,9 @@ components:
             merge.no_account:
               status: 422
               description: 'previewMerge에서 증명한 인증 계정이 어느 유저 계정에도 연결돼 있지 않음. linkIdentity로 붙임'
+            birth.too_young:
+              status: 422
+              description: '리포트를 만드는 날(한국 시각)에 만 14세가 되지 않은 사람의 생년월일. 저장하지 않음'
             toss.code_invalid:
               status: 401
               description: '토스 인증 코드가 틀렸거나 만료됐거나 이미 씀. 화면이 코드를 새로 받음'

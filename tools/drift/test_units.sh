@@ -30,6 +30,10 @@ check_modes() {
 check_modes "IA 화면 목록은 server, app, app-rn, writing, design이 받음" pull_request \
   "server=drift app=drift app-rn=drift writing=drift design=drift" docs/ia/screens.json
 check_modes "push에서는 drift를 돌리지 않음" push "" docs/ia/screens.json
+check_modes "토스판 IA는 web, writing, design이 받음(앱과 server는 받지 않음)" pull_request \
+  "writing=drift design=drift web=drift" docs/ia/toss.json
+check_modes "토스판 화면 문구 생성물은 web이 받음" pull_request \
+  "writing=own web=drift" docs/identity/writing/generated/toss/ko.json
 # Flutter 앱 동결 동안(D161 계획 2-1-3) REST 계약은 RN(app-rn)만 받습니다.
 check_modes "REST 계약은 server 소유, app-rn만 받음" pull_request "server=own app-rn=drift" server/api/openapi.yaml
 check_modes "design 글자 수 상한 표는 design 소유, writing이 받음" pull_request \
