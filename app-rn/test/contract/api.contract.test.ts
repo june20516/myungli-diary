@@ -67,8 +67,10 @@ describe('열린 enum', () => {
       'YongsinMethod',
       'SlotText.reaction',
       'Language',
+      'ContentReportStatus',
+      'ReportTopicKind',
     ]);
-    expect(Object.keys(openEnumValues)).toHaveLength(14);
+    expect(Object.keys(openEnumValues)).toHaveLength(16);
   });
 
   // 쓰는 곳이 바뀌면 무엇이 늘거나 줄었는지 보여 줍니다.
@@ -97,6 +99,10 @@ describe('열린 enum', () => {
         'ProfileInput.language',
         'ProfilePatch.language',
         'Glossary.lang',
+        'ContentReport.status',
+        'ContentReportSummary.status',
+        'ReportMeeting.kind',
+        'ReportTopic.topic',
       ].sort(),
     );
   });
