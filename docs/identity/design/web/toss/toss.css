@@ -61,7 +61,7 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .inside .read-s{margin-top:6px}
 .mini{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;max-width:280px}
 .mini span{aspect-ratio:1.25;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:500}
-.lv-a{background:var(--toss-level-great);font-weight:700}.lv-b{background:var(--color-calendar-level-good)}.lv-d{background:var(--color-calendar-level-caution)}
+.lv-a{background:var(--toss-level-great);font-weight:600}.lv-b{background:var(--color-calendar-level-good)}.lv-d{background:var(--color-calendar-level-caution)}
 /* 색을 구분하지 못해도 읽히는 표시: 아주 잘 풀리는 날은 채움, 잘 풀리는 날은 테두리, 조심할 날은 밑줄 */
 .mini .lv-b,.mini-legend .lv-b{background:none;box-shadow:inset 0 0 0 1.5px var(--color-gold-600)}
 .mini .lv-d,.mini-legend .lv-d{background:none;box-shadow:inset 0 -3px 0 var(--color-neutral-700);border-radius:0}
@@ -101,7 +101,7 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .under{margin-top:8px}
 .echo{font-weight:600;color:var(--color-action-primary);margin-top:8px}
 .error{display:flex;gap:6px;margin-top:8px;font-size:.8125rem;line-height:1.45}
-.error::before{content:"!";flex:none;width:18px;height:18px;border-radius:9px;background:var(--color-text-primary);color:#fff;font-weight:700;font-size:12px;line-height:18px;text-align:center}
+.error::before{content:"!";flex:none;width:18px;height:18px;border-radius:9px;background:var(--color-text-primary);color:#fff;font-weight:600;font-size:12px;line-height:18px;text-align:center}
 [aria-invalid=true]{border:2px solid var(--color-text-primary)}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
 .pick label{flex:1 1 120px;position:relative}

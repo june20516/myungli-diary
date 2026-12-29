@@ -6,7 +6,7 @@
   --color-action-primary:var(--ink);--color-status-bg:var(--pale);--color-status-fg:var(--ink);--color-sage-700:var(--ink);
   --radius-md:0px;--radius-lg:0px;--radius-xl:0px;
 }
-.hero{font:700 1.875rem/1.24 Pretendard,sans-serif;letter-spacing:-.035em}
+.hero{font:600 1.875rem/1.24 Pretendard,sans-serif;letter-spacing:-.035em}
 .lines{display:block;width:100%;margin:20px 0 0}
 .lines .a{fill:var(--hot)}.lines .b{fill:#ff8da0}.lines .c{fill:#57536f}.lines .d{fill:#5ce1ff}
 .cover>.lines,.full .lines{margin:24px 0}
