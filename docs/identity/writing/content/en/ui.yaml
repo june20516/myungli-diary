@@ -422,6 +422,8 @@
 - {slot: ui.share.a11y, key: shareImageSemantics, text: "Preview of today's sentence image"}
 - {slot: ui.share.a11y, key: sharePreviewRatioGroup, text: "Share image ratio"}
 - {slot: ui.system.tracking, key: iosTrackingUsageDescription, text: "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryUsageDescription, text: "Myungli Diary uses this to save share images to your photo library."}
+- {slot: ui.system.photo-library, key: iosPhotoLibraryAddUsageDescription, text: "Myungli Diary uses this to save share images to your photo library."}
 
 # 문의 화면(slots/ui/contact.yaml, D102, 라운드 R29)
 - {slot: contact.bar.title, key: contactBarTitle, text: "Contact us"}
