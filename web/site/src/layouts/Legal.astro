@@ -1,0 +1,76 @@
+---
+// 약관, 처리방침, 지원 페이지의 틀(design 명세 web/legal, V145). legal.css를 그대로 넣고 웹 글꼴, 스크립트, 외부 파일이 없습니다.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { DESIGN_LOGO_DIR, PNG_ICONS } from "@myungli/site-kit";
+import { LANGS, type Lang } from "../config/lang.ts";
+import { LEGAL_ENTRY_PATH, LEGAL_PAGES, legalPagePath, type LegalPage } from "../config/legal.ts";
+import { LEGAL_STYLE_PATH } from "../config/paths.ts";
+import { siteConfig } from "../config/site.ts";
+import { loadSupportCopy } from "../copy/support.ts";
+import { LANG_NATIVE_NAME } from "../i18n/locale.ts";
+import { inlineWordmark } from "../legal/wordmark.ts";
+
+interface Props {
+  lang: Lang;
+  page: LegalPage;
+  title: string;
+  /** 언어 없는 주소. 언어를 고르는 페이지라 언어마다 다른 아래쪽을 두지 않습니다. */
+  entry?: boolean;
+}
+
+const { lang, page, title, entry = false } = Astro.props;
+const copy = loadSupportCopy(lang);
+const absolute = (path: string) => `${siteConfig.origin}${path}`;
+const canonical = absolute(entry ? LEGAL_ENTRY_PATH[page] : legalPagePath(lang, page));
+const style = readFileSync(LEGAL_STYLE_PATH, "utf8");
+// 워드마크가 한글뿐이라 en과 ja는 이름을 글자로 씁니다.
+const wordmark = lang === "ko" ? inlineWordmark(readFileSync(join(DESIGN_LOGO_DIR, "wordmark.svg"), "utf8"), copy.brand) : undefined;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href={PNG_ICONS.touch.path} />
+    {!siteConfig.indexable && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((other) => <link rel="alternate" hreflang={other} href={absolute(legalPagePath(other, page))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(LEGAL_ENTRY_PATH[page])} />
+    <style is:inline set:html={style}></style>
+  </head>
+  <body>
+    <header class="band">
+      <div class="col">
+        <a class="brand" href={`/${lang}/`}>{wordmark === undefined ? <span>{copy.brand}</span> : <Fragment set:html={wordmark} />}</a>
+      </div>
+    </header>
+    <main class="col doc"><slot /></main>
+    {
+      !entry && (
+        <footer class="foot">
+          <div class="col">
+            <nav>
+              {LEGAL_PAGES.map((other) => (
+                <a href={legalPagePath(lang, other)} aria-current={other === page ? "page" : undefined}>
+                  {copy[other]}
+                </a>
+              ))}
+            </nav>
+            <p>
+              {LANGS.map((other) => (
+                <a href={legalPagePath(other, page)} lang={other} hreflang={other} aria-current={other === lang ? "true" : undefined}>
+                  {LANG_NATIVE_NAME[other]}
+                </a>
+              ))}
+            </p>
+          </div>
+        </footer>
+      )
+    }
+  </body>
+</html>

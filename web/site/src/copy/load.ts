@@ -30,11 +30,11 @@ export interface LoadCopyOptions {
   readonly writingDir?: string;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readJsonObject(path: string): Record<string, unknown> {
+export function readJsonObject(path: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
   if (!isObject(parsed)) throw new Error(`JSON 객체가 아님: ${path}`);
   return parsed;

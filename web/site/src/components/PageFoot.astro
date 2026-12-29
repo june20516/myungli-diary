@@ -1,7 +1,8 @@
 ---
-// 아래쪽(V137): 법적 문서와 지원 링크(server 주소에 페이지 언어), 언어 바꾸기, 출시 뒤에는 그 아래 스토어 배지 상표 고지 줄.
+// 아래쪽(V137): 법적 문서와 지원 링크(같은 언어 페이지), 언어 바꾸기, 출시 뒤에는 그 아래 스토어 배지 상표 고지 줄.
 import type { Lang } from "../config/lang.ts";
-import { siteConfig, type Release } from "../config/site.ts";
+import { LEGAL_PAGES, legalPagePath } from "../config/legal.ts";
+import type { Release } from "../config/site.ts";
 import type { Copy } from "../copy/load.ts";
 import { trademarkLine } from "../copy/trademark.ts";
 import LangSwitch from "./LangSwitch.astro";
@@ -14,12 +15,7 @@ interface Props {
 
 const { lang, copy, release } = Astro.props;
 const trademark = trademarkLine(copy, release);
-const legal = siteConfig.legal(lang);
-const links = [
-  { href: legal.terms, text: copy.text("web-landing.footer.terms") },
-  { href: legal.privacy, text: copy.text("web-landing.footer.privacy") },
-  { href: legal.support, text: copy.text("web-landing.footer.support") },
-];
+const links = LEGAL_PAGES.map((page) => ({ href: legalPagePath(lang, page), text: copy.text(`web-landing.footer.${page}`) }));
 ---
 
 <footer class="page-foot">

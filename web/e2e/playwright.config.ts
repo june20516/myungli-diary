@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { ARTIFACT_PORT, ARTIFACT_PREFIX } from "./artifact-server.ts";
+import { ARTIFACT_PORT } from "./artifact-server.ts";
 
 /** Firebase Hosting 에뮬레이터 주소(web/firebase.json). 흔한 포트를 피합니다. */
 export const BASE_URL = "http://127.0.0.1:47291";
@@ -15,9 +15,10 @@ export default defineConfig({
   workers: "75%",
   reporter: process.env.CI === undefined ? "list" : [["list"], ["html", { outputFolder: "../playwright-report", open: "never" }]],
   // 문장 검토 도구 artifact 흉내 서버(#1622). Hosting 에뮬레이터와 따로 web/.local/review-artifact/를 냅니다.
-  webServer: { command: "node e2e/artifact-server.ts", url: `http://127.0.0.1:${ARTIFACT_PORT}${ARTIFACT_PREFIX}`, reuseExistingServer: true, cwd: ".." },
+  // 랜딩만 빌드하면 그 폴더가 없어 404를 내므로, 주소가 아니라 포트가 열렸는지로 준비를 봅니다.
+  webServer: { command: "node e2e/artifact-server.ts", port: ARTIFACT_PORT, reuseExistingServer: true, cwd: ".." },
   projects: [
-    { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
+    { name: "landing", testMatch: ["landing.spec.ts", "legal.spec.ts"], use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
     { name: "review-artifact", testMatch: "review-artifact.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${ARTIFACT_PORT}` } },
     { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-resolution-v2.spec.ts", "social-hobby-v2.spec.ts", "social-quiz-v2-aq2.spec.ts", "social-quiz-v2-aq5.spec.ts", "social-quiz-v2-aq6.spec.ts", "social-quiz-v2-app-inline.spec.ts", "social-quiz-v2-pair-share.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
   ],
