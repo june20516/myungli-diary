@@ -889,6 +889,10 @@
    ],
    "exits": [
     {
+     "to": "login-review",
+     "trigger": "심사용 숨은 동작: 제목을 세 번 누르고 세 번째는 10초 동안 누름(D165)"
+    },
+    {
      "to": "consent",
      "trigger": "필수 동의가 없는 계정(새 계정이거나 동의 화면에서 그만둔 계정, D90 ③)"
     },
@@ -914,7 +918,42 @@
     "D39",
     "D53",
     "D68",
-    "D82"
+    "D82",
+    "D165"
+   ]
+  },
+  {
+   "id": "login-review",
+   "title": "심사용 로그인",
+   "tab": null,
+   "presentation": "page",
+   "auth": "guest",
+   "purpose": "스토어 심사원이 미리 만든 심사 계정 하나로 들어가는 페이지입니다. 일반 이용자에게는 입구가 보이지 않습니다. 심사원만 보는 화면이라 문구는 영어로 고정하고 글 자리를 두지 않습니다(D165)",
+   "depths": [],
+   "states": [
+    {
+     "id": "error",
+     "note": "아이디나 비밀번호가 맞지 않음, 시도가 많아 잠시 막힘, 심사용 로그인이 꺼져 있음, 연결 실패"
+    }
+   ],
+   "slots": [],
+   "components": [
+    "app-bar",
+    "text-field",
+    "primary-button"
+   ],
+   "exits": [
+    {
+     "to": "today",
+     "trigger": "로그인 성공. 그다음 갈래는 login과 같음"
+    },
+    {
+     "to": "login",
+     "trigger": "뒤로"
+    }
+   ],
+   "decisions": [
+    "D165"
    ]
   },
   {
