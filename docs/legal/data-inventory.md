@@ -24,8 +24,9 @@
 | 알림 기기 | 설치 id(app이 설치본마다 만든 무작위 UUID, 원본 저장. 재설치와 새 기기에서 새 값), FCM 토큰(없을 수 있음)과 그 hash, 플랫폼, 기기별 알림 설정(미정, 켬과 시각, 끔), 기기를 등록한 로그인 세션(refresh token family id), 활성 여부, 마지막 확인 시각 | 계정당 활성 10대. 계정 삭제 때 지움. 그 밖에는 비활성 기기를 마지막 확인 뒤 30일이 지나면 지움 | D62, D157 ③④, D159, server S92·S119·S120·S171, AQ4-S2, #1482 |
 | 아침 알림 발송 기록 | 계정 id, 기기 id(D157), 알림의 현지 날짜, 결과(대기, 보냄, 실패), 발송 시도 시각과 보낸 시각. 알림 문장과 FCM 토큰은 담지 않음 | 하루 한 번만 보내는 데 씀. 발송 시도 시각부터 30일 뒤 지움. 계정 삭제와 합치기(B 삭제) 때 지움 | D62, D87, server S129, #720 |
 | 비정상 종료 보고 | 계정 id(사용자 식별자, D137 ④), 기기 정보, 비정상 종료 기록(일기 본문·출생 정보·호칭 없음) | Firebase Crashlytics, 국외 이전 | D64 |
+| 앱 업데이트 확인(EAS Update) | 앱이 업데이트를 물을 때 Expo가 받는 값: 설치본 무작위 id(`EAS-Client-ID`), 플랫폼, runtime version, 실행 중인 업데이트와 내장 업데이트 id, 실패한 업데이트 id(최대 5개), 앱을 켜지 못하게 한 마지막 오류(최대 1,024자), IP. 계정 id는 보내지 않음 | 오류 내용은 3일. 나머지는 Expo가 기간을 공개하지 않음. server는 저장하지 않음 | M17, D163 |
 | Firebase | App Check, FCM | 국외 이전 | D64 |
-| 광고 | AdMob 광고 식별자, 광고 동의(ATT·UMP) | AdMob 정책을 따름 | D53 ④ |
+| 광고 | AdMob 광고 식별자, 광고 동의(ATT·UMP). 보상형 광고를 불러올 때 app이 계정 id를 SSV `user_id`로 Google에 넘김(보상 받을 계정 확인) | AdMob 정책을 따름 | D53 ④ |
 | 보상형 광고 기록 | 보상 콜백 기록(계정 id, 광고 거래 id, 광고 단위, 보상 항목, 콜백 시각). 콜백 원문은 저장하지 않습니다(D137 ③, server S164) | 부정 이용 방지. 계정 삭제와 상관없이 1년 | D60, D88 ③, server S88·S113 |
 | 계산 캐시 | 출생 정보로 만든 원국·일진 계산 결과(생년월일시를 되찾을 수 있는 키) | 만든 지 30일 뒤 지움. 계산 규칙 버전이 바뀌면 바로 지움. 계정 삭제 때 지움 | D88 ③, server S70·S120 |
 | 요청 중복 방지 기록 | 같은 요청을 다시 보냈을 때 돌려줄 응답 사본(일기 작성, 일정 작성, 계정 합치기, 기기 등록, 문의 접수. 일기 본문과 프로필이 담길 수 있음) | 24시간 뒤 지움. 계정 삭제 때 지움(D137 ②) | server 멱등 키 |
@@ -48,6 +49,7 @@
 | Firebase App Check | 위와 같음 | 위와 같음 | 기기 증명 자료, App Check token | 증명 자료 보관 안 함, token 최대 7일(replay 방지 최대 30일) | 위와 같음 |
 | Firebase Hosting(랜딩, 셀프 테스트 사이트 전송) | 위와 같음 | 국가 특정 없음(전 세계 Google 시설, Global services) | 방문자 IP 주소 | "a few months"(정확한 일수 공개 안 함). 운영자 로그 내보내기는 켜지 않음 | firebase.google.com/support/privacy(Firebase Hosting 행, 2026-12-08 확인), /docs/hosting/web-request-logs-and-metrics |
 | Google AdMob, UMP | Google(계약 당사자 Google Entity) | 국가 특정 없음 | IP 주소, 광고 ID, app set ID, 광고 상호작용, 진단 정보 | 정해진 기간 뒤 삭제 또는 익명화(기간 미공개) | developers.google.com/admob/android/privacy/play-data-disclosure, policies.google.com/privacy |
+| Expo(EAS Update) | 650 Industries, Inc. | 미국(저장 리전은 공개하지 않음) | 위 "앱 업데이트 확인" 행 | 오류 내용 3일, 나머지는 기간 미공개 | docs.expo.dev/eas-update/store-privacy-declarations, expo.dev/privacy, expo.dev/privacy/subprocessors(2026-12-29 확인) |
 | RevenueCat | RevenueCat, Inc. | 미국(AWS) | 계정 id(app user id), 구매 영수증, 구매 token, 기기 종류, OS, 마지막 접속 시각 | 계약 종료까지, 종료 뒤 30일 안 반환 요청 후 삭제 | revenuecat.com/privacy, /dpa |
 | Resend | Plus Five Five, Inc. | 미국 | 문의 답장 주소, 문의 본문 | 30일 | resend.com/legal/privacy-policy, /docs/knowledge-base/account-quotas-and-limits |
 | Cloudflare Email Routing | 확인 못 함 | 확인 못 함 | 문의 메일(전달만) | 저장 안 함 | developers.cloudflare.com/email-routing |
@@ -55,6 +57,19 @@
 * **AdMob은 수탁자가 아닙니다.** Google 광고 서비스 목록에서 AdMob은 Google이 독자 controller인 서비스입니다(business.safety.google/adsservices). 처리방침에는 위탁이 아니라 제3자 제공 또는 자동 수집 장치(제30조 ① 7호, 광고 식별자와 거부 방법)로 적습니다.
 * **로그인 제공자(카카오, LINE, Google, Apple)** 는 사용자가 고른 외부 로그인이라 위탁 표에 넣지 않고, 받는 항목(식별자)과 허가 취소 동작만 적습니다(D95).
 * 확인 못 한 것: Cloudflare 법인과 처리 위치, AdMob 보관 기간과 UMP 전송 항목, Firebase 무료 서비스 계약 법인. 처리방침에는 회사 처리방침 링크로 갈음합니다.
+
+## 처리 근거(동의와 동의 없는 처리)
+
+작성지침(2026.4.) 24쪽에 따라 처리방침 2항이 동의받는 항목과 동의 없이 처리하는 항목을 나눕니다(#1521, D163). 조항은 개인정보 보호법 제15조 ①입니다.
+
+| 근거 | 위 표의 행 |
+| --- | --- |
+| 1호 동의(가입 뒤 동의 화면) | 계정·프로필, 일기·일정, 날짜 기록, 반응, 문장 선택 기록, 계산 캐시 |
+| 4호 계약의 체결과 이행, 이용자의 요청 | 인증 계정 연결(동의 화면보다 먼저 받음), 허가 취소 대기, 계정 합치기 영수증, 로그인 유지 기록, 동의 기록, 알림 기기, 아침 알림 발송 기록, 결제·구매 기록, 보상형 광고 기록, 요청 중복 방지 기록, 문의, 저장하지 않는 첫 풀이 입력 |
+| 2호 법령상 의무 | 결제·구매 기록과 분쟁 기록의 보관, 접속 기록·로그 |
+| 6호 정당한 이익 | 비로그인 요청 IP, 미리보기 설치 id, 비정상 종료 보고, 앱 업데이트 확인, Firebase, 운영 명령 감사 기록, 웹 사이트 방문자, 백업 |
+
+광고 식별자는 회사가 받거나 저장하지 않으므로 이 구분에 넣지 않고, 처리방침 8항의 "제3자가 수집해가는 정보" 표에 적습니다(작성지침 62~63쪽).
 
 ## 법령 근거
 

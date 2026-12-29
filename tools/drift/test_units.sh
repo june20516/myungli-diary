@@ -35,7 +35,7 @@ check_modes "REST 계약은 server 소유, app-rn만 받음" pull_request "serve
 check_modes "design 글자 수 상한 표는 design 소유, writing이 받음" pull_request \
   "writing=drift design=own" docs/identity/design/lengths.md
 check_modes "design 과정 문서만 바뀌면 고르지 않음" pull_request "" docs/identity/design/decisions.md
-check_modes "법적 문서 원문(.md)은 server, web이 받음" pull_request "server=drift web=drift" docs/legal/ko/privacy.md
+check_modes "법적 문서 원문(.md)은 web만 받음" pull_request "web=drift" docs/legal/ko/privacy.md
 check_modes "app의 .md만 바뀌면 고르지 않음" pull_request "" app/README.md
 check_modes "core/docs는 고르지 않음" pull_request "" core/docs/rules-map/rules_map.toml
 check_modes "단위 workflow가 바뀌면 own" pull_request "app=own" .github/workflows/app.yml

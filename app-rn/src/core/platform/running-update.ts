@@ -10,3 +10,7 @@ export const runningUpdateId = (): string | null =>
 /** 빌드 번호 뒤에 실행 중인 OTA를 붙입니다. 예: `20, OTA 01a2bf53` */
 export const buildWithUpdate = (build: string, updateId: string | null): string =>
   updateId === null ? build : `${build}, OTA ${updateId.slice(0, SHORT_ID_LENGTH)}`;
+
+/** 앱 버전 뒤에 실행 중인 OTA를 붙입니다. 예: `2.0.0 (01a2bf53)` */
+export const versionWithUpdate = (version: string, updateId: string | null): string =>
+  updateId === null ? version : `${version} (${updateId.slice(0, SHORT_ID_LENGTH)})`;

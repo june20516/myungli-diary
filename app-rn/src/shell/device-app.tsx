@@ -22,7 +22,7 @@ import type { FirebaseServices } from '@/core/platform/firebase-setup';
 import { osShareSheet } from '@/core/platform/os-share';
 import { createFirebasePush } from '@/core/platform/push';
 import { createRevenueCatPurchases, revenueCatApiKey } from '@/core/platform/revenuecat-purchases';
-import { buildWithUpdate, runningUpdateId } from '@/core/platform/running-update';
+import { runningUpdateId } from '@/core/platform/running-update';
 import { createUmpAdConsent } from '@/core/platform/ump-ad-consent';
 import { importFlutterData } from '@/core/storage/flutter-import';
 import { openAppDatabase } from '@/core/storage/open-app-database';
@@ -65,9 +65,8 @@ export async function openEnvironment({
   return {
     baseUrl: appExtra.apiBaseUrl,
     appVersion: nativeApplicationVersion ?? '',
-    stagingBuild: appExtra.isStaging
-      ? buildWithUpdate(nativeBuildVersion ?? '', runningUpdateId())
-      : null,
+    stagingBuild: appExtra.isStaging ? (nativeBuildVersion ?? '') : null,
+    updateId: runningUpdateId(),
     database,
     secureStore,
     tokens: new TokenStore(secureStore),

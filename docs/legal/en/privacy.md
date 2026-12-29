@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Effective date: December 11, 2026
+Effective date: December 29, 2026
 
 {{business.name}} (the "Company") processes and protects the personal information of people who use the Myungli Diary app, its websites (`myungli-diary.app`, `social.myungli-diary.app`), and its services (the "Service") in accordance with the Personal Information Protection Act (「개인정보 보호법」) and other applicable laws. This policy explains what personal information the Company processes and why, how long it is kept, and what rights users have.
 
@@ -15,7 +15,7 @@ The Company processes personal information only for the purposes below. If a pur
 3. **Providing paid services:** verifying ad-free pass purchases, managing the period of use, handling purchase restoration and refunds, and resolving payment errors
 4. **Advertising:** showing ads to free users, and unlocking the basis view in return for watching a rewarded ad
 5. **Responding to inquiries:** reviewing inquiries, replying, and keeping records of handling
-6. **Service stability and abuse prevention:** analyzing the causes of crashes, managing request limits, preventing repeated use of the first reading and fraudulent receipt of rewards, responding to security incidents, responding to service outages and data incidents, checking and acting on violations of the Terms of Service and operating policies, and responding to requests under applicable law
+6. **Service stability and abuse prevention:** analyzing the causes of crashes, delivering app updates, managing request limits, preventing repeated use of the first reading and fraudulent receipt of rewards, responding to security incidents, responding to service outages and data incidents, checking and acting on violations of the Terms of Service and operating policies, and responding to requests under applicable law
 
 ## 2. Personal Information Processed
 
@@ -44,10 +44,35 @@ From the sign-in method the user chooses among Kakao, LINE, Google, and Apple, t
 | Device information (OS, model), app version | Responding to inquiries, crash analysis |
 | Device registration information: installation id (a random value the app creates when it is installed), device token for notifications (FCM token), device type (iOS, Android), the sign-in session that registered the device, time of last use | Telling devices apart to keep morning notification settings for each device and send notifications, and not sending notifications to a device that has signed out or switched to another account |
 | Crash records (do not include diary text, saju information, or name) | Fixing errors |
+| App update check information: a random id (created when the app is installed), device type, app and update versions, ids of failed updates, details of an error that kept the app from opening, IP address | Delivering app updates that fix errors, checking that updates were applied properly |
 | Advertising identifier, ad consent status | Showing ads |
 | Purchase records (product, purchase and refund times, store receipt) | Providing paid services |
 | Rewarded ad viewing records (account id, time) | Providing rewards, preventing fraudulent receipt |
 | IP address and installation id of requests sent without signing in (for this purpose, only an irreversibly transformed value is kept) | Request limits, preventing repeated use of the first reading |
+
+### Consent and legal basis
+
+The information of app users is processed on the bases below. All articles are those of the Personal Information Protection Act.
+
+**Information processed with consent**
+
+| Purpose | Items | Basis |
+| --- | --- | --- |
+| Calculating members' saju and fortune, saving diary entries and schedules | Saju information, name, settings, and records of signed-up members | Consent given at sign-up (Article 15(1)1) |
+
+**Information processed without consent**
+
+| Purpose | Items | Basis |
+| --- | --- | --- |
+| Sign-in and account management | User identifier from the sign-in method, Apple refresh token, account id, sign-in token | Entering into and performing a contract (Article 15(1)4) |
+| First reading before sign-up | Saju information entered for the first reading (not stored) | Steps taken at the user's request (Article 15(1)4) |
+| Sending notifications | Device registration information | Performing a contract (Article 15(1)4) |
+| Providing purchases and rewards | Purchase records, rewarded ad viewing records | Performing a contract (Article 15(1)4) |
+| Responding to inquiries | Email address, content of the inquiry, account id, device information, app version | Steps taken at the user's request (Article 15(1)4) |
+| Retention required by law | Payment records, records of handling consumer complaints or disputes, service access records | Legal obligation (Article 15(1)2; Article 6 of the Act on the Consumer Protection in Electronic Commerce; Article 15-2 of the Protection of Communications Secrets Act) |
+| Fixing errors, delivering app updates, preventing abuse, security | Crash records, app update check information, IP address and installation id of requests sent without signing in, operator handling records | The Company's legitimate interest in operating the Service safely (Article 15(1)6) |
+
+The information Google receives directly from the app for ads is described in Section 8.
 
 ### Website visitors {#web-visitors}
 
@@ -99,7 +124,7 @@ Personal information whose retention period has ended or whose purpose has been 
 
 The Company does not provide users' personal information to third parties. The exceptions are cases with a basis in law, or where an investigative agency requests it following the procedure set by law.
 
-For ads, Google AdMob receives and processes the advertising identifier and other information directly within the app. Google processes this information under its own responsibility, and details are in the [Google Privacy Policy](https://policies.google.com/privacy). How to refuse the advertising identifier is described in Section 8.
+For ads, Google AdMob receives and processes the advertising identifier and other information directly within the app. Google processes this information under its own responsibility, and details are in the [Google Privacy Policy](https://policies.google.com/privacy). When you watch a rewarded ad, the app also sends your account id (a random value made by the Company) to Google to confirm who should receive the reward. What Google receives and how to refuse the advertising identifier are described in Section 8.
 
 ## 6. Entrustment of Personal Information Processing
 
@@ -109,6 +134,7 @@ To provide the Service, the Company entrusts the processing of personal informat
 | --- | --- |
 | Google Cloud Korea LLC | Operating servers and databases (Seoul region) |
 | Google LLC and affiliates (Firebase) | Crash reporting, sending notifications, app integrity checks, delivering the websites |
+| 650 Industries, Inc. (Expo) | Delivering app updates |
 | RevenueCat, Inc. | Verifying in-app purchases and managing purchase records |
 | Plus Five Five, Inc. (Resend) | Delivering inquiry emails |
 | Cloudflare, Inc. | Forwarding the address that receives inquiry emails |
@@ -120,17 +146,24 @@ To perform the contract for providing the Service, the Company entrusts the proc
 | Recipient (contact) | Destination country | Items transferred | Purpose | Retention period |
 | --- | --- | --- | --- | --- |
 | Google LLC and affiliates (Firebase, [contact](https://firebase.google.com/support/privacy)) | The United States and other countries where Google has facilities | Account ID, device information, Firebase installation ID, crash records, device token for notifications, app integrity check data, IP addresses of website visitors | Crash analysis, sending notifications, app integrity checks, delivering the websites | Crash records 90 days; device token for notifications until the Company deletes it; IP addresses of website visitors for a few months under Google's policy |
+| 650 Industries, Inc. (Expo, [contact](https://expo.dev/contact)) | The United States | App update check information (Section 2) | Delivering app updates, checking that updates were applied | Details of an error that kept the app from opening: 3 days; the rest: as long as necessary under Expo's policy (Expo does not publish an exact period) |
 | RevenueCat, Inc. ([contact](https://www.revenuecat.com/privacy/)) | The United States | Account id, store purchase receipt and purchase token, device type, OS | Verifying purchases | Until the entrustment contract ends |
 | Plus Five Five, Inc. (Resend, [contact](https://resend.com/legal/privacy-policy)) | The United States | Inquiry email address, content of the inquiry, account id, app version, device information | Delivering inquiry emails | 30 days |
 | Cloudflare, Inc. ([contact](https://www.cloudflare.com/privacypolicy/)) | The United States and others | Inquiry emails | Delivering inquiry emails (not stored) | Not stored |
 
-To refuse the overseas transfer, please notify the privacy officer below by email. However, because the processing above is necessary to provide the Service, if you refuse, you will not be able to use the Service as a whole or the relevant features (purchases, inquiries, notifications). Morning notifications can be turned off at any time in the app settings.
+To refuse the overseas transfer, please notify the privacy officer below by email. However, because the processing above is necessary to provide the Service, if you refuse, you will not be able to use the Service as a whole or the relevant features (purchases, inquiries, notifications, app updates). Morning notifications can be turned off at any time in the app settings.
 
 ## 8. Automatic Collection Tools and How to Refuse Them
 
 The app and the websites do not use cookies. So that a result can still be seen after reloading, the self tests keep the kind of result and the answers in the browser tab's storage (sessionStorage), together with a mark that keeps the same participation from being counted twice. The date of birth is not kept there, and everything is erased when the tab is closed.
 
-The app uses the device's advertising identifier for ads. You can turn off or reset the advertising identifier as follows.
+For ads, the app allows Google to receive the information below directly. The Company does not receive or store the advertising identifier.
+
+| Collection tool | Recipient | Information received | Purpose |
+| --- | --- | --- | --- |
+| Google Mobile Ads SDK (ad software included in the app) | Google | Advertising identifier and app-level device identifier, IP address (may be used to estimate approximate location), records of app and ad use, crash and performance information, and the account id when a rewarded ad is watched | Showing ads and personalized ads, analytics, fraud prevention, reward verification |
+
+You can turn off or reset the advertising identifier as follows.
 
 * **iPhone:** When the app asks for permission to track, choose "Ask App Not to Track", or turn it off in Settings > Privacy & Security > Tracking.
 * **Android:** Delete the advertising ID in Settings > Security & privacy (the name differs by device) > Ads.
@@ -187,6 +220,6 @@ If you need counseling or dispute resolution regarding infringement of personal 
 
 ## 15. Changes to This Policy
 
-If this policy changes, the Company will announce it in the app and on the web page that carries this policy starting 7 days before it takes effect. Changes that are important to users' rights will be announced starting 30 days in advance.
+If this policy changes, the Company will announce it at the top of the web page that carries this policy starting 7 days before it takes effect. Changes that are important to users' rights will be announced starting 30 days in advance.
 
-Previous policies: [in effect December 8 to December 10, 2026](https://github.com/june20516/myungli-diary/blob/16308b82546ebf2e3037164090efd98eb58075fb/docs/legal/en/privacy.md), [in effect December 4 to December 7, 2026](https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/en/privacy.md)
+Previous policies: [in effect December 11 to December 28, 2026](https://github.com/june20516/myungli-diary/blob/a28ff7c8c415b82c4bb5bbfa403043bf74de278e/docs/legal/en/privacy.md), [in effect December 8 to December 10, 2026](https://github.com/june20516/myungli-diary/blob/16308b82546ebf2e3037164090efd98eb58075fb/docs/legal/en/privacy.md), [in effect December 4 to December 7, 2026](https://github.com/june20516/myungli-diary/blob/334720c99bc63d731af81dbd4fa9b6a6d1bb6e69/docs/legal/en/privacy.md)
