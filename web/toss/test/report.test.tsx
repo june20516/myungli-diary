@@ -2,6 +2,7 @@ import me from "@examples/new-year-report-me.json";
 import mom from "@examples/new-year-report-mom.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
+import { t } from "../src/copy/ko.ts";
 import { monthIndexOf } from "../src/report/months.tsx";
 import { ReportBody } from "../src/report/report.tsx";
 import type { NewYearReport } from "../src/report/types.ts";
@@ -15,7 +16,7 @@ function without<T extends object, K extends keyof T>(value: T, key: K): Omit<T,
   return copy;
 }
 const titles = (html: string) => [...html.matchAll(/<h2[^>]*>([^<]*)/g)].map(([, title]) => title);
-const ALL = ["타고난 사주", "지금 지나는 10년", "10년 만에 돌아온", "일, 돈, 관계, 몸과 마음", "열두 달의 흐름", "하루하루 달력", "특별한 날", "같은 2027년을 만나는 사람"];
+const ALL = (["nature", "decade", "year", "topic", "month", "calendar", "special", "same"] as const).map((part) => t(`toss-report.${part}.section.head`));
 
 test.each([["나", me], ["엄마", mom]])("%s의 견본 응답이 모든 항목으로 그려짐", (_, example) => {
   const html = render(example.newYear as NewYearReport, example.name);
@@ -28,20 +29,20 @@ test("없는 항목만 빠지고 나머지는 그대로", () => {
   const rest = without(REPORT, "rarity");
   const html = render({ ...rest, specialDays: {}, daeun: { paragraphs: REPORT.daeun.paragraphs }, theme: { ...REPORT.theme, meetings: [] } });
   expect(titles(html)).toEqual(ALL.slice(0, 6));
-  expect(html).not.toContain("대운</p>");
-  expect(html).not.toContain('href="#special"');
+  expect(html).not.toContain("년 정미 대운");
+  expect(html).not.toContain('href="#days"');
 });
 
 test("모르는 주제는 건너뛰고, 시간을 모르면 빈칸", () => {
   const pillars = without(REPORT.natal.pillars, "hour");
   const html = render({ ...REPORT, natal: { ...REPORT.natal, pillars }, topics: [...REPORT.topics, { topic: "travel", paragraphs: [{ segments: [{ text: "새 주제" }] }], notableMonths: [] }] });
   expect(html).not.toContain("새 주제");
-  expect(html).toContain("시간을 몰라요");
+  expect(html).toContain(t("toss-report.nature.time-unknown.label"));
 });
 
 test("희소성: 1명도 안 될 때의 말", () => {
   const rarity = { oneIn: 12_000, under: true, text: { segments: [{ text: "계산" }] } };
-  expect(render({ ...REPORT, rarity })).toContain("12,000명 중 1명도 안 돼요");
+  expect(render({ ...REPORT, rarity })).toContain(t("toss-report.same.count.title.under", { n: "12,000" }));
 });
 
 test("오늘이 든 달을 펼치고, 이 해가 아니면 첫 달", () => {

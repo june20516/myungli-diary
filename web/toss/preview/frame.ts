@@ -35,7 +35,12 @@ scenario.value = readScenario();
 scenario.addEventListener("change", () => { saveScenario(scenario.value); });
 for (const [value, label] of Object.entries(OUTCOMES)) outcome.add(new Option(label, value));
 outcome.value = readOutcome();
-outcome.addEventListener("change", () => { saveOutcome(outcome.value); });
+outcome.addEventListener("change", () => {
+  const before = readOutcome();
+  saveOutcome(outcome.value);
+  // 진짜 server와 가짜 server는 앱을 열 때 고릅니다.
+  if ([before, readOutcome()].includes("staging")) open();
+});
 
 element("back", HTMLButtonElement).addEventListener("click", () => {
   if (isFirstScreen()) close();

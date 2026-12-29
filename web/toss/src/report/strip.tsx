@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "../copy/ko.ts";
 
-const ITEMS = ["year", "topics", "months", "calendar", "special"] as const;
+const ITEMS = ["year", "topics", "months", "calendar", "days"] as const;
 export type StripItem = (typeof ITEMS)[number];
 
 /** 화면 위쪽 이 비율 안에 들어온 마지막 항목을 읽는 중으로 봅니다. */
@@ -18,7 +18,7 @@ export function Strip({ hasSpecial }: { readonly hasSpecial: boolean }) {
   const strip = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const items = ITEMS.filter((item) => hasSpecial || item !== "special");
+    const items = ITEMS.filter((item) => hasSpecial || item !== "days");
     const update = () => { setCurrent(readingItem(items) ?? "year"); };
     window.addEventListener("scroll", update, { passive: true });
     return () => { window.removeEventListener("scroll", update); };
@@ -31,14 +31,14 @@ export function Strip({ hasSpecial }: { readonly hasSpecial: boolean }) {
   }, [current]);
 
   return (
-    <nav className="strip" ref={strip} aria-label={t("toss-report.strip.group.label")}>
-      {ITEMS.filter((item) => hasSpecial || item !== "special").map((item) => (
+    <nav className="strip" ref={strip} aria-labelledby="report-title">
+      {ITEMS.filter((item) => hasSpecial || item !== "days").map((item) => (
         <a key={item} href={`#${item}`} aria-current={item === current ? "true" : undefined} onClick={(event) => {
           // 앱의 주소가 # 뒤를 쓰므로 주소는 그대로 두고 옮겨만 갑니다.
           event.preventDefault();
           document.getElementById(item)?.scrollIntoView();
         }}>
-          {t(`toss-report.strip.${item}.label`)}
+          {t(`toss-report.strip.item.label.${item}`)}
         </a>
       ))}
     </nav>
