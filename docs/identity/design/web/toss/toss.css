@@ -118,7 +118,7 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .full{padding-bottom:24px}
 .full .wheel{margin:32px auto}
 .full .wheel,.report .cover .wheel{width:clamp(140px,calc(100vh - 27.5rem),min(100%,340px))} /* 화면이 낮거나 글자가 크면 무늬를 줄여 글을 보인다 */
-.on-cover{margin-top:16px;padding:14px 16px;border-radius:var(--radius-md);background:rgba(255,255,255,.12)}
+.on-cover{color:var(--toss-on-cover);margin-top:16px;padding:14px 16px;border-radius:var(--radius-md);background:rgba(255,255,255,.12)}
 .dock .on-cover{margin-top:0}
 .dock.on-dark{background:var(--toss-cover);border-top-color:transparent}
 .btn.paper{background:#fff;color:var(--color-sage-700)}
