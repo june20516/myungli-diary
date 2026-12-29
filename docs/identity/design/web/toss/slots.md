@@ -164,6 +164,31 @@
 | `toss-making.retry-failed.note` | 화면 문구 | 다시 만들기를 눌렀는데 또 만들지 못함. 낸 돈은 그대로 있고 잠시 뒤 다시 하게 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | retry-failed |
 | `toss-making.offline.note` | 화면 문구 | 연결되면 이어서 확인한다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | offline |
 
+## toss-story: 첫머리
+
+상태: `first` 리포트를 처음 열 때, `again` 표지에서 다시 엶
+
+| 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `toss-story.skip.cta` | 화면 문구 | 첫머리를 건너뛰고 본문으로 | **15** |  | 1 | `type.label.lg` 14 | 180 / 240 | 늘 |
+| `toss-story.prev.cta` | 화면 문구 | 앞 장면으로 | **4** |  | 1 | `type.subtitle` 16 | 60 / 60 | 늘 |
+| `toss-story.next.cta` | 화면 문구 | 다음 장면으로 | **11** |  | 1 | `type.subtitle` 16 | 150 / 220 | 늘 |
+| `toss-story.read.cta` | 화면 문구 | 마지막 장면에서 본문으로 | **11** |  | 1 | `type.subtitle` 16 | 150 / 220 | 늘 |
+| `toss-story.open.main.body` | 화면 문구 | 1 점 하나가 하루라는 말 | **34** |  | 2 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.year.over.label` | 화면 문구 | 2 올해의 제목 앞에 붙는 말 | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
+| `toss-story.month.over.label` | 화면 문구 | 3 힘이 붙는 달 | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
+| `toss-story.month.count.title` | 화면 문구 | 3 열두 달 가운데 몇 번인지. 수는 한글로 | **18** | n 2 | 2 | `toss.hero` 30 | 280 / 350 | 늘 |
+| `toss-story.month.main.body` | 화면 문구 | 3 그림에서 위로 올라간 달의 뜻 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.good.over.label` | 화면 문구 | 4 잘 풀리는 날(아주 잘 풀리는 날을 더함) | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
+| `toss-story.good.count.unit` | 화면 문구 | 4 큰 수 뒤에 붙는 말. 수와 한 줄에 놓임 | **2** |  | 1 | `toss.count` 86 | 160 / 192 | 늘 |
+| `toss-story.good.main.body` | 화면 문구 | 4 조심할 날의 수와 그림에서의 자리 | **31** | n 3 | 2 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.tag.rare.body` | 화면 문구 | 5 이름표가 얼마나 드문지 | **31** | n 3 | 2 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.travel.main.body` | 화면 문구 | 6 어느 쪽으로 떠나면 좋은지 | **31** | direction 3 | 2 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.same.main.body` | 화면 문구 | 8 무엇이 드문지 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-story.same.unit.note` | 화면 문구 | 8 점 하나가 몇 사람인지. 한 사람, 여러 사람 (2개) | **22** | n 3 | 1 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-story.end.save.cta` | 화면 문구 | 9 이름표를 그림으로 저장(내려받기와 공유를 엶) | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-story.end.again.cta` | 화면 문구 | 9 첫 장면부터 다시 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
+
 ## toss-report: 리포트
 
 상태: `ready` 완성, `loading` 받는 중, `load-failed` 받지 못함, `refunded` 환불돼 열리지 않음, `gone` 지웠거나 보관 기한이 지남, `time-unknown` 시간 기둥 없이 만듦, `part-empty` 특별한 날이나 만나는 자리가 비어 빠짐
@@ -173,6 +198,7 @@
 | `toss-report.cover.title` | 화면 문구 | 첫 장 제목. 이 사람의 2027년 | **10** | name 10 | 2 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-report.cover.period.note` | 화면 문구 | 2027년 2월 4일부터 2028년 2월 4일까지의 풀이라는 설명 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.cover.pattern.note` | 화면 문구 | 한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-report.cover.story.cta` | 화면 문구 | 2 첫머리를 다시 열기 | **23** |  | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.strip.item.label` | 화면 문구 | 항목 띠의 이름(한 해, 주제, 열두 달, 달력, 특별한 날) (5개). 가로로 밀리는 띠라 한 칸 폭 | **8** |  | 1 | `type.label.lg` 14 | 96 / 96 | 늘 |
 | `toss-report.headline.main.body` | 리포트 문장 | 1 한 줄. 올해를 말하는 첫 문장 | **96** |  | 6 | `toss.lead` 19 | 280 / 350 | 늘 |
 | `toss-report.nature.section.head` | 화면 문구 | 2 타고난 사주 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
@@ -182,12 +208,15 @@
 | `toss-report.nature.help.body` | 리포트 문장 | 2 강약과 도움이 되는 기운 | **119** |  | 7 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.decade.section.head` | 화면 문구 | 3 지금 지나는 10년 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.decade.range.note` | 화면 문구 | 3 지금 대운의 기간과 이름 | **31** | range 13, pillar 2 | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
+| `toss-report.decade.place.note` | 화면 문구 | 3 올해가 10년 가운데 몇째 해인지. 수는 한글로 | **48** | n 2 | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.decade.main.body` | 리포트 문장 | 3 지금 대운과 올해가 겹치는 정도 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.decade.tip.body` | 리포트 문장 | 3 이 10년에 해 둘 일 | **85** |  | 5 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.section.head` | 화면 문구 | 4 올해의 제목 위 작은 말. "10년 만에 돌아온"까지만 쓰고 제목으로 이어짐. 10년마다 오는 것은 천간 정이라 정미년을 붙이지 않음(AQ8-R10) | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.year.theme.title` | 리포트 문장 | 4 정미년 제목(일간 열 가지) | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
+| `toss-report.year.letter.label` | 화면 문구 | 4 올해의 두 글자 옆 이름. 하늘의 글자, 땅의 글자 (2개) | **26** |  | 2 | `type.subtitle` 16 | 180 / 250 | 늘 |
 | `toss-report.year.stem.body` | 리포트 문장 | 4 천간 풀이 | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.branch.body` | 리포트 문장 | 4 지지 풀이 | **119** |  | 7 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-report.year.meet.label` | 화면 문구 | 4 만나는 두 글자 옆 이름. 태어난 해, 달, 날, 시간 (4개) | **16** |  | 2 | `type.subtitle` 16 | 112 / 150 | 늘 |
 | `toss-report.year.role.body` | 리포트 문장 | 4 반가운 기운인지 버거운 기운인지 | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.year.meet.body` | 리포트 문장 | 4 올해와 만나는 자리. 없으면 잔잔한 해 | **153** |  | 9 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.topic.section.head` | 화면 문구 | 5 네 주제 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
@@ -196,10 +225,13 @@
 | `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 좋은 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄 (6개) | **44** |  | 2 | `type.label.md` 13 | 248 / 318 | 늘 |
 | `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **90** |  | 5 | `type.sentence.body` 15 | 248 / 318 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
+| `toss-report.month.pick.note` | 화면 문구 | 6 달을 눌러 보라는 말과 그림의 위아래 뜻 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임 (12개) | **16** | pillar 2 | 1 | `type.caption.lg` 13 | 200 / 270 | 늘 |
 | `toss-report.month.flow.label` | 화면 문구 | 6 달의 흐름 세 단계 꼬리표 (3개) | **7** |  | 1 | `type.label.md` 13 | 80 / 80 | 늘 |
 | `toss-report.month.item.body` | 리포트 문장 | 6 달 풀이 (12개) | **225** |  | 15 | `type.sentence.card` 17 | 240 / 310 | 늘 |
 | `toss-report.month.meet.body` | 리포트 문장 | 6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌 (0~12개) | **115** |  | 5 | `type.body.ui` 14 | 280 / 350 | 늘 |
+| `toss-report.month.prev.cta` | 화면 문구 | 6 앞 달 보기 | **9** |  | 1 | `type.label.lg` 14 | 112 / 147 | 늘 |
+| `toss-report.month.next.cta` | 화면 문구 | 6 다음 달 보기 | **9** |  | 1 | `type.label.lg` 14 | 112 / 147 | 늘 |
 | `toss-report.month.toggle.cta` | 화면 문구 | 6 접힌 달을 모두 펼치기와 접기 (2개) | **20** |  | 1 | `type.label.lg` 14 | 240 / 310 | 늘 |
 | `toss-report.calendar.section.head` | 화면 문구 | 7 하루하루 달력 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
@@ -208,6 +240,10 @@
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **3** |  | 1 | `type.display` 24 | 80 / 80 | 늘 |
+| `toss-report.special.tag.title` | 리포트 문장 | 8 이름표의 이름. 첫머리, 끝 장면, 본문, 공유 그림에 같은 글 (0~4개). 첫머리에서는 toss.hero로 세 줄까지 | **28** |  | 2 | `type.subtitle` 16 | 190 / 260 | 늘 |
+| `toss-report.special.tag.count.label` | 화면 문구 | 8 드는 날의 수. 여러 번, 이어지는 날, 한 해 내내 (3개) | **12** | n 3 | 1 | `type.label.lg` 14 | 180 / 240 | 늘 |
+| `toss-report.special.tag.rare.label` | 화면 문구 | 8 몇 명 중 한 명인지. 날의 수 뒤에 쉼표로 이음 | **13** | n 3 | 1 | `type.label.md` 13 | 180 / 240 | 늘 |
+| `toss-report.special.tag.body` | 리포트 문장 | 8 이름표의 풀이. 첫 문장은 요점 (0~4개) | **105** |  | 7 | `type.sentence.card` 17 | 244 / 314 | 늘 |
 | `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.jeongmi.title` | 화면 문구 | 8 정미년 정미월 정미일이 겹치는 날이 180년 만이라는 이름. 7월 27일이 180년 만이라고 읽히지 않게(AQ8-R11) | **46** |  | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.item.body` | 리포트 문장 | 8 그날을 쓰는 법 (1~4개) | **120** |  | 6 | `type.sentence.body` 15 | 280 / 350 | 늘 |

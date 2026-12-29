@@ -973,6 +973,128 @@
    ]
   },
   {
+   "id": "toss-story",
+   "title": "첫머리",
+   "tab": null,
+   "presentation": "page",
+   "auth": "any",
+   "purpose": "한 해의 점 366개가 장면마다 다른 그림이 되는 넘겨 보는 이야기입니다. 해당하는 장면만 나옵니다. 리포트를 처음 열 때 먼저 나오고, 주소와 뒤로 가기는 리포트와 같습니다",
+   "depths": [
+    "surface"
+   ],
+   "states": [],
+   "slots": [
+    {
+     "id": "toss-story.skip.cta",
+     "source": "ui",
+     "role": "첫머리를 건너뛰고 본문으로"
+    },
+    {
+     "id": "toss-story.prev.cta",
+     "source": "ui",
+     "role": "앞 장면으로"
+    },
+    {
+     "id": "toss-story.next.cta",
+     "source": "ui",
+     "role": "다음 장면으로"
+    },
+    {
+     "id": "toss-story.read.cta",
+     "source": "ui",
+     "role": "마지막 장면에서 본문으로"
+    },
+    {
+     "id": "toss-story.open.main.body",
+     "source": "ui",
+     "role": "1 점 하나가 하루라는 말"
+    },
+    {
+     "id": "toss-story.year.over.label",
+     "source": "ui",
+     "role": "2 올해의 제목 앞에 붙는 말"
+    },
+    {
+     "id": "toss-story.month.over.label",
+     "source": "ui",
+     "role": "3 힘이 붙는 달"
+    },
+    {
+     "id": "toss-story.month.count.title",
+     "source": "ui",
+     "role": "3 열두 달 가운데 몇 번인지. 수는 한글로"
+    },
+    {
+     "id": "toss-story.month.main.body",
+     "source": "ui",
+     "role": "3 그림에서 위로 올라간 달의 뜻"
+    },
+    {
+     "id": "toss-story.good.over.label",
+     "source": "ui",
+     "role": "4 잘 풀리는 날(아주 잘 풀리는 날을 더함)"
+    },
+    {
+     "id": "toss-story.good.count.unit",
+     "source": "ui",
+     "role": "4 큰 수 뒤에 붙는 말"
+    },
+    {
+     "id": "toss-story.good.main.body",
+     "source": "ui",
+     "role": "4 조심할 날의 수와 그림에서의 자리"
+    },
+    {
+     "id": "toss-story.tag.rare.body",
+     "source": "ui",
+     "role": "5 이름표가 얼마나 드문지"
+    },
+    {
+     "id": "toss-story.travel.main.body",
+     "source": "ui",
+     "role": "6 어느 쪽으로 떠나면 좋은지"
+    },
+    {
+     "id": "toss-story.same.main.body",
+     "source": "ui",
+     "role": "8 무엇이 드문지"
+    },
+    {
+     "id": "toss-story.same.unit.note",
+     "source": "ui",
+     "role": "8 점 하나가 몇 사람인지. 한 사람, 여러 사람"
+    },
+    {
+     "id": "toss-story.end.save.cta",
+     "source": "ui",
+     "role": "9 이름표를 그림으로 저장(내려받기와 공유를 엶)"
+    },
+    {
+     "id": "toss-story.end.again.cta",
+     "source": "ui",
+     "role": "9 첫 장면부터 다시"
+    }
+   ],
+   "components": [
+    "year-pattern",
+    "primary-button"
+   ],
+   "exits": [
+    {
+     "to": "toss-report",
+     "trigger": "건너뛰거나 끝까지 봄"
+    },
+    {
+     "to": "toss-save",
+     "trigger": "그림으로 저장"
+    }
+   ],
+   "decisions": [
+    "D164",
+    "D93"
+   ]
+  },
+  {
    "id": "toss-report",
    "title": "리포트",
    "tab": null,
@@ -1016,6 +1138,11 @@
      "id": "toss-report.cover.pattern.note",
      "source": "ui",
      "role": "한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날"
+    },
+    {
+     "id": "toss-report.cover.story.cta",
+     "source": "ui",
+     "role": "2 첫머리를 다시 열기"
     },
     {
      "id": "toss-report.strip.item.label",
@@ -1063,6 +1190,11 @@
      "role": "3 지금 대운의 기간과 이름"
     },
     {
+     "id": "toss-report.decade.place.note",
+     "source": "ui",
+     "role": "3 올해가 10년 가운데 몇째 해인지. 수는 한글로"
+    },
+    {
      "id": "toss-report.decade.main.body",
      "source": "content",
      "role": "3 지금 대운과 올해가 겹치는 정도"
@@ -1083,6 +1215,11 @@
      "role": "4 정미년 제목(일간 열 가지)"
     },
     {
+     "id": "toss-report.year.letter.label",
+     "source": "ui",
+     "role": "4 올해의 두 글자 옆 이름. 하늘의 글자, 땅의 글자"
+    },
+    {
      "id": "toss-report.year.stem.body",
      "source": "content",
      "role": "4 천간 풀이"
@@ -1091,6 +1228,11 @@
      "id": "toss-report.year.branch.body",
      "source": "content",
      "role": "4 지지 풀이"
+    },
+    {
+     "id": "toss-report.year.meet.label",
+     "source": "ui",
+     "role": "4 만나는 두 글자 옆 이름. 태어난 해, 달, 날, 시간"
     },
     {
      "id": "toss-report.year.role.body",
@@ -1133,6 +1275,11 @@
      "role": "6 열두 달 제목"
     },
     {
+     "id": "toss-report.month.pick.note",
+     "source": "ui",
+     "role": "6 달을 눌러 보라는 말과 그림의 위아래 뜻"
+    },
+    {
      "id": "toss-report.month.item.title",
      "source": "ui",
      "role": "6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임"
@@ -1151,6 +1298,16 @@
      "id": "toss-report.month.meet.body",
      "source": "content",
      "role": "6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌"
+    },
+    {
+     "id": "toss-report.month.prev.cta",
+     "source": "ui",
+     "role": "6 앞 달 보기"
+    },
+    {
+     "id": "toss-report.month.next.cta",
+     "source": "ui",
+     "role": "6 다음 달 보기"
     },
     {
      "id": "toss-report.month.toggle.cta",
@@ -1191,6 +1348,26 @@
      "id": "toss-report.special.travel.direction.label",
      "source": "ui",
      "role": "8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음"
+    },
+    {
+     "id": "toss-report.special.tag.title",
+     "source": "content",
+     "role": "8 이름표의 이름. 첫머리, 끝 장면, 본문, 공유 그림에 같은 글"
+    },
+    {
+     "id": "toss-report.special.tag.count.label",
+     "source": "ui",
+     "role": "8 드는 날의 수. 여러 번, 이어지는 날, 한 해 내내"
+    },
+    {
+     "id": "toss-report.special.tag.rare.label",
+     "source": "ui",
+     "role": "8 몇 명 중 한 명인지. 날의 수 뒤에 쉼표로 이음"
+    },
+    {
+     "id": "toss-report.special.tag.body",
+     "source": "content",
+     "role": "8 이름표의 풀이. 첫 문장은 요점"
     },
     {
      "id": "toss-report.special.promise.title",
@@ -1318,6 +1495,10 @@
     {
      "to": "toss-list",
      "trigger": "환불됐거나 지운 리포트에서 내 리포트로"
+    },
+    {
+     "to": "toss-story",
+     "trigger": "처음 열 때 먼저 나오고, 표지의 다시 보기로 엶"
     }
    ],
    "decisions": [

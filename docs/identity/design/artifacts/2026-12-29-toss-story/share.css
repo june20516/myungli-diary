@@ -1,0 +1,11 @@
+/* 공유 그림은 360x450으로 그려 세 배로 저장한다 */
+body{display:flex;flex-wrap:wrap;gap:16px;padding:16px;background:#bbb}
+.card{position:relative;overflow:hidden;width:360px;height:450px;background:#48644c;color:#fff;padding:32px 24px 20px;display:flex;flex-direction:column}
+.card .hero{font:400 30px/1.3 "Gowun Dodum",sans-serif;text-wrap:balance;position:relative}
+.card .source{margin-top:auto;font-size:13px;position:relative}
+.card.now{align-items:center;text-align:center}.now .wheel{width:208px}.now .hero{margin-top:14px}.now .count{margin-top:10px;font-weight:600;font-size:16px;line-height:1.5}
+.tagged .wheel{position:absolute;width:330px;right:-120px;bottom:-150px;opacity:.7}
+.tagged ul{display:grid;gap:8px;margin-top:20px;position:relative}
+.tagged li{display:flex;gap:12px;align-items:center;min-height:62px;padding:6px 14px 6px 10px;border-radius:14px;background:var(--ground);box-shadow:inset 0 0 0 1px #ffffff2e}
+.tagged b{display:block;font-weight:600;font-size:16px;line-height:1.3}.tagged small{font-size:13px}
+.few li{min-height:96px;gap:16px}.few .icon{width:64px;height:64px}.few b{font-size:17px}

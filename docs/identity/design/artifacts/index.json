@@ -1518,5 +1518,24 @@
     ],
     "status": "chosen",
     "note": "?screen=save|file|image|images. compare-file.html은 파일 형식 세 안을 휴대폰에서 처음 열었을 때의 비교. 저장소 루트의 정적 서버로 엶"
+  },
+  {
+    "id": "design-aq9-toss-story",
+    "title": "신년 리포트 토스판: 첫머리와 본문(AQ9, #1907)",
+    "kind": "mockup",
+    "file": "2026-12-29-toss-story/index.html",
+    "source": "2026-12-29-toss-story/common.js",
+    "date": "2026-12-29",
+    "milestone": "AQ9",
+    "screens": [
+      "toss-story",
+      "toss-report",
+      "toss-save"
+    ],
+    "decisions": [
+      "V166"
+    ],
+    "status": "chosen",
+    "note": "가상 인물 여섯. story.html이 고른 안, b.html은 견준 안(일력), report.html은 본문, share.html은 공유 그림 비교. 이름표의 값과 새 문구는 가안"
   }
 ]

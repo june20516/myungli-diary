@@ -1,0 +1,68 @@
+/* 본문: 항목마다 그림, 굵은 한 문장, 풀이의 차례 */
+html{scroll-padding-top:64px}
+main{padding-bottom:48px}
+section{padding:40px 20px;position:relative}
+section>*+*{margin-top:16px}
+.dark{background:var(--cover);color:#fff}.white{background:#fff}
+.title{font-weight:600;font-size:1.375rem;line-height:1.3}
+.name{font-weight:600;font-size:1.0625rem;line-height:1.4}
+.hero{font:400 2rem/1.32 "Gowun Dodum",sans-serif;letter-spacing:0;text-wrap:balance}
+/* 굵은 첫 문장만 이어 읽어도 뜻이 통한다 */
+.lead{font-weight:600;font-size:1.125rem;line-height:1.5;text-wrap:pretty}
+.rest{font:400 1.0625rem/1.75 "Gowun Dodum",sans-serif;letter-spacing:0;text-wrap:pretty}
+.lead+.rest{margin-top:8px}
+.note{font-size:.8125rem;line-height:1.5;color:var(--color-text-secondary)}.dark .note{color:rgba(255,255,255,.88)}
+.link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.strip{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;background:#fff;box-shadow:0 1px 0 var(--color-line);padding:0 8px;scrollbar-width:none}
+.strip a{flex:none;padding:0 12px;min-height:48px;display:flex;align-items:center;color:var(--color-text-secondary);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.strip .now{color:var(--cover);border-color:currentColor}
+.wheel{display:block;width:min(100%,260px);margin:16px auto}
+/* 네 기둥 */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.pillars small{display:block;margin-bottom:6px;color:var(--color-text-secondary)}
+.glyph{display:grid;place-items:center;border-radius:14px;font-size:1.875rem;line-height:1.1;min-height:68px;padding:8px 4px;margin-top:6px}
+.glyph i{font:600 .75rem Pretendard;margin-top:2px}
+.wood{background:var(--color-ohaeng-wood-bg);color:var(--color-ohaeng-wood-fg)}.fire{background:var(--color-ohaeng-fire-bg);color:var(--color-ohaeng-fire-fg)}.earth{background:var(--color-ohaeng-earth-bg);color:var(--color-ohaeng-earth-fg)}.metal{background:var(--color-ohaeng-metal-bg);color:var(--color-ohaeng-metal-fg);box-shadow:inset 0 0 0 1px var(--color-ohaeng-metal-border)}.water{background:var(--color-ohaeng-water-bg);color:var(--color-ohaeng-water-fg)}
+/* 다섯 기운 */
+.five{display:flex;gap:4px}.five span{flex:var(--n) 0 0;min-width:44px;border-radius:10px;padding:10px 0;text-align:center;font-weight:600}
+/* 10년 */
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.ten i{height:28px;border-radius:6px;background:var(--color-sage-200)}.ten .now{background:var(--cover)}.ten .gone{background:var(--color-sage-400)}
+.ends{display:flex;justify-content:space-between;font-weight:600;margin-top:6px!important}
+/* 올해의 글자 */
+.letter{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;padding-top:24px;border-top:1px solid rgba(255,255,255,.24)}
+.letter .glyph{width:84px;min-height:92px;font-size:2.75rem;margin:0}.letter .name{flex:1 1 7rem}.letter .rest,.letter .lead{flex:1 0 100%;min-width:0}.letter .lead{margin-top:8px}
+.pair{display:flex;align-items:center}.pair .glyph{width:68px;min-height:76px;font-size:2rem}.pair svg{width:56px}
+/* 주제 */
+.topic{background:#fff;border-radius:20px;padding:22px 20px}.topic>*+*{margin-top:12px}
+.year12{display:grid;grid-template-columns:repeat(auto-fit,minmax(1.05rem,1fr));gap:3px}
+.year12 span{display:grid;place-items:center;min-height:34px;border-radius:7px;background:var(--color-neutral-100);color:var(--color-neutral-700);font-size:.75rem;letter-spacing:-.04em}
+.year12 .good{background:#ffc873;color:#33250a;font-weight:600}.year12 .busy{background:#fff;box-shadow:inset 0 0 0 2px var(--color-gold-500);color:#33250a;font-weight:600}.year12 .caution{background:#5b5b57;color:#fff;font-weight:600}
+.when{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding-top:12px;border-top:1px solid var(--color-line)}
+.when::before{content:"";width:12px;height:12px;margin-top:6px;border-radius:50%;background:#ffc873}.when.busy::before{background:#fff;box-shadow:inset 0 0 0 2.5px var(--color-gold-500)}.when.caution::before{background:#5b5b57}
+.when p{grid-column:2}.when .name{font-size:1rem}.when .rest{font-size:1rem;line-height:1.65}
+/* 열두 달 */
+.wave{display:grid;grid-template-columns:repeat(auto-fit,minmax(1.45rem,1fr));grid-auto-rows:calc(150px + 1.625rem);margin:0 -8px}
+.wave button{position:relative;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;min-width:0;border-radius:10px}
+.wave i{position:absolute;left:3px;right:3px;top:var(--y);height:44px;border-radius:9px;background:var(--color-neutral-300);transition:transform 260ms var(--motion-easing-seep)}
+.wave .good i{background:#ffc873}.wave .caution i{background:#747570}
+.wave [aria-pressed=true]{background:var(--color-sage-100);color:var(--cover)}.wave [aria-pressed=true] i{transform:scale(1.06,1.14);box-shadow:0 0 0 2.5px var(--cover)}
+.month{min-height:300px}.month>*+*{margin-top:12px}
+.month .head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.pill{padding:5px 12px;border-radius:999px;font-weight:600;font-size:.8125rem;background:var(--color-neutral-100)}.pill.good{background:#ffc873}.pill.caution{background:#5b5b57;color:#fff}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days span{display:grid;place-items:center;min-height:36px;border-radius:9px;font-size:.875rem}.very_good{background:#ffc873;font-weight:600}.good.d{background:#fff0dc}.caution.d{background:#d4d4d3}
+.days .star{box-shadow:0 0 0 2.5px var(--cover)}
+.turn{display:flex;gap:8px}.turn button{flex:1;min-height:48px;border-radius:12px;background:var(--color-sage-100);color:var(--color-sage-800);font-weight:600}.turn [disabled]{opacity:.4}
+/* 한 해 달력 */
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--color-neutral-400);font-weight:600;background:#fff}
+.chips [aria-pressed=true]{background:var(--cover);color:#fff;border-color:var(--cover)}
+.quilt{display:grid;gap:4px}.quilt p{display:grid;grid-template-columns:34px repeat(31,1fr);gap:1.5px;align-items:center;font-size:.75rem}
+.quilt i{aspect-ratio:1/1.9;border-radius:2px;background:var(--color-neutral-100);transition:opacity 260ms}.quilt .very_good{background:#e9a53c}.quilt .good{background:#f6d6a2}.quilt .caution{background:#747570}.quilt.only i:not(.lit){opacity:.18}
+/* 특별한 날 */
+.tag{border-radius:20px;padding:18px;background:var(--ground);color:#fff;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+.tag>:not(.icon,.head,.leafdate){grid-column:1/-1}.tag .rest{margin-top:8px}.tag .dates{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tag .dates span{padding:8px 12px;border-radius:10px;background:#ffd27a;color:#33250a;font-weight:600}
+.tag.gold{background:#ffd27a;color:#33250a}.leafdate{display:grid;place-items:center;min-width:84px;padding:8px 6px;border-radius:12px;background:#fff;color:#33250a;font-weight:600;line-height:1.1}.leafdate b{font-size:2.25rem}
+.crowd{display:block;width:100%}
+/* 움직임은 그림에만, 자리만 바꾼다. 움직이지 않아도 글과 그림은 늘 보인다 */
+@media (prefers-reduced-motion:no-preference){.seen .glyph,.seen .hit,.seen>.icon,.seen .leafdate{animation:press 420ms var(--motion-easing-seep)}.seen .five span,.seen .ten i{animation:grow 520ms var(--motion-easing-seep);transform-origin:left}.wave.seen i{animation:climb 620ms var(--motion-easing-seep)}}
+@keyframes press{from{transform:scale(.82)}}@keyframes grow{from{transform:scaleX(.4)}}@keyframes climb{from{transform:translateY(calc(52px - var(--y)))}}
