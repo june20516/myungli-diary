@@ -36,9 +36,9 @@
 **Interfaces:**
 - Produces: `const BuyerTTL = time.Hour`, `func (i *AccessIssuer) IssueBuyer(buyerID uuid.UUID) (string, time.Time, error)`, `func (i *AccessIssuer) VerifyBuyer(raw string) (uuid.UUID, error)`. 오류는 `ErrAccessExpired`, `ErrAccessInvalid`를 그대로 씁니다.
 
-- [ ] 실패하는 시험: `TestBuyer_IssueThenVerify`, `TestBuyer_ExpiresAfterOneHour`, `TestVerify_RejectsBuyerToken`, `TestVerifyBuyer_RejectsAccountToken`(둘 다 `ErrAccessInvalid`), `TestVerify_AcceptsTokenWithoutAudience`
-- [ ] 구현: 구매자 토큰은 `aud: ["content"]`. `Verify`는 `aud`가 하나라도 있으면 거절합니다.
-- [ ] `go test -race ./internal/auth/token/` 통과, commit
+- [x] 실패하는 시험: `TestBuyer_IssueThenVerify`, `TestBuyer_ExpiresAfterOneHour`, `TestVerify_RejectsBuyerToken`, `TestVerifyBuyer_RejectsAccountToken`(둘 다 `ErrAccessInvalid`), `TestVerify_AcceptsTokenWithoutAudience`
+- [x] 구현: 구매자 토큰은 `aud: ["content"]`. `Verify`는 `aud`가 하나라도 있으면 거절합니다.
+- [x] `go test -race ./internal/auth/token/` 통과, commit
 
 ### Task 2: 저장 구조
 
@@ -54,9 +54,9 @@
   - `func (s *Store) Refund(ctx, channel, orderID string) error`, `DeleteReport(ctx, buyerID, reportID uuid.UUID) error`
   - 오류 `ErrNotFound`, `ErrTicketRevoked`, `ErrOrderOwnedByOther`. 이미 쓴 티켓의 `UseTicket`은 오류가 아니라 처음 리포트를 돌려줍니다
 
-- [ ] 실패하는 시험: `TestGrantOrder_ConcurrentCallsMakeOneTicket`(동시 10회), `TestGrantOrder_OtherBuyerIsRejected`, `TestUseTicket_ConcurrentCallsReturnSameReport`(동시 5회 모두 같은 리포트, 행은 하나, 처음 사주 정보 유지), `TestUseTicket_ManyReportsPerBuyer`, `TestRetry_FailedReportNeedsNoNewTicket`, `TestRefund_RevokesTicketAndClosesReport`, `TestDeleteReport_ErasesPersonalData`(이름, 출생 열, 결과가 NULL), `TestReportNumber_FormatAndUnique`(12자, `0O1IL` 없음)
-- [ ] migration: 상태 CHECK, 출생 정보는 지우기 전에 모두 있어야 한다는 CHECK, `content_tickets.order_id`와 `content_reports.ticket_id` UNIQUE. `myungli_ops`에는 권한을 주지 않습니다.
-- [ ] 구현, `go generate ./...`, `go test -race ./internal/report/` 통과, commit
+- [x] 실패하는 시험: `TestGrantOrder_ConcurrentCallsMakeOneTicket`(동시 10회), `TestGrantOrder_OtherBuyerIsRejected`, `TestUseTicket_ConcurrentCallsReturnSameReport`(동시 5회 모두 같은 리포트, 행은 하나, 처음 사주 정보 유지), `TestUseTicket_ManyReportsPerBuyer`, `TestRetry_FailedReportNeedsNoNewTicket`, `TestRefund_RevokesTicketAndClosesReport`, `TestDeleteReport_ErasesPersonalData`(이름, 출생 열, 결과가 NULL), `TestReportNumber_FormatAndUnique`(12자, `0O1IL` 없음)
+- [x] migration: 상태 CHECK, 출생 정보는 지우기 전에 모두 있어야 한다는 CHECK, `content_tickets.order_id`와 `content_reports.ticket_id` UNIQUE. `myungli_ops`에는 권한을 주지 않습니다.
+- [x] 구현, `go generate ./...`, `go test -race ./internal/report/` 통과, commit
 
 ### Task 3: 토스 클라이언트
 
@@ -65,8 +65,8 @@
 **Interfaces:**
 - Produces: `func New(baseURL string, cert tls.Certificate, clk clock.Clock, logger *slog.Logger) *Client`, `func (c *Client) ExchangeCode(ctx, code string) (anonKey string, err error)`, `func (c *Client) OrderStatus(ctx, anonKey, orderID string) (OrderStatus, error)`, `type OrderStatus struct { State State; SKU string; PurchaserMatched bool; DeterminedAt time.Time }`, 오류 `ErrCodeInvalid`(4011), `ErrUnavailable`(그 밖의 실패 모두)
 
-- [ ] 실패하는 시험(`httptest` TLS 서버, 클라이언트 인증서 요구): 인증서를 보냄, 두 경로와 `x-anon-key`가 맞음, 200과 `FAIL`이 오류, `4095`와 500과 시간 초과가 `ErrUnavailable`, 모르는 상태 값이 `ErrUnavailable`, 오류 문구에 코드와 식별키가 없음, 만료 30일 전 Error 로그
-- [ ] 구현: 요청 하나 3초 상한, 응답 본문 64KiB 상한. `go test -race ./internal/toss/` 통과, commit
+- [x] 실패하는 시험(`httptest` TLS 서버, 클라이언트 인증서 요구): 인증서를 보냄, 두 경로와 `x-anon-key`가 맞음, 200과 `FAIL`이 오류, `4095`와 500과 시간 초과가 `ErrUnavailable`, 모르는 상태 값이 `ErrUnavailable`, 오류 문구에 코드와 식별키가 없음, 만료 30일 전 Error 로그
+- [x] 구현: 요청 하나 3초 상한, 응답 본문 64KiB 상한. `go test -race ./internal/toss/` 통과, commit
 
 ### Task 4: 지급과 환불 확인
 
@@ -76,8 +76,8 @@
 - Consumes: Task 2 `Store`, Task 3 `OrderStatus`
 - Produces: `func (s *Service) SignIn(ctx, code string) (buyerID uuid.UUID, err error)`, `func (s *Service) ConfirmOrder(ctx, buyerID uuid.UUID, orderID string) (Ticket, error)`, `func (s *Service) RefreshRefunds(ctx, buyerID uuid.UUID) error`, 오류 `ErrOrderNotFound`, `ErrOrderPending`, `ErrOrderRefunded`
 
-- [ ] 실패하는 시험: spec 5절 표의 상태마다 한 줄씩인 표 시험, 진행 중에서 결제 완료로 바뀌면 지급, 12초 안에 `ErrOrderPending`(가짜 시계), 모르는 상품이면 거절과 Error 로그, 이미 지급한 주문은 토스가 끊겨도 성공, 24시간이 지난 주문만 재확인, 재확인 실패면 그대로 둠
-- [ ] 구현, `go test -race ./internal/report/` 통과, commit
+- [x] 실패하는 시험: spec 5절 표의 상태마다 한 줄씩인 표 시험, 진행 중에서 결제 완료로 바뀌면 지급, 12초 안에 `ErrOrderPending`(가짜 시계), 모르는 상품이면 거절과 Error 로그, 이미 지급한 주문은 토스가 끊겨도 성공, 24시간이 지난 주문만 재확인, 재확인 실패면 그대로 둠
+- [x] 구현, `go test -race ./internal/report/` 통과, commit
 
 ### Task 5: 계약과 경로
 
@@ -86,8 +86,8 @@
 **Interfaces:**
 - Produces: `POST /v1/content/toss/session`(본문 `code`, 응답 `accessToken`, `expiresAt`), `POST /v1/content/orders`(본문 `orderId`, `buyerAuth`, 응답 `ticketId`, `contentId`, `usedAt`), `GET /v1/content/tickets`(`buyerAuth`). 문제 코드 `toss.code_invalid`(401), `order.not_found`(404), `order.pending`(409, `Retry-After`), `order.refunded`(409)
 
-- [ ] 실패하는 시험: 정상 흐름, 두 토큰의 교차 사용 401, 꺼진 환경 503, IP 한도 429, CORS 사전 요청은 설정한 주소에 대해 `/v1/content/`와 `/v1/cities`에만 허용하고 다른 경로에는 헤더가 없음, 문제 코드 대조
-- [ ] 구현, `go generate ./...`, `go run ./cmd/contractgate -base origin/staging` 통과, commit
+- [x] 실패하는 시험: 정상 흐름, 두 토큰의 교차 사용 401, 꺼진 환경 503, IP 한도 429, CORS 사전 요청은 설정한 주소에 대해 `/v1/content/`와 `/v1/cities`에만 허용하고 다른 경로에는 헤더가 없음, 문제 코드 대조
+- [x] 구현, `go generate ./...`, `go run ./cmd/contractgate -base origin/staging` 통과, commit
 
 ### Task 6: 설정, 배포, 보관
 
@@ -96,6 +96,13 @@
 **Interfaces:**
 - Produces: `func LoadToss(getenv func(string) string) (TossConfig, error)`. 셋 모두 없으면 꺼짐, 일부만 있으면 오류. Terraform `toss_enabled`는 모든 환경에서 `false`
 
-- [ ] 실패하는 시험: 설정 조합(모두 없음, 일부, 틀린 PEM, https가 아닌 주소), 지울 시각이 지난 리포트의 개인 정보가 지워지고 껍데기는 남음, 환불 30일, 주문 없는 구매자 30일, 5년 지난 기록 삭제
-- [ ] 구현, `terraform fmt`와 `validate`, commit
-- [ ] 전체: `go vet ./...`, `golangci-lint run ./...`(기본, `-tags staging`), `go test -race ./...`, docs-check. PR 본문은 `Closes #1906`
+- [x] 실패하는 시험: 설정 조합(모두 없음, 일부, 틀린 PEM, https가 아닌 주소), 지울 시각이 지난 리포트의 개인 정보가 지워지고 껍데기는 남음, 환불 30일, 주문 없는 구매자 30일, 5년 지난 기록 삭제
+- [x] 구현, `terraform fmt`와 `validate`, commit
+- [x] 전체: `go vet ./...`, `golangci-lint run ./...`(기본, `-tags staging`), `go test -race ./...`, docs-check. PR 본문은 `Closes #1906`
+
+## 진행하며 바뀐 것 (2026-12-29, AQ8)
+
+* 계약은 #1918의 견본과 함께 PR #1932로 먼저 나갔습니다.
+* 사주 정보는 열을 나누지 않고 jsonb 하나로 저장합니다.
+* staging 빌드에만 모의 사용자와 모의 주문을 더했습니다(spec 7-1).
+* 리포트 본문을 만드는 부분(`report.Writer`)은 #1918의 PR에서 조립합니다. 그 전에는 티켓을 쓰지 않고 503입니다.
