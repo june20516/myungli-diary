@@ -16,6 +16,7 @@ from myungli_engine.calendar_core.birth import birth_hour
 from myungli_engine.composers.chart import compose_chart
 from myungli_engine.composers.daily import compose_daily
 from myungli_engine.composers.month import compose_month
+from myungli_engine.composers.year_luck import compose_year_luck
 from myungli_engine.domain.errors import InvalidInputError
 from myungli_engine.grpc_api import mapping
 from myungli_engine.grpc_api.errors import run_or_abort
@@ -85,9 +86,17 @@ class MyungliEngineServicer(pb_grpc.MyungliEngineServicer):
 
         return run_or_abort(context, compute)
 
+    def GetYearLuck(self, request: pb.YearLuckRequest, context: grpc.ServicerContext) -> pb.YearLuckResponse:
+        def compute() -> pb.YearLuckResponse:
+            birth = mapping.birth_from_proto(_required_birth(request))
+            year = _required_scalar(request.year, "year")
+            return mapping.year_luck_to_proto(compose_year_luck(birth, year))
+
+        return run_or_abort(context, compute)
+
 
 def _required_birth(
-    request: pb.ChartRequest | pb.DailyRequest | pb.MonthRequest | pb.BirthHourRequest,
+    request: pb.ChartRequest | pb.DailyRequest | pb.MonthRequest | pb.BirthHourRequest | pb.YearLuckRequest,
 ) -> pb.BirthInfo:
     if not request.HasField("birth"):
         raise InvalidInputError("출생 정보가 없습니다.")

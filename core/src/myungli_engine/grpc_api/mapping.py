@@ -16,17 +16,20 @@ from google.protobuf.timestamp_pb2 import Timestamp
 from myungli_engine._gen.myungli.engine.v1 import engine_pb2 as pb
 from myungli_engine.calendar_core.birth import BirthHour, BirthInput, LunarDate
 from myungli_engine.calendar_core.lunar_adapter import HourSlot
+from myungli_engine.chart.luck_cycles import LuckPeriod
 from myungli_engine.chart.personal_target import PersonalReading
 from myungli_engine.chart.positions import Position
 from myungli_engine.composers.chart import ChartView
 from myungli_engine.composers.daily import DailyView
 from myungli_engine.composers.month import MonthDay, MonthView
+from myungli_engine.composers.year_luck import LuckGroup, LuckReading, LuckTenGod, MonthLuck, YearLuckView
 from myungli_engine.constants.evidence_rules import require_rule
 from myungli_engine.domain.enums import CalendarType, Gender
 from myungli_engine.domain.errors import InvalidInputError
 from myungli_engine.domain.models import Evidence, FourPillars, Judgment, Notice, Pillar
 from myungli_engine.rules.color import ElementPick
 from myungli_engine.rules.focus_time import FocusPick
+from myungli_engine.rules.luck_messages import Overlap
 from myungli_engine.rules.relations import Relation
 from myungli_engine.version import ENGINE_VERSION, RULESET_VERSION
 
@@ -59,6 +62,11 @@ _PREFIX_CALENDAR_TYPE = "CALENDAR_TYPE"
 _PREFIX_GENDER = "GENDER"
 _PREFIX_SOLAR_TERM_KIND = "SOLAR_TERM_KIND"
 _PREFIX_PERSONAL_TERM_KIND = "PERSONAL_TERM_KIND"
+_PREFIX_YONGSIN_ROLE = "YONGSIN_ROLE"
+_PREFIX_GROUP_LEVEL = "GROUP_LEVEL"
+_PREFIX_SEASONAL_STATE = "SEASONAL_STATE"
+_PREFIX_LUCK_FLOW = "LUCK_FLOW"
+_PREFIX_OVERLAP_KIND = "OVERLAP_KIND"
 _UNSPECIFIED = "UNSPECIFIED"
 
 
@@ -193,18 +201,7 @@ def chart_to_proto(view: ChartView) -> pb.ChartResponse:
             forward=luck.forward,
             start_years=luck.start_years,
             start_months=luck.start_months,
-            periods=[
-                pb.LuckPeriod(
-                    pillar=_pillar(period.pillar),
-                    start_age=period.start_age,
-                    start_age_korean=period.start_age_korean,
-                    start_year=period.start_year,
-                    stem_ten_god=_name(_PREFIX_TEN_GOD, period.stem_ten_god),
-                    branch_ten_god=_name(_PREFIX_TEN_GOD, period.branch_ten_god),
-                    twelve_stage=_name(_PREFIX_TWELVE_STAGE, period.twelve_stage),
-                )
-                for period in luck.periods
-            ],
+            periods=[_luck_period(period) for period in luck.periods],
         ),
         seun=[
             pb.YearLuck(
@@ -282,7 +279,7 @@ def birth_hour_to_proto(hour: BirthHour) -> pb.BirthHourResponse:
 
 def lunar_conversion_to_proto(solar: date, month_has_leap: bool) -> pb.LunarDateResponse:
     return pb.LunarDateResponse(
-        solar=pb.LocalDate(year=solar.year, month=solar.month, day=solar.day),
+        solar=_local_date(solar),
         month_has_leap=month_has_leap,
         meta=_meta(()),
     )
@@ -295,7 +292,7 @@ def month_to_proto(view: MonthView) -> pb.MonthResponse:
 def _month_day(day: MonthDay) -> pb.MonthDay:
     info = day.info
     message = pb.MonthDay(
-        date=pb.LocalDate(year=info.date.year, month=info.date.month, day=info.date.day),
+        date=_local_date(info.date),
         pillar=_pillar(info.pillar),
         lunar_month=info.lunar_month,
         lunar_day=info.lunar_day,
@@ -306,6 +303,9 @@ def _month_day(day: MonthDay) -> pb.MonthDay:
         score_items=[pb.ScoreItem(id=item_id, score=points) for item_id, points in day.luck.breakdown],
         judgment=_judgment(day.judgment),
         day_virtues=[_name(_PREFIX_DAY_VIRTUE, virtue) for virtue in day.day_virtues],
+        month_pillar=_pillar(day.month_pillar),
+        relations=[_relation(relation) for relation in day.relations],
+        shinsal=[_name(_PREFIX_SHINSAL, kind) for kind in day.shinsal],
     )
     if info.solar_term is not None:
         term = info.solar_term
@@ -319,6 +319,85 @@ def _month_day(day: MonthDay) -> pb.MonthDay:
     if day.featured_tag is not None:
         message.featured_tag = day.featured_tag
     return message
+
+
+def year_luck_to_proto(view: YearLuckView) -> pb.YearLuckResponse:
+    return pb.YearLuckResponse(
+        year=view.year,
+        start=_local_date(view.start),
+        end=_local_date(view.end),
+        reading=_luck_reading(view.reading),
+        daeun=_luck_period(view.daeun) if view.daeun else None,
+        daeun_overlap=_luck_overlap(view.daeun_overlap),
+        months=[_month_luck(month) for month in view.months],
+        meta=_meta(view.notices),
+    )
+
+
+def _month_luck(month: MonthLuck) -> pb.MonthLuck:
+    return pb.MonthLuck(
+        start=_local_date(month.start),
+        end=_local_date(month.end),
+        reading=_luck_reading(month.reading),
+        daeun_overlap=_luck_overlap(month.daeun_overlap),
+        year_overlap=_luck_overlap(month.year_overlap),
+    )
+
+
+def _luck_reading(reading: LuckReading) -> pb.LuckReading:
+    return pb.LuckReading(
+        pillar=_pillar(reading.pillar),
+        stem=_luck_ten_god(reading.stem),
+        branch=_luck_ten_god(reading.branch),
+        twelve_stage=_name(_PREFIX_TWELVE_STAGE, reading.twelve_stage),
+        twelve_stage_judgment=_judgment(reading.twelve_stage_judgment),
+        relations=[_relation(relation) for relation in reading.relations],
+        groups=[_luck_group(group) for group in reading.groups],
+        flow=_name(_PREFIX_LUCK_FLOW, reading.flow),
+        flow_judgment=_judgment(reading.flow_judgment),
+    )
+
+
+def _luck_ten_god(value: LuckTenGod) -> pb.LuckTenGod:
+    return pb.LuckTenGod(
+        ten_god=_name(_PREFIX_TEN_GOD, value.ten_god),
+        role=_name(_PREFIX_YONGSIN_ROLE, value.role),
+        judgment=_judgment(value.judgment),
+    )
+
+
+def _luck_group(group: LuckGroup) -> pb.LuckGroupState:
+    state = group.state
+    return pb.LuckGroupState(
+        group=_name(_PREFIX_TEN_GOD_GROUP, state.group),
+        level=_name(_PREFIX_GROUP_LEVEL, state.level),
+        stem_state=_name(_PREFIX_SEASONAL_STATE, state.stem_state),
+        branch_state=_name(_PREFIX_SEASONAL_STATE, state.branch_state),
+        natal_count=state.natal_count,
+        lowered_by_natal_absence=state.lowered_by_natal_absence,
+        role=_name(_PREFIX_YONGSIN_ROLE, group.role),
+        judgment=_judgment(group.judgment),
+    )
+
+
+def _luck_overlap(overlap: Overlap | None) -> pb.LuckOverlap | None:
+    if overlap is None:
+        return None
+    return pb.LuckOverlap(
+        kind=_name(_PREFIX_OVERLAP_KIND, overlap.kind), judgment=_judgment(overlap.judgment)
+    )
+
+
+def _luck_period(period: LuckPeriod) -> pb.LuckPeriod:
+    return pb.LuckPeriod(
+        pillar=_pillar(period.pillar),
+        start_age=period.start_age,
+        start_age_korean=period.start_age_korean,
+        start_year=period.start_year,
+        stem_ten_god=_name(_PREFIX_TEN_GOD, period.stem_ten_god),
+        branch_ten_god=_name(_PREFIX_TEN_GOD, period.branch_ten_god),
+        twelve_stage=_name(_PREFIX_TWELVE_STAGE, period.twelve_stage),
+    )
 
 
 def _focus_card(pick: FocusPick, judgment: Judgment) -> pb.FocusTimeCard:
@@ -338,7 +417,7 @@ def _focus_slot(slot: HourSlot, day_date: date, day: Pillar) -> pb.FocusSlot:
         start=_timestamp(slot.start),
         end=_timestamp(slot.end),
         huangdao_lucky=slot.huangdao_lucky,
-        day_date=pb.LocalDate(year=day_date.year, month=day_date.month, day=day_date.day),
+        day_date=_local_date(day_date),
         day_pillar=_pillar(day),
     )
 
@@ -412,6 +491,10 @@ def _meta(notices: Iterable[Notice]) -> pb.ResponseMeta:
             for notice in notices
         ],
     )
+
+
+def _local_date(value: date) -> pb.LocalDate:
+    return pb.LocalDate(year=value.year, month=value.month, day=value.day)
 
 
 def _timestamp(moment: datetime) -> Timestamp:
