@@ -350,6 +350,9 @@
   "toss-making.retry.cta": {
     "text": "다시 만들기"
   },
+  "toss-making.retry-failed.note": {
+    "text": "아직 다시 만들지 못했어요. 낸 돈은 그대로 있으니 잠시 뒤에 다시 눌러 주세요."
+  },
   "toss-making.offline.note": {
     "text": "인터넷에 연결되어 있지 않아요. 연결되면 이어서 확인할게요."
   },
@@ -508,7 +511,7 @@
     "text": "리포트 전체 파일"
   },
   "toss-save.file.body": {
-    "text": "파일에 이름은 들어가고 태어난 날은 들어가지 않습니다. 보관 기한이 지나도 볼 수 있습니다."
+    "text": "리포트 전체를 PDF 파일 한 개로 저장합니다. 파일에 이름은 들어가고 태어난 날은 들어가지 않습니다. 보관 기한이 지나도 볼 수 있습니다."
   },
   "toss-save.file.cta": {
     "text": "파일로 내려받기"
@@ -517,7 +520,7 @@
     "text": "공유할 그림"
   },
   "toss-save.image.body": {
-    "text": "2027년을 한 줄로 적은 그림입니다. 이름과 태어난 날은 들어가지 않습니다."
+    "text": "한 해 무늬와 2027년의 제목, 몇 명 중 한 명인지를 담은 그림입니다. 이름과 태어난 날은 들어가지 않습니다."
   },
   "toss-save.image.cta": {
     "text": "그림 저장하기"
@@ -536,6 +539,13 @@
   },
   "toss-save.share.message": {
     "text": "신년 리포트를 봤는데, 같은 2027년을 만나는 사람이 약 {n}명 중 1명이래요. 태어난 날로 366일을 하루하루 읽어 줘요."
+  },
+  "toss-save.image.count": {
+    "oneIn": "약 {n}명 중 1명",
+    "under": "{n}명 중 1명도 안 돼요"
+  },
+  "toss-save.image.source": {
+    "text": "2027 신년 리포트"
   },
   "toss-save.file.footer": {
     "text": "2027 정미년 신년 리포트 {page}"

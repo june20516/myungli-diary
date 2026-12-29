@@ -417,6 +417,7 @@
 | toss-making.failed.head | ui | toss-making |
 | toss-making.failed.body | ui | toss-making |
 | toss-making.retry.cta | ui | toss-making |
+| toss-making.retry-failed.note | ui | toss-making |
 | toss-making.offline.note | ui | toss-making |
 | toss-report.cover.title | ui | toss-report |
 | toss-report.cover.period.note | ui | toss-report |
@@ -489,7 +490,8 @@
 | toss-save.failed.note | ui | toss-save |
 | toss-save.share.message | ui | toss-save |
 | toss-save.image.headline | content | new_year_2027.title |
-| toss-save.image.count | content | new_year.rarity |
+| toss-save.image.count | ui | toss-save |
+| toss-save.image.source | ui | toss-save |
 | toss-save.file.footer | ui | toss-save |
 | toss-list.title.head | ui | toss-list |
 | toss-list.row.title | ui | toss-list |
