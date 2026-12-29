@@ -13,13 +13,13 @@ from myungli_engine.calendar_core.time_basis import load_zone
 from myungli_engine.chart.shinsal import activated
 from myungli_engine.composers.chart import NatalContext, merge_notices, prepare_natal
 from myungli_engine.constants.message_keys import require
-from myungli_engine.domain.enums import DayKind, DayVirtue
+from myungli_engine.domain.enums import DayKind, DayVirtue, Shinsal
 from myungli_engine.domain.errors import InvalidInputError, OutOfRangeError
-from myungli_engine.domain.models import Evidence, Judgment, Notice
+from myungli_engine.domain.models import Evidence, Judgment, Notice, Pillar
 from myungli_engine.rules.calendar_luck import LuckScore, score_day
 from myungli_engine.rules.day_kind import classify_day
 from myungli_engine.rules.day_virtue import day_virtues
-from myungli_engine.rules.relations import find_relations
+from myungli_engine.rules.relations import Relation, find_relations
 from myungli_engine.rules.tags import NO_SOURCE, select_tags
 
 FIRST_MONTH = 1
@@ -34,6 +34,9 @@ class MonthDay:
     featured_tag: str | None
     judgment: Judgment
     day_virtues: tuple[DayVirtue, ...]  # 택일 덕일(D124 ⑤). 달력 점수에는 넣지 않는다(D124 ⑥)
+    month_pillar: Pillar
+    relations: tuple[Relation, ...]
+    shinsal: tuple[Shinsal, ...]  # 그날 드는 신살. 태그가 아닌 양인도 든다(#1903)
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,11 +70,13 @@ def _month_day(info: DayInfo, natal: NatalContext) -> MonthDay:
     kind = classify_day(info.pillar, natal.yongsin, natal.gwiin)
     relations = find_relations(natal_pillars, info.pillar)
     luck = score_day(kind, relations)
+    shinsal = activated(natal.shinsal_branches, info.pillar.branch)
+    month_pillar = lunar_adapter.month_pillar(info.date)
     tags = select_tags(
         natal_pillars,
         info.pillar,
         relations,
-        activated(natal.shinsal_branches, info.pillar.branch),
+        shinsal,
         kind,
         yongsin_ref=natal.yongsin.evidence[0].source_ref,
     )
@@ -81,7 +86,10 @@ def _month_day(info: DayInfo, natal: NatalContext) -> MonthDay:
         luck=luck,
         featured_tag=tags.featured[0] if tags.featured else None,
         judgment=_luck_judgment(luck),
-        day_virtues=day_virtues(lunar_adapter.day_month_branch(info.date), info.pillar),
+        day_virtues=day_virtues(month_pillar.branch, info.pillar),
+        month_pillar=month_pillar,
+        relations=relations,
+        shinsal=shinsal,
     )
 
 
