@@ -27,3 +27,6 @@
 3. Terraform, `deploy-web.yml`, 문서
 4. server `legal.json`과 본문 대조(한 번. server가 그 파일을 지울 예정이라 시험으로 남기지 않음)
 5. **병합 전에** 사용자가 staging과 prod에 Terraform apply. 권한 없이 병합하면 랜딩 배포가 멈춥니다.
+
+## 함께 한 일: 바뀐 사이트만 검사
+랜딩만 고쳐도 셀프 테스트까지 돌던 것을 나눴습니다(사용자 요청). 판별은 `scripts/scope.ts` 한 곳이고, 로컬 `pnpm test:changed`, `build:changed`, `e2e:changed`와 `web.yml`이 함께 씁니다. `web/` 안에서 분류하지 못한 파일은 전체입니다. PR에서만 줄이고 staging push, 수동 실행, `gate`는 전체를 돌립니다.

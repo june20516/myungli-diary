@@ -74,13 +74,14 @@
 | `pnpm typecheck` | 패키지마다 타입 검사(`astro check` 포함) |
 | `pnpm test` | Vitest 단위 테스트 전체 |
 | `pnpm build` | 두 사이트(site, social) 빌드와 빌드 뒤 검사 |
+| `pnpm test:changed`, `build:changed`, `e2e:changed` | `origin/staging`과 비교해 바뀐 사이트만(판별 `scripts/scope.ts`, 공용 코드가 바뀌면 전체). 고정하려면 `:site`나 `:social` |
 | `pnpm e2e` | `e2e:build` 뒤 `e2e:run` 전체(랜딩 47291, social 47296) |
 | `pnpm e2e:build` | e2e용 주소(`WEB_ORIGIN`, `SOCIAL_ORIGIN`)로 두 사이트 빌드. 다른 주소로 만든 빌드면 og:image 검사가 어긋남 |
 | `pnpm e2e:run [playwright 인자]` | 빌드 없이 Hosting 에뮬레이터 위 Playwright만. 예: `pnpm e2e:run --project social -g "참여 숫자"`, `pnpm e2e:run e2e/landing.spec.ts` |
 | `pnpm exec vitest run <파일>` | 단위 테스트 일부만 |
 | `pnpm --filter social preview --port 4322` | social 빌드 결과를 로컬에서 보기 |
 
-**작업 중 검사(속도):** 고치는 동안에는 바뀐 곳의 단위 테스트 파일과 `pnpm e2e:run -g`로 그 화면 테스트만 돌립니다. 빌드는 화면 코드가 바뀔 때만 `pnpm e2e:build`로 다시 합니다. lint, typecheck, `pnpm test`, `pnpm e2e` 전체는 PR 직전에 한 번입니다. 측정이 필요한 일은 조건을 끝나는 조건이 요구하는 만큼만 잡습니다(화면 폭 둘, 네트워크 하나, 각 1~3회).
+**작업 중 검사(속도):** 고치는 동안에는 바뀐 곳의 단위 테스트 파일과 `pnpm e2e:run -g`로 그 화면 테스트만 돌립니다. 빌드는 화면 코드가 바뀔 때만 `pnpm e2e:build`로 다시 합니다. PR 직전에 한 번 lint, typecheck, `pnpm test:changed`, `pnpm e2e:changed`를 돌립니다. CI도 PR에서는 같은 범위만, staging push에서는 전체를 돌립니다. 측정이 필요한 일은 조건을 끝나는 조건이 요구하는 만큼만 잡습니다(화면 폭 둘, 네트워크 하나, 각 1~3회).
 * social 결과 공유 그림(OG)은 한 장 약 1.6초라 `web/.cache/og`에 입력 sha256으로 캐시합니다(`social/src/og/cache.ts`, 끄기 `OG_CACHE=off`). 캐시가 있으면 social 빌드 약 109초 → 6초. CI와 배포는 캐시 없이 새로 그립니다.
 * e2e는 `fullyParallel`, worker `75%`(8코어 6개)로 103개 약 1.4분입니다. 테스트끼리 상태를 나누지 않게 씁니다(`beforeAll`, serial 금지).
 

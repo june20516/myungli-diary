@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: "ci-gate 판별(own·drift·gate). own은 빠른 검사 전체, drift·gate는 계약(토큰, IA site.json, writing 생성물, core 만세력 정답)을 읽는 검사만"
+        description: "ci-gate 판별(own·drift·gate). own은 바뀐 범위의 빠른 검사(PR이 아니면 전체), drift·gate는 계약(토큰, IA site.json, writing 생성물, core 만세력 정답)을 읽는 검사만"
         type: string
         default: own
   workflow_dispatch:
@@ -29,12 +29,24 @@ jobs:
       SAVE_CACHE: ${{ (inputs.mode || 'own') == 'own' && github.event_name == 'push' && github.ref == 'refs/heads/staging' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # PR의 merge ref와 그 first parent(검사 시점의 대상 브랜치)를 비교합니다(검사 범위).
+          fetch-depth: 2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: web/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: web/.nvmrc
+      # PR에서는 바뀐 사이트만 빌드하고 시험합니다(web/scripts/scope.ts). 병합 뒤 push, 수동 실행, gate는 전체입니다.
+      - name: 검사 범위
+        env:
+          SCOPED: ${{ github.event_name == 'pull_request' && inputs.mode != 'gate' }}
+        run: |
+          scope=all
+          if [ "$SCOPED" = "true" ]; then scope=$(node scripts/scope.ts 'HEAD^1'); fi
+          echo "검사 범위: $scope"
+          echo "WEB_SCOPE=$scope" >> "$GITHUB_ENV"
       - name: pnpm store 경로
         id: pnpm-store
         run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
@@ -63,16 +75,19 @@ jobs:
       - name: 타입 검사
         if: env.OWN == 'true'
         run: pnpm typecheck
-      - name: 단위 테스트 전체
+      - name: 검사 범위 고르기 시험
+        if: env.OWN == 'true' && env.WEB_SCOPE != 'all'
+        run: pnpm exec vitest run --project scripts
+      - name: 단위 테스트(바뀐 범위)
         if: env.OWN == 'true'
-        run: pnpm test
+        run: pnpm test:changed
       # 계약 검사: 토큰 생성물 대조(design 토큰), 원고와 IA 슬롯 대조(site.json, writing 생성물).
       - name: 토큰 CSS가 design 토큰과 같은지
         run: pnpm --filter @myungli/tokens check
       - name: 원고와 IA 대조
         if: env.OWN != 'true'
         run: pnpm exec vitest run --project site site/test/copy.test.ts
-      # 공용 사주 모듈이 core 엔진 정답(core/manseryeok_cases.json, #1414)과 같은지. own에서는 단위 테스트 전체에 들어 있습니다.
+      # 공용 사주 모듈이 core 엔진 정답(core/manseryeok_cases.json, #1414)과 같은지. own에서는 단위 테스트에 들어 있습니다.
       - name: 엔진 정답 대조
         if: env.OWN != 'true'
         run: pnpm exec vitest run --project @myungli/saju
@@ -81,10 +96,10 @@ jobs:
         if: env.OWN != 'true'
         run: pnpm exec vitest run --project social social/test/new-year-hobby-data.test.ts
       # 빌드는 세 계약을 모두 읽고, 빌드 뒤 검사(check-dist)가 페이지, OG, D93, 내부 링크를 봅니다.
-      # own에서는 아래 pnpm e2e가 에뮬레이터 origin으로 같은 빌드와 검사를 하므로 여기서는 건너뜁니다.
+      # own에서는 아래 pnpm e2e:changed가 에뮬레이터 origin으로 같은 빌드와 검사를 하므로 여기서는 건너뜁니다.
       - name: 빌드와 빌드 뒤 검사
         if: env.OWN != 'true'
-        run: pnpm build
+        run: pnpm build:changed
 
       - name: Playwright 버전
         if: env.OWN == 'true'
@@ -106,7 +121,7 @@ jobs:
         run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - name: 빌드, 빌드 뒤 검사, Playwright(Hosting 에뮬레이터)
         if: env.OWN == 'true'
-        run: pnpm e2e
+        run: pnpm e2e:changed
       - name: Playwright 보고서
         if: failure() && env.OWN == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

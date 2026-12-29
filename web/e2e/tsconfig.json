@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": [".", "../packages/site-kit/src/types"]
+  "include": [".", "../scripts", "../packages/site-kit/src/types"]
 }
