@@ -178,7 +178,8 @@ section{padding:0 var(--toss-gutter);margin-top:48px}
 .month-list summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:10px 0;cursor:pointer;list-style:none}
 .month-list summary::-webkit-details-marker{display:none}
 .month-list summary .note{display:block}
-.month-list .read{padding-bottom:20px}
+.month-list .read:last-child,.month-list .meeting{padding-bottom:20px}
+.meeting{margin-top:12px;color:var(--color-text-secondary);text-wrap:pretty} /* 이달의 글자가 사주와 만나는 이야기. 풀이와 다른 이야기라 글꼴과 색으로 나눈다 */
 .flow{flex:none;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.8125rem;padding:5px 12px;border-radius:999px}
 .flow::after{content:"";width:7px;height:7px;border:solid;border-width:0 1.75px 1.75px 0;transform:translateY(-2px) rotate(45deg)}
 details[open] .flow::after{transform:translateY(2px) rotate(225deg)}
@@ -229,7 +230,7 @@ details[open] .flow::after{transform:translateY(2px) rotate(225deg)}
 
 /* 공유 그림. 360x450으로 그려 세 배(1080x1350)로 저장한다 */
 .picture{display:flex;flex-direction:column;width:360px;height:450px;padding:24px;background:var(--toss-cover);color:#fff;text-align:center}
-.picture .wheel{width:236px;margin:0 auto 14px}
+.picture .wheel{width:208px;margin:0 auto 14px} /* 제목이 두 줄이어도 출처와 떨어지는 크기 */
 .picture .hero{font-size:30px}
-.picture .subtitle{margin-top:8px;font-weight:500}
+.picture .subtitle{margin-top:8px;font-weight:500;white-space:pre-line} /* 줄은 원고가 나눈다: 수와 "1명"이 한 줄에 놓이게 */
 .picture .note{margin-top:auto;color:rgba(255,255,255,.86)}
