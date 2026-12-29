@@ -255,6 +255,7 @@
     {"slot": "toss-report.month.item.title", "type": "type.caption.lg", "inset": 120, "lines": 1, "fill": {"pillar": 2}, "items": [12, 12], "cap": [18, 24], "max": 16},
     {"slot": "toss-report.month.flow.label", "type": "type.label.md", "inset": 0, "lines": 1, "width": [80, 80], "items": [3, 3], "cap": [7, 7], "max": 7},
     {"slot": "toss-report.month.item.body", "type": "type.sentence.card", "inset": 80, "lines": 15, "items": [12, 12], "cap": [225, 285], "max": 225},
+    {"slot": "toss-report.month.meet.body", "type": "type.body.ui", "inset": 40, "lines": 5, "items": [0, 12], "cap": [115, 145], "max": 115},
     {"slot": "toss-report.month.toggle.cta", "type": "type.label.lg", "inset": 80, "lines": 1, "items": [2, 2], "cap": [20, 26], "max": 20},
     {"slot": "toss-report.calendar.section.head", "type": "type.title", "inset": 40, "lines": 2, "cap": [32, 40], "max": 32},
     {"slot": "toss-report.calendar.main.body", "type": "type.sentence.card", "inset": 40, "lines": 6, "fill": {"n": 3}, "cap": [102, 132], "max": 99},

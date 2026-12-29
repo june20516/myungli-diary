@@ -30,10 +30,18 @@ function pillars(natal) {
 const notable = (topic) => (month) => `<div class="notable ${month.kind}"><p class="label">${(topic === "rest" ? REST_KIND : KIND)[month.kind]}</p><p class="when">${range(month)}</p>${when(month.text, month.text && `<p class="read-s">${text(month.text)}</p>`)}</div>`;
 const topics = (list) => list.map(({ topic, paragraphs, notableMonths }) => `<article class="topic"><h3 class="subtitle">${TOPIC[topic]}</h3>${paragraphs.map(read).join("")}${notableMonths.map(notable(topic)).join("")}</article>`).join("");
 
+// 고르지 않은 모습. ?meet=line|box로 견줄 때만 쓰므로 toss.css에 두지 않는다
+const MEETING_COMPARE = {
+  line: ".meeting{font:400 .9375rem/1.6 'Gowun Dodum',sans-serif;letter-spacing:0;border-top:1px solid var(--color-line);padding-top:12px}",
+  box: ".meeting{background:var(--color-status-bg);color:inherit;border-radius:12px;padding:12px 16px!important;margin-bottom:20px}",
+}[query.get("meet")];
+if (MEETING_COMPARE) document.head.insertAdjacentHTML("beforeend", `<style>${MEETING_COMPARE}</style>`);
+const meeting = (month) => when(month.meeting, month.meeting && `<p class="meeting">${text(month.meeting)}</p>`);
+
 function months(list) {
   const today = query.get("today") ?? list[0].start;
   const opened = list.findIndex((month) => month.start <= today && today <= month.end);
-  return `<div class="month-list">${list.map((month, i) => `<details ${when(query.has("all") || i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${range(month)}</span><span class="note">${readable(month.pillar)}월</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}</details>`).join("")}</div>`;
+  return `<div class="month-list">${list.map((month, i) => `<details ${when(query.has("all") || i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${range(month)}</span><span class="note">${readable(month.pillar)}월</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}${meeting(month)}</details>`).join("")}</div>`;
 }
 
 function calendar({ counts, days, text: words }) {

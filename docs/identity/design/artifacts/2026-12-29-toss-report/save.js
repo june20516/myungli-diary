@@ -3,7 +3,7 @@
 const levelsOf = ({ newYear }) => newYear.calendar.days.map(({ luckLevel }) => LEVEL[luckLevel]).join("");
 const rarityWords = ({ oneIn, under }) => (under ? `${oneIn.toLocaleString("ko")}명 중 1명도 안 돼요` : `약 ${oneIn.toLocaleString("ko")}명 중 1명`);
 
-const sharedWords = ({ oneIn, under }) => (under ? `${oneIn.toLocaleString("ko")}명 중 1명도 만나지 않는 2027년이에요` : `약 ${oneIn.toLocaleString("ko")}명 중 1명이 만나는 2027년이에요`);
+const sharedWords = ({ oneIn, under }) => `2027년 운세가 거의 같은 사람은\n${under ? `${oneIn.toLocaleString("ko")}명 중 1명도 안 돼요` : `약 ${oneIn.toLocaleString("ko")}명 중 1명이에요`}`;
 
 /** 파일에 담는 덩이. 덩이는 쪽 사이에서 나누지 않고, 묶음은 새 쪽에서 시작한다. */
 function chapters({ newYear }) {
@@ -15,7 +15,7 @@ function chapters({ newYear }) {
   const grids = pieces(calendar(year), ".grid"), pairs = grids.map((grid, i) => (i % 2 ? null : `<div class="year">${grid}${grids[i + 1] ?? ""}</div>`)).filter(Boolean);
   const legend = pieces(calendar(year), ".read, .legend").join("");
   const period = daeun.period ? `<p class="label soft">${daeun.period.startYear}년 ~ ${daeun.period.endYear}년, ${readable(daeun.period.pillar)} 대운</p>` : "";
-  const month = (item) => `<article class="topic"><p class="subtitle">${range(item)}</p><p class="note">${readable(item.pillar)}월, ${FLOW[item.flow]}</p>${read(item.text)}</article>`;
+  const month = (item) => `<article class="topic"><p class="subtitle">${range(item)}</p><p class="note">${readable(item.pillar)}월, ${FLOW[item.flow]}</p>${read(item.text)}${meeting(item)}</article>`;
   const days = pieces(special(specialDays), ".special");
   return [
     withHead("타고난 사주", [pillars(natal), ...natal.paragraphs.map(read)]),
@@ -52,7 +52,7 @@ function file(data) {
 }
 
 const picture = (data, kind) => {
-  const title = `<p class="hero">${text(data.newYear.theme.title)}</p>`, count = `<p class="subtitle">${sharedWords(data.newYear.rarity)}</p>`, source = `<p class="note">명리일기 2027 신년 리포트</p>`;
+  const title = `<p class="hero">${text(data.newYear.theme.title)}</p>`, count = `<p class="subtitle">${sharedWords(data.newYear.rarity)}</p>`, source = `<p class="note">2027 신년 리포트</p>`;
   return `<div class="picture ${kind}">${kind === "words" ? title + count + wheel(levelsOf(data)) + source : wheel(levelsOf(data)) + title + count + source}</div>`;
 };
 
@@ -73,6 +73,7 @@ function save(data) {
 
 fetch(`report-${query.get("who") ?? "me"}.json`).then((response) => response.json()).then(async (data) => {
   await document.fonts.load('17px "Gowun Dodum"');
+  if (query.has("n")) data.newYear.rarity.oneIn = Number(query.get("n")); // 공유 그림에서 수의 자리를 바꿔 본다
   if (screen === "file") return file(data);
   document.body.innerHTML = { save: () => save(data), image: () => picture(data, "wheel-first"), images: () => `${COMPARE_STYLE}<div class="pictures">${picture(data, "wheel-first")}${picture(data, "words")}${picture(data, "wheel-first light")}</div>` }[screen]();
 });
