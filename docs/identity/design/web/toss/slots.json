@@ -42,7 +42,9 @@
       "invalid": "틀린 칸이 있음",
       "time-unknown": "시간을 모름",
       "resume": "결제한 티켓으로 이어서 만듦",
-      "abroad": "한국 밖 도시를 고름"
+      "abroad": "한국 밖 도시를 고름",
+      "checking": "다음을 눌러 확인하는 중",
+      "check-failed": "확인하지 못함"
     },
     "toss-city": {
       "default": "찾기 전과 결과",
@@ -104,7 +106,7 @@
   "slots": [
     {"slot": "toss-home.hero.title", "type": "toss.hero", "inset": 40, "lines": 3, "cap": [30, 36], "max": 30},
     {"slot": "toss-home.hero.body", "type": "type.sentence.card", "inset": 40, "lines": 3, "cap": [51, 66], "max": 51},
-    {"slot": "toss-home.sample.caption", "type": "type.caption.lg", "inset": 40, "lines": 2, "cap": [50, 62], "max": 50},
+    {"slot": "toss-home.sample.caption", "type": "type.caption.lg", "inset": 40, "lines": 3, "cap": [75, 93], "max": 75},
     {"slot": "toss-home.sample.person.label", "type": "type.label.lg", "width": [120, 120], "lines": 1, "fill": {"year": 4, "month": 2}, "items": [3, 3], "cap": [10, 10], "max": 4},
     {"slot": "toss-home.resume.title", "type": "type.subtitle", "inset": 80, "lines": 2, "states": ["resume"], "cap": [34, 44], "max": 34},
     {"slot": "toss-home.resume.body", "type": "type.body.ui", "inset": 80, "lines": 3, "states": ["resume"], "cap": [60, 78], "max": 60},
@@ -160,6 +162,7 @@
     {"slot": "toss-birth.lunar-invalid.error", "type": "type.caption.lg", "inset": 60, "lines": 3, "states": ["invalid"], "cap": [69, 90], "max": 69},
     {"slot": "toss-birth.time-invalid.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
     {"slot": "toss-birth.gender-empty.error", "type": "type.caption.lg", "inset": 60, "lines": 2, "states": ["invalid"], "cap": [46, 60], "max": 46},
+    {"slot": "toss-birth.check-failed.error", "type": "type.caption.lg", "inset": 64, "lines": 2, "states": ["check-failed"], "cap": [46, 58], "max": 46},
     {"slot": "toss-city.title.head", "type": "type.title", "inset": 88, "lines": 1, "cap": [13, 17], "max": 13},
     {"slot": "toss-city.close.label", "type": "type.label.lg", "inset": 0, "lines": 1, "width": [44, 44], "cap": [3, 3], "max": 3},
     {"slot": "toss-city.search.hint", "type": "toss.input", "inset": 100, "lines": 1, "cap": [14, 19], "max": 14},
@@ -184,6 +187,7 @@
     {"slot": "toss-confirm.refund.body", "type": "type.body.ui", "inset": 80, "lines": 6, "cap": [120, 156], "max": 120},
     {"slot": "toss-confirm.refund.where.body", "type": "type.body.ui", "inset": 80, "lines": 3, "items": [2, 2], "cap": [60, 78], "max": 60},
     {"slot": "toss-confirm.contact.note", "type": "type.body.ui", "inset": 80, "lines": 3, "cap": [60, 78], "max": 60},
+    {"slot": "toss-confirm.pay.note", "type": "type.caption.lg", "inset": 40, "lines": 2, "cap": [50, 62], "max": 50},
     {"slot": "toss-confirm.pay.cta", "type": "type.subtitle", "inset": 72, "lines": 1, "fill": {"price": 9}, "cap": [18, 23], "max": 9},
     {"slot": "toss-confirm.ticket.note", "type": "type.body.ui", "inset": 80, "lines": 3, "states": ["ticket"], "cap": [60, 78], "max": 60},
     {"slot": "toss-confirm.ticket.cta", "type": "type.subtitle", "inset": 72, "lines": 1, "states": ["ticket"], "cap": [18, 23], "max": 18},
