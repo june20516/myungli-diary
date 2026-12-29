@@ -1181,7 +1181,7 @@ export interface paths {
     /**
      * 리포트를 만들 수 있는지 미리 확인
      * @description 결제하기 전에 부를 이름과 사주 정보를 확인합니다. 티켓은 필요 없습니다(1.18.0에서 더함).
-     *     * 통과하면 204이고, 아니면 `createContentReport`와 같은 422입니다.
+     *     * 통과하면 200(1.21.0 전에는 204)이고, 아니면 `createContentReport`와 같은 422입니다.
      *     * 아무것도 저장하지 않습니다.
      *     * 구매자별 요청 한도를 넘으면 429 `rate_limited`이고 `Retry-After`를 따릅니다.
      */
@@ -2617,6 +2617,13 @@ export interface components {
       name: string;
       birth: components['schemas']['Birth'];
     };
+    ContentReportCheck: {
+      /**
+       * Format: date
+       * @description 태어난 날의 양력 날짜. 이미 산 리포트의 `solarBirthDate`와 견줍니다.
+       */
+      solarBirthDate: string;
+    };
     ContentReportSummary: {
       /** @description 리포트 번호. 숫자와 영어 대문자 12자이고, 문의와 환불 때 씁니다. 번호만으로는 리포트를 열 수 없습니다. */
       number: string;
@@ -2624,6 +2631,11 @@ export interface components {
       status: components['schemas']['ContentReportStatus'];
       name: string;
       birth: components['schemas']['Birth'];
+      /**
+       * Format: date
+       * @description 태어난 날의 양력 날짜(1.21.0에서 더함). 음력과 양력으로 다르게 넣은 같은 생일을 견주는 값입니다. 음력을 양력으로 바꾸지 못한 때에는 없습니다.
+       */
+      solarBirthDate?: string;
       /** Format: date-time */
       createdAt: string;
       /**
@@ -2649,6 +2661,11 @@ export interface components {
       status: components['schemas']['ContentReportStatus'];
       name: string;
       birth: components['schemas']['Birth'];
+      /**
+       * Format: date
+       * @description 태어난 날의 양력 날짜(1.21.0에서 더함). 음력과 양력으로 다르게 넣은 같은 생일을 견주는 값입니다. 음력을 양력으로 바꾸지 못한 때에는 없습니다.
+       */
+      solarBirthDate?: string;
       /** Format: date-time */
       createdAt: string;
       /** Format: date-time */
@@ -2673,7 +2690,7 @@ export interface components {
        * @description 이 해의 마지막 날(포함)
        */
       end: string;
-      headline: components['schemas']['RenderedText'];
+      headline: components['schemas']['ReportText'];
       natal: components['schemas']['ReportNatal'];
       daeun: components['schemas']['ReportDaeun'];
       theme: components['schemas']['ReportTheme'];
@@ -2683,20 +2700,25 @@ export interface components {
       months: components['schemas']['ReportMonth'][];
       calendar: components['schemas']['ReportCalendar'];
       specialDays: components['schemas']['ReportSpecialDays'];
+      /**
+       * @description 그 사람에게 유난한 특별한 날의 이름표입니다(1.21.0에서 더함). 유난한 차례이고, 이 순서대로 보여 줍니다.
+       *     같은 `family`는 하나뿐입니다. 해당하는 것이 없으면 빈 배열이고, 이 기능 전에 만든 리포트에는 필드가 없습니다.
+       */
+      tags?: components['schemas']['ReportTag'][];
       rarity?: components['schemas']['ReportRarity'];
-      wrap: components['schemas']['RenderedText'];
+      wrap: components['schemas']['ReportText'];
     };
     /** @description 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다. */
     ReportNatal: {
       pillars: components['schemas']['ChartPillars'];
       strength: components['schemas']['StrengthLevel'];
       yongsin: components['schemas']['FiveElement'];
-      paragraphs: components['schemas']['RenderedText'][];
+      paragraphs: components['schemas']['ReportText'][];
     };
     /** @description 지금 지나는 10년입니다. 첫 대운 전이면 `period`가 없고 글만 있습니다. */
     ReportDaeun: {
       period?: components['schemas']['ReportDaeunPeriod'];
-      paragraphs: components['schemas']['RenderedText'][];
+      paragraphs: components['schemas']['ReportText'][];
     };
     ReportDaeunPeriod: {
       pillar: components['schemas']['Pillar'];
@@ -2706,14 +2728,14 @@ export interface components {
     };
     /** @description 그해의 제목과 풀이입니다. `meetings`는 해의 간지가 원국과 만나는 자리이고 없으면 빈 배열입니다. 그때도 `paragraphs`에 그에 맞는 글이 있습니다. */
     ReportTheme: {
-      title: components['schemas']['RenderedText'];
-      paragraphs: components['schemas']['RenderedText'][];
+      title: components['schemas']['ReportText'];
+      paragraphs: components['schemas']['ReportText'][];
       meetings: components['schemas']['ReportMeeting'][];
     };
     ReportMeeting: {
       kind: components['schemas']['RelationKind'];
       natalPosition: components['schemas']['Position'];
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
     };
     /**
      * @description 일, 돈, 관계, 몸과 마음. 열린 enum입니다. 모르는 값이면 그 주제를 건너뜁니다.
@@ -2722,7 +2744,7 @@ export interface components {
     ReportTopicKind: 'work' | 'money' | 'people' | 'rest' | UnknownEnumValue;
     ReportTopic: {
       topic: components['schemas']['ReportTopicKind'];
-      paragraphs: components['schemas']['RenderedText'][];
+      paragraphs: components['schemas']['ReportText'][];
       /** @description 눈여겨볼 달. `good`과 `busy` 가운데 많아야 하나, `caution`이 많아야 하나이고 `caution`이 뒤입니다. 없으면 빈 배열입니다. */
       notableMonths: components['schemas']['ReportNotableMonth'][];
     };
@@ -2738,7 +2760,7 @@ export interface components {
       start: string;
       /** Format: date */
       end: string;
-      text?: components['schemas']['RenderedText'];
+      text?: components['schemas']['ReportText'];
     };
     /**
      * @description `meeting`은 그달의 글자가 원국의 한 자리와 만나는 이야기입니다. `text`와 이어지지 않는 다른 이야기라 나눠 보여 줍니다.
@@ -2758,12 +2780,12 @@ export interface components {
        * @enum {string}
        */
       flow: 'good' | 'neutral' | 'caution';
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
       meeting?: components['schemas']['ReportMeeting'];
     };
     /** @description 하루하루 달력입니다. 등급은 앱의 달력(`CalendarDay.luckLevel`)과 같은 판정입니다. */
     ReportCalendar: {
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
       counts: components['schemas']['ReportLevelCounts'];
       /** @description `start`부터 `end`까지 하루도 빠짐없이 */
       days: components['schemas']['ReportDay'][];
@@ -2793,7 +2815,7 @@ export interface components {
     ReportBestDay: {
       /** Format: date */
       date: string;
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
     };
     /** @description 여행 가기 최고의 기간. 이틀에서 나흘이고 토요일과 일요일이 들어 있습니다. */
     ReportTrip: {
@@ -2805,19 +2827,19 @@ export interface components {
        */
       end: string;
       direction: components['schemas']['Direction'];
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
     };
     /** @description 중요한 약속을 잡기 좋은 날 */
     ReportPromiseDays: {
       dates: string[];
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
     };
     /** @description 해, 달, 날의 간지가 모두 같은 날(2027년은 7월 27일). 날짜는 누구나 같고 등급과 글은 사람마다 다릅니다. */
     ReportSameNameDay: {
       /** Format: date */
       date: string;
       luckLevel: components['schemas']['LuckLevel'];
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
     };
     /**
      * @description 같은 해를 만나는 사람의 비율입니다. 가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
@@ -2827,7 +2849,107 @@ export interface components {
     ReportRarity: {
       oneIn: number;
       under: boolean;
-      text: components['schemas']['RenderedText'];
+      text: components['schemas']['ReportText'];
+    };
+    /**
+     * @description 리포트의 글입니다. `segments`를 이으면 글 전체입니다.
+     *     `leadCount`는 첫 문장이 `segments`의 앞에서 몇 조각인지입니다(1.21.0에서 더함). 화면은 첫 문장을 굵게, 나머지를 풀이로 보입니다.
+     *     한 문장뿐인 글은 조각 수와 같고, 1.21.0 전에 만든 리포트에는 없습니다. 없으면 나누지 않고 보입니다.
+     */
+    ReportText: {
+      segments: components['schemas']['Segment'][];
+      leadCount?: number;
+    };
+    /**
+     * @description 이름표의 종류. 열린 enum입니다. 모르는 값이어도 `family`를 알면 그대로 보입니다.
+     *     * `jaeseong_day`, `gwanseong_day`, `inseong_day`, `siksang_day`, `bigyeop_day`: 하루의 천간과 지지가 모두 그 십성 묶음이고 나에게 반가운 날
+     *     * `siksin_jaeseong`, `jeonggwan_inseong`: 천간의 식신과 지지의 재성, 천간의 정관과 지지의 인성이 만나는 날
+     *     * `samhap`, `samhap_with_year`: 원국의 글자(또는 원국과 올해의 글자)에 그날이 더해져 삼합이 차는 날
+     *     * `gwiin_virtue`: 천을귀인, 천덕일, 월덕일이 겹치는 날. `gwiin_year`: 올해의 글자가 천을귀인인 해
+     *     * `yeokma`, `dohwa`, `hwagae`: 원국에도 있는 그 신살이 드는 좋은 날
+     *     * `good_days_run`: 좋은 날이 이어지는 기간. `no_caution_run`: 조심할 날이 없는 기간. `good_months_run`: 좋은 흐름이 이어지는 달
+     *     * `cheonsa`: 천사일이면서 나에게도 좋은 날
+     * @enum {string}
+     */
+    ReportTagKind:
+      | 'jaeseong_day'
+      | 'siksin_jaeseong'
+      | 'gwanseong_day'
+      | 'jeonggwan_inseong'
+      | 'inseong_day'
+      | 'siksang_day'
+      | 'bigyeop_day'
+      | 'samhap'
+      | 'samhap_with_year'
+      | 'gwiin_virtue'
+      | 'gwiin_year'
+      | 'yeokma'
+      | 'dohwa'
+      | 'hwagae'
+      | 'good_days_run'
+      | 'no_caution_run'
+      | 'good_months_run'
+      | 'cheonsa'
+      | UnknownEnumValue;
+    /**
+     * @description 이름표의 갈래. 그림과 색을 고르는 값입니다. 열린 enum입니다. 모르는 값이면 그 이름표를 건너뜁니다.
+     *     돈, 일, 배움, 표현, 사람, 귀인, 이동, 눈길, 몰두, 때, 새출발입니다.
+     * @enum {string}
+     */
+    ReportTagFamily:
+      | 'money'
+      | 'work'
+      | 'learning'
+      | 'expression'
+      | 'people'
+      | 'helper'
+      | 'movement'
+      | 'attention'
+      | 'focus'
+      | 'timing'
+      | 'fresh_start'
+      | UnknownEnumValue;
+    /**
+     * @description 이름표 하나입니다. 날, 기간, 한 해 가운데 하나를 말합니다.
+     *     * 날: `count`, `dates`, `allDates`가 있습니다.
+     *     * 이어지는 기간(`good_days_run`, `no_caution_run`, `good_months_run`): `count`와 `period`가 있고 `dates`는 빈 배열입니다.
+     *     * 한 해(`gwiin_year`): `count`와 `period`가 없고 `dates`는 빈 배열입니다.
+     */
+    ReportTag: {
+      kind: components['schemas']['ReportTagKind'];
+      family: components['schemas']['ReportTagFamily'];
+      title: components['schemas']['ReportText'];
+      text: components['schemas']['ReportText'];
+      count?: components['schemas']['ReportTagCount'];
+      /** @description 드는 날 가운데 가장 좋은 날 셋까지. 날짜 순서입니다. 드는 날의 수는 `count`입니다. */
+      dates: string[];
+      /** @description 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다. */
+      allDates?: string[];
+      period?: components['schemas']['ReportTagPeriod'];
+      rarity?: components['schemas']['ReportTagRarity'];
+    };
+    /** @description 드는 날의 수, 또는 이어지는 날이나 달의 수 */
+    ReportTagCount: {
+      value: number;
+      /** @enum {string} */
+      unit: 'day' | 'month';
+    };
+    ReportTagPeriod: {
+      /** Format: date */
+      start: string;
+      /**
+       * Format: date
+       * @description 마지막 날(포함)
+       */
+      end: string;
+    };
+    /**
+     * @description 이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
+     *     절반이 넘는 사람에게 있는 이름표에는 없습니다. 그때는 드문 정도를 말하지 않습니다.
+     *     가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
+     */
+    ReportTagRarity: {
+      oneIn: number;
     };
     ServerVersion: {
       /**
@@ -4887,6 +5009,15 @@ export interface operations {
     };
     responses: {
       /** @description 이 내용으로 리포트를 만들 수 있음 */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ContentReportCheck'];
+        };
+      };
+      /** @description 이 내용으로 리포트를 만들 수 있음(1.21.0 전의 답). 지금은 200으로 답합니다. */
       204: {
         headers: {
           [name: string]: unknown;
@@ -5115,4 +5246,37 @@ export const openEnumValues = {
   Language: ['ko', 'en', 'ja'],
   ContentReportStatus: ['making', 'ready', 'failed', 'refunded'],
   ReportTopicKind: ['work', 'money', 'people', 'rest'],
+  ReportTagKind: [
+    'jaeseong_day',
+    'siksin_jaeseong',
+    'gwanseong_day',
+    'jeonggwan_inseong',
+    'inseong_day',
+    'siksang_day',
+    'bigyeop_day',
+    'samhap',
+    'samhap_with_year',
+    'gwiin_virtue',
+    'gwiin_year',
+    'yeokma',
+    'dohwa',
+    'hwagae',
+    'good_days_run',
+    'no_caution_run',
+    'good_months_run',
+    'cheonsa',
+  ],
+  ReportTagFamily: [
+    'money',
+    'work',
+    'learning',
+    'expression',
+    'people',
+    'helper',
+    'movement',
+    'attention',
+    'focus',
+    'timing',
+    'fresh_start',
+  ],
 } as const;

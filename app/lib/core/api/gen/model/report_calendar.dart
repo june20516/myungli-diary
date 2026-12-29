@@ -4,7 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:myungli_diary/core/api/gen/model/report_day.dart';
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_level_counts.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -29,7 +29,7 @@ class ReportCalendar {
   });
 
   @JsonKey(name: r'text', required: true, includeIfNull: false)
-  final RenderedText text;
+  final ReportText text;
 
   @JsonKey(name: r'counts', required: true, includeIfNull: false)
   final ReportLevelCounts counts;

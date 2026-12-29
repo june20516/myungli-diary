@@ -69,8 +69,10 @@ describe('열린 enum', () => {
       'Language',
       'ContentReportStatus',
       'ReportTopicKind',
+      'ReportTagKind',
+      'ReportTagFamily',
     ]);
-    expect(Object.keys(openEnumValues)).toHaveLength(16);
+    expect(Object.keys(openEnumValues)).toHaveLength(18);
   });
 
   // 쓰는 곳이 바뀌면 무엇이 늘거나 줄었는지 보여 줍니다.
@@ -103,6 +105,8 @@ describe('열린 enum', () => {
         'ContentReportSummary.status',
         'ReportMeeting.kind',
         'ReportTopic.topic',
+        'ReportTag.kind',
+        'ReportTag.family',
       ].sort(),
     );
   });

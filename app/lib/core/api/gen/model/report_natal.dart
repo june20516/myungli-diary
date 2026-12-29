@@ -6,7 +6,7 @@
 import 'package:myungli_diary/core/api/gen/model/strength_level.dart';
 import 'package:myungli_diary/core/api/gen/model/five_element.dart';
 import 'package:myungli_diary/core/api/gen/model/chart_pillars.dart';
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -41,7 +41,7 @@ class ReportNatal {
   final FiveElement yongsin;
 
   @JsonKey(name: r'paragraphs', required: true, includeIfNull: false)
-  final List<RenderedText> paragraphs;
+  final List<ReportText> paragraphs;
 
   @override
   bool operator ==(Object other) =>

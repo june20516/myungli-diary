@@ -7,7 +7,7 @@ part of 'report_calendar.dart';
 // **************************************************************************
 
 abstract class _$ReportCalendarCWProxy {
-  ReportCalendar text(RenderedText text);
+  ReportCalendar text(ReportText text);
 
   ReportCalendar counts(ReportLevelCounts counts);
 
@@ -22,7 +22,7 @@ abstract class _$ReportCalendarCWProxy {
   /// ReportCalendar(...).copyWith(id: 12, name: "My name")
   /// ```
   ReportCalendar call({
-    RenderedText text,
+    ReportText text,
     ReportLevelCounts counts,
     List<ReportDay> days,
   });
@@ -36,7 +36,7 @@ class _$ReportCalendarCWProxyImpl implements _$ReportCalendarCWProxy {
   final ReportCalendar _value;
 
   @override
-  ReportCalendar text(RenderedText text) => call(text: text);
+  ReportCalendar text(ReportText text) => call(text: text);
 
   @override
   ReportCalendar counts(ReportLevelCounts counts) => call(counts: counts);
@@ -62,7 +62,7 @@ class _$ReportCalendarCWProxyImpl implements _$ReportCalendarCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
       counts: counts == const $CopyWithPlaceholder() || counts == null
           ? _value.counts
           // ignore: cast_nullable_to_non_nullable
@@ -92,7 +92,7 @@ ReportCalendar _$ReportCalendarFromJson(Map<String, dynamic> json) =>
       final val = ReportCalendar(
         text: $checkedConvert(
           'text',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
         counts: $checkedConvert(
           'counts',

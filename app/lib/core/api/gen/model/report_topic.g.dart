@@ -9,7 +9,7 @@ part of 'report_topic.dart';
 abstract class _$ReportTopicCWProxy {
   ReportTopic topic(ReportTopicKind topic);
 
-  ReportTopic paragraphs(List<RenderedText> paragraphs);
+  ReportTopic paragraphs(List<ReportText> paragraphs);
 
   ReportTopic notableMonths(List<ReportNotableMonth> notableMonths);
 
@@ -23,7 +23,7 @@ abstract class _$ReportTopicCWProxy {
   /// ```
   ReportTopic call({
     ReportTopicKind topic,
-    List<RenderedText> paragraphs,
+    List<ReportText> paragraphs,
     List<ReportNotableMonth> notableMonths,
   });
 }
@@ -39,7 +39,7 @@ class _$ReportTopicCWProxyImpl implements _$ReportTopicCWProxy {
   ReportTopic topic(ReportTopicKind topic) => call(topic: topic);
 
   @override
-  ReportTopic paragraphs(List<RenderedText> paragraphs) =>
+  ReportTopic paragraphs(List<ReportText> paragraphs) =>
       call(paragraphs: paragraphs);
 
   @override
@@ -69,7 +69,7 @@ class _$ReportTopicCWProxyImpl implements _$ReportTopicCWProxy {
           paragraphs == const $CopyWithPlaceholder() || paragraphs == null
           ? _value.paragraphs
           // ignore: cast_nullable_to_non_nullable
-          : paragraphs as List<RenderedText>,
+          : paragraphs as List<ReportText>,
       notableMonths:
           notableMonths == const $CopyWithPlaceholder() || notableMonths == null
           ? _value.notableMonths
@@ -110,7 +110,7 @@ ReportTopic _$ReportTopicFromJson(Map<String, dynamic> json) => $checkedCreate(
       paragraphs: $checkedConvert(
         'paragraphs',
         (v) => (v as List<dynamic>)
-            .map((e) => RenderedText.fromJson(e as Map<String, dynamic>))
+            .map((e) => ReportText.fromJson(e as Map<String, dynamic>))
             .toList(),
       ),
       notableMonths: $checkedConvert(
