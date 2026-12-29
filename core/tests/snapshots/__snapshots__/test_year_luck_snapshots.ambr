@@ -15,6 +15,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': True,
     'months': list([
       dict({
         'daeun_overlap': dict({
@@ -4867,6 +4868,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': None,
@@ -9719,6 +9721,7 @@
       'kind': 'PILLAR',
     }),
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': None,
@@ -14531,6 +14534,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': True,
     'months': list([
       dict({
         'daeun_overlap': dict({
@@ -19261,6 +19265,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': True,
     'months': list([
       dict({
         'daeun_overlap': None,
@@ -23986,6 +23991,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': None,
@@ -28818,6 +28824,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': None,
@@ -33650,6 +33657,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': dict({
@@ -38472,6 +38480,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': False,
     'months': list([
       dict({
         'daeun_overlap': dict({
@@ -43334,6 +43343,7 @@
     }),
     'daeun_overlap': None,
     'end': '2028-02-04',
+    'is_cheoneul_gwiin_year': True,
     'months': list([
       dict({
         'daeun_overlap': None,

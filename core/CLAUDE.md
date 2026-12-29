@@ -42,10 +42,11 @@
 | 태그 근거 다시 세우기 계획 (#804) | `core/docs/plans/2026-11-05-tag-evidence.md` |
 | 신살 도입 D124 계획 (#1028) | `core/docs/plans/2026-11-12-shinsal-d124.md` |
 | 해와 달의 풀이 spec과 계획 (#1903) | `core/docs/specs/2026-12-29-year-month-reading-design.md`, `core/docs/plans/2026-12-29-year-month-reading.md` |
+| 날의 십성, 삼합, 천사일과 해의 귀인 spec (AQ9) | `core/docs/specs/2026-12-29-day-facts-design.md` |
 | 원전 근거 자료 | `core/docs/references/` |
 | 만세력 대조 정답 기준 (#1413) | `core/docs/manseryeok-cases.md` |
 | 계산 규칙 지도 (#988, 규칙을 바꾸면 함께 고침) | `core/docs/rules-map/rules_map.toml` → `core/rules_map.json` |
-| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C50, 번호 `C1`부터) |
+| core 내부 결정 로그 | `core/docs/decisions.md` (현재 C1~C51, 번호 `C1`부터) |
 | 대체된 core 결정의 원문 | `core/docs/decisions-history.md` |
 | 위키 검토 이력 | `core/docs/engine-logic-wiki-review.md` |
 | 관련 루트 결정 | `docs/decisions.md`의 D5~D10, D13~D14, D19~D21, D24~D27, D29~D32, D34, D41, D56, D58, D60, D63, D65, D71, D73, D74, D78, D108, D124, D125, D130, D136, D141, D144, D147, D164 |

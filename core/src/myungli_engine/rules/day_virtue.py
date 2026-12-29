@@ -3,6 +3,8 @@
 원전은 『欽定協紀辨方書』 卷五 「天徳」(堪輿經 "天徳者正月丁二月坤…十二月庚"), 「月徳」(歴例 "月徳者正五九月在丙…")이다.
 2, 5, 8, 11월(子午卯酉月)의 천덕은 괘(坤乾艮巽, 방위)로 적혀 있어 날이 없다(원문대로, 지지로 바꿔 읽지 않음).
 천덕합, 월덕합은 넣지 않는다.
+
+천사일은 같은 권 「天赦」이다. 덕일 목록에는 넣지 않는다: 오늘 화면의 덕일은 둘로 한정했다(D124 ⑤).
 """
 
 from __future__ import annotations
@@ -22,6 +24,22 @@ CHEONDEOK_DAY_STEM: Final[Mapping[Branch, Stem]] = {
     Branch.from_hanja(month): Stem.from_hanja(stem)
     for month, stem in zip("寅辰巳未申戌亥丑", "丁壬辛甲癸丙乙庚", strict=True)
 }
+
+_CHEONSA_DAY: Final[Mapping[Branch, Pillar]] = {
+    Branch.from_hanja(month): Pillar(Stem.from_hanja(stem), Branch.from_hanja(branch))
+    for months, stem, branch in (
+        ("寅卯辰", "戊", "寅"),
+        ("巳午未", "甲", "午"),
+        ("申酉戌", "戊", "申"),
+        ("亥子丑", "甲", "子"),
+    )
+    for month in months
+}
+
+
+def is_cheonsa_day(month_branch: Branch, day: Pillar) -> bool:
+    """천사일. "春戊寅夏甲午秋戊申冬甲子是也". 철은 그날의 월건으로 본다."""
+    return _CHEONSA_DAY[month_branch] == day
 
 
 def day_virtues(month_branch: Branch, day: Pillar) -> tuple[DayVirtue, ...]:

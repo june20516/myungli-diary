@@ -969,6 +969,80 @@
       }
     },
     {
+      "id": "day_facts",
+      "group": "day_judgment",
+      "name": "날의 십성, 삼합 완성, 천사일과 해의 귀인",
+      "summary": "월간 달력의 날마다 일진의 십성과 용신 역할, 그날 완성되는 삼합, 천사일인지를 내고, 한 해에는 해의 지지가 천을귀인인지를 냅니다. 사실만 내고 점수와 등급에는 넣지 않습니다.",
+      "decisions": [
+        "D164",
+        "C51"
+      ],
+      "code": [
+        "rules/triple_hap.py",
+        "rules/day_virtue.py",
+        "composers/month.py",
+        "composers/year_luck.py"
+      ],
+      "evidence_rules": [],
+      "message_keys": [],
+      "steps": {
+        "basis": "일간, 원국의 지지, 용신, 희신, 기신. 천사일은 원국과 무관합니다.",
+        "today": "일진의 천간과 지지(정기), 그날의 월건, 그날이 든 해의 지지.",
+        "output": "천간과 지지의 십성과 역할, 삼합(오행, 역할, 원국 자리, 해가 함께 채웠는지), 천사일 여부, 해의 천을귀인 여부.",
+        "evidence": "없습니다. 판정 문장을 내지 않는 사실입니다.",
+        "params": "없습니다."
+      },
+      "rules": [
+        {
+          "kind": "base",
+          "text": "천사일: 봄(寅卯辰월) 戊寅, 여름(巳午未월) 甲午, 가을(申酉戌월) 戊申, 겨울(亥子丑월) 甲子의 날. 해의 천을귀인: 해의 지지가 일간의 천을귀인 자리.",
+          "reason": "천사일은 『協紀辨方書』 卷五 「天赦」 \"春戊寅夏甲午秋戊申冬甲子是也\", 해의 귀인은 『三命通會』 「論天乙貴人」 \"大小運行年至此亦主遷官進財\" 그대로입니다.",
+          "when": "모든 날과 해.",
+          "decisions": [
+            "C51"
+          ],
+          "source_status": "source"
+        },
+        {
+          "kind": "base",
+          "text": "날의 십성과 역할은 해와 달의 풀이와 같은 계산입니다. 지지는 정기로 봅니다.",
+          "reason": "같은 간지라면 날이든 달이든 같은 답이어야 합니다.",
+          "when": "모든 날.",
+          "decisions": [
+            "C51",
+            "C50"
+          ],
+          "source_status": "principle_selected"
+        },
+        {
+          "kind": "added",
+          "text": "원국에 삼합 두 글자가 있고 그날 지지가 셋째면 완성입니다. 원국에 하나뿐이면 해의 지지가 둘째일 때만 완성입니다. 원국에 이미 셋이 있으면 내지 않고, 기신인 삼합도 역할과 함께 냅니다.",
+          "reason": "세 글자가 모여 국을 이루는 것은 원전(『三命通會』 卷二 \"見己酉三合㑹起金局\")이고, 해와 날의 글자로 원국을 채운다고 보는 것은 명리일기가 정했습니다.",
+          "when": "그날 지지가 삼합의 마지막 글자일 때.",
+          "decisions": [
+            "C51"
+          ],
+          "source_status": "principle_selected"
+        },
+        {
+          "kind": "removed",
+          "text": "천사일은 덕일 목록에 넣지 않습니다. 재성의 고가 충으로 열리는 때도 내지 않습니다.",
+          "reason": "오늘 화면의 덕일은 천덕일과 월덕일로 한정했습니다. 고가 열리는 때는 충이 드는 때라 다른 풀이와 어긋납니다.",
+          "when": "모든 날.",
+          "decisions": [
+            "C51",
+            "D124"
+          ],
+          "source_status": "product"
+        }
+      ],
+      "source_status_counts": {
+        "source": 1,
+        "principle_selected": 2,
+        "product": 1
+      }
+    },
+    {
       "id": "calendar_luck",
       "group": "day_judgment",
       "name": "달력 길흉",

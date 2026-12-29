@@ -45,3 +45,10 @@ BRANCH_HYEONG_GROUPS: Final[tuple[frozenset[B], ...]] = (
 BRANCH_HYEONG_PAIRS: Final[frozenset[frozenset[B]]] = frozenset({frozenset({B.JA, B.MYO})})
 
 SELF_HYEONG: Final[frozenset[B]] = frozenset({B.JIN, B.O, B.YU, B.HAE})
+
+TRIPLE_HAP: Final[Mapping[E, frozenset[B]]] = {
+    E.WATER: frozenset({B.SHIN, B.JA, B.JIN}),
+    E.WOOD: frozenset({B.HAE, B.MYO, B.MI}),
+    E.FIRE: frozenset({B.IN, B.O, B.SUL}),
+    E.METAL: frozenset({B.SA, B.YU, B.CHUK}),
+}

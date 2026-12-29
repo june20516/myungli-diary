@@ -76,6 +76,7 @@ class YearLuckView:
     daeun_overlap: Overlap | None
     months: tuple[MonthLuck, ...]
     notices: tuple[Notice, ...]
+    is_cheoneul_gwiin_year: bool  # 해의 지지가 일간의 천을귀인인지
 
 
 def compose_year_luck(birth: BirthInput, year: int) -> YearLuckView:
@@ -98,6 +99,7 @@ def compose_year_luck(birth: BirthInput, year: int) -> YearLuckView:
         daeun_overlap=_daeun_overlap(daeun, LuckSpan.YEAR, pillar),
         months=tuple(_month(natal, span, pillar, daeun) for span in spans),
         notices=merge_notices(natal.chart.notices, cycles.notices),
+        is_cheoneul_gwiin_year=pillar.branch in natal.gwiin,
     )
 
 
