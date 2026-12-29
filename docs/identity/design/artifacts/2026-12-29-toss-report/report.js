@@ -33,7 +33,7 @@ const topics = (list) => list.map(({ topic, paragraphs, notableMonths }) => `<ar
 function months(list) {
   const today = query.get("today") ?? list[0].start;
   const opened = list.findIndex((month) => month.start <= today && today <= month.end);
-  return `<div class="month-list">${list.map((month, i) => `<details ${when(query.has("all") || i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${at(month.start).getUTCMonth() + 1}월 ${readable(month.pillar)}월</span><span class="note">${range(month)}</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}</details>`).join("")}</div>`;
+  return `<div class="month-list">${list.map((month, i) => `<details ${when(query.has("all") || i === Math.max(opened, 0), "open")}><summary><span><span class="subtitle">${range(month)}</span><span class="note">${readable(month.pillar)}월</span></span><span class="flow ${month.flow}">${FLOW[month.flow]}</span></summary>${read(month.text)}</details>`).join("")}</div>`;
 }
 
 function calendar({ counts, days, text: words }) {

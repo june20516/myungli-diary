@@ -15,7 +15,7 @@ function chapters({ newYear }) {
   const grids = pieces(calendar(year), ".grid"), pairs = grids.map((grid, i) => (i % 2 ? null : `<div class="year">${grid}${grids[i + 1] ?? ""}</div>`)).filter(Boolean);
   const legend = pieces(calendar(year), ".read, .legend").join("");
   const period = daeun.period ? `<p class="label soft">${daeun.period.startYear}년 ~ ${daeun.period.endYear}년, ${readable(daeun.period.pillar)} 대운</p>` : "";
-  const month = (item) => `<article class="topic"><p class="subtitle">${at(item.start).getUTCMonth() + 1}월 ${readable(item.pillar)}월, ${FLOW[item.flow]}</p><p class="note">${range(item)}</p>${read(item.text)}</article>`;
+  const month = (item) => `<article class="topic"><p class="subtitle">${range(item)}</p><p class="note">${readable(item.pillar)}월, ${FLOW[item.flow]}</p>${read(item.text)}</article>`;
   const days = pieces(special(specialDays), ".special");
   return [
     withHead("타고난 사주", [pillars(natal), ...natal.paragraphs.map(read)]),
