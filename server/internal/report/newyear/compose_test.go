@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -164,17 +165,37 @@ func TestCompose_TopicTextsFollowAge(t *testing.T) {
 		"해가 시작하는 날 만 19세":   {start.AddDate(-19, 0, 0), ""},
 		"해가 시작한 다음 날 만 19세": {start.AddDate(-19, 0, 1), ".teen"},
 		"해가 시작하는 날 만 60세":   {start.AddDate(-60, 0, 0), ".senior"},
-		"해가 시작한 다음 날 만 60세": {start.AddDate(-60, 0, 1), ""},
+		"해가 시작한 다음 날 만 60세": {start.AddDate(-60, 0, 1), ".middle"},
+		"해가 시작하는 날 만 40세":   {start.AddDate(-40, 0, 0), ".middle"},
+		"해가 시작한 다음 날 만 40세": {start.AddDate(-40, 0, 1), ""},
 	} {
 		got, err := compose(editions[report.NewYear2027], r, tt.bornOn, start, keyTexts)
 		require.NoError(t, err)
 		for _, topic := range got.Topics {
 			key := plain(topic.Paragraphs[0])
 			key, recover, _ := strings.Cut(key, " ")
-			assert.Equal(t, tt.want != "", strings.HasSuffix(key, ".teen") || strings.HasSuffix(key, ".senior"), name+key)
+			assert.Equal(t, tt.want != "", regexp.MustCompile(`\.(teen|middle|senior)$`).MatchString(key), name+key)
 			assert.True(t, strings.HasSuffix(key, tt.want), name+key)
 			assert.Equal(t, topic.Topic == "rest", strings.HasPrefix(recover, "new_year.topic.rest.recover."), name+recover)
 		}
+	}
+}
+
+// 학생이 학교를 빠지지 않게, 만 19세 미만의 여행은 토요일과 일요일 이틀입니다(AQ9-R5).
+func TestCompose_TeenTripIsTheWeekend(t *testing.T) {
+	for _, name := range []string{"known", "unknown", "earth"} {
+		r, _ := loadPerson(t, name)
+		start := toDate(r.year.GetStart())
+		trip := func(bornOn time.Time) *gen.ReportTrip {
+			got, err := compose(editions[report.NewYear2027], r, bornOn, start, keyTexts)
+			require.NoError(t, err)
+			require.NotNil(t, got.SpecialDays.Trip, name)
+			return got.SpecialDays.Trip
+		}
+		teen, adult := trip(start.AddDate(-19, 0, 1)), trip(start.AddDate(-19, 0, 0))
+		assert.Equal(t, time.Saturday, teen.Start.Weekday(), name)
+		assert.Equal(t, teen.Start.AddDate(0, 0, 1), teen.End.Time, name)
+		assert.Equal(t, adult.Start.AddDate(0, 0, 3), adult.End.Time, name)
 	}
 }
 
