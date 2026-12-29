@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ApiError, createOrderApi, createRequest } from "../src/api/http.ts";
+import type { Person } from "../src/birth/types.ts";
+import { ApiError, createContentApi, createRequest } from "../src/api/http.ts";
 import { createSession, type Token } from "../src/api/session.ts";
 
 const token = (accessToken: string, minutes = 60): Token => ({ accessToken, expiresAt: new Date(Date.now() + minutes * 60_000).toISOString() });
@@ -74,10 +75,39 @@ test.each([
   [429, {}, "retry"],
   [503, {}, "retry"],
 ] as const)("주문 확인 %i %j → %s", async (status, body, expected) => {
-  expect(await createOrderApi(server([status, body]).request).confirmOrder("order", signal)).toBe(expected);
+  expect(await createContentApi(server([status, body]).request).confirmOrder("order", signal)).toBe(expected);
 });
 
 test("이 콘텐츠의 티켓만 냄", async () => {
   const { request } = server([200, { items: [{ id: "a", contentId: "new-year-2027", createdAt: "2026-12-29T00:00:00Z" }, { id: "b", contentId: "new-year-2028", createdAt: "2026-12-29T00:00:00Z" }] }]);
-  expect(await createOrderApi(request).unusedTickets()).toEqual([{ id: "a" }]);
+  expect(await createContentApi(request).unusedTickets()).toEqual([{ id: "a" }]);
+});
+
+const PERSON: Person = {
+  name: "가람",
+  birth: { calendar: "lunar", date: { year: 1990, month: 5, day: 30 }, isLeapMonth: true, time: { status: "unknown" }, gender: "male", timezone: "Asia/Seoul", place: { status: "not_asked" } },
+};
+
+test("결제 전 확인: 204면 통과, 422면 까닭, 답이 없으면 던짐", async () => {
+  const { fetchMock, request } = server([422, { code: "birth.too_young" }], [503, {}]);
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  const api = createContentApi(request);
+  expect(await api.check(PERSON)).toBeNull();
+  expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual(PERSON);
+  expect(await api.check(PERSON)).toEqual({ kind: "rejected", code: "birth.too_young" });
+  await expect(api.check(PERSON)).rejects.toMatchObject({ status: 503 });
+});
+
+test.each([
+  [201, { number: "A" }, { kind: "made", report: { number: "A" } }],
+  [404, { code: "ticket.not_found" }, { kind: "ticket-unusable" }],
+  [409, { code: "order.refunded" }, { kind: "ticket-unusable" }],
+  [422, { code: "birth.invalid" }, { kind: "rejected", code: "birth.invalid" }],
+])("리포트 만들기 %i %j", async (status, body, expected) => {
+  expect(await createContentApi(server([status, body]).request).createReport("ticket", PERSON)).toEqual(expected);
+});
+
+test("도시에서 한국은 뺌", async () => {
+  const { request } = server([200, { items: [{ id: "1", country: "KR" }, { id: "2", country: "US" }] }]);
+  expect(await createContentApi(request).cities("가", signal)).toEqual([{ id: "2", country: "US" }]);
 });

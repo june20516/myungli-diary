@@ -16,6 +16,8 @@ export type StartResult =
   | { readonly kind: "resume-later" }
   /** 결제 전. 토스 앱이 오래됨 */
   | { readonly kind: "update-app" }
+  /** 티켓으로 만들려 했는데 쓸 티켓이 없음. 결제하지 않았음 */
+  | { readonly kind: "no-ticket" }
   | { readonly kind: "failed"; readonly reason: PurchaseFailure };
 
 export interface Deps {
@@ -24,7 +26,8 @@ export interface Deps {
 }
 
 export interface StartInput extends Person {
-  readonly sku: string;
+  /** null이면 이미 산 티켓으로만 만들고, 결제하지 않습니다. */
+  readonly sku: string | null;
 }
 
 const RESUME_LATER: StartResult = { kind: "resume-later" };
@@ -94,14 +97,14 @@ async function afterPurchase(deps: Deps, person: Person, purchased: PurchaseResu
   }
 }
 
-async function start(deps: Deps, { sku, name, birth }: StartInput): Promise<StartResult> {
+async function start(deps: Deps, { sku, ...person }: StartInput): Promise<StartResult> {
   const { toss, api } = deps;
-  const person: Person = { name, birth };
   const restored = await restoreOrders(toss, api);
   const already = (await finishLostReport(deps, person)) ?? (await useTicket(deps, person));
   if (already !== null) return already;
   // 돈을 낸 주문이 남아 있으면 새로 결제하지 않습니다.
   if (restored.failed > 0) return RESUME_LATER;
+  if (sku === null) return { kind: "no-ticket" };
   if (!toss.canPurchase()) return { kind: "update-app" };
 
   const rejected = await api.check(person);
@@ -110,6 +113,26 @@ async function start(deps: Deps, { sku, name, birth }: StartInput): Promise<Star
   await saveDraft(toss, { person });
   const purchased = await toss.purchase(sku, (orderId) => grantOrder(api, orderId)).catch((): PurchaseResult => ({ ok: false, reason: "unknown" }));
   return afterPurchase(deps, person, purchased);
+}
+
+export type ResumeResult =
+  | StartResult
+  /** 티켓은 있지만 저장된 입력이 없음. 사주를 다시 받음 */
+  | { readonly kind: "needs-birth" }
+  /** 덜 끝난 주문도 티켓도 없음 */
+  | { readonly kind: "nothing-paid" };
+
+/** 결제 확인 화면의 "다시 확인하기". 새로 결제하지 않습니다. 연결이 끊기면 던집니다. */
+export async function resumePurchase(deps: Deps): Promise<ResumeResult> {
+  const restored = await restoreOrders(deps.toss, deps.api);
+  const draft = await readDraft(deps.toss);
+  if (draft !== null) {
+    const result = (await finishLostReport(deps, draft.person)) ?? (await useTicket(deps, draft.person));
+    if (result !== null) return result;
+  } else if ((await deps.api.unusedTickets()).length > 0) {
+    return { kind: "needs-birth" };
+  }
+  return restored.failed > 0 ? RESUME_LATER : { kind: "nothing-paid" };
 }
 
 const running = new WeakMap<TossPort, Promise<StartResult>>();

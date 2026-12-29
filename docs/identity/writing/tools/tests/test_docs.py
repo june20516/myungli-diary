@@ -33,6 +33,7 @@ FILES = {
     "social/new-year-hobby-v2/ko.json",
     "social/new-year-resolution/ko.json",
     "social/new-year-resolution-v2/ko.json",
+    "toss/ko.json",
 }
 
 

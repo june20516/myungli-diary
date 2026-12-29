@@ -65,7 +65,7 @@
 ## 산출물 위치
 * 가이드: `guide/` (보이스·톤, 검수 절차, 호칭·조사)
 * 규칙: `rules/` (slop, limits, style, josa)
-* 슬롯 명세: `slots/_schema.yaml`, `slots/content/`, `slots/ui/`, `slots/store/`, `slots/web/`
+* 슬롯 명세: `slots/_schema.yaml`, `slots/content/`, `slots/ui/`, `slots/store/`, `slots/web/`, `slots/toss/`
 * 검사기: `tools/` (`mlw`), 원고: `content/<lang>/`
   * ui 원고는 `content/<lang>/ui.yaml`(en·ja는 원어민 검수 전 초안), ARB는 `generated/arb/app_<lang>.arb`(`mlw gen-docs`). 용어 한자는 언어와 상관없이 `content/hanja.yaml` 한 벌입니다.
   * ui 키는 IA id의 lowerCamelCase + 숫자·상태 이름(#90). D77로 IA에 올린 기존 문구는 키를 바꾸지 않고 `ui.*` 슬롯에 `ia`로 적습니다(W20 개정, W33).
@@ -73,6 +73,7 @@
 * 스토어 등록정보: 원고 `content/<lang>/store.yaml`, 슬롯 `slots/store/`, 업로드용 `generated/store/listing.json`(W80, `guide/store-copy.md`)
 * 원어민 검수 시트: 빈 시트 `review/<언어>/*.xlsx`, 감수자 안내 `review/guide-<언어>.md`, 절차 `guide/review-procedure.md` "원어민 검수"(W84)
 * 웹 페이지 문구: 원고 `content/<lang>/web.yaml`, 슬롯 `slots/web/`(IA `docs/ia/site.json`), web이 읽는 `generated/web/<lang>.json`(W83). 지원 페이지 글은 content 슬롯 `system.support`에서 `generated/web/support/<lang>.json`으로 나감(W97)
+* 신년 리포트(D164): 리포트 문장 `content/ko/new_year.yaml`(조립 순서는 슬롯 `structure`, 고르는 법은 `select`), 토스 화면 문구 `content/ko/toss.yaml` → `generated/toss/ko.json`(키는 IA `toss.json` 자리 id, W101)
 * 셀프 테스트(WB2) 문장: 원고 `social/<테스트>.<lang>.yaml`(슬롯 밖), web이 읽는 `generated/social/<테스트>/<lang>.json`(W87)
 * 결과 쌍 한 줄(친구와 나 칸 등): 쓰기와 검토 안내 `guide/social-pair-lines.md`, 검토 페이지와 데이터 도구 `tools/pair_review/`(W88)
 * 생성 문서: `generated/`(슬롯 목록, IA 대응표, ARB 등), 라운드 기록: `artifacts/`, 설계·결정: `specs/`, `plans/`, `decisions.md`

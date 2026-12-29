@@ -87,6 +87,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.53 (2026-12-29, writing #1908, W101, 추가만):** 신년 리포트 문장의 content 슬롯 `new_year.*`와 `new_year_2027.*`(`slots/content/new_year.yaml`, 한국어만)를 더했습니다. 키를 고르는 법은 슬롯의 `select`, 이어 붙이는 순서는 `structure`에 있습니다. `luck.*` 43개와 근거 문구 8개의 한국어 원고를 채웠습니다. 새 묶음 `slots/toss/`(토스 미니앱 화면 문구)의 키는 IA `toss.json` 자리 id이고, 한 자리에 글이 여럿이면 `자리 id#경우`입니다. 선택 필드 `unplaced`(자리가 아직 없는 이유)와 `pending`의 `"*"`(모든 키)를 더했습니다.
+
 **v1.52 (2026-12-29, writing #1911, W100, 추가만):** 엔진 `GetYearLuck`의 새 메시지 키 43개를 담는 content 슬롯 `luck.ten_god`, `luck.twelve_stage`, `luck.ten_god_group`, `luck.flow`, `luck.overlap`(`slots/content/luck.yaml`)과, `evidence.basis` 키 5개(`basis.luck/*`), `evidence.source` 키 3개(`luck.flow`, `luck.overlap`, `luck.season`)를 더했습니다. 원고는 모두 `pending`이라 시드에 문장이 없습니다. 신년 리포트 견본(#1908)을 정한 뒤 채웁니다.
 
 **v1.51 (2026-11-25, writing #1329, W83, 추가만):** 슬롯 새 묶음 `slots/web/`(웹 페이지 문구, 키는 lowerCamelCase). `source: content`인 IA `site.json` 슬롯을 `ia`로 담습니다. server 시드(`slots/content/`만 읽음)와 ARB에는 나가지 않습니다.
@@ -98,6 +100,8 @@
 **2026-11-14까지 이력:** **확정** (W0, PR #36. v1.1 PR #132: 호칭 덩어리와 생략(#69), 용어 id `[[글자\|용어 id]]`(W18·W19), en 첫 글자 대문자화. server 반영 요청 #129). v1.2 W38: ko ui 원고의 조사 표기를 ARB 생성 때 ICU `select`(`pJosa`, 가지 `final`·`rieul`·`none`·`other`)로 펼치고 app이 `josaClass(화면 글자)`로 채움, 판정표 테스트는 `josa.yaml` `examples`(spec `specs/2026-10-22-ui-josa-design.md`). 호칭 접미사는 원고에 직접 씀(렌더러는 붙이지 않음)
 
 ## 라이팅 검사기 (`mlw` CLI, 패키지 `myungli-writing`)
+
+**v0.22.0 (2026-12-29, writing #1908, W101, 추가만):** `mlw gen-docs`가 토스 미니앱의 화면 문구 `generated/toss/ko.json`(자리 id → 경우 → 글, 경우가 없으면 `text`)을 만듭니다. `mlw check`가 IA `docs/ia/toss.json`과 자리를 맞추고, 글자 수와 채움을 design `web/toss/slots.json`과 대조합니다(`toss.length`, `toss.fill`). 다른 명령의 결과는 그대로입니다.
 
 **v0.21.0 (2026-12-29, writing #1911, W100, 완화만):** 원고를 모두 비워 둔(`pending`) 슬롯은 `ia`, `components` 자리가 없어도 `ia.unplaced`를 warn으로 보고합니다. 원고가 하나라도 들어오면 전처럼 error입니다. 엔진 생성 코드는 core #1909의 proto로 다시 만들었습니다.
 

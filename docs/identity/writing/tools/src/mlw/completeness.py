@@ -10,6 +10,7 @@ from pathlib import Path
 from mlw.icu import expand_entry
 from mlw.model import Entry, Finding, ParamKind, Slot
 from mlw.placeholders import Placeholder, parse
+from mlw.toss import TOSS_LANGS, is_toss_slot
 
 RULE_MISSING = "complete.missing"
 RULE_UNKNOWN_SLOT = "complete.unknown_slot"
@@ -110,7 +111,7 @@ def _missing_findings(
     findings: list[Finding] = []
     for slot in slots.values():
         for key in slot.keys:
-            for lang in langs:
+            for lang in TOSS_LANGS if is_toss_slot(slot) else langs:
                 for type_ in slot.types or (None,):
                     for variant in range(1, slot.variants + 1):
                         if (slot.id, key, type_, variant, lang) in present:

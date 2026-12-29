@@ -18,6 +18,13 @@ export interface ReportSummary {
   readonly createdAt: string;
 }
 
+export type LuckLevel = "very_good" | "good" | "neutral" | "caution";
+
+/** 신년 리포트 본문. 지금 화면이 쓰는 것만 적고, 리포트 화면(plan Task 8)에서 나머지를 더합니다. */
+export interface NewYearReport {
+  readonly calendar: { readonly days: readonly { readonly date: string; readonly luckLevel: LuckLevel }[] };
+}
+
 /** granted: 티켓이 기록됨(이미 있어도). retry: 잠시 뒤 다시. */
 export type ConfirmResult = "granted" | "refunded" | "not-found" | "retry";
 
@@ -34,7 +41,20 @@ export type CreateResult =
   /** 티켓은 쓰지 않은 채로 남음 */
   | Rejected;
 
+/** 태어난 곳으로 고를 도시. */
+export interface City {
+  readonly id: string;
+  readonly name: string;
+  /** ISO 3166-1 alpha-2 */
+  readonly country: string;
+  readonly countryName: string;
+  readonly regionName?: string;
+  readonly timezone: string;
+}
+
 export interface ContentApi {
+  /** 이름의 앞부분으로 찾은 한국 밖 도시(AQ8-R1) */
+  cities(query: string, signal: AbortSignal): Promise<readonly City[]>;
   /** 결제 전에 이름과 사주 정보를 확인합니다. 받을 수 있으면 null입니다. */
   check(person: Person): Promise<Rejected | null>;
   /** 같은 주문을 여러 번 확인해도 티켓은 한 장입니다. */
@@ -45,8 +65,8 @@ export interface ContentApi {
   createReport(ticketId: string, person: Person): Promise<CreateResult>;
   /** 실패한 리포트를 티켓 없이 다시 만듭니다. */
   retryReport(number: string): Promise<ReportSummary>;
-  /** body의 모양은 #1918 계약에서 만든 타입으로 바꿉니다(plan Task 8). */
-  report(number: string): Promise<{ readonly summary: ReportSummary; readonly body: unknown }>;
+  /** body는 완성된 리포트에만 있습니다. */
+  report(number: string): Promise<{ readonly summary: ReportSummary; readonly body: NewYearReport | null }>;
   reports(): Promise<readonly ReportSummary[]>;
   deleteReport(number: string): Promise<void>;
 }

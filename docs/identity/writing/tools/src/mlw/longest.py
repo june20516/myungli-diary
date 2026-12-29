@@ -68,6 +68,8 @@ PARAM_SOURCES: dict[str, Source] = {
     # 숫자
     "count": COUNT,
     "days": _same("365"),
+    "good_days": _same("365"),
+    "caution_days": _same("365"),
     "day": _same("31"),
     "month": _same("12"),
     "year": YEAR,

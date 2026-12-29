@@ -1,0 +1,17 @@
+// 토스에 올리는 묶음과 시험 주소가 함께 쓰는 빌드 설정.
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
+import type { UserConfig } from "vite";
+import { writeFonts } from "./src/fonts/build.ts";
+
+const design = fileURLToPath(new URL("../../docs/identity/design", import.meta.url));
+
+export async function sharedConfig(): Promise<UserConfig> {
+  const fonts = await writeFonts();
+  return {
+    plugins: [react()],
+    // design 원본은 복사하지 않고 그 자리에서 읽습니다.
+    resolve: { alias: { "@design": design, "@fonts": fonts } },
+    server: { fs: { allow: [fileURLToPath(new URL("..", import.meta.url)), design] } },
+  };
+}

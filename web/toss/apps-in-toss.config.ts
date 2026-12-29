@@ -1,5 +1,5 @@
 import { defineConfig } from "@apps-in-toss/web-framework/config";
-import { LOCAL_APP_NAME } from "./src/config.ts";
+import { LOCAL_APP_NAME } from "./src/app-name.ts";
 
 export default defineConfig({
   // 영문 id는 콘솔에 등록하면 바꿀 수 없습니다. 등록 전에는 로컬 이름으로 묶음 만들기만 확인합니다.
