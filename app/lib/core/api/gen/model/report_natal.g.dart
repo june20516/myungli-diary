@@ -13,7 +13,7 @@ abstract class _$ReportNatalCWProxy {
 
   ReportNatal yongsin(FiveElement yongsin);
 
-  ReportNatal paragraphs(List<RenderedText> paragraphs);
+  ReportNatal paragraphs(List<ReportText> paragraphs);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -27,7 +27,7 @@ abstract class _$ReportNatalCWProxy {
     ChartPillars pillars,
     StrengthLevel strength,
     FiveElement yongsin,
-    List<RenderedText> paragraphs,
+    List<ReportText> paragraphs,
   });
 }
 
@@ -48,7 +48,7 @@ class _$ReportNatalCWProxyImpl implements _$ReportNatalCWProxy {
   ReportNatal yongsin(FiveElement yongsin) => call(yongsin: yongsin);
 
   @override
-  ReportNatal paragraphs(List<RenderedText> paragraphs) =>
+  ReportNatal paragraphs(List<ReportText> paragraphs) =>
       call(paragraphs: paragraphs);
 
   /// Creates a new instance with the provided field values.
@@ -83,7 +83,7 @@ class _$ReportNatalCWProxyImpl implements _$ReportNatalCWProxy {
           paragraphs == const $CopyWithPlaceholder() || paragraphs == null
           ? _value.paragraphs
           // ignore: cast_nullable_to_non_nullable
-          : paragraphs as List<RenderedText>,
+          : paragraphs as List<ReportText>,
     );
   }
 }
@@ -121,7 +121,7 @@ ReportNatal _$ReportNatalFromJson(Map<String, dynamic> json) =>
         paragraphs: $checkedConvert(
           'paragraphs',
           (v) => (v as List<dynamic>)
-              .map((e) => RenderedText.fromJson(e as Map<String, dynamic>))
+              .map((e) => ReportText.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
       );

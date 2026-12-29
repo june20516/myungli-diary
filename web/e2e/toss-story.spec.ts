@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { DRAFT } from "../toss/src/story/draft-copy.ts";
 import { TossApp } from "./toss-app.ts";
+import { copy } from "./toss-copy.ts";
 
 async function openStory(page: Page, picture = "움직이는 그림"): Promise<TossApp> {
   const toss = new TossApp(page);
@@ -35,11 +36,11 @@ test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위"
 test("표지에서 다시 보고, 뒤로 가면 본문", async ({ page }) => {
   const toss = await openStory(page);
   await toss.tap(DRAFT.skip);
-  await toss.tap(DRAFT.replay);
+  await toss.tap(copy("toss-report.cover.story.cta"));
   await toss.tap(DRAFT.next);
   await toss.back();
   await expect(toss.app.getByRole("navigation")).toBeVisible();
-  await toss.tap(DRAFT.replay);
+  await toss.tap(copy("toss-report.cover.story.cta"));
   await expect(position(toss)).toHaveText(/^1 /);
   await toss.tap(DRAFT.skip);
   await expect(toss.reportTitle()).toBeFocused();
@@ -94,7 +95,7 @@ test("끄면 첫머리도 다시 보기도 없이 본문부터", async ({ page }
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
-  await expect(toss.button(DRAFT.replay)).toHaveCount(0);
+  await expect(toss.button(copy("toss-report.cover.story.cta"))).toHaveCount(0);
 });
 
 test("가장 좁은 폭에 글자 두 배여도 넘치지 않고 버튼이 보임", async ({ page }) => {

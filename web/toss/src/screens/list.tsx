@@ -15,7 +15,7 @@ export interface ListLocationState {
 }
 
 export function ListScreen() {
-  const { purchases, reloadPurchases, setEntry } = useApp();
+  const { deps, purchases, reloadPurchases, setEntry } = useApp();
   const navigate = useNavigate();
   const { deleted = false } = (useLocation().state as ListLocationState | null) ?? {};
   const [toast, setToast] = useState(deleted);
@@ -37,7 +37,12 @@ export function ListScreen() {
             <button type="button" className="btn soft" onClick={() => { void reloadPurchases(); }}>{t("toss-list.retry.cta")}</button>
           </Banner>
         )}
-        {purchases.status === "ready" && reports.length === 0 && <p className="read">{t("toss-list.empty.body")}</p>}
+        {purchases.status === "ready" && reports.length === 0 && (
+          <>
+            <p className="read">{t("toss-list.empty.body")}</p>
+            <p className="note">{t(`toss-list.empty.history.note.${deps.toss.platform()}`)}</p>
+          </>
+        )}
         {reports.length > 0 && (
           <>
             <p className="note">{t("toss-list.keep.note")}</p>

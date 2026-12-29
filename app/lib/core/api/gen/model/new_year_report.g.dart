@@ -15,7 +15,7 @@ abstract class _$NewYearReportCWProxy {
 
   NewYearReport end(String end);
 
-  NewYearReport headline(RenderedText headline);
+  NewYearReport headline(ReportText headline);
 
   NewYearReport natal(ReportNatal natal);
 
@@ -31,9 +31,11 @@ abstract class _$NewYearReportCWProxy {
 
   NewYearReport specialDays(ReportSpecialDays specialDays);
 
+  NewYearReport tags(List<ReportTag>? tags);
+
   NewYearReport rarity(ReportRarity? rarity);
 
-  NewYearReport wrap(RenderedText wrap);
+  NewYearReport wrap(ReportText wrap);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -48,7 +50,7 @@ abstract class _$NewYearReportCWProxy {
     Pillar pillar,
     String start,
     String end,
-    RenderedText headline,
+    ReportText headline,
     ReportNatal natal,
     ReportDaeun daeun,
     ReportTheme theme,
@@ -56,8 +58,9 @@ abstract class _$NewYearReportCWProxy {
     List<ReportMonth> months,
     ReportCalendar calendar,
     ReportSpecialDays specialDays,
+    List<ReportTag>? tags,
     ReportRarity? rarity,
-    RenderedText wrap,
+    ReportText wrap,
   });
 }
 
@@ -81,7 +84,7 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
   NewYearReport end(String end) => call(end: end);
 
   @override
-  NewYearReport headline(RenderedText headline) => call(headline: headline);
+  NewYearReport headline(ReportText headline) => call(headline: headline);
 
   @override
   NewYearReport natal(ReportNatal natal) => call(natal: natal);
@@ -106,10 +109,13 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
       call(specialDays: specialDays);
 
   @override
+  NewYearReport tags(List<ReportTag>? tags) => call(tags: tags);
+
+  @override
   NewYearReport rarity(ReportRarity? rarity) => call(rarity: rarity);
 
   @override
-  NewYearReport wrap(RenderedText wrap) => call(wrap: wrap);
+  NewYearReport wrap(ReportText wrap) => call(wrap: wrap);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -133,6 +139,7 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
     Object? months = const $CopyWithPlaceholder(),
     Object? calendar = const $CopyWithPlaceholder(),
     Object? specialDays = const $CopyWithPlaceholder(),
+    Object? tags = const $CopyWithPlaceholder(),
     Object? rarity = const $CopyWithPlaceholder(),
     Object? wrap = const $CopyWithPlaceholder(),
   }) {
@@ -156,7 +163,7 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
       headline: headline == const $CopyWithPlaceholder() || headline == null
           ? _value.headline
           // ignore: cast_nullable_to_non_nullable
-          : headline as RenderedText,
+          : headline as ReportText,
       natal: natal == const $CopyWithPlaceholder() || natal == null
           ? _value.natal
           // ignore: cast_nullable_to_non_nullable
@@ -186,6 +193,10 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
           ? _value.specialDays
           // ignore: cast_nullable_to_non_nullable
           : specialDays as ReportSpecialDays,
+      tags: tags == const $CopyWithPlaceholder()
+          ? _value.tags
+          // ignore: cast_nullable_to_non_nullable
+          : tags as List<ReportTag>?,
       rarity: rarity == const $CopyWithPlaceholder()
           ? _value.rarity
           // ignore: cast_nullable_to_non_nullable
@@ -193,7 +204,7 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
       wrap: wrap == const $CopyWithPlaceholder() || wrap == null
           ? _value.wrap
           // ignore: cast_nullable_to_non_nullable
-          : wrap as RenderedText,
+          : wrap as ReportText,
     );
   }
 }
@@ -239,7 +250,7 @@ NewYearReport _$NewYearReportFromJson(Map<String, dynamic> json) =>
         end: $checkedConvert('end', (v) => v as String),
         headline: $checkedConvert(
           'headline',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
         natal: $checkedConvert(
           'natal',
@@ -273,6 +284,12 @@ NewYearReport _$NewYearReportFromJson(Map<String, dynamic> json) =>
           'specialDays',
           (v) => ReportSpecialDays.fromJson(v as Map<String, dynamic>),
         ),
+        tags: $checkedConvert(
+          'tags',
+          (v) => (v as List<dynamic>?)
+              ?.map((e) => ReportTag.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
         rarity: $checkedConvert(
           'rarity',
           (v) => v == null
@@ -281,7 +298,7 @@ NewYearReport _$NewYearReportFromJson(Map<String, dynamic> json) =>
         ),
         wrap: $checkedConvert(
           'wrap',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;
@@ -301,6 +318,7 @@ Map<String, dynamic> _$NewYearReportToJson(NewYearReport instance) =>
       'months': instance.months.map((e) => e.toJson()).toList(),
       'calendar': instance.calendar.toJson(),
       'specialDays': instance.specialDays.toJson(),
+      'tags': ?instance.tags?.map((e) => e.toJson()).toList(),
       'rarity': ?instance.rarity?.toJson(),
       'wrap': instance.wrap.toJson(),
     };

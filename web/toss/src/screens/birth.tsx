@@ -190,6 +190,7 @@ export function BirthScreen() {
           <GenderField {...fields} />
           <PlaceField entry={entry} change={change} />
           <p className="note field">{t("toss-birth.privacy.note")}</p>
+          <p className="note under">{t("toss-birth.others.note")}</p>
         </form>
       </main>
       <div className="dock">

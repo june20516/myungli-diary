@@ -44,6 +44,7 @@ function DeleteDialog({ back }: { readonly back: string }) {
     <Modal role="alertdialog" label={title} onClose={close}>
       <h2 className="subtitle warn">{title}</h2>
       <p className="note">{t("toss-delete.title.body")}</p>
+      <p className="note">{t("toss-delete.refund.note")}</p>
       {status === "failed" && <p className="error" role="status">{t("toss-delete.failed.note")}</p>}
       <div className="two">
         <button type="button" className="btn soft" autoFocus disabled={deleting} onClick={close}>{t("toss-delete.close.cta")}</button>

@@ -17,7 +17,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
 
-// 일과 돈의 글은 나이에 맞는 장면으로 세 벌입니다. 해가 시작하는 날의 만 나이로 고릅니다.
+// 주제의 글은 나이에 맞는 장면으로 세 벌입니다. 해가 시작하는 날의 만 나이로 고릅니다.
 const (
 	adultAge  = 19
 	seniorAge = 60
@@ -30,11 +30,9 @@ const daeunYears = 10
 var topics = []struct {
 	kind  gen.ReportTopicKind
 	group enginev1.TenGodGroup
-	// byAge는 나이에 맞는 글이 따로 있는지입니다.
-	byAge bool
 }{
-	{kind: "work", group: enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG, byAge: true},
-	{kind: "money", group: enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG, byAge: true},
+	{kind: "work", group: enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG},
+	{kind: "money", group: enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG},
 	{kind: "people", group: enginev1.TenGodGroup_TEN_GOD_GROUP_BIGYEOP},
 	{kind: "rest", group: enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG},
 }
@@ -62,8 +60,10 @@ type composer struct {
 	edition edition
 	reading reading
 	bornOn  time.Time
-	texts   textSource
-	err     error
+	// madeOn은 만드는 날입니다(UTC 0시로 나타낸 한국 날짜).
+	madeOn time.Time
+	texts  textSource
+	err    error
 }
 
 // compose는 고른 값과 문장으로 리포트 본문을 만듭니다. 문장이 하나라도 없거나 엔진 값이 계약에 없으면 오류입니다.
@@ -71,9 +71,9 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	if len(r.days) == 0 || len(r.year.GetMonths()) != 12 {
 		return gen.NewYearReport{}, errors.New("엔진의 해 풀이나 달력이 비어 있습니다")
 	}
-	c := &composer{edition: e, reading: r, bornOn: bornOn, texts: texts}
+	c := &composer{edition: e, reading: r, bornOn: bornOn, madeOn: dayOf(madeOn), texts: texts}
 	year := r.year
-	days := toDays(r)
+	days := toDays(r, e.sameName)
 	topics := c.topics()
 	report := gen.NewYearReport{
 		Year: e.year, Pillar: c.pillar(year.GetReading().GetPillar()), Start: date(year.GetStart()), End: date(year.GetEnd()),
@@ -84,10 +84,11 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Topics:      topics,
 		Months:      c.months(topics),
 		Calendar:    c.calendar(days),
-		SpecialDays: c.specialDays(daysToChoose(days, dayOf(madeOn)), notableMonth(topics, "people", "caution")),
+		SpecialDays: c.specialDays(daysToChoose(days, c.madeOn), notableMonth(topics, "people", "caution")),
 		Rarity:      c.rarity(),
 	}
-	report.Wrap = c.wrap(report, dayOf(madeOn))
+	report.Tags = c.tags(days, report.SpecialDays)
+	report.Wrap = c.wrap(report)
 	return report, c.err
 }
 
@@ -171,12 +172,16 @@ func (c *composer) dayStem() string { return enumName(c.reading.chart.GetPillars
 
 func (c *composer) yongsin() enginev1.Element { return c.reading.chart.GetYongsin().GetYongsin() }
 
-func (c *composer) headline() gen.ReportText {
-	tone := "open"
+// tone은 한 해의 흐름에 맞춘 말투(글 키)입니다. 첫머리와 맺음이 같은 것을 씁니다.
+func (c *composer) tone() string {
 	if c.reading.year.GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
-		tone = "careful"
+		return "careful"
 	}
-	return c.text(c.editionText("headline", c.dayStem(), tone))
+	return "open"
+}
+
+func (c *composer) headline() gen.ReportText {
+	return c.text(c.editionText("headline", c.dayStem(), c.tone()))
 }
 
 func (c *composer) natal() gen.ReportNatal {
@@ -254,8 +259,8 @@ func (c *composer) theme() gen.ReportTheme {
 	out := gen.ReportTheme{
 		Title: c.text(c.editionText("title", c.dayStem())),
 		Paragraphs: []gen.ReportText{
-			c.text(c.editionText("stem", c.dayStem()), c.say(roleSlot, "new_year.year.stem_role."+enumName(year.GetStem().GetRole()), nil)),
-			c.text(c.editionText("branch", c.dayStem()), c.say(roleSlot, "new_year.year.branch_role."+enumName(year.GetBranch().GetRole()), nil)),
+			c.text(c.editionText("stem", c.dayStem()), c.say(roleSlot, "new_year.year.stem_role."+letterKey(year.GetStem()), nil)),
+			c.text(c.editionText("branch", c.dayStem()), c.say(roleSlot, "new_year.year.branch_role."+letterKey(year.GetBranch()), nil)),
 		},
 		Meetings: []gen.ReportMeeting{},
 	}
@@ -263,10 +268,21 @@ func (c *composer) theme() gen.ReportTheme {
 		out.Meetings = append(out.Meetings, c.meeting(m, meetSlot, "new_year.year.meet."))
 	}
 	if len(out.Meetings) == 0 {
-		out.Paragraphs = append(out.Paragraphs, c.text(c.say(meetSlot, "new_year.year.meet.none", nil)))
+		key := "new_year.year.meet.none"
+		if !c.timeKnown() {
+			key += ".time_unknown"
+		}
+		out.Paragraphs = append(out.Paragraphs, c.text(c.say(meetSlot, key, nil)))
 	}
 	return out
 }
+
+// letterKey는 해의 글자 하나의 글 키(십성 묶음과 역할)입니다.
+func letterKey(letter *enginev1.LuckTenGod) string {
+	return enumName(groupOf(letter.GetTenGod())) + "." + enumName(letter.GetRole())
+}
+
+func (c *composer) timeKnown() bool { return c.reading.chart.GetPillars().GetHour() != nil }
 
 func (c *composer) meeting(m meeting, slot, keyPrefix string) gen.ReportMeeting {
 	return gen.ReportMeeting{
@@ -280,13 +296,14 @@ func (c *composer) topics() []gen.ReportTopic {
 	out := make([]gen.ReportTopic, len(topics))
 	for i, topic := range topics {
 		state := c.group(c.reading.year.GetReading(), topic.group)
-		key := []string{slot, string(topic.kind), enumName(state.GetLevel()), welcome(state.GetRole())}
-		if topic.byAge {
-			key = append(key, c.ageGroup()...)
+		key := append([]string{slot, string(topic.kind), enumName(state.GetLevel()), welcome(state.GetRole())}, c.ageGroup()...)
+		body := []sentence{c.say(slot, strings.Join(key, "."), nil)}
+		if topic.kind == "rest" {
+			body = append(body, c.say("new_year.topic_recover", slot+".rest.recover."+c.yongsinGroup(), nil))
 		}
 		out[i] = gen.ReportTopic{
 			Topic:         topic.kind,
-			Paragraphs:    []gen.ReportText{c.text(c.say(slot, strings.Join(key, "."), nil))},
+			Paragraphs:    []gen.ReportText{c.text(body...)},
 			NotableMonths: []gen.ReportNotableMonth{},
 		}
 		for _, notable := range c.notableMonths(topic.group, state.GetRole()) {
@@ -336,6 +353,7 @@ func (c *composer) group(r *enginev1.LuckReading, group enginev1.TenGodGroup) *e
 
 // notableMonths는 한 주제에서 눈여겨볼 달입니다. 잘 풀리는 달(good)이나 챙길 것이 많은 달(busy) 하나와 조심할 달 하나까지입니다.
 // 열두 달의 글은 그달 지지의 십성으로 쓰여서, 그 십성이 주제의 묶음에 드는 달에서만 고릅니다(AQ8-R15).
+// 이미 끝난 달은 꼽지 않아서, 늦게 만들면 없을 수 있습니다.
 // 흐름이 보통인 달은 묶음이 반가운 기운일 때만 good입니다. 기신이면 good과 caution을 내지 않습니다(AQ8-R6, R16).
 func (c *composer) notableMonths(group enginev1.TenGodGroup, role enginev1.YongsinRole) []gen.ReportNotableMonth {
 	const good, neutral, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL, enginev1.LuckFlow_LUCK_FLOW_CAUTION
@@ -363,7 +381,7 @@ func (c *composer) notableMonths(group enginev1.TenGodGroup, role enginev1.Yongs
 // pickMonth는 지지의 십성이 group에 들고 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, 이른 달 차례로 고릅니다.
 func (c *composer) pickMonth(group enginev1.TenGodGroup, flows ...enginev1.LuckFlow) *enginev1.MonthLuck {
 	for _, flow := range flows {
-		for _, month := range c.reading.year.GetMonths() {
+		for _, month := range monthsLeft(c.reading.year.GetMonths(), c.madeOn) {
 			if month.GetReading().GetFlow() == flow && groupOf(month.GetReading().GetBranch().GetTenGod()) == group {
 				return month
 			}
@@ -438,14 +456,11 @@ func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, 
 func (c *composer) specialDays(days []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
 	var out gen.ReportSpecialDays
+	trip, hasTrip := bestTrip(days)
 	if best, ok := bestDay(days); ok {
-		key := "weekday"
-		if w := best.date.Weekday(); w == time.Saturday || w == time.Sunday {
-			key = "weekend"
-		}
-		out.Best = &gen.ReportBestDay{Date: openapi_types.Date{Time: best.date}, Text: c.text(append(c.bestReasons(best), c.say(slot, slot+".best."+key, nil))...)}
+		out.Best = &gen.ReportBestDay{Date: openapi_types.Date{Time: best.date}, Text: c.bestText(best, trip)}
 	}
-	if trip, ok := bestTrip(days); ok {
+	if hasTrip {
 		direction, key := c.tripDirection()
 		out.Trip = &gen.ReportTrip{
 			Start: openapi_types.Date{Time: trip[0].date}, End: openapi_types.Date{Time: trip[len(trip)-1].date},
@@ -458,14 +473,31 @@ func (c *composer) specialDays(days []day, hardMonth *gen.ReportNotableMonth) ge
 			out.Promise.Dates = append(out.Promise.Dates, openapi_types.Date{Time: d.date})
 		}
 	}
-	if i := slices.IndexFunc(days, func(d day) bool { return d.date.Equal(c.edition.sameName) }); i >= 0 {
+	if i := slices.IndexFunc(days, func(d day) bool { return d.sameName }); i >= 0 {
 		level := contractEnum[gen.LuckLevel](c, days[i].level)
 		out.SameName = &gen.ReportSameNameDay{
 			Date: openapi_types.Date{Time: days[i].date}, LuckLevel: level,
-			Text: c.text(c.editionText("day", c.edition.sameNameKey, string(level))),
+			Text: c.text(c.editionText("day", c.edition.sameNameKey)),
 		}
 	}
 	return out
+}
+
+// bestText는 가장 좋은 날의 글입니다. 고른 까닭, 그날에 맞는 권유, 조심할 달에 들었을 때의 설명을 잇습니다.
+func (c *composer) bestText(best day, trip []day) gen.ReportText {
+	const slot = "new_year.day"
+	key := "weekday"
+	switch {
+	case slices.ContainsFunc(trip, func(d day) bool { return d.date.Equal(best.date) }):
+		key = "trip"
+	case c.edition.isDayOff(best.date):
+		key = "weekend"
+	}
+	parts := append(c.bestReasons(best), c.say(slot, slot+".best."+key, nil))
+	if monthOf(c.reading.year.GetMonths(), best.date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
+		parts = append(parts, c.say(slot, slot+".best.caution_month", nil))
+	}
+	return c.text(parts...)
 }
 
 // bestReasons는 가장 좋은 날을 고른 까닭입니다. 등급 점수를 가장 크게 올린 날의 성격을 말하고, 덕일이 들면 덧붙입니다.
@@ -498,22 +530,22 @@ func (c *composer) tripDirection() (gen.Direction, string) {
 func (c *composer) rarity() *gen.ReportRarity {
 	key := rarityKey(c.dayStem(), enumName(c.yongsin()), meetings(c.reading.year.GetReading().GetRelations()))
 	const slot = "new_year.rarity"
-	timeKnown, textKey := c.reading.chart.GetPillars().GetHour() != nil, slot
-	if !timeKnown {
+	textKey := slot
+	if !c.timeKnown() {
 		textKey = slot + ".time_unknown"
 	}
-	oneIn, under := c.edition.rarity.oneIn(key, timeKnown)
+	oneIn, under := c.edition.rarity.oneIn(key, c.timeKnown())
 	return &gen.ReportRarity{OneIn: oneIn, Under: under, Text: c.text(c.say(slot, textKey, nil))}
 }
 
 // wrap은 맺음입니다. 올해의 제목을 다시 부르고, 앞에서 본 날짜 가운데 아직 오지 않은 것을 되짚습니다(AQ8-R12).
-func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.ReportText {
+func (c *composer) wrap(r gen.NewYearReport) gen.ReportText {
 	const slot = "new_year.wrap_dates"
 	dates := values{}
-	if month := notableMonth(r.Topics, "rest", "good"); month != nil && !month.Start.Before(madeOn) {
+	if month := notableMonth(r.Topics, "rest", "good"); month != nil && !month.Start.Before(c.madeOn) {
 		dates["month_date"] = c.dateText(month.Start.Time)
 	}
-	if best := r.SpecialDays.Best; best != nil && !best.Date.Before(madeOn) {
+	if best := r.SpecialDays.Best; best != nil && !best.Date.Before(c.madeOn) {
 		dates["best_date"] = c.dateText(best.Date.Time)
 	}
 	_, hasMonth := dates["month_date"]
@@ -527,7 +559,7 @@ func (c *composer) wrap(r gen.NewYearReport, madeOn time.Time) gen.ReportText {
 	case hasBest:
 		middle = c.say(slot, slot+".best", dates)
 	}
-	return c.text(c.editionText("wrap_open", c.dayStem()), middle, c.editionText("wrap_close", c.dayStem()))
+	return c.text(c.editionText("wrap_open", c.dayStem()), middle, c.editionText("wrap_close", c.dayStem(), c.tone()))
 }
 
 // notableMonth는 고른 달 가운데 주제와 종류가 맞는 것입니다. 없으면 nil입니다.

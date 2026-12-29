@@ -9,6 +9,15 @@ function drawShape(context: CanvasRenderingContext2D, shape: Shape): void {
       context.arc(shape.cx, shape.cy, shape.r, 0, 2 * Math.PI);
       context.fill();
       return;
+    case "line":
+      context.strokeStyle = shape.color;
+      context.lineWidth = shape.width;
+      context.setLineDash([]);
+      context.beginPath();
+      context.moveTo(shape.x1, shape.y1);
+      context.lineTo(shape.x2, shape.y2);
+      context.stroke();
+      return;
     case "text":
       context.fillStyle = shape.color;
       context.font = cssFont(shape.font);

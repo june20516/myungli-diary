@@ -10,8 +10,9 @@ import 'package:myungli_diary/core/api/gen/model/report_daeun.dart';
 import 'package:myungli_diary/core/api/gen/model/report_topic.dart';
 import 'package:myungli_diary/core/api/gen/model/pillar.dart';
 import 'package:myungli_diary/core/api/gen/model/report_theme.dart';
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_rarity.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_month.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -52,6 +53,8 @@ class NewYearReport {
 
     required this.specialDays,
 
+    this.tags,
+
     this.rarity,
 
     required this.wrap,
@@ -72,7 +75,7 @@ class NewYearReport {
   final String end;
 
   @JsonKey(name: r'headline', required: true, includeIfNull: false)
-  final RenderedText headline;
+  final ReportText headline;
 
   @JsonKey(name: r'natal', required: true, includeIfNull: false)
   final ReportNatal natal;
@@ -97,11 +100,15 @@ class NewYearReport {
   @JsonKey(name: r'specialDays', required: true, includeIfNull: false)
   final ReportSpecialDays specialDays;
 
+  /// 그 사람에게 유난한 특별한 날의 이름표입니다(1.21.0에서 더함). 유난한 차례이고, 이 순서대로 보여 줍니다. 같은 `family`는 하나뿐입니다. 해당하는 것이 없으면 빈 배열이고, 이 기능 전에 만든 리포트에는 필드가 없습니다.
+  @JsonKey(name: r'tags', required: false, includeIfNull: false)
+  final List<ReportTag>? tags;
+
   @JsonKey(name: r'rarity', required: false, includeIfNull: false)
   final ReportRarity? rarity;
 
   @JsonKey(name: r'wrap', required: true, includeIfNull: false)
-  final RenderedText wrap;
+  final ReportText wrap;
 
   @override
   bool operator ==(Object other) =>
@@ -119,6 +126,7 @@ class NewYearReport {
           other.months == months &&
           other.calendar == calendar &&
           other.specialDays == specialDays &&
+          other.tags == tags &&
           other.rarity == rarity &&
           other.wrap == wrap;
 
@@ -136,6 +144,7 @@ class NewYearReport {
       months.hashCode +
       calendar.hashCode +
       specialDays.hashCode +
+      tags.hashCode +
       rarity.hashCode +
       wrap.hashCode;
 

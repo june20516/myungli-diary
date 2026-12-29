@@ -3,7 +3,7 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -38,7 +38,7 @@ class ReportNotableMonth {
   final String end;
 
   @JsonKey(name: r'text', required: false, includeIfNull: false)
-  final RenderedText? text;
+  final ReportText? text;
 
   @override
   bool operator ==(Object other) =>

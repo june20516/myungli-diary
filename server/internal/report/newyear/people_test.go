@@ -85,30 +85,37 @@ func TestCompose_ManyPeople(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
 
 	var stats peopleStats
-	lines := make(chan []byte)
+	found := newTagsFile(t)
+	lines := make(chan personLine)
 	var workers sync.WaitGroup
 	for range runtime.NumCPU() - 2 {
 		workers.Go(func() {
 			for line := range lines {
 				var person recorded
-				if err := json.Unmarshal(line, &person); err != nil {
+				if err := json.Unmarshal(line.raw, &person); err != nil {
 					t.Errorf("기록 읽기: %v", err)
 					continue
 				}
 				r, bornOn := person.reading(t)
+				reports := make([]gen.NewYearReport, len(madeOnDays))
 				for i, at := range madeOnDays {
 					got, err := compose(editions[report.NewYear2027], r, bornOn, at, texts)
-					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r)...)
+					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r, dayOf(at))...)
+					// 마지막 만드는 날(12월 28일)에는 남은 날이 적어 이름표가 없을 수 있습니다.
+					problems = append(problems, checkTags(got, i < len(madeOnDays)-1)...)
 					if err != nil {
 						problems = append(problems, err.Error())
 					}
 					stats.add(got, i, problems)
+					reports[i] = got
 				}
+				found.write(line.index, r, reports)
 			}
 		})
 	}
 	readLines(t, path, lines)
 	workers.Wait()
+	found.close()
 	stats.report(t)
 }
 
@@ -127,7 +134,13 @@ func loadSeed(t *testing.T) seed.Seed {
 	return s
 }
 
-func readLines(t *testing.T, path string, lines chan<- []byte) {
+// personLine은 기록의 한 줄(한 사람)입니다.
+type personLine struct {
+	index int
+	raw   []byte
+}
+
+func readLines(t *testing.T, path string, lines chan<- personLine) {
 	t.Helper()
 	defer close(lines)
 	file, err := os.Open(path) //nolint:gosec // 시험을 돌리는 사람이 고른 파일입니다.
@@ -137,8 +150,8 @@ func readLines(t *testing.T, path string, lines chan<- []byte) {
 	require.NoError(t, err)
 	scanner := bufio.NewScanner(unzipped)
 	scanner.Buffer(nil, 1<<20)
-	for scanner.Scan() {
-		lines <- slices.Clone(scanner.Bytes())
+	for i := 0; scanner.Scan(); i++ {
+		lines <- personLine{index: i, raw: slices.Clone(scanner.Bytes())}
 	}
 	require.NoError(t, scanner.Err())
 }
@@ -212,18 +225,22 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 	return problems
 }
 
-// checkTopicMonths는 주제에서 꼽은 달이 그달 글의 주제(지지의 십성)와 같은지 봅니다(AQ8-R15).
-func checkTopicMonths(got gen.NewYearReport, r reading) []string {
+// checkTopicMonths는 주제에서 꼽은 달이 그달 글의 주제(지지의 십성)와 같고(AQ8-R15) 아직 끝나지 않았는지 봅니다.
+// 늦게 만들면 남은 달에 그 주제의 달이 없을 수 있습니다.
+func checkTopicMonths(got gen.NewYearReport, r reading, madeOn time.Time) []string {
 	branchGroup := map[string]enginev1.TenGodGroup{}
 	for _, month := range r.year.GetMonths() {
 		branchGroup[date(month.GetStart()).String()] = groupOf(month.GetReading().GetBranch().GetTenGod())
 	}
 	var problems []string
 	for i, topic := range got.Topics {
-		if len(topic.NotableMonths) == 0 {
+		if len(topic.NotableMonths) == 0 && !madeOn.After(toDate(r.year.GetStart())) {
 			problems = append(problems, "눈여겨볼 달이 없는 주제")
 		}
 		for _, month := range topic.NotableMonths {
+			if month.End.Before(madeOn) {
+				problems = append(problems, "이미 끝난 달을 꼽음")
+			}
 			if branchGroup[month.Start.String()] != topics[i].group {
 				problems = append(problems, "꼽은 달이 다른 주제의 달임")
 			}
@@ -267,6 +284,9 @@ func allTexts(r gen.NewYearReport) []string {
 	if s := r.SpecialDays.SameName; s != nil {
 		texts = append(texts, s.Text)
 	}
+	for _, tag := range *r.Tags {
+		texts = append(texts, tag.Title, tag.Text)
+	}
 	return plains(texts)
 }
 
@@ -281,6 +301,11 @@ type peopleStats struct {
 	missing [4]map[string]int
 	// notable은 주제마다 눈여겨볼 달의 모양(good+caution 등)을 센 것입니다.
 	notable map[string]int
+	// tagCounts는 만드는 날마다 이름표가 몇 개인 사람이 몇 명인지(시간 앎, 모름), tagKinds는 이름표마다 몇 명에게 나왔는지입니다.
+	tagCounts [4][2][maxTags + 1]int
+	tagKinds  [4]map[gen.ReportTagKind]int
+	// repeated는 이름표의 날짜가 앞에서 말한 날과 겹치는 리포트의 수입니다. 드는 날이 모자랄 때만 겹칩니다.
+	repeated [4]int
 }
 
 func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []string) {
@@ -305,6 +330,22 @@ func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []strin
 	} {
 		if absent {
 			s.missing[madeOnIndex][name]++
+		}
+	}
+	if s.tagKinds[madeOnIndex] == nil {
+		s.tagKinds[madeOnIndex] = map[gen.ReportTagKind]int{}
+	}
+	if r.Tags != nil {
+		group := 0
+		if r.Natal.Pillars.Hour == nil {
+			group = 1
+		}
+		s.tagCounts[madeOnIndex][group][len(*r.Tags)]++
+		if repeatedTagDates(r) > 0 {
+			s.repeated[madeOnIndex]++
+		}
+		for _, tag := range *r.Tags {
+			s.tagKinds[madeOnIndex][tag.Kind]++
 		}
 	}
 	if madeOnIndex == 0 {
@@ -345,6 +386,8 @@ func (s *peopleStats) report(t *testing.T) {
 	t.Logf("희소성(명 중 1명): 흔한 10%% %d, 가운데 %d, 드문 10%% %d, 5000명 중 1명도 안 됨 %d명", at(0.1), at(0.5), at(0.9), s.under)
 	for i, day := range madeOnDays {
 		t.Logf("%s에 만들면 빠지는 특별한 날: %v", day.Format(time.DateOnly), s.missing[i])
+		t.Logf("%s에 만들면 이름표가 0개부터 4개인 사람(시간 앎, 모름): %v, 종류마다: %v", day.Format(time.DateOnly), s.tagCounts[i], s.tagKinds[i])
+		t.Logf("%s에 만들면 이름표의 날짜가 앞에서 말한 날과 겹치는 리포트: %d편", day.Format(time.DateOnly), s.repeated[i])
 	}
 	for _, name := range slices.Sorted(maps.Keys(s.notable)) {
 		t.Logf("눈여겨볼 달: %s %d명", name, s.notable[name])

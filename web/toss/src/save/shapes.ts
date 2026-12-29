@@ -4,6 +4,7 @@ export interface Stroke { readonly color: string; readonly width: number; readon
 
 export type Shape =
   | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
+  | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly width: number; readonly color: string }
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
   | { readonly kind: "text"; readonly text: string; readonly x: number; readonly baseline: number; readonly width: number; readonly font: Font; readonly color: string };
 
@@ -19,6 +20,23 @@ const px = (value: string) => Number.parseFloat(value) || 0;
 function insetStroke(shadow: string): Stroke | null {
   const [, color, width] = /^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset$/.exec(shadow) ?? [];
   return color === undefined || width === undefined ? null : { color, width: Number(width), dashed: false };
+}
+
+/** "rgb(…) 0px -4px 0px 0px inset"처럼 아래 밑줄로 쓰는 안쪽 그림자 */
+function insetUnderline(shadow: string): { readonly color: string; readonly height: number } | null {
+  const [, color, height] = /^(rgba?\([^)]*\)) 0px -([\d.]+)px 0px 0px inset$/.exec(shadow) ?? [];
+  return color === undefined || height === undefined ? null : { color, height: Number(height) };
+}
+
+/** 위에서 아래로 되풀이하는 줄무늬(챙길 것이 많은 달) */
+function stripes(image: string, place: Box): Shape[] {
+  const [, color, thick, , step] = /^repeating-linear-gradient\((rgba?\([^)]*\)) 0px, \1 ([\d.]+)px, (rgba?\([^)]*\)) \2px, \3 ([\d.]+)px\)$/.exec(image) ?? [];
+  if (color === undefined) return [];
+  const gap = Number(step);
+  return Array.from({ length: Math.ceil(place.height / gap) }, (_, index) => {
+    const top = index * gap;
+    return { kind: "box", x: place.x, y: place.y + top, width: place.width, height: Math.min(Number(thick), place.height - top), radius: 0, fill: color, stroke: null };
+  });
 }
 
 function borderStroke(style: CSSStyleDeclaration): Stroke | null {
@@ -37,7 +55,26 @@ function boxShapes(element: Element, origin: DOMRect): Shape[] {
   const topLine = px(style.borderTopWidth);
   // 위에만 있는 테두리는 항목을 나누는 가는 줄입니다.
   if (stroke === null && topLine > 0) shapes.push({ kind: "box", ...place, height: topLine, radius: 0, fill: style.borderTopColor, stroke: null });
-  return shapes;
+  const bottomLine = px(style.borderBottomWidth);
+  if (stroke === null && bottomLine > 0) shapes.push({ kind: "box", ...place, y: place.y + place.height - bottomLine, height: bottomLine, radius: 0, fill: style.borderBottomColor, stroke: null });
+  const underline = insetUnderline(style.boxShadow);
+  if (underline !== null) shapes.push({ kind: "box", ...place, y: place.y + place.height - underline.height, height: underline.height, radius: 0, fill: underline.color, stroke: null });
+  return [...shapes, ...stripes(style.backgroundImage, place)];
+}
+
+function rectShape(rect: SVGRectElement, origin: DOMRect): Shape {
+  const { left, top, width, height } = rect.getBoundingClientRect();
+  return { kind: "box", x: left - origin.left, y: top - origin.top, width, height, radius: 0, fill: getComputedStyle(rect).fill, stroke: null };
+}
+
+function lineShape(line: SVGLineElement, origin: DOMRect): Shape {
+  const matrix = line.getScreenCTM();
+  if (matrix === null) throw new Error("선의 자리를 알 수 없음");
+  const at = (x: SVGAnimatedLength, y: SVGAnimatedLength) => new DOMPoint(x.baseVal.value, y.baseVal.value).matrixTransform(matrix);
+  const start = at(line.x1, line.y1);
+  const end = at(line.x2, line.y2);
+  const { stroke, strokeWidth } = getComputedStyle(line);
+  return { kind: "line", x1: start.x - origin.left, y1: start.y - origin.top, x2: end.x - origin.left, y2: end.y - origin.top, width: px(strokeWidth) * matrix.a, color: stroke };
 }
 
 function circleShape(circle: SVGCircleElement, origin: DOMRect): Shape {
@@ -89,14 +126,31 @@ function textShapes(node: Text, origin: DOMRect): Shape[] {
   }));
 }
 
+const faded = (color: string, opacity: number) => {
+  const [red, green, blue, alpha] = rgba(color);
+  return `rgba(${[red, green, blue, alpha * opacity].join(", ")})`;
+};
+
+function withOpacity(shape: Shape, opacity: number): Shape {
+  switch (shape.kind) {
+    case "box": return { ...shape, fill: shape.fill === null ? null : faded(shape.fill, opacity), stroke: shape.stroke === null ? null : { ...shape.stroke, color: faded(shape.stroke.color, opacity) } };
+    case "circle": return { ...shape, fill: faded(shape.fill, opacity) };
+    case "line": case "text": return { ...shape, color: faded(shape.color, opacity) };
+  }
+}
+
 /** page 안의 것을 아래에 깔린 차례대로. 자리는 page의 왼쪽 위에서 잽니다. */
 export function shapesOf(page: Element): readonly Shape[] {
   const origin = page.getBoundingClientRect();
   const read = (node: Node): Shape[] => {
     if (node instanceof Text) return textShapes(node, origin);
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
+    if (node instanceof SVGRectElement) return [rectShape(node, origin)];
+    if (node instanceof SVGLineElement) return [lineShape(node, origin)];
     if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
-    return [...boxShapes(node, origin), ...[...node.childNodes].flatMap(read)];
+    const shapes = [...boxShapes(node, origin), ...[...node.childNodes].flatMap(read)];
+    const opacity = Number(getComputedStyle(node).opacity);
+    return opacity === 1 ? shapes : shapes.map((shape) => withOpacity(shape, opacity));
   };
   return read(page);
 }

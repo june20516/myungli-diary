@@ -1,0 +1,120 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:myungli_diary/core/api/gen/model/report_tag_kind.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_rarity.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_period.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_count.dart';
+import 'package:myungli_diary/core/api/gen/model/report_tag_family.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
+import 'package:copy_with_extension/copy_with_extension.dart';
+import 'package:json_annotation/json_annotation.dart';
+
+part 'report_tag.g.dart';
+
+@CopyWith()
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class ReportTag {
+  /// Returns a new [ReportTag] instance.
+  ReportTag({
+    required this.kind,
+
+    required this.family,
+
+    required this.title,
+
+    required this.text,
+
+    this.count,
+
+    required this.dates,
+
+    this.allDates,
+
+    this.period,
+
+    this.rarity,
+  });
+
+  @JsonKey(
+    name: r'kind',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue: ReportTagKind.unknownDefaultOpenApi,
+  )
+  final ReportTagKind kind;
+
+  @JsonKey(
+    name: r'family',
+    required: true,
+    includeIfNull: false,
+    unknownEnumValue: ReportTagFamily.unknownDefaultOpenApi,
+  )
+  final ReportTagFamily family;
+
+  @JsonKey(name: r'title', required: true, includeIfNull: false)
+  final ReportText title;
+
+  @JsonKey(name: r'text', required: true, includeIfNull: false)
+  final ReportText text;
+
+  @JsonKey(name: r'count', required: false, includeIfNull: false)
+  final ReportTagCount? count;
+
+  /// 드는 날 가운데 가장 좋은 날 셋까지. 날짜 순서입니다. 드는 날의 수는 `count`입니다.
+  @JsonKey(name: r'dates', required: true, includeIfNull: false)
+  final List<String> dates;
+
+  /// 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다.
+  @JsonKey(name: r'allDates', required: false, includeIfNull: false)
+  final List<String>? allDates;
+
+  @JsonKey(name: r'period', required: false, includeIfNull: false)
+  final ReportTagPeriod? period;
+
+  @JsonKey(name: r'rarity', required: false, includeIfNull: false)
+  final ReportTagRarity? rarity;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReportTag &&
+          other.kind == kind &&
+          other.family == family &&
+          other.title == title &&
+          other.text == text &&
+          other.count == count &&
+          other.dates == dates &&
+          other.allDates == allDates &&
+          other.period == period &&
+          other.rarity == rarity;
+
+  @override
+  int get hashCode =>
+      kind.hashCode +
+      family.hashCode +
+      title.hashCode +
+      text.hashCode +
+      count.hashCode +
+      dates.hashCode +
+      allDates.hashCode +
+      period.hashCode +
+      rarity.hashCode;
+
+  factory ReportTag.fromJson(Map<String, dynamic> json) =>
+      _$ReportTagFromJson(json);
+
+  Map<String, dynamic> toJson() => _$ReportTagToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+}

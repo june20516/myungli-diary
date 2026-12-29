@@ -11,7 +11,7 @@ abstract class _$ReportRarityCWProxy {
 
   ReportRarity under(bool under);
 
-  ReportRarity text(RenderedText text);
+  ReportRarity text(ReportText text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -21,7 +21,7 @@ abstract class _$ReportRarityCWProxy {
   /// ```dart
   /// ReportRarity(...).copyWith(id: 12, name: "My name")
   /// ```
-  ReportRarity call({int oneIn, bool under, RenderedText text});
+  ReportRarity call({int oneIn, bool under, ReportText text});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -38,7 +38,7 @@ class _$ReportRarityCWProxyImpl implements _$ReportRarityCWProxy {
   ReportRarity under(bool under) => call(under: under);
 
   @override
-  ReportRarity text(RenderedText text) => call(text: text);
+  ReportRarity text(ReportText text) => call(text: text);
 
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
@@ -66,7 +66,7 @@ class _$ReportRarityCWProxyImpl implements _$ReportRarityCWProxy {
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
-          : text as RenderedText,
+          : text as ReportText,
     );
   }
 }
@@ -90,7 +90,7 @@ ReportRarity _$ReportRarityFromJson(Map<String, dynamic> json) =>
         under: $checkedConvert('under', (v) => v as bool),
         text: $checkedConvert(
           'text',
-          (v) => RenderedText.fromJson(v as Map<String, dynamic>),
+          (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
       );
       return val;

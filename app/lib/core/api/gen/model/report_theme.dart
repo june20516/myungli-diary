@@ -3,7 +3,7 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:myungli_diary/core/api/gen/model/rendered_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_text.dart';
 import 'package:myungli_diary/core/api/gen/model/report_meeting.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
@@ -28,10 +28,10 @@ class ReportTheme {
   });
 
   @JsonKey(name: r'title', required: true, includeIfNull: false)
-  final RenderedText title;
+  final ReportText title;
 
   @JsonKey(name: r'paragraphs', required: true, includeIfNull: false)
-  final List<RenderedText> paragraphs;
+  final List<ReportText> paragraphs;
 
   @JsonKey(name: r'meetings', required: true, includeIfNull: false)
   final List<ReportMeeting> meetings;

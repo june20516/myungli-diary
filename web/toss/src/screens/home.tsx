@@ -23,6 +23,7 @@ const SAMPLES = people.slice(0, 3).map(({ born, days }) => ({
 const [INSIDE_PERSON] = SAMPLES;
 /** 담긴 것의 예시 인물(1997년 4월생)의 달의 흐름. 시작하는 달과 흐름(a 좋음, c 보통, d 조심). */
 const SAMPLE_MONTHS = [[2, "a"], [3, "a"], [4, "d"], [5, "c"], [6, "c"], [7, "d"], [8, "c"], [9, "c"], [10, "c"], [11, "a"], [12, "a"], [1, "c"]] as const;
+const LEGEND = [{ item: "veryGood", look: "lv-a" }, { item: "good", look: "lv-b" }, { item: "caution", look: "lv-d" }] as const;
 const DAY_MS = 86_400_000;
 const OCTOBER_START = (Date.UTC(2027, 9, 1) - Date.UTC(2027, 1, 4)) / DAY_MS;
 const LEGAL_URL = "https://myungli-diary.app/legal/";
@@ -64,11 +65,15 @@ function Inside() {
           <div className="months" aria-hidden="true">{SAMPLE_MONTHS.map(([month, flow]) => <span key={month} className={`fl-${flow}`}>{month}</span>)}</div>
         </InsideItem>
         <InsideItem item="calendar">
+          <p className="label mini-head">{t("toss-home.inside.calendar.month.label")}</p>
           {/* 2027년 10월 1일은 금요일이라 앞에 다섯 칸을 비웁니다. */}
           <div className="mini" aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => <span key={`blank-${String(index)}`} />)}
             {october.map((level, index) => <span key={index} className={LEVEL_CLASS[level]}>{index + 1}</span>)}
           </div>
+          <ul className="mini-legend note">
+            {LEGEND.map(({ item, look }) => <li key={item}><i className={look} />{t(`toss-home.inside.calendar.legend.label.${item}`)}</li>)}
+          </ul>
         </InsideItem>
         <InsideItem item="days" />
         <InsideItem item="same" />
@@ -121,15 +126,15 @@ export function Home() {
     void navigate("/birth");
   };
   const bought = purchases.status === "ready" ? purchases.value : null;
+  const hasTicket = bought?.hasTicket === true;
 
   return (
     <>
       <main>
-        {bought?.hasTicket === true && (
+        {hasTicket && (
           <Banner>
             <h2 className="subtitle">{t("toss-home.resume.title")}</h2>
             <p>{t("toss-home.resume.body")}</p>
-            <button type="button" className="btn fill" onClick={() => { void resume(); }}>{t("toss-home.resume.cta")}</button>
           </Banner>
         )}
         <Cover />
@@ -146,8 +151,13 @@ export function Home() {
         <Notice />
       </main>
       <div className="dock">
-        {product.status === "ready" && <p className="price">{t("toss-home.price.note", { price: product.value.displayAmount })}</p>}
-        <button type="button" className="btn fill" onClick={start}>{t("toss-home.start.cta")}</button>
+        {/* 이미 돈을 낸 사람에게는 가격과 새로 사기를 보이지 않습니다. */}
+        {hasTicket ? <button type="button" className="btn fill" onClick={() => { void resume(); }}>{t("toss-home.resume.cta")}</button> : (
+          <>
+            {product.status === "ready" && <p className="price">{t("toss-home.price.note", { price: product.value.displayAmount })}</p>}
+            <button type="button" className="btn fill" onClick={start}>{t("toss-home.start.cta")}</button>
+          </>
+        )}
       </div>
     </>
   );
