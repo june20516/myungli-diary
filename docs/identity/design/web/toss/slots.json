@@ -45,7 +45,7 @@
     "toss.big": {
       "font": "ui",
       "size": 28,
-      "weight": 700,
+      "weight": 600,
       "lineHeight": 1.22,
       "letterSpacing": -0.98
     },
@@ -59,7 +59,7 @@
     "toss.huge": {
       "font": "ui",
       "size": 44,
-      "weight": 700,
+      "weight": 600,
       "lineHeight": 1.08,
       "letterSpacing": -2.2
     }
