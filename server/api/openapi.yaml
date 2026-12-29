@@ -5437,7 +5437,7 @@ components:
         * 날: `count`, `dates`, `allDates`가 있습니다.
         * 이어지는 기간(`good_days_run`, `no_caution_run`, `good_months_run`): `count`와 `period`가 있고 `dates`는 빈 배열입니다.
         * 한 해(`gwiin_year`): `count`와 `period`가 없고 `dates`는 빈 배열입니다.
-      required: [kind, family, title, text, dates, rarity]
+      required: [kind, family, title, text, dates]
       properties:
         kind:
           $ref: '#/components/schemas/ReportTagKind'
@@ -5492,6 +5492,7 @@ components:
       type: object
       description: |
         이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
+        절반이 넘는 사람에게 있는 이름표에는 없습니다. 그때는 드문 정도를 말하지 않습니다.
         가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
       required: [oneIn]
       properties:

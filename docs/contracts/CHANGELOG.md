@@ -22,7 +22,7 @@
 
 ## REST API (앱 ↔ 서버)
 
-**1.21.0 (2026-12-29, 추가만):** 신년 리포트(AQ9, #1988). ① 본문의 글이 `ReportText`가 되고 선택 필드 `leadCount`(첫 문장이 앞에서 몇 조각인지)가 있음. `segments`는 그대로 ② 선택 필드 `newYear.tags`(`ReportTag`, 그 사람에게 유난한 특별한 날의 이름표 0~4개). 모양만 먼저이고 값은 조합 PR부터 나옴 ③ 목록과 리포트에 선택 필드 `solarBirthDate`(양력 생일), `checkContentReport`는 200과 `solarBirthDate`로 답함(204는 전의 답). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
+**1.21.0 (2026-12-29, 추가만):** 신년 리포트(AQ9, #1988). ① 본문의 글이 `ReportText`가 되고 선택 필드 `leadCount`(첫 문장이 앞에서 몇 조각인지)가 있음. `segments`는 그대로 ② 선택 필드 `newYear.tags`(`ReportTag`, 그 사람에게 유난한 특별한 날의 이름표 0~4개. 드문 정도 `rarity`는 절반이 넘는 사람에게 있으면 없음). 모양만 먼저이고 값은 조합 PR부터 나옴 ③ 목록과 리포트에 선택 필드 `solarBirthDate`(양력 생일), `checkContentReport`는 200과 `solarBirthDate`로 답함(204는 전의 답). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
 
 **1.20.0 (2026-12-29, 추가만):** 신년 리포트의 달(`ReportMonth`)에 선택 필드 `meeting`(`ReportMeeting`, 그달의 글자가 원국과 만나는 이야기). 새로 만드는 리포트는 이 문장을 `text`에 붙이지 않습니다. 눈여겨볼 달(`ReportNotableMonth`)의 설명에서 옛 이름표를 고쳤습니다(AQ8-R15).
 
