@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"log/slog"
+	"net/url"
 	"time"
 
 	"github.com/google/uuid"
@@ -228,6 +229,8 @@ type API struct {
 	Logger *slog.Logger
 	// AppLink는 Apple 웹 콜백의 redirect 주소, 안내 페이지, assetlinks.json을 만드는 Android App Link 설정입니다.
 	AppLink AppLinkConfig
+	// WebOrigin은 getAppConfig가 알리는 법적 문서 주소의 랜딩 사이트입니다(D162). 비어 있으면 getAppConfig가 실패합니다.
+	WebOrigin *url.URL
 	// AppConfig는 getAppConfig가 돌려주는 플랫폼별 최소 앱 버전과 권장 앱 버전입니다. 조립에서 설정 값을 넣습니다.
 	AppConfig AppConfig
 	// Legal은 /legal/<문서>가 내주는 이용약관·개인정보 처리방침입니다(D80). 비어 있으면 모든 문서가 준비 중(404)입니다.
