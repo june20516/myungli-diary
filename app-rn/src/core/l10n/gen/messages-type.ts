@@ -1066,6 +1066,10 @@ export interface Messages {
   readonly sharePreviewRatioGroup: string;
   /** 아래 '붙는 신살'의 풀이 시트(explain-sheet, 원국 `term.shinsal.*`)와 사주 기운 시트(tag-sheet, 오늘 태그 `term.tag.*`)에서 뜻 바로 아래 뉴트럴 상자 한두 줄(D124 ⑦, design V120, IA 밖) */
   readonly shinsalWeighingNote: string;
+  /** iOS 사진 권한 시스템 창의 본문. 제목과 버튼은 iOS가 정합니다. 접근 권한 창은 지금 앱에서 띄우지 않지만 App Store 심사에 필요합니다 */
+  readonly iosPhotoLibraryUsageDescription: string;
+  /** iOS 사진 권한 시스템 창의 본문. 제목과 버튼은 iOS가 정합니다. 접근 권한 창은 지금 앱에서 띄우지 않지만 App Store 심사에 필요합니다 */
+  readonly iosPhotoLibraryAddUsageDescription: string;
   /** iOS 앱 추적 투명성(ATT) 시스템 창의 본문. 제목과 버튼은 iOS가 정하고, UMP IDFA 안내 다음에 나옵니다 */
   readonly iosTrackingUsageDescription: string;
   /** 사주 기운 시트 문장 목록(tag-sentence-list) 줄 왼쪽 52px 이름 칸. 칸 안에서 줄바꿈합니다(DS1 V79, D77 ② IA 밖) */

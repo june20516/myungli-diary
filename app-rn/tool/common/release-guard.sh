@@ -64,3 +64,33 @@ require_track_for_env() {
   [[ "$env" == prod || "$track" == internal ]] ||
     guard_fail "$env 빌드는 internal 트랙에만 올립니다. 받은 트랙: $track"
 }
+
+# 민감한 API의 class와, 그것을 참조하는 앱의 Info.plist에 있어야 하는 이유 문구.
+# 쓰지 않아도 라이브러리가 참조하면 App Store Connect가 처리 단계에서 거부합니다(90683, 빌드 20).
+ios_purpose_strings=(
+  PHPhotoLibrary:NSPhotoLibraryUsageDescription
+  PHAsset:NSPhotoLibraryUsageDescription
+  AVCaptureDevice:NSCameraUsageDescription
+  CNContactStore:NSContactsUsageDescription
+  CLLocationManager:NSLocationWhenInUseUsageDescription
+  ATTrackingManager:NSUserTrackingUsageDescription
+)
+
+# iOS 앱에 필요한 이유 문구가 모두 있는지 봅니다.
+#   require_ios_purpose_strings <app.app>
+require_ios_purpose_strings() {
+  local app="$1" symbols="" framework pair class key missing=0
+  symbols="$(nm -u "$app/$(basename "$app" .app)")" || return 1
+  for framework in "$app"/Frameworks/*.framework; do
+    [[ -d "$framework" ]] || continue
+    symbols+=$'\n'"$(nm -u "$framework/$(basename "$framework" .framework)")" || return 1
+  done
+  for pair in "${ios_purpose_strings[@]}"; do
+    class="${pair%%:*}" key="${pair#*:}"
+    grep -qE "_OBJC_CLASS_\\\$_${class}\$" <<<"$symbols" || continue
+    [[ -n "$(plutil -extract "$key" raw "$app/Info.plist" 2>/dev/null)" ]] && continue
+    echo "앱이 ${class}를 참조하는데 Info.plist에 ${key}가 없습니다." >&2
+    missing=1
+  done
+  return "$missing"
+}

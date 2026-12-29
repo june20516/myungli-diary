@@ -579,6 +579,10 @@ Today, Calendar, and My Chart will be recalculated. Diary entries and tags you'v
   shareImageSemantics: "Preview of today's sentence image",
   sharePreviewRatioGroup: 'Share image ratio',
   shinsalWeighingNote: 'In the classics, shinsal are just one of many clues for reading a chart.',
+  iosPhotoLibraryUsageDescription:
+    'Myungli Diary uses this to save share images to your photo library.',
+  iosPhotoLibraryAddUsageDescription:
+    'Myungli Diary uses this to save share images to your photo library.',
   iosTrackingUsageDescription:
     "If you allow this, ads are matched to your interests. If you don't, you can still use the app the same way.",
   tagSheetSentenceKindFortune: 'Main reading',

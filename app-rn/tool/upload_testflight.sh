@@ -36,6 +36,7 @@ done
 
 channel="$(plutil -extract EXUpdatesRequestHeaders.expo-channel-name raw "$app_bundle/Expo.plist")"
 build_env="$(guard_release "$app_bundle/EXConstants.bundle/app.config" "$channel" "$app_bundle/main.jsbundle")"
+require_ios_purpose_strings "$app_bundle"
 build_number="$(plutil -extract CFBundleVersion raw "$app_bundle/Info.plist")"
 echo "빌드 설정: $build_env, CFBundleVersion: $build_number"
 

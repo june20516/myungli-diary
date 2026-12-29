@@ -169,3 +169,47 @@ test('upload_play.sh는 staging 빌드의 공개 트랙 업로드를 토큰을 �
 test('upload_play.sh는 staging 빌드의 internal 트랙을 guard에서 막지 않습니다', () => {
   expect(uploadStagingToPlay('internal').calls).toBe('gcloud');
 });
+
+describe('iOS 이유 문구', () => {
+  /** `nm`은 바이너리 파일의 내용을, `plutil`은 `<키>=<값>` 줄로 적은 Info.plist를 읽습니다. */
+  function checkPurposeStrings({ library, plist }: { library: string; plist: string }) {
+    const bundle = join(root, 'app.app');
+    const framework = join(bundle, 'Frameworks/Share.framework');
+    const bin = join(root, 'bin');
+    mkdirSync(framework, { recursive: true });
+    mkdirSync(bin);
+    writeFileSync(join(bundle, 'app'), '_OBJC_CLASS_$_UIView\n');
+    writeFileSync(join(framework, 'Share'), `${library}\n`);
+    writeFileSync(join(bundle, 'Info.plist'), `${plist}\n`);
+    writeFileSync(join(bin, 'nm'), '#!/bin/sh\ncat "$2"\n', { mode: 0o755 });
+    writeFileSync(join(bin, 'plutil'), '#!/bin/sh\nsed -n "s/^$2=//p" "$4"\n', { mode: 0o755 });
+    const { status, stderr } = spawnSync(
+      'bash',
+      ['-c', 'source tool/common/release-guard.sh; require_ios_purpose_strings "$1"', '_', bundle],
+      {
+        cwd: app,
+        encoding: 'utf8',
+        env: { ...process.env, PATH: `${bin}:${process.env.PATH ?? ''}` },
+      },
+    );
+    return { passed: status === 0, stderr };
+  }
+  const PHOTOS = '_OBJC_CLASS_$_PHPhotoLibrary';
+
+  test('라이브러리가 사진 API를 참조하는데 문구가 없거나 비면 막습니다', () => {
+    const result = checkPurposeStrings({
+      library: PHOTOS,
+      plist: 'NSPhotoLibraryUsageDescription=',
+    });
+
+    expect(result.passed).toBe(false);
+    expect(result.stderr).toContain('NSPhotoLibraryUsageDescription가 없습니다');
+  });
+
+  test.each([
+    ['문구가 있음', PHOTOS, 'NSPhotoLibraryUsageDescription=이유'],
+    ['참조하지 않음', '_OBJC_CLASS_$_PHPhotoLibraryOther', ''],
+  ])('통과시킵니다: %s', (_, library, plist) => {
+    expect(checkPurposeStrings({ library, plist })).toEqual({ passed: true, stderr: '' });
+  });
+});

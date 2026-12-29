@@ -8,11 +8,16 @@ test('앱 이름은 writing W17 값입니다', () => {
 
 test('세 언어마다 두 플랫폼의 이름과 iOS 권한 문구가 있습니다', () => {
   const locales = nativeLocales();
-  const { appName, trackingPermission } = readNativeStrings('ja');
+  const strings = readNativeStrings('ja');
 
   expect(Object.keys(locales)).toEqual(['en', 'ko', 'ja']);
   expect(locales.ja).toEqual({
-    ios: { CFBundleDisplayName: appName, NSUserTrackingUsageDescription: trackingPermission },
-    android: { app_name: appName },
+    ios: {
+      CFBundleDisplayName: strings.appName,
+      NSUserTrackingUsageDescription: strings.trackingPermission,
+      NSPhotoLibraryUsageDescription: strings.photoLibraryPermission,
+      NSPhotoLibraryAddUsageDescription: strings.photoLibraryAddPermission,
+    },
+    android: { app_name: strings.appName },
   });
 });
