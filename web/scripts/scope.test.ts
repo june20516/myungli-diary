@@ -9,6 +9,7 @@ test.each([
   ["Hosting 설정", ["web/firebase.json"], ["site", "social", "toss"]],
   ["lockfile", ["web/pnpm-lock.yaml"], ["site", "social", "toss"]],
   ["두 사이트가 쓰는 e2e 도구", ["web/e2e/fonts.ts"], ["site", "social"]],
+  ["모든 시험이 같이 쓰는 설정", ["web/e2e/playwright.config.ts"], ["site", "social", "toss"]],
   ["모르는 web 파일", ["web/새-폴더/파일.ts"], ["site", "social", "toss"]],
   ["workflow", [".github/workflows/web.yml"], ["site", "social", "toss"]],
   ["약관 원문(.md여도 봄)", ["docs/legal/ko/privacy.md"], ["site"]],

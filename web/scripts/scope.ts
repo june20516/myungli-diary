@@ -23,6 +23,8 @@ const RULES: readonly (readonly [pattern: RegExp, units: readonly Unit[]])[] = [
   [/^web\/e2e\/(?:social[^/]*|review-artifact)\.spec\.ts$/, ["social"]],
   [/^web\/e2e\/(?:app-bar|quiz-stats|quiz-v2)\.ts$/, ["social"]],
   [/^web\/(?:toss\/|e2e\/toss[^/]*\.ts$)/, ["toss"]],
+  // 모든 시험이 같이 쓰는 설정
+  [/^web\/e2e\/(?:playwright\.config|local-only\.spec)\.ts$/, UNITS],
   [/^web\/e2e\//, SITES],
   // 공용 패키지, 설정, lockfile과 새로 생긴 자리
   [/^web\/|^\.github\/workflows\/web\.yml$/, UNITS],
