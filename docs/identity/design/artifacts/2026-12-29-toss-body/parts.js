@@ -84,7 +84,7 @@ function sampleTags(days) {
   const good = days.filter(({ luckLevel }) => luckLevel.endsWith("good")).map(({ date }) => date);
   const spread = (n, from) => Array.from({ length: n }, (_, k) => good[Math.floor(((k + from) / n) * good.length)]);
   const dated = (name, n, oneIn, from) => { const allDates = spread(n, from); return { name, count: n, unit: "day", oneIn, allDates, dates: [allDates[1], allDates[Math.floor(n / 2)], allDates[n - 2]] }; };
-  return [dated("떠나면 풀리는 날", 28, 14, .3), dated("인정받는 날", 17, undefined, .6), { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
+  return [dated("떠나면 풀리는 날", 28, 14, .3), dated("인정받는 날", 17, 12, .6), { name: "마음 놓고 벌여도 되는 기간", count: 32, unit: "day", oneIn: 9, dates: [], period: { start: "2027-09-02", end: "2027-10-03" } }, { name: "한 해 내내 도와줄 사람이 있는 해", whole: true, oneIn: 3, dates: [] }].slice(0, Number(query.get("tags") ?? 4));
 }
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
