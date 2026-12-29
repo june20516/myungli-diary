@@ -41,6 +41,8 @@ type Operation struct {
 	Bearer bool
 	// AppCheck는 operation의 security 요구에 appCheck가 있는지입니다.
 	AppCheck bool
+	// Buyer는 operation의 security 요구에 buyerAuth(콘텐츠 구매자 토큰)가 있는지입니다.
+	Buyer bool
 }
 
 // AccessTokenVerifier는 access token을 검증해 계정과 로그인 세션을 돌려줍니다. *token.AccessIssuer가 만족합니다.

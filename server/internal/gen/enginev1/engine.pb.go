@@ -7,7 +7,7 @@
 //
 // 메시지 개요
 // * 서비스 MyungliEngine: GetChart(나의 사주), GetDaily(데일리), GetMonthCalendar(월간 캘린더), GetBirthHour(출생 시진), GetInfo(엔진·규칙 버전),
-//   ConvertLunarDate(음력 → 양력, 윤달 유무).
+//   ConvertLunarDate(음력 → 양력, 윤달 유무), GetYearLuck(한 해와 열두 달의 풀이).
 // * 입력: BirthInfo(출생 정보), ChartRequest / DailyRequest / MonthRequest. spec §3·§9 원문 그대로입니다.
 // * 공통 값: LocalDate·LocalTime(현지 달력 날짜·시각), Pillar(간지 한 기둥), FourPillars(네 기둥).
 // * 판정: Judgment(메시지 키 + 매개변수 + 근거 목록), Evidence(규칙 id + source_ref + 세부), Param(매개변수 값).
@@ -17,7 +17,8 @@
 // * DailyResponse: 일진, 날의 성격, 카드 4종(컬러·방향·숫자·집중 시간, 각각 Judgment + 원본 값),
 //   일진×원국 합충형, 태그 키(대표·전체), 총운·가이드 질문 Judgment.
 // * MonthResponse: 날짜별 MonthDay(일진, 음력, 절기, 날의 성격, 길흉 점수·수준·구성, 대표 태그 키,
-//   길흉 수준 Judgment).
+//   길흉 수준 Judgment, 월건, 원국과의 관계, 그날 드는 신살).
+// * YearLuckResponse: 한 해와 절기로 나눈 열두 달의 풀이(LuckReading), 현재 대운, 대운·해·달의 겹침(LuckOverlap).
 //
 // 관례
 // * enum의 0번은 <ENUM>_UNSPECIFIED입니다. 요청에서 UNSPECIFIED는 INVALID_ARGUMENT입니다.
@@ -1604,6 +1605,280 @@ func (x PersonalTermKind) Number() protoreflect.EnumNumber {
 // Deprecated: Use PersonalTermKind.Descriptor instead.
 func (PersonalTermKind) EnumDescriptor() ([]byte, []int) {
 	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{23}
+}
+
+// 오행이 원국의 용신 체계에서 맡는 역할. 행운 색의 ElementRole과 값 집합이 다릅니다.
+type YongsinRole int32
+
+const (
+	YongsinRole_YONGSIN_ROLE_UNSPECIFIED YongsinRole = 0
+	YongsinRole_YONGSIN_ROLE_YONGSIN     YongsinRole = 1
+	YongsinRole_YONGSIN_ROLE_HUISIN      YongsinRole = 2
+	YongsinRole_YONGSIN_ROLE_GISIN       YongsinRole = 3
+	YongsinRole_YONGSIN_ROLE_NEUTRAL     YongsinRole = 4
+)
+
+// Enum value maps for YongsinRole.
+var (
+	YongsinRole_name = map[int32]string{
+		0: "YONGSIN_ROLE_UNSPECIFIED",
+		1: "YONGSIN_ROLE_YONGSIN",
+		2: "YONGSIN_ROLE_HUISIN",
+		3: "YONGSIN_ROLE_GISIN",
+		4: "YONGSIN_ROLE_NEUTRAL",
+	}
+	YongsinRole_value = map[string]int32{
+		"YONGSIN_ROLE_UNSPECIFIED": 0,
+		"YONGSIN_ROLE_YONGSIN":     1,
+		"YONGSIN_ROLE_HUISIN":      2,
+		"YONGSIN_ROLE_GISIN":       3,
+		"YONGSIN_ROLE_NEUTRAL":     4,
+	}
+)
+
+func (x YongsinRole) Enum() *YongsinRole {
+	p := new(YongsinRole)
+	*p = x
+	return p
+}
+
+func (x YongsinRole) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (YongsinRole) Descriptor() protoreflect.EnumDescriptor {
+	return file_myungli_engine_v1_engine_proto_enumTypes[24].Descriptor()
+}
+
+func (YongsinRole) Type() protoreflect.EnumType {
+	return &file_myungli_engine_v1_engine_proto_enumTypes[24]
+}
+
+func (x YongsinRole) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use YongsinRole.Descriptor instead.
+func (YongsinRole) EnumDescriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{24}
+}
+
+// 십성 묶음이 그 해나 달에 힘을 받는 수준.
+type GroupLevel int32
+
+const (
+	GroupLevel_GROUP_LEVEL_UNSPECIFIED GroupLevel = 0
+	GroupLevel_GROUP_LEVEL_SUPPORTED   GroupLevel = 1 // 받음
+	GroupLevel_GROUP_LEVEL_NEUTRAL     GroupLevel = 2 // 보통
+	GroupLevel_GROUP_LEVEL_SUPPRESSED  GroupLevel = 3 // 눌림
+)
+
+// Enum value maps for GroupLevel.
+var (
+	GroupLevel_name = map[int32]string{
+		0: "GROUP_LEVEL_UNSPECIFIED",
+		1: "GROUP_LEVEL_SUPPORTED",
+		2: "GROUP_LEVEL_NEUTRAL",
+		3: "GROUP_LEVEL_SUPPRESSED",
+	}
+	GroupLevel_value = map[string]int32{
+		"GROUP_LEVEL_UNSPECIFIED": 0,
+		"GROUP_LEVEL_SUPPORTED":   1,
+		"GROUP_LEVEL_NEUTRAL":     2,
+		"GROUP_LEVEL_SUPPRESSED":  3,
+	}
+)
+
+func (x GroupLevel) Enum() *GroupLevel {
+	p := new(GroupLevel)
+	*p = x
+	return p
+}
+
+func (x GroupLevel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (GroupLevel) Descriptor() protoreflect.EnumDescriptor {
+	return file_myungli_engine_v1_engine_proto_enumTypes[25].Descriptor()
+}
+
+func (GroupLevel) Type() protoreflect.EnumType {
+	return &file_myungli_engine_v1_engine_proto_enumTypes[25]
+}
+
+func (x GroupLevel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use GroupLevel.Descriptor instead.
+func (GroupLevel) EnumDescriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{25}
+}
+
+// 때를 맡은 오행에서 본 오행의 자리(旺相休囚死).
+type SeasonalState int32
+
+const (
+	SeasonalState_SEASONAL_STATE_UNSPECIFIED SeasonalState = 0
+	SeasonalState_SEASONAL_STATE_WANG        SeasonalState = 1 // 旺
+	SeasonalState_SEASONAL_STATE_SANG        SeasonalState = 2 // 相
+	SeasonalState_SEASONAL_STATE_HYU         SeasonalState = 3 // 休
+	SeasonalState_SEASONAL_STATE_SU          SeasonalState = 4 // 囚
+	SeasonalState_SEASONAL_STATE_SA          SeasonalState = 5 // 死
+)
+
+// Enum value maps for SeasonalState.
+var (
+	SeasonalState_name = map[int32]string{
+		0: "SEASONAL_STATE_UNSPECIFIED",
+		1: "SEASONAL_STATE_WANG",
+		2: "SEASONAL_STATE_SANG",
+		3: "SEASONAL_STATE_HYU",
+		4: "SEASONAL_STATE_SU",
+		5: "SEASONAL_STATE_SA",
+	}
+	SeasonalState_value = map[string]int32{
+		"SEASONAL_STATE_UNSPECIFIED": 0,
+		"SEASONAL_STATE_WANG":        1,
+		"SEASONAL_STATE_SANG":        2,
+		"SEASONAL_STATE_HYU":         3,
+		"SEASONAL_STATE_SU":          4,
+		"SEASONAL_STATE_SA":          5,
+	}
+)
+
+func (x SeasonalState) Enum() *SeasonalState {
+	p := new(SeasonalState)
+	*p = x
+	return p
+}
+
+func (x SeasonalState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SeasonalState) Descriptor() protoreflect.EnumDescriptor {
+	return file_myungli_engine_v1_engine_proto_enumTypes[26].Descriptor()
+}
+
+func (SeasonalState) Type() protoreflect.EnumType {
+	return &file_myungli_engine_v1_engine_proto_enumTypes[26]
+}
+
+func (x SeasonalState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SeasonalState.Descriptor instead.
+func (SeasonalState) EnumDescriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{26}
+}
+
+// 해와 달의 흐름. 날의 LuckLevel과 다른 값입니다.
+type LuckFlow int32
+
+const (
+	LuckFlow_LUCK_FLOW_UNSPECIFIED LuckFlow = 0
+	LuckFlow_LUCK_FLOW_GOOD        LuckFlow = 1
+	LuckFlow_LUCK_FLOW_NEUTRAL     LuckFlow = 2
+	LuckFlow_LUCK_FLOW_CAUTION     LuckFlow = 3
+)
+
+// Enum value maps for LuckFlow.
+var (
+	LuckFlow_name = map[int32]string{
+		0: "LUCK_FLOW_UNSPECIFIED",
+		1: "LUCK_FLOW_GOOD",
+		2: "LUCK_FLOW_NEUTRAL",
+		3: "LUCK_FLOW_CAUTION",
+	}
+	LuckFlow_value = map[string]int32{
+		"LUCK_FLOW_UNSPECIFIED": 0,
+		"LUCK_FLOW_GOOD":        1,
+		"LUCK_FLOW_NEUTRAL":     2,
+		"LUCK_FLOW_CAUTION":     3,
+	}
+)
+
+func (x LuckFlow) Enum() *LuckFlow {
+	p := new(LuckFlow)
+	*p = x
+	return p
+}
+
+func (x LuckFlow) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LuckFlow) Descriptor() protoreflect.EnumDescriptor {
+	return file_myungli_engine_v1_engine_proto_enumTypes[27].Descriptor()
+}
+
+func (LuckFlow) Type() protoreflect.EnumType {
+	return &file_myungli_engine_v1_engine_proto_enumTypes[27]
+}
+
+func (x LuckFlow) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LuckFlow.Descriptor instead.
+func (LuckFlow) EnumDescriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{27}
+}
+
+// 두 운이 겹치는 모양.
+type OverlapKind int32
+
+const (
+	OverlapKind_OVERLAP_KIND_UNSPECIFIED OverlapKind = 0
+	OverlapKind_OVERLAP_KIND_PILLAR      OverlapKind = 1 // 간지가 같음
+	OverlapKind_OVERLAP_KIND_STEM        OverlapKind = 2 // 천간만 같음
+	OverlapKind_OVERLAP_KIND_BRANCH      OverlapKind = 3 // 지지만 같음
+)
+
+// Enum value maps for OverlapKind.
+var (
+	OverlapKind_name = map[int32]string{
+		0: "OVERLAP_KIND_UNSPECIFIED",
+		1: "OVERLAP_KIND_PILLAR",
+		2: "OVERLAP_KIND_STEM",
+		3: "OVERLAP_KIND_BRANCH",
+	}
+	OverlapKind_value = map[string]int32{
+		"OVERLAP_KIND_UNSPECIFIED": 0,
+		"OVERLAP_KIND_PILLAR":      1,
+		"OVERLAP_KIND_STEM":        2,
+		"OVERLAP_KIND_BRANCH":      3,
+	}
+)
+
+func (x OverlapKind) Enum() *OverlapKind {
+	p := new(OverlapKind)
+	*p = x
+	return p
+}
+
+func (x OverlapKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OverlapKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_myungli_engine_v1_engine_proto_enumTypes[28].Descriptor()
+}
+
+func (OverlapKind) Type() protoreflect.EnumType {
+	return &file_myungli_engine_v1_engine_proto_enumTypes[28]
+}
+
+func (x OverlapKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OverlapKind.Descriptor instead.
+func (OverlapKind) EnumDescriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{28}
 }
 
 // 현지 달력 날짜.
@@ -4058,7 +4333,7 @@ func (x *FocusSlot) GetDayPillar() *Pillar {
 	return nil
 }
 
-// 일진과 원국 한 자리 사이의 관계. suppressed_by가 UNSPECIFIED가 아니면 무효가 된 관계입니다.
+// 일진, 해, 달의 간지와 원국 한 자리 사이의 관계. suppressed_by가 UNSPECIFIED가 아니면 무효가 된 관계입니다.
 type Relation struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Kind          RelationKind           `protobuf:"varint,1,opt,name=kind,proto3,enum=myungli.engine.v1.RelationKind" json:"kind,omitempty"`
@@ -4186,8 +4461,14 @@ type MonthDay struct {
 	FeaturedTag *string                `protobuf:"bytes,11,opt,name=featured_tag,json=featuredTag,proto3,oneof" json:"featured_tag,omitempty"` // 대표 태그 키
 	// 길흉 수준 판정. message_key는 calendar.<very_good|good|neutral|caution>, evidence에 점수 구성 근거
 	// (Pro 화면의 "왜 좋은 날인가")가 담깁니다.
-	Judgment      *Judgment   `protobuf:"bytes,12,opt,name=judgment,proto3" json:"judgment,omitempty"`
-	DayVirtues    []DayVirtue `protobuf:"varint,13,rep,packed,name=day_virtues,json=dayVirtues,proto3,enum=myungli.engine.v1.DayVirtue" json:"day_virtues,omitempty"` // 택일 덕일 (D124 ⑤). DailyResponse.day_virtues와 같은 판정
+	Judgment   *Judgment   `protobuf:"bytes,12,opt,name=judgment,proto3" json:"judgment,omitempty"`
+	DayVirtues []DayVirtue `protobuf:"varint,13,rep,packed,name=day_virtues,json=dayVirtues,proto3,enum=myungli.engine.v1.DayVirtue" json:"day_virtues,omitempty"` // 택일 덕일 (D124 ⑤). DailyResponse.day_virtues와 같은 판정
+	// 그날의 월건. YearLuckResponse.months의 달과 같은 기준: 절이 드는 시각이 한국 시각 13시보다 앞이면 그날부터,
+	// 아니면 다음 날부터 새 달입니다. 그래서 solar_term이 있는 날에 아직 앞 달일 수 있습니다. 요청 시간대와 무관합니다.
+	MonthPillar *Pillar     `protobuf:"bytes,14,opt,name=month_pillar,json=monthPillar,proto3" json:"month_pillar,omitempty"`
+	Relations   []*Relation `protobuf:"bytes,15,rep,name=relations,proto3" json:"relations,omitempty"` // 일진×원국 관계. DailyResponse.relations와 같은 값
+	// 그날 드는 신살(오늘 신살 9종). 태그가 아닌 양인도 들어 있어 태그 목록과 다릅니다.
+	Shinsal       []Shinsal `protobuf:"varint,16,rep,packed,name=shinsal,proto3,enum=myungli.engine.v1.Shinsal" json:"shinsal,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4309,6 +4590,27 @@ func (x *MonthDay) GetJudgment() *Judgment {
 func (x *MonthDay) GetDayVirtues() []DayVirtue {
 	if x != nil {
 		return x.DayVirtues
+	}
+	return nil
+}
+
+func (x *MonthDay) GetMonthPillar() *Pillar {
+	if x != nil {
+		return x.MonthPillar
+	}
+	return nil
+}
+
+func (x *MonthDay) GetRelations() []*Relation {
+	if x != nil {
+		return x.Relations
+	}
+	return nil
+}
+
+func (x *MonthDay) GetShinsal() []Shinsal {
+	if x != nil {
+		return x.Shinsal
 	}
 	return nil
 }
@@ -4746,6 +5048,560 @@ func (x *LunarDateResponse) GetMeta() *ResponseMeta {
 	return nil
 }
 
+type YearLuckRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Birth         *BirthInfo             `protobuf:"bytes,1,opt,name=birth,proto3" json:"birth,omitempty"` // 성별 필요(대운의 방향)
+	Year          int32                  `protobuf:"varint,2,opt,name=year,proto3" json:"year,omitempty"`  // 1900~2098. 없으면(0) INVALID_ARGUMENT, 밖이면 OUT_OF_RANGE
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *YearLuckRequest) Reset() {
+	*x = YearLuckRequest{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *YearLuckRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*YearLuckRequest) ProtoMessage() {}
+
+func (x *YearLuckRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use YearLuckRequest.ProtoReflect.Descriptor instead.
+func (*YearLuckRequest) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *YearLuckRequest) GetBirth() *BirthInfo {
+	if x != nil {
+		return x.Birth
+	}
+	return nil
+}
+
+func (x *YearLuckRequest) GetYear() int32 {
+	if x != nil {
+		return x.Year
+	}
+	return 0
+}
+
+// 한 해는 寅월 첫날(2월 초)부터 다음 해 丑월 마지막 날까지입니다. 태어나기 전의 해도 계산합니다.
+type YearLuckResponse struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Year    int32                  `protobuf:"varint,1,opt,name=year,proto3" json:"year,omitempty"`
+	Start   *LocalDate             `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"` // 포함
+	End     *LocalDate             `protobuf:"bytes,3,opt,name=end,proto3" json:"end,omitempty"`     // 포함
+	Reading *LuckReading           `protobuf:"bytes,4,opt,name=reading,proto3" json:"reading,omitempty"`
+	// 그해에 머무는 대운(시작하는 양력 연도부터 10년). 첫 대운 전이거나 마지막 대운이 끝났으면 비어 있습니다.
+	// start_year가 year와 같으면 그해에 대운이 바뀝니다. 열두 달 모두 이 대운을 씁니다.
+	Daeun         *LuckPeriod   `protobuf:"bytes,5,opt,name=daeun,proto3" json:"daeun,omitempty"`
+	DaeunOverlap  *LuckOverlap  `protobuf:"bytes,6,opt,name=daeun_overlap,json=daeunOverlap,proto3" json:"daeun_overlap,omitempty"` // 대운과 해. 겹치지 않으면 비어 있음
+	Months        []*MonthLuck  `protobuf:"bytes,7,rep,name=months,proto3" json:"months,omitempty"`                                 // 寅월부터 늘 12개, 날짜가 빈틈없이 이어짐
+	Meta          *ResponseMeta `protobuf:"bytes,8,opt,name=meta,proto3" json:"meta,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *YearLuckResponse) Reset() {
+	*x = YearLuckResponse{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *YearLuckResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*YearLuckResponse) ProtoMessage() {}
+
+func (x *YearLuckResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use YearLuckResponse.ProtoReflect.Descriptor instead.
+func (*YearLuckResponse) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *YearLuckResponse) GetYear() int32 {
+	if x != nil {
+		return x.Year
+	}
+	return 0
+}
+
+func (x *YearLuckResponse) GetStart() *LocalDate {
+	if x != nil {
+		return x.Start
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetEnd() *LocalDate {
+	if x != nil {
+		return x.End
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetReading() *LuckReading {
+	if x != nil {
+		return x.Reading
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetDaeun() *LuckPeriod {
+	if x != nil {
+		return x.Daeun
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetDaeunOverlap() *LuckOverlap {
+	if x != nil {
+		return x.DaeunOverlap
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetMonths() []*MonthLuck {
+	if x != nil {
+		return x.Months
+	}
+	return nil
+}
+
+func (x *YearLuckResponse) GetMeta() *ResponseMeta {
+	if x != nil {
+		return x.Meta
+	}
+	return nil
+}
+
+type MonthLuck struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Start         *LocalDate             `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"` // 포함. 절기 당일이 아니라 다음 날일 수 있음(MonthDay.month_pillar의 기준)
+	End           *LocalDate             `protobuf:"bytes,2,opt,name=end,proto3" json:"end,omitempty"`     // 포함
+	Reading       *LuckReading           `protobuf:"bytes,3,opt,name=reading,proto3" json:"reading,omitempty"`
+	DaeunOverlap  *LuckOverlap           `protobuf:"bytes,4,opt,name=daeun_overlap,json=daeunOverlap,proto3" json:"daeun_overlap,omitempty"` // 대운과 달. 겹치지 않으면 비어 있음
+	YearOverlap   *LuckOverlap           `protobuf:"bytes,5,opt,name=year_overlap,json=yearOverlap,proto3" json:"year_overlap,omitempty"`    // 해와 달. 겹치지 않으면 비어 있음
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MonthLuck) Reset() {
+	*x = MonthLuck{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MonthLuck) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MonthLuck) ProtoMessage() {}
+
+func (x *MonthLuck) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MonthLuck.ProtoReflect.Descriptor instead.
+func (*MonthLuck) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *MonthLuck) GetStart() *LocalDate {
+	if x != nil {
+		return x.Start
+	}
+	return nil
+}
+
+func (x *MonthLuck) GetEnd() *LocalDate {
+	if x != nil {
+		return x.End
+	}
+	return nil
+}
+
+func (x *MonthLuck) GetReading() *LuckReading {
+	if x != nil {
+		return x.Reading
+	}
+	return nil
+}
+
+func (x *MonthLuck) GetDaeunOverlap() *LuckOverlap {
+	if x != nil {
+		return x.DaeunOverlap
+	}
+	return nil
+}
+
+func (x *MonthLuck) GetYearOverlap() *LuckOverlap {
+	if x != nil {
+		return x.YearOverlap
+	}
+	return nil
+}
+
+// 해나 달의 간지 하나를 원국에 견준 풀이.
+type LuckReading struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	Pillar              *Pillar                `protobuf:"bytes,1,opt,name=pillar,proto3" json:"pillar,omitempty"`
+	Stem                *LuckTenGod            `protobuf:"bytes,2,opt,name=stem,proto3" json:"stem,omitempty"`
+	Branch              *LuckTenGod            `protobuf:"bytes,3,opt,name=branch,proto3" json:"branch,omitempty"` // 지지 정기 기준
+	TwelveStage         TwelveStage            `protobuf:"varint,4,opt,name=twelve_stage,json=twelveStage,proto3,enum=myungli.engine.v1.TwelveStage" json:"twelve_stage,omitempty"`
+	TwelveStageJudgment *Judgment              `protobuf:"bytes,5,opt,name=twelve_stage_judgment,json=twelveStageJudgment,proto3" json:"twelve_stage_judgment,omitempty"` // luck.twelve_stage.<단계>
+	Relations           []*Relation            `protobuf:"bytes,6,rep,name=relations,proto3" json:"relations,omitempty"`                                                  // 간지×원국 관계. 무효가 된 충(suppressed_by)도 들어 있음
+	Groups              []*LuckGroupState      `protobuf:"bytes,7,rep,name=groups,proto3" json:"groups,omitempty"`                                                        // 비겁, 식상, 재성, 관성, 인성 순서로 늘 5개
+	Flow                LuckFlow               `protobuf:"varint,8,opt,name=flow,proto3,enum=myungli.engine.v1.LuckFlow" json:"flow,omitempty"`
+	FlowJudgment        *Judgment              `protobuf:"bytes,9,opt,name=flow_judgment,json=flowJudgment,proto3" json:"flow_judgment,omitempty"` // luck.flow.<good|neutral|caution>
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *LuckReading) Reset() {
+	*x = LuckReading{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LuckReading) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LuckReading) ProtoMessage() {}
+
+func (x *LuckReading) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LuckReading.ProtoReflect.Descriptor instead.
+func (*LuckReading) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *LuckReading) GetPillar() *Pillar {
+	if x != nil {
+		return x.Pillar
+	}
+	return nil
+}
+
+func (x *LuckReading) GetStem() *LuckTenGod {
+	if x != nil {
+		return x.Stem
+	}
+	return nil
+}
+
+func (x *LuckReading) GetBranch() *LuckTenGod {
+	if x != nil {
+		return x.Branch
+	}
+	return nil
+}
+
+func (x *LuckReading) GetTwelveStage() TwelveStage {
+	if x != nil {
+		return x.TwelveStage
+	}
+	return TwelveStage_TWELVE_STAGE_UNSPECIFIED
+}
+
+func (x *LuckReading) GetTwelveStageJudgment() *Judgment {
+	if x != nil {
+		return x.TwelveStageJudgment
+	}
+	return nil
+}
+
+func (x *LuckReading) GetRelations() []*Relation {
+	if x != nil {
+		return x.Relations
+	}
+	return nil
+}
+
+func (x *LuckReading) GetGroups() []*LuckGroupState {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
+func (x *LuckReading) GetFlow() LuckFlow {
+	if x != nil {
+		return x.Flow
+	}
+	return LuckFlow_LUCK_FLOW_UNSPECIFIED
+}
+
+func (x *LuckReading) GetFlowJudgment() *Judgment {
+	if x != nil {
+		return x.FlowJudgment
+	}
+	return nil
+}
+
+type LuckTenGod struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenGod        TenGod                 `protobuf:"varint,1,opt,name=ten_god,json=tenGod,proto3,enum=myungli.engine.v1.TenGod" json:"ten_god,omitempty"`
+	Role          YongsinRole            `protobuf:"varint,2,opt,name=role,proto3,enum=myungli.engine.v1.YongsinRole" json:"role,omitempty"` // 그 글자 오행의 역할
+	Judgment      *Judgment              `protobuf:"bytes,3,opt,name=judgment,proto3" json:"judgment,omitempty"`                             // luck.ten_god.<십성>
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LuckTenGod) Reset() {
+	*x = LuckTenGod{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LuckTenGod) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LuckTenGod) ProtoMessage() {}
+
+func (x *LuckTenGod) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LuckTenGod.ProtoReflect.Descriptor instead.
+func (*LuckTenGod) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *LuckTenGod) GetTenGod() TenGod {
+	if x != nil {
+		return x.TenGod
+	}
+	return TenGod_TEN_GOD_UNSPECIFIED
+}
+
+func (x *LuckTenGod) GetRole() YongsinRole {
+	if x != nil {
+		return x.Role
+	}
+	return YongsinRole_YONGSIN_ROLE_UNSPECIFIED
+}
+
+func (x *LuckTenGod) GetJudgment() *Judgment {
+	if x != nil {
+		return x.Judgment
+	}
+	return nil
+}
+
+type LuckGroupState struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Group       TenGodGroup            `protobuf:"varint,1,opt,name=group,proto3,enum=myungli.engine.v1.TenGodGroup" json:"group,omitempty"`
+	Level       GroupLevel             `protobuf:"varint,2,opt,name=level,proto3,enum=myungli.engine.v1.GroupLevel" json:"level,omitempty"`
+	StemState   SeasonalState          `protobuf:"varint,3,opt,name=stem_state,json=stemState,proto3,enum=myungli.engine.v1.SeasonalState" json:"stem_state,omitempty"`       // 천간에서 본 묶음 오행의 자리
+	BranchState SeasonalState          `protobuf:"varint,4,opt,name=branch_state,json=branchState,proto3,enum=myungli.engine.v1.SeasonalState" json:"branch_state,omitempty"` // 지지에서 본 묶음 오행의 자리
+	NatalCount  int32                  `protobuf:"varint,5,opt,name=natal_count,json=natalCount,proto3" json:"natal_count,omitempty"`                                         // 원국에 있는 개수(일간 제외, 지지는 정기). 0일 수 있음
+	Role        YongsinRole            `protobuf:"varint,6,opt,name=role,proto3,enum=myungli.engine.v1.YongsinRole" json:"role,omitempty"`                                    // 묶음 오행의 역할
+	Judgment    *Judgment              `protobuf:"bytes,7,opt,name=judgment,proto3" json:"judgment,omitempty"`                                                                // luck.ten_god_group.<묶음>.<supported|neutral|suppressed>
+	// 받음인데 원국에 없어 보통으로 낮췄으면 true. natal_count가 0인 보통이 모두 이 이유는 아니므로
+	// (천간과 지지가 서로 반대인 경우 등) 이유는 이 값으로 가릅니다.
+	LoweredByNatalAbsence bool `protobuf:"varint,8,opt,name=lowered_by_natal_absence,json=loweredByNatalAbsence,proto3" json:"lowered_by_natal_absence,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *LuckGroupState) Reset() {
+	*x = LuckGroupState{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LuckGroupState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LuckGroupState) ProtoMessage() {}
+
+func (x *LuckGroupState) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LuckGroupState.ProtoReflect.Descriptor instead.
+func (*LuckGroupState) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *LuckGroupState) GetGroup() TenGodGroup {
+	if x != nil {
+		return x.Group
+	}
+	return TenGodGroup_TEN_GOD_GROUP_UNSPECIFIED
+}
+
+func (x *LuckGroupState) GetLevel() GroupLevel {
+	if x != nil {
+		return x.Level
+	}
+	return GroupLevel_GROUP_LEVEL_UNSPECIFIED
+}
+
+func (x *LuckGroupState) GetStemState() SeasonalState {
+	if x != nil {
+		return x.StemState
+	}
+	return SeasonalState_SEASONAL_STATE_UNSPECIFIED
+}
+
+func (x *LuckGroupState) GetBranchState() SeasonalState {
+	if x != nil {
+		return x.BranchState
+	}
+	return SeasonalState_SEASONAL_STATE_UNSPECIFIED
+}
+
+func (x *LuckGroupState) GetNatalCount() int32 {
+	if x != nil {
+		return x.NatalCount
+	}
+	return 0
+}
+
+func (x *LuckGroupState) GetRole() YongsinRole {
+	if x != nil {
+		return x.Role
+	}
+	return YongsinRole_YONGSIN_ROLE_UNSPECIFIED
+}
+
+func (x *LuckGroupState) GetJudgment() *Judgment {
+	if x != nil {
+		return x.Judgment
+	}
+	return nil
+}
+
+func (x *LuckGroupState) GetLoweredByNatalAbsence() bool {
+	if x != nil {
+		return x.LoweredByNatalAbsence
+	}
+	return false
+}
+
+type LuckOverlap struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          OverlapKind            `protobuf:"varint,1,opt,name=kind,proto3,enum=myungli.engine.v1.OverlapKind" json:"kind,omitempty"`
+	Judgment      *Judgment              `protobuf:"bytes,2,opt,name=judgment,proto3" json:"judgment,omitempty"` // luck.overlap.<pillar|stem|branch>
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LuckOverlap) Reset() {
+	*x = LuckOverlap{}
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LuckOverlap) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LuckOverlap) ProtoMessage() {}
+
+func (x *LuckOverlap) ProtoReflect() protoreflect.Message {
+	mi := &file_myungli_engine_v1_engine_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LuckOverlap.ProtoReflect.Descriptor instead.
+func (*LuckOverlap) Descriptor() ([]byte, []int) {
+	return file_myungli_engine_v1_engine_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *LuckOverlap) GetKind() OverlapKind {
+	if x != nil {
+		return x.Kind
+	}
+	return OverlapKind_OVERLAP_KIND_UNSPECIFIED
+}
+
+func (x *LuckOverlap) GetJudgment() *Judgment {
+	if x != nil {
+		return x.Judgment
+	}
+	return nil
+}
+
 var File_myungli_engine_v1_engine_proto protoreflect.FileDescriptor
 
 const file_myungli_engine_v1_engine_proto_rawDesc = "" +
@@ -4967,7 +5823,7 @@ const file_myungli_engine_v1_engine_proto_rawDesc = "" +
 	"\rsuppressed_by\x18\x03 \x01(\x0e2\x1f.myungli.engine.v1.RelationKindR\fsuppressedBy\"u\n" +
 	"\rMonthResponse\x12/\n" +
 	"\x04days\x18\x01 \x03(\v2\x1b.myungli.engine.v1.MonthDayR\x04days\x123\n" +
-	"\x04meta\x18\x02 \x01(\v2\x1f.myungli.engine.v1.ResponseMetaR\x04meta\"\x81\x05\n" +
+	"\x04meta\x18\x02 \x01(\v2\x1f.myungli.engine.v1.ResponseMetaR\x04meta\"\xb0\x06\n" +
 	"\bMonthDay\x120\n" +
 	"\x04date\x18\x01 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x04date\x121\n" +
 	"\x06pillar\x18\x02 \x01(\v2\x19.myungli.engine.v1.PillarR\x06pillar\x12\x1f\n" +
@@ -4987,7 +5843,10 @@ const file_myungli_engine_v1_engine_proto_rawDesc = "" +
 	"\ffeatured_tag\x18\v \x01(\tH\x00R\vfeaturedTag\x88\x01\x01\x127\n" +
 	"\bjudgment\x18\f \x01(\v2\x1b.myungli.engine.v1.JudgmentR\bjudgment\x12=\n" +
 	"\vday_virtues\x18\r \x03(\x0e2\x1c.myungli.engine.v1.DayVirtueR\n" +
-	"dayVirtuesB\x0f\n" +
+	"dayVirtues\x12<\n" +
+	"\fmonth_pillar\x18\x0e \x01(\v2\x19.myungli.engine.v1.PillarR\vmonthPillar\x129\n" +
+	"\trelations\x18\x0f \x03(\v2\x1b.myungli.engine.v1.RelationR\trelations\x124\n" +
+	"\ashinsal\x18\x10 \x03(\x0e2\x1a.myungli.engine.v1.ShinsalR\ashinsalB\x0f\n" +
 	"\r_featured_tag\"\x81\x01\n" +
 	"\tSolarTerm\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12*\n" +
@@ -5013,7 +5872,54 @@ const file_myungli_engine_v1_engine_proto_rawDesc = "" +
 	"\x11LunarDateResponse\x122\n" +
 	"\x05solar\x18\x01 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x05solar\x12$\n" +
 	"\x0emonth_has_leap\x18\x02 \x01(\bR\fmonthHasLeap\x123\n" +
-	"\x04meta\x18\x03 \x01(\v2\x1f.myungli.engine.v1.ResponseMetaR\x04meta*_\n" +
+	"\x04meta\x18\x03 \x01(\v2\x1f.myungli.engine.v1.ResponseMetaR\x04meta\"Y\n" +
+	"\x0fYearLuckRequest\x122\n" +
+	"\x05birth\x18\x01 \x01(\v2\x1c.myungli.engine.v1.BirthInfoR\x05birth\x12\x12\n" +
+	"\x04year\x18\x02 \x01(\x05R\x04year\"\xa9\x03\n" +
+	"\x10YearLuckResponse\x12\x12\n" +
+	"\x04year\x18\x01 \x01(\x05R\x04year\x122\n" +
+	"\x05start\x18\x02 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x05start\x12.\n" +
+	"\x03end\x18\x03 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x03end\x128\n" +
+	"\areading\x18\x04 \x01(\v2\x1e.myungli.engine.v1.LuckReadingR\areading\x123\n" +
+	"\x05daeun\x18\x05 \x01(\v2\x1d.myungli.engine.v1.LuckPeriodR\x05daeun\x12C\n" +
+	"\rdaeun_overlap\x18\x06 \x01(\v2\x1e.myungli.engine.v1.LuckOverlapR\fdaeunOverlap\x124\n" +
+	"\x06months\x18\a \x03(\v2\x1c.myungli.engine.v1.MonthLuckR\x06months\x123\n" +
+	"\x04meta\x18\b \x01(\v2\x1f.myungli.engine.v1.ResponseMetaR\x04meta\"\xb1\x02\n" +
+	"\tMonthLuck\x122\n" +
+	"\x05start\x18\x01 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x05start\x12.\n" +
+	"\x03end\x18\x02 \x01(\v2\x1c.myungli.engine.v1.LocalDateR\x03end\x128\n" +
+	"\areading\x18\x03 \x01(\v2\x1e.myungli.engine.v1.LuckReadingR\areading\x12C\n" +
+	"\rdaeun_overlap\x18\x04 \x01(\v2\x1e.myungli.engine.v1.LuckOverlapR\fdaeunOverlap\x12A\n" +
+	"\fyear_overlap\x18\x05 \x01(\v2\x1e.myungli.engine.v1.LuckOverlapR\vyearOverlap\"\xa7\x04\n" +
+	"\vLuckReading\x121\n" +
+	"\x06pillar\x18\x01 \x01(\v2\x19.myungli.engine.v1.PillarR\x06pillar\x121\n" +
+	"\x04stem\x18\x02 \x01(\v2\x1d.myungli.engine.v1.LuckTenGodR\x04stem\x125\n" +
+	"\x06branch\x18\x03 \x01(\v2\x1d.myungli.engine.v1.LuckTenGodR\x06branch\x12A\n" +
+	"\ftwelve_stage\x18\x04 \x01(\x0e2\x1e.myungli.engine.v1.TwelveStageR\vtwelveStage\x12O\n" +
+	"\x15twelve_stage_judgment\x18\x05 \x01(\v2\x1b.myungli.engine.v1.JudgmentR\x13twelveStageJudgment\x129\n" +
+	"\trelations\x18\x06 \x03(\v2\x1b.myungli.engine.v1.RelationR\trelations\x129\n" +
+	"\x06groups\x18\a \x03(\v2!.myungli.engine.v1.LuckGroupStateR\x06groups\x12/\n" +
+	"\x04flow\x18\b \x01(\x0e2\x1b.myungli.engine.v1.LuckFlowR\x04flow\x12@\n" +
+	"\rflow_judgment\x18\t \x01(\v2\x1b.myungli.engine.v1.JudgmentR\fflowJudgment\"\xad\x01\n" +
+	"\n" +
+	"LuckTenGod\x122\n" +
+	"\aten_god\x18\x01 \x01(\x0e2\x19.myungli.engine.v1.TenGodR\x06tenGod\x122\n" +
+	"\x04role\x18\x02 \x01(\x0e2\x1e.myungli.engine.v1.YongsinRoleR\x04role\x127\n" +
+	"\bjudgment\x18\x03 \x01(\v2\x1b.myungli.engine.v1.JudgmentR\bjudgment\"\xc8\x03\n" +
+	"\x0eLuckGroupState\x124\n" +
+	"\x05group\x18\x01 \x01(\x0e2\x1e.myungli.engine.v1.TenGodGroupR\x05group\x123\n" +
+	"\x05level\x18\x02 \x01(\x0e2\x1d.myungli.engine.v1.GroupLevelR\x05level\x12?\n" +
+	"\n" +
+	"stem_state\x18\x03 \x01(\x0e2 .myungli.engine.v1.SeasonalStateR\tstemState\x12C\n" +
+	"\fbranch_state\x18\x04 \x01(\x0e2 .myungli.engine.v1.SeasonalStateR\vbranchState\x12\x1f\n" +
+	"\vnatal_count\x18\x05 \x01(\x05R\n" +
+	"natalCount\x122\n" +
+	"\x04role\x18\x06 \x01(\x0e2\x1e.myungli.engine.v1.YongsinRoleR\x04role\x127\n" +
+	"\bjudgment\x18\a \x01(\v2\x1b.myungli.engine.v1.JudgmentR\bjudgment\x127\n" +
+	"\x18lowered_by_natal_absence\x18\b \x01(\bR\x15loweredByNatalAbsence\"z\n" +
+	"\vLuckOverlap\x122\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x1e.myungli.engine.v1.OverlapKindR\x04kind\x127\n" +
+	"\bjudgment\x18\x02 \x01(\v2\x1b.myungli.engine.v1.JudgmentR\bjudgment*_\n" +
 	"\fCalendarType\x12\x1d\n" +
 	"\x19CALENDAR_TYPE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13CALENDAR_TYPE_SOLAR\x10\x01\x12\x17\n" +
@@ -5242,14 +6148,44 @@ const file_myungli_engine_v1_engine_proto_rawDesc = "" +
 	"%PERSONAL_TERM_KIND_DAEUN_STEM_TEN_GOD\x10\x06\x12+\n" +
 	"'PERSONAL_TERM_KIND_DAEUN_BRANCH_TEN_GOD\x10\a\x12)\n" +
 	"%PERSONAL_TERM_KIND_DAEUN_TWELVE_STAGE\x10\b\x12#\n" +
-	"\x1fPERSONAL_TERM_KIND_SEUN_TEN_GOD\x10\t2\x8a\x04\n" +
+	"\x1fPERSONAL_TERM_KIND_SEUN_TEN_GOD\x10\t*\x90\x01\n" +
+	"\vYongsinRole\x12\x1c\n" +
+	"\x18YONGSIN_ROLE_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14YONGSIN_ROLE_YONGSIN\x10\x01\x12\x17\n" +
+	"\x13YONGSIN_ROLE_HUISIN\x10\x02\x12\x16\n" +
+	"\x12YONGSIN_ROLE_GISIN\x10\x03\x12\x18\n" +
+	"\x14YONGSIN_ROLE_NEUTRAL\x10\x04*y\n" +
+	"\n" +
+	"GroupLevel\x12\x1b\n" +
+	"\x17GROUP_LEVEL_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15GROUP_LEVEL_SUPPORTED\x10\x01\x12\x17\n" +
+	"\x13GROUP_LEVEL_NEUTRAL\x10\x02\x12\x1a\n" +
+	"\x16GROUP_LEVEL_SUPPRESSED\x10\x03*\xa7\x01\n" +
+	"\rSeasonalState\x12\x1e\n" +
+	"\x1aSEASONAL_STATE_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13SEASONAL_STATE_WANG\x10\x01\x12\x17\n" +
+	"\x13SEASONAL_STATE_SANG\x10\x02\x12\x16\n" +
+	"\x12SEASONAL_STATE_HYU\x10\x03\x12\x15\n" +
+	"\x11SEASONAL_STATE_SU\x10\x04\x12\x15\n" +
+	"\x11SEASONAL_STATE_SA\x10\x05*g\n" +
+	"\bLuckFlow\x12\x19\n" +
+	"\x15LUCK_FLOW_UNSPECIFIED\x10\x00\x12\x12\n" +
+	"\x0eLUCK_FLOW_GOOD\x10\x01\x12\x15\n" +
+	"\x11LUCK_FLOW_NEUTRAL\x10\x02\x12\x15\n" +
+	"\x11LUCK_FLOW_CAUTION\x10\x03*t\n" +
+	"\vOverlapKind\x12\x1c\n" +
+	"\x18OVERLAP_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13OVERLAP_KIND_PILLAR\x10\x01\x12\x15\n" +
+	"\x11OVERLAP_KIND_STEM\x10\x02\x12\x17\n" +
+	"\x13OVERLAP_KIND_BRANCH\x10\x032\xe2\x04\n" +
 	"\rMyungliEngine\x12M\n" +
 	"\bGetChart\x12\x1f.myungli.engine.v1.ChartRequest\x1a .myungli.engine.v1.ChartResponse\x12M\n" +
 	"\bGetDaily\x12\x1f.myungli.engine.v1.DailyRequest\x1a .myungli.engine.v1.DailyResponse\x12U\n" +
 	"\x10GetMonthCalendar\x12\x1f.myungli.engine.v1.MonthRequest\x1a .myungli.engine.v1.MonthResponse\x12Y\n" +
 	"\fGetBirthHour\x12#.myungli.engine.v1.BirthHourRequest\x1a$.myungli.engine.v1.BirthHourResponse\x12J\n" +
 	"\aGetInfo\x12\x1e.myungli.engine.v1.InfoRequest\x1a\x1f.myungli.engine.v1.InfoResponse\x12]\n" +
-	"\x10ConvertLunarDate\x12#.myungli.engine.v1.LunarDateRequest\x1a$.myungli.engine.v1.LunarDateResponseB\xcb\x01\n" +
+	"\x10ConvertLunarDate\x12#.myungli.engine.v1.LunarDateRequest\x1a$.myungli.engine.v1.LunarDateResponse\x12V\n" +
+	"\vGetYearLuck\x12\".myungli.engine.v1.YearLuckRequest\x1a#.myungli.engine.v1.YearLuckResponseB\xcb\x01\n" +
 	"\x15com.myungli.engine.v1B\vEngineProtoP\x01Z?github.com/june20516/myungli-diary/server/internal/gen/enginev1\xa2\x02\x03MEX\xaa\x02\x11Myungli.Engine.V1\xca\x02\x11Myungli\\Engine\\V1\xe2\x02\x1dMyungli\\Engine\\V1\\GPBMetadata\xea\x02\x13Myungli::Engine::V1b\x06proto3"
 
 var (
@@ -5264,8 +6200,8 @@ func file_myungli_engine_v1_engine_proto_rawDescGZIP() []byte {
 	return file_myungli_engine_v1_engine_proto_rawDescData
 }
 
-var file_myungli_engine_v1_engine_proto_enumTypes = make([]protoimpl.EnumInfo, 24)
-var file_myungli_engine_v1_engine_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_myungli_engine_v1_engine_proto_enumTypes = make([]protoimpl.EnumInfo, 29)
+var file_myungli_engine_v1_engine_proto_msgTypes = make([]protoimpl.MessageInfo, 54)
 var file_myungli_engine_v1_engine_proto_goTypes = []any{
 	(CalendarType)(0),             // 0: myungli.engine.v1.CalendarType
 	(Gender)(0),                   // 1: myungli.engine.v1.Gender
@@ -5291,98 +6227,110 @@ var file_myungli_engine_v1_engine_proto_goTypes = []any{
 	(ColorBasis)(0),               // 21: myungli.engine.v1.ColorBasis
 	(SolarTermKind)(0),            // 22: myungli.engine.v1.SolarTermKind
 	(PersonalTermKind)(0),         // 23: myungli.engine.v1.PersonalTermKind
-	(*LocalDate)(nil),             // 24: myungli.engine.v1.LocalDate
-	(*LocalTime)(nil),             // 25: myungli.engine.v1.LocalTime
-	(*Pillar)(nil),                // 26: myungli.engine.v1.Pillar
-	(*FourPillars)(nil),           // 27: myungli.engine.v1.FourPillars
-	(*BirthInfo)(nil),             // 28: myungli.engine.v1.BirthInfo
-	(*ChartRequest)(nil),          // 29: myungli.engine.v1.ChartRequest
-	(*DailyRequest)(nil),          // 30: myungli.engine.v1.DailyRequest
-	(*MonthRequest)(nil),          // 31: myungli.engine.v1.MonthRequest
-	(*Judgment)(nil),              // 32: myungli.engine.v1.Judgment
-	(*Param)(nil),                 // 33: myungli.engine.v1.Param
-	(*Evidence)(nil),              // 34: myungli.engine.v1.Evidence
-	(*Notice)(nil),                // 35: myungli.engine.v1.Notice
-	(*ResponseMeta)(nil),          // 36: myungli.engine.v1.ResponseMeta
-	(*ChartResponse)(nil),         // 37: myungli.engine.v1.ChartResponse
-	(*PersonalReading)(nil),       // 38: myungli.engine.v1.PersonalReading
-	(*PositionTenGod)(nil),        // 39: myungli.engine.v1.PositionTenGod
-	(*PositionHiddenStems)(nil),   // 40: myungli.engine.v1.PositionHiddenStems
-	(*HiddenStem)(nil),            // 41: myungli.engine.v1.HiddenStem
-	(*PositionTwelveStage)(nil),   // 42: myungli.engine.v1.PositionTwelveStage
-	(*ShinsalHit)(nil),            // 43: myungli.engine.v1.ShinsalHit
-	(*ElementWeight)(nil),         // 44: myungli.engine.v1.ElementWeight
-	(*Strength)(nil),              // 45: myungli.engine.v1.Strength
-	(*YongsinInfo)(nil),           // 46: myungli.engine.v1.YongsinInfo
-	(*DaeunTable)(nil),            // 47: myungli.engine.v1.DaeunTable
-	(*LuckPeriod)(nil),            // 48: myungli.engine.v1.LuckPeriod
-	(*YearLuck)(nil),              // 49: myungli.engine.v1.YearLuck
-	(*DailyResponse)(nil),         // 50: myungli.engine.v1.DailyResponse
-	(*DayVirtueCard)(nil),         // 51: myungli.engine.v1.DayVirtueCard
-	(*ColorCard)(nil),             // 52: myungli.engine.v1.ColorCard
-	(*DirectionCard)(nil),         // 53: myungli.engine.v1.DirectionCard
-	(*NumberCard)(nil),            // 54: myungli.engine.v1.NumberCard
-	(*FocusTimeCard)(nil),         // 55: myungli.engine.v1.FocusTimeCard
-	(*FocusSlot)(nil),             // 56: myungli.engine.v1.FocusSlot
-	(*Relation)(nil),              // 57: myungli.engine.v1.Relation
-	(*MonthResponse)(nil),         // 58: myungli.engine.v1.MonthResponse
-	(*MonthDay)(nil),              // 59: myungli.engine.v1.MonthDay
-	(*SolarTerm)(nil),             // 60: myungli.engine.v1.SolarTerm
-	(*ScoreItem)(nil),             // 61: myungli.engine.v1.ScoreItem
-	(*BirthHourRequest)(nil),      // 62: myungli.engine.v1.BirthHourRequest
-	(*BirthHourResponse)(nil),     // 63: myungli.engine.v1.BirthHourResponse
-	(*InfoRequest)(nil),           // 64: myungli.engine.v1.InfoRequest
-	(*InfoResponse)(nil),          // 65: myungli.engine.v1.InfoResponse
-	(*LunarDateRequest)(nil),      // 66: myungli.engine.v1.LunarDateRequest
-	(*LunarDateResponse)(nil),     // 67: myungli.engine.v1.LunarDateResponse
-	nil,                           // 68: myungli.engine.v1.Judgment.ParamsEntry
-	nil,                           // 69: myungli.engine.v1.Evidence.DetailEntry
-	nil,                           // 70: myungli.engine.v1.Notice.DetailEntry
-	(*timestamppb.Timestamp)(nil), // 71: google.protobuf.Timestamp
+	(YongsinRole)(0),              // 24: myungli.engine.v1.YongsinRole
+	(GroupLevel)(0),               // 25: myungli.engine.v1.GroupLevel
+	(SeasonalState)(0),            // 26: myungli.engine.v1.SeasonalState
+	(LuckFlow)(0),                 // 27: myungli.engine.v1.LuckFlow
+	(OverlapKind)(0),              // 28: myungli.engine.v1.OverlapKind
+	(*LocalDate)(nil),             // 29: myungli.engine.v1.LocalDate
+	(*LocalTime)(nil),             // 30: myungli.engine.v1.LocalTime
+	(*Pillar)(nil),                // 31: myungli.engine.v1.Pillar
+	(*FourPillars)(nil),           // 32: myungli.engine.v1.FourPillars
+	(*BirthInfo)(nil),             // 33: myungli.engine.v1.BirthInfo
+	(*ChartRequest)(nil),          // 34: myungli.engine.v1.ChartRequest
+	(*DailyRequest)(nil),          // 35: myungli.engine.v1.DailyRequest
+	(*MonthRequest)(nil),          // 36: myungli.engine.v1.MonthRequest
+	(*Judgment)(nil),              // 37: myungli.engine.v1.Judgment
+	(*Param)(nil),                 // 38: myungli.engine.v1.Param
+	(*Evidence)(nil),              // 39: myungli.engine.v1.Evidence
+	(*Notice)(nil),                // 40: myungli.engine.v1.Notice
+	(*ResponseMeta)(nil),          // 41: myungli.engine.v1.ResponseMeta
+	(*ChartResponse)(nil),         // 42: myungli.engine.v1.ChartResponse
+	(*PersonalReading)(nil),       // 43: myungli.engine.v1.PersonalReading
+	(*PositionTenGod)(nil),        // 44: myungli.engine.v1.PositionTenGod
+	(*PositionHiddenStems)(nil),   // 45: myungli.engine.v1.PositionHiddenStems
+	(*HiddenStem)(nil),            // 46: myungli.engine.v1.HiddenStem
+	(*PositionTwelveStage)(nil),   // 47: myungli.engine.v1.PositionTwelveStage
+	(*ShinsalHit)(nil),            // 48: myungli.engine.v1.ShinsalHit
+	(*ElementWeight)(nil),         // 49: myungli.engine.v1.ElementWeight
+	(*Strength)(nil),              // 50: myungli.engine.v1.Strength
+	(*YongsinInfo)(nil),           // 51: myungli.engine.v1.YongsinInfo
+	(*DaeunTable)(nil),            // 52: myungli.engine.v1.DaeunTable
+	(*LuckPeriod)(nil),            // 53: myungli.engine.v1.LuckPeriod
+	(*YearLuck)(nil),              // 54: myungli.engine.v1.YearLuck
+	(*DailyResponse)(nil),         // 55: myungli.engine.v1.DailyResponse
+	(*DayVirtueCard)(nil),         // 56: myungli.engine.v1.DayVirtueCard
+	(*ColorCard)(nil),             // 57: myungli.engine.v1.ColorCard
+	(*DirectionCard)(nil),         // 58: myungli.engine.v1.DirectionCard
+	(*NumberCard)(nil),            // 59: myungli.engine.v1.NumberCard
+	(*FocusTimeCard)(nil),         // 60: myungli.engine.v1.FocusTimeCard
+	(*FocusSlot)(nil),             // 61: myungli.engine.v1.FocusSlot
+	(*Relation)(nil),              // 62: myungli.engine.v1.Relation
+	(*MonthResponse)(nil),         // 63: myungli.engine.v1.MonthResponse
+	(*MonthDay)(nil),              // 64: myungli.engine.v1.MonthDay
+	(*SolarTerm)(nil),             // 65: myungli.engine.v1.SolarTerm
+	(*ScoreItem)(nil),             // 66: myungli.engine.v1.ScoreItem
+	(*BirthHourRequest)(nil),      // 67: myungli.engine.v1.BirthHourRequest
+	(*BirthHourResponse)(nil),     // 68: myungli.engine.v1.BirthHourResponse
+	(*InfoRequest)(nil),           // 69: myungli.engine.v1.InfoRequest
+	(*InfoResponse)(nil),          // 70: myungli.engine.v1.InfoResponse
+	(*LunarDateRequest)(nil),      // 71: myungli.engine.v1.LunarDateRequest
+	(*LunarDateResponse)(nil),     // 72: myungli.engine.v1.LunarDateResponse
+	(*YearLuckRequest)(nil),       // 73: myungli.engine.v1.YearLuckRequest
+	(*YearLuckResponse)(nil),      // 74: myungli.engine.v1.YearLuckResponse
+	(*MonthLuck)(nil),             // 75: myungli.engine.v1.MonthLuck
+	(*LuckReading)(nil),           // 76: myungli.engine.v1.LuckReading
+	(*LuckTenGod)(nil),            // 77: myungli.engine.v1.LuckTenGod
+	(*LuckGroupState)(nil),        // 78: myungli.engine.v1.LuckGroupState
+	(*LuckOverlap)(nil),           // 79: myungli.engine.v1.LuckOverlap
+	nil,                           // 80: myungli.engine.v1.Judgment.ParamsEntry
+	nil,                           // 81: myungli.engine.v1.Evidence.DetailEntry
+	nil,                           // 82: myungli.engine.v1.Notice.DetailEntry
+	(*timestamppb.Timestamp)(nil), // 83: google.protobuf.Timestamp
 }
 var file_myungli_engine_v1_engine_proto_depIdxs = []int32{
 	3,   // 0: myungli.engine.v1.Pillar.stem:type_name -> myungli.engine.v1.Stem
 	4,   // 1: myungli.engine.v1.Pillar.branch:type_name -> myungli.engine.v1.Branch
-	26,  // 2: myungli.engine.v1.FourPillars.year:type_name -> myungli.engine.v1.Pillar
-	26,  // 3: myungli.engine.v1.FourPillars.month:type_name -> myungli.engine.v1.Pillar
-	26,  // 4: myungli.engine.v1.FourPillars.day:type_name -> myungli.engine.v1.Pillar
-	26,  // 5: myungli.engine.v1.FourPillars.hour:type_name -> myungli.engine.v1.Pillar
+	31,  // 2: myungli.engine.v1.FourPillars.year:type_name -> myungli.engine.v1.Pillar
+	31,  // 3: myungli.engine.v1.FourPillars.month:type_name -> myungli.engine.v1.Pillar
+	31,  // 4: myungli.engine.v1.FourPillars.day:type_name -> myungli.engine.v1.Pillar
+	31,  // 5: myungli.engine.v1.FourPillars.hour:type_name -> myungli.engine.v1.Pillar
 	0,   // 6: myungli.engine.v1.BirthInfo.calendar:type_name -> myungli.engine.v1.CalendarType
-	24,  // 7: myungli.engine.v1.BirthInfo.date:type_name -> myungli.engine.v1.LocalDate
-	25,  // 8: myungli.engine.v1.BirthInfo.time:type_name -> myungli.engine.v1.LocalTime
+	29,  // 7: myungli.engine.v1.BirthInfo.date:type_name -> myungli.engine.v1.LocalDate
+	30,  // 8: myungli.engine.v1.BirthInfo.time:type_name -> myungli.engine.v1.LocalTime
 	1,   // 9: myungli.engine.v1.BirthInfo.gender:type_name -> myungli.engine.v1.Gender
-	28,  // 10: myungli.engine.v1.ChartRequest.birth:type_name -> myungli.engine.v1.BirthInfo
-	24,  // 11: myungli.engine.v1.ChartRequest.as_of:type_name -> myungli.engine.v1.LocalDate
-	28,  // 12: myungli.engine.v1.DailyRequest.birth:type_name -> myungli.engine.v1.BirthInfo
-	24,  // 13: myungli.engine.v1.DailyRequest.date:type_name -> myungli.engine.v1.LocalDate
-	28,  // 14: myungli.engine.v1.MonthRequest.birth:type_name -> myungli.engine.v1.BirthInfo
-	68,  // 15: myungli.engine.v1.Judgment.params:type_name -> myungli.engine.v1.Judgment.ParamsEntry
-	34,  // 16: myungli.engine.v1.Judgment.evidence:type_name -> myungli.engine.v1.Evidence
-	69,  // 17: myungli.engine.v1.Evidence.detail:type_name -> myungli.engine.v1.Evidence.DetailEntry
+	33,  // 10: myungli.engine.v1.ChartRequest.birth:type_name -> myungli.engine.v1.BirthInfo
+	29,  // 11: myungli.engine.v1.ChartRequest.as_of:type_name -> myungli.engine.v1.LocalDate
+	33,  // 12: myungli.engine.v1.DailyRequest.birth:type_name -> myungli.engine.v1.BirthInfo
+	29,  // 13: myungli.engine.v1.DailyRequest.date:type_name -> myungli.engine.v1.LocalDate
+	33,  // 14: myungli.engine.v1.MonthRequest.birth:type_name -> myungli.engine.v1.BirthInfo
+	80,  // 15: myungli.engine.v1.Judgment.params:type_name -> myungli.engine.v1.Judgment.ParamsEntry
+	39,  // 16: myungli.engine.v1.Judgment.evidence:type_name -> myungli.engine.v1.Evidence
+	81,  // 17: myungli.engine.v1.Evidence.detail:type_name -> myungli.engine.v1.Evidence.DetailEntry
 	16,  // 18: myungli.engine.v1.Notice.code:type_name -> myungli.engine.v1.NoticeCode
-	70,  // 19: myungli.engine.v1.Notice.detail:type_name -> myungli.engine.v1.Notice.DetailEntry
-	35,  // 20: myungli.engine.v1.ResponseMeta.notices:type_name -> myungli.engine.v1.Notice
-	27,  // 21: myungli.engine.v1.ChartResponse.pillars:type_name -> myungli.engine.v1.FourPillars
-	39,  // 22: myungli.engine.v1.ChartResponse.ten_gods:type_name -> myungli.engine.v1.PositionTenGod
-	40,  // 23: myungli.engine.v1.ChartResponse.hidden_stems:type_name -> myungli.engine.v1.PositionHiddenStems
-	42,  // 24: myungli.engine.v1.ChartResponse.twelve_stages:type_name -> myungli.engine.v1.PositionTwelveStage
-	43,  // 25: myungli.engine.v1.ChartResponse.shinsal:type_name -> myungli.engine.v1.ShinsalHit
+	82,  // 19: myungli.engine.v1.Notice.detail:type_name -> myungli.engine.v1.Notice.DetailEntry
+	40,  // 20: myungli.engine.v1.ResponseMeta.notices:type_name -> myungli.engine.v1.Notice
+	32,  // 21: myungli.engine.v1.ChartResponse.pillars:type_name -> myungli.engine.v1.FourPillars
+	44,  // 22: myungli.engine.v1.ChartResponse.ten_gods:type_name -> myungli.engine.v1.PositionTenGod
+	45,  // 23: myungli.engine.v1.ChartResponse.hidden_stems:type_name -> myungli.engine.v1.PositionHiddenStems
+	47,  // 24: myungli.engine.v1.ChartResponse.twelve_stages:type_name -> myungli.engine.v1.PositionTwelveStage
+	48,  // 25: myungli.engine.v1.ChartResponse.shinsal:type_name -> myungli.engine.v1.ShinsalHit
 	4,   // 26: myungli.engine.v1.ChartResponse.gongmang:type_name -> myungli.engine.v1.Branch
-	44,  // 27: myungli.engine.v1.ChartResponse.element_weights:type_name -> myungli.engine.v1.ElementWeight
-	45,  // 28: myungli.engine.v1.ChartResponse.strength:type_name -> myungli.engine.v1.Strength
-	46,  // 29: myungli.engine.v1.ChartResponse.yongsin:type_name -> myungli.engine.v1.YongsinInfo
-	47,  // 30: myungli.engine.v1.ChartResponse.daeun:type_name -> myungli.engine.v1.DaeunTable
-	49,  // 31: myungli.engine.v1.ChartResponse.seun:type_name -> myungli.engine.v1.YearLuck
-	36,  // 32: myungli.engine.v1.ChartResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
-	38,  // 33: myungli.engine.v1.ChartResponse.personal_readings:type_name -> myungli.engine.v1.PersonalReading
+	49,  // 27: myungli.engine.v1.ChartResponse.element_weights:type_name -> myungli.engine.v1.ElementWeight
+	50,  // 28: myungli.engine.v1.ChartResponse.strength:type_name -> myungli.engine.v1.Strength
+	51,  // 29: myungli.engine.v1.ChartResponse.yongsin:type_name -> myungli.engine.v1.YongsinInfo
+	52,  // 30: myungli.engine.v1.ChartResponse.daeun:type_name -> myungli.engine.v1.DaeunTable
+	54,  // 31: myungli.engine.v1.ChartResponse.seun:type_name -> myungli.engine.v1.YearLuck
+	41,  // 32: myungli.engine.v1.ChartResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	43,  // 33: myungli.engine.v1.ChartResponse.personal_readings:type_name -> myungli.engine.v1.PersonalReading
 	23,  // 34: myungli.engine.v1.PersonalReading.kind:type_name -> myungli.engine.v1.PersonalTermKind
 	10,  // 35: myungli.engine.v1.PersonalReading.position:type_name -> myungli.engine.v1.Position
 	8,   // 36: myungli.engine.v1.PersonalReading.shinsal:type_name -> myungli.engine.v1.Shinsal
-	32,  // 37: myungli.engine.v1.PersonalReading.judgment:type_name -> myungli.engine.v1.Judgment
+	37,  // 37: myungli.engine.v1.PersonalReading.judgment:type_name -> myungli.engine.v1.Judgment
 	10,  // 38: myungli.engine.v1.PositionTenGod.position:type_name -> myungli.engine.v1.Position
 	5,   // 39: myungli.engine.v1.PositionTenGod.ten_god:type_name -> myungli.engine.v1.TenGod
 	10,  // 40: myungli.engine.v1.PositionHiddenStems.position:type_name -> myungli.engine.v1.Position
-	41,  // 41: myungli.engine.v1.PositionHiddenStems.stems:type_name -> myungli.engine.v1.HiddenStem
+	46,  // 41: myungli.engine.v1.PositionHiddenStems.stems:type_name -> myungli.engine.v1.HiddenStem
 	3,   // 42: myungli.engine.v1.HiddenStem.stem:type_name -> myungli.engine.v1.Stem
 	5,   // 43: myungli.engine.v1.HiddenStem.ten_god:type_name -> myungli.engine.v1.TenGod
 	10,  // 44: myungli.engine.v1.PositionTwelveStage.position:type_name -> myungli.engine.v1.Position
@@ -5398,95 +6346,133 @@ var file_myungli_engine_v1_engine_proto_depIdxs = []int32{
 	2,   // 54: myungli.engine.v1.YongsinInfo.tonggwan:type_name -> myungli.engine.v1.Element
 	14,  // 55: myungli.engine.v1.YongsinInfo.method:type_name -> myungli.engine.v1.YongsinMethod
 	3,   // 56: myungli.engine.v1.YongsinInfo.johu_stem:type_name -> myungli.engine.v1.Stem
-	32,  // 57: myungli.engine.v1.YongsinInfo.judgment:type_name -> myungli.engine.v1.Judgment
-	48,  // 58: myungli.engine.v1.DaeunTable.periods:type_name -> myungli.engine.v1.LuckPeriod
-	26,  // 59: myungli.engine.v1.LuckPeriod.pillar:type_name -> myungli.engine.v1.Pillar
+	37,  // 57: myungli.engine.v1.YongsinInfo.judgment:type_name -> myungli.engine.v1.Judgment
+	53,  // 58: myungli.engine.v1.DaeunTable.periods:type_name -> myungli.engine.v1.LuckPeriod
+	31,  // 59: myungli.engine.v1.LuckPeriod.pillar:type_name -> myungli.engine.v1.Pillar
 	5,   // 60: myungli.engine.v1.LuckPeriod.stem_ten_god:type_name -> myungli.engine.v1.TenGod
 	5,   // 61: myungli.engine.v1.LuckPeriod.branch_ten_god:type_name -> myungli.engine.v1.TenGod
 	7,   // 62: myungli.engine.v1.LuckPeriod.twelve_stage:type_name -> myungli.engine.v1.TwelveStage
-	26,  // 63: myungli.engine.v1.YearLuck.pillar:type_name -> myungli.engine.v1.Pillar
+	31,  // 63: myungli.engine.v1.YearLuck.pillar:type_name -> myungli.engine.v1.Pillar
 	5,   // 64: myungli.engine.v1.YearLuck.ten_god:type_name -> myungli.engine.v1.TenGod
 	17,  // 65: myungli.engine.v1.YearLuck.relations_with_natal:type_name -> myungli.engine.v1.RelationKind
-	26,  // 66: myungli.engine.v1.DailyResponse.day:type_name -> myungli.engine.v1.Pillar
+	31,  // 66: myungli.engine.v1.DailyResponse.day:type_name -> myungli.engine.v1.Pillar
 	12,  // 67: myungli.engine.v1.DailyResponse.kind:type_name -> myungli.engine.v1.DayKind
-	52,  // 68: myungli.engine.v1.DailyResponse.color:type_name -> myungli.engine.v1.ColorCard
-	53,  // 69: myungli.engine.v1.DailyResponse.direction:type_name -> myungli.engine.v1.DirectionCard
-	54,  // 70: myungli.engine.v1.DailyResponse.number:type_name -> myungli.engine.v1.NumberCard
-	55,  // 71: myungli.engine.v1.DailyResponse.focus_time:type_name -> myungli.engine.v1.FocusTimeCard
-	57,  // 72: myungli.engine.v1.DailyResponse.relations:type_name -> myungli.engine.v1.Relation
-	34,  // 73: myungli.engine.v1.DailyResponse.tag_evidence:type_name -> myungli.engine.v1.Evidence
-	32,  // 74: myungli.engine.v1.DailyResponse.fortune:type_name -> myungli.engine.v1.Judgment
-	32,  // 75: myungli.engine.v1.DailyResponse.guide:type_name -> myungli.engine.v1.Judgment
-	36,  // 76: myungli.engine.v1.DailyResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	57,  // 68: myungli.engine.v1.DailyResponse.color:type_name -> myungli.engine.v1.ColorCard
+	58,  // 69: myungli.engine.v1.DailyResponse.direction:type_name -> myungli.engine.v1.DirectionCard
+	59,  // 70: myungli.engine.v1.DailyResponse.number:type_name -> myungli.engine.v1.NumberCard
+	60,  // 71: myungli.engine.v1.DailyResponse.focus_time:type_name -> myungli.engine.v1.FocusTimeCard
+	62,  // 72: myungli.engine.v1.DailyResponse.relations:type_name -> myungli.engine.v1.Relation
+	39,  // 73: myungli.engine.v1.DailyResponse.tag_evidence:type_name -> myungli.engine.v1.Evidence
+	37,  // 74: myungli.engine.v1.DailyResponse.fortune:type_name -> myungli.engine.v1.Judgment
+	37,  // 75: myungli.engine.v1.DailyResponse.guide:type_name -> myungli.engine.v1.Judgment
+	41,  // 76: myungli.engine.v1.DailyResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
 	5,   // 77: myungli.engine.v1.DailyResponse.day_stem_ten_god:type_name -> myungli.engine.v1.TenGod
 	6,   // 78: myungli.engine.v1.DailyResponse.day_stem_ten_god_group:type_name -> myungli.engine.v1.TenGodGroup
-	32,  // 79: myungli.engine.v1.DailyResponse.guide_candidates:type_name -> myungli.engine.v1.Judgment
-	52,  // 80: myungli.engine.v1.DailyResponse.second_color:type_name -> myungli.engine.v1.ColorCard
-	55,  // 81: myungli.engine.v1.DailyResponse.night_focus_time:type_name -> myungli.engine.v1.FocusTimeCard
-	51,  // 82: myungli.engine.v1.DailyResponse.day_virtues:type_name -> myungli.engine.v1.DayVirtueCard
+	37,  // 79: myungli.engine.v1.DailyResponse.guide_candidates:type_name -> myungli.engine.v1.Judgment
+	57,  // 80: myungli.engine.v1.DailyResponse.second_color:type_name -> myungli.engine.v1.ColorCard
+	60,  // 81: myungli.engine.v1.DailyResponse.night_focus_time:type_name -> myungli.engine.v1.FocusTimeCard
+	56,  // 82: myungli.engine.v1.DailyResponse.day_virtues:type_name -> myungli.engine.v1.DayVirtueCard
 	9,   // 83: myungli.engine.v1.DayVirtueCard.kind:type_name -> myungli.engine.v1.DayVirtue
-	32,  // 84: myungli.engine.v1.DayVirtueCard.judgment:type_name -> myungli.engine.v1.Judgment
-	32,  // 85: myungli.engine.v1.ColorCard.judgment:type_name -> myungli.engine.v1.Judgment
+	37,  // 84: myungli.engine.v1.DayVirtueCard.judgment:type_name -> myungli.engine.v1.Judgment
+	37,  // 85: myungli.engine.v1.ColorCard.judgment:type_name -> myungli.engine.v1.Judgment
 	2,   // 86: myungli.engine.v1.ColorCard.element:type_name -> myungli.engine.v1.Element
 	18,  // 87: myungli.engine.v1.ColorCard.role:type_name -> myungli.engine.v1.ElementRole
 	2,   // 88: myungli.engine.v1.ColorCard.base_element:type_name -> myungli.engine.v1.Element
 	7,   // 89: myungli.engine.v1.ColorCard.twelve_stage:type_name -> myungli.engine.v1.TwelveStage
 	19,  // 90: myungli.engine.v1.ColorCard.shift:type_name -> myungli.engine.v1.ColorShift
 	21,  // 91: myungli.engine.v1.ColorCard.basis:type_name -> myungli.engine.v1.ColorBasis
-	32,  // 92: myungli.engine.v1.DirectionCard.judgment:type_name -> myungli.engine.v1.Judgment
+	37,  // 92: myungli.engine.v1.DirectionCard.judgment:type_name -> myungli.engine.v1.Judgment
 	11,  // 93: myungli.engine.v1.DirectionCard.direction:type_name -> myungli.engine.v1.Direction8
-	32,  // 94: myungli.engine.v1.NumberCard.judgment:type_name -> myungli.engine.v1.Judgment
-	32,  // 95: myungli.engine.v1.FocusTimeCard.judgment:type_name -> myungli.engine.v1.Judgment
-	56,  // 96: myungli.engine.v1.FocusTimeCard.picks:type_name -> myungli.engine.v1.FocusSlot
+	37,  // 94: myungli.engine.v1.NumberCard.judgment:type_name -> myungli.engine.v1.Judgment
+	37,  // 95: myungli.engine.v1.FocusTimeCard.judgment:type_name -> myungli.engine.v1.Judgment
+	61,  // 96: myungli.engine.v1.FocusTimeCard.picks:type_name -> myungli.engine.v1.FocusSlot
 	20,  // 97: myungli.engine.v1.FocusTimeCard.period:type_name -> myungli.engine.v1.FocusPeriod
-	56,  // 98: myungli.engine.v1.FocusTimeCard.hours:type_name -> myungli.engine.v1.FocusSlot
+	61,  // 98: myungli.engine.v1.FocusTimeCard.hours:type_name -> myungli.engine.v1.FocusSlot
 	4,   // 99: myungli.engine.v1.FocusSlot.branch:type_name -> myungli.engine.v1.Branch
-	26,  // 100: myungli.engine.v1.FocusSlot.pillar:type_name -> myungli.engine.v1.Pillar
-	71,  // 101: myungli.engine.v1.FocusSlot.start:type_name -> google.protobuf.Timestamp
-	71,  // 102: myungli.engine.v1.FocusSlot.end:type_name -> google.protobuf.Timestamp
-	24,  // 103: myungli.engine.v1.FocusSlot.day_date:type_name -> myungli.engine.v1.LocalDate
-	26,  // 104: myungli.engine.v1.FocusSlot.day_pillar:type_name -> myungli.engine.v1.Pillar
+	31,  // 100: myungli.engine.v1.FocusSlot.pillar:type_name -> myungli.engine.v1.Pillar
+	83,  // 101: myungli.engine.v1.FocusSlot.start:type_name -> google.protobuf.Timestamp
+	83,  // 102: myungli.engine.v1.FocusSlot.end:type_name -> google.protobuf.Timestamp
+	29,  // 103: myungli.engine.v1.FocusSlot.day_date:type_name -> myungli.engine.v1.LocalDate
+	31,  // 104: myungli.engine.v1.FocusSlot.day_pillar:type_name -> myungli.engine.v1.Pillar
 	17,  // 105: myungli.engine.v1.Relation.kind:type_name -> myungli.engine.v1.RelationKind
 	10,  // 106: myungli.engine.v1.Relation.natal_position:type_name -> myungli.engine.v1.Position
 	17,  // 107: myungli.engine.v1.Relation.suppressed_by:type_name -> myungli.engine.v1.RelationKind
-	59,  // 108: myungli.engine.v1.MonthResponse.days:type_name -> myungli.engine.v1.MonthDay
-	36,  // 109: myungli.engine.v1.MonthResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
-	24,  // 110: myungli.engine.v1.MonthDay.date:type_name -> myungli.engine.v1.LocalDate
-	26,  // 111: myungli.engine.v1.MonthDay.pillar:type_name -> myungli.engine.v1.Pillar
-	60,  // 112: myungli.engine.v1.MonthDay.solar_term:type_name -> myungli.engine.v1.SolarTerm
+	64,  // 108: myungli.engine.v1.MonthResponse.days:type_name -> myungli.engine.v1.MonthDay
+	41,  // 109: myungli.engine.v1.MonthResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	29,  // 110: myungli.engine.v1.MonthDay.date:type_name -> myungli.engine.v1.LocalDate
+	31,  // 111: myungli.engine.v1.MonthDay.pillar:type_name -> myungli.engine.v1.Pillar
+	65,  // 112: myungli.engine.v1.MonthDay.solar_term:type_name -> myungli.engine.v1.SolarTerm
 	12,  // 113: myungli.engine.v1.MonthDay.kind:type_name -> myungli.engine.v1.DayKind
 	15,  // 114: myungli.engine.v1.MonthDay.luck_level:type_name -> myungli.engine.v1.LuckLevel
-	61,  // 115: myungli.engine.v1.MonthDay.score_items:type_name -> myungli.engine.v1.ScoreItem
-	32,  // 116: myungli.engine.v1.MonthDay.judgment:type_name -> myungli.engine.v1.Judgment
+	66,  // 115: myungli.engine.v1.MonthDay.score_items:type_name -> myungli.engine.v1.ScoreItem
+	37,  // 116: myungli.engine.v1.MonthDay.judgment:type_name -> myungli.engine.v1.Judgment
 	9,   // 117: myungli.engine.v1.MonthDay.day_virtues:type_name -> myungli.engine.v1.DayVirtue
-	71,  // 118: myungli.engine.v1.SolarTerm.at:type_name -> google.protobuf.Timestamp
-	22,  // 119: myungli.engine.v1.SolarTerm.kind:type_name -> myungli.engine.v1.SolarTermKind
-	28,  // 120: myungli.engine.v1.BirthHourRequest.birth:type_name -> myungli.engine.v1.BirthInfo
-	4,   // 121: myungli.engine.v1.BirthHourResponse.branch:type_name -> myungli.engine.v1.Branch
-	71,  // 122: myungli.engine.v1.BirthHourResponse.start:type_name -> google.protobuf.Timestamp
-	71,  // 123: myungli.engine.v1.BirthHourResponse.end:type_name -> google.protobuf.Timestamp
-	36,  // 124: myungli.engine.v1.BirthHourResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
-	24,  // 125: myungli.engine.v1.LunarDateRequest.date:type_name -> myungli.engine.v1.LocalDate
-	24,  // 126: myungli.engine.v1.LunarDateResponse.solar:type_name -> myungli.engine.v1.LocalDate
-	36,  // 127: myungli.engine.v1.LunarDateResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
-	33,  // 128: myungli.engine.v1.Judgment.ParamsEntry.value:type_name -> myungli.engine.v1.Param
-	29,  // 129: myungli.engine.v1.MyungliEngine.GetChart:input_type -> myungli.engine.v1.ChartRequest
-	30,  // 130: myungli.engine.v1.MyungliEngine.GetDaily:input_type -> myungli.engine.v1.DailyRequest
-	31,  // 131: myungli.engine.v1.MyungliEngine.GetMonthCalendar:input_type -> myungli.engine.v1.MonthRequest
-	62,  // 132: myungli.engine.v1.MyungliEngine.GetBirthHour:input_type -> myungli.engine.v1.BirthHourRequest
-	64,  // 133: myungli.engine.v1.MyungliEngine.GetInfo:input_type -> myungli.engine.v1.InfoRequest
-	66,  // 134: myungli.engine.v1.MyungliEngine.ConvertLunarDate:input_type -> myungli.engine.v1.LunarDateRequest
-	37,  // 135: myungli.engine.v1.MyungliEngine.GetChart:output_type -> myungli.engine.v1.ChartResponse
-	50,  // 136: myungli.engine.v1.MyungliEngine.GetDaily:output_type -> myungli.engine.v1.DailyResponse
-	58,  // 137: myungli.engine.v1.MyungliEngine.GetMonthCalendar:output_type -> myungli.engine.v1.MonthResponse
-	63,  // 138: myungli.engine.v1.MyungliEngine.GetBirthHour:output_type -> myungli.engine.v1.BirthHourResponse
-	65,  // 139: myungli.engine.v1.MyungliEngine.GetInfo:output_type -> myungli.engine.v1.InfoResponse
-	67,  // 140: myungli.engine.v1.MyungliEngine.ConvertLunarDate:output_type -> myungli.engine.v1.LunarDateResponse
-	135, // [135:141] is the sub-list for method output_type
-	129, // [129:135] is the sub-list for method input_type
-	129, // [129:129] is the sub-list for extension type_name
-	129, // [129:129] is the sub-list for extension extendee
-	0,   // [0:129] is the sub-list for field type_name
+	31,  // 118: myungli.engine.v1.MonthDay.month_pillar:type_name -> myungli.engine.v1.Pillar
+	62,  // 119: myungli.engine.v1.MonthDay.relations:type_name -> myungli.engine.v1.Relation
+	8,   // 120: myungli.engine.v1.MonthDay.shinsal:type_name -> myungli.engine.v1.Shinsal
+	83,  // 121: myungli.engine.v1.SolarTerm.at:type_name -> google.protobuf.Timestamp
+	22,  // 122: myungli.engine.v1.SolarTerm.kind:type_name -> myungli.engine.v1.SolarTermKind
+	33,  // 123: myungli.engine.v1.BirthHourRequest.birth:type_name -> myungli.engine.v1.BirthInfo
+	4,   // 124: myungli.engine.v1.BirthHourResponse.branch:type_name -> myungli.engine.v1.Branch
+	83,  // 125: myungli.engine.v1.BirthHourResponse.start:type_name -> google.protobuf.Timestamp
+	83,  // 126: myungli.engine.v1.BirthHourResponse.end:type_name -> google.protobuf.Timestamp
+	41,  // 127: myungli.engine.v1.BirthHourResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	29,  // 128: myungli.engine.v1.LunarDateRequest.date:type_name -> myungli.engine.v1.LocalDate
+	29,  // 129: myungli.engine.v1.LunarDateResponse.solar:type_name -> myungli.engine.v1.LocalDate
+	41,  // 130: myungli.engine.v1.LunarDateResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	33,  // 131: myungli.engine.v1.YearLuckRequest.birth:type_name -> myungli.engine.v1.BirthInfo
+	29,  // 132: myungli.engine.v1.YearLuckResponse.start:type_name -> myungli.engine.v1.LocalDate
+	29,  // 133: myungli.engine.v1.YearLuckResponse.end:type_name -> myungli.engine.v1.LocalDate
+	76,  // 134: myungli.engine.v1.YearLuckResponse.reading:type_name -> myungli.engine.v1.LuckReading
+	53,  // 135: myungli.engine.v1.YearLuckResponse.daeun:type_name -> myungli.engine.v1.LuckPeriod
+	79,  // 136: myungli.engine.v1.YearLuckResponse.daeun_overlap:type_name -> myungli.engine.v1.LuckOverlap
+	75,  // 137: myungli.engine.v1.YearLuckResponse.months:type_name -> myungli.engine.v1.MonthLuck
+	41,  // 138: myungli.engine.v1.YearLuckResponse.meta:type_name -> myungli.engine.v1.ResponseMeta
+	29,  // 139: myungli.engine.v1.MonthLuck.start:type_name -> myungli.engine.v1.LocalDate
+	29,  // 140: myungli.engine.v1.MonthLuck.end:type_name -> myungli.engine.v1.LocalDate
+	76,  // 141: myungli.engine.v1.MonthLuck.reading:type_name -> myungli.engine.v1.LuckReading
+	79,  // 142: myungli.engine.v1.MonthLuck.daeun_overlap:type_name -> myungli.engine.v1.LuckOverlap
+	79,  // 143: myungli.engine.v1.MonthLuck.year_overlap:type_name -> myungli.engine.v1.LuckOverlap
+	31,  // 144: myungli.engine.v1.LuckReading.pillar:type_name -> myungli.engine.v1.Pillar
+	77,  // 145: myungli.engine.v1.LuckReading.stem:type_name -> myungli.engine.v1.LuckTenGod
+	77,  // 146: myungli.engine.v1.LuckReading.branch:type_name -> myungli.engine.v1.LuckTenGod
+	7,   // 147: myungli.engine.v1.LuckReading.twelve_stage:type_name -> myungli.engine.v1.TwelveStage
+	37,  // 148: myungli.engine.v1.LuckReading.twelve_stage_judgment:type_name -> myungli.engine.v1.Judgment
+	62,  // 149: myungli.engine.v1.LuckReading.relations:type_name -> myungli.engine.v1.Relation
+	78,  // 150: myungli.engine.v1.LuckReading.groups:type_name -> myungli.engine.v1.LuckGroupState
+	27,  // 151: myungli.engine.v1.LuckReading.flow:type_name -> myungli.engine.v1.LuckFlow
+	37,  // 152: myungli.engine.v1.LuckReading.flow_judgment:type_name -> myungli.engine.v1.Judgment
+	5,   // 153: myungli.engine.v1.LuckTenGod.ten_god:type_name -> myungli.engine.v1.TenGod
+	24,  // 154: myungli.engine.v1.LuckTenGod.role:type_name -> myungli.engine.v1.YongsinRole
+	37,  // 155: myungli.engine.v1.LuckTenGod.judgment:type_name -> myungli.engine.v1.Judgment
+	6,   // 156: myungli.engine.v1.LuckGroupState.group:type_name -> myungli.engine.v1.TenGodGroup
+	25,  // 157: myungli.engine.v1.LuckGroupState.level:type_name -> myungli.engine.v1.GroupLevel
+	26,  // 158: myungli.engine.v1.LuckGroupState.stem_state:type_name -> myungli.engine.v1.SeasonalState
+	26,  // 159: myungli.engine.v1.LuckGroupState.branch_state:type_name -> myungli.engine.v1.SeasonalState
+	24,  // 160: myungli.engine.v1.LuckGroupState.role:type_name -> myungli.engine.v1.YongsinRole
+	37,  // 161: myungli.engine.v1.LuckGroupState.judgment:type_name -> myungli.engine.v1.Judgment
+	28,  // 162: myungli.engine.v1.LuckOverlap.kind:type_name -> myungli.engine.v1.OverlapKind
+	37,  // 163: myungli.engine.v1.LuckOverlap.judgment:type_name -> myungli.engine.v1.Judgment
+	38,  // 164: myungli.engine.v1.Judgment.ParamsEntry.value:type_name -> myungli.engine.v1.Param
+	34,  // 165: myungli.engine.v1.MyungliEngine.GetChart:input_type -> myungli.engine.v1.ChartRequest
+	35,  // 166: myungli.engine.v1.MyungliEngine.GetDaily:input_type -> myungli.engine.v1.DailyRequest
+	36,  // 167: myungli.engine.v1.MyungliEngine.GetMonthCalendar:input_type -> myungli.engine.v1.MonthRequest
+	67,  // 168: myungli.engine.v1.MyungliEngine.GetBirthHour:input_type -> myungli.engine.v1.BirthHourRequest
+	69,  // 169: myungli.engine.v1.MyungliEngine.GetInfo:input_type -> myungli.engine.v1.InfoRequest
+	71,  // 170: myungli.engine.v1.MyungliEngine.ConvertLunarDate:input_type -> myungli.engine.v1.LunarDateRequest
+	73,  // 171: myungli.engine.v1.MyungliEngine.GetYearLuck:input_type -> myungli.engine.v1.YearLuckRequest
+	42,  // 172: myungli.engine.v1.MyungliEngine.GetChart:output_type -> myungli.engine.v1.ChartResponse
+	55,  // 173: myungli.engine.v1.MyungliEngine.GetDaily:output_type -> myungli.engine.v1.DailyResponse
+	63,  // 174: myungli.engine.v1.MyungliEngine.GetMonthCalendar:output_type -> myungli.engine.v1.MonthResponse
+	68,  // 175: myungli.engine.v1.MyungliEngine.GetBirthHour:output_type -> myungli.engine.v1.BirthHourResponse
+	70,  // 176: myungli.engine.v1.MyungliEngine.GetInfo:output_type -> myungli.engine.v1.InfoResponse
+	72,  // 177: myungli.engine.v1.MyungliEngine.ConvertLunarDate:output_type -> myungli.engine.v1.LunarDateResponse
+	74,  // 178: myungli.engine.v1.MyungliEngine.GetYearLuck:output_type -> myungli.engine.v1.YearLuckResponse
+	172, // [172:179] is the sub-list for method output_type
+	165, // [165:172] is the sub-list for method input_type
+	165, // [165:165] is the sub-list for extension type_name
+	165, // [165:165] is the sub-list for extension extendee
+	0,   // [0:165] is the sub-list for field type_name
 }
 
 func init() { file_myungli_engine_v1_engine_proto_init() }
@@ -5508,8 +6494,8 @@ func file_myungli_engine_v1_engine_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_myungli_engine_v1_engine_proto_rawDesc), len(file_myungli_engine_v1_engine_proto_rawDesc)),
-			NumEnums:      24,
-			NumMessages:   47,
+			NumEnums:      29,
+			NumMessages:   54,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
