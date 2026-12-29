@@ -141,7 +141,7 @@ func (s *Store) UseTicket(ctx context.Context, buyerID, ticketID uuid.UUID, subj
 			report, err = usedTicketReport(ctx, q, ticketID)
 			return err
 		}
-		report, err = s.insertReport(ctx, q, ticket, subject.Name, birth)
+		report, err = s.insertReport(ctx, q, ticket, subject, birth)
 		created = err == nil
 		return err
 	})
@@ -159,7 +159,7 @@ func usedTicketReport(ctx context.Context, q *reportdb.Queries, ticketID uuid.UU
 	return toReport(row)
 }
 
-func (s *Store) insertReport(ctx context.Context, q *reportdb.Queries, ticket reportdb.ContentTicket, name string, birth []byte) (Report, error) {
+func (s *Store) insertReport(ctx context.Context, q *reportdb.Queries, ticket reportdb.ContentTicket, subject Subject, birth []byte) (Report, error) {
 	content, ok := Contents()[ticket.ContentID]
 	if !ok {
 		return Report{}, fmt.Errorf("모르는 콘텐츠 %q의 티켓입니다", ticket.ContentID)
@@ -171,7 +171,7 @@ func (s *Store) insertReport(ctx context.Context, q *reportdb.Queries, ticket re
 	now := s.clk.Now()
 	row, err := q.InsertReport(ctx, reportdb.InsertReportParams{
 		ID: uuid.Must(uuid.NewV7()), Number: number, ContentID: ticket.ContentID, TicketID: ticket.ID,
-		Name: pgtype.Text{String: name, Valid: true}, Birth: birth, Now: now, EraseAt: content.EraseAt,
+		Name: pgtype.Text{String: subject.Name, Valid: true}, Birth: birth, SolarBirthDate: solarBirthDate(subject.BornOn), Now: now, EraseAt: content.EraseAt,
 	})
 	if err != nil {
 		return Report{}, fmt.Errorf("리포트 기록: %w", err)
@@ -252,6 +252,19 @@ func (s *Store) Get(ctx context.Context, buyerID uuid.UUID, number string) (Repo
 	return s.settled(report), err
 }
 
+// setBornOn은 태어난 날의 양력 날짜를 채웁니다.
+func (s *Store) setBornOn(ctx context.Context, report Report, bornOn time.Time) error {
+	err := s.q.SetSolarBirthDate(ctx, reportdb.SetSolarBirthDateParams{ID: report.ID, SolarBirthDate: solarBirthDate(bornOn)})
+	if err != nil {
+		return fmt.Errorf("양력 생일 기록: %w", err)
+	}
+	return nil
+}
+
+func solarBirthDate(bornOn time.Time) pgtype.Date {
+	return pgtype.Date{Time: bornOn, Valid: !bornOn.IsZero()}
+}
+
 // settled는 만들다가 멈춘 리포트를 failed로 보입니다. 구매자가 다시 만들 수 있게 하려는 것입니다.
 func (s *Store) settled(report Report) Report {
 	if report.Status == StatusMaking && report.StartedAt.Before(s.clk.Now().Add(-StalledAfter)) {
@@ -317,7 +330,7 @@ func (s *Store) touchOrder(ctx context.Context, channel, orderID string) error {
 func toReport(row reportdb.ContentReport) (Report, error) {
 	report := Report{
 		ID: row.ID, Number: row.Number, ContentID: row.ContentID, Status: Status(row.Status),
-		Subject: Subject{Name: row.Name.String}, Body: row.Body,
+		Subject: Subject{Name: row.Name.String, BornOn: row.SolarBirthDate.Time}, Body: row.Body,
 		CreatedAt: row.CreatedAt, StartedAt: row.StartedAt, EraseAt: row.EraseAt,
 	}
 	if err := json.Unmarshal(row.Birth, &report.Subject.Birth); err != nil {

@@ -54,7 +54,7 @@ func (s *Service) CheckSubject(ctx context.Context, subject Subject) (Subject, e
 	if _, err := s.engine.ChartUncached(ctx, birth, asOf); err != nil {
 		return Subject{}, profile.EngineBirthViolation(err, "/birth")
 	}
-	return Subject{Name: name.Value, Birth: birth}, nil
+	return Subject{Name: name.Value, Birth: birth, BornOn: born}, nil
 }
 
 // solarBirthday는 태어난 날의 양력 날짜(한국 시각 0시)를 돌려줍니다.

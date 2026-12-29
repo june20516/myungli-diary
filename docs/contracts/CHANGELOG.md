@@ -24,6 +24,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.21.0 (2026-12-29, 추가만):** 신년 리포트(AQ9, #1988). ① 본문의 글이 `ReportText`가 되고 선택 필드 `leadCount`(첫 문장이 앞에서 몇 조각인지)가 있음. `segments`는 그대로 ② 선택 필드 `newYear.tags`(`ReportTag`, 그 사람에게 유난한 특별한 날의 이름표 0~4개. 드문 정도 `rarity`는 절반이 넘는 사람에게 있으면 없음). 모양만 먼저이고 값은 조합 PR부터 나옴 ③ 목록과 리포트에 선택 필드 `solarBirthDate`(양력 생일), `checkContentReport`는 200과 `solarBirthDate`로 답함(204는 전의 답). 앱의 동작은 그대로이고, app은 생성 코드만 따라잡습니다.
+
 **1.20.0 (2026-12-29, 추가만):** 신년 리포트의 달(`ReportMonth`)에 선택 필드 `meeting`(`ReportMeeting`, 그달의 글자가 원국과 만나는 이야기). 새로 만드는 리포트는 이 문장을 `text`에 붙이지 않습니다. 눈여겨볼 달(`ReportNotableMonth`)의 설명에서 옛 이름표를 고쳤습니다(AQ8-R15).
 
 **1.19.1 (2026-12-29, 설명만):** 신년 리포트의 눈여겨볼 달(`ReportNotableMonth`)에서 `rest`(몸과 마음)에도 `text`가 있음, `caution`인 달은 열두 달에서도 `caution`임(AQ8-R13). 모양은 그대로입니다.
@@ -92,6 +94,11 @@
 **1 (2026-12-29, 지휘, AQ8 #1927, D164):** 처음 판. 토스 앱 안의 신년 리포트 화면 11개. design의 화면 목록(#1929, V157)을 그대로 옮겼습니다. 결제 갈래 같은 자세한 상태와 글 자리의 상한은 design의 `web/toss/slots.json`에 있습니다.
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
+
+**v1.60 (2026-12-29, writing, W106, AQ9):** 신년 리포트의 키를 나누고 더했습니다. server는 시드를 이 원고로 다시 만들 때 고르는 법도 함께 바꿉니다.
+* 바뀜(옛 키는 지움): `new_year.year.stem_role.<역할>`, `branch_role.<역할>` → `<십성 묶음>.<역할>`, `new_year_2027.wrap_close.<일간>` → `<일간>.<open|careful>`, `new_year_2027.day.jeongmi.<등급>` → `new_year_2027.day.jeongmi`
+* 더함: `new_year.topic.<people|rest>.*.<teen|senior>`, `new_year.topic.rest.recover.<십성 묶음>`, `new_year.year.meet.none.time_unknown`, `new_year.day.best.trip`, `new_year.day.best.caution_month`, `new_year.tag.<종류>.<title|text>`
+* 화면 문구: 본문의 새 자리(design V168)에 원고를 넣었습니다. 글이 여럿인 키는 `toss-report.year.letter.label#stem`, `#branch`, `toss-report.year.meet.label#year`, `#month`, `#day`, `#hour`, `toss-report.special.tag.count.label#times`, `#days`, `#months`, `#year`입니다. `toss-report.decade.place.note`의 `{n}`에는 "첫째"부터 "열째"까지 한글로 넣습니다. 파일 바닥글의 이름은 공유 그림의 출처와 같은 "2027 신년 리포트"입니다.
 
 **v1.59 (2026-12-29, writing, W105, AQ9):** 토스판 돈 화면의 새 자리 12개(design V167)에 원고를 넣었습니다. 한 자리에 글이 여럿인 것은 `toss-home.inside.calendar.legend.label#veryGood`, `#good`, `#caution`과 `toss-list.empty.history.note#ios`, `#android`입니다. 토스판의 고지는 모두 해요체로 바뀌었고 키는 그대로입니다.
 
