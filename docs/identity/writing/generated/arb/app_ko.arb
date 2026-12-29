@@ -682,7 +682,7 @@
   "@forceUpdateCtaStore": {
     "description": "force-update.cta.store: 스토어로 가는 버튼"
   },
-  "forceUpdateNoticeBody": "풀이를 계산하는 방식이 바뀌어서 지금 버전으로는 열 수 없어요.",
+  "forceUpdateNoticeBody": "현재 버전에서는 서비스를 이용할 수 없습니다. 최신 버전으로 업데이트하면 계속 이용할 수 있습니다.",
   "@forceUpdateNoticeBody": {
     "description": "force-update.notice.body: 업데이트해야 하는 이유"
   },

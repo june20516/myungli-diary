@@ -72,7 +72,7 @@
   * 글자 수 상한은 design `lengths.md` 값이고 테스트가 대조합니다(W26). 상한 없음은 `unbounded`, 확인 창은 키별 상한 `key_max_length`, design 측정 전은 `null`입니다.
 * 스토어 등록정보: 원고 `content/<lang>/store.yaml`, 슬롯 `slots/store/`, 업로드용 `generated/store/listing.json`(W80, `guide/store-copy.md`)
 * 원어민 검수 시트: 빈 시트 `review/<언어>/*.xlsx`, 감수자 안내 `review/guide-<언어>.md`, 절차 `guide/review-procedure.md` "원어민 검수"(W84)
-* 웹 페이지 문구: 원고 `content/<lang>/web.yaml`, 슬롯 `slots/web/`(IA `docs/ia/site.json`), web이 읽는 `generated/web/<lang>.json`(W83)
+* 웹 페이지 문구: 원고 `content/<lang>/web.yaml`, 슬롯 `slots/web/`(IA `docs/ia/site.json`), web이 읽는 `generated/web/<lang>.json`(W83). 지원 페이지 글은 content 슬롯 `system.support`에서 `generated/web/support/<lang>.json`으로 나감(W97)
 * 셀프 테스트(WB2) 문장: 원고 `social/<테스트>.<lang>.yaml`(슬롯 밖), web이 읽는 `generated/social/<테스트>/<lang>.json`(W87)
 * 결과 쌍 한 줄(친구와 나 칸 등): 쓰기와 검토 안내 `guide/social-pair-lines.md`, 검토 페이지와 데이터 도구 `tools/pair_review/`(W88)
 * 생성 문서: `generated/`(슬롯 목록, IA 대응표, ARB 등), 라운드 기록: `artifacts/`, 설계·결정: `specs/`, `plans/`, `decisions.md`
