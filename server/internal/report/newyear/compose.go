@@ -17,9 +17,10 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
 
-// 주제의 글은 나이에 맞는 장면으로 세 벌입니다. 해가 시작하는 날의 만 나이로 고릅니다.
+// 주제의 글은 나이에 맞는 장면으로 네 벌이고, 여행의 길이도 나이에 따라 다릅니다. 해가 시작하는 날의 만 나이로 고릅니다.
 const (
 	adultAge  = 19
+	middleAge = 40
 	seniorAge = 60
 )
 
@@ -327,17 +328,22 @@ func welcome(role enginev1.YongsinRole) string {
 	}
 }
 
-// ageGroup은 나이에 맞는 글의 키 뒷부분입니다. 만 19세부터 59세까지는 없습니다.
+// hasTurned는 그해의 첫날(입춘)에 만 age세가 되었는지입니다.
+func (c *composer) hasTurned(age int) bool {
+	return !dayOf(c.bornOn).AddDate(age, 0, 0).After(toDate(c.reading.year.GetStart()))
+}
+
+// ageGroup은 나이에 맞는 글의 키 뒷부분입니다. 만 19세부터 39세까지는 없습니다.
 func (c *composer) ageGroup() []string {
-	start := toDate(c.reading.year.GetStart())
-	born := dayOf(c.bornOn)
 	switch {
-	case born.AddDate(adultAge, 0, 0).After(start):
-		return []string{"teen"}
-	case !born.AddDate(seniorAge, 0, 0).After(start):
+	case c.hasTurned(seniorAge):
 		return []string{"senior"}
-	default:
+	case c.hasTurned(middleAge):
+		return []string{"middle"}
+	case c.hasTurned(adultAge):
 		return nil
+	default:
+		return []string{"teen"}
 	}
 }
 
@@ -456,7 +462,11 @@ func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, 
 func (c *composer) specialDays(days []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
 	var out gen.ReportSpecialDays
-	trip, hasTrip := bestTrip(days)
+	lengths := tripLengths
+	if !c.hasTurned(adultAge) {
+		lengths = teenTripLengths
+	}
+	trip, hasTrip := bestTrip(days, lengths)
 	if best, ok := bestDay(days); ok {
 		out.Best = &gen.ReportBestDay{Date: openapi_types.Date{Time: best.date}, Text: c.bestText(best, trip)}
 	}

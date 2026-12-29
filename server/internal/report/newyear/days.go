@@ -126,12 +126,16 @@ func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) []day {
 	})
 }
 
-// tripLengths는 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
-var tripLengths = []int{4, 3, 2}
+// 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
+// 만 19세 미만은 학교를 빠지지 않게 주말 이틀만 고릅니다.
+var (
+	tripLengths     = []int{4, 3, 2}
+	teenTripLengths = []int{2}
+)
 
 // bestTrip은 이어진 토요일과 일요일이 들고 권할 수 없는 날이 없는 기간 가운데 가장 좋은 것입니다.
-func bestTrip(days []day) ([]day, bool) {
-	for _, length := range tripLengths {
+func bestTrip(days []day, lengths []int) ([]day, bool) {
+	for _, length := range lengths {
 		var candidates [][]day
 		for i := 0; i+length <= len(days); i++ {
 			if trip := days[i : i+length]; hasWeekend(trip) && !slices.ContainsFunc(trip, func(d day) bool { return !d.isPickable() }) {

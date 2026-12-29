@@ -104,6 +104,10 @@ func TestCompose_ManyPeople(t *testing.T) {
 					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r, dayOf(at))...)
 					// 12월 28일부터는 남은 날이 적거나 없어 이름표가 없을 수 있습니다.
 					problems = append(problems, checkTags(got, i <= 2)...)
+					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
+					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
+						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
+					}
 					// 새해 전에 만들어도 그해의 첫날에 만든 것과 같아야 합니다.
 					if i == 1 && !reflect.DeepEqual(got, reports[0]) {
 						problems = append(problems, "새해 전에 만든 리포트가 첫날의 것과 다름")
