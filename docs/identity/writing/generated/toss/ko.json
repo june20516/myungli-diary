@@ -398,7 +398,7 @@
     "text": "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요."
   },
   "toss-report.cover.pattern.note": {
-    "text": "점 하나가 하루예요. 밝은 금빛일수록 잘 풀리는 날이고, 어두운 점은 조심할 날이에요."
+    "text": "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."
   },
   "toss-report.strip.item.label": {
     "year": "한 해",
@@ -406,6 +406,9 @@
     "months": "열두 달",
     "calendar": "달력",
     "days": "특별한 날"
+  },
+  "toss-report.cover.story.cta": {
+    "text": "첫 장면 다시 보기"
   },
   "toss-report.nature.section.head": {
     "text": "타고난 사주"
@@ -425,8 +428,21 @@
   "toss-report.decade.range.note": {
     "text": "{range} {pillar} 대운"
   },
+  "toss-report.decade.place.note": {
+    "text": "올해는 이 10년 가운데 {n} 해예요."
+  },
   "toss-report.year.section.head": {
     "text": "2027년 정미년"
+  },
+  "toss-report.year.letter.label": {
+    "stem": "올해 하늘의 글자 정, 등불 같은 불",
+    "branch": "올해 땅의 글자 미, 한여름의 마른 흙"
+  },
+  "toss-report.year.meet.label": {
+    "year": "태어난 해",
+    "month": "태어난 달",
+    "day": "태어난 날",
+    "hour": "태어난 시간"
   },
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
@@ -448,13 +464,22 @@
   "toss-report.month.section.head": {
     "text": "열두 달"
   },
+  "toss-report.month.pick.note": {
+    "text": "달을 누르면 그달 이야기가 나와요. 막대가 높을수록 힘이 붙는 달이에요."
+  },
   "toss-report.month.item.title": {
     "text": "{pillar}월"
   },
   "toss-report.month.flow.label": {
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
-    "caution": "쉬어 가는 달"
+    "caution": "힘을 아낄 달"
+  },
+  "toss-report.month.prev.cta": {
+    "text": "앞 달"
+  },
+  "toss-report.month.next.cta": {
+    "text": "다음 달"
   },
   "toss-report.month.toggle.cta": {
     "open": "열두 달 모두 펼치기",
@@ -485,11 +510,20 @@
     "w": "서쪽",
     "sw": "남서쪽"
   },
+  "toss-report.special.tag.count.label": {
+    "times": "한 해에 {n}번",
+    "days": "{n}일 이어져요",
+    "months": "{n}달 이어져요",
+    "year": "한 해 내내"
+  },
+  "toss-report.special.tag.rare.label": {
+    "text": "약 {n}명 중 1명에게 와요"
+  },
   "toss-report.special.promise.title": {
     "text": "중요한 약속을 잡기 좋은 날"
   },
   "toss-report.special.jeongmi.title": {
-    "text": "정미년 정미월 정미일, 180년 만에 세 번 겹치는 날"
+    "text": "7월 27일, 정미가 세 번 겹치는 날"
   },
   "toss-report.same.section.head": {
     "text": "같은 2027년을 만나는 사람"
@@ -497,6 +531,9 @@
   "toss-report.same.count.title": {
     "oneIn": "약 {n}명 중 1명",
     "under": "{n}명 중 1명도 안 돼요"
+  },
+  "toss-report.closing.fun.note": {
+    "text": "사주 풀이는 재미와 참고를 위한 글이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."
   },
   "toss-report.save.open.cta": {
     "text": "내려받기와 공유"
@@ -584,7 +621,7 @@
     "text": "2027 신년 리포트"
   },
   "toss-save.file.footer": {
-    "text": "2027 정미년 신년 리포트 {page}"
+    "text": "2027 신년 리포트 {page}"
   },
   "toss-list.title.head": {
     "text": "내 리포트"
