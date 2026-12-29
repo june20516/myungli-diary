@@ -62,13 +62,13 @@ unit_contract() {
     app) echo '^docs/ia/screens\.json$|^docs/identity/design/(tokens|components|store|logo)/|^docs/identity/writing/(slots|tools|generated/store|generated/arb)/' ;;
     app-rn) echo '^server/api/openapi\.yaml$|^docs/ia/screens\.json$|^docs/identity/design/(tokens|components|store|logo)/|^docs/identity/writing/(slots|tools|generated/store|generated/arb)/' ;;
     # writing 검사기: IA, 메시지 키와 매개변수, proto(#144), design 글자 수 상한 표(슬롯 max_length 대조, W26).
-    writing) echo '^docs/ia/(screens|site)\.json$|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^proto/|^docs/identity/design/lengths\.md$|^docs/identity/design/store/' ;;
-    # design 검사기: IA(components.py), writing 라운드 원고와 ui 원고의 링크 문구(lengths.py),
+    writing) echo '^docs/ia/(screens|site|toss)\.json$|^core/(message_(keys|params)|evidence_(rules|sources))\.json$|^proto/|^docs/identity/design/lengths\.md$|^docs/identity/design/store/' ;;
+    # design 검사기: IA(components.py, 토스판은 toss_slots.py), writing 라운드 원고와 ui 원고의 링크 문구(lengths.py),
     # writing 용어 한자와 원전 원고의 한자(hanja_supplement.py 덮임 검사, V121).
-    design) echo '^docs/ia/screens\.json$|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^docs/identity/writing/content/[^/]+/ui\.yaml$|^docs/identity/writing/content/hanja\.yaml$|^docs/identity/writing/content/[^/]+/source\.yaml$' ;;
-    # web: 디자인 토큰, 웹 IA(site.json, D146), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342),
+    design) echo '^docs/ia/(screens|toss)\.json$|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^docs/identity/writing/content/[^/]+/ui\.yaml$|^docs/identity/writing/content/hanja\.yaml$|^docs/identity/writing/content/[^/]+/source\.yaml$' ;;
+    # web: 디자인 토큰과 웹 명세(토스판 포함), 웹 IA(site.json, D146)와 토스판 IA(toss.json, D164), 토스판 화면 문구(generated/toss), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342),
     # 법적 문서 원문(랜딩 사이트가 페이지로 냄, D162).
-    web) echo '^docs/legal/[^/]+/|^docs/identity/design/(tokens|web|logo)/|^docs/ia/site\.json$|^docs/identity/writing/generated/(web|store|social)/|^core/manseryeok_cases\.json$' ;;
+    web) echo '^docs/legal/[^/]+/|^docs/identity/design/(tokens|web|logo)/|^docs/ia/(site|toss)\.json$|^docs/identity/writing/generated/(web|store|social|toss)/|^core/manseryeok_cases\.json$' ;;
   esac
 }
 

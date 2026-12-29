@@ -164,7 +164,17 @@ export const iaScreens = [
       'login.error.body',
     ],
     components: ['app-bar', 'social-login-button', 'dialog'],
-    exits: ['consent', 'notify-ask', 'onboard-call', 'today', 'ad-consent'],
+    exits: ['login-review', 'consent', 'notify-ask', 'onboard-call', 'today', 'ad-consent'],
+  },
+  {
+    id: 'login-review',
+    tab: null,
+    presentation: 'page',
+    auth: 'guest',
+    states: ['error'],
+    slots: [],
+    components: ['app-bar', 'text-field', 'primary-button'],
+    exits: ['today', 'login'],
   },
   {
     id: 'consent',

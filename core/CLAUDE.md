@@ -5,7 +5,7 @@
 ## 범위
 출생 정보로 원국을 세우고, 일진 × 원국(D13)으로 데일리·월간 판정을 계산해 gRPC로 반환하는 **상태 없는** 엔진입니다. 문장은 만들지 않습니다(D27). 메시지 키, 매개변수, 근거만 반환합니다.
 
-구현된 것: 달력 계산(`calendar_core`, 한국 음력 KST 계산 포함), 원국(사주팔자·십성·지장간·12운성·대운·세운·신살), 신강·신약과 용신, 데일리 규칙(날의 성격·컬러·방향·숫자·집중 시간·합충형·태그·총운·가이드), 월간 캘린더, 원국 개인 해석(`personal_readings`, D60), 출생 시진 RPC(`GetBirthHour`, D58), 엔진 정보 RPC(`GetInfo`), 음력 변환 RPC(`ConvertLunarDate`, #164), 해와 달의 풀이 RPC(`GetYearLuck`, #1903, 구현은 다음 PR), gRPC 서버(`uv run python -m myungli_engine`, 포트는 `--port` → `PORT` → 50051, gRPC health checking 포함), 컨테이너 이미지(`core/Dockerfile`, #34).
+구현된 것: 달력 계산(`calendar_core`, 한국 음력 KST 계산 포함), 원국(사주팔자·십성·지장간·12운성·대운·세운·신살), 신강·신약과 용신, 데일리 규칙(날의 성격·컬러·방향·숫자·집중 시간·합충형·태그·총운·가이드), 월간 캘린더, 원국 개인 해석(`personal_readings`, D60), 출생 시진 RPC(`GetBirthHour`, D58), 엔진 정보 RPC(`GetInfo`), 음력 변환 RPC(`ConvertLunarDate`, #164), 해와 달의 풀이 RPC(`GetYearLuck`, #1903), gRPC 서버(`uv run python -m myungli_engine`, 포트는 `--port` → `PORT` → 50051, gRPC health checking 포함), 컨테이너 이미지(`core/Dockerfile`, #34).
 
 알려진 한계는 결정 로그 C5(대운 시작 나이 sect=1), C17(KASI 대조 범위 밖은 미검증), C18(1900년 1월 월간은 `OUT_OF_RANGE`)과 엔진 spec §15(Phase 2로 미룬 것)에 있습니다. 판정별 근거 원전 배치는 C8, C28, C35, C36입니다.
 
@@ -63,7 +63,7 @@
 
 ## 현재 상태
 진행 중인 일(브랜치, 열린 PR, 막힌 것)만 적고, 병합하면 지웁니다(D131 ③).
-* #1903(해와 달의 풀이 `GetYearLuck`, C50): 계약 PR(`core/1903-year-luck-contract`)이 병합되면 구현 PR(`core/1903-year-month-reading`, 구현과 검토 끝남)을 올립니다. 배포는 server가 `SupportedRulesetVersion`을 올린 뒤입니다.
+* #1903(해와 달의 풀이 `GetYearLuck`, C50): 구현 PR(`core/1903-year-month-reading`) 사용자 병합 대기. 엔진 배포는 server가 `SupportedRulesetVersion`을 `2026.12.0`으로 올려 배포한 뒤입니다(#1910).
 
 ## 다음 할 일
 1. 새 작업은 `docs/workflow.md` §6대로 `origin/staging`에서 새 브랜치로 시작하고, PR은 기본 브랜치 `staging`으로 냅니다(D141).

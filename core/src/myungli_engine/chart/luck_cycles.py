@@ -110,6 +110,14 @@ def _period_first_year(periods: tuple[LuckPeriod, ...], as_of_year: int) -> int:
     return containing[-1] if containing else periods[0].start_year
 
 
+def period_in_year(periods: tuple[LuckPeriod, ...], year: int) -> LuckPeriod | None:
+    """그해에 머무는 대운. 첫 대운 전이거나 마지막 대운이 끝난 뒤면 None (#1903)."""
+    for period in periods:
+        if period.start_year <= year < period.start_year + PERIOD_YEARS:
+            return period
+    return None
+
+
 def year_pillar(year: int) -> Pillar:
     """그해 입춘 이후의 연주."""
     offset = year - GANZHI_YEAR_OFFSET
