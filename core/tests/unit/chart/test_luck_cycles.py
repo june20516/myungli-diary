@@ -4,7 +4,7 @@ import pytest
 
 from myungli_engine.calendar_core import lunar_adapter
 from myungli_engine.calendar_core.birth import BirthInput, BirthMoment, resolve_birth_moment
-from myungli_engine.chart.luck_cycles import LuckCycles, build_luck_cycles
+from myungli_engine.chart.luck_cycles import LuckCycles, build_luck_cycles, period_in_year
 from myungli_engine.domain.enums import CalendarType, Gender, NoticeCode
 from myungli_engine.rules.relations import RelationKind, active, find_relations
 
@@ -122,3 +122,14 @@ def test_year_luck_relations_filled() -> None:
         assert set(year_luck.relations_with_natal) == expected
         assert len(year_luck.relations_with_natal) == len(expected) and expected <= valid
     assert any(y.relations_with_natal for y in result.years)
+
+
+def test_period_in_year_boundaries() -> None:
+    periods = cycles(Gender.MALE).periods
+    first, second, last = periods[0], periods[1], periods[-1]
+    assert period_in_year(periods, first.start_year - 1) is None
+    assert period_in_year(periods, first.start_year) == first
+    assert period_in_year(periods, second.start_year - 1) == first
+    assert period_in_year(periods, second.start_year) == second
+    assert period_in_year(periods, last.start_year + 9) == last
+    assert period_in_year(periods, last.start_year + 10) is None
