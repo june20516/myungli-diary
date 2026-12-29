@@ -6,10 +6,11 @@ import { periodText, plain } from "./words.ts";
 const KNOWN = ["work", "money", "people", "rest"] as const;
 type KnownTopic = (typeof KNOWN)[number];
 
+const REST_LABELS = { good: "restGood", busy: "busy", caution: "restCaution" } as const;
+
 function monthLabel(topic: KnownTopic, kind: NotableMonth["kind"]): string {
   // 몸과 마음은 이름표가 다릅니다.
-  if (topic === "rest" && kind !== "busy") return t(`toss-report.topic.month.rest-${kind}.label`);
-  return t(`toss-report.topic.month.${kind}.label`);
+  return t(`toss-report.topic.month.label.${topic === "rest" ? REST_LABELS[kind] : kind}`);
 }
 
 function Notable({ topic, month }: { readonly topic: KnownTopic; readonly month: NotableMonth }) {
@@ -31,7 +32,7 @@ export function TopicsPart({ topics }: { readonly topics: readonly Topic[] }) {
     <Part id="topics" title={t("toss-report.topic.section.head")}>
       {known.map(({ topic, paragraphs, notableMonths }) => (
         <article key={topic} className="topic">
-          <h3 className="subtitle">{t(`toss-report.topic.item.${topic}.title`)}</h3>
+          <h3 className="subtitle">{t(`toss-report.topic.item.title.${topic}`)}</h3>
           <Paragraphs texts={paragraphs} />
           {notableMonths.map((month) => <Notable key={month.start} topic={topic} month={month} />)}
         </article>

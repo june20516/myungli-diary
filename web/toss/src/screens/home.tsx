@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import type { ReportSummary } from "../api/port.ts";
 import { EMPTY_ENTRY, fromPerson } from "../birth/entry.ts";
-import { t, type CopyKey } from "../copy/ko.ts";
+import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
 import { ReportRow } from "../parts/report-row.tsx";
 import type { LuckLevel } from "../report/types.ts";
@@ -20,11 +20,13 @@ const SAMPLES = people.slice(0, 3).map(({ born, days }) => ({
   levels: [...days].map((letter) => LETTERS[letter] ?? "neutral"),
 }));
 
-/** 예시 인물(1997년 4월생)의 달의 흐름. 시작하는 달과 흐름(a 좋음, c 보통, d 조심). */
+const [INSIDE_PERSON] = SAMPLES;
+/** 담긴 것의 예시 인물(1997년 4월생)의 달의 흐름. 시작하는 달과 흐름(a 좋음, c 보통, d 조심). */
 const SAMPLE_MONTHS = [[2, "a"], [3, "a"], [4, "d"], [5, "c"], [6, "c"], [7, "d"], [8, "c"], [9, "c"], [10, "c"], [11, "a"], [12, "a"], [1, "c"]] as const;
 const DAY_MS = 86_400_000;
 const OCTOBER_START = (Date.UTC(2027, 9, 1) - Date.UTC(2027, 1, 4)) / DAY_MS;
 const LEGAL_URL = "https://myungli-diary.app/legal/";
+const NOTICES = ["keep", "download", "refund", "time", "reference"] as const;
 const RECENT = 2;
 
 function Cover() {
@@ -34,8 +36,8 @@ function Cover() {
     <header className="cover">
       <h1 className="hero">{t("toss-home.hero.title")}</h1>
       <div className="draw"><Wheel levels={levels} /></div>
-      <p className="note caption">{t("toss-home.sample.caption")}</p>
-      <div className="people" role="group" aria-label={t("toss-home.sample.group.label")}>
+      <p className="note caption" id="sample-caption">{t("toss-home.sample.caption")}</p>
+      <div className="people" role="group" aria-labelledby="sample-caption">
         {SAMPLES.map(({ year, month }, index) => (
           <button key={year} type="button" aria-pressed={index === chosen} onClick={() => { setChosen(index); }}>
             {t("toss-home.sample.person.label", { year, month })}
@@ -46,30 +48,30 @@ function Cover() {
   );
 }
 
-function InsideItem({ title, body, children }: { readonly title: CopyKey; readonly body: CopyKey; readonly children?: ReactNode }) {
-  return <li><h3 className="subtitle">{t(title)}</h3><p className="read-s">{t(body)}</p>{children}</li>;
+function InsideItem({ item, children }: { readonly item: "year" | "months" | "calendar" | "days" | "same"; readonly children?: ReactNode }) {
+  return <li><h3 className="subtitle">{t(`toss-home.inside.item.title.${item}`)}</h3><p className="read-s">{t(`toss-home.inside.item.body.${item}`)}</p>{children}</li>;
 }
 
 function Inside() {
-  const october = SAMPLES[0]?.levels.slice(OCTOBER_START, OCTOBER_START + 31) ?? [];
+  const october = INSIDE_PERSON?.levels.slice(OCTOBER_START, OCTOBER_START + 31) ?? [];
   return (
     <section>
       <h2 className="title">{t("toss-home.inside.head")}</h2>
-      <p className="note under">{t("toss-home.inside.note")}</p>
+      <p className="note under">{t("toss-home.inside.note", { year: INSIDE_PERSON?.year ?? "", month: INSIDE_PERSON?.month ?? "" })}</p>
       <ul className="inside">
-        <InsideItem title="toss-home.inside.year.title" body="toss-home.inside.year.body" />
-        <InsideItem title="toss-home.inside.months.title" body="toss-home.inside.months.body">
+        <InsideItem item="year" />
+        <InsideItem item="months">
           <div className="months" aria-hidden="true">{SAMPLE_MONTHS.map(([month, flow]) => <span key={month} className={`fl-${flow}`}>{month}</span>)}</div>
         </InsideItem>
-        <InsideItem title="toss-home.inside.calendar.title" body="toss-home.inside.calendar.body">
+        <InsideItem item="calendar">
           {/* 2027년 10월 1일은 금요일이라 앞에 다섯 칸을 비웁니다. */}
           <div className="mini" aria-hidden="true">
             {Array.from({ length: 5 }, (_, index) => <span key={`blank-${String(index)}`} />)}
             {october.map((level, index) => <span key={index} className={LEVEL_CLASS[level]}>{index + 1}</span>)}
           </div>
         </InsideItem>
-        <InsideItem title="toss-home.inside.special.title" body="toss-home.inside.special.body" />
-        <InsideItem title="toss-home.inside.rarity.title" body="toss-home.inside.rarity.body" />
+        <InsideItem item="days" />
+        <InsideItem item="same" />
       </ul>
     </section>
   );
@@ -86,10 +88,7 @@ function Notice() {
     <section>
       <h2 className="subtitle">{t("toss-home.notice.head")}</h2>
       <ul className="bullets under">
-        <li>{t("toss-home.notice.keep")}</li>
-        <li>{t("toss-home.notice.time")}</li>
-        <li>{t("toss-home.notice.refund")}</li>
-        <li>{t("toss-home.notice.fun")}</li>
+        {NOTICES.map((item) => <li key={item}>{t(`toss-home.notice.item.${item}`)}</li>)}
         <li>{t("toss-home.contact.note")}<br /><SupportMail /></li>
       </ul>
       <div className="legal under">{legalLink("terms")}{legalLink("privacy")}</div>

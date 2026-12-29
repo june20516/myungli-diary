@@ -7,7 +7,7 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"],
     "resolveJsonModule": true,
-    "paths": { "@design/*": ["../../docs/identity/design/*"], "@examples/*": ["../../server/api/examples/*"] }
+    "paths": { "@design/*": ["../../docs/identity/design/*"], "@examples/*": ["../../server/api/examples/*"], "@writing/*": ["../../docs/identity/writing/*"] }
   },
   "include": ["src", "test", "scripts", "preview", "*.ts", "../packages/site-kit/src/types"]
 }

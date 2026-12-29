@@ -2,7 +2,7 @@ import { useState } from "react";
 import { t } from "../copy/ko.ts";
 import { Part, Read } from "./text.tsx";
 import type { Month } from "./types.ts";
-import { monthOf, periodText, pillarText } from "./words.ts";
+import { periodText, pillarText } from "./words.ts";
 
 /** 오늘이 든 달. 이 해가 아니면 첫 달입니다. */
 export function monthIndexOf(months: readonly Month[], today: string): number {
@@ -22,17 +22,17 @@ export function MonthsPart({ months, today }: { readonly months: readonly Month[
           }}>
             <summary>
               <span>
-                <span className="subtitle">{t("toss-report.month.item.title", { month: monthOf(month.start), pillar: pillarText(month.pillar) })}</span>
+                <span className="subtitle">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}</span>
                 <span className="note">{periodText(month)}</span>
               </span>
-              <span className={`flow ${month.flow}`}>{t(`toss-report.month.flow.${month.flow}.label`)}</span>
+              <span className={`flow ${month.flow}`}>{t(`toss-report.month.flow.label.${month.flow}`)}</span>
             </summary>
             <Read text={month.text} />
           </details>
         ))}
       </div>
       <button type="button" className="text-btn" onClick={() => { setOpen(months.map(() => !allOpen)); }}>
-        {t(allOpen ? "toss-report.month.toggle.close.cta" : "toss-report.month.toggle.open.cta")}
+        {t(allOpen ? "toss-report.month.toggle.cta.close" : "toss-report.month.toggle.cta.open")}
       </button>
     </Part>
   );

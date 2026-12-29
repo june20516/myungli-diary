@@ -238,7 +238,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.topic.work.supported.welcome, text: "맡은 일을 잘한다고 인정받는 해예요. 책임이 늘어도 버겁기보다 할 만하고, 추천을 받거나 새 역할을 맡을 수도 있어요. 해 온 일을 날짜와 숫자로 정리해 두면 기회가 왔을 때 바로 내밀 수 있어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.topic.work.supported.welcome, text: "맡은 일을 잘한다고 인정받는 해예요. 책임이 늘어도 버겁기보다 할 만해요. 이름이 먼저 나오고, 추천이나 새 역할이 뒤따라오는 때도 있어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -387,12 +387,12 @@
     screen_reader: 문장 그대로 읽습니다.
 
 - id: new_year.wrap
-  where: "신년 리포트 맺음"
+  where: "신년 리포트 맺음(옛 키)"
   ia: [toss-report.closing.main.body]
   purpose: info
   user_state: "다 읽고 난 자리입니다."
-  structure: "한 해를 쓰는 법과 응원. 앱 설치를 권하지 않습니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 키가 하나입니다."
+  structure: "한 벌뿐인 옛 맺음. wrap_open, wrap_dates, wrap_close로 바뀌었고 server가 옮기면 지웁니다(W102)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 쓰지 않습니다. server가 새 키로 옮기기 전까지만 남깁니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -403,6 +403,94 @@
   examples:
     good:
       - {lang: ko, key: new_year.wrap, text: "좋은 날은 달력에 먼저 적어 두고, 조심할 날에는 쉬는 시간을 넣어 두면 든든해요. 2027년의 하루하루를 응원해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year.wrap_dates
+  where: "신년 리포트 맺음의 가운데 문장"
+  ia: [toss-report.closing.main.body]
+  purpose: info
+  user_state: "다 읽고 난 자리에서 앞에서 본 날짜 둘을 다시 봅니다."
+  structure: "맺음은 new_year_2027.wrap_open, 이 문장, new_year_2027.wrap_close를 한 단락으로 잇습니다. 날짜는 '11월 8일' 꼴이고, 2028년 날짜는 '2028년 1월 6일'처럼 해를 붙입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. month_date는 몸과 마음의 힘이 붙는 달(rest의 good)의 첫날, best_date는 올해 가장 좋은 날입니다. 리포트를 만든 날보다 앞선 날짜는 없는 것으로 봅니다. 둘 다 있으면 both, 하나면 month나 best, 둘 다 없으면 이 문장을 뺍니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - params: {month_date: text, best_date: text}
+      keys:
+        - new_year.wrap_dates.both
+        - new_year.wrap_dates.month
+        - new_year.wrap_dates.best
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.wrap_dates.both, text: "몸과 마음에 힘이 붙는 달은 {month_date}부터 한 달, 가장 좋은 날은 {best_date}이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.wrap_open
+  where: "2027 신년 리포트 맺음의 첫 문장"
+  ia: [toss-report.closing.main.body]
+  purpose: info
+  user_state: "다 읽고 난 자리입니다."
+  structure: "올해의 제목(new_year_2027.title)을 다시 부릅니다. 제목을 고치면 함께 고칩니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. wrap_open.<일간>."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.wrap_open.gap
+    - new_year_2027.wrap_open.eul
+    - new_year_2027.wrap_open.byeong
+    - new_year_2027.wrap_open.jeong
+    - new_year_2027.wrap_open.mu
+    - new_year_2027.wrap_open.gi
+    - new_year_2027.wrap_open.gyeong
+    - new_year_2027.wrap_open.sin
+    - new_year_2027.wrap_open.im
+    - new_year_2027.wrap_open.gye
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.wrap_open.gap, text: "2027년은 하고 싶은 말을 꺼내는 해예요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.wrap_close
+  where: "2027 신년 리포트 맺음의 마지막 문장"
+  ia: [toss-report.closing.main.body]
+  purpose: info
+  user_state: "리포트의 마지막 글입니다."
+  structure: "제목이 말한 일이 좋게 이루어진 장면이나 응원. 조언으로 끝내지 않고 앱 설치를 권하지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. wrap_close.<일간>."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.wrap_close.gap
+    - new_year_2027.wrap_close.eul
+    - new_year_2027.wrap_close.byeong
+    - new_year_2027.wrap_close.jeong
+    - new_year_2027.wrap_close.mu
+    - new_year_2027.wrap_close.gi
+    - new_year_2027.wrap_close.gyeong
+    - new_year_2027.wrap_close.sin
+    - new_year_2027.wrap_close.im
+    - new_year_2027.wrap_close.gye
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.wrap_close.gap, text: "오래 참아 온 한마디가 좋은 사람에게 가닿기를 바라요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -505,7 +593,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.stem.gap, text: "올해 하늘의 글자 정은 등불 같은 불이고, 2017년 뒤로 10년 만에 돌아왔어요. 어두운 방에 등을 켜면 물건이 보이듯, 참아 온 의견과 숨은 솜씨가 눈에 띄어요. 2017년에 시작해 지금도 하는 일이 있다면 올해 남에게 보여 줄 만해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.stem.gap, text: "올해 하늘의 글자 정은 등불 같은 불이고, 2017년 뒤로 10년 만에 돌아왔어요. 어두운 방에 등을 켜면 물건이 보이듯, 참아 온 의견과 숨은 솜씨가 눈에 띄어요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주는 해가 되기도 해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -677,7 +765,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.month.gap.in, text: "언 땅이 풀리고 큰 나무에 물이 올라요. 마음에 두었던 수업이나 모임을 찾아보면 같은 관심을 가진 사람도 함께 만나요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.month.gap.in, text: "언 땅이 풀리고 큰 나무에 물이 올라요. 마음에 두었던 수업이나 모임에서, 같은 것을 좋아하는 사람을 만나요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
