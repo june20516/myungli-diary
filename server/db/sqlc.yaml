@@ -182,3 +182,13 @@ sql:
         sql_package: pgx/v5
         emit_interface: true
         overrides: *overrides
+  - engine: postgresql
+    schema: migrations
+    queries: queries/report.sql
+    gen:
+      go:
+        package: reportdb
+        out: ../internal/report/reportdb
+        sql_package: pgx/v5
+        emit_interface: true
+        overrides: *overrides
