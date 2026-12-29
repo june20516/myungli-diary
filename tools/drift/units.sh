@@ -22,9 +22,9 @@ unit_inputs() {
   case "$unit" in
     # core/docs/(원전 근거 자료와 그 도구)는 core 검사가 읽지 않으므로 고르지 않습니다(docs 검사만 돕니다).
     core) echo "$code_changed" | grep -vE '^core/docs/' || true ;;
-    # code_changed는 .md를 빼므로, server가 읽는 법적 문서 원문(docs/legal/<언어>/*.md)은 다시 넣습니다.
-    server) { echo "$code_changed"; echo "$changed" | grep -E '^docs/legal/[^/]+/' || true; } | grep -v '^$' || true ;;
-    app | app-rn | web) echo "$code_changed" ;;
+    # code_changed는 .md를 빼므로, server와 web이 읽는 법적 문서 원문(docs/legal/<언어>/*.md)은 다시 넣습니다.
+    server | web) { echo "$code_changed"; echo "$changed" | grep -E '^docs/legal/[^/]+/' || true; } | grep -v '^$' || true ;;
+    app | app-rn) echo "$code_changed" ;;
     # 검사기가 읽지 않는 과정 문서(CLAUDE.md, 결정, spec, 계획, 산출물)만 바뀐 것은 고르지 않습니다(docs 검사만 돕니다).
     writing) echo "$changed" | grep -vE '^docs/identity/writing/(CLAUDE\.md|decisions\.md|specs/|plans/|artifacts/)' || true ;;
     design) echo "$changed" | grep -vE '^docs/identity/design/(CLAUDE\.md|decisions\.md|specs/|plans/|artifacts/)' || true ;;
@@ -65,8 +65,9 @@ unit_contract() {
     # design 검사기: IA(components.py), writing 라운드 원고와 ui 원고의 링크 문구(lengths.py),
     # writing 용어 한자와 원전 원고의 한자(hanja_supplement.py 덮임 검사, V121).
     design) echo '^docs/ia/screens\.json$|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^docs/identity/writing/content/[^/]+/ui\.yaml$|^docs/identity/writing/content/hanja\.yaml$|^docs/identity/writing/content/[^/]+/source\.yaml$' ;;
-    # web: 디자인 토큰, 웹 IA(site.json, D146), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342).
-    web) echo '^docs/identity/design/(tokens|web|logo)/|^docs/ia/site\.json$|^docs/identity/writing/generated/(web|store|social)/|^core/manseryeok_cases\.json$' ;;
+    # web: 디자인 토큰, 웹 IA(site.json, D146), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342),
+    # 법적 문서 원문(랜딩 사이트가 페이지로 냄, D162).
+    web) echo '^docs/legal/[^/]+/|^docs/identity/design/(tokens|web|logo)/|^docs/ia/site\.json$|^docs/identity/writing/generated/(web|store|social)/|^core/manseryeok_cases\.json$' ;;
   esac
 }
 
