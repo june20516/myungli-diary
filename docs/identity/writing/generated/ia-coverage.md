@@ -448,7 +448,8 @@
 | toss-report.month.section.head | ui | toss-report |
 | toss-report.month.item.title | ui | toss-report |
 | toss-report.month.flow.label | ui | toss-report |
-| toss-report.month.item.body | content | new_year.month_meet, new_year_2027.month, new_year_2027.month_ending |
+| toss-report.month.item.body | content | new_year_2027.month, new_year_2027.month_ending |
+| toss-report.month.meet.body | content | new_year.month_meet |
 | toss-report.month.toggle.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
 | toss-report.calendar.main.body | content | new_year.calendar |
