@@ -3,6 +3,7 @@ import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts"
 
 const SCENARIO_KEY = "toss-preview-scenario";
 const STATE_KEY = "toss-preview-state";
+const BUYER_KEY = "toss-preview-buyer";
 const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";
 
@@ -41,7 +42,7 @@ export const browserState = {
 };
 
 /** 가짜 server가 하는 일. */
-export const OUTCOMES = { ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김", error: "server 오류" } as const;
+export const OUTCOMES = { ready: "리포트 완성", failed: "리포트를 만들지 못함", slow: "오래 걸림", offline: "연결 끊김", error: "server 오류", staging: "진짜 staging server" } as const;
 export type Outcome = keyof typeof OUTCOMES;
 
 export function readOutcome(): Outcome {
@@ -53,7 +54,17 @@ export function saveOutcome(outcome: string): void {
   localStorage.setItem(OUTCOME_KEY, outcome);
 }
 
+/** 이 브라우저의 모의 구매자(server spec 7-1절). 처음 상태로 지우면 새 사람이 됩니다. */
+export function mockBuyer(): string {
+  const saved = localStorage.getItem(BUYER_KEY);
+  if (saved !== null) return saved;
+  const buyer = `web-${crypto.randomUUID()}`;
+  localStorage.setItem(BUYER_KEY, buyer);
+  return buyer;
+}
+
 export function clearAll(): void {
+  localStorage.removeItem(BUYER_KEY);
   localStorage.removeItem(OUTCOME_KEY);
   localStorage.removeItem(SERVER_KEY);
   localStorage.removeItem(SCENARIO_KEY);

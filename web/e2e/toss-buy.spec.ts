@@ -121,3 +121,13 @@ for (const width of [320, 390, 430]) {
     });
   }
 }
+
+test("휴대폰이 어두운 모드여도 밝은 화면 그대로(토스는 라이트 모드만 받음)", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const toss = new TossApp(page);
+  await toss.open();
+  const colors = () => toss.app.locator("body").evaluate((body) => [getComputedStyle(body).backgroundColor, getComputedStyle(body).color]);
+  const dark = await colors();
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(dark).toEqual(await colors());
+});
