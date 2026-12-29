@@ -1,22 +1,24 @@
 import { useEffect, useState } from "react";
-import { Outlet, useNavigate } from "react-router";
+import { Outlet, useLocation, useNavigate } from "react-router";
 import { EMPTY_ENTRY } from "../birth/entry.ts";
 import { t } from "../copy/ko.ts";
 import { Banner } from "../parts/basics.tsx";
 import { ReportRow } from "../parts/report-row.tsx";
+import type { DeleteOutlet } from "./delete.tsx";
 import { useApp } from "../state/app-state.tsx";
 
 const TOAST_MS = 2_500;
 
-/** 지우기 창에 넘기는 값: 지운 뒤 알림을 냅니다. */
-export interface ListOutlet {
-  readonly onDeleted: () => void;
+/** 리포트 화면에서 지우고 올 때 넘기는 값. */
+export interface ListLocationState {
+  readonly deleted?: boolean;
 }
 
 export function ListScreen() {
   const { purchases, reloadPurchases, setEntry } = useApp();
   const navigate = useNavigate();
-  const [toast, setToast] = useState(false);
+  const { deleted = false } = (useLocation().state as ListLocationState | null) ?? {};
+  const [toast, setToast] = useState(deleted);
   useEffect(() => { void reloadPurchases(); }, [reloadPurchases]);
   useEffect(() => {
     if (!toast) return;
@@ -54,7 +56,14 @@ export function ListScreen() {
       </main>
       <div className="dock"><button type="button" className="btn fill" onClick={() => { setEntry(EMPTY_ENTRY); void navigate("/birth"); }}>{t("toss-list.new.cta")}</button></div>
       {toast && <p className="toast" role="status">{t("toss-delete.deleted.toast")}</p>}
-      <Outlet context={{ onDeleted: () => { setToast(true); void reloadPurchases(); } } satisfies ListOutlet} />
+      <Outlet context={{
+        reports,
+        onDeleted: () => {
+          setToast(true);
+          void reloadPurchases();
+          void navigate(-1);
+        },
+      } satisfies DeleteOutlet} />
     </>
   );
 }

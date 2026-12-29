@@ -212,3 +212,13 @@ test("티켓으로 만들기에서 티켓이 없으면 결제하지 않음", asy
   expect(await result).toEqual({ kind: "no-ticket" });
   expect(app.purchase).not.toHaveBeenCalled();
 });
+
+test("만들기의 답을 잃은 뒤 그 리포트를 지워도 같은 사주로 다시 살 수 있음", async () => {
+  const app = setup();
+  app.api.createBreaks = "after";
+  expect(await run(app)).toEqual({ kind: "resume-later" });
+  app.api.createBreaks = null;
+  await app.api.deleteReport(app.api.made[0]?.number ?? "");
+  expect(await run(app)).toMatchObject({ kind: "report" });
+  expect(app.purchase).toHaveBeenCalledTimes(2);
+});

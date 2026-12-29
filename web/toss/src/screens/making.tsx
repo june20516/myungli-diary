@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { t } from "../copy/ko.ts";
-import { PLAIN_YEAR, Wheel } from "../parts/wheel.tsx";
+import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
 import { useApp } from "../state/app-state.tsx";
 import { useReportProgress } from "../state/use-report-progress.ts";
 
@@ -12,11 +12,15 @@ export function MakingScreen() {
   const { deps: { api }, person } = useApp();
   const { number = "" } = useParams();
   const navigate = useNavigate();
-  const { summary, levels, offline, slow, retry } = useReportProgress(api, number);
+  const { summary, levels, gone, offline, slow, retry } = useReportProgress(api, number);
   const status = summary?.status ?? "making";
   const name = summary?.name ?? person?.name;
 
   useEffect(() => {
+    if (gone) {
+      void navigate("/list", { replace: true });
+      return;
+    }
     if (status === "making" || status === "failed") return;
     if (status !== "ready") {
       void navigate("/list", { replace: true });
@@ -25,7 +29,7 @@ export function MakingScreen() {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const timer = setTimeout(() => { void navigate(`/report/${number}`, { replace: true }); }, still ? 0 : COLORING_MS);
     return () => { clearTimeout(timer); };
-  }, [status, number, navigate]);
+  }, [status, gone, number, navigate]);
 
   const failed = status === "failed";
   const body = failed ? "toss-making.failed.body" : slow ? "toss-making.slow.body" : "toss-making.making.body";

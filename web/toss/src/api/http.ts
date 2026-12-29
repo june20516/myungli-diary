@@ -1,19 +1,9 @@
 // server 호출. 오류에는 상태와 문제 코드만 담고, 토큰과 본문(이름, 생년월일)은 담지 않습니다.
 import { CONTENT_ID } from "../config.ts";
-import type { City, ConfirmResult, ContentApi, CreateResult, NewYearReport, Rejected, ReportSummary, Ticket } from "./port.ts";
+import { ApiError } from "./error.ts";
+import type { City, ConfirmResult, ContentApi, CreateResult, Rejected, ReportSummary, Ticket } from "./port.ts";
+import type { NewYearReport } from "../report/types.ts";
 import type { Session, Token } from "./session.ts";
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly code: string | null;
-
-  constructor(status: number, code: string | null) {
-    super(`server 오류 ${String(status)} ${code ?? ""}`.trim());
-    this.name = "ApiError";
-    this.status = status;
-    this.code = code;
-  }
-}
 
 export interface RequestOptions {
   readonly method?: "GET" | "POST" | "DELETE";
@@ -80,7 +70,8 @@ function rejection(error: unknown): Rejected {
   throw error;
 }
 
-const UNUSABLE_TICKET = new Set(["ticket.not_found", "order.refunded"]);
+/** report.not_found: 이 티켓으로 만든 리포트를 이미 지움 */
+const UNUSABLE_TICKET = new Set(["ticket.not_found", "order.refunded", "report.not_found"]);
 
 function createFailure(error: unknown): CreateResult {
   if (error instanceof ApiError && UNUSABLE_TICKET.has(error.code ?? "")) return { kind: "ticket-unusable" };
@@ -99,8 +90,13 @@ export function createContentApi(request: Request): ContentApi {
       request("/v1/content/reports", { method: "POST", body: { ticketId, name, birth } }).then((report): CreateResult => ({ kind: "made", report: report as ReportSummary }), createFailure),
     retryReport: async (number) => (await request(`${reportPath(number)}/retry`, { method: "POST" })) as ReportSummary,
     async report(number) {
-      const report = (await request(reportPath(number))) as ReportSummary & { newYear?: NewYearReport };
-      return { summary: report, body: report.newYear ?? null };
+      try {
+        const report = (await request(reportPath(number))) as ReportSummary & { newYear?: NewYearReport };
+        return { summary: report, body: report.newYear ?? null };
+      } catch (error) {
+        if (error instanceof ApiError && error.code === "report.not_found") return null;
+        throw error;
+      }
     },
     reports: async () => ((await request("/v1/content/reports")) as { items: readonly ReportSummary[] }).items,
     deleteReport: async (number) => { await request(reportPath(number), { method: "DELETE" }); },

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Person } from "../src/birth/types.ts";
-import { ApiError, createContentApi, createRequest } from "../src/api/http.ts";
+import { ApiError } from "../src/api/error.ts";
+import { createContentApi, createRequest } from "../src/api/http.ts";
 import { createSession, type Token } from "../src/api/session.ts";
 
 const token = (accessToken: string, minutes = 60): Token => ({ accessToken, expiresAt: new Date(Date.now() + minutes * 60_000).toISOString() });
@@ -101,6 +102,7 @@ test("결제 전 확인: 204면 통과, 422면 까닭, 답이 없으면 던짐",
 test.each([
   [201, { number: "A" }, { kind: "made", report: { number: "A" } }],
   [404, { code: "ticket.not_found" }, { kind: "ticket-unusable" }],
+  [404, { code: "report.not_found" }, { kind: "ticket-unusable" }],
   [409, { code: "order.refunded" }, { kind: "ticket-unusable" }],
   [422, { code: "birth.invalid" }, { kind: "rejected", code: "birth.invalid" }],
 ])("리포트 만들기 %i %j", async (status, body, expected) => {
@@ -110,4 +112,10 @@ test.each([
 test("도시에서 한국은 뺌", async () => {
   const { request } = server([200, { items: [{ id: "1", country: "KR" }, { id: "2", country: "US" }] }]);
   expect(await createContentApi(request).cities("가", signal)).toEqual([{ id: "2", country: "US" }]);
+});
+
+test("없는 리포트는 null, server 오류는 던짐", async () => {
+  const api = createContentApi(server([404, { code: "report.not_found" }], [503, {}]).request);
+  expect(await api.report("A")).toBeNull();
+  await expect(api.report("A")).rejects.toMatchObject({ status: 503 });
 });

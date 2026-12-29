@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router";
+import { ApiError } from "../api/error.ts";
 import type { Person } from "../birth/types.ts";
 import { dateText, timeText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
-import { PLAIN_YEAR, Wheel } from "../parts/wheel.tsx";
+import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
 import { startReport, type StartResult } from "../purchase/flow.ts";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
@@ -66,8 +67,9 @@ export function ConfirmScreen() {
     try {
       const sku = hasTicket || product.status !== "ready" ? null : product.value.sku;
       finish(await startReport(deps, { ...person, sku }));
-    } catch {
-      setNotice("offline");
+    } catch (error) {
+      // 던졌으면 결제하지 않은 것입니다(purchase/flow.ts).
+      setNotice(error instanceof ApiError ? "not-paid" : "offline");
     } finally {
       setPaying(false);
     }

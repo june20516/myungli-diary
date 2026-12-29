@@ -50,6 +50,13 @@ export class TossApp {
     await expect(this.heading(`${name}의 리포트가 맞나요?`)).toBeVisible();
   }
 
+  reportTitle(name = "가람") { return this.app.locator("h1", { hasText: new RegExp(`^${name}의 2027년$`) }); }
+  /** 사서 완성된 리포트까지. */
+  async toReport(): Promise<void> {
+    await this.buy();
+    await expect(this.app.getByRole("navigation", { name: "항목" })).toBeVisible({ timeout: 15_000 });
+  }
+
   pay() { return this.tap("가격 표시 결제하기"); }
 
   async buy(name = "가람"): Promise<void> {

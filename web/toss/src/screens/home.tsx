@@ -1,12 +1,13 @@
 import people from "@design/web/toss/sample_days.json";
 import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import type { LuckLevel, ReportSummary } from "../api/port.ts";
+import type { ReportSummary } from "../api/port.ts";
 import { EMPTY_ENTRY, fromPerson } from "../birth/entry.ts";
 import { t, type CopyKey } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
 import { ReportRow } from "../parts/report-row.tsx";
-import { Wheel } from "../parts/wheel.tsx";
+import type { LuckLevel } from "../report/types.ts";
+import { Wheel } from "../report/wheel.tsx";
 import { readDraft } from "../purchase/draft.ts";
 import { useApp } from "../state/app-state.tsx";
 

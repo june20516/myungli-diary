@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { ReportSummary } from "../api/port.ts";
 import { dayText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
-import { PLAIN_YEAR, Wheel } from "./wheel.tsx";
+import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
 
 /** 리포트를 열 주소. 환불됐거나 모르는 상태면 null입니다. */
 export function reportPath({ number, status }: ReportSummary): string | null {
