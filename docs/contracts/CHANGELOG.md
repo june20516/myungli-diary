@@ -91,6 +91,11 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.60 (2026-12-29, writing, W106, AQ9):** 신년 리포트의 키를 나누고 더했습니다. server는 시드를 이 원고로 다시 만들 때 고르는 법도 함께 바꿉니다.
+* 바뀜(옛 키는 지움): `new_year.year.stem_role.<역할>`, `branch_role.<역할>` → `<십성 묶음>.<역할>`, `new_year_2027.wrap_close.<일간>` → `<일간>.<open|careful>`, `new_year_2027.day.jeongmi.<등급>` → `new_year_2027.day.jeongmi`
+* 더함: `new_year.topic.<people|rest>.*.<teen|senior>`, `new_year.topic.rest.recover.<십성 묶음>`, `new_year.year.meet.none.time_unknown`, `new_year.day.best.trip`, `new_year.day.best.caution_month`, `new_year.tag.<종류>.<title|text>`
+* 화면 문구: 본문의 새 자리(design V168)에 원고를 넣었습니다. 글이 여럿인 키는 `toss-report.year.letter.label#stem`, `#branch`, `toss-report.year.meet.label#year`, `#month`, `#day`, `#hour`, `toss-report.special.tag.count.label#times`, `#days`, `#months`, `#year`입니다. `toss-report.decade.place.note`의 `{n}`에는 "첫째"부터 "열째"까지 한글로 넣습니다. 파일 바닥글의 이름은 공유 그림의 출처와 같은 "2027 신년 리포트"입니다.
+
 **v1.59 (2026-12-29, writing, W105, AQ9):** 토스판 돈 화면의 새 자리 12개(design V167)에 원고를 넣었습니다. 한 자리에 글이 여럿인 것은 `toss-home.inside.calendar.legend.label#veryGood`, `#good`, `#caution`과 `toss-list.empty.history.note#ios`, `#android`입니다. 토스판의 고지는 모두 해요체로 바뀌었고 키는 그대로입니다.
 
 **v1.58 (2026-12-29, writing, W104, AQ8-R15, R16):** 신년 리포트의 비율 설명에 태어난 시간을 모르는 사람의 키 `new_year.rarity.time_unknown`을 더했습니다. `new_year.month.meet.*`는 달 본문과 떨어져 따로 놓이는 문장으로 바뀌었습니다(키와 매개변수는 그대로). server가 읽지 않게 된 `new_year.daeun.overlap.none`을 지웠습니다. 만나는 달의 문장은 새 자리 `toss-report.month.meet.body`에 이었습니다. 화면 문구는 이름표 `toss-report.topic.month.label#restBusy`를 더했고, `toss-save.image.count` 두 벌은 줄바꿈(`\n`)으로 두 줄을 나눕니다.

@@ -277,6 +277,7 @@
     - "toss-report.strip.item.label#months"
     - "toss-report.strip.item.label#calendar"
     - "toss-report.strip.item.label#days"
+    - toss-report.cover.story.cta
     - toss-report.nature.section.head
     - "toss-report.nature.pillar.label#year"
     - "toss-report.nature.pillar.label#month"
@@ -286,7 +287,15 @@
     - toss-report.decade.section.head
     - params: {range: text, pillar: text}
       keys: [toss-report.decade.range.note]
+    - params: {n: text}
+      keys: [toss-report.decade.place.note]
     - toss-report.year.section.head
+    - "toss-report.year.letter.label#stem"
+    - "toss-report.year.letter.label#branch"
+    - "toss-report.year.meet.label#year"
+    - "toss-report.year.meet.label#month"
+    - "toss-report.year.meet.label#day"
+    - "toss-report.year.meet.label#hour"
     - toss-report.topic.section.head
     - "toss-report.topic.item.title#work"
     - "toss-report.topic.item.title#money"
@@ -299,11 +308,14 @@
     - "toss-report.topic.month.label#restBusy"
     - "toss-report.topic.month.label#restCaution"
     - toss-report.month.section.head
+    - toss-report.month.pick.note
     - params: {pillar: text}
       keys: [toss-report.month.item.title]
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
+    - toss-report.month.prev.cta
+    - toss-report.month.next.cta
     - "toss-report.month.toggle.cta#open"
     - "toss-report.month.toggle.cta#close"
     - toss-report.calendar.section.head
@@ -323,6 +335,15 @@
     - "toss-report.special.travel.direction.label#s"
     - "toss-report.special.travel.direction.label#w"
     - "toss-report.special.travel.direction.label#sw"
+    - params: {n: text}
+      keys: ["toss-report.special.tag.count.label#times"]
+    - params: {n: text}
+      keys: ["toss-report.special.tag.count.label#days"]
+    - params: {n: text}
+      keys: ["toss-report.special.tag.count.label#months"]
+    - "toss-report.special.tag.count.label#year"
+    - params: {n: text}
+      keys: [toss-report.special.tag.rare.label]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
     - toss-report.same.section.head
@@ -330,6 +351,7 @@
       keys: ["toss-report.same.count.title#oneIn"]
     - params: {n: text}
       keys: ["toss-report.same.count.title#under"]
+    - toss-report.closing.fun.note
     - toss-report.save.open.cta
     - toss-report.number.label
     - toss-report.number.note

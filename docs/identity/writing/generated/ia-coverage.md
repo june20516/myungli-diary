@@ -435,6 +435,7 @@
 | toss-report.cover.pattern.note | ui | toss-report |
 | toss-report.strip.item.label | ui | toss-report |
 | toss-report.headline.main.body | content | new_year_2027.headline |
+| toss-report.cover.story.cta | ui | toss-report |
 | toss-report.nature.section.head | ui | toss-report |
 | toss-report.nature.pillar.label | ui | toss-report |
 | toss-report.nature.time-unknown.label | ui | toss-report |
@@ -442,13 +443,16 @@
 | toss-report.nature.help.body | content | new_year.natal |
 | toss-report.decade.section.head | ui | toss-report |
 | toss-report.decade.range.note | ui | toss-report |
+| toss-report.decade.place.note | ui | toss-report |
 | toss-report.decade.main.body | content | new_year.daeun |
 | toss-report.decade.tip.body | content | new_year.daeun |
 | toss-report.year.section.head | ui | toss-report |
 | toss-report.year.theme.title | content | new_year_2027.title |
+| toss-report.year.letter.label | ui | toss-report |
 | toss-report.year.stem.body | content | new_year_2027.stem |
 | toss-report.year.branch.body | content | new_year_2027.branch |
 | toss-report.year.role.body | content | new_year.year_role |
+| toss-report.year.meet.label | ui | toss-report |
 | toss-report.year.meet.body | content | new_year.year_meet |
 | toss-report.topic.section.head | ui | toss-report |
 | toss-report.topic.item.title | ui | toss-report |
@@ -456,10 +460,13 @@
 | toss-report.topic.month.label | ui | toss-report |
 | toss-report.topic.month.body | content | new_year.topic_month |
 | toss-report.month.section.head | ui | toss-report |
+| toss-report.month.pick.note | ui | toss-report |
 | toss-report.month.item.title | ui | toss-report |
 | toss-report.month.flow.label | ui | toss-report |
 | toss-report.month.item.body | content | new_year_2027.month, new_year_2027.month_ending |
 | toss-report.month.meet.body | content | new_year.month_meet |
+| toss-report.month.prev.cta | ui | toss-report |
+| toss-report.month.next.cta | ui | toss-report |
 | toss-report.month.toggle.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
 | toss-report.calendar.main.body | content | new_year.calendar |
@@ -468,13 +475,18 @@
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.travel.title | ui | toss-report |
 | toss-report.special.travel.direction.label | ui | toss-report |
+| toss-report.special.tag.title | content | new_year.tag |
+| toss-report.special.tag.count.label | ui | toss-report |
+| toss-report.special.tag.rare.label | ui | toss-report |
+| toss-report.special.tag.body | content | new_year.tag |
 | toss-report.special.promise.title | ui | toss-report |
 | toss-report.special.jeongmi.title | ui | toss-report |
-| toss-report.special.item.body | content | new_year.day, new_year.tag, new_year_2027.day |
+| toss-report.special.item.body | content | new_year.day, new_year_2027.day |
 | toss-report.same.section.head | ui | toss-report |
 | toss-report.same.count.title | ui | toss-report |
 | toss-report.same.basis.note | content | new_year.rarity |
 | toss-report.closing.main.body | content | new_year.wrap_dates, new_year_2027.wrap_close, new_year_2027.wrap_open |
+| toss-report.closing.fun.note | ui | toss-report |
 | toss-report.save.open.cta | ui | toss-report |
 | toss-report.number.label | ui | toss-report |
 | toss-report.number.note | ui | toss-report |
