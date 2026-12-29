@@ -51,6 +51,8 @@ def _same(value: str) -> Fixed:
 
 # 날짜, 시각 서식별 가장 긴 값입니다.
 MONTH_DAY = Fixed({"ko": "12월 31일", "en": "September 30", "ja": "12月31日"})
+# 신년 리포트 맺음의 날짜. 이듬해 날짜에는 해를 붙입니다(W102).
+REPORT_DAY = Fixed({"ko": "2028년 1월 31일", "en": "January 31, 2028", "ja": "2028年1月31日"})
 FULL_DATE = Fixed({"ko": "2026년 12월 31일", "en": "September 30, 2026", "ja": "2026年12月31日"})
 SHORT_DATE = Fixed({"ko": "2026. 12. 31.", "en": "12/31/2026", "ja": "2026/12/31"})
 CLOCK_TIME = Fixed({"ko": "오후 12:59", "en": "12:59 PM", "ja": "23:59"})
@@ -70,8 +72,8 @@ PARAM_SOURCES: dict[str, Source] = {
     "days": _same("365"),
     "good_days": _same("365"),
     "caution_days": _same("365"),
-    "month_date": MONTH_DAY,
-    "best_date": MONTH_DAY,
+    "month_date": REPORT_DAY,
+    "best_date": REPORT_DAY,
     "day": _same("31"),
     "month": _same("12"),
     "year": YEAR,

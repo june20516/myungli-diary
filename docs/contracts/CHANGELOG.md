@@ -87,7 +87,7 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
-**v1.55 (2026-12-29, writing, W102, AQ8-R12, 추가만):** 신년 리포트의 맺음을 `new_year_2027.wrap_open.<일간>`, `new_year.wrap_dates.<both|month|best>`(`month_date`, `best_date`), `new_year_2027.wrap_close.<일간>` 셋을 잇는 것으로 바꿨습니다. 옛 키 `new_year.wrap`은 server가 옮긴 뒤 지웁니다.
+**v1.55 (2026-12-29, writing, W102, AQ8-R12, 추가만):** 신년 리포트의 맺음을 `new_year_2027.wrap_open.<일간>`, `new_year.wrap_dates.<both|month|best>`(`month_date`, `best_date`, 2028년 날짜는 해를 붙임), `new_year_2027.wrap_close.<일간>` 셋을 잇는 것으로 바꿨습니다. 옛 키 `new_year.wrap`은 server가 옮긴 뒤 지웁니다.
 
 **v1.54 (2026-12-29, writing #1950):** 토스 화면 문구에 `toss-making.retry-failed.note`, `toss-save.image.source`, `toss-save.image.count`(`oneIn`, `under`), `toss-birth.name-char.error`를 더했습니다. content 슬롯 `new_year.rarity`는 `toss-save.image.count` 자리를 더 담지 않습니다(키와 원고는 그대로라 server 시드에 영향 없음).
 
