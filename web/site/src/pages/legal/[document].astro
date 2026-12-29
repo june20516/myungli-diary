@@ -1,0 +1,12 @@
+---
+import LegalEntry from "../../components/LegalEntry.astro";
+import { LEGAL_DOCUMENTS } from "../../config/legal.ts";
+
+export function getStaticPaths() {
+  return LEGAL_DOCUMENTS.map((document) => ({ params: { document }, props: { document } }));
+}
+
+const { document } = Astro.props;
+---
+
+<LegalEntry page={document} />

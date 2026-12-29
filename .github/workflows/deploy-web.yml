@@ -18,6 +18,7 @@ on:
       - "docs/identity/writing/generated/social/**"
       - "docs/identity/design/web/**"
       - "docs/identity/design/logo/**"
+      - "docs/legal/*/**"
   pull_request:
     paths:
       - "web/deploy/**"
@@ -102,8 +103,16 @@ jobs:
               exit 1
               ;;
           esac
+      # 약관과 처리방침의 사업자 정보(D162 ④). 값은 러너 임시 파일로만 받고, 빌드에는 경로만 넘겨 로그에 남지 않게 합니다.
+      - name: 사업자 정보 받기
+        run: gcloud secrets versions access latest --secret=LEGAL_BUSINESS_INFO --project="$PROJECT" --out-file="$RUNNER_TEMP/legal-business.json"
       - name: 빌드
+        env:
+          LEGAL_BUSINESS_INFO_FILE: ${{ runner.temp }}/legal-business.json
         run: pnpm build
+      - name: 사업자 정보 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/legal-business.json"
       # Firebase 프로젝트 폴더는 web/(firebase.json, .firebaserc). public은 그 안이어야 합니다(#1379).
       - name: Firebase Hosting(사이트 target landing)
         run: pnpm exec firebase deploy --only hosting:landing --project "$PROJECT" --non-interactive

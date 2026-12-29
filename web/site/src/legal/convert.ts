@@ -1,5 +1,5 @@
 // 법적 문서 원문(docs/legal/<언어>/<이름>.md)을 HTML 조각으로 바꿉니다(D162 ③, V145).
-import MarkdownIt, { type Token } from "markdown-it";
+import MarkdownIt, { type MarkdownIt as MarkdownParser, type Token } from "markdown-it";
 import { checkPlaceholders } from "./business.ts";
 
 export interface ConvertedDocument {
@@ -96,7 +96,7 @@ function rejectRawHtml(tokens: readonly Token[]): void {
   if (raw !== undefined) throw new Error(`원문에 raw HTML을 쓸 수 없습니다: ${raw.content.trim()}`);
 }
 
-function createMarkdown(): MarkdownIt {
+function createMarkdown(): MarkdownParser {
   // html을 켜는 까닭은 raw HTML을 글자로 흘려보내지 않고 token으로 찾아 막기 위해서입니다(rejectRawHtml).
   const markdown = new MarkdownIt({ html: true });
   markdown.core.ruler.after("block", "heading-ids", (state) => applyHeadingIds(state.tokens));

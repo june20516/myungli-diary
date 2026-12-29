@@ -1,0 +1,36 @@
+---
+// 언어 없는 주소(/legal/terms, /legal/privacy, /support)의 본문. 스크립트가 언어 페이지로 보내고, 꺼져 있으면 세 언어 링크가 보입니다.
+import { DEFAULT_LANG, LANGS } from "../config/lang.ts";
+import { legalPagePath, type LegalPage } from "../config/legal.ts";
+import { loadSupportCopy } from "../copy/support.ts";
+import { LANG_NATIVE_NAME } from "../i18n/locale.ts";
+import Legal from "../layouts/Legal.astro";
+
+interface Props {
+  page: LegalPage;
+}
+
+const { page } = Astro.props;
+const title = loadSupportCopy(DEFAULT_LANG)[page];
+---
+
+<Legal lang={DEFAULT_LANG} page={page} title={title} entry>
+  <h1>{title}</h1>
+  <ul>
+    {
+      LANGS.map((lang) => (
+        <li>
+          <a href={legalPagePath(lang, page)} hreflang={lang} lang={lang}>
+            {LANG_NATIVE_NAME[lang]}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Legal>
+
+<script>
+  import { languagePageUrl } from "../i18n/entry.ts";
+
+  location.replace(languagePageUrl(location, navigator.languages));
+</script>

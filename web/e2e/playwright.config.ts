@@ -17,7 +17,7 @@ export default defineConfig({
   // 문장 검토 도구 artifact 흉내 서버(#1622). Hosting 에뮬레이터와 따로 web/.local/review-artifact/를 냅니다.
   webServer: { command: "node e2e/artifact-server.ts", url: `http://127.0.0.1:${ARTIFACT_PORT}${ARTIFACT_PREFIX}`, reuseExistingServer: true, cwd: ".." },
   projects: [
-    { name: "landing", testMatch: "landing.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
+    { name: "landing", testMatch: ["landing.spec.ts", "legal.spec.ts"], use: { ...devices["Desktop Chrome"], baseURL: BASE_URL } },
     { name: "review-artifact", testMatch: "review-artifact.spec.ts", use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${ARTIFACT_PORT}` } },
     { name: "social", testMatch: ["social.spec.ts", "social-resolution.spec.ts", "social-resolution-v2.spec.ts", "social-hobby-v2.spec.ts", "social-quiz-v2-aq2.spec.ts", "social-quiz-v2-aq5.spec.ts", "social-quiz-v2-aq6.spec.ts", "social-quiz-v2-app-inline.spec.ts", "social-quiz-v2-pair-share.spec.ts", "social-noscript.spec.ts"], use: { ...devices["Pixel 7"], baseURL: SOCIAL_URL } },
   ],

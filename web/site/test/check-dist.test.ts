@@ -36,6 +36,12 @@ function getPage({ robots = "noindex", refresh = "0; url=/", head = "", body = "
 /** 출시 뒤 언어 페이지마다 있어야 하는 상표 고지 줄. */
 const TRADEMARK = '<p class="trademark" data-trademark>상표 고지</p>';
 
+function legalPage(body = "<h1>문서</h1>"): string {
+  return `<!doctype html><html><head><title>문서</title></head><body><main>${body}</main></body></html>`;
+}
+
+const LEGAL_ENTRY = legalPage('<h1>Document</h1><a hreflang="ko" href="/ko/">ko</a><a hreflang="en" href="/en/">en</a><a hreflang="ja" href="/ja/">ja</a>');
+
 /** 정상 산출물. 출시 뒤(release live)면 언어 페이지마다 상표 고지 줄이 있습니다. */
 function makeDist(overrides: Record<string, string | null> = {}, release: Release = SITE_SETTINGS.release): string {
   const foot = release === "live" ? TRADEMARK : "";
@@ -57,6 +63,10 @@ function makeDist(overrides: Record<string, string | null> = {}, release: Releas
     "i18n/en_ALL/404.html": notFoundPage("en"),
     "i18n/ja_ALL/404.html": notFoundPage("ja"),
     "get/index.html": getPage(),
+    ...Object.fromEntries(["legal/terms", "legal/privacy", "support"].flatMap((path) => [
+      [`${path}/index.html`, LEGAL_ENTRY],
+      ...["ko", "en", "ja"].map((lang) => [`${lang}/${path}/index.html`, legalPage()]),
+    ])),
     "fonts/ko-pretendard-400-abc.woff2": "woff2",
     ...overrides,
   };
@@ -74,6 +84,18 @@ describe("checkDist", () => {
     const dir = makeDist();
     expect(checkDist(dir, ORIGIN)).toEqual([]);
     rmSync(dir, { recursive: true });
+  });
+
+  test.each([
+    ["페이지 없음", "ja/support/index.html", null, "파일 없음: ja/support/index.html"],
+    ["언어 없는 주소 없음", "legal/terms/index.html", null, "파일 없음: legal/terms/index.html"],
+    ["빈자리 표기", "ko/legal/terms/index.html", legalPage("<h1>약관</h1><p>{{business.name}}</p>"), "빈자리 표기가 남아 있음: ko/legal/terms/index.html"],
+    ["대상 없는 # 링크", "ko/legal/privacy/index.html", legalPage('<h1>방침</h1><a href="#none">칸</a>'), "문서 안 링크의 대상이 없음: ko/legal/privacy/index.html (#none)"],
+    ["제목 없음", "en/support/index.html", legalPage("<p>x</p>"), "제목이 없음: en/support/index.html"],
+    ["스크립트", "en/support/index.html", legalPage("<h1>x</h1><script>1</script>"), "스크립트가 있음: en/support/index.html"],
+    ["언어 링크 빠짐", "support/index.html", legalPage("<h1>x</h1>"), "언어 링크가 3개 아님: support/index.html (0개)"],
+  ])("법적 문서와 지원: %s", (_name, file, content, problem) => {
+    expect(checkDist(makeDist({ [file]: content }), ORIGIN)).toContain(problem);
   });
 
   test("언어 OG 이미지가 없으면 문제", () => {

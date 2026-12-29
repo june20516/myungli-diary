@@ -100,10 +100,10 @@ for (const lang of ["ko", "en", "ja"] as const) {
   });
 }
 
-test("법적 문서와 지원 링크는 server 주소에 그 언어", async ({ page }) => {
+test("법적 문서와 지원 링크는 같은 언어 페이지", async ({ page }) => {
   await page.goto("/ja/");
-  await expect(page.locator("footer .legal a")).toHaveCount(3);
-  await expect(page.locator('footer a[href="https://api.myungli-diary.app/legal/terms?lang=ja"]')).toHaveCount(1);
+  const links = page.locator("footer .legal a");
+  expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")))).toEqual(["/ja/legal/terms/", "/ja/legal/privacy/", "/ja/support/"]);
 });
 
 // design 명세 V137 "확인한 값": 두 폭에서 가로 넘침 없음, 그 언어의 화면 사진 세 장, 웹 글꼴

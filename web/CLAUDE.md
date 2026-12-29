@@ -12,7 +12,7 @@
 | 어드민 | 별도 주소와 인증 경계 | WB3 |
 
 * 스택: TypeScript, pnpm workspace. 공개 사이트는 Astro(정적 생성, SSR 없음), 어드민은 React(D144 ⑤).
-* 법적 문서와 지원 페이지는 server가 냅니다(`https://api.myungli-diary.app/legal/*`, `/support?lang=`). web은 링크만 합니다.
+* 이용약관, 개인정보 처리방침, 지원 페이지도 랜딩 사이트가 냅니다(D162). 주소는 `site/src/config/legal.ts`입니다.
 * 사용자에게 보이는 글은 D93(긴 대시, 범위 대시, 가운뎃점 금지)을 지킵니다. 문구는 writing 원고(D66)로 받습니다.
 
 ## 고칠 수 있는 곳
@@ -28,6 +28,9 @@
 | 셀프 테스트 화면 명세, 결과 목록과 그림 (`docs/identity/design/web/quiz/<테스트>/`, V139, V140) | **사용** | design |
 | social 원고 생성물 (`docs/identity/writing/generated/social/<테스트>/ko.json`, W87) | **사용** | writing |
 | 만세력 대조 정답 (`core/manseryeok_cases.json`, 계산 기준 `core/docs/manseryeok-cases.md`, #1413) | **사용** | core |
+| 이용약관과 개인정보 처리방침 원문 (`docs/legal/<언어>/`, D162) | **사용** | 지휘 |
+| 법적 문서와 지원 페이지 스타일 (`docs/identity/design/web/legal/`, V145) | **사용** | design |
+| 지원 페이지 원고 생성물 (`docs/identity/writing/generated/web/support/<언어>.json`, #1872) | **사용** | writing |
 | 스토어 등록정보 문구 (`docs/identity/writing/generated/store/listing.json`, OG 앱 이름) | **사용** | writing |
 | 셀프 테스트 결과 허용 목록 (`web/social/contracts/quiz-results.json`, #1503) | **제공** | server |
 
@@ -41,7 +44,7 @@
 * **AUDESQ AQ1 퀴즈 v2(Ledger #1584):** 신년 목표 v2는 staging 확인까지 끝났습니다(#1585). 신년 취미 v2(#1595, 후보 C와 v2 사주 가점 AQ1-WB4)를 writing v2 원고(#1597)를 받아 PR로 올립니다.
 * **문장 검토 도구 생년월일 상태(#1639):** 생년월일 있음 상태 고침과 artifact 다시 게시를 PR로 올립니다. 문장 검토 도구 `/review/`는 staging과 로컬 빌드에만 있습니다(prod 빌드는 check-dist가 막음).
 * **참여 숫자(#1503):** 두 테스트에 붙인 PR 검토 중입니다. staging에서 server `/v1/quizzes/**` 응답과 숫자 칸을 확인합니다.
-* **App Store 국가 경로(#1752):** PR 검토 중입니다. plan [`docs/plans/2026-12-14-appstore-country.md`](docs/plans/2026-12-14-appstore-country.md). 병합과 배포 뒤 staging 랜딩 세 언어 배지와 `/get?lang=` 주소를 확인합니다.
+* **약관, 처리방침, 지원 페이지(#1871):** PR 검토 중입니다. plan [`docs/plans/2026-12-29-legal-pages.md`](docs/plans/2026-12-29-legal-pages.md). **병합 전에** staging Terraform apply가 끝나 있어야 합니다(`deploy/README.md` "사업자 정보").
 * **배포:** E25(#1332)가 끝나 `WEB_DEPLOY_ENABLED=true`입니다. social은 Terraform apply와 DNS 뒤 `WEB_SOCIAL_DEPLOY_ENABLED=true`(절차 `deploy/README.md`).
 
 ## 기준 문서와 도구
@@ -54,6 +57,7 @@
 * WB2-2 plan: [`docs/plans/2026-12-08-wb2-new-year-resolution.md`](docs/plans/2026-12-08-wb2-new-year-resolution.md)
 * 파비콘: `packages/site-kit/src/icons.ts`(두 사이트 공용). 48px 이하는 design `logo/icon-small.png`, 그보다 크면 `icon-large.png`(design visual-identity "앱 아이콘").
 * 앱 받기 한 주소 `/get`(D150): 랜딩 `site/src/pages/get/`, 판별과 주소 만들기는 순수 함수 `site/src/get/target.ts`(iPhone, iPad와 Macintosh UA에 터치 점 둘 이상은 App Store, Android는 Google Play, 그 밖과 출시 전, 스크립트 꺼짐은 랜딩 `/`). 캠페인 값 `c`는 `[a-z0-9-]` 30자 이하만 받아 App Store `pt`(`site.ts` provider token), `ct`, `mt=8`과 Play `referrer`의 `utm_campaign`으로 옮깁니다. App Store 주소는 언어의 국가 경로를 붙입니다(대응표 `site/src/config/app-store.ts`, 랜딩 배지는 페이지 언어, `/get`은 `lang` 쿼리, `navigator.language`, `en` 순, #1752). social 앱 버튼은 `appLink(테스트 id, SOCIAL_LANG)`가 `/get?c=<테스트 id>&lang=ko`를 냅니다.
+* 법적 문서와 지원 페이지(D162): 원문 변환 `site/src/legal/convert.ts`(raw HTML, 모르는 빈자리는 빌드 오류), 사업자 정보 `site/src/legal/business.ts`(배포 빌드는 `LEGAL_BUSINESS_INFO_FILE` 필수, 로컬 주소 빌드는 가짜 값), 틀 `site/src/layouts/Legal.astro`(`legal.css` 그대로, 스크립트 없음), 언어 없는 주소 `site/src/i18n/entry.ts`(`?lang=`, 브라우저 언어, en 순). 시험은 `e2e/legal.spec.ts`.
 * 스토어 배지: `site/src/assets/badges/`. Apple은 `toolbox.marketingtools.apple.com` 검은 배지 SVG 그대로, Google은 `play.google.com/intl/en_us/badges/` PNG의 바깥 투명 여백만 잘라 냄. 바꾸면 `site/src/assets/badges.ts` 크기 표도 고칩니다(테스트가 대조).
 * WB1 준비 메모: [`docs/specs/2026-11-25-web-landing-design.md`](../docs/specs/2026-11-25-web-landing-design.md)
 * 지휘 plan: [`docs/plans/2026-11-25-web-landing.md`](../docs/plans/2026-11-25-web-landing.md)(web 몫은 Task 3 Step 3)
@@ -81,6 +85,7 @@
 * e2e는 `fullyParallel`, worker `75%`(8코어 6개)로 103개 약 1.4분입니다. 테스트끼리 상태를 나누지 않게 씁니다(`beforeAll`, serial 금지).
 
 ## 다음 할 일
+0. **#1871 병합 뒤:** staging에서 언어 페이지 9개와 언어 없는 주소 3개, 사업자 정보, server 페이지와의 글자 대조를 확인하고 server #1873에 알립니다. prod는 승격 전에 Terraform apply가 필요합니다.
 1. **신년 목표 staging 확인:** #1472 병합 뒤 `social.staging.myungli-diary.app/test/new-year-resolution/`을 끝까지 확인합니다. 참여 숫자(#1503)는 병합 뒤 staging 개발자 도구에서 쓰기 한 번(본문 `resultId`만)과 읽기를 보고, 표시 기준 미만이면 칸이 없는지 봅니다.
 2. **staging 배포 확인:** `deploy-web`이 staging에서 돈 뒤 `https://staging.myungli-diary.app/`(세 언어, `app-ads.txt`, OG, 글꼴, 언어별 404, 파비콘, 출시 뒤 두 스토어 배지와 상표 고지 줄, `/get`이 기기별 스토어로, #1571)를 확인합니다. 404는 `Accept-Language`를 바꿔 봅니다. 에뮬레이터는 첫 언어가 지원 밖이면(`de,ko;q=0.5`) 둘째 언어 대신 en을 냈는데, 문서는 품질 값 순서대로 찾는다고 해 실제 Hosting 동작을 확인합니다. 절차는 [`deploy/README.md`](deploy/README.md). prod 승격(지휘) 뒤 `myungli-diary.app`이 열리면 #1331의 끝나는 조건입니다.
 3. **원어민 검수(E18):** writing이 en, ja 원고를 바꾸면 같은 경로라 빌드만 다시 하면 됩니다. 줄 수가 크게 바뀌면 390, 1280 폭 화면을 다시 봅니다.

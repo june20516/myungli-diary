@@ -1,0 +1,30 @@
+---
+// 지원 페이지(IA system-support, D134, D162). 스토어 지원 URL이 여는 곳입니다.
+import { LANGS } from "../../config/lang.ts";
+import { SUPPORT_MAIL, legalPagePath } from "../../config/legal.ts";
+import { loadSupportCopy } from "../../copy/support.ts";
+import Legal from "../../layouts/Legal.astro";
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props;
+const copy = loadSupportCopy(lang);
+const privacyPath = legalPagePath(lang, "privacy");
+---
+
+<Legal lang={lang} page="support" title={copy.title}>
+  <h1>{copy.title}</h1>
+  <h2>{copy.contactHead}</h2>
+  <p>{copy.contactBody}</p>
+  <p>{copy.emailBody.before}<a href={`mailto:${SUPPORT_MAIL}`}>{SUPPORT_MAIL}</a>{copy.emailBody.after}</p>
+  <h2>{copy.deleteHead}</h2>
+  <p>{copy.deleteBody}</p>
+  <p><a href={privacyPath}>{copy.deleteLink}</a></p>
+  <h2>{copy.legalHead}</h2>
+  <ul>
+    <li><a href={privacyPath}>{copy.privacy}</a></li>
+    <li><a href={legalPagePath(lang, "terms")}>{copy.terms}</a></li>
+  </ul>
+</Legal>
