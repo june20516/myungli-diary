@@ -46,7 +46,7 @@ function list([me, mother, brother]) {
   return page(`<p class="note">2029년 2월 4일까지 보관해요. 그 뒤에도 보려면 파일로 내려받아 주세요.</p><div>${rows.map(row).join("")}</div>`) + when(is("deleted"), `<p class="toast" role="status">리포트를 지웠어요</p>`);
 }
 
-const remove = () => `<div class="scrim center"><div class="dialog" role="alertdialog" aria-labelledby="t"><h2 class="subtitle caution" id="t">엄마의 리포트를 지울까요?</h2>
+const remove = () => `<div class="scrim center"><div class="dialog" role="alertdialog" aria-labelledby="t"><h2 class="subtitle warn" id="t">엄마의 리포트를 지울까요?</h2>
   <p class="note">되돌릴 수 없어요. 돈과 다시 만들 기회도 돌아오지 않아요. 넣은 사주 정보도 함께 지워요.</p>${when(is("failed"), `<p class="error" role="status">지우지 못했어요. 다시 해 주세요.</p>`)}
   <div class="two"><button class="btn soft" ${when(is("deleting"), "disabled")}>닫기</button><button class="btn ink ${when(is("deleting"), "breathe")}">지우기</button></div></div></div>`;
 
