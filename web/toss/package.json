@@ -12,7 +12,8 @@
     "@apps-in-toss/web-framework": "3.13.0",
     "@myungli/tokens": "workspace:*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router": "8.5.5"
   },
   "devDependencies": {
     "@apps-in-toss/devtools": "3.13.0",

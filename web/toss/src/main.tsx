@@ -1,7 +1,15 @@
+// 토스에 올리는 앱.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { createContentApi, createRequest, exchangeCode } from "./api/http.ts";
+import { createSession } from "./api/session.ts";
+import { App } from "./app.tsx";
+import { SERVER_ORIGIN } from "./config.ts";
+import { realToss } from "./toss/real.ts";
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("#root가 없음");
-// 화면은 design 명세(#1907)가 온 뒤 붙입니다(plan Task 6).
-createRoot(root).render(<StrictMode />);
+
+const session = createSession(realToss.authCode, exchangeCode(SERVER_ORIGIN));
+const deps = { toss: realToss, api: createContentApi(createRequest(SERVER_ORIGIN, session)) };
+createRoot(root).render(<StrictMode><App deps={deps} /></StrictMode>);

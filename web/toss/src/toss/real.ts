@@ -1,5 +1,5 @@
 // 토스 SDK를 부르는 유일한 파일입니다(eslint가 다른 곳의 import를 막음).
-import { Environment, File, IAP, Share, Storage, User } from "@apps-in-toss/web-framework";
+import { Device, Environment, File, IAP, Share, Storage, User, getPlatformOS } from "@apps-in-toss/web-framework";
 import { purchaseFailure } from "./errors.ts";
 import type { PurchaseResult, TossPort } from "./port.ts";
 
@@ -36,5 +36,7 @@ export const realToss: TossPort = {
   storage: { get: Storage.getItem, set: Storage.setItem, remove: Storage.removeItem },
   share: (message) => Share.sendMessage({ message }),
   saveFile: ({ base64, name, mimeType }) => File.saveBase64({ data: base64, fileName: name, mimeType }),
+  platform: getPlatformOS,
+  openUrl: (url) => Device.openURL(url),
   openAppUpdate: async () => { await Environment.openAppUpdateDialog(); },
 };

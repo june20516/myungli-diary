@@ -47,4 +47,8 @@ export interface TossPort {
   share(text: string): Promise<void>;
   saveFile(file: { readonly base64: string; readonly name: string; readonly mimeType: string }): Promise<void>;
   openAppUpdate(): Promise<void>;
+  /** 환불을 신청하는 곳이 기기마다 다릅니다(AQ8-R3). */
+  platform(): "ios" | "android";
+  /** 약관처럼 법률 안내에 필요한 바깥 페이지 */
+  openUrl(url: string): Promise<void>;
 }

@@ -1,6 +1,6 @@
 // server 호출. 오류에는 상태와 문제 코드만 담고, 토큰과 본문(이름, 생년월일)은 담지 않습니다.
 import { CONTENT_ID } from "../config.ts";
-import type { ConfirmResult, ContentApi, Ticket } from "./port.ts";
+import type { City, ConfirmResult, ContentApi, CreateResult, NewYearReport, Rejected, ReportSummary, Ticket } from "./port.ts";
 import type { Session, Token } from "./session.ts";
 
 export class ApiError extends Error {
@@ -74,9 +74,36 @@ function confirmResult(error: unknown): ConfirmResult {
   throw error;
 }
 
-/** 주문과 티켓(#1906). 리포트 호출은 계약(PR #1932)이 병합되면 더합니다. */
-export function createOrderApi(request: Request): Pick<ContentApi, "confirmOrder" | "unusedTickets"> {
+/** 이름이나 사주 정보를 받지 않은 답이면 그 까닭, 다른 오류면 던집니다. */
+function rejection(error: unknown): Rejected {
+  if (error instanceof ApiError && error.status === 422 && error.code !== null) return { kind: "rejected", code: error.code };
+  throw error;
+}
+
+const UNUSABLE_TICKET = new Set(["ticket.not_found", "order.refunded"]);
+
+function createFailure(error: unknown): CreateResult {
+  if (error instanceof ApiError && UNUSABLE_TICKET.has(error.code ?? "")) return { kind: "ticket-unusable" };
+  return rejection(error);
+}
+
+export function createContentApi(request: Request): ContentApi {
+  const reportPath = (number: string) => `/v1/content/reports/${encodeURIComponent(number)}`;
   return {
+    async cities(query, signal) {
+      const { items } = (await request(`/v1/cities?lang=ko&q=${encodeURIComponent(query)}`, { signal })) as { items: readonly City[] };
+      return items.filter(({ country }) => country !== "KR");
+    },
+    check: ({ name, birth }) => request("/v1/content/reports/check", { method: "POST", body: { name, birth } }).then(() => null, rejection),
+    createReport: (ticketId, { name, birth }) =>
+      request("/v1/content/reports", { method: "POST", body: { ticketId, name, birth } }).then((report): CreateResult => ({ kind: "made", report: report as ReportSummary }), createFailure),
+    retryReport: async (number) => (await request(`${reportPath(number)}/retry`, { method: "POST" })) as ReportSummary,
+    async report(number) {
+      const report = (await request(reportPath(number))) as ReportSummary & { newYear?: NewYearReport };
+      return { summary: report, body: report.newYear ?? null };
+    },
+    reports: async () => ((await request("/v1/content/reports")) as { items: readonly ReportSummary[] }).items,
+    deleteReport: async (number) => { await request(reportPath(number), { method: "DELETE" }); },
     confirmOrder: (orderId, signal) => request("/v1/content/orders", { method: "POST", body: { orderId }, signal }).then(() => "granted" as const, confirmResult),
     async unusedTickets() {
       const { items } = (await request("/v1/content/tickets")) as { items: readonly (Ticket & { contentId: string })[] };

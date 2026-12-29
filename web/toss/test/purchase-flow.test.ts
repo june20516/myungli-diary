@@ -3,7 +3,7 @@ import { createFakeServer } from "../src/api/fake.ts";
 import type { ReportSummary } from "../src/api/port.ts";
 import type { Birth } from "../src/birth/types.ts";
 import { readDraft } from "../src/purchase/draft.ts";
-import { startReport } from "../src/purchase/flow.ts";
+import { resumePurchase, startReport } from "../src/purchase/flow.ts";
 import { sameBirthReports } from "../src/purchase/same-birth.ts";
 import { createFakeToss, memoryState, type Scenario } from "../src/toss/fake.ts";
 
@@ -187,4 +187,28 @@ test("같은 사주 찾기: 이름은 보지 않고, 환불된 것은 뺌", () =
   expect(found.map(({ number }) => number)).toEqual(["같음"]);
   const midnight: Birth = { ...BIRTH, time: { status: "known", value: "00:00" } };
   expect(sameBirthReports([report("시간 모름", { birth: { ...BIRTH, time: { status: "unknown" } } })], midnight)).toEqual([]);
+});
+
+test("다시 확인하기: 저장된 입력으로 이어 만들고, 결제하지 않음", async () => {
+  const app = setup("closed-before-grant");
+  void startReport(app, INPUT);
+  await vi.advanceTimersByTimeAsync(60_000);
+  const reopened = app.open();
+  expect(await resumePurchase(reopened)).toMatchObject({ kind: "report", report: { name: "가람" } });
+  expect(await resumePurchase(reopened)).toEqual({ kind: "nothing-paid" });
+  expect(reopened.purchase).not.toHaveBeenCalled();
+});
+
+test("다시 확인하기: 티켓만 있고 입력이 없으면 사주를 다시 받음", async () => {
+  const app = setup();
+  await app.api.confirmOrder("before", new AbortController().signal);
+  expect(await resumePurchase(app)).toEqual({ kind: "needs-birth" });
+});
+
+test("티켓으로 만들기에서 티켓이 없으면 결제하지 않음", async () => {
+  const app = setup();
+  const result = startReport(app, { ...INPUT, sku: null });
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(await result).toEqual({ kind: "no-ticket" });
+  expect(app.purchase).not.toHaveBeenCalled();
 });

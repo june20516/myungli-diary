@@ -1,5 +1,5 @@
 // 토스 앱의 틀 흉내와 시험 도구. staging 시험 주소에만 있습니다.
-import { CLOSED_MESSAGE, SCENARIOS, clearAll, readScenario, saveScenario } from "./shared.ts";
+import { CLOSED_MESSAGE, OUTCOMES, SCENARIOS, clearAll, readOutcome, readScenario, saveOutcome, saveScenario } from "./shared.ts";
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -10,6 +10,7 @@ function element<T extends HTMLElement>(id: string, type: new () => T): T {
 const app = element("app", HTMLIFrameElement);
 const closed = element("closed", HTMLElement);
 const scenario = element("scenario", HTMLSelectElement);
+const outcome = element("outcome", HTMLSelectElement);
 
 function open(): void {
   closed.hidden = true;
@@ -32,6 +33,9 @@ function isFirstScreen(): boolean {
 for (const [value, label] of Object.entries(SCENARIOS)) scenario.add(new Option(label, value));
 scenario.value = readScenario();
 scenario.addEventListener("change", () => { saveScenario(scenario.value); });
+for (const [value, label] of Object.entries(OUTCOMES)) outcome.add(new Option(label, value));
+outcome.value = readOutcome();
+outcome.addEventListener("change", () => { saveOutcome(outcome.value); });
 
 element("back", HTMLButtonElement).addEventListener("click", () => {
   if (isFirstScreen()) close();
@@ -41,6 +45,7 @@ element("close", HTMLButtonElement).addEventListener("click", close);
 element("reopen", HTMLButtonElement).addEventListener("click", open);
 element("reset", HTMLButtonElement).addEventListener("click", () => {
   clearAll();
+  outcome.value = readOutcome();
   scenario.value = readScenario();
   open();
 });
