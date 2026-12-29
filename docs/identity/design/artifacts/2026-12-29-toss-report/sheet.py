@@ -42,7 +42,7 @@ with sync_playwright() as p:
     page = browser.new_page(reduced_motion="reduce")
     page.on("pageerror", lambda error: print("오류:", error))
     for width in widths.split(","):
-        page.set_viewport_size({"width": int(width), "height": 780})
+        page.set_viewport_size({"width": int(width), "height": 726})
         for zoom in zooms.split(","):
             sheet = join([shoot(page, target, width, zoom) for target in targets])
             sheet.save(f"{out}-{width}-{zoom}.png")
