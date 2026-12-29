@@ -82,6 +82,7 @@ flutter run --dart-define-from-file=config/auth.json --dart-define=API_MODE=fake
     | --- | --- | --- | --- | --- | --- | --- |
     | 2026-12-29 | staging | 2.0.0 | `807b4cb2` | `01a2bf53` | `5f356f33-83e4-4e2e-9ea6-7ae769cb99f9` | 게시와 받기 확인(#1866) |
     | 2026-12-29 | staging | 2.0.0 | - | - | `45914dc8-3649-4f6f-ad17-7b57ef98bb00` | 위 게시를 되돌림(스토어 빌드의 번들로) |
+    | 2026-12-29 | staging | 2.0.0 | `6c23e3fc` | `01a2bf5b` | `cdb50405-acd6-4993-b38f-17cd1d32dae2` | 설정 버전 표기에 OTA 보이기(#1866) |
 * **iOS TestFlight(A103):** 자동 서명, 팀 `7JGP3D7B3Z`, App Store Connect 앱 `6829967838`. 배포 인증서와 profile은 export 때 Xcode가 만듭니다(`-allowProvisioningUpdates`). export와 업로드는 App Store Connect API Admin 팀 키(로컬 값 K18)로 인증해, Xcode > Settings > Accounts 로그인에 기대지 않습니다(그 로그인은 까닭 없이 풀린 적이 두 번 있음, 2026-11-03과 11-17). 클라우드 배포 인증서는 Admin 키여야 받을 수 있습니다.
   ```
   flutter build ipa --release --dart-define-from-file=config/auth.json \
