@@ -150,11 +150,11 @@
     - params: {strength_level: [strength]}
       keys: ["basis.yongsin/johu_neutral"]
   pending:
-    "basis.luck/flow": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "basis.luck/overlap": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "basis.luck/ten_god": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "basis.luck/ten_god_group": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "basis.luck/twelve_stage": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "basis.luck/flow": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "basis.luck/overlap": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "basis.luck/ten_god": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "basis.luck/ten_god_group": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "basis.luck/twelve_stage": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
@@ -351,9 +351,9 @@
     - "source.xieji-bianfang/hours#use_hour"
     - "source.xingxue-dacheng/shinsal#amrok"
   pending:
-    "source.sammyeong-tonghoe/personal#luck.flow": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "source.sammyeong-tonghoe/personal#luck.overlap": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
-    "source.sammyeong-tonghoe/personal#luck.season": {ko: "견본을 정한 뒤 씀, #1908", en: "ko 원고 뒤, #1908", ja: "ko 원고 뒤, #1908"}
+    "source.sammyeong-tonghoe/personal#luck.flow": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "source.sammyeong-tonghoe/personal#luck.overlap": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
+    "source.sammyeong-tonghoe/personal#luck.season": {en: "앱에서 쓸 때 씀, #1908", ja: "앱에서 쓸 때 씀, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples: {good: [], bad: []}
   a11y:

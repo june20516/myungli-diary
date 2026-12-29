@@ -67,8 +67,8 @@ unit_contract() {
     # writing 용어 한자와 원전 원고의 한자(hanja_supplement.py 덮임 검사, V121).
     design) echo '^docs/ia/(screens|toss)\.json$|^docs/identity/writing/artifacts/[^/]*-round-R[0-9]+\.md$|^docs/identity/writing/content/[^/]+/ui\.yaml$|^docs/identity/writing/content/hanja\.yaml$|^docs/identity/writing/content/[^/]+/source\.yaml$' ;;
     # web: 디자인 토큰과 웹 명세(토스판 포함), 웹 IA(site.json, D146)와 토스판 IA(toss.json, D164), 토스판 화면 문구(generated/toss), writing 웹 원고와 스토어 등록정보 생성물(랜딩 앱 이름, #1342),
-    # 법적 문서 원문(랜딩 사이트가 페이지로 냄, D162).
-    web) echo '^docs/legal/[^/]+/|^docs/identity/design/(tokens|web|logo)/|^docs/ia/(site|toss)\.json$|^docs/identity/writing/generated/(web|store|social|toss)/|^core/manseryeok_cases\.json$' ;;
+    # 법적 문서 원문(랜딩 사이트가 페이지로 냄, D162), server의 신년 리포트 견본 응답(토스판 시험과 시험 화면, #1919).
+    web) echo '^docs/legal/[^/]+/|^docs/identity/design/(tokens|web|logo)/|^docs/ia/(site|toss)\.json$|^docs/identity/writing/generated/(web|store|social|toss)/|^core/manseryeok_cases\.json$|^server/api/examples/new-year-report-[^/]+\.json$' ;;
   esac
 }
 

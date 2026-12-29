@@ -52,6 +52,7 @@ from mlw.model import (
     StyleRule,
 )
 from mlw.store import STORE_GROUP
+from mlw.toss import TOSS_GROUP
 from mlw.web import WEB_GROUP
 from mlw.yamlio import load_with_lines
 
@@ -830,12 +831,21 @@ def _parse_key_max_length(item: _Item, keys: Mapping[str, object]) -> dict[str, 
     return result
 
 
+# `pending`에서 모든 키를 가리키는 표시입니다.
+PENDING_ALL = "*"
+
+
 def _parse_pending(item: _Item, keys: Mapping[str, object]) -> dict[str, dict[str, str]]:
-    """일부러 비워 둔 원고(`pending`)를 읽습니다. 키 → 언어 → 이유이고, 키는 이 슬롯의 `keys`에 있어야 합니다."""
+    """일부러 비워 둔 원고(`pending`)를 읽습니다. 키 → 언어 → 이유이고, 키는 이 슬롯의 `keys`에 있어야 합니다.
+
+    모든 키를 같은 이유로 비웠으면 키 대신 `"*"` 하나만 적습니다.
+    """
     raw = item.data.get("pending")
     if not isinstance(raw, dict):
         return {}
     result: dict[str, dict[str, str]] = {}
+    if set(raw) == {PENDING_ALL}:
+        raw = dict.fromkeys(keys, raw[PENDING_ALL])
     for key, reasons in raw.items():
         field_name = f"pending.{key}"
         if key not in keys:
@@ -935,6 +945,7 @@ def _parse_slot(
         endings=item.string_list("endings"),
         ia=item.string_list("ia"),
         components=item.string_list("components"),
+        unplaced=_plain_text(data, "unplaced") or "",
         select=_plain_text(data, "select") or "",
         vocative=data.get("vocative") is True,
         max_lines=cast(int, data["max_lines"]) if _field_is_valid(item, schema, "max_lines") else None,
@@ -956,9 +967,9 @@ def _check_references(slots: dict[str, Slot], rules: RuleSet, findings: list[Fin
 
 
 # 콘텐츠 슬롯(content), ARB 화면 문구 슬롯(ui), 스토어 등록정보 슬롯(store, #1201),
-# 웹 페이지 슬롯(web, #1329)의 하위 디렉터리입니다.
+# 웹 페이지 슬롯(web, #1329), 토스 미니앱 화면 문구 슬롯(toss, #1908)의 하위 디렉터리입니다.
 UI_GROUP = "ui"
-SLOT_GROUPS = ("content", UI_GROUP, STORE_GROUP, WEB_GROUP)
+SLOT_GROUPS = ("content", UI_GROUP, STORE_GROUP, WEB_GROUP, TOSS_GROUP)
 # lowerCamelCase 키를 쓰는 묶음입니다. ui 슬롯 키는 앱 메시지 키이고,
 # store, web 슬롯 키는 생성 JSON의 칸 이름이라 같은 규칙을 씁니다.
 CAMEL_KEY_GROUPS = (UI_GROUP, STORE_GROUP, WEB_GROUP)
@@ -975,7 +986,7 @@ def _check_camel_keys(slot: Slot, problems: _Problems) -> bool:
 
 
 def load_slots(slots_dir: Path, rules: RuleSet) -> dict[str, Slot]:
-    """`slots_dir/content/*.yaml`, `slots_dir/ui/*.yaml`, `slots_dir/store/*.yaml`, `slots_dir/web/*.yaml`의 슬롯을 읽습니다. `_schema.yaml`이 검증 기준입니다.
+    """`slots_dir` 아래 `SLOT_GROUPS` 디렉터리의 `*.yaml` 슬롯을 읽습니다. `_schema.yaml`이 검증 기준입니다.
 
     문제가 있으면 모두 모아 `LoadError`를 던집니다.
     """

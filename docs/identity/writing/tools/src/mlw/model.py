@@ -243,6 +243,8 @@ class Slot:
     ia: tuple[str, ...] = ()
     # IA 슬롯이 아니라 컴포넌트 안에 들어가는 이름의 자리(IA 컴포넌트 id)입니다.
     components: tuple[str, ...] = ()
+    # 원고는 있지만 아직 화면 자리가 없는 이유입니다. 적으면 자리 없음을 warn으로 봅니다.
+    unplaced: str = ""
     # 렌더하는 쪽이 키를 고르는 방법입니다. writing 식별자 키를 쓰는 content 슬롯에 적습니다.
     select: str = ""
     # 호칭 자리(D36)입니다. True인 슬롯만 `{name}`을 씁니다.
