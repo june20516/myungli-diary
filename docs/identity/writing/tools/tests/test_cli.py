@@ -32,10 +32,11 @@ BAD_CONTENT = """\
 
 def test_cli_check_example_content_is_clean(capsys: pytest.CaptureFixture[str]) -> None:
     # W1 원고가 다 차서 --partial 없이 통과합니다. 남는 것은 일부러 비워 둔 원고(pending)와
-    # IA 병합 직후 넣는 키 없는 슬롯 틀(empty_keys, docs/ia/README.md "슬롯을 더할 때의 순서") 경고뿐입니다.
+    # IA 병합 직후 넣는 키 없는 슬롯 틀(empty_keys, docs/ia/README.md "슬롯을 더할 때의 순서"),
+    # 원고를 모두 비워 두고 화면을 기다리는 슬롯(unplaced, W100) 경고뿐입니다.
     assert main(["check", str(CONTENT_DIR)]) == 0
     lines = capsys.readouterr().out.splitlines()
-    allowed = (" complete.pending warn ", " slot.empty_keys warn ")
+    allowed = (" complete.pending warn ", " slot.empty_keys warn ", " ia.unplaced warn ")
     assert all(any(mark in line for mark in allowed) for line in lines)
 
 
@@ -677,7 +678,8 @@ def test_collect_findings_matches_check(tmp_path: Path) -> None:
     from mlw.cli import collect_findings, default_check_inputs
 
     findings = collect_findings(default_check_inputs(), CONTENT_DIR)
-    assert all(finding.rule_id in ("complete.pending", "slot.empty_keys") for finding in findings)
+    allowed = ("complete.pending", "slot.empty_keys", "ia.unplaced")
+    assert all(finding.rule_id in allowed and finding.severity == "warn" for finding in findings)
     content = tmp_path / "content"
     shutil.copytree(CONTENT_DIR, content)
     (content / "ko" / "color.yaml").write_text(BAD_CONTENT, encoding="utf-8")

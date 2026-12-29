@@ -123,9 +123,9 @@
 | evidence-sheet.section.source | evidence-sheet.section.source | info | - | 1 | 1 | - | ko 26, en 48, ja 21 |
 | evidence-sheet.unlock.failed | evidence-sheet.unlock.failed | guide | - | 1 | 1 | - | ko 48, en 78, ja 34 |
 | evidence-sheet.unlock.until | evidence-sheet.unlock.until | info | - | 1 | 2 | `time`: text<br>`date`: text | ko 27, en 49, ja 22 |
-| evidence.basis | evidence-sheet.basis.body | info | - | 1 | 44 | `breakdown`: none<br>`score`: number<br>`day_kind`: day_kind<br>`element`: element, color<br>`note`: none<br>`role`: role<br>`gisin`: element, color<br>`shifted_element`: element, color<br>`base_element`: element, color<br>`day_branch`: text<br>`shift`: none<br>`twelve_stage`: twelve_stage<br>`direction`: direction8<br>`deity`: none<br>`birth_year`: none<br>`hour_branch`: none<br>`period`: none<br>`day_pillar`: none<br>`huangdao`: none<br>`group`: ten_god_group<br>`ten_god`: ten_god, ten_god_group<br>`featured`: none<br>`basis`: none<br>`day_stem`: text<br>`number`: number<br>`parity`: none<br>`strength`: strength<br>`yongsin`: element, color<br>`current`: none<br>`luck`: luck<br>`part`: part<br>`place`: place<br>`group_count`: number<br>`all`: none<br>`shinsal`: shinsal<br>`natal_positions`: list:place<br>`relation_kind`: relation<br>`branch_ten_god`: ten_god, ten_god_group<br>`natal_count`: number<br>`stem_ten_god`: ten_god, ten_god_group<br>`month_branch`: text<br>`strength_level`: strength<br>`strength_score`: none<br>`share`: none<br>`threshold`: none | ko -, en -, ja - |
+| evidence.basis | evidence-sheet.basis.body | info | - | 1 | 49 | `breakdown`: none<br>`score`: number<br>`day_kind`: day_kind<br>`element`: element, color<br>`note`: none<br>`role`: role<br>`gisin`: element, color<br>`shifted_element`: element, color<br>`base_element`: element, color<br>`day_branch`: text<br>`shift`: none<br>`twelve_stage`: twelve_stage<br>`direction`: direction8<br>`deity`: none<br>`birth_year`: none<br>`hour_branch`: none<br>`period`: none<br>`day_pillar`: none<br>`huangdao`: none<br>`group`: ten_god_group<br>`ten_god`: ten_god, ten_god_group<br>`featured`: none<br>`basis`: none<br>`day_stem`: text<br>`number`: number<br>`parity`: none<br>`branch_role`: role<br>`stem_role`: role<br>`first`: none<br>`kind`: none<br>`second`: none<br>`part`: part<br>`branch_state`: none<br>`level`: none<br>`natal_count`: number<br>`stem_state`: none<br>`strength`: strength<br>`yongsin`: element, color<br>`current`: none<br>`luck`: luck<br>`place`: place<br>`group_count`: number<br>`all`: none<br>`shinsal`: shinsal<br>`natal_positions`: list:place<br>`relation_kind`: relation<br>`branch_ten_god`: ten_god, ten_god_group<br>`stem_ten_god`: ten_god, ten_god_group<br>`month_branch`: text<br>`strength_level`: strength<br>`strength_score`: none<br>`share`: none<br>`threshold`: none | ko -, en -, ja - |
 | evidence.no_source | evidence-sheet.source.quote | info | - | 1 | 1 | - | ko -, en -, ja - |
-| evidence.source | evidence-sheet.source.quote | info | - | 1 | 172 | - | ko -, en -, ja - |
+| evidence.source | evidence-sheet.source.quote | info | - | 1 | 175 | - | ko -, en -, ja - |
 | explain-sheet.tag.diary-link | explain-sheet.tag.diary-link | guide | - | 1 | 1 | `tag`: text | ko 24, en 44, ja 20 |
 | explain.day_virtue | 컴포넌트 explain-sheet | info | - | 1 | 2 | `month_branch`: none<br>`day_stem`: none | ko -, en -, ja - |
 | explain.today_reason | explain-sheet.today.reason | info | - | 1 | 11 | - | ko -, en -, ja - |
@@ -146,6 +146,11 @@
 | login.save.note | login.save.note | guide | - | 1 | 1 | - | ko -, en -, ja - |
 | login.title.body | login.title.body | info | - | 1 | 1 | - | ko -, en -, ja - |
 | login.title.head | login.title.head | info | - | 1 | 1 | - | ko -, en -, ja - |
+| luck.flow | - | info | - | 1 | 3 | `period`: none<br>`stem_role`: role<br>`branch_role`: role | ko -, en -, ja - |
+| luck.overlap | - | info | - | 1 | 3 | `first`: none<br>`second`: none | ko -, en -, ja - |
+| luck.ten_god | - | info | - | 1 | 10 | `period`: none<br>`part`: part<br>`element`: element, color<br>`role`: role | ko -, en -, ja - |
+| luck.ten_god_group | - | info | - | 1 | 15 | `period`: none<br>`element`: element, color<br>`role`: role<br>`natal_count`: number<br>`lowered_by_natal_absence`: none | ko -, en -, ja - |
+| luck.twelve_stage | - | info | - | 1 | 12 | `period`: none<br>`element`: element, color<br>`role`: role | ko -, en -, ja - |
 | my-saju.bar.title | my-saju.bar.title | guide | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.chart.link | my-saju.chart.link | guide | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.chart.title | my-saju.chart.title | info | - | 1 | 1 | - | ko -, en -, ja - |

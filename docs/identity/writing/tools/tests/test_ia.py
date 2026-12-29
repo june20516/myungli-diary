@@ -1,6 +1,7 @@
 """IA 대조 검사 테스트."""
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -192,6 +193,19 @@ def test_uncovered(ia: Ia) -> None:
 def test_unplaced_content(ia: Ia) -> None:
     slots = covering_slots(make_slot("p.one", "content"))
     assert rule_ids(check_ia(slots, ia)) == [RULE_UNPLACED]
+
+
+def test_unplaced_is_warn_only_while_every_text_is_pending(ia: Ia) -> None:
+    waiting = {"ko": "대기", "en": "대기", "ja": "대기"}
+    slot = make_slot("p.one", "content", ("k1", "k2"))
+    all_pending = replace(slot, pending={"k1": waiting, "k2": waiting})
+    one_written = replace(slot, pending={"k1": waiting, "k2": {"en": "대기", "ja": "대기"}})
+
+    def severities(target: Slot) -> list[tuple[str, str]]:
+        return [(finding.rule_id, finding.severity) for finding in check_ia(covering_slots(target), ia)]
+
+    assert severities(all_pending) == [(RULE_UNPLACED, "warn")]
+    assert severities(one_written) == [(RULE_UNPLACED, "error")]
 
 
 def test_unplaced_ui_outside_ia(ia: Ia) -> None:
