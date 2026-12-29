@@ -320,6 +320,8 @@
 | toss-home.inside.note | ui | toss-home |
 | toss-home.inside.item.title | ui | toss-home |
 | toss-home.inside.item.body | ui | toss-home |
+| toss-home.inside.calendar.month.label | ui | toss-home |
+| toss-home.inside.calendar.legend.label | ui | toss-home |
 | toss-home.others.body | ui | toss-home |
 | toss-home.notice.head | ui | toss-home |
 | toss-home.notice.item | ui | toss-home |
@@ -356,6 +358,7 @@
 | toss-birth.place.change.cta | ui | toss-birth |
 | toss-birth.place.korea.cta | ui | toss-birth |
 | toss-birth.privacy.note | ui | toss-birth |
+| toss-birth.others.note | ui | toss-birth |
 | toss-birth.next.cta | ui | toss-birth |
 | toss-birth.name-empty.error | ui | toss-birth |
 | toss-birth.name-long.error | ui | toss-birth |
@@ -375,6 +378,7 @@
 | toss-city.retry.cta | ui | toss-city |
 | toss-same.title.head | ui | toss-same |
 | toss-same.title.body | ui | toss-same |
+| toss-same.calendar.note | ui | toss-same |
 | toss-same.view.cta | ui | toss-same |
 | toss-same.again.cta | ui | toss-same |
 | toss-confirm.title.head | ui | toss-confirm |
@@ -382,6 +386,7 @@
 | toss-confirm.who.birth.value | ui | toss-confirm |
 | toss-confirm.who.gender.value | ui | toss-confirm |
 | toss-confirm.who.place.value | ui | toss-confirm |
+| toss-confirm.inside.body | ui | toss-confirm |
 | toss-confirm.price.label | ui | toss-confirm |
 | toss-confirm.price.loading.note | ui | toss-confirm |
 | toss-confirm.price.failed.note | ui | toss-confirm |
@@ -390,6 +395,7 @@
 | toss-confirm.keep.body | ui | toss-confirm |
 | toss-confirm.refund.body | ui | toss-confirm |
 | toss-confirm.refund.where.body | ui | toss-confirm |
+| toss-confirm.minor.body | ui | toss-confirm |
 | toss-confirm.contact.note | ui | toss-confirm |
 | toss-confirm.pay.note | ui | toss-confirm |
 | toss-confirm.pay.cta | ui | toss-confirm |
@@ -405,10 +411,12 @@
 | toss-order.not-granted.body | ui | toss-order |
 | toss-order.pending.head | ui | toss-order |
 | toss-order.pending.body | ui | toss-order |
+| toss-order.pending.money.note | ui | toss-order |
 | toss-order.store.head | ui | toss-order |
 | toss-order.store.body | ui | toss-order |
 | toss-order.unknown.head | ui | toss-order |
 | toss-order.unknown.body | ui | toss-order |
+| toss-order.contact.note | ui | toss-order |
 | toss-order.check.cta | ui | toss-order |
 | toss-order.home.cta | ui | toss-order |
 | toss-making.making.head | ui | toss-making |
@@ -417,6 +425,8 @@
 | toss-making.list.cta | ui | toss-making |
 | toss-making.failed.head | ui | toss-making |
 | toss-making.failed.body | ui | toss-making |
+| toss-making.number.label | ui | toss-making |
+| toss-making.contact.note | ui | toss-making |
 | toss-making.retry.cta | ui | toss-making |
 | toss-making.retry-failed.note | ui | toss-making |
 | toss-making.offline.note | ui | toss-making |
@@ -507,10 +517,12 @@
 | toss-list.keep.note | ui | toss-list |
 | toss-list.new.cta | ui | toss-list |
 | toss-list.empty.body | ui | toss-list |
+| toss-list.empty.history.note | ui | toss-list |
 | toss-list.load-failed.body | ui | toss-list |
 | toss-list.retry.cta | ui | toss-list |
 | toss-delete.title.head | ui | toss-delete |
 | toss-delete.title.body | ui | toss-delete |
+| toss-delete.refund.note | ui | toss-delete |
 | toss-delete.close.cta | ui | toss-delete |
 | toss-delete.confirm.cta | ui | toss-delete |
 | toss-delete.failed.note | ui | toss-delete |

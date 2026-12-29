@@ -34,6 +34,10 @@
     - "toss-home.inside.item.body#calendar"
     - "toss-home.inside.item.body#days"
     - "toss-home.inside.item.body#same"
+    - toss-home.inside.calendar.month.label
+    - "toss-home.inside.calendar.legend.label#veryGood"
+    - "toss-home.inside.calendar.legend.label#good"
+    - "toss-home.inside.calendar.legend.label#caution"
     - toss-home.others.body
     - toss-home.notice.head
     - "toss-home.notice.item#keep"
@@ -95,6 +99,7 @@
     - toss-birth.place.change.cta
     - toss-birth.place.korea.cta
     - toss-birth.privacy.note
+    - toss-birth.others.note
     - toss-birth.next.cta
     - toss-birth.name-empty.error
     - toss-birth.name-long.error
@@ -142,6 +147,7 @@
   keys:
     - toss-same.title.head
     - toss-same.title.body
+    - toss-same.calendar.note
     - toss-same.view.cta
     - toss-same.again.cta
   examples: {good: [], bad: []}
@@ -175,6 +181,7 @@
     - "toss-confirm.who.gender.value#female"
     - "toss-confirm.who.gender.value#male"
     - toss-confirm.who.place.value
+    - toss-confirm.inside.body
     - toss-confirm.price.label
     - toss-confirm.price.loading.note
     - toss-confirm.price.failed.note
@@ -184,6 +191,7 @@
     - toss-confirm.refund.body
     - "toss-confirm.refund.where.body#ios"
     - "toss-confirm.refund.where.body#android"
+    - toss-confirm.minor.body
     - toss-confirm.contact.note
     - toss-confirm.pay.note
     - params: {price: text}
@@ -214,10 +222,12 @@
     - toss-order.not-granted.body
     - toss-order.pending.head
     - toss-order.pending.body
+    - toss-order.pending.money.note
     - toss-order.store.head
     - toss-order.store.body
     - toss-order.unknown.head
     - toss-order.unknown.body
+    - toss-order.contact.note
     - toss-order.check.cta
     - toss-order.home.cta
   examples: {good: [], bad: []}
@@ -240,6 +250,8 @@
     - toss-making.list.cta
     - toss-making.failed.head
     - toss-making.failed.body
+    - toss-making.number.label
+    - toss-making.contact.note
     - toss-making.retry.cta
     - toss-making.retry-failed.note
     - toss-making.offline.note
@@ -393,6 +405,8 @@
     - toss-list.keep.note
     - toss-list.new.cta
     - toss-list.empty.body
+    - "toss-list.empty.history.note#ios"
+    - "toss-list.empty.history.note#android"
     - toss-list.load-failed.body
     - toss-list.retry.cta
   examples: {good: [], bad: []}
@@ -411,6 +425,7 @@
   keys:
     - toss-delete.title.head
     - toss-delete.title.body
+    - toss-delete.refund.note
     - toss-delete.close.cta
     - toss-delete.confirm.cta
     - toss-delete.failed.note
