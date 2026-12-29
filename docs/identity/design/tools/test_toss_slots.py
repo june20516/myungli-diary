@@ -7,7 +7,7 @@ import toss_slots as tool
 
 @pytest.fixture
 def files():
-    return copy.deepcopy(tool.load("slots.json")), copy.deepcopy(tool.load("screens.json"))
+    return copy.deepcopy(tool.load(tool.SLOTS)), copy.deepcopy(tool.load(tool.IA))
 
 
 def test_files_are_valid_and_generated_values_match(files):
@@ -29,7 +29,7 @@ def test_limit_counts_lines_and_takes_out_the_longest_fill(files):
 def test_slot_missing_on_either_side_is_reported(files):
     spec, ia = files
     removed = spec["slots"].pop()["slot"]
-    assert f"{removed}: screens.json에만 있음" in tool.errors(spec, ia)
+    assert f"{removed}: toss.json에만 있음" in tool.errors(spec, ia)
     ia["screens"][-1]["slots"].clear()
     assert any(problem.endswith("slots.json에만 있음") for problem in tool.errors(spec, ia))
 

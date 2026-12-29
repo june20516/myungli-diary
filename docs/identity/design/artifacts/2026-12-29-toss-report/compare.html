@@ -1,0 +1,30 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>콘텐츠 화면과 리포트 첫 장 비교</title>
+<link rel="stylesheet" href="../ds1/tokens.css"><link rel="stylesheet" href="fonts.css">
+<style>
+body{margin:0;padding:24px;background:#d9dbd8;font-family:Pretendard;display:grid;grid-template-columns:repeat(3,390px);gap:28px;color:var(--color-text-primary)}
+.phone{width:390px;height:844px;background:var(--color-bg-base);overflow:hidden;position:relative}
+.nav{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:14px;font-weight:600;background:#fff}
+h1{font:400 30px/1.35 "Gowun Dodum";margin:0;text-wrap:balance;word-break:keep-all}
+p{font:400 17px/1.65 "Gowun Dodum";margin:0;word-break:keep-all}
+.cta{position:absolute;left:20px;right:20px;bottom:16px;min-height:52px;border-radius:12px;background:var(--color-action-primary);color:#fff;display:grid;place-items:center;font-weight:600}
+.dark{background:var(--color-sage-700);color:#fff;--toss-pattern-great:#ffd27a;--toss-pattern-good:#d9b77a;--toss-pattern-plain:rgba(255,255,255,.17);--toss-pattern-caution:rgba(20,32,23,.55)}
+.light{--toss-pattern-great:#e0a03a;--toss-pattern-good:#efcd93;--toss-pattern-plain:#e3e4e0;--toss-pattern-caution:#8f908b}
+.pad{padding:24px 20px}.fig{padding:8px 20px 0;display:grid;place-items:center}.fig svg{width:320px}
+.cap{font-size:13px;text-align:center;opacity:.8;margin-top:8px}
+.four>div{flex:1;padding:16px}.four svg{width:100%}
+.label{grid-column:1/-1;font-size:20px;font-weight:600}
+.book{width:230px;height:300px;margin:12px auto;border-radius:6px 18px 18px 6px;background:var(--color-sage-700);color:#fff;display:grid;place-content:center;text-align:center;border-left:16px solid var(--color-sage-800)}
+</style>
+<div class="label">콘텐츠 화면</div>
+<div class="phone"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="dark" style="padding-bottom:20px"><div class="pad"><h1>태어난 날로 읽는 2027년의 366일</h1></div><div class="fig" data-draw="wheel" data-who="0"></div><div class="cap">1997년 4월생의 2027년. 한 바퀴가 60일이에요</div></div><div class="pad"><p>생년월일시를 넣으면 올해의 일, 돈, 관계와 열두 달을 한 편으로 읽을 수 있어요.</p></div><div class="cta">새로 보기</div></div>
+<div class="phone"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="light"><div class="pad"><h1>태어난 날로 읽는 2027년의 366일</h1></div><div class="fig" data-draw="quilt" data-who="0"></div><div class="cap">1997년 4월생의 2027년. 한 줄이 한 달이에요</div></div><div class="pad"><p>생년월일시를 넣으면 올해의 일, 돈, 관계와 열두 달을 한 편으로 읽을 수 있어요.</p></div><div class="cta">새로 보기</div></div>
+<div class="phone"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="pad"><h1>태어난 날로 읽는 2027년의 366일</h1></div><div class="book"><h1>2027<br>정미년</h1></div><div class="pad"><p>생년월일시를 넣으면 올해의 일, 돈, 관계와 열두 달을 한 편으로 읽을 수 있어요.</p></div><div class="cta">새로 보기</div></div>
+<div class="label">리포트 첫 장(1964년 10월생)</div>
+<div class="phone dark"><div class="nav" style="color:var(--color-text-primary)"><span>명리일기</span><span>⋯ ✕</span></div><div class="pad" style="padding-top:36px"><h1>엄마의 2027년</h1></div><div class="fig" data-draw="wheel" data-who="1"></div><div class="pad"><p>하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요. 무엇을 먼저 할지 연초에 정해 두면 덜 지쳐요.</p></div></div>
+<div class="phone light"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="pad" style="padding-top:36px"><h1>엄마의 2027년</h1></div><div class="fig" data-draw="quilt" data-who="1"></div><div class="pad"><p>하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요. 무엇을 먼저 할지 연초에 정해 두면 덜 지쳐요.</p></div></div>
+<div class="phone"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="book" style="margin-top:36px"><h1>엄마의<br>2027년</h1></div><div class="pad"><p>하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요. 무엇을 먼저 할지 연초에 정해 두면 덜 지쳐요.</p></div></div>
+<div class="label">네 사람의 무늬: A</div>
+<div style="grid-column:1/-1;display:flex;gap:16px" class="four"><div class="dark" data-draw="wheel" data-who="0"></div><div class="dark" data-draw="wheel" data-who="1"></div><div class="dark" data-draw="wheel" data-who="2"></div><div class="dark" data-draw="wheel" data-who="3"></div></div>
+<script src="../../web/toss/pattern.js"></script><script>
+fetch("../../web/toss/sample_days.json").then(r=>r.json()).then(p=>document.querySelectorAll("[data-draw]").forEach(e=>e.innerHTML=(e.dataset.draw==="wheel"?wheel:quilt)(p[e.dataset.who].days)));
+</script></html>
