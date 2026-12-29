@@ -30,7 +30,7 @@ IA는 형식과 검사 도구를 하나로 두고, 보이는 표면마다 파일
 
 ## 시작과 로그인 (D50)
 
-로그인 전에는 `welcome`, 온보딩 입력, `birthplace`, `calc-basis`(출생지 화면에서, D71), `preview`, `login`, `consent`, `legal`, `force-update`만 볼 수 있습니다. 첫 풀이를 먼저 보여주고 저장할 때 로그인을 받습니다. 동의 화면에서 그만두었거나 사주를 저장하기 전에 그만둔 계정은 다시 들어올 때 빠진 단계로 갑니다(D90 ③).
+로그인 전에는 `welcome`, 온보딩 입력, `birthplace`, `calc-basis`(출생지 화면에서, D71), `preview`, `login`, `login-review`(심사원만, D165), `consent`, `legal`, `force-update`만 볼 수 있습니다. 첫 풀이를 먼저 보여주고 저장할 때 로그인을 받습니다. 동의 화면에서 그만두었거나 사주를 저장하기 전에 그만둔 계정은 다시 들어올 때 빠진 단계로 갑니다(D90 ③).
 
 ```mermaid
 flowchart LR
@@ -43,6 +43,8 @@ flowchart LR
   preview -->|저장하고 계속하기 / 공유| login
   welcome -->|이미 계정이 있어요| login
   login -->|필수 동의 없음| consent
+  login -->|심사용 숨은 동작| login-review
+  login-review -->|로그인 성공| today
   consent -->|미리보기를 거침| notify-ask --> ad-consent --> today
   consent -->|미리보기 없이 옴| onboard-call
   login -->|동의했지만 사주 없음, 미리보기를 거침| notify-ask
