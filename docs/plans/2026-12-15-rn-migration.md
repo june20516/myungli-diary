@@ -277,7 +277,7 @@
     | 스토어 양식 | 기기 ID와 비정상 종료 기록을 이미 신고해 새 유형은 없을 것으로 봄. 6-3에서 올린 빌드로 두 콘솔에서 다시 확인 |
     | 처리방침 | 2항(자동으로 생기는 정보), 6항, 7항에 Expo를 더함(ko, en, ja). `docs/legal/data-inventory.md`와 `store-disclosures.md`도 함께 |
 
-  - 일정: 처리방침 15항에 따라 시행 7일 전부터 알림. 6-3을 시작할 때 개정 PR을 내고, 시행일이 지난 뒤 6-4를 시작함. 보관 기간과 이전 국가는 개정 PR에서 Expo 계약 문서(DPA, subprocessors)로 확인함.
+  - 일정: 처리방침 15항에 따라 시행 7일 전부터 알림. 법적 문서를 web으로 옮긴 뒤(D162) 6-3을 시작할 때 개정 PR을 내고, 시행일이 지난 뒤 6-4를 시작함. 보관 기간과 이전 국가는 개정 PR에서 Expo 계약 문서(DPA, subprocessors)로 확인함.
 - 6-2 출시 도구(담당: app): `app-rn/tool/`에 RN용 `upload_play.sh`, `upload_testflight.sh`, `upload_crashlytics_symbols.sh`, 출시 guard(Hermes 번들의 `API_BASE_URL`과 staging 코드 부재 확인, D141), OTA 게시 스크립트와 guard(0-6). `app/tool/`의 Flutter 도구는 7-2까지 그대로(M6). 빌드 대장은 `app/README.md` 하나(0-5). 완료: staging 설정 빌드를 두 스토어 내부 트랙에 올리고 대장에 기록. 올리기 직전에 지휘가 사용자 확인을 받음(내부 테스트에 등록된 휴대폰은 staging 빌드로 업데이트될 수 있음).
 - 6-3 내부 트랙(담당: 사용자와 app): Play 내부 테스트, TestFlight. 스토어의 Flutter 출시 빌드 위에 RN 출시 빌드 업데이트 시험. 5-4 점검표와 5-5를 prod 설정 빌드로 확인(M16). 완료: 점검표 통과 → 5-8.
 - 6-4 단계적 출시(담당: 사용자): App Store 단계별 출시(7일 자동), Play 단계 출시(비율은 App Store 일정에 맞춤). 단계를 올리는 조건: 6-5 지표가 Flutter 마지막 출시의 같은 기간보다 나쁘지 않음. 완료: 두 스토어 100%.
