@@ -15,6 +15,8 @@ abstract class _$ReportMonthCWProxy {
 
   ReportMonth flow(ReportMonthFlowEnum flow);
 
+  ReportMonth past(bool? past);
+
   ReportMonth text(ReportText text);
 
   ReportMonth meeting(ReportMeeting? meeting);
@@ -32,6 +34,7 @@ abstract class _$ReportMonthCWProxy {
     String start,
     String end,
     ReportMonthFlowEnum flow,
+    bool? past,
     ReportText text,
     ReportMeeting? meeting,
   });
@@ -57,6 +60,9 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
   ReportMonth flow(ReportMonthFlowEnum flow) => call(flow: flow);
 
   @override
+  ReportMonth past(bool? past) => call(past: past);
+
+  @override
   ReportMonth text(ReportText text) => call(text: text);
 
   @override
@@ -76,6 +82,7 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
     Object? start = const $CopyWithPlaceholder(),
     Object? end = const $CopyWithPlaceholder(),
     Object? flow = const $CopyWithPlaceholder(),
+    Object? past = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
     Object? meeting = const $CopyWithPlaceholder(),
   }) {
@@ -96,6 +103,10 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
           ? _value.flow
           // ignore: cast_nullable_to_non_nullable
           : flow as ReportMonthFlowEnum,
+      past: past == const $CopyWithPlaceholder()
+          ? _value.past
+          // ignore: cast_nullable_to_non_nullable
+          : past as bool?,
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
@@ -136,6 +147,7 @@ ReportMonth _$ReportMonthFromJson(Map<String, dynamic> json) =>
           'flow',
           (v) => $enumDecode(_$ReportMonthFlowEnumEnumMap, v),
         ),
+        past: $checkedConvert('past', (v) => v as bool?),
         text: $checkedConvert(
           'text',
           (v) => ReportText.fromJson(v as Map<String, dynamic>),
@@ -156,6 +168,7 @@ Map<String, dynamic> _$ReportMonthToJson(ReportMonth instance) =>
       'start': instance.start,
       'end': instance.end,
       'flow': _$ReportMonthFlowEnumEnumMap[instance.flow]!,
+      'past': ?instance.past,
       'text': instance.text.toJson(),
       'meeting': ?instance.meeting?.toJson(),
     };

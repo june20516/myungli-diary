@@ -29,6 +29,8 @@ class ReportMonth {
 
     required this.flow,
 
+    this.past,
+
     required this.text,
 
     this.meeting,
@@ -48,6 +50,10 @@ class ReportMonth {
   @JsonKey(name: r'flow', required: true, includeIfNull: false)
   final ReportMonthFlowEnum flow;
 
+  /// 리포트를 만든 날에 이미 끝난 달이면 true입니다(1.22.0에서 더함). 화면은 \"지나온 달\"로 표시하고 남은 달 뒤에 둡니다. `months`의 순서는 그대로입니다. 이 기능 전에 만든 리포트에는 없습니다. 없으면 표시하지 않습니다.
+  @JsonKey(name: r'past', required: false, includeIfNull: false)
+  final bool? past;
+
   @JsonKey(name: r'text', required: true, includeIfNull: false)
   final ReportText text;
 
@@ -62,6 +68,7 @@ class ReportMonth {
           other.start == start &&
           other.end == end &&
           other.flow == flow &&
+          other.past == past &&
           other.text == text &&
           other.meeting == meeting;
 
@@ -71,6 +78,7 @@ class ReportMonth {
       start.hashCode +
       end.hashCode +
       flow.hashCode +
+      past.hashCode +
       text.hashCode +
       meeting.hashCode;
 

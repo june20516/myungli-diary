@@ -3,7 +3,7 @@
     "text": "태어난 날로 읽는 2027년 한 해"
   },
   "toss-home.hero.body": {
-    "text": "태어난 날과 시간으로 2027년 2월 4일 입춘부터 1년을 읽어요."
+    "text": "태어난 날만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요."
   },
   "toss-home.sample.caption": {
     "text": "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."
@@ -27,7 +27,7 @@
     "text": "내 리포트 모두 보기"
   },
   "toss-home.inside.head": {
-    "text": "리포트에 담긴 것"
+    "text": "리포트에 이런 내용이 담겨요"
   },
   "toss-home.inside.note": {
     "text": "{year}년 {month}월에 태어난 가상 인물의 리포트에서 가져왔어요."
@@ -35,16 +35,20 @@
   "toss-home.inside.item.title": {
     "year": "2027년 한 해",
     "months": "열두 달",
-    "calendar": "366일 달력",
+    "calendar": "하루하루 달력",
     "days": "특별한 날",
-    "same": "같은 2027년을 만나는 사람"
+    "same": "같은 2027년을 만나는 사람",
+    "glance": "한 해를 한눈에",
+    "topics": "일, 돈, 관계, 몸과 마음"
   },
   "toss-home.inside.item.body": {
     "year": "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요.",
-    "months": "밤이 가장 길고, 여름에 쓴 힘이 다시 차는 때예요.",
-    "calendar": "아주 잘 풀리는 날 42일, 조심할 날 73일",
-    "days": "2027년에 가장 좋은 날은 10월 24일 일요일이에요.",
-    "same": "약 800명 중 1명"
+    "months": "달마다 어떤 일이 있고 무엇을 하면 좋은지 읽어요. 나이에 따라 글이 달라요.",
+    "calendar": "잘 풀리는 날과 조심할 날을 하루마다 보여 드려요. 약속을 잡을 때 펼쳐 보세요.",
+    "days": "가장 좋은 날과 여행 가기 좋은 날, 사주마다 다른 날을 날짜로 알려 드려요.",
+    "same": "약 800명 중 1명",
+    "glance": "언제 힘을 내고 언제 아낄지, 올해 기억할 한 가지까지 석 줄로 봐요.",
+    "topics": "올해 네 가지가 어떻게 흘러가는지, 눈여겨볼 달은 언제인지 읽어요."
   },
   "toss-home.inside.calendar.month.label": {
     "text": "2027년 10월"
@@ -261,6 +265,12 @@
   "toss-confirm.inside.body": {
     "text": "2027년 2월 4일부터 1년의 풀이예요. 일, 돈, 관계, 몸과 마음, 열두 달, 날마다 보는 달력과 특별한 날을 담아요."
   },
+  "toss-confirm.inside.item.label": {
+    "glance": "힘낼 때와 조심할 때를 한눈에",
+    "topics": "일, 돈, 관계, 몸과 마음",
+    "months": "열두 달과 하루하루 달력",
+    "days": "사주마다 다른 특별한 날"
+  },
   "toss-confirm.price.label": {
     "text": "가격"
   },
@@ -411,7 +421,7 @@
     "text": "이제 글로\n읽어 볼까요?"
   },
   "toss-story.end.body": {
-    "text": "날짜는 외우지 않아도 돼요. 리포트에 그대로 적혀 있어요."
+    "text": "까닭과 나머지 날짜는 리포트에 모두 적혀 있어요."
   },
   "toss-story.finish.cta": {
     "text": "리포트 읽기"
@@ -426,17 +436,32 @@
     "text": "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요."
   },
   "toss-report.cover.pattern.note": {
-    "text": "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."
+    "text": "선 하나가 하루예요. 2027년 2월 4일부터 366일을 차례로 세웠어요."
+  },
+  "toss-report.level.label": {
+    "veryGood": "아주 잘 풀리는 날",
+    "good": "잘 풀리는 날",
+    "neutral": "무난한 날",
+    "caution": "조심할 날"
   },
   "toss-report.strip.item.label": {
     "year": "한 해",
     "topics": "주제",
     "months": "열두 달",
     "calendar": "달력",
-    "days": "특별한 날"
+    "days": "특별한 날",
+    "glance": "한눈에"
   },
   "toss-report.cover.story.cta": {
     "text": "첫 장면 다시 보기"
+  },
+  "toss-report.glance.section.head": {
+    "text": "한 해를 한눈에"
+  },
+  "toss-report.glance.item.label": {
+    "good": "가장 힘낼 때",
+    "caution": "조심할 때",
+    "remember": "올해 하나만 기억한다면"
   },
   "toss-report.nature.section.head": {
     "text": "타고난 사주"
@@ -472,6 +497,10 @@
     "day": "태어난 날",
     "hour": "태어난 시간"
   },
+  "toss-report.year.meet.kind.label": {
+    "good": "잘 어울림",
+    "clash": "어긋남"
+  },
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
   },
@@ -493,7 +522,7 @@
     "text": "열두 달"
   },
   "toss-report.month.pick.note": {
-    "text": "달을 누르면 그달 이야기가 나와요. 막대가 높을수록 힘이 붙는 달이에요."
+    "text": "달을 누르면 그달 이야기가 나와요."
   },
   "toss-report.month.item.title": {
     "text": "{pillar}월"
@@ -502,6 +531,12 @@
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
     "caution": "힘을 아낄 달"
+  },
+  "toss-report.month.basis.note": {
+    "text": "주제에서 꼽은 달은 일이나 돈처럼 한 가지만 본 것이고, 열두 달의 흐름은 그달의 두 글자가 사주에 반가운지를 본 것이에요. 그래서 서로 다를 수 있어요."
+  },
+  "toss-report.month.past.label": {
+    "text": "지나온 달"
   },
   "toss-report.month.prev.cta": {
     "text": "앞 달"
@@ -512,6 +547,9 @@
   "toss-report.calendar.section.head": {
     "text": "하루하루 달력"
   },
+  "toss-report.calendar.pick.note": {
+    "text": "아래에서 하나를 누르면 그날만 남고, 날짜도 글로 나와요."
+  },
   "toss-report.calendar.legend.label": {
     "veryGood": "아주 잘 풀림 {n}일",
     "good": "잘 풀림 {n}일",
@@ -521,8 +559,14 @@
   "toss-report.special.section.head": {
     "text": "특별한 날"
   },
+  "toss-report.special.basis.note": {
+    "text": "달력은 그날의 기운을 두루 보고, 특별한 날은 이름에 맞는 한 가지만 봐요. 그래서 여기 있는 날이 달력에서는 무난한 날일 수 있어요."
+  },
   "toss-report.special.best.title": {
     "text": "2027년에 가장 좋은 날"
+  },
+  "toss-report.special.best.next.title": {
+    "text": "앞으로 가장 좋은 날"
   },
   "toss-report.special.travel.title": {
     "text": "여행 가기 좋은 날"
@@ -540,6 +584,9 @@
     "months": "{n}달 이어져요",
     "year": "한 해 내내"
   },
+  "toss-report.special.tag.all.cta": {
+    "text": "달력에서 {n}일 모두 보기"
+  },
   "toss-report.special.tag.rare.label": {
     "text": "약 {n}명 중 1명에게 와요"
   },
@@ -555,6 +602,9 @@
   "toss-report.same.count.title": {
     "oneIn": "약 {n}명 중 1명",
     "under": "{n}명 중 1명도 안 돼요"
+  },
+  "toss-report.closing.section.head": {
+    "text": "덮기 전에 한 번 더"
   },
   "toss-report.closing.fun.note": {
     "text": "사주 풀이는 재미와 참고를 위한 글이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."
@@ -625,6 +675,9 @@
   "toss-save.share.cta": {
     "text": "글과 링크 공유하기"
   },
+  "toss-save.share.body": {
+    "text": "짧은 글과 토스 링크가 전해지고, 그림은 함께 가지 않아요. 링크를 열면 이 앱의 첫 화면이 나오고, 리포트 내용은 보이지 않아요."
+  },
   "toss-save.saving.note": {
     "text": "저장하고 있어요"
   },
@@ -642,7 +695,7 @@
     "under": "2027년 운세가 거의 같은 사람은\n{n}명 중 1명도 안 돼요"
   },
   "toss-save.image.source": {
-    "text": "2027 신년 리포트"
+    "text": "토스에서 보는 2027 신년 리포트"
   },
   "toss-save.file.footer": {
     "text": "2027 신년 리포트 {page}"

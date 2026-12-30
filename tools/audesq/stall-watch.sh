@@ -133,7 +133,7 @@ first_time() {
 
 # drift Issue 제목 "[drift] <단위>: PR #<번호> ..."에서 원인 PR 번호를 꺼냅니다. 형식이 다르면 빈 줄.
 drift_source_pr() {
-  sed -nE 's/^\[drift\] [a-z]+: PR #([0-9]+) .*/\1/p' <<<"$1"
+  sed -nE 's/^\[drift\] [a-z-]+: PR #([0-9]+) .*/\1/p' <<<"$1"
 }
 
 # 아직 audesq 라벨이 없는 열린 drift Issue를 "번호<TAB>제목"으로 출력합니다.

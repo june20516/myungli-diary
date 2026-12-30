@@ -99,6 +99,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.63 (2026-12-30, writing, W108, AQ10):** 신년 리포트의 달 글이 등급과 나이마다 통글이 됐습니다: `new_year_2027.month.<일간>.<지지>`(등급 없는 달), 뒤에 `.good`, `.caution`, 그 뒤에 `.teen`, `.senior`. `new_year_2027.month_ending.*` 240개를 지웠습니다. 새 슬롯 `new_year.glance`, `new_year_2027.remember`, 새 키 `headline.*`의 `.teen`, `.senior`, `.late`, `stem.*`와 `branch.*`의 `.teen`, `.senior`, `new_year.calendar.left`, `new_year.day.same_name.*`, `new_year.daeun.change.*.late`, `new_year.tag.*`의 `.teen` 일부, `new_year.topic.people.*`의 새 글, `new_year.wrap_dates.good`, `good_now`, `caution`, `caution_now`. 글을 찾는 차례는 `<키>.late.<나이>`, `<키>.late`, `<키>.<나이>`, `<키>`입니다. `new_year.wrap_dates.month`와 `.both`도 지웠습니다. 새 키 `glance.*`의 `.teen` 일부. 화면 문구 27개를 더했고 지운 것은 없습니다.
+
 **v1.62 (2026-12-30, writing, AQ9):** 토스판 첫머리의 화면 문구 `toss-story.*` 열 개를 더했습니다(자리 아홉, `motion.cta`는 `#off`와 `#on`). 장면의 제목, 날짜, 날 수, 비율은 `toss-report`의 키를 그대로 씁니다. 화면 문구 `toss-report.month.toggle.cta#open`, `#close`를 지웠습니다. web이 달 고르기로 바꿔(#2006) 쓰는 곳이 없습니다.
 
 **v1.61 (2026-12-30, writing, W107, AQ9):** 신년 리포트 네 주제에 만 40세부터 59세의 키 `new_year.topic.<주제>.<수준>.<역할>.middle` 36개를 더했습니다. 끝이 없는 키는 만 19세부터 39세가 씁니다. 지우거나 이름을 바꾼 키는 없습니다. server가 고르기 전까지 새 키는 쓰이지 않습니다.

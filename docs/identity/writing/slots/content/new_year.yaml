@@ -72,6 +72,8 @@
     - new_year.daeun.overlap.pillar
     - new_year.daeun.overlap.stem
     - new_year.daeun.overlap.branch
+    - new_year.daeun.change.starts.late
+    - new_year.daeun.change.last.late
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -420,6 +422,12 @@
     - new_year.tag.good_months_run.text
     - new_year.tag.cheonsa.title
     - new_year.tag.cheonsa.text
+    - new_year.tag.jaeseong_day.title.teen
+    - new_year.tag.jaeseong_day.text.teen
+    - new_year.tag.dohwa.title.teen
+    - new_year.tag.dohwa.text.teen
+    - new_year.tag.yeokma.title.teen
+    - new_year.tag.yeokma.text.teen
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -507,13 +515,14 @@
   purpose: info
   user_state: "한 해에 좋은 날과 조심할 날이 며칠인지 봅니다."
   structure: "잘 풀리는 날의 수(good_days는 아주 잘 풀리는 날과 잘 풀리는 날을 더한 수), 조심할 날의 수, 안심할 말."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 키가 하나입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. calendar는 해가 시작하기 전에 만든 리포트, calendar.left는 해가 시작한 뒤에 만들어 앞으로 남은 날만 센 리포트입니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {good_days: number, caution_days: number}
       keys:
         - new_year.calendar
+        - new_year.calendar.left
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -531,7 +540,7 @@
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
   structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 가장 좋은 날은 고른 까닭(best_reason.yongsin_day나 gwiin_day), 덕일이면 둘째 까닭(best_reason.virtue), 쓰임(best.trip, weekend, weekday 가운데 하나), 흐름이 caution인 달에 들면 best.caution_month를 한 단락으로 잇습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 주말과 공휴일에 best.weekend, 그 밖의 평일에 best.weekday. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. promise, trip.<방향>."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 주말과 공휴일에 best.weekend, 그 밖의 평일에 best.weekday. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. promise, trip.<방향>. same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디입니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -548,12 +557,52 @@
     - new_year.day.trip.southwest
     - new_year.day.best.trip
     - new_year.day.best.caution_month
+    - new_year.day.same_name.very_good
+    - new_year.day.same_name.good
+    - new_year.day.same_name.neutral
+    - new_year.day.same_name.caution
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
       - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요하던 기운이 들어와, 애쓴 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year.glance
+  where: "신년 리포트 표지 바로 아래의 한 해를 한눈에. 힘낼 때와 조심할 때"
+  ia: [toss-report.glance.good.body, toss-report.glance.caution.body]
+  purpose: info
+  user_state: "한 해에 언제 힘을 내고 언제 아낄지 석 줄로 봅니다."
+  structure: "달 이름은 화면이 크게 보입니다. 어떤 때인지 한 문장, 할 일이나 덜 할 일 한 문장. 전체 48자 안입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. <good|caution>.<그달 지지의 십성 묶음>. 남은 달 가운데 그런 달이 없으면 none입니다. 이미 지난 달에서 고르지 않습니다(AQ10-R1)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year.glance.good.bigyeop
+    - new_year.glance.good.siksang
+    - new_year.glance.good.jaeseong
+    - new_year.glance.good.gwanseong
+    - new_year.glance.good.inseong
+    - new_year.glance.good.none
+    - new_year.glance.caution.bigyeop
+    - new_year.glance.caution.siksang
+    - new_year.glance.caution.jaeseong
+    - new_year.glance.caution.gwanseong
+    - new_year.glance.caution.inseong
+    - new_year.glance.caution.none
+    - new_year.glance.good.jaeseong.teen
+    - new_year.glance.caution.jaeseong.teen
+    - new_year.glance.caution.gwanseong.teen
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.glance.good.bigyeop, text: "사람들과 함께할 때 일이 잘돼요. 미뤄 둔 일에 한 사람을 불러 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -586,23 +635,25 @@
   where: "신년 리포트 맺음의 가운데 문장"
   ia: [toss-report.closing.main.body]
   purpose: info
-  user_state: "다 읽고 난 자리에서 앞에서 본 날짜 둘을 다시 봅니다."
+  user_state: "다 읽고 난 자리에서 앞에서 본 달과 날을 다시 봅니다."
   structure: "맺음은 new_year_2027.wrap_open, 이 문장, new_year_2027.wrap_close를 한 단락으로 잇습니다. 날짜는 '11월 8일' 꼴이고, 2028년 날짜는 '2028년 1월 6일'처럼 해를 붙입니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. month_date는 몸과 마음의 힘이 붙는 달(rest의 good)의 첫날, best_date는 올해 가장 좋은 날입니다. 리포트를 만든 날보다 앞선 날짜는 없는 것으로 봅니다. 둘 다 있으면 both, 하나면 month나 best, 둘 다 없으면 이 문장을 뺍니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good은 한 해를 한눈에의 힘낼 달, caution은 조심할 달의 첫날(month_date)이고, 이미 시작한 달이면 good_now와 caution_now입니다. best는 올해 가장 좋은 날(best_date)입니다. good, caution, best의 차례로 잇고 없는 것은 뺍니다(AQ10-S2)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {month_date: text, best_date: text}
       keys:
-        - new_year.wrap_dates.both
-        - new_year.wrap_dates.month
         - new_year.wrap_dates.best
+        - new_year.wrap_dates.good
+        - new_year.wrap_dates.caution
+    - new_year.wrap_dates.good_now
+    - new_year.wrap_dates.caution_now
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.wrap_dates.both, text: "몸이 가벼운 달은 {month_date}부터 한 달, 가장 좋은 날은 {best_date}이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.wrap_dates.best, text: "가장 좋은 날 {best_date}도 기억해 두세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -686,7 +737,7 @@
   purpose: info
   user_state: "표지를 넘기고 처음 읽는 문장입니다."
   structure: "어떤 해인지 한 문장, 그래서 무엇을 하면 좋은지 한 문장."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. headline.<일간>.<open|careful>. 해의 흐름(flow)이 caution이면 careful, 아니면 open."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. headline.<일간>.<open|careful>. 해의 흐름(flow)이 caution이면 careful, 아니면 open. 해가 시작하는 날 만 19세 미만이면 뒤에 .teen, 만 40세부터 만 59세까지면 .middle, 만 60세 이상이면 .senior가 붙고, 2027년 5월 6일부터 만든 리포트는 그 앞에 .late가 붙습니다. <키>.late.<나이>, <키>.late, <키>.<나이>, <키>의 차례로 먼저 있는 글을 씁니다(W108)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -710,12 +761,113 @@
     - new_year_2027.headline.im.careful
     - new_year_2027.headline.gye.open
     - new_year_2027.headline.gye.careful
+    - new_year_2027.headline.gap.open.teen
+    - new_year_2027.headline.gap.careful.teen
+    - new_year_2027.headline.gap.open.senior
+    - new_year_2027.headline.gap.careful.senior
+    - new_year_2027.headline.eul.open.teen
+    - new_year_2027.headline.eul.careful.teen
+    - new_year_2027.headline.eul.open.senior
+    - new_year_2027.headline.eul.careful.senior
+    - new_year_2027.headline.byeong.open.teen
+    - new_year_2027.headline.byeong.careful.teen
+    - new_year_2027.headline.byeong.open.senior
+    - new_year_2027.headline.byeong.careful.senior
+    - new_year_2027.headline.jeong.open.teen
+    - new_year_2027.headline.jeong.careful.teen
+    - new_year_2027.headline.jeong.open.senior
+    - new_year_2027.headline.jeong.careful.senior
+    - new_year_2027.headline.mu.open.teen
+    - new_year_2027.headline.mu.careful.teen
+    - new_year_2027.headline.mu.open.senior
+    - new_year_2027.headline.mu.careful.senior
+    - new_year_2027.headline.gi.open.teen
+    - new_year_2027.headline.gi.careful.teen
+    - new_year_2027.headline.gi.open.senior
+    - new_year_2027.headline.gi.careful.senior
+    - new_year_2027.headline.gyeong.open.teen
+    - new_year_2027.headline.gyeong.careful.teen
+    - new_year_2027.headline.gyeong.open.senior
+    - new_year_2027.headline.gyeong.careful.senior
+    - new_year_2027.headline.sin.open.teen
+    - new_year_2027.headline.sin.careful.teen
+    - new_year_2027.headline.sin.open.senior
+    - new_year_2027.headline.sin.careful.senior
+    - new_year_2027.headline.im.open.teen
+    - new_year_2027.headline.im.careful.teen
+    - new_year_2027.headline.im.open.senior
+    - new_year_2027.headline.im.careful.senior
+    - new_year_2027.headline.gye.open.teen
+    - new_year_2027.headline.gye.careful.teen
+    - new_year_2027.headline.gye.open.senior
+    - new_year_2027.headline.gye.careful.senior
+    - new_year_2027.headline.gap.open.late
+    - new_year_2027.headline.gap.careful.late
+    - new_year_2027.headline.eul.open.late
+    - new_year_2027.headline.eul.careful.late
+    - new_year_2027.headline.byeong.open.late
+    - new_year_2027.headline.byeong.careful.late
+    - new_year_2027.headline.jeong.open.late
+    - new_year_2027.headline.jeong.careful.late
+    - new_year_2027.headline.mu.open.late
+    - new_year_2027.headline.mu.careful.late
+    - new_year_2027.headline.gi.open.late
+    - new_year_2027.headline.gi.careful.late
+    - new_year_2027.headline.gyeong.open.late
+    - new_year_2027.headline.gyeong.careful.late
+    - new_year_2027.headline.sin.open.late
+    - new_year_2027.headline.sin.careful.late
+    - new_year_2027.headline.im.open.late
+    - new_year_2027.headline.im.careful.late
+    - new_year_2027.headline.gye.open.late
+    - new_year_2027.headline.gye.careful.late
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
       - {lang: ko, key: new_year_2027.headline.gap.open, text: "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요. 마음에 둔 일을 먼저 말할수록 도와줄 사람이 빨리 나타나요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.remember
+  where: "2027 신년 리포트 한 해를 한눈에의 셋째 줄"
+  ia: [toss-report.glance.remember.body]
+  purpose: info
+  user_state: "이 한 줄만 외워도 되는 문장입니다."
+  structure: "할 일 하나. 언제 읽어도 맞는 말이라 때를 말하지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. remember.<일간>.<open|careful>. 갈래는 headline과 같습니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.remember.gap.open
+    - new_year_2027.remember.gap.careful
+    - new_year_2027.remember.eul.open
+    - new_year_2027.remember.eul.careful
+    - new_year_2027.remember.byeong.open
+    - new_year_2027.remember.byeong.careful
+    - new_year_2027.remember.jeong.open
+    - new_year_2027.remember.jeong.careful
+    - new_year_2027.remember.mu.open
+    - new_year_2027.remember.mu.careful
+    - new_year_2027.remember.gi.open
+    - new_year_2027.remember.gi.careful
+    - new_year_2027.remember.gyeong.open
+    - new_year_2027.remember.gyeong.careful
+    - new_year_2027.remember.sin.open
+    - new_year_2027.remember.sin.careful
+    - new_year_2027.remember.im.open
+    - new_year_2027.remember.im.careful
+    - new_year_2027.remember.gye.open
+    - new_year_2027.remember.gye.careful
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.remember.gap.open, text: "하고 싶은 말은 마음먹은 그날 하세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -758,7 +910,7 @@
   purpose: info
   user_state: "올해 하늘의 글자가 무엇을 가져오는지 읽습니다."
   structure: "올해가 어떤 해인지가 첫 문장, 등불에 빗댄 그림, 해 볼 일. 글자의 뜻(정은 불)은 화면의 글자 이름표가 말하므로 되풀이하지 않습니다. 뒤에 new_year.year.stem_role이 이어집니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. stem.<일간>."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. stem.<일간>. 나이 끝은 headline과 같습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -772,6 +924,26 @@
     - new_year_2027.stem.sin
     - new_year_2027.stem.im
     - new_year_2027.stem.gye
+    - new_year_2027.stem.gap.teen
+    - new_year_2027.stem.gap.senior
+    - new_year_2027.stem.eul.teen
+    - new_year_2027.stem.eul.senior
+    - new_year_2027.stem.byeong.teen
+    - new_year_2027.stem.byeong.senior
+    - new_year_2027.stem.jeong.teen
+    - new_year_2027.stem.jeong.senior
+    - new_year_2027.stem.mu.teen
+    - new_year_2027.stem.mu.senior
+    - new_year_2027.stem.gi.teen
+    - new_year_2027.stem.gi.senior
+    - new_year_2027.stem.gyeong.teen
+    - new_year_2027.stem.gyeong.senior
+    - new_year_2027.stem.sin.teen
+    - new_year_2027.stem.sin.senior
+    - new_year_2027.stem.im.teen
+    - new_year_2027.stem.im.senior
+    - new_year_2027.stem.gye.teen
+    - new_year_2027.stem.gye.senior
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -789,7 +961,7 @@
   purpose: info
   user_state: "올해 땅의 글자가 무엇을 가져오는지 읽습니다."
   structure: "올해가 어떤 해인지가 첫 문장, 흙에 빗댄 그림, 생활에서 보이는 일. 글자의 뜻(미는 흙)은 화면의 글자 이름표가 말합니다. 뒤에 new_year.year.branch_role이 이어집니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. branch.<일간>."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. branch.<일간>. 나이 끝은 headline과 같습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -803,6 +975,26 @@
     - new_year_2027.branch.sin
     - new_year_2027.branch.im
     - new_year_2027.branch.gye
+    - new_year_2027.branch.gap.teen
+    - new_year_2027.branch.gap.senior
+    - new_year_2027.branch.eul.teen
+    - new_year_2027.branch.eul.senior
+    - new_year_2027.branch.byeong.teen
+    - new_year_2027.branch.byeong.senior
+    - new_year_2027.branch.jeong.teen
+    - new_year_2027.branch.jeong.senior
+    - new_year_2027.branch.mu.teen
+    - new_year_2027.branch.mu.senior
+    - new_year_2027.branch.gi.teen
+    - new_year_2027.branch.gi.senior
+    - new_year_2027.branch.gyeong.teen
+    - new_year_2027.branch.gyeong.senior
+    - new_year_2027.branch.sin.teen
+    - new_year_2027.branch.sin.senior
+    - new_year_2027.branch.im.teen
+    - new_year_2027.branch.im.senior
+    - new_year_2027.branch.gye.teen
+    - new_year_2027.branch.gye.senior
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -819,398 +1011,1097 @@
   ia: [toss-report.month.item.body]
   purpose: info
   user_state: "그 달에 어떤 일이 있고 무엇을 하면 좋은지 읽습니다."
-  structure: "그 달의 장면 하나와 그에 이어지는 일 하나. 같은 사람이 열두 개를 이어 읽으므로 첫 문장의 꼴을 달마다 달리합니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. month.<일간>.<달의 지지>."
+  structure: "등급마다 통글입니다(AQ10-R2). 등급이 있는 달은 까닭, 할 일(조심할 달은 덜 할 일), 그 까닭에서 나온 장면이 한 이야기로 이어집니다. 까닭은 되도록 그달의 바깥 사정에서 찾고, 읽는 이의 버릇을 탓하지 않습니다. 등급 없는 달은 장면만 있어도 됩니다. 등급 이름표는 화면이 말하므로 되풀이하지 않습니다. 같은 사람이 열두 개를 이어 읽으므로 첫 문장과 끝 문장의 꼴을 달마다 달리합니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. month.<일간>.<달의 지지>는 등급 없는 달, 뒤에 .good은 힘이 붙는 달, .caution은 힘을 아낄 달입니다(AQ10-S2). 나이는 그 뒤에 붙습니다(month.eul.sa.good.teen). 나이 끝은 headline과 같습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - new_year_2027.month.gap.in
+    - new_year_2027.month.gap.in.teen
+    - new_year_2027.month.gap.in.senior
+    - new_year_2027.month.gap.in.good
+    - new_year_2027.month.gap.in.good.teen
+    - new_year_2027.month.gap.in.good.senior
+    - new_year_2027.month.gap.in.caution
+    - new_year_2027.month.gap.in.caution.teen
+    - new_year_2027.month.gap.in.caution.senior
     - new_year_2027.month.gap.myo
+    - new_year_2027.month.gap.myo.teen
+    - new_year_2027.month.gap.myo.senior
+    - new_year_2027.month.gap.myo.good
+    - new_year_2027.month.gap.myo.good.teen
+    - new_year_2027.month.gap.myo.good.senior
+    - new_year_2027.month.gap.myo.caution
+    - new_year_2027.month.gap.myo.caution.teen
+    - new_year_2027.month.gap.myo.caution.senior
     - new_year_2027.month.gap.jin
+    - new_year_2027.month.gap.jin.teen
+    - new_year_2027.month.gap.jin.senior
+    - new_year_2027.month.gap.jin.good
+    - new_year_2027.month.gap.jin.good.teen
+    - new_year_2027.month.gap.jin.good.senior
+    - new_year_2027.month.gap.jin.caution
+    - new_year_2027.month.gap.jin.caution.teen
+    - new_year_2027.month.gap.jin.caution.senior
     - new_year_2027.month.gap.sa
+    - new_year_2027.month.gap.sa.teen
+    - new_year_2027.month.gap.sa.senior
+    - new_year_2027.month.gap.sa.good
+    - new_year_2027.month.gap.sa.good.teen
+    - new_year_2027.month.gap.sa.good.senior
+    - new_year_2027.month.gap.sa.caution
+    - new_year_2027.month.gap.sa.caution.teen
+    - new_year_2027.month.gap.sa.caution.senior
     - new_year_2027.month.gap.o
+    - new_year_2027.month.gap.o.teen
+    - new_year_2027.month.gap.o.senior
+    - new_year_2027.month.gap.o.good
+    - new_year_2027.month.gap.o.good.teen
+    - new_year_2027.month.gap.o.good.senior
+    - new_year_2027.month.gap.o.caution
+    - new_year_2027.month.gap.o.caution.teen
+    - new_year_2027.month.gap.o.caution.senior
     - new_year_2027.month.gap.mi
+    - new_year_2027.month.gap.mi.teen
+    - new_year_2027.month.gap.mi.senior
+    - new_year_2027.month.gap.mi.good
+    - new_year_2027.month.gap.mi.good.teen
+    - new_year_2027.month.gap.mi.good.senior
+    - new_year_2027.month.gap.mi.caution
+    - new_year_2027.month.gap.mi.caution.teen
+    - new_year_2027.month.gap.mi.caution.senior
     - new_year_2027.month.gap.shin
+    - new_year_2027.month.gap.shin.teen
+    - new_year_2027.month.gap.shin.senior
+    - new_year_2027.month.gap.shin.good
+    - new_year_2027.month.gap.shin.good.teen
+    - new_year_2027.month.gap.shin.good.senior
+    - new_year_2027.month.gap.shin.caution
+    - new_year_2027.month.gap.shin.caution.teen
+    - new_year_2027.month.gap.shin.caution.senior
     - new_year_2027.month.gap.yu
+    - new_year_2027.month.gap.yu.teen
+    - new_year_2027.month.gap.yu.senior
+    - new_year_2027.month.gap.yu.good
+    - new_year_2027.month.gap.yu.good.teen
+    - new_year_2027.month.gap.yu.good.senior
+    - new_year_2027.month.gap.yu.caution
+    - new_year_2027.month.gap.yu.caution.teen
+    - new_year_2027.month.gap.yu.caution.senior
     - new_year_2027.month.gap.sul
+    - new_year_2027.month.gap.sul.teen
+    - new_year_2027.month.gap.sul.senior
+    - new_year_2027.month.gap.sul.good
+    - new_year_2027.month.gap.sul.good.teen
+    - new_year_2027.month.gap.sul.good.senior
+    - new_year_2027.month.gap.sul.caution
+    - new_year_2027.month.gap.sul.caution.teen
+    - new_year_2027.month.gap.sul.caution.senior
     - new_year_2027.month.gap.hae
+    - new_year_2027.month.gap.hae.teen
+    - new_year_2027.month.gap.hae.senior
+    - new_year_2027.month.gap.hae.good
+    - new_year_2027.month.gap.hae.good.teen
+    - new_year_2027.month.gap.hae.good.senior
+    - new_year_2027.month.gap.hae.caution
+    - new_year_2027.month.gap.hae.caution.teen
+    - new_year_2027.month.gap.hae.caution.senior
     - new_year_2027.month.gap.ja
+    - new_year_2027.month.gap.ja.teen
+    - new_year_2027.month.gap.ja.senior
+    - new_year_2027.month.gap.ja.good
+    - new_year_2027.month.gap.ja.good.teen
+    - new_year_2027.month.gap.ja.good.senior
+    - new_year_2027.month.gap.ja.caution
+    - new_year_2027.month.gap.ja.caution.teen
+    - new_year_2027.month.gap.ja.caution.senior
     - new_year_2027.month.gap.chuk
+    - new_year_2027.month.gap.chuk.teen
+    - new_year_2027.month.gap.chuk.senior
+    - new_year_2027.month.gap.chuk.good
+    - new_year_2027.month.gap.chuk.good.teen
+    - new_year_2027.month.gap.chuk.good.senior
+    - new_year_2027.month.gap.chuk.caution
+    - new_year_2027.month.gap.chuk.caution.teen
+    - new_year_2027.month.gap.chuk.caution.senior
     - new_year_2027.month.eul.in
+    - new_year_2027.month.eul.in.teen
+    - new_year_2027.month.eul.in.senior
+    - new_year_2027.month.eul.in.good
+    - new_year_2027.month.eul.in.good.teen
+    - new_year_2027.month.eul.in.good.senior
+    - new_year_2027.month.eul.in.caution
+    - new_year_2027.month.eul.in.caution.teen
+    - new_year_2027.month.eul.in.caution.senior
     - new_year_2027.month.eul.myo
+    - new_year_2027.month.eul.myo.teen
+    - new_year_2027.month.eul.myo.senior
+    - new_year_2027.month.eul.myo.good
+    - new_year_2027.month.eul.myo.good.teen
+    - new_year_2027.month.eul.myo.good.senior
+    - new_year_2027.month.eul.myo.caution
+    - new_year_2027.month.eul.myo.caution.teen
+    - new_year_2027.month.eul.myo.caution.senior
     - new_year_2027.month.eul.jin
+    - new_year_2027.month.eul.jin.teen
+    - new_year_2027.month.eul.jin.senior
+    - new_year_2027.month.eul.jin.good
+    - new_year_2027.month.eul.jin.good.teen
+    - new_year_2027.month.eul.jin.good.senior
+    - new_year_2027.month.eul.jin.caution
+    - new_year_2027.month.eul.jin.caution.teen
+    - new_year_2027.month.eul.jin.caution.senior
     - new_year_2027.month.eul.sa
+    - new_year_2027.month.eul.sa.teen
+    - new_year_2027.month.eul.sa.senior
+    - new_year_2027.month.eul.sa.good
+    - new_year_2027.month.eul.sa.good.teen
+    - new_year_2027.month.eul.sa.good.senior
+    - new_year_2027.month.eul.sa.caution
+    - new_year_2027.month.eul.sa.caution.teen
+    - new_year_2027.month.eul.sa.caution.senior
     - new_year_2027.month.eul.o
+    - new_year_2027.month.eul.o.teen
+    - new_year_2027.month.eul.o.senior
+    - new_year_2027.month.eul.o.good
+    - new_year_2027.month.eul.o.good.teen
+    - new_year_2027.month.eul.o.good.senior
+    - new_year_2027.month.eul.o.caution
+    - new_year_2027.month.eul.o.caution.teen
+    - new_year_2027.month.eul.o.caution.senior
     - new_year_2027.month.eul.mi
+    - new_year_2027.month.eul.mi.teen
+    - new_year_2027.month.eul.mi.senior
+    - new_year_2027.month.eul.mi.good
+    - new_year_2027.month.eul.mi.good.teen
+    - new_year_2027.month.eul.mi.good.senior
+    - new_year_2027.month.eul.mi.caution
+    - new_year_2027.month.eul.mi.caution.teen
+    - new_year_2027.month.eul.mi.caution.senior
     - new_year_2027.month.eul.shin
+    - new_year_2027.month.eul.shin.teen
+    - new_year_2027.month.eul.shin.senior
+    - new_year_2027.month.eul.shin.good
+    - new_year_2027.month.eul.shin.good.teen
+    - new_year_2027.month.eul.shin.good.senior
+    - new_year_2027.month.eul.shin.caution
+    - new_year_2027.month.eul.shin.caution.teen
+    - new_year_2027.month.eul.shin.caution.senior
     - new_year_2027.month.eul.yu
+    - new_year_2027.month.eul.yu.teen
+    - new_year_2027.month.eul.yu.senior
+    - new_year_2027.month.eul.yu.good
+    - new_year_2027.month.eul.yu.good.teen
+    - new_year_2027.month.eul.yu.good.senior
+    - new_year_2027.month.eul.yu.caution
+    - new_year_2027.month.eul.yu.caution.teen
+    - new_year_2027.month.eul.yu.caution.senior
     - new_year_2027.month.eul.sul
+    - new_year_2027.month.eul.sul.teen
+    - new_year_2027.month.eul.sul.senior
+    - new_year_2027.month.eul.sul.good
+    - new_year_2027.month.eul.sul.good.teen
+    - new_year_2027.month.eul.sul.good.senior
+    - new_year_2027.month.eul.sul.caution
+    - new_year_2027.month.eul.sul.caution.teen
+    - new_year_2027.month.eul.sul.caution.senior
     - new_year_2027.month.eul.hae
+    - new_year_2027.month.eul.hae.teen
+    - new_year_2027.month.eul.hae.senior
+    - new_year_2027.month.eul.hae.good
+    - new_year_2027.month.eul.hae.good.teen
+    - new_year_2027.month.eul.hae.good.senior
+    - new_year_2027.month.eul.hae.caution
+    - new_year_2027.month.eul.hae.caution.teen
+    - new_year_2027.month.eul.hae.caution.senior
     - new_year_2027.month.eul.ja
+    - new_year_2027.month.eul.ja.teen
+    - new_year_2027.month.eul.ja.senior
+    - new_year_2027.month.eul.ja.good
+    - new_year_2027.month.eul.ja.good.teen
+    - new_year_2027.month.eul.ja.good.senior
+    - new_year_2027.month.eul.ja.caution
+    - new_year_2027.month.eul.ja.caution.teen
+    - new_year_2027.month.eul.ja.caution.senior
     - new_year_2027.month.eul.chuk
+    - new_year_2027.month.eul.chuk.teen
+    - new_year_2027.month.eul.chuk.senior
+    - new_year_2027.month.eul.chuk.good
+    - new_year_2027.month.eul.chuk.good.teen
+    - new_year_2027.month.eul.chuk.good.senior
+    - new_year_2027.month.eul.chuk.caution
+    - new_year_2027.month.eul.chuk.caution.teen
+    - new_year_2027.month.eul.chuk.caution.senior
     - new_year_2027.month.byeong.in
+    - new_year_2027.month.byeong.in.teen
+    - new_year_2027.month.byeong.in.senior
+    - new_year_2027.month.byeong.in.good
+    - new_year_2027.month.byeong.in.good.teen
+    - new_year_2027.month.byeong.in.good.senior
+    - new_year_2027.month.byeong.in.caution
+    - new_year_2027.month.byeong.in.caution.teen
+    - new_year_2027.month.byeong.in.caution.senior
     - new_year_2027.month.byeong.myo
+    - new_year_2027.month.byeong.myo.teen
+    - new_year_2027.month.byeong.myo.senior
+    - new_year_2027.month.byeong.myo.good
+    - new_year_2027.month.byeong.myo.good.teen
+    - new_year_2027.month.byeong.myo.good.senior
+    - new_year_2027.month.byeong.myo.caution
+    - new_year_2027.month.byeong.myo.caution.teen
+    - new_year_2027.month.byeong.myo.caution.senior
     - new_year_2027.month.byeong.jin
+    - new_year_2027.month.byeong.jin.teen
+    - new_year_2027.month.byeong.jin.senior
+    - new_year_2027.month.byeong.jin.good
+    - new_year_2027.month.byeong.jin.good.teen
+    - new_year_2027.month.byeong.jin.good.senior
+    - new_year_2027.month.byeong.jin.caution
+    - new_year_2027.month.byeong.jin.caution.teen
+    - new_year_2027.month.byeong.jin.caution.senior
     - new_year_2027.month.byeong.sa
+    - new_year_2027.month.byeong.sa.teen
+    - new_year_2027.month.byeong.sa.senior
+    - new_year_2027.month.byeong.sa.good
+    - new_year_2027.month.byeong.sa.good.teen
+    - new_year_2027.month.byeong.sa.good.senior
+    - new_year_2027.month.byeong.sa.caution
+    - new_year_2027.month.byeong.sa.caution.teen
+    - new_year_2027.month.byeong.sa.caution.senior
     - new_year_2027.month.byeong.o
+    - new_year_2027.month.byeong.o.teen
+    - new_year_2027.month.byeong.o.senior
+    - new_year_2027.month.byeong.o.good
+    - new_year_2027.month.byeong.o.good.teen
+    - new_year_2027.month.byeong.o.good.senior
+    - new_year_2027.month.byeong.o.caution
+    - new_year_2027.month.byeong.o.caution.teen
+    - new_year_2027.month.byeong.o.caution.senior
     - new_year_2027.month.byeong.mi
+    - new_year_2027.month.byeong.mi.teen
+    - new_year_2027.month.byeong.mi.senior
+    - new_year_2027.month.byeong.mi.good
+    - new_year_2027.month.byeong.mi.good.teen
+    - new_year_2027.month.byeong.mi.good.senior
+    - new_year_2027.month.byeong.mi.caution
+    - new_year_2027.month.byeong.mi.caution.teen
+    - new_year_2027.month.byeong.mi.caution.senior
     - new_year_2027.month.byeong.shin
+    - new_year_2027.month.byeong.shin.teen
+    - new_year_2027.month.byeong.shin.senior
+    - new_year_2027.month.byeong.shin.good
+    - new_year_2027.month.byeong.shin.good.teen
+    - new_year_2027.month.byeong.shin.good.senior
+    - new_year_2027.month.byeong.shin.caution
+    - new_year_2027.month.byeong.shin.caution.teen
+    - new_year_2027.month.byeong.shin.caution.senior
     - new_year_2027.month.byeong.yu
+    - new_year_2027.month.byeong.yu.teen
+    - new_year_2027.month.byeong.yu.senior
+    - new_year_2027.month.byeong.yu.good
+    - new_year_2027.month.byeong.yu.good.teen
+    - new_year_2027.month.byeong.yu.good.senior
+    - new_year_2027.month.byeong.yu.caution
+    - new_year_2027.month.byeong.yu.caution.teen
+    - new_year_2027.month.byeong.yu.caution.senior
     - new_year_2027.month.byeong.sul
+    - new_year_2027.month.byeong.sul.teen
+    - new_year_2027.month.byeong.sul.senior
+    - new_year_2027.month.byeong.sul.good
+    - new_year_2027.month.byeong.sul.good.teen
+    - new_year_2027.month.byeong.sul.good.senior
+    - new_year_2027.month.byeong.sul.caution
+    - new_year_2027.month.byeong.sul.caution.teen
+    - new_year_2027.month.byeong.sul.caution.senior
     - new_year_2027.month.byeong.hae
+    - new_year_2027.month.byeong.hae.teen
+    - new_year_2027.month.byeong.hae.senior
+    - new_year_2027.month.byeong.hae.good
+    - new_year_2027.month.byeong.hae.good.teen
+    - new_year_2027.month.byeong.hae.good.senior
+    - new_year_2027.month.byeong.hae.caution
+    - new_year_2027.month.byeong.hae.caution.teen
+    - new_year_2027.month.byeong.hae.caution.senior
     - new_year_2027.month.byeong.ja
+    - new_year_2027.month.byeong.ja.teen
+    - new_year_2027.month.byeong.ja.senior
+    - new_year_2027.month.byeong.ja.good
+    - new_year_2027.month.byeong.ja.good.teen
+    - new_year_2027.month.byeong.ja.good.senior
+    - new_year_2027.month.byeong.ja.caution
+    - new_year_2027.month.byeong.ja.caution.teen
+    - new_year_2027.month.byeong.ja.caution.senior
     - new_year_2027.month.byeong.chuk
+    - new_year_2027.month.byeong.chuk.teen
+    - new_year_2027.month.byeong.chuk.senior
+    - new_year_2027.month.byeong.chuk.good
+    - new_year_2027.month.byeong.chuk.good.teen
+    - new_year_2027.month.byeong.chuk.good.senior
+    - new_year_2027.month.byeong.chuk.caution
+    - new_year_2027.month.byeong.chuk.caution.teen
+    - new_year_2027.month.byeong.chuk.caution.senior
     - new_year_2027.month.jeong.in
+    - new_year_2027.month.jeong.in.teen
+    - new_year_2027.month.jeong.in.senior
+    - new_year_2027.month.jeong.in.good
+    - new_year_2027.month.jeong.in.good.teen
+    - new_year_2027.month.jeong.in.good.senior
+    - new_year_2027.month.jeong.in.caution
+    - new_year_2027.month.jeong.in.caution.teen
+    - new_year_2027.month.jeong.in.caution.senior
     - new_year_2027.month.jeong.myo
+    - new_year_2027.month.jeong.myo.teen
+    - new_year_2027.month.jeong.myo.senior
+    - new_year_2027.month.jeong.myo.good
+    - new_year_2027.month.jeong.myo.good.teen
+    - new_year_2027.month.jeong.myo.good.senior
+    - new_year_2027.month.jeong.myo.caution
+    - new_year_2027.month.jeong.myo.caution.teen
+    - new_year_2027.month.jeong.myo.caution.senior
     - new_year_2027.month.jeong.jin
+    - new_year_2027.month.jeong.jin.teen
+    - new_year_2027.month.jeong.jin.senior
+    - new_year_2027.month.jeong.jin.good
+    - new_year_2027.month.jeong.jin.good.teen
+    - new_year_2027.month.jeong.jin.good.senior
+    - new_year_2027.month.jeong.jin.caution
+    - new_year_2027.month.jeong.jin.caution.teen
+    - new_year_2027.month.jeong.jin.caution.senior
     - new_year_2027.month.jeong.sa
+    - new_year_2027.month.jeong.sa.teen
+    - new_year_2027.month.jeong.sa.senior
+    - new_year_2027.month.jeong.sa.good
+    - new_year_2027.month.jeong.sa.good.teen
+    - new_year_2027.month.jeong.sa.good.senior
+    - new_year_2027.month.jeong.sa.caution
+    - new_year_2027.month.jeong.sa.caution.teen
+    - new_year_2027.month.jeong.sa.caution.senior
     - new_year_2027.month.jeong.o
+    - new_year_2027.month.jeong.o.teen
+    - new_year_2027.month.jeong.o.senior
+    - new_year_2027.month.jeong.o.good
+    - new_year_2027.month.jeong.o.good.teen
+    - new_year_2027.month.jeong.o.good.senior
+    - new_year_2027.month.jeong.o.caution
+    - new_year_2027.month.jeong.o.caution.teen
+    - new_year_2027.month.jeong.o.caution.senior
     - new_year_2027.month.jeong.mi
+    - new_year_2027.month.jeong.mi.teen
+    - new_year_2027.month.jeong.mi.senior
+    - new_year_2027.month.jeong.mi.good
+    - new_year_2027.month.jeong.mi.good.teen
+    - new_year_2027.month.jeong.mi.good.senior
+    - new_year_2027.month.jeong.mi.caution
+    - new_year_2027.month.jeong.mi.caution.teen
+    - new_year_2027.month.jeong.mi.caution.senior
     - new_year_2027.month.jeong.shin
+    - new_year_2027.month.jeong.shin.teen
+    - new_year_2027.month.jeong.shin.senior
+    - new_year_2027.month.jeong.shin.good
+    - new_year_2027.month.jeong.shin.good.teen
+    - new_year_2027.month.jeong.shin.good.senior
+    - new_year_2027.month.jeong.shin.caution
+    - new_year_2027.month.jeong.shin.caution.teen
+    - new_year_2027.month.jeong.shin.caution.senior
     - new_year_2027.month.jeong.yu
+    - new_year_2027.month.jeong.yu.teen
+    - new_year_2027.month.jeong.yu.senior
+    - new_year_2027.month.jeong.yu.good
+    - new_year_2027.month.jeong.yu.good.teen
+    - new_year_2027.month.jeong.yu.good.senior
+    - new_year_2027.month.jeong.yu.caution
+    - new_year_2027.month.jeong.yu.caution.teen
+    - new_year_2027.month.jeong.yu.caution.senior
     - new_year_2027.month.jeong.sul
+    - new_year_2027.month.jeong.sul.teen
+    - new_year_2027.month.jeong.sul.senior
+    - new_year_2027.month.jeong.sul.good
+    - new_year_2027.month.jeong.sul.good.teen
+    - new_year_2027.month.jeong.sul.good.senior
+    - new_year_2027.month.jeong.sul.caution
+    - new_year_2027.month.jeong.sul.caution.teen
+    - new_year_2027.month.jeong.sul.caution.senior
     - new_year_2027.month.jeong.hae
+    - new_year_2027.month.jeong.hae.teen
+    - new_year_2027.month.jeong.hae.senior
+    - new_year_2027.month.jeong.hae.good
+    - new_year_2027.month.jeong.hae.good.teen
+    - new_year_2027.month.jeong.hae.good.senior
+    - new_year_2027.month.jeong.hae.caution
+    - new_year_2027.month.jeong.hae.caution.teen
+    - new_year_2027.month.jeong.hae.caution.senior
     - new_year_2027.month.jeong.ja
+    - new_year_2027.month.jeong.ja.teen
+    - new_year_2027.month.jeong.ja.senior
+    - new_year_2027.month.jeong.ja.good
+    - new_year_2027.month.jeong.ja.good.teen
+    - new_year_2027.month.jeong.ja.good.senior
+    - new_year_2027.month.jeong.ja.caution
+    - new_year_2027.month.jeong.ja.caution.teen
+    - new_year_2027.month.jeong.ja.caution.senior
     - new_year_2027.month.jeong.chuk
+    - new_year_2027.month.jeong.chuk.teen
+    - new_year_2027.month.jeong.chuk.senior
+    - new_year_2027.month.jeong.chuk.good
+    - new_year_2027.month.jeong.chuk.good.teen
+    - new_year_2027.month.jeong.chuk.good.senior
+    - new_year_2027.month.jeong.chuk.caution
+    - new_year_2027.month.jeong.chuk.caution.teen
+    - new_year_2027.month.jeong.chuk.caution.senior
     - new_year_2027.month.mu.in
+    - new_year_2027.month.mu.in.teen
+    - new_year_2027.month.mu.in.senior
+    - new_year_2027.month.mu.in.good
+    - new_year_2027.month.mu.in.good.teen
+    - new_year_2027.month.mu.in.good.senior
+    - new_year_2027.month.mu.in.caution
+    - new_year_2027.month.mu.in.caution.teen
+    - new_year_2027.month.mu.in.caution.senior
     - new_year_2027.month.mu.myo
+    - new_year_2027.month.mu.myo.teen
+    - new_year_2027.month.mu.myo.senior
+    - new_year_2027.month.mu.myo.good
+    - new_year_2027.month.mu.myo.good.teen
+    - new_year_2027.month.mu.myo.good.senior
+    - new_year_2027.month.mu.myo.caution
+    - new_year_2027.month.mu.myo.caution.teen
+    - new_year_2027.month.mu.myo.caution.senior
     - new_year_2027.month.mu.jin
+    - new_year_2027.month.mu.jin.teen
+    - new_year_2027.month.mu.jin.senior
+    - new_year_2027.month.mu.jin.good
+    - new_year_2027.month.mu.jin.good.teen
+    - new_year_2027.month.mu.jin.good.senior
+    - new_year_2027.month.mu.jin.caution
+    - new_year_2027.month.mu.jin.caution.teen
+    - new_year_2027.month.mu.jin.caution.senior
     - new_year_2027.month.mu.sa
+    - new_year_2027.month.mu.sa.teen
+    - new_year_2027.month.mu.sa.senior
+    - new_year_2027.month.mu.sa.good
+    - new_year_2027.month.mu.sa.good.teen
+    - new_year_2027.month.mu.sa.good.senior
+    - new_year_2027.month.mu.sa.caution
+    - new_year_2027.month.mu.sa.caution.teen
+    - new_year_2027.month.mu.sa.caution.senior
     - new_year_2027.month.mu.o
+    - new_year_2027.month.mu.o.teen
+    - new_year_2027.month.mu.o.senior
+    - new_year_2027.month.mu.o.good
+    - new_year_2027.month.mu.o.good.teen
+    - new_year_2027.month.mu.o.good.senior
+    - new_year_2027.month.mu.o.caution
+    - new_year_2027.month.mu.o.caution.teen
+    - new_year_2027.month.mu.o.caution.senior
     - new_year_2027.month.mu.mi
+    - new_year_2027.month.mu.mi.teen
+    - new_year_2027.month.mu.mi.senior
+    - new_year_2027.month.mu.mi.good
+    - new_year_2027.month.mu.mi.good.teen
+    - new_year_2027.month.mu.mi.good.senior
+    - new_year_2027.month.mu.mi.caution
+    - new_year_2027.month.mu.mi.caution.teen
+    - new_year_2027.month.mu.mi.caution.senior
     - new_year_2027.month.mu.shin
+    - new_year_2027.month.mu.shin.teen
+    - new_year_2027.month.mu.shin.senior
+    - new_year_2027.month.mu.shin.good
+    - new_year_2027.month.mu.shin.good.teen
+    - new_year_2027.month.mu.shin.good.senior
+    - new_year_2027.month.mu.shin.caution
+    - new_year_2027.month.mu.shin.caution.teen
+    - new_year_2027.month.mu.shin.caution.senior
     - new_year_2027.month.mu.yu
+    - new_year_2027.month.mu.yu.teen
+    - new_year_2027.month.mu.yu.senior
+    - new_year_2027.month.mu.yu.good
+    - new_year_2027.month.mu.yu.good.teen
+    - new_year_2027.month.mu.yu.good.senior
+    - new_year_2027.month.mu.yu.caution
+    - new_year_2027.month.mu.yu.caution.teen
+    - new_year_2027.month.mu.yu.caution.senior
     - new_year_2027.month.mu.sul
+    - new_year_2027.month.mu.sul.teen
+    - new_year_2027.month.mu.sul.senior
+    - new_year_2027.month.mu.sul.good
+    - new_year_2027.month.mu.sul.good.teen
+    - new_year_2027.month.mu.sul.good.senior
+    - new_year_2027.month.mu.sul.caution
+    - new_year_2027.month.mu.sul.caution.teen
+    - new_year_2027.month.mu.sul.caution.senior
     - new_year_2027.month.mu.hae
+    - new_year_2027.month.mu.hae.teen
+    - new_year_2027.month.mu.hae.senior
+    - new_year_2027.month.mu.hae.good
+    - new_year_2027.month.mu.hae.good.teen
+    - new_year_2027.month.mu.hae.good.senior
+    - new_year_2027.month.mu.hae.caution
+    - new_year_2027.month.mu.hae.caution.teen
+    - new_year_2027.month.mu.hae.caution.senior
     - new_year_2027.month.mu.ja
+    - new_year_2027.month.mu.ja.teen
+    - new_year_2027.month.mu.ja.senior
+    - new_year_2027.month.mu.ja.good
+    - new_year_2027.month.mu.ja.good.teen
+    - new_year_2027.month.mu.ja.good.senior
+    - new_year_2027.month.mu.ja.caution
+    - new_year_2027.month.mu.ja.caution.teen
+    - new_year_2027.month.mu.ja.caution.senior
     - new_year_2027.month.mu.chuk
+    - new_year_2027.month.mu.chuk.teen
+    - new_year_2027.month.mu.chuk.senior
+    - new_year_2027.month.mu.chuk.good
+    - new_year_2027.month.mu.chuk.good.teen
+    - new_year_2027.month.mu.chuk.good.senior
+    - new_year_2027.month.mu.chuk.caution
+    - new_year_2027.month.mu.chuk.caution.teen
+    - new_year_2027.month.mu.chuk.caution.senior
     - new_year_2027.month.gi.in
+    - new_year_2027.month.gi.in.teen
+    - new_year_2027.month.gi.in.senior
+    - new_year_2027.month.gi.in.good
+    - new_year_2027.month.gi.in.good.teen
+    - new_year_2027.month.gi.in.good.senior
+    - new_year_2027.month.gi.in.caution
+    - new_year_2027.month.gi.in.caution.teen
+    - new_year_2027.month.gi.in.caution.senior
     - new_year_2027.month.gi.myo
+    - new_year_2027.month.gi.myo.teen
+    - new_year_2027.month.gi.myo.senior
+    - new_year_2027.month.gi.myo.good
+    - new_year_2027.month.gi.myo.good.teen
+    - new_year_2027.month.gi.myo.good.senior
+    - new_year_2027.month.gi.myo.caution
+    - new_year_2027.month.gi.myo.caution.teen
+    - new_year_2027.month.gi.myo.caution.senior
     - new_year_2027.month.gi.jin
+    - new_year_2027.month.gi.jin.teen
+    - new_year_2027.month.gi.jin.senior
+    - new_year_2027.month.gi.jin.good
+    - new_year_2027.month.gi.jin.good.teen
+    - new_year_2027.month.gi.jin.good.senior
+    - new_year_2027.month.gi.jin.caution
+    - new_year_2027.month.gi.jin.caution.teen
+    - new_year_2027.month.gi.jin.caution.senior
     - new_year_2027.month.gi.sa
+    - new_year_2027.month.gi.sa.teen
+    - new_year_2027.month.gi.sa.senior
+    - new_year_2027.month.gi.sa.good
+    - new_year_2027.month.gi.sa.good.teen
+    - new_year_2027.month.gi.sa.good.senior
+    - new_year_2027.month.gi.sa.caution
+    - new_year_2027.month.gi.sa.caution.teen
+    - new_year_2027.month.gi.sa.caution.senior
     - new_year_2027.month.gi.o
+    - new_year_2027.month.gi.o.teen
+    - new_year_2027.month.gi.o.senior
+    - new_year_2027.month.gi.o.good
+    - new_year_2027.month.gi.o.good.teen
+    - new_year_2027.month.gi.o.good.senior
+    - new_year_2027.month.gi.o.caution
+    - new_year_2027.month.gi.o.caution.teen
+    - new_year_2027.month.gi.o.caution.senior
     - new_year_2027.month.gi.mi
+    - new_year_2027.month.gi.mi.teen
+    - new_year_2027.month.gi.mi.senior
+    - new_year_2027.month.gi.mi.good
+    - new_year_2027.month.gi.mi.good.teen
+    - new_year_2027.month.gi.mi.good.senior
+    - new_year_2027.month.gi.mi.caution
+    - new_year_2027.month.gi.mi.caution.teen
+    - new_year_2027.month.gi.mi.caution.senior
     - new_year_2027.month.gi.shin
+    - new_year_2027.month.gi.shin.teen
+    - new_year_2027.month.gi.shin.senior
+    - new_year_2027.month.gi.shin.good
+    - new_year_2027.month.gi.shin.good.teen
+    - new_year_2027.month.gi.shin.good.senior
+    - new_year_2027.month.gi.shin.caution
+    - new_year_2027.month.gi.shin.caution.teen
+    - new_year_2027.month.gi.shin.caution.senior
     - new_year_2027.month.gi.yu
+    - new_year_2027.month.gi.yu.teen
+    - new_year_2027.month.gi.yu.senior
+    - new_year_2027.month.gi.yu.good
+    - new_year_2027.month.gi.yu.good.teen
+    - new_year_2027.month.gi.yu.good.senior
+    - new_year_2027.month.gi.yu.caution
+    - new_year_2027.month.gi.yu.caution.teen
+    - new_year_2027.month.gi.yu.caution.senior
     - new_year_2027.month.gi.sul
+    - new_year_2027.month.gi.sul.teen
+    - new_year_2027.month.gi.sul.senior
+    - new_year_2027.month.gi.sul.good
+    - new_year_2027.month.gi.sul.good.teen
+    - new_year_2027.month.gi.sul.good.senior
+    - new_year_2027.month.gi.sul.caution
+    - new_year_2027.month.gi.sul.caution.teen
+    - new_year_2027.month.gi.sul.caution.senior
     - new_year_2027.month.gi.hae
+    - new_year_2027.month.gi.hae.teen
+    - new_year_2027.month.gi.hae.senior
+    - new_year_2027.month.gi.hae.good
+    - new_year_2027.month.gi.hae.good.teen
+    - new_year_2027.month.gi.hae.good.senior
+    - new_year_2027.month.gi.hae.caution
+    - new_year_2027.month.gi.hae.caution.teen
+    - new_year_2027.month.gi.hae.caution.senior
     - new_year_2027.month.gi.ja
+    - new_year_2027.month.gi.ja.teen
+    - new_year_2027.month.gi.ja.senior
+    - new_year_2027.month.gi.ja.good
+    - new_year_2027.month.gi.ja.good.teen
+    - new_year_2027.month.gi.ja.good.senior
+    - new_year_2027.month.gi.ja.caution
+    - new_year_2027.month.gi.ja.caution.teen
+    - new_year_2027.month.gi.ja.caution.senior
     - new_year_2027.month.gi.chuk
+    - new_year_2027.month.gi.chuk.teen
+    - new_year_2027.month.gi.chuk.senior
+    - new_year_2027.month.gi.chuk.good
+    - new_year_2027.month.gi.chuk.good.teen
+    - new_year_2027.month.gi.chuk.good.senior
+    - new_year_2027.month.gi.chuk.caution
+    - new_year_2027.month.gi.chuk.caution.teen
+    - new_year_2027.month.gi.chuk.caution.senior
     - new_year_2027.month.gyeong.in
+    - new_year_2027.month.gyeong.in.teen
+    - new_year_2027.month.gyeong.in.senior
+    - new_year_2027.month.gyeong.in.good
+    - new_year_2027.month.gyeong.in.good.teen
+    - new_year_2027.month.gyeong.in.good.senior
+    - new_year_2027.month.gyeong.in.caution
+    - new_year_2027.month.gyeong.in.caution.teen
+    - new_year_2027.month.gyeong.in.caution.senior
     - new_year_2027.month.gyeong.myo
+    - new_year_2027.month.gyeong.myo.teen
+    - new_year_2027.month.gyeong.myo.senior
+    - new_year_2027.month.gyeong.myo.good
+    - new_year_2027.month.gyeong.myo.good.teen
+    - new_year_2027.month.gyeong.myo.good.senior
+    - new_year_2027.month.gyeong.myo.caution
+    - new_year_2027.month.gyeong.myo.caution.teen
+    - new_year_2027.month.gyeong.myo.caution.senior
     - new_year_2027.month.gyeong.jin
+    - new_year_2027.month.gyeong.jin.teen
+    - new_year_2027.month.gyeong.jin.senior
+    - new_year_2027.month.gyeong.jin.good
+    - new_year_2027.month.gyeong.jin.good.teen
+    - new_year_2027.month.gyeong.jin.good.senior
+    - new_year_2027.month.gyeong.jin.caution
+    - new_year_2027.month.gyeong.jin.caution.teen
+    - new_year_2027.month.gyeong.jin.caution.senior
     - new_year_2027.month.gyeong.sa
+    - new_year_2027.month.gyeong.sa.teen
+    - new_year_2027.month.gyeong.sa.senior
+    - new_year_2027.month.gyeong.sa.good
+    - new_year_2027.month.gyeong.sa.good.teen
+    - new_year_2027.month.gyeong.sa.good.senior
+    - new_year_2027.month.gyeong.sa.caution
+    - new_year_2027.month.gyeong.sa.caution.teen
+    - new_year_2027.month.gyeong.sa.caution.senior
     - new_year_2027.month.gyeong.o
+    - new_year_2027.month.gyeong.o.teen
+    - new_year_2027.month.gyeong.o.senior
+    - new_year_2027.month.gyeong.o.good
+    - new_year_2027.month.gyeong.o.good.teen
+    - new_year_2027.month.gyeong.o.good.senior
+    - new_year_2027.month.gyeong.o.caution
+    - new_year_2027.month.gyeong.o.caution.teen
+    - new_year_2027.month.gyeong.o.caution.senior
     - new_year_2027.month.gyeong.mi
+    - new_year_2027.month.gyeong.mi.teen
+    - new_year_2027.month.gyeong.mi.senior
+    - new_year_2027.month.gyeong.mi.good
+    - new_year_2027.month.gyeong.mi.good.teen
+    - new_year_2027.month.gyeong.mi.good.senior
+    - new_year_2027.month.gyeong.mi.caution
+    - new_year_2027.month.gyeong.mi.caution.teen
+    - new_year_2027.month.gyeong.mi.caution.senior
     - new_year_2027.month.gyeong.shin
+    - new_year_2027.month.gyeong.shin.teen
+    - new_year_2027.month.gyeong.shin.senior
+    - new_year_2027.month.gyeong.shin.good
+    - new_year_2027.month.gyeong.shin.good.teen
+    - new_year_2027.month.gyeong.shin.good.senior
+    - new_year_2027.month.gyeong.shin.caution
+    - new_year_2027.month.gyeong.shin.caution.teen
+    - new_year_2027.month.gyeong.shin.caution.senior
     - new_year_2027.month.gyeong.yu
+    - new_year_2027.month.gyeong.yu.teen
+    - new_year_2027.month.gyeong.yu.senior
+    - new_year_2027.month.gyeong.yu.good
+    - new_year_2027.month.gyeong.yu.good.teen
+    - new_year_2027.month.gyeong.yu.good.senior
+    - new_year_2027.month.gyeong.yu.caution
+    - new_year_2027.month.gyeong.yu.caution.teen
+    - new_year_2027.month.gyeong.yu.caution.senior
     - new_year_2027.month.gyeong.sul
+    - new_year_2027.month.gyeong.sul.teen
+    - new_year_2027.month.gyeong.sul.senior
+    - new_year_2027.month.gyeong.sul.good
+    - new_year_2027.month.gyeong.sul.good.teen
+    - new_year_2027.month.gyeong.sul.good.senior
+    - new_year_2027.month.gyeong.sul.caution
+    - new_year_2027.month.gyeong.sul.caution.teen
+    - new_year_2027.month.gyeong.sul.caution.senior
     - new_year_2027.month.gyeong.hae
+    - new_year_2027.month.gyeong.hae.teen
+    - new_year_2027.month.gyeong.hae.senior
+    - new_year_2027.month.gyeong.hae.good
+    - new_year_2027.month.gyeong.hae.good.teen
+    - new_year_2027.month.gyeong.hae.good.senior
+    - new_year_2027.month.gyeong.hae.caution
+    - new_year_2027.month.gyeong.hae.caution.teen
+    - new_year_2027.month.gyeong.hae.caution.senior
     - new_year_2027.month.gyeong.ja
+    - new_year_2027.month.gyeong.ja.teen
+    - new_year_2027.month.gyeong.ja.senior
+    - new_year_2027.month.gyeong.ja.good
+    - new_year_2027.month.gyeong.ja.good.teen
+    - new_year_2027.month.gyeong.ja.good.senior
+    - new_year_2027.month.gyeong.ja.caution
+    - new_year_2027.month.gyeong.ja.caution.teen
+    - new_year_2027.month.gyeong.ja.caution.senior
     - new_year_2027.month.gyeong.chuk
+    - new_year_2027.month.gyeong.chuk.teen
+    - new_year_2027.month.gyeong.chuk.senior
+    - new_year_2027.month.gyeong.chuk.good
+    - new_year_2027.month.gyeong.chuk.good.teen
+    - new_year_2027.month.gyeong.chuk.good.senior
+    - new_year_2027.month.gyeong.chuk.caution
+    - new_year_2027.month.gyeong.chuk.caution.teen
+    - new_year_2027.month.gyeong.chuk.caution.senior
     - new_year_2027.month.sin.in
+    - new_year_2027.month.sin.in.teen
+    - new_year_2027.month.sin.in.senior
+    - new_year_2027.month.sin.in.good
+    - new_year_2027.month.sin.in.good.teen
+    - new_year_2027.month.sin.in.good.senior
+    - new_year_2027.month.sin.in.caution
+    - new_year_2027.month.sin.in.caution.teen
+    - new_year_2027.month.sin.in.caution.senior
     - new_year_2027.month.sin.myo
+    - new_year_2027.month.sin.myo.teen
+    - new_year_2027.month.sin.myo.senior
+    - new_year_2027.month.sin.myo.good
+    - new_year_2027.month.sin.myo.good.teen
+    - new_year_2027.month.sin.myo.good.senior
+    - new_year_2027.month.sin.myo.caution
+    - new_year_2027.month.sin.myo.caution.teen
+    - new_year_2027.month.sin.myo.caution.senior
     - new_year_2027.month.sin.jin
+    - new_year_2027.month.sin.jin.teen
+    - new_year_2027.month.sin.jin.senior
+    - new_year_2027.month.sin.jin.good
+    - new_year_2027.month.sin.jin.good.teen
+    - new_year_2027.month.sin.jin.good.senior
+    - new_year_2027.month.sin.jin.caution
+    - new_year_2027.month.sin.jin.caution.teen
+    - new_year_2027.month.sin.jin.caution.senior
     - new_year_2027.month.sin.sa
+    - new_year_2027.month.sin.sa.teen
+    - new_year_2027.month.sin.sa.senior
+    - new_year_2027.month.sin.sa.good
+    - new_year_2027.month.sin.sa.good.teen
+    - new_year_2027.month.sin.sa.good.senior
+    - new_year_2027.month.sin.sa.caution
+    - new_year_2027.month.sin.sa.caution.teen
+    - new_year_2027.month.sin.sa.caution.senior
     - new_year_2027.month.sin.o
+    - new_year_2027.month.sin.o.teen
+    - new_year_2027.month.sin.o.senior
+    - new_year_2027.month.sin.o.good
+    - new_year_2027.month.sin.o.good.teen
+    - new_year_2027.month.sin.o.good.senior
+    - new_year_2027.month.sin.o.caution
+    - new_year_2027.month.sin.o.caution.teen
+    - new_year_2027.month.sin.o.caution.senior
     - new_year_2027.month.sin.mi
+    - new_year_2027.month.sin.mi.teen
+    - new_year_2027.month.sin.mi.senior
+    - new_year_2027.month.sin.mi.good
+    - new_year_2027.month.sin.mi.good.teen
+    - new_year_2027.month.sin.mi.good.senior
+    - new_year_2027.month.sin.mi.caution
+    - new_year_2027.month.sin.mi.caution.teen
+    - new_year_2027.month.sin.mi.caution.senior
     - new_year_2027.month.sin.shin
+    - new_year_2027.month.sin.shin.teen
+    - new_year_2027.month.sin.shin.senior
+    - new_year_2027.month.sin.shin.good
+    - new_year_2027.month.sin.shin.good.teen
+    - new_year_2027.month.sin.shin.good.senior
+    - new_year_2027.month.sin.shin.caution
+    - new_year_2027.month.sin.shin.caution.teen
+    - new_year_2027.month.sin.shin.caution.senior
     - new_year_2027.month.sin.yu
+    - new_year_2027.month.sin.yu.teen
+    - new_year_2027.month.sin.yu.senior
+    - new_year_2027.month.sin.yu.good
+    - new_year_2027.month.sin.yu.good.teen
+    - new_year_2027.month.sin.yu.good.senior
+    - new_year_2027.month.sin.yu.caution
+    - new_year_2027.month.sin.yu.caution.teen
+    - new_year_2027.month.sin.yu.caution.senior
     - new_year_2027.month.sin.sul
+    - new_year_2027.month.sin.sul.teen
+    - new_year_2027.month.sin.sul.senior
+    - new_year_2027.month.sin.sul.good
+    - new_year_2027.month.sin.sul.good.teen
+    - new_year_2027.month.sin.sul.good.senior
+    - new_year_2027.month.sin.sul.caution
+    - new_year_2027.month.sin.sul.caution.teen
+    - new_year_2027.month.sin.sul.caution.senior
     - new_year_2027.month.sin.hae
+    - new_year_2027.month.sin.hae.teen
+    - new_year_2027.month.sin.hae.senior
+    - new_year_2027.month.sin.hae.good
+    - new_year_2027.month.sin.hae.good.teen
+    - new_year_2027.month.sin.hae.good.senior
+    - new_year_2027.month.sin.hae.caution
+    - new_year_2027.month.sin.hae.caution.teen
+    - new_year_2027.month.sin.hae.caution.senior
     - new_year_2027.month.sin.ja
+    - new_year_2027.month.sin.ja.teen
+    - new_year_2027.month.sin.ja.senior
+    - new_year_2027.month.sin.ja.good
+    - new_year_2027.month.sin.ja.good.teen
+    - new_year_2027.month.sin.ja.good.senior
+    - new_year_2027.month.sin.ja.caution
+    - new_year_2027.month.sin.ja.caution.teen
+    - new_year_2027.month.sin.ja.caution.senior
     - new_year_2027.month.sin.chuk
+    - new_year_2027.month.sin.chuk.teen
+    - new_year_2027.month.sin.chuk.senior
+    - new_year_2027.month.sin.chuk.good
+    - new_year_2027.month.sin.chuk.good.teen
+    - new_year_2027.month.sin.chuk.good.senior
+    - new_year_2027.month.sin.chuk.caution
+    - new_year_2027.month.sin.chuk.caution.teen
+    - new_year_2027.month.sin.chuk.caution.senior
     - new_year_2027.month.im.in
+    - new_year_2027.month.im.in.teen
+    - new_year_2027.month.im.in.senior
+    - new_year_2027.month.im.in.good
+    - new_year_2027.month.im.in.good.teen
+    - new_year_2027.month.im.in.good.senior
+    - new_year_2027.month.im.in.caution
+    - new_year_2027.month.im.in.caution.teen
+    - new_year_2027.month.im.in.caution.senior
     - new_year_2027.month.im.myo
+    - new_year_2027.month.im.myo.teen
+    - new_year_2027.month.im.myo.senior
+    - new_year_2027.month.im.myo.good
+    - new_year_2027.month.im.myo.good.teen
+    - new_year_2027.month.im.myo.good.senior
+    - new_year_2027.month.im.myo.caution
+    - new_year_2027.month.im.myo.caution.teen
+    - new_year_2027.month.im.myo.caution.senior
     - new_year_2027.month.im.jin
+    - new_year_2027.month.im.jin.teen
+    - new_year_2027.month.im.jin.senior
+    - new_year_2027.month.im.jin.good
+    - new_year_2027.month.im.jin.good.teen
+    - new_year_2027.month.im.jin.good.senior
+    - new_year_2027.month.im.jin.caution
+    - new_year_2027.month.im.jin.caution.teen
+    - new_year_2027.month.im.jin.caution.senior
     - new_year_2027.month.im.sa
+    - new_year_2027.month.im.sa.teen
+    - new_year_2027.month.im.sa.senior
+    - new_year_2027.month.im.sa.good
+    - new_year_2027.month.im.sa.good.teen
+    - new_year_2027.month.im.sa.good.senior
+    - new_year_2027.month.im.sa.caution
+    - new_year_2027.month.im.sa.caution.teen
+    - new_year_2027.month.im.sa.caution.senior
     - new_year_2027.month.im.o
+    - new_year_2027.month.im.o.teen
+    - new_year_2027.month.im.o.senior
+    - new_year_2027.month.im.o.good
+    - new_year_2027.month.im.o.good.teen
+    - new_year_2027.month.im.o.good.senior
+    - new_year_2027.month.im.o.caution
+    - new_year_2027.month.im.o.caution.teen
+    - new_year_2027.month.im.o.caution.senior
     - new_year_2027.month.im.mi
+    - new_year_2027.month.im.mi.teen
+    - new_year_2027.month.im.mi.senior
+    - new_year_2027.month.im.mi.good
+    - new_year_2027.month.im.mi.good.teen
+    - new_year_2027.month.im.mi.good.senior
+    - new_year_2027.month.im.mi.caution
+    - new_year_2027.month.im.mi.caution.teen
+    - new_year_2027.month.im.mi.caution.senior
     - new_year_2027.month.im.shin
+    - new_year_2027.month.im.shin.teen
+    - new_year_2027.month.im.shin.senior
+    - new_year_2027.month.im.shin.good
+    - new_year_2027.month.im.shin.good.teen
+    - new_year_2027.month.im.shin.good.senior
+    - new_year_2027.month.im.shin.caution
+    - new_year_2027.month.im.shin.caution.teen
+    - new_year_2027.month.im.shin.caution.senior
     - new_year_2027.month.im.yu
+    - new_year_2027.month.im.yu.teen
+    - new_year_2027.month.im.yu.senior
+    - new_year_2027.month.im.yu.good
+    - new_year_2027.month.im.yu.good.teen
+    - new_year_2027.month.im.yu.good.senior
+    - new_year_2027.month.im.yu.caution
+    - new_year_2027.month.im.yu.caution.teen
+    - new_year_2027.month.im.yu.caution.senior
     - new_year_2027.month.im.sul
+    - new_year_2027.month.im.sul.teen
+    - new_year_2027.month.im.sul.senior
+    - new_year_2027.month.im.sul.good
+    - new_year_2027.month.im.sul.good.teen
+    - new_year_2027.month.im.sul.good.senior
+    - new_year_2027.month.im.sul.caution
+    - new_year_2027.month.im.sul.caution.teen
+    - new_year_2027.month.im.sul.caution.senior
     - new_year_2027.month.im.hae
+    - new_year_2027.month.im.hae.teen
+    - new_year_2027.month.im.hae.senior
+    - new_year_2027.month.im.hae.good
+    - new_year_2027.month.im.hae.good.teen
+    - new_year_2027.month.im.hae.good.senior
+    - new_year_2027.month.im.hae.caution
+    - new_year_2027.month.im.hae.caution.teen
+    - new_year_2027.month.im.hae.caution.senior
     - new_year_2027.month.im.ja
+    - new_year_2027.month.im.ja.teen
+    - new_year_2027.month.im.ja.senior
+    - new_year_2027.month.im.ja.good
+    - new_year_2027.month.im.ja.good.teen
+    - new_year_2027.month.im.ja.good.senior
+    - new_year_2027.month.im.ja.caution
+    - new_year_2027.month.im.ja.caution.teen
+    - new_year_2027.month.im.ja.caution.senior
     - new_year_2027.month.im.chuk
+    - new_year_2027.month.im.chuk.teen
+    - new_year_2027.month.im.chuk.senior
+    - new_year_2027.month.im.chuk.good
+    - new_year_2027.month.im.chuk.good.teen
+    - new_year_2027.month.im.chuk.good.senior
+    - new_year_2027.month.im.chuk.caution
+    - new_year_2027.month.im.chuk.caution.teen
+    - new_year_2027.month.im.chuk.caution.senior
     - new_year_2027.month.gye.in
+    - new_year_2027.month.gye.in.teen
+    - new_year_2027.month.gye.in.senior
+    - new_year_2027.month.gye.in.good
+    - new_year_2027.month.gye.in.good.teen
+    - new_year_2027.month.gye.in.good.senior
+    - new_year_2027.month.gye.in.caution
+    - new_year_2027.month.gye.in.caution.teen
+    - new_year_2027.month.gye.in.caution.senior
     - new_year_2027.month.gye.myo
+    - new_year_2027.month.gye.myo.teen
+    - new_year_2027.month.gye.myo.senior
+    - new_year_2027.month.gye.myo.good
+    - new_year_2027.month.gye.myo.good.teen
+    - new_year_2027.month.gye.myo.good.senior
+    - new_year_2027.month.gye.myo.caution
+    - new_year_2027.month.gye.myo.caution.teen
+    - new_year_2027.month.gye.myo.caution.senior
     - new_year_2027.month.gye.jin
+    - new_year_2027.month.gye.jin.teen
+    - new_year_2027.month.gye.jin.senior
+    - new_year_2027.month.gye.jin.good
+    - new_year_2027.month.gye.jin.good.teen
+    - new_year_2027.month.gye.jin.good.senior
+    - new_year_2027.month.gye.jin.caution
+    - new_year_2027.month.gye.jin.caution.teen
+    - new_year_2027.month.gye.jin.caution.senior
     - new_year_2027.month.gye.sa
+    - new_year_2027.month.gye.sa.teen
+    - new_year_2027.month.gye.sa.senior
+    - new_year_2027.month.gye.sa.good
+    - new_year_2027.month.gye.sa.good.teen
+    - new_year_2027.month.gye.sa.good.senior
+    - new_year_2027.month.gye.sa.caution
+    - new_year_2027.month.gye.sa.caution.teen
+    - new_year_2027.month.gye.sa.caution.senior
     - new_year_2027.month.gye.o
+    - new_year_2027.month.gye.o.teen
+    - new_year_2027.month.gye.o.senior
+    - new_year_2027.month.gye.o.good
+    - new_year_2027.month.gye.o.good.teen
+    - new_year_2027.month.gye.o.good.senior
+    - new_year_2027.month.gye.o.caution
+    - new_year_2027.month.gye.o.caution.teen
+    - new_year_2027.month.gye.o.caution.senior
     - new_year_2027.month.gye.mi
+    - new_year_2027.month.gye.mi.teen
+    - new_year_2027.month.gye.mi.senior
+    - new_year_2027.month.gye.mi.good
+    - new_year_2027.month.gye.mi.good.teen
+    - new_year_2027.month.gye.mi.good.senior
+    - new_year_2027.month.gye.mi.caution
+    - new_year_2027.month.gye.mi.caution.teen
+    - new_year_2027.month.gye.mi.caution.senior
     - new_year_2027.month.gye.shin
+    - new_year_2027.month.gye.shin.teen
+    - new_year_2027.month.gye.shin.senior
+    - new_year_2027.month.gye.shin.good
+    - new_year_2027.month.gye.shin.good.teen
+    - new_year_2027.month.gye.shin.good.senior
+    - new_year_2027.month.gye.shin.caution
+    - new_year_2027.month.gye.shin.caution.teen
+    - new_year_2027.month.gye.shin.caution.senior
     - new_year_2027.month.gye.yu
+    - new_year_2027.month.gye.yu.teen
+    - new_year_2027.month.gye.yu.senior
+    - new_year_2027.month.gye.yu.good
+    - new_year_2027.month.gye.yu.good.teen
+    - new_year_2027.month.gye.yu.good.senior
+    - new_year_2027.month.gye.yu.caution
+    - new_year_2027.month.gye.yu.caution.teen
+    - new_year_2027.month.gye.yu.caution.senior
     - new_year_2027.month.gye.sul
+    - new_year_2027.month.gye.sul.teen
+    - new_year_2027.month.gye.sul.senior
+    - new_year_2027.month.gye.sul.good
+    - new_year_2027.month.gye.sul.good.teen
+    - new_year_2027.month.gye.sul.good.senior
+    - new_year_2027.month.gye.sul.caution
+    - new_year_2027.month.gye.sul.caution.teen
+    - new_year_2027.month.gye.sul.caution.senior
     - new_year_2027.month.gye.hae
+    - new_year_2027.month.gye.hae.teen
+    - new_year_2027.month.gye.hae.senior
+    - new_year_2027.month.gye.hae.good
+    - new_year_2027.month.gye.hae.good.teen
+    - new_year_2027.month.gye.hae.good.senior
+    - new_year_2027.month.gye.hae.caution
+    - new_year_2027.month.gye.hae.caution.teen
+    - new_year_2027.month.gye.hae.caution.senior
     - new_year_2027.month.gye.ja
+    - new_year_2027.month.gye.ja.teen
+    - new_year_2027.month.gye.ja.senior
+    - new_year_2027.month.gye.ja.good
+    - new_year_2027.month.gye.ja.good.teen
+    - new_year_2027.month.gye.ja.good.senior
+    - new_year_2027.month.gye.ja.caution
+    - new_year_2027.month.gye.ja.caution.teen
+    - new_year_2027.month.gye.ja.caution.senior
     - new_year_2027.month.gye.chuk
+    - new_year_2027.month.gye.chuk.teen
+    - new_year_2027.month.gye.chuk.senior
+    - new_year_2027.month.gye.chuk.good
+    - new_year_2027.month.gye.chuk.good.teen
+    - new_year_2027.month.gye.chuk.good.senior
+    - new_year_2027.month.gye.chuk.caution
+    - new_year_2027.month.gye.chuk.caution.teen
+    - new_year_2027.month.gye.chuk.caution.senior
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.month.gap.in, text: "언 땅이 풀리고 큰 나무에 물이 올라요. 마음에 두었던 수업이나 모임에서, 같은 것을 좋아하는 사람을 만나요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
-    bad: []
-  a11y:
-    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
-    screen_reader: 문장 그대로 읽습니다.
-
-- id: new_year_2027.month_ending
-  where: "2027 신년 리포트 6 열두 달 끝맺음"
-  ia: [toss-report.month.item.body]
-  purpose: info
-  user_state: "달 본문 바로 뒤에 이어 읽습니다."
-  structure: "본문(new_year_2027.month)의 이야기를 받아 맺습니다. good은 잘되는 모습, caution은 덜 힘들게 지내는 법. 흐름이 neutral인 달에는 붙이지 않습니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. month_ending.<일간>.<달의 지지>.<good|caution>."
-  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
-  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
-  keys:
-    - new_year_2027.month_ending.gap.in.good
-    - new_year_2027.month_ending.gap.in.caution
-    - new_year_2027.month_ending.gap.myo.good
-    - new_year_2027.month_ending.gap.myo.caution
-    - new_year_2027.month_ending.gap.jin.good
-    - new_year_2027.month_ending.gap.jin.caution
-    - new_year_2027.month_ending.gap.sa.good
-    - new_year_2027.month_ending.gap.sa.caution
-    - new_year_2027.month_ending.gap.o.good
-    - new_year_2027.month_ending.gap.o.caution
-    - new_year_2027.month_ending.gap.mi.good
-    - new_year_2027.month_ending.gap.mi.caution
-    - new_year_2027.month_ending.gap.shin.good
-    - new_year_2027.month_ending.gap.shin.caution
-    - new_year_2027.month_ending.gap.yu.good
-    - new_year_2027.month_ending.gap.yu.caution
-    - new_year_2027.month_ending.gap.sul.good
-    - new_year_2027.month_ending.gap.sul.caution
-    - new_year_2027.month_ending.gap.hae.good
-    - new_year_2027.month_ending.gap.hae.caution
-    - new_year_2027.month_ending.gap.ja.good
-    - new_year_2027.month_ending.gap.ja.caution
-    - new_year_2027.month_ending.gap.chuk.good
-    - new_year_2027.month_ending.gap.chuk.caution
-    - new_year_2027.month_ending.eul.in.good
-    - new_year_2027.month_ending.eul.in.caution
-    - new_year_2027.month_ending.eul.myo.good
-    - new_year_2027.month_ending.eul.myo.caution
-    - new_year_2027.month_ending.eul.jin.good
-    - new_year_2027.month_ending.eul.jin.caution
-    - new_year_2027.month_ending.eul.sa.good
-    - new_year_2027.month_ending.eul.sa.caution
-    - new_year_2027.month_ending.eul.o.good
-    - new_year_2027.month_ending.eul.o.caution
-    - new_year_2027.month_ending.eul.mi.good
-    - new_year_2027.month_ending.eul.mi.caution
-    - new_year_2027.month_ending.eul.shin.good
-    - new_year_2027.month_ending.eul.shin.caution
-    - new_year_2027.month_ending.eul.yu.good
-    - new_year_2027.month_ending.eul.yu.caution
-    - new_year_2027.month_ending.eul.sul.good
-    - new_year_2027.month_ending.eul.sul.caution
-    - new_year_2027.month_ending.eul.hae.good
-    - new_year_2027.month_ending.eul.hae.caution
-    - new_year_2027.month_ending.eul.ja.good
-    - new_year_2027.month_ending.eul.ja.caution
-    - new_year_2027.month_ending.eul.chuk.good
-    - new_year_2027.month_ending.eul.chuk.caution
-    - new_year_2027.month_ending.byeong.in.good
-    - new_year_2027.month_ending.byeong.in.caution
-    - new_year_2027.month_ending.byeong.myo.good
-    - new_year_2027.month_ending.byeong.myo.caution
-    - new_year_2027.month_ending.byeong.jin.good
-    - new_year_2027.month_ending.byeong.jin.caution
-    - new_year_2027.month_ending.byeong.sa.good
-    - new_year_2027.month_ending.byeong.sa.caution
-    - new_year_2027.month_ending.byeong.o.good
-    - new_year_2027.month_ending.byeong.o.caution
-    - new_year_2027.month_ending.byeong.mi.good
-    - new_year_2027.month_ending.byeong.mi.caution
-    - new_year_2027.month_ending.byeong.shin.good
-    - new_year_2027.month_ending.byeong.shin.caution
-    - new_year_2027.month_ending.byeong.yu.good
-    - new_year_2027.month_ending.byeong.yu.caution
-    - new_year_2027.month_ending.byeong.sul.good
-    - new_year_2027.month_ending.byeong.sul.caution
-    - new_year_2027.month_ending.byeong.hae.good
-    - new_year_2027.month_ending.byeong.hae.caution
-    - new_year_2027.month_ending.byeong.ja.good
-    - new_year_2027.month_ending.byeong.ja.caution
-    - new_year_2027.month_ending.byeong.chuk.good
-    - new_year_2027.month_ending.byeong.chuk.caution
-    - new_year_2027.month_ending.jeong.in.good
-    - new_year_2027.month_ending.jeong.in.caution
-    - new_year_2027.month_ending.jeong.myo.good
-    - new_year_2027.month_ending.jeong.myo.caution
-    - new_year_2027.month_ending.jeong.jin.good
-    - new_year_2027.month_ending.jeong.jin.caution
-    - new_year_2027.month_ending.jeong.sa.good
-    - new_year_2027.month_ending.jeong.sa.caution
-    - new_year_2027.month_ending.jeong.o.good
-    - new_year_2027.month_ending.jeong.o.caution
-    - new_year_2027.month_ending.jeong.mi.good
-    - new_year_2027.month_ending.jeong.mi.caution
-    - new_year_2027.month_ending.jeong.shin.good
-    - new_year_2027.month_ending.jeong.shin.caution
-    - new_year_2027.month_ending.jeong.yu.good
-    - new_year_2027.month_ending.jeong.yu.caution
-    - new_year_2027.month_ending.jeong.sul.good
-    - new_year_2027.month_ending.jeong.sul.caution
-    - new_year_2027.month_ending.jeong.hae.good
-    - new_year_2027.month_ending.jeong.hae.caution
-    - new_year_2027.month_ending.jeong.ja.good
-    - new_year_2027.month_ending.jeong.ja.caution
-    - new_year_2027.month_ending.jeong.chuk.good
-    - new_year_2027.month_ending.jeong.chuk.caution
-    - new_year_2027.month_ending.mu.in.good
-    - new_year_2027.month_ending.mu.in.caution
-    - new_year_2027.month_ending.mu.myo.good
-    - new_year_2027.month_ending.mu.myo.caution
-    - new_year_2027.month_ending.mu.jin.good
-    - new_year_2027.month_ending.mu.jin.caution
-    - new_year_2027.month_ending.mu.sa.good
-    - new_year_2027.month_ending.mu.sa.caution
-    - new_year_2027.month_ending.mu.o.good
-    - new_year_2027.month_ending.mu.o.caution
-    - new_year_2027.month_ending.mu.mi.good
-    - new_year_2027.month_ending.mu.mi.caution
-    - new_year_2027.month_ending.mu.shin.good
-    - new_year_2027.month_ending.mu.shin.caution
-    - new_year_2027.month_ending.mu.yu.good
-    - new_year_2027.month_ending.mu.yu.caution
-    - new_year_2027.month_ending.mu.sul.good
-    - new_year_2027.month_ending.mu.sul.caution
-    - new_year_2027.month_ending.mu.hae.good
-    - new_year_2027.month_ending.mu.hae.caution
-    - new_year_2027.month_ending.mu.ja.good
-    - new_year_2027.month_ending.mu.ja.caution
-    - new_year_2027.month_ending.mu.chuk.good
-    - new_year_2027.month_ending.mu.chuk.caution
-    - new_year_2027.month_ending.gi.in.good
-    - new_year_2027.month_ending.gi.in.caution
-    - new_year_2027.month_ending.gi.myo.good
-    - new_year_2027.month_ending.gi.myo.caution
-    - new_year_2027.month_ending.gi.jin.good
-    - new_year_2027.month_ending.gi.jin.caution
-    - new_year_2027.month_ending.gi.sa.good
-    - new_year_2027.month_ending.gi.sa.caution
-    - new_year_2027.month_ending.gi.o.good
-    - new_year_2027.month_ending.gi.o.caution
-    - new_year_2027.month_ending.gi.mi.good
-    - new_year_2027.month_ending.gi.mi.caution
-    - new_year_2027.month_ending.gi.shin.good
-    - new_year_2027.month_ending.gi.shin.caution
-    - new_year_2027.month_ending.gi.yu.good
-    - new_year_2027.month_ending.gi.yu.caution
-    - new_year_2027.month_ending.gi.sul.good
-    - new_year_2027.month_ending.gi.sul.caution
-    - new_year_2027.month_ending.gi.hae.good
-    - new_year_2027.month_ending.gi.hae.caution
-    - new_year_2027.month_ending.gi.ja.good
-    - new_year_2027.month_ending.gi.ja.caution
-    - new_year_2027.month_ending.gi.chuk.good
-    - new_year_2027.month_ending.gi.chuk.caution
-    - new_year_2027.month_ending.gyeong.in.good
-    - new_year_2027.month_ending.gyeong.in.caution
-    - new_year_2027.month_ending.gyeong.myo.good
-    - new_year_2027.month_ending.gyeong.myo.caution
-    - new_year_2027.month_ending.gyeong.jin.good
-    - new_year_2027.month_ending.gyeong.jin.caution
-    - new_year_2027.month_ending.gyeong.sa.good
-    - new_year_2027.month_ending.gyeong.sa.caution
-    - new_year_2027.month_ending.gyeong.o.good
-    - new_year_2027.month_ending.gyeong.o.caution
-    - new_year_2027.month_ending.gyeong.mi.good
-    - new_year_2027.month_ending.gyeong.mi.caution
-    - new_year_2027.month_ending.gyeong.shin.good
-    - new_year_2027.month_ending.gyeong.shin.caution
-    - new_year_2027.month_ending.gyeong.yu.good
-    - new_year_2027.month_ending.gyeong.yu.caution
-    - new_year_2027.month_ending.gyeong.sul.good
-    - new_year_2027.month_ending.gyeong.sul.caution
-    - new_year_2027.month_ending.gyeong.hae.good
-    - new_year_2027.month_ending.gyeong.hae.caution
-    - new_year_2027.month_ending.gyeong.ja.good
-    - new_year_2027.month_ending.gyeong.ja.caution
-    - new_year_2027.month_ending.gyeong.chuk.good
-    - new_year_2027.month_ending.gyeong.chuk.caution
-    - new_year_2027.month_ending.sin.in.good
-    - new_year_2027.month_ending.sin.in.caution
-    - new_year_2027.month_ending.sin.myo.good
-    - new_year_2027.month_ending.sin.myo.caution
-    - new_year_2027.month_ending.sin.jin.good
-    - new_year_2027.month_ending.sin.jin.caution
-    - new_year_2027.month_ending.sin.sa.good
-    - new_year_2027.month_ending.sin.sa.caution
-    - new_year_2027.month_ending.sin.o.good
-    - new_year_2027.month_ending.sin.o.caution
-    - new_year_2027.month_ending.sin.mi.good
-    - new_year_2027.month_ending.sin.mi.caution
-    - new_year_2027.month_ending.sin.shin.good
-    - new_year_2027.month_ending.sin.shin.caution
-    - new_year_2027.month_ending.sin.yu.good
-    - new_year_2027.month_ending.sin.yu.caution
-    - new_year_2027.month_ending.sin.sul.good
-    - new_year_2027.month_ending.sin.sul.caution
-    - new_year_2027.month_ending.sin.hae.good
-    - new_year_2027.month_ending.sin.hae.caution
-    - new_year_2027.month_ending.sin.ja.good
-    - new_year_2027.month_ending.sin.ja.caution
-    - new_year_2027.month_ending.sin.chuk.good
-    - new_year_2027.month_ending.sin.chuk.caution
-    - new_year_2027.month_ending.im.in.good
-    - new_year_2027.month_ending.im.in.caution
-    - new_year_2027.month_ending.im.myo.good
-    - new_year_2027.month_ending.im.myo.caution
-    - new_year_2027.month_ending.im.jin.good
-    - new_year_2027.month_ending.im.jin.caution
-    - new_year_2027.month_ending.im.sa.good
-    - new_year_2027.month_ending.im.sa.caution
-    - new_year_2027.month_ending.im.o.good
-    - new_year_2027.month_ending.im.o.caution
-    - new_year_2027.month_ending.im.mi.good
-    - new_year_2027.month_ending.im.mi.caution
-    - new_year_2027.month_ending.im.shin.good
-    - new_year_2027.month_ending.im.shin.caution
-    - new_year_2027.month_ending.im.yu.good
-    - new_year_2027.month_ending.im.yu.caution
-    - new_year_2027.month_ending.im.sul.good
-    - new_year_2027.month_ending.im.sul.caution
-    - new_year_2027.month_ending.im.hae.good
-    - new_year_2027.month_ending.im.hae.caution
-    - new_year_2027.month_ending.im.ja.good
-    - new_year_2027.month_ending.im.ja.caution
-    - new_year_2027.month_ending.im.chuk.good
-    - new_year_2027.month_ending.im.chuk.caution
-    - new_year_2027.month_ending.gye.in.good
-    - new_year_2027.month_ending.gye.in.caution
-    - new_year_2027.month_ending.gye.myo.good
-    - new_year_2027.month_ending.gye.myo.caution
-    - new_year_2027.month_ending.gye.jin.good
-    - new_year_2027.month_ending.gye.jin.caution
-    - new_year_2027.month_ending.gye.sa.good
-    - new_year_2027.month_ending.gye.sa.caution
-    - new_year_2027.month_ending.gye.o.good
-    - new_year_2027.month_ending.gye.o.caution
-    - new_year_2027.month_ending.gye.mi.good
-    - new_year_2027.month_ending.gye.mi.caution
-    - new_year_2027.month_ending.gye.shin.good
-    - new_year_2027.month_ending.gye.shin.caution
-    - new_year_2027.month_ending.gye.yu.good
-    - new_year_2027.month_ending.gye.yu.caution
-    - new_year_2027.month_ending.gye.sul.good
-    - new_year_2027.month_ending.gye.sul.caution
-    - new_year_2027.month_ending.gye.hae.good
-    - new_year_2027.month_ending.gye.hae.caution
-    - new_year_2027.month_ending.gye.ja.good
-    - new_year_2027.month_ending.gye.ja.caution
-    - new_year_2027.month_ending.gye.chuk.good
-    - new_year_2027.month_ending.gye.chuk.caution
-  pending:
-    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
-  variants: {count: 1, rotation: "변주가 하나입니다"}
-  examples:
-    good:
-      - {lang: ko, key: new_year_2027.month_ending.gap.in.good, text: "처음 배우는 일도 생각보다 빨리 손에 익어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.month.gap.in, text: "언 땅이 풀리듯 멈춰 있던 일들이 움직이기 시작해요. 한참 소식이 없던 곳에서 연락이 와 달력을 다시 펴게 돼요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

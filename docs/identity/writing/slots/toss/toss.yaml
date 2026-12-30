@@ -29,11 +29,15 @@
     - "toss-home.inside.item.title#calendar"
     - "toss-home.inside.item.title#days"
     - "toss-home.inside.item.title#same"
+    - "toss-home.inside.item.title#glance"
+    - "toss-home.inside.item.title#topics"
     - "toss-home.inside.item.body#year"
     - "toss-home.inside.item.body#months"
     - "toss-home.inside.item.body#calendar"
     - "toss-home.inside.item.body#days"
     - "toss-home.inside.item.body#same"
+    - "toss-home.inside.item.body#glance"
+    - "toss-home.inside.item.body#topics"
     - toss-home.inside.calendar.month.label
     - "toss-home.inside.calendar.legend.label#veryGood"
     - "toss-home.inside.calendar.legend.label#good"
@@ -182,6 +186,10 @@
     - "toss-confirm.who.gender.value#male"
     - toss-confirm.who.place.value
     - toss-confirm.inside.body
+    - "toss-confirm.inside.item.label#glance"
+    - "toss-confirm.inside.item.label#topics"
+    - "toss-confirm.inside.item.label#months"
+    - "toss-confirm.inside.item.label#days"
     - toss-confirm.price.label
     - toss-confirm.price.loading.note
     - toss-confirm.price.failed.note
@@ -297,12 +305,21 @@
     - toss-report.cover.title
     - toss-report.cover.period.note
     - toss-report.cover.pattern.note
+    - "toss-report.level.label#veryGood"
+    - "toss-report.level.label#good"
+    - "toss-report.level.label#neutral"
+    - "toss-report.level.label#caution"
     - "toss-report.strip.item.label#year"
     - "toss-report.strip.item.label#topics"
     - "toss-report.strip.item.label#months"
     - "toss-report.strip.item.label#calendar"
     - "toss-report.strip.item.label#days"
+    - "toss-report.strip.item.label#glance"
     - toss-report.cover.story.cta
+    - toss-report.glance.section.head
+    - "toss-report.glance.item.label#good"
+    - "toss-report.glance.item.label#caution"
+    - "toss-report.glance.item.label#remember"
     - toss-report.nature.section.head
     - "toss-report.nature.pillar.label#year"
     - "toss-report.nature.pillar.label#month"
@@ -321,6 +338,8 @@
     - "toss-report.year.meet.label#month"
     - "toss-report.year.meet.label#day"
     - "toss-report.year.meet.label#hour"
+    - "toss-report.year.meet.kind.label#good"
+    - "toss-report.year.meet.kind.label#clash"
     - toss-report.topic.section.head
     - "toss-report.topic.item.title#work"
     - "toss-report.topic.item.title#money"
@@ -339,9 +358,12 @@
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
+    - toss-report.month.basis.note
+    - toss-report.month.past.label
     - toss-report.month.prev.cta
     - toss-report.month.next.cta
     - toss-report.calendar.section.head
+    - toss-report.calendar.pick.note
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#veryGood"]
     - params: {n: text}
@@ -351,7 +373,9 @@
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#caution"]
     - toss-report.special.section.head
+    - toss-report.special.basis.note
     - toss-report.special.best.title
+    - toss-report.special.best.next.title
     - toss-report.special.travel.title
     - "toss-report.special.travel.direction.label#n"
     - "toss-report.special.travel.direction.label#e"
@@ -366,6 +390,8 @@
       keys: ["toss-report.special.tag.count.label#months"]
     - "toss-report.special.tag.count.label#year"
     - params: {n: text}
+      keys: [toss-report.special.tag.all.cta]
+    - params: {n: text}
       keys: [toss-report.special.tag.rare.label]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
@@ -374,6 +400,7 @@
       keys: ["toss-report.same.count.title#oneIn"]
     - params: {n: text}
       keys: ["toss-report.same.count.title#under"]
+    - toss-report.closing.section.head
     - toss-report.closing.fun.note
     - toss-report.save.open.cta
     - toss-report.number.label
@@ -411,6 +438,7 @@
     - toss-save.image.body
     - toss-save.image.cta
     - toss-save.share.cta
+    - toss-save.share.body
     - toss-save.saving.note
     - toss-save.saved.toast
     - toss-save.failed.note

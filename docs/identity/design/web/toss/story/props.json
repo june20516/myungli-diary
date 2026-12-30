@@ -19,7 +19,7 @@
   "good_days_run": "clover",
   "no_caution_run": "umbrella",
   "good_months_run": "sprout",
-  "cheonsa": "letter"
+  "cheonsa": "broom"
  },
  "families": {
   "people": "mugs",
@@ -32,12 +32,35 @@
   "attention": "hat",
   "focus": "moon",
   "timing": "clover",
-  "fresh_start": "letter"
+  "fresh_start": "broom"
  },
  "sheep": {
   "samhap": "friends",
   "bigyeop_day": "friends",
   "gwiin_virtue": "jump",
   "hwagae": "nap"
- }
+ },
+ "chapters": {
+  "born": "look",
+  "decade": "walk",
+  "theme": "chew",
+  "work": "desk",
+  "money": "piggy",
+  "people": "friends",
+  "rest": "stretch",
+  "months": "jump",
+  "calendar": "calendar",
+  "best": "star",
+  "trip": "trip",
+  "good": "cheer",
+  "caution": "umbrella",
+  "remember": "note",
+  "end": "wave"
+ },
+ "others": [
+  "cheer",
+  "look",
+  "walk",
+  "note"
+ ]
 }
