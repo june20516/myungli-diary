@@ -5,8 +5,18 @@
 const TURNS = [-9, 6, -4, 9, -7, 4, 8, -6];
 const turnOf = (i) => TURNS[i % TURNS.length];
 const ARROW = { n: 0, e: 90, s: 180, sw: 225, w: 270 };
-/** 소품이 비켜 가는 양의 자리 */
-const SHEEP_ZONE = { x: 46, y: 50, width: 54, height: 50 };
+/** 양 그림의 높이 / 폭. 그림을 더하거나 바꾸면 여기도 고친다(test_toss_story.py가 파일과 맞춰 본다) */
+const SHEEP_RATIO = {
+  back: 1.116, calendar: 0.924, cheer: 1.016, chew: 0.973, desk: 1.197, friends: 0.703, front: 1.129, jump: 1.171, look: 1.223, nap: 0.718,
+  note: 1.199, piggy: 1.201, star: 1.229, stretch: 1.278, trip: 1.188, umbrella: 1.272, walk: 1.154, wave: 1.099, wow: 1.225,
+};
+/** 양의 발이 닿는 높이. 아래의 글에 닿지 않게, 기울 때 내려오는 만큼을 남긴다 */
+const FLOOR = 98;
+/** 양을 바닥에 세운다. 위로 top, 옆으로 x부터 width까지를 넘지 않는 가장 큰 크기 */
+function standing(sheep, { x, top, width: widest }, turn) {
+  const width = Math.min(widest, (FLOOR - top) / SHEEP_RATIO[sheep]);
+  return { sheep, x: x + (widest - width) / 2, y: FLOOR - width * SHEEP_RATIO[sheep], width, turn };
+}
 
 const inside = (cell, zone) => cell.x + cell.size > zone.x && cell.x < zone.x + zone.width && cell.y + cell.size > zone.y && cell.y < zone.y + zone.height;
 
@@ -19,11 +29,18 @@ function bricks(size, zone) {
   return cells.filter((cell) => !inside(cell, zone));
 }
 /** zone을 비켜 count개가 모두 들어가는 가장 큰 칸 */
-export function cellsBeside(count, zone = SHEEP_ZONE) {
+function cellsBeside(count, zone) {
   for (let size = 40; ; size -= 0.5) {
     const cells = bricks(size, zone);
     if (cells.length >= count) return cells.slice(0, count);
   }
+}
+/** 양 하나와, 그 양을 비켜 붙는 소품 count개 */
+function counted(prop, sheep, count) {
+  const standingSheep = standing(sheep, { x: 45, top: 42, width: 55 }, 3);
+  const { x, y } = standingSheep;
+  const cells = cellsBeside(count, { x, y, width: 100 - x, height: 100 - y });
+  return [...cells.map((cell, i) => ({ prop, ...inCell(cell, 1, i) })), standingSheep];
 }
 /** 무리: 뒤에서 앞으로 겹치는 다섯 줄. 양 옆이 무대 밖으로 나간다 */
 const flock = () => Array.from({ length: 5 }, (_, row) => Array.from({ length: 8 }, (_, i) => ({ x: -16 + i * 16.5 - (row % 2) * 8, y: row * 17, width: 24 }))).flat();
@@ -42,14 +59,14 @@ const pictures = {
   ],
   // 스티커 하나가 하루(달을 세는 이름표는 한 달)
   tag: ({ prop, sheep = "chew", count }) => (count
-    ? [...cellsBeside(count).map((cell, i) => ({ prop, ...inCell(cell, 1, i) })), { sheep, x: 45, y: sheep === "friends" ? 60 : 50, width: 55, turn: 3 }]
-    : [{ sheep, x: 4, y: 26, width: 70, turn: -3 }, { prop, x: 60, y: 2, width: 38, turn: 8 }]),
+    ? counted(prop, sheep, count)
+    : [standing(sheep, { x: 4, top: 26, width: 70 }, -3), { prop, x: 60, y: 2, width: 38, turn: 8 }]),
   trip: ({ direction }) => [
     { sheep: "trip", x: 20, y: 4, width: 78, turn: 3 },
     { arrow: ARROW[direction], x: 0, y: 2, width: 32, turn: 0, color: "blue" },
   ],
   best: ({ prop, weekday }) => [
-    { sheep: "star", x: 3, y: 10, width: 74, turn: -4 },
+    standing("star", { x: 3, top: 10, width: 74 }, -4),
     { prop, x: 63, y: 2, width: 36, turn: 9 },
     { word: weekday, x: 55, y: 74, width: 43, turn: -6, color: "sun" },
   ],
@@ -61,7 +78,7 @@ const pictures = {
   // 이 사람이 받은 소품이 모두 모인다
   end: ({ props }) => [
     ...props.map((prop, i) => ({ prop, x: (i % 3) * 33 + (props.length < 3 ? 17 : 0), y: Math.floor(i / 3) * 27, width: props.length > 3 ? 27 : 33, turn: turnOf(i) })),
-    { sheep: "nap", x: 9, y: props.length > 3 ? 50 : 38, width: 80, turn: -2 },
+    standing("nap", { x: 9, top: props.length > 3 ? 50 : 38, width: 80 }, -2),
   ],
 };
 
