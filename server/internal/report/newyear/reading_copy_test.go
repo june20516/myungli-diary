@@ -65,7 +65,18 @@ func readingCopy(r gen.NewYearReport) string {
 	line("", r.Headline)
 
 	section("한 해를 한눈에")
+	if similar := r.Glance.Good.Similar; similar != nil {
+		line("함께 보이는 때 "+joinPeriods(*r.Glance.Good.Periods), similar.Text)
+	}
 	line("가장 힘낼 때 "+glancePeriod(r.Glance.Good), r.Glance.Good.Text)
+	if similar := r.Glance.Good.Similar; similar != nil {
+		for _, month := range similar.Months {
+			line("비슷하게 좋은 달 "+period(month.Start, month.End), month.Text)
+		}
+	}
+	if periods := r.Glance.Caution.Periods; periods != nil {
+		fmt.Fprintf(&b, "**함께 보이는 조심할 때 %s**\n\n", joinPeriods(*periods))
+	}
 	line("가장 조심할 때 "+glancePeriod(r.Glance.Caution), r.Glance.Caution.Text)
 	line("하나만 기억할 것", r.Glance.Remember)
 
@@ -92,10 +103,19 @@ func readingCopy(r gen.NewYearReport) string {
 	}
 
 	section("열두 달")
+	if r.MonthsAhead != nil {
+		line("남은 달의 머리글", *r.MonthsAhead)
+	}
+	if r.MonthsPast != nil {
+		line("지나온 달을 묶는 글", *r.MonthsPast)
+	}
 	for _, month := range r.Months {
 		label := period(month.Start, month.End) + " " + string(month.Flow)
 		if *month.Past {
 			label += " 지나온 달"
+		}
+		if month.DaysLeft != nil {
+			label += fmt.Sprintf(" 남은 날 %d", *month.DaysLeft)
 		}
 		line(label, month.Text)
 		if month.Meeting != nil {
@@ -110,14 +130,22 @@ func readingCopy(r gen.NewYearReport) string {
 
 	section("특별한 날")
 	special := r.SpecialDays
+	note := func(text *gen.ReportDayNote) {
+		if text != nil {
+			line("한마디", *text)
+		}
+	}
 	if special.Best != nil {
 		line("가장 좋은 날 "+special.Best.Date.String(), special.Best.Text)
+		note(special.Best.Note)
 	}
 	if special.Trip != nil {
 		line("여행 "+period(special.Trip.Start, special.Trip.End), special.Trip.Text)
+		note(special.Trip.Note)
 	}
 	if special.Promise != nil {
 		line("약속의 날 "+joinDates(special.Promise.Dates), special.Promise.Text)
+		note(special.Promise.Note)
 	}
 	if special.SameName != nil {
 		line("이름이 같은 날 "+special.SameName.Date.String()+" "+string(special.SameName.LuckLevel), special.SameName.Text)
@@ -125,7 +153,7 @@ func readingCopy(r gen.NewYearReport) string {
 	for _, tag := range *r.Tags {
 		label := "이름표 " + plain(tag.Title) + " " + joinDates(tag.Dates)
 		if tag.Period != nil {
-			label += period(tag.Period.Start, tag.Period.End)
+			label += period(tag.Period.Start, tag.Period.End) + fmt.Sprintf(" (같은 길이 %d번)", len(*tag.AllPeriods))
 		} else if len(tag.Dates) == 0 {
 			label += "한 해 전체"
 		}
@@ -133,6 +161,7 @@ func readingCopy(r gen.NewYearReport) string {
 			label += fmt.Sprintf(" (%d명 중 1명)", tag.Rarity.OneIn)
 		}
 		line(label, tag.Text)
+		note(tag.Note)
 	}
 
 	section("나와 같은 2027년")
@@ -151,6 +180,14 @@ func glancePeriod(month gen.ReportGlanceMonth) string {
 		return "(그런 달 없음)"
 	}
 	return period(*month.Start, *month.End)
+}
+
+func joinPeriods(periods []gen.ReportPeriod) string {
+	out := make([]string, len(periods))
+	for i, p := range periods {
+		out[i] = period(p.Start, p.End)
+	}
+	return strings.Join(out, ", ")
 }
 
 func period(start, end openapi_types.Date) string { return start.String() + "~" + end.String() }

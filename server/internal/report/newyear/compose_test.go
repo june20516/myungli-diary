@@ -202,7 +202,11 @@ func TestGlance(t *testing.T) {
 					assert.Nil(t, line.Start)
 					assert.Nil(t, line.Periods)
 					assert.Equal(t, want == "good", line.Passed != nil, "지나온 가장 좋은 달은 힘낼 때에만 있습니다")
-					assert.Contains(t, plain(line.Text), "new_year.glance."+string(want)+".none")
+					key := "new_year.glance.caution.none"
+					if want == "good" {
+						key = "new_year.glance.good.none"
+					}
+					assert.Contains(t, plain(line.Text), key)
 					continue
 				}
 				require.NotNil(t, line.Start)
@@ -222,7 +226,7 @@ func isEnding(month gen.ReportMonth) bool {
 	return month.DaysLeft != nil && *month.DaysLeft <= endingDays
 }
 
-// 용신이 토인 사람은 7월이 가장 좋고 다섯 달이 1점 아래로 똑같습니다. 셋까지만 보이고, 잇따르는 달은 한 덩이로 묶습니다.
+// 잇따르는 달은 한 덩이로 묶습니다.
 func TestSimilarMonths(t *testing.T) {
 	const yongsin, huisin, neutral, gisin = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN, enginev1.YongsinRole_YONGSIN_ROLE_HUISIN, enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL, enginev1.YongsinRole_YONGSIN_ROLE_GISIN
 	month := func(m time.Month, stem, branch enginev1.YongsinRole) *enginev1.MonthLuck {
@@ -243,21 +247,19 @@ func TestSimilarMonths(t *testing.T) {
 		return out
 	}
 	best, near, far := month(time.July, yongsin, huisin), month(time.June, yongsin, neutral), month(time.March, yongsin, gisin)
-	assert.Equal(t, []int32{6, 7}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, near, far})), "첫째가 혼자면 1점 아래까지입니다")
+	assert.Equal(t, []int32{7, 6}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, near, far})), "첫째가 혼자면 1점 아래까지입니다")
 	tied := month(time.October, huisin, yongsin)
 	assert.Equal(t, []int32{7, 10}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, tied, near})), "점수가 같은 달이 있으면 그 달들뿐입니다")
 	assert.Equal(t, []int32{7}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, far})))
 
-	many := similarMonths([]*enginev1.MonthLuck{best, near, month(time.October, yongsin, neutral), month(time.August, yongsin, neutral)})
-	assert.Equal(t, []int32{6, 7, 10}, monthsOf(many), "셋까지만 보입니다")
-	periods := periodsOf(many)
+	periods := periodsOf([]*enginev1.MonthLuck{near, best, tied})
 	require.Len(t, periods, 2, "잇따르는 두 달은 한 덩이입니다")
 	assert.Equal(t, "2027-06-01", periods[0].Start.String())
 	assert.Equal(t, "2027-07-31", periods[0].End.String())
 }
 
 // 점수가 같은 조심할 달은 떨어져 있어도 함께 담고, 이어진 달은 점수가 달라도 담습니다.
-func TestCautionTogether(t *testing.T) {
+func TestCautionRuns(t *testing.T) {
 	const yongsin, neutral, gisin = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN, enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL, enginev1.YongsinRole_YONGSIN_ROLE_GISIN
 	month := func(stem, branch enginev1.YongsinRole, flow enginev1.LuckFlow) *enginev1.MonthLuck {
 		return &enginev1.MonthLuck{Reading: &enginev1.LuckReading{
@@ -268,8 +270,8 @@ func TestCautionTogether(t *testing.T) {
 	good := month(yongsin, yongsin, enginev1.LuckFlow_LUCK_FLOW_GOOD)
 	hard, harder := month(neutral, gisin, caution), month(gisin, gisin, caution)
 	months := []*enginev1.MonthLuck{hard, good, hard, harder, good, harder}
-	assert.Len(t, cautionTogether(months, scoreOf(harder)), 3)
-	assert.Len(t, cautionTogether(months[:3], scoreOf(hard)), 2, "떨어진 두 달의 점수가 같습니다")
+	assert.Equal(t, [][]*enginev1.MonthLuck{months[2:4], months[5:]}, cautionRuns(months, scoreOf(harder)))
+	assert.Equal(t, [][]*enginev1.MonthLuck{months[:1], months[2:3]}, cautionRuns(months[:3], scoreOf(hard)), "떨어진 두 달의 점수가 같습니다")
 }
 
 // 이레가 남은 달은 앞일로 권하지 않고, 여드레가 남으면 권합니다.
@@ -487,7 +489,7 @@ func TestSameNameText_CautionMonth(t *testing.T) {
 	}
 	const said = "new_year_2027.day.jeongmi new_year.day.same_name.good"
 	caution, good := enginev1.LuckFlow_LUCK_FLOW_CAUTION, enginev1.LuckLevel_LUCK_LEVEL_GOOD
-	assert.Equal(t, said+" new_year.day.best.caution_month", compose(caution, good, nil))
+	assert.Equal(t, said+" new_year.day.note.best", compose(caution, good, nil))
 	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, nil))
 	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good, nil))
 	best := &gen.ReportBestDay{Date: openapi_types.Date{Time: on2027(time.July, 20)}}
@@ -514,12 +516,7 @@ func TestPromiseText(t *testing.T) {
 }
 
 func TestBestText(t *testing.T) {
-	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
-		return &enginev1.MonthLuck{Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, Reading: &enginev1.LuckReading{Flow: flow}}
-	}
-	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
-		Months: []*enginev1.MonthLuck{month(2, enginev1.LuckFlow_LUCK_FLOW_GOOD), month(9, enginev1.LuckFlow_LUCK_FLOW_CAUTION)},
-	}}}
+	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText}
 	text := func(month time.Month, dayOfMonth int, trip ...day) string {
 		return strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
 	}
@@ -528,7 +525,6 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "holiday", text(time.March, 1), "평일인 공휴일")
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
-	assert.Equal(t, "weekday caution_month", text(time.September, 7))
 }
 
 // 주말과 겹친 공휴일은 이미 쉬는 날이라 표에 넣지 않습니다.
@@ -644,4 +640,81 @@ func TestWithLead(t *testing.T) {
 			assert.Equal(t, tc.rest, plain(gen.ReportText{Segments: got.Segments[*got.LeadCount:]}))
 		})
 	}
+}
+
+// 남은 달의 머리글과 지나온 달을 묶는 글은 때와 남은 달의 흐름을 따릅니다.
+func TestMonthsAheadAndPastText(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	stem := enumName(r.chart.GetPillars().GetDay().GetStem())
+	texts := func(at time.Time) (ahead, past string) {
+		c := &composer{edition: editions[report.NewYear2027], reading: r, texts: keyTexts, variants: baseText, madeOn: dayOf(at)}
+		if text := c.monthsAheadText(); text != nil {
+			ahead = strings.TrimPrefix(plain(*text), "new_year_2027.ahead."+stem+".")
+		}
+		if text := c.monthsPastText(); text != nil {
+			past = strings.TrimPrefix(plain(*text), "new_year_2027.past."+stem+".")
+		}
+		require.NoError(t, c.err)
+		return ahead, past
+	}
+	// 용신이 수인 사람: 좋은 달은 2, 3, 11, 12월, 조심할 달은 4, 7월에 시작합니다.
+	for _, tt := range []struct {
+		at          time.Time
+		ahead, past string
+	}{
+		{madeOn(time.March, 5), "", ""},
+		{madeOn(time.March, 6), "late.mixed", ""},
+		{madeOn(time.May, 5), "late.mixed", ""},
+		{madeOn(time.May, 6), "late.mixed", "mixed"},
+		{madeOn(time.August, 1), "late.good", "mixed"},
+		{madeOn(time.November, 8), "last.good", "mixed"},
+		{madeOn(time.January, 28).AddDate(1, 0, 0), "last.plain", "mixed"},
+		{madeOn(time.January, 29).AddDate(1, 0, 0), "", "mixed"},
+	} {
+		ahead, past := texts(tt.at)
+		assert.Equal(t, tt.ahead, ahead, tt.at)
+		assert.Equal(t, tt.past, past, tt.at)
+	}
+}
+
+func TestSimilarText(t *testing.T) {
+	c := &composer{texts: keyTexts, variants: baseText}
+	for count, want := range map[int]string{2: "two", 3: "three", 4: "more", 6: "more"} {
+		assert.Equal(t, "new_year.glance.good.similar."+want, plain(c.similarText(count)))
+	}
+}
+
+// 조심할 달에 든다는 한마디는 처음 드는 것에만 붙고, 1월 1일의 한마디는 약속의 날에 붙습니다.
+func TestAddDayNotes(t *testing.T) {
+	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
+		return &enginev1.MonthLuck{Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, Reading: &enginev1.LuckReading{Flow: flow}}
+	}
+	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
+		Months: []*enginev1.MonthLuck{month(2, enginev1.LuckFlow_LUCK_FLOW_GOOD), month(9, enginev1.LuckFlow_LUCK_FLOW_CAUTION), month(12, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL)},
+	}}}
+	on := func(m time.Month, d int) openapi_types.Date { return openapi_types.Date{Time: on2027(m, d)} }
+	newYear := openapi_types.Date{Time: on2027(time.January, 1).AddDate(1, 0, 0)}
+	r := gen.NewYearReport{
+		SpecialDays: gen.ReportSpecialDays{
+			Best:    &gen.ReportBestDay{Date: on(time.March, 2)},
+			Trip:    &gen.ReportTrip{Start: on(time.September, 1), End: on(time.September, 1)},
+			Promise: &gen.ReportPromiseDays{Dates: []openapi_types.Date{on(time.September, 9), newYear}},
+		},
+		Tags: &[]gen.ReportTag{{Kind: "samhap", Dates: []openapi_types.Date{on(time.September, 20)}}},
+	}
+	c.addDayNotes(&r)
+	require.NoError(t, c.err)
+	assert.Nil(t, r.SpecialDays.Best.Note)
+	assert.Equal(t, "new_year.day.note.trip", plain(*r.SpecialDays.Trip.Note))
+	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note), "같은 말을 되풀이하지 않습니다")
+	assert.Nil(t, (*r.Tags)[0].Note)
+
+	r.SpecialDays.Trip, r.SpecialDays.Promise.Note = nil, nil
+	c.addDayNotes(&r)
+	assert.Equal(t, "new_year.day.note.tag", plain(*(*r.Tags)[0].Note), "화면에서 이름표가 약속의 날보다 먼저입니다")
+	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note))
+
+	(*r.Tags)[0] = gen.ReportTag{Dates: []openapi_types.Date{on(time.March, 2), on(time.September, 20)}}
+	c.addDayNotes(&r)
+	assert.Nil(t, (*r.Tags)[0].Note, "일부만 조심할 달에 들면 붙이지 않습니다")
 }
