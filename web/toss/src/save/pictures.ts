@@ -1,5 +1,5 @@
 // 양과 스티커, 그 바탕(막이나 띠의 색)을 한 장으로 굽습니다. 파일과 공유 그림이 함께 씁니다.
-import type { Box, Film, PlacedSticker, Shape } from "./shapes.ts";
+import { PAPER, type Box, type Film, type PlacedSticker, type Shape } from "./shapes.ts";
 
 type PictureShape = Extract<Shape, { kind: "picture" }>;
 /** 바로 그릴 수 있는 도형. 그림은 이미 구워져 있습니다. */
@@ -42,23 +42,31 @@ function drawSticker(context: CanvasRenderingContext2D, image: HTMLImageElement,
   context.restore();
 }
 
-async function bake({ x, y, width, height, fill, film, stickers }: PictureShape): Promise<Drawable> {
+async function bake({ x, y, width, height, ground, fill, film, stickers }: PictureShape): Promise<Drawable> {
   const [filmImage, images] = await Promise.all([film === null ? null : loadImage(film.src), Promise.all(stickers.map(({ src }) => loadImage(src)))]);
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(width * SCALE);
   canvas.height = Math.ceil(height * SCALE);
   const context = canvas.getContext("2d");
   if (context === null) throw new Error("canvas를 쓸 수 없음");
+  // 투명한 칸이 남으면 파일(JPEG)에서 검은 선이 됩니다.
+  context.fillStyle = PAPER;
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.scale(SCALE, SCALE);
   context.translate(-x, -y);
+  context.save();
+  context.beginPath();
+  context.rect(ground.x, ground.y, ground.width, ground.height);
+  context.clip();
   context.fillStyle = fill;
-  context.fillRect(x, y, width, height);
-  if (film !== null && filmImage !== null) drawFilm(context, filmImage, film, { x, y, width, height });
+  context.fillRect(ground.x, ground.y, ground.width, ground.height);
+  if (film !== null && filmImage !== null) drawFilm(context, filmImage, film, ground);
+  context.restore();
   stickers.forEach((sticker, index) => {
     const image = images[index];
     if (image !== undefined) drawSticker(context, image, sticker);
   });
-  return { kind: "image", canvas, x, y, width, height };
+  return { kind: "image", canvas, x, y, width: canvas.width / SCALE, height: canvas.height / SCALE };
 }
 
 export function bakePictures(shapes: readonly Shape[]): Promise<readonly Drawable[]> {

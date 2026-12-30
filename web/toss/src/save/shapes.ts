@@ -9,8 +9,8 @@ export interface Film { readonly src: string; readonly size: "cover" | { readonl
 export interface PlacedSticker { readonly src: string; readonly x: number; readonly y: number; readonly width: number; readonly turn: number; readonly isProp: boolean }
 
 export type Shape =
-  /** 양과 스티커, 그 바탕. 여러 그림을 한 장으로 굽습니다(pictures.ts). */
-  | ({ readonly kind: "picture"; readonly fill: string; readonly film: Film | null; readonly stickers: readonly PlacedSticker[] } & Box)
+  /** 양과 스티커, 그 바탕. 여러 그림을 한 장으로 굽습니다(pictures.ts). 바탕은 ground까지이고, 그 밖으로 나온 양의 둘레는 종이의 색입니다. */
+  | ({ readonly kind: "picture"; readonly ground: Box; readonly fill: string; readonly film: Film | null; readonly stickers: readonly PlacedSticker[] } & Box)
   | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
   | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly width: number; readonly color: string }
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
@@ -21,7 +21,7 @@ export interface Font { readonly family: string; readonly weight: number; readon
 /** 화면 낭독기만 읽는 글(리포트 달력)은 그리지 않습니다. */
 const NOT_DRAWN = ".spoken";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
-const PAPER = "rgb(255, 255, 255)";
+export const PAPER = "rgb(255, 255, 255)";
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
@@ -63,8 +63,8 @@ function pseudoShapes(element: Element, origin: DOMRect): Shape[] {
 
 /** 양과 스티커가 놓이는 곳. 띠와 막은 바탕까지 함께 한 장으로 굽습니다. */
 const PICTURE = ".film, .head, .stickers";
-/** 스티커가 기울거나 길어 칸 밖으로 나가는 만큼 */
-const STICKER_SPILL = 6;
+/** 스티커의 그림자가 번지는 만큼 */
+const SHADOW_SPILL = 6;
 
 function filmOf(style: CSSStyleDeclaration): Film | null {
   const [, src] = /url\("?([^")]+)"?\)/.exec(style.backgroundImage) ?? [];
@@ -89,16 +89,31 @@ function placedSticker(stick: HTMLElement, origin: DOMRect): PlacedSticker[] {
   }];
 }
 
+/** 칸과, 칸보다 키가 크거나 기울어 밖으로 나온 스티커를 모두 담는 자리. 넘친 것을 자르는 띠는 칸 그대로입니다. */
+function areaWithStickers(element: Element, sticks: readonly HTMLElement[], origin: DOMRect): Box {
+  const { left, top, right, bottom } = element.getBoundingClientRect();
+  const isClipped = getComputedStyle(element).overflowY === "hidden";
+  const rects = isClipped ? [] : sticks.map((stick) => stick.getBoundingClientRect());
+  const area = {
+    left: Math.min(left, ...rects.map((rect) => rect.left - SHADOW_SPILL)),
+    top: Math.min(top, ...rects.map((rect) => rect.top - SHADOW_SPILL)),
+    right: Math.max(right, ...rects.map((rect) => rect.right + SHADOW_SPILL)),
+    bottom: Math.max(bottom, ...rects.map((rect) => rect.bottom + SHADOW_SPILL)),
+  };
+  return { x: area.left - origin.left, y: area.top - origin.top, width: area.right - area.left, height: area.bottom - area.top };
+}
+
 function pictureShape(element: Element, origin: DOMRect): Shape {
   const style = getComputedStyle(element);
   const rect = element.getBoundingClientRect();
-  const spill = element.matches(".stickers") ? STICKER_SPILL : 0;
+  const sticks = [...element.querySelectorAll<HTMLElement>(".stick")];
   return {
     kind: "picture",
-    x: rect.left - origin.left - spill, y: rect.top - origin.top - spill, width: rect.width + spill * 2, height: rect.height + spill * 2,
+    ...areaWithStickers(element, sticks, origin),
+    ground: { x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height },
     fill: style.backgroundColor === TRANSPARENT ? PAPER : style.backgroundColor,
     film: filmOf(style),
-    stickers: [...element.querySelectorAll<HTMLElement>(".stick")].flatMap((stick) => placedSticker(stick, origin)),
+    stickers: sticks.flatMap((stick) => placedSticker(stick, origin)),
   };
 }
 
