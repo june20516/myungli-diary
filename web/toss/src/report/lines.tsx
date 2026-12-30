@@ -2,8 +2,9 @@
 import { Fragment, memo, type CSSProperties } from "react";
 import { BAR, barPlaces } from "./bar-places.ts";
 import { periodsOf } from "./tags.ts";
+import { MonthLabel } from "./text.tsx";
 import type { Day, LuckLevel, Month, ReportTag } from "./types.ts";
-import { datesWithin, dayNumber, dayText, groupByMonth, isNextYear, monthOf, yearOf } from "./words.ts";
+import { datesWithin, dayNumber, dayText, groupByMonth } from "./words.ts";
 
 const DAYS = 366;
 /** 등급마다 선의 [위 끝, 높이]. 기준선은 28이고 전체 높이는 44입니다. */
@@ -70,7 +71,7 @@ export function YearSheet({ days, today, lit }: { readonly days: readonly Day[];
       <p className="rule"><span /><span>{TICKS.map((tick) => <b key={tick} style={{ "--at": ((cellLeft(tick) + 3.7) / SHEET_WIDTH) * 100 } as CSSProperties}>{tick}</b>)}</span></p>
       {groupByMonth(days).map(({ key, days: month }, row) => (
         <p key={key}>
-          <span>{isNextYear(`${key}-01`) && <small>{yearOf(`${key}-01`)}년</small>}{monthOf(`${key}-01`)}월</span>
+          <span><MonthLabel month={key} /></span>
           <svg className="lines" viewBox={`0 0 ${String(SHEET_WIDTH)} 44`} preserveAspectRatio="none">
             {TICKS.map((tick) => <rect key={tick} className="tick" x={cellLeft(tick) + 3.2} width={1} height={44} />)}
             {month.map((day) => {
