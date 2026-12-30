@@ -11,6 +11,8 @@ abstract class _$ReportCalendarCWProxy {
 
   ReportCalendar counts(ReportLevelCounts counts);
 
+  ReportCalendar countsFrom(String? countsFrom);
+
   ReportCalendar days(List<ReportDay> days);
 
   /// Creates a new instance with the provided field values.
@@ -24,6 +26,7 @@ abstract class _$ReportCalendarCWProxy {
   ReportCalendar call({
     ReportText text,
     ReportLevelCounts counts,
+    String? countsFrom,
     List<ReportDay> days,
   });
 }
@@ -42,6 +45,9 @@ class _$ReportCalendarCWProxyImpl implements _$ReportCalendarCWProxy {
   ReportCalendar counts(ReportLevelCounts counts) => call(counts: counts);
 
   @override
+  ReportCalendar countsFrom(String? countsFrom) => call(countsFrom: countsFrom);
+
+  @override
   ReportCalendar days(List<ReportDay> days) => call(days: days);
 
   /// Creates a new instance with the provided field values.
@@ -56,6 +62,7 @@ class _$ReportCalendarCWProxyImpl implements _$ReportCalendarCWProxy {
   ReportCalendar call({
     Object? text = const $CopyWithPlaceholder(),
     Object? counts = const $CopyWithPlaceholder(),
+    Object? countsFrom = const $CopyWithPlaceholder(),
     Object? days = const $CopyWithPlaceholder(),
   }) {
     return ReportCalendar(
@@ -67,6 +74,10 @@ class _$ReportCalendarCWProxyImpl implements _$ReportCalendarCWProxy {
           ? _value.counts
           // ignore: cast_nullable_to_non_nullable
           : counts as ReportLevelCounts,
+      countsFrom: countsFrom == const $CopyWithPlaceholder()
+          ? _value.countsFrom
+          // ignore: cast_nullable_to_non_nullable
+          : countsFrom as String?,
       days: days == const $CopyWithPlaceholder() || days == null
           ? _value.days
           // ignore: cast_nullable_to_non_nullable
@@ -98,6 +109,7 @@ ReportCalendar _$ReportCalendarFromJson(Map<String, dynamic> json) =>
           'counts',
           (v) => ReportLevelCounts.fromJson(v as Map<String, dynamic>),
         ),
+        countsFrom: $checkedConvert('countsFrom', (v) => v as String?),
         days: $checkedConvert(
           'days',
           (v) => (v as List<dynamic>)
@@ -112,5 +124,6 @@ Map<String, dynamic> _$ReportCalendarToJson(ReportCalendar instance) =>
     <String, dynamic>{
       'text': instance.text.toJson(),
       'counts': instance.counts.toJson(),
+      'countsFrom': ?instance.countsFrom,
       'days': instance.days.map((e) => e.toJson()).toList(),
     };
