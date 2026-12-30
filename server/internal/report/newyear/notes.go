@@ -14,20 +14,15 @@ var gatheringTags = []gen.ReportTagKind{"samhap", "samhap_with_year", "bigyeop_d
 
 // notedItem은 한마디를 붙일 수 있는 특별한 날입니다. 차례는 화면과 같습니다.
 type notedItem struct {
-	key string
-	// dates는 한마디가 보는 날이고, all은 드는 날 전부입니다. 많이 드는 이름표만 둘이 다릅니다.
-	dates, all []openapi_types.Date
-	note       **gen.ReportDayNote
-}
-
-func newNotedItem(key string, dates []openapi_types.Date, note **gen.ReportDayNote) notedItem {
-	return notedItem{key: key, dates: dates, all: dates, note: note}
+	key   string
+	dates []openapi_types.Date
+	note  **gen.ReportDayNote
 }
 
 // maxWrittenDates는 화면이 이름표의 드는 날을 모두 적는 수입니다(web의 WRITTEN_ALL). 넘으면 고른 날(dates)만 적습니다.
 const maxWrittenDates = 5
 
-// writtenDates는 이름표에서 화면에 적히는 날입니다(AQ11-R7).
+// writtenDates는 이름표에서 화면에 적히는 날입니다(AQ11-R7). 내려받는 파일은 드는 날을 모두 적습니다.
 func writtenDates(tag gen.ReportTag) []openapi_types.Date {
 	if tag.AllDates != nil && len(*tag.AllDates) <= maxWrittenDates {
 		return *tag.AllDates
@@ -35,13 +30,13 @@ func writtenDates(tag gen.ReportTag) []openapi_types.Date {
 	return tag.Dates
 }
 
-// noteForTag는 날을 세는 이름표입니다.
+// noteForTag는 날을 세는 이름표입니다. 내려받는 파일이 드는 날을 모두 적으므로 드는 날 전부를 봅니다(AQ11-R9).
 func noteForTag(tag *gen.ReportTag) notedItem {
-	item := newNotedItem("tag", writtenDates(*tag), &tag.Note)
+	dates := tag.Dates
 	if tag.AllDates != nil {
-		item.all = *tag.AllDates
+		dates = *tag.AllDates
 	}
-	return item
+	return notedItem{"tag", dates, &tag.Note}
 }
 
 func (c *composer) isTagInCautionMonth(item notedItem) bool {
@@ -57,21 +52,21 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 
 	var items []notedItem
 	if best := special.Best; best != nil {
-		items = append(items, newNotedItem("best", []openapi_types.Date{best.Date}, &best.Note))
+		items = append(items, notedItem{"best", []openapi_types.Date{best.Date}, &best.Note})
 	}
 	if trip := special.Trip; trip != nil {
-		items = append(items, newNotedItem("trip", tripDates(*trip), &trip.Note))
+		items = append(items, notedItem{"trip", tripDates(*trip), &trip.Note})
 	}
 	for i := range *r.Tags {
 		tag := &(*r.Tags)[i]
 		if tag.Kind == "good_days_run" {
-			items = append(items, newNotedItem("run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note))
+			items = append(items, notedItem{"run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note})
 			continue
 		}
 		items = append(items, noteForTag(tag))
 	}
 	if promise := special.Promise; promise != nil {
-		items = append(items, newNotedItem("promise", promise.Dates, &promise.Note))
+		items = append(items, notedItem{"promise", promise.Dates, &promise.Note})
 	}
 
 	cautionSaid := false
@@ -93,16 +88,19 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	}
 }
 
-// cautionNote는 item의 날이 조심할 달에 들 때의 한마디입니다. 들지 않으면 nil입니다. 드는 날 가운데 밖의 날이 하나라도 있으면 어느 날인지 말합니다.
+// cautionNote는 item의 날이 조심할 달에 들 때의 한마디입니다. 들지 않으면 nil입니다. 밖의 날이 하나라도 있으면 어느 날인지 말합니다.
+// 이름표의 날이 많으면 날짜를 늘어놓지 않습니다(AQ11-R9).
 func (c *composer) cautionNote(item notedItem) sentence {
 	inside := c.cautionDates(item.dates)
 	switch {
 	case len(inside) == 0:
 		return nil
-	case len(c.cautionDates(item.all)) == len(item.all):
+	case len(inside) == len(item.dates):
 		return c.dayNote(item.key, nil)
 	case item.key == "trip" || item.key == "run":
 		return nil
+	case item.key == "tag" && len(item.dates) > maxWrittenDates:
+		return c.dayNote("tag.many", nil)
 	default:
 		return c.dayNote(item.key+".some", values{"date": c.datesText(inside)})
 	}
@@ -122,7 +120,7 @@ func isNewYearDay(d openapi_types.Date) bool { return d.Month() == time.January 
 
 // addRestNote는 쉬라는 달에 만남이나 여행의 날이 들면, 쉬는 날과 만나는 날을 가르는 한 줄을 그달의 글에 잇습니다.
 // 같은 말이 되풀이되지 않게 처음 그런 달에만 잇습니다.
-// 글이 "앞뒤 하루는 비워 두세요"라고 하므로, 권한 날이 붙어 있어 그럴 수 없는 달에는 잇지 않습니다(AQ11-R6).
+// 화면에 적힌 권한 날이 붙어 있어 쉴 틈이 없는 달에는 잇지 않습니다(AQ11-R6, R10).
 func (c *composer) addRestNote(r *gen.NewYearReport) {
 	const slot, key = "new_year.month_caution_day", "new_year.month.caution_with_day"
 	outings, picks := outingDates(*r), pickedPeriods(*r)
