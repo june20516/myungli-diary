@@ -594,6 +594,9 @@
     - new_year.glance.caution.gwanseong
     - new_year.glance.caution.inseong
     - new_year.glance.caution.none
+    - new_year.glance.good.jaeseong.teen
+    - new_year.glance.caution.jaeseong.teen
+    - new_year.glance.caution.gwanseong.teen
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -634,14 +637,12 @@
   purpose: info
   user_state: "다 읽고 난 자리에서 앞에서 본 달과 날을 다시 봅니다."
   structure: "맺음은 new_year_2027.wrap_open, 이 문장, new_year_2027.wrap_close를 한 단락으로 잇습니다. 날짜는 '11월 8일' 꼴이고, 2028년 날짜는 '2028년 1월 6일'처럼 해를 붙입니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good은 한 해를 한눈에의 힘낼 달, caution은 조심할 달의 첫날(month_date)이고, 이미 시작한 달이면 good_now와 caution_now입니다. best는 올해 가장 좋은 날(best_date)입니다. good, caution, best의 차례로 잇고 없는 것은 뺍니다(AQ10-S2). month와 both는 server가 새 조합으로 바꾸면 지웁니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good은 한 해를 한눈에의 힘낼 달, caution은 조심할 달의 첫날(month_date)이고, 이미 시작한 달이면 good_now와 caution_now입니다. best는 올해 가장 좋은 날(best_date)입니다. good, caution, best의 차례로 잇고 없는 것은 뺍니다(AQ10-S2)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {month_date: text, best_date: text}
       keys:
-        - new_year.wrap_dates.both
-        - new_year.wrap_dates.month
         - new_year.wrap_dates.best
         - new_year.wrap_dates.good
         - new_year.wrap_dates.caution
@@ -652,7 +653,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.wrap_dates.both, text: "몸이 가벼운 달은 {month_date}부터 한 달, 가장 좋은 날은 {best_date}이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.wrap_dates.best, text: "가장 좋은 날 {best_date}도 기억해 두세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
