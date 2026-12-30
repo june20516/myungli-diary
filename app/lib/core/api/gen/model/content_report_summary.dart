@@ -37,6 +37,8 @@ class ContentReportSummary {
     required this.expiresAt,
 
     this.dayLevels,
+
+    this.title,
   });
 
   /// 리포트 번호. 숫자와 영어 대문자 12자이고, 문의와 환불 때 씁니다. 번호만으로는 리포트를 열 수 없습니다.
@@ -75,6 +77,10 @@ class ContentReportSummary {
   @JsonKey(name: r'dayLevels', required: false, includeIfNull: false)
   final String? dayLevels;
 
+  /// 그해의 제목입니다(1.23.0에서 더함). 본문의 `newYear.theme.title`과 같은 글이고, `status`가 `ready`일 때만 있습니다. 앞서 만든 리포트에도 있습니다.
+  @JsonKey(name: r'title', required: false, includeIfNull: false)
+  final String? title;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -87,7 +93,8 @@ class ContentReportSummary {
           other.solarBirthDate == solarBirthDate &&
           other.createdAt == createdAt &&
           other.expiresAt == expiresAt &&
-          other.dayLevels == dayLevels;
+          other.dayLevels == dayLevels &&
+          other.title == title;
 
   @override
   int get hashCode =>
@@ -99,7 +106,8 @@ class ContentReportSummary {
       solarBirthDate.hashCode +
       createdAt.hashCode +
       expiresAt.hashCode +
-      dayLevels.hashCode;
+      dayLevels.hashCode +
+      title.hashCode;
 
   factory ContentReportSummary.fromJson(Map<String, dynamic> json) =>
       _$ContentReportSummaryFromJson(json);

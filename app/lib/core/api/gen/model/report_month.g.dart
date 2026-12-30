@@ -17,6 +17,8 @@ abstract class _$ReportMonthCWProxy {
 
   ReportMonth past(bool? past);
 
+  ReportMonth daysLeft(int? daysLeft);
+
   ReportMonth text(ReportText text);
 
   ReportMonth meeting(ReportMeeting? meeting);
@@ -35,6 +37,7 @@ abstract class _$ReportMonthCWProxy {
     String end,
     ReportMonthFlowEnum flow,
     bool? past,
+    int? daysLeft,
     ReportText text,
     ReportMeeting? meeting,
   });
@@ -63,6 +66,9 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
   ReportMonth past(bool? past) => call(past: past);
 
   @override
+  ReportMonth daysLeft(int? daysLeft) => call(daysLeft: daysLeft);
+
+  @override
   ReportMonth text(ReportText text) => call(text: text);
 
   @override
@@ -83,6 +89,7 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
     Object? end = const $CopyWithPlaceholder(),
     Object? flow = const $CopyWithPlaceholder(),
     Object? past = const $CopyWithPlaceholder(),
+    Object? daysLeft = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
     Object? meeting = const $CopyWithPlaceholder(),
   }) {
@@ -107,6 +114,10 @@ class _$ReportMonthCWProxyImpl implements _$ReportMonthCWProxy {
           ? _value.past
           // ignore: cast_nullable_to_non_nullable
           : past as bool?,
+      daysLeft: daysLeft == const $CopyWithPlaceholder()
+          ? _value.daysLeft
+          // ignore: cast_nullable_to_non_nullable
+          : daysLeft as int?,
       text: text == const $CopyWithPlaceholder() || text == null
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
@@ -148,6 +159,7 @@ ReportMonth _$ReportMonthFromJson(Map<String, dynamic> json) =>
           (v) => $enumDecode(_$ReportMonthFlowEnumEnumMap, v),
         ),
         past: $checkedConvert('past', (v) => v as bool?),
+        daysLeft: $checkedConvert('daysLeft', (v) => (v as num?)?.toInt()),
         text: $checkedConvert(
           'text',
           (v) => ReportText.fromJson(v as Map<String, dynamic>),
@@ -169,6 +181,7 @@ Map<String, dynamic> _$ReportMonthToJson(ReportMonth instance) =>
       'end': instance.end,
       'flow': _$ReportMonthFlowEnumEnumMap[instance.flow]!,
       'past': ?instance.past,
+      'daysLeft': ?instance.daysLeft,
       'text': instance.text.toJson(),
       'meeting': ?instance.meeting?.toJson(),
     };

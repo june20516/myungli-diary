@@ -108,14 +108,17 @@ import 'package:myungli_diary/core/api/gen/model/report_daeun_period.dart';
 import 'package:myungli_diary/core/api/gen/model/report_day.dart';
 import 'package:myungli_diary/core/api/gen/model/report_glance.dart';
 import 'package:myungli_diary/core/api/gen/model/report_glance_month.dart';
+import 'package:myungli_diary/core/api/gen/model/report_glance_similar.dart';
 import 'package:myungli_diary/core/api/gen/model/report_level_counts.dart';
 import 'package:myungli_diary/core/api/gen/model/report_meeting.dart';
 import 'package:myungli_diary/core/api/gen/model/report_month.dart';
 import 'package:myungli_diary/core/api/gen/model/report_natal.dart';
 import 'package:myungli_diary/core/api/gen/model/report_notable_month.dart';
+import 'package:myungli_diary/core/api/gen/model/report_period.dart';
 import 'package:myungli_diary/core/api/gen/model/report_promise_days.dart';
 import 'package:myungli_diary/core/api/gen/model/report_rarity.dart';
 import 'package:myungli_diary/core/api/gen/model/report_same_name_day.dart';
+import 'package:myungli_diary/core/api/gen/model/report_similar_month.dart';
 import 'package:myungli_diary/core/api/gen/model/report_special_days.dart';
 import 'package:myungli_diary/core/api/gen/model/report_tag.dart';
 import 'package:myungli_diary/core/api/gen/model/report_tag_count.dart';
@@ -452,6 +455,9 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ReportGlanceMonth':
       return ReportGlanceMonth.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ReportGlanceSimilar':
+      return ReportGlanceSimilar.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ReportLevelCounts':
       return ReportLevelCounts.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -465,6 +471,8 @@ ReturnType deserialize<ReturnType, BaseType>(
     case 'ReportNotableMonth':
       return ReportNotableMonth.fromJson(value as Map<String, dynamic>)
           as ReturnType;
+    case 'ReportPeriod':
+      return ReportPeriod.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportPromiseDays':
       return ReportPromiseDays.fromJson(value as Map<String, dynamic>)
           as ReturnType;
@@ -472,6 +480,9 @@ ReturnType deserialize<ReturnType, BaseType>(
       return ReportRarity.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportSameNameDay':
       return ReportSameNameDay.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
+    case 'ReportSimilarMonth':
+      return ReportSimilarMonth.fromJson(value as Map<String, dynamic>)
           as ReturnType;
     case 'ReportSpecialDays':
       return ReportSpecialDays.fromJson(value as Map<String, dynamic>)
