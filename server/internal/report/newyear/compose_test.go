@@ -452,11 +452,16 @@ func TestCompose_MissingTextIsError(t *testing.T) {
 func TestWrap(t *testing.T) {
 	r, _ := loadPerson(t, "known")
 	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
-		return sentence{{Text: strings.TrimPrefix(key, "new_year.wrap_dates.") + params["month_date"].Text + params["best_date"].Text}}, true
+		return sentence{{Text: strings.TrimPrefix(key, "new_year.wrap_dates.") + params["month_date"].Text + params["start_dates"].Text + params["end_date"].Text + params["best_date"].Text}}, true
 	}}
-	month := func(start time.Time) gen.ReportGlanceMonth {
-		return gen.ReportGlanceMonth{Start: &openapi_types.Date{Time: start}}
+	during := func(months int, starts ...time.Time) gen.ReportGlanceMonth {
+		var periods []gen.ReportPeriod
+		for _, start := range starts {
+			periods = append(periods, gen.ReportPeriod{Start: openapi_types.Date{Time: start}, End: openapi_types.Date{Time: start.AddDate(0, 0, 30*months)}})
+		}
+		return gen.ReportGlanceMonth{Periods: &periods}
 	}
+	month := func(start time.Time) gen.ReportGlanceMonth { return during(1, start) }
 	wrap := func(good, caution gen.ReportGlanceMonth, best *gen.ReportBestDay) string {
 		text := plain(c.wrap(gen.NewYearReport{Glance: &gen.ReportGlance{Good: good, Caution: caution}, SpecialDays: gen.ReportSpecialDays{Best: best}}))
 		text = strings.TrimPrefix(text, "new_year_2027.wrap_open."+c.dayStem()+" ")
@@ -468,6 +473,9 @@ func TestWrap(t *testing.T) {
 	assert.Equal(t, "good_now caution2028년 1월 6일", wrap(month(on2027(time.May, 5)), month(nextYear), nil))
 	assert.Equal(t, "good5월 6일", wrap(month(on2027(time.May, 6)), none, nil), "오늘 시작하는 달은 날짜로 말합니다")
 	assert.Equal(t, "caution_now best11월 8일", wrap(none, month(on2027(time.April, 5)), best))
+	assert.Equal(t, "good.span8월 5일 caution.span_now7월 4일", wrap(during(2, on2027(time.June, 6)), during(2, on2027(time.May, 5)), nil), "이어진 달은 끝나는 날까지 말합니다")
+	assert.Equal(t, "good.some6월 6일, 2028년 1월 6일 caution.some_now7월 8일",
+		wrap(during(1, on2027(time.June, 6), nextYear), during(1, on2027(time.May, 5), on2027(time.July, 8)), nil), "떨어진 때는 시작하는 날을 모두 말합니다")
 	assert.Empty(t, wrap(none, none, nil))
 }
 

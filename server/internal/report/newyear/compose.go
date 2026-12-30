@@ -922,16 +922,32 @@ func (c *composer) wrap(r gen.NewYearReport) gen.ReportText {
 	return c.text(append(parts, c.editionText("wrap_close", c.dayStem(), c.tone()))...)
 }
 
-// wrapMonth는 되짚는 달 하나입니다. 이미 시작한 달은 시작하는 날 대신 지금이라고 말합니다.
+// longestMonth는 한 달의 가장 긴 날수입니다. 이보다 긴 때는 이어진 달입니다.
+const longestMonth = 32
+
+// wrapMonth는 맺음에서 다시 말하는 힘낼 때나 조심할 때입니다. 한눈에가 보이는 기간을 모두 말해, 한 달만 "가장"이라고 하지 않습니다.
+// 이미 시작한 때는 시작하는 날 대신 지금이라고 말합니다.
 func (c *composer) wrapMonth(kind string, month gen.ReportGlanceMonth) sentence {
 	const slot = "new_year.wrap_dates"
-	switch {
-	case month.Start == nil:
+	if month.Periods == nil || len(*month.Periods) == 0 {
 		return nil
-	case !month.Start.Before(c.madeOn):
-		return c.say(slot, slot+"."+kind, values{"month_date": c.dateText(month.Start.Time)})
+	}
+	periods := *month.Periods
+	first, key := periods[0], slot+"."+kind
+	isNow := first.Start.Before(c.madeOn)
+	switch isSpan := daysBetween(first.Start.Time, first.End.Time) > longestMonth; {
+	case len(periods) > 1 && isNow:
+		return c.say(slot, key+".some_now", values{"start_dates": c.startDates(periods[1:])})
+	case len(periods) > 1:
+		return c.say(slot, key+".some", values{"start_dates": c.startDates(periods)})
+	case isSpan && isNow:
+		return c.say(slot, key+".span_now", values{"end_date": c.dateText(first.End.Time)})
+	case isSpan:
+		return c.say(slot, key+".span", values{"start_date": c.dateText(first.Start.Time), "end_date": c.dateText(first.End.Time)})
+	case isNow:
+		return c.say(slot, key+"_now", nil)
 	default:
-		return c.say(slot, slot+"."+kind+"_now", nil)
+		return c.say(slot, key, values{"month_date": c.dateText(first.Start.Time)})
 	}
 }
 
@@ -954,6 +970,15 @@ func (c *composer) dateText(day time.Time) render.Value {
 		text = fmt.Sprintf("%d년 %s", day.Year(), text)
 	}
 	return render.Value{Kind: render.ValueText, Text: text}
+}
+
+// startDates는 떨어진 때들이 시작하는 날을 쉼표로 이은 글입니다.
+func (c *composer) startDates(periods []gen.ReportPeriod) render.Value {
+	dates := make([]string, len(periods))
+	for i, period := range periods {
+		dates[i] = c.dateText(period.Start.Time).Text
+	}
+	return render.Value{Kind: render.ValueText, Text: strings.Join(dates, ", ")}
 }
 
 func (c *composer) pillar(p *enginev1.Pillar) gen.Pillar {
