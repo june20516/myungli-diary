@@ -1,0 +1,78 @@
+// 장면마다 붙는 스티커의 목록. 자리와 폭은 정사각형 무대의 백분율(왼쪽 위가 0, 0)이다. 그리는 법과 바탕은 여기에 없다.
+// 소품은 정사각형 칸에 맞춰 넣는다(object-fit: contain).
+// 스티커: { sheep | prop | crowd | word | hanja | arrow, x, y, width, turn, color?, on? }
+
+const TURNS = [-9, 6, -4, 9, -7, 4, 8, -6];
+const turnOf = (i) => TURNS[i % TURNS.length];
+const ARROW = { n: 0, e: 90, s: 180, sw: 225, w: 270 };
+/** 소품이 비켜 가는 양의 자리 */
+const SHEEP_ZONE = { x: 46, y: 50, width: 54, height: 50 };
+
+const inside = (cell, zone) => cell.x + cell.size > zone.x && cell.x < zone.x + zone.width && cell.y + cell.size > zone.y && cell.y < zone.y + zone.height;
+
+/** 한 변이 size인 칸을 벽돌처럼 어긋나게 깔고, zone에 걸리는 칸을 뺀다 */
+function bricks(size, zone) {
+  const cells = [];
+  for (let row = 0; (row + 1) * size <= 100; row++) {
+    for (let x = row % 2 ? size / 2 : 0; x + size <= 100.01; x += size) cells.push({ x, y: row * size, size });
+  }
+  return cells.filter((cell) => !inside(cell, zone));
+}
+/** zone을 비켜 count개가 모두 들어가는 가장 큰 칸 */
+export function cellsBeside(count, zone = SHEEP_ZONE) {
+  for (let size = 40; ; size -= 0.5) {
+    const cells = bricks(size, zone);
+    if (cells.length >= count) return cells.slice(0, count);
+  }
+}
+/** 칸의 가운데에 칸 크기의 share만큼으로 붙인다 */
+const inCell = ({ x, y, size }, share, i) => ({ x: x + (size * (1 - share)) / 2, y: y + (size * (1 - share)) / 2, width: size * share, turn: turnOf(i) });
+
+const pictures = {
+  open: () => [
+    { sheep: "front", x: 14, y: 10, width: 72, turn: -3 },
+    { hanja: "丁", x: 1, y: 60, width: 27, turn: -10, color: "hot" },
+    { hanja: "未", x: 73, y: 57, width: 27, turn: 9, color: "sun" },
+  ],
+  theme: () => [
+    { sheep: "chew", x: 13, y: 14, width: 78, turn: 3 },
+    { prop: "balloons", x: 0, y: 0, width: 34, turn: -8 },
+  ],
+  // 스티커 하나가 하루(달을 세는 이름표는 한 달)
+  tag: ({ prop, sheep = "chew", count }) => (count
+    ? [...cellsBeside(count).map((cell, i) => ({ prop, ...inCell(cell, 1, i) })), { sheep, x: 45, y: sheep === "friends" ? 60 : 50, width: 55, turn: 3 }]
+    : [{ sheep, x: 4, y: 26, width: 70, turn: -3 }, { prop, x: 60, y: 2, width: 38, turn: 8 }]),
+  trip: ({ direction }) => [
+    { sheep: "trip", x: 20, y: 4, width: 78, turn: 3 },
+    { arrow: ARROW[direction], x: 0, y: 2, width: 32, turn: 0, color: "blue" },
+  ],
+  best: ({ prop, weekday }) => [
+    { sheep: "star", x: 3, y: 10, width: 74, turn: -4 },
+    { prop, x: 63, y: 2, width: 36, turn: 9 },
+    { word: weekday, x: 55, y: 74, width: 43, turn: -6, color: "sun" },
+  ],
+  // 흰 양털 무리 가운데 붉은 양 하나. 무리의 수는 뜻이 없다
+  rarity: () => [
+    ...bricks(100 / 6, { x: 30, y: 24, width: 40, height: 52 }).map((cell, i) => ({ crowd: true, ...inCell(cell, 1, i) })),
+    { sheep: "wow", x: 26, y: 20, width: 48, turn: 0 },
+  ],
+  // 이 사람이 받은 소품이 모두 모인다
+  end: ({ props }) => [
+    ...props.map((prop, i) => ({ prop, x: (i % 3) * 33 + (props.length < 3 ? 17 : 0), y: Math.floor(i / 3) * 27, width: props.length > 3 ? 27 : 33, turn: turnOf(i) })),
+    { sheep: "nap", x: 9, y: props.length > 3 ? 50 : 38, width: 80, turn: -2 },
+  ],
+};
+
+/** 양 하나와 둘레의 소품 여섯 자리 */
+const AROUND = [[0, 4, -9], [72, 0, 8], [0, 66, 6], [73, 64, -7], [0, 35, 5], [73, 32, -5]];
+const surrounded = (sheep, width, props) => [
+  ...props.map((prop, i) => ({ prop, x: AROUND[i][0], y: AROUND[i][1], width: 27, turn: AROUND[i][2] })),
+  { sheep, x: (100 - width) / 2, y: 13, width, turn: -3 },
+];
+Object.assign(pictures, {
+  home: () => surrounded("jump", 64, ["cup", "suitcase", "letter", "clover"]),
+  making: () => [{ sheep: "chew", x: 8, y: 14, width: 84, turn: 0 }],
+  share: ({ props }) => surrounded("jump", 64, props),
+});
+
+export const pictureOf = ({ kind, ...values }) => pictures[kind](values);

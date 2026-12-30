@@ -1,0 +1,43 @@
+{
+ "best": "cup",
+ "trip": "suitcase",
+ "kinds": {
+  "samhap": "mugs",
+  "samhap_with_year": "puzzle",
+  "bigyeop_day": "tandem",
+  "siksin_jaeseong": "medal",
+  "jaeseong_day": "piggybank",
+  "jeonggwan_inseong": "checklist",
+  "gwanseong_day": "certificate",
+  "inseong_day": "book",
+  "siksang_day": "pot",
+  "gwiin_virtue": "gift",
+  "gwiin_year": "lantern",
+  "yeokma": "compass",
+  "dohwa": "hat",
+  "hwagae": "moon",
+  "good_days_run": "clover",
+  "no_caution_run": "umbrella",
+  "good_months_run": "sprout",
+  "cheonsa": "letter"
+ },
+ "families": {
+  "people": "mugs",
+  "money": "piggybank",
+  "work": "certificate",
+  "learning": "book",
+  "expression": "pot",
+  "helper": "gift",
+  "movement": "compass",
+  "attention": "hat",
+  "focus": "moon",
+  "timing": "clover",
+  "fresh_start": "letter"
+ },
+ "sheep": {
+  "samhap": "friends",
+  "bigyeop_day": "friends",
+  "gwiin_virtue": "jump",
+  "hwagae": "nap"
+ }
+}
