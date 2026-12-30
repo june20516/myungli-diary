@@ -7,6 +7,7 @@ import 'package:myungli_diary/core/api/gen/model/report_calendar.dart';
 import 'package:myungli_diary/core/api/gen/model/report_natal.dart';
 import 'package:myungli_diary/core/api/gen/model/report_special_days.dart';
 import 'package:myungli_diary/core/api/gen/model/report_daeun.dart';
+import 'package:myungli_diary/core/api/gen/model/report_glance.dart';
 import 'package:myungli_diary/core/api/gen/model/report_topic.dart';
 import 'package:myungli_diary/core/api/gen/model/pillar.dart';
 import 'package:myungli_diary/core/api/gen/model/report_theme.dart';
@@ -38,6 +39,8 @@ class NewYearReport {
     required this.end,
 
     required this.headline,
+
+    this.glance,
 
     required this.natal,
 
@@ -76,6 +79,9 @@ class NewYearReport {
 
   @JsonKey(name: r'headline', required: true, includeIfNull: false)
   final ReportText headline;
+
+  @JsonKey(name: r'glance', required: false, includeIfNull: false)
+  final ReportGlance? glance;
 
   @JsonKey(name: r'natal', required: true, includeIfNull: false)
   final ReportNatal natal;
@@ -119,6 +125,7 @@ class NewYearReport {
           other.start == start &&
           other.end == end &&
           other.headline == headline &&
+          other.glance == glance &&
           other.natal == natal &&
           other.daeun == daeun &&
           other.theme == theme &&
@@ -137,6 +144,7 @@ class NewYearReport {
       start.hashCode +
       end.hashCode +
       headline.hashCode +
+      glance.hashCode +
       natal.hashCode +
       daeun.hashCode +
       theme.hashCode +

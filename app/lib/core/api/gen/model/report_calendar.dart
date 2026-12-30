@@ -25,6 +25,8 @@ class ReportCalendar {
 
     required this.counts,
 
+    this.countsFrom,
+
     required this.days,
   });
 
@@ -33,6 +35,10 @@ class ReportCalendar {
 
   @JsonKey(name: r'counts', required: true, includeIfNull: false)
   final ReportLevelCounts counts;
+
+  /// 수를 세기 시작한 날입니다(1.22.0에서 더함). 그해의 첫날과 리포트를 만든 날 가운데 늦은 쪽입니다. 이 기능 전에 만든 리포트에는 없고, 그때 `counts`는 `start`부터 센 수입니다.
+  @JsonKey(name: r'countsFrom', required: false, includeIfNull: false)
+  final String? countsFrom;
 
   /// `start`부터 `end`까지 하루도 빠짐없이
   @JsonKey(name: r'days', required: true, includeIfNull: false)
@@ -44,10 +50,12 @@ class ReportCalendar {
       other is ReportCalendar &&
           other.text == text &&
           other.counts == counts &&
+          other.countsFrom == countsFrom &&
           other.days == days;
 
   @override
-  int get hashCode => text.hashCode + counts.hashCode + days.hashCode;
+  int get hashCode =>
+      text.hashCode + counts.hashCode + countsFrom.hashCode + days.hashCode;
 
   factory ReportCalendar.fromJson(Map<String, dynamic> json) =>
       _$ReportCalendarFromJson(json);
