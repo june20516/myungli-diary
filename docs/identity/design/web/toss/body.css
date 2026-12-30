@@ -76,7 +76,7 @@
 .when-row .rest{margin-top:4px}
 /* 주제: 막대 바로 아래가 그달의 글이다. 사이에 줄을 긋지 않는다 */
 .topic-months+.topic-months{margin-top:16px}.topic-months .twelve+*,.topic-months>div+.when-row{border-top:0;padding-top:8px}
-.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(2.5rem,(100% - 5*2px)/6),1fr));gap:8px 2px} /* 여섯 칸. 글자를 키우면 칸이 줄어 달 이름이 쪼개지지 않는다 */
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(2.5rem,(100% - 5*2px)/6),1fr));gap:8px 2px} /* 여섯 칸. 글자를 키우면 칸이 줄어 달 이름이 쪼개지지 않는다. 남은 달이 적어도 칸이 늘어나지 않게 auto-fill이다 */
 .pick button{white-space:nowrap}
 .report .pick{flex-wrap:unset}
 .pick .bar{width:68%}
