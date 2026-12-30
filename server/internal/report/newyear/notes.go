@@ -9,8 +9,11 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
 
+// gatheringTags는 여럿이 만나는 일을 말하는 이름표입니다. 쉬라는 달에 겹치면 말이 엇갈립니다.
+var gatheringTags = []gen.ReportTagKind{"samhap", "samhap_with_year", "bigyeop_day", "dohwa"}
+
 // addDayNotes는 특별한 날에 한마디를 붙입니다. 조심할 달 안에 든다는 말은 되풀이하지 않게 화면 차례로 처음 드는 것에만 붙입니다.
-// 날짜가 여럿이면 모두 조심할 달에 들 때만 붙입니다. 일부만 들면 어느 날 이야기인지 알 수 없습니다.
+// 날짜 가운데 일부만 들면 어느 날 이야기인지 말하는 글을 씁니다. 여행은 하루씩 가르지 않으므로 모두 들 때만 붙입니다.
 func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	special := &r.SpecialDays
 
@@ -37,12 +40,12 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	cautionSaid := false
 	for _, item := range items {
 		var parts []sentence
-		if !cautionSaid && c.areInCautionMonths(item.dates) {
-			parts = append(parts, c.dayNote(item.key))
+		if note := c.cautionNote(item.key, item.dates); !cautionSaid && note != nil {
+			parts = append(parts, note)
 			cautionSaid = true
 		}
 		if item.key == "promise" && slices.ContainsFunc(item.dates, isNewYearDay) {
-			parts = append(parts, c.dayNote("new_year_day"))
+			parts = append(parts, c.dayNote("new_year_day", nil))
 		}
 		if len(parts) > 0 {
 			*item.note = ptr(c.text(parts...))
@@ -50,17 +53,68 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	}
 }
 
-func (c *composer) dayNote(key string) sentence {
-	return c.say("new_year.day_note", "new_year.day.note."+key, nil)
+// cautionNote는 dates가 조심할 달에 들 때의 한마디입니다. 들지 않으면 nil입니다.
+func (c *composer) cautionNote(key string, dates []openapi_types.Date) sentence {
+	first := slices.IndexFunc(dates, func(d openapi_types.Date) bool { return c.inCautionMonth(d.Time) })
+	switch {
+	case first < 0:
+		return nil
+	case c.areInCautionMonths(dates):
+		return c.dayNote(key, nil)
+	case key == "trip":
+		return nil
+	default:
+		return c.dayNote(key+".some", values{"date": c.dateText(dates[first].Time)})
+	}
 }
 
-// areInCautionMonths는 dates가 하나라도 있고 모두 조심할 달에 드는지입니다.
+func (c *composer) dayNote(key string, params values) sentence {
+	return c.say("new_year.day_note", "new_year.day.note."+key, params)
+}
+
+// areInCautionMonths는 dates가 모두 조심할 달에 드는지입니다.
 func (c *composer) areInCautionMonths(dates []openapi_types.Date) bool {
 	isOutside := func(d openapi_types.Date) bool { return !c.inCautionMonth(d.Time) }
-	return len(dates) > 0 && !slices.ContainsFunc(dates, isOutside)
+	return !slices.ContainsFunc(dates, isOutside)
 }
 
 func isNewYearDay(d openapi_types.Date) bool { return d.Month() == time.January && d.Day() == 1 }
+
+// addRestNote는 쉬라는 달에 만남이나 여행의 날이 들면, 쉬는 날과 만나는 날을 가르는 한 줄을 그달의 글에 잇습니다.
+// 같은 말이 되풀이되지 않게 처음 그런 달에만 잇습니다.
+func (c *composer) addRestNote(r *gen.NewYearReport) {
+	const slot, key = "new_year.month_caution_day", "new_year.month.caution_with_day"
+	outings := outingDates(*r)
+	for i, month := range r.Months {
+		isAhead := !*month.Past && (month.DaysLeft == nil || *month.DaysLeft > endingDays)
+		if month.Flow == "caution" && isAhead && slices.ContainsFunc(outings, func(d openapi_types.Date) bool { return isWithin(d, month) }) {
+			note := append([]gen.Segment{{Text: " "}}, toSegments(c.say(slot, key, nil))...)
+			r.Months[i].Text.Segments = append(month.Text.Segments, note...)
+			return
+		}
+	}
+}
+
+// outingDates는 리포트가 보여 주는 만남과 여행의 날입니다.
+func outingDates(r gen.NewYearReport) []openapi_types.Date {
+	var out []openapi_types.Date
+	if trip := r.SpecialDays.Trip; trip != nil {
+		out = append(out, tripDates(*trip)...)
+	}
+	if promise := r.SpecialDays.Promise; promise != nil {
+		out = append(out, promise.Dates...)
+	}
+	for _, tag := range *r.Tags {
+		if slices.Contains(gatheringTags, tag.Kind) {
+			out = append(out, tag.Dates...)
+		}
+	}
+	return out
+}
+
+func isWithin(d openapi_types.Date, month gen.ReportMonth) bool {
+	return !d.Before(month.Start.Time) && !d.After(month.End.Time)
+}
 
 // tripDates는 여행하는 날 전부입니다.
 func tripDates(trip gen.ReportTrip) []openapi_types.Date {

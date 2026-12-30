@@ -176,10 +176,14 @@ func readingCopy(r gen.NewYearReport) string {
 }
 
 func glancePeriod(month gen.ReportGlanceMonth) string {
-	if month.Start == nil {
+	switch {
+	case month.Passed != nil:
+		return "(남은 달에는 없음, 지나온 가장 좋은 달 " + period(month.Passed.Start, month.Passed.End) + ")"
+	case month.Start == nil:
 		return "(그런 달 없음)"
+	default:
+		return period(*month.Start, *month.End)
 	}
-	return period(*month.Start, *month.End)
 }
 
 func joinPeriods(periods []gen.ReportPeriod) string {
