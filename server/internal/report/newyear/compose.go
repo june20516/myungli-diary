@@ -86,7 +86,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	report := gen.NewYearReport{
 		Year: e.year, Pillar: c.pillar(year.GetReading().GetPillar()), Start: date(year.GetStart()), End: date(year.GetEnd()),
 		Headline:    c.headline(),
-		Glance:      c.glance(special.Best),
+		Glance:      c.glance(),
 		Natal:       c.natal(),
 		Daeun:       c.daeun(),
 		Theme:       c.theme(),
@@ -240,9 +240,9 @@ func (c *composer) headline() gen.ReportText {
 }
 
 // glance는 한 해를 한눈에 보는 석 줄입니다. 힘낼 달은 흐름이 good인 달, 조심할 달은 caution인 달에서만 고릅니다.
-func (c *composer) glance(bestDay *gen.ReportBestDay) *gen.ReportGlance {
+func (c *composer) glance() *gen.ReportGlance {
 	return &gen.ReportGlance{
-		Good:     c.glanceGood(bestDay),
+		Good:     c.glanceGood(),
 		Caution:  c.glanceCaution(),
 		Remember: c.text(c.editionText("remember", c.dayStem(), c.tone())),
 	}
@@ -260,11 +260,11 @@ func (c *composer) glanceMonth(kind string, month *enginev1.MonthLuck) gen.Repor
 }
 
 // glanceGood은 가장 힘낼 달입니다. 비슷하게 좋은 달의 날짜를 함께 담고, 남은 달에 좋은 달이 없으면 지나온 가장 좋은 달을 담습니다.
-func (c *composer) glanceGood(bestDay *gen.ReportBestDay) gen.ReportGlanceMonth {
+func (c *composer) glanceGood() gen.ReportGlanceMonth {
 	const good = enginev1.LuckFlow_LUCK_FLOW_GOOD
 	best := c.byStrength(monthsAhead(c.reading.year.GetMonths(), c.madeOn), good)
 	if len(best) == 0 {
-		return c.glancePassed(c.byStrength(c.monthsPassed(), good), bestDay)
+		return c.glancePassed(c.byStrength(c.monthsPassed(), good))
 	}
 	out := c.glanceMonth("good", best[0])
 	similar := similarMonths(best)
@@ -294,20 +294,17 @@ func (c *composer) similarText(count int) gen.ReportText {
 	return c.text(c.say(slot, slot+".good.similar."+key, nil))
 }
 
-// glancePassed는 남은 달에 좋은 달이 없을 때의 가장 힘낼 때입니다. 지나온 가장 좋은 달과, 있으면 남은 날 가운데 가장 좋은 날을 말합니다(AQ11-R1).
-func (c *composer) glancePassed(passed []*enginev1.MonthLuck, best *gen.ReportBestDay) gen.ReportGlanceMonth {
+// glancePassed는 남은 달에 좋은 달이 없을 때의 가장 힘낼 때입니다. 지나온 가장 좋은 달을 말합니다(AQ11-R1).
+// 남은 날 가운데 가장 좋은 날은 화면이 specialDays.best로 크게 보여 글에서 되풀이하지 않습니다.
+func (c *composer) glancePassed(passed []*enginev1.MonthLuck) gen.ReportGlanceMonth {
 	if len(passed) == 0 {
 		c.fail(errors.New("한 해에 좋은 달이 없습니다"))
 		return gen.ReportGlanceMonth{}
 	}
-	const slot = "new_year.glance"
 	month := periodsOf(passed[:1])[0]
 	editionSlot, key := c.editionKey("glance", c.dayStem(), "passed")
-	parts := []sentence{c.say(editionSlot, key, values{"month_date": c.dateText(month.Start.Time)})}
-	if best != nil {
-		parts = append(parts, c.say(slot, slot+".good.passed_best", values{"best_date": c.dateText(best.Date.Time)}))
-	}
-	return gen.ReportGlanceMonth{Passed: &month, Text: c.text(parts...)}
+	text := c.text(c.say(editionSlot, key, values{"month_date": c.dateText(month.Start.Time)}))
+	return gen.ReportGlanceMonth{Passed: &month, Text: text}
 }
 
 // glanceCaution은 가장 조심할 달입니다. 그달과 점수가 같은 달, 그 달들과 이어진 조심할 달을 함께 담습니다(AQ11-S1, R2).
@@ -325,23 +322,31 @@ func (c *composer) glanceCaution() gen.ReportGlanceMonth {
 	return out
 }
 
-// cautionText는 고른 달의 글 앞에 이어진 달을, 뒤에 점수가 같은 다른 달을 잇습니다.
+// cautionText는 고른 달의 글입니다. 함께 보이는 조심할 달이 더 있으면, 글이 어느 달 이야기인지 먼저 말합니다.
 func (c *composer) cautionText(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) gen.ReportText {
 	const slot = "new_year.glance"
-	var before, after sentence
-	for _, run := range runs {
-		start := values{"month_date": c.dateText(toDate(run[0].GetStart()))}
-		switch {
-		case !slices.Contains(run, hardest):
-			after = c.say(slot, slot+".caution.also", start)
-		case len(run) == 2:
-			before = c.say(slot, slot+".caution.run.two", start)
-		case len(run) > 2:
-			before = c.say(slot, slot+".caution.run.three", start)
-		}
-	}
 	branch := string(c.pillar(hardest.GetReading().GetPillar()).Branch)
-	return c.text(before, c.editionText("glance", c.dayStem(), branch, "caution"), after)
+	text := c.editionText("glance", c.dayStem(), branch, "caution")
+	key := cautionLead(hardest, runs)
+	if key == "" {
+		return c.text(text)
+	}
+	start := values{"month_date": c.dateText(toDate(hardest.GetStart()))}
+	return c.text(c.say(slot, slot+".caution."+key, start), text)
+}
+
+// cautionLead는 조심할 때의 머리말 키입니다. 한 달뿐이면 빈 문자열입니다.
+// 이어진 달의 점수가 똑같으면 한 달만 "가장"이라고 하지 않도록 키를 나눕니다(AQ11-R2).
+func cautionLead(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) string {
+	if len(runs) > 1 {
+		return "also"
+	}
+	key := map[int]string{2: "run.two", 3: "run.three"}[len(runs[0])]
+	isTied := slices.ContainsFunc(runs[0], func(m *enginev1.MonthLuck) bool { return m != hardest && scoreOf(m) == scoreOf(hardest) })
+	if key != "" && isTied {
+		key += ".tied"
+	}
+	return key
 }
 
 // monthsPassed는 앞일로 말하지 않는 달입니다. 끝난 달과 거의 끝난 달입니다.

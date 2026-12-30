@@ -273,6 +273,17 @@ func TestCautionRuns(t *testing.T) {
 	months := []*enginev1.MonthLuck{hard, good, hard, harder, good, harder}
 	assert.Equal(t, [][]*enginev1.MonthLuck{months[2:4], months[5:]}, cautionRuns(months, scoreOf(harder)))
 	assert.Equal(t, [][]*enginev1.MonthLuck{months[:1], months[2:3]}, cautionRuns(months[:3], scoreOf(hard)), "떨어진 두 달의 점수가 같습니다")
+
+	for want, run := range map[string][]*enginev1.MonthLuck{
+		"": {hard}, "run.two": {hard, harder}, "run.two.tied": {hard, month(gisin, neutral, caution)}, "run.three": {hard, harder, hard},
+	} {
+		hardest := run[0]
+		if want == "run.two" || want == "run.three" {
+			hardest = harder
+		}
+		assert.Equal(t, want, cautionLead(hardest, [][]*enginev1.MonthLuck{run}))
+	}
+	assert.Equal(t, "also", cautionLead(hard, [][]*enginev1.MonthLuck{{hard}, {harder}}))
 }
 
 // 이레가 남은 달은 앞일로 권하지 않고, 여드레가 남으면 권합니다.
