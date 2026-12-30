@@ -1,5 +1,5 @@
 // 본문과 파일이 함께 쓰는 그림과 글. 새 문구는 자리를 보려는 가안이고 writing이 정한다.
-import { pictureOf } from "../../web/toss/story/picture.js";
+import { pictureOf, posesOf } from "../../web/toss/story/picture.js";
 import { PROPS, propOf, stickers } from "../2026-12-30-toss-story/draw.js";
 
 export const query = new URLSearchParams(location.search);
@@ -15,8 +15,6 @@ export const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", sw: "남서쪽
 export const LEVELS = [["very_good", "아주 잘 풀리는 날", "veryGood"], ["good", "잘 풀리는 날", "good"], ["neutral", "무난한 날", "neutral"], ["caution", "조심할 날", "caution"]];
 const LEVEL_NAME = Object.fromEntries(LEVELS);
 const NTH = ["첫", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"];
-/** 아직 받지 못한 그림의 자리에 놓는 자세. 받으면 지운다 */
-const WAITING = JSON.parse(document.documentElement.dataset.waiting ?? "{}");
 
 export const when = (condition, markup) => (condition ? markup() : "");
 const join = (segments) => segments.map(({ text }) => text).join("");
@@ -34,7 +32,7 @@ export const range = ({ start, end }) => `${day(start)} ~ ${day(end)}`;
 export const crowd = ({ oneIn, under }) => (under ? `${oneIn.toLocaleString("ko")}명 중 1명도 안 돼요` : `약 ${oneIn.toLocaleString("ko")}명 중 1명`);
 const chip = (code) => `<span class="chip ${code.slice(2)}"><b lang="ko-Hani">${code[0]}</b>${code[1]}</span>`;
 
-export const picture = (values) => stickers(pictureOf(values.sheep ? { ...values, sheep: WAITING[values.sheep] ?? values.sheep } : values), false);
+export const picture = (values) => stickers(pictureOf(values), false);
 export const chapterSheep = (chapter, prop) => picture({ kind: "chapter", sheep: PROPS.chapters[chapter] ?? chapter, prop });
 /** 막은 장마다 다른 곳을 잘라 색이 달라지게 한다 */
 const CUTS = ["0% 0%", "100% 20%", "0% 55%", "100% 75%", "50% 100%", "60% 0%"];
@@ -92,7 +90,9 @@ export function meetFigure({ kind, natalPosition }, { pillars }) {
 const kindName = (topic, kind) => (topic === "rest" ? REST_KIND : KIND)[kind];
 const barMark = (kind) => (kind === "busy" ? `<svg class="glyph" viewBox="0 0 8 28" aria-hidden="true"><path d="M0 6h8M0 12h8M0 18h8" stroke="currentColor" stroke-width="3"/></svg>` : mark(FLOW_MARK[kind]));
 /** 주제의 열두 달. 바로 아래에 "8월, 잘 풀리는 달"을 붙인다 */
-export const topicFigure = ({ topic, notableMonths }, months) => when(notableMonths.length, () => `<div><div class="twelve" aria-hidden="true">${months.map((month, k) => `<span class="${notableMonths.find(({ start }) => start === month.start)?.kind ?? ""}"><i class="bar" style="--k:${k}"></i>${monthOf(month.start)}</span>`).join("")}</div></div><p class="key">${notableMonths.map(({ start, kind }) => `<span>${barMark(kind)}${monthOf(start)}월, ${kindName(topic, kind)}</span>`).join("")}</p>`);
+export const topicFigure = ({ topic, notableMonths }, months) => when(notableMonths.length, () => `<div><div class="twelve" aria-hidden="true">${months.map((month, k) => `<span class="${notableMonths.find(({ start }) => start === month.start)?.kind ?? ""}"><i class="bar" style="--k:${k}"></i>${monthOf(month.start)}</span>`).join("")}</div></div>`);
+/** 첫 화면의 견본: 열두 달의 흐름 */
+export const monthBars = (months) => `<div class="twelve" aria-hidden="true">${months.map((month) => `<span class="${month.flow}"><i class="bar"></i>${monthOf(month.start)}</span>`).join("")}</div><p class="key">${["good", "caution"].map((flow) => `<span>${mark(FLOW_MARK[flow])}${FLOW[flow]}</span>`).join("")}</p>`;
 export const notableRow = (topic) => (month) => `<div class="when-row"><p class="tone small">${barMark(month.kind)}${kindName(topic, month.kind)}</p><p class="name">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
 
 /** 가까운 날의 막대를 벌린다(앞 시안과 web의 bar-places.ts와 같은 계산) */
@@ -111,21 +111,22 @@ function barPlaces(indexes) {
   return groups.flatMap((group) => group.map((_, i) => +(leftOf(group) + i * BAR_STEP).toFixed(1)));
 }
 const wholeLines = () => Array.from({ length: 73 }, (_, k) => `<rect class="day" style="--k:${k * 4};--base:100%" x="${k * 5 + 1}" y="26" width="3" height="52" fill="currentColor"/>`).join("");
-/** 이름표의 한 해 띠. 등급이 아니라 "그날"이므로 먹색이다 */
+/** 이름표의 한 해 띠. 등급이 아니라 "그날"이므로 먹색이고 높이가 모두 같다 */
 export function tagLines(tag, days) {
   const index = new Map(days.map(({ date }, i) => [date, i])), whole = !tag.period && !tag.allDates;
   const places = tag.allDates ? barPlaces(tag.allDates.map((date) => index.get(date))) : [];
-  const spoken = (date) => tag.dates.includes(date);
   const bars = whole ? wholeLines() : tag.period
     ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(tag.period.start)}" y="26" width="${index.get(tag.period.end) - index.get(tag.period.start) + 1}" height="52" fill="currentColor"/>`
-    : tag.allDates.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="${spoken(date) ? 0 : 26}" width="${BAR}" height="${spoken(date) ? 78 : 52}" fill="currentColor"/>`).join("");
-  return `<div class="tag-lines" aria-hidden="true"><svg class="lines" viewBox="0 0 366 80" preserveAspectRatio="none" style="height:64px"><rect y="78" width="366" height="2" fill="currentColor"/>${bars}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
+    : tag.allDates.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="26" width="${BAR}" height="52" fill="currentColor"/>`).join("");
+  return `<div class="tag-lines" aria-hidden="true"><svg class="lines" viewBox="0 26 366 54" preserveAspectRatio="none" style="height:44px"><rect y="78" width="366" height="2" fill="currentColor"/>${bars}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
 }
 const howMany = ({ count, allDates }) => (count ? `${count.value}${count.unit === "month" ? "달" : "일"} ${allDates ? "있어요" : "이어져요"}` : "한 해 내내");
 /** 비율은 5명 중 1명부터(#2032의 3) */
 const rare = ({ rarity }) => when(rarity?.oneIn >= 5, () => `<p class="small">약 ${rarity.oneIn}명 중 1명</p>`);
 const TAG_GROUND = ["--violet", "--sun", "--mint", "--night"];
-export const tagHead = (tag, k) => head(`<h3 class="big">${text(tag.title)}</h3><p class="name">${howMany(tag)}</p>${rare(tag)}`, picture({ kind: "chapter", sheep: PROPS.sheep[tag.kind] ?? "chew", prop: propOf(tag) }), TAG_GROUND[k % 4]);
+/** 이름표마다 양의 자세. 첫머리와 같은 함수로 골라 같은 이름표에 같은 양이 나온다 */
+export const tagPoses = (tags) => posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
+export const tagHead = (tag, k, pose) => head(`<h3 class="big">${text(tag.title)}</h3><p class="name">${howMany(tag)}</p>${rare(tag)}`, picture({ kind: "chapter", sheep: pose, prop: propOf(tag) }), TAG_GROUND[k % 4]);
 export const tagDates = (tag) => (tag.period ? `<p class="chips"><span>${range(tag.period)}</span></p>` : when(tag.dates.length, () => `<p class="chips">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`));
 
 /** 한 해를 한눈에. 고르는 값은 server가 준다(#2034). 시안에서는 흐름에서 앞의 달을 고른다. 없는 줄은 뺀다 */
@@ -136,7 +137,8 @@ export function glanceOf(year, today) {
 const GLANCE = { good: ["가장 힘낼 때", "미뤄 둔 일 하나를 이때 밀어 보세요."], caution: ["조심할 때", "약속을 하나 줄이고 일찍 쉬어 가세요."] };
 export function glanceRows({ good, caution }) {
   const row = (chapter, words) => `<div>${chapterSheep(chapter)}<div>${words}</div></div>`;
-  const month = (chapter, one) => when(one, () => row(chapter, `${flowTone(chapter, GLANCE[chapter][0])}<p class="big">${monthOf(one.start)}월<small>${range(one)}</small></p><p class="name">${GLANCE[chapter][1]}</p>`));
+  // 그런 달이 없어도 줄은 남기고, 없다는 것을 글로 말한다(AQ10-S1)
+  const month = (chapter, one) => row(chapter, `${flowTone(chapter, GLANCE[chapter][0])}${when(one, () => `<p class="big">${monthOf(one.start)}월<small>${range(one)}</small></p>`)}<p class="name">${one ? GLANCE[chapter][1] : "남은 달에는 따로 꼽을 달이 없어요."}</p>`);
   return `<div class="glance">${month("good", good)}${month("caution", caution)}${row("remember", `<p class="tone small">올해 하나만 기억한다면</p><p class="name">하고 싶은 말은 하루 묵혔다가 해요.</p>`)}</div>`;
 }
 export const receivedProps = ({ tags, specialDays: { trip, best } }) => [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean);

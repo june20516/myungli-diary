@@ -3,7 +3,7 @@
    띠에는 제목과 양, 스티커만 놓는다. 값을 보이는 그림과 글은 늘 흰 바탕에 둔다. */
 .report{
   --ink:#16151c; --quiet:#5d5b69; --hair:#d9d8e0; --night:#0d0b1a;
-  --good:#ff3d5e; --soft-good:#ff9fb0; --care:#2a3cff; --sun:#ffd60a; --mint:#1fe0b0; --violet:#7436f5;
+  --good:#ff3d5e; --soft-good:#ff9fb0;--pale-good:#ffd9df; --care:#2a3cff; --sun:#ffd60a; --mint:#1fe0b0; --violet:#7436f5;
   background:#fff;color:var(--ink);padding:0;letter-spacing:-.02em;
 }
 .report section{margin:0;padding:0 0 48px}
@@ -74,6 +74,8 @@
 .twelve :is(.good,.busy,.caution){color:var(--ink)}
 .when-row{border-top:1px solid var(--hair);padding-top:16px}
 .when-row .rest{margin-top:4px}
+/* 주제: 막대 바로 아래가 그달의 글이다. 사이에 줄을 긋지 않는다 */
+.topic-months+.topic-months{margin-top:16px}.topic-months .twelve+*,.topic-months>div+.when-row{border-top:0;padding-top:8px}
 .pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 2px}
 .report .pick{flex-wrap:unset}
 .pick .bar{width:68%}
@@ -84,9 +86,9 @@
 .pick.gone [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .month-head{display:grid;grid-template-columns:1fr 88px;gap:12px;align-items:center}
 .month-head .stickers{width:88px}
-.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:.875rem}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center;font-size:.875rem}
 .days7 span{display:grid;place-items:center;min-height:38px;font-weight:500}
-.days7 .d-very_good{background:var(--good);font-weight:600}.days7 .d-good{box-shadow:inset 0 4px 0 var(--soft-good)}.days7 .d-caution{box-shadow:inset 0 -4px 0 var(--care)}
+.days7 .d-very_good{background:var(--good);font-weight:600}.days7 .d-good{background:var(--pale-good)}.days7 .d-caution{box-shadow:inset 0 -4px 0 var(--care)}
 .turn{display:flex;gap:4px}.turn button{flex:1;min-height:52px;background:var(--ink);color:#fff;font-weight:600}.turn [disabled]{background:#eeedf2;color:#6d6b7a}
 /* 366칸 한 장 */
 .sheet366{display:grid;gap:2px}
@@ -140,5 +142,29 @@
 .leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
 .leafpage .glance>div{padding:10px 0;margin:0!important}.leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
 .leafpage .found{grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.leafpage .found p{grid-template-columns:2.5rem 1fr}
-.leafpage .days7{gap:2px;font-size:10px}.leafpage .days7 span{min-height:19px}
+.leafpage .days7{gap:3px 2px;font-size:10px}.leafpage .days7 span{min-height:19px}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* 첫 화면: 담긴 것을 결과 그대로 보인다 */
+.tastes li{padding:28px var(--toss-gutter) 0}
+.tastes li>.rest{margin-top:4px}
+.taste{margin-top:16px;border:1px solid var(--hair);padding:0 16px 16px;overflow:hidden}
+.taste>*+*{margin-top:16px}.taste .head{margin:0 -16px;padding:12px 16px}.taste .head .stickers{width:104px}.taste>.twelve:first-child{padding-top:16px}
+.taste .sheet366{padding-top:12px}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 -16px -16px}.four .band{padding:12px}.four .stickers{width:min(100%,104px);margin:4px auto 0}
+.report .bullets li{margin-top:8px}
+/* 구매 전 확인: 값과 담긴 것이 고지보다 먼저다. 고지는 줄이지 않는다 */
+.ask{padding:32px var(--toss-gutter) 20px}
+.price-big{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin-top:12px}
+.big{font-weight:600;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em}.name{font-weight:600;font-size:1.0625rem;line-height:1.4}
+.holds{display:grid;gap:4px;padding:20px var(--toss-gutter)}
+.holds li{display:flex;align-items:center;gap:12px;min-height:48px}.holds img{flex:none;width:44px;height:44px;object-fit:contain}
+/* 공유 시트: 무엇이 가는지 버튼마다 바로 위에 적는다 */
+.give{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;padding:16px 0;border-top:1px solid var(--color-line)}
+.give .btn,.give .wide{grid-column:1/-1}.give h3+p{margin-top:4px}
+/* 목록: 읽기가 버튼이고 지우기는 옅은 글자다 */
+.row .theme{display:block;font-weight:600;margin-top:2px}.row .words .note{display:block}
+.row-foot{display:flex;align-items:center;gap:16px;margin:8px 0 0 70px}
+.row-foot .btn{width:auto;min-height:44px;padding:8px 28px}
+.faint-link{min-height:44px;padding:0 4px;font-size:.875rem;color:var(--color-text-secondary)}
+.leafpage .resting{position:absolute;right:24px;bottom:52px}.leafpage .resting .stickers{position:relative;width:200px;height:200px}

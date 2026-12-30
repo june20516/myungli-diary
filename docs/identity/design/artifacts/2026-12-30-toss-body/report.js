@@ -1,15 +1,25 @@
 // 본문(?screen 없음)과 내려받는 파일(?screen=file). ?who=me|mom, ?tags=0~4, ?month=0~11, ?today=2027-07-01(만든 날), ?pick=tag-0(달력에서 고른 것), ?old(새 값이 없는 앞 리포트)
-import { DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, decadeFigure, flowTone, foundDates, glanceOf, glanceRows, head, levelKey, levelTone, meetFigure, monthOf, notableRow, numbered, picture, propOf, query, range, receivedProps, sheet366, tagDates, tagHead, tagLines, text, told, topicFigure, weekday, when, yearLines } from "./parts.js";
+import { DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, decadeFigure, flowTone, foundDates, glanceOf, glanceRows, head, levelKey, levelTone, meetFigure, monthOf, notableRow, numbered, picture, propOf, query, range, receivedProps, sheet366, tagDates, tagHead, tagLines, tagPoses, text, told, topicFigure, weekday, when, yearLines } from "./parts.js";
 
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
 const BASIS = "달력은 그날의 기운이 나에게 맞는지를 보고, 특별한 날은 그날의 글자가 내 사주의 글자와 짝이 되는지를 봐요. 그래서 특별한 날이 달력에서는 무난한 날일 수 있어요.";
 const LETTER = ["올해 하늘의 글자, 정", "올해 땅의 글자, 미"];
 const today = query.get("today") ?? "2027-01-02";
+/** 약속의 날이나 이름표가 드는 날 가운데 달력에서 무난한 날이 있는가. 있을 때만 기준이 다르다고 알린다(AQ10-S2) */
+const meetsNeutral = (year) => {
+  const special = new Set([...(year.specialDays.promise?.dates ?? []), ...year.tags.flatMap(({ allDates = [] }) => allDates)]);
+  return year.calendar.days.some(({ date, luckLevel }) => special.has(date) && luckLevel === "neutral");
+};
+/** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
+const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
+const MONTH_BASIS = "일이나 돈에서 꼽은 달은 그 한 가지만 보고, 열두 달은 그달 전체를 봐요. 그래서 둘이 다를 수 있어요.";
 const title = (words) => `<h2 class="big">${words}</h2>`;
 
 const themeHead = (theme) => head(`<p class="name">2027년 정미년</p><h2 class="big">${text(theme.title)}</h2>`, chapterSheep("theme", "balloons"));
 const topicHead = ({ topic }) => head(`<h3 class="big">${TOPIC[topic][0]}</h3>`, chapterSheep(topic), TOPIC[topic][1]);
+/** 한 해의 글 뒤에 놓는 달의 묶음. 막대는 첫 달의 글과 한 덩이다 */
+const topicMonths = (one, months) => one.notableMonths.map(notableRow(one.topic)).map((row, i) => `<div class="topic-months">${i ? "" : topicFigure(one, months)}${row}</div>`);
 const bestHead = (best) => head(`<h3 class="name">2027년에 가장 좋은 날</h3><p class="big">${day(best.date)}</p><p class="name">${weekday(best.date)}</p>`, chapterSheep("best", PROPS.best));
 const tripHead = (trip) => head(`<h3 class="name">여행 가기 좋은 날</h3><p class="big">${range(trip)}</p><p class="name">${DIRECTION[trip.direction]}</p>`, chapterSheep("trip"));
 const rarityHead = (rarity) => head(`<h2 class="name">같은 2027년을 만나는 사람</h2><p class="big">${crowd(rarity)}</p>`, chapterSheep("wow"));
@@ -37,7 +47,7 @@ function monthPicker(months) {
 }
 
 function screenReport({ name, number, newYear: year }) {
-  const { days, counts } = year.calendar, { tags } = year, { best, trip, promise, sameName } = year.specialDays, found = choices(year);
+  const { days, counts } = year.calendar, { tags } = year, poses = tagPoses(tags), { best, trip, promise, sameName } = year.specialDays, found = choices(year);
   const section = (id, content) => `<section ${id ? `id="${id}"` : ""} class="see">${content}</section>`;
   const body = (...parts) => `<div class="text">${parts.join("")}</div>`;
   const strip = [["glance", "한눈에"], ["born", "한 해"], ["topics", "주제"], ["months", "열두 달"], ["calendar", "달력"], ["special", "특별한 날"]].filter(([id]) => id !== "glance" || !query.has("old"));
@@ -48,11 +58,11 @@ function screenReport({ name, number, newYear: year }) {
     ${section("born", head(title("타고난 사주"), chapterSheep("born")) + body(bornFigure(year.natal), ...year.natal.paragraphs.map(both)))}
     ${section("", head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + body(when(year.daeun.period, () => decadeFigure(year.daeun.period)), ...year.daeun.paragraphs.map(both)))}
     ${section("", themeHead(year.theme) + body(...year.theme.paragraphs.map((p, i) => `<div>${when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`)}${told(p)}</div>`), ...year.theme.meetings.map((one) => meetFigure(one, year.natal) + both(one.text))))}
-    <div id="topics">${year.topics.map((one) => section("", topicHead(one) + body(topicFigure(one, year.months), ...one.paragraphs.map(both), ...one.notableMonths.map(notableRow(one.topic))))).join("")}</div>
-    ${section("months", head(`${title("열두 달")}<p class="small">달을 누르면 그달 이야기가 나와요.</p>`, chapterSheep("months")) + body(monthPicker(year.months), `<p class="key">${["good", "caution"].map((flow) => flowTone(flow).replaceAll(/<\/?p/g, (tag) => tag.replace("p", "span"))).join("")}</p>`) + `<div class="text" id="month" aria-live="polite"></div>`)}
+    <div id="topics">${year.topics.map((one) => section("", topicHead(one) + body(...one.paragraphs.map(both), topicMonths(one, year.months).join("")))).join("")}</div>
+    ${section("months", head(`${title("열두 달")}<p class="small">달을 누르면 그달 이야기가 나와요.</p>`, chapterSheep("months")) + body(monthPicker(year.months), `<p class="key">${["good", "caution"].map((flow) => flowTone(flow).replaceAll(/<\/?p/g, (tag) => tag.replace("p", "span"))).join("")}</p>`, when(topicsDiffer(year), () => `<p class="small quiet">${MONTH_BASIS}</p>`)) + `<div class="text" id="month" aria-live="polite"></div>`)}
     ${section("calendar", head(title("하루하루 달력"), chapterSheep("calendar"), "--mint") + body(both(year.calendar.text), `<p class="small quiet">누르면 그날만 남고, 아래에 날짜가 나와요.</p>`, `<div class="marks">${LEVELS.map(([level, label, key]) => button(level, `${label} ${counts[key]}일`, levelTone(level).match(/<svg.*<\/svg>/)[0])).join("")}</div>`, `<div class="marks">${[best && button("best", "가장 좋은 날", prop(PROPS.best)), trip && button("trip", "여행 가기 좋은 날", prop(PROPS.trip)), promise && button("promise", "약속을 잡기 좋은 날", prop("clover")), ...tags.map((tag, k) => found[`tag-${k}`] && button(`tag-${k}`, text(tag.title), prop(propOf(tag))))].filter(Boolean).join("")}</div>`, `<div id="found" aria-live="polite"></div>`, sheet366(days, today), when(sameName, () => sameDay(sameName, days))))}
-    <div id="special">${section("", body(title("특별한 날"), `<p class="small quiet">${BASIS}</p>`))}${when(best, () => section("", bestHead(best) + body(both(best.text))))}${when(trip, () => section("", tripHead(trip) + body(both(trip.text))))}
-    ${tags.map((tag, k) => section("", tagHead(tag, k) + body(tagLines(tag, days), tagDates(tag), when(tag.allDates?.length > tag.dates.length, () => seeAll(`tag-${k}`, tag.allDates.length)), both(tag.text)))).join("")}
+    <div id="special">${section("", body(title("특별한 날"), when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`)))}${when(best, () => section("", bestHead(best) + body(both(best.text))))}${when(trip, () => section("", tripHead(trip) + body(both(trip.text))))}
+    ${tags.map((tag, k) => section("", tagHead(tag, k, poses[k]) + body(tagLines(tag, days), tagDates(tag), when(tag.allDates?.length > tag.dates.length, () => seeAll(`tag-${k}`, tag.allDates.length)), both(tag.text)))).join("")}
     ${when(promise, () => section("", body(promiseWords(promise), both(promise.text))))}</div>
     ${when(year.rarity, () => section("", rarityHead(year.rarity) + body(`<p class="rest">${text(year.rarity.text)}</p>`)))}
     ${section("", head(title("이 해를 보내며"), chapterSheep("end")) + body(both(year.wrap), `<p class="small quiet">${DISCLAIMER}</p>`, `<button class="btn fill">내려받기와 공유</button>`, `<div><p class="small quiet">리포트 번호</p><p class="number">${number}</p><p class="small quiet">2029년 2월 4일까지 보관해요.</p><button class="text-btn">이 리포트 지우기</button></div>`))}</main>`;
@@ -63,7 +73,7 @@ function openMonth(year, m) {
   document.querySelectorAll(".pick button").forEach((one) => one.setAttribute("aria-pressed", Number(one.dataset.month) === m));
   document.getElementById("month").innerHTML = `<div class="month-head"><div>${gone ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${numbered(days)}<div class="turn"><button data-month="${m - 1}" ${m ? "" : "disabled"}>이전 달</button><button data-month="${m + 1}" ${m < 11 ? "" : "disabled"}>다음 달</button></div>`;
 }
-const monthProp = ({ start }) => (document.documentElement.dataset.waiting ? "sprout" : `month-${start.slice(5, 7)}`);
+const monthProp = ({ start }) => `month-${start.slice(5, 7)}`;
 
 function choose(year, key, on) {
   const dates = on ? choices(year)[key] : [];
@@ -74,9 +84,12 @@ function choose(year, key, on) {
   document.getElementById("found").innerHTML = on ? foundDates(dates) : "";
 }
 
+/** 묶음의 제목을 첫 덩이에 붙여 쪽 끝에 홀로 남지 않게 한다 */
+const withTitle = (top, [first, ...rest]) => [top + first, ...rest];
+
 /** 파일의 덩이(V168의 규칙 그대로). 제목과 그림은 첫 단락과 한 덩이다 */
 function chunks({ newYear: year }) {
-  const { days, counts } = year.calendar, { tags } = year, { best, trip, promise, sameName } = year.specialDays;
+  const { days, counts } = year.calendar, { tags } = year, poses = tagPoses(tags), { best, trip, promise, sameName } = year.specialDays;
   const lead = (top, rendered) => [top + told(rendered)];
   const paragraphs = (top, list) => list.flatMap((one, i) => lead(i ? "" : top, one));
   const calendars = [...Map.groupBy(days, ({ date }) => date.slice(0, 7))].map(([key, list]) => `<div><p class="name">${Number(key.slice(5))}월</p>${numbered(list)}</div>`);
@@ -87,13 +100,15 @@ function chunks({ newYear: year }) {
     ...paragraphs(head(title("타고난 사주"), chapterSheep("born")) + bornFigure(year.natal), year.natal.paragraphs),
     ...paragraphs(head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + when(year.daeun.period, () => decadeFigure(year.daeun.period)), year.daeun.paragraphs),
     ...year.theme.paragraphs.flatMap((one, i) => lead((i ? "" : themeHead(year.theme)) + when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`), one)), ...year.theme.meetings.flatMap((one) => lead(meetFigure(one, year.natal), one.text)),
-    ...year.topics.flatMap((one) => [...paragraphs(topicHead(one) + topicFigure(one, year.months), one.paragraphs), ...one.notableMonths.map(notableRow(one.topic))]),
+    ...year.topics.flatMap((one) => [...paragraphs(topicHead(one), one.paragraphs), ...topicMonths(one, year.months)]),
     ...year.months.flatMap((month, m) => [...lead(`${m ? "" : head(title("열두 달"), chapterSheep("months"))}<div class="when-row month-head"><div>${flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>`, month.text), ...(month.meeting ? [`<p class="small quiet">${text(month.meeting.text)}</p>`] : [])]),
     `${head(title("하루하루 달력"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([, label, key]) => `<span>${label} ${counts[key]}일</span>`).join("")}</p>`, ...pairs,
-    ...(sameName ? [sameDay(sameName, days)] : []), title("특별한 날") + `<p class="small quiet">${BASIS}</p>`,
-    ...(best ? lead(bestHead(best), best.text) : []), ...(trip ? lead(tripHead(trip), trip.text) : []),
-    ...tags.map((tag, k) => tagHead(tag, k) + tagLines(tag, days) + (tag.allDates ? foundDates(tag.allDates) : tagDates(tag)) + told(tag.text)),
-    ...(promise ? lead(promiseWords(promise), promise.text) : []),
+    ...(sameName ? [sameDay(sameName, days)] : []),
+    ...withTitle(title("특별한 날") + when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`), [
+      ...(best ? lead(bestHead(best), best.text) : []), ...(trip ? lead(tripHead(trip), trip.text) : []),
+      ...tags.map((tag, k) => tagHead(tag, k, poses[k]) + tagLines(tag, days) + (tag.allDates ? foundDates(tag.allDates) : tagDates(tag)) + told(tag.text)),
+      ...(promise ? lead(promiseWords(promise), promise.text) : []),
+    ]),
     ...(year.rarity ? [`${rarityHead(year.rarity)}<p class="rest">${text(year.rarity.text)}</p>`] : []),
     head(title("이 해를 보내며"), chapterSheep("end")) + told(year.wrap) + `<p class="small quiet">${DISCLAIMER}</p>`,
   ];
@@ -113,12 +128,16 @@ function drawFile(data) {
   }
   const pages = [...document.querySelectorAll(".leafpage")];
   const used = (one) => one.lastElementChild.getBoundingClientRect().bottom - one.getBoundingClientRect().top;
+  // 절반을 채우지 못한 쪽(첫 쪽과 마지막 쪽은 뺌)의 남은 자리에는 쉬는 양을 놓는다
+  const sparse = pages.slice(1, -1).map((one) => one.firstElementChild).filter((one) => used(one) < one.clientHeight / 2);
+  sparse.forEach((one, i) => one.insertAdjacentHTML("beforeend", `<div class="resting">${chapterSheep(["nap", "back", "chew"][i % 3])}</div>`));
   pages.forEach((one, i) => (one.lastElementChild.textContent = `2027 신년 리포트 ${i + 1}/${pages.length}`));
   console.log("쪽마다 찬 비율:", pages.map((one) => Math.round((used(one.firstElementChild) / one.firstElementChild.clientHeight) * 100)).join(" "));
 }
 
 const data = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((response) => response.json());
 const year = data.newYear;
+if (query.has("nobest")) delete year.specialDays.best; // 가장 좋은 날이 없는 리포트(AQ10-R4)
 year.tags = year.tags.slice(0, Number(query.get("tags") ?? 4));
 await Promise.all(['17px "Gowun Dodum"', "600 17px Pretendard"].map((font) => document.fonts.load(font)));
 if (query.get("screen") === "file") drawFile(data);

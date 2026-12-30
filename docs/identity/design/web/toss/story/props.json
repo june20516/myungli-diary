@@ -19,7 +19,7 @@
   "good_days_run": "clover",
   "no_caution_run": "umbrella",
   "good_months_run": "sprout",
-  "cheonsa": "letter"
+  "cheonsa": "broom"
  },
  "families": {
   "people": "mugs",
@@ -32,7 +32,7 @@
   "attention": "hat",
   "focus": "moon",
   "timing": "clover",
-  "fresh_start": "letter"
+  "fresh_start": "broom"
  },
  "sheep": {
   "samhap": "friends",
@@ -56,5 +56,11 @@
   "caution": "umbrella",
   "remember": "note",
   "end": "wave"
- }
+ },
+ "others": [
+  "cheer",
+  "look",
+  "walk",
+  "note"
+ ]
 }
