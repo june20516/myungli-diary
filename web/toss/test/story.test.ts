@@ -5,6 +5,7 @@ import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { scenesOf } from "../src/story/scenes.ts";
 import { hasSeenStory, markStorySeen } from "../src/story/seen.ts";
 import { createFakeToss } from "../src/toss/fake.ts";
+import { paceOf } from "../src/story/slow.ts";
 import type { TossPort } from "../src/toss/port.ts";
 
 const REPORT = me.newYear as NewYearReport;
@@ -62,4 +63,16 @@ test("기기 저장소가 고장 나면 본문부터", async () => {
   const toss: TossPort = { ...createFakeToss({ scenario: () => "success" }), storage: { get: broken, set: broken, remove: broken } };
   expect(await hasSeenStory(toss, "A")).toBe(true);
   await expect(markStorySeen(toss, "A")).resolves.toBeUndefined();
+});
+
+const frames = (count: number, gap: number) => Array.from({ length: count }, () => gap);
+test.each([
+  ["초당 60장", frames(70, 16.7), "smooth"],
+  ["배터리를 아끼느라 초당 30장", frames(40, 33.4), "smooth"],
+  ["켠 뒤 3초 끊기다 매끄러워짐", [...frames(6, 500), ...frames(70, 16.7)], "smooth"],
+  ["넉 장에 한 번꼴로 길게 끊김이 4초 이어짐", Array.from({ length: 40 }, () => [33, 33, 33, 100]).flat(), "slow"],
+  ["한 장이 2초씩 걸림", frames(4, 2000), "slow"],
+  ["아직 3초만 잼", frames(30, 100), "unsure"],
+])("기기의 빠르기: %s", (_name, gaps, pace) => {
+  expect(paceOf(gaps)).toBe(pace);
 });
