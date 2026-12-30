@@ -10,8 +10,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-home.hero.title` | 화면 문구 | 첫머리 제목. 태어난 날로 2027년 한 해를 읽는 리포트임을 말함. "2027년의 366일"처럼 달력의 해와 어긋나는 수는 쓰지 않음 | **30** |  | 3 | `toss.hero` 30 | 280 / 350 | 늘 |
 | `toss-home.hero.body` | 화면 문구 | 제목 바로 아래 설명. 사주로 본다는 것, 태어난 날을 넣으면 나온다는 것, 2027년 2월 4일(입춘)부터 1년을 본다는 것 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-home.sample.caption` | 화면 문구 | 예시인 한 해 무늬를 읽는 법. 선 하나가 하루이고 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날. 본문의 cover.pattern.note와 같은 그림 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-home.sample.person.label` | 화면 문구 | 예시 무늬의 주인을 바꾸는 버튼. 가상 인물 셋의 태어난 해와 달 (3개) | **4** | year 4, month 2 | 1 | `type.label.lg` 14 | 120 / 120 | 늘 |
 | `toss-home.resume.title` | 화면 문구 | 돈을 이미 냈고 리포트를 아직 만들지 않았다는 알림 제목 | **34** |  | 2 | `type.subtitle` 16 | 240 / 310 | resume |
 | `toss-home.resume.body` | 화면 문구 | 다시 결제하지 않고 만들 수 있다는 설명. 사주를 이미 넣은 사람과 아직 넣지 않은 사람 모두에게 맞는 말 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | resume |
 | `toss-home.resume.cta` | 화면 문구 | 이어서 만들기 버튼. 이때는 아래에 붙은 하나뿐인 버튼이고 새로 보기와 가격은 보이지 않음 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | resume |
@@ -115,7 +113,6 @@
 | `toss-confirm.who.birth.value` | 화면 문구 | 사주 한 줄. 틀: 양력이나 음력, 윤달, 날짜, 시각이나 시간 모름 | **17** | date 13, time 10 | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.who.gender.value` | 화면 문구 | 성별 한 줄 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.who.place.value` | 화면 문구 | 도시를 고르지 않았을 때 한국 출생으로 계산한다는 말 | **40** |  | 2 | `type.body.ui` 14 | 240 / 310 | 늘 |
-| `toss-confirm.inside.body` | 화면 문구 | 무엇을 사는지 한 줄. 2027년 2월 4일부터 1년의 한 해 풀이, 네 주제, 열두 달, 날마다의 달력, 특별한 날 | **80** |  | 4 | `type.body.ui` 14 | 240 / 310 | 늘 |
 | `toss-confirm.inside.item.label` | 화면 문구 | 담긴 것 넷을 스티커와 함께 짧게. 값 바로 아래, 고지보다 위: 한 해를 한눈에, 일과 돈과 관계와 몸과 마음, 열두 달과 하루하루 달력, 특별한 날 (4개) | **28** |  | 2 | `toss.name` 17 | 208 / 278 | 늘 |
 | `toss-confirm.price.label` | 화면 문구 | 가격 이름표 | **10** |  | 1 | `type.body.ui` 14 | 120 / 190 | 늘 |
 | `toss-confirm.price.loading.note` | 화면 문구 | 가격을 받는 중 | **20** |  | 1 | `type.body.ui` 14 | 240 / 310 | price-loading |

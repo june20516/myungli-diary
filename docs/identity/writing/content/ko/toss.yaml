@@ -1,8 +1,6 @@
 # 신년 리포트 토스판의 화면 문구 원고(ko, #1908, W101). 토스 UI/UX 가이드에 맞춰 고지까지 모두 해요체입니다(W105).
 - {slot: toss-home, key: "toss-home.hero.title", text: "태어난 날로 읽는 2027년 한 해"}
 - {slot: toss-home, key: "toss-home.hero.body", text: "태어난 날만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요."}
-- {slot: toss-home, key: "toss-home.sample.caption", text: "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."}
-- {slot: toss-home, key: "toss-home.sample.person.label", text: "{year}년 {month}월"}
 - {slot: toss-home, key: "toss-home.resume.title", text: "결제를 마치고 아직 만들지 않은 리포트가 있어요"}
 - {slot: toss-home, key: "toss-home.resume.body", text: "다시 결제하지 않고 이어서 만들 수 있어요."}
 - {slot: toss-home, key: "toss-home.resume.cta", text: "이어서 만들기"}
@@ -104,7 +102,6 @@
 - {slot: toss-confirm, key: "toss-confirm.who.gender.value#female", text: "여성"}
 - {slot: toss-confirm, key: "toss-confirm.who.gender.value#male", text: "남성"}
 - {slot: toss-confirm, key: "toss-confirm.who.place.value", text: "한국에서 태어난 것으로 계산"}
-- {slot: toss-confirm, key: "toss-confirm.inside.body", text: "2027년 2월 4일부터 1년의 풀이예요. 일, 돈, 관계, 몸과 마음, 열두 달, 날마다 보는 달력과 특별한 날을 담아요."}
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#glance", text: "힘낼 때와 조심할 때를 한눈에"}
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#topics", text: "일, 돈, 관계, 몸과 마음"}
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#months", text: "열두 달과 하루하루 달력"}

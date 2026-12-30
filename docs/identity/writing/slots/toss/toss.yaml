@@ -13,9 +13,6 @@
   keys:
     - toss-home.hero.title
     - toss-home.hero.body
-    - toss-home.sample.caption
-    - params: {year: text, month: text}
-      keys: [toss-home.sample.person.label]
     - toss-home.resume.title
     - toss-home.resume.body
     - toss-home.resume.cta
@@ -185,7 +182,6 @@
     - "toss-confirm.who.gender.value#female"
     - "toss-confirm.who.gender.value#male"
     - toss-confirm.who.place.value
-    - toss-confirm.inside.body
     - "toss-confirm.inside.item.label#glance"
     - "toss-confirm.inside.item.label#topics"
     - "toss-confirm.inside.item.label#months"

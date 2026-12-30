@@ -138,16 +138,6 @@
      "role": "제목 바로 아래 설명. 사주로 본다는 것, 태어난 날을 넣으면 나온다는 것, 2027년 2월 4일(입춘)부터 1년을 본다는 것"
     },
     {
-     "id": "toss-home.sample.caption",
-     "source": "ui",
-     "role": "예시인 한 해 무늬를 읽는 법. 선 하나가 하루이고 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날. 본문의 cover.pattern.note와 같은 그림"
-    },
-    {
-     "id": "toss-home.sample.person.label",
-     "source": "ui",
-     "role": "예시 무늬의 주인을 바꾸는 버튼. 가상 인물 셋의 태어난 해와 달"
-    },
-    {
      "id": "toss-home.resume.title",
      "source": "ui",
      "role": "돈을 이미 냈고 리포트를 아직 만들지 않았다는 알림 제목"
@@ -698,11 +688,6 @@
      "id": "toss-confirm.who.place.value",
      "source": "ui",
      "role": "도시를 고르지 않았을 때 한국 출생으로 계산한다는 말"
-    },
-    {
-     "id": "toss-confirm.inside.body",
-     "source": "ui",
-     "role": "무엇을 사는지 한 줄. 2027년 2월 4일부터 1년의 한 해 풀이, 네 주제, 열두 달, 날마다의 달력, 특별한 날"
     },
     {
      "id": "toss-confirm.inside.item.label",
