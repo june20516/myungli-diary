@@ -1,7 +1,7 @@
 // 시험 화면의 가짜 server. 앱을 다시 열어도 티켓과 리포트가 남고, 만드는 데 잠깐 걸립니다.
 import { ApiError } from "../src/api/error.ts";
 import { createFakeServer, type FakeServer } from "../src/api/fake.ts";
-import type { ContentApi, ReportSummary } from "../src/api/port.ts";
+import type { ContentApi } from "../src/api/port.ts";
 import { REPORTS } from "./reports.ts";
 import { SERVER_KEY, readOutcome, readReportKind } from "./shared.ts";
 
@@ -25,7 +25,7 @@ export function createPreviewServer(): ContentApi {
   }
 
   /** 만들기 시작한 지 MAKING_MS가 지난 리포트를 끝냅니다. */
-  const settle = (report: ReportSummary): ReportSummary => {
+  const settle = (report: FakeServer["made"][number]): FakeServer["made"][number] => {
     const outcome = readOutcome();
     const started = startedAt.get(report.number) ?? Date.parse(report.createdAt);
     if (report.status !== "making" || outcome === "slow" || Date.now() - started < MAKING_MS) return report;

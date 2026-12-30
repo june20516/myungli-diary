@@ -10,6 +10,16 @@ export function Banner({ children, className = "" }: { readonly children: ReactN
   return <div className={`banner ${className}`} role="status">{children}</div>;
 }
 
+/** 화면을 보여 줄 수 없을 때: 까닭과 할 일 하나 */
+export function Problem({ text, action, onAction }: { readonly text: string; readonly action: string; readonly onAction: () => void }) {
+  return (
+    <>
+      <main className="page"><p className="read" role="status">{text}</p></main>
+      <div className="dock"><button type="button" className="btn fill" onClick={onAction}>{action}</button></div>
+    </>
+  );
+}
+
 /** 창과 시트. 초점이 밖으로 나가지 않는 것은 브라우저의 dialog가 맡습니다. */
 export function Modal({ label, sheet = false, role, onClose, children }: {
   readonly label: string;

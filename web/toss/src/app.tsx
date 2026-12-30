@@ -7,6 +7,7 @@ import "@design/web/toss/body.css";
 import "./app.css";
 import { useLayoutEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";
+import { Reopen } from "./parts/reopen.tsx";
 import type { Deps } from "./purchase/flow.ts";
 import { BirthScreen } from "./screens/birth.tsx";
 import { CitySheet } from "./screens/city.tsx";
@@ -33,21 +34,23 @@ function ScrollToTop() {
 /** 앱의 뿌리. 토스에 올리는 묶음(main.tsx)과 시험 주소(preview/app)가 연결부만 바꿔 함께 씁니다. */
 export function App({ deps, productSku, storyMode }: { readonly deps: Deps; readonly productSku: string; readonly storyMode: StoryMode }) {
   return (
-    <AppStateProvider deps={deps} productSku={productSku} storyMode={storyMode}>
-      <HashRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/birth" element={<BirthScreen />}><Route path="city" element={<CitySheet />} /></Route>
-          <Route path="/same/:number" element={<SameScreen />} />
-          <Route path="/confirm" element={<ConfirmScreen />} />
-          <Route path="/order/:state" element={<OrderScreen />} />
-          <Route path="/making/:number" element={<MakingScreen />} />
-          <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /><Route path="save" element={<SaveSheet />} /><Route path="story" element={null} /></Route>
-          <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteFromList />} /></Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </HashRouter>
-    </AppStateProvider>
+    <Reopen>
+      <AppStateProvider deps={deps} productSku={productSku} storyMode={storyMode}>
+        <HashRouter>
+          <ScrollToTop />
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/birth" element={<BirthScreen />}><Route path="city" element={<CitySheet />} /></Route>
+            <Route path="/same/:number" element={<SameScreen />} />
+            <Route path="/confirm" element={<ConfirmScreen />} />
+            <Route path="/order/:state" element={<OrderScreen />} />
+            <Route path="/making/:number" element={<MakingScreen />} />
+            <Route path="/report/:number" element={<ReportScreen />}><Route path="delete" element={<DeleteFromReport />} /><Route path="save" element={<SaveSheet />} /><Route path="story" element={null} /></Route>
+            <Route path="/list" element={<ListScreen />}><Route path="delete/:number" element={<DeleteFromList />} /></Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </HashRouter>
+      </AppStateProvider>
+    </Reopen>
   );
 }
