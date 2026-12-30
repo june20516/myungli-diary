@@ -243,7 +243,8 @@ test("고른 까닭은 같으면 처음 나오는 이름표에만", () => {
 });
 
 test("그날에만 붙는 한마디는 값이 있는 날에만", () => {
-  const notes = [REPORTS.similar.specialDays.best?.note, REPORTS.similar.specialDays.promise?.note].map((note) => plain(note ?? { segments: [] }));
+  const { specialDays: { best, trip, promise }, tags } = REPORTS.similar;
+  const notes = [best, trip, tags?.[0], promise].map((item) => plain(item?.note ?? { segments: [] }));
   for (const note of notes) {
     expect(note).not.toBe("");
     expect(render(REPORTS.similar)).toContain(note);
