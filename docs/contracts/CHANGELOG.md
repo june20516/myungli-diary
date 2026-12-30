@@ -110,10 +110,11 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
-**v1.67 (2026-12-30, writing, W112, W113, AQ11-R3, R4, 하위 호환이 깨짐):**
+**v1.67 (2026-12-30, writing, W112, W113, AQ11-R3, R4, R6, 하위 호환이 깨짐):**
 * 바뀜: `new_year.month_ending`의 매개변수가 `{days}`에서 `{end_date}`(그달의 마지막 날, "7월 7일" 꼴)로 바뀌었습니다.
-* 새 키: `new_year.topic.<work|money>.<수준>.<역할>.<none|many>[.teen|.middle|.senior]` 31짝 x 나이 넷. 그 주제의 십성이 타고난 사주에 없거나 둘 이상일 때입니다. 하나일 때와 짝이 없을 때는 나누지 않은 지금의 글을 씁니다.
+* 새 키: `new_year.topic.<work|money|people>.<수준>.<역할>.<none|many>[.teen|.middle|.senior]` 49짝 x 나이 넷. 그 주제의 십성이 타고난 사주에 없거나 둘 이상일 때입니다. 하나일 때와 짝이 없을 때는 나누지 않은 지금의 글을 씁니다.
 * 새 키: `new_year.day.note.run`(잇따르는 며칠), `new_year.day.best.school_break`(방학의 평일), `new_year.year.meet.stem_hap.year.late.teen`.
+* 새 키: `new_year.glance.caution.none.ending`(이레 이하로 남은 조심할 달이 있을 때. 모두 지났으면 `caution.none`), `new_year.day.note.later`(뒤에 나오는 날에도 조심할 달의 날이 있을 때 첫 한마디 뒤에 잇는 한 문장), `new_year.day.note.same_name`(7월 27일이 조심할 달에 든 좋은 날일 때).
 * 고르는 조건: `new_year.day.note.<best|trip|run|promise>`는 조심할 달에 들 때마다, `note.tag`는 앞에서 말하지 않았을 때만 붙습니다. `new_year.month.caution_with_day`는 그달에 보이는 좋은 날이 정말 있을 때만 붙고, 글도 있다고 말합니다.
 * 글만 바뀜: `new_year_2027.month_past`, `new_year_2027.glance.<일간>.passed`, `new_year_2027.stem.jeong` 등.
 

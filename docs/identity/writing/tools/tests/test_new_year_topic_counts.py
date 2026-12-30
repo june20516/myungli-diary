@@ -1,4 +1,4 @@
-"""일과 돈의 글이 타고난 십성의 개수마다 빠짐없이 있고, 서로 다른 글인지 봅니다(AQ11-R4)."""
+"""일, 돈, 사람의 글이 타고난 십성의 개수마다 빠짐없이 있고, 서로 다른 글인지 봅니다(AQ11-R4, R6)."""
 
 from pathlib import Path
 
@@ -18,7 +18,7 @@ WORK = {
     "suppressed.welcome": ("none", "many"),
     "suppressed.plain": ("none", "many"),
 }
-MONEY = {
+EVERY_PAIR = {
     f"{level}.{role}": ("none", "many")
     for level in ("supported", "neutral", "suppressed")
     for role in ("welcome", "plain", "heavy")
@@ -31,7 +31,7 @@ def texts() -> dict[str, str]:
     return {entry["key"]: entry["text"] for entry in entries}
 
 
-@pytest.mark.parametrize(("topic", "pairs"), [("work", WORK), ("money", MONEY)])
+@pytest.mark.parametrize(("topic", "pairs"), [("work", WORK), ("money", EVERY_PAIR), ("people", EVERY_PAIR)])
 @pytest.mark.parametrize("age", AGES)
 def test_every_count_has_its_own_text(
     texts: dict[str, str], topic: str, pairs: dict[str, tuple[str, ...]], age: str
