@@ -1,5 +1,5 @@
 {
-  "version": "3fd657bc8f43aa25",
+  "version": "9850f1a8e5711c2b",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -15517,6 +15517,20 @@
       "body": "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에도 큰 결정만 다른 날로 옮기면 평소처럼 지내도 괜찮아요."
     },
     {
+      "slot": "new_year.calendar",
+      "key": "new_year.calendar.left.teen",
+      "variant": "single",
+      "lang": "ko",
+      "body": "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에도 비싼 물건만 다른 날에 사면 평소처럼 지내도 괜찮아요."
+    },
+    {
+      "slot": "new_year.calendar",
+      "key": "new_year.calendar.teen",
+      "variant": "single",
+      "lang": "ko",
+      "body": "2027년 달력에는 잘 풀리는 날이 {good_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날은 {caution_days}일인데, 비싼 물건만 다른 날에 사면 평소처럼 지내도 괜찮아요."
+    },
+    {
       "slot": "new_year.daeun",
       "key": "new_year.daeun.after_last",
       "variant": "single",
@@ -15567,10 +15581,24 @@
     },
     {
       "slot": "new_year.daeun",
+      "key": "new_year.daeun.now.bigyeon.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "스스로 정하고 제 몫을 챙기는 10년이에요. 마음 맞는 친구와 어울릴 일도 많아요."
+    },
+    {
+      "slot": "new_year.daeun",
       "key": "new_year.daeun.now.geopjae",
       "variant": "single",
       "lang": "ko",
       "body": "겨룰 상대와 도와줄 동료가 함께 늘어나는 10년이에요. 돈과 일은 나누는 기준을 정해 두면 오래 함께할 수 있어요."
+    },
+    {
+      "slot": "new_year.daeun",
+      "key": "new_year.daeun.now.geopjae.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "기대는 친구와 은근히 겨루는 친구가 함께 느는 10년이에요. 돈은 나누는 기준을 정해 두면 오래 사이좋게 지내요."
     },
     {
       "slot": "new_year.daeun",
@@ -15731,7 +15759,7 @@
       "key": "new_year.day.promise.clash_month",
       "variant": "single",
       "lang": "ko",
-      "body": "말이 어긋나기 쉬운 달에 들었더라도, 위의 날에는 이야기가 잘 통하는 편이에요."
+      "body": "말이 어긋나기 쉬운 달에 꼭 할 이야기가 있다면, 이런 날을 고르는 것이 좋아요."
     },
     {
       "slot": "new_year.day",
@@ -15746,6 +15774,13 @@
       "variant": "single",
       "lang": "ko",
       "body": "사주로 보면 조심할 날이라, 큰 결정은 다른 날에 하는 편이 나아요."
+    },
+    {
+      "slot": "new_year.day",
+      "key": "new_year.day.same_name.caution.teen",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사주로 보면 조심할 날이라, 비싼 물건은 다른 날에 사는 편이 나아요."
     },
     {
       "slot": "new_year.day",
@@ -15777,10 +15812,24 @@
     },
     {
       "slot": "new_year.day",
+      "key": "new_year.day.trip.east.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사는 지역보다 동쪽, 숲이나 수목원이 가까운 곳이 잘 맞아요. 평탄하고 앉을 곳이 많은 길을 골라 쉬엄쉬엄 걸으세요."
+    },
+    {
+      "slot": "new_year.day",
       "key": "new_year.day.trip.north",
       "variant": "single",
       "lang": "ko",
       "body": "사는 지역보다 북쪽, 강이나 바다가 창밖으로 보이는 숙소가 잘 맞아요."
+    },
+    {
+      "slot": "new_year.day",
+      "key": "new_year.day.trip.north.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사는 지역보다 북쪽, 강이나 바다가 창밖으로 보이는 숙소가 잘 맞아요. 물가는 바람이 세니 겉옷을 챙기고, 경치는 방 안에서 즐겨도 충분해요."
     },
     {
       "slot": "new_year.day",
@@ -15791,6 +15840,13 @@
     },
     {
       "slot": "new_year.day",
+      "key": "new_year.day.trip.south.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사는 지역보다 남쪽, 저녁에도 불빛이 환한 동네가 잘 맞아요. 저녁 구경을 나갈 날에는 낮에 숙소에서 한숨 쉬어 두세요."
+    },
+    {
+      "slot": "new_year.day",
       "key": "new_year.day.trip.southwest",
       "variant": "single",
       "lang": "ko",
@@ -15798,10 +15854,24 @@
     },
     {
       "slot": "new_year.day",
+      "key": "new_year.day.trip.southwest.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사는 지역보다 남서쪽, 들판이나 오래된 마을이 가까운 곳이 잘 맞아요. 한 번에 다 돌지 말고, 앉아 쉴 곳부터 찾아 두세요."
+    },
+    {
+      "slot": "new_year.day",
       "key": "new_year.day.trip.west",
       "variant": "single",
       "lang": "ko",
       "body": "사는 지역보다 서쪽, 노을이 보이는 곳이 잘 맞아요."
+    },
+    {
+      "slot": "new_year.day",
+      "key": "new_year.day.trip.west.senior",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사는 지역보다 서쪽, 노을이 보이는 곳이 잘 맞아요. 해가 지면 금세 어두워지니, 숙소에서 가까운 자리를 골라 두세요."
     },
     {
       "slot": "new_year.day",
