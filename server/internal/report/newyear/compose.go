@@ -232,8 +232,8 @@ func (c *composer) headline() gen.ReportText {
 // glance는 한 해를 한눈에 보는 석 줄입니다. 힘낼 달은 흐름이 good인 달, 조심할 달은 caution인 달에서만 고릅니다.
 func (c *composer) glance() *gen.ReportGlance {
 	return &gen.ReportGlance{
-		Good:     c.glanceMonth("good", c.strongestMonth(enginev1.LuckFlow_LUCK_FLOW_GOOD)),
-		Caution:  c.glanceMonth("caution", c.strongestMonth(enginev1.LuckFlow_LUCK_FLOW_CAUTION)),
+		Good:     c.glanceGood(),
+		Caution:  c.glanceCaution(),
 		Remember: c.text(c.editionText("remember", c.dayStem(), c.tone())),
 	}
 }
@@ -249,25 +249,117 @@ func (c *composer) glanceMonth(kind string, month *enginev1.MonthLuck) gen.Repor
 	return gen.ReportGlanceMonth{Start: &start, End: &end, Text: c.text(c.editionText("glance", c.dayStem(), branch, kind))}
 }
 
-// strongestMonth는 아직 끝나지 않은 달 가운데 흐름이 flow이고 그 흐름이 가장 뚜렷한 달입니다. 없으면 nil입니다.
-// 달의 점수, 그달 날들의 평균 점수, 이른 달 차례로 가립니다(core가 #2033에서 확인한 차례).
-func (c *composer) strongestMonth(flow enginev1.LuckFlow) *enginev1.MonthLuck {
-	months := slices.DeleteFunc(slices.Clone(monthsLeft(c.reading.year.GetMonths(), c.madeOn)), func(m *enginev1.MonthLuck) bool {
-		return m.GetReading().GetFlow() != flow
-	})
-	if len(months) == 0 {
+// glanceGood은 가장 힘낼 달입니다. 비슷하게 좋은 달의 날짜를 함께 담고, 남은 달에 좋은 달이 없으면 지나온 가장 좋은 달을 담습니다.
+func (c *composer) glanceGood() gen.ReportGlanceMonth {
+	const good = enginev1.LuckFlow_LUCK_FLOW_GOOD
+	best := c.byStrength(monthsAhead(c.reading.year.GetMonths(), c.madeOn), good)
+	if len(best) == 0 {
+		out := c.glanceMonth("good", nil)
+		if passed := c.byStrength(c.monthsPassed(), good); len(passed) > 0 {
+			out.Passed = &periodsOf(passed[:1])[0]
+		}
+		return out
+	}
+	out := c.glanceMonth("good", best[0])
+	out.Periods = ptr(periodsOf(similarMonths(best)))
+	return out
+}
+
+// glanceCaution은 가장 조심할 달입니다. 그달과 점수가 같은 달, 그 달들과 이어진 조심할 달을 함께 담습니다(AQ11-S1, R2).
+func (c *composer) glanceCaution() gen.ReportGlanceMonth {
+	const caution = enginev1.LuckFlow_LUCK_FLOW_CAUTION
+	ahead := monthsAhead(c.reading.year.GetMonths(), c.madeOn)
+	hardest := c.byStrength(ahead, caution)
+	if len(hardest) == 0 {
+		return c.glanceMonth("caution", nil)
+	}
+	out := c.glanceMonth("caution", hardest[0])
+	out.Periods = ptr(periodsOf(cautionTogether(ahead, scoreOf(hardest[0]))))
+	return out
+}
+
+// monthsPassed는 앞일로 말하지 않는 달입니다. 끝난 달과 거의 끝난 달입니다.
+func (c *composer) monthsPassed() []*enginev1.MonthLuck {
+	months := c.reading.year.GetMonths()
+	return months[:len(months)-len(monthsAhead(months, c.madeOn))]
+}
+
+// daysLeftIn은 만든 날보다 먼저 시작해 아직 끝나지 않은 달의 남은 날 수입니다. 그 밖의 달은 nil입니다.
+func (c *composer) daysLeftIn(month *enginev1.MonthLuck) *int {
+	if !toDate(month.GetStart()).Before(c.madeOn) || toDate(month.GetEnd()).Before(c.madeOn) {
 		return nil
 	}
+	return ptr(daysUntilEnd(month, c.madeOn))
+}
+
+// byStrength는 months에서 흐름이 flow인 달을 그 흐름이 뚜렷한 차례로 돌려줍니다.
+// 점수, 그달 날들의 평균, 이른 달 차례입니다.
+func (c *composer) byStrength(months []*enginev1.MonthLuck, flow enginev1.LuckFlow) []*enginev1.MonthLuck {
+	months = slices.DeleteFunc(slices.Clone(months), func(m *enginev1.MonthLuck) bool {
+		return m.GetReading().GetFlow() != flow
+	})
 	clearer := func(a, b float64) int { return cmp.Compare(b, a) }
 	if flow == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
 		clearer = cmp.Compare[float64]
 	}
-	return slices.MinFunc(months, func(a, b *enginev1.MonthLuck) int {
+	slices.SortStableFunc(months, func(a, b *enginev1.MonthLuck) int {
 		return cmp.Or(
 			clearer(float64(scoreOf(a)), float64(scoreOf(b))),
 			clearer(c.averageDay(a), c.averageDay(b)),
 		)
 	})
+	return months
+}
+
+// maxSimilarMonths는 가장 좋은 달을 넣어 함께 보이는 달의 수입니다.
+const maxSimilarMonths = 3
+
+// similarMonths는 뚜렷한 차례로 놓인 months에서 첫째와 비슷하게 좋은 달입니다. 첫째를 넣어 날짜 순서로 돌려줍니다.
+// 첫째와 점수가 같은 달이 있으면 그 달들이고, 첫째가 혼자면 1점 아래까지입니다(AQ11-S1, S3).
+func similarMonths(months []*enginev1.MonthLuck) []*enginev1.MonthLuck {
+	least := scoreOf(months[0])
+	if len(months) > 1 && scoreOf(months[1]) < least {
+		least--
+	}
+	similar := slices.DeleteFunc(slices.Clone(months), func(m *enginev1.MonthLuck) bool { return scoreOf(m) < least })
+	similar = similar[:min(maxSimilarMonths, len(similar))]
+	slices.SortFunc(similar, func(a, b *enginev1.MonthLuck) int {
+		return toDate(a.GetStart()).Compare(toDate(b.GetStart()))
+	})
+	return similar
+}
+
+// cautionTogether는 이어진 조심할 달 가운데 점수가 hardest인 달이 하나라도 든 때의 달 전부입니다. months는 날짜 순서입니다.
+func cautionTogether(months []*enginev1.MonthLuck, hardest int) []*enginev1.MonthLuck {
+	var out []*enginev1.MonthLuck
+	for len(months) > 0 {
+		end := slices.IndexFunc(months, func(m *enginev1.MonthLuck) bool {
+			return m.GetReading().GetFlow() != enginev1.LuckFlow_LUCK_FLOW_CAUTION
+		})
+		if end < 0 {
+			end = len(months)
+		}
+		run := months[:end]
+		if slices.ContainsFunc(run, func(m *enginev1.MonthLuck) bool { return scoreOf(m) == hardest }) {
+			out = append(out, run...)
+		}
+		months = months[min(end+1, len(months)):]
+	}
+	return out
+}
+
+// periodsOf는 날짜 순서로 놓인 달을 기간으로 바꿉니다. 잇따르는 달은 한 덩이로 묶습니다.
+func periodsOf(months []*enginev1.MonthLuck) []gen.ReportPeriod {
+	var out []gen.ReportPeriod
+	for _, m := range months {
+		start, end := date(m.GetStart()), date(m.GetEnd())
+		if last := len(out) - 1; last >= 0 && daysBetween(out[last].End.Time, start.Time) == 1 {
+			out[last].End = end
+			continue
+		}
+		out = append(out, gen.ReportPeriod{Start: start, End: end})
+	}
+	return out
 }
 
 // averageDay는 그달 날들의 평균 점수입니다.
@@ -404,7 +496,7 @@ func (c *composer) topics() []gen.ReportTopic {
 			Paragraphs:    []gen.ReportText{c.text(body...)},
 			NotableMonths: []gen.ReportNotableMonth{},
 		}
-		for _, notable := range notableMonths(monthsLeft(c.reading.year.GetMonths(), c.madeOn), topic.group, state.GetRole()) {
+		for _, notable := range notableMonths(monthsAhead(c.reading.year.GetMonths(), c.madeOn), topic.group, state.GetRole()) {
 			text := c.text(c.say("new_year.topic_month", slot+"."+string(topic.kind)+".month."+string(notable.Kind), nil))
 			notable.Text = &text
 			out[i].NotableMonths = append(out[i].NotableMonths, notable)
@@ -509,6 +601,7 @@ func (c *composer) months() []gen.ReportMonth {
 		past := toDate(month.GetEnd()).Before(c.madeOn)
 		out[i] = gen.ReportMonth{
 			Pillar: pillar, Start: date(month.GetStart()), End: date(month.GetEnd()), Flow: flow, Past: &past,
+			DaysLeft: c.daysLeftIn(month),
 		}
 		if past {
 			out[i].Text = c.pastMonthText(pillar.Branch, flow)
@@ -795,3 +888,5 @@ func enumName(value protoreflect.Enum) string {
 	prefix := strings.TrimSuffix(string(names.ByNumber(0).Name()), "UNSPECIFIED")
 	return strings.ToLower(strings.TrimPrefix(string(found.Name()), prefix))
 }
+
+func ptr[T any](v T) *T { return &v }

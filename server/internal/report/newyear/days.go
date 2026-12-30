@@ -88,6 +88,26 @@ func monthsLeft(months []*enginev1.MonthLuck, madeOn time.Time) []*enginev1.Mont
 	return months[from:]
 }
 
+// endingDays는 거의 끝난 달로 보는 남은 날 수입니다. 이만큼 남은 달은 앞일로 권하지 않습니다(AQ11-S3).
+const endingDays = 7
+
+// monthsAhead는 앞일로 말할 수 있는 달입니다. 끝난 달과 거의 끝난 달을 뺍니다.
+func monthsAhead(months []*enginev1.MonthLuck, madeOn time.Time) []*enginev1.MonthLuck {
+	left := monthsLeft(months, madeOn)
+	if len(left) > 0 && daysUntilEnd(left[0], madeOn) <= endingDays {
+		return left[1:]
+	}
+	return left
+}
+
+// daysUntilEnd는 madeOn을 넣어 센 그달의 남은 날 수입니다.
+func daysUntilEnd(month *enginev1.MonthLuck, madeOn time.Time) int {
+	return daysBetween(madeOn, toDate(month.GetEnd())) + 1
+}
+
+// daysBetween은 from에서 to까지의 날 수입니다. 둘 다 UTC 자정입니다.
+func daysBetween(from, to time.Time) int { return int(to.Sub(from) / (24 * time.Hour)) }
+
 // daysLeft는 만드는 날부터 풀이의 끝(이듬해 입춘)까지의 날입니다.
 func daysLeft(days []day, madeOn time.Time) []day {
 	from := slices.IndexFunc(days, func(d day) bool { return !d.date.Before(madeOn) })

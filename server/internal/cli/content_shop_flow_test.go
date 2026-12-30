@@ -57,7 +57,7 @@ func (w *fakeWriter) Write(context.Context, report.WriteOrder) (json.RawMessage,
 	if w.failing {
 		return nil, errors.New("원고 없음")
 	}
-	return json.RawMessage(`{"year": 2027, "calendar": {"days": [
+	return json.RawMessage(`{"year": 2027, "theme": {"title": {"segments": [{"text": "새로 여는 "}, {"text": "해"}]}}, "calendar": {"days": [
 		{"date": "2027-02-04", "luckLevel": "very_good"}, {"date": "2027-02-05", "luckLevel": "caution"}]}}`), nil
 }
 
@@ -121,6 +121,7 @@ func TestContentShopFlow_FromSessionToDelete(t *testing.T) {
 	line := list.body["items"].([]any)[0].(map[string]any)
 	assert.Equal(t, input["name"], line["name"])
 	assert.Equal(t, "vc", line["dayLevels"])
+	assert.Equal(t, "새로 여는 해", line["title"], "앞서 만든 본문의 제목도 이어서 한 줄로 냅니다")
 	assert.Equal(t, http.StatusOK, env.do(http.MethodGet, path, token, nil).status)
 	env.do(http.MethodGet, path, env.buyer("two"), nil).requireProblem(t, http.StatusNotFound, "report.not_found")
 

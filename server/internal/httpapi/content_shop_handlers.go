@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -171,7 +172,7 @@ func (a *API) ListContentReports(ctx context.Context, _ gen.ListContentReportsRe
 		items[i] = gen.ContentReportSummary{
 			Number: full.Number, ContentId: full.ContentId, Status: full.Status,
 			Name: full.Name, Birth: full.Birth, CreatedAt: full.CreatedAt, ExpiresAt: full.ExpiresAt,
-			SolarBirthDate: full.SolarBirthDate, DayLevels: dayLevels(full.NewYear),
+			SolarBirthDate: full.SolarBirthDate, DayLevels: dayLevels(full.NewYear), Title: reportTitle(full.NewYear),
 		}
 	}
 	return gen.ListContentReports200JSONResponse{Items: items}, nil
@@ -258,6 +259,19 @@ func toContentReport(r report.Report) (gen.ContentReport, error) {
 		return gen.ContentReport{}, fmt.Errorf("저장한 리포트 읽기: %w", err)
 	}
 	return out, nil
+}
+
+// reportTitle은 목록에 보이는 그해의 제목입니다. 본문이 없으면 nil입니다.
+func reportTitle(body *gen.NewYearReport) *string {
+	if body == nil {
+		return nil
+	}
+	var title strings.Builder
+	for _, segment := range body.Theme.Title.Segments {
+		title.WriteString(segment.Text)
+	}
+	out := title.String()
+	return &out
 }
 
 // dayLevelLetters는 목록의 달력 무늬에서 하루의 등급을 나타내는 글자입니다(계약 ContentReportSummary.dayLevels).

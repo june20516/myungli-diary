@@ -47,6 +47,8 @@ type tagHit struct {
 	days []day
 	// period는 이어지는 기간입니다. 기간을 말하는 이름표에만 있습니다.
 	period *gen.ReportTagPeriod
+	// periods는 period와 같은 길이로 이어지는 때 전부입니다.
+	periods []gen.ReportTagPeriod
 }
 
 // tagRule은 이름표 한 가지의 갈래와 고르는 법입니다.
@@ -188,8 +190,10 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 		out.Dates = datesOf(bestDays(tag.days, maxTagDates, spoken))
 		out.Count = &gen.ReportTagCount{Value: tag.value, Unit: gen.Day}
 	case tag.rule.kind == "good_months_run":
+		out.AllPeriods = &tag.periods
 		out.Count = &gen.ReportTagCount{Value: tag.value, Unit: gen.Month}
 	case tag.period != nil:
+		out.AllPeriods = &tag.periods
 		out.Count = &gen.ReportTagCount{Value: tag.value, Unit: gen.Day}
 	}
 	return out
@@ -290,41 +294,54 @@ func findGwiinYear(p tagPerson) (tagHit, bool) { return tagHit{value: 1}, p.gwii
 // longestDays는 matches에 맞는 날이 least일 넘게 잇따르는 가장 긴 기간입니다.
 func longestDays(least int, matches func(day) bool) func(tagPerson) (tagHit, bool) {
 	return func(p tagPerson) (tagHit, bool) {
-		run := longestRun(p.days, matches)
-		if len(run) < least {
-			return tagHit{}, false
-		}
-		return tagHit{value: len(run), period: &gen.ReportTagPeriod{
-			Start: openapi_types.Date{Time: run[0].date}, End: openapi_types.Date{Time: run[len(run)-1].date},
-		}}, true
+		return runHit(longestRuns(p.days, matches), least, func(run []day) gen.ReportTagPeriod {
+			return gen.ReportTagPeriod{
+				Start: openapi_types.Date{Time: run[0].date}, End: openapi_types.Date{Time: run[len(run)-1].date},
+			}
+		})
 	}
 }
 
 // findGoodMonths는 좋은 흐름이 잇따르는 가장 긴 달들입니다.
 func findGoodMonths(p tagPerson) (tagHit, bool) {
-	run := longestRun(p.months, func(m *enginev1.MonthLuck) bool {
+	runs := longestRuns(p.months, func(m *enginev1.MonthLuck) bool {
 		return m.GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_GOOD
 	})
-	if len(run) < minGoodMonths {
-		return tagHit{}, false
-	}
-	return tagHit{value: len(run), period: &gen.ReportTagPeriod{
-		Start: date(run[0].GetStart()), End: date(run[len(run)-1].GetEnd()),
-	}}, true
+	return runHit(runs, minGoodMonths, func(run []*enginev1.MonthLuck) gen.ReportTagPeriod {
+		return gen.ReportTagPeriod{Start: date(run[0].GetStart()), End: date(run[len(run)-1].GetEnd())}
+	})
 }
 
-// longestRun은 matches에 맞는 것이 잇따르는 가장 긴 구간입니다. 길이가 같으면 앞의 것입니다.
-func longestRun[T any](items []T, matches func(T) bool) []T {
-	var longest []T
+// runHit은 가장 긴 구간들(runs)로 만드는 이름표입니다. 기간으로는 첫 구간을 말합니다. least보다 짧으면 이름표가 아닙니다.
+func runHit[T any](runs [][]T, least int, periodOf func([]T) gen.ReportTagPeriod) (tagHit, bool) {
+	if len(runs) == 0 || len(runs[0]) < least {
+		return tagHit{}, false
+	}
+	hit := tagHit{value: len(runs[0])}
+	for _, run := range runs {
+		hit.periods = append(hit.periods, periodOf(run))
+	}
+	hit.period = &hit.periods[0]
+	return hit, true
+}
+
+// longestRuns는 matches에 맞는 것이 가장 길게 잇따르는 구간입니다. 길이가 같은 구간이 여럿이면 앞에서부터 모두 돌려줍니다.
+func longestRuns[T any](items []T, matches func(T) bool) [][]T {
+	var longest [][]T
 	start := 0
-	for i, item := range items {
-		if !matches(item) {
-			start = i + 1
+	for i := 0; i <= len(items); i++ {
+		if i < len(items) && matches(items[i]) {
 			continue
 		}
-		if run := items[start : i+1]; len(run) > len(longest) {
-			longest = run
+		run := items[start:i]
+		start = i + 1
+		if len(run) == 0 || len(longest) > 0 && len(run) < len(longest[0]) {
+			continue
 		}
+		if len(longest) > 0 && len(run) > len(longest[0]) {
+			longest = nil
+		}
+		longest = append(longest, run)
 	}
 	return longest
 }

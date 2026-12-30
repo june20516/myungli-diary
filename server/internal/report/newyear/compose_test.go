@@ -194,16 +194,19 @@ func TestGlance(t *testing.T) {
 			for want, line := range map[gen.ReportMonthFlow]gen.ReportGlanceMonth{"good": got.Glance.Good, "caution": got.Glance.Caution} {
 				var candidates []gen.ReportMonth
 				for _, month := range got.Months {
-					if month.Flow == want && !*month.Past {
+					if month.Flow == want && !*month.Past && !isEnding(month) {
 						candidates = append(candidates, month)
 					}
 				}
 				if len(candidates) == 0 {
 					assert.Nil(t, line.Start)
+					assert.Nil(t, line.Periods)
+					assert.Equal(t, want == "good", line.Passed != nil, "지나온 가장 좋은 달은 힘낼 때에만 있습니다")
 					assert.Contains(t, plain(line.Text), "new_year.glance."+string(want)+".none")
 					continue
 				}
 				require.NotNil(t, line.Start)
+				assert.Nil(t, line.Passed)
 				i := slices.IndexFunc(candidates, func(m gen.ReportMonth) bool { return m.Start == *line.Start && m.End == *line.End })
 				require.GreaterOrEqual(t, i, 0, "흐름이 맞고 끝나지 않은 달입니다")
 				for _, other := range candidates {
@@ -213,6 +216,76 @@ func TestGlance(t *testing.T) {
 			}
 		}
 	}
+}
+
+func isEnding(month gen.ReportMonth) bool {
+	return month.DaysLeft != nil && *month.DaysLeft <= endingDays
+}
+
+// 용신이 토인 사람은 7월이 가장 좋고 다섯 달이 1점 아래로 똑같습니다. 셋까지만 보이고, 잇따르는 달은 한 덩이로 묶습니다.
+func TestSimilarMonths(t *testing.T) {
+	const yongsin, huisin, neutral, gisin = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN, enginev1.YongsinRole_YONGSIN_ROLE_HUISIN, enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL, enginev1.YongsinRole_YONGSIN_ROLE_GISIN
+	month := func(m time.Month, stem, branch enginev1.YongsinRole) *enginev1.MonthLuck {
+		start := on2027(m, 1)
+		toProto := func(d time.Time) *enginev1.LocalDate {
+			return &enginev1.LocalDate{Year: int32(d.Year()), Month: int32(d.Month()), Day: int32(d.Day())} //nolint:gosec // 달력의 수입니다.
+		}
+		return &enginev1.MonthLuck{
+			Start: toProto(start), End: toProto(start.AddDate(0, 1, -1)),
+			Reading: &enginev1.LuckReading{Stem: &enginev1.LuckTenGod{Role: stem}, Branch: &enginev1.LuckTenGod{Role: branch}},
+		}
+	}
+	monthsOf := func(months []*enginev1.MonthLuck) []int32 {
+		var out []int32
+		for _, m := range months {
+			out = append(out, m.GetStart().GetMonth())
+		}
+		return out
+	}
+	best, near, far := month(time.July, yongsin, huisin), month(time.June, yongsin, neutral), month(time.March, yongsin, gisin)
+	assert.Equal(t, []int32{6, 7}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, near, far})), "첫째가 혼자면 1점 아래까지입니다")
+	tied := month(time.October, huisin, yongsin)
+	assert.Equal(t, []int32{7, 10}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, tied, near})), "점수가 같은 달이 있으면 그 달들뿐입니다")
+	assert.Equal(t, []int32{7}, monthsOf(similarMonths([]*enginev1.MonthLuck{best, far})))
+
+	many := similarMonths([]*enginev1.MonthLuck{best, near, month(time.October, yongsin, neutral), month(time.August, yongsin, neutral)})
+	assert.Equal(t, []int32{6, 7, 10}, monthsOf(many), "셋까지만 보입니다")
+	periods := periodsOf(many)
+	require.Len(t, periods, 2, "잇따르는 두 달은 한 덩이입니다")
+	assert.Equal(t, "2027-06-01", periods[0].Start.String())
+	assert.Equal(t, "2027-07-31", periods[0].End.String())
+}
+
+// 점수가 같은 조심할 달은 떨어져 있어도 함께 담고, 이어진 달은 점수가 달라도 담습니다.
+func TestCautionTogether(t *testing.T) {
+	const yongsin, neutral, gisin = enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN, enginev1.YongsinRole_YONGSIN_ROLE_NEUTRAL, enginev1.YongsinRole_YONGSIN_ROLE_GISIN
+	month := func(stem, branch enginev1.YongsinRole, flow enginev1.LuckFlow) *enginev1.MonthLuck {
+		return &enginev1.MonthLuck{Reading: &enginev1.LuckReading{
+			Flow: flow, Stem: &enginev1.LuckTenGod{Role: stem}, Branch: &enginev1.LuckTenGod{Role: branch},
+		}}
+	}
+	const caution = enginev1.LuckFlow_LUCK_FLOW_CAUTION
+	good := month(yongsin, yongsin, enginev1.LuckFlow_LUCK_FLOW_GOOD)
+	hard, harder := month(neutral, gisin, caution), month(gisin, gisin, caution)
+	months := []*enginev1.MonthLuck{hard, good, hard, harder, good, harder}
+	assert.Len(t, cautionTogether(months, scoreOf(harder)), 3)
+	assert.Len(t, cautionTogether(months[:3], scoreOf(hard)), 2, "떨어진 두 달의 점수가 같습니다")
+}
+
+// 이레가 남은 달은 앞일로 권하지 않고, 여드레가 남으면 권합니다.
+func TestMonthsAhead_SkipsTheEndingMonth(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	months := r.year.GetMonths()
+	end := toDate(months[4].GetEnd())
+	require.Equal(t, on2027(time.July, 7), end)
+	assert.Same(t, months[5], monthsAhead(months, end.AddDate(0, 0, -6))[0])
+	assert.Same(t, months[4], monthsAhead(months, end.AddDate(0, 0, -7))[0])
+	assert.Empty(t, monthsAhead(months, toDate(months[11].GetEnd())))
+
+	ending := composeKeys(t, "known", madeOn(time.July, 1))
+	assert.Equal(t, 7, *ending.Months[4].DaysLeft)
+	assert.Nil(t, ending.Months[5].DaysLeft)
+	assert.Nil(t, composeKeys(t, "known", madeOn(time.February, 4)).Months[0].DaysLeft, "막 시작한 달은 남은 날을 따로 말하지 않습니다")
 }
 
 // 이미 끝난 달을 표시하고, 달력의 수는 만드는 날부터 셉니다.
