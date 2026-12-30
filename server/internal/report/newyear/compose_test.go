@@ -798,6 +798,29 @@ func TestAddRestNote(t *testing.T) {
 	assert.Equal(t, 1, *r.Months[2].Text.LeadCount)
 }
 
+// 화면은 드는 날이 다섯까지면 모두 적고, 넘으면 고른 날만 적습니다. 한마디는 적힌 날을 봅니다.
+func TestCautionNote_SeesTheWrittenDates(t *testing.T) {
+	c := &composer{edition: editions[report.NewYear2027], variants: baseText,
+		texts: func(_, key string, params values) (sentence, bool) {
+			return sentence{{Text: strings.TrimPrefix(key, "new_year.day.note.") + " " + params["date"].Text}}, true
+		},
+		reading: reading{year: &enginev1.YearLuckResponse{Months: []*enginev1.MonthLuck{
+			{Start: &enginev1.LocalDate{Year: 2027, Month: 2, Day: 4}, Reading: &enginev1.LuckReading{Flow: enginev1.LuckFlow_LUCK_FLOW_GOOD}},
+			{Start: &enginev1.LocalDate{Year: 2027, Month: 9, Day: 8}, Reading: &enginev1.LuckReading{Flow: enginev1.LuckFlow_LUCK_FLOW_CAUTION}},
+		}}}}
+	on := func(m time.Month, d int) openapi_types.Date { return openapi_types.Date{Time: on2027(m, d)} }
+	picked := []openapi_types.Date{on(time.September, 20)}
+	note := func(all ...openapi_types.Date) string {
+		return plain(c.text(c.cautionNote(noteForTag(&gen.ReportTag{Dates: picked, AllDates: &all}))))
+	}
+	assert.Equal(t, "tag ", note(on(time.September, 10), on(time.September, 20)), "모두 조심할 달입니다")
+	assert.Equal(t, "tag.some 9월 10일과 9월 20일", note(on(time.March, 2), on(time.September, 10), on(time.September, 20)))
+	assert.Equal(t, "tag.some 9월 20일",
+		note(on(time.March, 2), on(time.March, 3), on(time.March, 4), on(time.March, 5), on(time.September, 10), on(time.September, 20)),
+		"여섯이면 고른 날만 보지만, 밖의 날이 있어 날짜를 말합니다")
+	require.NoError(t, c.err)
+}
+
 func TestDatesText(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027]}
 	dates := []openapi_types.Date{{Time: on2027(time.August, 11)}, {Time: on2027(time.October, 10)}, {Time: on2027(time.January, 5).AddDate(1, 0, 0)}}
