@@ -25,6 +25,8 @@ export function cellsBeside(count, zone = SHEEP_ZONE) {
     if (cells.length >= count) return cells.slice(0, count);
   }
 }
+/** 무리: 뒤에서 앞으로 겹치는 다섯 줄. 양 옆이 무대 밖으로 나간다 */
+const flock = () => Array.from({ length: 5 }, (_, row) => Array.from({ length: 8 }, (_, i) => ({ x: -16 + i * 16.5 - (row % 2) * 8, y: row * 17, width: 24 }))).flat();
 /** 칸의 가운데에 칸 크기의 share만큼으로 붙인다 */
 const inCell = ({ x, y, size }, share, i) => ({ x: x + (size * (1 - share)) / 2, y: y + (size * (1 - share)) / 2, width: size * share, turn: turnOf(i) });
 
@@ -51,10 +53,10 @@ const pictures = {
     { prop, x: 63, y: 2, width: 36, turn: 9 },
     { word: weekday, x: 55, y: 74, width: 43, turn: -6, color: "sun" },
   ],
-  // 흰 양털 무리 가운데 붉은 양 하나. 무리의 수는 뜻이 없다
+  // 흰 양 무리 가운데 붉은 양 하나. 서로 겹치고 화면 밖까지 이어져 세는 것으로 읽히지 않는다
   rarity: () => [
-    ...bricks(100 / 6, { x: 30, y: 24, width: 40, height: 52 }).map((cell, i) => ({ crowd: true, ...inCell(cell, 1, i) })),
-    { sheep: "wow", x: 26, y: 20, width: 48, turn: 0 },
+    ...flock().map((spot, i) => ({ crowd: true, ...spot, turn: turnOf(i) / 2 })),
+    { sheep: "wow", x: 21, y: 16, width: 58, turn: 0 },
   ],
   // 이 사람이 받은 소품이 모두 모인다
   end: ({ props }) => [
@@ -70,9 +72,28 @@ const surrounded = (sheep, width, props) => [
   { sheep, x: (100 - width) / 2, y: 13, width, turn: -3 },
 ];
 Object.assign(pictures, {
-  home: () => surrounded("jump", 64, ["cup", "suitcase", "letter", "clover"]),
+  home: () => surrounded("jump", 64, ["cup", "suitcase", "gift", "clover"]),
   making: () => [{ sheep: "chew", x: 8, y: 14, width: 84, turn: 0 }],
   share: ({ props }) => surrounded("jump", 64, props),
+  // 본문의 장 머리: 양 하나와, 있으면 그 장의 소품 하나
+  chapter: ({ sheep, prop }) => (prop
+    ? [{ sheep, x: 0, y: 14, width: 80, turn: -3 }, { prop, x: 56, y: 0, width: 44, turn: 8 }]
+    : [{ sheep, x: 4, y: 4, width: 92, turn: -2 }]),
+  alone: ({ prop }) => [{ prop, x: 4, y: 4, width: 92, turn: -4 }],
 });
+
+/** 바탕의 옅기(0이 가장 진함). 진한 장면이 잇따르지 않게 해서 눈을 쉬게 한다 */
+const CALM = { open: 0, theme: 0.45, trip: 0.5, best: 0.1, rarity: 0.6, end: 0.3 };
+export const calmOf = (kind, tagIndex = 0) => CALM[kind] ?? (tagIndex % 2 ? 0.55 : 0.2);
+
+/** 이름표마다 양의 자세. own은 그 이름표의 자세(props.json의 sheep)이고, 없거나 이미 나왔으면 차례로 다른 자세를 쓴다 */
+export function posesOf(owns, others) {
+  const used = new Set();
+  return owns.map((own) => {
+    const pose = own && !used.has(own) ? own : others.find((one) => !used.has(one)) ?? "chew";
+    used.add(pose);
+    return pose;
+  });
+}
 
 export const pictureOf = ({ kind, ...values }) => pictures[kind](values);

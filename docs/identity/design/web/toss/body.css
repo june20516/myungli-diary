@@ -1,0 +1,170 @@
+/* 본문과 파일의 스타일(V170). report.css를 대신한다. story/story.css 뒤에 읽는다.
+   색 하나에 뜻 하나: --good(위로 솟음)은 좋음, --care(아래로 내려감)는 조심에만 쓴다. 띠와 버튼에는 쓰지 않는다.
+   띠에는 제목과 양, 스티커만 놓는다. 값을 보이는 그림과 글은 늘 흰 바탕에 둔다. */
+.report{
+  --ink:#16151c; --quiet:#5d5b69; --hair:#d9d8e0; --night:#0d0b1a;
+  --good:#ff3d5e; --soft-good:#ff9fb0;--pale-good:#ffd9df; --care:#2a3cff; --sun:#ffd60a; --mint:#1fe0b0; --violet:#7436f5;
+  background:#fff;color:var(--ink);padding:0;letter-spacing:-.02em;
+}
+.report section{margin:0;padding:0 0 48px}
+.report .text{padding:24px var(--toss-gutter) 0}
+.report .text>*+*{margin-top:20px}
+.band{background:var(--ground,var(--night));color:var(--on,#fff);padding:28px var(--toss-gutter) 24px;overflow:hidden}
+.band>*+*{margin-top:16px}
+.on-ink{--on:var(--ink)}
+.big{font-weight:600;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em;text-wrap:balance}
+.huge{font-weight:600;font-size:2.75rem;line-height:1.08;letter-spacing:-.05em}
+.name{font-weight:600;font-size:1.0625rem;line-height:1.4}
+.small{font-size:.8125rem;line-height:1.5}
+.quiet{color:var(--quiet)}
+/* 굵은 첫 문장만 이어 읽어도 뜻이 통한다 */
+.first{font-weight:600;font-size:1.1875rem;line-height:1.48;letter-spacing:-.025em;text-wrap:pretty}
+.rest{font:400 1.0625rem/1.75 "Gowun Dodum",sans-serif;letter-spacing:0;text-wrap:pretty}
+.first+.rest{margin-top:8px}
+.report .strip{background:#fff;border-color:var(--hair)}
+.report .strip a{color:var(--quiet);border-bottom-width:3px}
+.report .strip [aria-current]{color:var(--ink);border-color:var(--ink)}
+/* 장의 머리: 왼쪽에 제목, 오른쪽에 양. 글자가 커지면 양이 아래로 내려간다 */
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:16px var(--toss-gutter);min-height:9.5rem}
+.head>*+*{margin:0}
+.head .words{flex:1 1 7.5rem;min-width:0}
+.head .words>*+*{margin-top:6px}
+.head .stickers{flex:none;width:clamp(124px,36vw,148px)}
+.head.film{color:var(--ink);background-position:var(--at,50% 40%);background-size:220%}
+.front-page{padding:20px var(--toss-gutter) 28px;color:var(--ink);background-position:center bottom}
+.front-page .stickers{width:min(100%,280px);margin:0 auto}
+.front-page>*+*{margin-top:6px}
+/* 하루와 달의 선. 좋음은 위, 조심은 아래. 폭과 높이는 SVG가 정한다 */
+.lines{display:block;width:100%;overflow:visible}
+.very_good{fill:var(--good)}.good{fill:var(--soft-good)}.neutral{fill:var(--hair)}.caution{fill:var(--care)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.875rem;font-weight:600}
+.key>*,.tone{display:inline-flex;align-items:center;gap:6px}
+.glyph{flex:none;width:8px;height:28px}
+/* 한 해를 한눈에: 이 세 줄만 기억해도 된다 */
+.glance>div{display:grid;grid-template-columns:88px 1fr;gap:0 16px;align-items:center;padding:16px 0;border-top:1px solid var(--hair)}
+.glance>div:first-child{border-top:0}
+.report .glance>div+div{margin-top:0}
+.glance .stickers{width:88px}
+.glance p+p{margin-top:4px}
+.glance .big{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
+.glance .big small{font-size:.875rem;letter-spacing:-.02em;color:var(--quiet)}
+/* 네 기둥과 다섯 기운 */
+.report .chip{border-radius:0;min-height:76px}
+.report .pillars{gap:4px}.report .pillars>div{gap:4px}
+.five{display:flex;flex-wrap:wrap}
+.five .zero{background:none;color:var(--quiet);box-shadow:inset 0 0 0 1px var(--hair)}
+.five span{flex:var(--n) 0 0;min-width:3.25rem;min-height:3.25rem;display:grid;place-items:center;font-weight:600}
+.wood{background:var(--color-ohaeng-wood-bg);color:var(--color-ohaeng-wood-fg)}.fire{background:var(--color-ohaeng-fire-bg);color:var(--color-ohaeng-fire-fg)}.earth{background:var(--color-ohaeng-earth-bg);color:var(--color-ohaeng-earth-fg)}.metal{background:var(--color-ohaeng-metal-bg);color:var(--color-ohaeng-metal-fg);box-shadow:inset 0 0 0 1px var(--color-ohaeng-metal-border)}.water{background:var(--color-ohaeng-water-bg);color:var(--color-ohaeng-water-fg)}
+/* 10년: 올해만 높다 */
+.ten{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;align-items:end;height:92px;border-bottom:2px solid var(--ink)}
+.ten i{height:32px;background:var(--hair)}.ten .gone{background:#a5a3b3}.ten .now{height:92px;background:var(--ink)}
+.ends{display:flex;justify-content:space-between;font-weight:600;margin-top:6px!important}
+/* 올해의 글자와 내 글자: 이어지면 잘 어울림, 끊기면 어긋남. 좋음과 조심의 색은 쓰지 않는다 */
+.pair{display:flex;align-items:center;gap:8px}
+.pair .chip{width:64px;min-height:72px}.pair .tie{display:grid;justify-items:center;font-weight:600;font-size:.8125rem;gap:2px}.pair svg{width:72px;height:24px}
+/* 열두 달의 막대: 주제와 달 고르기가 함께 쓴다. 기준선 위로 좋음, 아래로 조심. 챙길 것이 많은 달은 먹색 줄무늬 */
+.twelve{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+.bar{position:relative;display:block;height:72px;width:100%}
+.bar::before{content:"";position:absolute;inset:43px 0 auto;height:2px;background:var(--hair)}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:29px;height:var(--up,0)}
+.good>.bar::after{--up:43px;background:var(--good)}
+.busy>.bar::after{--up:24px;background:repeating-linear-gradient(var(--ink) 0 3px,transparent 3px 6px)}
+.caution>.bar::after{top:43px;bottom:auto;height:27px;background:var(--care)}
+.twelve span{display:grid;justify-items:center;font-weight:600;font-size:.75rem;letter-spacing:-.05em;color:var(--quiet);white-space:nowrap}
+.twelve :is(.good,.busy,.caution){color:var(--ink)}
+.when-row{border-top:1px solid var(--hair);padding-top:16px}
+.when-row .rest{margin-top:4px}
+/* 주제: 막대 바로 아래가 그달의 글이다. 사이에 줄을 긋지 않는다 */
+.topic-months+.topic-months{margin-top:16px}.topic-months .twelve+*,.topic-months>div+.when-row{border-top:0;padding-top:8px}
+.pick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 2px}
+.report .pick{flex-wrap:unset}
+.pick .bar{width:68%}
+.pick button{display:grid;justify-items:center;padding:6px 4px 8px;font-weight:600;color:var(--ink);min-height:44px}
+.pick [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+/* 지나온 달은 남은 달 뒤에 모으고 막대를 그리지 않는다 */
+.pick.gone{grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr))}.pick.gone button{color:var(--quiet);box-shadow:inset 0 0 0 1px var(--hair);place-items:center}
+.pick.gone [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.month-head{display:grid;grid-template-columns:1fr 88px;gap:12px;align-items:center}
+.month-head .stickers{width:88px}
+.days7{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 4px;text-align:center;font-size:.875rem}
+.days7 span{display:grid;place-items:center;min-height:38px;font-weight:500}
+.days7 .d-very_good{background:var(--good);font-weight:600}.days7 .d-good{background:var(--pale-good)}.days7 .d-caution{box-shadow:inset 0 -4px 0 var(--care)}
+.turn{display:flex;gap:4px}.turn button{flex:1;min-height:52px;background:var(--ink);color:#fff;font-weight:600}.turn [disabled]{background:#eeedf2;color:#6d6b7a}
+/* 366칸 한 장 */
+.sheet366{display:grid;gap:2px}
+.sheet366 p{display:grid;grid-template-columns:2.5rem 1fr;align-items:center;font-weight:600;font-size:.8125rem;border-top:1px solid #eeedf2}
+.sheet366 svg{height:44px}
+/* 눈금의 숫자. --at은 그 날짜 칸의 가운데(백분율) */
+.sheet366 .rule{border:0;font-size:.75rem;color:var(--quiet)}.rule span+span{position:relative;height:1.5em}.rule b{position:absolute;white-space:nowrap;left:calc(var(--at)*1%);transform:translateX(-50%);font-weight:600}
+.sheet366 .tick{fill:#eeedf2}
+/* 고른 날은 등급이 무엇이든 세로로 선 먹색 테두리로 찾는다. 등급의 색은 그대로 둔다 */
+.sheet366 .hit{fill:none;stroke:none}.sheet366 .hit.lit{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.sheet366.only .day:not(.lit){opacity:.16}.sheet366 .past{opacity:.3}
+.found{display:grid;gap:6px}.found p{display:grid;grid-template-columns:3rem 1fr;font-weight:600}
+.marks{display:flex;flex-wrap:wrap;gap:4px}
+.marks button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1.5px solid var(--ink);font-weight:600;text-align:left}
+.marks [aria-pressed=true]{background:var(--ink);color:#fff}
+.marks svg{flex:none;width:8px;height:28px}.marks img{flex:none;width:32px;height:32px;margin:-4px 0;object-fit:contain}
+.marks [aria-pressed=true] svg{background:#fff;box-shadow:0 0 0 3px #fff}
+/* 특별한 날 */
+.on-day{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+.facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips span{padding:6px 10px;border:1.5px solid var(--ink);font-weight:600}
+.tag-lines{color:var(--ink)}
+.link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600;font-size:1.25rem}
+.scale{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;margin-top:4px!important}
+.report .btn{border-radius:0}
+.report .btn.fill{background:var(--ink);color:#fff}
+.report .btn.line{border-color:var(--ink);color:var(--ink);background:#fff}
+.report .btn.paper,.report .text-btn,.report .mail{color:var(--ink)}
+.report :focus-visible{outline-color:currentColor}
+/* 움직임은 그림에만. 자리와 크기만 바뀌므로 실행되지 않아도 모두 보인다 */
+@media (prefers-reduced-motion:no-preference){
+  .seen .day{animation:rise 520ms cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k)*2.2ms);transform-origin:50% var(--base)}
+  .seen .bar::after,.seen .ten i{animation:rise 520ms cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--k,0)*30ms);transform-origin:50% 100%}
+  .seen .five span{animation:widen 520ms cubic-bezier(.2,.8,.2,1);transform-origin:0 50%}
+}
+@keyframes rise{from{transform:scaleY(.12)}}@keyframes widen{from{transform:scaleX(.3)}}
+
+/* 내려받는 파일의 한 쪽. 360x640, 글자 크기는 고정 */
+.leafpage{position:relative;width:360px;height:640px;padding:32px 24px 40px;overflow:hidden;background:#fff}
+/* flow-root: 쪽 맨 위 띠의 음수 여백이 본문 상자를 끌어올려 쓸 수 있는 높이가 32 줄지 않게 */
+.leafpage>.body{display:flow-root;height:568px}
+.leafpage .body>div+div{margin-top:16px}
+.leafpage .body>div>*+*{margin-top:12px}
+.leafpage .band{margin:0 -24px;padding:14px 24px}.leafpage .band>*+*{margin-top:10px}
+.leafpage .body>div:first-child>.band:first-child{margin-top:-32px;padding-top:32px}
+.leafpage .rest{font-size:15px;line-height:1.7}.leafpage .first{font-size:17px}
+.leafpage .foot{position:absolute;left:24px;right:24px;bottom:14px;font-size:12px;color:var(--quiet)}
+.leafpage.front .foot{color:var(--ink)}
+.leafpage .head{min-height:112px;margin:0 -24px;padding:8px 24px}.leafpage .head .stickers{width:104px}
+.leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
+.leafpage .glance>div{padding:10px 0;margin:0!important}.leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
+.leafpage .found{grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.leafpage .found p{grid-template-columns:2.5rem 1fr}
+.leafpage .days7{gap:3px 2px;font-size:10px}.leafpage .days7 span{min-height:19px}
+.leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* 첫 화면: 담긴 것을 결과 그대로 보인다 */
+.tastes li{padding:28px var(--toss-gutter) 0}
+.tastes li>.rest{margin-top:4px}
+.taste{margin-top:16px;border:1px solid var(--hair);padding:0 16px 16px;overflow:hidden}
+.taste>*+*{margin-top:16px}.taste .head{margin:0 -16px;padding:12px 16px}.taste .head .stickers{width:104px}.taste>.twelve:first-child{padding-top:16px}
+.taste .sheet366{padding-top:12px}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 -16px -16px}.four .band{padding:12px}.four .stickers{width:min(100%,104px);margin:4px auto 0}
+.report .bullets li{margin-top:8px}
+/* 구매 전 확인: 값과 담긴 것이 고지보다 먼저다. 고지는 줄이지 않는다 */
+.ask{padding:32px var(--toss-gutter) 20px}
+.price-big{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin-top:12px}
+.big{font-weight:600;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em}.name{font-weight:600;font-size:1.0625rem;line-height:1.4}
+.holds{display:grid;gap:4px;padding:20px var(--toss-gutter)}
+.holds li{display:flex;align-items:center;gap:12px;min-height:48px}.holds img{flex:none;width:44px;height:44px;object-fit:contain}
+/* 공유 시트: 무엇이 가는지 버튼마다 바로 위에 적는다 */
+.give{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;padding:16px 0;border-top:1px solid var(--color-line)}
+.give .btn,.give .wide{grid-column:1/-1}.give h3+p{margin-top:4px}
+/* 목록: 읽기가 버튼이고 지우기는 옅은 글자다 */
+.row .theme{display:block;font-weight:600;margin-top:2px}.row .words .note{display:block}
+.row-foot{display:flex;align-items:center;gap:16px;margin:8px 0 0 70px}
+.row-foot .btn{width:auto;min-height:44px;padding:8px 28px}
+.faint-link{min-height:44px;padding:0 4px;font-size:.875rem;color:var(--color-text-secondary)}
+.leafpage .resting{position:absolute;right:24px;bottom:52px}.leafpage .resting .stickers{position:relative;width:200px;height:200px}

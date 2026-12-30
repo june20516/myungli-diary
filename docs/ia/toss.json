@@ -15,6 +15,10 @@
    "role": "한 해 무늬. 하루를 선 하나로 그린 그림"
   },
   {
+   "id": "year-glance",
+   "role": "한 해를 한눈에. 가장 힘낼 때, 조심할 때, 하나만 기억할 것의 석 줄과 양"
+  },
+  {
    "id": "sticker-scene",
    "role": "양과 소품 스티커가 붙는 그림. 첫머리, 첫 화면, 만드는 중, 목록, 공유 그림이 함께 씀"
   },
@@ -131,7 +135,7 @@
     {
      "id": "toss-home.hero.body",
      "source": "ui",
-     "role": "제목 아래 설명. 무엇을 넣으면 무엇이 나오는지, 2027년 2월 4일(입춘)부터 1년을 본다는 것"
+     "role": "제목 바로 아래 설명. 사주로 본다는 것, 태어난 날을 넣으면 나온다는 것, 2027년 2월 4일(입춘)부터 1년을 본다는 것"
     },
     {
      "id": "toss-home.sample.caption",
@@ -171,7 +175,7 @@
     {
      "id": "toss-home.inside.head",
      "source": "ui",
-     "role": "리포트에 담긴 것 묶음 제목"
+     "role": "리포트에 담긴 것 묶음 제목. 바로 아래에 실제 결과가 그대로 놓임"
     },
     {
      "id": "toss-home.inside.note",
@@ -181,12 +185,12 @@
     {
      "id": "toss-home.inside.item.title",
      "source": "ui",
-     "role": "담긴 것 하나의 이름(한 해, 열두 달, 366일 달력, 특별한 날, 같은 흐름)"
+     "role": "담긴 것 하나의 이름 다섯: 특별한 날, 한 해를 한눈에, 하루하루 달력, 열두 달, 일과 돈과 관계와 몸과 마음"
     },
     {
      "id": "toss-home.inside.item.body",
      "source": "ui",
-     "role": "담긴 것 하나의 예시 문장. 견본 리포트에서 가져옴"
+     "role": "담긴 것 하나의 설명 한두 문장. 바로 위 그림이 결과 그대로이므로, 무엇을 알게 되는지를 말함"
     },
     {
      "id": "toss-home.inside.calendar.month.label",
@@ -701,6 +705,11 @@
      "role": "무엇을 사는지 한 줄. 2027년 2월 4일부터 1년의 한 해 풀이, 네 주제, 열두 달, 날마다의 달력, 특별한 날"
     },
     {
+     "id": "toss-confirm.inside.item.label",
+     "source": "ui",
+     "role": "담긴 것 넷을 스티커와 함께 짧게. 값 바로 아래, 고지보다 위: 한 해를 한눈에, 일과 돈과 관계와 몸과 마음, 열두 달과 하루하루 달력, 특별한 날"
+    },
+    {
      "id": "toss-confirm.price.label",
      "source": "ui",
      "role": "가격 이름표"
@@ -1078,12 +1087,12 @@
     {
      "id": "toss-story.end.title",
      "source": "ui",
-     "role": "마지막 장면의 제목. 이 사람이 받은 스티커가 모두 모인 그림 아래에 놓임. 이제 글로 읽을 차례임을 말함"
+     "role": "마지막 장면의 제목. 아래에 가장 힘낼 달과 조심할 달이 큰 글씨로 놓임(glance.item.label과 달 이름). 이 둘을 기억하라는 말이나 이제 글로 읽을 차례라는 말"
     },
     {
      "id": "toss-story.end.body",
      "source": "ui",
-     "role": "마지막 장면의 설명. 지금 본 날들이 본문에도 있다는 것. 이름표가 없는 사람은 여행과 가장 좋은 날만 보았으니 많이 보았다고 말하지 않음"
+     "role": "마지막 장면의 설명. 까닭과 나머지가 본문에 있다는 것. 한눈에 값이 없는 앞 리포트에서도 맞는 말"
     },
     {
      "id": "toss-story.finish.cta",
@@ -1130,7 +1139,7 @@
     {
      "id": "toss-report.cover.title",
      "source": "ui",
-     "role": "첫 장 제목. 이 사람의 2027년"
+     "role": "첫 장에서 양 아래의 작은 제목. 이 사람의 2027년. 바로 아래에 올해의 제목(year.theme.title)이 크게 놓임"
     },
     {
      "id": "toss-report.cover.period.note",
@@ -1140,12 +1149,17 @@
     {
      "id": "toss-report.cover.pattern.note",
      "source": "ui",
-     "role": "한 해의 선을 읽는 법. 선 하나가 하루이고 위로 길수록 잘 풀리는 날, 아래로 내려온 날은 조심할 날. 점이나 금빛을 말하지 않음"
+     "role": "한 해의 선을 읽는 법. 선 하나가 하루라는 것. 위와 아래의 뜻은 바로 위의 level.label이 말하므로 되풀이하지 않아도 됨"
+    },
+    {
+     "id": "toss-report.level.label",
+     "source": "ui",
+     "role": "하루의 등급 이름 넷(수 없이). 한 해의 선, 달력, 7월 27일, 파일에서 색과 모양 옆에 붙음. 첫 화면의 견본 달력과 같은 말"
     },
     {
      "id": "toss-report.strip.item.label",
      "source": "ui",
-     "role": "항목 띠의 이름(한 해, 주제, 열두 달, 달력, 특별한 날)"
+     "role": "항목 띠의 이름(한눈에, 한 해, 주제, 열두 달, 달력, 특별한 날)"
     },
     {
      "id": "toss-report.headline.main.body",
@@ -1156,6 +1170,31 @@
      "id": "toss-report.cover.story.cta",
      "source": "ui",
      "role": "첫 장에서 첫머리를 다시 여는 버튼"
+    },
+    {
+     "id": "toss-report.glance.section.head",
+     "source": "ui",
+     "role": "한 해를 한눈에 제목. 표지 바로 아래, 가장 먼저 읽는 자리"
+    },
+    {
+     "id": "toss-report.glance.item.label",
+     "source": "ui",
+     "role": "한눈에의 세 이름: 가장 힘낼 때, 조심할 때, 올해 하나만 기억할 것. 첫머리의 마지막 장면과 파일에도 같은 글"
+    },
+    {
+     "id": "toss-report.glance.good.body",
+     "source": "content",
+     "role": "가장 힘낼 달에 밀어 볼 것 하나. 큰 글씨의 달 이름 바로 아래. 그런 달이 없으면 달 이름 없이 이 글만 있고, 없다는 것을 말함"
+    },
+    {
+     "id": "toss-report.glance.caution.body",
+     "source": "content",
+     "role": "조심할 달에 덜 할 것 하나. 큰 글씨의 달 이름 바로 아래. 그런 달이 없으면 달 이름 없이 이 글만 있고, 없다는 것을 말함"
+    },
+    {
+     "id": "toss-report.glance.remember.body",
+     "source": "content",
+     "role": "올해 하나만 기억할 것. 이 문장만 외워도 되는 한 줄"
     },
     {
      "id": "toss-report.nature.section.head",
@@ -1243,6 +1282,11 @@
      "role": "4 만나는 두 글자의 그림 옆 이름. 올해와 태어난 해, 달, 날, 시간"
     },
     {
+     "id": "toss-report.year.meet.kind.label",
+     "source": "ui",
+     "role": "두 글자 사이의 선 위에 놓이는 말 둘. 이어진 선은 잘 어울림, 끊긴 선은 어긋남. 충, 형, 파, 해가 모두 뒤의 것이라 싸움이나 나쁨으로 말하지 않음"
+    },
+    {
      "id": "toss-report.year.meet.body",
      "source": "content",
      "role": "4 올해와 만나는 자리. 없으면 잔잔한 해"
@@ -1265,7 +1309,7 @@
     {
      "id": "toss-report.topic.month.label",
      "source": "ui",
-     "role": "5 눈여겨볼 달 이름표 여섯. 잘 풀리는 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄"
+     "role": "5 눈여겨볼 달 이름표 여섯. 잘 풀리는 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 열두 달 막대 바로 아래, 그달의 글 위에 놓임. 날짜는 다음 줄"
     },
     {
      "id": "toss-report.topic.month.body",
@@ -1280,7 +1324,7 @@
     {
      "id": "toss-report.month.pick.note",
      "source": "ui",
-     "role": "6 달을 누르면 그달 이야기가 나온다는 것과 막대 높이의 뜻"
+     "role": "6 달을 누르면 그달 이야기가 나온다는 것. 막대의 뜻은 바로 아래 month.flow.label이 말함"
     },
     {
      "id": "toss-report.month.item.title",
@@ -1291,6 +1335,16 @@
      "id": "toss-report.month.flow.label",
      "source": "ui",
      "role": "6 달의 흐름 세 단계. 고른 달의 날짜 위 작은 말이고 달 고르기의 화면 낭독에도 씀"
+    },
+    {
+     "id": "toss-report.month.basis.note",
+     "source": "ui",
+     "role": "주제에서 꼽은 달과 열두 달의 흐름은 보는 기준이 달라 다를 수 있다는 것. 실제로 다른 달이 있을 때만 보임"
+    },
+    {
+     "id": "toss-report.month.past.label",
+     "source": "ui",
+     "role": "이미 지난 달을 모은 묶음의 이름이자, 지난 달을 펼쳤을 때 날짜 위의 말. 남은 달 뒤에 놓임"
     },
     {
      "id": "toss-report.month.item.body",
@@ -1323,6 +1377,11 @@
      "role": "7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락"
     },
     {
+     "id": "toss-report.calendar.pick.note",
+     "source": "ui",
+     "role": "아래 버튼을 누르면 그날만 남고 날짜가 글로도 나온다는 것"
+    },
+    {
      "id": "toss-report.calendar.legend.label",
      "source": "ui",
      "role": "7 네 등급 이름과 날 수. 누르면 그 날만 남는 버튼"
@@ -1330,12 +1389,22 @@
     {
      "id": "toss-report.special.section.head",
      "source": "ui",
-     "role": "8 특별한 날. 화면에는 보이지 않고 화면 낭독기만 읽는 제목"
+     "role": "8 특별한 날 제목. 바로 아래에 기준을 밝히는 한 줄이 옴"
+    },
+    {
+     "id": "toss-report.special.basis.note",
+     "source": "ui",
+     "role": "특별한 날과 달력의 등급은 보는 기준이 달라, 특별한 날이 달력에서는 무난한 날일 수 있다는 것. 재료는 core의 답(#2033). 약속의 날이나 이름표가 드는 날에 달력에서 무난한 날이 있을 때만 보임(AQ10-S2)"
     },
     {
      "id": "toss-report.special.best.title",
      "source": "ui",
      "role": "8 올해 가장 좋은 날 이름"
+    },
+    {
+     "id": "toss-report.special.best.next.title",
+     "source": "ui",
+     "role": "가장 좋은 날이 2028년일 때의 제목. 해를 말하지 않음. 날짜에 2028년이 붙음. 첫머리에도 같은 글"
     },
     {
      "id": "toss-report.special.travel.title",
@@ -1358,9 +1427,14 @@
      "role": "8 드는 날의 수. 네 가지: 며칠 있음(만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음. 번이 아니라 일로 셈), 며칠 이어짐, 몇 달 이어짐, 한 해 내내(수 없음)"
     },
     {
+     "id": "toss-report.special.tag.all.cta",
+     "source": "ui",
+     "role": "이름표가 드는 날을 달력에서 모두 보는 글자 버튼. 누르면 달력으로 가서 그날만 켜짐. 적힌 날짜가 드는 날 전부이면 보이지 않음"
+    },
+    {
      "id": "toss-report.special.tag.rare.label",
      "source": "ui",
-     "role": "8 이 이름표가 약 몇 명 중 한 명에게 있는지. 날의 수 옆이나 다음 줄. 3명 중 1명부터 보이고, 2명 중 1명이면 줄을 뺌"
+     "role": "8 이 이름표가 약 몇 명 중 한 명에게 있는지. 5명 중 1명보다 흔하면 줄을 뺌(AQ10)"
     },
     {
      "id": "toss-report.special.tag.body",
@@ -1396,6 +1470,11 @@
      "id": "toss-report.same.basis.note",
      "source": "content",
      "role": "9 태어날 수 있는 날짜와 시간으로 계산한 값이고 이용자 수가 아니라는 설명. 수는 되풀이하지 않음(AQ8-R10)"
+    },
+    {
+     "id": "toss-report.closing.section.head",
+     "source": "ui",
+     "role": "맺음의 제목. 인사하는 양이 옆에 있음"
     },
     {
      "id": "toss-report.closing.main.body",
@@ -1484,7 +1563,9 @@
     "special-day-card",
     "primary-button",
     "skeleton",
-    "error-state"
+    "error-state",
+    "year-glance",
+    "sticker-scene"
    ],
    "exits": [
     {
@@ -1574,6 +1655,11 @@
      "role": "글과 링크를 공유하는 버튼"
     },
     {
+     "id": "toss-save.share.body",
+     "source": "ui",
+     "role": "글과 링크 공유하기 바로 위의 설명. 짧은 글과 토스 링크가 가고 그림은 따라가지 않는다는 것, 링크를 열면 이 앱의 첫 화면이 나오고 내 리포트는 보이지 않는다는 것"
+    },
+    {
      "id": "toss-save.saving.note",
      "source": "ui",
      "role": "만드는 동안 버튼 자리에 보이는 말"
@@ -1606,7 +1692,7 @@
     {
      "id": "toss-save.image.source",
      "source": "ui",
-     "role": "공유 그림 맨 아래의 출처. 파일의 바닥글(file.footer)과 같은 이름. 로고와 주소는 넣지 않음"
+     "role": "그림 맨 아래 출처. 그림만 받은 사람이 어디서 보는지 알 수 있게 토스에서 보는 2027 신년 리포트임을 글로만 말함. 토스 로고와 주소는 쓰지 않음"
     },
     {
      "id": "toss-save.file.footer",

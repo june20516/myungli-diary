@@ -1,4 +1,4 @@
-"""토스판 첫머리의 스티커 그림(`web/toss/story/img/`)을 받은 그림에서 만든다(#1989).
+"""토스판 스티커 그림(`web/toss/story/img/`)을 받은 그림에서 만든다(#1989, #2036).
 
 소품은 바탕을 걷을 때 가장자리에 남은 마젠타를 지우고 떨어진 점을 버린다. 양은 흰 테두리의 두께를 하나로 맞춘다.
 그림을 바꿀 때만 다시 돌린다. 받은 그림은 저장소에 없다.
@@ -16,7 +16,8 @@ from scipy import ndimage
 OUT = Path(__file__).resolve().parents[1] / "web/toss/story/img"
 # 받은 이름 → 쓰는 이름. front~curl은 테두리가 이미 얇고 덧그림의 좌표(sheep.js)와 맞아 자르지 않는다
 KEPT_SHEEP = {"front": "front", "side": "chew", "back": "back", "curl": "nap"}
-TRIMMED_SHEEP = ("friends", "jump", "star", "trip", "wow")
+TRIMMED_SHEEP = ("friends", "jump", "star", "trip", "wow", "cheer", "umbrella", "note", "desk", "piggy", "stretch", "look", "walk", "calendar", "wave")
+UNUSED_PROPS = {"letter"}  # 하트 편지는 묵은 일을 터는 날과 맞지 않아 빗자루로 바꿈(V170)
 EDGE = 9  # 남길 흰 테두리(폭 640 그림에서)
 SHADOW = (8, 5, 0.3)  # 양의 그림자: 아래로, 흐림, 진하기. 움직이는 양에 CSS 그림자를 걸면 매번 다시 그려 느리다
 NO_PINK = {"lantern", "mugs", "wave"}  # 분홍과 보라가 없는 소품. 안쪽에 갇힌 잔색까지 지운다
@@ -124,6 +125,8 @@ def trim_edge(pixels: np.ndarray) -> np.ndarray:
 def main(source: Path) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for path in sorted((source / "props").glob("*.webp")):
+        if path.stem in UNUSED_PROPS:
+            continue
         cleaned = clean_prop(rgba(path))
         save(without_pink(cleaned) if path.stem in NO_PINK else cleaned, path.stem)
     for given, used in KEPT_SHEEP.items():
