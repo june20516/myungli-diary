@@ -1396,7 +1396,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.in.good.teen, text: "새 학년을 앞두고 생활이 반듯하게 잡혀요. 자고 일어나는 시각부터 정해 보세요. 3월 첫날 아침에 혼자만 허둥대지 않아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.in.good.senior, text: "명절이 지나니 하루하루가 다시 고르게 흘러가요. 그만두었던 산책이나 일기를 이어 보세요. 달력에 동그라미가 쌓이면 빼먹기가 아까워져요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.in.caution, text: "새해 계획에 명절까지 있어 지킬 것이 한꺼번에 생겨요. 처음부터 빽빽하게 하면 이달 안에 그만두게 돼요. 매일 할 것은 하나만 두고, 나머지는 하면 좋은 일로 옮기세요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gi.in.caution.teen, text: "새 학년에 지킬 것을 스스로 너무 많이 정했어요. 열 가지를 써 놓고 하나도 못 지키면 속상하기만 해요. 하나만 골라 봄방학 동안 지켜 봐요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gi.in.caution.teen, text: "새 학년에 지킬 것을 스스로 너무 많이 정하기 쉬워요. 열 가지를 써 놓고 하나도 못 지키면 속상하기만 해요. 하나만 골라 봄방학 동안 지켜 봐요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.in.caution.senior, text: "명절 뒤로 인사와 볼일이 이어져 몸이 쉴 틈이 없어요. 꼭 지켜야 하는 날짜는 생각보다 몇 개 안 돼요. 그것만 지키고 나머지 날은 늦게 일어나도 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.myo, text: "바깥일이 많아 가방이 무거워지는 달이에요. 돌아다닌 길을 떠올려 보면 가장 바쁜 날에 가장 재미있는 일이 있었어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gi.myo.teen, text: "새 학기라 갈 곳도 낼 것도 많아요. 교실을 잘못 찾아 들어간 날에는 같이 헤맨 친구가 생겨요."}
@@ -1829,7 +1829,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.in.good.senior, text: "봄기운에 말문도 트이고 하고 싶은 것도 생겨요. 설에 모인 자리에서 나온 이야기를 그냥 흘려보내지 마세요. 날을 잡으면 그것이 올해의 첫 즐거움이 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.in.caution, text: "설에 말을 많이 하고 듣느라 돌아오면 기운이 없어요. 마음에 걸리는 말은 바로 따지지 말고 며칠 두세요. 이달에는 새로 벌이는 일보다 조용한 주말 하나가 더 필요해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.in.caution.teen, text: "설에 이런저런 질문을 받느라 말하기 지쳤어요. 대답하기 싫은 것은 아직 생각 중이라고 하면 돼요. 봄방학에는 말없이 뒹구는 날도 있어야 해요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gye.in.caution.senior, text: "명절에 사람을 맞고 보내느라 말도 기운도 많이 썼어요. 서운한 말이 남아 있으면 믿는 사람에게 한 번만 털어놓으세요. 찬 바람이 부는 동안은 집에서 푹 쉬는 것이 먼저예요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gye.in.caution.senior, text: "명절에 사람을 맞고 보내느라 말도 기운도 많이 쓰게 돼요. 서운한 말이 남으면 믿는 사람에게 한 번만 털어놓으세요. 찬 바람이 부는 동안은 집에서 푹 쉬는 것이 먼저예요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.myo, text: "날마다 조금씩 돌보는 일에 솜씨가 붙어요. 잘되는 날과 안 되는 날이 있어도 싹은 밤사이에 자라요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.myo.teen, text: "좋아하는 것을 매일 조금씩 하게 되는 봄이에요. 어제와 똑같아 보여도 한 달 전 것을 보면 웃음이 나요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gye.myo.senior, text: "싹이 올라오는 것을 보려고 아침마다 나가요. 어제는 없던 것이 하나 보이면 이웃까지 불러 보여 줘요."}
