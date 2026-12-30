@@ -574,5 +574,5 @@
 | toss-delete.confirm.cta | ui | toss-delete |
 | toss-delete.failed.note | ui | toss-delete |
 | toss-delete.deleted.toast | ui | toss-delete |
-| toss-reopen.body | ui | toss-reopen |
-| toss-reopen.cta | ui | toss-reopen |
+| toss-reopen.failed.body | ui | toss-reopen |
+| toss-reopen.open.cta | ui | toss-reopen |

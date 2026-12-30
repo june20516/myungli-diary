@@ -793,10 +793,10 @@
   "toss-delete.deleted.toast": {
     "text": "리포트를 지웠어요"
   },
-  "toss-reopen.body": {
+  "toss-reopen.failed.body": {
     "text": "잠시 문제가 생겨 화면을 열지 못했어요. 다시 열어 주세요. 구매한 리포트가 있다면 그대로 남아 있어요."
   },
-  "toss-reopen.cta": {
+  "toss-reopen.open.cta": {
     "text": "다시 열기"
   }
 }
