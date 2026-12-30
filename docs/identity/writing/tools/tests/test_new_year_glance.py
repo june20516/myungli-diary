@@ -87,3 +87,9 @@ def test_past_months_are_not_repeated() -> None:
     """같은 글이 두 짝에 있으면 나란히 놓고 읽는 사람이 바로 알아봅니다(E20)."""
     past = [text for key, text in load().items() if key.startswith("new_year_2027.month_past.")]
     assert len(past) == len(set(past))
+
+
+def test_particles_follow_the_year() -> None:
+    """ "올해"를 "2027년"으로 바꾸면 받침이 생겨 뒤에 오는 조사가 달라집니다."""
+    wrong = re.compile(r"\d년(와|를|는|가)(?=[ ,.])")
+    assert not [key for key, text in load().items() if wrong.search(text)]
