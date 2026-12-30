@@ -25,7 +25,7 @@ export function rarityText({ rarity }: ReportTag): string | null {
   return rarity === undefined || rarity.oneIn < RARE_FROM ? null : t("toss-report.special.tag.rare.label", { n: rarity.oneIn.toLocaleString("ko") });
 }
 
-/** 이만큼까지는 드는 날을 모두 적습니다(V171). */
+/** 이만큼까지는 드는 날을 모두 적습니다(V171). server가 이름표의 한마디(note)를 셀 때 쓰는 수와 짝이라, 바꾸면 server도 함께 바꿉니다(AQ11-R7). */
 const WRITTEN_ALL = 5;
 
 /** 이어지는 때 모두. 앞서 만든 리포트는 첫째 때만 압니다. */

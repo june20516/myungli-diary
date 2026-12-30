@@ -2,7 +2,6 @@ import { useId, type ReactNode } from "react";
 import type { ReportSummary } from "../api/port.ts";
 import { dayText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
-import { plain } from "../report/words.ts";
 import { SheepThumb } from "../stickers/stickers.tsx";
 
 /** 리포트를 열 주소. 환불됐거나 모르는 상태면 null입니다. */
@@ -41,7 +40,7 @@ export function ReportRow({ report, onOpen, onDelete, note }: {
       <span className="words">
         <span>
           <span className="subtitle" id={nameId}>{t("toss-list.row.title", { name: report.name })}</span>
-          {report.status === "ready" && report.title !== undefined && <span className="theme">{plain(report.title)}</span>}
+          {report.status === "ready" && report.title !== undefined && <span className="theme">{report.title}</span>}
           <span className="note">{t("toss-list.row.date.note", { date: dayText(report.createdAt) })}</span>
         </span>
         <StatusLabel status={report.status} />

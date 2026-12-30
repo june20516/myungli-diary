@@ -1,6 +1,8 @@
 // 토스판: 결제 뒤 상태, 만드는 중, 목록. spec 5절의 "이어 주기"와 "오류" 표를 따라갑니다.
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { STATE_KEY } from "../toss/preview/shared.ts";
+import type { NewYearReport } from "../toss/src/report/types.ts";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
@@ -10,6 +12,60 @@ test("결제하면 리포트가 만들어지고, 리포트에서 뒤로 가면 �
   const toss = new TossApp(page);
   await toss.buy();
   await expect(toss.reportTitle()).toBeVisible({ timeout: 15_000 });
+  await toss.back();
+  await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
+  await expect(toss.readyRow()).toBeVisible();
+});
+
+async function exampleTitle(): Promise<string> {
+  const { newYear } = JSON.parse(await readFile(new URL("../../server/api/examples/new-year-report-me.json", import.meta.url), "utf8")) as { newYear: Pick<NewYearReport, "theme"> };
+  return newYear.theme.title.segments.map(({ text }) => text).join("");
+}
+
+test("첫 화면과 목록의 줄에 그해의 제목이 보임", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.toReport();
+  await toss.back();
+  const row = toss.app.locator(".row");
+  await expect(row.locator(".theme")).toHaveText(await exampleTitle());
+  await toss.tap(copy("toss-home.reports.all.cta"));
+  await expect(toss.heading(copy("toss-list.title.head"))).toBeVisible();
+  await expect(row.locator(".theme")).toHaveText(await exampleTitle());
+});
+
+/** 목록의 줄을 그릴 때 쓰는 날짜 함수를 망가뜨립니다. 돌려주는 함수로 되살립니다. */
+async function breakRows(toss: TossApp): Promise<() => Promise<void>> {
+  const body = toss.app.locator("body");
+  await body.evaluate(() => {
+    const original = Intl.DateTimeFormat;
+    Object.assign(window, { restoreRows: () => { Intl.DateTimeFormat = original; } });
+    Intl.DateTimeFormat = (() => { throw new Error("시험: 그리다가 오류"); }) as unknown as typeof Intl.DateTimeFormat;
+  });
+  return () => body.evaluate(() => { (window as unknown as { restoreRows: () => void }).restoreRows(); });
+}
+
+test("그리다가 오류가 나면 빈 화면 대신 다시 열 수 있고, 뒤로 가면 앞 화면이 열림", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.toReport();
+  await toss.back();
+  const broken = toss.app.getByText(copy("toss-list.load-failed.body"));
+
+  let restore = await breakRows(toss);
+  await toss.tap(copy("toss-home.reports.all.cta"));
+  await expect(broken).toBeVisible();
+  await toss.tap(copy("toss-list.retry.cta"));
+  await expect(broken).toBeVisible();
+  await restore();
+  await toss.tap(copy("toss-list.retry.cta"));
+  await expect(toss.heading(copy("toss-list.title.head"))).toBeVisible();
+  await expect(toss.readyRow()).toBeVisible();
+
+  await toss.back();
+  await expect(toss.readyRow()).toBeVisible();
+  restore = await breakRows(toss);
+  await toss.tap(copy("toss-home.reports.all.cta"));
+  await expect(broken).toBeVisible();
+  await restore();
   await toss.back();
   await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
   await expect(toss.readyRow()).toBeVisible();

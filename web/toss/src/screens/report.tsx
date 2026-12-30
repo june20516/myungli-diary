@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate, Outlet, useNavigate, useParams } from "react-router";
 import type { ReportSummary } from "../api/port.ts";
 import { t } from "../copy/ko.ts";
-import { SupportMail } from "../parts/basics.tsx";
+import { Problem, SupportMail } from "../parts/basics.tsx";
 import { ReportBody } from "../report/report.tsx";
 import type { NewYearReport } from "../report/types.ts";
 import { Stickers } from "../stickers/stickers.tsx";
@@ -28,15 +28,6 @@ function openedFrom(found: { readonly summary: ReportSummary; readonly body: New
   if (summary.status === "refunded") return { kind: "refunded" };
   if (summary.status === "making" || summary.status === "failed") return { kind: "not-ready" };
   return body === null ? { kind: "failed" } : { kind: "ready", summary, body };
-}
-
-function Problem({ text, action, onAction }: { readonly text: string; readonly action: string; readonly onAction: () => void }) {
-  return (
-    <>
-      <main className="page"><p className="read" role="status">{text}</p></main>
-      <div className="dock"><button type="button" className="btn fill" onClick={onAction}>{action}</button></div>
-    </>
-  );
 }
 
 function Loading({ name }: { readonly name: string | undefined }) {

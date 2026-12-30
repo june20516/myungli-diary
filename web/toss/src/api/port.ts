@@ -1,6 +1,6 @@
 // server에서 쓰는 것의 전부. 진짜는 http.ts, 가짜는 fake.ts입니다.
 import type { Birth, Person } from "../birth/types.ts";
-import type { NewYearReport, RenderedText } from "../report/types.ts";
+import type { NewYearReport } from "../report/types.ts";
 
 /** server가 모르는 상태를 더 줄 수 있습니다. 그때는 열 수 없는 리포트로 다룹니다. */
 export type ReportStatus = "making" | "ready" | "failed" | "refunded" | (string & {});
@@ -21,8 +21,8 @@ export interface ReportSummary {
   readonly createdAt: string;
   /** 하루 한 글자의 등급(v, g, n, c). 완성된 리포트에만 있습니다(AQ8-R9). */
   readonly dayLevels?: string;
-  /** 그해의 제목. 목록의 완성된 리포트에만 있습니다(계약 1.23.0). */
-  readonly title?: RenderedText;
+  /** 그해의 제목. 본문과 달리 조각이 아닌 글입니다. 목록의 완성된 리포트에만 있습니다(계약 1.23.0). */
+  readonly title?: string;
 }
 
 /** granted: 티켓이 기록됨(이미 있어도). retry: 잠시 뒤 다시. */
