@@ -30,12 +30,12 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	if trip := special.Trip; trip != nil {
 		items = append(items, item{"trip", tripDates(*trip), &trip.Note})
 	}
-	if promise := special.Promise; promise != nil {
-		items = append(items, item{"promise", promise.Dates, &promise.Note})
-	}
 	for i := range *r.Tags {
 		tag := &(*r.Tags)[i]
 		items = append(items, item{"tag", tag.Dates, &tag.Note})
+	}
+	if promise := special.Promise; promise != nil {
+		items = append(items, item{"promise", promise.Dates, &promise.Note})
 	}
 
 	cautionSaid := false

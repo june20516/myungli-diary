@@ -716,6 +716,11 @@ func TestAddDayNotes(t *testing.T) {
 	assert.Equal(t, "new_year.day.note.trip", plain(*r.SpecialDays.Trip.Note), "하루라도 들면 붙습니다")
 	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note), "같은 말을 되풀이하지 않습니다")
 	assert.Nil(t, (*r.Tags)[0].Note)
+
+	r.SpecialDays.Trip, r.SpecialDays.Promise.Note = nil, nil
+	c.addDayNotes(&r)
+	assert.Equal(t, "new_year.day.note.tag", plain(*(*r.Tags)[0].Note), "화면에서 이름표가 약속의 날보다 먼저입니다")
+	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note))
 }
 
 func TestAddRestNote(t *testing.T) {
