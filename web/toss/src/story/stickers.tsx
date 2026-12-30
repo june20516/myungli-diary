@@ -1,17 +1,23 @@
 // 막 위에 붙는 양과 소품 스티커. 뜻은 글에 다 있으므로 화면 낭독기는 읽지 않습니다.
 import type { CSSProperties } from "react";
-import type { Prop, Scene } from "./scenes.ts";
+import type { Pose, Prop } from "./cast.ts";
+import { Sheep } from "./sheep.tsx";
 
-/** 투명한 바탕의 그림 주소. 지휘가 주는 그림이 오면 채웁니다(#1991). 없는 그림은 자리째 빠집니다. */
-const SHEEP: Partial<Record<Scene["kind"], string>> = {};
-const PROPS: Partial<Record<Prop, string>> = {};
+const PICTURES = import.meta.glob<string>("@design/web/toss/story/props/*.webp", { eager: true, query: "?url", import: "default" });
+const pictureOf = (prop: Prop) => Object.entries(PICTURES).find(([path]) => path.endsWith(`/${prop}.webp`))?.[1];
 
-export function Stickers({ scene: { kind, props } }: { readonly scene: Scene }) {
-  const pictures = [SHEEP[kind], ...props.map((prop) => PROPS[prop])].filter((src) => src !== undefined);
-  if (pictures.length === 0) return null;
+/** 붙는 자리마다 조금씩 다르게 기울입니다. */
+const TURNS = [8, -9, -6, 9, 5, -7];
+
+export function Stickers({ pose, props }: { readonly pose: Pose; readonly props: readonly Prop[] }) {
   return (
-    <div className="stickers" data-count={pictures.length} aria-hidden="true">
-      {pictures.map((src, order) => <img key={src} className="sticker" src={src} alt="" style={{ "--order": order } as CSSProperties} />)}
+    <div className="stickers" data-props={props.length} aria-hidden="true">
+      <div className="sticker-stage">
+        <div className="sticker cast"><Sheep pose={pose} /></div>
+        {props.map((prop, index) => (
+          <img key={prop} className="sticker prop" src={pictureOf(prop)} alt="" style={{ "--order": index + 1, "--turn": `${String(TURNS[index % TURNS.length])}deg` } as CSSProperties} />
+        ))}
+      </div>
     </div>
   );
 }

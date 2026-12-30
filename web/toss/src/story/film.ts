@@ -3,44 +3,33 @@ const VERTEX = `#version 300 es
 in vec2 place;
 void main() { gl_Position = vec4(place, 0.0, 1.0); }`;
 
-// 색은 design의 여섯 색 가운데 밝은 다섯을 흰빛에 섞은 것입니다. 명세가 오면 그 값으로 바꿉니다(#1989).
+// 사용자께 보여 드린 시안의 막입니다(AQ9-R6). 아래쪽은 글이 놓여 더 밝습니다.
 const FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float;
 uniform vec2 size;
 uniform float seconds;
-uniform float slide;
+uniform float scene;
 out vec4 color;
 
-const vec3 PINK = vec3(1.0, 0.70, 0.75);
-const vec3 SUN = vec3(1.0, 0.92, 0.55);
-const vec3 MINT = vec3(0.60, 0.95, 0.86);
-const vec3 BLUE = vec3(0.66, 0.72, 1.0);
-const vec3 VIOLET = vec3(0.80, 0.68, 1.0);
-
-vec3 rainbow(float turn) {
-  float at = fract(turn) * 5.0;
-  vec3 mixed = mix(PINK, SUN, smoothstep(0.0, 1.0, at));
-  mixed = mix(mixed, MINT, smoothstep(1.0, 2.0, at));
-  mixed = mix(mixed, BLUE, smoothstep(2.0, 3.0, at));
-  mixed = mix(mixed, VIOLET, smoothstep(3.0, 4.0, at));
-  return mix(mixed, PINK, smoothstep(4.0, 5.0, at));
-}
+vec3 film(float thickness) { return 0.5 + 0.5 * cos(6.2831 * (thickness + vec3(0.0, 0.33, 0.62))); }
 
 void main() {
-  vec2 at = gl_FragCoord.xy / size.x;
-  at.x += slide;
-  float wave = sin(at.x * 2.6 + seconds * 0.21) + sin(at.y * 3.1 - seconds * 0.17 + sin(at.x * 1.9) * 1.4);
-  vec3 film = rainbow(at.x * 0.22 + at.y * 0.30 + wave * 0.13);
-  float shine = pow(0.5 + 0.5 * sin((at.x + at.y) * 5.0 + wave * 1.6), 6.0);
-  color = vec4(mix(film, vec3(1.0), 0.15 + shine * 0.45), 1.0);
+  vec2 at = gl_FragCoord.xy / size.x * 1.5 + vec2(scene * 0.9, 0.0);
+  float time = seconds * 0.09;
+  for (int i = 1; i < 5; i++) {
+    float k = float(i);
+    at += vec2(sin(at.y * 1.02 * k + time * k + scene), cos(at.x * 0.9 * k - time * 1.3)) * 0.42 / k;
+  }
+  vec3 mixed = mix(film(at.x * 0.55 + at.y * 0.5 + scene * 0.17), vec3(1.0), 0.44);
+  mixed += pow(0.5 + 0.5 * sin((at.x - at.y) * 9.0), 14.0) * 0.22;
+  float low = smoothstep(0.62, 0.30, gl_FragCoord.y / size.y);
+  color = vec4(mix(mixed, vec3(1.0), low * 0.42), 1.0);
 }`;
 
 /** 저사양 기기에서도 가볍게, 화면의 절반 크기로 그려 늘립니다. 막은 부드러워 차이가 보이지 않습니다. */
 const DRAW_SCALE = 0.5;
-/** 장면 하나를 넘길 때 막이 흐르는 거리(화면 폭의 몇 배) */
-const SLIDE_PER_SCENE = 0.6;
-/** 1초 뒤에 남는 거리의 비율. 작을수록 빨리 따라갑니다. */
-const LEFT_AFTER_SECOND = 0.02;
+/** 1초 뒤에 남는 거리의 비율. 작을수록 새 장면을 빨리 따라갑니다. */
+const LEFT_AFTER_SECOND = 0.09;
 
 function compile(gl: WebGL2RenderingContext, type: number, source: string): WebGLShader | null {
   const shader = gl.createShader(type);
@@ -84,7 +73,7 @@ export function startFilm(canvas: HTMLCanvasElement, onLost: () => void): Film |
   coverScreen(gl, program);
   const size = gl.getUniformLocation(program, "size");
   const seconds = gl.getUniformLocation(program, "seconds");
-  const slide = gl.getUniformLocation(program, "slide");
+  const scene = gl.getUniformLocation(program, "scene");
 
   let target = 0;
   let current = 0;
@@ -103,7 +92,7 @@ export function startFilm(canvas: HTMLCanvasElement, onLost: () => void): Film |
     }
     gl.uniform2f(size, width, height);
     gl.uniform1f(seconds, now / 1000);
-    gl.uniform1f(slide, current);
+    gl.uniform1f(scene, current);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frame = requestAnimationFrame(draw);
   };
@@ -111,5 +100,5 @@ export function startFilm(canvas: HTMLCanvasElement, onLost: () => void): Film |
   const lose = () => { stop(); onLost(); };
   canvas.addEventListener("webglcontextlost", lose);
   frame = requestAnimationFrame(draw);
-  return { slideTo: (scene) => { target = scene * SLIDE_PER_SCENE; }, stop };
+  return { slideTo: (at) => { target = at; }, stop };
 }

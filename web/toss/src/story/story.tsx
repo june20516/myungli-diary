@@ -66,7 +66,7 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
         <button type="button" className="text-btn" onClick={onDone}>{DRAFT.skip}</button>
       </div>
       <div className="story-scene" {...touch}>
-        <Stickers key={`stickers-${scene.key}`} scene={scene} />
+        <Stickers key={`stickers-${scene.key}`} pose={scene.pose} props={scene.props} />
         <div key={scene.key} className="paper-sticker">
           {scene.over !== undefined && <p className="label">{scene.over}</p>}
           <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>

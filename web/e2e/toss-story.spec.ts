@@ -72,6 +72,24 @@ test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면
   await expect(position(toss)).toHaveText(/^1 /);
 });
 
+test("장면마다 양이 보이고, 마지막 장면에 받은 소품이 모두 모임", async ({ page }) => {
+  const toss = await openStory(page);
+  const pictures = toss.app.locator(".stickers img");
+  const collected = new Set<string>();
+  const all = Number((await position(toss).textContent())?.split("/")[1]);
+  for (let at = 1; at <= all; at++) {
+    await expect(position(toss)).toHaveText(`${at} / ${all}`);
+    for (const picture of await pictures.all()) {
+      await expect.poll(async () => (await picture.boundingBox())?.width ?? 0).toBeGreaterThan(40);
+      await expect(picture).toHaveJSProperty("complete", true);
+    }
+    const props = await toss.app.locator(".prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src));
+    if (at === all) expect(new Set(props)).toEqual(collected);
+    else { for (const src of props) collected.add(src); await toss.tap(DRAFT.next); }
+  }
+  expect(collected.size).toBeGreaterThan(0);
+});
+
 test("움직이는 그림은 스위치를 켜고 동작 줄이기가 아닐 때만", async ({ page }) => {
   const toss = await openStory(page);
   await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");

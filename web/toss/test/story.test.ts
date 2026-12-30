@@ -18,8 +18,8 @@ test("값이 없는 장면은 자리째 빠지고, 시작과 제목과 끝은 �
 
 test("마지막 장면에 그 사람이 받은 소품이 모이고, 이름표가 없으면 가장 좋은 날과 여행만", () => {
   const collected = (report: NewYearReport) => scenesOf("하늘", report).at(-1)?.props;
-  expect(collected(REPORT)).toEqual(["best", "trip", ...(REPORT.tags ?? []).map(({ family }) => family)]);
-  expect(collected({ ...REPORT, tags: [] })).toEqual(["best", "trip"]);
+  expect(collected(REPORT)).toEqual(["cup", "suitcase", "puzzle", "certificate", "clover", "book"]);
+  expect(collected({ ...REPORT, tags: [] })).toEqual(["cup", "suitcase"]);
 });
 
 test("본 첫머리는 리포트마다 따로 적음", async () => {

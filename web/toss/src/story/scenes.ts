@@ -4,9 +4,7 @@ import { rarityCount } from "../report/report.tsx";
 import { knownTags, tripText } from "../report/special.tsx";
 import type { NewYearReport, ReportTag } from "../report/types.ts";
 import { dayText, periodText, plain, weekdayText } from "../report/words.ts";
-
-/** 특별한 날마다 하나씩 받는 소품. 이름표는 갈래(family)가 소품을 정합니다. */
-export type Prop = "best" | "trip" | (string & {});
+import { propOf, tagPose, type Pose, type Prop } from "./cast.ts";
 
 export interface Scene {
   readonly kind: "open" | "theme" | "trip" | "best" | "tag" | "rarity" | "end";
@@ -15,6 +13,7 @@ export interface Scene {
   readonly over?: string;
   readonly title: string;
   readonly line?: string;
+  readonly pose: Pose;
   /** 이 장면에 붙는 소품. 마지막 장면에는 받은 것이 모두 모입니다. */
   readonly props: readonly Prop[];
 }
@@ -27,21 +26,21 @@ function whenText({ dates, period }: ReportTag): string | undefined {
 
 function tagScene(tag: ReportTag): Scene {
   const line = whenText(tag);
-  return { kind: "tag", key: `tag-${tag.kind}`, title: plain(tag.title), ...(line !== undefined && { line }), props: [tag.family] };
+  return { kind: "tag", key: `tag-${tag.kind}`, title: plain(tag.title), ...(line !== undefined && { line }), pose: tagPose(tag), props: propOf(tag.kind) };
 }
 
 export function scenesOf(name: string, { headline, theme, specialDays: { best, trip }, tags, rarity }: NewYearReport): readonly Scene[] {
   const themeTitle = plain(theme.title);
   const special: readonly Scene[] = [
-    best && { kind: "best" as const, key: "best", over: t("toss-report.special.best.title"), title: weekdayText(best.date), props: ["best"] },
-    trip && { kind: "trip" as const, key: "trip", over: t("toss-report.special.travel.title"), title: tripText(trip), props: ["trip"] },
+    best && { kind: "best" as const, key: "best", over: t("toss-report.special.best.title"), title: weekdayText(best.date), pose: "star" as const, props: propOf("best") },
+    trip && { kind: "trip" as const, key: "trip", over: t("toss-report.special.travel.title"), title: tripText(trip), pose: "trip" as const, props: propOf("trip") },
     ...knownTags(tags).map(tagScene),
   ].filter((scene) => scene !== undefined);
   return [
-    { kind: "open", key: "open", title: t("toss-report.cover.title", { name }), props: [] },
-    { kind: "theme", key: "theme", over: t("toss-report.year.section.head"), title: themeTitle, line: plain(headline), props: [] },
+    { kind: "open", key: "open", title: t("toss-report.cover.title", { name }), pose: "front", props: [] },
+    { kind: "theme", key: "theme", over: t("toss-report.year.section.head"), title: themeTitle, line: plain(headline), pose: "jump", props: [] },
     ...special,
-    ...(rarity === undefined ? [] : [{ kind: "rarity" as const, key: "rarity", over: t("toss-report.same.section.head"), title: rarityCount(rarity), props: [] }]),
-    { kind: "end", key: "end", title: themeTitle, props: special.flatMap(({ props }) => props) },
+    ...(rarity === undefined ? [] : [{ kind: "rarity" as const, key: "rarity", over: t("toss-report.same.section.head"), title: rarityCount(rarity), pose: "back" as const, props: [] }]),
+    { kind: "end", key: "end", title: themeTitle, pose: "curl", props: special.flatMap(({ props }) => props) },
   ];
 }
