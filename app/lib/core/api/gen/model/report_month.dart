@@ -31,6 +31,8 @@ class ReportMonth {
 
     this.past,
 
+    this.daysLeft,
+
     required this.text,
 
     this.meeting,
@@ -54,6 +56,11 @@ class ReportMonth {
   @JsonKey(name: r'past', required: false, includeIfNull: false)
   final bool? past;
 
+  /// 리포트를 만든 날보다 먼저 시작해 아직 끝나지 않은 달의 남은 날 수입니다(1.23.0에서 더함). 만든 날을 넣어 셉니다. 많아야 한 달에만 있습니다. 7 이하이면 거의 끝난 달입니다. 그달의 `text`는 며칠 남았다고 말하는 짧은 글이고 `meeting`은 없습니다.
+  // minimum: 1
+  @JsonKey(name: r'daysLeft', required: false, includeIfNull: false)
+  final int? daysLeft;
+
   @JsonKey(name: r'text', required: true, includeIfNull: false)
   final ReportText text;
 
@@ -69,6 +76,7 @@ class ReportMonth {
           other.end == end &&
           other.flow == flow &&
           other.past == past &&
+          other.daysLeft == daysLeft &&
           other.text == text &&
           other.meeting == meeting;
 
@@ -79,6 +87,7 @@ class ReportMonth {
       end.hashCode +
       flow.hashCode +
       past.hashCode +
+      daysLeft.hashCode +
       text.hashCode +
       meeting.hashCode;
 
