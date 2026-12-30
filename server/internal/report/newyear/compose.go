@@ -81,7 +81,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	c.variants = c.textVariants()
 	year := r.year
 	days := toDays(r, e.sameName)
-	topics := c.topics()
+	topics, months := c.topics(), c.months()
 	report := gen.NewYearReport{
 		Year: e.year, Pillar: c.pillar(year.GetReading().GetPillar()), Start: date(year.GetStart()), End: date(year.GetEnd()),
 		Headline:    c.headline(),
@@ -90,9 +90,9 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Daeun:       c.daeun(),
 		Theme:       c.theme(),
 		Topics:      topics,
-		Months:      c.months(),
+		Months:      months,
 		Calendar:    c.calendar(days),
-		SpecialDays: c.specialDays(daysLeft(days, c.madeOn), notableMonth(topics, "people", "caution")),
+		SpecialDays: c.specialDays(daysLeft(days, c.madeOn), months, notableMonth(topics, "people", "caution")),
 		Rarity:      c.rarity(),
 	}
 	report.Tags = c.tags(days, report.SpecialDays)
@@ -238,15 +238,15 @@ func (c *composer) glance() *gen.ReportGlance {
 	}
 }
 
-// glanceMonth의 글은 그달 지지의 십성으로 고릅니다. 그런 달이 없으면(nil) 없다고 말합니다.
+// glanceMonth의 글은 그달의 달 글과 같은 까닭을 말하도록 천간과 지지마다 따로 있습니다(AQ10-R5). 그런 달이 없으면(nil) 없다고 말합니다.
 func (c *composer) glanceMonth(kind string, month *enginev1.MonthLuck) gen.ReportGlanceMonth {
 	const slot = "new_year.glance"
 	if month == nil {
 		return gen.ReportGlanceMonth{Text: c.text(c.say(slot, slot+"."+kind+".none", nil))}
 	}
 	start, end := date(month.GetStart()), date(month.GetEnd())
-	group := enumName(groupOf(month.GetReading().GetBranch().GetTenGod()))
-	return gen.ReportGlanceMonth{Start: &start, End: &end, Text: c.text(c.say(slot, slot+"."+kind+"."+group, nil))}
+	branch := string(c.pillar(month.GetReading().GetPillar()).Branch)
+	return gen.ReportGlanceMonth{Start: &start, End: &end, Text: c.text(c.editionText("glance", c.dayStem(), branch, kind))}
 }
 
 // strongestMonth는 아직 끝나지 않은 달 가운데 흐름이 flow이고 그 흐름이 가장 뚜렷한 달입니다. 없으면 nil입니다.
@@ -498,6 +498,7 @@ func groupOf(tenGod enginev1.TenGod) enginev1.TenGodGroup {
 	return enginev1.TenGodGroup((tenGod + 1) / 2)
 }
 
+// months는 열두 달입니다. 이미 끝난 달은 돌아보는 짧은 글만 내고 만남은 내지 않습니다(AQ10-R5).
 func (c *composer) months() []gen.ReportMonth {
 	months := c.reading.year.GetMonths()
 	meets := monthMeetings(months, c.peopleMonths())
@@ -507,8 +508,13 @@ func (c *composer) months() []gen.ReportMonth {
 		flow := contractEnum[gen.ReportMonthFlow](c, month.GetReading().GetFlow())
 		past := toDate(month.GetEnd()).Before(c.madeOn)
 		out[i] = gen.ReportMonth{
-			Pillar: pillar, Start: date(month.GetStart()), End: date(month.GetEnd()), Flow: flow, Past: &past, Text: c.monthText(pillar.Branch, flow),
+			Pillar: pillar, Start: date(month.GetStart()), End: date(month.GetEnd()), Flow: flow, Past: &past,
 		}
+		if past {
+			out[i].Text = c.pastMonthText(pillar.Branch, flow)
+			continue
+		}
+		out[i].Text = c.monthText(pillar.Branch, flow)
 		if m, ok := meets[i]; ok {
 			meeting := c.meeting(m, "new_year.month_meet", "new_year.month.meet.")
 			out[i].Meeting = &meeting
@@ -519,11 +525,19 @@ func (c *composer) months() []gen.ReportMonth {
 
 // monthText는 한 달의 글입니다. 흐름이 뚜렷한 달은 그 흐름에 맞춰 통째로 따로 쓴 글입니다(AQ10-R2).
 func (c *composer) monthText(branch gen.Branch, flow gen.ReportMonthFlow) gen.ReportText {
-	parts := []string{c.dayStem(), string(branch)}
-	if flow != "neutral" {
-		parts = append(parts, string(flow))
+	return c.text(c.editionText("month", append([]string{c.dayStem()}, monthKey(branch, flow)...)...))
+}
+
+func (c *composer) pastMonthText(branch gen.Branch, flow gen.ReportMonthFlow) gen.ReportText {
+	return c.text(c.editionText("month_past", monthKey(branch, flow)...))
+}
+
+// monthKey는 달 글의 키에서 그달을 말하는 부분입니다. 흐름은 뚜렷할 때만 붙습니다.
+func monthKey(branch gen.Branch, flow gen.ReportMonthFlow) []string {
+	if flow == "neutral" {
+		return []string{string(branch)}
 	}
-	return c.text(c.editionText("month", parts...))
+	return []string{string(branch), string(flow)}
 }
 
 // peopleMonths는 언제 만들든 관계 주제에서 꼽을 수 있는 달과 그 종류(달의 순서 → 종류)입니다.
@@ -578,7 +592,7 @@ func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, 
 
 // specialDays는 남은 날에서 특별한 날을 고릅니다. 종류마다 그해 안에서 먼저 고르고, 하나도 없을 때만 풀이의 끝까지 봅니다(AQ10-R1).
 // 그래도 없는 종류는 뺍니다. 관계에서 조심하라고 한 달(hardMonth)에는 약속을 권하지 않습니다(AQ8-R13).
-func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
+func (c *composer) specialDays(left []day, months []gen.ReportMonth, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
 	var out gen.ReportSpecialDays
 	ranges := [][]day{withinYear(left, c.edition.year), left}
@@ -592,36 +606,80 @@ func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) ge
 	}
 	if hasTrip {
 		direction, key := c.tripDirection()
+		length := "long"
+		if len(trip) == 2 {
+			length = "two"
+		}
 		out.Trip = &gen.ReportTrip{
 			Start: openapi_types.Date{Time: trip[0].date}, End: openapi_types.Date{Time: trip[len(trip)-1].date},
-			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil)),
+			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil), c.say(slot, slot+".trip_length."+length, nil)),
 		}
 	}
 	if promises, ok := firstFound(ranges, func(days []day) ([]day, bool) { return promiseDays(days, hardMonth) }); ok {
-		out.Promise = &gen.ReportPromiseDays{Text: c.text(c.say(slot, slot+".promise", nil)), Dates: datesOf(promises)}
+		out.Promise = &gen.ReportPromiseDays{Text: c.promiseText(promises, months), Dates: datesOf(promises)}
 	}
 	if i := slices.IndexFunc(left, func(d day) bool { return d.sameName }); i >= 0 {
 		level := contractEnum[gen.LuckLevel](c, left[i].level)
 		out.SameName = &gen.ReportSameNameDay{
 			Date: openapi_types.Date{Time: left[i].date}, LuckLevel: level,
-			Text: c.text(c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)),
+			Text: c.sameNameText(left[i], level, out.Best),
 		}
 	}
 	return out
 }
 
+// promiseText는 약속의 날의 글입니다. 가까운 사람과 어긋나기 쉽다고 말한 달에 드는 날이 있으면 왜 괜찮은지 덧붙입니다(AQ10-R5).
+func (c *composer) promiseText(promises []day, months []gen.ReportMonth) gen.ReportText {
+	const slot = "new_year.day"
+	parts := []sentence{c.say(slot, slot+".promise", nil)}
+	if slices.ContainsFunc(months, func(m gen.ReportMonth) bool { return clashesWithDay(m) && hasDayIn(promises, m) }) {
+		parts = append(parts, c.say(slot, slot+".promise.clash_month", nil))
+	}
+	return c.text(parts...)
+}
+
+// clashesWithDay는 태어난 날의 글자와 부딪히거나 어긋나는 만남이 붙은 달인지입니다.
+func clashesWithDay(m gen.ReportMonth) bool {
+	return m.Meeting != nil && m.Meeting.NatalPosition == "day_branch" && (m.Meeting.Kind == "chung" || m.Meeting.Kind == "hyeong")
+}
+
+func hasDayIn(days []day, m gen.ReportMonth) bool {
+	return slices.ContainsFunc(days, func(d day) bool { return !d.date.Before(m.Start.Time) && !d.date.After(m.End.Time) })
+}
+
 // bestText는 가장 좋은 날의 글입니다. 고른 까닭, 그날에 맞는 권유, 조심할 달에 들었을 때의 설명을 잇습니다.
 func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	const slot = "new_year.day"
-	key := "weekday"
+	advice := func(key string, params values) sentence { return c.say(slot, slot+".best."+key, params) }
+	parts := c.bestReasons(best)
+	holiday, isHoliday := c.edition.holidayName(best.date)
 	switch {
 	case slices.ContainsFunc(trip, func(d day) bool { return d.date.Equal(best.date) }):
-		key = "trip"
+		parts = append(parts, advice("trip", nil))
+	case isHoliday:
+		parts = append(parts, advice("holiday", values{"holiday": {Kind: render.ValueText, Text: holiday}}))
 	case c.edition.isDayOff(best.date):
-		key = "weekend"
+		parts = append(parts, advice("weekend", nil))
+	default:
+		parts = append(parts, advice("weekday", nil))
 	}
-	parts := append(c.bestReasons(best), c.say(slot, slot+".best."+key, nil))
-	if monthOf(c.reading.year.GetMonths(), best.date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
+	if c.inCautionMonth(best.date) {
+		parts = append(parts, advice("caution_month", nil))
+	}
+	return c.text(parts...)
+}
+
+func (c *composer) inCautionMonth(date time.Time) bool {
+	return monthOf(c.reading.year.GetMonths(), date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION
+}
+
+// sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 이날만 다르다고 덧붙입니다.
+// 가장 좋은 날(best, 없으면 nil)에서 이미 같은 말을 했으면 되풀이하지 않습니다.
+func (c *composer) sameNameText(d day, level gen.LuckLevel, best *gen.ReportBestDay) gen.ReportText {
+	const slot = "new_year.day"
+	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)}
+	alreadySaid := best != nil && c.inCautionMonth(best.Date.Time)
+	if d.isGood() && c.inCautionMonth(d.date) && !alreadySaid {
 		parts = append(parts, c.say(slot, slot+".best.caution_month", nil))
 	}
 	return c.text(parts...)

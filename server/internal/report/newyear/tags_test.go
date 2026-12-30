@@ -201,6 +201,18 @@ func TestTagShares_FollowTheMakingDay(t *testing.T) {
 	assert.Equal(t, tagShare(0), shares.of("yeokma", 9, 100))
 }
 
+func TestTagText_GwiinYear(t *testing.T) {
+	text := func(kind gen.ReportTagKind, role enginev1.YongsinRole) string {
+		c := &composer{texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
+			Reading: &enginev1.LuckReading{Branch: &enginev1.LuckTenGod{Role: role}},
+		}}}
+		return plain(c.text(c.tagText(kind)...))
+	}
+	assert.Equal(t, "new_year.tag.gwiin_year.text new_year.tag.gwiin_year.gisin", text("gwiin_year", gisin))
+	assert.Equal(t, "new_year.tag.gwiin_year.text", text("gwiin_year", enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN))
+	assert.Equal(t, "new_year.tag.yeokma.text", text("yeokma", gisin))
+}
+
 func TestTagShare_OneIn(t *testing.T) {
 	for share, want := range map[tagShare]int{5000: 2, 3000: 3, 1200: 8, 750: 13, 72: 140, 3: 3300, 0: rarest} {
 		assert.Equal(t, want, share.oneIn(), share)
