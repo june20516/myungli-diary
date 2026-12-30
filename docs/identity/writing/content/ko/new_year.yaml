@@ -40,6 +40,8 @@
 - {slot: new_year.daeun, key: new_year.daeun.change.last.late, text: "2027년은 이 10년의 마지막 해예요. 남은 달에 이어 갈 일과 마칠 일을 나누면 다음 10년을 가볍게 시작할 수 있어요."}
 - {slot: new_year.daeun, key: new_year.daeun.now.pyeongwan.senior, text: "어려운 일도 해내는 힘이 드러나는 10년이에요. 힘든 일은 줄이고, 잘하는 것만 골라 맡아도 돼요."}
 - {slot: new_year.daeun, key: new_year.daeun.now.geopjae.teen, text: "겨룰 상대와 도와줄 친구가 함께 늘어나는 10년이에요. 빌리고 나누는 규칙을 서로 정해 두면 오래 친하게 지내요."}
+- {slot: new_year.daeun, key: new_year.daeun.now.bigyeon.senior, text: "스스로 정하고 제 몫을 챙기는 10년이에요. 마음 맞는 친구와 어울릴 일도 많아요."}
+- {slot: new_year.daeun, key: new_year.daeun.now.geopjae.senior, text: "기대는 친구와 은근히 겨루는 친구가 함께 느는 10년이에요. 돈은 나누는 기준을 정해 두면 오래 사이좋게 지내요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 말하고 만드는 동안 답답하던 마음도 풀려요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 가볍게 보여 준 솜씨가 곤란할 때 도움으로 돌아와요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.neutral, text: "올해의 불은 이 사주에 좋지도 나쁘지도 않은 기운이에요. 남들 앞에 얼마나 나설지는 스스로 정하면 돼요."}
@@ -324,6 +326,8 @@
 - {slot: new_year.month_meet, key: new_year.month.meet.hyeong.hour, text: "태어난 시간의 글자와 조금 어긋나는 달이에요. 서류나 준비물에서 빠진 것이 뒤늦게 보이기 쉬워서, 전날 미리 챙겨 두면 허둥댈 일이 없어요."}
 - {slot: new_year.calendar, key: new_year.calendar, text: "2027년 달력에는 잘 풀리는 날이 {good_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날은 {caution_days}일인데, 큰 결정만 다른 날로 옮기면 평소처럼 지내도 괜찮아요."}
 - {slot: new_year.calendar, key: new_year.calendar.left, text: "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에도 큰 결정만 다른 날로 옮기면 평소처럼 지내도 괜찮아요."}
+- {slot: new_year.calendar, key: new_year.calendar.teen, text: "2027년 달력에는 잘 풀리는 날이 {good_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날은 {caution_days}일인데, 비싼 물건만 다른 날에 사면 평소처럼 지내도 괜찮아요."}
+- {slot: new_year.calendar, key: new_year.calendar.left.teen, text: "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에도 비싼 물건만 다른 날에 사면 평소처럼 지내도 괜찮아요."}
 - {slot: new_year.day, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요하던 기운이 들어와, 애쓴 일이 수월하게 풀릴 만한 날이에요."}
 - {slot: new_year.day, key: new_year.day.best_reason.gwiin_day, text: "도와줄 사람이 가까이 온다고 보는 날이에요. 태어난 날의 글자로 찾아서, 사람마다 날짜가 달라요."}
 - {slot: new_year.day, key: new_year.day.best_reason.virtue, text: "옛 책에서 달마다 따로 꼽아 둔 좋은 날이기도 해요."}
@@ -345,7 +349,13 @@
 - {slot: new_year.day, key: new_year.day.best.holiday, text: "이날은 {holiday}, 쉬는 날이에요. 서두르지 않고 하루를 통째로 쓰기 좋아요."}
 - {slot: new_year.day, key: new_year.day.trip_length.two, text: "좋은 날이 이틀이니, 한곳에 머물며 느긋하게 쉬어도 좋아요."}
 - {slot: new_year.day, key: new_year.day.trip_length.long, text: "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요."}
-- {slot: new_year.day, key: new_year.day.promise.clash_month, text: "말이 어긋나기 쉬운 달에 들었더라도, 위의 날에는 이야기가 잘 통하는 편이에요."}
+- {slot: new_year.day, key: new_year.day.promise.clash_month, text: "말이 어긋나기 쉬운 달에 꼭 할 이야기가 있다면, 이런 날을 고르는 것이 좋아요."}
+- {slot: new_year.day, key: new_year.day.same_name.caution.teen, text: "사주로 보면 조심할 날이라, 비싼 물건은 다른 날에 사는 편이 나아요."}
+- {slot: new_year.day, key: new_year.day.trip.north.senior, text: "사는 지역보다 북쪽, 강이나 바다가 창밖으로 보이는 숙소가 잘 맞아요. 물가는 바람이 세니 겉옷을 챙기고, 경치는 방 안에서 즐겨도 충분해요."}
+- {slot: new_year.day, key: new_year.day.trip.east.senior, text: "사는 지역보다 동쪽, 숲이나 수목원이 가까운 곳이 잘 맞아요. 평탄하고 앉을 곳이 많은 길을 골라 쉬엄쉬엄 걸으세요."}
+- {slot: new_year.day, key: new_year.day.trip.south.senior, text: "사는 지역보다 남쪽, 저녁에도 불빛이 환한 동네가 잘 맞아요. 저녁 구경을 나갈 날에는 낮에 숙소에서 한숨 쉬어 두세요."}
+- {slot: new_year.day, key: new_year.day.trip.west.senior, text: "사는 지역보다 서쪽, 노을이 보이는 곳이 잘 맞아요. 해가 지면 금세 어두워지니, 숙소에서 가까운 자리를 골라 두세요."}
+- {slot: new_year.day, key: new_year.day.trip.southwest.senior, text: "사는 지역보다 남서쪽, 들판이나 오래된 마을이 가까운 곳이 잘 맞아요. 한 번에 다 돌지 말고, 앉아 쉴 곳부터 찾아 두세요."}
 - {slot: new_year.glance, key: new_year.glance.good.none, text: "힘이 붙는 달은 이미 지났어요. 하고 싶은 일의 날짜는 달력을 보고 골라 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 이미 지났어요. 날마다의 흐름은 달력에 표시해 두었어요."}
 - {slot: new_year.rarity, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}

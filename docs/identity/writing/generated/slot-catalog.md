@@ -160,9 +160,9 @@
 | my-saju.record.few | my-saju.record.few | guide | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.record.title | my-saju.record.title | info | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.yongsin.title | my-saju.yongsin.title | info | - | 1 | 1 | - | ko -, en -, ja - |
-| new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 2 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.daeun | toss-report.decade.main.body<br>toss-report.decade.tip.body | info | - | 1 | 21 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.day | toss-report.special.item.body | info | - | 1 | 22 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 4 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.daeun | toss-report.decade.main.body<br>toss-report.decade.tip.body | info | - | 1 | 23 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.day | toss-report.special.item.body | info | - | 1 | 28 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance | toss-report.glance.good.body<br>toss-report.glance.caution.body | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.month_meet | toss-report.month.meet.body | info | - | 1 | 16 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.natal | toss-report.nature.main.body<br>toss-report.nature.help.body | info | - | 1 | 20 | `element`: element, color | ko 상한 없음, en 상한 없음, ja 상한 없음 |
