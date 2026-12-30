@@ -46,9 +46,12 @@ func checkTags(r gen.NewYearReport, some bool) []string {
 		fail(tag.Kind.Valid() && tag.Family.Valid(), "계약에 없는 종류나 갈래")
 		fail(!families[tag.Family], "같은 갈래가 둘")
 		families[tag.Family] = true
-		fail(tag.Rarity != nil && tag.Rarity.OneIn >= 2, "드문 정도가 없음")
-		// 비율은 유효숫자 두 자리라 같은 값이 이어질 수 있지만, 뒤의 것이 더 드물 수는 없습니다.
-		order := -tag.Rarity.OneIn
+		fail(tag.Rarity == nil || tag.Rarity.OneIn >= minOneIn, "흔한데 드문 정도를 말함")
+		// 비율은 유효숫자 두 자리라 같은 값이 이어질 수 있지만, 뒤의 것이 더 드물 수는 없습니다. 드문 정도가 없는 것은 가장 흔한 쪽입니다.
+		order := -1
+		if tag.Rarity != nil {
+			order = -tag.Rarity.OneIn
+		}
 		fail(rarer == 0 || rarer <= order, "드문 차례가 아님")
 		rarer = order
 
@@ -90,7 +93,7 @@ func repeatedTagDates(r gen.NewYearReport) int {
 	return repeated
 }
 
-// tagsFile은 사람마다 드는 이름표 전부(고르기 전)와 고른 것, 글로 적은 날짜, 특별한 날을 적는 파일입니다. core가 센 값과 견줍니다.
+// tagsFile은 사람마다 드는 이름표 전부(고르기 전)와 고른 것, 글로 적은 날짜, 특별한 날, 한눈에 본 두 달을 적는 파일입니다. core가 센 값과 견줍니다.
 // NEW_YEAR_TAGS_OUT이 없으면 적지 않습니다.
 type tagsFile struct {
 	t    *testing.T
@@ -128,9 +131,9 @@ func (f *tagsFile) write(index int, r reading, reports []gen.NewYearReport) {
 	}
 	shares := editions[report.NewYear2027].tagShares.shares(r.chart.GetPillars().GetHour() != nil)
 	days := toDays(r, editions[report.NewYear2027].sameName)
-	byDay, special := map[string][]foundTag{}, map[string]gen.ReportSpecialDays{}
+	byDay, special, glance := map[string][]foundTag{}, map[string]gen.ReportSpecialDays{}, map[string]*gen.ReportGlance{}
 	for i, at := range madeOnDays {
-		hits := findTags(newTagPerson(r, days, dayOf(at)))
+		hits := tagsOn(r, days, dayOf(at))
 		written := map[gen.ReportTagKind][]openapi_types.Date{}
 		for _, tag := range *reports[i].Tags {
 			written[tag.Kind] = tag.Dates
@@ -149,11 +152,11 @@ func (f *tagsFile) write(index int, r reading, reports []gen.NewYearReport) {
 			})
 		}
 		day := dayOf(at).Format(time.DateOnly)
-		byDay[day], special[day] = found, reports[i].SpecialDays
+		byDay[day], special[day], glance[day] = found, reports[i].SpecialDays, reports[i].Glance
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if err := json.NewEncoder(f.zip).Encode(map[string]any{"i": index, "tags": byDay, "specialDays": special}); err != nil {
+	if err := json.NewEncoder(f.zip).Encode(map[string]any{"i": index, "tags": byDay, "specialDays": special, "glance": glance}); err != nil {
 		f.t.Errorf("이름표 적기: %v", err)
 	}
 }
@@ -215,7 +218,7 @@ func sortedKeys[K cmp.Ordered, V any](m map[K]V) []K {
 	return keys
 }
 
-// TestTagShareTable은 이름표의 비율 표(tag_shares_2027.json)를 만듭니다. 리포트와 같은 규칙(findTags)으로 셉니다.
+// TestTagShareTable은 이름표의 비율 표(tag_shares_2027.json)를 만듭니다. 리포트와 같은 규칙(tagsOn)으로 셉니다.
 // NEW_YEAR_TAG_SAMPLE은 record_people.py의 sample이 적은 파일입니다. 엔진의 규칙이나 tagRules가 바뀌면 다시 만듭니다.
 func TestTagShareTable(t *testing.T) {
 	path := os.Getenv("NEW_YEAR_TAG_SAMPLE")
@@ -223,7 +226,7 @@ func TestTagShareTable(t *testing.T) {
 		t.Skip("NEW_YEAR_TAG_SAMPLE이 없습니다")
 	}
 	first := time.Date(2027, time.February, 4, 0, 0, 0, 0, time.UTC)
-	days := time.Date(2027, time.December, 31, 0, 0, 0, 0, time.UTC).YearDay() - first.YearDay() + 1
+	days := 366 // 풀이의 마지막 날(2028년 2월 4일)까지입니다. 늦게 만들면 이듬해의 날에서도 고릅니다.
 
 	var mu sync.Mutex
 	known, unknown := &tagTally{}, &tagTally{}
@@ -241,7 +244,7 @@ func TestTagShareTable(t *testing.T) {
 				yearDays := toDays(r, editions[report.NewYear2027].sameName)
 				found := make([][]tagHit, days)
 				for i := range days {
-					found[i] = findTags(newTagPerson(r, yearDays, first.AddDate(0, 0, i)))
+					found[i] = tagsOn(r, yearDays, first.AddDate(0, 0, i))
 				}
 				tally := unknown
 				if r.chart.GetPillars().GetHour() != nil {

@@ -6,6 +6,8 @@
              이어서 server/에서 NEW_YEAR_TAG_SAMPLE=<파일> go test ./internal/report/newyear/ -run TestTagShareTable -v
   조합 검사: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 <사람 수> <파일>   (1만 명에 약 20분)
              이어서 server/에서 NEW_YEAR_PEOPLE=<파일> go test ./internal/report/newyear/ -run TestCompose_ManyPeople -v
+  읽기용 조립본: uv run --frozen python ../server/internal/report/newyear/record_people.py 2027 readers <파일>
+             이어서 server/에서 NEW_YEAR_PEOPLE=<파일> NEW_YEAR_COPY_DIR=<폴더> go test ./internal/report/newyear/ -run TestWriteReadingCopy
 
 한 줄이 한 사람이고, 리포트가 쓰지 않는 판정 근거와 문장 매개변수는 뺀다.
 """
@@ -37,6 +39,19 @@ FIXTURES = {
     "unknown": {"date": (1968, 7, 12), "lunar": True, "leap": True, "gender": "female"},
     "earth": {"date": (2012, 11, 3), "time": (6, 0), "gender": "male"},
 }
+
+# 조립본을 읽을 가상의 아홉 사람: 만 14, 16, 24, 29, 36, 45, 52, 71, 89세(2027-02-04). 끝의 둘은 태어난 시간을 모른다.
+READERS = [
+    {"date": (2012, 5, 20), "time": (8, 10), "gender": "female"},
+    {"date": (2010, 9, 14), "time": (21, 40), "gender": "male"},
+    {"date": (2002, 6, 3), "time": (13, 5), "gender": "male"},
+    {"date": (1997, 4, 12), "time": (14, 30), "gender": "female"},
+    {"date": (1990, 8, 27), "time": (5, 20), "gender": "male"},
+    {"date": (1981, 3, 9), "time": (18, 45), "gender": "female"},
+    {"date": (1974, 11, 2), "time": (10, 15), "gender": "male"},
+    {"date": (1955, 7, 18), "gender": "female"},
+    {"date": (1937, 10, 25), "gender": "male"},
+]
 
 
 class Context:
@@ -139,6 +154,9 @@ def main():
         return
     if sys.argv[2] == "sample":
         write_people(year, sample_people(int(sys.argv[3])), sys.argv[4])
+        return
+    if sys.argv[2] == "readers":
+        write_people(year, READERS, sys.argv[3])
         return
     write_people(year, random_people(int(sys.argv[2])), sys.argv[3])
 
