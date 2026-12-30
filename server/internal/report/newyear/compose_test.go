@@ -435,7 +435,7 @@ func TestBestText(t *testing.T) {
 	}
 	assert.Equal(t, "weekday", text(time.March, 2))
 	assert.Equal(t, "weekend", text(time.March, 6))
-	assert.Equal(t, "weekend", text(time.March, 1), "평일인 공휴일")
+	assert.Equal(t, "holiday", text(time.March, 1), "평일인 공휴일")
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
 	assert.Equal(t, "weekday caution_month", text(time.September, 7))
