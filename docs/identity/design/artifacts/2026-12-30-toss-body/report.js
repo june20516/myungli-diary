@@ -1,5 +1,5 @@
 // 본문(?screen 없음)과 내려받는 파일(?screen=file). ?who=me|mom, ?tags=0~4, ?month=0~11, ?today=2027-07-01(만든 날), ?pick=tag-0(달력에서 고른 것), ?old(새 값이 없는 앞 리포트)
-import { DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, decadeFigure, flowTone, foundDates, glanceOf, glanceRows, head, levelKey, levelTone, meetFigure, monthOf, notableRow, numbered, picture, propOf, query, range, receivedProps, sheet366, tagDates, tagHead, tagLines, tagPoses, text, told, topicFigure, weekday, when, yearLines } from "./parts.js";
+import { mark, DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, decadeFigure, flowTone, foundDates, glanceOf, glanceRows, head, levelKey, levelTone, meetFigure, monthOf, notableRow, numbered, picture, propOf, query, range, receivedProps, sheet366, tagDates, tagHead, tagLines, tagPoses, text, told, topicFigure, weekday, when, yearLines } from "./parts.js";
 
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
@@ -86,6 +86,8 @@ function choose(year, key, on) {
   document.getElementById("found").innerHTML = on ? foundDates(dates) : "";
 }
 
+/** 파일에서 이 표시로 시작하는 덩이는 새 쪽에 놓는다 */
+const NEW_PAGE = "<!--새 쪽-->";
 /** 끝난 달은 남은 달 뒤에 둔다. 돌아보는 짧은 글만 있고 만남은 없다(AQ10-R5) */
 const isGone = ({ end }) => end < today;
 const aheadFirst = (months) => [...months.filter((month) => !isGone(month)), ...months.filter(isGone)];
@@ -106,9 +108,9 @@ function chunks({ newYear: year }) {
     ...paragraphs(head(title("타고난 사주"), chapterSheep("born")) + bornFigure(year.natal), year.natal.paragraphs),
     ...paragraphs(head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + when(year.daeun.period, () => decadeFigure(year.daeun.period)), year.daeun.paragraphs),
     ...year.theme.paragraphs.flatMap((one, i) => lead((i ? "" : themeHead(year.theme)) + when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`), one)), ...year.theme.meetings.flatMap((one) => lead(meetFigure(one, year.natal), one.text)),
-    ...year.topics.flatMap((one) => [...paragraphs(topicHead(one), one.paragraphs), ...topicMonths(one, year.months)]),
-    ...aheadFirst(year.months).flatMap((month, m) => [...lead(`${m ? "" : head(title("열두 달"), chapterSheep("months"))}<div class="when-row month-head"><div>${isGone(month) ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>`, month.text), ...(!isGone(month) && month.meeting ? [`<p class="small quiet">${text(month.meeting.text)}</p>`] : [])]),
-    `${head(title("하루하루 달력"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([, label, key]) => `<span>${label} ${counts[key]}일</span>`).join("")}</p>`, ...pairs,
+    ...year.topics.flatMap((one) => [...paragraphs(NEW_PAGE + topicHead(one), one.paragraphs), ...topicMonths(one, year.months)]),
+    ...aheadFirst(year.months).flatMap((month, m) => [...lead(`${m ? "" : head(title("열두 달"), chapterSheep("months"))}<div class="when-row month-head"><div>${isGone(month) ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>`, month.text).map((block) => block + when(!isGone(month) && month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`))]),
+    `${head(title("하루하루 달력"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([level, label, key]) => `<span>${mark(level)}${label} ${counts[key]}일</span>`).join("")}</p>`, ...pairs,
     ...(sameName ? [sameDay(sameName, days)] : []),
     ...withTitle(title("특별한 날") + when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`), [
       ...(best ? lead(bestHead(best), best.text) : []), ...(trip ? lead(tripHead(trip), trip.text) : []),
@@ -129,7 +131,7 @@ function drawFile(data) {
     const block = document.createElement("div");
     block.innerHTML = chunk;
     page.append(block);
-    if (page.scrollHeight > page.clientHeight + 1 && page.children.length > 1) { block.remove(); page = open(); page.append(block); }
+    if ((chunk.startsWith(NEW_PAGE) || page.scrollHeight > page.clientHeight + 1) && page.children.length > 1) { block.remove(); page = open(); page.append(block); }
     if (page.scrollHeight > page.clientHeight + 1) console.log("쪽 넘침:", block.textContent.slice(0, 30), page.scrollHeight - page.clientHeight);
   }
   const pages = [...document.querySelectorAll(".leafpage")];

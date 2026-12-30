@@ -41,10 +41,12 @@
 .key>*,.tone{display:inline-flex;align-items:center;gap:6px}
 .glyph{flex:none;width:8px;height:28px}
 /* 한 해를 한눈에: 이 세 줄만 기억해도 된다 */
-.glance>div{display:grid;grid-template-columns:88px 1fr;gap:0 16px;align-items:center;padding:16px 0;border-top:1px solid var(--hair)}
+/* 글자를 키워 글의 폭이 8.5rem보다 좁아지면 글이 양 아래로 내려간다 */
+.glance>div{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px 0;border-top:1px solid var(--hair)}
 .glance>div:first-child{border-top:0}
 .report .glance>div+div{margin-top:0}
-.glance .stickers{width:88px}
+.glance>div>:last-child{flex:1 1 8.5rem;min-width:0}
+.glance .stickers{flex:none;width:88px;margin-inline:0}
 .glance p+p{margin-top:4px}
 .glance .big{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
 .glance .big small{font-size:.875rem;letter-spacing:-.02em;color:var(--quiet)}
@@ -142,6 +144,7 @@
 .leafpage .head{min-height:112px;margin:0 -24px;padding:8px 24px}.leafpage .head .stickers{width:104px}
 .leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
 .leafpage .glance>div{padding:10px 0;margin:0!important}.leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
+.leafpage .facts span{display:inline-flex;align-items:center;gap:6px}
 .leafpage .found{grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.leafpage .found p{grid-template-columns:2.5rem 1fr}
 .leafpage .days7{gap:3px 2px;font-size:10px}.leafpage .days7 span{min-height:19px}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}

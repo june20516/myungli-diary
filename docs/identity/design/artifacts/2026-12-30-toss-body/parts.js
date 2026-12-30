@@ -46,7 +46,7 @@ export function head(words, figure, ground) {
 /** 등급마다 선의 [위 끝, 높이]. 기준선은 28이고 전체 높이는 44 */
 const LINE = { very_good: [2, 26], good: [14, 14], neutral: [26, 2], caution: [28, 14] };
 const line = (level, x, width, k = 0, extra = "") => `<rect class="day ${level} ${extra}" x="${x}" y="${LINE[level][0]}" width="${width}" height="${LINE[level][1]}" style="--k:${k};--base:${level === "caution" ? "0%" : "100%"}"/>`;
-const mark = (level) => `<svg class="glyph" viewBox="0 0 8 44" preserveAspectRatio="none" aria-hidden="true">${line(level, 0, 8)}</svg>`;
+export const mark = (level) => `<svg class="glyph" viewBox="0 0 8 44" preserveAspectRatio="none" aria-hidden="true">${line(level, 0, 8)}</svg>`;
 /** 달의 흐름도 하루와 같은 그림으로 */
 const FLOW_MARK = { good: "very_good", neutral: "neutral", caution: "caution" };
 export const flowTone = (flow, words = FLOW[flow]) => `<p class="tone small">${mark(FLOW_MARK[flow])}${words}</p>`;
