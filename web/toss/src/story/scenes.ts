@@ -1,48 +1,53 @@
-// 리포트에서 첫머리의 장면을 고릅니다. 값이 없는 장면은 자리째 빠집니다.
+// 리포트에서 첫머리의 장면을 고릅니다. 값이 없는 장면은 자리째 빠집니다(design README의 "첫머리").
 import { t } from "../copy/ko.ts";
 import { rarityCount } from "../report/report.tsx";
-import { countText, knownTags, rarityText, tripText } from "../report/special.tsx";
-import type { NewYearReport, ReportTag } from "../report/types.ts";
-import { dayText, periodText, plain, weekdayText } from "../report/words.ts";
-import { propOf, tagPose, type Pose, type Prop } from "./cast.ts";
+import { countText, knownTags, rarityText } from "../report/special.tsx";
+import type { NewYearReport, RenderedText, ReportTag } from "../report/types.ts";
+import { dayText, leadAndRest, periodText, plain, weekdayName } from "../report/words.ts";
+import { BEST_PROP, poseOf, propOf, receivedProps } from "../stickers/props.ts";
 
 export interface Scene {
-  readonly kind: "open" | "theme" | "trip" | "best" | "tag" | "rarity" | "end";
   readonly key: string;
+  readonly picture: StickerPicture;
   /** 제목 위의 작은 글 */
   readonly over?: string;
   readonly title: string;
+  /** 스티커에만 적힌 말. 화면 낭독기가 제목에 이어 읽습니다. */
+  readonly spoken?: string;
+  /** 날짜가 아니라 문장인 제목은 조금 작습니다. */
+  readonly long?: boolean;
+  readonly dates?: readonly string[];
   readonly line?: string;
-  readonly note?: string;
-  readonly pose: Pose;
-  /** 이 장면에 붙는 소품. 마지막 장면에는 받은 것이 모두 모입니다. */
-  readonly props: readonly Prop[];
+  readonly rare?: string | undefined;
 }
 
-/** 고른 날 셋까지나 이어지는 기간. 한 해를 말하면 없습니다. */
-function whenText({ dates, period }: ReportTag): string | undefined {
-  if (period !== undefined) return periodText(period);
-  return dates.length === 0 ? undefined : dates.map(dayText).join(", ");
+const firstSentence = (text: RenderedText) => leadAndRest(text)?.lead ?? plain(text);
+
+function tagScene(tag: ReportTag): Scene | undefined {
+  const prop = propOf(tag);
+  if (prop === undefined) return undefined;
+  return {
+    key: `tag-${tag.kind}`,
+    picture: { kind: "tag", prop, sheep: poseOf(tag), count: tag.count?.value },
+    over: countText(tag),
+    title: plain(tag.title),
+    long: true,
+    dates: tag.period === undefined ? tag.dates.map(dayText) : [periodText(tag.period)],
+    line: firstSentence(tag.text),
+    rare: rarityText(tag) ?? undefined,
+  };
 }
 
-function tagScene(tag: ReportTag): Scene {
-  const line = whenText(tag);
-  const note = rarityText(tag);
-  return { kind: "tag", key: `tag-${tag.kind}`, over: countText(tag), title: plain(tag.title), ...(line !== undefined && { line }), ...(note !== null && { note }), pose: tagPose(tag), props: propOf(tag.kind) };
-}
-
-export function scenesOf(name: string, { headline, theme, specialDays: { best, trip }, tags, rarity }: NewYearReport): readonly Scene[] {
-  const themeTitle = plain(theme.title);
-  const special: readonly Scene[] = [
-    best && { kind: "best" as const, key: "best", over: t("toss-report.special.best.title"), title: weekdayText(best.date), pose: "star" as const, props: propOf("best") },
-    trip && { kind: "trip" as const, key: "trip", over: t("toss-report.special.travel.title"), title: tripText(trip), pose: "trip" as const, props: propOf("trip") },
+export function scenesOf(name: string, report: NewYearReport): readonly Scene[] {
+  const { headline, theme, specialDays: { best, trip }, tags, rarity } = report;
+  const scenes: readonly (Scene | undefined)[] = [
+    { key: "open", picture: { kind: "open" }, title: t("toss-report.cover.title", { name }), line: t("toss-report.cover.period.note") },
+    { key: "theme", picture: { kind: "theme" }, over: t("toss-report.year.section.head"), title: plain(theme.title), long: true, line: firstSentence(headline) },
     ...knownTags(tags).map(tagScene),
-  ].filter((scene) => scene !== undefined);
-  return [
-    { kind: "open", key: "open", title: t("toss-report.cover.title", { name }), pose: "front", props: [] },
-    { kind: "theme", key: "theme", over: t("toss-report.year.section.head"), title: themeTitle, line: plain(headline), pose: "jump", props: [] },
-    ...special,
-    ...(rarity === undefined ? [] : [{ kind: "rarity" as const, key: "rarity", over: t("toss-report.same.section.head"), title: rarityCount(rarity), pose: "back" as const, props: [] }]),
-    { kind: "end", key: "end", title: t("toss-story.end.title"), line: t("toss-story.end.body"), pose: "curl", props: special.flatMap(({ props }) => props) },
+    trip && { key: "trip", picture: { kind: "trip", direction: trip.direction }, over: t("toss-report.special.travel.title"), title: periodText(trip), line: firstSentence(trip.text) },
+    best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: t("toss-report.special.best.title"), title: dayText(best.date), spoken: weekdayName(best.date), line: firstSentence(best.text) },
+    rarity && { key: "rarity", picture: { kind: "rarity" }, over: t("toss-report.same.section.head"), title: rarityCount(rarity) },
+    { key: "end", picture: { kind: "end", props: receivedProps(report) }, title: t("toss-story.end.title"), line: t("toss-story.end.body") },
   ];
+  return scenes.filter((scene) => scene !== undefined);
 }

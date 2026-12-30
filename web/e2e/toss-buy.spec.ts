@@ -11,11 +11,11 @@ test("첫 화면은 server가 답하지 않아도 그려지고, 예시 사람을
   await expect(toss.app.getByText(copy("toss-home.load.failed.note"))).toBeVisible();
   await expect(toss.app.getByText("가격 표시")).toBeVisible();
 
-  const fills = () => toss.app.locator(".cover circle").evaluateAll((dots) => dots.map((dot) => dot.getAttribute("fill")).join());
+  const fills = () => toss.app.locator(".cover rect").evaluateAll((lines) => lines.map((line) => line.getAttribute("class")).join());
   const first = await fills();
   await toss.app.locator(".people").getByRole("button").nth(1).click();
   expect(await fills()).not.toBe(first);
-  await expect(toss.app.locator(".cover circle")).toHaveCount(366);
+  await expect(toss.app.locator(".cover rect")).toHaveCount(366);
 });
 
 test("빈 채로 다음을 누르면 칸마다 이유가 붙고 첫 칸으로 초점이 감", async ({ page }) => {

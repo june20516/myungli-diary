@@ -2,12 +2,18 @@ import type { ReactNode } from "react";
 import type { ReportSummary } from "../api/port.ts";
 import { dayText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
-import { Wheel, levelsOf } from "../report/wheel.tsx";
+import { SheepThumb } from "../stickers/stickers.tsx";
 
 /** 리포트를 열 주소. 환불됐거나 모르는 상태면 null입니다. */
 export function reportPath({ number, status }: ReportSummary): string | null {
   if (status === "ready") return `/report/${number}`;
   return status === "making" || status === "failed" ? `/making/${number}` : null;
+}
+
+/** 완성은 정면, 만드는 중은 웅크린 양, 나머지는 뒷모습. 상태는 글로도 적습니다. */
+function poseFor(status: ReportSummary["status"]): SheepPose {
+  if (status === "ready") return "front";
+  return status === "making" ? "nap" : "back";
 }
 
 function StatusLabel({ status }: { readonly status: ReportSummary["status"] }) {
@@ -28,7 +34,7 @@ export function ReportRow({ report, onOpen, children }: {
   const path = reportPath(report);
   const content = (
     <>
-      <span className="thumb"><Wheel levels={levelsOf(report.dayLevels)} /></span>
+      <SheepThumb pose={poseFor(report.status)} />
       <span className="words">
         <span>
           <span className="subtitle">{t("toss-list.row.title", { name: report.name })}</span><br />

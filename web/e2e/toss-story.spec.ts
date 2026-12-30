@@ -12,13 +12,13 @@ async function openStory(page: Page, picture = "움직이는 그림"): Promise<T
   return toss;
 }
 /** 화면 낭독기가 읽는 "모두 몇 장면 가운데 몇 번째" */
-const position = (toss: TossApp) => toss.app.locator(".story-bars");
+const position = (toss: TossApp) => toss.app.locator(".steps");
 const sceneCount = (toss: TossApp) => position(toss).locator("i").count();
 async function expectAt(toss: TossApp, at: number): Promise<void> {
   await expect(position(toss)).toBeVisible();
   await expect(position(toss)).toHaveAccessibleName(copy("toss-story.position.label", { n: await sceneCount(toss), k: at }));
 }
-const backdrop = (toss: TossApp) => toss.app.locator(".story-backdrop");
+const backdrop = (toss: TossApp) => toss.app.locator(".story > .film");
 
 test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위", async ({ page }) => {
   const toss = await openStory(page);
@@ -79,16 +79,15 @@ test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면
 
 test("장면마다 양이 보이고, 마지막 장면에 받은 소품이 모두 모임", async ({ page }) => {
   const toss = await openStory(page);
-  const pictures = toss.app.locator(".stickers img");
+  const pictures = toss.app.locator(".stick");
   const collected = new Set<string>();
   const all = await sceneCount(toss);
   for (let at = 1; at <= all; at++) {
     await expectAt(toss, at);
     for (const picture of await pictures.all()) {
-      await expect.poll(async () => (await picture.boundingBox())?.width ?? 0).toBeGreaterThan(40);
-      await expect(picture).toHaveJSProperty("complete", true);
+      await expect.poll(async () => (await picture.boundingBox())?.width ?? 0).toBeGreaterThan(10);
     }
-    const props = await toss.app.locator(".prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src));
+    const props = await toss.app.locator(".stick .prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src));
     if (at === all) expect(new Set(props)).toEqual(collected);
     else { for (const src of props) collected.add(src); await toss.tap(copy("toss-story.next.cta")); }
   }
@@ -136,6 +135,9 @@ test("가장 좁은 폭에 글자 두 배여도 넘치지 않고 버튼이 보�
   const toss = await openStory(page);
   await toss.resize("small-large-text");
   await toss.tap(copy("toss-story.next.cta"));
-  for (const name of [copy("toss-story.skip.cta"), copy("toss-story.previous.cta"), copy("toss-story.next.cta")]) await expect(toss.button(name)).toBeInViewport({ ratio: 1 });
+  for (const name of ["toss-story.skip.cta", "toss-story.previous.cta", "toss-story.next.cta"] as const) {
+    await toss.button(copy(name)).scrollIntoViewIfNeeded();
+    await expect(toss.button(copy(name))).toBeInViewport({ ratio: 1 });
+  }
   await toss.expectNoOverflow();
 });

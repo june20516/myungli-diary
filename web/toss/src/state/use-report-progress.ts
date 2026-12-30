@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "../api/error.ts";
 import type { ContentApi, ReportSummary } from "../api/port.ts";
-import type { LuckLevel } from "../report/types.ts";
 
 const FIRST_MS = 2_000;
 const GROWTH = 1.5;
@@ -11,8 +10,6 @@ const SLOW_MS = 30_000;
 
 export interface ReportProgress {
   readonly summary: ReportSummary | null;
-  /** 완성된 리포트의 날마다 등급 */
-  readonly levels: readonly LuckLevel[] | null;
   /** 지웠거나 볼 수 없는 리포트 */
   readonly gone: boolean;
   readonly offline: boolean;
@@ -32,7 +29,6 @@ function visible(): Promise<void> {
 
 export function useReportProgress(api: ContentApi, number: string): ReportProgress {
   const [summary, setSummary] = useState<ReportSummary | null>(null);
-  const [levels, setLevels] = useState<readonly LuckLevel[] | null>(null);
   const [gone, setGone] = useState(false);
   const [offline, setOffline] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -61,7 +57,6 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
             return;
           }
           setSummary(report.summary);
-          setLevels(report.body?.calendar.days.map((day) => day.luckLevel) ?? null);
           if (report.summary.status !== "making") return;
         } catch (error) {
           if (stopped()) return;
@@ -95,5 +90,5 @@ export function useReportProgress(api: ContentApi, number: string): ReportProgre
     }
   }, [api, number]);
 
-  return { summary, levels, gone, offline, slow, retrying, retryFailed: retried && summary?.status === "failed", retry };
+  return { summary, gone, offline, slow, retrying, retryFailed: retried && summary?.status === "failed", retry };
 }
