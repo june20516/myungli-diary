@@ -368,6 +368,51 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 	assert.Equal(t, 308+28+55, count)
 }
 
+// topicPairs는 일, 돈, 사람의 글이 나올 수 있는 짝(수준과 역할, 타고난 글자 수)입니다. core가 가능한 모든 사주에서 셌고 2027년에만 맞습니다(#2068).
+var topicPairs = map[string]map[string]string{
+	"work": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many",
+	},
+	"money": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+	"people": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+}
+
+// 하나인 사람에게는 나누지 않은 글이 그대로 맞아 새 글을 두지 않습니다. 일의 neutral.heavy는 갈래가 하나뿐입니다.
+func isTopicSplit(topic, state, amount string) bool {
+	return amount != "one" && topic+"."+state != "work.neutral.heavy"
+}
+
+func TestTopicTexts_CoverEveryPair(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	pairs := 0
+	for topic, states := range topicPairs {
+		for state, amounts := range states {
+			for amount := range strings.FieldsSeq(amounts) {
+				pairs++
+				key := strings.Join([]string{"new_year.topic", topic, state}, ".")
+				if isTopicSplit(topic, state, amount) {
+					key += "." + amount
+				}
+				for _, age := range []string{"", ".teen", ".middle", ".senior"} {
+					_, ok := texts("new_year.topic", key+age, nil)
+					assert.True(t, ok, key+age)
+				}
+			}
+		}
+	}
+	assert.Equal(t, 21+27+27, pairs)
+}
+
 // 드물게 나오는 글도 원고의 자리에서 찾아져야 합니다.
 func TestRareTexts_AreInTheSeed(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
@@ -378,10 +423,10 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "new_year_day"} {
+	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "later", "same_name", "new_year_day"} {
 		c.dayNote(key, params)
 	}
-	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also"} {
+	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
 		c.say("new_year.glance", "new_year.glance.caution."+key, params)
 	}
 	for _, kind := range []string{"good", "caution"} {
@@ -396,6 +441,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		slot, key := c.editionKey("glance", stem, "passed")
 		c.say(slot, key, params)
 	}
+	c.say("new_year.day", "new_year.day.best.school_break", nil)
 	c.say("new_year.month_caution_day", "new_year.month.caution_with_day", params)
 	assert.NoError(t, c.err)
 }
