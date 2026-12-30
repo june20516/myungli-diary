@@ -352,3 +352,12 @@
 | `toss-delete.confirm.cta` | 화면 문구 | 지우기 | **6** |  | 1 | `type.subtitle` 16 | 84 / 119 | 늘 |
 | `toss-delete.failed.note` | 화면 문구 | 지우지 못했고 다시 할 수 있다는 안내 | **57** |  | 3 | `type.body.ui` 14 | 232 / 302 | failed |
 | `toss-delete.deleted.toast` | 화면 문구 | 지웠다는 toast | **19** |  | 1 | `type.label.lg` 14 | 232 / 302 | 늘 |
+
+## toss-reopen: 다시 열기
+
+상태: `broken` 화면을 그리지 못함
+
+| 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `toss-reopen.failed.body` | 화면 문구 | 잠시 문제가 있었다는 것, 다시 열면 된다는 것, 구매한 리포트가 있으면 그대로 남아 있다는 것 | **68** |  | 4 | `type.sentence.card` 17 | 280 / 350 | 늘 |
+| `toss-reopen.open.cta` | 화면 문구 | 있던 화면을 새로 그리는 버튼 | **18** |  | 1 | `type.subtitle` 16 | 248 / 318 | 늘 |

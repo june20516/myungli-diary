@@ -1975,6 +1975,36 @@
     "D164",
     "D93"
    ]
+  },
+  {
+   "id": "toss-reopen",
+   "title": "다시 열기",
+   "tab": null,
+   "presentation": "page",
+   "auth": "any",
+   "purpose": "화면을 그리다가 오류가 나면 빈 화면 대신 보여 줍니다. 어느 화면에서나 나올 수 있고, 아직 구매하지 않은 사람도 봅니다. 다시 열면 있던 화면을 새로 그리고, 뒤로 가면 앞 화면이 열립니다",
+   "depths": [],
+   "states": [],
+   "slots": [
+    {
+     "id": "toss-reopen.failed.body",
+     "source": "ui",
+     "role": "잠시 문제가 있었다는 것, 다시 열면 된다는 것, 구매한 리포트가 있으면 그대로 남아 있다는 것"
+    },
+    {
+     "id": "toss-reopen.open.cta",
+     "source": "ui",
+     "role": "있던 화면을 새로 그리는 버튼"
+    }
+   ],
+   "components": [
+    "primary-button"
+   ],
+   "exits": [],
+   "decisions": [
+    "D164",
+    "D93"
+   ]
   }
  ]
 }
