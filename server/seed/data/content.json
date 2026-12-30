@@ -1,5 +1,5 @@
 {
-  "version": "9850f1a8e5711c2b",
+  "version": "f14dafc5b33ce89b",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -812,8 +812,16 @@
         }
       }
     },
+    "new_year.day_note": {
+      "id": "new_year.day_note",
+      "rotation": "none"
+    },
     "new_year.glance": {
       "id": "new_year.glance",
+      "rotation": "none"
+    },
+    "new_year.glance_similar": {
+      "id": "new_year.glance_similar",
       "rotation": "none"
     },
     "new_year.month_meet": {
@@ -873,6 +881,10 @@
       "id": "new_year.year_role",
       "rotation": "none"
     },
+    "new_year_2027.ahead": {
+      "id": "new_year_2027.ahead",
+      "rotation": "none"
+    },
     "new_year_2027.branch": {
       "id": "new_year_2027.branch",
       "rotation": "none"
@@ -896,6 +908,18 @@
     "new_year_2027.month_past": {
       "id": "new_year_2027.month_past",
       "rotation": "none"
+    },
+    "new_year_2027.past": {
+      "id": "new_year_2027.past",
+      "rotation": "none",
+      "params": {
+        "caution_date": {
+          "kind": "text"
+        },
+        "good_date": {
+          "kind": "text"
+        }
+      }
     },
     "new_year_2027.remember": {
       "id": "new_year_2027.remember",
@@ -15888,6 +15912,41 @@
       "body": "좋은 날이 이틀이니, 한곳에 머물며 느긋하게 쉬어도 좋아요."
     },
     {
+      "slot": "new_year.day_note",
+      "key": "new_year.day.note.best",
+      "variant": "single",
+      "lang": "ko",
+      "body": "조심할 달 안에 있지만, 이날만은 흐름이 달라요."
+    },
+    {
+      "slot": "new_year.day_note",
+      "key": "new_year.day.note.new_year_day",
+      "variant": "single",
+      "lang": "ko",
+      "body": "1월 1일은 쉬는 곳이 많아요. 만날 곳이 문을 여는지 먼저 확인하고, 전화로 정해도 되는 약속이면 전화로 하세요."
+    },
+    {
+      "slot": "new_year.day_note",
+      "key": "new_year.day.note.promise",
+      "variant": "single",
+      "lang": "ko",
+      "body": "조심할 달 안에 있지만, 약속을 잡기에는 좋은 날이에요. 앞뒤 하루를 비워 두면 더 편해요."
+    },
+    {
+      "slot": "new_year.day_note",
+      "key": "new_year.day.note.tag",
+      "variant": "single",
+      "lang": "ko",
+      "body": "조심할 달 안에 있는 날이에요. 이날 할 일은 하나만 정하고 나머지 시간은 쉬어도 돼요."
+    },
+    {
+      "slot": "new_year.day_note",
+      "key": "new_year.day.note.trip",
+      "variant": "single",
+      "lang": "ko",
+      "body": "조심할 달 안에 있는 날이에요. 하루에 한두 곳만 정해서 느긋하게 다녀오세요."
+    },
+    {
       "slot": "new_year.glance",
       "key": "new_year.glance.caution.none",
       "variant": "single",
@@ -15900,6 +15959,27 @@
       "variant": "single",
       "lang": "ko",
       "body": "힘이 붙는 달은 이미 지났어요. 하고 싶은 일의 날짜는 달력을 보고 골라 보세요."
+    },
+    {
+      "slot": "new_year.glance_similar",
+      "key": "new_year.glance.good.similar.more",
+      "variant": "single",
+      "lang": "ko",
+      "body": "좋은 달이 여럿이에요. 그 가운데 셋을 먼저 보여 드려요."
+    },
+    {
+      "slot": "new_year.glance_similar",
+      "key": "new_year.glance.good.similar.three",
+      "variant": "single",
+      "lang": "ko",
+      "body": "비슷하게 좋은 달이 셋이에요. 한 달에 하나씩 해 봐도 좋아요."
+    },
+    {
+      "slot": "new_year.glance_similar",
+      "key": "new_year.glance.good.similar.two",
+      "variant": "single",
+      "lang": "ko",
+      "body": "비슷하게 좋은 달이 둘이에요. 하고 싶은 일을 나누어 해 보세요."
     },
     {
       "slot": "new_year.month_meet",
@@ -18063,6 +18143,391 @@
       "variant": "single",
       "lang": "ko",
       "body": "올해의 불은 사주에 꼭 필요하던 기운이라, 말하고 만드는 동안 답답하던 마음도 풀려요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.byeong.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"맞수 덕에 실력이 느는 해\"예요. 남은 달은 배운 것을 보여 주기에 좋아요. 한 해 동안 옆에서 함께한 사람에게 무엇이 늘었는지 물어보세요. 스스로는 못 본 것을 말해 줘요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.byeong.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"맞수 덕에 실력이 느는 해\"예요. 남은 날에는 겨루기를 잠시 쉬고 작년 이맘때와 견주어 보세요. 그때는 못 했는데 지금은 하는 것이 하나는 있을 거예요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.byeong.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"맞수 덕에 실력이 느는 해\"예요. 함께 배우고 겨루는 사람은 남은 달에도 힘이 돼요. 같이 하자고 먼저 말하고, 일주일에 한 번 할 것을 하나만 정해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.byeong.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"맞수 덕에 실력이 느는 해\"예요. 힘이 붙는 달에는 잘하는 사람과 함께 하고, 조심할 달에는 혼자 천천히 되짚어 보세요. 둘을 번갈아 할 때 실력이 가장 오래 남아요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 남은 달에는 부탁을 줄이고 손을 쉬게 하세요. 올해 만든 것을 사진으로 모아 두면, 새로 만들지 않아도 보여 줄 것이 생겨요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 남은 달은 손을 움직이기에 좋아요. 올해 칭찬받은 것을 한 번 더 만들어 한 사람에게 선물해 보세요. 두 번째 것이 대개 더 잘 나와요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 남은 날에는 새로 벌이지 말고 올해 만든 것을 한자리에 모아 보세요. 봄의 것과 지금 것을 나란히 놓으면 얼마나 늘었는지 보여요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 남은 달에는 부탁을 더 받기보다 받아 둔 것을 끝내는 쪽이 나아요. 하나를 잘 끝내면 그 하나가 솜씨를 대신 말해 줘요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 남은 달에도 솜씨를 보여 줄 때가 있어요. 새로 만들기 어렵다면 전에 만든 것을 꺼내 보여 주는 것으로도 충분해요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.eul.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"솜씨가 알려지는 해\"예요. 조심할 달에는 혼자 다듬고, 힘이 붙는 달에 남에게 보여 주세요. 같은 솜씨도 푹 쉬고 내놓은 것이 더 좋아 보여요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달은 새 말을 벌이기보다, 이미 꺼낸 말의 답을 듣는 때로 삼아 보세요. 답이 늦다고 준비가 모자란 것은 아니에요. 한 번만 더 물어보면 돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달은 긴 이야기를 하기에 좋아요. 올해 가장 하고 싶던 말을 가까운 사람에게 들려주세요. 한 번 말해 둔 일은 누군가 기억했다가 물어봐 줘요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 날에는 크게 애쓰지 않아도 돼요. 올해 꺼낸 말 가운데 가장 잘한 말을 하나 골라 적어 두세요. 다음에 말이 막힐 때 힘이 돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달에는 새 말을 자꾸 보태기보다 이미 꺼낸 말의 답을 기다려 보세요. 기다리는 동안 상대의 말을 들으면 다음에 할 말이 더 쉬워져요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달에는 말할 힘이 붙는 때가 아직 있어요. 지금 떠오르는 말 하나를 적어 두고, 힘이 붙는 달에 그 사람에게 직접 해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gap.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 아직 못 한 말이 있어도 늦지 않았어요. 조심할 달에는 한 줄로 적어 두기만 하고, 힘이 붙는 달에 소리 내어 말해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 남은 달에는 밤늦게까지 파고들지 않아도 돼요. 좋아하는 것은 어디 가지 않아요. 며칠 쉬었다가 다시 펴면 더 반가워요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 남은 달은 알게 된 것을 정리하기 좋아요. 처음 시작하는 사람에게 알려 준다 생각하고 한 쪽만 써 보세요. 그 한 쪽이 올해의 기록이 돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 남은 날에는 올해 가장 오래 붙들고 있던 것이 무엇인지 떠올려 보세요. 시간을 가장 많이 준 것이 가장 좋아하는 것이에요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 남은 달에 큰일을 정할 때는 한 사람의 의견을 더 들어 보세요. 혼자 오래 본 것일수록 남의 눈에는 다른 것이 보여요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 남은 달에는 좋아하는 것에 시간을 더 줘도 좋아요. 일주일에 하루 저녁을 그것만 하는 날로 정해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gi.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"한 가지에 깊이 빠지는 해\"예요. 힘이 붙는 달에는 마음껏 파고들고, 조심할 달에는 잠시 덮어 두세요. 며칠 덮었다 펴면 막히던 데가 쉽게 보이기도 해요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gye.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달에는 오가는 일을 줄이고 조용한 날을 며칠 만들어 보세요. 받을 것과 줄 것만 적어 두면 나머지는 쉬어도 돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gye.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달은 가고 싶은 곳만 골라 가기에 좋아요. 올해 새로 알게 된 사람 가운데 한 사람에게 먼저 연락해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gye.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달에는 만나는 자리를 줄이고, 주고받을 것이 남아 있는지부터 살펴보세요. 금액과 날짜를 적어 두면 서로 마음이 편해요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gye.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달에도 부르는 곳이 있을 만해요. 다 가지 않아도 돼요. 올해 가장 즐거웠던 사람이나 일을 골라 한 번 더 만나 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gye.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 만나고 움직이는 일은 힘이 붙는 달에, 돈을 확인하고 정리하는 일은 조심할 달에 하세요. 바쁜 때와 조용한 때가 갈리면 덜 지쳐요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 남은 달에는 못 지킬 약속을 먼저 덜어 내세요. 미안하다고 일찍 말한 사람은 믿음을 잃지 않아요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 남은 달은 미뤄 둔 약속 하나를 지키기에 좋아요. 언제 밥 한번 먹자고 한 사람이 있다면 날짜까지 정해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 남은 날에는 자기 자신과 한 약속을 하나 떠올려 보세요. 반만 지켰어도 괜찮아요. 나머지 반은 다음 해의 첫 약속으로 삼으면 돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 남은 달에는 약속을 새로 늘리지 마세요. 못 할 것 같은 일은 일찍 말할수록 상대도 다른 방법을 찾기 쉬워요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 지켜 온 약속이 남은 달에 힘이 돼요. 부탁하고 싶던 것이 있다면 힘이 붙는 달에 말해 보세요. 먼저 지킨 사람의 부탁은 들어주기 쉬워요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.gyeong.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"약속을 지켜 믿음을 얻는 해\"예요. 약속은 힘이 붙는 달에 잡고, 조심할 달에는 이미 한 약속만 지키세요. 적게 약속하고 다 지키는 쪽이 믿음을 더 얻어요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 남은 달에는 쓸 일이 몰릴 수 있어요. 꼭 쓸 곳부터 순서를 정하면 나머지는 저절로 줄어요. 목표만큼 못 모았어도 모으는 버릇은 남아요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 남은 달은 모은 것을 세어 보기에 좋아요. 그 가운데 조금은 올해 애쓴 자신에게 쓰세요. 모으는 재미는 쓰는 기쁨이 있어야 오래가요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 남은 날에는 올해 가장 잘 쓴 돈을 하나 골라 보세요. 얼마를 모았는지보다 어디에 쓸 때 기뻤는지가 다음 해 계획에 더 쓸모 있어요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 남은 달에는 모으는 것보다 새는 곳을 막는 쪽이 쉬워요. 사고 싶은 것은 하루만 더 생각하고, 다음 날에도 생각나면 그때 사세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 남은 달에도 모을 시간이 있어요. 큰 금액을 한 번에 떼기보다, 잊어버릴 만큼 적은 금액을 같은 날에 따로 두어 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.im.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"돈을 차곡차곡 모으는 해\"예요. 조심할 달에는 비싼 것을 미루고, 힘이 붙는 달에 정하세요. 미루는 동안 마음이 식는 물건이라면 안 사길 잘한 거예요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.jeong.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"이름을 걸고 나서는 해\"예요. 남은 달은 미뤄 둔 일을 작게 시작하기 좋아요. 끝까지 못 가도 첫걸음에는 이름이 남아요. 가장 하고 싶던 것 하나만 골라 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.jeong.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"이름을 걸고 나서는 해\"예요. 남은 날에는 새로 나서지 않아도 돼요. 올해 스스로 정하고 해낸 일을 하나 골라 누군가에게 이야기해 보세요. 말로 하면 더 뿌듯해져요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.jeong.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"이름을 걸고 나서는 해\"예요. 남은 달에도 앞에 나설 만한 때가 있어요. 큰 무대가 아니어도 돼요. 늘 남이 정하던 것 하나를 이번에는 먼저 정해 보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.jeong.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"이름을 걸고 나서는 해\"예요. 힘이 붙는 달에는 먼저 손을 들고, 조심할 달에는 옆 사람과 나누어 하세요. 나누어 한 일에도 이름은 함께 남아요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 남은 달에는 다 붙잡으려 하지 말고 하나만 끝내세요. 나머지는 버리는 것이 아니라 다음 해에 다시 고르는 거예요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 남은 달은 배운 것을 써 보기에 좋아요. 올해 가르쳐 준 사람에게 어떻게 써먹었는지 들려주세요. 가르친 사람에게는 그 말이 가장 반가워요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 남은 날에는 새로 배우지 않아도 돼요. 올해 처음 알게 된 것을 하나 골라 남에게 설명해 보세요. 설명이 되면 정말 아는 거예요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 남은 달에는 새로 배우는 것을 늘리지 말고, 벌여 둔 것 가운데 하나를 끝내 보세요. 끝낸 하나가 시작만 한 셋보다 오래 남아요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 남은 달에도 물어볼 사람과 배울 것이 있어요. 궁금한 채로 둔 것을 세 가지만 적어 보고, 가장 쉬운 것부터 물어보세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.mu.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"묻고 배우는 해\"예요. 힘이 붙는 달에 묻고 배우고, 조심할 달에는 배운 것을 되짚어 보세요. 묻기만 하고 지나간 것도 다시 보면 새로 이해돼요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.last.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 남은 달에는 도전을 쉬어도 돼요. 올해 어려웠던 일을 세어 보면 벌써 많이 해냈어요. 푹 쉰 다음에 할 일은 그때 고르세요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.last.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 남은 달은 미뤄 둔 일을 한 번 해 보기 좋아요. 떨리는 마음은 하고 나면 사라지지만, 안 해 본 일은 오래 생각나요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.last.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 남은 날에는 올해 가장 떨렸던 날을 떠올려 보세요. 그날을 지나온 것이 올해의 가장 큰 도전이었을지도 몰라요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.late.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 남은 달에는 새로 도전하기보다 쉬는 날부터 달력에 적으세요. 잘 쉬는 것도 어려운 일을 오래 하는 사람의 실력이에요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.late.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 겁나서 미룬 일이 있다면 힘이 붙는 달에 하나만 해 보세요. 잘하려고 하기보다 끝까지 해 보는 것을 목표로 삼으면 덜 떨려요."
+    },
+    {
+      "slot": "new_year_2027.ahead",
+      "key": "new_year_2027.ahead.sin.late.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "올해의 제목은 \"어려운 일에 도전하는 해\"예요. 조심할 달에는 준비만 하고, 힘이 붙는 달에 해 보세요. 준비한 날이 길수록 막상 할 때는 짧고 가벼워요."
     },
     {
       "slot": "new_year_2027.branch",
@@ -30642,6 +31107,202 @@
       "variant": "single",
       "lang": "ko",
       "body": "봄부터 공들인 일이 열매처럼 손에 잡힐 만한 때였어요. 그 가을에 들은 잘했다는 말은 한 번 더 떠올려도 좋아요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.byeong.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 남보다 늦다고 느낀 날이 있었어도, 그동안 해 온 것은 그대로 실력으로 남아요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.byeong.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 함께한 사람이나 익힌 것이 있다면 남은 달에도 곁에 두세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.byeong.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 배우고 겨루기 좋은 때였어요. {caution_date}부터 한 달은 쉽게 지칠 만한 때였어요. 두 달을 다 지나온 만큼 올해의 실력도 단단해졌을 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.eul.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 그때 거절하지 못한 부탁이 있었다면, 어디까지 할 수 있는지 알게 된 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.eul.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 손에 붙은 솜씨는 쉬었다가 다시 해도 금방 돌아와요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.eul.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 솜씨가 빛나기 좋은 때였어요. {caution_date}부터 한 달은 부탁이 버거울 만한 때였어요. 즐겁게 만든 것만 남은 달로 가져가세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gap.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 할 일이 많은 때를 지나왔으니, 끝내지 못한 일은 하나씩 해도 괜찮아요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gap.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 꺼낸 말이나 시작한 일은 남은 달에도 이어 갈 만해요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gap.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 말도 일도 힘이 붙는 때였어요. {caution_date}부터 한 달은 힘을 아낄 때였어요. 잘된 일은 이어 가고, 버거웠던 일은 순서를 바꿔 보세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gi.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 마음을 빼앗은 것이 아직도 좋다면 올해의 취향을 찾은 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gi.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 한 가지에 빠져들기 좋은 때였어요. {caution_date}부터 한 달은 생각이 많아질 만한 때였어요. 좋아서 한 생각만 남기고 걱정은 두고 가도 돼요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gye.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 바쁘게 오가느라 놓친 것이 있다면, 주고받을 돈이나 물건부터 확인해 보세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gye.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 만난 사람이나 가 본 곳 가운데 하나는 다시 찾아도 좋아요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gye.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 사람들 속에서 힘을 얻기 좋은 때였어요. {caution_date}부터 한 달은 오가는 일이 고단할 만한 때였어요. 즐거웠던 만남만 골라 이어 가도 돼요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gyeong.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 못 지킨 약속이 마음에 걸린다면 지금 짧게 말해도 늦지 않아요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gyeong.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 지킨 약속이 있다면 상대는 아직 기억하고 있을 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.gyeong.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 믿음을 얻기 좋은 때였어요. {caution_date}부터 한 달은 책임이 무겁게 느껴질 만한 때였어요. 지킨 약속이 하나라도 있다면 올해의 몫은 한 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.im.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 그때 쓴 돈이 아깝다면, 무엇에 썼는지만 적어 두세요. 다음에 같은 데서 멈추게 돼요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.im.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 모으거나 시작한 것이 있다면 얼마나 쌓였는지 한번 세어 보세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.im.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 쌓아 가기 좋은 때였어요. {caution_date}부터 한 달은 쓸 일이 많을 만한 때였어요. 들고 난 것을 한 번 맞춰 보면 남은 달의 계획이 쉬워져요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.jeong.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 혼자 다 하려다 힘들었던 일은, 남은 달에 한 사람과 나누면 한결 가벼워요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.jeong.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 먼저 해 본 일이 있다면 남은 달에는 덜 떨릴 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.jeong.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 앞에 나서기 좋은 때였어요. {caution_date}부터 한 달은 손을 빌리면 좋은 때였어요. 먼저 나서는 일도, 도와 달라고 하는 일도 모두 용기예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.mu.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 묻거나 배운 것 하나는 지금 써먹어 볼 만해요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.mu.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 배우고 묻기 좋은 때였어요. {caution_date}부터 한 달은 벌여 둔 것이 많아 바쁠 만한 때였어요. 남은 달에는 그 가운데 하나만 끝내도 넉넉해요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.sin.caution",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {caution_date}부터 한 달이 가장 조심할 때였어요. 쉬지 못하고 지나왔다면 남은 달의 첫 약속은 자기 자신과 잡으세요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.sin.good",
+      "variant": "single",
+      "lang": "ko",
+      "body": "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 떨면서 해 본 일이 있다면 다음에는 반만 떨릴 거예요."
+    },
+    {
+      "slot": "new_year_2027.past",
+      "key": "new_year_2027.past.sin.mixed",
+      "variant": "single",
+      "lang": "ko",
+      "body": "{good_date}부터 한 달은 실력을 보이기 좋은 때였어요. {caution_date}부터 한 달은 쉬어 갈 때였어요. 해 본 날과 쉰 날이 모두 다음 도전의 준비가 돼요."
     },
     {
       "slot": "new_year_2027.remember",
