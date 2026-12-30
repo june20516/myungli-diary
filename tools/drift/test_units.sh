@@ -36,8 +36,8 @@ check_modes "토스판 화면 문구 생성물은 web이 받음" pull_request \
   "writing=own web=drift" docs/identity/writing/generated/toss/ko.json
 check_modes "신년 리포트 견본 응답은 server 소유, web이 받음" pull_request \
   "server=own web=drift" server/api/examples/new-year-report-me.json
-# Flutter 앱 동결 동안(D161 계획 2-1-3) REST 계약은 RN(app-rn)만 받습니다.
-check_modes "REST 계약은 server 소유, app-rn만 받음" pull_request "server=own app-rn=drift" server/api/openapi.yaml
+# Flutter 앱 동결 동안(D161 계획 2-1-3) 앱 쪽에서는 RN(app-rn)만 REST 계약을 받습니다.
+check_modes "REST 계약은 server 소유, app-rn과 web이 받음" pull_request "server=own app-rn=drift web=drift" server/api/openapi.yaml
 check_modes "design 글자 수 상한 표는 design 소유, writing이 받음" pull_request \
   "writing=drift design=own" docs/identity/design/lengths.md
 check_modes "design 과정 문서만 바뀌면 고르지 않음" pull_request "" docs/identity/design/decisions.md
