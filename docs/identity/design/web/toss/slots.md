@@ -174,6 +174,22 @@
 | `toss-making.retry-failed.note` | 화면 문구 | 다시 만들기를 눌렀는데 또 만들지 못함. 잠시 뒤 다시 누르거나 위의 메일로 물어보게 함 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | retry-failed |
 | `toss-making.offline.note` | 화면 문구 | 연결되면 이어서 확인한다는 안내 | **60** |  | 3 | `type.body.ui` 14 | 240 / 310 | offline |
 
+## toss-story: 첫머리
+
+상태: `scene` 장면, `last` 마지막 장면
+
+| 자리 | 누가 | 하는 말 | 상한(자) | 채움 | 줄 | 스타일 | 폭 320 / 390 | 나오는 상태 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `toss-story.position.label` | 화면 문구 | 화면 낭독기용. 모두 몇 장면이고 지금 몇 번째인지. 눈에는 위의 막대로 보임. 화면 낭독기만 읽음 | **23** | n 2, k 2 | 1 | `type.caption.md` 12 | 280 / 350 | 늘 |
+| `toss-story.motion.cta` | 화면 문구 | 움직임을 끄고 켜는 글자 버튼 둘. 끄면 그림이 멈추고 장면은 그대로 넘겨 봄 (2개) | **10** |  | 1 | `type.label.lg` 14 | 120 / 190 | 늘 |
+| `toss-story.skip.cta` | 화면 문구 | 첫머리를 건너뛰고 본문으로 가는 글자 버튼. 장면마다 오른쪽 위에 있음 | **13** |  | 1 | `type.label.lg` 14 | 160 / 230 | 늘 |
+| `toss-story.previous.cta` | 화면 문구 | 앞 장면으로 | **5** |  | 1 | `type.subtitle` 16 | 72 / 72 | 늘 |
+| `toss-story.next.cta` | 화면 문구 | 다음 장면으로 | **10** |  | 1 | `type.subtitle` 16 | 140 / 160 | 늘 |
+| `toss-story.end.title` | 화면 문구 | 마지막 장면의 제목. 이 사람이 받은 스티커가 모두 모인 그림 아래에 놓임. 이제 글로 읽을 차례임을 말함 | **16** |  | 2 | `toss.story` 40 | 280 / 350 | last |
+| `toss-story.end.body` | 화면 문구 | 마지막 장면의 설명. 지금 본 날들이 본문에도 있다는 것. 이름표가 없는 사람은 여행과 가장 좋은 날만 보았으니 많이 보았다고 말하지 않음 | **38** |  | 2 | `toss.input` 17 | 280 / 350 | last |
+| `toss-story.finish.cta` | 화면 문구 | 마지막 장면의 진한 버튼. 본문을 엶 | **7** |  | 1 | `type.subtitle` 16 | 104 / 140 | last |
+| `toss-story.restart.cta` | 화면 문구 | 마지막 장면의 흰 버튼. 첫 장면부터 다시 봄 | **10** |  | 1 | `type.subtitle` 16 | 136 / 160 | last |
+
 ## toss-report: 리포트
 
 상태: `ready` 완성, `loading` 받는 중, `load-failed` 받지 못함, `refunded` 환불돼 열리지 않음, `gone` 지웠거나 보관 기한이 지남, `time-unknown` 시간 기둥 없이 만듦, `part-empty` 특별한 날이나 만나는 자리가 비어 빠짐
@@ -217,7 +233,6 @@
 | `toss-report.month.meet.body` | 리포트 문장 | 6 이달의 글자가 사주의 글자와 만나는 이야기. 달 풀이 아래에 작은 글로 따로 놓여 홀로 읽힘. 만남이 없으면 뺌 (0~12개) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.prev.cta` | 화면 문구 | 6 앞 달 보기 | **8** |  | 1 | `type.label.lg` 14 | 106 / 141 | 늘 |
 | `toss-report.month.next.cta` | 화면 문구 | 6 다음 달 보기 | **8** |  | 1 | `type.label.lg` 14 | 106 / 141 | 늘 |
-| `toss-report.month.toggle.cta` | 화면 문구 | 6 쓰지 않게 될 자리. web이 달 고르기로 바꾼 뒤 지움. 새 원고는 필요 없음 (2개) | **20** |  | 1 | `type.label.lg` 14 | 240 / 310 | 늘 |
 | `toss-report.calendar.section.head` | 화면 문구 | 7 하루하루 달력 제목 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.calendar.legend.label` | 화면 문구 | 7 네 등급 이름과 날 수. 누르면 그 날만 남는 버튼 (4개) | **16** | n 3 | 1 | `type.label.lg` 14 | 232 / 302 | 늘 |
