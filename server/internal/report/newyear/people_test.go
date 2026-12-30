@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	openapi_types "github.com/oapi-codegen/runtime/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -112,6 +113,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 					problems = append(problems, checkTags(got, i <= 3)...)
 					problems = append(problems, checkLate(got, dayOf(at))...)
 					problems = append(problems, checkGlancePeriods(got)...)
+					problems = append(problems, checkTagNotes(got, texts)...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
 						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
@@ -134,6 +136,39 @@ func TestCompose_ManyPeople(t *testing.T) {
 	workers.Wait()
 	found.close()
 	stats.report(t)
+}
+
+// checkTagNotes는 조심할 달의 날이 있는 이름표가 한마디 없이 지나가지 않는지 봅니다(AQ11-R9).
+// 처음 그런 이름표나 그 앞의 특별한 날에 한마디가 있고, 그 뒤에 그런 이름표가 더 있으면 "뒤에 나오는 날"의 문장이 이어져야 합니다.
+func checkTagNotes(got gen.NewYearReport, texts textSource) []string {
+	isInCaution := func(d openapi_types.Date) bool {
+		return slices.ContainsFunc(got.Months, func(m gen.ReportMonth) bool { return m.Flow == "caution" && isWithin(d, m) })
+	}
+	laterText, _ := texts("new_year.day_note", "new_year.day.note.later", nil)
+	later := plain(gen.ReportText{Segments: toSegments(laterText)})
+
+	// 화면의 차례대로 가장 좋은 날과 여행이 이름표보다 앞입니다.
+	var said *gen.ReportDayNote
+	if best := got.SpecialDays.Best; best != nil {
+		said = best.Note
+	}
+	if trip := got.SpecialDays.Trip; trip != nil && said == nil {
+		said = trip.Note
+	}
+	var problems []string
+	for _, tag := range *got.Tags {
+		needsNote := tag.AllDates != nil && slices.ContainsFunc(*tag.AllDates, isInCaution)
+		switch {
+		case said == nil && needsNote && tag.Note == nil:
+			problems = append(problems, "조심할 달의 날이 있는 이름표에 한마디가 없음")
+		case said != nil && needsNote && !strings.HasSuffix(plain(*said), later):
+			problems = append(problems, "뒤의 이름표에 조심할 달의 날이 있는데 앞의 한마디가 말하지 않음")
+		}
+		if said == nil {
+			said = tag.Note
+		}
+	}
+	return problems
 }
 
 // checkGlancePeriods는 한눈에의 때가 달력의 달과 맞고, 그 안의 달이 모두 같은 흐름인지 봅니다(AQ11 E19).
@@ -423,7 +458,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "later", "same_name", "new_year_day"} {
+	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "tag.many", "run", "later", "same_name", "new_year_day"} {
 		c.dayNote(key, params)
 	}
 	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
