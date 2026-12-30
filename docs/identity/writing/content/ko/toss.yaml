@@ -317,3 +317,5 @@
 - {slot: toss-delete, key: "toss-delete.confirm.cta", text: "지우기"}
 - {slot: toss-delete, key: "toss-delete.failed.note", text: "리포트를 지우지 못했어요. 잠시 뒤에 다시 시도해 주세요."}
 - {slot: toss-delete, key: "toss-delete.deleted.toast", text: "리포트를 지웠어요"}
+- {slot: toss-reopen, key: "toss-reopen.failed.body", text: "잠시 문제가 생겨 화면을 열지 못했어요. 다시 열어 주세요. 구매한 리포트가 있다면 그대로 남아 있어요."}
+- {slot: toss-reopen, key: "toss-reopen.open.cta", text: "다시 열기"}
