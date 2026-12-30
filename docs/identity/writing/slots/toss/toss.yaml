@@ -522,3 +522,19 @@
   a11y:
     truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
     screen_reader: 글자 그대로 읽습니다.
+
+- id: toss-reopen
+  where: "toss-reopen: 다시 열기"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트를 보다가 화면을 그리지 못하는 오류를 만났습니다. 첫 화면, 입력, 결제 직후, 리포트 어디서나 나올 수 있고, 아직 구매하지 않은 사람도 봅니다."
+  structure: "본문은 잠시 문제가 있었다는 것, 다시 열면 된다는 것, 구매한 리포트가 있으면 남아 있다는 것을 말합니다. 버튼은 누르면 미니앱을 처음부터 다시 그립니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - toss-reopen.failed.body
+    - toss-reopen.open.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
