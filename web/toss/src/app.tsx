@@ -20,7 +20,7 @@ import { ReportScreen } from "./screens/report.tsx";
 import { SaveSheet } from "./screens/save.tsx";
 import { SameScreen } from "./screens/same.tsx";
 import { AppStateProvider } from "./state/app-state.tsx";
-import type { StoryMode } from "./story/mode.ts";
+import type { StoryMode } from "./switches.ts";
 
 /** 새 화면은 맨 위에서 시작합니다. 창과 시트(둘째 마디가 있는 주소)는 뒤 화면을 그대로 둡니다. */
 function ScrollToTop() {

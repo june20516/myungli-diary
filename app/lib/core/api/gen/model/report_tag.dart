@@ -40,6 +40,8 @@ class ReportTag {
 
     this.period,
 
+    this.allPeriods,
+
     this.rarity,
   });
 
@@ -79,6 +81,10 @@ class ReportTag {
   @JsonKey(name: r'period', required: false, includeIfNull: false)
   final ReportTagPeriod? period;
 
+  /// `period`와 같은 길이로 이어지는 때 전부입니다(1.23.0에서 더함). 날짜 순서이고 `period`는 그 첫째입니다. 이어지는 기간의 이름표에만 있고, 앞서 만든 리포트에는 없습니다.
+  @JsonKey(name: r'allPeriods', required: false, includeIfNull: false)
+  final List<ReportTagPeriod>? allPeriods;
+
   @JsonKey(name: r'rarity', required: false, includeIfNull: false)
   final ReportTagRarity? rarity;
 
@@ -94,6 +100,7 @@ class ReportTag {
           other.dates == dates &&
           other.allDates == allDates &&
           other.period == period &&
+          other.allPeriods == allPeriods &&
           other.rarity == rarity;
 
   @override
@@ -106,6 +113,7 @@ class ReportTag {
       dates.hashCode +
       allDates.hashCode +
       period.hashCode +
+      allPeriods.hashCode +
       rarity.hashCode;
 
   factory ReportTag.fromJson(Map<String, dynamic> json) =>

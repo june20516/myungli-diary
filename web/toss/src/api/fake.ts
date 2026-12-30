@@ -99,7 +99,7 @@ export function createFakeServer(): FakeServer {
       const summary = server.made.find((made) => made.number === number);
       return Promise.resolve(summary === undefined ? null : { summary, body: summary.status === "ready" ? server.body() : null });
     },
-    reports: () => Promise.resolve(server.made.map((report) => (report.status === "ready" ? { ...report, dayLevels: DAY_LEVELS } : report))),
+    reports: () => Promise.resolve(server.made.map((report) => (report.status === "ready" ? { ...report, dayLevels: DAY_LEVELS, title: server.body().theme.title } : report))),
     deleteReport(number) {
       server.made.splice(server.made.indexOf(find(number)), 1);
       return Promise.resolve();

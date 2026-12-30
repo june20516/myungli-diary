@@ -164,3 +164,35 @@ test("파일의 쪽: 색 띠로 시작해도 본문 상자가 제자리에 있�
   });
   expect(offset).toEqual({ body: 32, band: 0 });
 });
+
+test("공유 시트에 저장될 그림이 먼저 보이고, 그 그림이 그대로 저장됨", async ({ page }) => {
+  const toss = await openSheet(page);
+  const preview = toss.app.getByRole("img", { name: "2027년 운세가 거의 같은 사람은" });
+  await expect(preview).toBeVisible();
+  const shown = await preview.evaluate(async (image: HTMLImageElement) => [...new Uint8Array(await (await fetch(image.src)).arrayBuffer())]);
+  const { name, data } = await save(page, toss, copy("toss-save.image.cta"));
+  expect(name).toBe("2027.png");
+  expect(data.equals(Buffer.from(shown))).toBe(true);
+});
+
+test("생성형 AI 고지가 첫 화면, 리포트의 끝, 파일, 공유 그림에 있음", async ({ page }) => {
+  // 파일과 그림은 화면 밖에 잠시 그려지므로, 치워질 때 글을 붙잡습니다.
+  await page.addInitScript(() => {
+    new MutationObserver((changes) => {
+      for (const { removedNodes } of changes) for (const node of removedNodes) {
+        if (node instanceof HTMLElement) document.documentElement.dataset.drawn = `${document.documentElement.dataset.drawn ?? ""}${node.textContent}`;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  const toss = new TossApp(page);
+  await toss.open();
+  await expect(toss.app.getByText(copy("toss-home.notice.item.ai"))).toBeVisible();
+  await toss.toReport();
+  await expect(toss.app.getByText(copy("toss-report.closing.ai.note"))).toBeVisible();
+  const drawn = () => toss.app.locator("html").getAttribute("data-drawn");
+  await toss.app.locator("html").evaluate((html) => { delete html.dataset.drawn; });
+  await toss.button(copy("toss-report.save.open.cta")).first().click();
+  await expect.poll(drawn).toContain(copy("toss-save.image.ai.note"));
+  await save(page, toss, copy("toss-save.file.cta"));
+  expect(await drawn()).toContain(copy("toss-report.closing.ai.note"));
+});

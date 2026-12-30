@@ -8,10 +8,11 @@ import { ReportRow } from "../parts/report-row.tsx";
 import { readDraft } from "../purchase/draft.ts";
 import { useApp } from "../state/app-state.tsx";
 import { Stickers } from "../stickers/stickers.tsx";
+import { AI_NOTICE } from "../switches.ts";
 import { Inside } from "./inside.tsx";
 
 const LEGAL_URL = "https://myungli-diary.app/legal/";
-const NOTICES = ["keep", "download", "refund", "time", "reference"] as const;
+const NOTICES = ["keep", "download", "refund", "time", "reference", ...(AI_NOTICE ? ["ai" as const] : [])] as const;
 const RECENT = 2;
 
 function Opening() {
@@ -36,7 +37,7 @@ function Notice() {
     <section className="text">
       <h2 className="name">{t("toss-home.notice.head")}</h2>
       <ul className="bullets">
-        {NOTICES.map((item) => <li key={item}>{t(`toss-home.notice.item.${item}`)}</li>)}
+        {NOTICES.map((item) => <li key={item}>{t(`toss-home.notice.item.${item}`)}{item === "refund" && ` ${t(`toss-confirm.refund.where.body.${deps.toss.platform()}`)}`}</li>)}
         <li>{t("toss-home.contact.note")}<br /><SupportMail /></li>
       </ul>
       <div className="legal">{legalLink("terms")}{legalLink("privacy")}</div>

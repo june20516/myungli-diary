@@ -8,6 +8,7 @@ import { Banner, SupportMail } from "../parts/basics.tsx";
 import { imageUrl } from "../stickers/images.ts";
 import { startReport, type StartResult } from "../purchase/flow.ts";
 import { useApp } from "../state/app-state.tsx";
+import { readingDays, todayInKorea } from "../state/reading-days.ts";
 import { useLeave } from "../state/use-leave.ts";
 import { useReveal } from "../state/use-reveal.ts";
 import type { BirthLocationState } from "./birth.tsx";
@@ -46,6 +47,17 @@ const HOLDS = [["glance", "cup"], ["topics", "certificate"], ["months", "clover"
 /** 담긴 것 넷 */
 function Holds() {
   return <ul className="holds">{HOLDS.map(([item, prop]) => <li key={item}><img src={imageUrl(prop)} alt="" /><span className="name">{t(`toss-confirm.inside.item.label.${item}`)}</span></li>)}</ul>;
+}
+
+/** 풀이하는 기간과, 오늘 사면 며칠을 보는지 */
+function ReadingPeriod() {
+  const { kind, days } = readingDays(todayInKorea());
+  return (
+    <div className="sheetcard stack">
+      <h2 className="subtitle">{t("toss-confirm.period.head")}</h2>
+      <p>{t(`toss-confirm.period.left.body.${kind}`, { n: days })}</p>
+    </div>
+  );
 }
 
 export function ConfirmScreen() {
@@ -105,6 +117,7 @@ export function ConfirmScreen() {
         </header>
         <Who person={person} onEdit={() => { void navigate("/birth"); }} />
         <Holds />
+        <ReadingPeriod />
         <div className="sheetcard stack">
           <h2 className="subtitle">{t("toss-confirm.keep.head")}</h2>
           <p>{t("toss-confirm.keep.body")}</p>

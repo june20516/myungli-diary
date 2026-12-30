@@ -13,6 +13,14 @@ function drawShape(context: CanvasRenderingContext2D, shape: Drawable): void {
       context.arc(shape.cx, shape.cy, shape.r, 0, 2 * Math.PI);
       context.fill();
       return;
+    case "triangle":
+      context.fillStyle = shape.fill;
+      context.beginPath();
+      context.moveTo(shape.x, shape.y);
+      context.lineTo(shape.x + shape.width, shape.y);
+      context.lineTo(shape.x + shape.width / 2, shape.y + shape.height);
+      context.fill();
+      return;
     case "line":
       context.strokeStyle = shape.color;
       context.lineWidth = shape.width;

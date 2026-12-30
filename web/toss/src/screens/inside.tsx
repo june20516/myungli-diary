@@ -8,8 +8,10 @@ import { LevelNames } from "../report/levels.tsx";
 import { TagLines, YearSheet } from "../report/lines.tsx";
 import { FlowKey } from "../report/months.tsx";
 import { TagDates, TagHead } from "../report/special.tsx";
+import { Read } from "../report/text.tsx";
 import { TwelveMonths, knownTopics } from "../report/topics.tsx";
 import type { NewYearReport } from "../report/types.ts";
+import { firstSentence } from "../report/words.ts";
 import { tagPoses } from "../stickers/props.ts";
 
 const REPORT = sample.newYear as NewYearReport;
@@ -18,6 +20,7 @@ const DAYS = REPORT.calendar.days;
 const AUTUMN = DAYS.filter(({ date }) => date >= "2027-09-01" && date < "2027-12-01");
 const [TAG] = REPORT.tags ?? [];
 const [POSE = "chew"] = tagPoses(REPORT.tags ?? []);
+const WORK = REPORT.topics.find(({ topic }) => topic === "work")?.paragraphs[0];
 const flowOf = (start: string) => REPORT.months.find((month) => month.start === start)?.flow;
 
 function Taste({ item, children }: { readonly item: "days" | "glance" | "calendar" | "months" | "topics"; readonly children: ReactNode }) {
@@ -38,14 +41,15 @@ export function Inside() {
         <p className="small quiet">{t("toss-home.inside.note", { year: BORN_YEAR, month: BORN_MONTH })}</p>
       </div>
       <ul className="tastes">
-        {TAG !== undefined && <Taste item="days"><TagHead tag={TAG} index={0} pose={POSE} /><TagLines tag={TAG} days={DAYS} /><TagDates tag={TAG} /></Taste>}
-        {REPORT.glance !== undefined && <Taste item="glance"><GlanceRows glance={REPORT.glance} /></Taste>}
+        {TAG !== undefined && <Taste item="days"><TagHead tag={TAG} index={0} pose={POSE} /><TagLines tag={TAG} days={DAYS} /><TagDates tag={TAG} /><p className="rest">{firstSentence(TAG.text)}</p></Taste>}
+        {REPORT.glance !== undefined && <Taste item="glance"><GlanceRows glance={REPORT.glance} report={REPORT} /></Taste>}
         <Taste item="calendar"><YearSheet days={AUTUMN} today="" lit={null} /><LevelNames /></Taste>
         <Taste item="months"><TwelveMonths months={REPORT.months} lookOf={flowOf} /><FlowKey /></Taste>
         <Taste item="topics">
           <div className="four">
             {knownTopics(REPORT.topics).map(({ topic }) => <Band key={topic} ground={TOPIC_GROUND[topic]}><p className="name">{t(`toss-report.topic.item.title.${topic}`)}</p><ChapterSheep chapter={topic} /></Band>)}
           </div>
+          {WORK !== undefined && <div className="passage"><p className="small quiet">{t("toss-home.inside.read.label")}</p><Read text={WORK} /></div>}
         </Taste>
       </ul>
     </section>

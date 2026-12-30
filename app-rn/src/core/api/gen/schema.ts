@@ -2650,6 +2650,8 @@ export interface components {
        * @example ngvnncg
        */
       dayLevels?: string;
+      /** @description 그해의 제목입니다(1.23.0에서 더함). 본문의 `newYear.theme.title`과 같은 글이고, `status`가 `ready`일 때만 있습니다. 앞서 만든 리포트에도 있습니다. */
+      title?: string;
     };
     ContentReportList: {
       items: components['schemas']['ContentReportSummary'][];
@@ -2699,6 +2701,10 @@ export interface components {
       topics: components['schemas']['ReportTopic'][];
       /** @description 寅월부터 열두 달. 날짜가 빈틈없이 이어집니다. */
       months: components['schemas']['ReportMonth'][];
+      /** @description 남은 달의 머리글입니다(1.23.0에서 더함). 끝난 달이 하나라도 있고 이레가 넘게 남은 달이 있을 때만 있습니다. */
+      monthsAhead?: components['schemas']['ReportText'];
+      /** @description 지나온 달의 끝에 묶는 글입니다(1.23.0에서 더함). 끝난 달이 셋 이상일 때만 있습니다. */
+      monthsPast?: components['schemas']['ReportText'];
       calendar: components['schemas']['ReportCalendar'];
       specialDays: components['schemas']['ReportSpecialDays'];
       /**
@@ -2711,7 +2717,8 @@ export interface components {
     };
     /**
      * @description 한 해를 한눈에 보는 석 줄입니다(1.22.0에서 더함). 가장 힘낼 때, 조심할 때, 하나만 기억할 것입니다. 이 기능 전에 만든 리포트에는 필드가 없습니다.
-     *     `good`인 달은 `months`에서도 `flow`가 `good`이고, `caution`인 달은 `caution`입니다. 리포트를 만든 날에 이미 끝난 달은 고르지 않습니다.
+     *     `good`인 달은 `months`에서도 `flow`가 `good`이고, `caution`인 달은 `caution`입니다.
+     *     리포트를 만든 날에 이미 끝난 달과 이레가 넘게 남지 않은 달(`daysLeft`가 7 이하)은 고르지 않습니다. 1.23.0 전에 만든 리포트는 끝난 달만 뺐습니다.
      */
     ReportGlance: {
       good: components['schemas']['ReportGlanceMonth'];
@@ -2731,6 +2738,47 @@ export interface components {
        */
       end?: string;
       text: components['schemas']['ReportText'];
+      /**
+       * @description 함께 보일 때입니다(1.23.0에서 더함). 날짜 순서이고, 잇따르는 달은 한 덩이로 묶습니다. 덩이의 시작과 끝은 `months`의 경계와 같습니다.
+       *     `good`은 가장 좋은 달과 `similar`의 달이고, `caution`은 고른 달과 점수가 같은 달, 그리고 그 달들과 끊기지 않고 이어진 조심할 달입니다. 고른 달(`start`, `end`)은 늘 들어 있습니다.
+       *     그런 달이 없거나 1.23.0 전에 만든 리포트면 필드가 없습니다.
+       */
+      periods?: components['schemas']['ReportPeriod'][];
+      similar?: components['schemas']['ReportGlanceSimilar'];
+      /**
+       * @description 지나온 달 가운데 가장 좋았던 달입니다(1.23.0에서 더함). `glance.good`에서 남은 달에 좋은 달이 없을 때만 있습니다.
+       *     그때 함께 보일 "남은 날 가운데 가장 좋은 날"은 `specialDays.best`입니다.
+       */
+      passed?: components['schemas']['ReportPeriod'];
+    };
+    /**
+     * @description 가장 좋은 달과 비슷하게 좋은 달입니다(1.23.0에서 더함). `glance.good`에만 있고, 비슷한 달이 없으면 필드가 없습니다.
+     *     `text`는 머리말입니다. 비슷한 달이 셋째보다 더 있으면 그 사실을 `text`가 말합니다.
+     */
+    ReportGlanceSimilar: {
+      text: components['schemas']['ReportText'];
+      /** @description 가장 좋은 달을 뺀 나머지. 날짜 순서입니다. */
+      months: components['schemas']['ReportSimilarMonth'][];
+    };
+    ReportSimilarMonth: {
+      /** Format: date */
+      start: string;
+      /**
+       * Format: date
+       * @description 마지막 날(포함)
+       */
+      end: string;
+      text: components['schemas']['ReportText'];
+    };
+    /** @description 이어지는 날입니다. */
+    ReportPeriod: {
+      /** Format: date */
+      start: string;
+      /**
+       * Format: date
+       * @description 마지막 날(포함)
+       */
+      end: string;
     };
     /** @description 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다. */
     ReportNatal: {
@@ -2810,6 +2858,11 @@ export interface components {
        *     이 기능 전에 만든 리포트에는 없습니다. 없으면 표시하지 않습니다.
        */
       past?: boolean;
+      /**
+       * @description 리포트를 만든 날보다 먼저 시작해 아직 끝나지 않은 달의 남은 날 수입니다(1.23.0에서 더함). 만든 날을 넣어 셉니다. 많아야 한 달에만 있습니다.
+       *     7 이하이면 거의 끝난 달입니다. 그달의 `text`는 며칠 남았다고 말하는 짧은 글이고 `meeting`은 없습니다.
+       */
+      daysLeft?: number;
       text: components['schemas']['ReportText'];
       meeting?: components['schemas']['ReportMeeting'];
     };
@@ -2965,6 +3018,11 @@ export interface components {
       /** @description 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다. */
       allDates?: string[];
       period?: components['schemas']['ReportTagPeriod'];
+      /**
+       * @description `period`와 같은 길이로 이어지는 때 전부입니다(1.23.0에서 더함). 날짜 순서이고 `period`는 그 첫째입니다.
+       *     이어지는 기간의 이름표에만 있고, 앞서 만든 리포트에는 없습니다.
+       */
+      allPeriods?: components['schemas']['ReportTagPeriod'][];
       rarity?: components['schemas']['ReportTagRarity'];
     };
     /** @description 드는 날의 수, 또는 이어지는 날이나 달의 수 */
