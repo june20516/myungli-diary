@@ -42,6 +42,15 @@ function drawSticker(context: CanvasRenderingContext2D, image: HTMLImageElement,
   context.restore();
 }
 
+/** 바탕의 가장자리를 픽셀에 맞춰 바깥으로 늘립니다. 반만 칠한 줄이 남으면 막 밑의 색이 비쳐 어두운 선이 됩니다. */
+function onWholePixels(area: Box, from: Pick<Box, "x" | "y">): Box {
+  const left = Math.floor((area.x - from.x) * SCALE) / SCALE + from.x;
+  const top = Math.floor((area.y - from.y) * SCALE) / SCALE + from.y;
+  const right = Math.ceil((area.x + area.width - from.x) * SCALE) / SCALE + from.x;
+  const bottom = Math.ceil((area.y + area.height - from.y) * SCALE) / SCALE + from.y;
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 async function bake({ x, y, width, height, ground, fill, film, stickers }: PictureShape): Promise<Drawable> {
   const [filmImage, images] = await Promise.all([film === null ? null : loadImage(film.src), Promise.all(stickers.map(({ src }) => loadImage(src)))]);
   const canvas = document.createElement("canvas");
@@ -56,11 +65,12 @@ async function bake({ x, y, width, height, ground, fill, film, stickers }: Pictu
   context.translate(-x, -y);
   context.save();
   context.beginPath();
-  context.rect(ground.x, ground.y, ground.width, ground.height);
+  const painted = onWholePixels(ground, { x, y });
+  context.rect(painted.x, painted.y, painted.width, painted.height);
   context.clip();
   context.fillStyle = fill;
-  context.fillRect(ground.x, ground.y, ground.width, ground.height);
-  if (film !== null && filmImage !== null) drawFilm(context, filmImage, film, ground);
+  context.fillRect(painted.x, painted.y, painted.width, painted.height);
+  if (film !== null && filmImage !== null) drawFilm(context, filmImage, film, painted);
   context.restore();
   stickers.forEach((sticker, index) => {
     const image = images[index];
