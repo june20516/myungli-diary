@@ -63,7 +63,7 @@ async function measureMoving(device: AndroidDevice, slowdown: number) {
     try {
       const page = await context.newPage();
       await openStory(page);
-      if (await page.locator(".story-backdrop").getAttribute("data-picture") !== "moving") continue;
+      if (await page.locator(".story > .film").getAttribute("data-picture") !== "moving") continue;
       const cdp = await context.newCDPSession(page);
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: slowdown });
       return summarize(await measure(page));

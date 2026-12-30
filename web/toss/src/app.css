@@ -9,6 +9,10 @@ a { color: inherit; }
 /* skin.css가 모든 .lines에 두는 여백은 첫 화면의 것입니다. 본문과 파일의 선은 붙어 있습니다. */
 :is(.report, .leafpage, .night) .lines { margin: 0; }
 .story { padding-bottom: 0; }
+/* 기울인 스티커의 모서리가 화면 옆을 밀지 않게 합니다. */
+.story, .opening, .waiting { overflow-x: clip; }
+/* 미는 손짓이 그림 끌기가 되지 않게 합니다. */
+.stickers { pointer-events: none; }
 .story-tools .skip { margin-left: auto; }
 .banner p { margin-top: 6px; }
 .banner.calm { margin-top: 12px; background: var(--color-status-bg); }

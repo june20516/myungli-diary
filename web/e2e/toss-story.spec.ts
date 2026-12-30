@@ -1,12 +1,12 @@
-// 토스판: 넘겨 보는 첫머리. 켜기 전이라 시험 도구에서 켜고 봅니다(#1991).
+// 토스판: 넘겨 보는 첫머리.
 import { expect, test, type Page } from "@playwright/test";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
-async function openStory(page: Page, picture = "움직이는 그림"): Promise<TossApp> {
+async function openStory(page: Page, picture?: "멈춘 그림"): Promise<TossApp> {
   const toss = new TossApp(page);
-  await toss.open();
-  await toss.choose("첫머리", picture);
+  await toss.open("default");
+  if (picture !== undefined) await toss.choose("첫머리", picture);
   await toss.buy();
   await expect(toss.button(copy("toss-story.skip.cta"))).toBeVisible({ timeout: 15_000 });
   return toss;
@@ -77,24 +77,21 @@ test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면
   await expectAt(toss, 1);
 });
 
-test("장면마다 양이 보이고, 마지막 장면에 받은 소품이 모두 모임", async ({ page }) => {
+test("장면마다 스티커가 보이고, 마지막 장면에 받은 소품이 모두 모임", async ({ page }) => {
   const toss = await openStory(page);
-  const pictures = toss.app.locator(".stick");
-  const collected = new Set<string>();
+  const stickers = toss.app.locator(".stick");
+  const propsHere = async () => new Set(await toss.app.locator(".stick .prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src.replace(/^.*\/([a-z]+)-.*$/, "$1"))));
   const all = await sceneCount(toss);
   for (let at = 1; at <= all; at++) {
     await expectAt(toss, at);
-    for (const picture of await pictures.all()) {
-      await expect.poll(async () => (await picture.boundingBox())?.width ?? 0).toBeGreaterThan(10);
-    }
-    const props = await toss.app.locator(".stick .prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src));
-    if (at === all) expect(new Set(props)).toEqual(collected);
-    else { for (const src of props) collected.add(src); await toss.tap(copy("toss-story.next.cta")); }
+    await expect(stickers.first()).toBeVisible();
+    for (const sticker of await stickers.all()) await expect.poll(async () => (await sticker.boundingBox())?.width ?? 0).toBeGreaterThan(10);
+    if (at < all) await toss.tap(copy("toss-story.next.cta"));
   }
-  expect(collected.size).toBeGreaterThan(0);
+  expect(await propsHere()).toEqual(new Set(["mugs", "certificate", "lantern", "book", "suitcase", "cup"]));
 });
 
-test("움직이는 그림은 스위치를 켜고 동작 줄이기가 아닐 때만", async ({ page }) => {
+test("고르지 않으면 움직이는 그림", async ({ page }) => {
   const toss = await openStory(page);
   await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
 });
@@ -122,6 +119,31 @@ test("스위치로 멈춘 그림", async ({ page }) => {
 test("WebGL이 안 되면 멈춘 그림", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await expect(backdrop(await openStory(page))).toHaveAttribute("data-picture", "still");
+});
+
+test("움직임을 끄거나 첫머리를 떠나면 막을 더 그리지 않음", async ({ page }) => {
+  await page.addInitScript(() => {
+    const { drawArrays } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.drawArrays = function (...range) {
+      document.documentElement.dataset.drawn = String(Number(document.documentElement.dataset.drawn ?? 0) + 1);
+      drawArrays.apply(this, range);
+    };
+  });
+  const toss = await openStory(page);
+  const drawn = async () => Number(await toss.app.locator("html").getAttribute("data-drawn"));
+  const drawnInHalfSecond = async () => {
+    const before = await drawn();
+    await page.waitForTimeout(500);
+    return (await drawn()) - before;
+  };
+  expect(await drawnInHalfSecond()).toBeGreaterThan(0);
+  await toss.tap(copy("toss-story.motion.cta.off"));
+  expect(await drawnInHalfSecond()).toBe(0);
+  await toss.tap(copy("toss-story.motion.cta.on"));
+  expect(await drawnInHalfSecond()).toBeGreaterThan(0);
+  await toss.tap(copy("toss-story.skip.cta"));
+  await expect(toss.reportTitle()).toBeFocused();
+  expect(await drawnInHalfSecond()).toBe(0);
 });
 
 test("끄면 첫머리도 다시 보기도 없이 본문부터", async ({ page }) => {

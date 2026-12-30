@@ -7,7 +7,7 @@ export const STATE_KEY = "toss-preview-state";
 const BUYER_KEY = "toss-preview-buyer";
 export const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";
-const STORY_KEY = "toss-preview-story";
+export const STORY_KEY = "toss-preview-story";
 
 /** 앱이 틀에 보내는 말: 공유한 글. */
 export interface SharedMessage { readonly shared: string }

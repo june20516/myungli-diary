@@ -7,5 +7,5 @@ export type StoryMode =
   /** 첫머리 없이 본문부터 */
   | "off";
 
-/** 토스에 올리는 앱의 값. 그림과 원고가 들어오면 "moving"으로 바꿉니다(#1991). */
-export const STORY_MODE: StoryMode = "off";
+/** 토스에 올리는 앱의 값 */
+export const STORY_MODE: StoryMode = "moving";

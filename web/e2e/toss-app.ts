@@ -1,6 +1,6 @@
 // 토스판 시험 화면을 다루는 손. 앱은 iframe 안에 있고, 결제 결과와 server는 바깥 시험 도구로 고릅니다.
 import { expect, type FrameLocator, type Page } from "@playwright/test";
-import { OUTCOME_KEY } from "../toss/preview/shared.ts";
+import { OUTCOME_KEY, STORY_KEY } from "../toss/preview/shared.ts";
 import { copy } from "./toss-copy.ts";
 
 export class TossApp {
@@ -11,9 +11,15 @@ export class TossApp {
     this.app = page.frameLocator("#app");
   }
 
-  /** 시험은 가짜 server로 합니다. 진짜 staging server가 기본이라 열기 전에 골라 둡니다. */
-  async open(): Promise<void> {
-    await this.page.addInitScript((key) => { if (localStorage.getItem(key) === null) localStorage.setItem(key, "ready"); }, OUTCOME_KEY);
+  /**
+   * 시험은 가짜 server로 합니다. 진짜 staging server가 기본이라 열기 전에 골라 둡니다.
+   * 첫머리도 꺼 두어 본문부터 봅니다. 첫머리의 시험은 story를 "default"로 엽니다.
+   */
+  async open(story: "off" | "default" = "off"): Promise<void> {
+    const choices = { [OUTCOME_KEY]: "ready", ...(story === "off" ? { [STORY_KEY]: "off" } : {}) };
+    await this.page.addInitScript((initial) => {
+      for (const [key, value] of Object.entries(initial)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+    }, choices);
     await this.page.goto("/toss/");
     await expect(this.heading(copy("toss-home.hero.title"))).toBeVisible();
   }
