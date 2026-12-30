@@ -129,7 +129,7 @@
 .on-day{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
 /* 날짜는 글이다. 테두리가 있는 것은 모두 누를 수 있는 것(.marks button)이다 */
-.chips{display:flex;flex-wrap:wrap;gap:2px 18px;font-weight:600;font-size:1.25rem;line-height:1.5;letter-spacing:-.03em}.chips span{white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:2px 18px;font-weight:600;font-size:1.25rem;line-height:1.5;letter-spacing:-.03em}
 .tag-lines{color:var(--ink)}
 .link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600;font-size:1.25rem}
