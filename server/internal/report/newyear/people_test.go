@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/june20516/myungli-diary/server/internal/content"
@@ -73,8 +74,12 @@ func seedTexts(templates seedTemplates) textSource {
 // unfinished는 사용자에게 보이면 안 되는 글자입니다. 자리표시자, 용어 토큰, D93이 금지한 문장 부호, 임시 문구를 봅니다.
 var unfinished = regexp.MustCompile(`[{}\[\]|—–·]|TODO|들어갈 자리`)
 
-// 새해 전에 만드는 날, 그해의 첫날, 늦게 만드는 날들, 해가 바뀐 뒤입니다. 늦게 만들면 고를 날이 없는 특별한 날은 빠집니다.
-var madeOnDays = []time.Time{madeOn(time.December, 30).AddDate(-1, 0, 0), madeOn(time.February, 4), madeOn(time.November, 15), madeOn(time.December, 28), madeOn(time.January, 15).AddDate(1, 0, 0)}
+// 새해 전에 만드는 날, 그해의 첫날, 한 해의 가운데, 늦게 만드는 날들, 해가 바뀐 뒤입니다.
+var madeOnDays = [...]time.Time{
+	madeOn(time.December, 30).AddDate(-1, 0, 0), madeOn(time.February, 4), madeOn(time.July, 1),
+	madeOn(time.November, 15), madeOn(time.December, 28), madeOn(time.December, 31),
+	madeOn(time.January, 15).AddDate(1, 0, 0), madeOn(time.February, 1).AddDate(1, 0, 0),
+}
 
 // 가상의 사람마다 진짜 원고로 리포트를 만들어, 빈 곳과 모순이 없는지 봅니다(준비 메모 설계 5의 4번과 5번, AQ8 E2와 E5).
 // NEW_YEAR_PEOPLE은 record_people.py가 적은 파일이고, NEW_YEAR_SEED로 아직 병합하지 않은 시드를 넣을 수 있습니다.
@@ -102,8 +107,9 @@ func TestCompose_ManyPeople(t *testing.T) {
 				for i, at := range madeOnDays {
 					got, err := compose(editions[report.NewYear2027], r, bornOn, at, texts)
 					problems := append(checkReport(got, i <= 1), checkTopicMonths(got, r, dayOf(at))...)
-					// 12월 28일부터는 남은 날이 적거나 없어 이름표가 없을 수 있습니다.
-					problems = append(problems, checkTags(got, i <= 2)...)
+					// 12월 28일부터는 드는 것이 없거나 흔한 것뿐이라 이름표가 없을 수 있습니다.
+					problems = append(problems, checkTags(got, i <= 3)...)
+					problems = append(problems, checkLate(got, dayOf(at))...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
 						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
@@ -141,6 +147,43 @@ func loadSeed(t *testing.T) seed.Seed {
 	s, err := seed.Parse(raw)
 	require.NoError(t, err)
 	return s
+}
+
+// 천간이 같은 학생과 어르신의 열두 달에서 같은 문장은 넷 가운데 하나 이하입니다(AQ10 E15).
+func TestMonthTexts_FitTheAge(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	sentences := func(stem enginev1.Stem, variants ...string) map[string]bool {
+		c := &composer{edition: editions[report.NewYear2027], variants: append(variants, ""), texts: texts, reading: reading{
+			chart: &enginev1.ChartResponse{Pillars: &enginev1.FourPillars{Day: &enginev1.Pillar{Stem: stem}}},
+		}}
+		out := map[string]bool{}
+		for branch := range enginev1.Branch_name {
+			if branch == 0 {
+				continue
+			}
+			for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
+				text := plain(c.monthText(gen.Branch(enumName(enginev1.Branch(branch))), flow))
+				for _, sentence := range strings.SplitAfter(text, ". ") {
+					out[strings.TrimSpace(sentence)] = true
+				}
+			}
+		}
+		require.NoError(t, c.err)
+		return out
+	}
+	for stem := range enginev1.Stem_name {
+		if stem == 0 {
+			continue
+		}
+		teen, senior := sentences(enginev1.Stem(stem), ".teen"), sentences(enginev1.Stem(stem), ".senior")
+		same := 0
+		for sentence := range teen {
+			if senior[sentence] {
+				same++
+			}
+		}
+		assert.LessOrEqual(t, same*4, len(teen), "%s: 같은 문장 %d개, 학생의 글 %d문장", enginev1.Stem(stem), same, len(teen))
+	}
 }
 
 // personLine은 기록의 한 줄(한 사람)입니다.
@@ -258,9 +301,54 @@ func checkTopicMonths(got gen.NewYearReport, r reading, madeOn time.Time) []stri
 	return problems
 }
 
+// checkLate는 한눈에 본 달이 열두 달의 흐름과 같은지, 끝난 달과 달력의 수가 만드는 날과 맞는지, 권한 날이 모두 달력에 있고 지나지 않았는지 봅니다.
+func checkLate(r gen.NewYearReport, madeOn time.Time) []string {
+	var problems []string
+	fail := func(ok bool, problem string) {
+		if !ok {
+			problems = append(problems, problem)
+		}
+	}
+	for flow, line := range map[gen.ReportMonthFlow]gen.ReportGlanceMonth{"good": r.Glance.Good, "caution": r.Glance.Caution} {
+		left, same := 0, 0
+		for _, month := range r.Months {
+			fail(*month.Past == month.End.Before(madeOn), "끝난 달의 표시가 다름")
+			if month.Flow != flow || *month.Past {
+				continue
+			}
+			left++
+			if line.Start != nil && *line.Start == month.Start && *line.End == month.End {
+				same++
+			}
+		}
+		fail((line.Start == nil && left == 0) || same == 1, "한눈에 본 달이 열두 달의 흐름과 다름: "+string(flow))
+	}
+
+	counts, listed := r.Calendar.Counts, map[gen.LuckLevel]int{}
+	ahead := map[string]bool{}
+	for _, day := range r.Calendar.Days {
+		if !day.Date.Before(r.Calendar.CountsFrom.Time) {
+			listed[day.LuckLevel]++
+			ahead[day.Date.String()] = true
+		}
+	}
+	fail(counts.VeryGood == listed["very_good"] && counts.Good == listed["good"] && counts.Neutral == listed["neutral"] && counts.Caution == listed["caution"], "달력의 수가 날의 목록과 다름")
+
+	recommended := datesSpoken(r.SpecialDays)
+	for _, tag := range *r.Tags {
+		if tag.AllDates != nil {
+			recommended = append(recommended, *tag.AllDates...)
+		}
+	}
+	for _, date := range recommended {
+		fail(ahead[date.String()], "권한 날이 남은 달력에 없음")
+	}
+	return problems
+}
+
 // allTexts는 리포트의 모든 단락입니다.
 func allTexts(r gen.NewYearReport) []string {
-	texts := []gen.ReportText{r.Headline, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
+	texts := []gen.ReportText{r.Headline, r.Glance.Good.Text, r.Glance.Caution.Text, r.Glance.Remember, r.Theme.Title, r.Calendar.Text, r.Rarity.Text, r.Wrap}
 	texts = append(texts, r.Natal.Paragraphs...)
 	texts = append(texts, r.Daeun.Paragraphs...)
 	texts = append(texts, r.Theme.Paragraphs...)
@@ -307,14 +395,14 @@ type peopleStats struct {
 	// oneIn은 희소성, missing은 만드는 날(madeOnDays의 순서)마다 빠진 특별한 날의 수입니다.
 	oneIn   []int
 	under   int
-	missing [5]map[string]int
+	missing [len(madeOnDays)]map[string]int
 	// notable은 주제마다 눈여겨볼 달의 모양(good+caution 등)을 센 것입니다.
 	notable map[string]int
 	// tagCounts는 만드는 날마다 이름표가 몇 개인 사람이 몇 명인지(시간 앎, 모름), tagKinds는 이름표마다 몇 명에게 나왔는지입니다.
-	tagCounts [5][2][maxTags + 1]int
-	tagKinds  [5]map[gen.ReportTagKind]int
+	tagCounts [len(madeOnDays)][2][maxTags + 1]int
+	tagKinds  [len(madeOnDays)]map[gen.ReportTagKind]int
 	// repeated는 이름표의 날짜가 앞에서 말한 날과 겹치는 리포트의 수입니다. 드는 날이 모자랄 때만 겹칩니다.
-	repeated [5]int
+	repeated [len(madeOnDays)]int
 }
 
 func (s *peopleStats) add(r gen.NewYearReport, madeOnIndex int, problems []string) {
