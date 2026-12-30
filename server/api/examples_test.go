@@ -12,9 +12,9 @@ import (
 // 계약의 ContentReport와 맞고, 달과 날이 빈틈없이 이어지는지 봅니다.
 func TestReportExamples_MatchContract(t *testing.T) {
 	schema := schemaOf(t, loadDoc(t), "ContentReport")
-	for _, name := range []string{"new-year-report-me", "new-year-report-mom"} {
+	for _, name := range []string{"me", "mom", "july", "november", "no-good-left", "earth"} {
 		t.Run(name, func(t *testing.T) {
-			raw, err := os.ReadFile("examples/" + name + ".json") //nolint:gosec // 위 목록의 고정된 이름입니다
+			raw, err := os.ReadFile("examples/new-year-report-" + name + ".json") //nolint:gosec // 위 목록의 고정된 이름입니다
 			if err != nil {
 				t.Fatal(err)
 			}
