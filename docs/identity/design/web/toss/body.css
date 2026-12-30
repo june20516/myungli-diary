@@ -165,3 +165,4 @@
 .row-foot{display:flex;align-items:center;gap:16px;margin:8px 0 0 70px}
 .row-foot .btn{width:auto;min-height:44px;padding:8px 28px}
 .faint-link{min-height:44px;padding:0 4px;font-size:.875rem;color:var(--color-text-secondary)}
+.leafpage .resting{position:absolute;right:24px;bottom:52px}.leafpage .resting .stickers{position:relative;width:200px;height:200px}

@@ -6,9 +6,9 @@ const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.
 const BASIS = "달력은 그날의 기운이 나에게 맞는지를 보고, 특별한 날은 그날의 글자가 내 사주의 글자와 짝이 되는지를 봐요. 그래서 특별한 날이 달력에서는 무난한 날일 수 있어요.";
 const LETTER = ["올해 하늘의 글자, 정", "올해 땅의 글자, 미"];
 const today = query.get("today") ?? "2027-01-02";
-/** 특별한 날 가운데 달력에서 무난한 날이 있는가. 있을 때만 기준이 다르다고 알린다(core Ruling, #2032) */
+/** 약속의 날이나 이름표가 드는 날 가운데 달력에서 무난한 날이 있는가. 있을 때만 기준이 다르다고 알린다(AQ10-S2) */
 const meetsNeutral = (year) => {
-  const special = new Set(Object.entries(choices(year)).filter(([key]) => !LEVELS.some(([level]) => level === key)).flatMap(([, dates]) => dates));
+  const special = new Set([...(year.specialDays.promise?.dates ?? []), ...year.tags.flatMap(({ allDates = [] }) => allDates)]);
   return year.calendar.days.some(({ date, luckLevel }) => special.has(date) && luckLevel === "neutral");
 };
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
@@ -121,6 +121,9 @@ function drawFile(data) {
   }
   const pages = [...document.querySelectorAll(".leafpage")];
   const used = (one) => one.lastElementChild.getBoundingClientRect().bottom - one.getBoundingClientRect().top;
+  // 절반을 채우지 못한 쪽(첫 쪽과 마지막 쪽은 뺌)의 남은 자리에는 쉬는 양을 놓는다
+  const sparse = pages.slice(1, -1).map((one) => one.firstElementChild).filter((one) => used(one) < one.clientHeight / 2);
+  sparse.forEach((one, i) => one.insertAdjacentHTML("beforeend", `<div class="resting">${chapterSheep(["nap", "back", "chew"][i % 3])}</div>`));
   pages.forEach((one, i) => (one.lastElementChild.textContent = `2027 신년 리포트 ${i + 1}/${pages.length}`));
   console.log("쪽마다 찬 비율:", pages.map((one) => Math.round((used(one.firstElementChild) / one.firstElementChild.clientHeight) * 100)).join(" "));
 }

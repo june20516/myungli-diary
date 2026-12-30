@@ -1399,12 +1399,17 @@
     {
      "id": "toss-report.special.basis.note",
      "source": "ui",
-     "role": "특별한 날과 달력의 등급은 보는 기준이 달라, 특별한 날이 달력에서는 무난한 날일 수 있다는 것. 재료는 core의 답(#2033). 특별한 날 가운데 달력에서 무난한 날이 실제로 있을 때만 보임"
+     "role": "특별한 날과 달력의 등급은 보는 기준이 달라, 특별한 날이 달력에서는 무난한 날일 수 있다는 것. 재료는 core의 답(#2033). 약속의 날이나 이름표가 드는 날에 달력에서 무난한 날이 있을 때만 보임(AQ10-S2)"
     },
     {
      "id": "toss-report.special.best.title",
      "source": "ui",
      "role": "8 올해 가장 좋은 날 이름"
+    },
+    {
+     "id": "toss-report.special.best.next.title",
+     "source": "ui",
+     "role": "가장 좋은 날이 2028년일 때의 제목. 해를 말하지 않음. 날짜에 2028년이 붙음. 첫머리에도 같은 글"
     },
     {
      "id": "toss-report.special.travel.title",
