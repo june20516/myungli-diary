@@ -1,0 +1,36 @@
+/* 본문(V168)과 첫머리(V169)의 모습을 나머지 화면에 입힌다. toss.css 뒤에 읽는다.
+   web이 양과 스티커를 넣을 때 함께 켠다. 그 전에 toss.css에 합치면 지금 화면이 어긋난다. */
+:root{
+  --ink:#16151c;--quiet:#5d5b69;--hair:#d9d8e0;--night:#0d0b1a;--hot:#ff3d5e;--soft-hot:#ffb3c0;--pale:#f3f2f7;
+  --toss-cover:var(--night);--toss-level-great:var(--hot);
+  --color-bg-base:#fff;--color-bg-sheet:var(--pale);--color-line:var(--hair);--color-text-primary:var(--ink);--color-text-secondary:var(--quiet);
+  --color-action-primary:var(--ink);--color-status-bg:var(--pale);--color-status-fg:var(--ink);--color-sage-700:var(--ink);
+  --radius-md:0px;--radius-lg:0px;--radius-xl:0px;
+}
+.hero{font:600 1.875rem/1.24 Pretendard,sans-serif;letter-spacing:-.035em}
+.lines{display:block;width:100%;margin:20px 0 0}
+.lines .a{fill:var(--hot)}.lines .b{fill:#ff8da0}.lines .c{fill:#57536f}.lines .d{fill:#5ce1ff}
+.cover>.lines,.full .lines{margin:24px 0}
+.row,.leaf,.on-cover{border-radius:0}.row{background:none;border-top:1px solid var(--hair);padding:16px 0}.row+.row{margin-top:0}
+.row .tag{border-radius:0}.input,.pick span,.check i{background:#fff}.pick input:checked+span{background:var(--ink)}
+.mini span,.mini-legend i,.months span{border-radius:0}
+.mini .lv-b,.mini-legend .lv-b{box-shadow:inset 0 0 0 2px var(--hot)}.mini .lv-d,.mini-legend .lv-d{box-shadow:inset 0 -4px 0 var(--ink)}
+.fl-a{background:var(--ink);color:#fff}.fl-d{background:#fff;border:2px solid var(--ink)!important}
+.people button{border-radius:0}.toast{border-radius:0;background:var(--ink);color:#fff}
+.dialog,.sheet{background:#fff}
+/* 양과 스티커의 자리 */
+.sheep-stage .stickers{width:min(100%,calc(var(--stage)*1px));margin:0 auto}
+.opening{--stage:250;padding:20px var(--toss-gutter) 28px;color:var(--ink);background-position:center bottom}
+.opening .hero{margin-top:16px}
+/* 만드는 중은 위에도 글이 있어 막을 한 겹 밝힌다 */
+body.film{background:linear-gradient(rgb(255 255 255/.45) 0 0),url(story/img/film.webp) center/cover fixed}
+.waiting .read{font:500 1.0625rem/1.55 Pretendard,sans-serif}
+.waiting{--stage:260;background:none;color:var(--ink);min-height:0}
+.waiting .sheep-stage{margin:28px 0}
+.waiting :focus-visible{outline-color:var(--blue)}
+.film .dock.on-dark{background:none;color:var(--ink)}.film .dock .btn.line{background:#fff;color:var(--ink);border-color:var(--ink)}.film .dock .btn.paper{background:var(--ink);color:#fff}
+.waiting .on-cover,.film .dock .on-cover{background:#fff;color:var(--ink)}.film .on-cover .mail{color:var(--ink)}
+.row .thumb{background:#d9e6ff url(story/img/film.webp) center/cover;padding:4px;border-radius:0;display:grid;place-items:center}.thumb img{width:100%;height:100%;object-fit:contain}
+.leaf{height:80px;padding:8px 4px;display:grid;place-items:center}.leaf .thumb{background:none}
+.picture{--stage:236;padding:20px 24px 22px;text-align:left;color:var(--ink);background-position:center bottom}
+.picture .hero{font-size:30px;margin-top:14px}.picture .note{color:var(--ink)}

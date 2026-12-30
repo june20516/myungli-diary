@@ -1,0 +1,54 @@
+// 첫머리 시안. ?who=me|mom, ?tags=0~4(없으면 견본 그대로), ?at=장면, ?still(움직임 끔)
+import { startFilm } from "../../web/toss/story/film.js";
+import { pictureOf } from "../../web/toss/story/picture.js";
+import { PROPS, propOf, stickers } from "./draw.js";
+
+const query = new URLSearchParams(location.search);
+const example = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((r) => r.json());
+const { name, newYear: year } = example;
+const tags = year.tags.slice(0, Number(query.get("tags") ?? 4));
+
+const all = ({ segments }) => segments.map(({ text }) => text).join("").trim();
+const first = ({ segments, leadCount = 1 }) => segments.slice(0, leadCount).map(({ text }) => text).join("").trim();
+const parts = (date) => date.split("-").map(Number);
+const day = (date) => `${parts(date)[1]}월 ${parts(date)[2]}일`;
+const weekday = (date) => `${"일월화수목금토"[new Date(`${date}T00:00:00Z`).getUTCDay()]}요일`;
+const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", w: "서쪽", sw: "남서쪽" };
+const countOf = ({ count, allDates }) => (count ? `${count.value}${count.unit === "month" ? "달" : "일"} ${allDates ? "있어요" : "이어져요"}` : "한 해 내내");
+
+const { best, trip } = year.specialDays;
+const scenes = [
+  { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
+  { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
+  ...tags.map((tag) => ({ kind: "tag", prop: propOf(tag), sheep: PROPS.sheep[tag.kind], count: tag.count?.value, over: countOf(tag), title: all(tag.title), long: true, dates: tag.period ? [`${day(tag.period.start)} ~ ${day(tag.period.end)}`] : tag.dates.map(day), line: first(tag.text), rare: tag.rarity?.oneIn >= 3 && `약 ${tag.rarity.oneIn}명 중 1명에게 와요` })),
+  trip && { kind: "trip", prop: PROPS.trip, direction: trip.direction, over: "여행 가기 좋은 날", title: `${day(trip.start)}<br>~ ${day(trip.end)}`, line: first(trip.text) },
+  best && { kind: "best", prop: PROPS.best, weekday: weekday(best.date), hidden: weekday(best.date), over: "2027년에 가장 좋은 날", title: day(best.date), line: first(best.text) },
+  year.rarity && { kind: "rarity", over: "같은 2027년을 만나는 사람", title: `약 ${year.rarity.oneIn.toLocaleString("ko")}명 중 1명` },
+  { kind: "end", props: [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean), title: "이제 천천히<br>읽어 보세요", line: "지금 본 날들도 리포트에 글로 있어요." },
+].filter(Boolean);
+
+let at = Number(query.get("at") ?? 0), moving = !query.has("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const root = document.querySelector("main"), $ = (selector) => root.querySelector(selector);
+let film = null;
+function run() {
+  film?.stop();
+  // 멈출 때는 canvas를 지워 CSS의 멈춘 막이 보이게 한다
+  $(".film").innerHTML = moving ? "<canvas></canvas>" : "";
+  film = moving ? startFilm($("canvas")) : null;
+  if (!film) $(".film").innerHTML = "";
+}
+function show() {
+  const { over, title, hidden, dates = [], line, rare, long, ...values } = scenes[at], last = at === scenes.length - 1;
+  $(".steps").innerHTML = scenes.map((_, i) => `<i class="${i <= at ? "done" : ""}"></i>`).join("");
+  $(".motion").textContent = moving ? "움직임 끄기" : "움직임 켜기";
+  $(".stage").innerHTML = stickers(pictureOf(values), moving);
+  $(".story-words").innerHTML = `${over ? `<p class="over">${over}</p>` : ""}<h1 tabindex="-1" class="${long ? "long" : ""}">${title}${hidden ? `<span class="hidden"> ${hidden}</span>` : ""}</h1>${dates.length ? `<p class="dates">${dates.map((one) => `<span>${one}</span>`).join("")}</p>` : ""}${line ? `<p class="line">${line}</p>` : ""}${rare ? `<p class="rare">${rare}</p>` : ""}`;
+  $(".story-foot").innerHTML = `${at ? `<button data-to="${last ? 0 : at - 1}">${last ? "처음부터 다시 보기" : "이전"}</button>` : ""}<button class="go" data-to="${Math.min(at + 1, scenes.length - 1)}">${last ? "리포트 읽기" : "다음"}</button>`;
+  film?.show(at);
+}
+root.innerHTML = `<div class="film" aria-hidden="true"></div><div class="story-top"><div class="steps" role="img"></div><div class="story-tools"><button class="motion"></button><button class="skip">건너뛰고 글로 읽기</button></div></div><div class="story-scene"><div class="stage"></div><div class="story-words"></div></div><div class="story-foot"></div>`;
+root.addEventListener("click", ({ target }) => { if (target.dataset.to) { at = Number(target.dataset.to); show(); } });
+$(".motion").onclick = () => { moving = !moving; run(); show(); };
+$(".skip").onclick = () => { at = scenes.length - 1; show(); };
+run(); show();
+document.body.dataset.scenes = scenes.length;
