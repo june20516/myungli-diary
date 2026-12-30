@@ -163,9 +163,7 @@ func datesSpoken(special gen.ReportSpecialDays) []openapi_types.Date {
 		out = append(out, special.Best.Date)
 	}
 	if special.Trip != nil {
-		for d := special.Trip.Start.Time; !d.After(special.Trip.End.Time); d = d.AddDate(0, 0, 1) {
-			out = append(out, openapi_types.Date{Time: d})
-		}
+		out = append(out, tripDates(*special.Trip)...)
 	}
 	if special.Promise != nil {
 		out = append(out, special.Promise.Dates...)

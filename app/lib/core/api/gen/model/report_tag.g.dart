@@ -23,6 +23,8 @@ abstract class _$ReportTagCWProxy {
 
   ReportTag period(ReportTagPeriod? period);
 
+  ReportTag allPeriods(List<ReportTagPeriod>? allPeriods);
+
   ReportTag rarity(ReportTagRarity? rarity);
 
   /// Creates a new instance with the provided field values.
@@ -42,6 +44,7 @@ abstract class _$ReportTagCWProxy {
     List<String> dates,
     List<String>? allDates,
     ReportTagPeriod? period,
+    List<ReportTagPeriod>? allPeriods,
     ReportTagRarity? rarity,
   });
 }
@@ -78,6 +81,10 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
   ReportTag period(ReportTagPeriod? period) => call(period: period);
 
   @override
+  ReportTag allPeriods(List<ReportTagPeriod>? allPeriods) =>
+      call(allPeriods: allPeriods);
+
+  @override
   ReportTag rarity(ReportTagRarity? rarity) => call(rarity: rarity);
 
   /// Creates a new instance with the provided field values.
@@ -98,6 +105,7 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
     Object? dates = const $CopyWithPlaceholder(),
     Object? allDates = const $CopyWithPlaceholder(),
     Object? period = const $CopyWithPlaceholder(),
+    Object? allPeriods = const $CopyWithPlaceholder(),
     Object? rarity = const $CopyWithPlaceholder(),
   }) {
     return ReportTag(
@@ -133,6 +141,10 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
           ? _value.period
           // ignore: cast_nullable_to_non_nullable
           : period as ReportTagPeriod?,
+      allPeriods: allPeriods == const $CopyWithPlaceholder()
+          ? _value.allPeriods
+          // ignore: cast_nullable_to_non_nullable
+          : allPeriods as List<ReportTagPeriod>?,
       rarity: rarity == const $CopyWithPlaceholder()
           ? _value.rarity
           // ignore: cast_nullable_to_non_nullable
@@ -203,6 +215,12 @@ ReportTag _$ReportTagFromJson(Map<String, dynamic> json) =>
               ? null
               : ReportTagPeriod.fromJson(v as Map<String, dynamic>),
         ),
+        allPeriods: $checkedConvert(
+          'allPeriods',
+          (v) => (v as List<dynamic>?)
+              ?.map((e) => ReportTagPeriod.fromJson(e as Map<String, dynamic>))
+              .toList(),
+        ),
         rarity: $checkedConvert(
           'rarity',
           (v) => v == null
@@ -222,6 +240,7 @@ Map<String, dynamic> _$ReportTagToJson(ReportTag instance) => <String, dynamic>{
   'dates': instance.dates,
   'allDates': ?instance.allDates,
   'period': ?instance.period?.toJson(),
+  'allPeriods': ?instance.allPeriods?.map((e) => e.toJson()).toList(),
   'rarity': ?instance.rarity?.toJson(),
 };
 

@@ -47,6 +47,8 @@
 .report .glance>div+div{margin-top:0}
 .glance>div>:last-child{flex:1 1 8.5rem;min-width:0}
 .glance .stickers{flex:none;width:88px;margin-inline:0}
+/* 서 있는 양은 자리보다 길다. 글이 짧아도 발이 아래 줄에 닿지 않게 */
+.glance>div+div .stickers{margin-bottom:20px}
 .glance p+p{margin-top:4px}
 .glance .big+.big{margin-top:2px}
 .glance .name+.big{margin-top:14px}
@@ -127,7 +129,7 @@
 .on-day{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
 .facts{display:flex;flex-wrap:wrap;gap:2px 16px;font-weight:600}
 /* 날짜는 글이다. 테두리가 있는 것은 모두 누를 수 있는 것(.marks button)이다 */
-.chips{display:flex;flex-wrap:wrap;gap:2px 18px;font-weight:600;font-size:1.25rem;line-height:1.5;letter-spacing:-.03em}.chips span{white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:2px 18px;font-weight:600;font-size:1.25rem;line-height:1.5;letter-spacing:-.03em}
 .tag-lines{color:var(--ink)}
 .link{min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .dates3{display:flex;flex-wrap:wrap;gap:4px 20px;font-weight:600;font-size:1.25rem}
@@ -160,7 +162,7 @@
 .leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
 .leafpage .glance>div{padding:6px 0;margin:0!important}
 /* 비슷한 달이 셋씩이어도 한 쪽에 들어가게 */
-.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance p+p{margin-top:2px}
+.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance>div+div .stickers{margin-bottom:16px}.leafpage .glance p+p{margin-top:2px}
 .leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
 /* 날 수 넷은 늘 한 줄. 이름과 수는 칸 안에서 두 줄로 나뉜다 */
 .leafpage .facts{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:4px}.leafpage .facts span{display:flex;align-items:center;gap:6px}
@@ -188,8 +190,6 @@
 .holds li{display:flex;align-items:center;gap:12px;min-height:48px}.holds img{flex:none;width:44px;height:44px;object-fit:contain}
 /* 공유 시트: 무엇이 가는지 버튼마다 바로 위에 적는다 */
 .give{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--color-line)}.give h3+p{margin-top:4px}
-/* web이 새 시트로 옮길 때까지 앞 시트의 작은 그림을 글 옆에 둔다. 옮긴 뒤 지운다 */
-.give:has(.leaf){grid-template-columns:auto 1fr}.give:has(.leaf)>:is(.btn,.wide){grid-column:1/-1}
 /* 저장될 그림 그대로. 만드는 동안에는 같은 비율의 막이 자리를 지킨다 */
 .preview{display:block;width:min(100%,280px);aspect-ratio:4/5;margin:0 auto;background:#d9e6ff url(story/img/film.webp) center/cover}
 /* 목록: 읽기가 버튼이고 지우기는 옅은 글자다 */
