@@ -255,7 +255,7 @@
 | `toss-report.special.section.head` | 화면 문구 | 8 특별한 날 제목. 바로 아래에 기준을 밝히는 한 줄이 옴 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.special.basis.note` | 화면 문구 | 특별한 날과 달력의 등급은 보는 기준이 달라, 특별한 날이 달력에서는 무난한 날일 수 있다는 것. 재료는 core의 답(#2033). 약속의 날이나 이름표가 드는 날에 달력에서 무난한 날이 있을 때만 보임(AQ10-S2) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
-| `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년일 때의 제목. 해를 말하지 않음. 날짜에 2028년이 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
+| `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년이거나, 풀이 기간이 시작한 뒤에 만들어 남은 날에서만 고른 리포트의 제목(AQ11-WB3). 해를 말하지 않음. 2028년이면 날짜에 해가 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **11** |  | 1 | `toss.name` 17 | 160 / 160 | 늘 |
 | `toss-report.special.tag.title` | 리포트 문장 | 8 이름표의 이름(열여덟 가지). 첫머리, 본문, 달력의 버튼, 파일, 공유 그림에 같은 글 (0~4개) | **20** |  | 4 | `toss.big` 28 | 128 / 198 | 늘 |
