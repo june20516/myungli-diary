@@ -80,7 +80,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	c := &composer{edition: e, reading: r, bornOn: bornOn, madeOn: dayOf(madeOn), texts: texts}
 	c.variants = c.textVariants()
 	year := r.year
-	days := toDays(r, e.sameName)
+	days := toDays(r, e)
 	topics, months := c.topics(), c.months()
 	special := c.specialDays(daysLeft(days, c.madeOn), months, notableMonth(topics, "people", "caution"))
 	report := gen.NewYearReport{
@@ -702,7 +702,7 @@ func (c *composer) pastMonthText(branch gen.Branch, flow gen.ReportMonthFlow) ge
 func (c *composer) endingMonthText(month *enginev1.MonthLuck, daysLeft int) gen.ReportText {
 	const slot = "new_year.month_ending"
 	group := enumName(groupOf(month.GetReading().GetBranch().GetTenGod()))
-	return c.text(c.say(slot, slot+"."+group, values{"days": number(daysLeft)}))
+	return c.text(c.say(slot, slot+"."+group, values{"days": number(daysLeft), "end_date": c.dateText(toDate(month.GetEnd()))}))
 }
 
 // monthsAheadText는 남은 달의 머리글입니다. 끝난 달이 없거나 앞일로 말할 달이 없으면 nil입니다.
@@ -885,6 +885,8 @@ func (c *composer) bestText(best day, trip []day) gen.ReportText {
 		parts = append(parts, advice("holiday", values{"holiday": {Kind: render.ValueText, Text: holiday}}))
 	case c.edition.isDayOff(best.date):
 		parts = append(parts, advice("weekend", nil))
+	case !c.hasTurned(adultAge) && isSchoolBreak(best.date):
+		parts = append(parts, advice("school_break", nil))
 	default:
 		parts = append(parts, advice("weekday", nil))
 	}
@@ -892,7 +894,7 @@ func (c *composer) bestText(best day, trip []day) gen.ReportText {
 }
 
 func (c *composer) inCautionMonth(date time.Time) bool {
-	return monthOf(c.reading.year.GetMonths(), date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION
+	return isCautionMonth(monthOf(c.reading.year.GetMonths(), date))
 }
 
 // sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 이날만 다르다고 덧붙입니다.

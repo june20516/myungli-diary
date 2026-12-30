@@ -25,6 +25,8 @@ type day struct {
 	caution bool
 	// sameName은 해, 달, 날의 간지가 같은 날입니다. 이날은 따로 말하고, 좋은 날이나 조심할 날로 권하지 않습니다.
 	sameName bool
+	// feast는 설과 추석 당일, hardMonth는 조심할 달에 든 날입니다.
+	feast, hardMonth bool
 	// score는 앱의 등급 점수, virtues는 덕일 수, monthScore는 그날이 든 달의 기운 점수입니다.
 	score, virtues, monthScore int
 	// noble은 천을귀인, travel은 역마가 드는 날입니다.
@@ -41,7 +43,7 @@ func (d day) isGood() bool {
 // isPickable은 어떤 일에 좋은 날로 권할 수 있는지입니다.
 func (d day) isPickable() bool { return !d.caution && !d.sameName }
 
-func toDays(r reading, sameName time.Time) []day {
+func toDays(r reading, e edition) []day {
 	out := make([]day, len(r.days))
 	for i, d := range r.days {
 		date := toDate(d.GetDate())
@@ -49,7 +51,8 @@ func toDays(r reading, sameName time.Time) []day {
 		out[i] = day{
 			engine: d,
 			date:   date, level: d.GetLuckLevel(), kind: d.GetKind(), caution: d.GetLuckLevel() == enginev1.LuckLevel_LUCK_LEVEL_CAUTION,
-			sameName: date.Equal(sameName), score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
+			sameName: date.Equal(e.sameName), feast: slices.ContainsFunc(e.feasts, date.Equal), hardMonth: isCautionMonth(monthOf(r.year.GetMonths(), date)),
+			score: int(d.GetScore()), virtues: len(d.GetDayVirtues()), monthScore: monthScore(r.year.GetMonths(), date),
 			noble:  slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_CHEONEUL_GWIIN),
 			travel: slices.Contains(d.GetShinsal(), enginev1.Shinsal_SHINSAL_YEOKMA),
 			promise: slices.Contains(meets, meeting{kind: "stem_hap", position: "day_stem"}) &&
@@ -57,6 +60,10 @@ func toDays(r reading, sameName time.Time) []day {
 		}
 	}
 	return out
+}
+
+func isCautionMonth(month *enginev1.MonthLuck) bool {
+	return month.GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION
 }
 
 // monthScore는 date가 든 달의 천간과 지지가 이 사람에게 반가운 정도입니다.

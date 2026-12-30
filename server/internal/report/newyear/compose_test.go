@@ -428,7 +428,7 @@ func TestCompose_SpecialDaysAreNeverPast(t *testing.T) {
 // 특별한 날은 그해 안에서 먼저 고르고, 하나도 없을 때만 풀이의 끝(이듬해 입춘)까지 봅니다.
 func TestSpecialDays_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 	r, _ := loadPerson(t, "known")
-	days := toDays(r, time.Time{})
+	days := toDays(r, edition{})
 	last := func(madeOn time.Time) string {
 		left := withinYear(daysLeft(days, madeOn), 2027)
 		assert.Equal(t, madeOn, left[0].date)
@@ -545,6 +545,7 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "weekday", text(time.March, 2))
 	assert.Equal(t, "weekend", text(time.March, 6))
 	assert.Equal(t, "holiday", text(time.March, 1), "평일인 공휴일")
+	assert.Equal(t, "weekday", text(time.July, 26), "어른에게는 방학이 없습니다")
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
 }
@@ -735,17 +736,24 @@ func TestAddDayNotes(t *testing.T) {
 	require.NoError(t, c.err)
 	assert.Nil(t, r.SpecialDays.Best.Note)
 	assert.Equal(t, "new_year.day.note.trip", plain(*r.SpecialDays.Trip.Note))
-	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note), "같은 말을 되풀이하지 않습니다")
-	assert.Nil(t, (*r.Tags)[0].Note)
+	assert.Equal(t, "new_year.day.note.promise.some new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note))
+	assert.Nil(t, (*r.Tags)[0].Note, "날을 세는 이름표는 같은 말을 되풀이하지 않습니다")
 
 	r.SpecialDays.Trip, r.SpecialDays.Promise.Note = nil, nil
 	c.addDayNotes(&r)
-	assert.Equal(t, "new_year.day.note.tag", plain(*(*r.Tags)[0].Note), "화면에서 이름표가 약속의 날보다 먼저입니다")
-	assert.Equal(t, "new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note))
+	assert.Equal(t, "new_year.day.note.tag", plain(*(*r.Tags)[0].Note))
 
 	(*r.Tags)[0] = gen.ReportTag{Dates: []openapi_types.Date{on(time.March, 2), on(time.September, 20)}}
 	c.addDayNotes(&r)
 	assert.Equal(t, "new_year.day.note.tag.some", plain(*(*r.Tags)[0].Note), "일부만 조심할 달에 들면 어느 날인지 말합니다")
+
+	run := func(from, to openapi_types.Date) *gen.ReportText {
+		(*r.Tags)[0] = gen.ReportTag{Kind: "good_days_run", Period: &gen.ReportTagPeriod{Start: from, End: to}}
+		c.addDayNotes(&r)
+		return (*r.Tags)[0].Note
+	}
+	assert.Equal(t, "new_year.day.note.run", plain(*run(on(time.September, 3), on(time.September, 6))))
+	assert.Nil(t, run(on(time.November, 28), on(time.December, 2)), "일부만 든 기간에는 붙이지 않습니다")
 }
 
 func TestAddRestNote(t *testing.T) {

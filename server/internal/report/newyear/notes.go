@@ -12,8 +12,9 @@ import (
 // gatheringTags는 여럿이 만나는 일을 말하는 이름표입니다. 쉬라는 달에 겹치면 말이 엇갈립니다.
 var gatheringTags = []gen.ReportTagKind{"samhap", "samhap_with_year", "bigyeop_day", "dohwa"}
 
-// addDayNotes는 특별한 날에 한마디를 붙입니다. 조심할 달 안에 든다는 말은 되풀이하지 않게 화면 차례로 처음 드는 것에만 붙입니다.
-// 날짜 가운데 일부만 들면 어느 날 이야기인지 말하는 글을 씁니다. 여행은 하루씩 가르지 않으므로 모두 들 때만 붙입니다.
+// addDayNotes는 특별한 날에 한마디를 붙입니다. 가장 좋은 날, 여행, 잇따르는 며칠, 약속의 날은 조심할 달에 들 때마다 붙입니다(AQ11-R3).
+// 날을 세는 이름표는 많아야 넷이라, 같은 말이 되풀이되지 않게 앞에서 아무 말도 하지 않았을 때만 붙입니다.
+// 날짜 가운데 일부만 들면 어느 날 이야기인지 말하는 글을 씁니다. 여행과 잇따르는 며칠은 하루씩 가르지 않으므로 모두 들 때만 붙입니다.
 func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	special := &r.SpecialDays
 
@@ -31,6 +32,10 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	}
 	for i := range *r.Tags {
 		tag := &(*r.Tags)[i]
+		if tag.Kind == "good_days_run" {
+			items = append(items, item{"run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note})
+			continue
+		}
 		items = append(items, item{"tag", tag.Dates, &tag.Note})
 	}
 	if promise := special.Promise; promise != nil {
@@ -40,7 +45,7 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	cautionSaid := false
 	for _, item := range items {
 		var parts []sentence
-		if note := c.cautionNote(item.key, item.dates); !cautionSaid && note != nil {
+		if note := c.cautionNote(item.key, item.dates); note != nil && (item.key != "tag" || !cautionSaid) {
 			parts = append(parts, note)
 			cautionSaid = true
 		}
@@ -61,7 +66,7 @@ func (c *composer) cautionNote(key string, dates []openapi_types.Date) sentence 
 		return nil
 	case c.areInCautionMonths(dates):
 		return c.dayNote(key, nil)
-	case key == "trip":
+	case key == "trip" || key == "run":
 		return nil
 	default:
 		return c.dayNote(key+".some", values{"date": c.dateText(dates[first].Time)})
@@ -117,9 +122,12 @@ func isWithin(d openapi_types.Date, month gen.ReportMonth) bool {
 }
 
 // tripDates는 여행하는 날 전부입니다.
-func tripDates(trip gen.ReportTrip) []openapi_types.Date {
+func tripDates(trip gen.ReportTrip) []openapi_types.Date { return datesBetween(trip.Start, trip.End) }
+
+// datesBetween은 start부터 end까지의 모든 날입니다.
+func datesBetween(start, end openapi_types.Date) []openapi_types.Date {
 	var out []openapi_types.Date
-	for d := trip.Start.Time; !d.After(trip.End.Time); d = d.AddDate(0, 0, 1) {
+	for d := start.Time; !d.After(end.Time); d = d.AddDate(0, 0, 1) {
 		out = append(out, openapi_types.Date{Time: d})
 	}
 	return out

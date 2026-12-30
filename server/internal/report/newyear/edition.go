@@ -19,6 +19,8 @@ type edition struct {
 	tagShares   tagShareTable
 	// holidays는 주말이 아닌 공휴일입니다(월력요항).
 	holidays []holiday
+	// feasts는 설과 추석 당일입니다. 이날은 돈 이야기를 꺼내기 좋은 날로 권하지 않습니다(AQ11-R3).
+	feasts []time.Time
 }
 
 // holiday의 name은 가장 좋은 날의 글에 그대로 들어갑니다.
@@ -61,7 +63,16 @@ var editions = map[string]edition{
 			{time.Date(2028, time.January, 27, 0, 0, 0, 0, time.UTC), "설"},
 			{time.Date(2028, time.January, 28, 0, 0, 0, 0, time.UTC), "설 연휴"},
 		},
+		feasts: []time.Time{on2027(time.February, 7), on2027(time.September, 15), time.Date(2028, time.January, 27, 0, 0, 0, 0, time.UTC)},
 	},
+}
+
+// isSchoolBreak는 학교의 방학에 들 만한 날인지입니다. 학교마다 달라 넉넉하게 잡습니다(AQ11-R3).
+func isSchoolBreak(date time.Time) bool {
+	month, dayOfMonth := date.Month(), date.Day()
+	isSummer := month == time.July && dayOfMonth >= 20 || month == time.August && dayOfMonth <= 20
+	isWinter := month == time.December && dayOfMonth >= 25 || month <= time.February
+	return isSummer || isWinter
 }
 
 // isDayOff는 주말이나 공휴일인지입니다.
