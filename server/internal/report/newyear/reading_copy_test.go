@@ -66,7 +66,7 @@ func readingCopy(r gen.NewYearReport) string {
 
 	section("한 해를 한눈에")
 	line("가장 힘낼 때 "+glancePeriod(r.Glance.Good), r.Glance.Good.Text)
-	line("조심할 때 "+glancePeriod(r.Glance.Caution), r.Glance.Caution.Text)
+	line("가장 조심할 때 "+glancePeriod(r.Glance.Caution), r.Glance.Caution.Text)
 	line("하나만 기억할 것", r.Glance.Remember)
 
 	section("타고난 사주")
@@ -124,6 +124,11 @@ func readingCopy(r gen.NewYearReport) string {
 	}
 	for _, tag := range *r.Tags {
 		label := "이름표 " + plain(tag.Title) + " " + joinDates(tag.Dates)
+		if tag.Period != nil {
+			label += period(tag.Period.Start, tag.Period.End)
+		} else if len(tag.Dates) == 0 {
+			label += "한 해 전체"
+		}
 		if tag.Rarity != nil {
 			label += fmt.Sprintf(" (%d명 중 1명)", tag.Rarity.OneIn)
 		}
@@ -131,7 +136,11 @@ func readingCopy(r gen.NewYearReport) string {
 	}
 
 	section("나와 같은 2027년")
-	line("", r.Rarity.Text)
+	if r.Rarity.Under {
+		line(fmt.Sprintf("%d명 중 1명도 안 됨", r.Rarity.OneIn), r.Rarity.Text)
+	} else {
+		line(fmt.Sprintf("약 %d명 중 1명", r.Rarity.OneIn), r.Rarity.Text)
+	}
 	section("맺음")
 	line("", r.Wrap)
 	return b.String()

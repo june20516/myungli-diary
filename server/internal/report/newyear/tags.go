@@ -176,7 +176,7 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 	key := slot + "." + string(tag.rule.kind)
 	out := gen.ReportTag{
 		Kind: tag.rule.kind, Family: tag.rule.family, Period: tag.period, Dates: []openapi_types.Date{},
-		Title: c.text(c.say(slot, key+".title", nil)), Text: c.text(c.say(slot, key+".text", nil)),
+		Title: c.text(c.say(slot, key+".title", nil)), Text: c.text(c.tagText(tag.rule.kind)...),
 	}
 	if oneIn := tag.share.oneIn(); oneIn >= minOneIn {
 		out.Rarity = &gen.ReportTagRarity{OneIn: oneIn}
@@ -193,6 +193,17 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 		out.Count = &gen.ReportTagCount{Value: tag.value, Unit: gen.Day}
 	}
 	return out
+}
+
+// tagText는 이름표의 글입니다. 올해 땅의 글자가 부담이 되는 사람에게는 그 글자를 귀인이라고도 부르는 까닭을 덧붙입니다.
+func (c *composer) tagText(kind gen.ReportTagKind) []sentence {
+	const slot = "new_year.tag"
+	key := slot + "." + string(kind)
+	parts := []sentence{c.say(slot, key+".text", nil)}
+	if kind == "gwiin_year" && c.reading.year.GetReading().GetBranch().GetRole() == enginev1.YongsinRole_YONGSIN_ROLE_GISIN {
+		parts = append(parts, c.say(slot, key+".gisin", nil))
+	}
+	return parts
 }
 
 func datesOf(days []day) []openapi_types.Date {

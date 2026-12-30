@@ -134,6 +134,37 @@ func TestCompose_ManyPeople(t *testing.T) {
 	stats.report(t)
 }
 
+// 한눈에의 두 달이 없을 때의 글(glance.<good 또는 caution>.none)은 "이미 지났어요"라고 말합니다.
+// 그래서 누구에게나 한 해에 good인 달과 caution인 달이 하나는 있어야 합니다. 달의 흐름은 용신 오행만으로 정해져, 다섯 오행을 모두 보면 전부입니다.
+func TestYearFlows_HaveGoodAndCaution(t *testing.T) {
+	path := os.Getenv("NEW_YEAR_PEOPLE")
+	if path == "" {
+		t.Skip("NEW_YEAR_PEOPLE이 없습니다")
+	}
+	lines := make(chan personLine)
+	go readLines(t, path, lines)
+	flowsOf := map[enginev1.Element][]enginev1.LuckFlow{}
+	for line := range lines {
+		var person recorded
+		require.NoError(t, json.Unmarshal(line.raw, &person))
+		r, _ := person.reading(t)
+		var flows []enginev1.LuckFlow
+		for _, month := range r.year.GetMonths() {
+			flows = append(flows, month.GetReading().GetFlow())
+		}
+		yongsin := r.chart.GetYongsin().GetYongsin()
+		if known, ok := flowsOf[yongsin]; ok {
+			require.Equal(t, known, flows, "%s: 용신이 같은데 달의 흐름이 다릅니다", yongsin)
+		}
+		flowsOf[yongsin] = flows
+	}
+	assert.Len(t, flowsOf, 5)
+	for yongsin, flows := range flowsOf {
+		assert.Contains(t, flows, enginev1.LuckFlow_LUCK_FLOW_GOOD, yongsin)
+		assert.Contains(t, flows, enginev1.LuckFlow_LUCK_FLOW_CAUTION, yongsin)
+	}
+}
+
 func loadSeed(t *testing.T) seed.Seed {
 	t.Helper()
 	path := os.Getenv("NEW_YEAR_SEED")
@@ -184,6 +215,52 @@ func TestMonthTexts_FitTheAge(t *testing.T) {
 		}
 		assert.LessOrEqual(t, same*4, len(teen), "%s: 같은 문장 %d개, 학생의 글 %d문장", enginev1.Stem(stem), same, len(teen))
 	}
+}
+
+// glancePairs는 한눈에의 두 달로 나올 수 있는 (천간, 지지)의 전부입니다. core가 엔진의 용신 규칙에서 만들었습니다(#2034).
+// 1만 명에서도 나오지 않는 짝(임일의 辰월)이 있어 표로 견줍니다. 엔진의 용신 규칙이나 해가 바뀌면 다시 받습니다.
+var glancePairs = map[string]map[string]string{
+	"gap":    {"good": "o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
+	"eul":    {"good": "o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
+	"byeong": {"good": "in myo jin sa mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
+	"jeong":  {"good": "in myo jin sa mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
+	"mu":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "jin o mi shin yu sul ja chuk"},
+	"gi":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "jin o mi shin yu sul ja chuk"},
+	"gyeong": {"good": "in myo jin sa o mi shin yu sul ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
+	"sin":    {"good": "in myo jin sa o mi shin yu sul ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
+	"im":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul ja chuk"},
+	"gye":    {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo o shin yu sul ja chuk"},
+}
+
+// 나올 수 있는 짝에는 모두 글이 있어야 합니다. 하나라도 없으면 그 사람의 리포트를 만들 수 없습니다.
+func TestGlanceTexts_CoverEveryPair(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	pairs := 0
+	for stem, flows := range glancePairs {
+		for flow, branches := range flows {
+			for branch := range strings.FieldsSeq(branches) {
+				pairs++
+				key := strings.Join([]string{"new_year_2027.glance", stem, branch, flow}, ".")
+				_, ok := texts("new_year_2027.glance", key, nil)
+				assert.True(t, ok, key)
+			}
+		}
+	}
+	assert.Equal(t, 190, pairs)
+}
+
+// 끝난 달의 글은 열두 달의 세 흐름에 모두 있어야 합니다.
+func TestPastMonthTexts_CoverEveryMonth(t *testing.T) {
+	c := &composer{edition: editions[report.NewYear2027], variants: baseText, texts: seedTexts(newSeedTemplates(loadSeed(t)))}
+	for branch := range enginev1.Branch_name {
+		if branch == 0 {
+			continue
+		}
+		for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
+			c.pastMonthText(gen.Branch(enumName(enginev1.Branch(branch))), flow)
+		}
+	}
+	assert.NoError(t, c.err)
 }
 
 // personLine은 기록의 한 줄(한 사람)입니다.
