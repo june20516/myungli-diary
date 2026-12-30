@@ -1,10 +1,11 @@
 // 넘겨 보는 첫머리. 저절로 넘어가지 않습니다. 화면 누르기, 밀기, 아래 버튼, 방향키가 같은 일을 합니다.
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { t } from "../copy/ko.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { Backdrop } from "./backdrop.tsx";
 import type { StoryMode } from "./mode.ts";
 import type { Scene } from "./scenes.ts";
+import { useSlowWatch } from "./slow.ts";
 
 const SWIPE_PX = 40;
 
@@ -46,6 +47,9 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
 export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scene[]; readonly mode: StoryMode; readonly onDone: () => void }) {
   const [at, setAt] = useState(0);
   const [moving, setMoving] = useState(() => mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  /** 직접 끄거나 켠 뒤에는 느려도 저절로 바꾸지 않습니다. */
+  const [chosen, setChosen] = useState(false);
+  useSlowWatch(moving && !chosen, useCallback(() => { setMoving(false); }, []));
   const title = useRef<HTMLHeadingElement>(null);
   const last = scenes.length - 1;
   const turn = (step: 1 | -1) => {
@@ -79,7 +83,7 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
         </div>
         <div className="story-tools">
           {/* 멈춘 그림으로 배포하면 켤 움직임이 없습니다. */}
-          {mode === "moving" && <button type="button" onClick={() => { setMoving(!moving); }}>{t(moving ? "toss-story.motion.cta.off" : "toss-story.motion.cta.on")}</button>}
+          {mode === "moving" && <button type="button" onClick={() => { setMoving(!moving); setChosen(true); }}>{t(moving ? "toss-story.motion.cta.off" : "toss-story.motion.cta.on")}</button>}
           <button type="button" className="skip" onClick={onDone}>{t("toss-story.skip.cta")}</button>
         </div>
       </div>
