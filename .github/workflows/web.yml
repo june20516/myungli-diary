@@ -5,7 +5,7 @@ on:
   workflow_call:
     inputs:
       mode:
-        description: "ci-gate 판별(own·drift·gate). own은 바뀐 범위의 빠른 검사(PR이 아니면 전체), drift·gate는 계약(토큰, IA site.json, writing 생성물, core 만세력 정답)을 읽는 검사만"
+        description: "ci-gate 판별(own·drift·gate). own은 바뀐 범위의 빠른 검사(PR이 아니면 전체), drift·gate는 계약(토큰, IA site.json, writing 생성물, core 만세력 정답, server openapi와 견본 응답)을 읽는 검사만"
         type: string
         default: own
   workflow_dispatch:
@@ -97,6 +97,10 @@ jobs:
       - name: 신년 취미 데이터 대조
         if: env.OWN != 'true'
         run: pnpm exec vitest run --project social social/test/new-year-hobby-data.test.ts
+      # 토스판: 가짜 server의 답이 server 계약(openapi.yaml)과 같은지, 견본 응답과 원고로 화면이 그려지는지(#2071).
+      - name: 토스판 계약, 견본, 원고 대조
+        if: env.OWN != 'true'
+        run: pnpm exec vitest run --project toss
       # 빌드는 세 계약을 모두 읽고, 빌드 뒤 검사(check-dist)가 페이지, OG, D93, 내부 링크를 봅니다.
       # own에서는 아래 pnpm e2e:changed가 에뮬레이터 origin으로 같은 빌드와 검사를 하므로 여기서는 건너뜁니다.
       - name: 빌드와 빌드 뒤 검사
