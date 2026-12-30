@@ -49,6 +49,9 @@
 .glance .stickers{flex:none;width:88px;margin-inline:0}
 .glance p+p{margin-top:4px}
 .glance .big+.big{margin-top:2px}
+.glance .name+.big{margin-top:14px}
+/* 달마다 글이 있으면 양을 첫 달 옆에 둔다 */
+.glance>div:has(.name+.big){align-items:flex-start}
 .glance .big{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
 .glance .big small{font-size:.875rem;letter-spacing:-.02em;color:var(--quiet)}
 /* 네 기둥과 다섯 기운 */

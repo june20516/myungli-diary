@@ -121,7 +121,8 @@ function chunks({ newYear: year }) {
   const calendars = [...Map.groupBy(days, ({ date }) => date.slice(0, 7))].filter(([, list]) => list.at(-1).date >= today).map(([key, list]) => `<div><p class="name">${monthTitle(`${key}-01`)}</p>${numbered(list, today)}</div>`);
   const pairs = calendars.flatMap((one, i) => (i % 2 ? [] : [`<div class="two-months">${one}${calendars[i + 1] ?? ""}</div>`]));
   return [
-    title("한 해를 한눈에") + glanceRows(glanceOf(year, today)),
+    // 비슷한 달이 있으면 글이 길어 두 쪽으로 나눈다
+    ...(glanceOf(year, today).months.length > 1 ? [["good"], ["caution", "remember"]] : [undefined]).map((only) => title("한 해를 한눈에") + glanceRows(glanceOf(year, today), only)),
     told(year.headline) + yearLines(days) + levelKey(),
     ...paragraphs(head(title("타고난 사주"), chapterSheep("born")) + bornFigure(year.natal), year.natal.paragraphs),
     ...paragraphs(head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + when(year.daeun.period, () => decadeFigure(year.daeun.period)), year.daeun.paragraphs),
