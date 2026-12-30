@@ -21,7 +21,7 @@ if (query.has("nobest")) delete year.specialDays.best; // 가장 좋은 날이 �
 const { best, trip } = year.specialDays;
 const poses = posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
 // 한눈에의 두 달은 server가 고른다(계약 1.22.0). 시안에서는 흐름에서 앞의 달
-const months = [["good", "가장 힘낼 때"], ["caution", "조심할 때"]].map(([flow, label]) => [label, year.months.find((month) => month.flow === flow)]).filter(([, month]) => month);
+const months = [["good", "가장 힘낼 때"], ["caution", "가장 조심할 때"]].map(([flow, label]) => [label, year.months.find((month) => month.flow === flow)]).filter(([, month]) => month);
 const scenes = [
   { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
   { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
