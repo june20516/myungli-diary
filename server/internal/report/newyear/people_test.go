@@ -134,6 +134,37 @@ func TestCompose_ManyPeople(t *testing.T) {
 	stats.report(t)
 }
 
+// 한눈에의 두 달이 없을 때의 글(glance.<good 또는 caution>.none)은 "이미 지났어요"라고 말합니다.
+// 그래서 누구에게나 한 해에 good인 달과 caution인 달이 하나는 있어야 합니다. 달의 흐름은 용신 오행만으로 정해져, 다섯 오행을 모두 보면 전부입니다.
+func TestYearFlows_HaveGoodAndCaution(t *testing.T) {
+	path := os.Getenv("NEW_YEAR_PEOPLE")
+	if path == "" {
+		t.Skip("NEW_YEAR_PEOPLE이 없습니다")
+	}
+	lines := make(chan personLine)
+	go readLines(t, path, lines)
+	flowsOf := map[enginev1.Element][]enginev1.LuckFlow{}
+	for line := range lines {
+		var person recorded
+		require.NoError(t, json.Unmarshal(line.raw, &person))
+		r, _ := person.reading(t)
+		var flows []enginev1.LuckFlow
+		for _, month := range r.year.GetMonths() {
+			flows = append(flows, month.GetReading().GetFlow())
+		}
+		yongsin := r.chart.GetYongsin().GetYongsin()
+		if known, ok := flowsOf[yongsin]; ok {
+			require.Equal(t, known, flows, "%s: 용신이 같은데 달의 흐름이 다릅니다", yongsin)
+		}
+		flowsOf[yongsin] = flows
+	}
+	assert.Len(t, flowsOf, 5)
+	for yongsin, flows := range flowsOf {
+		assert.Contains(t, flows, enginev1.LuckFlow_LUCK_FLOW_GOOD, yongsin)
+		assert.Contains(t, flows, enginev1.LuckFlow_LUCK_FLOW_CAUTION, yongsin)
+	}
+}
+
 func loadSeed(t *testing.T) seed.Seed {
 	t.Helper()
 	path := os.Getenv("NEW_YEAR_SEED")
