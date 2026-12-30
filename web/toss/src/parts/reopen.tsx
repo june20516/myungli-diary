@@ -8,7 +8,7 @@ function ReopenScreen({ onReopen }: { readonly onReopen: () => void }) {
     window.addEventListener("popstate", onReopen);
     return () => { window.removeEventListener("popstate", onReopen); };
   }, [onReopen]);
-  return <Problem text={t("toss-list.load-failed.body")} action={t("toss-list.retry.cta")} onAction={onReopen} />;
+  return <Problem text={t("toss-reopen.failed.body")} action={t("toss-reopen.open.cta")} onAction={onReopen} />;
 }
 
 /** 그리다가 오류가 나면 빈 화면 대신 다시 여는 화면을 둡니다. 다시 열면 앱을 처음부터 그리고, 티켓과 목록도 새로 받습니다. */

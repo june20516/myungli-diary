@@ -48,15 +48,15 @@ test("그리다가 오류가 나면 빈 화면 대신 다시 열 수 있고, 뒤
   const toss = new TossApp(page);
   await toss.toReport();
   await toss.back();
-  const broken = toss.app.getByText(copy("toss-list.load-failed.body"));
+  const broken = toss.app.getByText(copy("toss-reopen.failed.body"));
 
   let restore = await breakRows(toss);
   await toss.tap(copy("toss-home.reports.all.cta"));
   await expect(broken).toBeVisible();
-  await toss.tap(copy("toss-list.retry.cta"));
+  await toss.tap(copy("toss-reopen.open.cta"));
   await expect(broken).toBeVisible();
   await restore();
-  await toss.tap(copy("toss-list.retry.cta"));
+  await toss.tap(copy("toss-reopen.open.cta"));
   await expect(toss.heading(copy("toss-list.title.head"))).toBeVisible();
   await expect(toss.readyRow()).toBeVisible();
 
