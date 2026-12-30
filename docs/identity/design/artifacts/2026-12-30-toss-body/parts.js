@@ -134,7 +134,7 @@ export function glanceOf(year, today) {
   const left = year.months.filter(({ end }) => end >= today), pick = (flow) => left.find((month) => month.flow === flow);
   return { good: pick("good"), caution: pick("caution") };
 }
-const GLANCE = { good: ["가장 힘낼 때", "미뤄 둔 일 하나를 이때 밀어 보세요."], caution: ["조심할 때", "약속을 하나 줄이고 일찍 쉬어 가세요."] };
+const GLANCE = { good: ["가장 힘낼 때", "미뤄 둔 일 하나를 이때 밀어 보세요."], caution: ["가장 조심할 때", "약속을 하나 줄이고 일찍 쉬어 가세요."] };
 export function glanceRows({ good, caution }) {
   const row = (chapter, words) => `<div>${chapterSheep(chapter)}<div>${words}</div></div>`;
   // 그런 달이 없어도 줄은 남기고, 없다는 것을 글로 말한다(AQ10-S1)
