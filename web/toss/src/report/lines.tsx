@@ -1,8 +1,9 @@
 // 선 하나가 하루인 그림들. 기준선 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날입니다.
 import { Fragment, memo, type CSSProperties } from "react";
 import { BAR, barPlaces } from "./bar-places.ts";
+import { periodsOf } from "./tags.ts";
 import type { Day, LuckLevel, Month, ReportTag } from "./types.ts";
-import { datesWithin, dayNumber, dayText, groupByMonth, monthOf } from "./words.ts";
+import { datesWithin, dayNumber, dayText, groupByMonth, isNextYear, monthOf, yearOf } from "./words.ts";
 
 const DAYS = 366;
 /** 등급마다 선의 [위 끝, 높이]. 기준선은 28이고 전체 높이는 44입니다. */
@@ -69,7 +70,7 @@ export function YearSheet({ days, today, lit }: { readonly days: readonly Day[];
       <p className="rule"><span /><span>{TICKS.map((tick) => <b key={tick} style={{ "--at": ((cellLeft(tick) + 3.7) / SHEET_WIDTH) * 100 } as CSSProperties}>{tick}</b>)}</span></p>
       {groupByMonth(days).map(({ key, days: month }, row) => (
         <p key={key}>
-          <span>{monthOf(`${key}-01`)}월</span>
+          <span>{isNextYear(`${key}-01`) && <small>{yearOf(`${key}-01`)}년</small>}{monthOf(`${key}-01`)}월</span>
           <svg className="lines" viewBox={`0 0 ${String(SHEET_WIDTH)} 44`} preserveAspectRatio="none">
             {TICKS.map((tick) => <rect key={tick} className="tick" x={cellLeft(tick) + 3.2} width={1} height={44} />)}
             {month.map((day) => {
@@ -107,8 +108,7 @@ function WholeYear() {
 
 function TagBars({ tag, days }: { readonly tag: ReportTag; readonly days: readonly Day[] }) {
   if (tag.period !== undefined) {
-    const { period } = tag;
-    return <Bar x={days.findIndex(({ date }) => date >= period.start)} width={datesWithin(period, days).length} order={0} />;
+    return periodsOf(tag).map((period, order) => <Bar key={period.start} x={days.findIndex(({ date }) => date >= period.start)} width={datesWithin(period, days).length} order={order} />);
   }
   const dates = tag.allDates ?? tag.dates;
   if (dates.length === 0) return <WholeYear />;

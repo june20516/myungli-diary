@@ -3,7 +3,8 @@ import { t } from "../copy/ko.ts";
 import { imageUrl } from "../stickers/images.ts";
 import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf } from "../stickers/props.ts";
 import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
-import { LEVELS, LevelTone, levelCount } from "./levels.tsx";
+import { FoundDates } from "./found-dates.tsx";
+import { Cell, LEVELS, LevelTone, levelCount } from "./levels.tsx";
 import { LevelMark, YearSheet } from "./lines.tsx";
 import { bestTitle } from "./special.tsx";
 import { datesOfTag } from "./tags.ts";
@@ -39,8 +40,14 @@ export function CalendarHead() {
   return <Head ground={CALENDAR_GROUND} sheep={<ChapterSheep chapter="calendar" />}><h2 className="big">{t("toss-report.calendar.section.head")}</h2></Head>;
 }
 
+/** 파일의 날 수 넷. 달력의 범례를 겸합니다. */
 export function LevelCounts({ counts }: { readonly counts: NewYearReport["calendar"]["counts"] }) {
-  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}><LevelMark level={level} />{levelCount(level, counts[key])}</span>)}</p>;
+  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}><Cell level={level} />{levelCount(level, counts[key])}</span>)}</p>;
+}
+
+/** 조심할 날이 무슨 뜻인지 */
+export function CautionNote() {
+  return <p className="small quiet">{t("toss-report.calendar.caution.note")}</p>;
 }
 
 export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sameName"]> }) {
@@ -49,15 +56,6 @@ export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sa
       <p className="name">{t("toss-report.special.jeongmi.title")}</p>
       <LevelTone level={day.luckLevel} />
       <p className="rest">{plain(day.text)}</p>
-    </div>
-  );
-}
-
-/** 날짜를 달마다 한 줄로 모두 적습니다. */
-export function FoundDates({ dates }: { readonly dates: readonly string[] }) {
-  return (
-    <div className="found">
-      {groupByMonth(dates.map((date) => ({ date }))).map(({ key, days }) => <p key={key}><span>{monthTitle(key)}</span><span>{days.map((day) => `${String(dayNumber(day))}일`).join(", ")}</span></p>)}
     </div>
   );
 }
@@ -109,6 +107,7 @@ export function CalendarPart({ report, tags, today, picked, onPick }: {
         <div><Read text={text} /></div>
         <p className="small quiet">{t("toss-report.calendar.pick.note")}</p>
         <div className="marks">{levels.map(({ key, label, level }) => <button key={key} {...choice(key)}><LevelMark level={level} />{label}</button>)}</div>
+        <CautionNote />
         {specials.length > 0 && (
           <div className="marks">{specials.map(({ key, label, prop }) => <button key={key} {...choice(key)}>{prop !== undefined && <img src={imageUrl(prop)} alt="" />}{label}</button>)}</div>
         )}

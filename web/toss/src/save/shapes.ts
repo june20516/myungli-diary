@@ -13,6 +13,8 @@ export type Shape =
   | ({ readonly kind: "picture"; readonly ground: Box; readonly fill: string; readonly film: Film | null; readonly stickers: readonly PlacedSticker[] } & Box)
   | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
   | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly width: number; readonly color: string }
+  /** 아래로 뾰족한 세모 */
+  | ({ readonly kind: "triangle"; readonly fill: string } & Box)
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
   | { readonly kind: "text"; readonly text: string; readonly x: number; readonly baseline: number; readonly width: number; readonly font: Font; readonly color: string };
 
@@ -48,6 +50,13 @@ function stripes(image: string, place: Box): Shape[] {
   });
 }
 
+/** 옆 테두리가 투명해 아래로 뾰족해진 세모(10년의 칸에서 올해를 가리킴) */
+function borderTriangle(style: CSSStyleDeclaration, { x, y }: Box): Shape[] {
+  if (style.borderLeftColor !== TRANSPARENT || style.borderTopColor === TRANSPARENT || px(style.borderTopWidth) === 0) return [];
+  const moved = style.transform === "none" ? 0 : new DOMMatrix(style.transform).e;
+  return [{ kind: "triangle", x: x + moved, y, width: px(style.borderLeftWidth) + px(style.borderRightWidth), height: px(style.borderTopWidth), fill: style.borderTopColor }];
+}
+
 /** 달의 막대처럼 ::before와 ::after로 그린 면 */
 function pseudoShapes(element: Element, origin: DOMRect): Shape[] {
   const rect = element.getBoundingClientRect();
@@ -55,7 +64,7 @@ function pseudoShapes(element: Element, origin: DOMRect): Shape[] {
     const style = getComputedStyle(element, name);
     if (style.content === "none" || style.position !== "absolute") return [];
     const place = { x: rect.left - origin.left + px(style.left), y: rect.top - origin.top + px(style.top), width: px(style.width), height: px(style.height) };
-    if (place.height === 0) return [];
+    if (place.height === 0) return borderTriangle(style, place);
     const fill: Shape[] = style.backgroundColor === TRANSPARENT ? [] : [{ kind: "box", ...place, radius: 0, fill: style.backgroundColor, stroke: null }];
     return [...fill, ...stripes(style.backgroundImage, place)];
   });
@@ -212,7 +221,7 @@ const faded = (color: string, opacity: number) => {
 function withOpacity(shape: Shape, opacity: number): Shape {
   switch (shape.kind) {
     case "box": return { ...shape, fill: shape.fill === null ? null : faded(shape.fill, opacity), stroke: shape.stroke === null ? null : { ...shape.stroke, color: faded(shape.stroke.color, opacity) } };
-    case "circle": return { ...shape, fill: faded(shape.fill, opacity) };
+    case "circle": case "triangle": return { ...shape, fill: faded(shape.fill, opacity) };
     case "picture": return shape;
     case "line": case "text": return { ...shape, color: faded(shape.color, opacity) };
   }

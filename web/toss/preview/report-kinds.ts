@@ -4,6 +4,8 @@ export const REPORT_LABELS = {
   july: "7월 1일에 만듦",
   november: "11월 15일에 만듦",
   nothingSpecial: "특별한 날이 없음",
+  similar: "비슷한 달, 이어지는 때, 한마디가 모두 있음",
+  noGoodLeft: "11월 15일, 남은 달에 좋은 달이 없음",
   noBest: "가장 좋은 날이 없음",
   bestIn2028: "가장 좋은 날이 2028년",
   old: "한눈에가 없는 앞 리포트",

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, Outlet, useNavigate, useParams } from "react-router";
 import type { ReportSummary } from "../api/port.ts";
-import { koreanToday } from "../birth/age.ts";
 import { t } from "../copy/ko.ts";
 import { SupportMail } from "../parts/basics.tsx";
 import { ReportBody } from "../report/report.tsx";
 import type { NewYearReport } from "../report/types.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { useApp } from "../state/app-state.tsx";
+import { todayInKorea } from "../state/reading-days.ts";
 import { useLeave } from "../state/use-leave.ts";
 import { scenesOf } from "../story/scenes.ts";
 import { Story } from "../story/story.tsx";
@@ -28,11 +28,6 @@ function openedFrom(found: { readonly summary: ReportSummary; readonly body: New
   if (summary.status === "refunded") return { kind: "refunded" };
   if (summary.status === "making" || summary.status === "failed") return { kind: "not-ready" };
   return body === null ? { kind: "failed" } : { kind: "ready", summary, body };
-}
-
-function today(): string {
-  const { year, month, day } = koreanToday(new Date());
-  return [year, month, day].map((part) => String(part).padStart(2, "0")).join("-");
 }
 
 function Problem({ text, action, onAction }: { readonly text: string; readonly action: string; readonly onAction: () => void }) {
@@ -161,7 +156,7 @@ export function ReportScreen() {
   };
   return (
     <>
-      <ReportBody name={opened.summary.name} report={opened.body} today={today()} coverAction={<CoverActions />}
+      <ReportBody name={opened.summary.name} report={opened.body} today={todayInKorea()} coverAction={<CoverActions />}
         after={<AfterReport number={number} onCopied={() => { setToast(t("toss-report.number.copied.toast")); }} />} />
       {toast !== null && <p className="toast" role="status">{toast}</p>}
       <Outlet context={outlet} />

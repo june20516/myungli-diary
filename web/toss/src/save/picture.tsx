@@ -5,6 +5,7 @@ import type { NewYearReport } from "../report/types.ts";
 import { plain } from "../report/words.ts";
 import { receivedProps } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
+import { AI_NOTICE } from "../switches.ts";
 import { drawCanvas } from "./canvas.ts";
 import { bakePictures } from "./pictures.ts";
 import { shapesOf, type Shape } from "./shapes.ts";
@@ -19,8 +20,9 @@ function Picture({ report }: { readonly report: NewYearReport }) {
     <div className="picture film">
       <div className="sheep-stage"><Stickers picture={{ kind: "share", props: receivedProps(report) }} moving={false} /></div>
       <p className="hero">{plain(theme.title)}</p>
-      {rarity !== undefined && <p className="subtitle">{rarityCount(rarity, "toss-save.image.count")}</p>}
-      <p className="note">{t("toss-save.image.source")}</p>
+      {rarity !== undefined && <><p className="subtitle">{rarityCount(rarity, "toss-save.image.count")}</p><p className="note">{t("toss-save.image.count.note")}</p></>}
+      <p className="note source">{t("toss-save.image.source")}</p>
+      {AI_NOTICE && <p className="note">{t("toss-save.image.ai.note")}</p>}
     </div>
   );
 }
