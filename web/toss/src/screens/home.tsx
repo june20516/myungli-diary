@@ -15,9 +15,10 @@ const NOTICES = ["keep", "download", "refund", "time", "reference"] as const;
 const RECENT = 2;
 
 function Opening() {
+  const { storyMode } = useApp();
   return (
     <header className="film front-page">
-      <Stickers picture={{ kind: "home" }} moving />
+      <Stickers picture={{ kind: "home" }} moving={storyMode === "moving"} />
       <h1 className="big">{t("toss-home.hero.title")}</h1>
       <p className="name">{t("toss-home.hero.body")}</p>
     </header>

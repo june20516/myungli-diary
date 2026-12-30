@@ -45,8 +45,15 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
   );
 }
 
-export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scene[]; readonly mode: StoryMode; readonly onDone: () => void }) {
-  const [at, setAt] = useState(0);
+interface StoryProps {
+  readonly scenes: readonly Scene[];
+  readonly mode: StoryMode;
+  readonly at: number;
+  readonly goTo: (scene: number) => void;
+  readonly onDone: () => void;
+}
+
+export function Story({ scenes, mode, at, goTo, onDone }: StoryProps) {
   const [moving, setMoving] = useState(() => mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   /** 직접 끄거나 켠 뒤에는 느려도 저절로 바꾸지 않습니다. */
   const [chosen, setChosen] = useState(false);
@@ -55,7 +62,7 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
   const last = scenes.length - 1;
   const turn = (step: 1 | -1) => {
     if (at + step > last) onDone();
-    else setAt(Math.max(0, at + step));
+    else goTo(Math.max(0, at + step));
   };
   const touch = useTurnByTouch(turn);
 
@@ -93,7 +100,7 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
         <Words scene={scene} title={title} />
       </div>
       <div className="story-foot">
-        {at === last && <button type="button" onClick={() => { setAt(0); }}>{t("toss-story.restart.cta")}</button>}
+        {at === last && <button type="button" onClick={() => { goTo(0); }}>{t("toss-story.restart.cta")}</button>}
         {at > 0 && at < last && <button type="button" onClick={() => { turn(-1); }}>{t("toss-story.previous.cta")}</button>}
         <button type="button" className="go" onClick={() => { turn(1); }}>{t(at === last ? "toss-story.finish.cta" : "toss-story.next.cta")}</button>
       </div>

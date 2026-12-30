@@ -45,10 +45,11 @@ function Problem({ text, action, onAction }: { readonly text: string; readonly a
 }
 
 function Loading({ name }: { readonly name: string | undefined }) {
+  const { storyMode } = useApp();
   return (
     <main className="report" aria-busy="true">
       <header className="film front-page">
-        <div className="breathe"><Stickers picture={{ kind: "share", props: [] }} moving={false} /></div>
+        <div className={storyMode === "moving" ? "breathe" : undefined}><Stickers picture={{ kind: "share", props: [] }} moving={false} /></div>
         {name !== undefined && <h1 className="name">{t("toss-report.cover.title", { name })}</h1>}
       </header>
     </main>
@@ -150,7 +151,7 @@ export function ReportScreen() {
     case "ready": break;
   }
   if (story.checking) return <Loading name={opened.summary.name} />;
-  if (story.showing) return <Story scenes={scenesOf(opened.summary.name, opened.body)} mode={storyMode} onDone={finishStory} />;
+  if (story.showing) return <Story scenes={scenesOf(opened.summary.name, opened.body)} mode={storyMode} at={story.at} goTo={story.goTo} onDone={finishStory} />;
   const outlet: DeleteOutlet & SaveOutlet = {
     name: opened.summary.name,
     report: opened.body,

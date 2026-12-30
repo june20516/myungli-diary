@@ -16,7 +16,7 @@ function useFilmBackground(): void {
 }
 
 export function MakingScreen() {
-  const { deps: { api }, person } = useApp();
+  const { deps: { api }, storyMode, person } = useApp();
   const { number = "" } = useParams();
   const navigate = useNavigate();
   const { summary, gone, offline, slow, retrying, retryFailed, retry } = useReportProgress(api, number);
@@ -40,7 +40,7 @@ export function MakingScreen() {
     <>
       <main className="cover full waiting">
         <h1 className="display" aria-live="polite">{failed ? t("toss-making.failed.head") : name === undefined ? "" : t("toss-making.making.head", { name })}</h1>
-        {!failed && <SheepStage kind="making" />}
+        {!failed && <SheepStage kind="making" moving={storyMode === "moving"} />}
         <p className="read">{t(body)}</p>
         {failed && (
           <div className="on-cover">
