@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.22.2
+  version: 1.23.0
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -5065,6 +5065,9 @@ components:
             본문의 `calendar.days`와 순서와 수가 같습니다. `v`는 `very_good`, `g`는 `good`, `n`은 `neutral`, `c`는 `caution`입니다.
             `status`가 `ready`일 때만 있습니다.
           example: ngvnncg
+        title:
+          type: string
+          description: 그해의 제목입니다(1.23.0에서 더함). 본문의 `newYear.theme.title`과 같은 글이고, `status`가 `ready`일 때만 있습니다. 앞서 만든 리포트에도 있습니다.
     ContentReportList:
       type: object
       required: [items]
@@ -5142,6 +5145,14 @@ components:
           maxItems: 12
           items:
             $ref: '#/components/schemas/ReportMonth'
+        monthsAhead:
+          allOf:
+            - $ref: '#/components/schemas/ReportText'
+          description: 남은 달의 머리글입니다(1.23.0에서 더함). 끝난 달이 하나라도 있고 이레가 넘게 남은 달이 있을 때만 있습니다.
+        monthsPast:
+          allOf:
+            - $ref: '#/components/schemas/ReportText'
+          description: 지나온 달의 끝에 묶는 글입니다(1.23.0에서 더함). 끝난 달이 셋 이상일 때만 있습니다.
         calendar:
           $ref: '#/components/schemas/ReportCalendar'
         specialDays:
@@ -5162,7 +5173,8 @@ components:
       type: object
       description: |
         한 해를 한눈에 보는 석 줄입니다(1.22.0에서 더함). 가장 힘낼 때, 조심할 때, 하나만 기억할 것입니다. 이 기능 전에 만든 리포트에는 필드가 없습니다.
-        `good`인 달은 `months`에서도 `flow`가 `good`이고, `caution`인 달은 `caution`입니다. 리포트를 만든 날에 이미 끝난 달은 고르지 않습니다.
+        `good`인 달은 `months`에서도 `flow`가 `good`이고, `caution`인 달은 `caution`입니다.
+        리포트를 만든 날에 이미 끝난 달과 이레가 넘게 남지 않은 달(`daysLeft`가 7 이하)은 고르지 않습니다. 1.23.0 전에 만든 리포트는 끝난 달만 뺐습니다.
       required: [good, caution, remember]
       properties:
         good:
@@ -5186,6 +5198,65 @@ components:
           description: 그달의 마지막 날(포함)
         text:
           $ref: '#/components/schemas/ReportText'
+        periods:
+          type: array
+          description: |
+            함께 보일 때입니다(1.23.0에서 더함). 날짜 순서이고, 잇따르는 달은 한 덩이로 묶습니다. 덩이의 시작과 끝은 `months`의 경계와 같습니다.
+            `good`은 가장 좋은 달과 `similar`의 달이고, `caution`은 고른 달과 점수가 같은 달, 그리고 그 달들과 끊기지 않고 이어진 조심할 달입니다. 고른 달(`start`, `end`)은 늘 들어 있습니다.
+            그런 달이 없거나 1.23.0 전에 만든 리포트면 필드가 없습니다.
+          minItems: 1
+          maxItems: 3
+          items:
+            $ref: '#/components/schemas/ReportPeriod'
+        similar:
+          $ref: '#/components/schemas/ReportGlanceSimilar'
+        passed:
+          allOf:
+            - $ref: '#/components/schemas/ReportPeriod'
+          description: |
+            지나온 달 가운데 가장 좋았던 달입니다(1.23.0에서 더함). `glance.good`에서 남은 달에 좋은 달이 없을 때만 있습니다.
+            그때 함께 보일 "남은 날 가운데 가장 좋은 날"은 `specialDays.best`입니다.
+    ReportGlanceSimilar:
+      type: object
+      description: |
+        가장 좋은 달과 비슷하게 좋은 달입니다(1.23.0에서 더함). `glance.good`에만 있고, 비슷한 달이 없으면 필드가 없습니다.
+        `text`는 머리말입니다. 비슷한 달이 셋째보다 더 있으면 그 사실을 `text`가 말합니다.
+      required: [text, months]
+      properties:
+        text:
+          $ref: '#/components/schemas/ReportText'
+        months:
+          type: array
+          description: 가장 좋은 달을 뺀 나머지. 날짜 순서입니다.
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/ReportSimilarMonth'
+    ReportSimilarMonth:
+      type: object
+      required: [start, end, text]
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          description: 마지막 날(포함)
+        text:
+          $ref: '#/components/schemas/ReportText'
+    ReportPeriod:
+      type: object
+      description: 이어지는 날입니다.
+      required: [start, end]
+      properties:
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+          description: 마지막 날(포함)
     ReportNatal:
       type: object
       description: 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다.
@@ -5314,6 +5385,12 @@ components:
             리포트를 만든 날에 이미 끝난 달이면 true입니다(1.22.0에서 더함). 화면은 "지나온 달"로 표시하고 남은 달 뒤에 둡니다. `months`의 순서는 그대로입니다.
             끝난 달의 `text`는 그달을 돌아보는 짧은 글이고 `meeting`은 없습니다. 1.22.2 전에 만든 리포트에는 남은 달과 같은 모양의 글과 `meeting`이 들어 있을 수 있습니다.
             이 기능 전에 만든 리포트에는 없습니다. 없으면 표시하지 않습니다.
+        daysLeft:
+          type: integer
+          minimum: 1
+          description: |
+            리포트를 만든 날보다 먼저 시작해 아직 끝나지 않은 달의 남은 날 수입니다(1.23.0에서 더함). 만든 날을 넣어 셉니다. 많아야 한 달에만 있습니다.
+            7 이하이면 거의 끝난 달입니다. 그달의 `text`는 며칠 남았다고 말하는 짧은 글이고 `meeting`은 없습니다.
         text:
           $ref: '#/components/schemas/ReportText'
         meeting:
@@ -5508,6 +5585,14 @@ components:
             format: date
         period:
           $ref: '#/components/schemas/ReportTagPeriod'
+        allPeriods:
+          type: array
+          description: |
+            `period`와 같은 길이로 이어지는 때 전부입니다(1.23.0에서 더함). 날짜 순서이고 `period`는 그 첫째입니다.
+            이어지는 기간의 이름표에만 있고, 앞서 만든 리포트에는 없습니다.
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/ReportTagPeriod'
         rarity:
           $ref: '#/components/schemas/ReportTagRarity'
     ReportTagCount:

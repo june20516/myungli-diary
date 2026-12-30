@@ -138,6 +138,15 @@ func TestFindTags_Runs(t *testing.T) {
 	assert.Equal(t, days[41].date, hits[0].period.End.Time)
 	assert.Equal(t, 21, hits[1].value)
 
+	add(neutral, 1)
+	add(good, 3)
+	add(neutral, 1)
+	add(good, 4)
+	hits = findTags(tagPerson{days: days})
+	require.Len(t, hits[0].periods, 2, "가장 긴 것과 길이가 같은 때를 모두 찾습니다")
+	assert.Equal(t, *hits[0].period, hits[0].periods[0])
+	assert.Equal(t, days[47].date, hits[0].periods[1].Start.Time)
+
 	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
 		return &enginev1.MonthLuck{
 			Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, End: &enginev1.LocalDate{Year: 2027, Month: m, Day: 28},

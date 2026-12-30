@@ -59,6 +59,7 @@ func checkTags(r gen.NewYearReport, some bool) []string {
 		case "gwiin_year":
 			fail(tag.Count == nil && tag.Period == nil && tag.AllDates == nil && len(tag.Dates) == 0, "한 해에 날이 있음")
 		case "good_days_run", "no_caution_run", "good_months_run":
+			fail(tag.AllPeriods != nil && (*tag.AllPeriods)[0] == *tag.Period, "이어지는 때의 첫째가 다름")
 			fail(tag.Count != nil && tag.Period != nil && tag.AllDates == nil && len(tag.Dates) == 0, "기간의 모양이 다름")
 		default:
 			if tag.Count == nil || tag.AllDates == nil || tag.Period != nil {

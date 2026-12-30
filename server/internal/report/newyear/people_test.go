@@ -110,6 +110,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 					// 12월 28일부터는 드는 것이 없거나 흔한 것뿐이라 이름표가 없을 수 있습니다.
 					problems = append(problems, checkTags(got, i <= 3)...)
 					problems = append(problems, checkLate(got, dayOf(at))...)
+					problems = append(problems, checkGlancePeriods(got)...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
 						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
@@ -132,6 +133,37 @@ func TestCompose_ManyPeople(t *testing.T) {
 	workers.Wait()
 	found.close()
 	stats.report(t)
+}
+
+// checkGlancePeriods는 한눈에의 때가 달력의 달과 맞고, 그 안의 달이 모두 같은 흐름인지 봅니다(AQ11 E19).
+func checkGlancePeriods(got gen.NewYearReport) []string {
+	var problems []string
+	for flow, glance := range map[gen.ReportMonthFlow]gen.ReportGlanceMonth{"good": got.Glance.Good, "caution": got.Glance.Caution} {
+		if glance.Start == nil {
+			if glance.Periods != nil || (flow == "good") != (glance.Passed != nil) {
+				problems = append(problems, "없는 달에 때가 있음")
+			}
+			continue
+		}
+		shown, hasChosen := 0, false
+		for _, month := range got.Months {
+			inside := slices.ContainsFunc(*glance.Periods, func(p gen.ReportPeriod) bool {
+				return !month.Start.Before(p.Start.Time) && !month.End.After(p.End.Time)
+			})
+			if !inside {
+				continue
+			}
+			shown++
+			hasChosen = hasChosen || month.Start == *glance.Start
+			if month.Flow != flow || *month.Past || isEnding(month) {
+				problems = append(problems, "한눈에의 때에 흐름이 다르거나 지난 달이 있음")
+			}
+		}
+		if !hasChosen || (flow == "good" && shown > maxSimilarMonths) {
+			problems = append(problems, "한눈에의 때에 고른 달이 없거나 달이 너무 많음")
+		}
+	}
+	return problems
 }
 
 // 한눈에의 두 달이 없을 때의 글(glance.<good 또는 caution>.none)은 "이미 지났어요"라고 말합니다.
@@ -370,6 +402,9 @@ func checkTopicMonths(got gen.NewYearReport, r reading, madeOn time.Time) []stri
 			if month.End.Before(madeOn) {
 				problems = append(problems, "이미 끝난 달을 꼽음")
 			}
+			if daysBetween(madeOn, month.End.Time)+1 <= endingDays {
+				problems = append(problems, "거의 끝난 달을 꼽음")
+			}
 			if branchGroup[month.Start.String()] != topics[i].group {
 				problems = append(problems, "꼽은 달이 다른 주제의 달임")
 			}
@@ -390,7 +425,7 @@ func checkLate(r gen.NewYearReport, madeOn time.Time) []string {
 		left, same := 0, 0
 		for _, month := range r.Months {
 			fail(*month.Past == month.End.Before(madeOn), "끝난 달의 표시가 다름")
-			if month.Flow != flow || *month.Past {
+			if month.Flow != flow || *month.Past || isEnding(month) {
 				continue
 			}
 			left++
