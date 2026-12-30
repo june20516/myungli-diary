@@ -18,6 +18,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # 세 사이트를 모두 돌려도 21분입니다(2026-12-30, run 52694562060).
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: web
