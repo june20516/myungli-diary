@@ -89,7 +89,9 @@ func composeKeys(t *testing.T, name string, at time.Time) gen.NewYearReport {
 // 계약의 견본 응답과 같은 사람을 넣으면 글을 뺀 값이 모두 같습니다. 글은 원고가 바뀔 때마다 달라져 견주지 않습니다.
 // 견본의 본문을 지금 원고로 다시 만들려면 UPDATE_EXAMPLES=1로 돌립니다.
 func TestCompose_MatchesContractExamples(t *testing.T) {
-	for name, example := range map[string]string{"known": "me", "unknown": "mom"} {
+	for example, name := range map[string]string{
+		"me": "known", "mom": "unknown", "november": "known", "july": "fire", "no-good-left": "fire", "earth": "earth_adult",
+	} {
 		path := "../../../api/examples/new-year-report-" + example + ".json"
 		raw, err := os.ReadFile(path) //nolint:gosec // 저장소에 있는 시험 자료입니다.
 		require.NoError(t, err)
@@ -97,7 +99,7 @@ func TestCompose_MatchesContractExamples(t *testing.T) {
 		require.NoError(t, json.Unmarshal(raw, &want))
 
 		r, bornOn := loadPerson(t, name)
-		got, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.January, 20), seedTexts(newSeedTemplates(loadSeed(t))))
+		got, err := compose(editions[report.NewYear2027], r, bornOn, want.CreatedAt, seedTexts(newSeedTemplates(loadSeed(t))))
 		require.NoError(t, err)
 		if os.Getenv("UPDATE_EXAMPLES") != "" {
 			want.NewYear = &got
@@ -105,7 +107,7 @@ func TestCompose_MatchesContractExamples(t *testing.T) {
 			require.NoError(t, err)
 			require.NoError(t, os.WriteFile(path, append(updated, '\n'), 0o600))
 		}
-		assert.JSONEq(t, onlyValues(t, *want.NewYear), onlyValues(t, got), name)
+		assert.JSONEq(t, onlyValues(t, *want.NewYear), onlyValues(t, got), example)
 	}
 }
 
