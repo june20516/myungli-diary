@@ -15,6 +15,7 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
 	"github.com/june20516/myungli-diary/server/internal/profile"
 	"github.com/june20516/myungli-diary/server/internal/report"
+	"github.com/june20516/myungli-diary/server/seed"
 )
 
 const (
@@ -72,6 +73,10 @@ func (w *Writer) Write(ctx context.Context, order report.WriteOrder) (json.RawMe
 		return nil, err
 	}
 	body, err := compose(edition, reading, order.BornOn, order.MadeOn, func(slot, key string, params values) (sentence, bool) {
+		// 나이별 글과 늦은 글은 없을 수 있어, 있는지 먼저 봅니다. renderer는 없는 글을 오류로 기록합니다.
+		if _, ok := templates.Body(slot, key, seed.VariantSingle); !ok {
+			return nil, false
+		}
 		text, ok := w.renderer.Identifier(ctx, templates, slot, key, params, "")
 		return text.Text, ok
 	})

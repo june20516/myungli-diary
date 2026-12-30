@@ -98,7 +98,8 @@ func TestSameNameDay_IsNeverRecommended(t *testing.T) {
 
 	best, _ := bestDay(days)
 	assert.Equal(t, days[0].date, best.date)
-	assert.NotContains(t, promiseDays(days, nil), days[5])
+	promises, _ := promiseDays(days, nil)
+	assert.NotContains(t, promises, days[5])
 	_, hasTrip := bestTrip(days, tripLengths)
 	assert.False(t, hasTrip, "주말에 이날이 든 여행")
 	hits := findTags(tagPerson{days: days})

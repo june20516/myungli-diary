@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.22.0
+  version: 1.22.1
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -5363,7 +5363,7 @@ components:
     ReportSpecialDays:
       type: object
       description: |
-        특별한 날입니다. 리포트를 만든 날부터 그해 12월 31일 사이에서만 고르므로, 늦게 만들면 비는 종류가 있고 그 필드를 뺍니다.
+        특별한 날입니다. 리포트를 만든 날부터 그해 12월 31일 사이에서 고르고, 그 사이에 하나도 없는 종류만 풀이의 끝(이듬해 2월 4일)까지 봅니다. 이듬해의 날짜에는 화면이 해를 붙입니다. 그래도 없는 종류는 그 필드를 뺍니다.
         모두 비면 빈 객체이고 화면은 이 항목을 통째로 뺍니다.
       properties:
         best:

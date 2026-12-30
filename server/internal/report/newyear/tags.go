@@ -21,6 +21,9 @@ const (
 	minCalmDays   = 21
 	minGoodMonths = 3
 
+	// 이보다 흔한 이름표에는 드문 정도를 말하지 않습니다. "3명 중 1명"은 오히려 김을 뺍니다(AQ10).
+	minOneIn = 5
+
 	// gwiinYearMonths는 "귀인의 해"를 내려면 남아 있어야 하는 달입니다. 해가 거의 끝날 때 한 해를 말하지 않기 위해서입니다.
 	gwiinYearMonths = 3
 )
@@ -84,7 +87,7 @@ func newTagPerson(r reading, days []day, madeOn time.Time) tagPerson {
 	}
 	enoughLeft := !madeOn.AddDate(0, gwiinYearMonths, 0).After(toDate(r.year.GetEnd()))
 	return tagPerson{
-		days: daysToChoose(days, madeOn), months: monthsLeft(r.year.GetMonths(), madeOn),
+		days: withinYear(daysLeft(days, madeOn), int(r.year.GetStart().GetYear())), months: monthsLeft(r.year.GetMonths(), madeOn),
 		natal: natal, gwiinYear: r.year.GetIsCheoneulGwiinYear() && enoughLeft,
 	}
 }
@@ -164,7 +167,9 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 	out := gen.ReportTag{
 		Kind: tag.rule.kind, Family: tag.rule.family, Period: tag.period, Dates: []openapi_types.Date{},
 		Title: c.text(c.say(slot, key+".title", nil)), Text: c.text(c.say(slot, key+".text", nil)),
-		Rarity: &gen.ReportTagRarity{OneIn: tag.share.oneIn()},
+	}
+	if oneIn := tag.share.oneIn(); oneIn >= minOneIn {
+		out.Rarity = &gen.ReportTagRarity{OneIn: oneIn}
 	}
 	switch {
 	case len(tag.days) > 0:

@@ -61,7 +61,11 @@ func toDays(r reading, sameName time.Time) []day {
 
 // monthScore는 date가 든 달의 천간과 지지가 이 사람에게 반가운 정도입니다.
 func monthScore(months []*enginev1.MonthLuck, date time.Time) int {
-	reading := monthOf(months, date).GetReading()
+	return scoreOf(monthOf(months, date))
+}
+
+func scoreOf(month *enginev1.MonthLuck) int {
+	reading := month.GetReading()
 	return roleScores[reading.GetStem().GetRole()] + roleScores[reading.GetBranch().GetRole()]
 }
 
@@ -84,18 +88,33 @@ func monthsLeft(months []*enginev1.MonthLuck, madeOn time.Time) []*enginev1.Mont
 	return months[from:]
 }
 
-// daysToChoose는 특별한 날을 고를 수 있는 날입니다. 만드는 날부터 그해 12월 31일까지라 해가 바뀐 뒤나 지난 날은 고르지 않습니다.
-func daysToChoose(days []day, madeOn time.Time) []day {
+// daysLeft는 만드는 날부터 풀이의 끝(이듬해 입춘)까지의 날입니다.
+func daysLeft(days []day, madeOn time.Time) []day {
 	from := slices.IndexFunc(days, func(d day) bool { return !d.date.Before(madeOn) })
 	if from < 0 {
 		return nil
 	}
-	year := days[0].date.Year()
-	out := days[from:]
-	if to := slices.IndexFunc(out, func(d day) bool { return d.date.Year() > year }); to >= 0 {
-		out = out[:to]
+	return days[from:]
+}
+
+// withinYear는 left에서 그해(year) 12월 31일까지의 날입니다. 해가 바뀐 뒤라 하나도 없으면 left 그대로입니다.
+// 이듬해 1월도 사주로는 그해이지만, 일찍 만든 사람에게 "올해"의 날로 이듬해를 권하지 않습니다(AQ10-R1).
+func withinYear(left []day, year int) []day {
+	if to := slices.IndexFunc(left, func(d day) bool { return d.date.Year() > year }); to > 0 {
+		return left[:to]
 	}
-	return out
+	return left
+}
+
+// firstFound는 ranges의 앞에서부터 pick이 찾은 첫 값입니다.
+func firstFound[T any](ranges [][]day, pick func([]day) (T, bool)) (T, bool) {
+	for _, days := range ranges {
+		if found, ok := pick(days); ok {
+			return found, true
+		}
+	}
+	var none T
+	return none, false
 }
 
 // bestDay는 올해 나의 최고의 날입니다.
@@ -119,11 +138,12 @@ func compareDays(a, b day) int {
 }
 
 // promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다. hardMonth(없으면 nil)에 든 날은 뺍니다.
-func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) []day {
-	return slices.DeleteFunc(slices.Clone(days), func(d day) bool {
+func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) ([]day, bool) {
+	promises := slices.DeleteFunc(slices.Clone(days), func(d day) bool {
 		hard := hardMonth != nil && !d.date.Before(hardMonth.Start.Time) && !d.date.After(hardMonth.End.Time)
 		return !d.isPickable() || !d.promise || hard
 	})
+	return promises, len(promises) > 0
 }
 
 // 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.
