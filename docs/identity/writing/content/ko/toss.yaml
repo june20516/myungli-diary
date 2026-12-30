@@ -145,6 +145,16 @@
 - {slot: toss-making, key: "toss-making.retry.cta", text: "다시 만들기"}
 - {slot: toss-making, key: "toss-making.retry-failed.note", text: "이번에도 만들지 못했어요. 잠시 뒤에 다시 누르거나 위의 메일로 알려 주세요."}
 - {slot: toss-making, key: "toss-making.offline.note", text: "인터넷에 연결되어 있지 않아요. 연결되면 이어서 확인할게요."}
+- {slot: toss-story, key: "toss-story.position.label", text: "모두 {n}장면 가운데 {k}번째"}
+- {slot: toss-story, key: "toss-story.motion.cta#off", text: "움직임 끄기"}
+- {slot: toss-story, key: "toss-story.motion.cta#on", text: "움직임 켜기"}
+- {slot: toss-story, key: "toss-story.skip.cta", text: "건너뛰고 읽기"}
+- {slot: toss-story, key: "toss-story.previous.cta", text: "이전"}
+- {slot: toss-story, key: "toss-story.next.cta", text: "다음"}
+- {slot: toss-story, key: "toss-story.end.title", text: "이제 글로\n읽어 볼까요?"}
+- {slot: toss-story, key: "toss-story.end.body", text: "날짜는 외우지 않아도 돼요. 리포트에 그대로 적혀 있어요."}
+- {slot: toss-story, key: "toss-story.finish.cta", text: "리포트 읽기"}
+- {slot: toss-story, key: "toss-story.restart.cta", text: "처음부터 다시"}
 - {slot: toss-report, key: "toss-report.cover.title", text: "{name}의 2027년"}
 - {slot: toss-report, key: "toss-report.cover.period.note", text: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요."}
 - {slot: toss-report, key: "toss-report.cover.pattern.note", text: "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."}

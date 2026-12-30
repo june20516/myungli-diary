@@ -391,6 +391,34 @@
   "toss-making.offline.note": {
     "text": "인터넷에 연결되어 있지 않아요. 연결되면 이어서 확인할게요."
   },
+  "toss-story.position.label": {
+    "text": "모두 {n}장면 가운데 {k}번째"
+  },
+  "toss-story.motion.cta": {
+    "off": "움직임 끄기",
+    "on": "움직임 켜기"
+  },
+  "toss-story.skip.cta": {
+    "text": "건너뛰고 읽기"
+  },
+  "toss-story.previous.cta": {
+    "text": "이전"
+  },
+  "toss-story.next.cta": {
+    "text": "다음"
+  },
+  "toss-story.end.title": {
+    "text": "이제 글로\n읽어 볼까요?"
+  },
+  "toss-story.end.body": {
+    "text": "날짜는 외우지 않아도 돼요. 리포트에 그대로 적혀 있어요."
+  },
+  "toss-story.finish.cta": {
+    "text": "리포트 읽기"
+  },
+  "toss-story.restart.cta": {
+    "text": "처음부터 다시"
+  },
   "toss-report.cover.title": {
     "text": "{name}의 2027년"
   },
