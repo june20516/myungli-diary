@@ -6,6 +6,7 @@ import { PROPS, propOf, stickers } from "./draw.js";
 const query = new URLSearchParams(location.search);
 const example = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((r) => r.json());
 const { name, newYear: year } = example;
+if (query.has("nospecial")) Object.assign(year, { specialDays: {}, tags: [] }); // 2028년 2월 초에 만든 리포트
 const tags = year.tags.slice(0, Number(query.get("tags") ?? 4));
 
 const all = ({ segments }) => segments.map(({ text }) => text).join("").trim();
