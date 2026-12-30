@@ -2,7 +2,15 @@
 export interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 export interface Stroke { readonly color: string; readonly width: number; readonly dashed: boolean }
 
+/** 멈춘 막(design의 film.webp). cover이면 상자를 다 덮고, 아니면 폭이 상자의 widthRatio배입니다. at은 CSS background-position의 비율입니다. */
+export interface Film { readonly src: string; readonly size: "cover" | { readonly widthRatio: number }; readonly at: readonly [x: number, y: number] }
+
+/** 자리와 폭은 쪽의 왼쪽 위에서 잰 px. 소품은 정사각형 칸에 맞추고 그림자가 있습니다. */
+export interface PlacedSticker { readonly src: string; readonly x: number; readonly y: number; readonly width: number; readonly turn: number; readonly isProp: boolean }
+
 export type Shape =
+  /** 양과 스티커, 그 바탕. 여러 그림을 한 장으로 굽습니다(pictures.ts). */
+  | ({ readonly kind: "picture"; readonly fill: string; readonly film: Film | null; readonly stickers: readonly PlacedSticker[] } & Box)
   | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
   | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly width: number; readonly color: string }
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
@@ -13,6 +21,7 @@ export interface Font { readonly family: string; readonly weight: number; readon
 /** 화면 낭독기만 읽는 글(리포트 달력)은 그리지 않습니다. */
 const NOT_DRAWN = ".spoken";
 const TRANSPARENT = "rgba(0, 0, 0, 0)";
+const PAPER = "rgb(255, 255, 255)";
 
 const px = (value: string) => Number.parseFloat(value) || 0;
 
@@ -37,6 +46,60 @@ function stripes(image: string, place: Box): Shape[] {
     const top = index * gap;
     return { kind: "box", x: place.x, y: place.y + top, width: place.width, height: Math.min(Number(thick), place.height - top), radius: 0, fill: color, stroke: null };
   });
+}
+
+/** 달의 막대처럼 ::before와 ::after로 그린 면 */
+function pseudoShapes(element: Element, origin: DOMRect): Shape[] {
+  const rect = element.getBoundingClientRect();
+  return ["::before", "::after"].flatMap((name) => {
+    const style = getComputedStyle(element, name);
+    if (style.content === "none" || style.position !== "absolute") return [];
+    const place = { x: rect.left - origin.left + px(style.left), y: rect.top - origin.top + px(style.top), width: px(style.width), height: px(style.height) };
+    if (place.height === 0) return [];
+    const fill: Shape[] = style.backgroundColor === TRANSPARENT ? [] : [{ kind: "box", ...place, radius: 0, fill: style.backgroundColor, stroke: null }];
+    return [...fill, ...stripes(style.backgroundImage, place)];
+  });
+}
+
+/** 양과 스티커가 놓이는 곳. 띠와 막은 바탕까지 함께 한 장으로 굽습니다. */
+const PICTURE = ".film, .head, .stickers";
+/** 스티커가 기울거나 길어 칸 밖으로 나가는 만큼 */
+const STICKER_SPILL = 6;
+
+function filmOf(style: CSSStyleDeclaration): Film | null {
+  const [, src] = /url\("?([^")]+)"?\)/.exec(style.backgroundImage) ?? [];
+  if (src === undefined) return null;
+  const [x = 50, y = 50] = style.backgroundPosition.split(" ").map((part) => Number.parseFloat(part));
+  return { src, size: style.backgroundSize === "cover" ? "cover" : { widthRatio: px(style.backgroundSize) / 100 }, at: [x / 100, y / 100] };
+}
+
+function placedSticker(stick: HTMLElement, origin: DOMRect): PlacedSticker[] {
+  const square = stick.parentElement?.getBoundingClientRect();
+  const image = stick.querySelector("img");
+  const src = image?.src ?? stick.querySelector("image")?.href.baseVal;
+  if (square === undefined || src === undefined) return [];
+  const value = (name: string) => Number(stick.style.getPropertyValue(name));
+  return [{
+    src,
+    x: square.left - origin.left + (value("--x") / 100) * square.width,
+    y: square.top - origin.top + (value("--y") / 100) * square.height,
+    width: (value("--w") / 100) * square.width,
+    turn: value("--turn"),
+    isProp: image?.matches(".prop") ?? false,
+  }];
+}
+
+function pictureShape(element: Element, origin: DOMRect): Shape {
+  const style = getComputedStyle(element);
+  const rect = element.getBoundingClientRect();
+  const spill = element.matches(".stickers") ? STICKER_SPILL : 0;
+  return {
+    kind: "picture",
+    x: rect.left - origin.left - spill, y: rect.top - origin.top - spill, width: rect.width + spill * 2, height: rect.height + spill * 2,
+    fill: style.backgroundColor === TRANSPARENT ? PAPER : style.backgroundColor,
+    film: filmOf(style),
+    stickers: [...element.querySelectorAll<HTMLElement>(".stick")].flatMap((stick) => placedSticker(stick, origin)),
+  };
 }
 
 function borderStroke(style: CSSStyleDeclaration): Stroke | null {
@@ -135,6 +198,7 @@ function withOpacity(shape: Shape, opacity: number): Shape {
   switch (shape.kind) {
     case "box": return { ...shape, fill: shape.fill === null ? null : faded(shape.fill, opacity), stroke: shape.stroke === null ? null : { ...shape.stroke, color: faded(shape.stroke.color, opacity) } };
     case "circle": return { ...shape, fill: faded(shape.fill, opacity) };
+    case "picture": return shape;
     case "line": case "text": return { ...shape, color: faded(shape.color, opacity) };
   }
 }
@@ -142,13 +206,16 @@ function withOpacity(shape: Shape, opacity: number): Shape {
 /** page 안의 것을 아래에 깔린 차례대로. 자리는 page의 왼쪽 위에서 잽니다. */
 export function shapesOf(page: Element): readonly Shape[] {
   const origin = page.getBoundingClientRect();
-  const read = (node: Node): Shape[] => {
+  const read = (node: Node, inPicture = false): Shape[] => {
     if (node instanceof Text) return textShapes(node, origin);
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
     if (node instanceof SVGRectElement) return [rectShape(node, origin)];
     if (node instanceof SVGLineElement) return [lineShape(node, origin)];
     if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
-    const shapes = [...boxShapes(node, origin), ...[...node.childNodes].flatMap(read)];
+    if (node.matches(".stickers") && inPicture) return [];
+    const isPicture = node.matches(PICTURE);
+    const own = isPicture ? [pictureShape(node, origin)] : [...boxShapes(node, origin), ...pseudoShapes(node, origin)];
+    const shapes = node.matches(".stickers") ? own : [...own, ...[...node.childNodes].flatMap((child) => read(child, inPicture || isPicture))];
     const opacity = Number(getComputedStyle(node).opacity);
     return opacity === 1 ? shapes : shapes.map((shape) => withOpacity(shape, opacity));
   };

@@ -58,7 +58,7 @@ export function SaveSheet() {
       {saving === target ? t("toss-save.saving.note") : label}
     </button>
   );
-  const problem = (target: Target) => failed === target && <p className="error" role="status">{t("toss-save.failed.note")}</p>;
+  const problem = (target: Target) => failed === target && <p className="error wide" role="status">{t("toss-save.failed.note")}</p>;
 
   return (
     <Modal sheet label={t("toss-save.title.head")} onClose={close}>
@@ -67,23 +67,20 @@ export function SaveSheet() {
         <button type="button" className="text-btn" disabled={saving !== null} onClick={close}>{t("toss-save.close.label")}</button>
       </div>
       <section className="give">
-        <div className="give-top">
-          <span className="leaf film stack"><SheepThumb pose="front" /></span>
-          <div><h3 className="subtitle">{t("toss-save.file.title")}</h3><p>{t("toss-save.file.body")}</p></div>
-        </div>
+        <span className="leaf film stack"><SheepThumb pose="front" /></span>
+        <div><h3 className="subtitle">{t("toss-save.file.title")}</h3><p>{t("toss-save.file.body")}</p></div>
         {problem("file")}
         {saveButton("file", "fill", t("toss-save.file.cta"))}
       </section>
       <section className="give">
-        <div className="give-top">
-          <span className="leaf film"><SheepThumb pose="jump" /></span>
-          <div><h3 className="subtitle">{t("toss-save.image.title")}</h3><p>{t("toss-save.image.body")}</p></div>
-        </div>
+        <span className="leaf film"><SheepThumb pose="jump" /></span>
+        <div><h3 className="subtitle">{t("toss-save.image.title")}</h3><p>{t("toss-save.image.body")}</p></div>
         {problem("picture")}
-        <div className="two">
-          {saveButton("picture", "soft", t("toss-save.image.cta"))}
-          <button type="button" className="btn soft" disabled={saving !== null} onClick={share}>{t("toss-save.share.cta")}</button>
-        </div>
+        {saveButton("picture", "soft", t("toss-save.image.cta"))}
+      </section>
+      <section className="give">
+        <p className="wide">{t("toss-save.share.body")}</p>
+        <button type="button" className="btn soft" disabled={saving !== null} onClick={share}>{t("toss-save.share.cta")}</button>
       </section>
     </Modal>
   );

@@ -1,5 +1,6 @@
 // 틀(frame.ts)과 앱(app/main.tsx)이 함께 쓰는 것. 둘은 같은 주소라 localStorage를 나눕니다.
 import { STORY_MODE, type StoryMode } from "../src/story/mode.ts";
+import { REPORT_LABELS, type ReportKind } from "./report-kinds.ts";
 import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts";
 
 const SCENARIO_KEY = "toss-preview-scenario";
@@ -8,6 +9,7 @@ const BUYER_KEY = "toss-preview-buyer";
 export const OUTCOME_KEY = "toss-preview-outcome";
 export const SERVER_KEY = "toss-preview-server";
 export const STORY_KEY = "toss-preview-story";
+export const REPORT_KEY = "toss-preview-report";
 
 /** 앱이 틀에 보내는 말: 공유한 글. */
 export interface SharedMessage { readonly shared: string }
@@ -71,6 +73,15 @@ export function saveStory(story: string): void {
   localStorage.setItem(STORY_KEY, story);
 }
 
+export function readReportKind(): ReportKind {
+  const saved = localStorage.getItem(REPORT_KEY);
+  return saved !== null && Object.hasOwn(REPORT_LABELS, saved) ? (saved as ReportKind) : "early";
+}
+
+export function saveReportKind(kind: string): void {
+  localStorage.setItem(REPORT_KEY, kind);
+}
+
 /** 이 브라우저의 모의 구매자(server spec 7-1절). 처음 상태로 지우면 새 사람이 됩니다. */
 export function mockBuyer(): string {
   const saved = localStorage.getItem(BUYER_KEY);
@@ -87,4 +98,5 @@ export function clearAll(): void {
   localStorage.removeItem(SCENARIO_KEY);
   localStorage.removeItem(STATE_KEY);
   localStorage.removeItem(STORY_KEY);
+  localStorage.removeItem(REPORT_KEY);
 }

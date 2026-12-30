@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { ReportSummary } from "../api/port.ts";
 import { dayText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
@@ -18,7 +18,6 @@ function poseFor(status: ReportSummary["status"]): SheepPose {
 
 function StatusLabel({ status }: { readonly status: ReportSummary["status"] }) {
   switch (status) {
-    case "ready": return <span className="go">{t("toss-list.row.open.label")}</span>;
     case "making": return <span className="tag">{t("toss-list.row.making.label")}</span>;
     case "failed": return <span className="tag">{t("toss-list.row.failed.label")}</span>;
     case "refunded": return <span className="tag">{t("toss-list.row.refunded.label")}</span>;
@@ -26,28 +25,38 @@ function StatusLabel({ status }: { readonly status: ReportSummary["status"] }) {
   }
 }
 
-export function ReportRow({ report, onOpen, children }: {
+export function ReportRow({ report, onOpen, onDelete, note }: {
   readonly report: ReportSummary;
   readonly onOpen: (path: string) => void;
-  readonly children?: ReactNode;
+  /** 지울 수 있는 줄에만 줍니다. */
+  readonly onDelete?: (() => void) | undefined;
+  readonly note?: ReactNode;
 }) {
+  const nameId = useId();
   const path = reportPath(report);
   const content = (
     <>
       <SheepThumb pose={poseFor(report.status)} />
       <span className="words">
         <span>
-          <span className="subtitle">{t("toss-list.row.title", { name: report.name })}</span><br />
+          <span className="subtitle" id={nameId}>{t("toss-list.row.title", { name: report.name })}</span>
           <span className="note">{t("toss-list.row.date.note", { date: dayText(report.createdAt) })}</span>
         </span>
         <StatusLabel status={report.status} />
       </span>
     </>
   );
+  const open = path === null ? undefined : () => { onOpen(path); };
   return (
     <div className="row">
-      {path === null ? <div className="open">{content}</div> : <button type="button" className="open" onClick={() => { onOpen(path); }}>{content}</button>}
-      {children}
+      {open === undefined ? <div className="open">{content}</div> : <button type="button" className="open" onClick={open}>{content}</button>}
+      {note}
+      {(report.status === "ready" || onDelete !== undefined) && (
+        <div className="row-foot">
+          {report.status === "ready" && <button type="button" className="btn ink" aria-describedby={nameId} onClick={open}>{t("toss-list.row.open.label")}</button>}
+          {onDelete !== undefined && <button type="button" className="faint-link" aria-describedby={nameId} onClick={onDelete}>{t("toss-list.row.delete.cta")}</button>}
+        </div>
+      )}
     </div>
   );
 }

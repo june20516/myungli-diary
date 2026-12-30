@@ -1,8 +1,12 @@
 // 도형을 그림으로 그립니다. 공유할 그림과, PDF 글꼴에 없는 글자에 씁니다.
-import { cssFont, type Box, type Shape } from "./shapes.ts";
+import type { Drawable } from "./pictures.ts";
+import { cssFont, type Box } from "./shapes.ts";
 
-function drawShape(context: CanvasRenderingContext2D, shape: Shape): void {
+function drawShape(context: CanvasRenderingContext2D, shape: Drawable): void {
   switch (shape.kind) {
+    case "image":
+      context.drawImage(shape.canvas, shape.x, shape.y, shape.width, shape.height);
+      return;
     case "circle":
       context.fillStyle = shape.fill;
       context.beginPath();
@@ -39,8 +43,8 @@ function drawShape(context: CanvasRenderingContext2D, shape: Shape): void {
   }
 }
 
-/** area만큼을 scale배로 그립니다. drawUnder는 도형의 밑에 먼저 그릴 것입니다. */
-export function drawCanvas(shapes: readonly Shape[], area: Box, scale: number, drawUnder?: (context: CanvasRenderingContext2D) => void): HTMLCanvasElement {
+/** area만큼을 scale배로 그립니다. */
+export function drawCanvas(shapes: readonly Drawable[], area: Box, scale: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(area.width * scale);
   canvas.height = Math.ceil(area.height * scale);
@@ -48,7 +52,6 @@ export function drawCanvas(shapes: readonly Shape[], area: Box, scale: number, d
   if (context === null) throw new Error("canvas를 쓸 수 없음");
   context.scale(scale, scale);
   context.translate(-area.x, -area.y);
-  drawUnder?.(context);
   for (const shape of shapes) drawShape(context, shape);
   return canvas;
 }

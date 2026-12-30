@@ -2,7 +2,8 @@
 import { ApiError } from "../src/api/error.ts";
 import { createFakeServer, type FakeServer } from "../src/api/fake.ts";
 import type { ContentApi, ReportSummary } from "../src/api/port.ts";
-import { SERVER_KEY, readOutcome } from "./shared.ts";
+import { REPORTS } from "./reports.ts";
+import { SERVER_KEY, readOutcome, readReportKind } from "./shared.ts";
 
 const ANSWER_MS = 300;
 const MAKING_MS = 3_000;
@@ -13,6 +14,7 @@ export function createPreviewServer(): ContentApi {
   const server = createFakeServer();
   server.newStatus = "making";
   server.now = () => new Date();
+  server.body = () => REPORTS[readReportKind()];
   const startedAt = new Map<string, number>();
 
   const saved = localStorage.getItem(SERVER_KEY);

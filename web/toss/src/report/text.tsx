@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { RenderedText } from "./types.ts";
-import { leadAndRest, plain } from "./words.ts";
+import type { Period, RenderedText } from "./types.ts";
+import { leadAndRest, periodText, plain } from "./words.ts";
 
 /** 굵은 첫 문장과 풀이. 나눌 자리를 모르면(전에 만든 리포트) 한 단락입니다. */
 export function Read({ text }: { readonly text: RenderedText }) {
@@ -13,7 +13,13 @@ export function Paragraphs({ texts }: { readonly texts: readonly RenderedText[] 
   return texts.map((text, index) => <div key={index}><Read text={text} /></div>);
 }
 
-/** 항목 하나. 화면에 처음 들어올 때 안의 그림이 한 번 자랍니다(report.css의 .seen). */
+/** 기간을 크게 적을 때. 줄이 바뀌어도 날짜 하나가 둘로 쪼개지지 않습니다. */
+export function PeriodTitle({ period }: { readonly period: Period }) {
+  const [start, end] = periodText(period).split(" ~ ");
+  return <><span className="unbroken">{start} ~</span> <span className="unbroken">{end}</span></>;
+}
+
+/** 항목 하나. 화면에 처음 들어올 때 안의 그림이 한 번 자랍니다(body.css의 .seen). */
 export function Section({ id, children }: { readonly id?: string; readonly children: ReactNode }) {
   const section = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);

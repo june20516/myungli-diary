@@ -48,11 +48,17 @@ export function weekdayText(date: string): string {
   return `${dayText(date)} ${weekdayName(date)}`;
 }
 
-export const dayNumber = ({ date }: Day) => Number(date.slice(8));
+export const dayNumber = ({ date }: Pick<Day, "date">) => Number(date.slice(8));
+
+export const isNextYear = (date: string) => yearOf(date) !== FIRST_YEAR;
+
+export function datesWithin({ start, end }: Period, days: readonly Day[]): readonly string[] {
+  return days.map(({ date }) => date).filter((date) => start <= date && date <= end);
+}
 
 /** 달력의 달마다. key는 2027-02 모양입니다. */
-export function groupByMonth(days: readonly Day[]): readonly { readonly key: string; readonly days: readonly Day[] }[] {
-  const months = new Map<string, Day[]>();
+export function groupByMonth<T extends Pick<Day, "date">>(days: readonly T[]): readonly { readonly key: string; readonly days: readonly T[] }[] {
+  const months = new Map<string, T[]>();
   for (const day of days) {
     const key = day.date.slice(0, 7);
     const month = months.get(key);

@@ -129,7 +129,7 @@ test("이미 결제했으면 첫 화면의 버튼은 이어서 만들기 하나,
 test("결제 버튼보다 위에 담긴 것, 보관 기한, 환불, 미성년자 고지가 있음", async ({ page }) => {
   const toss = await atConfirm(page);
   const text = await toss.app.locator("main").innerText();
-  const places = ["toss-confirm.inside.body", "toss-confirm.keep.head", "toss-confirm.refund.body", "toss-confirm.minor.body", "toss-confirm.contact.note"] as const;
+  const places = ["toss-confirm.inside.item.label.glance", "toss-confirm.keep.head", "toss-confirm.refund.body", "toss-confirm.minor.body", "toss-confirm.contact.note"] as const;
   const order = places.map((slot) => text.indexOf(copy(slot)));
   expect(order).not.toContain(-1);
   expect(order).toEqual([...order].sort((a, b) => a - b));

@@ -5,6 +5,7 @@ import type { Person } from "../birth/types.ts";
 import { birthText } from "../copy/format.ts";
 import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
+import { imageUrl } from "../stickers/images.ts";
 import { startReport, type StartResult } from "../purchase/flow.ts";
 import { useApp } from "../state/app-state.tsx";
 import { useLeave } from "../state/use-leave.ts";
@@ -38,6 +39,13 @@ function Who({ person: { name, birth, placeLabel }, onEdit }: { readonly person:
       <p>{placeLabel ?? t("toss-confirm.who.place.value")}</p>
     </div>
   );
+}
+
+const HOLDS = [["glance", "cup"], ["topics", "certificate"], ["months", "clover"], ["days", "gift"]] as const;
+
+/** 담긴 것 넷 */
+function Holds() {
+  return <ul className="holds">{HOLDS.map(([item, prop]) => <li key={item}><img src={imageUrl(prop)} alt="" /><span className="name">{t(`toss-confirm.inside.item.label.${item}`)}</span></li>)}</ul>;
 }
 
 export function ConfirmScreen() {
@@ -89,9 +97,14 @@ export function ConfirmScreen() {
   return (
     <>
       <main>
-        <h1 className="display confirm-title">{t("toss-confirm.title.head", { name: person.name })}</h1>
+        <header className="ask">
+          <h1 className="display">{t("toss-confirm.title.head", { name: person.name })}</h1>
+          {!hasTicket && product.status !== "failed" && (
+            <p className="price-big"><span className="name">{t("toss-confirm.price.label")}</span> <span className="big">{price ?? t("toss-confirm.price.loading.note")}</span></p>
+          )}
+        </header>
         <Who person={person} onEdit={() => { void navigate("/birth"); }} />
-        <div className="sheetcard"><p>{t("toss-confirm.inside.body")}</p></div>
+        <Holds />
         <div className="sheetcard stack">
           <h2 className="subtitle">{t("toss-confirm.keep.head")}</h2>
           <p>{t("toss-confirm.keep.body")}</p>
@@ -103,12 +116,6 @@ export function ConfirmScreen() {
           <p>{t("toss-confirm.contact.note")}<br /><SupportMail /></p>
         </div>
         {hasTicket && <Banner className="calm"><p>{t("toss-confirm.ticket.note")}</p></Banner>}
-        {!hasTicket && product.status !== "failed" && (
-          <div className="sheetcard price-row">
-            <span>{t("toss-confirm.price.label")}</span>
-            <span className="subtitle">{price ?? t("toss-confirm.price.loading.note")}</span>
-          </div>
-        )}
       </main>
       {/* 이유는 누른 버튼과 같은 띠에 둡니다. 본문 끝에 두면 버튼을 누른 사람에게 보이지 않습니다(design 명세 "구매 전 확인"). */}
       <div ref={dock} className="dock yield">

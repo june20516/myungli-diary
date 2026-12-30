@@ -1,27 +1,25 @@
 // 내려받는 파일: 360×640 쪽의 PDF.
 import { t } from "../copy/ko.ts";
-import { YearLines } from "../report/lines.tsx";
-import { Read } from "../report/text.tsx";
+import { FrontPage } from "../report/report.tsx";
 import type { NewYearReport } from "../report/types.ts";
+import { Stickers } from "../stickers/stickers.tsx";
 import { blocksOf } from "./blocks.tsx";
 import { drawPdf } from "./pdf.ts";
 import { shapesOf, type Shape } from "./shapes.ts";
 import { onStage } from "./stage.ts";
 
 const PAGE = { width: 360, height: 640 } as const;
-/** 이름표의 그림은 그 쪽에 남은 높이만큼 키웁니다. */
-const TAG_LINES = { min: 80, max: 260 } as const;
+/** 절반을 채우지 못한 쪽에서 쉬는 양의 차례 */
+const RESTING = ["nap", "back", "chew"] as const satisfies readonly SheepPose[];
 
-/** 쪽을 나누기 전의 모습. 표지 한 쪽과, 덩이를 모두 담은 한 쪽입니다. */
+/** 쪽을 나누기 전의 모습. 표지 한 쪽과 덩이를 모두 담은 한 쪽, 빈 자리에 옮겨 놓을 양입니다. */
 function Draft({ name, report }: { readonly name: string; readonly report: NewYearReport }) {
   return (
     <div className="report">
       <div className="leafpage front">
         <div className="body">
           <div>
-            <h1 className="big">{t("toss-report.cover.title", { name })}</h1>
-            <YearLines levels={report.calendar.days.map(({ luckLevel }) => luckLevel)} />
-            <Read text={report.headline} />
+            <FrontPage name={name} report={report} />
             <p className="small">{t("toss-report.cover.period.note")}</p>
           </div>
         </div>
@@ -31,6 +29,7 @@ function Draft({ name, report }: { readonly name: string; readonly report: NewYe
         <div className="body">{blocksOf(report).map((block, index) => <div key={index}>{block}</div>)}</div>
         <p className="foot" />
       </div>
+      {RESTING.map((sheep) => <div key={sheep} className="resting"><Stickers picture={{ kind: "chapter", sheep }} moving={false} /></div>)}
     </div>
   );
 }
@@ -59,18 +58,24 @@ function fillPages(first: Element): void {
   }
 }
 
-function growTagLines(lines: SVGElement): void {
-  const body = lines.closest(".body");
-  const last = body?.lastElementChild;
-  if (!body || !last) return;
-  const left = body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom;
-  lines.style.height = `${String(Math.min(TAG_LINES.max, TAG_LINES.min + Math.max(0, left)))}px`;
+/** 첫 쪽과 마지막 쪽이 아닌데 절반을 채우지 못한 쪽의 남은 자리에 양을 놓습니다. */
+function fillSparsePages(stage: HTMLElement): void {
+  const sheep = [...stage.querySelectorAll(".resting")];
+  const bodies = [...stage.querySelectorAll(".leafpage")].slice(1, -1).map(bodyOf);
+  const sparse = bodies.filter((body) => {
+    const used = (body.lastElementChild?.getBoundingClientRect().bottom ?? 0) - body.getBoundingClientRect().top;
+    return used < body.clientHeight / 2;
+  });
+  sparse.forEach((body, index) => {
+    const resting = sheep[index % sheep.length];
+    if (resting !== undefined) body.append(resting.cloneNode(true));
+  });
 }
 
 function readPages(stage: HTMLElement): readonly (readonly Shape[])[] {
   const draft = stage.querySelector(".leafpage:not(.front)");
   if (draft !== null) fillPages(draft);
-  stage.querySelectorAll<SVGElement>(".tag-lines").forEach(growTagLines);
+  fillSparsePages(stage);
   const pages = [...stage.querySelectorAll(".leafpage")];
   pages.forEach((page, index) => {
     const foot = page.querySelector(".foot");

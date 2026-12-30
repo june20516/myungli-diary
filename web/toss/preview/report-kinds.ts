@@ -1,0 +1,11 @@
+// 시험 화면에서 고르는 리포트의 이름. 본문은 reports.ts에 있습니다.
+export const REPORT_LABELS = {
+  early: "1월에 만듦",
+  july: "7월 1일에 만듦",
+  november: "11월 15일에 만듦",
+  nothingSpecial: "특별한 날이 없음",
+  noBest: "가장 좋은 날이 없음",
+  bestIn2028: "가장 좋은 날이 2028년",
+  old: "한눈에가 없는 앞 리포트",
+} as const;
+export type ReportKind = keyof typeof REPORT_LABELS;

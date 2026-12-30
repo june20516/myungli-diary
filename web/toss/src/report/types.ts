@@ -65,6 +65,8 @@ export interface Topic {
 export interface Month extends Period {
   readonly pillar: Pillar;
   readonly flow: "good" | "neutral" | "caution";
+  /** 리포트를 만든 날에 이미 끝난 달(계약 1.22.0) */
+  readonly past?: boolean;
   readonly text: RenderedText;
   /** 이달의 글자가 사주의 글자와 만나는 이야기. 없는 달이 많고, 계약 1.20.0 전에 만든 리포트에서는 text 끝에 들어 있습니다. */
   readonly meeting?: { readonly text: RenderedText };
@@ -78,7 +80,21 @@ export interface Day {
 export interface YearCalendar {
   readonly text: RenderedText;
   readonly counts: { readonly veryGood: number; readonly good: number; readonly neutral: number; readonly caution: number };
+  /** counts를 세기 시작한 날(계약 1.22.0). 없으면 이 해의 첫날입니다. */
+  readonly countsFrom?: string;
   readonly days: readonly Day[];
+}
+
+/** 한눈에의 달 하나. 그런 달이 없으면 start와 end가 함께 없고, text가 없다고 말합니다. */
+export interface GlanceMonth extends Partial<Period> {
+  readonly text: RenderedText;
+}
+
+/** 한 해를 한눈에(계약 1.22.0). 늘 석 줄입니다. */
+export interface Glance {
+  readonly good: GlanceMonth;
+  readonly caution: GlanceMonth;
+  readonly remember: RenderedText;
 }
 
 /** 없는 종류는 필드가 없습니다. */
@@ -86,7 +102,7 @@ export interface SpecialDays {
   readonly best?: { readonly date: string; readonly text: RenderedText };
   readonly trip?: Period & { readonly direction: Direction; readonly text: RenderedText };
   readonly promise?: { readonly dates: readonly string[]; readonly text: RenderedText };
-  readonly sameName?: { readonly date: string; readonly text: RenderedText };
+  readonly sameName?: { readonly date: string; readonly luckLevel: LuckLevel; readonly text: RenderedText };
 }
 
 export const TAG_FAMILIES = ["money", "work", "learning", "expression", "people", "helper", "movement", "attention", "focus", "timing", "fresh_start"] as const;
@@ -111,6 +127,8 @@ export interface ReportTag {
 
 export interface NewYearReport extends Period {
   readonly headline: RenderedText;
+  /** 전에 만든 리포트에는 없습니다. */
+  readonly glance?: Glance;
   readonly natal: Natal;
   readonly daeun: Daeun;
   readonly theme: Theme;

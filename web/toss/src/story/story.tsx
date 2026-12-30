@@ -38,6 +38,7 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
       {scene.over !== undefined && <p className="over">{scene.over}</p>}
       <h1 ref={title} tabIndex={-1} className={scene.long === true ? "long" : undefined}>{scene.title}{scene.spoken !== undefined && <span className="hidden"> {scene.spoken}</span>}</h1>
       {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((date) => <span key={date}>{date}</span>)}</p>}
+      {scene.months !== undefined && scene.months.length > 0 && <p className="two-months-big">{scene.months.map(({ label, name }) => <span key={label}>{label} <b>{name}</b></span>)}</p>}
       {scene.line !== undefined && <p className="line">{scene.line}</p>}
       {scene.rare !== undefined && <p className="rare">{scene.rare}</p>}
     </div>
@@ -76,7 +77,7 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
   if (scene === undefined) return null;
   return (
     <main className="story">
-      <Backdrop moving={moving} at={at} />
+      <Backdrop moving={moving} at={at} calm={scene.calm} />
       <div className="story-top">
         <div className="steps" role="img" aria-label={t("toss-story.position.label", { n: scenes.length, k: at + 1 })}>
           {scenes.map(({ key }, index) => <i key={key} className={index <= at ? "done" : undefined} />)}
