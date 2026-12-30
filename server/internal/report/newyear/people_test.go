@@ -368,6 +368,36 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 	assert.Equal(t, 308+28+55, count)
 }
 
+// topicPairs는 일과 돈의 글이 나올 수 있는 짝(수준과 역할, 타고난 글자 수)입니다. core가 가능한 모든 사주에서 셌고 2027년에만 맞습니다(#2068).
+var topicPairs = map[string]map[string]string{
+	"work": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many",
+	},
+	"money": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+}
+
+func TestTopicTexts_CoverEveryPair(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	pairs := 0
+	for topic, states := range topicPairs {
+		for state, amounts := range states {
+			for amount := range strings.FieldsSeq(amounts) {
+				pairs++
+				key := strings.Join([]string{"new_year.topic", topic, state, amount}, ".")
+				_, ok := texts("new_year.topic", key, nil)
+				assert.True(t, ok, key)
+			}
+		}
+	}
+	assert.Equal(t, 21+27, pairs)
+}
+
 // 드물게 나오는 글도 원고의 자리에서 찾아져야 합니다.
 func TestRareTexts_AreInTheSeed(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
@@ -378,7 +408,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "new_year_day"} {
+	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "new_year_day"} {
 		c.dayNote(key, params)
 	}
 	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also"} {
@@ -396,6 +426,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		slot, key := c.editionKey("glance", stem, "passed")
 		c.say(slot, key, params)
 	}
+	c.say("new_year.day", "new_year.day.best.school_break", nil)
 	c.say("new_year.month_caution_day", "new_year.month.caution_with_day", params)
 	assert.NoError(t, c.err)
 }

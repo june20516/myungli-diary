@@ -538,7 +538,8 @@ func TestPromiseText(t *testing.T) {
 }
 
 func TestBestText(t *testing.T) {
-	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText}
+	r, _ := loadPerson(t, "known")
+	c := &composer{edition: editions[report.NewYear2027], reading: r, bornOn: on2027(time.May, 1).AddDate(-30, 0, 0), texts: keyTexts, variants: baseText}
 	text := func(month time.Month, dayOfMonth int, trip ...day) string {
 		return strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
 	}
@@ -548,6 +549,11 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "weekday", text(time.July, 26), "어른에게는 방학이 없습니다")
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
+
+	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
+	assert.Equal(t, "school_break", text(time.July, 26))
+	assert.Equal(t, "weekday", text(time.July, 16))
+	assert.Equal(t, "weekend", text(time.July, 25), "방학에도 주말은 주말입니다")
 }
 
 // 주말과 겹친 공휴일은 이미 쉬는 날이라 표에 넣지 않습니다.

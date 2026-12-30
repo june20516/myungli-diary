@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.24.0
+  version: 1.24.1
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -5457,7 +5457,8 @@ components:
         - $ref: '#/components/schemas/ReportText'
       description: |
         특별한 날에 붙이는 한마디입니다(1.24.0에서 더함). 말할 것이 있을 때만 있습니다.
-        * 보이는 날이 모두 흐름이 `caution`인 달 안에 들 때. 한 리포트에 한 번, 화면 차례(가장 좋은 날, 여행, 이름표, 약속의 날)로 처음 드는 것에만 있습니다.
+        * 흐름이 `caution`인 달 안에 들 때. 가장 좋은 날, 여행, 약속의 날, 잇따르는 며칠(`good_days_run`)은 들 때마다, 날을 세는 이름표는 앞에서 아무 한마디도 하지 않았을 때만 있습니다.
+          보이는 날 가운데 일부만 들면 어느 날인지 말합니다. 여행과 잇따르는 며칠은 모두 들 때만 있습니다.
         * 약속의 날에 이듬해 1월 1일이 있을 때
     ReportBestDay:
       type: object

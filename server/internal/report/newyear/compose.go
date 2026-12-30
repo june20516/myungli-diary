@@ -556,7 +556,7 @@ func (c *composer) topics() []gen.ReportTopic {
 	for i, topic := range topics {
 		state := c.group(c.reading.year.GetReading(), topic.group)
 		key := strings.Join([]string{slot, string(topic.kind), enumName(state.GetLevel()), welcome(state.GetRole())}, ".")
-		body := []sentence{c.say(slot, key, nil)}
+		body := []sentence{c.topicText(topic.kind, key, state.GetNatalCount())}
 		if topic.kind == "rest" {
 			body = append(body, c.say("new_year.topic_recover", slot+".rest.recover."+c.yongsinGroup(), nil))
 		}
@@ -572,6 +572,30 @@ func (c *composer) topics() []gen.ReportTopic {
 		}
 	}
 	return out
+}
+
+// topicText는 주제의 바탕 글입니다. 일과 돈은 그 십성이 타고난 사주에 몇 글자 있는지로도 나눕니다(AQ11-R4).
+// 나눈 글이 없으면 나누지 않은 글을 씁니다.
+func (c *composer) topicText(topic gen.ReportTopicKind, key string, natalCount int32) sentence {
+	const slot = "new_year.topic"
+	if topic == "work" || topic == "money" {
+		if text, ok := c.find(slot, key+"."+natalAmount(natalCount), nil); ok {
+			return text
+		}
+	}
+	return c.say(slot, key, nil)
+}
+
+// natalAmount는 타고난 글자 수의 갈래입니다.
+func natalAmount(count int32) string {
+	switch count {
+	case 0:
+		return "none"
+	case 1:
+		return "one"
+	default:
+		return "many"
+	}
 }
 
 // welcome은 기운이 이 사람에게 반가운 정도(글 키)입니다.
