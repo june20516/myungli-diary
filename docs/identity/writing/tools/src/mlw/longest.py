@@ -78,6 +78,10 @@ PARAM_SOURCES: dict[str, Source] = {
     "best_date": REPORT_DAY,
     "good_date": REPORT_DAY,
     "caution_date": REPORT_DAY,
+    "start_date": REPORT_DAY,
+    "end_date": REPORT_DAY,
+    # 떨어진 첫날 셋을 쉼표로 이은 값입니다. 2027년 2월 4일부터라 해를 붙이는 날짜는 마지막 하나뿐입니다.
+    "start_dates": _same("10월 10일, 11월 10일, 2028년 1월 10일"),
     "holiday": HOLIDAY,
     "day": _same("31"),
     "month": _same("12"),
