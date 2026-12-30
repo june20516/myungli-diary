@@ -2,6 +2,7 @@
 import { startFilm } from "../../web/toss/story/film.js";
 import { calmOf, pictureOf, posesOf } from "../../web/toss/story/picture.js";
 import { PROPS, propOf, stickers } from "./draw.js";
+import { cautionLabel, glanceOf, goodLabel, spanName } from "../2026-12-30-toss-body/parts.js";
 
 const query = new URLSearchParams(location.search);
 const example = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((r) => r.json());
@@ -20,16 +21,21 @@ const countOf = ({ count, allDates }) => (count ? `${count.value}${count.unit ==
 if (query.has("nobest")) delete year.specialDays.best; // 가장 좋은 날이 없는 리포트(AQ10-R4)
 const { best, trip } = year.specialDays;
 const poses = posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
-// 한눈에의 두 달은 server가 고른다(계약 1.22.0). 시안에서는 흐름에서 앞의 달
-const months = [["good", "가장 힘낼 때"], ["caution", "가장 조심할 때"]].map(([flow, label]) => [label, year.months.find((month) => month.flow === flow)]).filter(([, month]) => month);
+// 한눈에와 같은 값과 이름(server가 고른다. 시안에서는 parts.js의 glanceOf). 여럿이면 모두
+const { good, caution, bestDay } = glanceOf(year, query.get("today") ?? "2027-01-02");
+const months = [
+  good.length ? [goodLabel(good), good.map(spanName).join(", ")] : [`남은 날 가운데 가장 좋은 날`, day(bestDay.date)],
+  caution.length && [cautionLabel(caution), caution.map(spanName).join(", ")],
+].filter(Boolean);
+const ESTIMATE = "태어날 수 있는 날로 어림한 수예요.";
 const scenes = [
   { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
   { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
-  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.count?.value, over: countOf(tag), title: all(tag.title), long: true, dates: tag.period ? [`${day(tag.period.start)} ~ ${day(tag.period.end)}`] : tag.dates.map(day), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게 와요` })),
+  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.count?.value, over: countOf(tag), title: all(tag.title), long: true, dates: tag.period ? [`${day(tag.period.start)} ~ ${day(tag.period.end)}`] : tag.dates.map(day), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게 와요`, estimate: tag.rarity?.oneIn >= 5 && ESTIMATE })),
   trip && { kind: "trip", prop: PROPS.trip, direction: trip.direction, over: "여행 가기 좋은 날", title: `${day(trip.start)}<br>~ ${day(trip.end)}`, line: first(trip.text) },
   best && { kind: "best", prop: PROPS.best, weekday: weekday(best.date), hidden: weekday(best.date), over: "2027년에 가장 좋은 날", title: day(best.date), line: first(best.text) },
-  year.rarity && { kind: "rarity", over: "같은 2027년을 만나는 사람", title: `약 ${year.rarity.oneIn.toLocaleString("ko")}명 중 1명` },
-  { kind: "end", props: [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean), title: "이 두 달을 기억해 두세요", long: true, months, line: "까닭과 나머지 날은 리포트에 있어요." },
+  year.rarity && { kind: "rarity", over: "같은 2027년을 만나는 사람", title: `약 ${year.rarity.oneIn.toLocaleString("ko")}명 중 1명`, estimate: ESTIMATE },
+  { kind: "end", props: [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean), title: "이제 글로 읽어 볼까요?", long: true, months, line: "까닭과 나머지 날은 리포트에 있어요." },
 ].filter(Boolean);
 
 let at = Number(query.get("at") ?? 0), moving = !query.has("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,11 +49,11 @@ function run() {
   if (!film) $(".film").innerHTML = "";
 }
 function show() {
-  const { over, title, months = [], calm, hidden, dates = [], line, rare, long, ...values } = scenes[at], last = at === scenes.length - 1;
+  const { over, title, months = [], calm, hidden, dates = [], line, rare, estimate, long, ...values } = scenes[at], last = at === scenes.length - 1;
   $(".steps").innerHTML = scenes.map((_, i) => `<i class="${i <= at ? "done" : ""}"></i>`).join("");
   $(".motion").textContent = moving ? "움직임 끄기" : "움직임 켜기";
   $(".stage").innerHTML = stickers(pictureOf(values), moving);
-  $(".story-words").innerHTML = `${over ? `<p class="over">${over}</p>` : ""}<h1 tabindex="-1" class="${long ? "long" : ""}">${title}${hidden ? `<span class="hidden"> ${hidden}</span>` : ""}</h1>${dates.length ? `<p class="dates">${dates.map((one) => `<span>${one}</span>`).join("")}</p>` : ""}${months.length ? `<p class="two-months-big">${months.map(([label, { start }]) => `<span>${label}<b>${parts(start)[1]}월</b></span>`).join("")}</p>` : ""}${line ? `<p class="line">${line}</p>` : ""}${rare ? `<p class="rare">${rare}</p>` : ""}`;
+  $(".story-words").innerHTML = `${over ? `<p class="over">${over}</p>` : ""}<h1 tabindex="-1" class="${long ? "long" : ""}">${title}${hidden ? `<span class="hidden"> ${hidden}</span>` : ""}</h1>${dates.length ? `<p class="dates">${dates.map((one) => `<span>${one}</span>`).join("")}</p>` : ""}${months.length ? `<p class="two-months-big">${months.map(([label, name]) => `<span>${label}<b>${name}</b></span>`).join("")}</p>` : ""}${line ? `<p class="line">${line}</p>` : ""}${rare ? `<p class="rare">${rare}</p>` : ""}${estimate ? `<p class="estimate">${estimate}</p>` : ""}`;
   $(".story-foot").innerHTML = `${at ? `<button data-to="${last ? 0 : at - 1}">${last ? "처음부터 다시 보기" : "이전"}</button>` : ""}<button class="go" data-to="${Math.min(at + 1, scenes.length - 1)}">${last ? "리포트 읽기" : "다음"}</button>`;
   $(".film").style.setProperty("--calm", calm ?? calmOf(values.kind));
   film?.show(at, calm ?? calmOf(values.kind));
