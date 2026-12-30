@@ -77,7 +77,8 @@ var unfinished = regexp.MustCompile(`[{}\[\]|—–·]|TODO|들어갈 자리`)
 // 새해 전에 만드는 날, 그해의 첫날, 한 해의 가운데, 늦게 만드는 날들, 해가 바뀐 뒤입니다.
 var madeOnDays = [...]time.Time{
 	madeOn(time.December, 30).AddDate(-1, 0, 0), madeOn(time.February, 4), madeOn(time.July, 1),
-	madeOn(time.November, 15), madeOn(time.December, 28), madeOn(time.January, 15).AddDate(1, 0, 0),
+	madeOn(time.November, 15), madeOn(time.December, 28), madeOn(time.December, 31),
+	madeOn(time.January, 15).AddDate(1, 0, 0), madeOn(time.February, 1).AddDate(1, 0, 0),
 }
 
 // 가상의 사람마다 진짜 원고로 리포트를 만들어, 빈 곳과 모순이 없는지 봅니다(준비 메모 설계 5의 4번과 5번, AQ8 E2와 E5).
