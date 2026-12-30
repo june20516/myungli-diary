@@ -346,12 +346,12 @@ func TestSpecialDays_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 	assert.Equal(t, "2028-02-04", last(newYear))
 	assert.Empty(t, daysLeft(days, newYear.AddDate(0, 0, 35)))
 
-	// 12월 30일(목)과 31일(금)만 남아 여행 갈 주말이 없습니다.
+	// 12월 30일(목)과 31일(금)만 남아 여행 갈 주말도, 달력에서 좋은 날도 없습니다.
 	c := &composer{edition: editions[report.NewYear2027], reading: r, texts: keyTexts, variants: baseText}
 	made := c.specialDays(daysLeft(days, on2027(time.December, 30)), nil)
 	require.NotNil(t, made.Best)
 	require.NotNil(t, made.Trip)
-	assert.Equal(t, 2027, made.Best.Date.Year())
+	assert.Equal(t, 2028, made.Best.Date.Year(), "무난한 날을 최고의 날로 권하지 않습니다")
 	assert.Equal(t, 2028, made.Trip.End.Year())
 	afterNewYear := c.specialDays(daysLeft(days, newYear), nil)
 	require.NotNil(t, afterNewYear.Best)

@@ -117,9 +117,9 @@ func firstFound[T any](ranges [][]day, pick func([]day) (T, bool)) (T, bool) {
 	return none, false
 }
 
-// bestDay는 올해 나의 최고의 날입니다.
+// bestDay는 올해 나의 최고의 날입니다. 달력에서 좋은 날(좋음, 아주 좋음)에서만 고릅니다(AQ10-R4).
 func bestDay(days []day) (day, bool) {
-	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isPickable() })
+	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isPickable() || !d.isGood() })
 	if len(candidates) == 0 {
 		return day{}, false
 	}
