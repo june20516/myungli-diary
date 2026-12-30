@@ -217,7 +217,9 @@ func TestBestDays(t *testing.T) {
 	assert.Equal(t, days[:2], bestDays(days[:2], 3, nil))
 
 	spoken := datesOf([]day{days[1], days[4]})
-	assert.Equal(t, []day{days[0], days[2], days[3]}, bestDays(days, 3, spoken), "앞에서 말한 날은 피합니다")
-	assert.Equal(t, []day{days[2]}, bestDays(days[1:3], 3, spoken), "모자라도 겹치는 날로 채우지 않습니다")
-	assert.Equal(t, []day{days[1]}, bestDays(days[1:2], 3, spoken), "모두 겹치면 그대로 씁니다")
+	assert.Equal(t, []day{days[0], days[2], days[3]}, bestDays(days, 3, spoken), "넉넉하면 앞에서 말한 날을 피합니다")
+	assert.Equal(t, days[1:3], bestDays(days[1:3], 3, spoken), "드는 날이 둘이고 하나가 겹치면 둘 다 씁니다")
+	assert.Equal(t, days[1:4], bestDays(days[1:4], 3, spoken), "드는 날이 셋이고 하나가 겹치면 셋 다 씁니다")
+	assert.Equal(t, days[1:4], bestDays(days[1:], 3, spoken), "드는 날이 넷이고 둘이 겹치면 겹친 날 가운데 더 좋은 하나로 채웁니다")
+	assert.Equal(t, []day{days[1], days[3], days[4]}, bestDays(days, 3, datesOf(days)), "모두 겹치면 좋은 날부터 씁니다")
 }

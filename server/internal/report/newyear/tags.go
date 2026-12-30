@@ -127,8 +127,8 @@ func chooseTags(hits []tagHit, shares tagShares, madeOn int) []chosenTag {
 	return chosen
 }
 
-// tags는 리포트의 이름표입니다. 글로 적는 날짜는 특별한 날(special)과 앞의 이름표가 말한 날을 피해 고릅니다.
-// 한 날에 서로 다른 말을 하지 않기 위해서입니다.
+// tags는 리포트의 이름표입니다. 글로 적는 날짜는 특별한 날(special)과 앞의 이름표가 말한 날이 아닌 것부터 고릅니다.
+// 한 날에 되도록 서로 다른 말을 하지 않기 위해서입니다.
 func (c *composer) tags(days []day, special gen.ReportSpecialDays) *[]gen.ReportTag {
 	spoken := datesSpoken(special)
 	person := newTagPerson(c.reading, days, c.madeOn)
@@ -188,16 +188,20 @@ func datesOf(days []day) []openapi_types.Date {
 	return out
 }
 
-// bestDays는 가장 좋은 날 count개까지를 날짜 순서로 돌려줍니다. spoken에 있는 날은 쓰지 않고, 모두 거기에 있을 때만 씁니다.
+// bestDays는 글로 적을 날 count개까지를 날짜 순서로 돌려줍니다. spoken에 없는 날을 먼저 쓰고, 모자라면 있는 날로 채웁니다.
+// 드는 날의 수를 함께 말하므로, 겹친다고 빼면 "2일 있어요"에 날짜가 하나만 적힙니다.
 func bestDays(days []day, count int, spoken []openapi_types.Date) []day {
-	fresh := slices.DeleteFunc(slices.Clone(days), func(d day) bool {
-		return slices.Contains(spoken, openapi_types.Date{Time: d.date})
-	})
-	if len(fresh) == 0 {
-		fresh = slices.Clone(days)
+	var fresh, repeated []day
+	for _, d := range days {
+		if slices.Contains(spoken, openapi_types.Date{Time: d.date}) {
+			repeated = append(repeated, d)
+		} else {
+			fresh = append(fresh, d)
+		}
 	}
 	slices.SortFunc(fresh, compareDays)
-	best := fresh[:min(count, len(fresh))]
+	slices.SortFunc(repeated, compareDays)
+	best := slices.Concat(fresh, repeated)[:min(count, len(days))]
 	slices.SortFunc(best, func(a, b day) int { return a.date.Compare(b.date) })
 	return best
 }
