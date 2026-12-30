@@ -76,6 +76,8 @@ PARAM_SOURCES: dict[str, Source] = {
     "caution_days": _same("365"),
     "month_date": REPORT_DAY,
     "best_date": REPORT_DAY,
+    "good_date": REPORT_DAY,
+    "caution_date": REPORT_DAY,
     "holiday": HOLIDAY,
     "day": _same("31"),
     "month": _same("12"),

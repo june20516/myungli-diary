@@ -34,3 +34,5 @@ body.film{background:linear-gradient(rgb(255 255 255/.45) 0 0),url(story/img/fil
 .leaf{height:80px;padding:8px 4px;display:grid;place-items:center}.leaf .thumb{background:none}
 .picture{--stage:236;padding:20px 24px 22px;text-align:left;color:var(--ink);background-position:center bottom}
 .picture .hero{font-size:30px;margin-top:14px}.picture .note{color:var(--ink)}
+/* 어림한 수라는 한마디는 수에 붙이고, 출처와 생성형 AI 고지는 아래에 모은다 */
+.picture .note{margin-top:4px}.picture .source{margin-top:18px}
