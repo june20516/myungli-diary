@@ -48,6 +48,8 @@ var editions = map[string]edition{
 			on2027(time.September, 14), on2027(time.September, 15), on2027(time.September, 16),
 			// 개천절, 한글날, 성탄절의 대체공휴일
 			on2027(time.October, 4), on2027(time.October, 11), on2027(time.December, 27),
+			// 이듬해 설 연휴. 풀이는 2028년 2월 4일까지입니다
+			time.Date(2028, time.January, 26, 0, 0, 0, 0, time.UTC), time.Date(2028, time.January, 27, 0, 0, 0, 0, time.UTC), time.Date(2028, time.January, 28, 0, 0, 0, 0, time.UTC),
 		},
 	},
 }

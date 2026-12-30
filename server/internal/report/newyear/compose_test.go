@@ -51,8 +51,11 @@ func loadPerson(t *testing.T, name string) (reading, time.Time) {
 	return person.reading(t)
 }
 
-// keyTexts는 문장 대신 키를 돌려주어, 어느 문장을 골랐는지 보이게 합니다.
+// keyTexts는 문장 대신 키를 돌려주어, 어느 문장을 골랐는지 보이게 합니다. 나이별 글과 늦은 글이 모두 있는 원고입니다.
 func keyTexts(_, key string, _ values) (sentence, bool) { return sentence{{Text: key}}, true }
+
+// baseText는 기본 글만 찾습니다.
+var baseText = []string{""}
 
 func plain(text gen.ReportText) string {
 	var out strings.Builder
@@ -149,10 +152,87 @@ func TestCompose_ChoosesTexts(t *testing.T) {
 	assert.Contains(t, plain(got.Theme.Paragraphs[1]), "new_year_2027.branch."+stem+" new_year.year.branch_role.")
 	for _, month := range got.Months {
 		text := plain(month.Text)
-		body := "new_year_2027.month." + stem + "." + string(month.Pillar.Branch)
-		assert.True(t, strings.HasPrefix(text, body), text)
-		assert.Equal(t, month.Flow != "neutral", strings.Contains(text, "month_ending"), text)
+		want := "new_year_2027.month." + stem + "." + string(month.Pillar.Branch)
+		if month.Flow != "neutral" {
+			want += "." + string(month.Flow)
+		}
+		assert.Equal(t, want, text, "흐름이 뚜렷한 달은 그 흐름의 글 하나입니다")
 	}
+}
+
+// 늦은 글과 나이별 글은 있으면 쓰고, 없으면 기본 글로 돌아갑니다.
+func TestCompose_PrefersLateThenAge(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	start := toDate(r.year.GetStart())
+	student, adult := start.AddDate(-15, 0, 0), start.AddDate(-30, 0, 0)
+	lateFrom := toDate(r.year.GetMonths()[lateMonths].GetStart())
+	require.Equal(t, on2027(time.May, 6), lateFrom, "넉째 달은 입하에 시작합니다")
+	title := func(bornOn, at time.Time, missing ...string) string {
+		got, err := compose(editions[report.NewYear2027], r, bornOn, at, func(slot, key string, params values) (sentence, bool) {
+			if slices.ContainsFunc(missing, func(suffix string) bool { return strings.HasSuffix(key, suffix) }) {
+				return nil, false
+			}
+			return keyTexts(slot, key, params)
+		})
+		require.NoError(t, err)
+		return strings.TrimPrefix(plain(got.Theme.Title), "new_year_2027.title."+string(got.Natal.Pillars.Day.Stem))
+	}
+	assert.Equal(t, ".teen", title(student, start))
+	assert.Empty(t, title(student, start, ".teen"))
+	assert.Empty(t, title(adult, lateFrom.AddDate(0, 0, -1)))
+	assert.Equal(t, ".late", title(adult, lateFrom))
+	assert.Equal(t, ".late.teen", title(student, lateFrom))
+	assert.Equal(t, ".late", title(student, lateFrom, ".late.teen"))
+	assert.Equal(t, ".teen", title(student, lateFrom, ".late.teen", ".late"))
+}
+
+func TestGlance(t *testing.T) {
+	for _, name := range []string{"known", "unknown", "earth"} {
+		r, _ := loadPerson(t, name)
+		for _, at := range []time.Time{madeOn(time.February, 4), madeOn(time.July, 1), madeOn(time.November, 15), madeOn(time.January, 15).AddDate(1, 0, 0)} {
+			got := composeKeys(t, name, at)
+			for want, line := range map[gen.ReportMonthFlow]gen.ReportGlanceMonth{"good": got.Glance.Good, "caution": got.Glance.Caution} {
+				var candidates []gen.ReportMonth
+				for _, month := range got.Months {
+					if month.Flow == want && !*month.Past {
+						candidates = append(candidates, month)
+					}
+				}
+				if len(candidates) == 0 {
+					assert.Nil(t, line.Start)
+					assert.Contains(t, plain(line.Text), "new_year.glance."+string(want)+".none")
+					continue
+				}
+				require.NotNil(t, line.Start)
+				i := slices.IndexFunc(candidates, func(m gen.ReportMonth) bool { return m.Start == *line.Start && m.End == *line.End })
+				require.GreaterOrEqual(t, i, 0, "흐름이 맞고 끝나지 않은 달입니다")
+				for _, other := range candidates {
+					chosen, score := scoreOf(monthOf(r.year.GetMonths(), line.Start.Time)), scoreOf(monthOf(r.year.GetMonths(), other.Start.Time))
+					assert.True(t, chosen == score || (chosen > score) == (want == "good"), "점수가 가장 뚜렷한 달입니다")
+				}
+			}
+		}
+	}
+}
+
+// 이미 끝난 달을 표시하고, 달력의 수는 만드는 날부터 셉니다.
+func TestCompose_LateReportMarksThePast(t *testing.T) {
+	early, late := composeKeys(t, "known", madeOn(time.February, 4)), composeKeys(t, "known", madeOn(time.November, 15))
+	for i, month := range late.Months {
+		assert.False(t, *early.Months[i].Past)
+		assert.Equal(t, month.End.Before(on2027(time.November, 15)), *month.Past)
+		assert.Equal(t, early.Months[i].Meeting == nil, month.Meeting == nil, "달의 만남은 만드는 날에 따라 달라지지 않습니다")
+	}
+	sum := func(r gen.NewYearReport) int {
+		counts := r.Calendar.Counts
+		return counts.VeryGood + counts.Good + counts.Neutral + counts.Caution
+	}
+	assert.Equal(t, 366, sum(early))
+	assert.Equal(t, "2027-02-04", early.Calendar.CountsFrom.String())
+	assert.Equal(t, 82, sum(late), "11월 15일부터 2월 4일까지")
+	assert.Equal(t, "2027-11-15", late.Calendar.CountsFrom.String())
+	assert.Equal(t, "new_year.calendar.left.late", plain(late.Calendar.Text))
+	assert.Len(t, late.Calendar.Days, 366)
 }
 
 func TestCompose_TopicTextsFollowAge(t *testing.T) {
@@ -249,7 +329,34 @@ func TestCompose_SpecialDaysAreNeverPast(t *testing.T) {
 	if made.Trip != nil {
 		assert.False(t, made.Trip.Start.Before(from))
 	}
-	assert.Equal(t, gen.ReportSpecialDays{}, composeKeys(t, "known", madeOn(time.December, 31).AddDate(0, 0, 1)).SpecialDays)
+}
+
+// 특별한 날은 그해 안에서 먼저 고르고, 하나도 없을 때만 풀이의 끝(이듬해 입춘)까지 봅니다.
+func TestSpecialDays_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	days := toDays(r, time.Time{})
+	last := func(madeOn time.Time) string {
+		left := withinYear(daysLeft(days, madeOn), 2027)
+		assert.Equal(t, madeOn, left[0].date)
+		return left[len(left)-1].date.Format(time.DateOnly)
+	}
+	newYear := on2027(time.December, 31).AddDate(0, 0, 1)
+	assert.Equal(t, "2027-12-31", last(on2027(time.February, 4)))
+	assert.Equal(t, "2027-12-31", last(on2027(time.December, 31)))
+	assert.Equal(t, "2028-02-04", last(newYear))
+	assert.Empty(t, daysLeft(days, newYear.AddDate(0, 0, 35)))
+
+	// 12월 30일(목)과 31일(금)만 남아 여행 갈 주말도, 달력에서 좋은 날도 없습니다.
+	c := &composer{edition: editions[report.NewYear2027], reading: r, texts: keyTexts, variants: baseText}
+	made := c.specialDays(daysLeft(days, on2027(time.December, 30)), nil)
+	require.NotNil(t, made.Best)
+	require.NotNil(t, made.Trip)
+	assert.Equal(t, 2028, made.Best.Date.Year(), "무난한 날을 최고의 날로 권하지 않습니다")
+	assert.Equal(t, 2028, made.Trip.End.Year())
+	afterNewYear := c.specialDays(daysLeft(days, newYear), nil)
+	require.NotNil(t, afterNewYear.Best)
+	assert.Equal(t, 2028, afterNewYear.Best.Date.Year())
+	assert.Equal(t, gen.ReportSpecialDays{}, c.specialDays(nil, nil))
 }
 
 func TestCompose_MissingTextIsError(t *testing.T) {
@@ -260,41 +367,30 @@ func TestCompose_MissingTextIsError(t *testing.T) {
 	require.ErrorContains(t, err, "new_year.calendar")
 }
 
-func TestWrap_RepeatsOnlyDatesAhead(t *testing.T) {
+func TestWrap(t *testing.T) {
 	r, _ := loadPerson(t, "known")
-	c := &composer{edition: editions[report.NewYear2027], reading: r, madeOn: time.Date(2027, 5, 6, 0, 0, 0, 0, time.UTC), texts: func(_, key string, params values) (sentence, bool) {
-		return sentence{{Text: key + params["month_date"].Text + params["best_date"].Text}}, true
+	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
+		return sentence{{Text: strings.TrimPrefix(key, "new_year.wrap_dates.") + params["month_date"].Text + params["best_date"].Text}}, true
 	}}
-	date := func(year int, month time.Month, day int) openapi_types.Date {
-		return openapi_types.Date{Time: time.Date(year, month, day, 0, 0, 0, 0, time.UTC)}
+	month := func(start time.Time) gen.ReportGlanceMonth {
+		return gen.ReportGlanceMonth{Start: &openapi_types.Date{Time: start}}
 	}
-	wrap := func(month, best *openapi_types.Date) string {
-		var full gen.NewYearReport
-		if month != nil {
-			full.Topics = []gen.ReportTopic{
-				{Topic: "work", NotableMonths: []gen.ReportNotableMonth{{Kind: "good", Start: date(2027, 9, 8)}}},
-				{Topic: "rest", NotableMonths: []gen.ReportNotableMonth{{Kind: "good", Start: *month}, {Kind: "caution", Start: date(2027, 10, 9)}}},
-			}
-		}
-		if best != nil {
-			full.SpecialDays.Best = &gen.ReportBestDay{Date: *best}
-		}
-		text := plain(c.wrap(full))
-		stem := c.dayStem()
-		assert.True(t, strings.HasPrefix(text, "new_year_2027.wrap_open."+stem) && strings.HasSuffix(text, "new_year_2027.wrap_close."+stem+"."+c.tone()), text)
-		return strings.TrimSuffix(strings.TrimPrefix(text, "new_year_2027.wrap_open."+stem+" "), "new_year_2027.wrap_close."+stem+"."+c.tone())
+	wrap := func(good, caution gen.ReportGlanceMonth, best *gen.ReportBestDay) string {
+		text := plain(c.wrap(gen.NewYearReport{Glance: &gen.ReportGlance{Good: good, Caution: caution}, SpecialDays: gen.ReportSpecialDays{Best: best}}))
+		text = strings.TrimPrefix(text, "new_year_2027.wrap_open."+c.dayStem()+" ")
+		return strings.TrimSpace(strings.TrimSuffix(text, "new_year_2027.wrap_close."+c.dayStem()+"."+c.tone()))
 	}
-	today, past, nextYear, best := date(2027, 5, 6), date(2027, 5, 5), date(2028, 1, 6), date(2027, 11, 8)
-	assert.Equal(t, "new_year.wrap_dates.both5월 6일11월 8일 ", wrap(&today, &best))
-	assert.Equal(t, "new_year.wrap_dates.best11월 8일 ", wrap(&past, &best))
-	assert.Equal(t, "new_year.wrap_dates.month2028년 1월 6일 ", wrap(&nextYear, nil))
-	assert.Equal(t, "new_year.wrap_dates.best11월 8일 ", wrap(nil, &best), "힘이 붙는 달이 없는 사람")
-	assert.Empty(t, wrap(&past, nil))
-	assert.Empty(t, wrap(nil, nil))
+	none, best := gen.ReportGlanceMonth{}, &gen.ReportBestDay{Date: openapi_types.Date{Time: on2027(time.November, 8)}}
+	nextYear := on2027(time.December, 31).AddDate(0, 0, 6)
+	assert.Equal(t, "good6월 6일 caution12월 7일 best11월 8일", wrap(month(on2027(time.June, 6)), month(on2027(time.December, 7)), best))
+	assert.Equal(t, "good_now caution2028년 1월 6일", wrap(month(on2027(time.May, 5)), month(nextYear), nil))
+	assert.Equal(t, "good5월 6일", wrap(month(on2027(time.May, 6)), none, nil), "오늘 시작하는 달은 날짜로 말합니다")
+	assert.Equal(t, "caution_now best11월 8일", wrap(none, month(on2027(time.April, 5)), best))
+	assert.Empty(t, wrap(none, none, nil))
 }
 
 func TestBestReasons(t *testing.T) {
-	c := &composer{texts: keyTexts}
+	c := &composer{texts: keyTexts, variants: baseText}
 	reasons := func(kind enginev1.DayKind, virtues int) string {
 		return plain(c.text(c.bestReasons(day{kind: kind, virtues: virtues})...))
 	}
@@ -307,7 +403,7 @@ func TestBestText(t *testing.T) {
 	month := func(m int32, flow enginev1.LuckFlow) *enginev1.MonthLuck {
 		return &enginev1.MonthLuck{Start: &enginev1.LocalDate{Year: 2027, Month: m, Day: 1}, Reading: &enginev1.LuckReading{Flow: flow}}
 	}
-	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, reading: reading{year: &enginev1.YearLuckResponse{
+	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
 		Months: []*enginev1.MonthLuck{month(2, enginev1.LuckFlow_LUCK_FLOW_GOOD), month(9, enginev1.LuckFlow_LUCK_FLOW_CAUTION)},
 	}}}
 	text := func(month time.Month, dayOfMonth int, trip ...day) string {
@@ -325,7 +421,7 @@ func TestBestText(t *testing.T) {
 func TestEditions_HolidaysAreWeekdays(t *testing.T) {
 	for id, e := range editions {
 		for _, holiday := range e.holidays {
-			assert.Equal(t, e.year, holiday.Year(), id)
+			assert.True(t, e.year == holiday.Year() || holiday.Before(time.Date(e.year+1, time.February, 4, 0, 0, 0, 0, time.UTC)), id)
 			assert.NotContains(t, []time.Weekday{time.Saturday, time.Sunday}, holiday.Weekday(), holiday)
 		}
 	}
@@ -350,8 +446,10 @@ func TestPromiseDays_SkipHardMonth(t *testing.T) {
 	}
 	days := []day{{date: on(8, 7), promise: true}, {date: on(8, 8), promise: true}, {date: on(9, 7), promise: true}, {date: on(9, 8), promise: true}}
 	hard := &gen.ReportNotableMonth{Start: openapi_types.Date{Time: on(8, 8)}, End: openapi_types.Date{Time: on(9, 7)}}
-	assert.Equal(t, []day{days[0], days[3]}, promiseDays(days, hard))
-	assert.Len(t, promiseDays(days, nil), 4)
+	left, _ := promiseDays(days, hard)
+	assert.Equal(t, []day{days[0], days[3]}, left)
+	all, _ := promiseDays(days, nil)
+	assert.Len(t, all, 4)
 }
 
 func TestTripDirection_Earth(t *testing.T) {
@@ -380,9 +478,8 @@ func TestNotableMonths(t *testing.T) {
 		}
 	}
 	kinds := func(role enginev1.YongsinRole, months ...*enginev1.MonthLuck) map[string]int {
-		c := composer{reading: reading{year: &enginev1.YearLuckResponse{Months: months}}}
 		out := map[string]int{}
-		for _, m := range c.notableMonths(work, role) {
+		for _, m := range notableMonths(months, work, role) {
 			out[string(m.Kind)] = int(m.Start.Month())
 		}
 		return out

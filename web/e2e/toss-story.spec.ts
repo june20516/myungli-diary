@@ -3,7 +3,21 @@ import { expect, test, type Page } from "@playwright/test";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
-async function openStory(page: Page, picture?: "멈춘 그림"): Promise<TossApp> {
+/** 화면이 그려지는 간격을 정합니다. 시험 기계가 느려 첫머리가 저절로 멈추는 일이 없게 합니다. */
+async function drawEvery(page: Page, gapMs: number): Promise<void> {
+  await page.addInitScript((gap) => {
+    const next = window.requestAnimationFrame.bind(window);
+    let frame = 0;
+    let now = 0;
+    window.requestAnimationFrame = (callback) => next((time) => {
+      if (time !== frame) { frame = time; now += gap; }
+      callback(now);
+    });
+  }, gapMs);
+}
+
+async function openStory(page: Page, picture?: "멈춘 그림", gapMs = 16): Promise<TossApp> {
+  await drawEvery(page, gapMs);
   const toss = new TossApp(page);
   await toss.open("default");
   if (picture !== undefined) await toss.choose("첫머리", picture);
@@ -104,6 +118,21 @@ test("움직임을 끄면 그림이 멈추고 장면은 그대로 넘김", async
   await expectAt(toss, 2);
   await expect(backdrop(toss)).toHaveAttribute("data-picture", "still");
   await toss.tap(copy("toss-story.motion.cta.on"));
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
+});
+
+test("느린 기기이면 저절로 멈추고, 직접 켜면 다시 멈추지 않음", async ({ page }) => {
+  const toss = await openStory(page, undefined, 100);
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "still", { timeout: 10_000 });
+  await expectAt(toss, 1);
+  await toss.tap(copy("toss-story.motion.cta.on"));
+  await page.waitForTimeout(3_000);
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
+});
+
+test("빠른 기기이면 재고 난 뒤에도 움직임", async ({ page }) => {
+  const toss = await openStory(page);
+  await page.waitForTimeout(3_000);
   await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
 });
 
