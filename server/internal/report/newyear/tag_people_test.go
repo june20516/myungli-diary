@@ -131,7 +131,7 @@ func (f *tagsFile) write(index int, r reading, reports []gen.NewYearReport) {
 		return
 	}
 	shares := editions[report.NewYear2027].tagShares.shares(r.chart.GetPillars().GetHour() != nil)
-	days := toDays(r, editions[report.NewYear2027].sameName)
+	days := toDays(r, editions[report.NewYear2027])
 	byDay, special, glance := map[string][]foundTag{}, map[string]gen.ReportSpecialDays{}, map[string]*gen.ReportGlance{}
 	for i, at := range madeOnDays {
 		hits := tagsOn(r, days, dayOf(at))
@@ -242,7 +242,7 @@ func TestTagShareTable(t *testing.T) {
 					continue
 				}
 				r, _ := person.reading(t)
-				yearDays := toDays(r, editions[report.NewYear2027].sameName)
+				yearDays := toDays(r, editions[report.NewYear2027])
 				found := make([][]tagHit, days)
 				for i := range days {
 					found[i] = tagsOn(r, yearDays, first.AddDate(0, 0, i))

@@ -97,7 +97,7 @@ const datesOf = (tag: ReportTag) => <AllTagDates tag={tag} />;
 /** 장의 제목은 첫 항목과 한 덩이입니다. */
 function specialBlocks(report: NewYearReport): Blocks {
   const tags = knownTags(report.tags);
-  return specialItems(report.specialDays, tags, report.calendar.days, datesOf).map((item, index) => (
+  return specialItems(report, tags, datesOf).map((item, index) => (
     <>{index === 0 && <SpecialTitle report={report} tags={tags} />}{item.head}{item.figure}<SpecialText item={item} /></>
   ));
 }

@@ -238,6 +238,22 @@ func TestTexts_FitTheAge(t *testing.T) {
 			}
 			return out
 		},
+		"주제의 꼽은 달": func(c *composer) []gen.ReportText {
+			var out []gen.ReportText
+			for _, topic := range topics {
+				for _, kind := range []string{"good", "busy", "caution"} {
+					out = append(out, c.text(c.say("new_year.topic_month", "new_year.topic."+string(topic.kind)+".month."+kind, nil)))
+				}
+			}
+			return out
+		},
+		"하나만 기억할 것과 맺음": func(c *composer) []gen.ReportText {
+			var out []gen.ReportText
+			for _, tone := range []string{"open", "careful"} {
+				out = append(out, c.text(c.editionText("remember", c.dayStem(), tone)), c.text(c.editionText("wrap_close", c.dayStem(), tone)))
+			}
+			return out
+		},
 	}
 	for name, textsOf := range parts {
 		for stem := range enginev1.Stem_name {
@@ -288,9 +304,6 @@ var glancePairs = map[string]map[string]string{
 }
 
 // 나올 수 있는 짝에는 모두 글이 있어야 합니다. 하나라도 없으면 그 사람의 리포트를 만들 수 없습니다.
-// pairsToWrite는 비슷한 달을 함께 보이면서 새로 나오게 된 짝입니다. 원고가 오면 지웁니다(#2068).
-var pairsToWrite = []string{"gap.sa.good", "eul.sa.good", "byeong.o.good", "jeong.o.good", "gyeong.hae.good", "sin.hae.good"}
-
 func TestGlanceTexts_CoverEveryPair(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
 	pairs := 0
@@ -299,9 +312,6 @@ func TestGlanceTexts_CoverEveryPair(t *testing.T) {
 			for branch := range strings.FieldsSeq(branches) {
 				pairs++
 				key := strings.Join([]string{"new_year_2027.glance", stem, branch, flow}, ".")
-				if slices.Contains(pairsToWrite, stem+"."+branch+"."+flow) {
-					continue
-				}
 				_, ok := texts("new_year_2027.glance", key, nil)
 				assert.True(t, ok, key)
 			}
@@ -310,9 +320,16 @@ func TestGlanceTexts_CoverEveryPair(t *testing.T) {
 	assert.Equal(t, 196, pairs)
 }
 
-var stems = strings.Fields("gap eul byeong jeong mu gi gyeong sin im gye")
+// impossibleMonths는 나올 수 없는 (천간, 지지)입니다. 엔진은 태어난 날의 천간과 같은 오행을 용신으로 고르지 않습니다(#2035, #2068).
+var impossibleMonths = map[string]map[gen.ReportMonthFlow]string{
+	"gap": {"caution": "shin yu sul"}, "eul": {"caution": "shin yu sul"},
+	"byeong": {"caution": "hae ja chuk"}, "jeong": {"caution": "hae ja chuk"},
+	"mu": {"caution": "in myo", "neutral": "jin"}, "gi": {"caution": "in myo", "neutral": "jin"},
+	"gyeong": {"caution": "sa o"}, "sin": {"caution": "sa o"},
+	"im": {}, "gye": {"caution": "jin mi", "neutral": "chuk"},
+}
 
-// 남은 달의 머리글, 지나온 달을 묶는 글은 나올 수 있는 짝에 모두 글이 있어야 합니다.
+// 끝난 달과 거의 끝난 달, 남은 달의 머리글, 지나온 달을 묶는 글은 나올 수 있는 짝에 모두 글이 있어야 합니다.
 // 1만 명에는 안 나오는 드문 짝이 있어 표로 봅니다. 표는 core가 엔진의 규칙에서 만들었습니다(#2068).
 func TestLateTexts_CoverEveryPair(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
@@ -324,7 +341,14 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 		assert.True(t, ok, "%s %v", slot, parts)
 		count++
 	}
-	for _, stem := range stems {
+	for stem, impossible := range impossibleMonths {
+		for branch := range strings.FieldsSeq("in myo jin sa o mi shin yu sul hae ja") {
+			for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
+				if !slices.Contains(strings.Fields(impossible[flow]), branch) {
+					check("month_past", append([]string{stem}, monthKey(gen.Branch(branch), flow)...)...)
+				}
+			}
+		}
 		check("past", stem, "good")
 		check("past", stem, "mixed")
 		if stem != "mu" && stem != "gi" {
@@ -341,18 +365,84 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 			check("ahead", stem, "last", "plain")
 		}
 	}
-	assert.Equal(t, 28+55, count)
+	assert.Equal(t, 308+28+55, count)
+}
+
+// topicPairs는 일, 돈, 사람의 글이 나올 수 있는 짝(수준과 역할, 타고난 글자 수)입니다. core가 가능한 모든 사주에서 셌고 2027년에만 맞습니다(#2068).
+var topicPairs = map[string]map[string]string{
+	"work": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many",
+	},
+	"money": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+	"people": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+}
+
+// 하나인 사람에게는 나누지 않은 글이 그대로 맞아 새 글을 두지 않습니다. 일의 neutral.heavy는 갈래가 하나뿐입니다.
+func isTopicSplit(topic, state, amount string) bool {
+	return amount != "one" && topic+"."+state != "work.neutral.heavy"
+}
+
+func TestTopicTexts_CoverEveryPair(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	pairs := 0
+	for topic, states := range topicPairs {
+		for state, amounts := range states {
+			for amount := range strings.FieldsSeq(amounts) {
+				pairs++
+				key := strings.Join([]string{"new_year.topic", topic, state}, ".")
+				if isTopicSplit(topic, state, amount) {
+					key += "." + amount
+				}
+				for _, age := range []string{"", ".teen", ".middle", ".senior"} {
+					_, ok := texts("new_year.topic", key+age, nil)
+					assert.True(t, ok, key+age)
+				}
+			}
+		}
+	}
+	assert.Equal(t, 21+27+27, pairs)
 }
 
 // 드물게 나오는 글도 원고의 자리에서 찾아져야 합니다.
 func TestRareTexts_AreInTheSeed(t *testing.T) {
-	c := &composer{texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
+	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
+	params := values{"days": number(3)}
+	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates"} {
+		params[name] = c.dateText(on2027(time.July, 8))
+	}
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "tag", "new_year_day"} {
-		c.dayNote(key)
+	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "later", "same_name", "new_year_day"} {
+		c.dayNote(key, params)
 	}
+	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
+		c.say("new_year.glance", "new_year.glance.caution."+key, params)
+	}
+	for _, kind := range []string{"good", "caution"} {
+		for _, key := range []string{"", "_now", ".span", ".span_now", ".some", ".some_now"} {
+			c.say("new_year.wrap_dates", "new_year.wrap_dates."+kind+key, params)
+		}
+	}
+	for _, group := range []string{"bigyeop", "siksang", "jaeseong", "gwanseong", "inseong"} {
+		c.say("new_year.month_ending", "new_year.month_ending."+group, params)
+	}
+	for stem := range impossibleMonths {
+		slot, key := c.editionKey("glance", stem, "passed")
+		c.say(slot, key, params)
+	}
+	c.say("new_year.day", "new_year.day.best.school_break", nil)
+	c.say("new_year.month_caution_day", "new_year.month.caution_with_day", params)
 	assert.NoError(t, c.err)
 }
 
@@ -360,7 +450,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 func TestMonthsAheadText_QuotesTheTitle(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
 	quoted := regexp.MustCompile(`"([^"]+)"`)
-	for _, stem := range stems {
+	for stem := range impossibleMonths {
 		for _, age := range []string{".teen", "", ".middle", ".senior"} {
 			c := &composer{
 				edition: editions[report.NewYear2027], texts: texts,

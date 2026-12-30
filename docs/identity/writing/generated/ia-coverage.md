@@ -486,7 +486,7 @@
 | toss-report.month.basis.note | ui | toss-report |
 | toss-report.month.past.label | ui | toss-report |
 | toss-report.month.past.closing.body | content | new_year_2027.past |
-| toss-report.month.item.body | content | new_year_2027.month, new_year_2027.month_past |
+| toss-report.month.item.body | content | new_year.month_caution_day, new_year.month_ending, new_year_2027.month, new_year_2027.month_past |
 | toss-report.month.meet.body | content | new_year.month_meet |
 | toss-report.month.prev.cta | ui | toss-report |
 | toss-report.month.next.cta | ui | toss-report |

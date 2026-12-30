@@ -266,3 +266,39 @@ func TestTagsOn_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 	require.Len(t, hits, 1)
 	assert.Equal(t, newYear, hits[0].days[0].date)
 }
+
+// 설과 추석 당일은 돈 이야기를 꺼내기 좋은 날로 권하지 않습니다.
+func TestIsMoneyDay_SkipsFeasts(t *testing.T) {
+	jaeseong := &enginev1.DayTenGod{TenGod: enginev1.TenGod_TEN_GOD_PYEONJAE, Role: enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN}
+	money := day{engine: &enginev1.MonthDay{StemTenGod: jaeseong, BranchTenGod: jaeseong}}
+	assert.True(t, isMoneyDay(money, tagPerson{}))
+	money.feast = true
+	assert.False(t, isMoneyDay(money, tagPerson{}))
+}
+
+// 조심할 달과 하루라도 겹치는 기간은 조심할 날이 없다고 말하지 않습니다. 길이가 같은 다른 기간이 있으면 그것을 냅니다.
+func TestFindCalmDays_SkipsCautionMonths(t *testing.T) {
+	var days []day
+	for i := range 2*minCalmDays + 1 {
+		d := tagDay(i, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, nil)
+		d.caution, d.hardMonth = i == minCalmDays, i == 0
+		days = append(days, d)
+	}
+	hit, ok := findCalmDays(tagPerson{days: days})
+	require.True(t, ok)
+	assert.Len(t, hit.periods, 1)
+	assert.Equal(t, days[minCalmDays+1].date, hit.period.Start.Time)
+
+	days[2*minCalmDays].hardMonth = true
+	_, ok = findCalmDays(tagPerson{days: days})
+	assert.False(t, ok)
+}
+
+func TestIsSchoolBreak(t *testing.T) {
+	for date, want := range map[time.Time]bool{
+		on2027(time.July, 19): false, on2027(time.July, 20): true, on2027(time.August, 20): true, on2027(time.August, 21): false,
+		on2027(time.December, 24): false, on2027(time.December, 25): true, on2027(time.February, 28): true, on2027(time.March, 1): false,
+	} {
+		assert.Equal(t, want, isSchoolBreak(date), date)
+	}
+}

@@ -65,7 +65,7 @@ var tagRules = []tagRule{
 	{kind: "samhap_with_year", family: "people", find: onDays(completesTripleWithYear)},
 	{kind: "bigyeop_day", family: "people", find: onDays(fullOf(enginev1.TenGodGroup_TEN_GOD_GROUP_BIGYEOP))},
 	{kind: "siksin_jaeseong", family: "money", find: onDays(stemMeets(enginev1.TenGod_TEN_GOD_SIKSIN, enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG))},
-	{kind: "jaeseong_day", family: "money", find: onDays(fullOf(enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG))},
+	{kind: "jaeseong_day", family: "money", find: onDays(isMoneyDay)},
 	{kind: "jeonggwan_inseong", family: "work", find: onDays(stemMeets(enginev1.TenGod_TEN_GOD_JEONGGWAN, enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG))},
 	{kind: "gwanseong_day", family: "work", find: onDays(fullOf(enginev1.TenGodGroup_TEN_GOD_GROUP_GWANSEONG))},
 	{kind: "inseong_day", family: "learning", find: onDays(fullOf(enginev1.TenGodGroup_TEN_GOD_GROUP_INSEONG))},
@@ -76,7 +76,7 @@ var tagRules = []tagRule{
 	{kind: "dohwa", family: "attention", find: onDays(repeatsNatal(enginev1.Shinsal_SHINSAL_DOHWA))},
 	{kind: "hwagae", family: "focus", find: onDays(repeatsNatal(enginev1.Shinsal_SHINSAL_HWAGAE))},
 	{kind: "good_days_run", family: "timing", find: longestDays(minGoodDays, day.isGood)},
-	{kind: "no_caution_run", family: "timing", find: longestDays(minCalmDays, func(d day) bool { return !d.caution })},
+	{kind: "no_caution_run", family: "timing", find: findCalmDays},
 	{kind: "good_months_run", family: "timing", find: findGoodMonths},
 	{kind: "cheonsa", family: "fresh_start", find: onDays(func(d day, _ tagPerson) bool { return d.engine.GetIsCheonsaDay() && d.isGood() })},
 }
@@ -255,6 +255,11 @@ func fullOf(group enginev1.TenGodGroup) func(day, tagPerson) bool {
 	}
 }
 
+// isMoneyDay는 천간과 지지가 모두 재성인 날입니다. 온 가족이 모이는 설과 추석 당일은 뺍니다.
+func isMoneyDay(d day, p tagPerson) bool {
+	return !d.feast && fullOf(enginev1.TenGodGroup_TEN_GOD_GROUP_JAESEONG)(d, p)
+}
+
 // stemMeets는 천간의 stem이 지지의 group과 만나고, 둘 다 기신이 아닌 날입니다.
 func stemMeets(stem enginev1.TenGod, group enginev1.TenGodGroup) func(day, tagPerson) bool {
 	return func(d day, _ tagPerson) bool {
@@ -292,12 +297,21 @@ func findGwiinYear(p tagPerson) (tagHit, bool) { return tagHit{value: 1}, p.gwii
 // longestDays는 matches에 맞는 날이 least일 넘게 잇따르는 가장 긴 기간입니다.
 func longestDays(least int, matches func(day) bool) func(tagPerson) (tagHit, bool) {
 	return func(p tagPerson) (tagHit, bool) {
-		return runHit(longestRuns(p.days, matches), least, func(run []day) gen.ReportTagPeriod {
-			return gen.ReportTagPeriod{
-				Start: openapi_types.Date{Time: run[0].date}, End: openapi_types.Date{Time: run[len(run)-1].date},
-			}
-		})
+		return runHit(longestRuns(p.days, matches), least, periodOfDays)
 	}
+}
+
+// findCalmDays는 조심할 날이 없는 가장 긴 기간입니다. 조심할 달과 겹치면 마음 편한 때라는 말이 달의 글과 어긋나 내지 않습니다(AQ11-R3).
+func findCalmDays(p tagPerson) (tagHit, bool) {
+	runs := longestRuns(p.days, func(d day) bool { return !d.caution })
+	runs = slices.DeleteFunc(runs, func(run []day) bool {
+		return slices.ContainsFunc(run, func(d day) bool { return d.hardMonth })
+	})
+	return runHit(runs, minCalmDays, periodOfDays)
+}
+
+func periodOfDays(run []day) gen.ReportTagPeriod {
+	return gen.ReportTagPeriod{Start: openapi_types.Date{Time: run[0].date}, End: openapi_types.Date{Time: run[len(run)-1].date}}
 }
 
 // findGoodMonths는 좋은 흐름이 잇따르는 가장 긴 달들입니다.

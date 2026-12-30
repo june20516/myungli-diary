@@ -24,6 +24,8 @@
 
 ## REST API (앱 ↔ 서버)
 
+**1.24.1 (2026-12-30, 설명만):** 모양은 그대로입니다. 신년 리포트의 한마디(`note`)가 붙는 조건을 고쳤습니다(AQ11-R3). 가장 좋은 날, 여행, 약속의 날, 잇따르는 며칠은 조심할 달에 들 때마다, 날을 세는 이름표는 앞에서 아무 한마디도 하지 않았을 때만 있고, 그런 이름표가 뒤에 더 있으면 처음 한마디가 함께 말합니다. "조심할 날이 없는 기간" 이름표(`no_caution_run`)는 조심할 달과 겹치면 나오지 않습니다. 앞서 만든 리포트는 바뀌지 않습니다.
+
 **1.24.0 (2026-12-30, 추가만):** 신년 리포트의 특별한 날에 한마디(`ReportDayNote`, `note`)를 더합니다(AQ11). `ReportBestDay`, `ReportTrip`, `ReportPromiseDays`, `ReportTag`의 선택 필드입니다. 조심할 달 안에 든다는 말은 한 리포트에 한 번만 있습니다. 1.23.0에서 모양만 정한 `similar`, `monthsAhead`, `monthsPast`가 이 판부터 나옵니다. 거의 끝난 달의 글은 원고가 들어온 뒤입니다. 앞서 만든 리포트는 바뀌지 않습니다.
 
 **1.23.0 (2026-12-30, 추가만):** 신년 리포트에 언제 사도 맞게 읽히도록 값을 더합니다(AQ11-S1~S3, R1, R2). 모두 선택 필드이고, 앞서 만든 리포트의 본문은 바뀌지 않습니다.
@@ -109,6 +111,22 @@
 **1 (2026-12-29, 지휘, AQ8 #1927, D164):** 처음 판. 토스 앱 안의 신년 리포트 화면 11개. design의 화면 목록(#1929, V157)을 그대로 옮겼습니다. 결제 갈래 같은 자세한 상태와 글 자리의 상한은 design의 `web/toss/slots.json`에 있습니다.
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
+
+**v1.67 (2026-12-30, writing, W112, W113, AQ11-R3, R4, R6, 하위 호환이 깨짐):**
+* 바뀜: `new_year.month_ending`의 매개변수가 `{days}`에서 `{end_date}`(그달의 마지막 날, "7월 7일" 꼴)로 바뀌었습니다.
+* 새 키: `new_year.topic.<work|money|people>.<수준>.<역할>.<none|many>[.teen|.middle|.senior]` 49짝 x 나이 넷. 그 주제의 십성이 타고난 사주에 없거나 둘 이상일 때입니다. 하나일 때와 짝이 없을 때는 나누지 않은 지금의 글을 씁니다.
+* 새 키: `new_year.day.note.run`(잇따르는 며칠), `new_year.day.best.school_break`(방학의 평일), `new_year.year.meet.stem_hap.year.late.teen`.
+* 새 키: `new_year.glance.caution.none.ending`(이레 이하로 남은 조심할 달이 있을 때. 모두 지났으면 `caution.none`), `new_year.day.note.later`(뒤에 나오는 날에도 조심할 달의 날이 있을 때 첫 한마디 뒤에 잇는 한 문장), `new_year.day.note.same_name`(7월 27일이 조심할 달에 든 좋은 날일 때).
+* 고르는 조건: `new_year.day.note.<best|trip|run|promise>`는 조심할 달에 들 때마다, `note.tag`는 앞에서 말하지 않았을 때만 붙습니다. `new_year.month.caution_with_day`는 그달에 보이는 좋은 날이 정말 있을 때만 붙고, 글도 있다고 말합니다.
+* 글만 바뀜: `new_year_2027.month_past`, `new_year_2027.glance.<일간>.passed`, `new_year_2027.stem.jeong` 등.
+
+**v1.66 (2026-12-30, writing, W111, AQ11, 하위 호환이 깨짐):**
+* 바뀜: `new_year_2027.month_past`가 `<지지>[.good|.caution]` 36개에서 `<일간>.<지지>[.good|.caution][.teen|.senior]` 308짝 x 3으로 바뀌었습니다(축월은 없음). 옛 키는 지웠습니다.
+* 새 슬롯: `new_year.month_ending`(거의 끝난 달, 이레 이하, `{days}`), `new_year.month_caution_day`(`new_year.month.caution_with_day`).
+* 새 키: `new_year_2027.glance`의 새 짝 여섯(`gap.sa`, `eul.sa`, `byeong.o`, `jeong.o`, `gyeong.hae`, `sin.hae`의 `good`)과 힘낼 때가 지난 사람의 `.passed`(`{month_date}`), `new_year.glance.caution.run.<two|three>[.tied]`와 `also`, `new_year.wrap_dates.<good|caution>.<span|span_now|some|some_now>`(`{start_date}`, `{end_date}`, `{start_dates}`), `new_year.day.note.<tag|promise>.some`(`{date}`), `daeun.now.siksin.teen`, `tag.gwanseong_day.text.teen`, `day.trip.north.teen`, `day.best.weekday`의 나이 글, `year.meet.*.year.late` 넷.
+* 새 나이 글: `remember`, `wrap_close`, `stem`, `branch`, 주제의 달 글에 `.teen`, `.senior`, `.late`를 더했습니다.
+* 지움: `new_year.glance.good.none`, `new_year.day.best.caution_month`.
+* 토스판 화면 문구 다섯을 고쳤고 키는 그대로입니다.
 
 **v1.65 (2026-12-30, writing, W110, AQ11, 추가만):** 새 슬롯 넷: `new_year_2027.ahead`(남은 달의 머리글, `<일간>.<late|last>.<good|caution|mixed|plain>` 가운데 나오는 55개), `new_year_2027.past`(지나온 달을 묶는 글, `<일간>.<good|caution|mixed>` 28개, 매개변수 `{good_date}`, `{caution_date}`), `new_year.day_note`(`new_year.day.note.<best|trip|promise|tag|new_year_day>`), `new_year.glance_similar`(`new_year.glance.good.similar.<two|three|more>`). 토스판 화면 문구에 새 키: `toss-home.inside.read.label`, `toss-home.notice.item#ai`, `toss-confirm.period.head`, `toss-confirm.period.left.body#<full|late>`(`{n}`), `toss-story.rarity.note`, `toss-report.glance.item.label#<goodMany|cautionMany|bestDay|passed>`, `toss-report.calendar.caution.note`, `toss-report.special.tag.count.label#runs`(`{n}`, `{k}`), `toss-report.special.tag.pick.note#<days|period>`, `toss-report.closing.ai.note`, `toss-save.image.count.note`, `toss-save.image.ai.note`. 지운 키는 없습니다. server가 새 리포트 키를 고르기 전까지는 쓰이지 않습니다.
 

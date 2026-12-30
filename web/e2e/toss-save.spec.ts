@@ -82,8 +82,26 @@ for (const [report, months, veryGood] of [["november", "11월,12월,2028년 1월
   });
 }
 
-test("파일의 그림: 가장자리에 검은 선이 없고, 종이에 놓인 양이 잘리지 않음", async ({ page }) => {
+test("파일의 한마디: 가장 좋은 날, 여행, 이름표, 약속의 날의 것이 저마다 자기 덩이에 한 번씩", async ({ page }) => {
+  await keepFilePages(page);
+  const toss = await openSheet(page, "similar");
+  // 첫 칸은 제목과 "달력과 기준이 다르다"는 줄입니다.
+  const notes = toss.app.locator("#days section:not(:first-child) .text > .small.quiet:last-child");
+  await expect(notes).toHaveCount(4);
+  const texts = await notes.allTextContents();
+  await save(page, toss, copy("toss-save.file.cta"));
+  const blocks = (JSON.parse(await toss.app.locator("html").getAttribute("data-file-pages") ?? "[]") as string[][]).flat();
+  for (const text of texts) expect(blocks.filter((block) => block.endsWith(text))).toHaveLength(1);
+});
+
+// 글의 길이에 따라 띠의 높이가 픽셀에 딱 맞지 않을 수 있어, 일부러 어긋나게도 해 봅니다.
+for (const [height, extra] of [["견본 그대로", 0], ["픽셀에 맞지 않음", 0.17]] as const) test(`파일의 그림(띠의 높이: ${height}): 가장자리에 검은 선이 없고, 종이에 놓인 양이 잘리지 않음`, async ({ page }) => {
   const toss = await openSheet(page);
+  await toss.app.locator("head").evaluate((head, more) => {
+    const style = head.ownerDocument.createElement("style");
+    style.textContent = `.leafpage :is(.band, .film) { padding-bottom: calc(24px + ${String(more)}px); }`;
+    if (more > 0) head.append(style);
+  }, extra);
   const { data } = await save(page, toss, copy("toss-save.file.cta"));
   const pictures = [...data.toString("latin1").matchAll(/\/Filter \/DCTDecode[\s\S]*?stream\r?\n([\s\S]*?)\r?\nendstream/g)].map(([, jpeg = ""]) => Buffer.from(jpeg, "latin1").toString("base64"));
   expect(pictures.length).toBeGreaterThan(20);
