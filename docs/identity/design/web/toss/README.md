@@ -9,7 +9,7 @@
 | [`slots.md`](slots.md) | 위 둘을 합친 표. writing은 이것을 보고 씁니다 |
 | [`toss.css`](toss.css) | 화면의 모습. 간격과 크기는 이 파일이 기준입니다 |
 | [`skin.css`](skin.css) | 본문과 첫머리의 색, 각진 면, 양의 자리를 나머지 화면에 입히는 덧옷. `toss.css`와 `story/story.css` 뒤에 읽습니다. 색은 이 파일이 이깁니다 |
-| [`body.css`](body.css) | 리포트 본문, 파일, 첫 화면의 결과 견본, 구매 전 확인, 공유 시트, 목록의 새 모습(V170). `skin.css` 뒤에 읽습니다. web이 옮긴 뒤 `report.css`를 지웁니다 |
+| [`body.css`](body.css) | 리포트 본문, 파일, 첫 화면의 결과 견본, 구매 전 확인, 공유 시트, 목록의 새 모습(V170). `skin.css` 뒤에 읽습니다. |
 | [`story/`](story/) | 첫머리와 스티커. 모습 `story.css`, 장면마다 스티커의 자리 `picture.js`, 양 `sheep.js`, 흐르는 막 `film.js`, 이름표와 소품의 짝 `props.json`, 그림 `img/` |
 | [`sample_days.json`](sample_days.json) | 첫 화면 예시의 등급(가상 인물, 엔진으로 계산) |
 
