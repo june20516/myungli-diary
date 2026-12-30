@@ -76,6 +76,8 @@
     - new_year.daeun.change.last.late
     - new_year.daeun.now.pyeongwan.senior
     - new_year.daeun.now.geopjae.teen
+    - new_year.daeun.now.bigyeon.senior
+    - new_year.daeun.now.geopjae.senior
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -530,6 +532,8 @@
       keys:
         - new_year.calendar
         - new_year.calendar.left
+        - new_year.calendar.teen
+        - new_year.calendar.left.teen
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -575,6 +579,12 @@
     - new_year.day.trip_length.two
     - new_year.day.trip_length.long
     - new_year.day.promise.clash_month
+    - new_year.day.same_name.caution.teen
+    - new_year.day.trip.north.senior
+    - new_year.day.trip.east.senior
+    - new_year.day.trip.south.senior
+    - new_year.day.trip.west.senior
+    - new_year.day.trip.southwest.senior
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
