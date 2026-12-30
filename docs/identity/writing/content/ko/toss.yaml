@@ -179,7 +179,7 @@
 - {slot: toss-report, key: "toss-report.cover.story.cta", text: "첫 장면 다시 보기"}
 - {slot: toss-report, key: "toss-report.glance.section.head", text: "한 해를 한눈에"}
 - {slot: toss-report, key: "toss-report.glance.item.label#good", text: "가장 힘낼 때"}
-- {slot: toss-report, key: "toss-report.glance.item.label#caution", text: "조심할 때"}
+- {slot: toss-report, key: "toss-report.glance.item.label#caution", text: "가장 조심할 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#remember", text: "올해 하나만 기억한다면"}
 - {slot: toss-report, key: "toss-report.nature.section.head", text: "타고난 사주"}
 - {slot: toss-report, key: "toss-report.nature.pillar.label#year", text: "태어난 해"}

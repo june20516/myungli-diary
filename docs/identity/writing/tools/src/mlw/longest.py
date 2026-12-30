@@ -53,6 +53,8 @@ def _same(value: str) -> Fixed:
 MONTH_DAY = Fixed({"ko": "12월 31일", "en": "September 30", "ja": "12月31日"})
 # 신년 리포트 맺음의 날짜. 이듬해 날짜에는 해를 붙입니다(W102).
 REPORT_DAY = Fixed({"ko": "2028년 1월 31일", "en": "January 31, 2028", "ja": "2028年1月31日"})
+# 가장 좋은 날이 평일인 공휴일일 때의 이름. 값은 server가 정합니다(#2035). 한국어로만 판매합니다.
+HOLIDAY = _same("부처님오신날 대체공휴일")
 FULL_DATE = Fixed({"ko": "2026년 12월 31일", "en": "September 30, 2026", "ja": "2026年12月31日"})
 SHORT_DATE = Fixed({"ko": "2026. 12. 31.", "en": "12/31/2026", "ja": "2026/12/31"})
 CLOCK_TIME = Fixed({"ko": "오후 12:59", "en": "12:59 PM", "ja": "23:59"})
@@ -74,6 +76,7 @@ PARAM_SOURCES: dict[str, Source] = {
     "caution_days": _same("365"),
     "month_date": REPORT_DAY,
     "best_date": REPORT_DAY,
+    "holiday": HOLIDAY,
     "day": _same("31"),
     "month": _same("12"),
     "year": YEAR,

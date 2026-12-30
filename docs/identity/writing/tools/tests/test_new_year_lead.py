@@ -12,7 +12,10 @@ CONTENT = Path(__file__).parents[2] / "content/ko/new_year.yaml"
 SENTENCE_END = re.compile(r"(?<=[.?!])\s")
 BODY_MAX = 54
 CARD_MAX = 45
-CARD_KEYS = ("new_year.tag.", "new_year.day.", "new_year.glance.", "new_year_2027.month.", "new_year_2027.remember.")
+CARD_KEYS = (
+    "new_year.tag.", "new_year.day.", "new_year.glance.",
+    "new_year_2027.month.", "new_year_2027.month_past.", "new_year_2027.glance.", "new_year_2027.remember.",
+)
 # 단락의 뒤에 이어 붙거나 굵게 보이지 않는 글입니다.
 NOT_LEADING = (
     "stem_role", "branch_role", "recover", "wrap_", "best_reason", "day.best.", ".title",

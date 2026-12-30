@@ -449,8 +449,8 @@
 | toss-report.cover.story.cta | ui | toss-report |
 | toss-report.glance.section.head | ui | toss-report |
 | toss-report.glance.item.label | ui | toss-report |
-| toss-report.glance.good.body | content | new_year.glance |
-| toss-report.glance.caution.body | content | new_year.glance |
+| toss-report.glance.good.body | content | new_year.glance, new_year_2027.glance |
+| toss-report.glance.caution.body | content | new_year.glance, new_year_2027.glance |
 | toss-report.glance.remember.body | content | new_year_2027.remember |
 | toss-report.nature.section.head | ui | toss-report |
 | toss-report.nature.pillar.label | ui | toss-report |
@@ -482,7 +482,7 @@
 | toss-report.month.flow.label | ui | toss-report |
 | toss-report.month.basis.note | ui | toss-report |
 | toss-report.month.past.label | ui | toss-report |
-| toss-report.month.item.body | content | new_year_2027.month |
+| toss-report.month.item.body | content | new_year_2027.month, new_year_2027.month_past |
 | toss-report.month.meet.body | content | new_year.month_meet |
 | toss-report.month.prev.cta | ui | toss-report |
 | toss-report.month.next.cta | ui | toss-report |
