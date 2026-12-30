@@ -83,7 +83,7 @@ test("마지막 장면에 가장 힘낼 달과 조심할 달을 크게 적고, �
   const monthsOf = (report: NewYearReport) => scenes(report).at(-1)?.months?.map(({ name }) => name);
   expect(monthsOf(withOneGoodMonth())).toEqual(["12월", "4월, 7월"]);
   expect(monthsOf(REPORTS.similar)).toEqual(["2월, 11월 ~ 12월", "4월, 7월"]);
-  expect(monthsOf(REPORTS.noGoodLeft)).toEqual(["12월 20일"]);
+  expect(monthsOf(REPORTS.noGoodLeft)).toEqual(["11월 30일", "11월 ~ 2028년 1월"]);
   expect(monthsOf(REPORTS.nothingSpecial)).toEqual([]);
   expect(monthsOf(REPORTS.old)).toEqual([]);
 });

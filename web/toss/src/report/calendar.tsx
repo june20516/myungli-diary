@@ -76,9 +76,10 @@ function levelMarks({ calendar: { counts, countsFrom = "", days } }: NewYearRepo
 
 export const tagKey = ({ kind }: ReportTag) => `tag-${kind}`;
 
-function specialMarks({ calendar: { days }, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[]): readonly (Mark & { readonly prop: string | undefined })[] {
+function specialMarks({ calendar, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[]): readonly (Mark & { readonly prop: string | undefined })[] {
+  const { days } = calendar;
   return [
-    best && { key: "best", label: bestTitle(best), prop: BEST_PROP, dates: [best.date] },
+    best && { key: "best", label: bestTitle(best, calendar), prop: BEST_PROP, dates: [best.date] },
     trip && { key: "trip", label: t("toss-report.special.travel.title"), prop: TRIP_PROP, dates: datesWithin(trip, days) },
     promise && { key: "promise", label: t("toss-report.special.promise.title"), prop: PROMISE_PROP, dates: promise.dates },
     ...tags.map((tag) => {

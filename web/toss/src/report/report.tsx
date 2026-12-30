@@ -103,7 +103,7 @@ export function ReportBody({ name, report, today, coverAction, after }: {
       </>
     );
   };
-  const special = specialItems(report.specialDays, tags, days, datesOf);
+  const special = specialItems(report, tags, datesOf);
   return (
     <main className="report">
       <FrontPage name={name} report={report} />
