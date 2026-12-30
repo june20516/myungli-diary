@@ -73,6 +73,11 @@ Object.assign(pictures, {
   home: () => surrounded("jump", 64, ["cup", "suitcase", "letter", "clover"]),
   making: () => [{ sheep: "chew", x: 8, y: 14, width: 84, turn: 0 }],
   share: ({ props }) => surrounded("jump", 64, props),
+  // 본문의 장 머리: 양 하나와, 있으면 그 장의 소품 하나
+  chapter: ({ sheep, prop }) => (prop
+    ? [{ sheep, x: 0, y: 14, width: 80, turn: -3 }, { prop, x: 56, y: 0, width: 44, turn: 8 }]
+    : [{ sheep, x: 4, y: 4, width: 92, turn: -2 }]),
+  alone: ({ prop }) => [{ prop, x: 4, y: 4, width: 92, turn: -4 }],
 });
 
 export const pictureOf = ({ kind, ...values }) => pictures[kind](values);
