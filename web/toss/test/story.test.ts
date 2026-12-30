@@ -1,6 +1,8 @@
 import { pictureOf } from "@design/web/toss/story/picture.js";
 import me from "@examples/new-year-report-me.json";
 import { expect, test } from "vitest";
+import { REPORTS } from "../preview/reports.ts";
+import { t } from "../src/copy/ko.ts";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { scenesOf } from "../src/story/scenes.ts";
 import { hasSeenStory, markStorySeen } from "../src/story/seen.ts";
@@ -75,4 +77,29 @@ test.each([
   ["아직 3초만 잼", frames(30, 100), "unsure"],
 ])("기기의 빠르기: %s", (_name, gaps, pace) => {
   expect(paceOf(gaps)).toBe(pace);
+});
+
+test("마지막 장면에 가장 힘낼 달과 조심할 달을 크게 적고, 없는 달은 뺌", () => {
+  const monthsOf = (report: NewYearReport) => scenes(report).at(-1)?.months?.map(({ name }) => name);
+  expect(monthsOf(REPORTS.early)).toEqual(["12월", "7월"]);
+  expect(monthsOf(REPORTS.november)).toEqual(["12월"]);
+  expect(monthsOf(REPORTS.nothingSpecial)).toEqual([]);
+  expect(monthsOf(REPORTS.old)).toEqual([]);
+});
+
+test("특별한 날이 없거나 가장 좋은 날만 없으면 그 장면과 소품이 빠짐", () => {
+  expect(kinds(REPORTS.nothingSpecial)).toEqual(["open", "theme", "rarity", "end"]);
+  expect(scenes(REPORTS.nothingSpecial).at(-1)?.picture).toEqual({ kind: "end", props: [] });
+  expect(kinds(REPORTS.noBest)).not.toContain("best");
+  expect(scenes(REPORTS.noBest).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "suitcase"] });
+});
+
+test("가장 좋은 날이 2028년이면 첫머리의 제목도 2027년을 말하지 않음", () => {
+  expect(scenes(REPORTS.bestIn2028).find(({ key }) => key === "best")).toMatchObject({ over: t("toss-report.special.best.next.title"), title: "2028년 1월 13일" });
+});
+
+test("이름표마다 양의 자세가 겹치지 않음", () => {
+  const poses = scenes(REPORT).flatMap(({ picture }) => (picture.kind === "tag" ? [picture.sheep] : []));
+  expect(poses).toHaveLength(4);
+  expect(new Set(poses).size).toBe(4);
 });

@@ -3,19 +3,17 @@ import { expect, test } from "@playwright/test";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
-test("첫 화면은 server가 답하지 않아도 그려지고, 예시 사람을 바꾸면 무늬가 바뀜", async ({ page }) => {
+test("첫 화면은 server가 답하지 않아도 담긴 것까지 모두 그려짐", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
   await toss.choose("server", "연결 끊김");
   await toss.reopen();
   await expect(toss.app.getByText(copy("toss-home.load.failed.note"))).toBeVisible();
   await expect(toss.app.getByText("가격 표시")).toBeVisible();
-
-  const fills = () => toss.app.locator(".cover rect").evaluateAll((lines) => lines.map((line) => line.getAttribute("class")).join());
-  const first = await fills();
-  await toss.app.locator(".people").getByRole("button").nth(1).click();
-  expect(await fills()).not.toBe(first);
-  await expect(toss.app.locator(".cover rect")).toHaveCount(366);
+  for (const item of ["days", "glance", "calendar", "months", "topics"] as const) {
+    await expect(toss.app.getByRole("heading", { name: copy(`toss-home.inside.item.title.${item}`), exact: true })).toBeVisible();
+  }
+  await expect(toss.app.locator(".tastes button")).toHaveCount(0);
 });
 
 test("빈 채로 다음을 누르면 칸마다 이유가 붙고 첫 칸으로 초점이 감", async ({ page }) => {

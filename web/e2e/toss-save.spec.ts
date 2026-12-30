@@ -24,12 +24,36 @@ test("리포트를 PDF로 저장하면 시트가 닫히고 알림", async ({ pag
   expect(name).toBe("가람의 2027년.pdf");
   const pdf = data.toString("latin1");
   expect(pdf.startsWith("%PDF-")).toBe(true);
-  // 쪽 수는 견본 응답의 글 길이에 따라 달라집니다. design의 견본은 스물네 쪽까지입니다.
+  // 쪽 수는 견본 응답의 글 길이에 따라 달라집니다. 지금 견본은 서른 쪽입니다.
   const pages = pdf.match(/\/Type \/Page\b/g)?.length ?? 0;
-  expect(pages).toBeGreaterThanOrEqual(15);
-  expect(pages).toBeLessThanOrEqual(26);
+  expect(pages).toBeGreaterThanOrEqual(24);
+  expect(pages).toBeLessThanOrEqual(34);
   await expect(toss.app.getByText(copy("toss-save.saved.toast"))).toBeVisible();
   await expect(toss.heading(copy("toss-save.title.head"))).toBeHidden();
+});
+
+test("파일의 그림: 가장자리에 검은 선이 없음", async ({ page }) => {
+  const toss = await openSheet(page);
+  const { data } = await save(page, toss, copy("toss-save.file.cta"));
+  const pictures = [...data.toString("latin1").matchAll(/\/Filter \/DCTDecode[\s\S]*?stream\r?\n([\s\S]*?)\r?\nendstream/g)].map(([, jpeg = ""]) => Buffer.from(jpeg, "latin1").toString("base64"));
+  expect(pictures.length).toBeGreaterThan(20);
+  const darkEdges = await page.evaluate((all) => Promise.all(all.map(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/jpeg;base64,${base64}`;
+    await image.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height });
+    const context = canvas.getContext("2d");
+    if (context === null) throw new Error("canvas를 쓸 수 없음");
+    context.drawImage(image, 0, 0);
+    const brightness = (x: number, y: number, width: number, height: number) => {
+      const { data: colors } = context.getImageData(x, y, width, height);
+      return colors.reduce((sum, value, index) => (index % 4 === 3 ? sum : sum + value), 0) / (width * height * 3);
+    };
+    // 가장자리 한 줄이 여섯 줄 안쪽보다 갑자기 어두우면 선으로 보입니다.
+    const { width, height } = canvas;
+    return brightness(0, height - 6, width, 1) - brightness(0, height - 1, width, 1) > 40 || brightness(width - 6, 0, 1, height) - brightness(width - 1, 0, 1, height) > 40;
+  })), pictures);
+  expect(darkEdges).not.toContain(true);
 });
 
 test("기기의 글자 크기를 키워도 파일은 같음", async ({ page }) => {

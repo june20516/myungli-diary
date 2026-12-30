@@ -3,7 +3,7 @@ import "@fonts/fonts.css";
 import "@design/web/toss/toss.css";
 import "@design/web/toss/story/story.css";
 import "@design/web/toss/skin.css";
-import "@design/web/toss/report.css";
+import "@design/web/toss/body.css";
 import "./app.css";
 import { useLayoutEffect } from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router";

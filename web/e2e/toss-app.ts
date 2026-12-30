@@ -1,6 +1,7 @@
 // 토스판 시험 화면을 다루는 손. 앱은 iframe 안에 있고, 결제 결과와 server는 바깥 시험 도구로 고릅니다.
 import { expect, type FrameLocator, type Page } from "@playwright/test";
-import { OUTCOME_KEY, STORY_KEY } from "../toss/preview/shared.ts";
+import { OUTCOME_KEY, REPORT_KEY, STORY_KEY } from "../toss/preview/shared.ts";
+import type { ReportKind } from "../toss/preview/report-kinds.ts";
 import { copy } from "./toss-copy.ts";
 
 export class TossApp {
@@ -15,8 +16,8 @@ export class TossApp {
    * 시험은 가짜 server로 합니다. 진짜 staging server가 기본이라 열기 전에 골라 둡니다.
    * 첫머리도 꺼 두어 본문부터 봅니다. 첫머리의 시험은 story를 "default"로 엽니다.
    */
-  async open(story: "off" | "default" = "off"): Promise<void> {
-    const choices = { [OUTCOME_KEY]: "ready", ...(story === "off" ? { [STORY_KEY]: "off" } : {}) };
+  async open(story: "off" | "default" = "off", report: ReportKind = "early"): Promise<void> {
+    const choices = { [OUTCOME_KEY]: "ready", [REPORT_KEY]: report, ...(story === "off" ? { [STORY_KEY]: "off" } : {}) };
     await this.page.addInitScript((initial) => {
       for (const [key, value] of Object.entries(initial)) if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
     }, choices);
@@ -67,9 +68,9 @@ export class TossApp {
     await expect(this.app.getByRole("navigation")).toBeVisible({ timeout: 15_000 });
   }
 
-  /** 목록이나 첫 화면에서 완성된 리포트의 줄 */
+  /** 목록이나 첫 화면에서 완성된 리포트의 읽기 버튼 */
   readyRow(name = "가람") {
-    return this.app.getByRole("button").filter({ hasText: copy("toss-list.row.title", { name }) }).filter({ hasText: copy("toss-list.row.open.label") });
+    return this.app.locator(".row").filter({ hasText: copy("toss-list.row.title", { name }) }).getByRole("button", { name: copy("toss-list.row.open.label"), exact: true });
   }
 
   pay() { return this.tap(copy("toss-confirm.pay.cta", { price: "가격 표시" })); }

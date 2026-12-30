@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { t } from "../copy/ko.ts";
+import { ChapterSheep, DECADE_GROUND, Head } from "./band.tsx";
 import { Paragraphs, Section } from "./text.tsx";
 import type { Daeun, Natal, Pillar } from "./types.ts";
 import { BRANCHES, ELEMENTS, STEMS, decadeText, type Letter } from "./words.ts";
@@ -16,7 +17,10 @@ function Letters({ pillar }: { readonly pillar: Pillar | undefined }) {
   return <><Chip letter={STEMS[pillar.stem]} /><Chip letter={BRANCHES[pillar.branch]} /></>;
 }
 
-/** 네 기둥에 든 다섯 기운의 수. 폭이 수입니다. */
+/** 없는 기운의 칸 폭 */
+const ZERO_WIDTH = 0.6;
+
+/** 네 기둥에 든 다섯 기운의 수. 폭이 수이고, 없는 기운도 0으로 적습니다. */
 function FiveElements({ pillars }: { readonly pillars: Natal["pillars"] }) {
   const elements = COLUMNS.flatMap((column) => {
     const pillar = pillars[column];
@@ -26,7 +30,7 @@ function FiveElements({ pillars }: { readonly pillars: Natal["pillars"] }) {
     <div className="five">
       {ELEMENTS.map(([element, name]) => {
         const count = elements.filter((each) => each === element).length;
-        return count > 0 && <span key={element} className={element} style={{ "--n": count } as CSSProperties}>{name} {count}</span>;
+        return <span key={element} className={count === 0 ? `${element} zero` : element} style={{ "--n": count === 0 ? ZERO_WIDTH : count } as CSSProperties}>{name} {count}</span>;
       })}
     </div>
   );
@@ -45,11 +49,15 @@ export function NatalFigure({ pillars }: { readonly pillars: Natal["pillars"] })
   );
 }
 
+export function NatalHead() {
+  return <Head cut="born" sheep={<ChapterSheep chapter="born" />}><h2 className="big">{t("toss-report.nature.section.head")}</h2></Head>;
+}
+
 export function NatalPart({ natal }: { readonly natal: Natal }) {
   return (
     <Section id="year">
+      <NatalHead />
       <div className="text">
-        <h2 className="big">{t("toss-report.nature.section.head")}</h2>
         <NatalFigure pillars={natal.pillars} />
         <Paragraphs texts={natal.paragraphs} />
       </div>
@@ -77,11 +85,15 @@ export function DecadeFigure({ period }: { readonly period: NonNullable<Daeun["p
   );
 }
 
+export function DecadeHead() {
+  return <Head ground={DECADE_GROUND} sheep={<ChapterSheep chapter="decade" />}><h2 className="big">{t("toss-report.decade.section.head")}</h2></Head>;
+}
+
 export function DaeunPart({ daeun: { period, paragraphs } }: { readonly daeun: Daeun }) {
   return (
     <Section>
+      <DecadeHead />
       <div className="text">
-        <h2 className="big">{t("toss-report.decade.section.head")}</h2>
         {period !== undefined && <DecadeFigure period={period} />}
         <Paragraphs texts={paragraphs} />
       </div>

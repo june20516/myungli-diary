@@ -1,13 +1,16 @@
-// 한 해를 한 장에. 등급이나 이름표를 누르면 그 날만 남습니다.
-import { useState } from "react";
+// 한 해를 한 장에. 등급이나 특별한 날을 누르면 그 날만 남고, 날짜가 글로도 나옵니다.
 import { t } from "../copy/ko.ts";
+import { imageUrl } from "../stickers/images.ts";
+import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf } from "../stickers/props.ts";
+import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
+import { LEVELS, LevelTone, levelCount } from "./levels.tsx";
 import { LevelMark, YearSheet } from "./lines.tsx";
+import { bestTitle } from "./special.tsx";
+import { datesOfTag } from "./tags.ts";
 import { Read, Section } from "./text.tsx";
 import type { Day, LuckLevel, NewYearReport, ReportTag, SpecialDays } from "./types.ts";
-import { dayNumber, groupByMonth, monthTitle, plain, weekdayOf } from "./words.ts";
+import { datesWithin, dayNumber, groupByMonth, monthTitle, plain, weekdayOf } from "./words.ts";
 
-const LEVELS = [["very_good", "veryGood"], ["good", "good"], ["neutral", "neutral"], ["caution", "caution"]] as const satisfies readonly (readonly [LuckLevel, string])[];
-const levelText = (level: LuckLevel, n: number | string) => t(`toss-report.calendar.legend.label.${LEVELS.find(([name]) => name === level)?.[1] ?? "neutral"}`, { n });
 /** 화면 낭독기로 읽어 줄 등급. 무난한 날은 건너뜁니다. */
 const SPOKEN: readonly LuckLevel[] = ["very_good", "good", "caution"];
 const WEEKDAYS = [..."일월화수목금토"];
@@ -15,7 +18,7 @@ const WEEKDAYS = [..."일월화수목금토"];
 function spokenDays(days: readonly Day[]): string {
   return SPOKEN.flatMap((level) => {
     const numbers = days.filter(({ luckLevel }) => luckLevel === level).map(dayNumber);
-    return numbers.length === 0 ? [] : [levelText(level, numbers.join(", "))];
+    return numbers.length === 0 ? [] : [levelCount(level, numbers.join(", "))];
   }).join(". ");
 }
 
@@ -32,55 +35,85 @@ export function NumberedDays({ days }: { readonly days: readonly Day[] }) {
   );
 }
 
+export function CalendarHead() {
+  return <Head ground={CALENDAR_GROUND} sheep={<ChapterSheep chapter="calendar" />}><h2 className="big">{t("toss-report.calendar.section.head")}</h2></Head>;
+}
+
 export function LevelCounts({ counts }: { readonly counts: NewYearReport["calendar"]["counts"] }) {
-  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}>{levelText(level, counts[key])}</span>)}</p>;
+  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}>{levelCount(level, counts[key])}</span>)}</p>;
 }
 
 export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sameName"]> }) {
-  return <div className="when-row"><p className="name">{t("toss-report.special.jeongmi.title")}</p><p className="rest">{plain(day.text)}</p></div>;
+  return (
+    <div className="when-row">
+      <p className="name">{t("toss-report.special.jeongmi.title")}</p>
+      <LevelTone level={day.luckLevel} />
+      <p className="rest">{plain(day.text)}</p>
+    </div>
+  );
 }
 
-/** 이름표의 날. 한 해 내내이거나 날을 다 모르면 달력에서 고를 수 없어 null입니다. */
-function daysOfTag({ period, allDates }: ReportTag): ((day: Day) => boolean) | null {
-  if (period !== undefined) return ({ date }) => period.start <= date && date <= period.end;
-  if (allDates === undefined || allDates.length === 0) return null;
-  return ({ date }) => allDates.includes(date);
+/** 날짜를 달마다 한 줄로 모두 적습니다. */
+export function FoundDates({ dates }: { readonly dates: readonly string[] }) {
+  return (
+    <div className="found">
+      {groupByMonth(dates.map((date) => ({ date }))).map(({ key, days }) => <p key={key}><span>{monthTitle(key)}</span><span>{days.map((day) => `${String(dayNumber(day))}일`).join(", ")}</span></p>)}
+    </div>
+  );
 }
 
 interface Mark {
   readonly key: string;
   readonly label: string;
-  readonly level?: LuckLevel;
-  readonly has: (day: Day) => boolean;
+  readonly dates: readonly string[];
 }
 
-function marksOf({ calendar: { counts } }: NewYearReport, tags: readonly ReportTag[]): readonly Mark[] {
+/** 달력의 수는 만든 날부터 센 것이라, 고른 날도 그날부터입니다. */
+function levelMarks({ calendar: { counts, countsFrom = "", days } }: NewYearReport): readonly (Mark & { readonly level: LuckLevel })[] {
+  return LEVELS.map(([level, key]) => ({
+    key: level, level, label: levelCount(level, counts[key]),
+    dates: days.filter(({ date, luckLevel }) => luckLevel === level && date >= countsFrom).map(({ date }) => date),
+  }));
+}
+
+export const tagKey = ({ kind }: ReportTag) => `tag-${kind}`;
+
+function specialMarks({ calendar: { days }, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[]): readonly (Mark & { readonly prop: string | undefined })[] {
   return [
-    ...LEVELS.map(([level, key]): Mark => ({ key: level, label: levelText(level, counts[key]), level, has: ({ luckLevel }) => luckLevel === level })),
-    ...tags.flatMap((tag): Mark[] => {
-      const has = daysOfTag(tag);
-      return has === null ? [] : [{ key: `tag-${tag.kind}`, label: plain(tag.title), has }];
+    best && { key: "best", label: bestTitle(best), prop: BEST_PROP, dates: [best.date] },
+    trip && { key: "trip", label: t("toss-report.special.travel.title"), prop: TRIP_PROP, dates: datesWithin(trip, days) },
+    promise && { key: "promise", label: t("toss-report.special.promise.title"), prop: PROMISE_PROP, dates: promise.dates },
+    ...tags.map((tag) => {
+      const dates = datesOfTag(tag, days);
+      return dates === null ? undefined : { key: tagKey(tag), label: plain(tag.title), prop: propOf(tag), dates };
     }),
-  ];
+  ].filter((mark) => mark !== undefined);
 }
 
-export function CalendarPart({ report, tags }: { readonly report: NewYearReport; readonly tags: readonly ReportTag[] }) {
+export function CalendarPart({ report, tags, today, picked, onPick }: {
+  readonly report: NewYearReport;
+  readonly tags: readonly ReportTag[];
+  readonly today: string;
+  readonly picked: string | null;
+  readonly onPick: (key: string | null) => void;
+}) {
   const { calendar: { text, days }, specialDays: { sameName } } = report;
-  const [picked, setPicked] = useState<string | null>(null);
-  const marks = marksOf(report, tags);
+  const levels = levelMarks(report);
+  const specials = specialMarks(report, tags);
+  const dates = [...levels, ...specials].find(({ key }) => key === picked)?.dates;
+  const choice = (key: string) => ({ type: "button", "aria-pressed": key === picked, onClick: () => { onPick(key === picked ? null : key); } }) as const;
   return (
     <Section id="calendar">
+      <CalendarHead />
       <div className="text">
-        <h2 className="big">{t("toss-report.calendar.section.head")}</h2>
         <div><Read text={text} /></div>
-        <div className="marks">
-          {marks.map(({ key, label, level }) => (
-            <button key={key} type="button" aria-pressed={key === picked} onClick={() => { setPicked(key === picked ? null : key); }}>
-              {level !== undefined && <LevelMark level={level} />}{label}
-            </button>
-          ))}
-        </div>
-        <YearSheet days={days} lit={marks.find(({ key }) => key === picked)?.has ?? null} />
+        <p className="small quiet">{t("toss-report.calendar.pick.note")}</p>
+        <div className="marks">{levels.map(({ key, label, level }) => <button key={key} {...choice(key)}><LevelMark level={level} />{label}</button>)}</div>
+        {specials.length > 0 && (
+          <div className="marks">{specials.map(({ key, label, prop }) => <button key={key} {...choice(key)}>{prop !== undefined && <img src={imageUrl(prop)} alt="" />}{label}</button>)}</div>
+        )}
+        <div id="found" aria-live="polite">{dates !== undefined && <FoundDates dates={dates} />}</div>
+        <YearSheet days={days} today={today} lit={dates === undefined ? null : new Set(dates)} />
         <ul className="spoken">
           {groupByMonth(days).map(({ key, days: month }) => <li key={key}>{monthTitle(key)}. {spokenDays(month)}</li>)}
         </ul>

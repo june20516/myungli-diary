@@ -48,12 +48,9 @@ export function ListScreen() {
             <p className="note">{t("toss-list.keep.note")}</p>
             <div>
               {reports.map((report) => (
-                <ReportRow key={report.number} report={report} onOpen={(path) => { void navigate(path); }}>
-                  {report.status === "refunded" && <p className="note">{t("toss-list.row.refunded.note")}</p>}
-                  {report.status !== "making" && (
-                    <button type="button" className="text-btn" onClick={() => { void navigate(`/list/delete/${report.number}`); }}>{t("toss-list.row.delete.cta")}</button>
-                  )}
-                </ReportRow>
+                <ReportRow key={report.number} report={report} onOpen={(path) => { void navigate(path); }}
+                  onDelete={report.status === "making" ? undefined : () => { void navigate(`/list/delete/${report.number}`); }}
+                  note={report.status === "refunded" && <p className="note">{t("toss-list.row.refunded.note")}</p>} />
               ))}
             </div>
           </>

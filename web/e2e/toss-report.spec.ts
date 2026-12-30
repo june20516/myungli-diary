@@ -9,7 +9,7 @@ test("항목 띠: 위에 붙고, 누르면 그 항목으로 가며 주소는 그
   await toss.toReport();
   const strip = toss.app.getByRole("navigation");
   const url = await toss.app.locator("html").evaluate(() => location.href);
-  for (const item of ["calendar", "months", "days", "topics", "year"] as const) {
+  for (const item of ["calendar", "months", "days", "topics", "year", "glance"] as const) {
     const link = strip.getByRole("link", { name: copy(`toss-report.strip.item.label.${item}`), exact: true });
     await link.click();
     await expect(link).toHaveAttribute("aria-current", "true");
@@ -40,24 +40,26 @@ test("열두 달: 달을 고르면 그달의 글이 나오고, 끝의 버튼으�
   await expect(toss.button(copy("toss-report.month.next.cta"))).toBeDisabled();
 });
 
-test("달력: 등급이나 이름표를 누르면 그 날만 남고, 다시 누르면 돌아옴", async ({ page }) => {
+test("달력: 등급이나 특별한 날을 누르면 그 날만 남고 날짜가 글로도 나오며, 다시 누르면 돌아옴", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
-  const lit = toss.app.locator(".sheet366 .lit");
+  const lit = toss.app.locator(".sheet366 .day.lit");
   const marks = toss.app.locator(".marks button");
-  await expect(marks).toHaveCount(7);
-  for (const [index, days] of [[4, 22], [6, 11]] as const) {
+  // 등급 넷, 가장 좋은 날, 여행, 약속의 날, 날짜가 있는 이름표 셋
+  await expect(marks).toHaveCount(10);
+  for (const [index, days, firstLine] of [[4, 1, "10월24일"], [5, 4, "5월21일, 22일, 23일, 24일"], [7, 22, "2월14일, 26일"], [9, 11, "2월13일"]] as const) {
     await marks.nth(index).click();
     await expect(marks.nth(index)).toHaveAttribute("aria-pressed", "true");
     await expect(lit).toHaveCount(days);
+    await expect(toss.app.locator("#found p").first()).toHaveText(firstLine);
   }
   await marks.nth(0).click();
   const [count] = /\d+/.exec(await marks.nth(0).innerText()) ?? [];
   await expect(lit).toHaveCount(Number(count));
   await marks.nth(0).click();
   await expect(lit).toHaveCount(0);
-  await expect(toss.app.locator(".sheet366.only")).toHaveCount(0);
+  await expect(toss.app.locator("#found p")).toHaveCount(0);
 });
 
 test("입력 화면의 고르기는 본문의 달 고르기와 섞이지 않음", async ({ page }) => {

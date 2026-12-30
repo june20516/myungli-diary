@@ -1,29 +1,44 @@
 // 신년 리포트 본문. 토스에 기대지 않아 다른 곳에서도 그대로 그릴 수 있습니다.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { Band, RARITY_GROUND } from "./band.tsx";
-import { CalendarPart } from "./calendar.tsx";
+import { receivedProps } from "../stickers/props.ts";
+import { Stickers } from "../stickers/stickers.tsx";
+import { ChapterSheep, Head } from "./band.tsx";
+import { CalendarPart, tagKey } from "./calendar.tsx";
+import { GlanceRows, GlanceTitle } from "./glance.tsx";
+import { LevelNames } from "./levels.tsx";
 import { YearLines } from "./lines.tsx";
 import { MonthsPart } from "./months.tsx";
 import { DaeunPart, NatalPart } from "./natal.tsx";
-import { SpecialPart, knownTags, specialItems } from "./special.tsx";
+import { SpecialPart, SpecialTitle, TagDates, specialItems } from "./special.tsx";
 import { Strip } from "./strip.tsx";
+import { knownTags } from "./tags.ts";
 import { Read, Section } from "./text.tsx";
 import { ThemePart } from "./theme.tsx";
 import { TopicsPart } from "./topics.tsx";
-import type { NewYearReport } from "./types.ts";
+import type { NewYearReport, ReportTag } from "./types.ts";
 import { plain } from "./words.ts";
 
-function Cover({ name, report: { calendar, headline }, action }: { readonly name: string; readonly report: NewYearReport; readonly action: ReactNode }) {
+/** 첫 장: 첫머리의 양과 받은 스티커, 이름, 올해의 제목 */
+export function FrontPage({ name, report }: { readonly name: string; readonly report: NewYearReport }) {
   return (
-    <header className="band seen">
-      <h1 className="big" id="report-title" tabIndex={-1}>{t("toss-report.cover.title", { name })}</h1>
-      <YearLines levels={calendar.days.map(({ luckLevel }) => luckLevel)} />
-      <p className="small">{t("toss-report.cover.pattern.note")}</p>
-      <div><Read text={headline} /></div>
-      <p className="small">{t("toss-report.cover.period.note")}</p>
-      {action}
+    <header className="film front-page">
+      <Stickers picture={{ kind: "share", props: receivedProps(report) }} moving={false} />
+      <h1 className="name" id="report-title" tabIndex={-1}>{t("toss-report.cover.title", { name })}</h1>
+      <p className="big">{plain(report.theme.title)}</p>
     </header>
+  );
+}
+
+/** 한 줄과 한 해의 선 */
+export function YearFigure({ report: { headline, calendar } }: { readonly report: NewYearReport }) {
+  return (
+    <>
+      <div><Read text={headline} /></div>
+      <YearLines days={calendar.days} />
+      <LevelNames />
+      <p className="small quiet">{t("toss-report.cover.pattern.note")}</p>
+    </>
   );
 }
 
@@ -34,14 +49,17 @@ export function rarityCount({ oneIn, under }: Rarity, slot: "toss-report.same.co
   return t(`${slot}.${under ? "under" : "oneIn"}`, { n: oneIn.toLocaleString("ko") });
 }
 
-export function RarityBand({ rarity }: { readonly rarity: Rarity }) {
+export function RarityHead({ rarity }: { readonly rarity: Rarity }) {
   return (
-    <Band ground={RARITY_GROUND}>
+    <Head cut="rarity" sheep={<Stickers picture={{ kind: "chapter", sheep: "wow" }} moving={false} />}>
       <h2 className="name">{t("toss-report.same.section.head")}</h2>
       <p className="big">{rarityCount(rarity)}</p>
-      <p className="small">{plain(rarity.text)}</p>
-    </Band>
+    </Head>
   );
+}
+
+export function ClosingHead() {
+  return <Head cut="end" sheep={<ChapterSheep chapter="end" />}><h2 className="big">{t("toss-report.closing.section.head")}</h2></Head>;
 }
 
 export function FunNote() {
@@ -53,27 +71,50 @@ export function ReportBody({ name, report, today, coverAction, after }: {
   readonly report: NewYearReport;
   /** 한국의 오늘. 2027-02-04 */
   readonly today: string;
-  /** 첫 장 맨 아래의 버튼 */
+  /** 한 해의 선 아래의 버튼 */
   readonly coverAction?: ReactNode;
   /** 맺음 뒤에 붙는 것(내려받기, 번호, 문의, 지우기) */
   readonly after: ReactNode;
 }) {
-  const { calendar: { days }, natal, daeun, theme, topics, months, rarity } = report;
+  const { calendar: { days }, glance, natal, daeun, theme, topics, months, rarity } = report;
+  const [picked, setPicked] = useState<string | null>(null);
   const tags = knownTags(report.tags);
-  const special = specialItems(report.specialDays, tags, days);
+  /** 달력으로 가서 그 이름표의 날만 켭니다. */
+  const showAll = (tag: ReportTag) => {
+    setPicked(tagKey(tag));
+    requestAnimationFrame(() => { document.getElementById("found")?.scrollIntoView({ block: "center" }); });
+  };
+  const datesOf = (tag: ReportTag) => (
+    <>
+      <TagDates tag={tag} />
+      {tag.allDates !== undefined && tag.allDates.length > tag.dates.length && (
+        <button type="button" className="link" onClick={() => { showAll(tag); }}>{t("toss-report.special.tag.all.cta", { n: tag.allDates.length })}</button>
+      )}
+    </>
+  );
+  const special = specialItems(report.specialDays, tags, days, datesOf);
   return (
     <main className="report">
-      <Cover name={name} report={report} action={coverAction} />
-      <Strip hasSpecial={special.length > 0} />
+      <FrontPage name={name} report={report} />
+      <Strip hasGlance={glance !== undefined} hasSpecial={special.length > 0} />
+      {glance !== undefined && <Section id="glance"><div className="text"><GlanceTitle /><GlanceRows glance={glance} /></div></Section>}
+      <Section>
+        <div className="text">
+          <YearFigure report={report} />
+          <p className="small quiet">{t("toss-report.cover.period.note")}</p>
+          {coverAction}
+        </div>
+      </Section>
       <NatalPart natal={natal} />
       <DaeunPart daeun={daeun} />
       <ThemePart theme={theme} pillars={natal.pillars} />
       <TopicsPart topics={topics} months={months} />
-      <MonthsPart months={months} days={days} today={today} />
-      <CalendarPart report={report} tags={tags} />
-      {special.length > 0 && <SpecialPart items={special} />}
+      <MonthsPart report={report} days={days} today={today} />
+      <CalendarPart report={report} tags={tags} today={today} picked={picked} onPick={setPicked} />
+      {special.length > 0 && <SpecialPart title={<SpecialTitle report={report} tags={tags} />} items={special} />}
+      {rarity !== undefined && <Section><RarityHead rarity={rarity} /><div className="text"><p className="rest">{plain(rarity.text)}</p></div></Section>}
       <Section>
-        {rarity !== undefined && <RarityBand rarity={rarity} />}
+        <ClosingHead />
         <div className="text">
           <div><Read text={report.wrap} /></div>
           <FunNote />

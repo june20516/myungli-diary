@@ -16,6 +16,8 @@ export interface FakeServer extends ContentApi {
   now: () => Date;
   /** 새로 만든 리포트의 상태 */
   newStatus: ReportStatus;
+  /** 완성된 리포트의 본문 */
+  body: () => NewYearReport;
   readonly tickets: { readonly id: string; readonly orderId: string; used: boolean; reportNumber?: string }[];
   readonly made: ReportSummary[];
 }
@@ -57,6 +59,7 @@ export function createFakeServer(): FakeServer {
     createBreaks: null,
     now: () => new Date("2026-12-29T00:00:00Z"),
     newStatus: "ready",
+    body: () => EXAMPLE,
     tickets: [],
     made: [],
     cities: (query) => Promise.resolve(FAKE_CITIES.filter(({ name }) => name.startsWith(query))),
@@ -94,7 +97,7 @@ export function createFakeServer(): FakeServer {
     },
     report(number) {
       const summary = server.made.find((made) => made.number === number);
-      return Promise.resolve(summary === undefined ? null : { summary, body: summary.status === "ready" ? EXAMPLE : null });
+      return Promise.resolve(summary === undefined ? null : { summary, body: summary.status === "ready" ? server.body() : null });
     },
     reports: () => Promise.resolve(server.made.map((report) => (report.status === "ready" ? { ...report, dayLevels: DAY_LEVELS } : report))),
     deleteReport(number) {

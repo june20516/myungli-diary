@@ -6,12 +6,15 @@ import { GState, jsPDF } from "jspdf";
 import { appGlyphs } from "../fonts/glyphs.ts";
 import { base64Of } from "./base64.ts";
 import { drawCanvas } from "./canvas.ts";
+import { bakePictures, type Drawable } from "./pictures.ts";
 import { rgba, type Font, type Shape } from "./shapes.ts";
 
 const FONT_URLS = { "gowun-dodum": gowunDodum, "pretendard-400": pretendard400, "pretendard-600": pretendard600 } as const;
 type FontName = keyof typeof FONT_URLS;
 const PT_PER_PX = 0.75;
 const RASTER_SCALE = 4;
+/** 양과 막은 색이 많아 JPEG로 담습니다. 띠의 바탕까지 한 장이라 이은 자리가 없습니다. */
+const PICTURE_QUALITY = 0.88;
 
 function fontName({ family, weight }: Font): FontName {
   if (family === "Gowun Dodum") return "gowun-dodum";
@@ -82,7 +85,12 @@ export async function drawPdf({ title, width, height, pages }: PdfPages): Promis
   pdf.setLanguage("ko");
   await addFonts(pdf);
   const glyphs = new Set(appGlyphs());
-  const draw = (shape: Shape) => {
+  const draw = (shape: Drawable) => {
+    if (shape.kind === "image") {
+      pdf.setGState(new GState({ opacity: 1 }));
+      pdf.addImage(shape.canvas.toDataURL("image/jpeg", PICTURE_QUALITY), "JPEG", shape.x, shape.y, shape.width, shape.height, undefined, "FAST");
+      return;
+    }
     if (shape.kind === "box") { drawBox(pdf, shape); return; }
     if (shape.kind === "text" && [...shape.text].some((letter) => !glyphs.has(letter))) { drawTextAsImage(pdf, shape); return; }
     if (shape.kind === "line") { drawLine(pdf, shape); return; }
@@ -92,9 +100,10 @@ export async function drawPdf({ title, width, height, pages }: PdfPages): Promis
     pdf.setFontSize(shape.font.size * PT_PER_PX);
     pdf.text(shape.text, shape.x, shape.baseline, { charSpace: shape.font.spacing });
   };
-  pages.forEach((shapes, index) => {
+  for (const [index, shapes] of pages.entries()) {
     if (index > 0) pdf.addPage([width, height]);
-    shapes.forEach(draw);
-  });
+    // 쪽마다 굽고 버려, 그림이 한꺼번에 메모리에 쌓이지 않습니다.
+    (await bakePictures(shapes)).forEach(draw);
+  }
   return pdf.output("blob");
 }
