@@ -270,7 +270,7 @@
 - {slot: new_year.tag, key: new_year.tag.gwiin_virtue.title, text: "귀인과 길일이 겹친 날"}
 - {slot: new_year.tag, key: new_year.tag.gwiin_virtue.text, text: "도움을 청하거나 고마웠다고 말하기 좋아요. 태어난 날의 글자로 찾는 귀인의 날에, 옛 달력이 꼽은 좋은 날 두 가지가 한꺼번에 겹쳤어요. 늦은 인사도 이날은 반가워요."}
 - {slot: new_year.tag, key: new_year.tag.gwiin_year.title, text: "귀인이 드는 해"}
-- {slot: new_year.tag, key: new_year.tag.gwiin_year.text, text: "한 해 동안 먼저 도움을 청해 볼 만해요. 귀인은 어려울 때 돕는 사람을 뜻해요. 태어난 날의 글자로 귀인을 찾으면 올해 땅의 글자인 미가 나와서, 올해를 귀인이 드는 해로 보아요."}
+- {slot: new_year.tag, key: new_year.tag.gwiin_year.text, text: "한 해 동안 먼저 도움을 청해 볼 만해요. 귀인은 어려울 때 돕는 사람을 뜻하고, 태어난 날의 글자로 찾아요. 올해 땅의 글자인 미가 이 사주의 귀인이에요."}
 - {slot: new_year.tag, key: new_year.tag.yeokma.title, text: "훌쩍 떠나기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.yeokma.text, text: "길을 나서거나 늘 있던 자리를 바꾸기 좋아요. 사주에 있는 역마, 곧 먼 길을 달리는 말에서 온 글자가 이날에도 와요. 멀리 가지 못하면 안 가 본 골목도 좋아요."}
 - {slot: new_year.tag, key: new_year.tag.dohwa.title, text: "차려입고 나서는 날"}
@@ -291,6 +291,7 @@
 - {slot: new_year.tag, key: new_year.tag.dohwa.text.teen, text: "좋아하는 옷을 입고 친구들과 사진을 남겨 보세요. 사주에 있는 복숭아꽃을 뜻하는 글자가 이날에도 와요. 발표하거나 무대에 서는 날로도 잘 어울려요."}
 - {slot: new_year.tag, key: new_year.tag.yeokma.title.teen, text: "새로운 곳에 가 보는 날"}
 - {slot: new_year.tag, key: new_year.tag.yeokma.text.teen, text: "가 보고 싶던 곳에 친구나 어른과 함께 가기 좋아요. 사주에 있는 역마, 곧 먼 길을 달리는 말에서 온 글자가 이날에도 와요. 멀리 못 가면 안 가 본 도서관도 좋아요."}
+- {slot: new_year.tag, key: new_year.tag.gwiin_year.gisin, text: "귀인은 그 글자가 사주에 힘이 되는지와 따로 찾아요. 부담이 되는 글자여도 도와줄 사람은 있다고 보아요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.good, text: "그동안 해 온 일을 사람들 앞에 내놓기 좋은 때예요. 자신 있는 것 하나를 골라 보여 줘도 좋아요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.caution, text: "맡은 일이 한꺼번에 몰릴 수 있어요. 날짜가 겹치지 않게 먼저 조정해 두면 한결 수월해요."}
 - {slot: new_year.topic_month, key: new_year.topic.money.month.good, text: "돈 이야기를 편하게 꺼낼 수 있는 때예요. 얼마가 왜 필요한지 먼저 적어 보고 말하면 이야기가 짧아져요."}
@@ -341,7 +342,7 @@
 - {slot: new_year.day, key: new_year.day.same_name.neutral, text: "사주로 보면 무난한 날이라, 평소처럼 지내면 돼요."}
 - {slot: new_year.day, key: new_year.day.same_name.caution, text: "사주로 보면 조심할 날이라, 큰 결정은 다른 날에 하는 편이 나아요."}
 - {slot: new_year.day, key: new_year.day.promise.teen, text: "상대와 뜻을 맞추기 쉬운 날이에요. 부탁이나 화해, 미뤄 둔 이야기를 할 날로 잡아 보세요. 태어난 날의 두 글자가 이날의 글자와 모두 짝을 이뤄요."}
-- {slot: new_year.day, key: new_year.day.best.holiday, text: "공휴일이라 서두르지 않고 하루를 통째로 쓰기 좋아요."}
+- {slot: new_year.day, key: new_year.day.best.holiday, text: "이날은 {holiday}, 쉬는 날이에요. 서두르지 않고 하루를 통째로 쓰기 좋아요."}
 - {slot: new_year.day, key: new_year.day.trip_length.two, text: "좋은 날이 이틀이니, 한곳에 머물며 느긋하게 쉬어도 좋아요."}
 - {slot: new_year.day, key: new_year.day.trip_length.long, text: "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요."}
 - {slot: new_year.day, key: new_year.day.promise.clash_month, text: "말이 어긋나기 쉬운 달에 들었더라도, 위의 날에는 이야기가 잘 통하는 편이에요."}
