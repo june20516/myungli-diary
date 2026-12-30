@@ -368,6 +368,29 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 	assert.Equal(t, 309+28+55, count)
 }
 
+// 남은 달의 머리글은 표지의 제목을 따옴표로 옮깁니다. 나이와 때가 달라도 그 사람이 표지에서 읽은 제목과 같아야 합니다.
+func TestMonthsAheadText_QuotesTheTitle(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	quoted := regexp.MustCompile(`"([^"]+)"`)
+	for stem := range impossibleMonths {
+		for _, age := range []string{".teen", "", ".middle", ".senior"} {
+			c := &composer{
+				edition: editions[report.NewYear2027], texts: texts,
+				variants: []string{".late" + age, ".late", age, ""},
+			}
+			title := plain(c.text(c.editionText("title", stem)))
+			for _, key := range []string{"late.good", "late.mixed", "last.good"} {
+				ahead := plain(c.text(c.editionText("ahead", stem, key)))
+				found := quoted.FindStringSubmatch(ahead)
+				if assert.NotNil(t, found, ahead) {
+					assert.Equal(t, title, found[1], "%s%s %s", stem, age, key)
+				}
+			}
+			require.NoError(t, c.err)
+		}
+	}
+}
+
 // personLine은 기록의 한 줄(한 사람)입니다.
 type personLine struct {
 	index int
