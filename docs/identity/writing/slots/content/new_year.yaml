@@ -787,7 +787,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 즐기고, 앞뒤 하루는 비워 두세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 즐기고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -880,7 +880,7 @@
   purpose: info
   user_state: "그날이 조심할 달 안에 있거나 1월 1일일 때, 무엇을 달리하면 좋은지 봅니다."
   structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 달이라는 말과 그날을 어떻게 쓰면 좋은지를 어긋나지 않게 함께 말합니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.<best|trip|run|promise>는 그날(여행과 잇따르는 며칠은 모든 날)이 흐름이 caution인 달에 들 때마다 붙고, note.tag는 앞에서 아무 한마디도 하지 않았을 때만 붙습니다. 약속의 날과 이름표의 날짜 가운데 일부만 들면 promise.some과 tag.some이고, {date}는 그런 날을 모두 이은 글입니다('9월 30일', '8월 11일과 10월 10일', '8월 11일, 10월 10일과 12월 9일' 꼴이고 늘 '일'로 끝납니다). note.later는 한마디를 붙이지 않은 이름표의 날이 뒤에 더 조심할 달에 들 때 첫 한마디 뒤에 한 문장으로 잇습니다. note.same_name은 이름이 같은 날(7월 27일)이 조심할 달에 든 좋은 날일 때 붙습니다(AQ11-R6, S5). note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.<best|trip|run|promise>는 그날(여행과 잇따르는 며칠은 모든 날)이 흐름이 caution인 달에 들 때마다 붙고, note.tag는 앞에서 아무 한마디도 하지 않았을 때만 붙습니다. 약속의 날과 이름표의 날짜 가운데 일부만 들면 promise.some과 tag.some이고, {date}는 그런 날을 모두 이은 글입니다('9월 30일', '8월 11일과 10월 10일', '8월 11일, 10월 10일과 12월 9일' 꼴이고 늘 '일'로 끝납니다). note.later는 한마디를 붙이지 않은 이름표의 날이 뒤에 더 조심할 달에 들 때 첫 한마디 뒤에 한 문장으로 잇습니다. note.tag.many는 드는 날이 여섯 이상인 이름표에서 그 일부가 조심할 달에 들 때 쓰고 날짜를 대지 않습니다. 바로 뒤에 note.later가 이어질 수 있어 둘을 이어 100자 안입니다(AQ11-R9, R10). note.same_name은 이름이 같은 날(7월 27일)이 조심할 달에 든 좋은 날일 때 붙습니다(AQ11-R6, S5). note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -896,6 +896,7 @@
     - new_year.day.note.run
     - new_year.day.note.later
     - new_year.day.note.same_name
+    - new_year.day.note.tag.many
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
