@@ -1,22 +1,28 @@
-// 첫머리의 바탕 그림이 들어갈 자리. design의 그림이 오면 이 파일만 바꿉니다(#1991).
+// 첫머리의 바탕. 장면과 글을 모르므로, 방향이 바뀌면 이 파일과 film.ts만 바꿉니다(AQ9-R6).
 import { useEffect, useRef, useState } from "react";
+import { startFilm, type Film } from "./film.ts";
 import type { StoryMode } from "./mode.ts";
-import type { SceneKind } from "./scenes.ts";
 
 function wantsMotion(mode: StoryMode): boolean {
   return mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** 멈춘 그림에서 시작하고, 움직일 수 있을 때만 바꿉니다. WebGL을 받지 못하면 멈춘 그림 그대로입니다. */
-export function Backdrop({ mode, scene }: { readonly mode: StoryMode; readonly scene: SceneKind }) {
+export function Backdrop({ mode, at }: { readonly mode: StoryMode; readonly at: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const film = useRef<Film | null>(null);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
-    setMoving(wantsMotion(mode) && canvas.current?.getContext("webgl2") != null);
+    if (canvas.current === null || !wantsMotion(mode)) return;
+    const started = startFilm(canvas.current, () => { setMoving(false); });
+    film.current = started;
+    setMoving(started !== null);
+    return () => { started?.stop(); film.current = null; setMoving(false); };
   }, [mode]);
+  useEffect(() => { film.current?.slideTo(at); }, [at, moving]);
   return (
-    <div className="story-backdrop" data-picture={moving ? "moving" : "still"} data-scene={scene} aria-hidden="true">
-      <canvas ref={canvas} hidden={!moving} />
+    <div className="story-backdrop" data-picture={moving ? "moving" : "still"} aria-hidden="true">
+      <canvas ref={canvas} data-ready={moving} />
     </div>
   );
 }

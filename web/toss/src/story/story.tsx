@@ -4,6 +4,7 @@ import { Backdrop } from "./backdrop.tsx";
 import { DRAFT } from "./draft-copy.ts";
 import type { StoryMode } from "./mode.ts";
 import type { Scene } from "./scenes.ts";
+import { Stickers } from "./stickers.tsx";
 import "./story.css";
 
 const SWIPE_PX = 40;
@@ -59,15 +60,18 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
   if (scene === undefined) return null;
   return (
     <main className="story">
-      <Backdrop mode={mode} scene={scene.kind} />
+      <Backdrop mode={mode} at={at} />
       <div className="story-top">
         <p className="note" role="img" aria-label={DRAFT.position(at + 1, scenes.length)}>{at + 1} / {scenes.length}</p>
         <button type="button" className="text-btn" onClick={onDone}>{DRAFT.skip}</button>
       </div>
       <div className="story-scene" {...touch}>
-        {scene.over !== undefined && <p className="label">{scene.over}</p>}
-        <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>
-        {scene.line !== undefined && <p className="read">{scene.line}</p>}
+        <Stickers key={`stickers-${scene.key}`} scene={scene} />
+        <div key={scene.key} className="paper-sticker">
+          {scene.over !== undefined && <p className="label">{scene.over}</p>}
+          <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>
+          {scene.line !== undefined && <p className="read">{scene.line}</p>}
+        </div>
         {at === last && <button type="button" className="text-btn" onClick={() => { setAt(0); }}>{DRAFT.restart}</button>}
       </div>
       <div className="story-foot">

@@ -12,8 +12,14 @@ Reflect.deleteProperty(WITHOUT_RARITY, "rarity");
 const kinds = (report: NewYearReport) => scenesOf("하늘", report).map(({ kind }) => kind);
 
 test("값이 없는 장면은 자리째 빠지고, 시작과 제목과 끝은 늘 있음", () => {
-  expect(kinds(REPORT)).toEqual(["open", "theme", "trip", "best", "rarity", "end"]);
-  expect(kinds({ ...WITHOUT_RARITY, specialDays: {} })).toEqual(["open", "theme", "end"]);
+  expect(kinds(REPORT)).toEqual(["open", "theme", "best", "trip", "tag", "tag", "tag", "tag", "rarity", "end"]);
+  expect(kinds({ ...WITHOUT_RARITY, specialDays: {}, tags: [] })).toEqual(["open", "theme", "end"]);
+});
+
+test("마지막 장면에 그 사람이 받은 소품이 모이고, 이름표가 없으면 가장 좋은 날과 여행만", () => {
+  const collected = (report: NewYearReport) => scenesOf("하늘", report).at(-1)?.props;
+  expect(collected(REPORT)).toEqual(["best", "trip", ...(REPORT.tags ?? []).map(({ family }) => family)]);
+  expect(collected({ ...REPORT, tags: [] })).toEqual(["best", "trip"]);
 });
 
 test("본 첫머리는 리포트마다 따로 적음", async () => {
