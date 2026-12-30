@@ -32,6 +32,9 @@ export const YearLines = memo(function YearLines({ levels }: { readonly levels: 
   );
 });
 
+/** 등급을 아직 모르는 한 해 */
+export const PLAIN_YEAR: readonly LuckLevel[] = Array.from({ length: DAYS }, () => "neutral");
+
 /** 등급 버튼 앞의 작은 견본 */
 export function LevelMark({ level }: { readonly level: LuckLevel }) {
   return <svg viewBox="0 0 8 44" preserveAspectRatio="none" aria-hidden="true"><DayLine level={level} x={0} width={8} /></svg>;

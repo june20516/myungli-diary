@@ -8,7 +8,7 @@ SOCIAL_ORIGIN=http://127.0.0.1:47296 pnpm --filter toss build:preview
 python3 -m http.server 47296 --bind 127.0.0.1 --directory social/dist
 
 # 2. 다른 터미널에서 에뮬레이터를 읽기 전용으로 켜고, 바깥 네트워크를 끊음
-~/Library/Android/sdk/emulator/emulator -avd <이름> -read-only -no-window -no-snapshot -port 5584
+~/Library/Android/sdk/emulator/emulator -avd <이름> -read-only -no-window -no-snapshot -port 5584 -gpu host
 adb -s emulator-5584 shell cmd connectivity airplane-mode enable
 adb -s emulator-5584 reverse tcp:47296 tcp:47296
 
@@ -22,3 +22,4 @@ adb -s emulator-5584 emu kill
 * **볼 것:** `95%(ms)`가 16.7이면 초당 60장입니다. `느린 장(%)`은 34ms를 넘긴 장(초당 30장보다 느림)의 비율입니다. CPU를 1/4, 1/6로 늦춘 값도 함께 냅니다.
 * 에뮬레이터가 WebGL을 주지 않으면 브라우저를 새로 켜서 다섯 번까지 다시 합니다. 그래도 안 되면 값을 내지 않고 실패합니다.
 * 결과에는 기기, 안드로이드, Chrome의 판과 함께 돌린 다른 일이 있었는지를 적습니다.
+* `-gpu swiftshader_indirect`로 켜면 GPU 없이 그리는 나쁜 쪽 끝의 값이 나옵니다. 그림자(`drop-shadow`)가 붙은 양이 움직이면 매번 다시 그리므로 여기서는 느립니다. 2026-12-30: GPU로 느린 장 1% 이하, GPU 없이 46~57%.

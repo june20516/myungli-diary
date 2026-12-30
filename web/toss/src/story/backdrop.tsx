@@ -1,22 +1,37 @@
-// 첫머리의 바탕 그림이 들어갈 자리. design의 그림이 오면 이 파일만 바꿉니다(#1991).
+// 첫머리의 바탕. 장면과 글을 모르므로, 방향이 바뀌면 design의 film.js와 이 파일만 바꿉니다(AQ9-R6).
+import { startFilm } from "@design/web/toss/story/film.js";
 import { useEffect, useRef, useState } from "react";
-import type { StoryMode } from "./mode.ts";
-import type { SceneKind } from "./scenes.ts";
 
-function wantsMotion(mode: StoryMode): boolean {
-  return mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+type Film = NonNullable<ReturnType<typeof startFilm>>;
+
+function FlowingFilm({ at, onUnavailable }: { readonly at: number; readonly onUnavailable: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const film = useRef<Film | null>(null);
+  useEffect(() => {
+    const target = canvas.current;
+    if (target === null) return;
+    film.current = startFilm(target);
+    if (film.current === null) onUnavailable();
+    // 기기가 그래픽을 거두어 가면 멈춘 막으로 돌아갑니다.
+    target.addEventListener("webglcontextlost", onUnavailable);
+    return () => {
+      target.removeEventListener("webglcontextlost", onUnavailable);
+      film.current?.stop();
+      film.current = null;
+    };
+  }, [onUnavailable]);
+  useEffect(() => { film.current?.show(at); }, [at]);
+  return <canvas ref={canvas} />;
 }
 
-/** 멈춘 그림에서 시작하고, 움직일 수 있을 때만 바꿉니다. WebGL을 받지 못하면 멈춘 그림 그대로입니다. */
-export function Backdrop({ mode, scene }: { readonly mode: StoryMode; readonly scene: SceneKind }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [moving, setMoving] = useState(false);
-  useEffect(() => {
-    setMoving(wantsMotion(mode) && canvas.current?.getContext("webgl2") != null);
-  }, [mode]);
+/** 움직이지 않거나 WebGL을 받지 못하면 멈춘 막(story.css의 .film)만 보입니다. */
+export function Backdrop({ moving, at }: { readonly moving: boolean; readonly at: number }) {
+  const [available, setAvailable] = useState(true);
+  const [onUnavailable] = useState(() => () => { setAvailable(false); });
+  const flowing = moving && available;
   return (
-    <div className="story-backdrop" data-picture={moving ? "moving" : "still"} data-scene={scene} aria-hidden="true">
-      <canvas ref={canvas} hidden={!moving} />
+    <div className="film" data-picture={flowing ? "moving" : "still"} aria-hidden="true">
+      {flowing && <FlowingFilm at={at} onUnavailable={onUnavailable} />}
     </div>
   );
 }

@@ -1,10 +1,10 @@
 // 넘겨 보는 첫머리. 저절로 넘어가지 않습니다. 화면 누르기, 밀기, 아래 버튼, 방향키가 같은 일을 합니다.
-import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
+import { t } from "../copy/ko.ts";
+import { Stickers } from "../stickers/stickers.tsx";
 import { Backdrop } from "./backdrop.tsx";
-import { DRAFT } from "./draft-copy.ts";
 import type { StoryMode } from "./mode.ts";
 import type { Scene } from "./scenes.ts";
-import "./story.css";
 
 const SWIPE_PX = 40;
 
@@ -31,8 +31,21 @@ function useTurnByTouch(turn: (step: 1 | -1) => void) {
   };
 }
 
+function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObject<HTMLHeadingElement | null> }) {
+  return (
+    <div className="story-words">
+      {scene.over !== undefined && <p className="over">{scene.over}</p>}
+      <h1 ref={title} tabIndex={-1} className={scene.long === true ? "long" : undefined}>{scene.title}{scene.spoken !== undefined && <span className="hidden"> {scene.spoken}</span>}</h1>
+      {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((date) => <span key={date}>{date}</span>)}</p>}
+      {scene.line !== undefined && <p className="line">{scene.line}</p>}
+      {scene.rare !== undefined && <p className="rare">{scene.rare}</p>}
+    </div>
+  );
+}
+
 export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scene[]; readonly mode: StoryMode; readonly onDone: () => void }) {
   const [at, setAt] = useState(0);
+  const [moving, setMoving] = useState(() => mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const title = useRef<HTMLHeadingElement>(null);
   const last = scenes.length - 1;
   const turn = (step: 1 | -1) => {
@@ -59,20 +72,25 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
   if (scene === undefined) return null;
   return (
     <main className="story">
-      <Backdrop mode={mode} scene={scene.kind} />
+      <Backdrop moving={moving} at={at} />
       <div className="story-top">
-        <p className="note" role="img" aria-label={DRAFT.position(at + 1, scenes.length)}>{at + 1} / {scenes.length}</p>
-        <button type="button" className="text-btn" onClick={onDone}>{DRAFT.skip}</button>
+        <div className="steps" role="img" aria-label={t("toss-story.position.label", { n: scenes.length, k: at + 1 })}>
+          {scenes.map(({ key }, index) => <i key={key} className={index <= at ? "done" : undefined} />)}
+        </div>
+        <div className="story-tools">
+          {/* 멈춘 그림으로 배포하면 켤 움직임이 없습니다. */}
+          {mode === "moving" && <button type="button" onClick={() => { setMoving(!moving); }}>{t(moving ? "toss-story.motion.cta.off" : "toss-story.motion.cta.on")}</button>}
+          <button type="button" className="skip" onClick={onDone}>{t("toss-story.skip.cta")}</button>
+        </div>
       </div>
       <div className="story-scene" {...touch}>
-        {scene.over !== undefined && <p className="label">{scene.over}</p>}
-        <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>
-        {scene.line !== undefined && <p className="read">{scene.line}</p>}
-        {at === last && <button type="button" className="text-btn" onClick={() => { setAt(0); }}>{DRAFT.restart}</button>}
+        <div className="stage"><Stickers key={scene.key} picture={scene.picture} moving={moving} /></div>
+        <Words scene={scene} title={title} />
       </div>
       <div className="story-foot">
-        {at > 0 && <button type="button" className="btn line" onClick={() => { turn(-1); }}>{DRAFT.previous}</button>}
-        <button type="button" className="btn paper" onClick={() => { turn(1); }}>{at === last ? DRAFT.finish : DRAFT.next}</button>
+        {at === last && <button type="button" onClick={() => { setAt(0); }}>{t("toss-story.restart.cta")}</button>}
+        {at > 0 && at < last && <button type="button" onClick={() => { turn(-1); }}>{t("toss-story.previous.cta")}</button>}
+        <button type="button" className="go" onClick={() => { turn(1); }}>{t(at === last ? "toss-story.finish.cta" : "toss-story.next.cta")}</button>
       </div>
     </main>
   );

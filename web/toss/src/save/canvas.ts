@@ -39,8 +39,8 @@ function drawShape(context: CanvasRenderingContext2D, shape: Shape): void {
   }
 }
 
-/** area만큼을 scale배로 그립니다. */
-export function drawCanvas(shapes: readonly Shape[], area: Box, scale: number): HTMLCanvasElement {
+/** area만큼을 scale배로 그립니다. drawUnder는 도형의 밑에 먼저 그릴 것입니다. */
+export function drawCanvas(shapes: readonly Shape[], area: Box, scale: number, drawUnder?: (context: CanvasRenderingContext2D) => void): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
   canvas.width = Math.ceil(area.width * scale);
   canvas.height = Math.ceil(area.height * scale);
@@ -48,6 +48,7 @@ export function drawCanvas(shapes: readonly Shape[], area: Box, scale: number): 
   if (context === null) throw new Error("canvas를 쓸 수 없음");
   context.scale(scale, scale);
   context.translate(-area.x, -area.y);
+  drawUnder?.(context);
   for (const shape of shapes) drawShape(context, shape);
   return canvas;
 }

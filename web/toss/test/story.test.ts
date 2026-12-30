@@ -1,6 +1,7 @@
+import { pictureOf } from "@design/web/toss/story/picture.js";
 import me from "@examples/new-year-report-me.json";
 import { expect, test } from "vitest";
-import type { NewYearReport } from "../src/report/types.ts";
+import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { scenesOf } from "../src/story/scenes.ts";
 import { hasSeenStory, markStorySeen } from "../src/story/seen.ts";
 import { createFakeToss } from "../src/toss/fake.ts";
@@ -9,11 +10,43 @@ import type { TossPort } from "../src/toss/port.ts";
 const REPORT = me.newYear as NewYearReport;
 const WITHOUT_RARITY = { ...REPORT };
 Reflect.deleteProperty(WITHOUT_RARITY, "rarity");
-const kinds = (report: NewYearReport) => scenesOf("하늘", report).map(({ kind }) => kind);
+const scenes = (report: NewYearReport) => scenesOf("하늘", report);
+const kinds = (report: NewYearReport) => scenes(report).map(({ picture }) => picture.kind);
+const [TAG] = REPORT.tags ?? [];
+if (TAG === undefined) throw new Error("견본에 이름표가 없음");
+const withTags = (...tags: readonly ReportTag[]): NewYearReport => ({ ...REPORT, tags });
+const tagScenes = (...tags: readonly ReportTag[]) => scenes(withTags(...tags)).filter(({ picture }) => picture.kind === "tag");
 
 test("값이 없는 장면은 자리째 빠지고, 시작과 제목과 끝은 늘 있음", () => {
-  expect(kinds(REPORT)).toEqual(["open", "theme", "trip", "best", "rarity", "end"]);
-  expect(kinds({ ...WITHOUT_RARITY, specialDays: {} })).toEqual(["open", "theme", "end"]);
+  expect(kinds(REPORT)).toEqual(["open", "theme", "tag", "tag", "tag", "tag", "trip", "best", "rarity", "end"]);
+  expect(kinds(withTags())).toEqual(["open", "theme", "trip", "best", "rarity", "end"]);
+  expect(kinds({ ...WITHOUT_RARITY, specialDays: {}, tags: [] })).toEqual(["open", "theme", "end"]);
+});
+
+test("마지막 장면에 받은 소품이 모두 모이고, 이름표가 없으면 여행과 가장 좋은 날만", () => {
+  expect(scenes(REPORT).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "suitcase", "cup"] });
+  expect(scenes(withTags()).at(-1)?.picture).toEqual({ kind: "end", props: ["suitcase", "cup"] });
+});
+
+test("모르는 종류는 갈래의 소품을 쓰고, 갈래도 모르면 장면이 빠짐", () => {
+  expect(tagScenes({ ...TAG, kind: "new_kind", family: "money" })[0]?.picture).toMatchObject({ prop: "piggybank" });
+  expect(tagScenes({ ...TAG, kind: "new_kind", family: "new_family" })).toEqual([]);
+});
+
+test("이어지는 기간은 시작과 끝을 적고, 한 해 내내이면 날짜가 없음", () => {
+  const { kind, family, title, text } = TAG;
+  const year = { kind, family, title, text };
+  const period = { ...year, count: { value: 7, unit: "day" as const }, dates: [], period: { start: "2027-11-03", end: "2027-11-09" } };
+  expect(tagScenes(period)[0]?.dates).toEqual(["11월 3일 ~ 11월 9일"]);
+  expect(tagScenes({ ...year, dates: [] })[0]?.dates).toEqual([]);
+});
+
+test("이름표의 스티커는 드는 날의 수만큼이고 모두 무대 안", () => {
+  for (const count of [1, 12, 28, 60, 140]) {
+    const props = pictureOf({ kind: "tag", prop: "mugs", sheep: undefined, count }).filter((sticker) => "prop" in sticker);
+    expect(props).toHaveLength(count);
+    expect(props.every(({ x, y, width }) => x >= 0 && y >= 0 && x + width <= 100.1 && y + width <= 100.1)).toBe(true);
+  }
 });
 
 test("본 첫머리는 리포트마다 따로 적음", async () => {

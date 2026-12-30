@@ -75,3 +75,14 @@ test("뒤로 가면 시트만 닫힘", async ({ page }) => {
   await expect(toss.heading(copy("toss-save.title.head"))).toBeHidden();
   await expect(toss.reportTitle()).toBeVisible();
 });
+
+test("파일의 쪽: 색 띠로 시작해도 본문 상자가 제자리에 있음", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  const offset = await toss.app.locator("body").evaluate((body) => {
+    body.insertAdjacentHTML("beforeend", '<div class="report"><div class="leafpage"><div class="body"><div><div class="band">띠</div></div></div></div></div>');
+    const top = (selector: string) => body.querySelector(selector)?.getBoundingClientRect().top ?? NaN;
+    return { body: top(".leafpage > .body") - top(".leafpage"), band: top(".leafpage .band") - top(".leafpage") };
+  });
+  expect(offset).toEqual({ body: 32, band: 0 });
+});

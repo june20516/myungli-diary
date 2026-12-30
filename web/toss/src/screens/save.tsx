@@ -3,7 +3,7 @@ import { useNavigate, useOutletContext } from "react-router";
 import { t } from "../copy/ko.ts";
 import { Modal } from "../parts/basics.tsx";
 import type { NewYearReport } from "../report/types.ts";
-import { Wheel } from "../report/wheel.tsx";
+import { SheepThumb } from "../stickers/stickers.tsx";
 import { base64Of } from "../save/base64.ts";
 import { useApp } from "../state/app-state.tsx";
 
@@ -36,7 +36,6 @@ export function SaveSheet() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState<Target | null>(null);
   const [failed, setFailed] = useState<Target | null>(null);
-  const levels = report.calendar.days.map(({ luckLevel }) => luckLevel);
 
   const close = () => { if (saving === null) void navigate(-1); };
   const save = async (target: Target) => {
@@ -69,7 +68,7 @@ export function SaveSheet() {
       </div>
       <section className="give">
         <div className="give-top">
-          <span className="leaf stack"><Wheel levels={levels} /></span>
+          <span className="leaf film stack"><SheepThumb pose="front" /></span>
           <div><h3 className="subtitle">{t("toss-save.file.title")}</h3><p>{t("toss-save.file.body")}</p></div>
         </div>
         {problem("file")}
@@ -77,7 +76,7 @@ export function SaveSheet() {
       </section>
       <section className="give">
         <div className="give-top">
-          <span className="leaf"><Wheel levels={levels} /></span>
+          <span className="leaf film"><SheepThumb pose="jump" /></span>
           <div><h3 className="subtitle">{t("toss-save.image.title")}</h3><p>{t("toss-save.image.body")}</p></div>
         </div>
         {problem("picture")}

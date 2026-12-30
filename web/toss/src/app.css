@@ -4,7 +4,16 @@ a { color: inherit; }
 .under { margin-top: 8px; }
 .between { display: flex; justify-content: space-between; align-items: center; }
 .cover + section { margin-top: 28px; }
-.cover .caption { margin-top: 12px; text-align: center; }
+.cover .caption { margin-top: 12px; }
+.cover > .night { margin: 24px 0; }
+/* skin.css가 모든 .lines에 두는 여백은 첫 화면의 것입니다. 본문과 파일의 선은 붙어 있습니다. */
+:is(.report, .leafpage, .night) .lines { margin: 0; }
+.story { padding-bottom: 0; }
+/* 기울인 스티커의 모서리가 화면 옆을 밀지 않게 합니다. */
+.story, .opening, .waiting { overflow-x: clip; }
+/* 미는 손짓이 그림 끌기가 되지 않게 합니다. */
+.stickers { pointer-events: none; }
+.story-tools .skip { margin-left: auto; }
 .banner p { margin-top: 6px; }
 .banner.calm { margin-top: 12px; background: var(--color-status-bg); }
 .confirm-title { padding: 32px var(--toss-gutter) 20px; }
@@ -19,4 +28,3 @@ a { color: inherit; }
 /* 내려받는 파일과 공유 그림을 그리는 자리(save/stage.ts). PDF의 글자 폭과 맞도록 글꼴의 꾸밈을 끕니다. */
 .save-stage { position: fixed; top: 0; left: -10000px; font-kerning: none; font-feature-settings: normal; }
 .save-stage * { font-variant-numeric: normal; }
-.save-stage circle { transition: none; }

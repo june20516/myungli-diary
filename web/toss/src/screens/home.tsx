@@ -7,7 +7,8 @@ import { t } from "../copy/ko.ts";
 import { Banner, SupportMail } from "../parts/basics.tsx";
 import { ReportRow } from "../parts/report-row.tsx";
 import type { LuckLevel } from "../report/types.ts";
-import { Wheel } from "../report/wheel.tsx";
+import { YearLines } from "../report/lines.tsx";
+import { SheepStage } from "../stickers/stickers.tsx";
 import { readDraft } from "../purchase/draft.ts";
 import { useApp } from "../state/app-state.tsx";
 
@@ -30,13 +31,21 @@ const LEGAL_URL = "https://myungli-diary.app/legal/";
 const NOTICES = ["keep", "download", "refund", "time", "reference"] as const;
 const RECENT = 2;
 
-function Cover() {
+function Opening() {
+  return (
+    <header className="film opening">
+      <SheepStage kind="home" />
+      <h1 className="hero">{t("toss-home.hero.title")}</h1>
+    </header>
+  );
+}
+
+function Sample() {
   const [chosen, setChosen] = useState(0);
   const levels = SAMPLES[chosen]?.levels ?? [];
   return (
-    <header className="cover">
-      <h1 className="hero">{t("toss-home.hero.title")}</h1>
-      <div className="draw"><Wheel levels={levels} /></div>
+    <div className="cover">
+      <YearLines levels={levels} />
       <p className="note caption" id="sample-caption">{t("toss-home.sample.caption")}</p>
       <div className="people" role="group" aria-labelledby="sample-caption">
         {SAMPLES.map(({ year, month }, index) => (
@@ -45,7 +54,7 @@ function Cover() {
           </button>
         ))}
       </div>
-    </header>
+    </div>
   );
 }
 
@@ -137,7 +146,8 @@ export function Home() {
             <p>{t("toss-home.resume.body")}</p>
           </Banner>
         )}
-        <Cover />
+        <Opening />
+        <Sample />
         <section><p className="read">{t("toss-home.hero.body")}</p></section>
         {bought !== null && bought.reports.length > 0 && <MyReports reports={bought.reports} />}
         {purchases.status === "failed" && (

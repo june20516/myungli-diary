@@ -1,48 +1,53 @@
-// 토스판: 넘겨 보는 첫머리. 그림이 오기 전이라 시험 도구에서 켜고 봅니다(#1991).
+// 토스판: 넘겨 보는 첫머리.
 import { expect, test, type Page } from "@playwright/test";
-import { DRAFT } from "../toss/src/story/draft-copy.ts";
 import { TossApp } from "./toss-app.ts";
 import { copy } from "./toss-copy.ts";
 
-async function openStory(page: Page, picture = "움직이는 그림"): Promise<TossApp> {
+async function openStory(page: Page, picture?: "멈춘 그림"): Promise<TossApp> {
   const toss = new TossApp(page);
-  await toss.open();
-  await toss.choose("첫머리", picture);
+  await toss.open("default");
+  if (picture !== undefined) await toss.choose("첫머리", picture);
   await toss.buy();
-  await expect(toss.button(DRAFT.skip)).toBeVisible({ timeout: 15_000 });
+  await expect(toss.button(copy("toss-story.skip.cta"))).toBeVisible({ timeout: 15_000 });
   return toss;
 }
-const position = (toss: TossApp) => toss.app.getByRole("img", { name: /장면 가운데/ });
-const backdrop = (toss: TossApp) => toss.app.locator(".story-backdrop");
+/** 화면 낭독기가 읽는 "모두 몇 장면 가운데 몇 번째" */
+const position = (toss: TossApp) => toss.app.locator(".steps");
+const sceneCount = (toss: TossApp) => position(toss).locator("i").count();
+async function expectAt(toss: TossApp, at: number): Promise<void> {
+  await expect(position(toss)).toBeVisible();
+  await expect(position(toss)).toHaveAccessibleName(copy("toss-story.position.label", { n: await sceneCount(toss), k: at }));
+}
+const backdrop = (toss: TossApp) => toss.app.locator(".story > .film");
 
 test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위", async ({ page }) => {
   const toss = await openStory(page);
-  const all = Number((await position(toss).textContent())?.split("/")[1]);
-  await expect(toss.button(DRAFT.previous)).toHaveCount(0);
+  const all = await sceneCount(toss);
+  await expect(toss.button(copy("toss-story.previous.cta"))).toHaveCount(0);
   for (let at = 1; at < all; at++) {
-    await expect(position(toss)).toHaveText(`${at} / ${all}`);
+    await expectAt(toss, at);
     await expect(toss.app.getByRole("heading", { level: 1 })).toBeFocused();
-    await toss.tap(DRAFT.next);
+    await toss.tap(copy("toss-story.next.cta"));
   }
-  await toss.tap(DRAFT.finish);
+  await toss.tap(copy("toss-story.finish.cta"));
   await expect(toss.reportTitle()).toBeFocused();
   await expect(toss.reportTitle()).toBeInViewport();
   await toss.reopen();
   await toss.readyRow().click();
   await expect(toss.app.getByRole("navigation")).toBeVisible();
-  await expect(toss.button(DRAFT.skip)).toHaveCount(0);
+  await expect(toss.button(copy("toss-story.skip.cta"))).toHaveCount(0);
 });
 
 test("표지에서 다시 보고, 뒤로 가면 본문", async ({ page }) => {
   const toss = await openStory(page);
-  await toss.tap(DRAFT.skip);
+  await toss.tap(copy("toss-story.skip.cta"));
   await toss.tap(copy("toss-report.cover.story.cta"));
-  await toss.tap(DRAFT.next);
+  await toss.tap(copy("toss-story.next.cta"));
   await toss.back();
   await expect(toss.app.getByRole("navigation")).toBeVisible();
   await toss.tap(copy("toss-report.cover.story.cta"));
-  await expect(position(toss)).toHaveText(/^1 /);
-  await toss.tap(DRAFT.skip);
+  await expectAt(toss, 1);
+  await toss.tap(copy("toss-story.skip.cta"));
   await expect(toss.reportTitle()).toBeFocused();
 });
 
@@ -59,21 +64,46 @@ test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면
     await page.mouse.up();
   };
   await page.mouse.click(box.x + box.width * 0.8, y);
-  await expect(position(toss)).toHaveText(/^2 /);
+  await expectAt(toss, 2);
   await page.mouse.click(box.x + box.width * 0.1, y);
-  await expect(position(toss)).toHaveText(/^1 /);
+  await expectAt(toss, 1);
   await swipe(0.8, 0.3);
-  await expect(position(toss)).toHaveText(/^2 /);
+  await expectAt(toss, 2);
   await swipe(0.3, 0.8);
-  await expect(position(toss)).toHaveText(/^1 /);
+  await expectAt(toss, 1);
   await page.keyboard.press("ArrowRight");
-  await expect(position(toss)).toHaveText(/^2 /);
+  await expectAt(toss, 2);
   await page.keyboard.press("ArrowLeft");
-  await expect(position(toss)).toHaveText(/^1 /);
+  await expectAt(toss, 1);
 });
 
-test("움직이는 그림은 스위치를 켜고 동작 줄이기가 아닐 때만", async ({ page }) => {
+test("장면마다 스티커가 보이고, 마지막 장면에 받은 소품이 모두 모임", async ({ page }) => {
   const toss = await openStory(page);
+  const stickers = toss.app.locator(".stick");
+  const propsHere = async () => new Set(await toss.app.locator(".stick .prop").evaluateAll((images: HTMLImageElement[]) => images.map(({ src }) => src.replace(/^.*\/([a-z]+)-.*$/, "$1"))));
+  const all = await sceneCount(toss);
+  for (let at = 1; at <= all; at++) {
+    await expectAt(toss, at);
+    await expect(stickers.first()).toBeVisible();
+    for (const sticker of await stickers.all()) await expect.poll(async () => (await sticker.boundingBox())?.width ?? 0).toBeGreaterThan(10);
+    if (at < all) await toss.tap(copy("toss-story.next.cta"));
+  }
+  expect(await propsHere()).toEqual(new Set(["mugs", "certificate", "lantern", "book", "suitcase", "cup"]));
+});
+
+test("고르지 않으면 움직이는 그림", async ({ page }) => {
+  const toss = await openStory(page);
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
+});
+
+test("움직임을 끄면 그림이 멈추고 장면은 그대로 넘김", async ({ page }) => {
+  const toss = await openStory(page);
+  await toss.tap(copy("toss-story.motion.cta.off"));
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "still");
+  await toss.tap(copy("toss-story.next.cta"));
+  await expectAt(toss, 2);
+  await expect(backdrop(toss)).toHaveAttribute("data-picture", "still");
+  await toss.tap(copy("toss-story.motion.cta.on"));
   await expect(backdrop(toss)).toHaveAttribute("data-picture", "moving");
 });
 
@@ -91,6 +121,31 @@ test("WebGL이 안 되면 멈춘 그림", async ({ page }) => {
   await expect(backdrop(await openStory(page))).toHaveAttribute("data-picture", "still");
 });
 
+test("움직임을 끄거나 첫머리를 떠나면 막을 더 그리지 않음", async ({ page }) => {
+  await page.addInitScript(() => {
+    const { drawArrays } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.drawArrays = function (...range) {
+      document.documentElement.dataset.drawn = String(Number(document.documentElement.dataset.drawn ?? 0) + 1);
+      drawArrays.apply(this, range);
+    };
+  });
+  const toss = await openStory(page);
+  const drawn = async () => Number(await toss.app.locator("html").getAttribute("data-drawn"));
+  const drawnInHalfSecond = async () => {
+    const before = await drawn();
+    await page.waitForTimeout(500);
+    return (await drawn()) - before;
+  };
+  expect(await drawnInHalfSecond()).toBeGreaterThan(0);
+  await toss.tap(copy("toss-story.motion.cta.off"));
+  expect(await drawnInHalfSecond()).toBe(0);
+  await toss.tap(copy("toss-story.motion.cta.on"));
+  expect(await drawnInHalfSecond()).toBeGreaterThan(0);
+  await toss.tap(copy("toss-story.skip.cta"));
+  await expect(toss.reportTitle()).toBeFocused();
+  expect(await drawnInHalfSecond()).toBe(0);
+});
+
 test("끄면 첫머리도 다시 보기도 없이 본문부터", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
@@ -101,7 +156,10 @@ test("끄면 첫머리도 다시 보기도 없이 본문부터", async ({ page }
 test("가장 좁은 폭에 글자 두 배여도 넘치지 않고 버튼이 보임", async ({ page }) => {
   const toss = await openStory(page);
   await toss.resize("small-large-text");
-  await toss.tap(DRAFT.next);
-  for (const name of [DRAFT.skip, DRAFT.previous, DRAFT.next]) await expect(toss.button(name)).toBeInViewport({ ratio: 1 });
+  await toss.tap(copy("toss-story.next.cta"));
+  for (const name of ["toss-story.skip.cta", "toss-story.previous.cta", "toss-story.next.cta"] as const) {
+    await toss.button(copy(name)).scrollIntoViewIfNeeded();
+    await expect(toss.button(copy(name))).toBeInViewport({ ratio: 1 });
+  }
   await toss.expectNoOverflow();
 });

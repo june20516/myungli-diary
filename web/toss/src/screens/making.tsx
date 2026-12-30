@@ -2,20 +2,26 @@ import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { t } from "../copy/ko.ts";
 import { SupportMail } from "../parts/basics.tsx";
-import { PLAIN_YEAR, Wheel } from "../report/wheel.tsx";
+import { SheepStage } from "../stickers/stickers.tsx";
 import { useApp } from "../state/app-state.tsx";
 import { useReportProgress } from "../state/use-report-progress.ts";
 import { useReveal } from "../state/use-reveal.ts";
 
-/** 점마다 1ms씩 늦게 420ms 동안 색이 듭니다(design 명세). */
-const COLORING_MS = 366 + 420;
+/** 멈춘 막이 화면을 다 덮습니다(skin.css의 body.film). */
+function useFilmBackground(): void {
+  useEffect(() => {
+    document.body.classList.add("film");
+    return () => { document.body.classList.remove("film"); };
+  }, []);
+}
 
 export function MakingScreen() {
   const { deps: { api }, person } = useApp();
   const { number = "" } = useParams();
   const navigate = useNavigate();
-  const { summary, levels, gone, offline, slow, retrying, retryFailed, retry } = useReportProgress(api, number);
+  const { summary, gone, offline, slow, retrying, retryFailed, retry } = useReportProgress(api, number);
   const dock = useReveal(retryFailed);
+  useFilmBackground();
   const status = summary?.status ?? "making";
   const name = summary?.name ?? person?.name;
 
@@ -25,22 +31,16 @@ export function MakingScreen() {
       return;
     }
     if (status === "making" || status === "failed") return;
-    if (status !== "ready") {
-      void navigate("/list", { replace: true });
-      return;
-    }
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setTimeout(() => { void navigate(`/report/${number}`, { replace: true }); }, still ? 0 : COLORING_MS);
-    return () => { clearTimeout(timer); };
+    void navigate(status === "ready" ? `/report/${number}` : "/list", { replace: true });
   }, [status, gone, number, navigate]);
 
   const failed = status === "failed";
   const body = failed ? "toss-making.failed.body" : slow ? "toss-making.slow.body" : "toss-making.making.body";
   return (
     <>
-      <main className="cover full">
+      <main className="cover full waiting">
         <h1 className="display" aria-live="polite">{failed ? t("toss-making.failed.head") : name === undefined ? "" : t("toss-making.making.head", { name })}</h1>
-        {!failed && <div className={status === "making" ? "breathe" : ""}><Wheel levels={levels ?? PLAIN_YEAR} /></div>}
+        {!failed && <SheepStage kind="making" />}
         <p className="read">{t(body)}</p>
         {failed && (
           <div className="on-cover">
