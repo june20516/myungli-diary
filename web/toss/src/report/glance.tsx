@@ -19,14 +19,14 @@ export interface GlanceTime {
   readonly periods: readonly Period[];
 }
 
-/** 함께 보일 때와 그 이름. 달이 하나일 때만 "가장"이라고 합니다(V171). */
+/** 함께 보일 때와 그 이름. 달이 하나일 때만 "가장"이라고 합니다(V171). 남은 달이 없을 때도 붙이지 않습니다. */
 export function glanceTime(kind: "good" | "caution", glance: Glance, months: readonly Month[]): GlanceTime {
   const { good, caution } = glance;
   // 비슷한 달의 글이 없으면 글이 말하는 한 달만 보입니다.
   const together = kind === "caution" ? caution.periods : good.similar && good.periods;
   const periods = together ?? ownPeriod(glance[kind]);
   const count = months.filter(({ start, end }) => periods.some((period) => period.start <= start && end <= period.end)).length;
-  return { label: t(`toss-report.glance.item.label.${kind}${count > 1 ? "Many" : ""}`), periods };
+  return { label: t(`toss-report.glance.item.label.${kind}${count === 1 ? "" : "Many"}`), periods };
 }
 
 /** 남은 달에 좋은 달이 없을 때 대신 보일, 남은 날 가운데 가장 좋은 날(AQ11-R1) */

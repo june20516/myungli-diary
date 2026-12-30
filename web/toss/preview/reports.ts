@@ -1,6 +1,10 @@
-// 시험 화면에서 고르는 리포트. 견본 응답을 만든 날에 맞게 줄여, 늦게 산 사람이 받는 모습을 봅니다.
-// 진짜 값은 server가 정합니다. 여기의 글은 자리를 보려는 것이라 원고가 아닙니다.
+// 시험 화면에서 고르는 리포트. 1월, 7월, 11월의 것과 용신이 토인 사람의 것은 server가 실제로 만든 응답입니다.
+// 나머지는 드문 경우를 보려고 견본을 고친 것이고, 거기에 적은 글은 원고가 아닙니다.
+import earth from "@examples/new-year-report-earth.json";
+import july from "@examples/new-year-report-july.json";
 import example from "@examples/new-year-report-me.json";
+import noGoodLeft from "@examples/new-year-report-no-good-left.json";
+import november from "@examples/new-year-report-november.json";
 import type { Glance, GlanceGood, GlanceMonth, LuckLevel, NewYearReport, RenderedText, ReportTag } from "../src/report/types.ts";
 import type { ReportKind } from "./report-kinds.ts";
 
@@ -62,7 +66,7 @@ function withBest(date: string): NewYearReport {
   return { ...EARLY, specialDays: { ...EARLY.specialDays, best: { ...best, date } } };
 }
 
-/** 지금의 견본에 아직 없는 값: 비슷하게 좋은 달, 여러 번 이어지는 때, 한마디 */
+/** 한 사람에게 함께 나오기 어려운 값을 모두 담음: 비슷한 달 셋, 다섯을 넘게 이어지는 때, 한마디 둘 */
 function withEverything(): NewYearReport {
   const { glance, tags = [], specialDays: { best, promise, ...others } } = EXAMPLE;
   const [many, few, , last] = tags;
@@ -91,21 +95,15 @@ function withEverything(): NewYearReport {
   };
 }
 
-function withoutGoodMonth(): NewYearReport {
-  const report = madeOn("2027-11-15", withBest("2027-12-20"));
-  const { glance } = report;
-  if (glance === undefined) throw new Error("견본에 한눈에가 없음");
-  return { ...report, glance: { ...glance, good: { text: words("그때 도와준 사람에게 이날 다시 연락해 보세요."), passed: { start: "2027-02-04", end: "2027-03-05" } } } };
-}
-
 export const REPORTS = {
   early: EARLY,
-  july: madeOn("2027-07-01"),
-  november: madeOn("2027-11-15"),
+  july: july.newYear as NewYearReport,
+  november: november.newYear as NewYearReport,
+  noGoodLeft: noGoodLeft.newYear as NewYearReport,
+  earth: earth.newYear as NewYearReport,
   /** 2028년 2월 1일에 만든 리포트의 일부 */
   nothingSpecial: { ...madeOn("2028-02-01"), specialDays: {}, tags: [] },
   similar: withEverything(),
-  noGoodLeft: withoutGoodMonth(),
   noBest: { ...EARLY, specialDays: without(EARLY.specialDays, "best") },
   bestIn2028: withBest("2028-01-13"),
   /** 계약 1.22.0 전에 만든 리포트 */

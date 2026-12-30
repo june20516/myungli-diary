@@ -73,7 +73,7 @@ export function scenesOf(name: string, report: NewYearReport): readonly Scene[] 
     { key: "theme", picture: { kind: "theme" }, over: t("toss-report.year.section.head"), title: plain(theme.title), long: true, line: firstSentence(headline) },
     ...tagScenes(knownTags(tags)),
     trip && { key: "trip", picture: { kind: "trip", direction: trip.direction }, over: t("toss-report.special.travel.title"), title: periodText(trip), line: firstSentence(trip.text) },
-    best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: bestTitle(best), title: dayText(best.date), spoken: weekdayName(best.date), line: firstSentence(best.text) },
+    best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: bestTitle(best, report.calendar), title: dayText(best.date), spoken: weekdayName(best.date), line: firstSentence(best.text) },
     rarity && { key: "rarity", picture: { kind: "rarity" }, over: t("toss-report.same.section.head"), title: rarityCount(rarity), estimate: t("toss-story.rarity.note") },
     { key: "end", picture: { kind: "end", props: receivedProps(report) }, title: t("toss-story.end.title"), months: bigMonths(report), line: t("toss-story.end.body") },
   ];

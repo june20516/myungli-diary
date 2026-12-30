@@ -8,7 +8,7 @@ import { FoundDates } from "./found-dates.tsx";
 import { TagLines } from "./lines.tsx";
 import { countText, rarityText, periodsOf, writtenTimes } from "./tags.ts";
 import { PeriodTitle, Read, Section } from "./text.tsx";
-import type { Day, NewYearReport, RenderedText, ReportTag, SpecialDays } from "./types.ts";
+import type { NewYearReport, RenderedText, ReportTag, SpecialDays } from "./types.ts";
 import { dayText, isNextYear, periodText, plain, weekdayName } from "./words.ts";
 
 /** 원고에 이름이 있는 방향. 엔진은 다섯 방향만 냅니다(AQ8-R5). */
@@ -22,17 +22,20 @@ function directionText({ direction }: Trip): string | null {
   return known === undefined ? null : t(`toss-report.special.travel.direction.label.${known}`);
 }
 
-/** 해가 바뀐 뒤의 날이면 제목에서 2027년을 말하지 않습니다(AQ10-R1). */
-export const bestTitle = ({ date }: Best) => t(isNextYear(date) ? "toss-report.special.best.next.title" : "toss-report.special.best.title");
+/** 해가 바뀐 뒤의 날이거나(AQ10-R1) 늦게 만들어 남은 날에서만 고른 날이면(AQ11-WB3) 제목에서 2027년을 말하지 않습니다. */
+export function bestTitle({ date }: Best, { countsFrom = "", days }: NewYearReport["calendar"]): string {
+  const madeLate = days[0] !== undefined && days[0].date < countsFrom;
+  return t(madeLate || isNextYear(date) ? "toss-report.special.best.next.title" : "toss-report.special.best.title");
+}
 
 function Chips({ texts }: { readonly texts: readonly string[] }) {
   return texts.length > 0 && <p className="chips">{texts.map((text) => <span key={text}>{text}</span>)}</p>;
 }
 
-function BestHead({ best }: { readonly best: Best }) {
+function BestHead({ best, title }: { readonly best: Best; readonly title: string }) {
   return (
     <Head cut="best" sheep={<ChapterSheep chapter="best" prop={BEST_PROP} />}>
-      <h3 className="name">{bestTitle(best)}</h3>
+      <h3 className="name">{title}</h3>
       <p className="big">{dayText(best.date)}</p>
       <p className="name">{weekdayName(best.date)}</p>
     </Head>
@@ -82,13 +85,13 @@ export interface SpecialItem {
 }
 
 /** 있는 것만, 화면의 차례대로. 이름표의 날짜는 화면과 파일이 다르게 적습니다. */
-export function specialItems({ best, trip, promise }: SpecialDays, tags: readonly ReportTag[], days: readonly Day[], datesOf: (tag: ReportTag) => ReactNode): readonly SpecialItem[] {
+export function specialItems({ calendar, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[], datesOf: (tag: ReportTag) => ReactNode): readonly SpecialItem[] {
   const poses = tagPoses(tags);
   return [
-    best && { key: "best", head: <BestHead best={best} />, text: best.text, note: best.note },
+    best && { key: "best", head: <BestHead best={best} title={bestTitle(best, calendar)} />, text: best.text, note: best.note },
     trip && { key: "trip", head: <TripHead trip={trip} />, text: trip.text, note: trip.note },
     ...tags.map((tag, index) => ({
-      key: `tag-${tag.kind}`, head: <TagHead tag={tag} index={index} pose={poses[index] ?? "chew"} />, figure: <><TagLines tag={tag} days={days} />{datesOf(tag)}</>, text: tag.text, note: tag.note,
+      key: `tag-${tag.kind}`, head: <TagHead tag={tag} index={index} pose={poses[index] ?? "chew"} />, figure: <><TagLines tag={tag} days={calendar.days} />{datesOf(tag)}</>, text: tag.text, note: tag.note,
     })),
     promise && { key: "promise", head: null, figure: <><h3 className="big">{t("toss-report.special.promise.title")}</h3><Chips texts={promise.dates.map(dayText)} /></>, text: promise.text, note: promise.note },
   ].filter((item) => item !== undefined);
