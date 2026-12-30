@@ -602,7 +602,7 @@
 - {slot: new_year.day_note, key: new_year.day.note.same_name, text: "조심할 달 한가운데에서 만나는 반가운 날이니, 마음 편히 즐기세요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.late.good, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달에는 말할 힘이 붙는 때가 아직 있어요. 지금 떠오르는 말 하나를 적어 두고, 힘이 붙는 달에 그 사람에게 직접 해 보세요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.late.caution, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달에는 새 말을 자꾸 보태기보다 이미 꺼낸 말의 답을 기다려 보세요. 기다리는 동안 상대의 말을 들으면 다음에 할 말이 더 쉬워져요."}
-- {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.late.mixed, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 아직 못 한 말이 있어도 늦지 않았어요. 조심할 달에는 가까운 사람에게 짧게 말하고, 힘이 붙는 달에는 길게 이야기해 보세요."}
+- {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.late.mixed, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 아직 못 한 말이 있어도 늦지 않았어요. 조심할 달에는 짧게 전하고, 힘이 붙는 달에는 천천히 길게 이야기해 보세요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.last.good, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달은 긴 이야기를 하기에 좋아요. 올해 가장 하고 싶던 말을 가까운 사람에게 들려주세요. 한 번 말해 둔 일은 누군가 기억했다가 물어봐 줘요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.last.caution, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달은 이미 꺼낸 말의 답을 듣기에 좋아요. 답을 못 들은 것이 있다면 한 번 더 물어보세요. 새로 하고 싶은 말이 생기면 가장 가까운 사람에게 먼저 들려주세요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gap.last.plain, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 날에는 크게 애쓰지 않아도 돼요. 올해 꺼낸 말 가운데 가장 잘한 말을 하나 골라 적어 두세요. 다음에 말이 막힐 때 힘이 돼요."}
