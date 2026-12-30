@@ -15,6 +15,8 @@ abstract class _$ReportTripCWProxy {
 
   ReportTrip text(ReportText text);
 
+  ReportTrip note(ReportDayNote? note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportTrip(...).copyWith.fieldName(value)`.
@@ -28,6 +30,7 @@ abstract class _$ReportTripCWProxy {
     String end,
     Direction direction,
     ReportText text,
+    ReportDayNote? note,
   });
 }
 
@@ -50,6 +53,9 @@ class _$ReportTripCWProxyImpl implements _$ReportTripCWProxy {
   @override
   ReportTrip text(ReportText text) => call(text: text);
 
+  @override
+  ReportTrip note(ReportDayNote? note) => call(note: note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportTrip(...).copyWith.fieldName(value)`.
@@ -64,6 +70,7 @@ class _$ReportTripCWProxyImpl implements _$ReportTripCWProxy {
     Object? end = const $CopyWithPlaceholder(),
     Object? direction = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
+    Object? note = const $CopyWithPlaceholder(),
   }) {
     return ReportTrip(
       start: start == const $CopyWithPlaceholder() || start == null
@@ -82,6 +89,10 @@ class _$ReportTripCWProxyImpl implements _$ReportTripCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as ReportText,
+      note: note == const $CopyWithPlaceholder()
+          ? _value.note
+          // ignore: cast_nullable_to_non_nullable
+          : note as ReportDayNote?,
     );
   }
 }
@@ -97,26 +108,29 @@ extension $ReportTripCopyWith on ReportTrip {
 // JsonSerializableGenerator
 // **************************************************************************
 
-ReportTrip _$ReportTripFromJson(Map<String, dynamic> json) => $checkedCreate(
-  'ReportTrip',
-  json,
-  ($checkedConvert) {
-    $checkKeys(json, requiredKeys: const ['start', 'end', 'direction', 'text']);
-    final val = ReportTrip(
-      start: $checkedConvert('start', (v) => v as String),
-      end: $checkedConvert('end', (v) => v as String),
-      direction: $checkedConvert(
-        'direction',
-        (v) => $enumDecode(_$DirectionEnumMap, v),
-      ),
-      text: $checkedConvert(
-        'text',
-        (v) => ReportText.fromJson(v as Map<String, dynamic>),
-      ),
-    );
-    return val;
-  },
-);
+ReportTrip _$ReportTripFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('ReportTrip', json, ($checkedConvert) {
+  $checkKeys(json, requiredKeys: const ['start', 'end', 'direction', 'text']);
+  final val = ReportTrip(
+    start: $checkedConvert('start', (v) => v as String),
+    end: $checkedConvert('end', (v) => v as String),
+    direction: $checkedConvert(
+      'direction',
+      (v) => $enumDecode(_$DirectionEnumMap, v),
+    ),
+    text: $checkedConvert(
+      'text',
+      (v) => ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+    note: $checkedConvert(
+      'note',
+      (v) =>
+          v == null ? null : ReportDayNote.fromJson(v as Map<String, dynamic>),
+    ),
+  );
+  return val;
+});
 
 Map<String, dynamic> _$ReportTripToJson(ReportTrip instance) =>
     <String, dynamic>{
@@ -124,6 +138,7 @@ Map<String, dynamic> _$ReportTripToJson(ReportTrip instance) =>
       'end': instance.end,
       'direction': _$DirectionEnumMap[instance.direction]!,
       'text': instance.text.toJson(),
+      'note': ?instance.note?.toJson(),
     };
 
 const _$DirectionEnumMap = {
