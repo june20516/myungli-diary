@@ -79,17 +79,27 @@ var tagRules = []tagRule{
 	{kind: "cheonsa", family: "fresh_start", find: onDays(func(d day, _ tagPerson) bool { return d.engine.GetIsCheonsaDay() && d.isGood() })},
 }
 
-// newTagPerson은 madeOn에 만드는 리포트의 이름표를 고를 값입니다.
-func newTagPerson(r reading, days []day, madeOn time.Time) tagPerson {
+// newTagPerson은 madeOn에 만드는 리포트의 이름표를 left(남은 날)에서 고를 값입니다.
+func newTagPerson(r reading, left []day, madeOn time.Time) tagPerson {
 	var natal []enginev1.Shinsal
 	for _, hit := range r.chart.GetShinsal() {
 		natal = append(natal, hit.GetKind())
 	}
 	enoughLeft := !madeOn.AddDate(0, gwiinYearMonths, 0).After(toDate(r.year.GetEnd()))
 	return tagPerson{
-		days: withinYear(daysLeft(days, madeOn), int(r.year.GetStart().GetYear())), months: monthsLeft(r.year.GetMonths(), madeOn),
+		days: left, months: monthsLeft(r.year.GetMonths(), madeOn),
 		natal: natal, gwiinYear: r.year.GetIsCheoneulGwiinYear() && enoughLeft,
 	}
+}
+
+// tagsOn은 madeOn에 만드는 리포트에 드는 이름표 전부입니다. 그해 안에서 찾고, 하나도 없을 때만 풀이의 끝까지 봅니다(AQ10-R3).
+func tagsOn(r reading, days []day, madeOn time.Time) []tagHit {
+	left := daysLeft(days, madeOn)
+	thisYear := withinYear(left, int(r.year.GetStart().GetYear()))
+	if hits := findTags(newTagPerson(r, thisYear, madeOn)); len(hits) > 0 {
+		return hits
+	}
+	return findTags(newTagPerson(r, left, madeOn))
 }
 
 // findTags는 이 사람에게 드는 이름표 전부입니다.
@@ -134,9 +144,9 @@ func chooseTags(hits []tagHit, shares tagShares, madeOn int) []chosenTag {
 // 한 날에 되도록 서로 다른 말을 하지 않기 위해서입니다.
 func (c *composer) tags(days []day, special gen.ReportSpecialDays) *[]gen.ReportTag {
 	spoken := datesSpoken(special)
-	person := newTagPerson(c.reading, days, c.madeOn)
+	hits := tagsOn(c.reading, days, c.madeOn)
 	out := []gen.ReportTag{}
-	for _, tag := range chooseTags(findTags(person), c.edition.tagShares.shares(c.timeKnown()), c.edition.dayNumber(c.madeOn)) {
+	for _, tag := range chooseTags(hits, c.edition.tagShares.shares(c.timeKnown()), c.edition.dayNumber(c.madeOn)) {
 		written := c.tag(tag, spoken)
 		spoken = append(spoken, written.Dates...)
 		out = append(out, written)

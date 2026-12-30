@@ -224,3 +224,24 @@ func TestBestDays(t *testing.T) {
 	assert.Equal(t, days[1:4], bestDays(days[1:], 3, spoken), "드는 날이 넷이고 둘이 겹치면 겹친 날 가운데 더 좋은 하나로 채웁니다")
 	assert.Equal(t, []day{days[1], days[3], days[4]}, bestDays(days, 3, datesOf(days)), "모두 겹치면 좋은 날부터 씁니다")
 }
+
+// 그해 안에 드는 이름표가 하나라도 있으면 이듬해는 보지 않고, 하나도 없을 때만 봅니다.
+func TestTagsOn_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
+	noble := func(date time.Time) day {
+		return day{date: date, noble: true, virtues: 2, engine: &enginev1.MonthDay{}}
+	}
+	plain := func(date time.Time) day { return day{date: date, caution: true, engine: &enginev1.MonthDay{}} }
+	madeOn := on2027(time.December, 30)
+	newYear := on2027(time.December, 31).AddDate(0, 0, 1)
+	r := reading{chart: &enginev1.ChartResponse{}, year: &enginev1.YearLuckResponse{
+		Start: &enginev1.LocalDate{Year: 2027, Month: 2, Day: 4}, End: &enginev1.LocalDate{Year: 2028, Month: 2, Day: 4},
+	}}
+
+	hits := tagsOn(r, []day{noble(madeOn), plain(madeOn.AddDate(0, 0, 1)), noble(newYear)}, madeOn)
+	require.Len(t, hits, 1)
+	assert.Equal(t, 1, hits[0].value, "이듬해의 날은 세지 않습니다")
+
+	hits = tagsOn(r, []day{plain(madeOn), plain(madeOn.AddDate(0, 0, 1)), noble(newYear)}, madeOn)
+	require.Len(t, hits, 1)
+	assert.Equal(t, newYear, hits[0].days[0].date)
+}

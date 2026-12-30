@@ -38,7 +38,7 @@ type tagStep [2]int
 type tagShares map[gen.ReportTagKind]map[int][]tagStep
 
 // tagShareTable은 비율 표입니다. 원국의 글자를 보는 이름표가 있어 태어난 시간을 아는 사람과 모르는 사람을 나눕니다.
-// 가상의 사람들에게 findTags를 돌려 셉니다(TestTagShareTable).
+// 가상의 사람들에게 tagsOn을 돌려 셉니다(TestTagShareTable).
 type tagShareTable struct {
 	TimeKnown   tagShares `json:"timeKnown"`
 	TimeUnknown tagShares `json:"timeUnknown"`
