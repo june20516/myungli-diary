@@ -17,7 +17,7 @@
 - {slot: toss-home, key: "toss-home.inside.item.title#topics", text: "일, 돈, 관계, 몸과 마음"}
 - {slot: toss-home, key: "toss-home.inside.item.body#year", text: "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#months", text: "달마다 어떤 일이 있고 무엇을 하면 좋은지 읽어요. 나이에 따라 글이 달라요."}
-- {slot: toss-home, key: "toss-home.inside.item.body#calendar", text: "잘 풀리는 날과 조심할 날을 하루마다 보여 드려요. 약속을 잡을 때 펼쳐 보세요."}
+- {slot: toss-home, key: "toss-home.inside.item.body#calendar", text: "잘 풀리는 날과 조심할 날을 하루마다 볼 수 있어요. 약속을 잡을 때 펼쳐 보세요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#days", text: "가장 좋은 날과 여행 가기 좋은 날, 사주마다 다른 날을 날짜로 알려 드려요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#same", text: "약 800명 중 1명"}
 - {slot: toss-home, key: "toss-home.inside.item.body#glance", text: "언제 힘을 내고 언제 아낄지, 올해 기억할 한 가지까지 석 줄로 봐요."}
@@ -34,7 +34,7 @@
 - {slot: toss-home, key: "toss-home.notice.item#refund", text: "구매하면 바로 리포트를 만들기 시작해서, 그 뒤에는 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불을 신청할 수 있어요."}
 - {slot: toss-home, key: "toss-home.notice.item#time", text: "태어난 시간을 몰라도 볼 수 있어요. 시간으로 읽는 부분은 빼고 풀이해요."}
 - {slot: toss-home, key: "toss-home.notice.item#reference", text: "사주 풀이는 재미와 참고를 위한 것이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."}
-- {slot: toss-home, key: "toss-home.notice.item#ai", text: "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬어 둔 것을 사주 계산에 맞춰 골라 드려요."}
+- {slot: toss-home, key: "toss-home.notice.item#ai", text: "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬어 둔 것을 사주 계산에 맞춰 골라요."}
 - {slot: toss-home, key: "toss-home.contact.note", text: "구매한 뒤 문의할 때는 리포트 맨 아래의 번호를 함께 알려 주세요."}
 - {slot: toss-home, key: "toss-home.legal.terms.link", text: "이용약관"}
 - {slot: toss-home, key: "toss-home.legal.privacy.link", text: "개인정보 처리방침"}
@@ -110,7 +110,7 @@
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#days", text: "사주마다 다른 특별한 날"}
 - {slot: toss-confirm, key: "toss-confirm.period.head", text: "2027년 2월 4일부터 2028년 2월 4일까지"}
 - {slot: toss-confirm, key: "toss-confirm.period.left.body#full", text: "지금 구매하면 366일을 하루도 빠짐없이 볼 수 있어요."}
-- {slot: toss-confirm, key: "toss-confirm.period.left.body#late", text: "오늘 구매하면 앞으로 {n}일을 자세히 볼 수 있어요. 지나온 달은 짧게 돌아봐요."}
+- {slot: toss-confirm, key: "toss-confirm.period.left.body#late", text: "오늘 구매하면 앞으로 {n}일을 자세히 볼 수 있어요. 끝난 달이 있으면 짧게 돌아봐요."}
 - {slot: toss-confirm, key: "toss-confirm.price.label", text: "가격"}
 - {slot: toss-confirm, key: "toss-confirm.price.loading.note", text: "가격을 불러오고 있어요"}
 - {slot: toss-confirm, key: "toss-confirm.price.failed.note", text: "가격을 불러오지 못해 아직 결제할 수 없어요. 다시 불러와 주세요."}
@@ -187,7 +187,7 @@
 - {slot: toss-report, key: "toss-report.glance.item.label#goodMany", text: "힘낼 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#cautionMany", text: "조심할 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#bestDay", text: "남은 날 가운데 가장 좋은 날"}
-- {slot: toss-report, key: "toss-report.glance.item.label#passed", text: "가장 좋았던 때"}
+- {slot: toss-report, key: "toss-report.glance.item.label#passed", text: "올해 좋은 때"}
 - {slot: toss-report, key: "toss-report.nature.section.head", text: "타고난 사주"}
 - {slot: toss-report, key: "toss-report.nature.pillar.label#year", text: "태어난 해"}
 - {slot: toss-report, key: "toss-report.nature.pillar.label#month", text: "태어난 달"}
@@ -277,7 +277,7 @@
 - {slot: toss-save, key: "toss-save.title.head", text: "내려받기와 공유"}
 - {slot: toss-save, key: "toss-save.close.label", text: "닫기"}
 - {slot: toss-save, key: "toss-save.file.title", text: "리포트 전체 파일"}
-- {slot: toss-save, key: "toss-save.file.body", text: "리포트 전체를 PDF 파일 한 개로 저장해요. 이름과 사주 여덟 글자가 들어 있어요. 태어난 날짜는 적히지 않지만 여덟 글자로 헤아릴 수 있으니, 보낼 사람을 골라 주세요. 보관 기한이 지나도 볼 수 있어요."}
+- {slot: toss-save, key: "toss-save.file.body", text: "리포트 전체를 PDF 파일 한 개로 저장해요. 이름과 사주 글자가 들어 있어요. 태어난 날짜는 적히지 않지만 사주 글자로 헤아릴 수 있으니, 보낼 사람을 골라 주세요. 보관 기한이 지나도 볼 수 있어요."}
 - {slot: toss-save, key: "toss-save.file.cta", text: "파일로 내려받기"}
 - {slot: toss-save, key: "toss-save.image.title", text: "공유할 그림"}
 - {slot: toss-save, key: "toss-save.image.body", text: "아래 그림이 그대로 저장돼요. 이름과 태어난 날은 들어가지 않아요."}
