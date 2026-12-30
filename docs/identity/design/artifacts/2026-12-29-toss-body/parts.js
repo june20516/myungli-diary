@@ -66,19 +66,23 @@ function meetFigure({ kind, natalPosition }, { pillars }) {
 const topicFigure = (notable, months) => when(notable.length, () => `<div class="twelve" aria-hidden="true">${months.map((month, k) => `<span class="${notable.find(({ start }) => start === month.start)?.kind ?? ""}"><i style="--k:${k}"></i>${monthOf(month.start)}</span>`).join("")}</div>`);
 const notableRow = (topic) => (month) => `<div class="when-row"><p class="small quiet">${(topic === "rest" ? REST_KIND : KIND)[month.kind]}</p><p class="name">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
 
-/** 한 해 내내인 이름표: 닷새에 선 하나씩 한 해를 빈틈없이 채우고, 높이는 열두 번 오르내린다 */
-const wholeLines = () => Array.from({ length: 73 }, (_, k) => { const height = 46 + 30 * Math.sin((k / 73) * 24 * Math.PI - Math.PI / 2); return `<rect class="day" style="--k:${k * 4};--base:100%" x="${k * 5 + .5}" y="${(78 - height).toFixed(1)}" width="3" height="${height.toFixed(1)}" fill="currentColor"/>`; }).join("");
-
-const BAR = 3.2, BAR_STEP = 4.2, NEAR_DAYS = 5;
-/** 가까운 날의 막대가 겹치지 않게 벌린다. 닷새 안에 붙은 날들은 가운데를 제자리에 두고 한 칸 틈으로 나란히 선다 */
+/** 한 해 내내인 이름표: 닷새에 선 하나씩 한 해를 같은 높이로 채운다. 높이가 다르면 어느 날이 더 좋은지 찾게 된다 */
+const wholeLines = () => Array.from({ length: 73 }, (_, k) => `<rect class="day" style="--k:${k * 4};--base:100%" x="${k * 5 + 1}" y="26" width="3" height="52" fill="currentColor"/>`).join("");
+const BAR = 3.2, BAR_STEP = 4.2;
+/** 무리의 왼쪽 끝. 무리의 가운데를 제자리에 두고, 한 해의 양 끝을 넘으면 안으로 민다 */
+function leftOf(group) {
+  const width = (group.length - 1) * BAR_STEP + BAR, middle = (group[0] + group.at(-1) + 1) / 2;
+  return Math.min(Math.max(middle - width / 2, 0), 366 - width);
+}
+/** 벌린 막대가 부딪히는 날들을 한 무리로 묶어 한 칸 틈으로 나란히 세운다(web의 bar-places.ts와 같은 계산) */
 function barPlaces(indexes) {
   const groups = [];
-  indexes.forEach((at) => (groups.length && at - groups.at(-1).at(-1) < NEAR_DAYS ? groups.at(-1).push(at) : groups.push([at])));
-  return groups.flatMap((group) => {
-    const width = (group.length - 1) * BAR_STEP + BAR, middle = (group[0] + group.at(-1) + 1) / 2;
-    const left = Math.min(Math.max(middle - width / 2, 0), 366 - width);
-    return group.map((_, i) => +(left + i * BAR_STEP).toFixed(1));
+  indexes.forEach((at) => {
+    let group = [at];
+    while (groups.length && leftOf(groups.at(-1)) + groups.at(-1).length * BAR_STEP > leftOf(group)) group = [...groups.pop(), ...group];
+    groups.push(group);
   });
+  return groups.flatMap((group) => group.map((_, i) => +(leftOf(group) + i * BAR_STEP).toFixed(1)));
 }
 
 /** 이름표의 한 해 띠. 드는 날이 켜지고, 이어지는 기간은 한 덩이다 */
@@ -88,9 +92,9 @@ function tagLines(tag, days) {
   const places = barPlaces(lit.map((date) => index.get(date)));
   return `<div aria-hidden="true"><svg class="lines" viewBox="0 0 366 80" preserveAspectRatio="none" style="height:80px"><rect y="78" width="366" height="2" fill="currentColor"/>${tag.whole ? wholeLines() : tag.period ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(lit[0])}" y="26" width="${lit.length}" height="52" fill="currentColor"/>` : lit.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="${tag.dates.includes(date) ? 0 : 26}" width="${BAR}" height="${tag.dates.includes(date) ? 78 : 52}" fill="currentColor"/>`).join("")}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
 }
-const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `한 해에 ${tag.count}일`);
+const howMany = (tag) => (tag.whole ? "한 해 내내" : tag.unit === "month" ? `${tag.count}달 이어져요` : tag.period ? `${tag.count}일 이어져요` : `${tag.count}일 있어요`);
 const TAG_COLOR = ["--violet", "--mint", "--sun", "--blue"];
-const tagBand = (tag, k, days) => band(TAG_COLOR[k % 4], `<h3 class="big">${tag.name}</h3><p class="facts"><span>${howMany(tag)}</span>${when(tag.oneIn, () => `<span>약 ${tag.oneIn}명 중 1명</span>`)}</p>${tagLines(tag, days)}${when(tag.dates.length, () => `<p class="dates3">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`)}${when(tag.period, () => `<p class="dates3">${range(tag.period)}</p>`)}`);
+const tagBand = (tag, k, days) => band(TAG_COLOR[k % 4], `<h3 class="big">${tag.name}</h3><p class="facts"><span>${howMany(tag)}</span>${when(tag.oneIn > 2, () => `<span>약 ${tag.oneIn}명 중 1명</span>`)}</p>${tagLines(tag, days)}${when(tag.dates.length, () => `<p class="dates3">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`)}${when(tag.period, () => `<p class="dates3">${range(tag.period)}</p>`)}`);
 
 /** 시안용 가상 이름표(계약 1.21.0 제안의 모양에 이름만 얹음). 날짜는 견본의 잘 풀리는 날에서 고르게 뽑는다 */
 function sampleTags(days) {

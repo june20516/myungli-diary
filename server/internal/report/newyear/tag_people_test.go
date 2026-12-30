@@ -145,7 +145,7 @@ func (f *tagsFile) write(index int, r reading, reports []gen.NewYearReport) {
 			found = append(found, foundTag{
 				Kind: hit.rule.kind, Value: hit.value, Dates: dates, Period: hit.period,
 				Chosen: chosen, Written: writtenDates,
-				OneIn: shares.of(hit.rule.kind, hit.value, dayOf(at)).oneIn(),
+				OneIn: shares.of(hit.rule.kind, hit.value, editions[report.NewYear2027].dayNumber(dayOf(at))).oneIn(),
 			})
 		}
 		day := dayOf(at).Format(time.DateOnly)

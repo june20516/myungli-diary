@@ -85,14 +85,15 @@
 @keyframes rise{from{transform:scaleY(.12)}}@keyframes widen{from{transform:scaleX(.3)}}
 
 /* 내려받는 파일의 한 쪽. 360x640, 글자 크기는 고정 */
-.leafpage{position:relative;width:360px;height:640px;padding:32px 24px 48px;overflow:hidden;background:#fff}
-.leafpage>.body{height:560px}
+.leafpage{position:relative;width:360px;height:640px;padding:32px 24px 40px;overflow:hidden;background:#fff}
+/* flow-root: 쪽 맨 위 띠의 음수 여백이 본문 상자를 끌어올려 쓸 수 있는 높이가 32 줄지 않게 */
+.leafpage>.body{display:flow-root;height:568px}
 .leafpage .body>div+div{margin-top:16px}
 .leafpage .body>div>*+*{margin-top:12px}
-.leafpage .band{margin:0 -24px;padding:18px 24px}.leafpage .band>*+*{margin-top:10px}
+.leafpage .band{margin:0 -24px;padding:14px 24px}.leafpage .band>*+*{margin-top:10px}
 .leafpage .body>div:first-child>.band:first-child{margin-top:-32px;padding-top:32px}
 .leafpage .rest{font-size:15px;line-height:1.7}.leafpage .first{font-size:17px}
-.leafpage .foot{position:absolute;left:24px;right:24px;bottom:18px;font-size:12px;color:var(--quiet)}
+.leafpage .foot{position:absolute;left:24px;right:24px;bottom:14px;font-size:12px;color:var(--quiet)}
 .leafpage.front{background:var(--night);color:#fff}.leafpage.front .foot{color:#fff}
 .leafpage .days7{gap:2px;font-size:10px}.leafpage .days7 span{min-height:19px}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}

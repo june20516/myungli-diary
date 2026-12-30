@@ -2,7 +2,6 @@
 import example from "@examples/new-year-report-me.json";
 import type { Birth, Person } from "../birth/types.ts";
 import { FAKE_MARK } from "../fake-mark.ts";
-import { fakeTags } from "./fake-tags.ts";
 import type { City, ConfirmResult, ContentApi, CreateResult, ReportStatus, ReportSummary } from "./port.ts";
 import type { LuckLevel, NewYearReport } from "../report/types.ts";
 
@@ -26,8 +25,7 @@ const FAKE_CITIES: readonly City[] = [
   { id: "1261481", name: "뉴델리", country: "IN", countryName: "인도", timezone: "Asia/Kolkata" },
 ];
 
-const SAMPLE = example.newYear as NewYearReport;
-const EXAMPLE: NewYearReport = { ...SAMPLE, tags: fakeTags(SAMPLE.calendar.days) };
+const EXAMPLE = example.newYear as NewYearReport;
 
 const LETTERS: Readonly<Record<LuckLevel, string>> = { very_good: "v", good: "g", neutral: "n", caution: "c" };
 const DAY_LEVELS = EXAMPLE.calendar.days.map(({ luckLevel }) => LETTERS[luckLevel]).join("");
