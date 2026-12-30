@@ -12,7 +12,7 @@
   },
   {
    "id": "year-pattern",
-   "role": "한 해 무늬. 366일의 등급을 칸으로 그린 그림"
+   "role": "한 해 무늬. 하루를 선 하나로 그린 그림"
   },
   {
    "id": "sticker-scene",
@@ -136,7 +136,7 @@
     {
      "id": "toss-home.sample.caption",
      "source": "ui",
-     "role": "한 해 무늬를 읽는 법. 점 하나가 하루이고 밝은 금빛일수록 잘 풀리는 날, 어두운 점은 조심할 날"
+     "role": "예시인 한 해 무늬를 읽는 법. 선 하나가 하루이고 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날. 본문의 cover.pattern.note와 같은 그림"
     },
     {
      "id": "toss-home.sample.person.label",

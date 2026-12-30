@@ -1536,5 +1536,26 @@
     ],
     "status": "chosen",
     "note": "?who=me|mom, ?tags=0~4, ?month=0~11, ?screen=file. 이름표의 날짜와 비율은 가상"
+  },
+  {
+    "id": "design-aq9-toss-story",
+    "title": "신년 리포트 토스판: 스티커가 붙는 첫머리와 나머지 화면(AQ9, #1989)",
+    "kind": "mockup",
+    "file": "2026-12-30-toss-story/index.html",
+    "source": "2026-12-30-toss-story/story.js",
+    "date": "2026-12-30",
+    "milestone": "AQ9",
+    "screens": [
+      "toss-story",
+      "toss-home",
+      "toss-making",
+      "toss-list",
+      "toss-save"
+    ],
+    "decisions": [
+      "V169"
+    ],
+    "status": "chosen",
+    "note": "?who=me|mom, ?tags=0~4, ?at=장면, ?still. 나머지 화면은 같은 폴더의 buy.html, after.html, save.html. 문구는 가안"
   }
 ]
