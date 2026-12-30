@@ -112,6 +112,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.69 (2026-12-30, writing, AQ11-R9, R10, 추가만):** 자리 `new_year.day_note`에 `new_year.day.note.tag.many`를 더함. 드는 날이 여섯 이상이고 그 일부가 조심할 달에 드는 이름표의 한마디이며 채움이 없습니다. 다섯 이하는 지금처럼 `note.tag`와 `note.tag.some`입니다. 받는 쪽은 server입니다.
+
 **v1.68 (2026-12-30, writing, AQ11, 추가만):** 토스판의 새 화면 `toss-reopen`에 `toss-reopen.failed.body`와 `toss-reopen.open.cta`를 더함. 화면을 그리다가 오류가 났을 때 빈 화면 대신 보여 주는 글입니다. IA는 `docs/ia/toss.json`. 받는 쪽은 web입니다(PR #2100).
 
 **v1.67 (2026-12-30, writing, W112, W113, AQ11-R3, R4, R6, 하위 호환이 깨짐):**

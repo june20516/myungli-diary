@@ -163,7 +163,7 @@
 | new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 4 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.daeun | toss-report.decade.main.body<br>toss-report.decade.tip.body | info | - | 1 | 24 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.day | toss-report.special.item.body | info | - | 1 | 31 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.day_note | toss-report.special.item.note | info | - | 1 | 10 | `date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.day_note | toss-report.special.item.note | info | - | 1 | 11 | `date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance | toss-report.glance.good.body<br>toss-report.glance.caution.body | info | - | 1 | 7 | `month_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance_similar | toss-report.glance.similar.body | info | - | 1 | 3 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.month_caution_day | toss-report.month.item.body | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
