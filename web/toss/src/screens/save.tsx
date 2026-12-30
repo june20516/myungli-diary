@@ -28,7 +28,7 @@ async function make(target: Target, name: string, report: NewYearReport): Promis
   const fileName = t("toss-report.cover.title", { name: name.replaceAll(/[\\/:*?"<>|]/g, "") });
   if (target === "file") return { blob: await (await import("../save/file.tsx")).reportPdf(name, report), fileName: `${fileName}.pdf` };
   // 그림은 다른 사람에게 보내므로 파일 이름에도 이름을 넣지 않습니다.
-  return { blob: await (await import("../save/picture.tsx")).sharePicture(report), fileName: "2027.png" };
+  return { blob: await (await import("../save/share-picture.tsx")).sharePicture(report), fileName: "2027.png" };
 }
 
 type Preview = "making" | "failed" | (Made & { readonly url: string });

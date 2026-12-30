@@ -115,3 +115,10 @@ export const REPORTS = {
     calendar: without(EXAMPLE.calendar, "countsFrom"),
   },
 } as const satisfies Readonly<Record<ReportKind, NewYearReport>>;
+
+/** 좋은 달이 하나뿐인 리포트. 견본의 사람에게 비슷한 달이 있어도 뺍니다. */
+export function withOneGoodMonth(): NewYearReport {
+  const { glance } = EXAMPLE;
+  if (glance === undefined) throw new Error("견본에 한눈에가 없음");
+  return { ...EXAMPLE, glance: { ...glance, good: without(glance.good, "similar", "periods") } };
+}
