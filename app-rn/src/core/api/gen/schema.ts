@@ -2806,6 +2806,7 @@ export interface components {
       flow: 'good' | 'neutral' | 'caution';
       /**
        * @description 리포트를 만든 날에 이미 끝난 달이면 true입니다(1.22.0에서 더함). 화면은 "지나온 달"로 표시하고 남은 달 뒤에 둡니다. `months`의 순서는 그대로입니다.
+       *     끝난 달의 `text`는 그달을 돌아보는 짧은 글이고 `meeting`은 없습니다. 1.22.2 전에 만든 리포트에는 남은 달과 같은 모양의 글과 `meeting`이 들어 있을 수 있습니다.
        *     이 기능 전에 만든 리포트에는 없습니다. 없으면 표시하지 않습니다.
        */
       past?: boolean;
