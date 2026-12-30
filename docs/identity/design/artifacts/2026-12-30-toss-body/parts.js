@@ -58,19 +58,26 @@ export function yearLines(days) {
   return `<div aria-hidden="true">${rows.map((row, r) => `<svg class="lines" viewBox="0 0 366 44" preserveAspectRatio="none" style="height:68px">${row.map(({ luckLevel }, i) => line(luckLevel, i * 3, 1.9, r * 40 + i)).join("")}</svg><p class="scale quiet"><span>${day(row[0].date)}</span><span>${day(row.at(-1).date)}</span></p>`).join("")}</div>`;
 }
 
+const yearOf = (iso) => at(iso).getUTCFullYear();
+/** 달 이름. 해가 바뀐 뒤에는 해를 붙인다 */
+export const monthTitle = (iso) => `${yearOf(iso) === 2027 ? "" : `${yearOf(iso)}년 `}${monthOf(iso)}월`;
+const monthLabel = (iso) => `${yearOf(iso) === 2027 ? "" : `<small>${yearOf(iso)}년</small>`}${monthOf(iso)}월`;
 /** 366칸 한 장. 맨 위에 날짜 눈금(1, 10, 20, 30)을 두고 그 자리에 옅은 세로줄을 내린다 */
 const TICKS = [1, 10, 20, 30];
 const left = (date) => (date - 1) * 10;
 export function sheet366(days, today) {
   const months = Map.groupBy(days, ({ date }) => date.slice(0, 7));
   const rule = `<p class="rule"><span></span><span>${TICKS.map((date) => `<b style="--at:${((left(date) + 3.7) / 3.1).toFixed(1)}">${date}</b>`).join("")}</span></p>`;
-  return `<div class="sheet366" aria-hidden="true">${rule}${[...months].map(([key, list], row) => `<p><span>${Number(key.slice(5))}월</span><svg class="lines" viewBox="0 0 310 44" preserveAspectRatio="none">${TICKS.map((date) => `<rect class="tick" x="${left(date) + 3.2}" width="1" height="44"/>`).join("")}${list.map(({ date, luckLevel }) => { const x = left(at(date).getUTCDate()); return line(luckLevel, x, 7.5, row * 12, `on-${date} ${date < today ? "past" : ""}`) + `<rect class="hit on-${date}" x="${x - 0.6}" y="0" width="8.7" height="44"/>`; }).join("")}</svg></p>`).join("")}</div>`;
+  return `<div class="sheet366" aria-hidden="true">${rule}${[...months].map(([key, list], row) => `<p><span>${monthLabel(`${key}-01`)}</span><svg class="lines" viewBox="0 0 310 44" preserveAspectRatio="none">${TICKS.map((date) => `<rect class="tick" x="${left(date) + 3.2}" width="1" height="44"/>`).join("")}${list.map(({ date, luckLevel }) => { const x = left(at(date).getUTCDate()); return line(luckLevel, x, 7.5, row * 12, `on-${date} ${date < today ? "past" : ""}`) + `<rect class="hit on-${date}" x="${x - 0.6}" y="0" width="8.7" height="44"/>`; }).join("")}</svg></p>`).join("")}</div>`;
 }
 /** 고른 날을 글로도 모두 적는다. 달마다 한 줄 */
 export function foundDates(dates) {
   const months = Map.groupBy(dates, (date) => date.slice(0, 7));
-  return `<div class="found">${[...months].map(([key, list]) => `<p><span>${Number(key.slice(5))}월</span><span>${list.map((date) => `${at(date).getUTCDate()}일`).join(", ")}</span></p>`).join("")}</div>`;
+  return `<div class="found">${[...months].map(([key, list]) => `<p><span>${monthLabel(`${key}-01`)}</span><span>${list.map((date) => `${at(date).getUTCDate()}일`).join(", ")}</span></p>`).join("")}</div>`;
 }
+export const cell = (level) => `<i class="cell cell-${level}"></i>`;
+/** 날짜 달력의 칸 설명 */
+export const cellKey = () => `<p class="key small">${["very_good", "good", "caution"].map((level) => `<span>${cell(level)}${LEVEL_NAME[level]}</span>`).join("")}</p>`;
 /** from보다 앞의 날은 숫자만 둔다(파일) */
 export const numbered = (days, from = "") => `<div class="days7" aria-hidden="true">${[..."일월화수목금토"].map((name) => `<small>${name}</small>`).join("")}${"<b></b>".repeat(at(days[0].date).getUTCDay())}${days.map(({ date, luckLevel }) => `<span class="d-${luckLevel}${date < from ? " gone" : ""}">${at(date).getUTCDate()}</span>`).join("")}</div>`;
 
@@ -116,31 +123,69 @@ const wholeLines = () => Array.from({ length: 73 }, (_, k) => `<rect class="day"
 export function tagLines(tag, days) {
   const index = new Map(days.map(({ date }, i) => [date, i])), whole = !tag.period && !tag.allDates;
   const places = tag.allDates ? barPlaces(tag.allDates.map((date) => index.get(date))) : [];
-  const bars = whole ? wholeLines() : tag.period
-    ? `<rect class="day" style="--k:0;--base:100%" x="${index.get(tag.period.start)}" y="26" width="${index.get(tag.period.end) - index.get(tag.period.start) + 1}" height="52" fill="currentColor"/>`
+  const block = ({ start, end }) => `<rect class="day" style="--k:${index.get(start)};--base:100%" x="${index.get(start)}" y="26" width="${index.get(end) - index.get(start) + 1}" height="52" fill="currentColor"/>`;
+  const bars = whole ? wholeLines() : tag.period ? (tag.allPeriods ?? [tag.period]).map(block).join("")
     : tag.allDates.map((date, k) => `<rect class="day" style="--k:${k};--base:100%" x="${places[k]}" y="26" width="${BAR}" height="52" fill="currentColor"/>`).join("");
   return `<div class="tag-lines" aria-hidden="true"><svg class="lines" viewBox="0 26 366 54" preserveAspectRatio="none" style="height:44px"><rect y="78" width="366" height="2" fill="currentColor"/>${bars}</svg><p class="scale"><span>2월</span><span>5월</span><span>8월</span><span>11월</span><span>2월</span></p></div>`;
 }
-const howMany = ({ count, allDates }) => (count ? `${count.value}${count.unit === "month" ? "달" : "일"} ${allDates ? "있어요" : "이어져요"}` : "한 해 내내");
+const howMany = ({ count, allDates, allPeriods }) => (allPeriods?.length > 1 ? `${count.value}일 이어지는 때가 ${allPeriods.length}번 있어요` : count ? `${count.value}${count.unit === "month" ? "달" : "일"} ${allDates ? "있어요" : "이어져요"}` : "한 해 내내");
 /** 비율은 5명 중 1명부터(#2032의 3) */
 const rare = ({ rarity }) => when(rarity?.oneIn >= 5, () => `<p class="small">약 ${rarity.oneIn}명 중 1명</p>`);
 const TAG_GROUND = ["--violet", "--sun", "--mint", "--night"];
 /** 이름표마다 양의 자세. 첫머리와 같은 함수로 골라 같은 이름표에 같은 양이 나온다 */
 export const tagPoses = (tags) => posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
 export const tagHead = (tag, k, pose) => head(`<h3 class="big">${text(tag.title)}</h3><p class="name">${howMany(tag)}</p>${rare(tag)}`, picture({ kind: "chapter", sheep: pose, prop: propOf(tag) }), TAG_GROUND[k % 4]);
-export const tagDates = (tag) => (tag.period ? `<p class="chips"><span>${range(tag.period)}</span></p>` : when(tag.dates.length, () => `<p class="chips">${tag.dates.map((date) => `<span>${day(date)}</span>`).join("")}</p>`));
-
-/** 한 해를 한눈에. 고르는 값은 server가 준다(#2034). 시안에서는 흐름에서 앞의 달을 고른다. 없는 줄은 뺀다 */
-export function glanceOf(year, today) {
-  const left = year.months.filter(({ end }) => end >= today), pick = (flow) => left.find((month) => month.flow === flow);
-  return { good: pick("good"), caution: pick("caution") };
+/** 다섯까지는 모두, 여섯부터는 server가 고른 것과 고른 까닭 */
+const WRITTEN_ALL = 5;
+export const written = ({ period, allPeriods = [], dates, allDates = [] }) => (period
+  ? { texts: (allPeriods.length <= WRITTEN_ALL && allPeriods.length ? allPeriods : [period]).map(range), all: allPeriods.length <= WRITTEN_ALL }
+  : { texts: (allDates.length <= WRITTEN_ALL && allDates.length ? allDates : dates).map(day), all: allDates.length <= WRITTEN_ALL });
+const PICKED = { days: "앞에서 말한 날과 겹치지 않는 날 가운데, 달력의 등급이 높은 날부터 골랐어요.", periods: "길이가 같은 때가 여럿이라 가장 먼저 오는 때를 적었어요." };
+/** 같은 까닭은 처음 나오는 이름표에만 적는다. reason이 false면 뺀다 */
+export const pickedBy = (tag) => (written(tag).all ? null : tag.period ? "periods" : "days");
+export function tagDates(tag, reason = true) {
+  const { texts, all } = written(tag);
+  return when(texts.length, () => `<p class="chips">${texts.map((one) => `<span>${one}</span>`).join("")}</p>${when(!all && reason, () => `<p class="small quiet">${PICKED[pickedBy(tag)]}</p>`)}`);
 }
-const GLANCE = { good: ["가장 힘낼 때", "미뤄 둔 일 하나를 이때 밀어 보세요."], caution: ["가장 조심할 때", "약속을 하나 줄이고 일찍 쉬어 가세요."] };
-export function glanceRows({ good, caution }) {
+
+/** 한 해를 한눈에. 고르는 값은 server가 준다(#2068). 시안에서는 흐름에서 고른다: 이어진 달을 한 덩이로 묶어 셋까지 */
+function spansOf(months, flow) {
+  const spans = [];
+  months.forEach((month, i) => {
+    if (month.flow !== flow) return;
+    if (months[i - 1]?.flow === flow) spans.at(-1).push(month);
+    else spans.push([month]);
+  });
+  return spans.slice(0, 3);
+}
+export function glanceOf(year, today) {
+  const left = year.months.filter(({ end }) => end >= today), months = left.filter(({ flow }) => flow === "good").slice(0, query.has("one") ? 1 : 3), good = spansOf(months, "good"), caution = spansOf(left, "caution");
+  const pastBest = year.months.filter(({ end, flow }) => end < today && flow === "good").at(-1);
+  const bestDay = year.calendar.days.filter(({ date, luckLevel }) => date >= today && luckLevel === "very_good").at(0);
+  return query.has("nogood") ? { months: [], good: [], caution, pastBest, bestDay } : { months, good, caution, pastBest, bestDay };
+}
+/** "8월", 이어지면 "8월 ~ 10월" */
+export const spanName = (months) => [...new Set([months[0], months.at(-1)])].map(({ start }) => monthTitle(start)).join(" ~ ");
+const spanRange = (months) => range({ start: months[0].start, end: months.at(-1).end });
+/** 첫머리의 마지막 장면과 파일도 이 값을 쓴다. 이름은 달이 하나일 때만 "가장"이다 */
+export const goodLabel = (good) => (good.flat().length > 1 ? "힘낼 때" : "가장 힘낼 때");
+export const cautionLabel = (caution) => (caution.flat().length > 1 ? "조심할 때" : "가장 조심할 때");
+/** 달마다 다른 글(server의 good.text와 similar.months의 text) */
+const GOOD_TEXT = ["글을 쓰고 남에게 보이는 일에 힘이 붙어요. 미뤄 둔 원고 하나를 이때 끝내 보세요.", "소개로 만난 사람이 일을 가져와요. 모임 하나에 나가 보세요.", "해 온 일이 눈에 띄어요. 한 장으로 정리해 보여 주세요."];
+/** only는 파일을 두 쪽으로 나눌 때 그릴 줄 */
+export function glanceRows({ months, good, caution, pastBest, bestDay }, only = ["good", "caution", "remember"]) {
   const row = (chapter, words) => `<div>${chapterSheep(chapter)}<div>${words}</div></div>`;
-  // 그런 달이 없어도 줄은 남기고, 없다는 것을 글로 말한다(AQ10-S1)
-  const month = (chapter, one) => row(chapter, `${flowTone(chapter, GLANCE[chapter][0])}${when(one, () => `<p class="big">${monthOf(one.start)}월<small>${range(one)}</small></p>`)}<p class="name">${one ? GLANCE[chapter][1] : "남은 달에는 따로 꼽을 달이 없어요."}</p>`);
-  return `<div class="glance">${month("good", good)}${month("caution", caution)}${row("remember", `<p class="tone small">올해 하나만 기억한다면</p><p class="name">하고 싶은 말은 하루 묵혔다가 해요.</p>`)}</div>`;
+  const big = (months) => `<p class="big">${spanName(months)}<small>${spanRange(months)}</small></p>`;
+  const goodRow = months.length
+    ? `${flowTone("good", goodLabel(good))}${when(months.length > 1, () => `<p class="small">비슷하게 좋은 달이 ${months.length === 2 ? "둘" : "셋"}이에요.</p>`)}${months.map((month, i) => `${big([month])}<p class="name">${GOOD_TEXT[i]}</p>`).join("")}`
+    // 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날을 크게 둔다(AQ11-R1)
+    : `${flowTone("good", "남은 날 가운데 가장 좋은 날")}<p class="big">${day(bestDay.date)}<small>${weekday(bestDay.date)}</small></p>${when(pastBest, () => `<p class="small quiet">가장 좋았던 때 ${monthTitle(pastBest.start)}, ${range(pastBest)}</p>`)}<p class="name">그때 도와준 사람에게 이날 다시 연락해 보세요.</p>`;
+  const rows = {
+    good: () => row("good", goodRow),
+    caution: () => row("caution", caution.length ? `${flowTone("caution", cautionLabel(caution))}${caution.map(big).join("")}<p class="name">부탁이 겹쳐 쉬 지쳐요. 약속을 하나 줄이고 일찍 쉬어 가세요.</p>` : `${flowTone("caution", "가장 조심할 때")}<p class="name">남은 달에는 따로 꼽을 달이 없어요.</p>`),
+    remember: () => row("remember", `<p class="tone small">올해 하나만 기억한다면</p><p class="name">하고 싶은 말은 하루 묵혔다가 해요.</p>`),
+  };
+  return `<div class="glance">${only.map((name) => rows[name]()).join("")}</div>`;
 }
 export const receivedProps = ({ tags, specialDays: { trip, best } }) => [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean);
 export { PROPS, propOf };

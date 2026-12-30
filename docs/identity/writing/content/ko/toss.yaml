@@ -1,6 +1,6 @@
 # 신년 리포트 토스판의 화면 문구 원고(ko, #1908, W101). 토스 UI/UX 가이드에 맞춰 고지까지 모두 해요체입니다(W105).
 - {slot: toss-home, key: "toss-home.hero.title", text: "태어난 날로 읽는 2027년 한 해"}
-- {slot: toss-home, key: "toss-home.hero.body", text: "태어난 날만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요."}
+- {slot: toss-home, key: "toss-home.hero.body", text: "태어난 날과 성별만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요."}
 - {slot: toss-home, key: "toss-home.resume.title", text: "결제를 마치고 아직 만들지 않은 리포트가 있어요"}
 - {slot: toss-home, key: "toss-home.resume.body", text: "다시 결제하지 않고 이어서 만들 수 있어요."}
 - {slot: toss-home, key: "toss-home.resume.cta", text: "이어서 만들기"}
@@ -22,6 +22,7 @@
 - {slot: toss-home, key: "toss-home.inside.item.body#same", text: "약 800명 중 1명"}
 - {slot: toss-home, key: "toss-home.inside.item.body#glance", text: "언제 힘을 내고 언제 아낄지, 올해 기억할 한 가지까지 석 줄로 봐요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#topics", text: "올해 네 가지가 어떻게 흘러가는지, 눈여겨볼 달은 언제인지 읽어요."}
+- {slot: toss-home, key: "toss-home.inside.read.label", text: "가상 인물의 리포트에서 '일'의 첫 단락을 그대로 옮겼어요"}
 - {slot: toss-home, key: "toss-home.inside.calendar.month.label", text: "2027년 10월"}
 - {slot: toss-home, key: "toss-home.inside.calendar.legend.label#veryGood", text: "아주 잘 풀리는 날"}
 - {slot: toss-home, key: "toss-home.inside.calendar.legend.label#good", text: "잘 풀리는 날"}
@@ -30,9 +31,10 @@
 - {slot: toss-home, key: "toss-home.notice.head", text: "구매 전에 확인할 것"}
 - {slot: toss-home, key: "toss-home.notice.item#keep", text: "리포트는 2029년 2월 4일까지 보관하고, 그 뒤에는 지워요."}
 - {slot: toss-home, key: "toss-home.notice.item#download", text: "리포트를 파일로 내려받을 수 있어요. 내려받은 파일은 보관 기한이 지나도 볼 수 있어요."}
-- {slot: toss-home, key: "toss-home.notice.item#refund", text: "구매하면 바로 리포트를 만들기 시작해서, 그 뒤에는 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요."}
+- {slot: toss-home, key: "toss-home.notice.item#refund", text: "구매하면 바로 리포트를 만들기 시작해서, 그 뒤에는 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불을 신청할 수 있어요."}
 - {slot: toss-home, key: "toss-home.notice.item#time", text: "태어난 시간을 몰라도 볼 수 있어요. 시간으로 읽는 부분은 빼고 풀이해요."}
 - {slot: toss-home, key: "toss-home.notice.item#reference", text: "사주 풀이는 재미와 참고를 위한 것이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."}
+- {slot: toss-home, key: "toss-home.notice.item#ai", text: "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬어 둔 것을 사주 계산에 맞춰 골라 드려요."}
 - {slot: toss-home, key: "toss-home.contact.note", text: "구매한 뒤 문의할 때는 리포트 맨 아래의 번호를 함께 알려 주세요."}
 - {slot: toss-home, key: "toss-home.legal.terms.link", text: "이용약관"}
 - {slot: toss-home, key: "toss-home.legal.privacy.link", text: "개인정보 처리방침"}
@@ -106,13 +108,16 @@
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#topics", text: "일, 돈, 관계, 몸과 마음"}
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#months", text: "열두 달과 하루하루 달력"}
 - {slot: toss-confirm, key: "toss-confirm.inside.item.label#days", text: "사주마다 다른 특별한 날"}
+- {slot: toss-confirm, key: "toss-confirm.period.head", text: "2027년 2월 4일부터 2028년 2월 4일까지"}
+- {slot: toss-confirm, key: "toss-confirm.period.left.body#full", text: "지금 구매하면 366일을 하루도 빠짐없이 볼 수 있어요."}
+- {slot: toss-confirm, key: "toss-confirm.period.left.body#late", text: "오늘 구매하면 앞으로 {n}일을 자세히 볼 수 있어요. 지나온 달은 짧게 돌아봐요."}
 - {slot: toss-confirm, key: "toss-confirm.price.label", text: "가격"}
 - {slot: toss-confirm, key: "toss-confirm.price.loading.note", text: "가격을 불러오고 있어요"}
 - {slot: toss-confirm, key: "toss-confirm.price.failed.note", text: "가격을 불러오지 못해 아직 결제할 수 없어요. 다시 불러와 주세요."}
 - {slot: toss-confirm, key: "toss-confirm.price.retry.cta", text: "가격 다시 불러오기"}
 - {slot: toss-confirm, key: "toss-confirm.keep.head", text: "2029년 2월 4일까지 볼 수 있어요"}
 - {slot: toss-confirm, key: "toss-confirm.keep.body", text: "그 뒤에는 리포트를 지워요. 파일로 내려받으면 기한이 지나도 볼 수 있어요."}
-- {slot: toss-confirm, key: "toss-confirm.refund.body", text: "구매하면 바로 리포트를 만들기 시작해요. 그 뒤에는 단순 변심에 따른 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불받을 수 있어요."}
+- {slot: toss-confirm, key: "toss-confirm.refund.body", text: "구매하면 바로 리포트를 만들기 시작해요. 그 뒤에는 단순 변심에 따른 청약철회가 제한될 수 있어요. 내용에 문제가 있으면 환불을 신청할 수 있어요."}
 - {slot: toss-confirm, key: "toss-confirm.refund.where.body#ios", text: "환불은 Apple에 신청해요. 환불 여부는 Apple이 판단해요."}
 - {slot: toss-confirm, key: "toss-confirm.refund.where.body#android", text: "환불은 토스 앱의 구매내역에서 신청해요. 환불 여부는 Google Play가 판단해요."}
 - {slot: toss-confirm, key: "toss-confirm.minor.body", text: "미성년자가 부모님 같은 법정대리인의 동의 없이 구매하면, 본인이나 법정대리인이 계약을 취소할 수 있어요."}
@@ -156,6 +161,7 @@
 - {slot: toss-story, key: "toss-story.skip.cta", text: "건너뛰고 읽기"}
 - {slot: toss-story, key: "toss-story.previous.cta", text: "이전"}
 - {slot: toss-story, key: "toss-story.next.cta", text: "다음"}
+- {slot: toss-story, key: "toss-story.rarity.note", text: "실제로 센 수가 아니라, 태어날 수 있는 날로 어림한 값이에요."}
 - {slot: toss-story, key: "toss-story.end.title", text: "이제 글로\n읽어 볼까요?"}
 - {slot: toss-story, key: "toss-story.end.body", text: "까닭과 나머지 날짜는 리포트에 모두 적혀 있어요."}
 - {slot: toss-story, key: "toss-story.finish.cta", text: "리포트 읽기"}
@@ -178,6 +184,10 @@
 - {slot: toss-report, key: "toss-report.glance.item.label#good", text: "가장 힘낼 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#caution", text: "가장 조심할 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#remember", text: "올해 하나만 기억한다면"}
+- {slot: toss-report, key: "toss-report.glance.item.label#goodMany", text: "힘낼 때"}
+- {slot: toss-report, key: "toss-report.glance.item.label#cautionMany", text: "조심할 때"}
+- {slot: toss-report, key: "toss-report.glance.item.label#bestDay", text: "남은 날 가운데 가장 좋은 날"}
+- {slot: toss-report, key: "toss-report.glance.item.label#passed", text: "가장 좋았던 때"}
 - {slot: toss-report, key: "toss-report.nature.section.head", text: "타고난 사주"}
 - {slot: toss-report, key: "toss-report.nature.pillar.label#year", text: "태어난 해"}
 - {slot: toss-report, key: "toss-report.nature.pillar.label#month", text: "태어난 달"}
@@ -223,6 +233,7 @@
 - {slot: toss-report, key: "toss-report.calendar.legend.label#good", text: "잘 풀림 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#neutral", text: "무난 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#caution", text: "조심 {n}일"}
+- {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 나쁜 일이 생기는 날이 아니에요. 큰 결정이나 무리한 일정을 줄이면 좋은 날이에요."}
 - {slot: toss-report, key: "toss-report.special.section.head", text: "특별한 날"}
 - {slot: toss-report, key: "toss-report.special.basis.note", text: "달력은 그날의 기운을 두루 보고, 특별한 날은 이름에 맞는 한 가지만 봐요. 그래서 여기 있는 날이 달력에서는 무난한 날일 수 있어요."}
 - {slot: toss-report, key: "toss-report.special.best.title", text: "2027년에 가장 좋은 날"}
@@ -237,6 +248,9 @@
 - {slot: toss-report, key: "toss-report.special.tag.count.label#days", text: "{n}일 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}달 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
+- {slot: toss-report, key: "toss-report.special.tag.count.label#runs", text: "{n}일 이어지는 때가 {k}번 있어요"}
+- {slot: toss-report, key: "toss-report.special.tag.pick.note#days", text: "앞에서 말한 날과 겹치지 않는 날 가운데, 달력에서 더 잘 풀리는 날부터 세 날을 골랐어요."}
+- {slot: toss-report, key: "toss-report.special.tag.pick.note#period", text: "같은 길이로 이어지는 때가 여러 번이라, 가장 먼저 오는 때를 적었어요."}
 - {slot: toss-report, key: "toss-report.special.tag.all.cta", text: "달력에서 {n}일 모두 보기"}
 - {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명에게 와요"}
 - {slot: toss-report, key: "toss-report.special.promise.title", text: "중요한 약속을 잡기 좋은 날"}
@@ -246,6 +260,7 @@
 - {slot: toss-report, key: "toss-report.same.count.title#under", text: "{n}명 중 1명도 안 돼요"}
 - {slot: toss-report, key: "toss-report.closing.section.head", text: "덮기 전에 한 번 더"}
 - {slot: toss-report, key: "toss-report.closing.fun.note", text: "사주 풀이는 재미와 참고를 위한 글이에요. 건강, 투자, 법률에 관한 결정은 전문가와 상의해 주세요."}
+- {slot: toss-report, key: "toss-report.closing.ai.note", text: "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬어 둔 것 가운데, 사주 계산에 맞는 글을 골랐어요."}
 - {slot: toss-report, key: "toss-report.save.open.cta", text: "내려받기와 공유"}
 - {slot: toss-report, key: "toss-report.number.label", text: "리포트 번호"}
 - {slot: toss-report, key: "toss-report.number.note", text: "이 리포트를 찾을 때 쓰는 번호예요."}
@@ -262,10 +277,10 @@
 - {slot: toss-save, key: "toss-save.title.head", text: "내려받기와 공유"}
 - {slot: toss-save, key: "toss-save.close.label", text: "닫기"}
 - {slot: toss-save, key: "toss-save.file.title", text: "리포트 전체 파일"}
-- {slot: toss-save, key: "toss-save.file.body", text: "리포트 전체를 PDF 파일 한 개로 저장해요. 파일에 이름은 들어가고 태어난 날은 들어가지 않아요. 보관 기한이 지나도 볼 수 있어요."}
+- {slot: toss-save, key: "toss-save.file.body", text: "리포트 전체를 PDF 파일 한 개로 저장해요. 이름과 사주 여덟 글자가 들어 있어요. 태어난 날짜는 적히지 않지만 여덟 글자로 헤아릴 수 있으니, 보낼 사람을 골라 주세요. 보관 기한이 지나도 볼 수 있어요."}
 - {slot: toss-save, key: "toss-save.file.cta", text: "파일로 내려받기"}
 - {slot: toss-save, key: "toss-save.image.title", text: "공유할 그림"}
-- {slot: toss-save, key: "toss-save.image.body", text: "양 그림에 2027년의 제목과 몇 명 중 한 명인지를 함께 담아요. 이름과 태어난 날은 들어가지 않아요."}
+- {slot: toss-save, key: "toss-save.image.body", text: "아래 그림이 그대로 저장돼요. 이름과 태어난 날은 들어가지 않아요."}
 - {slot: toss-save, key: "toss-save.image.cta", text: "그림 저장하기"}
 - {slot: toss-save, key: "toss-save.share.cta", text: "글과 링크 공유하기"}
 - {slot: toss-save, key: "toss-save.share.body", text: "짧은 글과 토스 링크가 전해지고, 그림은 함께 가지 않아요. 링크를 열면 이 앱의 첫 화면이 나오고, 리포트 내용은 보이지 않아요."}
@@ -275,7 +290,9 @@
 - {slot: toss-save, key: "toss-save.share.message", text: "신년 리포트를 봤는데, 같은 2027년을 만나는 사람이 약 {n}명 중 1명이래요. 태어난 날로 366일을 하루하루 읽어 줘요."}
 - {slot: toss-save, key: "toss-save.image.count#oneIn", text: "2027년 운세가 거의 같은 사람은\n약 {n}명 중 1명이에요"}
 - {slot: toss-save, key: "toss-save.image.count#under", text: "2027년 운세가 거의 같은 사람은\n{n}명 중 1명도 안 돼요"}
+- {slot: toss-save, key: "toss-save.image.count.note", text: "실제로 센 수가 아닌 어림값이에요"}
 - {slot: toss-save, key: "toss-save.image.source", text: "토스에서 보는 2027 신년 리포트"}
+- {slot: toss-save, key: "toss-save.image.ai.note", text: "양 그림은 생성형 AI로 그렸어요"}
 - {slot: toss-save, key: "toss-save.file.footer", text: "2027 신년 리포트 {page}"}
 - {slot: toss-list, key: "toss-list.title.head", text: "내 리포트"}
 - {slot: toss-list, key: "toss-list.row.title", text: "{name}의 2027년"}

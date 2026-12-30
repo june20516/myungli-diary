@@ -35,6 +35,7 @@
     - "toss-home.inside.item.body#same"
     - "toss-home.inside.item.body#glance"
     - "toss-home.inside.item.body#topics"
+    - toss-home.inside.read.label
     - toss-home.inside.calendar.month.label
     - "toss-home.inside.calendar.legend.label#veryGood"
     - "toss-home.inside.calendar.legend.label#good"
@@ -46,6 +47,7 @@
     - "toss-home.notice.item#refund"
     - "toss-home.notice.item#time"
     - "toss-home.notice.item#reference"
+    - "toss-home.notice.item#ai"
     - toss-home.contact.note
     - toss-home.legal.terms.link
     - toss-home.legal.privacy.link
@@ -186,6 +188,10 @@
     - "toss-confirm.inside.item.label#topics"
     - "toss-confirm.inside.item.label#months"
     - "toss-confirm.inside.item.label#days"
+    - toss-confirm.period.head
+    - "toss-confirm.period.left.body#full"
+    - params: {n: text}
+      keys: ["toss-confirm.period.left.body#late"]
     - toss-confirm.price.label
     - toss-confirm.price.loading.note
     - toss-confirm.price.failed.note
@@ -280,6 +286,7 @@
     - toss-story.skip.cta
     - toss-story.previous.cta
     - toss-story.next.cta
+    - toss-story.rarity.note
     - toss-story.end.title
     - toss-story.end.body
     - toss-story.finish.cta
@@ -316,6 +323,10 @@
     - "toss-report.glance.item.label#good"
     - "toss-report.glance.item.label#caution"
     - "toss-report.glance.item.label#remember"
+    - "toss-report.glance.item.label#goodMany"
+    - "toss-report.glance.item.label#cautionMany"
+    - "toss-report.glance.item.label#bestDay"
+    - "toss-report.glance.item.label#passed"
     - toss-report.nature.section.head
     - "toss-report.nature.pillar.label#year"
     - "toss-report.nature.pillar.label#month"
@@ -368,6 +379,7 @@
       keys: ["toss-report.calendar.legend.label#neutral"]
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#caution"]
+    - toss-report.calendar.caution.note
     - toss-report.special.section.head
     - toss-report.special.basis.note
     - toss-report.special.best.title
@@ -385,6 +397,10 @@
     - params: {n: text}
       keys: ["toss-report.special.tag.count.label#months"]
     - "toss-report.special.tag.count.label#year"
+    - params: {n: text, k: text}
+      keys: ["toss-report.special.tag.count.label#runs"]
+    - "toss-report.special.tag.pick.note#days"
+    - "toss-report.special.tag.pick.note#period"
     - params: {n: text}
       keys: [toss-report.special.tag.all.cta]
     - params: {n: text}
@@ -398,6 +414,7 @@
       keys: ["toss-report.same.count.title#under"]
     - toss-report.closing.section.head
     - toss-report.closing.fun.note
+    - toss-report.closing.ai.note
     - toss-report.save.open.cta
     - toss-report.number.label
     - toss-report.number.note
@@ -444,7 +461,9 @@
       keys: ["toss-save.image.count#oneIn"]
     - params: {n: text}
       keys: ["toss-save.image.count#under"]
+    - toss-save.image.count.note
     - toss-save.image.source
+    - toss-save.image.ai.note
     - params: {page: text}
       keys: [toss-save.file.footer]
   examples: {good: [], bad: []}
