@@ -920,7 +920,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.good.teen, text: "좋아하는 것을 할 때 시간이 가는 줄 모르는 달이에요. 그림이든 게임 만들기든 하고 싶은 만큼 해 보세요. 밥 먹으라는 소리가 안 들린 날의 작품이 가장 좋아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.good.senior, text: "해가 가장 길어 하고 싶은 일을 마음껏 할 수 있어요. 아침 두 시간은 좋아하는 일에만 써 보세요. 손끝에 집중하다 보면 더위도 잠깐 잊어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.caution, text: "더위가 시작되면서 별일 아닌 말에도 욱하기 쉬워요. 화가 난 날에는 자리를 떠나 그늘진 길을 한 바퀴 도세요. 정할 일은 마음이 가라앉은 뒤에 정하면 돼요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.caution.teen, text: "덥고 졸린데 고집은 세지는 달이에요. 맞는 말이라도 소리치면 안 들려요. 화가 나면 찬물로 세수부터 하고, 시험 기간에는 이기는 말싸움도 손해예요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.caution.teen, text: "덥고 졸려서 말다툼이 나기 쉬운 달이에요. 맞는 말이라도 소리치면 안 들려요. 화가 나면 찬물로 세수부터 하고, 시험 기간에는 이기는 말싸움도 손해예요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.o.caution.senior, text: "더위가 심해 별일 아닌 것에도 짜증이 올라와요. 뉴스도 말다툼도 이달에는 멀리하세요. 해 질 무렵 그늘진 길을 천천히 돌고 나면 마음이 가라앉아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.mi, text: "올해, 이달, 태어난 날에 모두 정이라는 글자가 있어요. 거울을 보듯 스스로를 돌아보게 되는 여름이라, 좋아하는 것의 목록이 조금 바뀌어 있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.jeong.mi.teen, text: "올해, 이달, 태어난 날에 똑같이 정이라는 글자가 있어요. 생일은 아닌데 어쩐지 주인공이 된 것 같은 달이에요."}
@@ -1029,7 +1029,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.o.good.senior, text: "해가 길어 배우는 데 쓸 시간이 넉넉해요. 서늘한 아침에 읽을거리를 펴 보세요. 소리 내어 읽으면 눈도 귀도 함께 즐거워요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.o.caution, text: "날이 더워 머리가 무거운데 배울 것은 쌓여 있어요. 억지로 앉아 있어도 같은 줄만 읽게 돼요. 이달에는 분량을 반으로 줄이고 해 질 무렵에 걸으세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.o.caution.teen, text: "덥고 졸린데 외울 것은 산더미예요. 오래 앉아 있는 것보다 자주 일어나는 것이 나아요. 이십오 분 하고 오 분은 창가에 서서 바람을 쐬어요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.mu.o.caution.senior, text: "더위에 입맛도 의욕도 떨어지는 때예요. 배우던 것은 잠시 쉬어도 잊어버리지 않아요. 한낮에는 커튼을 치고 누워 라디오를 듣는 것으로 충분해요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.mu.o.caution.senior, text: "더워서 책을 펴기도 귀찮은 때예요. 배우던 것은 잠시 쉬어도 잊어버리지 않아요. 한낮에는 커튼을 치고 누워 라디오를 듣는 것으로 충분해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.mi, text: "올해 정미년에 정미월이 겹쳤어요. 여름 나들이에서는 늘 짐을 드는 사람이 짐을 들고, 그 사람 가방에서 필요한 것이 다 나와요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.mi.teen, text: "해의 이름도 달의 이름도 똑같이 정미예요. 1월에 세운 계획을 지금 다시 읽으면 까맣게 잊은 것이 하나쯤 있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.mi.senior, text: "올해와 이달에 정미가 드는 달이라 해와 달의 이름이 같아요. 수박 한 통을 사 오면 냉장고에 자리를 만드느라 한바탕 씨름해요."}
@@ -1060,7 +1060,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul, text: "혼자서는 엄두가 안 나던 일이 여럿이 하면 하루에 한 부분씩 모양을 갖춰요. 마지막 날에는 다들 괜히 천천히 치워요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.teen, text: "행사 준비로 늦게까지 남은 날에는 평소에 안 하던 이야기를 하게 돼요. 그날 이후로 인사하는 친구가 늘어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.senior, text: "오래 알고 지낸 동무와 걸으면 말이 없어도 편해요. 떨어진 감 하나를 두고 까치 몫이냐 사람 몫이냐 한참을 웃어요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.good, text: "가을 산에 단풍이 드는 동안 여럿이 하는 일이 끝을 봐요. 봄부터 끌던 작업을 이달에 마무리해 보세요. 함께 끝낸 사람과는 다음 일도 하고 싶어져요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.good, text: "가을 산에 단풍이 드는 동안 여럿이 하던 일도 마무리돼요. 봄부터 끌던 작업을 이달에 마무리해 보세요. 함께 끝낸 사람과는 다음 일도 하고 싶어져요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.good.teen, text: "함께 준비한 행사가 모양을 갖춰 가는 달이에요. 힘쓰는 일이나 진행을 맡아 보세요. 끝나고 다 같이 치우는 시간이 의외로 가장 재미있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.good.senior, text: "단풍철이라 여럿이 걷는 길이 즐거워요. 가 보고 싶던 산이나 절에 날을 잡아 보세요. 정상에 안 올라도 입구에서 파전 한 장 먹으면 다 본 셈이에요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.mu.sul.caution, text: "여럿이 하는 일이 막바지라 맞출 것이 많아요. 속도가 다른 사람을 기다리다 지치기 쉬워요. 쉬는 날 하루는 작업을 덮고 혼자 바깥바람을 쐬세요."}
@@ -1218,7 +1218,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.myo.good.senior, text: "살림을 살뜰히 매만지기 알맞은 봄이에요. 안 쓰는 물건을 정리하고 필요한 것을 들이세요. 자리를 바꾼 살림에 볕이 드니 집이 넓어 보여요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.myo.caution, text: "봄이라 바꾸고 싶은 것이 많아 돈도 생각도 흩어져요. 생각만 많고 끝낸 것이 없으면 가장 쉬운 것부터 하세요. 이달에는 새로 사는 것을 셋에서 하나로 줄여도 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.myo.caution.teen, text: "새 학기에는 다들 새것을 갖고 있어 마음이 흔들려요. 부러운 것은 구경만 하고 일주일을 기다려 봐요. 쓰던 것에 스티커를 붙이면 세상에 하나뿐인 물건이 돼요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gyeong.myo.caution.senior, text: "봄맞이로 살 것도 고칠 것도 눈에 많이 들어와요. 한꺼번에 하면 돈도 허리도 못 버텨요. 이달에는 이불 빨래까지만 하고 나머지는 4월에 하세요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gyeong.myo.caution.senior, text: "봄맞이로 살 것도 고칠 것도 눈에 많이 들어와요. 한꺼번에 하면 돈도 힘도 많이 들어요. 이달에는 이불 빨래까지만 하고 나머지는 4월에 하세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.jin, text: "혼자 있는 시간에 새로운 것을 알게 돼요. 도서관에서 안 가던 책장 앞에 서면 찾지도 않던 책이 눈에 들어와요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.jin.teen, text: "혼자 하는 생각이 많아져요. 멍하니 창밖을 보다가 떠오른 생각이 숙제보다 재미있을 때가 있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.jin.senior, text: "조용히 앉아 옛 생각에 잠기는 시간이 많아요. 책장에서 꺼낸 책 사이에 마른 꽃잎이 끼어 있기도 해요."}
@@ -1263,7 +1263,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.shin.good.senior, text: "더위가 물러갈 즈음 마음먹은 일을 뜻대로 할 힘이 돌아와요. 남에게 맡겨 둔 결정을 직접 내려 보세요. 오래 살아 본 눈이 가장 믿을 만해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.shin.caution, text: "다들 돌아와 일이 바빠지고 의견도 세게 부딪혀요. 고집스럽다는 말을 들으면 까닭을 한번 물어보세요. 이기고 지치느니 하루 쉬고 다시 이야기하는 편이 빨라요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.shin.caution.teen, text: "의견이 갈리면 물러서기 싫어 말다툼이 길어져요. 친구 말도 한 번은 끝까지 들어 봐요. 더운 교실에서는 목소리만 낮춰도 덜 지쳐요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gyeong.shin.caution.senior, text: "뜻을 굽히기 싫어 작은 일도 길어져요. 늦더위에 기운을 쓸 만큼 중요한 일인지 생각해 보세요. 져 주고 나서 먹는 저녁이 더 맛있어요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gyeong.shin.caution.senior, text: "의견이 갈리면 작은 일도 길어져요. 늦더위에 기운을 쓸 만큼 중요한 일인지 생각해 보세요. 져 주고 나서 먹는 저녁이 더 맛있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.yu, text: "명절에 모이면 누가 무엇을 하는지 자연스레 견주게 돼요. 먼저 칭찬을 건넨 사람 곁의 자리가 가장 편해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.yu.teen, text: "이기고 싶은 마음이 커져요. 윷놀이에서 진 사람이 꼭 한 판만 더 하자고 해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gyeong.yu.senior, text: "옛 친구들과 모이면 달리기 시합 이야기가 또 나와요. 누가 이겼는지는 해마다 달라지지만 웃는 대목은 같아요."}
@@ -1690,7 +1690,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.mi.caution, text: "말할 일도 돈 쓸 일도 가장 많아요. 휴가비는 정한 만큼만 쓰세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.mi.caution.teen, text: "놀 일이 많아 용돈이 금방 없어져요. 일주일 치씩 나눠 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.mi.caution.senior, text: "덥고 북적여 쉽게 지쳐요. 돈이 드는 부탁은 나중에 답하세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.shin.good, text: "어려운 일을 해낼 힘이 돌아와요. 큰일을 맡아 보라는 말에 답해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.shin.good, text: "큰일을 해낼 힘이 돌아와요. 맡아 보겠느냐고 물으면 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.shin.good.teen, text: "새로 도전할 힘이 나요. 어려워 보이는 과제를 맡아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.shin.good.senior, text: "까다로운 일도 볼 만해져요. 덮어 둔 서류부터 꺼내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.yu.good, text: "지켜 온 약속이 좋은 말로 돌아와요. 맡고 싶던 자리를 이야기해 보세요."}
@@ -1721,7 +1721,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.myo.caution.teen, text: "외울 것도 지킬 것도 갑자기 늘어요. 새로 배우는 것은 늘리지 마세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.myo.caution.senior, text: "날씨가 자주 바뀌어 쉽게 지쳐요. 모임은 따뜻한 날만 나가세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.jin.caution, text: "모임과 행사로 돈 나갈 날이 몰려요. 정해진 돈부터 빼 두세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.jin.caution.teen, text: "시험도 나들이도 있어 마음이 바빠요. 간식값부터 조금 줄여 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.jin.caution.teen, text: "시험에 나들이까지 용돈 쓸 일이 늘어요. 간식값부터 조금 줄여 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.jin.caution.senior, text: "봉투 나갈 일이 잦아요. 다 가지 말고 마음만 전해도 괜찮아요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.o.good, text: "말이 잘 통하는 때예요. 미뤄 둔 부탁이나 제안을 꺼내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.o.good.teen, text: "말이 잘 나와 덜 떨려요. 아는 것이 나오면 손을 들어 보세요."}
@@ -1780,7 +1780,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sa.good, text: "사람들 앞에 나설 힘이 나요. 나가 보고 싶던 자리에 신청하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sa.good.teen, text: "여럿 앞에 서도 덜 떨려요. 무대든 경기든 나가 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sa.good.senior, text: "또래와 함께 움직이기 좋아요. 같이 하는 모임에 가 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.o.caution, text: "약속이 많아 쉽게 지치고 욱해요. 일주일에 하루는 비워 두세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.o.caution, text: "약속이 많아 지치고 욱하기 쉬워요. 일주일에 하루는 비워 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.o.caution.teen, text: "들떠서 장난도 다툼이 되기 쉬워요. 욱하면 자리부터 옮기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.o.caution.senior, text: "한낮 더위에 기운이 빨리 빠져요. 해가 높을 때는 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.mi.good, text: "사람도 이야기도 가장 풍성해요. 재미있는 자리를 만들어 보세요."}
@@ -1795,7 +1795,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.shin.caution, text: "밀린 일과 나갈 돈이 같이 와요. 하루면 끝나는 일부터 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.shin.caution.teen, text: "방학에 쓴 돈이 많아 용돈이 모자라요. 있는 것부터 찾아 쓰세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.shin.caution.senior, text: "볼일이 몰려 다니다 지쳐요. 가기 전에 전화로 먼저 물어보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.good, text: "살림을 정하는 솜씨가 돋보여요. 의견이 갈리면 먼저 정해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.good, text: "살림을 꾸리는 솜씨가 돋보여요. 의견이 갈리면 먼저 하나를 권해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.good.teen, text: "돈을 야무지게 쓰는 때예요. 살 것을 하나 미리 골라 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.good.senior, text: "손 큰 솜씨가 빛나요. 가장 자신 있는 음식을 나눠 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.caution, text: "돈 쓰고 정할 일이 혼자에게 몰려요. 한 가지는 맡기세요."}
@@ -1803,7 +1803,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.yu.caution.senior, text: "드는 돈도 장 볼 일도 많아요. 음식은 두 가지만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.good, text: "만들고 싶은 것이 자꾸 떠올라요. 글이나 사진으로 남겨 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.good.teen, text: "재주를 보일 기회가 자주 와요. 축제에서 하나를 맡아 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.good.senior, text: "손으로 하는 일이 다 잘돼요. 해 보고 싶던 갈무리를 해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.good.senior, text: "볕이 좋아 만들고 말리는 일이 잘돼요. 무말랭이나 곶감을 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.caution, text: "길에서 보내는 시간이 길어요. 멀리 가는 일은 한 번으로 줄이세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.caution.teen, text: "축제와 시험이 붙어 있어 바빠요. 맡는 것은 하나만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.sul.caution.senior, text: "볕이 좋아 무리하기 쉬워요. 멀리 다녀온 뒤에는 이틀 쉬세요."}
@@ -1812,7 +1812,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.hae.good.senior, text: "마음이 단단해져요. 미뤄 온 결정을 차분히 내려 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.ja.good, text: "해 온 일을 사람들이 알아줘요. 새해에 하고 싶은 일을 말해 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.ja.good.teen, text: "올해 잘해 온 일이 보여요. 새 학년에 할 역할을 떠올려 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.ja.good.senior, text: "한 해를 지켜 온 것이 듬직해 보여요. 이어 갈 자리를 말해 두세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.ja.good.senior, text: "한결같던 모습이 듬직하다는 말을 들어요. 내년에도 할 일을 말해 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.chuk.good, text: "바꾸자는 말이 잘 받아들여져요. 고칠 방법까지 함께 말해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.chuk.good.teen, text: "엉뚱한 생각이 잘 떠올라요. 새 놀이나 이야기를 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.chuk.good.senior, text: "의견을 말할 자리가 많아요. 바꾸고 싶던 것을 웃으며 말해 보세요."}
@@ -1838,7 +1838,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.sa.good.teen, text: "여럿이 하면 신나는 때예요. 하고 싶은 모임을 먼저 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.sa.good.senior, text: "함께 하면 무슨 일이든 가벼워요. 운동에 한 사람을 불러 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.o.caution, text: "작은 말에도 욱하기 쉬워요. 정할 일은 마음이 가라앉고 하세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.o.caution.teen, text: "덥고 고집도 세져요. 화가 나면 찬물로 세수부터 하세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.o.caution.teen, text: "더워서 말다툼이 나기 쉬워요. 화가 나면 찬물로 세수부터 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.o.caution.senior, text: "더위에 짜증이 나기 쉬워요. 뉴스와 말다툼을 멀리하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.mi.good, text: "앞에 나서면 말이 잘 나와요. 하고 싶던 일을 이름 걸고 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.mi.good.teen, text: "좋아하는 것으로 앞에 나서기 좋아요. 만든 것을 보여 주세요."}
@@ -1848,12 +1848,12 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.mi.caution.senior, text: "마음이 몸보다 앞서기 쉬워요. 하고 싶은 일도 말로만 거드세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.good, text: "돈의 셈이 또렷해져요. 안 쓰는 물건을 내놓아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.good.teen, text: "용돈 쓰는 법을 새로 정하기 좋아요. 일주일 치만 들고 다녀 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.good.senior, text: "살림을 보는 눈이 밝아져요. 쓰지 않는 물건의 새 주인을 찾아 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.good.senior, text: "살림을 보는 눈이 밝아져요. 쓰지 않는 물건의 새 주인을 찾아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.caution, text: "쓴 돈과 나갈 돈이 한꺼번에 보여요. 돈 계산은 하루만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.caution.teen, text: "살 것이 많아 용돈이 금방 없어져요. 작년 것부터 찾아 쓰세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.shin.caution.senior, text: "나갈 돈 생각에 마음이 무거워요. 날짜가 가까운 것부터 내세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.good, text: "해 온 일이 제법 모양을 갖춰요. 조금 넓혀 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.good.teen, text: "재미있는 일이 여기저기 생겨요. 직접 만들어 팔아 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.good.teen, text: "해 보고 싶은 일이 여기저기 생겨요. 바자회에서 물건을 팔아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.good.senior, text: "나눌 것도 돌아오는 것도 많아요. 기른 것을 여러 집에 나눠 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.caution, text: "줄 사람이 많아 지갑이 얇아져요. 비싼 선물 대신 편지를 써 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.yu.caution.teen, text: "들떠서 용돈을 생각 없이 쓰기 쉬워요. 사기 전에 하루만 참으세요."}
@@ -1864,7 +1864,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.sul.caution, text: "갖고 싶은 것이 자꾸 늘어요. 한 달 뒤에도 생각나면 사세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.sul.caution.teen, text: "행사 준비로 의견이 자주 갈려요. 한 번은 친구 안대로 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.sul.caution.senior, text: "볼 것도 갈 데도 많아 지쳐요. 하루에 한 군데만 다녀오세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.hae.good, text: "기다리던 자리의 소식이 오갈 때예요. 먼저 연락해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.hae.good, text: "자리를 새로 정하는 이야기가 오가요. 바라던 자리가 있으면 연락해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.hae.good.teen, text: "믿는다는 말을 자주 들어요. 맡고 싶은 일을 선생님께 말해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.hae.good.senior, text: "손이 필요하다고 부르는 곳이 많아요. 즐거운 일을 골라 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.ja.good, text: "조용히 해 온 일이 드러나요. 어려운 일 하나를 올해 안에 끝내 보세요."}
@@ -1893,17 +1893,17 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.o.good.senior, text: "배우는 데 쓸 시간이 넉넉해요. 서늘한 아침에 책을 펴 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.o.caution, text: "머리는 무거운데 배울 것은 쌓여요. 분량을 반으로 줄이세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.o.caution.teen, text: "덥고 졸린데 외울 것이 많아요. 이십오 분마다 일어나 쉬세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.o.caution.senior, text: "더위에 입맛도 의욕도 떨어져요. 배우던 것은 잠시 쉬어도 돼요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.o.caution.senior, text: "더워서 책을 펴기 싫은 날이 많아요. 배우던 것은 잠시 쉬어도 돼요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.good, text: "도움을 주고받을 일이 많아요. 혼자 하던 일을 널리 알려 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.good.teen, text: "새 친구와 금방 친해져요. 여럿이 하는 방학 활동을 찾아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.good.senior, text: "오가는 정이 두터워요. 도움받은 사람에게 갚아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.caution, text: "사람도 부탁도 두 배로 몰려요. 쉴 날 하루를 먼저 비우세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.caution.teen, text: "놀 약속이 몰려 쉴 날이 없어요. 일주일에 이틀은 집에서 쉬세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.caution.senior, text: "손님이 많아 더위에 힘이 부쳐요. 만날 때는 밖에서 만나세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.mi.caution.senior, text: "집에 오는 손님이 많아 힘에 부쳐요. 시원한 식당에서 만나세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.good, text: "만드는 일이 즐겁고 반응도 좋아요. 만든 것을 내놓아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.good.teen, text: "손으로 하는 수업이 재미있어요. 집에서 한 번 더 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.good.senior, text: "손으로 하는 일이 다시 즐거워요. 아침에 가꾸고 만들어 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.caution, text: "벌이기만 하고 끝내기가 어려워요. 하던 것부터 마무리하세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.caution, text: "이것저것 벌이다 보면 끝내기 어려워요. 하던 것부터 마무리하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.caution.teen, text: "아직 놀고 싶은 마음이 커요. 평일에 노는 것은 하나만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.shin.caution.senior, text: "한낮에는 아직 더워 쉽게 지쳐요. 할 일은 아침에만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.yu.good, text: "재치 있는 말이 자리를 살려요. 서먹한 사람에게 말을 걸어 보세요."}
@@ -1912,7 +1912,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.yu.caution, text: "말이 많이 오가 마음 상하기 쉬워요. 비교하는 말은 넘기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.yu.caution.teen, text: "농담이 지나치기 쉬워요. 상대가 안 웃으면 바로 그만두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.yu.caution.senior, text: "말을 많이 하고 나면 허전해요. 하나만 묻고 나머지는 들어 주세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.sul.good, text: "여럿이 하던 일이 끝을 봐요. 봄부터 끌던 일을 마무리해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.sul.good, text: "여럿이 하던 일이 마무리돼요. 봄부터 끌던 일을 끝내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.sul.good.teen, text: "함께 준비한 일이 모양을 갖춰요. 진행이나 힘쓰는 일을 맡아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.sul.good.senior, text: "여럿이 다니면 즐거워요. 가 보고 싶던 산에 날을 잡아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.mu.sul.caution, text: "맞출 것이 많아 기다리다 지쳐요. 하루는 일을 덮고 쉬세요."}
@@ -1952,13 +1952,13 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.good.teen, text: "끝까지 알아내는 힘이 있어요. 가장 궁금한 것부터 파 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.good.senior, text: "혼자 하는 공부가 깊어져요. 글씨든 옛글이든 날마다 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.caution, text: "생각이 많아 잠이 모자라요. 공부도 걱정도 열한 시에 덮으세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.caution.teen, text: "머릿속이 복잡해 집중이 안 돼요. 걱정을 다 쓰고 일찍 자세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.caution.teen, text: "걱정이 많아 집중이 잘 안 돼요. 종이에 적어 두고 일찍 자세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.o.caution.senior, text: "덥고 짧은 밤에 자주 깨요. 낮에 잠깐 눈을 붙이세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.good, text: "한 가지에 깊이 빠지기 좋아요. 붙들던 주제를 정리해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.good.teen, text: "좋아하는 것에 푹 빠져도 좋아요. 여름 한 달을 마음껏 써 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.good.senior, text: "마음에 드는 일로 하루가 꽉 차요. 뜻이 맞는 사람과 나눠 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.caution, text: "생각이 한곳에만 맴돌기 쉬워요. 하루는 그 일을 잊고 노세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.caution.teen, text: "한 가지만 하다 눈도 머리도 아파요. 두 시간마다 밖에 나가세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.caution.teen, text: "한 가지만 오래 하면 눈이 피곤해요. 두 시간마다 밖에 나가세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.mi.caution.senior, text: "마음 쓰던 일이 더 커 보여요. 같은 생각이 들면 자리를 옮기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.shin.good, text: "말이 잘 통하는 사람을 만나요. 겨루던 사람과도 손잡아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.shin.good.teen, text: "하고 싶은 말이 분명해져요. 까닭을 붙여 건의해 보세요."}
@@ -1989,7 +1989,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.ja.caution.senior, text: "싸다는 말에 많이 사기 쉬워요. 이달 장은 두 번만 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.good, text: "뜸하던 친구와 다시 이어져요. 하고 싶은 일을 먼저 꺼내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.good.teen, text: "오랜만에 만나는 친구가 반가워요. 하고 싶은 놀이로 불러 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.good.senior, text: "옛 친구 소식이 궁금해져요. 먼저 연락해 볼 날을 잡아 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.good.senior, text: "옛 친구 소식이 궁금해져요. 먼저 전화해서 만날 날을 잡아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.caution, text: "모임이 이어져 혼자 쉴 틈이 없어요. 모임은 한 번이면 충분해요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.caution.teen, text: "약속을 다 잡으면 쉴 날이 없어요. 나가는 날을 정해 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gi.chuk.caution.senior, text: "추운데 모이자는 곳이 많아요. 하나만 가고 전화로 인사하세요."}
@@ -2020,7 +2020,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.good, text: "맡은 역할이 또렷해져요. 기다려 준 사람에게 중간 결과를 보여 주세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.good.teen, text: "믿고 지켜봐 주는 사람이 많아요. 스스로 정한 일을 끝내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.good.senior, text: "한결같이 지낸 보람이 보여요. 도와준다는 사람에게 부탁해 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.caution, text: "책임이 두 겹으로 느껴져요. 부담스럽다고 말하고 쉬세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.caution, text: "맡은 책임이 유난히 무겁게 느껴져요. 부담스럽다고 말하고 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.caution.teen, text: "기대하는 말이 많아 부담스러워요. 잘해야 한다는 생각을 내려놓으세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.mi.caution.senior, text: "챙길 일이 많아 어깨가 무거워요. 하나는 다른 사람에게 넘기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.good, text: "스스로 정하고 나아갈 힘이 나요. 미루던 결정을 직접 해 보세요."}
@@ -2028,7 +2028,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.good.senior, text: "뜻대로 해낼 힘이 돌아와요. 맡겨 둔 결정을 직접 내려 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.caution, text: "의견이 세게 부딪혀요. 이기려 하지 말고 하루 쉬었다 말하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.caution.teen, text: "물러서기 싫어 다툼이 길어져요. 친구 말을 끝까지 들어 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.caution.senior, text: "뜻을 굽히기 싫어 일이 길어져요. 작은 일은 져 주세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.shin.caution.senior, text: "의견이 갈리면 작은 일도 길어져요. 중요하지 않으면 져 주세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.yu.good, text: "함께 벌일 일이 생겨요. 경쟁하던 사람에게 먼저 손을 내밀어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.yu.good.teen, text: "겨룰수록 실력이 늘어요. 자신 있는 것으로 한판 겨뤄 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.yu.good.senior, text: "여럿이 모이면 큰일도 금방 끝나요. 미룬 집안일을 함께 해 보세요."}
@@ -2041,7 +2041,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.sul.caution, text: "혼자 있고 싶은 날이 늘어요. 답장은 천천히 하고 길을 걸으세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.sul.caution.teen, text: "여럿이 있는 것이 귀찮아져요. 조용히 있고 싶다고 말해도 돼요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.sul.caution.senior, text: "해가 짧아 볼일이 자꾸 밀려요. 한낮에 하나씩만 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.ja.good, text: "만들고 쓰는 일이 술술 돼요. 머릿속에 있던 것을 완성해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.ja.good, text: "글도 그림도 술술 나와요. 머릿속에 있던 것을 완성해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.ja.good.teen, text: "만들고 싶은 이야기가 넘쳐요. 한 해를 담은 영상을 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.ja.good.senior, text: "이야기하기 좋은 긴 밤이에요. 사진마다 짧은 글을 달아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.ja.caution, text: "하고 싶은 것이 많아 밤이 늦어져요. 제목만 써 두고 주무세요."}
@@ -2052,11 +2052,11 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.chuk.good.senior, text: "배우는 것이 머리에 잘 들어와요. 봄에 다닐 강좌를 살펴보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.chuk.caution, text: "계획만 많고 몸은 웅크려요. 계획은 설 뒤로 미루고 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.chuk.caution.teen, text: "못 한 공부가 자꾸 떠올라요. 한 과목만 조금 보고 푹 자세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.chuk.caution.senior, text: "바깥에 못 나가 생각이 많아져요. 큰 계획 없이 푹 쉬세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.chuk.caution.senior, text: "추워서 나가는 날이 줄고 생각은 많아져요. 큰 계획 없이 푹 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.good, text: "좋은 물건을 알아보는 눈이 살아나요. 벼르던 것을 비교해 사 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.good.teen, text: "물건 고르는 눈썰미가 좋아요. 새 학년에 쓸 것을 직접 골라 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.good.senior, text: "물건 보는 눈이 밝아요. 오래 쓸 것을 하나 제대로 골라 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.caution, text: "돈은 없는데 새 물건이 눈에 들어와요. 이달을 넘기고 사세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.caution, text: "설 뒤라 지갑은 얇은데 새 물건이 보여요. 이달을 넘기고 사세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.caution.teen, text: "세뱃돈이 있어 다 사고 싶어져요. 서랍에 있는 것부터 찾아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.in.caution.senior, text: "살 것이 자꾸 눈에 보여요. 떨어진 것만 채우세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.myo.good, text: "정성 들인 것이 칭찬으로 돌아와요. 만든 것을 내놓아 보세요."}
@@ -2088,11 +2088,11 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.shin.good.senior, text: "거들어 줄 사람이 모여요. 들기 무거운 일을 부탁해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.shin.caution, text: "말해 주는 사람이 많아 헷갈려요. 듣기는 해도 결정은 직접 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.shin.caution.teen, text: "친구마다 하자는 것이 달라요. 만날 순서를 정해 두세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.shin.caution.senior, text: "모이자는 연락에 쉴 날이 줄어요. 힘쓰는 일은 맡기세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.shin.caution.senior, text: "모이자는 연락에 쉴 날이 줄어요. 가더라도 힘쓰는 일은 맡기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.good, text: "무엇을 고를지 또렷해져요. 오래 미룬 선택을 끝내 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.good.teen, text: "하고 싶은 것이 또렷해져요. 마음이 가는 쪽을 골라 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.good.senior, text: "결정이 시원하게 나와요. 할까 말까 하던 일을 정해 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.caution, text: "남의 허술한 점이 자꾸 보여요. 두 번은 못 본 척 지나가세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.caution, text: "남의 허술한 점이 자꾸 보여요. 세 번에 두 번은 못 본 척하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.caution.teen, text: "친구 말투까지 거슬리기 쉬워요. 말하기 전에 먼저 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.yu.caution.senior, text: "여러 말에 마음이 까슬해져요. 바로잡을 말은 하루 뒤에 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.sul.good, text: "함께 배우면 두 배로 늘어요. 혼자 알던 것을 알려 주세요."}
@@ -2105,14 +2105,14 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.good.teen, text: "재미있는 생각이 샘솟아요. 만화나 농담으로 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.good.senior, text: "입담이 살아나요. 아껴 둔 옛날이야기를 풀어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.caution, text: "웃고 떠든 뒤에 기운이 빠져요. 편한 사람과 조용히 지내세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.caution.teen, text: "노느라 늦게 자기 쉬워요. 조용한 날에는 조용히 있어도 돼요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.caution.teen, text: "모이면 웃기느라 지치기 쉬워요. 조용한 날에는 조용히 있어도 돼요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.ja.caution.senior, text: "모임은 많고 밤길은 미끄러워요. 한 시간만 있다 오세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.good, text: "조용히 배운 것이 오래 남아요. 뜨개질처럼 느린 것을 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.good.teen, text: "혼자 익힌 것이 특기가 돼요. 하루에 한 번씩 연습해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.good.senior, text: "배우고 익히는 맛이 깊어요. 손으로 천천히 하는 일을 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.caution, text: "생각이 안으로만 향하기 쉬워요. 아무것도 안 하고 쉬어도 돼요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.caution.teen, text: "밤낮이 바뀌기 쉬워요. 낮에 한 번은 밖에 나가세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.caution.senior, text: "집에만 있어 생각이 늘어요. 라디오를 틀고 편히 쉬세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.chuk.caution.senior, text: "추워서 집에 있는 날이 많아요. 라디오를 틀고 편히 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.in.good, text: "스스로 정한 일이 술술 시작돼요. 작은 습관부터 들여 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.in.good.teen, text: "마음먹으면 바로 움직이게 돼요. 작은 습관을 하나 만들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.in.good.senior, text: "하고 싶은 일에 손이 먼저 가요. 마음먹은 날 바로 시작하세요."}
@@ -2124,7 +2124,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.myo.good.senior, text: "이야기에 사람들이 모여요. 하고 싶던 이야기를 풀어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.myo.caution, text: "들떠서 약속을 쉽게 해요. 답은 다음 날 아침에 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.myo.caution.teen, text: "들떠서 말이 많아지기 쉬워요. 비밀은 웃기려고 꺼내지 마세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.myo.caution.senior, text: "나들이가 많아 기운이 빠져요. 약속은 집에 와서 정하세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.myo.caution.senior, text: "나들이가 많아 기운이 빠져요. 다음 약속은 집에 와서 정하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.jin.good, text: "끝까지 해내는 뒷심이 나와요. 정한 날에 그대로 내놓아 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.jin.good.teen, text: "시험도 넘을 힘이 있어요. 어려운 단원부터 먼저 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.jin.good.senior, text: "큰 볼일을 치르기 좋아요. 어려운 이야기를 꺼내 보세요."}
@@ -2143,9 +2143,9 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.good, text: "지키고 모아 온 보람이 또렷해요. 해 온 것을 정리해 보여 주세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.good.teen, text: "꾸준히 한 것이 표가 나요. 하루 한 가지씩 이어 가 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.good.senior, text: "반듯하게 산 세월이 믿음이 돼요. 의견을 물으면 말해 주세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.caution, text: "지킬 것도 챙길 돈도 두 겹이에요. 하루는 규칙 없이 보내세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.caution, text: "지킬 것도 챙길 돈도 많아 숨이 차요. 하루는 규칙 없이 보내세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.caution.teen, text: "계획이 너무 빽빽해지기 쉬워요. 계획표에 빈칸을 남기세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.caution.senior, text: "챙길 일도 더위도 두 겹이에요. 늘 하던 일도 며칠은 쉬세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.caution.senior, text: "챙길 일은 많고 날은 더워요. 늘 하던 일도 며칠은 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.shin.good, text: "새로 배우는 일이 잘돼요. 모르는 분야를 하나 시작해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.shin.good.teen, text: "어려운 과목이 재미있어져요. 궁금한 것을 바로 물어보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.shin.good.senior, text: "새로운 것이 머리에 잘 들어와요. 배우다 만 것을 이어 보세요."}
@@ -2153,12 +2153,12 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.shin.caution.teen, text: "배우는 것이 갑자기 어려워 보여요. 모르는 쪽에 표시만 해 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.shin.caution.senior, text: "새로 익힐 것이 많아 머리가 무거워요. 하루에 하나만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.good, text: "남의 도움이 필요한 일이 잘돼요. 필요한 것을 솔직히 말해 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.good.teen, text: "배우는 것이 쏙쏙 들어와요. 궁금한 직업을 어른에게 물어보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.good.teen, text: "설명이 귀에 쏙쏙 들어와요. 궁금한 직업 이야기도 어른에게 물어보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.good.senior, text: "베푼 것이 도움으로 돌아와요. 까다로운 서류를 부탁해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution, text: "인사와 예의를 챙기느라 지쳐요. 격식 있는 자리는 하나만 가세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution.teen, text: "늦잠이 이어져 돌아올 때 힘들어요. 마지막 밤은 일찍 자세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution.teen, text: "연휴 내내 늦잠을 자면 돌아올 때 힘들어요. 마지막 밤은 일찍 자세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution.senior, text: "인사를 챙기느라 쉴 날이 없어요. 찾아가는 인사는 줄이세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good, text: "혼자 파고든 일이 결과를 내요. 답할 질문 하나를 정해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good, text: "혼자 파고든 일이 결과를 내요. 꼭 풀고 싶은 질문 하나를 정해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good.teen, text: "어려운 문제와 겨루는 재미가 있어요. 답지를 덮고 풀어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good.senior, text: "어려운 일도 차분히 보여요. 오래 막힌 문제를 다시 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.caution, text: "안 풀리는 일이 자꾸 붙잡아요. 밤에는 덮고 아침에 다시 보세요."}
@@ -2180,7 +2180,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.chuk.caution.teen, text: "밀린 숙제가 산처럼 보여요. 가장 쉬운 것부터 하나 끝내세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.chuk.caution.senior, text: "추위에 명절 일까지 겹쳐요. 하던 것의 절반만 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.good, text: "하고 싶은 일이 또렷해져요. 말로만 하던 일을 시작해 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.good.teen, text: "하고 싶은 것이 많아져요. 다섯 개를 쓰고 하나를 바로 해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.good.teen, text: "하고 싶은 것이 많아져요. 종이에 다섯 개를 적고 하나는 바로 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.good.senior, text: "하고 싶은 일이 다시 생겨요. 말이 나온 자리에서 날을 잡으세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.caution, text: "말을 많이 주고받아 기운이 없어요. 조용한 주말을 만들어 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.in.caution.teen, text: "이런저런 질문에 지치기 쉬워요. 아직 생각 중이라고 답하세요."}
