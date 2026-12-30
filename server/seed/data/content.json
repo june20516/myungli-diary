@@ -1,5 +1,5 @@
 {
-  "version": "ff6f442eb776815e",
+  "version": "f0c9c8fedb2db9d9",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -20055,7 +20055,7 @@
       "key": "new_year_2027.ahead.gap.late.mixed",
       "variant": "single",
       "lang": "ko",
-      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 아직 못 한 말이 있어도 늦지 않았어요. 조심할 달에는 한 줄로 적어 두기만 하고, 힘이 붙는 달에 소리 내어 말해 보세요."
+      "body": "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 아직 못 한 말이 있어도 늦지 않았어요. 조심할 달에는 짧게 전하고, 힘이 붙는 달에는 천천히 길게 이야기해 보세요."
     },
     {
       "slot": "new_year_2027.ahead",
