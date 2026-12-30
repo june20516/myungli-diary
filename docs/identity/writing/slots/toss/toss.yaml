@@ -260,6 +260,31 @@
     truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
     screen_reader: 글자 그대로 읽습니다.
 
+- id: toss-story
+  where: "toss-story: 첫머리"
+  purpose: guide
+  user_state: "토스 앱 안에서 신년 리포트의 첫머리 화면을 봅니다."
+  structure: "버튼은 누르면 무엇을 하는지, 오류는 무엇이 잘못됐고 무엇을 하면 되는지 말합니다. 자리마다의 역할은 IA의 role입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 5}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  allowed: [style.S4]
+  keys:
+    - params: {n: text, k: text}
+      keys: [toss-story.position.label]
+    - "toss-story.motion.cta#off"
+    - "toss-story.motion.cta#on"
+    - toss-story.skip.cta
+    - toss-story.previous.cta
+    - toss-story.next.cta
+    - toss-story.end.title
+    - toss-story.end.body
+    - toss-story.finish.cta
+    - toss-story.restart.cta
+  examples: {good: [], bad: []}
+  a11y:
+    truncation: 자르지 않습니다. 글자를 키우면 줄이 늘어납니다.
+    screen_reader: 글자 그대로 읽습니다.
+
 - id: toss-report
   where: "toss-report: 리포트"
   purpose: guide
@@ -316,8 +341,6 @@
     - "toss-report.month.flow.label#caution"
     - toss-report.month.prev.cta
     - toss-report.month.next.cta
-    - "toss-report.month.toggle.cta#open"
-    - "toss-report.month.toggle.cta#close"
     - toss-report.calendar.section.head
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#veryGood"]
