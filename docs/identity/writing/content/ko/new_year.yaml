@@ -485,7 +485,7 @@
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.two, text: "비슷하게 좋은 달이 둘이에요. 하고 싶은 일을 나누어 해 보세요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.three, text: "비슷하게 좋은 달이 셋이에요. 한 달에 하나씩 해 봐도 좋아요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.more, text: "좋은 달이 여럿이에요. 그 가운데 셋을 먼저 보여요."}
-- {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 이미 지났어요. 날마다의 흐름은 달력에 표시해 두었어요."}
+- {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 거의 다 지나왔어요. 날마다의 흐름은 달력에 표시해 두었어요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two, text: "두 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three, text: "석 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two.tied, text: "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
@@ -1966,7 +1966,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.sa.caution.teen, text: "체육대회와 소풍이 있는 5월에는 노는 데 힘을 다 쓰기 쉬웠어요. 다음에는 신나게 논 다음 날을 비워 두세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.sa.caution.senior, text: "해 주고 싶은 마음이 몸보다 앞서기 쉬운 늦봄이었어요. 남을 위해 한 일만큼 자기 자신에게 해 준 일도 하나 떠올려 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o, text: "담아 둔 말이 밖으로 나오기 쉬운 달이었어요. 초여름에 한 말 가운데 하고 나서 속이 시원했던 것은 무엇이었나요?"}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o.teen, text: "생각을 그대로 말하고 싶어지는 달이었어요. 여름방학을 기다리며 하고 싶다고 한 것 가운데 몇 가지를 해 봤나요?"}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o.teen, text: "생각을 그대로 말하고 싶어지는 달이었어요. 초여름에 하고 싶다고 말한 것 가운데 지금도 하고 싶은 것은 무엇인가요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o.senior, text: "담아 둔 말이 불쑥 나오기 쉬운 달이었어요. 해 놓고 속이 시원했다면 잘한 말이에요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o.good, text: "하고 싶은 말을 꺼내기에 올해 가장 좋은 때였어요. 그때 한 말은 지금 어디까지 와 있나요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gap.o.good.teen, text: "의견을 말하면 잘 들어 주는 달이었어요. 초여름에 친구들이 좋다고 한 생각은 다시 꺼내도 좋아요."}
@@ -2068,7 +2068,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.teen, text: "올해의 기운이 겹쳐 놀 계획이 커지기 쉬웠어요. 여름방학에 못 해 본 것 가운데 겨울에도 할 수 있는 것은 무엇인가요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.senior, text: "올해와 기운이 같은 달이라 나갈 일이 늘기 쉬웠어요. 한여름에 찾아 둔 시원한 자리는 다음 여름에도 요긴해요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.good, text: "올해와 기운이 같은 달이라 키워 온 일이 눈에 띄게 자라는 여름이었어요. 7월의 자신에게 고마운 일을 하나 골라 보세요."}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.good.teen, text: "올해의 기운이 겹쳐 재주를 넓혀 보기 좋은 여름이었어요. 방학 전과 뒤에 달라진 것을 하나 말해 보세요."}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.good.teen, text: "올해의 기운이 겹쳐 재주를 넓혀 보기 좋은 여름이었어요. 여름에 새로 할 줄 알게 된 것을 하나 말해 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.good.senior, text: "올해와 기운이 같은 달이라 해 온 일이 넉넉히 돌아오는 여름이었어요. 7월에 받은 것 가운데 가장 고마운 것은 무엇이었나요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.caution, text: "올해와 기운이 같은 달이라 부탁도 지출도 겹치기 쉬운 여름이었어요. 휴가비 영수증을 아직 안 봤다면 천천히 봐도 괜찮아요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.eul.mi.caution.teen, text: "올해의 기운이 겹쳐 약속도 돈 쓸 일도 겹치기 쉬운 여름이었어요. 방학 숙제를 며칠 전에 시작했는지는 비밀로 해도 돼요."}
@@ -2384,7 +2384,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.mu.ja.good.senior, text: "살림이 든든하게 느껴지는 연말이었어요. 지난해에 아껴서 한 일보다 써서 기뻤던 일을 하나 떠올려 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.mu.ja.caution, text: "나갈 돈이 줄지어 서 있는 연말이었어요. 연말에 넘친 지출은 새해 석 달로 나누면 덜 커 보여요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.mu.ja.caution.teen, text: "선물도 약속도 많아 용돈이 모자라기 쉬운 연말이었어요. 손으로 쓴 카드를 준 사람이 있다면 그 카드가 가장 오래 남아요."}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.mu.ja.caution.senior, text: "챙길 사람이 많아 손이 바쁘기 쉬운 연말이었어요. 못 챙긴 사람에게는 설에 하는 인사가 남아 있어요."}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.mu.ja.caution.senior, text: "챙길 사람이 많아 손이 바쁘기 쉬운 연말이었어요. 못 챙긴 사람에게는 날이 풀릴 때 전화 한 통이면 넉넉해요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.in, text: "생활을 반듯하게 하고 싶어지는 때였어요. 설에 세운 규칙 가운데 가장 먼저 깨진 것은 애초에 맞지 않는 규칙이었을지도 몰라요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.in.teen, text: "스스로 규칙을 세우고 싶어질 만한 달이었어요. 새 학년에는 이러지 말아야지 했던 버릇은 지금 어떤가요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.in.senior, text: "예의와 차례에 마음이 가는 때였어요. 설에 새로 정한 순서나 인사법이 편했다면 다음 명절에도 그대로 하세요."}
@@ -2425,7 +2425,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.teen, text: "올해의 기운이 겹쳐 스스로 정하고 싶은 것이 많을 만했어요. 방학 하루를 마음대로 짜 본 적이 있다면 그날의 시간표를 적어 두세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.senior, text: "올해와 기운이 같은 달이라 늘 하던 대로가 가장 편했을 만해요. 한여름에도 거르지 않은 일이 있다면 그것이 건강한 하루의 기둥이에요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.good, text: "올해와 기운이 같은 달이라 스스로 서는 힘이 붙는 여름이었어요. 7월에 혼자 정하고 혼자 해낸 일을 하나 적어 보세요."}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.good.teen, text: "올해의 기운이 겹쳐 자신감이 자라는 여름이었어요. 방학 전에는 못 했는데 방학 뒤에는 된 것을 찾아보세요."}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.good.teen, text: "올해의 기운이 겹쳐 자신감이 자라는 여름이었어요. 봄에는 못 했는데 여름에는 된 것을 찾아보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.good.senior, text: "올해와 기운이 같은 달이라 아직 거뜬하다고 느끼는 여름이었어요. 7월에 스스로 해낸 일 하나를 큰 소리로 말해 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.caution, text: "올해와 기운이 같은 달이라 혼자 짊어지기 쉬운 여름이었어요. 7월부터 못 나눈 짐이 있다면 이제 반을 떼어 맡겨 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.gi.mi.caution.teen, text: "올해의 기운이 겹쳐 괜찮은 척하기 쉬운 여름이었어요. 7월에 사실은 안 괜찮았던 날을 지금은 말해도 돼요."}
@@ -2698,7 +2698,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.sa.caution.teen, text: "5월에는 놀러 갈 데도 살 것도 많아 용돈이 달리기 쉬웠어요. 그래도 공짜로 즐거웠던 날이 하루는 있지 않았나요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.sa.caution.senior, text: "5월에는 여기저기 다니느라 고단하기 쉬웠어요. 그때 못 간 자리에서는 사진이라도 왔을 거예요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o, text: "살림을 다잡고 싶어지는 달이었어요. 한 해의 절반이 지날 때 남아 있던 돈이나 휴가는 지금 얼마나 되나요?"}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o.teen, text: "가진 것을 챙겨 보게 되는 달이었어요. 여름방학 전에 사물함에서 나온 가장 오래된 물건은 무엇이었나요?"}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o.teen, text: "가진 것을 챙겨 보게 되는 달이었어요. 사물함이나 서랍에서 나온 가장 오래된 물건은 무엇이었나요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o.senior, text: "집 안 살림에 손이 가는 달이었어요. 초여름에 매실이나 장아찌를 담갔다면 언제 담갔는지 병에 적어 두세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o.good, text: "성실하게 챙긴 것이 쌓이는 달이었어요. 초여름에 세운 계획 가운데 숫자로 말할 수 있는 결과를 하나 꼽아 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.o.good.teen, text: "조금씩 모은 것이 표가 나는 달이었어요. 1학기 동안 가장 많이 는 것이 무엇인지 한 줄로 적어 보세요."}
@@ -2751,7 +2751,7 @@
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.hae.caution, text: "혼자 떠안은 일이 물처럼 불어나기 쉬운 초겨울이었어요. 그때 일이 넘쳤다면 다음에는 받기 전에 하루만 생각해 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.hae.caution.teen, text: "초겨울에는 친구와 비교하다 기운이 빠지기 쉬웠어요. 그때의 자신과 봄의 자신을 비교하면 훨씬 나은 점수가 나와요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.hae.caution.senior, text: "추운데도 고집을 부려 나서기 쉬운 초겨울이었어요. 못 이기는 척 집에 남은 날이 있었다면 그날이 가장 따뜻했을 거예요."}
-- {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.ja, text: "모이고 나누는 자리가 많은 연말이었어요. 지난 연말에 못 만난 사람이 있다면 설 전에 한 번 이름을 불러 보세요."}
+- {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.ja, text: "모이고 나누는 자리가 많은 연말이었어요. 지난 연말에 못 만난 사람에게 지금 안부를 물어도 반가워할 거예요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.ja.teen, text: "친구들과 떠들썩하게 보내고 싶은 연말이었어요. 방학에 친구와 하고 싶은 것이 있다면 먼저 메시지를 보내 보세요."}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.ja.senior, text: "사람 많은 곳에 나가 보고 싶어지기 쉬운 연말이었어요. 그때 들은 노래나 종소리 가운데 귀에 남은 것이 있나요?"}
 - {slot: new_year_2027.month_past, key: new_year_2027.month_past.im.ja.good, text: "여럿이 힘을 보태 한 해를 맺는 연말이었어요. 함께 고생한 사람과 찍은 사진 한 장을 새해 첫 사진 옆에 두세요."}
