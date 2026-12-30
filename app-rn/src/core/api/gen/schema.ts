@@ -2903,11 +2903,19 @@ export interface components {
       promise?: components['schemas']['ReportPromiseDays'];
       sameName?: components['schemas']['ReportSameNameDay'];
     };
+    /**
+     * @description 특별한 날에 붙이는 한마디입니다(1.24.0에서 더함). 말할 것이 있을 때만 있습니다.
+     *     * 흐름이 `caution`인 달 안에 들 때. 가장 좋은 날, 여행, 약속의 날, 잇따르는 며칠(`good_days_run`)은 들 때마다, 날을 세는 이름표는 앞에서 아무 한마디도 하지 않았을 때만 있습니다. 한마디가 없는 이름표가 뒤에 더 있으면 처음 한마디가 그날들도 함께 말합니다.
+     *       보이는 날 가운데 일부만 들면 어느 날인지 말합니다. 여행과 잇따르는 며칠은 모두 들 때만 있습니다.
+     *     * 약속의 날에 이듬해 1월 1일이 있을 때
+     */
+    ReportDayNote: components['schemas']['ReportText'];
     /** @description 올해 최고의 날 */
     ReportBestDay: {
       /** Format: date */
       date: string;
       text: components['schemas']['ReportText'];
+      note?: components['schemas']['ReportDayNote'];
     };
     /** @description 여행 가기 최고의 기간. 이틀에서 나흘이고 토요일과 일요일이 들어 있습니다. */
     ReportTrip: {
@@ -2920,11 +2928,13 @@ export interface components {
       end: string;
       direction: components['schemas']['Direction'];
       text: components['schemas']['ReportText'];
+      note?: components['schemas']['ReportDayNote'];
     };
     /** @description 중요한 약속을 잡기 좋은 날 */
     ReportPromiseDays: {
       dates: string[];
       text: components['schemas']['ReportText'];
+      note?: components['schemas']['ReportDayNote'];
     };
     /** @description 해, 달, 날의 간지가 모두 같은 날(2027년은 7월 27일). 날짜는 누구나 같고 등급과 글은 사람마다 다릅니다. */
     ReportSameNameDay: {
@@ -3012,6 +3022,7 @@ export interface components {
       family: components['schemas']['ReportTagFamily'];
       title: components['schemas']['ReportText'];
       text: components['schemas']['ReportText'];
+      note?: components['schemas']['ReportDayNote'];
       count?: components['schemas']['ReportTagCount'];
       /** @description 드는 날 가운데 가장 좋은 날 셋까지. 날짜 순서입니다. 드는 날의 수는 `count`입니다. */
       dates: string[];

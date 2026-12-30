@@ -9,6 +9,7 @@ import 'package:myungli_diary/core/api/gen/model/report_tag_period.dart';
 import 'package:myungli_diary/core/api/gen/model/report_tag_count.dart';
 import 'package:myungli_diary/core/api/gen/model/report_tag_family.dart';
 import 'package:myungli_diary/core/api/gen/model/report_text.dart';
+import 'package:myungli_diary/core/api/gen/model/report_day_note.dart';
 import 'package:copy_with_extension/copy_with_extension.dart';
 import 'package:json_annotation/json_annotation.dart';
 
@@ -31,6 +32,8 @@ class ReportTag {
     required this.title,
 
     required this.text,
+
+    this.note,
 
     this.count,
 
@@ -67,6 +70,9 @@ class ReportTag {
   @JsonKey(name: r'text', required: true, includeIfNull: false)
   final ReportText text;
 
+  @JsonKey(name: r'note', required: false, includeIfNull: false)
+  final ReportDayNote? note;
+
   @JsonKey(name: r'count', required: false, includeIfNull: false)
   final ReportTagCount? count;
 
@@ -96,6 +102,7 @@ class ReportTag {
           other.family == family &&
           other.title == title &&
           other.text == text &&
+          other.note == note &&
           other.count == count &&
           other.dates == dates &&
           other.allDates == allDates &&
@@ -109,6 +116,7 @@ class ReportTag {
       family.hashCode +
       title.hashCode +
       text.hashCode +
+      note.hashCode +
       count.hashCode +
       dates.hashCode +
       allDates.hashCode +

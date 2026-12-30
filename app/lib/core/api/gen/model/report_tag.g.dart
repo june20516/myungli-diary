@@ -15,6 +15,8 @@ abstract class _$ReportTagCWProxy {
 
   ReportTag text(ReportText text);
 
+  ReportTag note(ReportDayNote? note);
+
   ReportTag count(ReportTagCount? count);
 
   ReportTag dates(List<String> dates);
@@ -40,6 +42,7 @@ abstract class _$ReportTagCWProxy {
     ReportTagFamily family,
     ReportText title,
     ReportText text,
+    ReportDayNote? note,
     ReportTagCount? count,
     List<String> dates,
     List<String>? allDates,
@@ -67,6 +70,9 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
 
   @override
   ReportTag text(ReportText text) => call(text: text);
+
+  @override
+  ReportTag note(ReportDayNote? note) => call(note: note);
 
   @override
   ReportTag count(ReportTagCount? count) => call(count: count);
@@ -101,6 +107,7 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
     Object? family = const $CopyWithPlaceholder(),
     Object? title = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
+    Object? note = const $CopyWithPlaceholder(),
     Object? count = const $CopyWithPlaceholder(),
     Object? dates = const $CopyWithPlaceholder(),
     Object? allDates = const $CopyWithPlaceholder(),
@@ -125,6 +132,10 @@ class _$ReportTagCWProxyImpl implements _$ReportTagCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as ReportText,
+      note: note == const $CopyWithPlaceholder()
+          ? _value.note
+          // ignore: cast_nullable_to_non_nullable
+          : note as ReportDayNote?,
       count: count == const $CopyWithPlaceholder()
           ? _value.count
           // ignore: cast_nullable_to_non_nullable
@@ -164,78 +175,84 @@ extension $ReportTagCopyWith on ReportTag {
 // JsonSerializableGenerator
 // **************************************************************************
 
-ReportTag _$ReportTagFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('ReportTag', json, ($checkedConvert) {
-      $checkKeys(
-        json,
-        requiredKeys: const ['kind', 'family', 'title', 'text', 'dates'],
-      );
-      final val = ReportTag(
-        kind: $checkedConvert(
-          'kind',
-          (v) => $enumDecode(
-            _$ReportTagKindEnumMap,
-            v,
-            unknownValue: ReportTagKind.unknownDefaultOpenApi,
-          ),
-        ),
-        family: $checkedConvert(
-          'family',
-          (v) => $enumDecode(
-            _$ReportTagFamilyEnumMap,
-            v,
-            unknownValue: ReportTagFamily.unknownDefaultOpenApi,
-          ),
-        ),
-        title: $checkedConvert(
-          'title',
-          (v) => ReportText.fromJson(v as Map<String, dynamic>),
-        ),
-        text: $checkedConvert(
-          'text',
-          (v) => ReportText.fromJson(v as Map<String, dynamic>),
-        ),
-        count: $checkedConvert(
-          'count',
-          (v) => v == null
-              ? null
-              : ReportTagCount.fromJson(v as Map<String, dynamic>),
-        ),
-        dates: $checkedConvert(
-          'dates',
-          (v) => (v as List<dynamic>).map((e) => e as String).toList(),
-        ),
-        allDates: $checkedConvert(
-          'allDates',
-          (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
-        ),
-        period: $checkedConvert(
-          'period',
-          (v) => v == null
-              ? null
-              : ReportTagPeriod.fromJson(v as Map<String, dynamic>),
-        ),
-        allPeriods: $checkedConvert(
-          'allPeriods',
-          (v) => (v as List<dynamic>?)
-              ?.map((e) => ReportTagPeriod.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        ),
-        rarity: $checkedConvert(
-          'rarity',
-          (v) => v == null
-              ? null
-              : ReportTagRarity.fromJson(v as Map<String, dynamic>),
-        ),
-      );
-      return val;
-    });
+ReportTag _$ReportTagFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('ReportTag', json, ($checkedConvert) {
+  $checkKeys(
+    json,
+    requiredKeys: const ['kind', 'family', 'title', 'text', 'dates'],
+  );
+  final val = ReportTag(
+    kind: $checkedConvert(
+      'kind',
+      (v) => $enumDecode(
+        _$ReportTagKindEnumMap,
+        v,
+        unknownValue: ReportTagKind.unknownDefaultOpenApi,
+      ),
+    ),
+    family: $checkedConvert(
+      'family',
+      (v) => $enumDecode(
+        _$ReportTagFamilyEnumMap,
+        v,
+        unknownValue: ReportTagFamily.unknownDefaultOpenApi,
+      ),
+    ),
+    title: $checkedConvert(
+      'title',
+      (v) => ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+    text: $checkedConvert(
+      'text',
+      (v) => ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+    note: $checkedConvert(
+      'note',
+      (v) =>
+          v == null ? null : ReportDayNote.fromJson(v as Map<String, dynamic>),
+    ),
+    count: $checkedConvert(
+      'count',
+      (v) =>
+          v == null ? null : ReportTagCount.fromJson(v as Map<String, dynamic>),
+    ),
+    dates: $checkedConvert(
+      'dates',
+      (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+    ),
+    allDates: $checkedConvert(
+      'allDates',
+      (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+    ),
+    period: $checkedConvert(
+      'period',
+      (v) => v == null
+          ? null
+          : ReportTagPeriod.fromJson(v as Map<String, dynamic>),
+    ),
+    allPeriods: $checkedConvert(
+      'allPeriods',
+      (v) => (v as List<dynamic>?)
+          ?.map((e) => ReportTagPeriod.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    rarity: $checkedConvert(
+      'rarity',
+      (v) => v == null
+          ? null
+          : ReportTagRarity.fromJson(v as Map<String, dynamic>),
+    ),
+  );
+  return val;
+});
 
 Map<String, dynamic> _$ReportTagToJson(ReportTag instance) => <String, dynamic>{
   'kind': _$ReportTagKindEnumMap[instance.kind]!,
   'family': _$ReportTagFamilyEnumMap[instance.family]!,
   'title': instance.title.toJson(),
   'text': instance.text.toJson(),
+  'note': ?instance.note?.toJson(),
   'count': ?instance.count?.toJson(),
   'dates': instance.dates,
   'allDates': ?instance.allDates,

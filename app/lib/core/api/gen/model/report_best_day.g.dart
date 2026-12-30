@@ -11,6 +11,8 @@ abstract class _$ReportBestDayCWProxy {
 
   ReportBestDay text(ReportText text);
 
+  ReportBestDay note(ReportDayNote? note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportBestDay(...).copyWith.fieldName(value)`.
@@ -19,7 +21,7 @@ abstract class _$ReportBestDayCWProxy {
   /// ```dart
   /// ReportBestDay(...).copyWith(id: 12, name: "My name")
   /// ```
-  ReportBestDay call({String date, ReportText text});
+  ReportBestDay call({String date, ReportText text, ReportDayNote? note});
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -35,6 +37,9 @@ class _$ReportBestDayCWProxyImpl implements _$ReportBestDayCWProxy {
   @override
   ReportBestDay text(ReportText text) => call(text: text);
 
+  @override
+  ReportBestDay note(ReportDayNote? note) => call(note: note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportBestDay(...).copyWith.fieldName(value)`.
@@ -47,6 +52,7 @@ class _$ReportBestDayCWProxyImpl implements _$ReportBestDayCWProxy {
   ReportBestDay call({
     Object? date = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
+    Object? note = const $CopyWithPlaceholder(),
   }) {
     return ReportBestDay(
       date: date == const $CopyWithPlaceholder() || date == null
@@ -57,6 +63,10 @@ class _$ReportBestDayCWProxyImpl implements _$ReportBestDayCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as ReportText,
+      note: note == const $CopyWithPlaceholder()
+          ? _value.note
+          // ignore: cast_nullable_to_non_nullable
+          : note as ReportDayNote?,
     );
   }
 }
@@ -81,9 +91,19 @@ ReportBestDay _$ReportBestDayFromJson(Map<String, dynamic> json) =>
           'text',
           (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
+        note: $checkedConvert(
+          'note',
+          (v) => v == null
+              ? null
+              : ReportDayNote.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
 
 Map<String, dynamic> _$ReportBestDayToJson(ReportBestDay instance) =>
-    <String, dynamic>{'date': instance.date, 'text': instance.text.toJson()};
+    <String, dynamic>{
+      'date': instance.date,
+      'text': instance.text.toJson(),
+      'note': ?instance.note?.toJson(),
+    };

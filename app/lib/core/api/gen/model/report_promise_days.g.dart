@@ -11,6 +11,8 @@ abstract class _$ReportPromiseDaysCWProxy {
 
   ReportPromiseDays text(ReportText text);
 
+  ReportPromiseDays note(ReportDayNote? note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportPromiseDays(...).copyWith.fieldName(value)`.
@@ -19,7 +21,11 @@ abstract class _$ReportPromiseDaysCWProxy {
   /// ```dart
   /// ReportPromiseDays(...).copyWith(id: 12, name: "My name")
   /// ```
-  ReportPromiseDays call({List<String> dates, ReportText text});
+  ReportPromiseDays call({
+    List<String> dates,
+    ReportText text,
+    ReportDayNote? note,
+  });
 }
 
 /// Callable proxy for `copyWith` functionality.
@@ -35,6 +41,9 @@ class _$ReportPromiseDaysCWProxyImpl implements _$ReportPromiseDaysCWProxy {
   @override
   ReportPromiseDays text(ReportText text) => call(text: text);
 
+  @override
+  ReportPromiseDays note(ReportDayNote? note) => call(note: note);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportPromiseDays(...).copyWith.fieldName(value)`.
@@ -47,6 +56,7 @@ class _$ReportPromiseDaysCWProxyImpl implements _$ReportPromiseDaysCWProxy {
   ReportPromiseDays call({
     Object? dates = const $CopyWithPlaceholder(),
     Object? text = const $CopyWithPlaceholder(),
+    Object? note = const $CopyWithPlaceholder(),
   }) {
     return ReportPromiseDays(
       dates: dates == const $CopyWithPlaceholder() || dates == null
@@ -57,6 +67,10 @@ class _$ReportPromiseDaysCWProxyImpl implements _$ReportPromiseDaysCWProxy {
           ? _value.text
           // ignore: cast_nullable_to_non_nullable
           : text as ReportText,
+      note: note == const $CopyWithPlaceholder()
+          ? _value.note
+          // ignore: cast_nullable_to_non_nullable
+          : note as ReportDayNote?,
     );
   }
 }
@@ -85,9 +99,19 @@ ReportPromiseDays _$ReportPromiseDaysFromJson(Map<String, dynamic> json) =>
           'text',
           (v) => ReportText.fromJson(v as Map<String, dynamic>),
         ),
+        note: $checkedConvert(
+          'note',
+          (v) => v == null
+              ? null
+              : ReportDayNote.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
 
 Map<String, dynamic> _$ReportPromiseDaysToJson(ReportPromiseDays instance) =>
-    <String, dynamic>{'dates': instance.dates, 'text': instance.text.toJson()};
+    <String, dynamic>{
+      'dates': instance.dates,
+      'text': instance.text.toJson(),
+      'note': ?instance.note?.toJson(),
+    };

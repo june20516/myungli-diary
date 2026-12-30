@@ -106,6 +106,7 @@ import 'package:myungli_diary/core/api/gen/model/report_calendar.dart';
 import 'package:myungli_diary/core/api/gen/model/report_daeun.dart';
 import 'package:myungli_diary/core/api/gen/model/report_daeun_period.dart';
 import 'package:myungli_diary/core/api/gen/model/report_day.dart';
+import 'package:myungli_diary/core/api/gen/model/report_day_note.dart';
 import 'package:myungli_diary/core/api/gen/model/report_glance.dart';
 import 'package:myungli_diary/core/api/gen/model/report_glance_month.dart';
 import 'package:myungli_diary/core/api/gen/model/report_glance_similar.dart';
@@ -450,6 +451,9 @@ ReturnType deserialize<ReturnType, BaseType>(
           as ReturnType;
     case 'ReportDay':
       return ReportDay.fromJson(value as Map<String, dynamic>) as ReturnType;
+    case 'ReportDayNote':
+      return ReportDayNote.fromJson(value as Map<String, dynamic>)
+          as ReturnType;
     case 'ReportGlance':
       return ReportGlance.fromJson(value as Map<String, dynamic>) as ReturnType;
     case 'ReportGlanceMonth':
