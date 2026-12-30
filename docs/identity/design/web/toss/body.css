@@ -190,8 +190,6 @@
 .holds li{display:flex;align-items:center;gap:12px;min-height:48px}.holds img{flex:none;width:44px;height:44px;object-fit:contain}
 /* 공유 시트: 무엇이 가는지 버튼마다 바로 위에 적는다 */
 .give{display:grid;gap:12px;padding:16px 0;border-top:1px solid var(--color-line)}.give h3+p{margin-top:4px}
-/* web이 새 시트로 옮길 때까지 앞 시트의 작은 그림을 글 옆에 둔다. 옮긴 뒤 지운다 */
-.give:has(.leaf){grid-template-columns:auto 1fr}.give:has(.leaf)>:is(.btn,.wide){grid-column:1/-1}
 /* 저장될 그림 그대로. 만드는 동안에는 같은 비율의 막이 자리를 지킨다 */
 .preview{display:block;width:min(100%,280px);aspect-ratio:4/5;margin:0 auto;background:#d9e6ff url(story/img/film.webp) center/cover}
 /* 목록: 읽기가 버튼이고 지우기는 옅은 글자다 */
