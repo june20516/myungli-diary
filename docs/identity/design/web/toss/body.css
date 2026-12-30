@@ -147,6 +147,8 @@
 .leafpage .facts span{display:inline-flex;align-items:center;gap:6px}
 .leafpage .found{grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.leafpage .found p{grid-template-columns:2.5rem 1fr}
 .leafpage .days7{gap:3px 2px;font-size:10px}.leafpage .days7 span{min-height:19px}
+/* 파일에서 리포트를 만들기 전의 날. 앞에 적은 날 수와 칠한 칸의 수가 같아진다 */
+.days7 .gone{background:none;box-shadow:none;color:var(--quiet);font-weight:400}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 
 /* 첫 화면: 담긴 것을 결과 그대로 보인다 */

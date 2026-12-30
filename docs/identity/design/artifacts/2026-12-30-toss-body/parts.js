@@ -71,7 +71,8 @@ export function foundDates(dates) {
   const months = Map.groupBy(dates, (date) => date.slice(0, 7));
   return `<div class="found">${[...months].map(([key, list]) => `<p><span>${Number(key.slice(5))}월</span><span>${list.map((date) => `${at(date).getUTCDate()}일`).join(", ")}</span></p>`).join("")}</div>`;
 }
-export const numbered = (days) => `<div class="days7" aria-hidden="true">${[..."일월화수목금토"].map((name) => `<small>${name}</small>`).join("")}${"<b></b>".repeat(at(days[0].date).getUTCDay())}${days.map(({ date, luckLevel }) => `<span class="d-${luckLevel}">${at(date).getUTCDate()}</span>`).join("")}</div>`;
+/** from보다 앞의 날은 숫자만 둔다(파일) */
+export const numbered = (days, from = "") => `<div class="days7" aria-hidden="true">${[..."일월화수목금토"].map((name) => `<small>${name}</small>`).join("")}${"<b></b>".repeat(at(days[0].date).getUTCDay())}${days.map(({ date, luckLevel }) => `<span class="d-${luckLevel}${date < from ? " gone" : ""}">${at(date).getUTCDate()}</span>`).join("")}</div>`;
 
 export function bornFigure({ pillars }) {
   const keys = Object.keys(PLACE), known = keys.filter((key) => pillars[key]);

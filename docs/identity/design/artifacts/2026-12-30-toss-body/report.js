@@ -100,7 +100,7 @@ function chunks({ newYear: year }) {
   const { days, counts } = year.calendar, { tags } = year, poses = tagPoses(tags), { best, trip, promise, sameName } = year.specialDays;
   const lead = (top, rendered) => [top + told(rendered)];
   const paragraphs = (top, list) => list.flatMap((one, i) => lead(i ? "" : top, one));
-  const calendars = [...Map.groupBy(days, ({ date }) => date.slice(0, 7))].map(([key, list]) => `<div><p class="name">${Number(key.slice(5))}월</p>${numbered(list)}</div>`);
+  const calendars = [...Map.groupBy(days, ({ date }) => date.slice(0, 7))].filter(([, list]) => list.at(-1).date >= today).map(([key, list]) => `<div><p class="name">${Number(key.slice(5))}월</p>${numbered(list, today)}</div>`);
   const pairs = calendars.flatMap((one, i) => (i % 2 ? [] : [`<div class="two-months">${one}${calendars[i + 1] ?? ""}</div>`]));
   return [
     title("한 해를 한눈에") + glanceRows(glanceOf(year, today)),
