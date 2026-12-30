@@ -342,6 +342,7 @@
     - new_year.topic.rest.suppressed.welcome.middle
     - new_year.topic.rest.suppressed.plain.middle
     - new_year.topic.rest.suppressed.heavy.middle
+    - new_year.topic.rest.suppressed.heavy.late
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
