@@ -600,7 +600,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.glance.good.none, text: "힘이 붙는 달은 이미 지났어요. 잘 풀리는 날이 남아 있으면 달력에서 골라 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.glance.good.none, text: "힘이 붙는 달은 이미 지났어요. 하고 싶은 일의 날짜는 달력을 보고 골라 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
