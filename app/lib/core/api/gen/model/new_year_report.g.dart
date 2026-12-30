@@ -17,6 +17,8 @@ abstract class _$NewYearReportCWProxy {
 
   NewYearReport headline(ReportText headline);
 
+  NewYearReport glance(ReportGlance? glance);
+
   NewYearReport natal(ReportNatal natal);
 
   NewYearReport daeun(ReportDaeun daeun);
@@ -51,6 +53,7 @@ abstract class _$NewYearReportCWProxy {
     String start,
     String end,
     ReportText headline,
+    ReportGlance? glance,
     ReportNatal natal,
     ReportDaeun daeun,
     ReportTheme theme,
@@ -85,6 +88,9 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
 
   @override
   NewYearReport headline(ReportText headline) => call(headline: headline);
+
+  @override
+  NewYearReport glance(ReportGlance? glance) => call(glance: glance);
 
   @override
   NewYearReport natal(ReportNatal natal) => call(natal: natal);
@@ -132,6 +138,7 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
     Object? start = const $CopyWithPlaceholder(),
     Object? end = const $CopyWithPlaceholder(),
     Object? headline = const $CopyWithPlaceholder(),
+    Object? glance = const $CopyWithPlaceholder(),
     Object? natal = const $CopyWithPlaceholder(),
     Object? daeun = const $CopyWithPlaceholder(),
     Object? theme = const $CopyWithPlaceholder(),
@@ -164,6 +171,10 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
           ? _value.headline
           // ignore: cast_nullable_to_non_nullable
           : headline as ReportText,
+      glance: glance == const $CopyWithPlaceholder()
+          ? _value.glance
+          // ignore: cast_nullable_to_non_nullable
+          : glance as ReportGlance?,
       natal: natal == const $CopyWithPlaceholder() || natal == null
           ? _value.natal
           // ignore: cast_nullable_to_non_nullable
@@ -220,89 +231,94 @@ extension $NewYearReportCopyWith on NewYearReport {
 // JsonSerializableGenerator
 // **************************************************************************
 
-NewYearReport _$NewYearReportFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('NewYearReport', json, ($checkedConvert) {
-      $checkKeys(
-        json,
-        requiredKeys: const [
-          'year',
-          'pillar',
-          'start',
-          'end',
-          'headline',
-          'natal',
-          'daeun',
-          'theme',
-          'topics',
-          'months',
-          'calendar',
-          'specialDays',
-          'wrap',
-        ],
-      );
-      final val = NewYearReport(
-        year: $checkedConvert('year', (v) => (v as num).toInt()),
-        pillar: $checkedConvert(
-          'pillar',
-          (v) => Pillar.fromJson(v as Map<String, dynamic>),
-        ),
-        start: $checkedConvert('start', (v) => v as String),
-        end: $checkedConvert('end', (v) => v as String),
-        headline: $checkedConvert(
-          'headline',
-          (v) => ReportText.fromJson(v as Map<String, dynamic>),
-        ),
-        natal: $checkedConvert(
-          'natal',
-          (v) => ReportNatal.fromJson(v as Map<String, dynamic>),
-        ),
-        daeun: $checkedConvert(
-          'daeun',
-          (v) => ReportDaeun.fromJson(v as Map<String, dynamic>),
-        ),
-        theme: $checkedConvert(
-          'theme',
-          (v) => ReportTheme.fromJson(v as Map<String, dynamic>),
-        ),
-        topics: $checkedConvert(
-          'topics',
-          (v) => (v as List<dynamic>)
-              .map((e) => ReportTopic.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        ),
-        months: $checkedConvert(
-          'months',
-          (v) => (v as List<dynamic>)
-              .map((e) => ReportMonth.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        ),
-        calendar: $checkedConvert(
-          'calendar',
-          (v) => ReportCalendar.fromJson(v as Map<String, dynamic>),
-        ),
-        specialDays: $checkedConvert(
-          'specialDays',
-          (v) => ReportSpecialDays.fromJson(v as Map<String, dynamic>),
-        ),
-        tags: $checkedConvert(
-          'tags',
-          (v) => (v as List<dynamic>?)
-              ?.map((e) => ReportTag.fromJson(e as Map<String, dynamic>))
-              .toList(),
-        ),
-        rarity: $checkedConvert(
-          'rarity',
-          (v) => v == null
-              ? null
-              : ReportRarity.fromJson(v as Map<String, dynamic>),
-        ),
-        wrap: $checkedConvert(
-          'wrap',
-          (v) => ReportText.fromJson(v as Map<String, dynamic>),
-        ),
-      );
-      return val;
-    });
+NewYearReport _$NewYearReportFromJson(
+  Map<String, dynamic> json,
+) => $checkedCreate('NewYearReport', json, ($checkedConvert) {
+  $checkKeys(
+    json,
+    requiredKeys: const [
+      'year',
+      'pillar',
+      'start',
+      'end',
+      'headline',
+      'natal',
+      'daeun',
+      'theme',
+      'topics',
+      'months',
+      'calendar',
+      'specialDays',
+      'wrap',
+    ],
+  );
+  final val = NewYearReport(
+    year: $checkedConvert('year', (v) => (v as num).toInt()),
+    pillar: $checkedConvert(
+      'pillar',
+      (v) => Pillar.fromJson(v as Map<String, dynamic>),
+    ),
+    start: $checkedConvert('start', (v) => v as String),
+    end: $checkedConvert('end', (v) => v as String),
+    headline: $checkedConvert(
+      'headline',
+      (v) => ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+    glance: $checkedConvert(
+      'glance',
+      (v) =>
+          v == null ? null : ReportGlance.fromJson(v as Map<String, dynamic>),
+    ),
+    natal: $checkedConvert(
+      'natal',
+      (v) => ReportNatal.fromJson(v as Map<String, dynamic>),
+    ),
+    daeun: $checkedConvert(
+      'daeun',
+      (v) => ReportDaeun.fromJson(v as Map<String, dynamic>),
+    ),
+    theme: $checkedConvert(
+      'theme',
+      (v) => ReportTheme.fromJson(v as Map<String, dynamic>),
+    ),
+    topics: $checkedConvert(
+      'topics',
+      (v) => (v as List<dynamic>)
+          .map((e) => ReportTopic.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    months: $checkedConvert(
+      'months',
+      (v) => (v as List<dynamic>)
+          .map((e) => ReportMonth.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    calendar: $checkedConvert(
+      'calendar',
+      (v) => ReportCalendar.fromJson(v as Map<String, dynamic>),
+    ),
+    specialDays: $checkedConvert(
+      'specialDays',
+      (v) => ReportSpecialDays.fromJson(v as Map<String, dynamic>),
+    ),
+    tags: $checkedConvert(
+      'tags',
+      (v) => (v as List<dynamic>?)
+          ?.map((e) => ReportTag.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    ),
+    rarity: $checkedConvert(
+      'rarity',
+      (v) =>
+          v == null ? null : ReportRarity.fromJson(v as Map<String, dynamic>),
+    ),
+    wrap: $checkedConvert(
+      'wrap',
+      (v) => ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+  );
+  return val;
+});
 
 Map<String, dynamic> _$NewYearReportToJson(NewYearReport instance) =>
     <String, dynamic>{
@@ -311,6 +327,7 @@ Map<String, dynamic> _$NewYearReportToJson(NewYearReport instance) =>
       'start': instance.start,
       'end': instance.end,
       'headline': instance.headline.toJson(),
+      'glance': ?instance.glance?.toJson(),
       'natal': instance.natal.toJson(),
       'daeun': instance.daeun.toJson(),
       'theme': instance.theme.toJson(),

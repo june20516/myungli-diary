@@ -2691,6 +2691,7 @@ export interface components {
        */
       end: string;
       headline: components['schemas']['ReportText'];
+      glance?: components['schemas']['ReportGlance'];
       natal: components['schemas']['ReportNatal'];
       daeun: components['schemas']['ReportDaeun'];
       theme: components['schemas']['ReportTheme'];
@@ -2707,6 +2708,29 @@ export interface components {
       tags?: components['schemas']['ReportTag'][];
       rarity?: components['schemas']['ReportRarity'];
       wrap: components['schemas']['ReportText'];
+    };
+    /**
+     * @description 한 해를 한눈에 보는 석 줄입니다(1.22.0에서 더함). 가장 힘낼 때, 조심할 때, 하나만 기억할 것입니다. 이 기능 전에 만든 리포트에는 필드가 없습니다.
+     *     `good`인 달은 `months`에서도 `flow`가 `good`이고, `caution`인 달은 `caution`입니다. 리포트를 만든 날에 이미 끝난 달은 고르지 않습니다.
+     */
+    ReportGlance: {
+      good: components['schemas']['ReportGlanceMonth'];
+      caution: components['schemas']['ReportGlanceMonth'];
+      remember: components['schemas']['ReportText'];
+    };
+    /** @description 한눈에 보는 달 하나입니다. 그런 달이 없으면 `start`와 `end`가 함께 없고, `text`가 없다는 것을 말합니다. */
+    ReportGlanceMonth: {
+      /**
+       * Format: date
+       * @description 그달의 첫날. `months`의 한 달과 같습니다.
+       */
+      start?: string;
+      /**
+       * Format: date
+       * @description 그달의 마지막 날(포함)
+       */
+      end?: string;
+      text: components['schemas']['ReportText'];
     };
     /** @description 타고난 사주입니다. 출생 시간을 모르면 `pillars.hour`가 없습니다. */
     ReportNatal: {
@@ -2780,13 +2804,27 @@ export interface components {
        * @enum {string}
        */
       flow: 'good' | 'neutral' | 'caution';
+      /**
+       * @description 리포트를 만든 날에 이미 끝난 달이면 true입니다(1.22.0에서 더함). 화면은 "지나온 달"로 표시하고 남은 달 뒤에 둡니다. `months`의 순서는 그대로입니다.
+       *     이 기능 전에 만든 리포트에는 없습니다. 없으면 표시하지 않습니다.
+       */
+      past?: boolean;
       text: components['schemas']['ReportText'];
       meeting?: components['schemas']['ReportMeeting'];
     };
-    /** @description 하루하루 달력입니다. 등급은 앱의 달력(`CalendarDay.luckLevel`)과 같은 판정입니다. */
+    /**
+     * @description 하루하루 달력입니다. 등급은 앱의 달력(`CalendarDay.luckLevel`)과 같은 판정입니다.
+     *     `counts`는 `countsFrom`부터 `end`까지 센 수이고, `text`가 말하는 수도 같습니다.
+     */
     ReportCalendar: {
       text: components['schemas']['ReportText'];
       counts: components['schemas']['ReportLevelCounts'];
+      /**
+       * Format: date
+       * @description 수를 세기 시작한 날입니다(1.22.0에서 더함). 그해의 첫날과 리포트를 만든 날 가운데 늦은 쪽입니다.
+       *     이 기능 전에 만든 리포트에는 없고, 그때 `counts`는 `start`부터 센 수입니다.
+       */
+      countsFrom?: string;
       /** @description `start`부터 `end`까지 하루도 빠짐없이 */
       days: components['schemas']['ReportDay'][];
     };
@@ -2945,7 +2983,7 @@ export interface components {
     };
     /**
      * @description 이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
-     *     절반이 넘는 사람에게 있는 이름표에는 없습니다. 그때는 드문 정도를 말하지 않습니다.
+     *     5명 중 1명보다 흔한 이름표에는 없습니다(1.22.0 전에 만든 리포트에는 2명 중 1명까지 있음). 그때는 드문 정도를 말하지 않습니다.
      *     가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
      */
     ReportTagRarity: {
