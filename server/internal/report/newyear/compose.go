@@ -100,6 +100,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	}
 	report.Tags = c.tags(days, report.SpecialDays)
 	c.addDayNotes(&report)
+	c.addRestNote(&report)
 	report.Wrap = c.wrap(report)
 	return report, c.err
 }
@@ -270,7 +271,7 @@ func (c *composer) glanceGood() gen.ReportGlanceMonth {
 	shown := similar[:min(maxSimilarMonths, len(similar))]
 	slices.SortFunc(shown, byStart)
 	out.Periods = ptr(periodsOf(shown))
-	if len(shown) > 1 && !slices.ContainsFunc(shown, c.lacksGlance) {
+	if len(shown) > 1 {
 		out.Similar = &gen.ReportGlanceSimilar{Text: c.similarText(len(similar))}
 		for _, month := range shown {
 			if month != best[0] {
@@ -281,13 +282,6 @@ func (c *composer) glanceGood() gen.ReportGlanceMonth {
 		}
 	}
 	return out
-}
-
-// lacksGlance는 한눈에의 글이 아직 없는 달인지입니다. 새로 함께 보이게 된 여섯 짝의 원고가 오면 지웁니다(#2068).
-func (c *composer) lacksGlance(month *enginev1.MonthLuck) bool {
-	slot, key := c.editionKey("glance", c.dayStem(), string(c.pillar(month.GetReading().GetPillar()).Branch), "good")
-	_, ok := c.find(slot, key, nil)
-	return !ok
 }
 
 // similarText는 비슷하게 좋은 달의 머리말입니다. count는 가장 좋은 달을 넣은 수이고, 다 보이지 못하면 더 있다고 말합니다.
@@ -307,8 +301,8 @@ func (c *composer) glancePassed(passed []*enginev1.MonthLuck) gen.ReportGlanceMo
 		return gen.ReportGlanceMonth{}
 	}
 	month := periodsOf(passed[:1])[0]
-	const slot = "new_year.glance"
-	text := c.text(c.say(slot, slot+".good.none", nil))
+	editionSlot, key := c.editionKey("glance", c.dayStem(), "passed")
+	text := c.text(c.say(editionSlot, key, values{"month_date": c.dateText(month.Start.Time)}))
 	return gen.ReportGlanceMonth{Passed: &month, Text: text}
 }
 
@@ -323,7 +317,35 @@ func (c *composer) glanceCaution() gen.ReportGlanceMonth {
 	runs := cautionRuns(ahead, scoreOf(hardest[0]))
 	out := c.glanceMonth("caution", hardest[0])
 	out.Periods = ptr(periodsOf(slices.Concat(runs...)))
+	out.Text = c.cautionText(hardest[0], runs)
 	return out
+}
+
+// cautionText는 고른 달의 글입니다. 함께 보이는 조심할 달이 더 있으면, 글이 어느 달 이야기인지 먼저 말합니다.
+func (c *composer) cautionText(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) gen.ReportText {
+	const slot = "new_year.glance"
+	branch := string(c.pillar(hardest.GetReading().GetPillar()).Branch)
+	text := c.editionText("glance", c.dayStem(), branch, "caution")
+	key := cautionLead(hardest, runs)
+	if key == "" {
+		return c.text(text)
+	}
+	start := values{"month_date": c.dateText(toDate(hardest.GetStart()))}
+	return c.text(c.say(slot, slot+".caution."+key, start), text)
+}
+
+// cautionLead는 조심할 때의 머리말 키입니다. 한 달뿐이면 빈 문자열입니다.
+// 이어진 달의 점수가 똑같으면 한 달만 "가장"이라고 하지 않도록 키를 나눕니다(AQ11-R2).
+func cautionLead(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) string {
+	if len(runs) > 1 {
+		return "also"
+	}
+	key := map[int]string{2: "run.two", 3: "run.three"}[len(runs[0])]
+	isTied := slices.ContainsFunc(runs[0], func(m *enginev1.MonthLuck) bool { return m != hardest && scoreOf(m) == scoreOf(hardest) })
+	if key != "" && isTied {
+		key += ".tied"
+	}
+	return key
 }
 
 // monthsPassed는 앞일로 말하지 않는 달입니다. 끝난 달과 거의 끝난 달입니다.
@@ -654,6 +676,10 @@ func (c *composer) months() []gen.ReportMonth {
 			out[i].Text = c.pastMonthText(pillar.Branch, flow)
 			continue
 		}
+		if left := out[i].DaysLeft; left != nil && *left <= endingDays {
+			out[i].Text = c.endingMonthText(month, *left)
+			continue
+		}
 		out[i].Text = c.monthText(pillar.Branch, flow)
 		if m, ok := meets[i]; ok {
 			meeting := c.meeting(m, "new_year.month_meet", "new_year.month.meet.")
@@ -669,7 +695,14 @@ func (c *composer) monthText(branch gen.Branch, flow gen.ReportMonthFlow) gen.Re
 }
 
 func (c *composer) pastMonthText(branch gen.Branch, flow gen.ReportMonthFlow) gen.ReportText {
-	return c.text(c.editionText("month_past", monthKey(branch, flow)...))
+	return c.text(c.editionText("month_past", append([]string{c.dayStem()}, monthKey(branch, flow)...)...))
+}
+
+// endingMonthText는 거의 끝난 달의 글입니다. 며칠 남았는지와 그 안에 할 일 하나를 말합니다.
+func (c *composer) endingMonthText(month *enginev1.MonthLuck, daysLeft int) gen.ReportText {
+	const slot = "new_year.month_ending"
+	group := enumName(groupOf(month.GetReading().GetBranch().GetTenGod()))
+	return c.text(c.say(slot, slot+"."+group, values{"days": number(daysLeft)}))
 }
 
 // monthsAheadText는 남은 달의 머리글입니다. 끝난 달이 없거나 앞일로 말할 달이 없으면 nil입니다.
@@ -869,7 +902,7 @@ func (c *composer) sameNameText(d day, level gen.LuckLevel, best *gen.ReportBest
 	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)}
 	alreadySaid := best != nil && c.inCautionMonth(best.Date.Time)
 	if d.isGood() && c.inCautionMonth(d.date) && !alreadySaid {
-		parts = append(parts, c.dayNote("best"))
+		parts = append(parts, c.dayNote("best", nil))
 	}
 	return c.text(parts...)
 }
