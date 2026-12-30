@@ -178,13 +178,13 @@ test("날짜: 요일, 2028년에는 해를 붙임", () => {
   expect(periodText({ start: "2028-01-06", end: "2028-02-04" })).toBe("2028년 1월 6일 ~ 2월 4일");
 });
 
-const GLANCE_LABELS = (["good", "caution", "remember"] as const).map((item) => t(`toss-report.glance.item.label.${item}`));
 const glanceOf = (html: string) => /<div class="glance">.*?<section/.exec(html)?.[0] ?? "";
 
-test("한눈에: 늘 석 줄이고, 꼽을 달이 없으면 달 이름 없이 글만", () => {
+test("한눈에: 늘 석 줄이고, 꼽을 달이 없으면 달 이름도 '가장'도 없이 글만", () => {
   const early = glanceOf(render(REPORTS.early));
   const none = glanceOf(render(REPORTS.nothingSpecial));
-  for (const label of GLANCE_LABELS) expect(none).toContain(label);
+  for (const item of ["goodMany", "cautionMany", "remember"] as const) expect(none).toContain(t(`toss-report.glance.item.label.${item}`));
+  for (const item of ["good", "caution"] as const) expect(none).not.toContain(t(`toss-report.glance.item.label.${item}`));
   expect(early).toContain('<p class="big">');
   expect(none).not.toContain('<p class="big">');
 });
@@ -217,11 +217,12 @@ test("한눈에: 이어진 조심할 달은 한 덩이이고 이름에서 '가�
 test("한눈에: 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날, 그날도 없으면 글만", () => {
   const html = glanceOf(render(REPORTS.noGoodLeft));
   expect(html).toContain(t("toss-report.glance.item.label.bestDay"));
-  expect(html).toContain("12월 20일<small>월요일");
-  expect(html).toContain(`${t("toss-report.glance.item.label.passed")} 2월, 2월 4일 ~ 3월 5일`);
+  expect(html).toContain("11월 30일<small>화요일");
+  expect(html).toContain(`${t("toss-report.glance.item.label.passed")} 6월, 6월 6일 ~ 7월 7일`);
   const none = glanceOf(render({ ...REPORTS.noGoodLeft, specialDays: {} }));
-  expect(none).toContain(t("toss-report.glance.item.label.good"));
-  expect(none).not.toContain('<p class="big">');
+  expect(none).toContain(t("toss-report.glance.item.label.goodMany"));
+  // 남는 달은 조심할 달뿐입니다.
+  expect(monthsShown(none)).toEqual(["11월 ~ 2028년 1월"]);
 });
 
 test("같은 길이로 이어지는 때: 다섯까지는 모두, 넘으면 첫째 때와 날을 모두 더한 수의 버튼", () => {
@@ -231,6 +232,10 @@ test("같은 길이로 이어지는 때: 다섯까지는 모두, 넘으면 첫�
   expect(html).not.toContain("8월 10일 ~ 8월 15일");
   expect(html).toContain(t("toss-report.special.tag.all.cta", { n: 42 }));
   expect(html).toContain(t("toss-report.special.tag.pick.note.period"));
+});
+
+test("비슷한 달이 셋을 넘는 사람: 꼽은 셋만 저마다 글과 함께", () => {
+  expect(monthsShown(glanceOf(render(REPORTS.earth)))).toEqual(["7월", "9월", "2028년 1월", "2월 ~ 3월"]);
 });
 
 test("고른 까닭은 같으면 처음 나오는 이름표에만", () => {
@@ -309,6 +314,15 @@ test("가장 좋은 날이 2028년이면 제목에서 2027년을 말하지 않�
   expect(html).toContain(t("toss-report.special.best.next.title"));
   expect(html).not.toContain(t("toss-report.special.best.title"));
   expect(html).toContain('<p class="big">2028년 1월 13일</p>');
+});
+
+test("늦게 만든 리포트의 가장 좋은 날은 남은 날에서만 고른 것이라 제목에서 2027년을 말하지 않음", () => {
+  for (const report of [REPORTS.july, REPORTS.november]) {
+    const html = render(report);
+    expect(html).toContain(t("toss-report.special.best.next.title"));
+    expect(html).not.toContain(t("toss-report.special.best.title"));
+  }
+  expect(render(REPORTS.earth)).toContain(t("toss-report.special.best.title"));
 });
 
 test("기준이 다르다는 줄은 실제로 다를 때만", () => {

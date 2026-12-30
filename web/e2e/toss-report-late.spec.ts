@@ -84,6 +84,14 @@ test("비슷한 달과 이어지는 때가 모두 있는 리포트: 달력에서
   await expectSaved(page, toss);
 });
 
+for (const [report, madeAt] of [["similar", "2027-01-20"], ["earth", "2027-01-20"], ["july", "2027-07-01"], ["november", "2027-11-15"], ["noGoodLeft", "2027-11-15"]] as const) {
+  test(`폭 320에 글자 200%인 리포트(${report}): 가로로 넘치지 않음`, async ({ page }) => {
+    const toss = await openReport(page, report, madeAt);
+    await toss.resize("small-large-text");
+    await toss.expectNoOverflow();
+  });
+}
+
 test("한눈에가 없는 앞 리포트: 항목 띠가 한 해부터이고 빈 자리가 없음", async ({ page }) => {
   const toss = await openReport(page, "old", "2027-01-20");
   expect(await stripItems(toss)).toEqual(itemLabels("year", "topics", "months", "calendar", "days"));
