@@ -80,6 +80,10 @@ def dump(spec: dict) -> str:
     return json.dumps(head, ensure_ascii=False, indent=2)[:-2] + ',\n  "slots": [\n' + rows + "\n  ]\n}\n"
 
 
+# 다른 화면의 버튼 없이 나오는 화면: 첫 화면, 그리다가 오류가 났을 때의 화면
+OPENS_BY_ITSELF = {"toss-home", "toss-reopen"}
+
+
 def errors(spec: dict, ia: dict) -> list[str]:
     out: list[str] = []
     styles = text_styles(spec)
@@ -102,7 +106,7 @@ def errors(spec: dict, ia: dict) -> list[str]:
         if limits["max"] < 2:
             out.append(f"{name}: 고정 글이 두 자도 들어가지 않음(max {limits['max']})")
     screen_ids = {screen["id"] for screen in ia["screens"]}
-    reached = {"toss-home"} | {exit_["to"] for screen in ia["screens"] for exit_ in screen["exits"]}
+    reached = OPENS_BY_ITSELF | {exit_["to"] for screen in ia["screens"] for exit_ in screen["exits"]}
     out += [f"{screen}: 들어오는 길이 없음" for screen in sorted(screen_ids - reached)]
     return out
 
