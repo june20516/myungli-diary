@@ -120,7 +120,7 @@ func isNewYearDay(d openapi_types.Date) bool { return d.Month() == time.January 
 
 // addRestNote는 쉬라는 달에 만남이나 여행의 날이 들면, 쉬는 날과 만나는 날을 가르는 한 줄을 그달의 글에 잇습니다.
 // 같은 말이 되풀이되지 않게 처음 그런 달에만 잇습니다.
-// 글이 "앞뒤 하루는 비워 두세요"라고 하므로, 권한 날이 붙어 있어 그럴 수 없는 달에는 잇지 않습니다(AQ11-R6).
+// 화면에 적힌 권한 날이 붙어 있어 쉴 틈이 없는 달에는 잇지 않습니다(AQ11-R6, R10).
 func (c *composer) addRestNote(r *gen.NewYearReport) {
 	const slot, key = "new_year.month_caution_day", "new_year.month.caution_with_day"
 	outings, picks := outingDates(*r), pickedPeriods(*r)

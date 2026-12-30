@@ -818,6 +818,11 @@ func TestCautionNote_SeesAllDates(t *testing.T) {
 
 	sixInMarch := []openapi_types.Date{on(time.March, 2), on(time.March, 3), on(time.March, 4), on(time.March, 5), on(time.March, 6), on(time.March, 7)}
 	assert.Equal(t, "tag.many ", note(append(sixInMarch[:5:5], on(time.September, 10))...), "여섯부터는 날짜를 대지 않습니다")
+	var sixInSeptember []openapi_types.Date
+	for d := 10; d < 16; d++ {
+		sixInSeptember = append(sixInSeptember, on(time.September, d))
+	}
+	assert.Equal(t, "tag ", note(sixInSeptember...), "모두 조심할 달이면 일부라고 말하지 않습니다")
 	assert.Nil(t, c.cautionNote(noteForTag(&gen.ReportTag{Dates: picked, AllDates: &sixInMarch})), "드는 날에 조심할 달이 없습니다")
 	require.NoError(t, c.err)
 }
@@ -830,7 +835,7 @@ func TestDatesText(t *testing.T) {
 	assert.Equal(t, "8월 11일, 10월 10일과 2028년 1월 5일", c.datesText(dates).Text)
 }
 
-// 화면에 적힌 날끼리 붙어 있으면, 고르지 않은 날이어도 "앞뒤 하루는 비워 두세요"를 잇지 않습니다.
+// 화면에 적힌 날끼리 붙어 있으면, 고르지 않은 날이어도 쉬는 날을 말하는 한 줄을 잇지 않습니다.
 func TestAddRestNote_SeesTheWrittenDates(t *testing.T) {
 	c := &composer{texts: keyTexts, variants: baseText}
 	on := func(d int) openapi_types.Date { return openapi_types.Date{Time: on2027(time.May, d)} }
