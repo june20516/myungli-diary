@@ -142,3 +142,26 @@
 .leafpage .found{grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.leafpage .found p{grid-template-columns:2.5rem 1fr}
 .leafpage .days7{gap:2px;font-size:10px}.leafpage .days7 span{min-height:19px}
 .leafpage .two-months{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* 첫 화면: 담긴 것을 결과 그대로 보인다 */
+.tastes li{padding:28px var(--toss-gutter) 0}
+.tastes li>.rest{margin-top:4px}
+.taste{margin-top:16px;border:1px solid var(--hair);padding:0 16px 16px;overflow:hidden}
+.taste>*+*{margin-top:16px}.taste .head{margin:0 -16px;padding:12px 16px}.taste .head .stickers{width:104px}.taste>.twelve:first-child{padding-top:16px}
+.taste .sheet366{padding-top:12px}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:4px;margin:0 -16px -16px}.four .band{padding:12px}.four .stickers{width:min(100%,104px);margin:4px auto 0}
+.report .bullets li{margin-top:8px}
+/* 구매 전 확인: 값과 담긴 것이 고지보다 먼저다. 고지는 줄이지 않는다 */
+.ask{padding:32px var(--toss-gutter) 20px}
+.price-big{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;margin-top:12px}
+.big{font-weight:600;font-size:1.75rem;line-height:1.22;letter-spacing:-.035em}.name{font-weight:600;font-size:1.0625rem;line-height:1.4}
+.holds{display:grid;gap:4px;padding:20px var(--toss-gutter)}
+.holds li{display:flex;align-items:center;gap:12px;min-height:48px}.holds img{flex:none;width:44px;height:44px;object-fit:contain}
+/* 공유 시트: 무엇이 가는지 버튼마다 바로 위에 적는다 */
+.give{display:grid;grid-template-columns:auto 1fr;gap:12px 16px;padding:16px 0;border-top:1px solid var(--color-line)}
+.give .btn,.give .wide{grid-column:1/-1}.give h3+p{margin-top:4px}
+/* 목록: 읽기가 버튼이고 지우기는 옅은 글자다 */
+.row .theme{display:block;font-weight:600;margin-top:2px}.row .words .note{display:block}
+.row-foot{display:flex;align-items:center;gap:16px;margin:8px 0 0 70px}
+.row-foot .btn{width:auto;min-height:44px;padding:8px 28px}
+.faint-link{min-height:44px;padding:0 4px;font-size:.875rem;color:var(--color-text-secondary)}

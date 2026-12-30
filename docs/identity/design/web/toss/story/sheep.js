@@ -1,5 +1,5 @@
 // 그림책 양. 네 자세는 그림 위에 눈꺼풀, 입, 꼬리를 SVG로 덧그려 움직인다. 좌표는 폭 640의 그림이고 둘레에 26을 더했다.
-// 나머지 자세(friends, jump, star, trip, wow)는 숨만 쉰다.
+// 나머지 자세는 숨만 쉰다.
 const LINE = "#50201f", FACE = "#fce0c9", WOOL = "#f45f51", EDGE = 26;
 const lid = (x, y) => `<g class="lid"><ellipse cx="${x}" cy="${y}" rx="37" ry="27" fill="${FACE}"/><path d="M${x - 24} ${y}q24 19 48 0" fill="none" stroke="${LINE}" stroke-width="7" stroke-linecap="round"/></g>`;
 // 그림의 입을 코 아래(289)부터 가리고 새 입을 그린다. 원 둘은 볼 선의 양 끝이다
