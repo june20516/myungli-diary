@@ -430,6 +430,15 @@
 | toss-making.retry.cta | ui | toss-making |
 | toss-making.retry-failed.note | ui | toss-making |
 | toss-making.offline.note | ui | toss-making |
+| toss-story.position.label | ui | toss-story |
+| toss-story.motion.cta | ui | toss-story |
+| toss-story.skip.cta | ui | toss-story |
+| toss-story.previous.cta | ui | toss-story |
+| toss-story.next.cta | ui | toss-story |
+| toss-story.end.title | ui | toss-story |
+| toss-story.end.body | ui | toss-story |
+| toss-story.finish.cta | ui | toss-story |
+| toss-story.restart.cta | ui | toss-story |
 | toss-report.cover.title | ui | toss-report |
 | toss-report.cover.period.note | ui | toss-report |
 | toss-report.cover.pattern.note | ui | toss-report |
@@ -467,7 +476,6 @@
 | toss-report.month.meet.body | content | new_year.month_meet |
 | toss-report.month.prev.cta | ui | toss-report |
 | toss-report.month.next.cta | ui | toss-report |
-| toss-report.month.toggle.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
 | toss-report.calendar.main.body | content | new_year.calendar |
 | toss-report.calendar.legend.label | ui | toss-report |
