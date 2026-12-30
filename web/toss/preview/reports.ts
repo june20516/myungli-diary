@@ -66,11 +66,11 @@ function withBest(date: string): NewYearReport {
   return { ...EARLY, specialDays: { ...EARLY.specialDays, best: { ...best, date } } };
 }
 
-/** 한 사람에게 함께 나오기 어려운 값을 모두 담음: 비슷한 달 셋, 다섯을 넘게 이어지는 때, 한마디 둘 */
+/** 한 사람에게 함께 나오기 어려운 값을 모두 담음: 비슷한 달 셋, 다섯을 넘게 이어지는 때, 자리마다의 한마디 */
 function withEverything(): NewYearReport {
-  const { glance, tags = [], specialDays: { best, promise, ...others } } = EXAMPLE;
+  const { glance, tags = [], specialDays: { best, trip, promise, ...others } } = EXAMPLE;
   const [many, few, , last] = tags;
-  if (glance === undefined || best === undefined || promise === undefined || many === undefined || few === undefined || last === undefined) throw new Error("견본에 값이 모자람");
+  if (glance === undefined || best === undefined || trip === undefined || promise === undefined || many === undefined || few === undefined || last === undefined) throw new Error("견본에 값이 모자람");
   const good: GlanceGood = {
     ...glance.good,
     periods: [{ start: "2027-02-04", end: "2027-03-05" }, { start: "2027-11-08", end: "2028-01-05" }],
@@ -90,8 +90,8 @@ function withEverything(): NewYearReport {
   return {
     ...EXAMPLE,
     glance: { ...glance, good },
-    specialDays: { ...others, best: { ...best, note: words("조심할 달 안에 든 날이라, 큰 약속은 하나만 잡아 보세요.") }, promise: { ...promise, note: words("1월 1일은 쉬는 곳이 많으니 만날 곳이 여는지 먼저 물어보세요.") } },
-    tags: [many, { ...few, allDates: few.allDates?.slice(0, 5) ?? [], count: { value: 5, unit: "day" } }, runs(["2027-03", "2027-06", "2027-10"]), runs(["2027-02", "2027-03", "2027-05", "2027-06", "2027-08", "2027-10", "2027-12"])],
+    specialDays: { ...others, best: { ...best, note: words("조심할 달 안에 든 날이라, 큰 약속은 하나만 잡아 보세요.") }, trip: { ...trip, note: words("조심할 달에 떠나는 여행이라, 하루는 일정을 비워 두세요.") }, promise: { ...promise, note: words("1월 1일은 쉬는 곳이 많으니 만날 곳이 여는지 먼저 물어보세요.") } },
+    tags: [{ ...many, note: words("조심할 달에 드는 날은 짧게 끝나는 일부터 골라 보세요.") }, { ...few, allDates: few.allDates?.slice(0, 5) ?? [], count: { value: 5, unit: "day" } }, runs(["2027-03", "2027-06", "2027-10"]), runs(["2027-02", "2027-03", "2027-05", "2027-06", "2027-08", "2027-10", "2027-12"])],
   };
 }
 
