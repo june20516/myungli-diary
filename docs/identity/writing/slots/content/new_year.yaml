@@ -596,6 +596,183 @@
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
     screen_reader: 문장 그대로 읽습니다.
 
+- id: new_year.day_note
+  where: "신년 리포트 8 특별한 날. 그날에만 붙는 한마디"
+  ia: [toss-report.special.item.note]
+  purpose: info
+  user_state: "그날이 조심할 달 안에 있거나 1월 1일일 때, 무엇을 달리하면 좋은지 봅니다."
+  structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 달이라는 말과 그날을 어떻게 쓰면 좋은지를 어긋나지 않게 함께 말합니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.<best|trip|promise|tag>는 그날이 흐름이 caution인 달에 들 때, 한 편에 한 번 화면 차례로 처음 드는 것에만 붙습니다. note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year.day.note.best
+    - new_year.day.note.trip
+    - new_year.day.note.promise
+    - new_year.day.note.tag
+    - new_year.day.note.new_year_day
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.day.note.best, text: "조심할 달 안에 있지만, 이날만은 흐름이 달라요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.ahead
+  where: "2027 신년 리포트 6 열두 달의 제목 바로 아래. 끝난 달이 있는 리포트의 남은 달 머리글"
+  ia: [toss-report.month.ahead.body]
+  purpose: info
+  user_state: "늦게 산 사람이 남은 달을 어떻게 보내면 좋은지 읽습니다."
+  structure: "올해의 제목(new_year_2027.title)을 부르고, 그 제목이 남은 달에 어떻게 이어지는지와 할 일 하나를 말합니다. 하나만 기억할 것(new_year_2027.remember), 맺음과 같은 일을 권합니다. 제목을 고치면 함께 고칩니다(AQ11-R1)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. ahead.<일간>.<late|last>.<good|caution|mixed|plain>. last는 남은 달이 셋 이하입니다. 남은 달(거의 끝난 달은 뺌)에 흐름이 good인 달만 있으면 good, caution인 달만 있으면 caution, 둘 다면 mixed, 둘 다 없으면 plain입니다. 나올 수 있는 55개만 있습니다(server #2068)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.ahead.gap.late.good
+    - new_year_2027.ahead.gap.late.caution
+    - new_year_2027.ahead.gap.late.mixed
+    - new_year_2027.ahead.gap.last.good
+    - new_year_2027.ahead.gap.last.caution
+    - new_year_2027.ahead.gap.last.plain
+    - new_year_2027.ahead.eul.late.good
+    - new_year_2027.ahead.eul.late.caution
+    - new_year_2027.ahead.eul.late.mixed
+    - new_year_2027.ahead.eul.last.good
+    - new_year_2027.ahead.eul.last.caution
+    - new_year_2027.ahead.eul.last.plain
+    - new_year_2027.ahead.byeong.late.good
+    - new_year_2027.ahead.byeong.late.mixed
+    - new_year_2027.ahead.byeong.last.good
+    - new_year_2027.ahead.byeong.last.plain
+    - new_year_2027.ahead.jeong.late.good
+    - new_year_2027.ahead.jeong.late.mixed
+    - new_year_2027.ahead.jeong.last.good
+    - new_year_2027.ahead.jeong.last.plain
+    - new_year_2027.ahead.mu.late.good
+    - new_year_2027.ahead.mu.late.caution
+    - new_year_2027.ahead.mu.late.mixed
+    - new_year_2027.ahead.mu.last.good
+    - new_year_2027.ahead.mu.last.caution
+    - new_year_2027.ahead.mu.last.plain
+    - new_year_2027.ahead.gi.late.good
+    - new_year_2027.ahead.gi.late.caution
+    - new_year_2027.ahead.gi.late.mixed
+    - new_year_2027.ahead.gi.last.good
+    - new_year_2027.ahead.gi.last.caution
+    - new_year_2027.ahead.gi.last.plain
+    - new_year_2027.ahead.gyeong.late.good
+    - new_year_2027.ahead.gyeong.late.caution
+    - new_year_2027.ahead.gyeong.late.mixed
+    - new_year_2027.ahead.gyeong.last.good
+    - new_year_2027.ahead.gyeong.last.caution
+    - new_year_2027.ahead.gyeong.last.plain
+    - new_year_2027.ahead.sin.late.good
+    - new_year_2027.ahead.sin.late.caution
+    - new_year_2027.ahead.sin.late.mixed
+    - new_year_2027.ahead.sin.last.good
+    - new_year_2027.ahead.sin.last.caution
+    - new_year_2027.ahead.sin.last.plain
+    - new_year_2027.ahead.im.late.good
+    - new_year_2027.ahead.im.late.caution
+    - new_year_2027.ahead.im.late.mixed
+    - new_year_2027.ahead.im.last.good
+    - new_year_2027.ahead.im.last.caution
+    - new_year_2027.ahead.im.last.plain
+    - new_year_2027.ahead.gye.late.good
+    - new_year_2027.ahead.gye.late.caution
+    - new_year_2027.ahead.gye.late.mixed
+    - new_year_2027.ahead.gye.last.good
+    - new_year_2027.ahead.gye.last.caution
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.ahead.gap.late.good, text: "올해의 제목은 \"하고 싶은 말을 꺼내는 해\"예요. 남은 달에는 말할 힘이 붙는 때가 아직 있어요. 지금 떠오르는 말 하나를 적어 두고, 힘이 붙는 달에 그 사람에게 직접 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.past
+  where: "2027 신년 리포트 6 지나온 달의 끝에 묶는 글"
+  ia: [toss-report.month.past.closing.body]
+  purpose: info
+  user_state: "지나온 달을 다 읽고 한 해의 앞을 정리합니다."
+  structure: "지나온 달 가운데 가장 좋은 때와 조심할 때를 짚고, 거기서 남은 달로 가져갈 것 하나를 말합니다. 겪은 일을 단정하지 않습니다(AQ11-R1)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. past.<일간>.<good|caution|mixed>. 끝난 달이 셋 이상일 때만 냅니다. good_date와 caution_date는 지나온 가장 좋은 달과 가장 조심할 달의 첫날입니다('4월 5일' 꼴)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - params: {good_date: text, caution_date: text}
+      keys:
+        - new_year_2027.past.gap.good
+        - new_year_2027.past.gap.caution
+        - new_year_2027.past.gap.mixed
+        - new_year_2027.past.eul.good
+        - new_year_2027.past.eul.caution
+        - new_year_2027.past.eul.mixed
+        - new_year_2027.past.byeong.good
+        - new_year_2027.past.byeong.caution
+        - new_year_2027.past.byeong.mixed
+        - new_year_2027.past.jeong.good
+        - new_year_2027.past.jeong.caution
+        - new_year_2027.past.jeong.mixed
+        - new_year_2027.past.mu.good
+        - new_year_2027.past.mu.mixed
+        - new_year_2027.past.gi.good
+        - new_year_2027.past.gi.mixed
+        - new_year_2027.past.gyeong.good
+        - new_year_2027.past.gyeong.caution
+        - new_year_2027.past.gyeong.mixed
+        - new_year_2027.past.sin.good
+        - new_year_2027.past.sin.caution
+        - new_year_2027.past.sin.mixed
+        - new_year_2027.past.im.good
+        - new_year_2027.past.im.caution
+        - new_year_2027.past.im.mixed
+        - new_year_2027.past.gye.good
+        - new_year_2027.past.gye.caution
+        - new_year_2027.past.gye.mixed
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.past.gap.good, text: "지나온 달 가운데 {good_date}부터 한 달이 가장 좋은 때였어요. 그때 꺼낸 말이나 시작한 일은 남은 달에도 이어 갈 만해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year.glance_similar
+  where: "신년 리포트 한 해를 한눈에. 비슷하게 좋은 달이 여럿일 때의 머리말"
+  ia: [toss-report.glance.similar.body]
+  purpose: info
+  user_state: "좋은 달이 하나가 아니라는 것을 알고 달마다의 글을 읽습니다."
+  structure: "달마다의 글(new_year_2027.glance) 앞에 한 번 나옵니다. 달의 수와, 여럿이라 어떻게 쓰면 좋은지를 말합니다. 전체 42자 안입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. similar.<two|three|more>. 함께 보이는 달이 모두 둘이면 two, 셋이면 three, 더 있는데 셋만 보이면 more입니다(AQ11-S1, S3)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year.glance.good.similar.two
+    - new_year.glance.good.similar.three
+    - new_year.glance.good.similar.more
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.glance.good.similar.two, text: "비슷하게 좋은 달이 둘이에요. 하고 싶은 일을 나누어 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
 - id: new_year.glance
   where: "신년 리포트 표지 바로 아래의 한 해를 한눈에. 남은 달에 힘낼 때나 조심할 때가 없는 경우"
   ia: [toss-report.glance.good.body, toss-report.glance.caution.body]
@@ -885,8 +1062,8 @@
     screen_reader: 문장 그대로 읽습니다.
 
 - id: new_year_2027.title
-  where: "2027 신년 리포트 4 정미년 제목, 공유 그림"
-  ia: [toss-report.year.theme.title, toss-save.image.headline]
+  where: "2027 신년 리포트 4 정미년 제목, 공유 그림, 내 리포트 목록의 줄"
+  ia: [toss-report.year.theme.title, toss-save.image.headline, toss-list.row.theme]
   purpose: info
   user_state: "올해를 한마디로 봅니다."
   structure: "'~하는 해'로 맺는 이름."
