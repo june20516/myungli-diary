@@ -14,9 +14,34 @@ var gatheringTags = []gen.ReportTagKind{"samhap", "samhap_with_year", "bigyeop_d
 
 // notedItem은 한마디를 붙일 수 있는 특별한 날입니다. 차례는 화면과 같습니다.
 type notedItem struct {
-	key   string
-	dates []openapi_types.Date
-	note  **gen.ReportDayNote
+	key string
+	// dates는 한마디가 보는 날이고, all은 드는 날 전부입니다. 많이 드는 이름표만 둘이 다릅니다.
+	dates, all []openapi_types.Date
+	note       **gen.ReportDayNote
+}
+
+func newNotedItem(key string, dates []openapi_types.Date, note **gen.ReportDayNote) notedItem {
+	return notedItem{key: key, dates: dates, all: dates, note: note}
+}
+
+// maxWrittenDates는 화면이 이름표의 드는 날을 모두 적는 수입니다(web의 WRITTEN_ALL). 넘으면 고른 날(dates)만 적습니다.
+const maxWrittenDates = 5
+
+// writtenDates는 이름표에서 화면에 적히는 날입니다(AQ11-R7).
+func writtenDates(tag gen.ReportTag) []openapi_types.Date {
+	if tag.AllDates != nil && len(*tag.AllDates) <= maxWrittenDates {
+		return *tag.AllDates
+	}
+	return tag.Dates
+}
+
+// noteForTag는 날을 세는 이름표입니다.
+func noteForTag(tag *gen.ReportTag) notedItem {
+	item := newNotedItem("tag", writtenDates(*tag), &tag.Note)
+	if tag.AllDates != nil {
+		item.all = *tag.AllDates
+	}
+	return item
 }
 
 func (c *composer) isTagInCautionMonth(item notedItem) bool {
@@ -32,27 +57,27 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 
 	var items []notedItem
 	if best := special.Best; best != nil {
-		items = append(items, notedItem{"best", []openapi_types.Date{best.Date}, &best.Note})
+		items = append(items, newNotedItem("best", []openapi_types.Date{best.Date}, &best.Note))
 	}
 	if trip := special.Trip; trip != nil {
-		items = append(items, notedItem{"trip", tripDates(*trip), &trip.Note})
+		items = append(items, newNotedItem("trip", tripDates(*trip), &trip.Note))
 	}
 	for i := range *r.Tags {
 		tag := &(*r.Tags)[i]
 		if tag.Kind == "good_days_run" {
-			items = append(items, notedItem{"run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note})
+			items = append(items, newNotedItem("run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note))
 			continue
 		}
-		items = append(items, notedItem{"tag", tag.Dates, &tag.Note})
+		items = append(items, noteForTag(tag))
 	}
 	if promise := special.Promise; promise != nil {
-		items = append(items, notedItem{"promise", promise.Dates, &promise.Note})
+		items = append(items, newNotedItem("promise", promise.Dates, &promise.Note))
 	}
 
 	cautionSaid := false
 	for i, item := range items {
 		var parts []sentence
-		if note := c.cautionNote(item.key, item.dates); note != nil && (item.key != "tag" || !cautionSaid) {
+		if note := c.cautionNote(item); note != nil && (item.key != "tag" || !cautionSaid) {
 			parts = append(parts, note)
 			if !cautionSaid && slices.ContainsFunc(items[i+1:], c.isTagInCautionMonth) {
 				parts = append(parts, c.dayNote("later", nil))
@@ -68,18 +93,18 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 	}
 }
 
-// cautionNote는 dates가 조심할 달에 들 때의 한마디입니다. 들지 않으면 nil입니다.
-func (c *composer) cautionNote(key string, dates []openapi_types.Date) sentence {
-	inside := c.cautionDates(dates)
+// cautionNote는 item의 날이 조심할 달에 들 때의 한마디입니다. 들지 않으면 nil입니다. 드는 날 가운데 밖의 날이 하나라도 있으면 어느 날인지 말합니다.
+func (c *composer) cautionNote(item notedItem) sentence {
+	inside := c.cautionDates(item.dates)
 	switch {
 	case len(inside) == 0:
 		return nil
-	case len(inside) == len(dates):
-		return c.dayNote(key, nil)
-	case key == "trip" || key == "run":
+	case len(c.cautionDates(item.all)) == len(item.all):
+		return c.dayNote(item.key, nil)
+	case item.key == "trip" || item.key == "run":
 		return nil
 	default:
-		return c.dayNote(key+".some", values{"date": c.datesText(inside)})
+		return c.dayNote(item.key+".some", values{"date": c.datesText(inside)})
 	}
 }
 
@@ -122,7 +147,7 @@ func outingDates(r gen.NewYearReport) []openapi_types.Date {
 	}
 	for _, tag := range *r.Tags {
 		if slices.Contains(gatheringTags, tag.Kind) {
-			out = append(out, tag.Dates...)
+			out = append(out, writtenDates(tag)...)
 		}
 	}
 	return out
@@ -142,7 +167,7 @@ func pickedPeriods(r gen.NewYearReport) []gen.ReportPeriod {
 		dates = append(dates, promise.Dates...)
 	}
 	for _, tag := range *r.Tags {
-		dates = append(dates, tag.Dates...)
+		dates = append(dates, writtenDates(tag)...)
 		if tag.Kind == "good_days_run" {
 			out = append(out, gen.ReportPeriod{Start: tag.Period.Start, End: tag.Period.End})
 		}
