@@ -63,7 +63,7 @@ func checkTags(r gen.NewYearReport, some bool) []string {
 				continue
 			}
 			all := *tag.AllDates
-			fail(len(all) == tag.Count.Value && len(tag.Dates) > 0 && len(tag.Dates) <= maxTagDates, "날의 수가 다름")
+			fail(len(all) == tag.Count.Value && len(tag.Dates) == min(maxTagDates, len(all)), "날의 수가 다름")
 			for _, date := range tag.Dates {
 				fail(slices.Contains(all, date), "글로 적은 날짜가 드는 날에 없음")
 			}
