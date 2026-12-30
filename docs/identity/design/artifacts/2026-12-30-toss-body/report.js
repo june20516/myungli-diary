@@ -73,7 +73,7 @@ function screenReport({ name, number, newYear: year }) {
 function openMonth(year, m) {
   const month = year.months[m], days = year.calendar.days.filter(({ date }) => month.start <= date && date <= month.end), gone = month.end < today;
   document.querySelectorAll(".pick button").forEach((one) => one.setAttribute("aria-pressed", Number(one.dataset.month) === m));
-  document.getElementById("month").innerHTML = `<div class="month-head"><div>${gone ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${numbered(days)}<div class="turn"><button data-month="${m - 1}" ${m ? "" : "disabled"}>이전 달</button><button data-month="${m + 1}" ${m < 11 ? "" : "disabled"}>다음 달</button></div>`;
+  document.getElementById("month").innerHTML = `<div class="month-head"><div>${gone ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(!gone && month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${numbered(days)}<div class="turn"><button data-month="${m - 1}" ${m ? "" : "disabled"}>이전 달</button><button data-month="${m + 1}" ${m < 11 ? "" : "disabled"}>다음 달</button></div>`;
 }
 const monthProp = ({ start }) => `month-${start.slice(5, 7)}`;
 
@@ -85,6 +85,10 @@ function choose(year, key, on) {
   document.querySelectorAll("[data-key]").forEach((one) => one.setAttribute("aria-pressed", on && one.dataset.key === key));
   document.getElementById("found").innerHTML = on ? foundDates(dates) : "";
 }
+
+/** 끝난 달은 남은 달 뒤에 둔다. 돌아보는 짧은 글만 있고 만남은 없다(AQ10-R5) */
+const isGone = ({ end }) => end < today;
+const aheadFirst = (months) => [...months.filter((month) => !isGone(month)), ...months.filter(isGone)];
 
 /** 묶음의 제목을 첫 덩이에 붙여 쪽 끝에 홀로 남지 않게 한다 */
 const withTitle = (top, [first, ...rest]) => (first ? [top + first, ...rest] : []);
@@ -103,7 +107,7 @@ function chunks({ newYear: year }) {
     ...paragraphs(head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + when(year.daeun.period, () => decadeFigure(year.daeun.period)), year.daeun.paragraphs),
     ...year.theme.paragraphs.flatMap((one, i) => lead((i ? "" : themeHead(year.theme)) + when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`), one)), ...year.theme.meetings.flatMap((one) => lead(meetFigure(one, year.natal), one.text)),
     ...year.topics.flatMap((one) => [...paragraphs(topicHead(one), one.paragraphs), ...topicMonths(one, year.months)]),
-    ...year.months.flatMap((month, m) => [...lead(`${m ? "" : head(title("열두 달"), chapterSheep("months"))}<div class="when-row month-head"><div>${flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>`, month.text), ...(month.meeting ? [`<p class="small quiet">${text(month.meeting.text)}</p>`] : [])]),
+    ...aheadFirst(year.months).flatMap((month, m) => [...lead(`${m ? "" : head(title("열두 달"), chapterSheep("months"))}<div class="when-row month-head"><div>${isGone(month) ? `<p class="small quiet">지나온 달</p>` : flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>`, month.text), ...(!isGone(month) && month.meeting ? [`<p class="small quiet">${text(month.meeting.text)}</p>`] : [])]),
     `${head(title("하루하루 달력"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([, label, key]) => `<span>${label} ${counts[key]}일</span>`).join("")}</p>`, ...pairs,
     ...(sameName ? [sameDay(sameName, days)] : []),
     ...withTitle(title("특별한 날") + when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`), [
