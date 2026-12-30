@@ -150,8 +150,9 @@ function renderSetting(md, emptyText = "Ledger 본문이 비어 있습니다.") 
   const flushTable = () => {
     if (!rows.length) return;
     const [head, ...body] = rows.filter((r) => !/^\s*\|?[\s:|-]+\|?\s*$/.test(r));
-    out.push(`<div class="scroll"><table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
-      + body.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>");
+    const heads = cells(head);
+    out.push(`<div class="scroll"><table class="stack"><thead><tr>${heads.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>`
+      + body.map((r) => `<tr>${cells(r).map((c, i) => `<td data-l="${heads[i] ?? ""}">${c}</td>`).join("")}</tr>`).join("") + "</tbody></table></div>");
     rows = [];
   };
   for (const raw of String(md || "").split("\n")) {
