@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useMatch } from "react-router";
 import type { TossPort } from "../toss/port.ts";
-import type { StoryMode } from "./mode.ts";
+import type { StoryMode } from "../switches.ts";
 import { useScene } from "./use-scene.ts";
 import { hasSeenStory, markStorySeen } from "./seen.ts";
 

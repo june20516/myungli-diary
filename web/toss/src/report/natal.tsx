@@ -68,7 +68,7 @@ export function NatalPart({ natal }: { readonly natal: Natal }) {
 const THIS_YEAR = 2027;
 const ORDINALS = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "여덟째", "아홉째", "열째"] as const;
 
-/** 막대 열 개에서 올해만 높습니다. */
+/** 칸 열 개. 높이는 모두 같고 올해만 먹색과 세모로 가립니다. 높으면 좋은 해로 읽힙니다(V171). */
 export function DecadeFigure({ period }: { readonly period: NonNullable<Daeun["period"]> }) {
   const { startYear, endYear } = period;
   const ordinal = ORDINALS[THIS_YEAR - startYear];

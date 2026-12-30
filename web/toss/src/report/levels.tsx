@@ -16,6 +16,18 @@ export function LevelTone({ level }: { readonly level: LuckLevel }) {
 }
 
 /** 무난한 날은 표시가 없는 것과 같아 적지 않습니다. */
+const NAMED = ["very_good", "good", "caution"] as const satisfies readonly LuckLevel[];
+
 export function LevelNames() {
-  return <p className="key">{(["very_good", "good", "caution"] as const).map((level) => <span key={level}><LevelMark level={level} />{levelName(level)}</span>)}</p>;
+  return <p className="key">{NAMED.map((level) => <span key={level}><LevelMark level={level} />{levelName(level)}</span>)}</p>;
+}
+
+/** 날짜 달력의 칸과 같은 모습의 작은 칸 */
+export function Cell({ level }: { readonly level: LuckLevel }) {
+  return <i className={`cell cell-${level}`} aria-hidden="true" />;
+}
+
+/** 날짜 달력의 범례 */
+export function CellNames() {
+  return <p className="key small">{NAMED.map((level) => <span key={level}><Cell level={level} />{levelName(level)}</span>)}</p>;
 }
