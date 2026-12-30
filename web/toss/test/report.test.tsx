@@ -3,7 +3,7 @@ import mom from "@examples/new-year-report-mom.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { t } from "../src/copy/ko.ts";
-import { REPORTS } from "../preview/reports.ts";
+import { REPORTS, withOneGoodMonth } from "../preview/reports.ts";
 import { monthIndexOf } from "../src/report/months.tsx";
 import { ReportBody } from "../src/report/report.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
@@ -185,18 +185,19 @@ test("한눈에: 늘 석 줄이고, 꼽을 달이 없으면 달 이름 없이 �
   const early = glanceOf(render(REPORTS.early));
   const none = glanceOf(render(REPORTS.nothingSpecial));
   for (const label of GLANCE_LABELS) expect(none).toContain(label);
-  // 좋은 달 하나와 점수가 같은 조심할 달 둘입니다.
-  expect(early.match(/<p class="big">/g)).toHaveLength(3);
+  expect(early).toContain('<p class="big">');
   expect(none).not.toContain('<p class="big">');
 });
 
+const ONE_GOOD = withOneGoodMonth();
 const monthsShown = (html: string) => [...html.matchAll(/<p class="big">([^<]*)<small>/g)].map(([, name]) => name);
 
 test("한눈에: 달이 하나일 때만 '가장'이고, 비슷한 달은 날짜 순서로 저마다 글이 있음", () => {
-  const early = glanceOf(render(REPORTS.early));
-  expect(early).toContain(t("toss-report.glance.item.label.good"));
-  expect(early).not.toContain(t("toss-report.glance.item.label.caution"));
-  expect(early).toContain(t("toss-report.glance.item.label.cautionMany"));
+  const one = glanceOf(render(ONE_GOOD));
+  expect(monthsShown(one)).toEqual(["12월", "4월", "7월"]);
+  expect(one).toContain(t("toss-report.glance.item.label.good"));
+  expect(one).not.toContain(t("toss-report.glance.item.label.caution"));
+  expect(one).toContain(t("toss-report.glance.item.label.cautionMany"));
   const similar = glanceOf(render(REPORTS.similar));
   expect(monthsShown(similar)).toEqual(["2월", "11월", "12월", "4월", "7월"]);
   expect(similar).toContain(plain(REPORTS.similar.glance?.good.similar?.text ?? { segments: [] }));
@@ -205,9 +206,9 @@ test("한눈에: 달이 하나일 때만 '가장'이고, 비슷한 달은 날짜
 });
 
 test("한눈에: 이어진 조심할 달은 한 덩이이고 이름에서 '가장'을 뺌", () => {
-  if (REPORT.glance === undefined) throw new Error("견본에 한눈에가 없음");
-  const caution = { ...REPORT.glance.caution, periods: [{ start: "2027-07-08", end: "2027-10-08" }] };
-  const html = glanceOf(render({ ...REPORT, glance: { ...REPORT.glance, caution } }));
+  if (ONE_GOOD.glance === undefined) throw new Error("견본에 한눈에가 없음");
+  const caution = { ...ONE_GOOD.glance.caution, periods: [{ start: "2027-07-08", end: "2027-10-08" }] };
+  const html = glanceOf(render({ ...ONE_GOOD, glance: { ...ONE_GOOD.glance, caution } }));
   expect(monthsShown(html)).toEqual(["12월", "7월 ~ 9월"]);
   expect(html).toContain("7월 8일 ~ 10월 8일");
   expect(html).not.toContain(t("toss-report.glance.item.label.caution"));

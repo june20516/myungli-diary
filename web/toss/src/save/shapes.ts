@@ -33,10 +33,13 @@ function insetStroke(shadow: string): Stroke | null {
   return color === undefined || width === undefined ? null : { color, width: Number(width), dashed: false };
 }
 
-/** "rgb(…) 0px -4px 0px 0px inset"처럼 아래 밑줄로 쓰는 안쪽 그림자 */
-function insetUnderline(shadow: string): { readonly color: string; readonly height: number } | null {
-  const [, color, height] = /^(rgba?\([^)]*\)) 0px -([\d.]+)px 0px 0px inset$/.exec(shadow) ?? [];
-  return color === undefined || height === undefined ? null : { color, height: Number(height) };
+/** "rgb(…) 0px -4px 0px 0px inset"처럼 상자의 아래(-)나 위(+)에 긋는 줄로 쓰는 안쪽 그림자 */
+function insetLine(shadow: string, { x, y, width, height }: Box): Shape[] {
+  const [, color, offset] = /^(rgba?\([^)]*\)) 0px (-?[\d.]+)px 0px 0px inset$/.exec(shadow) ?? [];
+  if (color === undefined || Number(offset) === 0) return [];
+  const thick = Math.abs(Number(offset));
+  const top = Number(offset) < 0 ? y + height - thick : y;
+  return [{ kind: "box", x, y: top, width, height: thick, radius: 0, fill: color, stroke: null }];
 }
 
 /** 위에서 아래로 되풀이하는 줄무늬(챙길 것이 많은 달) */
@@ -144,9 +147,7 @@ function boxShapes(element: Element, origin: DOMRect): Shape[] {
   if (stroke === null && topLine > 0) shapes.push({ kind: "box", ...place, height: topLine, radius: 0, fill: style.borderTopColor, stroke: null });
   const bottomLine = px(style.borderBottomWidth);
   if (stroke === null && bottomLine > 0) shapes.push({ kind: "box", ...place, y: place.y + place.height - bottomLine, height: bottomLine, radius: 0, fill: style.borderBottomColor, stroke: null });
-  const underline = insetUnderline(style.boxShadow);
-  if (underline !== null) shapes.push({ kind: "box", ...place, y: place.y + place.height - underline.height, height: underline.height, radius: 0, fill: underline.color, stroke: null });
-  return [...shapes, ...stripes(style.backgroundImage, place)];
+  return [...shapes, ...insetLine(style.boxShadow, place), ...stripes(style.backgroundImage, place)];
 }
 
 function rectShape(rect: SVGRectElement, origin: DOMRect): Shape {
