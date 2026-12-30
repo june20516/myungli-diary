@@ -39,7 +39,7 @@
 - {slot: toss-home, key: "toss-home.load.failed.note", text: "내 리포트를 불러오지 못했어요. 구매한 리포트는 그대로 있으니 잠시 뒤에 다시 불러와 주세요."}
 - {slot: toss-home, key: "toss-home.load.retry.cta", text: "다시 불러오기"}
 - {slot: toss-birth, key: "toss-birth.title.head", text: "누구의 2027년을 볼까요?"}
-- {slot: toss-birth, key: "toss-birth.resume.note", text: "이미 결제했어요. 사주만 넣으면 리포트를 만들어 드려요."}
+- {slot: toss-birth, key: "toss-birth.resume.note", text: "이미 결제했어요. 사주만 넣으면 바로 리포트를 만들어요."}
 - {slot: toss-birth, key: "toss-birth.name.label", text: "부를 이름"}
 - {slot: toss-birth, key: "toss-birth.name.hint", text: "예: 지우, 엄마"}
 - {slot: toss-birth, key: "toss-birth.name.help", text: "리포트에서 이 이름으로 불러요. 별명이나 '엄마'라고 적어도 돼요."}
