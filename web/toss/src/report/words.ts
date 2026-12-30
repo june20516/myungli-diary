@@ -25,6 +25,8 @@ export function leadAndRest({ segments, leadCount }: RenderedText): { readonly l
   return { lead: plain({ segments: segments.slice(0, leadCount) }), rest: plain({ segments: segments.slice(leadCount) }).trimStart() };
 }
 
+export const firstSentence = (text: RenderedText) => leadAndRest(text)?.lead ?? plain(text);
+
 export function pillarText({ stem, branch }: Pillar): string {
   return STEMS[stem][1] + BRANCHES[branch][1];
 }

@@ -1,5 +1,5 @@
 // 틀(frame.ts)과 앱(app/main.tsx)이 함께 쓰는 것. 둘은 같은 주소라 localStorage를 나눕니다.
-import { STORY_MODE, type StoryMode } from "../src/story/mode.ts";
+import { STORY_MODE, type StoryMode } from "../src/switches.ts";
 import { REPORT_LABELS, type ReportKind } from "./report-kinds.ts";
 import { memoryState, type FakeState, type Scenario } from "../src/toss/fake.ts";
 

@@ -29,6 +29,10 @@ abstract class _$NewYearReportCWProxy {
 
   NewYearReport months(List<ReportMonth> months);
 
+  NewYearReport monthsAhead(ReportText? monthsAhead);
+
+  NewYearReport monthsPast(ReportText? monthsPast);
+
   NewYearReport calendar(ReportCalendar calendar);
 
   NewYearReport specialDays(ReportSpecialDays specialDays);
@@ -59,6 +63,8 @@ abstract class _$NewYearReportCWProxy {
     ReportTheme theme,
     List<ReportTopic> topics,
     List<ReportMonth> months,
+    ReportText? monthsAhead,
+    ReportText? monthsPast,
     ReportCalendar calendar,
     ReportSpecialDays specialDays,
     List<ReportTag>? tags,
@@ -108,6 +114,14 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
   NewYearReport months(List<ReportMonth> months) => call(months: months);
 
   @override
+  NewYearReport monthsAhead(ReportText? monthsAhead) =>
+      call(monthsAhead: monthsAhead);
+
+  @override
+  NewYearReport monthsPast(ReportText? monthsPast) =>
+      call(monthsPast: monthsPast);
+
+  @override
   NewYearReport calendar(ReportCalendar calendar) => call(calendar: calendar);
 
   @override
@@ -144,6 +158,8 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
     Object? theme = const $CopyWithPlaceholder(),
     Object? topics = const $CopyWithPlaceholder(),
     Object? months = const $CopyWithPlaceholder(),
+    Object? monthsAhead = const $CopyWithPlaceholder(),
+    Object? monthsPast = const $CopyWithPlaceholder(),
     Object? calendar = const $CopyWithPlaceholder(),
     Object? specialDays = const $CopyWithPlaceholder(),
     Object? tags = const $CopyWithPlaceholder(),
@@ -195,6 +211,14 @@ class _$NewYearReportCWProxyImpl implements _$NewYearReportCWProxy {
           ? _value.months
           // ignore: cast_nullable_to_non_nullable
           : months as List<ReportMonth>,
+      monthsAhead: monthsAhead == const $CopyWithPlaceholder()
+          ? _value.monthsAhead
+          // ignore: cast_nullable_to_non_nullable
+          : monthsAhead as ReportText?,
+      monthsPast: monthsPast == const $CopyWithPlaceholder()
+          ? _value.monthsPast
+          // ignore: cast_nullable_to_non_nullable
+          : monthsPast as ReportText?,
       calendar: calendar == const $CopyWithPlaceholder() || calendar == null
           ? _value.calendar
           // ignore: cast_nullable_to_non_nullable
@@ -293,6 +317,14 @@ NewYearReport _$NewYearReportFromJson(
           .map((e) => ReportMonth.fromJson(e as Map<String, dynamic>))
           .toList(),
     ),
+    monthsAhead: $checkedConvert(
+      'monthsAhead',
+      (v) => v == null ? null : ReportText.fromJson(v as Map<String, dynamic>),
+    ),
+    monthsPast: $checkedConvert(
+      'monthsPast',
+      (v) => v == null ? null : ReportText.fromJson(v as Map<String, dynamic>),
+    ),
     calendar: $checkedConvert(
       'calendar',
       (v) => ReportCalendar.fromJson(v as Map<String, dynamic>),
@@ -333,6 +365,8 @@ Map<String, dynamic> _$NewYearReportToJson(NewYearReport instance) =>
       'theme': instance.theme.toJson(),
       'topics': instance.topics.map((e) => e.toJson()).toList(),
       'months': instance.months.map((e) => e.toJson()).toList(),
+      'monthsAhead': ?instance.monthsAhead?.toJson(),
+      'monthsPast': ?instance.monthsPast?.toJson(),
       'calendar': instance.calendar.toJson(),
       'specialDays': instance.specialDays.toJson(),
       'tags': ?instance.tags?.map((e) => e.toJson()).toList(),

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type Pointer
 import { t } from "../copy/ko.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { Backdrop } from "./backdrop.tsx";
-import type { StoryMode } from "./mode.ts";
+import type { StoryMode } from "../switches.ts";
 import type { Scene } from "./scenes.ts";
 import { useSlowWatch } from "./slow.ts";
 
@@ -41,6 +41,7 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
       {scene.months !== undefined && scene.months.length > 0 && <p className="two-months-big">{scene.months.map(({ label, name }) => <span key={label}>{label} <b>{name}</b></span>)}</p>}
       {scene.line !== undefined && <p className="line">{scene.line}</p>}
       {scene.rare !== undefined && <p className="rare">{scene.rare}</p>}
+      {scene.estimate !== undefined && <p className="estimate">{scene.estimate}</p>}
     </div>
   );
 }

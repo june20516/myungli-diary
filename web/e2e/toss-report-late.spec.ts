@@ -30,16 +30,21 @@ async function expectSaved(page: Page, toss: TossApp): Promise<void> {
   }
 }
 
-for (const [report, madeAt, remaining] of [["july", "2027-07-01", 8], ["november", "2027-11-15", 3], ["nothingSpecial", "2028-02-01", 1]] as const) {
-  test(`${madeAt}에 만든 리포트: 남은 달 ${String(remaining)}개가 먼저이고 지나온 달은 따로 모임`, async ({ page }) => {
+for (const [report, madeAt, remaining] of [["july", "2027-07-01", 8], ["november", "2027-11-15", 3], ["noGoodLeft", "2027-11-15", 3], ["nothingSpecial", "2028-02-01", 1]] as const) {
+  test(`${madeAt}에 만든 리포트(${report}): 남은 달 ${String(remaining)}개가 먼저이고 지나온 달은 따로 모임`, async ({ page }) => {
     const toss = await openReport(page, report, madeAt);
     const months = toss.app.getByRole("group", { name: copy("toss-report.month.section.head") }).getByRole("button");
     const past = toss.app.locator(".pick.gone button");
     await expect(past).toHaveCount(12 - remaining);
-    await expect(months.first()).toHaveAttribute("aria-pressed", "true");
+    // 셋 이하이면 고르지 않고 모두 펼칩니다.
+    await expect(months).toHaveCount(remaining > 3 ? remaining : 0);
+    await expect(toss.app.locator(".month-head")).toHaveCount(remaining > 3 ? 1 : remaining);
+    await expect(toss.app.locator(".past-month")).toHaveCount(0);
     await past.first().click();
-    await expect(toss.app.locator("#month")).toContainText(copy("toss-report.month.past.label"));
-    await expect(toss.app.locator("#month h3")).toHaveText(/^2월 4일/);
+    await expect(toss.app.locator(".past-month .name")).toHaveText(/^2월 4일/);
+    await expect(past.first()).toHaveAttribute("aria-pressed", "true");
+    // 지나온 달을 골라도 남은 달은 그대로입니다.
+    await expect(toss.app.locator(".month-head")).toHaveCount(remaining > 3 ? 1 : remaining);
     expect(await emptyPlaces(toss)).toEqual([]);
     await toss.expectNoOverflow();
     await expectSaved(page, toss);
@@ -67,6 +72,16 @@ test("가장 좋은 날이 2028년인 리포트: 제목과 날짜가 해를 바�
   await expect(toss.app.getByText("2028년 1월 13일", { exact: true })).toBeVisible();
   await toss.app.getByRole("button", { name: copy("toss-report.special.best.next.title") }).click();
   await expect(toss.app.locator("#found p")).toHaveText("2028년 1월13일");
+});
+
+test("비슷한 달과 이어지는 때가 모두 있는 리포트: 달력에서 이어지는 때의 날이 모두 켜짐", async ({ page }) => {
+  const toss = await openReport(page, "similar", "2027-01-20");
+  await toss.button(copy("toss-report.special.tag.all.cta", { n: 42 })).click();
+  await expect(toss.app.locator("#found p")).toHaveCount(7);
+  await expect(toss.app.locator(".sheet366 .day.lit")).toHaveCount(42);
+  expect(await emptyPlaces(toss)).toEqual([]);
+  await toss.expectNoOverflow();
+  await expectSaved(page, toss);
 });
 
 test("한눈에가 없는 앞 리포트: 항목 띠가 한 해부터이고 빈 자리가 없음", async ({ page }) => {

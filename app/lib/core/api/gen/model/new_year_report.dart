@@ -52,6 +52,10 @@ class NewYearReport {
 
     required this.months,
 
+    this.monthsAhead,
+
+    this.monthsPast,
+
     required this.calendar,
 
     required this.specialDays,
@@ -100,6 +104,14 @@ class NewYearReport {
   @JsonKey(name: r'months', required: true, includeIfNull: false)
   final List<ReportMonth> months;
 
+  /// 남은 달의 머리글입니다(1.23.0에서 더함). 끝난 달이 하나라도 있고 이레가 넘게 남은 달이 있을 때만 있습니다.
+  @JsonKey(name: r'monthsAhead', required: false, includeIfNull: false)
+  final ReportText? monthsAhead;
+
+  /// 지나온 달의 끝에 묶는 글입니다(1.23.0에서 더함). 끝난 달이 셋 이상일 때만 있습니다.
+  @JsonKey(name: r'monthsPast', required: false, includeIfNull: false)
+  final ReportText? monthsPast;
+
   @JsonKey(name: r'calendar', required: true, includeIfNull: false)
   final ReportCalendar calendar;
 
@@ -131,6 +143,8 @@ class NewYearReport {
           other.theme == theme &&
           other.topics == topics &&
           other.months == months &&
+          other.monthsAhead == monthsAhead &&
+          other.monthsPast == monthsPast &&
           other.calendar == calendar &&
           other.specialDays == specialDays &&
           other.tags == tags &&
@@ -150,6 +164,8 @@ class NewYearReport {
       theme.hashCode +
       topics.hashCode +
       months.hashCode +
+      monthsAhead.hashCode +
+      monthsPast.hashCode +
       calendar.hashCode +
       specialDays.hashCode +
       tags.hashCode +

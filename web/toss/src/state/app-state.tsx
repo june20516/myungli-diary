@@ -5,7 +5,7 @@ import { EMPTY_ENTRY, type BirthEntry } from "../birth/entry.ts";
 import type { Person } from "../birth/types.ts";
 import type { Deps } from "../purchase/flow.ts";
 import { restoreOrders } from "../purchase/restore.ts";
-import type { StoryMode } from "../story/mode.ts";
+import type { StoryMode } from "../switches.ts";
 import type { Product } from "../toss/port.ts";
 
 export type Loaded<T> = { readonly status: "loading" } | { readonly status: "failed" } | { readonly status: "ready"; readonly value: T };
