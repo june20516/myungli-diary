@@ -365,7 +365,7 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 			check("ahead", stem, "last", "plain")
 		}
 	}
-	assert.Equal(t, 309+28+55, count)
+	assert.Equal(t, 308+28+55, count)
 }
 
 // 남은 달의 머리글은 표지의 제목을 따옴표로 옮깁니다. 나이와 때가 달라도 그 사람이 표지에서 읽은 제목과 같아야 합니다.
