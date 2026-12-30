@@ -25,6 +25,6 @@ p{font:400 17px/1.65 "Gowun Dodum";margin:0;word-break:keep-all}
 <div class="phone"><div class="nav"><span>명리일기</span><span>⋯ ✕</span></div><div class="book" style="margin-top:36px"><h1>엄마의<br>2027년</h1></div><div class="pad"><p>하고 싶은 일도 돈 들어갈 일도 함께 늘어나는 해예요. 무엇을 먼저 할지 연초에 정해 두면 덜 지쳐요.</p></div></div>
 <div class="label">네 사람의 무늬: A</div>
 <div style="grid-column:1/-1;display:flex;gap:16px" class="four"><div class="dark" data-draw="wheel" data-who="0"></div><div class="dark" data-draw="wheel" data-who="1"></div><div class="dark" data-draw="wheel" data-who="2"></div><div class="dark" data-draw="wheel" data-who="3"></div></div>
-<script src="../../web/toss/pattern.js"></script><script>
+<script src="pattern.js"></script><script>
 fetch("../../web/toss/sample_days.json").then(r=>r.json()).then(p=>document.querySelectorAll("[data-draw]").forEach(e=>e.innerHTML=(e.dataset.draw==="wheel"?wheel:quilt)(p[e.dataset.who].days)));
 </script></html>
