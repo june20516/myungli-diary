@@ -5,12 +5,6 @@
   "toss-home.hero.body": {
     "text": "태어난 날만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요."
   },
-  "toss-home.sample.caption": {
-    "text": "선 하나가 하루예요. 위로 길수록 잘 풀리는 날이고, 아래로 내려온 선은 조심할 날이에요."
-  },
-  "toss-home.sample.person.label": {
-    "text": "{year}년 {month}월"
-  },
   "toss-home.resume.title": {
     "text": "결제를 마치고 아직 만들지 않은 리포트가 있어요"
   },
@@ -261,9 +255,6 @@
   },
   "toss-confirm.who.place.value": {
     "text": "한국에서 태어난 것으로 계산"
-  },
-  "toss-confirm.inside.body": {
-    "text": "2027년 2월 4일부터 1년의 풀이예요. 일, 돈, 관계, 몸과 마음, 열두 달, 날마다 보는 달력과 특별한 날을 담아요."
   },
   "toss-confirm.inside.item.label": {
     "glance": "힘낼 때와 조심할 때를 한눈에",

@@ -309,8 +309,6 @@
 | web-not-found.page.home | content | web-not-found.page.home |
 | toss-home.hero.title | ui | toss-home |
 | toss-home.hero.body | ui | toss-home |
-| toss-home.sample.caption | ui | toss-home |
-| toss-home.sample.person.label | ui | toss-home |
 | toss-home.resume.title | ui | toss-home |
 | toss-home.resume.body | ui | toss-home |
 | toss-home.resume.cta | ui | toss-home |
@@ -386,7 +384,6 @@
 | toss-confirm.who.birth.value | ui | toss-confirm |
 | toss-confirm.who.gender.value | ui | toss-confirm |
 | toss-confirm.who.place.value | ui | toss-confirm |
-| toss-confirm.inside.body | ui | toss-confirm |
 | toss-confirm.inside.item.label | ui | toss-confirm |
 | toss-confirm.price.label | ui | toss-confirm |
 | toss-confirm.price.loading.note | ui | toss-confirm |
