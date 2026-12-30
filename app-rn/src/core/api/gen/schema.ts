@@ -2840,7 +2840,7 @@ export interface components {
       luckLevel: components['schemas']['LuckLevel'];
     };
     /**
-     * @description 특별한 날입니다. 리포트를 만든 날부터 그해 12월 31일 사이에서만 고르므로, 늦게 만들면 비는 종류가 있고 그 필드를 뺍니다.
+     * @description 특별한 날입니다. 리포트를 만든 날부터 그해 12월 31일 사이에서 고르고, 그 사이에 하나도 없는 종류만 풀이의 끝(이듬해 2월 4일)까지 봅니다. `best`는 달력의 등급이 `good`이나 `very_good`인 날에서만 고릅니다. 이듬해의 날짜에는 화면이 해를 붙입니다. 그래도 없는 종류는 그 필드를 뺍니다.
      *     모두 비면 빈 객체이고 화면은 이 항목을 통째로 뺍니다.
      */
     ReportSpecialDays: {
