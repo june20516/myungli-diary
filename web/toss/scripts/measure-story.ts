@@ -1,6 +1,6 @@
 // 첫머리의 끊김을 안드로이드 에뮬레이터의 Chrome에서 잽니다(E13). 쓰는 법은 docs/measure-story.md에 있습니다.
 import { _android as android, type AndroidDevice, type Page } from "@playwright/test";
-import { DRAFT } from "../src/story/draft-copy.ts";
+import { copy } from "../../e2e/toss-copy.ts";
 
 const PORT = "47296";
 const URL_ON_DEVICE = `http://127.0.0.1:${PORT}/toss/app/`;
@@ -23,7 +23,7 @@ async function openStory(page: Page): Promise<void> {
   });
   await page.goto(`${URL_ON_DEVICE}#/report/TEST00000001`);
   await page.reload();
-  await page.getByRole("button", { name: DRAFT.skip }).waitFor();
+  await page.getByRole("button", { name: copy("toss-story.skip.cta") }).waitFor();
 }
 
 /** 장면을 끝까지 넘기는 동안 화면이 새로 그려진 간격(ms) */
@@ -47,7 +47,7 @@ async function measure(page: Page): Promise<readonly number[]> {
     }
     running = false;
     return gaps;
-  }, { next: DRAFT.next, sceneMs: SCENE_MS });
+  }, { next: copy("toss-story.next.cta"), sceneMs: SCENE_MS });
 }
 
 function summarize(gaps: readonly number[]) {

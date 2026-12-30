@@ -28,7 +28,7 @@ export function knownTags(tags: readonly ReportTag[] = []): readonly ReportTag[]
 }
 
 /** 28일 있어요, 32일 이어져요, 한 해 내내 */
-function countText({ count, period }: ReportTag): string {
+export function countText({ count, period }: ReportTag): string {
   if (count === undefined) return t("toss-report.special.tag.count.label.year");
   const unit = count.unit === "month" ? "months" : period === undefined ? "times" : "days";
   return t(`toss-report.special.tag.count.label.${unit}`, { n: count.value });
@@ -37,17 +37,22 @@ function countText({ count, period }: ReportTag): string {
 /** 절반이 받는 것은 드물다고 하지 않습니다(AQ9-DS3). */
 const RARE_FROM = 3;
 
+export function rarityText({ rarity }: ReportTag): string | null {
+  return rarity === undefined || rarity.oneIn < RARE_FROM ? null : t("toss-report.special.tag.rare.label", { n: rarity.oneIn.toLocaleString("ko") });
+}
+
 function Dates({ dates }: { readonly dates: readonly string[] }) {
   return <p className="dates3">{dates.map((date) => <span key={date}>{dayText(date)}</span>)}</p>;
 }
 
 function TagBand({ tag, index, days }: { readonly tag: ReportTag; readonly index: number; readonly days: readonly Day[] }) {
+  const rarity = rarityText(tag);
   return (
     <Band ground={tagGround(index)}>
       <h3 className="big">{plain(tag.title)}</h3>
       <p className="facts">
         <span>{countText(tag)}</span>
-        {tag.rarity !== undefined && tag.rarity.oneIn >= RARE_FROM && <span>{t("toss-report.special.tag.rare.label", { n: tag.rarity.oneIn.toLocaleString("ko") })}</span>}
+        {rarity !== null && <span>{rarity}</span>}
       </p>
       <TagLines tag={tag} days={days} />
       {tag.dates.length > 0 && <Dates dates={tag.dates} />}

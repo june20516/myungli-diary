@@ -1,7 +1,7 @@
 // 넘겨 보는 첫머리. 저절로 넘어가지 않습니다. 화면 누르기, 밀기, 아래 버튼, 방향키가 같은 일을 합니다.
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
-import { Backdrop } from "./backdrop.tsx";
-import { DRAFT } from "./draft-copy.ts";
+import { t } from "../copy/ko.ts";
+import { Backdrop, wantsMotion } from "./backdrop.tsx";
 import type { StoryMode } from "./mode.ts";
 import type { Scene } from "./scenes.ts";
 import { Stickers } from "./stickers.tsx";
@@ -34,6 +34,8 @@ function useTurnByTouch(turn: (step: 1 | -1) => void) {
 
 export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scene[]; readonly mode: StoryMode; readonly onDone: () => void }) {
   const [at, setAt] = useState(0);
+  const canMove = wantsMotion(mode);
+  const [moving, setMoving] = useState(canMove);
   const title = useRef<HTMLHeadingElement>(null);
   const last = scenes.length - 1;
   const turn = (step: 1 | -1) => {
@@ -59,11 +61,14 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
   const scene = scenes[at];
   if (scene === undefined) return null;
   return (
-    <main className="story">
-      <Backdrop mode={mode} at={at} />
+    <main className="story" data-moving={moving}>
+      <Backdrop moving={moving} at={at} />
       <div className="story-top">
-        <p className="note" role="img" aria-label={DRAFT.position(at + 1, scenes.length)}>{at + 1} / {scenes.length}</p>
-        <button type="button" className="text-btn" onClick={onDone}>{DRAFT.skip}</button>
+        <p className="story-bars" role="img" aria-label={t("toss-story.position.label", { n: scenes.length, k: at + 1 })}>
+          {scenes.map(({ key }, index) => <i key={key} data-done={index <= at} />)}
+        </p>
+        {canMove && <button type="button" className="text-btn" onClick={() => { setMoving(!moving); }}>{t(moving ? "toss-story.motion.cta.off" : "toss-story.motion.cta.on")}</button>}
+        <button type="button" className="text-btn" onClick={onDone}>{t("toss-story.skip.cta")}</button>
       </div>
       <div className="story-scene" {...touch}>
         <Stickers key={`stickers-${scene.key}`} pose={scene.pose} props={scene.props} />
@@ -71,12 +76,13 @@ export function Story({ scenes, mode, onDone }: { readonly scenes: readonly Scen
           {scene.over !== undefined && <p className="label">{scene.over}</p>}
           <h1 className="hero" ref={title} tabIndex={-1}>{scene.title}</h1>
           {scene.line !== undefined && <p className="read">{scene.line}</p>}
+          {scene.note !== undefined && <p className="note">{scene.note}</p>}
         </div>
-        {at === last && <button type="button" className="text-btn" onClick={() => { setAt(0); }}>{DRAFT.restart}</button>}
+        {at === last && <button type="button" className="text-btn" onClick={() => { setAt(0); }}>{t("toss-story.restart.cta")}</button>}
       </div>
       <div className="story-foot">
-        {at > 0 && <button type="button" className="btn line" onClick={() => { turn(-1); }}>{DRAFT.previous}</button>}
-        <button type="button" className="btn paper" onClick={() => { turn(1); }}>{at === last ? DRAFT.finish : DRAFT.next}</button>
+        {at > 0 && <button type="button" className="btn line" onClick={() => { turn(-1); }}>{t("toss-story.previous.cta")}</button>}
+        <button type="button" className="btn paper" onClick={() => { turn(1); }}>{t(at === last ? "toss-story.finish.cta" : "toss-story.next.cta")}</button>
       </div>
     </main>
   );

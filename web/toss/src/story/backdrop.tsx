@@ -3,22 +3,22 @@ import { useEffect, useRef, useState } from "react";
 import { startFilm, type Film } from "./film.ts";
 import type { StoryMode } from "./mode.ts";
 
-function wantsMotion(mode: StoryMode): boolean {
+export function wantsMotion(mode: StoryMode): boolean {
   return mode === "moving" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** 멈춘 그림에서 시작하고, 움직일 수 있을 때만 바꿉니다. WebGL을 받지 못하면 멈춘 그림 그대로입니다. */
-export function Backdrop({ mode, at }: { readonly mode: StoryMode; readonly at: number }) {
+export function Backdrop({ moving: wanted, at }: { readonly moving: boolean; readonly at: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const film = useRef<Film | null>(null);
   const [moving, setMoving] = useState(false);
   useEffect(() => {
-    if (canvas.current === null || !wantsMotion(mode)) return;
+    if (canvas.current === null || !wanted) return;
     const started = startFilm(canvas.current, () => { setMoving(false); });
     film.current = started;
     setMoving(started !== null);
     return () => { started?.stop(); film.current = null; setMoving(false); };
-  }, [mode]);
+  }, [wanted]);
   useEffect(() => { film.current?.slideTo(at); }, [at, moving]);
   return (
     <div className="story-backdrop" data-picture={moving ? "moving" : "still"} aria-hidden="true">

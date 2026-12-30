@@ -21,8 +21,9 @@ function ChewingMouth() {
   return (
     <>
       <ellipse cx="231" cy="304" rx="52" ry="24" fill={FACE} />
-      <circle cx="279" cy="284" r="13" fill={FACE} />
-      <circle cx="280" cy="332" r="13" fill={FACE} />
+      {/* 원래 입에서 남는 잔점 둘 */}
+      <circle cx="261" cy="284" r="6" fill={FACE} />
+      <circle cx="264" cy="323" r="6" fill={FACE} />
       <path className="chew" d="M196 296q12 17 26 1q14 17 30 0" fill="none" stroke={LINE} strokeWidth="6" strokeLinecap="round" />
     </>
   );

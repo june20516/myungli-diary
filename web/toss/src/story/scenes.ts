@@ -1,7 +1,7 @@
 // 리포트에서 첫머리의 장면을 고릅니다. 값이 없는 장면은 자리째 빠집니다.
 import { t } from "../copy/ko.ts";
 import { rarityCount } from "../report/report.tsx";
-import { knownTags, tripText } from "../report/special.tsx";
+import { countText, knownTags, rarityText, tripText } from "../report/special.tsx";
 import type { NewYearReport, ReportTag } from "../report/types.ts";
 import { dayText, periodText, plain, weekdayText } from "../report/words.ts";
 import { propOf, tagPose, type Pose, type Prop } from "./cast.ts";
@@ -13,6 +13,7 @@ export interface Scene {
   readonly over?: string;
   readonly title: string;
   readonly line?: string;
+  readonly note?: string;
   readonly pose: Pose;
   /** 이 장면에 붙는 소품. 마지막 장면에는 받은 것이 모두 모입니다. */
   readonly props: readonly Prop[];
@@ -26,7 +27,8 @@ function whenText({ dates, period }: ReportTag): string | undefined {
 
 function tagScene(tag: ReportTag): Scene {
   const line = whenText(tag);
-  return { kind: "tag", key: `tag-${tag.kind}`, title: plain(tag.title), ...(line !== undefined && { line }), pose: tagPose(tag), props: propOf(tag.kind) };
+  const note = rarityText(tag);
+  return { kind: "tag", key: `tag-${tag.kind}`, over: countText(tag), title: plain(tag.title), ...(line !== undefined && { line }), ...(note !== null && { note }), pose: tagPose(tag), props: propOf(tag.kind) };
 }
 
 export function scenesOf(name: string, { headline, theme, specialDays: { best, trip }, tags, rarity }: NewYearReport): readonly Scene[] {
@@ -41,6 +43,6 @@ export function scenesOf(name: string, { headline, theme, specialDays: { best, t
     { kind: "theme", key: "theme", over: t("toss-report.year.section.head"), title: themeTitle, line: plain(headline), pose: "jump", props: [] },
     ...special,
     ...(rarity === undefined ? [] : [{ kind: "rarity" as const, key: "rarity", over: t("toss-report.same.section.head"), title: rarityCount(rarity), pose: "back" as const, props: [] }]),
-    { kind: "end", key: "end", title: themeTitle, pose: "curl", props: special.flatMap(({ props }) => props) },
+    { kind: "end", key: "end", title: t("toss-story.end.title"), line: t("toss-story.end.body"), pose: "curl", props: special.flatMap(({ props }) => props) },
   ];
 }
