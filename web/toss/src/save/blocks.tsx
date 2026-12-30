@@ -1,5 +1,5 @@
 // 내려받는 파일의 덩이(design README "내려받는 파일"). 덩이는 쪽 사이에서 나누지 않습니다.
-// 제목과 그림은 첫 단락과 한 덩이라 쪽 끝에 홀로 남지 않고, 항목이 바뀌어도 남은 자리에서 이어 시작합니다.
+// 제목과 그림은 첫 단락과 한 덩이라 쪽 끝에 홀로 남지 않고, 항목이 바뀌어도 남은 자리에서 이어 시작합니다. 주제 넷만 새 쪽에서 시작합니다.
 import type { ReactNode } from "react";
 import { CalendarHead, FoundDates, LevelCounts, NumberedDays, SameNameDay } from "../report/calendar.tsx";
 import { GlanceRows, GlanceTitle } from "../report/glance.tsx";
@@ -15,6 +15,13 @@ import type { Daeun, Month, Natal, NewYearReport, RenderedText, ReportTag, Theme
 import { groupByMonth, monthTitle, plain } from "../report/words.ts";
 
 type Blocks = readonly ReactNode[];
+
+export interface FileBlock {
+  readonly content: ReactNode;
+  /** 앞쪽에 자리가 남아도 새 쪽에서 시작합니다. */
+  readonly opensPage: boolean;
+}
+const following = (blocks: Blocks): readonly FileBlock[] => blocks.map((content) => ({ content, opensPage: false }));
 
 /** 단락마다 한 덩이. head는 첫 단락에 붙습니다. */
 function paragraphs(head: ReactNode, texts: readonly RenderedText[]): Blocks {
@@ -37,24 +44,29 @@ function themeBlocks(theme: Theme, pillars: Natal["pillars"]): Blocks {
   ];
 }
 
-function topicBlocks(topics: readonly Topic[], months: readonly Month[]): Blocks {
-  return knownTopics(topics).flatMap((topic) => [...paragraphs(<TopicHead topic={topic.topic} />, topic.paragraphs), ...topicMonths(topic, months)]);
+/** 막대에는 주제의 이름이 없어, 다음 주제와 한 쪽에 있으면 그 주제의 막대로 읽힙니다. */
+function topicBlocks(topics: readonly Topic[], months: readonly Month[]): readonly FileBlock[] {
+  return knownTopics(topics).flatMap((topic) => {
+    const blocks = [...paragraphs(<TopicHead topic={topic.topic} />, topic.paragraphs), ...topicMonths(topic, months)];
+    return blocks.map((content, index) => ({ content, opensPage: index === 0 }));
+  });
 }
 
 function monthBlocks(months: readonly Month[]): Blocks {
-  return remainingFirst(months).flatMap((month, index) => [
+  return remainingFirst(months).map((month, index) => (
     <>
       {index === 0 && <MonthsHead />}
       <div className="when-row"><MonthHead month={month} /></div>
       <Read text={month.text} />
-    </>,
-    ...(month.meeting === undefined ? [] : [<MonthMeeting meeting={month.meeting} />]),
-  ]);
+      <MonthMeeting month={month} />
+    </>
+  ));
 }
 
-/** 두 달씩 한 줄 */
-function calendarBlocks({ calendar: { text, counts, days }, specialDays: { sameName } }: NewYearReport): Blocks {
-  const months = groupByMonth(days).map(({ key, days: month }) => <div key={key}><p className="name">{monthTitle(key)}</p><NumberedDays days={month} /></div>);
+/** 두 달씩 한 줄. 날 수를 만든 날부터 세므로 달력도 그날이 든 달부터입니다. */
+function calendarBlocks({ calendar: { text, counts, countsFrom = "", days }, specialDays: { sameName } }: NewYearReport): Blocks {
+  const remaining = groupByMonth(days).filter(({ days: month }) => month.some(({ date }) => date >= countsFrom));
+  const months = remaining.map(({ key, days: month }) => <div key={key}><p className="name">{monthTitle(key)}</p><NumberedDays days={month} from={countsFrom} /></div>);
   const rows = months.flatMap((month, index) => (index % 2 === 0 ? [<div className="two-months">{month}{months[index + 1]}</div>] : []));
   return [
     <><CalendarHead /><Read text={text} /><LevelCounts counts={counts} /></>,
@@ -74,15 +86,16 @@ function specialBlocks(report: NewYearReport): Blocks {
   ));
 }
 
-export function blocksOf(report: NewYearReport): Blocks {
+export function blocksOf(report: NewYearReport): readonly FileBlock[] {
   const { glance, natal, daeun, theme, topics, months, rarity, wrap } = report;
-  return [
+  const beforeTopics = [
     ...(glance === undefined ? [] : [<><GlanceTitle /><GlanceRows glance={glance} /></>]),
     <YearFigure report={report} />,
     ...natalBlocks(natal),
     ...daeunBlocks(daeun),
     ...themeBlocks(theme, natal.pillars),
-    ...topicBlocks(topics, months),
+  ];
+  const afterTopics = [
     ...monthBlocks(months),
     ...calendarBlocks(report),
     ...specialBlocks(report),
@@ -90,4 +103,5 @@ export function blocksOf(report: NewYearReport): Blocks {
     ...(rarity === undefined ? [] : [<><RarityHead rarity={rarity} /><p className="rest">{plain(rarity.text)}</p></>]),
     <><ClosingHead /><Read text={wrap} /><FunNote /></>,
   ];
+  return [...following(beforeTopics), ...topicBlocks(topics, months), ...following(afterTopics)];
 }

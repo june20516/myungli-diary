@@ -251,3 +251,11 @@ test("7월 27일에는 달력의 등급이 함께 적힘", () => {
   expect(rowOf("neutral")).toContain(t("toss-report.level.label.neutral"));
   expect(rowOf("very_good")).toContain(t("toss-report.level.label.veryGood"));
 });
+
+test("지나온 달에는 값이 있어도 만남을 내지 않음", () => {
+  const [first] = REPORT.months;
+  if (first === undefined) throw new Error("견본에 달이 없음");
+  const withMeeting = (past: boolean) => render({ ...REPORT, months: [{ ...first, past, meeting: { text: { segments: [{ text: "만남 이야기" }] } } }] });
+  expect(withMeeting(false)).toContain("만남 이야기");
+  expect(withMeeting(true)).not.toContain("만남 이야기");
+});

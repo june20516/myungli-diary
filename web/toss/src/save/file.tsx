@@ -26,7 +26,7 @@ function Draft({ name, report }: { readonly name: string; readonly report: NewYe
         <p className="foot" />
       </div>
       <div className="leafpage">
-        <div className="body">{blocksOf(report).map((block, index) => <div key={index}>{block}</div>)}</div>
+        <div className="body">{blocksOf(report).map(({ content, opensPage }, index) => <div key={index} data-opens-page={opensPage || undefined}>{content}</div>)}</div>
         <p className="foot" />
       </div>
       {RESTING.map((sheep) => <div key={sheep} className="resting"><Stickers picture={{ kind: "chapter", sheep }} moving={false} /></div>)}
@@ -42,7 +42,7 @@ function bodyOf(page: Element): Element {
 
 const overflows = (body: Element) => body.scrollHeight > body.clientHeight + 1;
 
-/** 덩이를 앞에서부터 채우고, 들어가지 않으면 덩이째 다음 쪽으로 보냅니다. */
+/** 덩이를 앞에서부터 채우고, 들어가지 않거나 새 쪽에서 시작할 덩이이면 덩이째 다음 쪽으로 보냅니다. */
 function fillPages(first: Element): void {
   const blocks = [...bodyOf(first).children];
   bodyOf(first).replaceChildren();
@@ -50,7 +50,8 @@ function fillPages(first: Element): void {
   let page = first;
   for (const block of blocks) {
     bodyOf(page).append(block);
-    if (!overflows(bodyOf(page)) || bodyOf(page).children.length === 1) continue;
+    const isFirst = bodyOf(page).children.length === 1;
+    if (isFirst || !(block.hasAttribute("data-opens-page") || overflows(bodyOf(page)))) continue;
     const next = blank.cloneNode(true) as Element;
     page.after(next);
     bodyOf(next).append(block);

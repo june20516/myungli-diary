@@ -51,8 +51,10 @@ export function MonthHead({ month }: { readonly month: Month }) {
   );
 }
 
-/** 달의 만남. 풀이와 다른 이야기라 작은 글입니다. */
-export function MonthMeeting({ meeting }: { readonly meeting: NonNullable<Month["meeting"]> }) {
+/** 달의 만남. 풀이와 다른 이야기라 작은 글입니다. 지나온 달에는 내지 않습니다(AQ10-R5). */
+export function MonthMeeting({ month }: { readonly month: Month }) {
+  const { meeting } = month;
+  if (meeting === undefined || isPast(month)) return null;
   return <p className="small quiet">{plain(meeting.text)}</p>;
 }
 
@@ -98,7 +100,7 @@ export function MonthsPart({ report, days, today }: { readonly report: NewYearRe
         <div className="text" id="month" ref={text} aria-live="polite">
           <MonthHead month={month} />
           <div><Read text={month.text} /></div>
-          {month.meeting !== undefined && <MonthMeeting meeting={month.meeting} />}
+          <MonthMeeting month={month} />
           <NumberedDays days={days.filter(({ date }) => month.start <= date && date <= month.end)} />
           <div className="turn">
             <button type="button" disabled={picked === 0} onClick={() => { turnTo(picked - 1); }}>{t("toss-report.month.prev.cta")}</button>

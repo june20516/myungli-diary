@@ -22,15 +22,15 @@ function spokenDays(days: readonly Day[]): string {
   }).join(". ");
 }
 
-/** 날짜가 보이는 달력 */
-export function NumberedDays({ days }: { readonly days: readonly Day[] }) {
+/** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있습니다. */
+export function NumberedDays({ days, from = "" }: { readonly days: readonly Day[]; readonly from?: string }) {
   const [first] = days;
   if (first === undefined) return null;
   return (
     <div className="days7" aria-hidden="true">
       {WEEKDAYS.map((name) => <small key={name}>{name}</small>)}
       {Array.from({ length: weekdayOf(first.date) }, (_, index) => <b key={index} />)}
-      {days.map((day) => <span key={day.date} className={`d-${day.luckLevel}`}>{dayNumber(day)}</span>)}
+      {days.map((day) => <span key={day.date} className={day.date < from ? "gone" : `d-${day.luckLevel}`}>{dayNumber(day)}</span>)}
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function CalendarHead() {
 }
 
 export function LevelCounts({ counts }: { readonly counts: NewYearReport["calendar"]["counts"] }) {
-  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}>{levelCount(level, counts[key])}</span>)}</p>;
+  return <p className="facts small">{LEVELS.map(([level, key]) => <span key={level}><LevelMark level={level} />{levelCount(level, counts[key])}</span>)}</p>;
 }
 
 export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sameName"]> }) {
