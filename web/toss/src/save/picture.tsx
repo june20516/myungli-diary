@@ -12,7 +12,7 @@ import { onStage } from "./stage.ts";
 
 const AREA = { x: 0, y: 0, width: 360, height: 450 } as const;
 const SCALE = 3;
-/** story.css의 스티커 그림자 */
+/** story.css의 소품 그림자. 양의 그림자는 그림 파일에 들어 있습니다. */
 const SHADOW = { color: "rgb(42 18 64 / .3)", y: 4, blur: 4 } as const;
 
 function Picture({ report: { theme, rarity } }: { readonly report: NewYearReport }) {
@@ -60,7 +60,7 @@ function drawSticker(context: CanvasRenderingContext2D, { image, sticker }: Plac
   context.save();
   context.translate(square.x + (sticker.x / 100) * square.width + width / 2, square.y + (sticker.y / 100) * square.height + boxHeight / 2);
   context.rotate((sticker.turn * Math.PI) / 180);
-  Object.assign(context, { shadowColor: SHADOW.color, shadowOffsetY: SHADOW.y * SCALE, shadowBlur: SHADOW.blur * SCALE });
+  if ("prop" in sticker) Object.assign(context, { shadowColor: SHADOW.color, shadowOffsetY: SHADOW.y * SCALE, shadowBlur: SHADOW.blur * SCALE });
   context.drawImage(image, (-image.width * scale) / 2, (-image.height * scale) / 2, image.width * scale, image.height * scale);
   context.restore();
 }
