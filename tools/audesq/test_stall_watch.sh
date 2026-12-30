@@ -53,6 +53,8 @@ issues='[
   {"number": 1634, "title": "[drift] design: PR #1630", "labels": [{"name": "drift"}, {"name": "to:design"}]},
   {"number": 1700, "title": "root 일", "labels": [{"name": "to:root"}]}]'
 check "참여하지 않는 단위 앞 Frago" $'1634\tdesign\t[drift] design: PR #1630' "$(orphan_fragos "server app writing" <<<"$issues")"
+check "drift 제목의 원인 PR" "2039" "$(drift_source_pr '[drift] app-rn: PR #2039 계약 변경 따라잡기')"
+check "단위 이름에 붙임표가 없는 drift 제목" "430" "$(drift_source_pr '[drift] web: PR #430 계약 변경 따라잡기')"
 check "참여 단위면 알리지 않음" "" "$(orphan_fragos "server app writing design" <<<"$issues")"
 
 runs='[
@@ -95,7 +97,7 @@ check "유예 뒤 결과 사건이면 원래 2시간 경계로" "ok" "$(state 20
 check "결과 사건이 없으면 ok" "ok" "$(stall_state 0 7200 3600 1800 <<<'{"results": [], "asks": [], "replies": [], "graces": []}')"
 
 if [ "$failures" -ne 0 ]; then
-  echo "실패 $failures건"
+  echo "실패 ${failures}건"
   exit 1
 fi
 echo "모두 통과"
