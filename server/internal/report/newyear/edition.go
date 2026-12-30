@@ -57,5 +57,8 @@ var editions = map[string]edition{
 // isDayOff는 주말이나 공휴일인지입니다.
 func (e edition) isDayOff(date time.Time) bool {
 	weekday := date.Weekday()
-	return weekday == time.Saturday || weekday == time.Sunday || slices.ContainsFunc(e.holidays, date.Equal)
+	return weekday == time.Saturday || weekday == time.Sunday || e.isHoliday(date)
 }
+
+// isHoliday는 주말이 아닌 공휴일인지입니다.
+func (e edition) isHoliday(date time.Time) bool { return slices.ContainsFunc(e.holidays, date.Equal) }
