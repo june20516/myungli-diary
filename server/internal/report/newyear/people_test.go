@@ -24,6 +24,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/june20516/myungli-diary/server/internal/content"
+	"github.com/june20516/myungli-diary/server/internal/content/render"
 	"github.com/june20516/myungli-diary/server/internal/gen/enginev1"
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 	"github.com/june20516/myungli-diary/server/internal/report"
@@ -212,54 +213,92 @@ func loadSeed(t *testing.T) seed.Seed {
 	return s
 }
 
-// 천간이 같은 학생과 어르신의 열두 달에서 같은 문장은 넷 가운데 하나 이하입니다(AQ10 E15).
-func TestMonthTexts_FitTheAge(t *testing.T) {
+// sentencesOf는 글을 문장으로 나눕니다.
+func sentencesOf(text gen.ReportText) []string {
+	var out []string
+	for sentence := range strings.SplitAfterSeq(plain(text), ". ") {
+		out = append(out, strings.TrimSpace(sentence))
+	}
+	return out
+}
+
+// 천간이 같은 학생과 어르신이 나란히 놓고 읽어도, 같은 문장은 넷 가운데 하나 이하입니다(AQ10 E15, AQ11 E21).
+func TestTexts_FitTheAge(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
-	sentences := func(stem enginev1.Stem, variants ...string) map[string]bool {
-		c := &composer{edition: editions[report.NewYear2027], variants: append(variants, ""), texts: texts, reading: reading{
-			chart: &enginev1.ChartResponse{Pillars: &enginev1.FourPillars{Day: &enginev1.Pillar{Stem: stem}}},
-		}}
-		out := map[string]bool{}
-		for branch := range enginev1.Branch_name {
-			if branch == 0 {
-				continue
-			}
-			for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
-				text := plain(c.monthText(gen.Branch(enumName(enginev1.Branch(branch))), flow))
-				for _, sentence := range strings.SplitAfter(text, ". ") {
-					out[strings.TrimSpace(sentence)] = true
+	flows := []gen.ReportMonthFlow{"good", "neutral", "caution"}
+	parts := map[string]func(c *composer) []gen.ReportText{
+		"열두 달": func(c *composer) []gen.ReportText {
+			var out []gen.ReportText
+			for branch := range enginev1.Branch_name {
+				for _, flow := range flows {
+					if branch != 0 {
+						out = append(out, c.monthText(gen.Branch(enumName(enginev1.Branch(branch))), flow))
+					}
 				}
 			}
-		}
-		require.NoError(t, c.err)
-		return out
+			return out
+		},
+		"주제의 꼽은 달": func(c *composer) []gen.ReportText {
+			var out []gen.ReportText
+			for _, topic := range topics {
+				for _, kind := range []string{"good", "busy", "caution"} {
+					out = append(out, c.text(c.say("new_year.topic_month", "new_year.topic."+string(topic.kind)+".month."+kind, nil)))
+				}
+			}
+			return out
+		},
+		"하나만 기억할 것과 맺음": func(c *composer) []gen.ReportText {
+			var out []gen.ReportText
+			for _, tone := range []string{"open", "careful"} {
+				out = append(out, c.text(c.editionText("remember", c.dayStem(), tone)), c.text(c.editionText("wrap_close", c.dayStem(), tone)))
+			}
+			return out
+		},
 	}
-	for stem := range enginev1.Stem_name {
-		if stem == 0 {
-			continue
-		}
-		teen, senior := sentences(enginev1.Stem(stem), ".teen"), sentences(enginev1.Stem(stem), ".senior")
-		same := 0
-		for sentence := range teen {
-			if senior[sentence] {
-				same++
+	for name, textsOf := range parts {
+		for stem := range enginev1.Stem_name {
+			if stem == 0 {
+				continue
+			}
+			for _, late := range []bool{false, true} {
+				read := func(age string) []string {
+					c := &composer{edition: editions[report.NewYear2027], variants: []string{age, ""}, texts: texts, reading: reading{
+						chart: &enginev1.ChartResponse{Pillars: &enginev1.FourPillars{Day: &enginev1.Pillar{Stem: enginev1.Stem(stem)}}},
+					}}
+					if late {
+						c.variants = []string{".late" + age, ".late", age, ""}
+					}
+					var out []string
+					for _, text := range textsOf(c) {
+						out = append(out, sentencesOf(text)...)
+					}
+					require.NoError(t, c.err)
+					return out
+				}
+				teen, senior := read(".teen"), read(".senior")
+				same := 0
+				for _, sentence := range teen {
+					if slices.Contains(senior, sentence) {
+						same++
+					}
+				}
+				assert.LessOrEqual(t, 4*same, len(teen), "%s %s(늦은 때 %t): %d문장 가운데 %d문장이 같습니다", name, enginev1.Stem(stem), late, len(teen), same)
 			}
 		}
-		assert.LessOrEqual(t, same*4, len(teen), "%s: 같은 문장 %d개, 학생의 글 %d문장", enginev1.Stem(stem), same, len(teen))
 	}
 }
 
 // glancePairs는 한눈에의 두 달로 나올 수 있는 (천간, 지지)의 전부입니다. core가 엔진의 용신 규칙에서 만들었습니다(#2034).
 // 1만 명에서도 나오지 않는 짝(임일의 辰월)이 있어 표로 견줍니다. 엔진의 용신 규칙이나 해가 바뀌면 다시 받습니다.
 var glancePairs = map[string]map[string]string{
-	"gap":    {"good": "o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
-	"eul":    {"good": "o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
-	"byeong": {"good": "in myo jin sa mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
-	"jeong":  {"good": "in myo jin sa mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
+	"gap":    {"good": "sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
+	"eul":    {"good": "sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi ja chuk"},
+	"byeong": {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
+	"jeong":  {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul"},
 	"mu":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "jin o mi shin yu sul ja chuk"},
 	"gi":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "jin o mi shin yu sul ja chuk"},
-	"gyeong": {"good": "in myo jin sa o mi shin yu sul ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
-	"sin":    {"good": "in myo jin sa o mi shin yu sul ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
+	"gyeong": {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
+	"sin":    {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin mi shin yu sul ja chuk"},
 	"im":     {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo jin o mi shin yu sul ja chuk"},
 	"gye":    {"good": "in myo jin sa o mi shin yu sul hae ja chuk", "caution": "in myo o shin yu sul ja chuk"},
 }
@@ -278,21 +317,55 @@ func TestGlanceTexts_CoverEveryPair(t *testing.T) {
 			}
 		}
 	}
-	assert.Equal(t, 190, pairs)
+	assert.Equal(t, 196, pairs)
 }
 
-// 끝난 달의 글은 열두 달의 세 흐름에 모두 있어야 합니다.
-func TestPastMonthTexts_CoverEveryMonth(t *testing.T) {
-	c := &composer{edition: editions[report.NewYear2027], variants: baseText, texts: seedTexts(newSeedTemplates(loadSeed(t)))}
-	for branch := range enginev1.Branch_name {
-		if branch == 0 {
-			continue
+// impossibleMonths는 나올 수 없는 (천간, 지지)입니다. 엔진은 태어난 날의 천간과 같은 오행을 용신으로 고르지 않습니다(#2035, #2068).
+var impossibleMonths = map[string]map[gen.ReportMonthFlow]string{
+	"gap": {"caution": "shin yu sul"}, "eul": {"caution": "shin yu sul"},
+	"byeong": {"caution": "hae ja chuk"}, "jeong": {"caution": "hae ja chuk"},
+	"mu": {"caution": "in myo", "neutral": "jin"}, "gi": {"caution": "in myo", "neutral": "jin"},
+	"gyeong": {"caution": "sa o"}, "sin": {"caution": "sa o"},
+	"im": {}, "gye": {"caution": "jin mi", "neutral": "chuk"},
+}
+
+// 끝난 달과 거의 끝난 달, 남은 달의 머리글, 지나온 달을 묶는 글은 나올 수 있는 짝에 모두 글이 있어야 합니다.
+// 1만 명에는 안 나오는 드문 짝이 있어 표로 봅니다. 표는 core가 엔진의 규칙에서 만들었습니다(#2068).
+func TestLateTexts_CoverEveryPair(t *testing.T) {
+	texts := seedTexts(newSeedTemplates(loadSeed(t)))
+	count := 0
+	check := func(slot string, parts ...string) {
+		slot = "new_year_2027." + slot
+		date := render.Value{Kind: render.ValueText, Text: "2월 4일"}
+		_, ok := texts(slot, slot+"."+strings.Join(parts, "."), values{"good_date": date, "caution_date": date})
+		assert.True(t, ok, "%s %v", slot, parts)
+		count++
+	}
+	for stem, impossible := range impossibleMonths {
+		for branch := range strings.FieldsSeq("in myo jin sa o mi shin yu sul hae ja") {
+			for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
+				if !slices.Contains(strings.Fields(impossible[flow]), branch) {
+					check("month_past", append([]string{stem}, monthKey(gen.Branch(branch), flow)...)...)
+				}
+			}
 		}
-		for _, flow := range []gen.ReportMonthFlow{"good", "neutral", "caution"} {
-			c.pastMonthText(gen.Branch(enumName(enginev1.Branch(branch))), flow)
+		check("past", stem, "good")
+		check("past", stem, "mixed")
+		if stem != "mu" && stem != "gi" {
+			check("past", stem, "caution")
+		}
+		check("ahead", stem, "late", "good")
+		check("ahead", stem, "late", "mixed")
+		check("ahead", stem, "last", "good")
+		if stem != "byeong" && stem != "jeong" {
+			check("ahead", stem, "late", "caution")
+			check("ahead", stem, "last", "caution")
+		}
+		if stem != "gye" {
+			check("ahead", stem, "last", "plain")
 		}
 	}
-	assert.NoError(t, c.err)
+	assert.Equal(t, 309+28+55, count)
 }
 
 // personLine은 기록의 한 줄(한 사람)입니다.

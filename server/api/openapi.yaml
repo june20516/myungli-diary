@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 명리일기 API
-  version: 1.23.0
+  version: 1.24.0
   description: |
     명리일기 server가 app에 제공하는 REST API v1 계약입니다. 1.0.0에서 freeze했습니다(마일스톤 S3).
 
@@ -5452,6 +5452,13 @@ components:
           $ref: '#/components/schemas/ReportPromiseDays'
         sameName:
           $ref: '#/components/schemas/ReportSameNameDay'
+    ReportDayNote:
+      allOf:
+        - $ref: '#/components/schemas/ReportText'
+      description: |
+        특별한 날에 붙이는 한마디입니다(1.24.0에서 더함). 말할 것이 있을 때만 있습니다.
+        * 그날이 흐름이 `caution`인 달 안에 들 때. 한 리포트에 한 번, 가장 좋은 날, 여행, 약속의 날, 이름표 차례로 처음 드는 것에만 있습니다.
+        * 약속의 날에 이듬해 1월 1일이 있을 때
     ReportBestDay:
       type: object
       description: 올해 최고의 날
@@ -5462,6 +5469,8 @@ components:
           format: date
         text:
           $ref: '#/components/schemas/ReportText'
+        note:
+          $ref: '#/components/schemas/ReportDayNote'
     ReportTrip:
       type: object
       description: 여행 가기 최고의 기간. 이틀에서 나흘이고 토요일과 일요일이 들어 있습니다.
@@ -5478,6 +5487,8 @@ components:
           $ref: '#/components/schemas/Direction'
         text:
           $ref: '#/components/schemas/ReportText'
+        note:
+          $ref: '#/components/schemas/ReportDayNote'
     ReportPromiseDays:
       type: object
       description: 중요한 약속을 잡기 좋은 날
@@ -5491,6 +5502,8 @@ components:
             format: date
         text:
           $ref: '#/components/schemas/ReportText'
+        note:
+          $ref: '#/components/schemas/ReportDayNote'
     ReportSameNameDay:
       type: object
       description: 해, 달, 날의 간지가 모두 같은 날(2027년은 7월 27일). 날짜는 누구나 같고 등급과 글은 사람마다 다릅니다.
@@ -5568,6 +5581,8 @@ components:
           $ref: '#/components/schemas/ReportText'
         text:
           $ref: '#/components/schemas/ReportText'
+        note:
+          $ref: '#/components/schemas/ReportDayNote'
         count:
           $ref: '#/components/schemas/ReportTagCount'
         dates:
