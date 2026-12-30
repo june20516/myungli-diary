@@ -368,7 +368,7 @@ func TestLateTexts_CoverEveryPair(t *testing.T) {
 	assert.Equal(t, 308+28+55, count)
 }
 
-// topicPairs는 일과 돈의 글이 나올 수 있는 짝(수준과 역할, 타고난 글자 수)입니다. core가 가능한 모든 사주에서 셌고 2027년에만 맞습니다(#2068).
+// topicPairs는 일, 돈, 사람의 글이 나올 수 있는 짝(수준과 역할, 타고난 글자 수)입니다. core가 가능한 모든 사주에서 셌고 2027년에만 맞습니다(#2068).
 var topicPairs = map[string]map[string]string{
 	"work": {
 		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "one many",
@@ -376,6 +376,11 @@ var topicPairs = map[string]map[string]string{
 		"suppressed.welcome": "none one many", "suppressed.plain": "none one many",
 	},
 	"money": {
+		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
+		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
+		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
+	},
+	"people": {
 		"supported.welcome": "none one many", "supported.plain": "none one many", "supported.heavy": "none one many",
 		"neutral.welcome": "none one many", "neutral.plain": "none one many", "neutral.heavy": "none one many",
 		"suppressed.welcome": "none one many", "suppressed.plain": "none one many", "suppressed.heavy": "none one many",
@@ -405,7 +410,7 @@ func TestTopicTexts_CoverEveryPair(t *testing.T) {
 			}
 		}
 	}
-	assert.Equal(t, 21+27, pairs)
+	assert.Equal(t, 21+27+27, pairs)
 }
 
 // 드물게 나오는 글도 원고의 자리에서 찾아져야 합니다.
@@ -418,10 +423,10 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "new_year_day"} {
+	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "run", "later", "same_name", "new_year_day"} {
 		c.dayNote(key, params)
 	}
-	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also"} {
+	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
 		c.say("new_year.glance", "new_year.glance.caution."+key, params)
 	}
 	for _, kind := range []string{"good", "caution"} {

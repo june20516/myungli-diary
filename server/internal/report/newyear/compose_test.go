@@ -206,6 +206,9 @@ func TestGlance(t *testing.T) {
 					assert.Nil(t, line.Periods)
 					assert.Equal(t, want == "good", line.Passed != nil, "지나온 가장 좋은 달은 힘낼 때에만 있습니다")
 					key := "new_year.glance.caution.none"
+					if slices.ContainsFunc(got.Months, func(m gen.ReportMonth) bool { return m.Flow == want && isEnding(m) }) {
+						key += ".ending"
+					}
 					if want == "good" {
 						key = ".passed"
 					}
@@ -338,7 +341,7 @@ func TestTopicText_FallsBackToTheAge(t *testing.T) {
 	}}
 	assert.Equal(t, key+".none.teen", plain(c.text(c.topicText("work", key, 0))))
 	assert.Equal(t, key+".teen", plain(c.text(c.topicText("work", key, 1))))
-	assert.Equal(t, key+".teen", plain(c.text(c.topicText("people", key, 0))), "사람과 쉼은 나누지 않습니다")
+	assert.Equal(t, key+".teen", plain(c.text(c.topicText("rest", key, 0))), "쉼은 나누지 않습니다")
 	require.NoError(t, c.err)
 }
 
@@ -514,21 +517,19 @@ func TestBestReasons(t *testing.T) {
 	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, 1))
 }
 
-// 조심할 달에 든 좋은 날이면 이날만 다르다고 한 번만 말합니다.
+// 조심할 달에 든 좋은 날이면 왜 괜찮은지 말합니다.
 func TestSameNameText_CautionMonth(t *testing.T) {
-	compose := func(flow enginev1.LuckFlow, level enginev1.LuckLevel, best *gen.ReportBestDay) string {
+	compose := func(flow enginev1.LuckFlow, level enginev1.LuckLevel) string {
 		c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
 			Months: []*enginev1.MonthLuck{{Start: &enginev1.LocalDate{Year: 2027, Month: 7, Day: 8}, Reading: &enginev1.LuckReading{Flow: flow}}},
 		}}}
-		return plain(c.sameNameText(day{date: on2027(time.July, 27), level: level}, "good", best))
+		return plain(c.sameNameText(day{date: on2027(time.July, 27), level: level}, "good"))
 	}
 	const said = "new_year_2027.day.jeongmi new_year.day.same_name.good"
 	caution, good := enginev1.LuckFlow_LUCK_FLOW_CAUTION, enginev1.LuckLevel_LUCK_LEVEL_GOOD
-	assert.Equal(t, said+" new_year.day.note.best", compose(caution, good, nil))
-	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, nil))
-	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good, nil))
-	best := &gen.ReportBestDay{Date: openapi_types.Date{Time: on2027(time.July, 20)}}
-	assert.Equal(t, said, compose(caution, good, best), "가장 좋은 날에서 이미 말했습니다")
+	assert.Equal(t, said+" new_year.day.note.same_name", compose(caution, good))
+	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL))
+	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good))
 }
 
 // 약속의 날이 "태어난 날의 글자와 부딪히는 달"에 들 때만 왜 괜찮은지 덧붙입니다.
@@ -540,7 +541,7 @@ func TestPromiseText(t *testing.T) {
 			Meeting: &gen.ReportMeeting{NatalPosition: position, Kind: kind},
 		}}
 	}
-	inside, outside := []day{{date: on2027(time.June, 5)}}, []day{{date: on2027(time.June, 6)}}
+	inside, outside := []day{{date: on2027(time.April, 6)}, {date: on2027(time.June, 5)}}, []day{{date: on2027(time.April, 7)}, {date: on2027(time.June, 6)}}
 	const promise, clash = "new_year.day.promise", "new_year.day.promise new_year.day.promise.clash_month"
 	assert.Equal(t, clash, plain(c.promiseText(inside, month("day_branch", "chung"))))
 	assert.Equal(t, clash, plain(c.promiseText(inside, month("day_branch", "hyeong"))))
@@ -548,6 +549,7 @@ func TestPromiseText(t *testing.T) {
 	assert.Equal(t, promise, plain(c.promiseText(inside, month("year_branch", "chung"))))
 	assert.Equal(t, promise, plain(c.promiseText(inside, month("day_branch", "branch_hap"))))
 	assert.Equal(t, promise, plain(c.promiseText(inside, []gen.ReportMonth{{}})))
+	assert.Equal(t, promise, plain(c.promiseText(inside[1:], month("day_branch", "chung"))), "하루뿐이면 \"이 가운데\"라고 하지 않습니다")
 }
 
 func TestBestText(t *testing.T) {
@@ -754,7 +756,7 @@ func TestAddDayNotes(t *testing.T) {
 	c.addDayNotes(&r)
 	require.NoError(t, c.err)
 	assert.Nil(t, r.SpecialDays.Best.Note)
-	assert.Equal(t, "new_year.day.note.trip", plain(*r.SpecialDays.Trip.Note))
+	assert.Equal(t, "new_year.day.note.trip new_year.day.note.later", plain(*r.SpecialDays.Trip.Note), "뒤의 이름표도 조심할 달에 듭니다")
 	assert.Equal(t, "new_year.day.note.promise.some new_year.day.note.new_year_day", plain(*r.SpecialDays.Promise.Note))
 	assert.Nil(t, (*r.Tags)[0].Note, "날을 세는 이름표는 같은 말을 되풀이하지 않습니다")
 
@@ -794,4 +796,32 @@ func TestAddRestNote(t *testing.T) {
 		assert.Equal(t, want, plain(r.Months[i].Text))
 	}
 	assert.Equal(t, 1, *r.Months[2].Text.LeadCount)
+}
+
+func TestDatesText(t *testing.T) {
+	c := &composer{edition: editions[report.NewYear2027]}
+	dates := []openapi_types.Date{{Time: on2027(time.August, 11)}, {Time: on2027(time.October, 10)}, {Time: on2027(time.January, 5).AddDate(1, 0, 0)}}
+	assert.Equal(t, "8월 11일", c.datesText(dates[:1]).Text)
+	assert.Equal(t, "8월 11일과 10월 10일", c.datesText(dates[:2]).Text)
+	assert.Equal(t, "8월 11일, 10월 10일과 2028년 1월 5일", c.datesText(dates).Text)
+}
+
+func TestIsCrowded(t *testing.T) {
+	month := gen.ReportMonth{Start: openapi_types.Date{Time: on2027(time.December, 8)}, End: openapi_types.Date{Time: on2027(time.December, 31)}}
+	during := func(from, to int) gen.ReportPeriod {
+		return gen.ReportPeriod{Start: openapi_types.Date{Time: on2027(time.December, from)}, End: openapi_types.Date{Time: on2027(time.December, to)}}
+	}
+	for name, tt := range map[string]struct {
+		picks []gen.ReportPeriod
+		want  bool
+	}{
+		"하루 비어 있음":       {[]gen.ReportPeriod{during(9, 12), during(14, 14)}, false},
+		"바로 다음 날":        {[]gen.ReportPeriod{during(9, 12), during(13, 13)}, true},
+		"겹침":             {[]gen.ReportPeriod{during(9, 12), during(10, 10)}, true},
+		"까닭이 둘인 같은 하루":   {[]gen.ReportPeriod{during(10, 10), during(10, 10)}, false},
+		"다른 달에서 붙음":      {[]gen.ReportPeriod{during(2, 2), during(3, 6), during(20, 20)}, false},
+		"달이 바뀌는 자리에서 붙음": {[]gen.ReportPeriod{during(7, 7), during(8, 8)}, true},
+	} {
+		assert.Equal(t, tt.want, isCrowded(month, tt.picks), name)
+	}
 }
