@@ -231,8 +231,7 @@
 | `toss-report.topic.section.head` | 화면 문구 | 5 네 주제 제목 | **32** |  | 2 | `type.title` 20 | 280 / 350 | 늘 |
 | `toss-report.topic.item.title` | 화면 문구 | 5 주제 이름(일, 돈, 관계, 몸과 마음) (4개) | **15** |  | 3 | `toss.big` 28 | 128 / 198 | 늘 |
 | `toss-report.topic.item.body` | 리포트 문장 | 5 주제 풀이 (4개) | **187** |  | 11 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 잘 풀리는 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 날짜는 다음 줄 (6개) | **25** |  | 1 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-report.topic.month.mark.label` | 화면 문구 | 열두 달 막대 바로 아래의 설명. 몇 월이 어떤 달인지("8월, 잘 풀리는 달"). 뒤의 말은 topic.month.label과 같음 (6개) | **20** | month 2 | 1 | `type.label.lg` 14 | 264 / 334 | 늘 |
+| `toss-report.topic.month.label` | 화면 문구 | 5 눈여겨볼 달 이름표 여섯. 잘 풀리는 달, 챙길 것이 많은 달, 조심할 달. 몸과 마음에서는 몸이 가벼운 달, 머리가 바쁜 달, 몸을 아끼면 좋은 달. 열두 달 막대 바로 아래, 그달의 글 위에 놓임. 날짜는 다음 줄 (6개) | **25** |  | 1 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.topic.month.body` | 리포트 문장 | 5 눈여겨볼 달에 할 일 (3~4개) | **102** |  | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.month.section.head` | 화면 문구 | 6 열두 달 제목 | **15** |  | 3 | `toss.big` 28 | 128 / 198 | 늘 |
 | `toss-report.month.pick.note` | 화면 문구 | 6 달을 누르면 그달 이야기가 나온다는 것. 막대의 뜻은 바로 아래 month.flow.label이 말함 | **44** |  | 4 | `type.caption.lg` 13 | 128 / 198 | 늘 |

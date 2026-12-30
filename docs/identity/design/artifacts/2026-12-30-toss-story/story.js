@@ -16,6 +16,7 @@ const weekday = (date) => `${"일월화수목금토"[new Date(`${date}T00:00:00Z
 const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", w: "서쪽", sw: "남서쪽" };
 const countOf = ({ count, allDates }) => (count ? `${count.value}${count.unit === "month" ? "달" : "일"} ${allDates ? "있어요" : "이어져요"}` : "한 해 내내");
 
+if (query.has("nobest")) delete year.specialDays.best; // 가장 좋은 날이 없는 리포트(AQ10-R4)
 const { best, trip } = year.specialDays;
 const poses = posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
 // 한눈에의 두 달은 server가 고른다(계약 1.22.0). 시안에서는 흐름에서 앞의 달
