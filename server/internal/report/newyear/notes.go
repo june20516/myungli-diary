@@ -27,15 +27,19 @@ func newNotedItem(key string, dates []openapi_types.Date, note **gen.ReportDayNo
 // maxWrittenDates는 화면이 이름표의 드는 날을 모두 적는 수입니다(web의 WRITTEN_ALL). 넘으면 고른 날(dates)만 적습니다.
 const maxWrittenDates = 5
 
-// noteForTag는 날을 세는 이름표입니다. 화면에 적히는 날을 봅니다(AQ11-R7).
-func noteForTag(tag *gen.ReportTag) notedItem {
-	item := newNotedItem("tag", tag.Dates, &tag.Note)
-	if tag.AllDates == nil {
-		return item
+// writtenDates는 이름표에서 화면에 적히는 날입니다(AQ11-R7).
+func writtenDates(tag gen.ReportTag) []openapi_types.Date {
+	if tag.AllDates != nil && len(*tag.AllDates) <= maxWrittenDates {
+		return *tag.AllDates
 	}
-	item.all = *tag.AllDates
-	if len(item.all) <= maxWrittenDates {
-		item.dates = item.all
+	return tag.Dates
+}
+
+// noteForTag는 날을 세는 이름표입니다.
+func noteForTag(tag *gen.ReportTag) notedItem {
+	item := newNotedItem("tag", writtenDates(*tag), &tag.Note)
+	if tag.AllDates != nil {
+		item.all = *tag.AllDates
 	}
 	return item
 }
@@ -143,7 +147,7 @@ func outingDates(r gen.NewYearReport) []openapi_types.Date {
 	}
 	for _, tag := range *r.Tags {
 		if slices.Contains(gatheringTags, tag.Kind) {
-			out = append(out, tag.Dates...)
+			out = append(out, writtenDates(tag)...)
 		}
 	}
 	return out
@@ -163,7 +167,7 @@ func pickedPeriods(r gen.NewYearReport) []gen.ReportPeriod {
 		dates = append(dates, promise.Dates...)
 	}
 	for _, tag := range *r.Tags {
-		dates = append(dates, tag.Dates...)
+		dates = append(dates, writtenDates(tag)...)
 		if tag.Kind == "good_days_run" {
 			out = append(out, gen.ReportPeriod{Start: tag.Period.Start, End: tag.Period.End})
 		}

@@ -829,6 +829,22 @@ func TestDatesText(t *testing.T) {
 	assert.Equal(t, "8월 11일, 10월 10일과 2028년 1월 5일", c.datesText(dates).Text)
 }
 
+// 화면에 적힌 날끼리 붙어 있으면, 고르지 않은 날이어도 "앞뒤 하루는 비워 두세요"를 잇지 않습니다.
+func TestAddRestNote_SeesTheWrittenDates(t *testing.T) {
+	c := &composer{texts: keyTexts, variants: baseText}
+	on := func(d int) openapi_types.Date { return openapi_types.Date{Time: on2027(time.May, d)} }
+	text := func(all ...openapi_types.Date) string {
+		r := gen.NewYearReport{
+			Months: []gen.ReportMonth{{Start: on(1), End: on(31), Flow: "caution", Past: ptr(false), Text: c.text(sentence{{Text: "달 글."}})}},
+			Tags:   &[]gen.ReportTag{{Kind: "samhap", Dates: []openapi_types.Date{on(10)}, AllDates: &all}},
+		}
+		c.addRestNote(&r)
+		return plain(r.Months[0].Text)
+	}
+	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(on(10), on(20)))
+	assert.Equal(t, "달 글.", text(on(10), on(11)))
+}
+
 func TestIsCrowded(t *testing.T) {
 	month := gen.ReportMonth{Start: openapi_types.Date{Time: on2027(time.December, 8)}, End: openapi_types.Date{Time: on2027(time.December, 31)}}
 	during := func(from, to int) gen.ReportPeriod {
