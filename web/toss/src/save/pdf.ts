@@ -96,6 +96,7 @@ export async function drawPdf({ title, width, height, pages }: PdfPages): Promis
     if (shape.kind === "line") { drawLine(pdf, shape); return; }
     setFill(pdf, shape.kind === "text" ? shape.color : shape.fill);
     if (shape.kind === "circle") { pdf.circle(shape.cx, shape.cy, shape.r, "F"); return; }
+    if (shape.kind === "triangle") { pdf.triangle(shape.x, shape.y, shape.x + shape.width, shape.y, shape.x + shape.width / 2, shape.y + shape.height, "F"); return; }
     pdf.setFont(fontName(shape.font), "normal");
     pdf.setFontSize(shape.font.size * PT_PER_PX);
     pdf.text(shape.text, shape.x, shape.baseline, { charSpace: shape.font.spacing });

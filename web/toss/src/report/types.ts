@@ -88,33 +88,47 @@ export interface YearCalendar {
 /** 한눈에의 달 하나. 그런 달이 없으면 start와 end가 함께 없고, text가 없다고 말합니다. */
 export interface GlanceMonth extends Partial<Period> {
   readonly text: RenderedText;
+  /** 함께 보일 때. 잇따르는 달은 한 덩이입니다(계약 1.23.0). */
+  readonly periods?: readonly Period[];
+}
+
+export interface GlanceGood extends GlanceMonth {
+  /** 비슷하게 좋은 달과 그 글(계약 1.23.0). 없으면 필드도 없습니다. */
+  readonly similar?: { readonly text: RenderedText; readonly months: readonly (Period & { readonly text: RenderedText })[] };
+  /** 남은 달에 좋은 달이 없을 때, 지나온 달 가운데 가장 좋았던 달(계약 1.23.0) */
+  readonly passed?: Period;
 }
 
 /** 한 해를 한눈에(계약 1.22.0). 늘 석 줄입니다. */
 export interface Glance {
-  readonly good: GlanceMonth;
+  readonly good: GlanceGood;
   readonly caution: GlanceMonth;
   readonly remember: RenderedText;
 }
 
+/** 그날에만 붙는 한마디. 조심할 때 안에 들 때처럼 말할 것이 있을 때만 있습니다(계약 1.24.0). */
+interface WithNote {
+  readonly text: RenderedText;
+  readonly note?: RenderedText;
+}
+
 /** 없는 종류는 필드가 없습니다. */
 export interface SpecialDays {
-  readonly best?: { readonly date: string; readonly text: RenderedText };
-  readonly trip?: Period & { readonly direction: Direction; readonly text: RenderedText };
-  readonly promise?: { readonly dates: readonly string[]; readonly text: RenderedText };
+  readonly best?: WithNote & { readonly date: string };
+  readonly trip?: WithNote & Period & { readonly direction: Direction };
+  readonly promise?: WithNote & { readonly dates: readonly string[] };
   readonly sameName?: { readonly date: string; readonly luckLevel: LuckLevel; readonly text: RenderedText };
 }
 
 export const TAG_FAMILIES = ["money", "work", "learning", "expression", "people", "helper", "movement", "attention", "focus", "timing", "fresh_start"] as const;
 
 /** 사람마다 다른 특별한 날(계약 1.21.0). 날, 이어지는 기간, 한 해 가운데 하나를 말합니다. */
-export interface ReportTag {
+export interface ReportTag extends WithNote {
   /** 열린 enum: 모르는 종류여도 갈래를 알면 보입니다. */
   readonly kind: string;
   /** 열린 enum: 모르는 갈래면 건너뜁니다. */
   readonly family: string;
   readonly title: RenderedText;
-  readonly text: RenderedText;
   /** 한 해를 말하면 없습니다. */
   readonly count?: { readonly value: number; readonly unit: "day" | "month" };
   /** 드는 날 가운데 고른 날 셋까지. 기간이나 한 해를 말하면 비어 있습니다. */
@@ -122,6 +136,8 @@ export interface ReportTag {
   /** 드는 날 전부. 날을 말하는 이름표에만 있습니다. */
   readonly allDates?: readonly string[];
   readonly period?: Period;
+  /** period와 길이가 같은 때 전부(계약 1.23.0) */
+  readonly allPeriods?: readonly Period[];
   readonly rarity?: { readonly oneIn: number };
 }
 
@@ -134,6 +150,10 @@ export interface NewYearReport extends Period {
   readonly theme: Theme;
   readonly topics: readonly Topic[];
   readonly months: readonly Month[];
+  /** 남은 달의 머리글. 끝난 달이 있을 때만 있습니다(계약 1.23.0). */
+  readonly monthsAhead?: RenderedText;
+  /** 지나온 달을 묶는 글. 끝난 달이 셋 이상일 때만 있습니다(계약 1.23.0). */
+  readonly monthsPast?: RenderedText;
   readonly calendar: YearCalendar;
   readonly specialDays: SpecialDays;
   /** 0~4개. 전에 만든 리포트에는 없습니다. */

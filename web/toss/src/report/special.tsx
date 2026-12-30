@@ -4,8 +4,9 @@ import { t } from "../copy/ko.ts";
 import { BEST_PROP, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head, tagGround } from "./band.tsx";
+import { FoundDates } from "./found-dates.tsx";
 import { TagLines } from "./lines.tsx";
-import { countText, rarityText } from "./tags.ts";
+import { countText, rarityText, periodsOf, writtenTimes } from "./tags.ts";
 import { PeriodTitle, Read, Section } from "./text.tsx";
 import type { Day, NewYearReport, RenderedText, ReportTag, SpecialDays } from "./types.ts";
 import { dayText, isNextYear, periodText, plain, weekdayName } from "./words.ts";
@@ -60,8 +61,15 @@ export function TagHead({ tag, index, pose }: { readonly tag: ReportTag; readonl
   );
 }
 
-export function TagDates({ tag }: { readonly tag: ReportTag }) {
-  return <Chips texts={tag.period === undefined ? tag.dates.map(dayText) : [periodText(tag.period)]} />;
+/** 드는 날이나 때. 일부만 적었으면 고른 까닭을 붙입니다. */
+export function TagDates({ tag, withReason = false }: { readonly tag: ReportTag; readonly withReason?: boolean }) {
+  const { texts, picked } = writtenTimes(tag);
+  return <><Chips texts={texts} />{withReason && picked !== null && <p className="small quiet">{t(`toss-report.special.tag.pick.note.${picked}`)}</p>}</>;
+}
+
+/** 파일에는 누를 것이 없어 모두 적습니다. */
+export function AllTagDates({ tag }: { readonly tag: ReportTag }) {
+  return tag.allDates === undefined ? <Chips texts={tag.period === undefined ? tag.dates.map(dayText) : periodsOf(tag).map(periodText)} /> : <FoundDates dates={tag.allDates} />;
 }
 
 export interface SpecialItem {
@@ -70,18 +78,19 @@ export interface SpecialItem {
   /** 머리 아래, 풀이 위에 놓이는 그림과 날짜 */
   readonly figure?: ReactNode;
   readonly text: RenderedText;
+  readonly note?: RenderedText | undefined;
 }
 
 /** 있는 것만, 화면의 차례대로. 이름표의 날짜는 화면과 파일이 다르게 적습니다. */
 export function specialItems({ best, trip, promise }: SpecialDays, tags: readonly ReportTag[], days: readonly Day[], datesOf: (tag: ReportTag) => ReactNode): readonly SpecialItem[] {
   const poses = tagPoses(tags);
   return [
-    best && { key: "best", head: <BestHead best={best} />, text: best.text },
-    trip && { key: "trip", head: <TripHead trip={trip} />, text: trip.text },
+    best && { key: "best", head: <BestHead best={best} />, text: best.text, note: best.note },
+    trip && { key: "trip", head: <TripHead trip={trip} />, text: trip.text, note: trip.note },
     ...tags.map((tag, index) => ({
-      key: `tag-${tag.kind}`, head: <TagHead tag={tag} index={index} pose={poses[index] ?? "chew"} />, figure: <><TagLines tag={tag} days={days} />{datesOf(tag)}</>, text: tag.text,
+      key: `tag-${tag.kind}`, head: <TagHead tag={tag} index={index} pose={poses[index] ?? "chew"} />, figure: <><TagLines tag={tag} days={days} />{datesOf(tag)}</>, text: tag.text, note: tag.note,
     })),
-    promise && { key: "promise", head: null, figure: <><h3 className="big">{t("toss-report.special.promise.title")}</h3><Chips texts={promise.dates.map(dayText)} /></>, text: promise.text },
+    promise && { key: "promise", head: null, figure: <><h3 className="big">{t("toss-report.special.promise.title")}</h3><Chips texts={promise.dates.map(dayText)} /></>, text: promise.text, note: promise.note },
   ].filter((item) => item !== undefined);
 }
 
@@ -101,11 +110,16 @@ export function SpecialTitle({ report, tags }: { readonly report: NewYearReport;
   );
 }
 
+/** 풀이와, 그날에만 붙는 한마디 */
+export function SpecialText({ item: { text, note } }: { readonly item: SpecialItem }) {
+  return <><div><Read text={text} /></div>{note !== undefined && <p className="small quiet">{plain(note)}</p>}</>;
+}
+
 export function SpecialPart({ title, items }: { readonly title: ReactNode; readonly items: readonly SpecialItem[] }) {
   return (
     <div id="days">
       <Section><div className="text">{title}</div></Section>
-      {items.map(({ key, head, figure, text }) => <Section key={key}>{head}<div className="text">{figure}<div><Read text={text} /></div></div></Section>)}
+      {items.map((item) => <Section key={item.key}>{item.head}<div className="text">{item.figure}<SpecialText item={item} /></div></Section>)}
     </div>
   );
 }

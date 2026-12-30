@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { receivedProps } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
+import { AI_NOTICE } from "../switches.ts";
 import { ChapterSheep, Head } from "./band.tsx";
 import { CalendarPart, tagKey } from "./calendar.tsx";
 import { GlanceRows, GlanceTitle } from "./glance.tsx";
@@ -12,7 +13,7 @@ import { MonthsPart } from "./months.tsx";
 import { DaeunPart, NatalPart } from "./natal.tsx";
 import { SpecialPart, SpecialTitle, TagDates, specialItems } from "./special.tsx";
 import { Strip } from "./strip.tsx";
-import { knownTags } from "./tags.ts";
+import { datesOfTag, knownTags, writtenTimes } from "./tags.ts";
 import { Read, Section } from "./text.tsx";
 import { ThemePart } from "./theme.tsx";
 import { TopicsPart } from "./topics.tsx";
@@ -62,8 +63,14 @@ export function ClosingHead() {
   return <Head cut="end" sheep={<ChapterSheep chapter="end" />}><h2 className="big">{t("toss-report.closing.section.head")}</h2></Head>;
 }
 
-export function FunNote() {
-  return <p className="small quiet">{t("toss-report.closing.fun.note")}</p>;
+/** 재미와 참고로 본다는 것과 생성형 AI 고지 */
+export function ClosingNotes() {
+  return (
+    <>
+      <p className="small quiet">{t("toss-report.closing.fun.note")}</p>
+      {AI_NOTICE && <p className="small quiet">{t("toss-report.closing.ai.note")}</p>}
+    </>
+  );
 }
 
 export function ReportBody({ name, report, today, coverAction, after }: {
@@ -84,20 +91,24 @@ export function ReportBody({ name, report, today, coverAction, after }: {
     setPicked(tagKey(tag));
     requestAnimationFrame(() => { document.getElementById("found")?.scrollIntoView({ block: "center" }); });
   };
-  const datesOf = (tag: ReportTag) => (
-    <>
-      <TagDates tag={tag} />
-      {tag.allDates !== undefined && tag.allDates.length > tag.dates.length && (
-        <button type="button" className="link" onClick={() => { showAll(tag); }}>{t("toss-report.special.tag.all.cta", { n: tag.allDates.length })}</button>
-      )}
-    </>
-  );
+  const datesOf = (tag: ReportTag) => {
+    const { picked: pickedBy } = writtenTimes(tag);
+    if (pickedBy === null) return <TagDates tag={tag} />;
+    // 고른 까닭이 같으면 처음 나오는 이름표에만 적습니다.
+    const isFirst = tags.find((one) => writtenTimes(one).picked === pickedBy) === tag;
+    return (
+      <>
+        <TagDates tag={tag} withReason={isFirst} />
+        <button type="button" className="link" onClick={() => { showAll(tag); }}>{t("toss-report.special.tag.all.cta", { n: datesOfTag(tag, days)?.length ?? 0 })}</button>
+      </>
+    );
+  };
   const special = specialItems(report.specialDays, tags, days, datesOf);
   return (
     <main className="report">
       <FrontPage name={name} report={report} />
       <Strip hasGlance={glance !== undefined} hasSpecial={special.length > 0} />
-      {glance !== undefined && <Section id="glance"><div className="text"><GlanceTitle /><GlanceRows glance={glance} /></div></Section>}
+      {glance !== undefined && <Section id="glance"><div className="text"><GlanceTitle /><GlanceRows glance={glance} report={report} /></div></Section>}
       <Section>
         <div className="text">
           <YearFigure report={report} />
@@ -117,7 +128,7 @@ export function ReportBody({ name, report, today, coverAction, after }: {
         <ClosingHead />
         <div className="text">
           <div><Read text={report.wrap} /></div>
-          <FunNote />
+          <ClosingNotes />
           {after}
         </div>
       </Section>

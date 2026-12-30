@@ -5,7 +5,7 @@ import { createContentApi, createRequest, exchangeCode } from "./api/http.ts";
 import { createSession } from "./api/session.ts";
 import { App } from "./app.tsx";
 import { PRODUCT_SKU, SERVER_ORIGIN } from "./config.ts";
-import { STORY_MODE } from "./story/mode.ts";
+import { STORY_MODE } from "./switches.ts";
 import { realToss } from "./toss/real.ts";
 
 const root = document.getElementById("root");

@@ -76,7 +76,7 @@ test("확인 화면: 보관 기한과 환불이 결제 버튼보다 위이고, �
   const pay = toss.button(copy("toss-confirm.pay.cta", { price: "가격 표시" }));
   await expect(pay).toBeEnabled();
   const text = await toss.app.locator("body").innerText();
-  const order = [copy("toss-confirm.keep.head"), copy("toss-confirm.refund.body"), copy("toss-confirm.pay.note"), copy("toss-confirm.pay.cta", { price: "가격 표시" })].map((part) => text.indexOf(part));
+  const order = [copy("toss-confirm.period.head"), copy("toss-confirm.period.left.body.full"), copy("toss-confirm.keep.head"), copy("toss-confirm.refund.body"), copy("toss-confirm.pay.note"), copy("toss-confirm.pay.cta", { price: "가격 표시" })].map((part) => text.indexOf(part));
   expect(order).not.toContain(-1);
   expect(order).toEqual([...order].sort((a, b) => a - b));
   await expect(toss.app.getByText(copy("toss-confirm.refund.where.body.android"))).toBeVisible();
@@ -148,4 +148,12 @@ test("휴대폰이 어두운 모드여도 밝은 화면 그대로(토스는 라�
   const dark = await colors();
   await page.emulateMedia({ colorScheme: "light" });
   expect(dark).toEqual(await colors());
+});
+
+test("늦게 살 때는 결제 전에 남은 날 수를 보임", async ({ page }) => {
+  await page.clock.install({ time: new Date("2027-11-15T12:00:00+09:00") });
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toConfirm();
+  await expect(toss.app.getByText(copy("toss-confirm.period.left.body.late", { n: 82 }))).toBeVisible();
 });
