@@ -52,17 +52,55 @@ test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위"
   await expect(toss.button(copy("toss-story.skip.cta"))).toHaveCount(0);
 });
 
-test("표지에서 다시 보고, 뒤로 가면 본문", async ({ page }) => {
+test("뒤로 가기는 앞 장면이고, 첫 장면에서는 나감", async ({ page }) => {
+  const toss = await openStory(page);
+  await toss.tap(copy("toss-story.next.cta"));
+  await toss.tap(copy("toss-story.next.cta"));
+  await toss.back();
+  await expectAt(toss, 2);
+  await toss.tap(copy("toss-story.previous.cta"));
+  await expectAt(toss, 1);
+  await toss.back();
+  await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
+});
+
+test("첫머리를 마친 뒤 뒤로 가면 장면으로 돌아가지 않음", async ({ page }) => {
+  const toss = await openStory(page);
+  await toss.tap(copy("toss-story.next.cta"));
+  await toss.tap(copy("toss-story.next.cta"));
+  await toss.tap(copy("toss-story.skip.cta"));
+  await expect(toss.reportTitle()).toBeFocused();
+  await expect(toss.reportTitle()).toBeInViewport();
+  await toss.back();
+  await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
+});
+
+test("마지막 장면에서 처음부터 다시 보고, 뒤로 가면 나감", async ({ page }) => {
+  const toss = await openStory(page);
+  const all = await sceneCount(toss);
+  for (let at = 1; at < all; at++) await toss.tap(copy("toss-story.next.cta"));
+  await toss.tap(copy("toss-story.restart.cta"));
+  await expectAt(toss, 1);
+  await toss.back();
+  await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
+});
+
+test("표지에서 다시 보고, 첫 장면에서 뒤로 가면 본문", async ({ page }) => {
   const toss = await openStory(page);
   await toss.tap(copy("toss-story.skip.cta"));
   await toss.tap(copy("toss-report.cover.story.cta"));
   await toss.tap(copy("toss-story.next.cta"));
   await toss.back();
+  await expectAt(toss, 1);
+  await toss.back();
   await expect(toss.app.getByRole("navigation")).toBeVisible();
   await toss.tap(copy("toss-report.cover.story.cta"));
   await expectAt(toss, 1);
+  await toss.tap(copy("toss-story.next.cta"));
   await toss.tap(copy("toss-story.skip.cta"));
   await expect(toss.reportTitle()).toBeFocused();
+  await toss.back();
+  await expect(toss.heading(copy("toss-home.hero.title"))).toBeVisible();
 });
 
 test("누르기, 밀기, 방향키가 같은 일을 하고 한 번에 한 장면만", async ({ page }) => {
@@ -141,9 +179,26 @@ test("동작 줄이기면 멈춘 그림", async ({ page }) => {
   await expect(backdrop(await openStory(page))).toHaveAttribute("data-picture", "still");
 });
 
-test("스위치로 멈춘 그림", async ({ page }) => {
-  await expect(backdrop(await openStory(page, "멈춘 그림"))).toHaveAttribute("data-picture", "still");
-});
+/** 지금 화면에서 끝없이 움직이는 그림의 수 */
+const movingPictures = (toss: TossApp) => toss.app.locator(".stickers").evaluateAll((all) =>
+  all.flatMap((stickers) => stickers.getAnimations({ subtree: true })).filter((animation) => animation.effect?.getTiming().iterations === Infinity).length);
+
+for (const [story, moves] of [["움직이는 그림", true], ["멈춘 그림", false]] as const) {
+  test(`스위치 하나로 첫 화면, 만드는 중, 첫머리: ${story}`, async ({ page }) => {
+    await drawEvery(page, 16);
+    const toss = new TossApp(page);
+    await toss.open("default");
+    await toss.choose("첫머리", story);
+    await expect(toss.app.locator(".front-page .sheep")).toBeVisible();
+    expect(await movingPictures(toss) > 0).toBe(moves);
+    await toss.buy();
+    await expect(toss.app.locator(".waiting .sheep")).toBeVisible();
+    expect(await movingPictures(toss) > 0).toBe(moves);
+    await expect(toss.button(copy("toss-story.skip.cta"))).toBeVisible({ timeout: 15_000 });
+    expect(await movingPictures(toss) > 0).toBe(moves);
+    await expect(backdrop(toss)).toHaveAttribute("data-picture", moves ? "moving" : "still");
+  });
+}
 
 test("WebGL이 안 되면 멈춘 그림", async ({ page }) => {
   await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });

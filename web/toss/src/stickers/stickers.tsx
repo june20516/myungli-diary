@@ -77,8 +77,8 @@ export const Stickers = memo(function Stickers({ picture, moving }: { readonly p
 });
 
 /** 첫 화면과 만드는 중의 양 */
-export function SheepStage({ kind }: { readonly kind: "home" | "making" }) {
-  return <div className="sheep-stage"><Stickers picture={{ kind }} moving /></div>;
+export function SheepStage({ kind, moving }: { readonly kind: "home" | "making"; readonly moving: boolean }) {
+  return <div className="sheep-stage"><Stickers picture={{ kind }} moving={moving} /></div>;
 }
 
 /** 목록과 시트의 작은 그림 */
