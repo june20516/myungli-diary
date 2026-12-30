@@ -404,6 +404,23 @@ func TestBestReasons(t *testing.T) {
 	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, 1))
 }
 
+// 조심할 달에 든 좋은 날이면 이날만 다르다고 한 번만 말합니다.
+func TestSameNameText_CautionMonth(t *testing.T) {
+	compose := func(flow enginev1.LuckFlow, level enginev1.LuckLevel, best *gen.ReportBestDay) string {
+		c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
+			Months: []*enginev1.MonthLuck{{Start: &enginev1.LocalDate{Year: 2027, Month: 7, Day: 8}, Reading: &enginev1.LuckReading{Flow: flow}}},
+		}}}
+		return plain(c.sameNameText(day{date: on2027(time.July, 27), level: level}, "good", best))
+	}
+	const said = "new_year_2027.day.jeongmi new_year.day.same_name.good"
+	caution, good := enginev1.LuckFlow_LUCK_FLOW_CAUTION, enginev1.LuckLevel_LUCK_LEVEL_GOOD
+	assert.Equal(t, said+" new_year.day.best.caution_month", compose(caution, good, nil))
+	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL, nil))
+	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good, nil))
+	best := &gen.ReportBestDay{Date: openapi_types.Date{Time: on2027(time.July, 20)}}
+	assert.Equal(t, said, compose(caution, good, best), "가장 좋은 날에서 이미 말했습니다")
+}
+
 // 약속의 날이 "태어난 날의 글자와 부딪히는 달"에 들 때만 왜 괜찮은지 덧붙입니다.
 func TestPromiseText(t *testing.T) {
 	c := &composer{texts: keyTexts, variants: baseText}
@@ -445,8 +462,9 @@ func TestBestText(t *testing.T) {
 func TestEditions_HolidaysAreWeekdays(t *testing.T) {
 	for id, e := range editions {
 		for _, holiday := range e.holidays {
-			assert.True(t, e.year == holiday.Year() || holiday.Before(time.Date(e.year+1, time.February, 4, 0, 0, 0, 0, time.UTC)), id)
-			assert.NotContains(t, []time.Weekday{time.Saturday, time.Sunday}, holiday.Weekday(), holiday)
+			assert.True(t, e.year == holiday.date.Year() || holiday.date.Before(time.Date(e.year+1, time.February, 4, 0, 0, 0, 0, time.UTC)), id)
+			assert.NotContains(t, []time.Weekday{time.Saturday, time.Sunday}, holiday.date.Weekday(), holiday.name)
+			assert.NotEmpty(t, holiday.name)
 		}
 	}
 }

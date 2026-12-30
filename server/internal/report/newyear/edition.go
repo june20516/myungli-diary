@@ -18,7 +18,13 @@ type edition struct {
 	rarity      rarityTable
 	tagShares   tagShareTable
 	// holidays는 주말이 아닌 공휴일입니다(월력요항).
-	holidays []time.Time
+	holidays []holiday
+}
+
+// holiday의 name은 가장 좋은 날의 글에 그대로 들어갑니다.
+type holiday struct {
+	date time.Time
+	name string
 }
 
 // dayNumber는 그해 1월 1일을 1로 센 날입니다. 그해가 되기 전은 0 이하이고, 그해가 지나면 365(윤년은 366)보다 큽니다.
@@ -35,21 +41,25 @@ var editions = map[string]edition{
 		year: 2027, slots: "new_year_2027",
 		sameName: on2027(time.July, 27), sameNameKey: "jeongmi",
 		rarity: mustRarity(rarity2027), tagShares: mustTagShares(tagShares2027),
-		holidays: []time.Time{
-			// 설 연휴와 대체공휴일
-			on2027(time.February, 8), on2027(time.February, 9),
-			// 삼일절
-			on2027(time.March, 1),
-			// 노동절 대체공휴일, 어린이날, 부처님오신날
-			on2027(time.May, 3), on2027(time.May, 5), on2027(time.May, 13),
-			// 제헌절과 광복절의 대체공휴일
-			on2027(time.July, 19), on2027(time.August, 16),
-			// 추석 연휴
-			on2027(time.September, 14), on2027(time.September, 15), on2027(time.September, 16),
-			// 개천절, 한글날, 성탄절의 대체공휴일
-			on2027(time.October, 4), on2027(time.October, 11), on2027(time.December, 27),
-			// 이듬해 설 연휴. 풀이는 2028년 2월 4일까지입니다
-			time.Date(2028, time.January, 26, 0, 0, 0, 0, time.UTC), time.Date(2028, time.January, 27, 0, 0, 0, 0, time.UTC), time.Date(2028, time.January, 28, 0, 0, 0, 0, time.UTC),
+		holidays: []holiday{
+			{on2027(time.February, 8), "설 연휴"},
+			{on2027(time.February, 9), "설 대체공휴일"},
+			{on2027(time.March, 1), "삼일절"},
+			{on2027(time.May, 3), "노동절 대체공휴일"},
+			{on2027(time.May, 5), "어린이날"},
+			{on2027(time.May, 13), "부처님오신날"},
+			{on2027(time.July, 19), "제헌절 대체공휴일"},
+			{on2027(time.August, 16), "광복절 대체공휴일"},
+			{on2027(time.September, 14), "추석 연휴"},
+			{on2027(time.September, 15), "추석"},
+			{on2027(time.September, 16), "추석 연휴"},
+			{on2027(time.October, 4), "개천절 대체공휴일"},
+			{on2027(time.October, 11), "한글날 대체공휴일"},
+			{on2027(time.December, 27), "성탄절 대체공휴일"},
+			// 풀이는 2028년 2월 4일까지입니다.
+			{time.Date(2028, time.January, 26, 0, 0, 0, 0, time.UTC), "설 연휴"},
+			{time.Date(2028, time.January, 27, 0, 0, 0, 0, time.UTC), "설"},
+			{time.Date(2028, time.January, 28, 0, 0, 0, 0, time.UTC), "설 연휴"},
 		},
 	},
 }
@@ -57,8 +67,15 @@ var editions = map[string]edition{
 // isDayOff는 주말이나 공휴일인지입니다.
 func (e edition) isDayOff(date time.Time) bool {
 	weekday := date.Weekday()
-	return weekday == time.Saturday || weekday == time.Sunday || e.isHoliday(date)
+	_, isHoliday := e.holidayName(date)
+	return weekday == time.Saturday || weekday == time.Sunday || isHoliday
 }
 
-// isHoliday는 주말이 아닌 공휴일인지입니다.
-func (e edition) isHoliday(date time.Time) bool { return slices.ContainsFunc(e.holidays, date.Equal) }
+// holidayName은 주말이 아닌 공휴일의 이름입니다.
+func (e edition) holidayName(date time.Time) (string, bool) {
+	i := slices.IndexFunc(e.holidays, func(h holiday) bool { return h.date.Equal(date) })
+	if i < 0 {
+		return "", false
+	}
+	return e.holidays[i].name, true
+}

@@ -622,7 +622,7 @@ func (c *composer) specialDays(left []day, months []gen.ReportMonth, hardMonth *
 		level := contractEnum[gen.LuckLevel](c, left[i].level)
 		out.SameName = &gen.ReportSameNameDay{
 			Date: openapi_types.Date{Time: left[i].date}, LuckLevel: level,
-			Text: c.text(c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)),
+			Text: c.sameNameText(left[i], level, out.Best),
 		}
 	}
 	return out
@@ -650,17 +650,36 @@ func hasDayIn(days []day, m gen.ReportMonth) bool {
 // bestText는 가장 좋은 날의 글입니다. 고른 까닭, 그날에 맞는 권유, 조심할 달에 들었을 때의 설명을 잇습니다.
 func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	const slot = "new_year.day"
-	key := "weekday"
+	advice := func(key string, params values) sentence { return c.say(slot, slot+".best."+key, params) }
+	parts := c.bestReasons(best)
+	holiday, isHoliday := c.edition.holidayName(best.date)
 	switch {
 	case slices.ContainsFunc(trip, func(d day) bool { return d.date.Equal(best.date) }):
-		key = "trip"
-	case c.edition.isHoliday(best.date):
-		key = "holiday"
+		parts = append(parts, advice("trip", nil))
+	case isHoliday:
+		parts = append(parts, advice("holiday", values{"holiday": {Kind: render.ValueText, Text: holiday}}))
 	case c.edition.isDayOff(best.date):
-		key = "weekend"
+		parts = append(parts, advice("weekend", nil))
+	default:
+		parts = append(parts, advice("weekday", nil))
 	}
-	parts := append(c.bestReasons(best), c.say(slot, slot+".best."+key, nil))
-	if monthOf(c.reading.year.GetMonths(), best.date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION {
+	if c.inCautionMonth(best.date) {
+		parts = append(parts, advice("caution_month", nil))
+	}
+	return c.text(parts...)
+}
+
+func (c *composer) inCautionMonth(date time.Time) bool {
+	return monthOf(c.reading.year.GetMonths(), date).GetReading().GetFlow() == enginev1.LuckFlow_LUCK_FLOW_CAUTION
+}
+
+// sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 이날만 다르다고 덧붙입니다.
+// 가장 좋은 날(best, 없으면 nil)에서 이미 같은 말을 했으면 되풀이하지 않습니다.
+func (c *composer) sameNameText(d day, level gen.LuckLevel, best *gen.ReportBestDay) gen.ReportText {
+	const slot = "new_year.day"
+	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)}
+	alreadySaid := best != nil && c.inCautionMonth(best.Date.Time)
+	if d.isGood() && c.inCautionMonth(d.date) && !alreadySaid {
 		parts = append(parts, c.say(slot, slot+".best.caution_month", nil))
 	}
 	return c.text(parts...)
