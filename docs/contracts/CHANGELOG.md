@@ -112,6 +112,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.68 (2026-12-30, writing, AQ11, 추가만):** 토스판의 새 화면 `toss-reopen`에 `toss-reopen.failed.body`와 `toss-reopen.open.cta`를 더함. 화면을 그리다가 오류가 났을 때 빈 화면 대신 보여 주는 글입니다. IA는 `docs/ia/toss.json`. 받는 쪽은 web입니다(PR #2100).
+
 **v1.67 (2026-12-30, writing, W112, W113, AQ11-R3, R4, R6, 하위 호환이 깨짐):**
 * 바뀜: `new_year.month_ending`의 매개변수가 `{days}`에서 `{end_date}`(그달의 마지막 날, "7월 7일" 꼴)로 바뀌었습니다.
 * 새 키: `new_year.topic.<work|money|people>.<수준>.<역할>.<none|many>[.teen|.middle|.senior]` 49짝 x 나이 넷. 그 주제의 십성이 타고난 사주에 없거나 둘 이상일 때입니다. 하나일 때와 짝이 없을 때는 나누지 않은 지금의 글을 씁니다.
