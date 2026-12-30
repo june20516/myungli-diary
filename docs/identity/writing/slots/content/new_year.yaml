@@ -591,7 +591,7 @@
   ia: [toss-report.glance.good.body, toss-report.glance.caution.body]
   purpose: info
   user_state: "한 해에 언제 힘을 내고 언제 아낄지 석 줄로 봅니다."
-  structure: "이미 지났다는 것과 달력에서 볼 수 있는 것. 남은 날이 하루도 없을 수 있어 '있으면'으로 말합니다. 전체 48자 안입니다."
+  structure: "이미 지났다는 것과 달력에서 볼 수 있는 것. 남은 날이 하루도 없을 수 있어 날의 수에 기대지 않는 말로 씁니다. 전체 48자 안입니다."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 남은 달 가운데 힘낼 때나 조심할 때가 없으면 <good|caution>.none입니다. 있으면 new_year_2027.glance에서 고릅니다. 이미 지난 달에서 고르지 않습니다(AQ10-R1)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
