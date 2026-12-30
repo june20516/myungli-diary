@@ -1048,16 +1048,18 @@ func (c *composer) startDates(periods []gen.ReportPeriod) render.Value {
 
 // datesText는 날짜를 "8월 11일, 9월 3일과 10월 10일"처럼 이은 글입니다. 날짜는 모두 "일"로 끝나 "과"가 맞습니다.
 func (c *composer) datesText(dates []openapi_types.Date) render.Value {
-	last := c.dateText(dates[len(dates)-1].Time)
-	if len(dates) == 1 {
-		return last
+	var text strings.Builder
+	for i, d := range dates {
+		switch {
+		case i == 0:
+		case i == len(dates)-1:
+			text.WriteString("과 ")
+		default:
+			text.WriteString(", ")
+		}
+		text.WriteString(c.dateText(d.Time).Text)
 	}
-	texts := make([]string, len(dates)-1)
-	for i := range texts {
-		texts[i] = c.dateText(dates[i].Time).Text
-	}
-	last.Text = strings.Join(texts, ", ") + "과 " + last.Text
-	return last
+	return render.Value{Kind: render.ValueText, Text: text.String()}
 }
 
 func (c *composer) pillar(p *enginev1.Pillar) gen.Pillar {
