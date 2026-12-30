@@ -1103,7 +1103,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.good.teen, text: "올해도 정미, 이달도 정미라 한 해의 한가운데 같은 달이에요. 1학기에 잘한 것이 있으면 방학에 조금 더 크게 해 보세요. 여름에 만든 것은 2학기 내내 이야깃거리가 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.good.senior, text: "정미년에 정미월이 겹쳐 올해의 기운이 가장 짙어요. 봄부터 해 온 일이 이달에 모양을 갖춰요. 이른 아침 텃밭이나 부엌에서 거둔 것을 자랑해도 좋은 때예요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.caution, text: "정미년에 정미월까지 겹쳐 말할 일도 돈 쓸 일도 가장 많은 때예요. 휴가비는 떠나기 전에 정한 만큼만 쓰기로 해요. 새 일은 이달을 넘기고 시작해도 충분히 빨라요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.caution.teen, text: "올해와 이름이 같은 정미월은 신나는 일도 돈 쓸 일도 많아요. 방학 첫 주에 용돈을 다 쓰면 남은 날이 길어요. 일주일 치씩 나눠 두면 마지막 날에도 아이스크림을 먹을 수 있어요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.caution.teen, text: "7월에는 신나는 일도 돈 쓸 일도 많아요. 방학 첫 주에 용돈을 다 쓰면 남은 날이 길어요. 일주일 치씩 나눠 두면 마지막 날에도 아이스크림을 먹을 수 있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.mi.caution.senior, text: "정미년의 정미월이라 한 해에서 가장 덥고 북적여요. 돈이 드는 부탁은 더위가 지난 뒤에 답하겠다고 하세요. 수박 한 통을 나눠 먹는 정도가 이달에는 알맞아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.shin, text: "처서가 지나면 아침 공기가 먼저 달라져요. 미뤄 둔 일의 목록을 보고도 전처럼 한숨이 나오지 않아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.shin.teen, text: "2학기 첫날은 다들 조금씩 그을린 얼굴이에요. 방학 이야기를 한 바퀴 돌고 나면 다시 교실 같아져요."}
@@ -1138,7 +1138,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.good, text: "해가 일찍 져 조용히 배우고 채우기 좋은 때예요. 혼자 연습해 온 것을 이달에 조금 더 깊이 파 보세요. 겨울에 배운 것은 봄에 바로 써먹게 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.good.teen, text: "밖이 추워 책이나 취미에 빠지기 좋은 때예요. 궁금한 것 하나를 끝까지 찾아보세요. 수업에 안 나오는 이야기를 아는 사람이 되는 기분이 꽤 좋아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.good.senior, text: "찬 바람에 문을 닫고 앉으면 마음이 차분해져요. 읽다 만 책이나 배우다 만 것을 이어 가 보세요. 따뜻한 방에서 보내는 두 시간이 하루를 알차게 만들어요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.caution, text: "날은 춥고 기다리는 답은 늦어 마음이 가라앉기 쉬워요. 답이 늦다고 준비가 모자란 것은 아니에요. 이달에는 결과를 찾아보는 횟수를 줄이고 따뜻한 밥부터 챙기세요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.caution, text: "날은 춥고 기다리는 답은 늦어 마음이 가라앉기 쉬워요. 답이 늦다고 준비가 모자란 것은 아니에요. 결과는 하루에 한 번만 찾아보고, 저녁에는 보고 싶던 영화를 한 편 보세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.caution.teen, text: "시험이 다가오는데 날은 춥고 몸은 자꾸 이불로 가요. 책상에 앉는 시간을 짧게 여러 번으로 나눠 봐요. 이십 분 하고 귤 하나를 먹는 식이면 버틸 만해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.hae.caution.senior, text: "날이 갑자기 추워져 몸이 움츠러드는 때예요. 새벽에 나가는 일은 해가 뜬 뒤로 옮기세요. 장갑과 목도리를 현관에 걸어 두면 나갈 때 찾지 않아도 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja, text: "동짓날을 지나면 해가 하루에 조금씩 길어져요. 아직 한겨울인데도 저녁 하늘이 덜 어두운 날에는 괜히 기분이 좋아요."}
@@ -1147,16 +1147,16 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.good, text: "밤이 가장 긴 때라 여름에 쓴 힘이 채워져요. 약속 없는 날을 일부러 만들어 푹 쉬어 보세요. 잘 쉰 사람에게는 새해에 하고 싶은 일이 저절로 떠올라요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.good.teen, text: "시험만 끝나면 하고 싶은 것을 할 시간이 생겨요. 배우고 싶던 것 하나를 골라 맛보기로 해 보세요. 재미있으면 방학에 이어서 하면 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.good.senior, text: "긴 밤에 푹 자고 나면 몸에 힘이 도는 때예요. 새해에 이어 갈 일을 조용히 골라 보세요. 올해 즐거웠던 것을 한 번 더 하는 계획이 가장 잘 지켜져요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.caution, text: "연말이라 돌아볼 일이 많아 밤에 생각이 꼬리를 물어요. 올해 못 한 일은 이달에 다 하지 않아도 돼요. 따뜻한 물로 씻고 일찍 누우면 생각도 같이 잠들어요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.caution, text: "연말이라 돌아볼 일이 많아 밤에 생각이 꼬리를 물어요. 올해 못 한 일은 이달에 다 하지 않아도 돼요. 밤에는 일찍 눕고, 볕 드는 낮에는 붕어빵을 사러 한 바퀴 걸어 보세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.caution.teen, text: "학년이 끝나 가며 싱숭생숭한 마음에 잠이 늦어져요. 밤에 하는 걱정은 낮에 하면 절반으로 줄어요. 자기 전 한 시간은 화면 대신 음악으로 바꿔 봐요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.ja.caution.senior, text: "밤이 길어 자다 깨면 이 생각 저 생각이 들어요. 낮잠을 줄이고 낮에 볕을 쬐세요. 잠이 안 오면 억지로 누워 있지 말고 따뜻한 물을 한 잔 마셔도 좋아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk, text: "한 해 동안 쌓인 영수증과 종이를 들여다보게 돼요. 잊고 있던 정기 결제를 찾아내면 돈을 번 것처럼 기뻐요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.teen, text: "방을 치우다가 초등학교 때 쓴 일기를 찾으면 한참 읽게 돼요. 삐뚤빼뚤한 글씨에 웃다가 치우던 것을 잊어버려요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.senior, text: "추운 날 방에 앉아 묵은 물건을 꺼내 보게 돼요. 버리려고 꺼낸 것이 이야기 끝에 다시 서랍으로 들어가요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.senior, text: "추운 날 방에 앉아 묵은 물건을 꺼내 보게 돼요. 그 가운데 정든 것 하나는 도로 넣지 말고 잘 보이는 곳에 놓아 보세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.good, text: "한 해의 돈을 새로 짜기 좋은 때라 살림에 힘이 붙어요. 작년에 가장 잘 쓴 돈을 떠올려 보세요. 거기에 올해 돈을 조금 더 쓰는 것이 가장 쉬운 계획이에요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.good.teen, text: "방학이라 방도 용돈도 새로 정리할 시간이 있어요. 안 쓰는 물건을 모아 팔거나 나눠 보세요. 깨끗해진 책상에 앉으면 뭐라도 하고 싶어져요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.good.senior, text: "살림을 들여다보면 든든한 것이 많은 때예요. 새해에 돈을 쓰고 싶은 곳을 먼저 정해 보세요. 여행이든 새 신발이든 정해 두면 모으는 재미가 생겨요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.caution, text: "설 앞이라 쓸 돈도 치울 것도 한꺼번에 몰려요. 추운 날 몰아서 치우면 다음 날 온몸이 쑤셔요. 하루에 서랍 하나씩만 열어도 명절 전에 끝나요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.caution, text: "설 앞이라 쓸 돈도 치울 것도 한꺼번에 몰려요. 추운 날 몰아서 치우면 다음 날 온몸이 쑤셔요. 하루에 서랍 하나만 치우고, 옛 편지가 나오면 앉아서 천천히 읽어도 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.caution.teen, text: "방학 숙제와 정리할 것이 마지막에 몰리기 쉬워요. 오늘은 서랍 한 칸, 내일은 숙제 한 쪽이면 돼요. 한꺼번에 하려고 미루는 날이 가장 아까워요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.chuk.caution.senior, text: "한겨울 추위에 설 준비까지 겹치는 때예요. 무거운 것을 옮기거나 높은 데를 치우는 일은 손을 빌리세요. 명절에 가장 반가운 것은 반짝이는 집이 아니라 편한 얼굴이에요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.eul.in, text: "설을 지나며 올해 무엇을 할 거냐는 질문을 여러 번 받아요. 대답하다 보면 정말 하고 싶은 것과 그냥 해 본 말이 갈려요."}
