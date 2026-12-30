@@ -329,6 +329,19 @@ func TestCompose_LateReportMarksThePast(t *testing.T) {
 	assert.Len(t, late.Calendar.Days, 366)
 }
 
+// 나눈 글이 없으면 나이까지 맞는, 나누지 않은 글로 돌아갑니다.
+func TestTopicText_FallsBackToTheAge(t *testing.T) {
+	const key = "new_year.topic.work.neutral.plain"
+	written := []string{key, key + ".teen", key + ".none", key + ".none.teen"}
+	c := &composer{variants: []string{".teen", ""}, texts: func(_, key string, _ values) (sentence, bool) {
+		return sentence{{Text: key}}, slices.Contains(written, key)
+	}}
+	assert.Equal(t, key+".none.teen", plain(c.text(c.topicText("work", key, 0))))
+	assert.Equal(t, key+".teen", plain(c.text(c.topicText("work", key, 1))))
+	assert.Equal(t, key+".teen", plain(c.text(c.topicText("people", key, 0))), "사람과 쉼은 나누지 않습니다")
+	require.NoError(t, c.err)
+}
+
 func TestCompose_TopicTextsFollowAge(t *testing.T) {
 	r, _ := loadPerson(t, "known")
 	start := toDate(r.year.GetStart())

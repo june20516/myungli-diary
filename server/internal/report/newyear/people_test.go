@@ -382,6 +382,11 @@ var topicPairs = map[string]map[string]string{
 	},
 }
 
+// 하나인 사람에게는 나누지 않은 글이 그대로 맞아 새 글을 두지 않습니다. 일의 neutral.heavy는 갈래가 하나뿐입니다.
+func isTopicSplit(topic, state, amount string) bool {
+	return amount != "one" && topic+"."+state != "work.neutral.heavy"
+}
+
 func TestTopicTexts_CoverEveryPair(t *testing.T) {
 	texts := seedTexts(newSeedTemplates(loadSeed(t)))
 	pairs := 0
@@ -389,9 +394,14 @@ func TestTopicTexts_CoverEveryPair(t *testing.T) {
 		for state, amounts := range states {
 			for amount := range strings.FieldsSeq(amounts) {
 				pairs++
-				key := strings.Join([]string{"new_year.topic", topic, state, amount}, ".")
-				_, ok := texts("new_year.topic", key, nil)
-				assert.True(t, ok, key)
+				key := strings.Join([]string{"new_year.topic", topic, state}, ".")
+				if isTopicSplit(topic, state, amount) {
+					key += "." + amount
+				}
+				for _, age := range []string{"", ".teen", ".middle", ".senior"} {
+					_, ok := texts("new_year.topic", key+age, nil)
+					assert.True(t, ok, key+age)
+				}
 			}
 		}
 	}
