@@ -36,7 +36,7 @@ function DateMark({ piece, stretch }: { readonly piece: Piece; readonly stretch:
 }
 
 function MonthName({ month: { month, year } }: { readonly month: BoardMonth }) {
-  return <p className="month">{year !== null && <small>{year}년</small>}{month}월</p>;
+  return <p className="month">{year !== null && <small>{year}년 </small>}{month}월</p>;
 }
 
 /** 판의 달 하나. 날짜가 없으면 "없음"을 적습니다. */
@@ -70,6 +70,11 @@ export function WhenBoard({ when: { stretches }, months }: { readonly when: When
       ))}
     </div>
   );
+}
+
+/** 달 이름을 곁에 두고 짧게 적은 날짜. 낭독기로는 달과 날을 온전히 읽습니다. */
+export function ShortDate({ spoken, children }: { readonly spoken: string; readonly children: ReactNode }) {
+  return <><span aria-hidden="true">{children}</span><span className="spoken">{spoken} </span></>;
 }
 
 /** 낭독기로는 드는 날을 차례대로 읽습니다. */

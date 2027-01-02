@@ -4,13 +4,14 @@ import { useState } from "react";
 import { t } from "../copy/ko.ts";
 import { PropImage } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head } from "./band.tsx";
-import { MonthPlace, PieceText } from "./board.tsx";
+import { MonthPlace, PieceText, ShortDate } from "./board.tsx";
 import { itemsOn, shortItems } from "./groups.ts";
 import { Cell, LEVELS, LevelTone, MARKED, levelCount } from "./levels.tsx";
 import { weekCells } from "./figures.ts";
 import type { SpecialItem } from "./special.tsx";
 import { Read, Section } from "./text.tsx";
 import type { Day, LuckLevel, NewYearReport, SpecialDays } from "./types.ts";
+import { stretchText } from "./when-words.ts";
 import { madeOn } from "./when.ts";
 import { dayNumber, groupByMonth, monthOf, monthTitle, plain } from "./words.ts";
 
@@ -77,7 +78,7 @@ function GradeBoard({ dates, from, today }: { readonly dates: readonly string[];
     <div className="board grades">
       {months.map((month) => (
         <MonthPlace key={month.key} month={month}>
-          <div className="grade-days">{month.pieces.map((piece) => <span key={piece.start} className={piece.end < today ? "past" : undefined}><PieceText piece={piece} /></span>)}</div>
+          <div className="grade-days">{month.pieces.map((piece) => <span key={piece.start} className={piece.end < today ? "past" : undefined}><ShortDate spoken={stretchText(piece)}><PieceText piece={piece} /></ShortDate></span>)}</div>
         </MonthPlace>
       ))}
     </div>
