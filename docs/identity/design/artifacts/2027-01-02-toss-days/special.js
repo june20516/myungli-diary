@@ -9,6 +9,8 @@ const GROUNDS = ["--violet", "--sun", "--mint", "--night"];
 const onOf = (ground) => (["--sun", "--mint"].includes(ground) ? "var(--ink)" : "#fff");
 
 // writing이 정한 새 이름과 할 일 한 문장(#2118). 견본 응답에는 아직 앞 이름이 들어 있다
+/** 견본 응답의 여행 글은 옛글이라 할 일과 같은 말을 한다. writing의 새 글(new_year.day.trip.north, trip_length.long)에서 할 일 뒤의 문장 */
+const TRIP_TEXT = { leadCount: 1, segments: [{ text: "이 사주에 필요한 기운을 북쪽에서 찾을 수 있다고 봐요." }, { text: "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요." }] };
 const COPY = {
   jaeseong_day: ["돈 이야기 꺼내기 좋은 날", "받을 돈이나 함께 낼 돈이 있다면 이날 말해 보세요."], gwanseong_day: ["맡은 일 마무리하기 좋은 날", "하기로 한 일을 이날 끝내고, 다 됐다고 알려 주세요."],
   inseong_day: ["고수에게 한 수 배우기 좋은 날", "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요."], samhap: ["여럿이 모이기 좋은 날", "식사든 소풍이든, 여럿이 모이는 일을 이날로 잡아 보세요."],
@@ -45,7 +47,7 @@ export function specialOf(report, { today, still = false }) {
   const cautions = report.months.filter(({ flow }) => flow === "caution"), poses = tagPoses(tags);
   const kinds = [
     best && { id: "best", title: "2027년에 가장 좋은 날", todo: "꼭 잘됐으면 하는 일 하나를 이날로 잡아 보세요.", prop: PROPS.best, sheep: "star", runs: [{ start: best.date, end: best.date }], text: best.text, note: best.note },
-    trip && { id: "trip", title: "여행 가기 좋은 날", todo: "사는 지역보다 북쪽에 있는, 강이나 바다가 보이는 숙소를 찾아보세요.", prop: PROPS.trip, sheep: "trip", runs: [trip], text: trip.text, note: trip.note },
+    trip && { id: "trip", title: "여행 가기 좋은 날", todo: "사는 지역보다 북쪽에 있는, 강이나 바다가 보이는 숙소를 찾아보세요.", prop: PROPS.trip, sheep: "trip", runs: [trip], text: TRIP_TEXT, note: trip.note },
     ...tags.map((tag, i) => ({ id: `tag-${i}`, title: COPY[tag.kind]?.[0] ?? text(tag.title), todo: COPY[tag.kind]?.[1], months: tag.count?.unit === "month" ? tag.count.value : 0, prop: propOf(tag), sheep: poses[i], ground: GROUNDS[i], runs: timesOf(tag), whole: !tag.count, text: tag.text, note: tag.note })),
     promise && { id: "promise", title: "중요한 약속 잡기 좋은 날", todo: "어려운 부탁이나 화해, 중요한 의논이 있다면 이날 만나서 이야기해 보세요.", prop: PROPS.promise, sheep: "note", line: true, runs: runsOf(promise.dates), text: promise.text, note: promise.note },
   ].filter(Boolean);

@@ -18,11 +18,8 @@ const meetsNeutral = (year) => {
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
 const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
 const MONTH_BASIS = "일이나 돈에서 꼽은 달은 그 한 가지만 보고, 열두 달은 그달 전체를 봐요. 그래서 둘이 다를 수 있어요.";
-/** 열두 달에 좋은 달이 한눈에보다 많은가. 많을 때만 알린다 */
-const glanceIsPart = (year) => year.months.filter((month) => month.flow === "good" && !isGone(month)).length > glanceOf(year, today).months.length && glanceOf(year, today).months.length > 0;
-const GLANCE_PART = "맨 앞의 한눈에에는 힘이 붙는 달 가운데 가장 좋은 달만 적었어요.";
-/** 열두 달이 한눈에나 주제와 다르게 보이는 까닭. 화면과 파일이 같다 */
-const monthNotes = (year) => when(glanceIsPart(year), () => `<p class="small quiet">${GLANCE_PART}</p>`) + when(topicsDiffer(year), () => `<p class="small quiet">${MONTH_BASIS}</p>`);
+/** 열두 달이 주제와 다르게 보이는 까닭. 화면과 파일이 같다 */
+const monthNotes = (year) => when(topicsDiffer(year), () => `<p class="small quiet">${MONTH_BASIS}</p>`);
 /** 등급의 이름 앞에 날짜 달력과 같은 칸을 둔다. 무난한 날은 칸에 표시가 없어 이름만 적는다 */
 const levelSign = (level) => `<p class="key small"><span>${when(level !== "neutral", () => cell(level))}${LEVEL_NAME[level]}</span></p>`;
 const AI = "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬은 것을 사주 계산에 맞춰 골랐어요.";

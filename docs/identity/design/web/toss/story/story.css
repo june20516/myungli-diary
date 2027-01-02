@@ -31,7 +31,7 @@
 .story-words .long{font-size:1.875rem;line-height:1.2}
 .story-words .over+h1{margin-top:4px}
 .story-words .dates{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:10px;font-weight:600;font-size:1.1875rem}
-/* 마지막 장면: 가장 힘낼 때와 조심할 때 */
+/* 마지막 장면: 힘이 붙는 때와 조심할 때 */
 .two-months-big{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px;font-weight:600}.two-months-big b{display:block;font-weight:600;font-size:2.5rem;line-height:1.12;letter-spacing:-.05em}
 .story-words .line{margin-top:10px;font-size:1.0625rem;line-height:1.5;text-wrap:pretty}
 .story .hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
