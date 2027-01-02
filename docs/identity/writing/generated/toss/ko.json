@@ -510,6 +510,9 @@
   "toss-report.topic.section.head": {
     "text": "일, 돈, 관계, 몸과 마음"
   },
+  "toss-report.topic.basis.note": {
+    "text": "일은 일대로, 돈은 돈대로 눈여겨볼 달을 따로 골랐어요. 그래서 한 해 전체의 힘이 붙는 달, 조심할 달과 다를 수 있어요."
+  },
   "toss-report.topic.item.title": {
     "work": "일",
     "money": "돈",
@@ -541,6 +544,14 @@
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
     "caution": "조심할 달"
+  },
+  "toss-report.month.key.label": {
+    "best": "가장 좋음",
+    "good": "좋음",
+    "caution": "조심"
+  },
+  "toss-report.month.days.title": {
+    "text": "이달의 특별한 날"
   },
   "toss-report.month.basis.note": {
     "text": "일이나 돈에 좋은 달을 찾는다면, 앞의 주제별 글에 적힌 달을 보세요."
@@ -605,6 +616,26 @@
     "year": "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요.",
     "left": "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."
   },
+  "toss-report.special.all.group.label": {
+    "rare": "드물게 오는 날",
+    "long": "길게 이어지는 때",
+    "often": "자주 오는 날"
+  },
+  "toss-report.special.all.often.note": {
+    "text": "다 챙기지 않아도 돼요. 시간이 나는 날을 골라 보세요. 요일은 토요일과 일요일에만 적었어요."
+  },
+  "toss-report.special.all.axis.label": {
+    "text": "달"
+  },
+  "toss-report.special.all.month.note": {
+    "text": "한 달의 날짜를 모두 보려면 열두 달에서 그달을 고르세요."
+  },
+  "toss-report.special.all.overlap.title": {
+    "text": "둘 이상 겹치는 날"
+  },
+  "toss-report.special.all.overlap.note": {
+    "text": "하루에 다 하려 하지 말고 하나만 고르세요."
+  },
   "toss-report.special.all.view.label": {
     "kind": "종류별로 보기",
     "month": "월별로 보기"
@@ -636,7 +667,7 @@
     "to": "{d}일까지"
   },
   "toss-report.special.when.less.note": {
-    "text": "이때는 하루에 한 가지만 하세요."
+    "text": "이때는 하루에 한 가지만 하세요. 특별한 날이 이때에 들면 그날은 이름에 적힌 일을 하면 돼요."
   },
   "toss-report.special.when.less.until.label": {
     "text": "{date}까지 이어져요."

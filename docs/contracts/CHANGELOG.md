@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.78 (2027-01-02, writing, AQ13):** 모아 보는 화면과 달 칸의 새 자리(AQ13-DS1)에 키 열둘을 더함. `topic.basis.note`, `month.key.label#<best|good|caution>`, `month.days.title`, `special.all.group.label#<rare|long|often>`, `special.all.<often.note|axis.label|month.note|overlap.title|overlap.note>`(앞에 `toss-report.`). `month.note`에서는 "열두 달"이 링크. `special.when.less.note`는 모아 보는 곳의 맨 끝에 한 번만 나오는 글로 바뀜. `new_year.natal_year`의 IA 자리는 `toss-report.natal.year.note`. 지울 키는 web이 쓰지 않게 된 뒤에 지움. 받는 쪽은 web입니다.
+
 **v1.77 (2027-01-02, writing, AQ13):** 키 다섯을 더함. 새 슬롯 `new_year.natal_year`의 `new_year.natal.year_note`(태어난 해의 글자가 평소 아는 띠와 다를 수 있는 사람의 설명, `{year}`), `new_year.day.trip_reason.<yeokma|plain>`(그 며칠을 고른 까닭, 역마가 드는 날이 있는지로 고름)과 `new_year.day.same_name.neutral.caution_month`(7월 27일이 무난한 날이고 조심할 달 안일 때 `neutral` 대신). `new_year.glance.caution.similar.two`는 떨어진 두 때의 머리말(AQ13-R2)이고, `caution.also`는 server가 부르지 않게 되면 지움. 이름표의 까닭과 첫 문장, 토스판의 겹칠 때의 규칙을 고침. 받는 쪽은 server와 web입니다.
 
 **v1.76 (2027-01-02, writing, AQ12-R14):** 역마, 도화, 화개의 이름표가 "같은 글자가 한 번 더 온다"고 하던 것을 실제 규칙(같은 신살에 드는 글자가 사주와 그날에 있음)대로 고침. 비율은 "약 {n}명 중 1명에게만 있어요", `new_year.rarity`는 센 것이 아니라 어림한 것으로 적음. 그 밖에 읽기에서 짚은 본문을 고침. 토스판의 `toss-report.special.all.more.cta#dates`를 지움. 받는 쪽은 server(시드)와 web입니다.
