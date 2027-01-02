@@ -140,7 +140,7 @@ test("장면마다 스티커가 보이고, 마지막 장면에 받은 소품이 
     for (const sticker of await stickers.all()) await expect.poll(async () => (await sticker.boundingBox())?.width ?? 0).toBeGreaterThan(10);
     if (at < all) await toss.tap(copy("toss-story.next.cta"));
   }
-  expect(await propsHere()).toEqual(new Set(["mugs", "certificate", "lantern", "book", "suitcase", "cup"]));
+  expect(await propsHere()).toEqual(new Set(["mugs", "certificate", "lantern", "book", "talk", "suitcase", "cup"]));
 });
 
 test("고르지 않으면 움직이는 그림", async ({ page }) => {

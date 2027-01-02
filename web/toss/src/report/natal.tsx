@@ -19,9 +19,6 @@ function Letters({ pillar }: { readonly pillar: Pillar | undefined }) {
   return <><Chip letter={STEMS[pillar.stem]} /><Chip letter={BRANCHES[pillar.branch]} /></>;
 }
 
-/** 없는 기운의 칸 폭 */
-const ZERO_WIDTH = 0.6;
-
 /** 네 기둥에 든 다섯 기운의 수. 폭이 수이고, 없는 기운도 0으로 적습니다. */
 function FiveElements({ pillars }: { readonly pillars: Natal["pillars"] }) {
   const elements = COLUMNS.flatMap((column) => {
@@ -32,7 +29,7 @@ function FiveElements({ pillars }: { readonly pillars: Natal["pillars"] }) {
     <div className="five">
       {ELEMENTS.map(([element, name]) => {
         const count = elements.filter((each) => each === element).length;
-        return <span key={element} className={count === 0 ? `${element} zero` : element} style={{ "--n": count === 0 ? ZERO_WIDTH : count } as CSSProperties}>{name} {count}</span>;
+        return <span key={element} className={count === 0 ? `${element} zero` : element} style={{ "--n": count } as CSSProperties}>{name} {count}</span>;
       })}
     </div>
   );
