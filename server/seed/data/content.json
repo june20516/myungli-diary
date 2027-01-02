@@ -1,5 +1,5 @@
 {
-  "version": "007fa2affb6ddf3a",
+  "version": "de4e8392a8f1b66b",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -814,12 +814,7 @@
     },
     "new_year.day_note": {
       "id": "new_year.day_note",
-      "rotation": "none",
-      "params": {
-        "date": {
-          "kind": "text"
-        }
-      }
+      "rotation": "none"
     },
     "new_year.glance": {
       "id": "new_year.glance",
@@ -15838,13 +15833,6 @@
     },
     {
       "slot": "new_year.day",
-      "key": "new_year.day.promise.clash_month",
-      "variant": "single",
-      "lang": "ko",
-      "body": "이 가운데 생각이 어긋나기 쉬운 달에 든 날도 있어요. 그 달에 꼭 할 이야기라면 이런 날을 골라 보세요."
-    },
-    {
-      "slot": "new_year.day",
       "key": "new_year.day.promise.teen",
       "variant": "single",
       "lang": "ko",
@@ -15978,20 +15966,6 @@
     },
     {
       "slot": "new_year.day_note",
-      "key": "new_year.day.note.best",
-      "variant": "single",
-      "lang": "ko",
-      "body": "조심할 달 안에 있지만, 이날은 흐름이 달라요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.later",
-      "variant": "single",
-      "lang": "ko",
-      "body": "뒤에 나오는 날 가운데 조심할 달에 든 날은 서두르지 말고 느긋하게 보내면 돼요."
-    },
-    {
-      "slot": "new_year.day_note",
       "key": "new_year.day.note.new_year_day",
       "variant": "single",
       "lang": "ko",
@@ -15999,59 +15973,10 @@
     },
     {
       "slot": "new_year.day_note",
-      "key": "new_year.day.note.promise",
-      "variant": "single",
-      "lang": "ko",
-      "body": "조심할 달 안에 있지만, 중요한 이야기를 나누기에는 좋은 날이에요. 가장 하고 싶은 말부터 꺼내 보세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.promise.some",
-      "variant": "single",
-      "lang": "ko",
-      "body": "{date}은 조심할 달이어도 중요한 이야기를 나누기에는 좋은 날이에요. 가장 하고 싶은 말부터 꺼내고, 그날 다른 약속은 잡지 마세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.run",
-      "variant": "single",
-      "lang": "ko",
-      "body": "조심할 달이지만 이 며칠은 잘 풀리는 편이에요. 내내 바쁘게 보내지 말고, 하루쯤은 쉬어 가세요."
-    },
-    {
-      "slot": "new_year.day_note",
       "key": "new_year.day.note.same_name",
       "variant": "single",
       "lang": "ko",
       "body": "조심할 달 한가운데에서 만나는 반가운 날이니, 마음 편히 즐기세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.tag",
-      "variant": "single",
-      "lang": "ko",
-      "body": "조심할 달 안에 있는 날이에요. 할 일을 줄이고 쉬는 시간을 넉넉히 두세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.tag.many",
-      "variant": "single",
-      "lang": "ko",
-      "body": "이런 날 가운데 일부는 조심할 달에 들어요. 그때는 많이 하려고 하지 말고 조금만 해 보세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.tag.some",
-      "variant": "single",
-      "lang": "ko",
-      "body": "{date}은 조심할 달 안에 있어요. 그날은 할 일을 줄이고 쉬는 시간을 넉넉히 두세요."
-    },
-    {
-      "slot": "new_year.day_note",
-      "key": "new_year.day.note.trip",
-      "variant": "single",
-      "lang": "ko",
-      "body": "조심할 달 안에 있는 날이에요. 하루에 한두 곳만 정해서 느긋하게 다녀오세요."
     },
     {
       "slot": "new_year.glance",
