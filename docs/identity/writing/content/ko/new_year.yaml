@@ -461,8 +461,8 @@
 - {slot: new_year.tag, key: new_year.tag.gwanseong_day.text, text: "하기로 한 일을 이런 날 끝내고, 다 됐다고 알려 주세요. 사주로 보면 맡은 일과 책임의 기운이 두 겹으로 드는 날이에요. 오래 끈 일일수록 끝냈다는 한마디가 반가워요."}
 - {slot: new_year.tag, key: new_year.tag.jeonggwan_inseong.title, text: "빠뜨린 것 챙기기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.jeonggwan_inseong.text, text: "시험이든 신청서든, 준비한 것을 다시 한번 살펴보세요. 사주로 보면 책임과 배움의 기운이 함께 들어, 꼼꼼히 보는 일과 잘 맞아요. 날짜와 이름, 준비물부터 보세요."}
-- {slot: new_year.tag, key: new_year.tag.inseong_day.title, text: "모르는 것 물어보기 좋은 날"}
-- {slot: new_year.tag, key: new_year.tag.inseong_day.text, text: "혼자 고민하던 것을 잘 아는 사람에게 물어보세요. 사주로 보면 배움과 도움의 기운이 두 겹으로 드는 날이에요. 궁금한 것을 두세 가지로 추려서 가세요."}
+- {slot: new_year.tag, key: new_year.tag.inseong_day.title, text: "고수에게 한 수 배우기 좋은 날"}
+- {slot: new_year.tag, key: new_year.tag.inseong_day.text, text: "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요. 사주로 보면 배움과 도움의 기운이 두 겹으로 드는 날이에요. 궁금한 것을 두세 가지로 추려서 가세요."}
 - {slot: new_year.tag, key: new_year.tag.siksang_day.title, text: "요리하고 수다 떨기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.siksang_day.text, text: "가까운 사람과 요리를 해서 먹으며 오래 이야기해 보세요. 사주로 보면 만들고 말하고 맛보는 기운이 두 겹으로 드는 날이에요. 요리가 서툴면 한 가지만 만들고 나머지는 사 와도 돼요."}
 - {slot: new_year.tag, key: new_year.tag.bigyeop_day.title, text: "혼자 하던 일 함께하기 좋은 날"}
@@ -554,7 +554,7 @@
 - {slot: new_year.month_ending, key: new_year.month_ending.jaeseong, text: "지금 달은 {end_date}까지예요. 그동안 쓴 돈을 한 번 훑어보고, 가장 잘 쓴 것 하나를 골라 보세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.gwanseong, text: "지금 달은 {end_date}까지예요. 날짜가 정해진 일이 남아 있는지만 확인해 두세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.inseong, text: "지금 달은 {end_date}까지예요. 읽던 것이나 배우던 것을 덮기 전에 한 줄만 적어 두세요."}
-- {slot: new_year.month_caution_day, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 한 가지만 잡아 즐기고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요."}
+- {slot: new_year.month_caution_day, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요."}
 - {slot: new_year.calendar, key: new_year.calendar, text: "잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날에는 큰 결정을 다른 날로 옮기고 할 일을 하나쯤 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar.left, text: "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에는 큰 결정을 다른 날로 옮기고 할 일을 하나쯤 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar.teen, text: "잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날에는 비싼 물건을 사지 말고 약속도 하나쯤 줄여 보세요."}

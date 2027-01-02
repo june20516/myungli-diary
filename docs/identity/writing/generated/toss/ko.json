@@ -608,17 +608,33 @@
     "text": "약 {n}명 중 1명에게 와요"
   },
   "toss-report.special.all.note": {
-    "text": "이름을 누르면 그날의 풀이를 볼 수 있어요."
+    "year": "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요.",
+    "left": "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."
   },
-  "toss-report.special.all.always.label": {
-    "text": "한 해 내내 {title}"
+  "toss-report.special.all.view.label": {
+    "kind": "종류별로 보기",
+    "month": "월별로 보기"
+  },
+  "toss-report.special.all.count.label": {
+    "text": "그 뒤로 {n}번 더 있어요"
+  },
+  "toss-report.special.all.more.cta": {
+    "read": "풀이 보기",
+    "dates": "날짜 모두 보기"
+  },
+  "toss-report.special.all.month.most.label": {
+    "text": "{months}에 특별한 날이 가장 많아요."
+  },
+  "toss-report.special.all.month.best.label": {
+    "text": "가장 좋은 날이 있는 달"
   },
   "toss-report.special.all.none.label": {
-    "text": "없음"
+    "cell": "없음",
+    "month": "없음"
   },
   "toss-report.special.when.next.label": {
     "next": "가장 가까운 날은 {date}, {n}일 뒤예요.",
-    "start": "{n}일 뒤에 시작해요.",
+    "start": "{n}일 뒤예요.",
     "today": "오늘이에요."
   },
   "toss-report.special.when.span.label": {
@@ -626,11 +642,8 @@
     "through": "내내",
     "to": "{d}일까지"
   },
-  "toss-report.special.when.less.label": {
-    "text": "가볍게"
-  },
   "toss-report.special.when.less.note": {
-    "text": "{periods}은 조심할 때예요. 이때 있는 좋은 날은 그대로 쓰되, 하루에 한 가지만 잡으세요."
+    "text": "{periods}은 조심할 때예요. 이때도 좋은 날에 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하세요."
   },
   "toss-report.special.promise.title": {
     "text": "중요한 약속 잡기 좋은 날"
