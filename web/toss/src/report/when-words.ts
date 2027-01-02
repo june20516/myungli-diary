@@ -3,14 +3,15 @@ import { touches } from "@design/web/toss/board/board.js";
 import { t } from "../copy/ko.ts";
 import type { Period } from "./types.ts";
 import type { Stretch, When } from "./when.ts";
-import { dayNumber, dayText, daysUntil, endText, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
+import { dayAfter, dayNumber, dayText, daysUntil, endText, lengthOf, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
 
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
 /** 첫머리의 장면이 적는 수 */
 const NEAREST = 3;
 
-type Dates = Pick<Stretch, "start" | "end" | "length">;
+/** 글로 적는 데 필요한 것만 */
+export type Dates = Pick<Stretch, "start" | "end" | "length">;
 
 /** 10월 24일(일), 6월 10~11일(목, 금), 5월 21~24일(금~월), 3월 3일~4월 5일. 화면의 요일은 어디서나 이 꼴입니다(V173). */
 export const stretchText = (stretch: Dates) => stretchDays(stretch) + stretchWeekdays(stretch);
@@ -43,10 +44,37 @@ export function countText({ span, stretches, months, isComplete }: When): string
     : t("toss-report.special.tag.count.label.times", { n: stretches.length });
 }
 
+/** 하루씩만 이 수까지 끊긴 긴 기간은 한 기간으로 적습니다. */
+const GAPS_UP_TO = 3;
+
+export interface Joined {
+  readonly period: Dates;
+  /** 기간 안에서 빠진 날 */
+  readonly except: readonly string[];
+}
+
+/** 하루씩만 몇 번 끊긴 긴 기간이면 한 기간과 빠진 날로. 아니면 null입니다. 적는 법일 뿐 드는 날은 그대로입니다. */
+export function joinedOf(stretches: readonly Dates[]): Joined | null {
+  const [first] = stretches;
+  const last = stretches.at(-1);
+  const gaps = stretches.slice(1).map(({ start }, index) => ({ after: stretches[index]?.end ?? start, start }));
+  const isJoined = gaps.length > 0 && gaps.length <= GAPS_UP_TO
+    && gaps.every(({ after, start }) => daysUntil(after, start) === 2)
+    && stretches.some(({ length }) => length > WEEKDAYS_UP_TO);
+  if (!isJoined || first === undefined || last === undefined) return null;
+  const period = { start: first.start, end: last.end };
+  return { period: { ...period, length: lengthOf(period) }, except: gaps.map(({ after }) => dayAfter(after, 1)) };
+}
+
+/** 5월 3일, 7월 2일은 빼고 */
+export const exceptText = ({ except }: Joined) => t("toss-report.special.all.except.label", { dates: except.map(dayText).join(", ") });
+
 /** 이름 아래의 글. 때가 하나면 그 날짜, 여럿이면 묶음말입니다. 요일을 적지 않는 긴 기간에는 길이를 붙입니다. */
 export function whenText(when: When): string | null {
   const [first] = when.stretches;
   const count = countText(when);
+  const joined = joinedOf(when.stretches);
+  if (joined !== null) return stretchText(joined.period);
   if (first === undefined || when.stretches.length > 1) return count;
   return first.length > WEEKDAYS_UP_TO ? [stretchText(first), count].join(", ") : stretchText(first);
 }
@@ -88,6 +116,12 @@ export function daysInMonth({ start, end }: Period): string {
   if (start === end) return first;
   const isSameMonth = start.slice(0, 7) === end.slice(0, 7);
   return `${first}~${isSameMonth ? String(dayNumber({ date: end })) : endText({ start, end }).replace(/일$/, "")}`;
+}
+
+/** 자주 오는 날의 표에서는 토요일과 일요일에만 요일을 붙입니다. */
+export function weekendNote({ start }: Period): string {
+  const weekday = weekdayName(start).charAt(0);
+  return "토일".includes(weekday) ? weekdaysNote([weekday], 1) : "";
 }
 
 /** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */

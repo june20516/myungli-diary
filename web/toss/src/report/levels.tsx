@@ -22,8 +22,3 @@ export const MARKED = ["very_good", "good", "caution"] as const satisfies readon
 export function Cell({ level }: { readonly level: LuckLevel }) {
   return <i className={`cell cell-${level}`} aria-hidden="true" />;
 }
-
-/** 날짜 달력의 범례 */
-export function CellNames() {
-  return <p className="key small">{MARKED.map((level) => <span key={level}><Cell level={level} />{levelName(level)}</span>)}</p>;
-}

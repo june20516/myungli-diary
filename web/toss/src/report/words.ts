@@ -58,6 +58,10 @@ export const dayNumber = ({ date }: Pick<Day, "date">) => Number(date.slice(8));
 const DAY_MS = 86_400_000;
 /** from에서 to까지 남은 날 수 */
 export const daysUntil = (from: string, to: string) => (at(to).getTime() - at(from).getTime()) / DAY_MS;
+/** date에서 days일 뒤 */
+export const dayAfter = (date: string, days: number) => new Date(at(date).getTime() + days * DAY_MS).toISOString().slice(0, 10);
+/** 기간의 하루하루 */
+export const datesIn = (period: Period) => Array.from({ length: lengthOf(period) }, (_, index) => dayAfter(period.start, index));
 /** 양 끝을 모두 센 날 수 */
 export const lengthOf = ({ start, end }: Period) => daysUntil(start, end) + 1;
 

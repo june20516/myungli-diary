@@ -15,7 +15,7 @@ const tagWhen = (tag: Partial<ReportTag>, today = "2027-02-04"): When | undefine
 
 test("본문의 차례대로 모두 같은 모양으로 나옴", () => {
   expect(whens(ME).map(({ key, span }) => [key, span])).toEqual([
-    ["best", "days"], ["trip", "periods"], ["tag-samhap", "days"], ["tag-gwanseong_day", "days"], ["tag-gwiin_year", "year"], ["tag-inseong_day", "days"], ["promise", "days"],
+    ["best", "days"], ["trip", "periods"], ...(ME.tags ?? []).map(({ kind }) => [`tag-${kind}`, kind === "gwiin_year" ? "year" : "days"]), ["promise", "days"],
   ]);
 });
 

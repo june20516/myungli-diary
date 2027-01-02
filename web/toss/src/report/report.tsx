@@ -70,7 +70,7 @@ export function ReportBody({ name, report, today, coverAction, after }: {
   /** 맺음 뒤에 붙는 것(내려받기, 번호, 문의, 지우기) */
   readonly after: ReactNode;
 }) {
-  const { calendar: { days }, headline, glance, natal, daeun, theme, topics, months, rarity } = report;
+  const { headline, glance, natal, daeun, theme, rarity } = report;
   const tags = knownTags(report.tags);
   const special = specialItems(report, tags, today);
   return (
@@ -90,8 +90,8 @@ export function ReportBody({ name, report, today, coverAction, after }: {
       <NatalPart natal={natal} />
       <DaeunPart daeun={daeun} />
       <ThemePart theme={theme} pillars={natal.pillars} />
-      <TopicsPart topics={topics} months={months} />
-      <MonthsPart report={report} days={days} today={today} />
+      <TopicsPart report={report} />
+      <MonthsPart report={report} special={special} today={today} />
       <CalendarPart report={report} today={today} />
       {special.length > 0 && <ReadingsPart report={report} items={special} today={today} />}
       {rarity !== undefined && <Section><RarityHead rarity={rarity} /><div className="text"><p className="rest">{plain(rarity.text)}</p></div></Section>}

@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { Band, ChapterSheep, TOPIC_GROUND } from "../report/band.tsx";
 import { NumberedDays } from "../report/calendar.tsx";
+import { ToneKey } from "../report/cells.tsx";
 import { GlanceRows, ToneCells } from "../report/glance.tsx";
-import { CellNames } from "../report/levels.tsx";
-import { FlowKey } from "../report/months.tsx";
-import { KindRow, rareFirst } from "../report/overview.tsx";
+import { groupsOf } from "../report/groups.ts";
+import { KindEntry } from "../report/overview.tsx";
 import { specialItems } from "../report/special.tsx";
 import { madeOn } from "../report/when.ts";
 import { Read } from "../report/text.tsx";
@@ -18,8 +18,7 @@ const REPORT = sample.newYear as NewYearReport;
 const { year: BORN_YEAR, month: BORN_MONTH } = sample.birth.date;
 /** 가장 좋은 날이 있는 달 */
 const OCTOBER = REPORT.calendar.days.filter(({ date }) => date.startsWith("2027-10"));
-/** 하나뿐인 날 둘과 여럿인 날 둘 */
-const SPECIALS = rareFirst(specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT))).slice(0, 4);
+const SPECIALS = groupsOf(specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT))).rare;
 const WORK = REPORT.topics.find(({ topic }) => topic === "work")?.paragraphs[0];
 
 function Taste({ item, children }: { readonly item: "days" | "glance" | "calendar" | "months" | "topics"; readonly children: ReactNode }) {
@@ -40,10 +39,10 @@ export function Inside() {
         <p className="small quiet">{t("toss-home.inside.note", { year: BORN_YEAR, month: BORN_MONTH })}</p>
       </div>
       <ul className="tastes">
-        <Taste item="days">{SPECIALS.map((item) => <KindRow key={item.when.key} item={item} isLink={false} />)}</Taste>
+        <Taste item="days"><ul className="blocks">{SPECIALS.map((item) => <KindEntry key={item.when.key} item={item} />)}</ul></Taste>
         {REPORT.glance !== undefined && <Taste item="glance"><ToneCells report={REPORT} today="" /><GlanceRows glance={REPORT.glance} report={REPORT} today="" /></Taste>}
-        <Taste item="calendar"><h4 className="name">{t("toss-home.inside.calendar.month.label")}</h4><NumberedDays days={OCTOBER} /><CellNames /></Taste>
-        <Taste item="months"><ToneCells report={REPORT} today="" /><FlowKey report={REPORT} /></Taste>
+        <Taste item="calendar"><h4 className="name">{t("toss-home.inside.calendar.month.label")}</h4><NumberedDays days={OCTOBER} /><ToneKey /></Taste>
+        <Taste item="months"><ToneCells report={REPORT} today="" /><ToneKey /></Taste>
         <Taste item="topics">
           <div className="four">
             {knownTopics(REPORT.topics).map(({ topic }) => <Band key={topic} ground={TOPIC_GROUND[topic]}><p className="name">{t(`toss-report.topic.item.title.${topic}`)}</p><ChapterSheep chapter={topic} /></Band>)}

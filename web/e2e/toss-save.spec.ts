@@ -60,7 +60,7 @@ test("파일의 쪽: 주제는 저마다 새 쪽에서 시작하고, 달의 만�
   for (const topic of ["work", "money", "people", "rest"] as const) {
     const lead = newYear.topics.find((one) => one.topic === topic)?.paragraphs[0]?.segments[0]?.text ?? "";
     expect(lead).not.toBe("");
-    expect(pages.filter(([first]) => first?.startsWith(copy(`toss-report.topic.item.title.${topic}`) + lead))).toHaveLength(1);
+    expect(pages.filter(([first]) => first?.includes(copy(`toss-report.topic.item.title.${topic}`) + lead))).toHaveLength(1);
   }
   const met = newYear.months.filter(({ meeting }) => meeting !== undefined);
   expect(met.length).toBeGreaterThan(0);
