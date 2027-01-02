@@ -106,7 +106,7 @@ function overviewBlocks(report: NewYearReport): readonly FileBlock[] {
   const blocks: Blocks = [
     ...inNameOrder(items).map((item, index) => <>{index === 0 && <><OverviewHead report={report} /><ByNameTitle items={items} /></>}<ul className="blocks"><KindEntry item={item} /></ul></>),
     ...(cautions.length > 0 ? [<div className="day-notes"><Care report={report} cautions={cautions} /></div>] : []),
-    ...(overlaps.length > 0 ? [<div className="day-notes"><Overlaps overlaps={overlaps} /></div>] : []),
+    ...(overlaps.length > 0 ? [<div className="day-notes"><Overlaps overlaps={overlaps} today={madeOn(report)} /></div>] : []),
     ...months.map((month, index) => <>{index === 0 && <ByMonthTitle />}<YearTable items={items} cautions={cautions} months={[month]} firstNextYear={firstNextYearOf(months)} /></>),
   ];
   return blocks.map((content, index) => ({ content, opensPage: index === 0 }));
