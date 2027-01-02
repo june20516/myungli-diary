@@ -204,9 +204,9 @@ test("겹치는 날: 안내는 한 번씩, 정한 차례로, 여러 번 오는 �
   const { ruled, choices } = overlapGroups(overlaps);
   expect(ruled.map(({ rule }) => rule)).toEqual(["best"]);
   expect(choices.map(({ first, overlaps: some }) => [first?.when.key, some.length])).toEqual([["배움", 2], ["산책", 1], [undefined, 1]]);
-  const html = renderToStaticMarkup(<Overlaps overlaps={overlaps} />);
-  for (const note of ["best", "often", "tie"] as const) expect(html.split(t(`toss-report.special.all.overlap.rule.note.${note}`))).toHaveLength(2);
-  expect(html).toContain(t("toss-report.special.all.overlap.rule.note.first", { name: "배움하기" }));
+  const words = wordsOf(renderToStaticMarkup(<Overlaps overlaps={overlaps} />));
+  for (const note of ["best", "often", "tie"] as const) expect(words.split(t(`toss-report.special.all.overlap.rule.note.${note}`))).toHaveLength(2);
+  expect(words).toContain(t("toss-report.special.all.overlap.rule.note.first", { name: "배움하기" }));
 });
 
 test("겹치는 날이 여덟 번부터는 날짜 대신 횟수", () => {
