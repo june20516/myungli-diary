@@ -502,26 +502,17 @@
 | toss-report.special.all.weekday.note | ui | toss-report |
 | toss-report.special.all.part.label | ui | toss-report |
 | toss-report.special.all.overlap.rule.note | ui | toss-report |
-| toss-report.special.all.group.label | ui | toss-report |
 | toss-report.special.all.except.label | ui | toss-report |
-| toss-report.special.all.often.note | ui | toss-report |
 | toss-report.special.all.axis.label | ui | toss-report |
-| toss-report.special.all.month.cta | ui | toss-report |
 | toss-report.special.all.overlap.title | ui | toss-report |
-| toss-report.special.all.overlap.note | ui | toss-report |
-| toss-report.special.all.overlap.long.note | ui | toss-report |
 | toss-report.special.all.overlap.same.label | ui | toss-report |
-| toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |
 | toss-report.special.all.more.cta | ui | toss-report |
 | toss-report.special.all.none.label | ui | toss-report |
 | toss-report.special.readings.head | ui | toss-report |
 | toss-report.special.item.todo.body | content | new_year.day, new_year.tag |
 | toss-report.special.when.next.label | ui | toss-report |
-| toss-report.special.when.span.label | ui | toss-report |
 | toss-report.special.when.less.note | ui | toss-report |
-| toss-report.special.when.less.where.note | ui | toss-report |
-| toss-report.special.when.less.until.label | ui | toss-report |
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |
 | toss-report.special.travel.title | ui | toss-report |

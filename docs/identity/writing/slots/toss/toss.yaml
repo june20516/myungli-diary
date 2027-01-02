@@ -412,44 +412,27 @@
     - "toss-report.special.all.part.label#through"
     - params: {dates: text}
       keys: ["toss-report.special.all.part.label#except"]
-    - "toss-report.special.all.group.label#rare"
-    - "toss-report.special.all.group.label#long"
-    - "toss-report.special.all.group.label#often"
-    - toss-report.special.all.often.note
     - toss-report.special.all.axis.label
-    - toss-report.special.all.month.cta
     - params: {dates: text}
       keys: [toss-report.special.all.except.label]
     - toss-report.special.all.overlap.title
-    - toss-report.special.all.overlap.note
     - "toss-report.special.all.overlap.rule.note#together"
     - "toss-report.special.all.overlap.rule.note#best"
     - "toss-report.special.all.overlap.rule.note#trip"
     - "toss-report.special.all.overlap.rule.note#single"
     - "toss-report.special.all.overlap.rule.note#split"
     - "toss-report.special.all.overlap.rule.note#one"
-    - toss-report.special.all.overlap.long.note
     - toss-report.special.all.overlap.same.label
-    - "toss-report.special.all.view.label#month"
     - params: {n: text}
       keys: [toss-report.special.all.count.label]
     - "toss-report.special.all.more.cta#read"
     - "toss-report.special.all.none.label#cell"
-    - "toss-report.special.all.none.label#month"
     - params: {date: text, n: text}
       keys: ["toss-report.special.when.next.label#next"]
     - params: {n: text}
       keys: ["toss-report.special.when.next.label#start"]
     - "toss-report.special.when.next.label#today"
-    - params: {d: text}
-      keys: ["toss-report.special.when.span.label#from"]
-    - "toss-report.special.when.span.label#through"
-    - params: {d: text}
-      keys: ["toss-report.special.when.span.label#to"]
     - toss-report.special.when.less.note
-    - toss-report.special.when.less.where.note
-    - params: {date: text}
-      keys: [toss-report.special.when.less.until.label]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
     - toss-report.same.section.head
