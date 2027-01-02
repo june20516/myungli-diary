@@ -614,7 +614,7 @@
   purpose: info
   user_state: "사람마다 다른 특별한 날의 이름과 풀이를 봅니다."
   structure: "title은 '무엇을 하기 좋은 날(때, 해)' 꼴의 이름입니다(AQ12-WR1). text의 첫 문장은 이름과 드는 날 바로 아래에 크게 놓이는 할 일 한 문장이라, 이름을 되풀이하지 않고 권하는 말로 씁니다. 그 뒤에 어떤 날인지를 씁니다. 날이 여럿이므로 첫 문장에서 '이날'이라고 하지 않습니다. 날짜와 날의 수, 비율은 화면이 따로 보이므로 되풀이하지 않습니다. 옛 책이 그날을 말했다고 쓰는 것은 cheonsa(천사일)와 gwiin_virtue(덕일)뿐이고 gwiin_year는 해를 말했습니다(core #1987)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. tag.<종류>.title, tag.<종류>.text. 종류 열여덟은 server 계약 1.21.0의 newYear.tags[].kind입니다. tag.gwiin_year.gisin은 올해 땅의 글자가 그 사주의 기신일 때만 text 뒤에 잇습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. tag.<종류>.title, tag.<종류>.text. 종류 열여덟은 server 계약 1.21.0의 newYear.tags[].kind입니다. samhap.text.letters와 samhap_with_year.text.letters는 글자의 이름을 낼 수 있을 때 text 대신 쓰고, 묶음이 둘이라 낼 수 없으면 text입니다(AQ14). tag.gwiin_year.gisin은 올해 땅의 글자가 그 사주의 기신일 때만 text 뒤에 잇습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -634,6 +634,12 @@
     - new_year.tag.bigyeop_day.text
     - new_year.tag.samhap.title
     - new_year.tag.samhap.text
+    - params: {natal_letters: text, day_letter: text}
+      keys:
+        - new_year.tag.samhap.text.letters
+    - params: {natal_letter: text, day_letter: text}
+      keys:
+        - new_year.tag.samhap_with_year.text.letters
     - new_year.tag.samhap_with_year.title
     - new_year.tag.samhap_with_year.text
     - new_year.tag.gwiin_virtue.title
@@ -823,7 +829,7 @@
   purpose: info
   user_state: "한 해에 좋은 날과 조심할 날이 며칠인지 봅니다."
   structure: "잘 풀리는 날의 수(good_days는 아주 잘 풀리는 날과 잘 풀리는 날을 더한 수), 조심할 날의 수, 안심할 말."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. calendar는 해가 시작하기 전에 만든 리포트, calendar.left는 해가 시작한 뒤에 만들어 앞으로 남은 날만 센 리포트입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. calendar는 해가 시작하기 전에 만든 리포트, calendar.left는 해가 시작한 뒤에 만들어 앞으로 남은 날만 센 리포트입니다. good_in_caution은 남은 조심할 때 안에 잘 풀리는 날이 있을 때 끝에 잇습니다(AQ14)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -833,6 +839,7 @@
         - new_year.calendar.left
         - new_year.calendar.teen
         - new_year.calendar.left.teen
+    - new_year.calendar.good_in_caution
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -850,16 +857,24 @@
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
   structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 첫 문장은 할 일입니다. 가장 좋은 날은 쓰임(best.trip, holiday, weekend, school_break, weekday 가운데 하나)이 먼저이고, 고른 까닭(best_reason.yongsin_day나 gwiin_day)과 덕일이면 둘째 까닭(best_reason.virtue)을 잇습니다(AQ12). 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. 그 며칠을 고른 까닭은 역마가 드는 날이 있으면 trip_reason.yeokma, 없으면 trip_reason.plain이고, 방향의 까닭과 섞어 말하지 않습니다(방향은 날짜와 상관없음, AQ13). same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 무난한 날이 조심할 달 안에 들면 same_name.neutral 대신 same_name.neutral.caution_month입니다(AQ13). 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙고, 천덕일이면 virtue.cheondeok, 월덕일이면 virtue.woldeok, 둘 다이면 virtue.both입니다(AQ14). element는 용신의 오행, yeokma_dates는 그때 안에서 역마가 드는 날입니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. 그 며칠을 고른 까닭은 역마가 드는 날이 있으면 trip_reason.yeokma, 없으면 trip_reason.plain이고, 방향의 까닭과 섞어 말하지 않습니다(방향은 날짜와 상관없음, AQ13). same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 무난한 날이 조심할 달 안에 들면 same_name.neutral 대신 same_name.neutral.caution_month입니다(AQ13). 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - params: {holiday: text}
       keys:
         - new_year.day.best.holiday
-    - new_year.day.best_reason.yongsin_day
+    - params: {element: [element, color]}
+      keys:
+        - new_year.day.best_reason.yongsin_day
+    - params: {yeokma_dates: text}
+      keys:
+        - new_year.day.trip_reason.yeokma
     - new_year.day.best_reason.gwiin_day
     - new_year.day.best_reason.virtue
+    - new_year.day.best_reason.virtue.cheondeok
+    - new_year.day.best_reason.virtue.woldeok
+    - new_year.day.best_reason.virtue.both
     - new_year.day.best.weekday
     - new_year.day.best.weekend
     - new_year.day.promise
@@ -873,7 +888,6 @@
     - new_year.day.same_name.good
     - new_year.day.same_name.neutral
     - new_year.day.same_name.neutral.caution_month
-    - new_year.day.trip_reason.yeokma
     - new_year.day.trip_reason.plain
     - new_year.day.same_name.caution
     - new_year.day.promise.teen
@@ -894,7 +908,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요한 기운이 들어와, 마음먹은 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "타고난 사주에서 가장 필요하다고 본 {element} 기운이 그날의 글자에 들어요. 그래서 마음먹은 일이 수월하게 풀릴 만해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -1133,11 +1147,11 @@
   purpose: info
   user_state: "다 읽고 난 자리에서 앞에서 본 달과 날을 다시 봅니다."
   structure: "맺음은 new_year_2027.wrap_open, 이 문장, new_year_2027.wrap_close를 한 단락으로 잇습니다. 날짜는 '11월 8일' 꼴이고, 2028년 날짜는 '2028년 1월 6일'처럼 해를 붙입니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good은 한 해를 한눈에의 힘이 붙는 달, caution은 조심할 달의 첫날(month_date)이고, 이미 시작한 달이면 good_now와 caution_now입니다. 한눈에가 여러 달을 함께 보이면 이어진 달은 span(start_date, end_date)과 span_now, 떨어진 때는 some(start_dates, 쉼표로 이은 첫날 둘이나 셋)과 some_now(나머지의 첫날)입니다. some은 수와 길이를 말하지 않습니다(server #2068). caution은 까닭을 말하지 않습니다(AQ10-R5). best는 올해 가장 좋은 날(best_date)입니다. good, caution, best의 차례로 잇고 없는 것은 뺍니다(AQ10-S2)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good은 한 해를 한눈에의 힘이 붙는 달, caution은 조심할 달의 첫날(month_date)이고, 이미 시작한 달이면 good_now와 caution_now입니다. 한눈에가 여러 달을 함께 보이면 이어진 달은 span(start_date, end_date)과 span_now, 떨어진 때는 some(start_dates, 쉼표로 이은 첫날 둘이나 셋)과 some_now(나머지의 첫날)입니다. some은 수와 길이를 말하지 않습니다(server #2068). caution은 까닭을 말하지 않습니다(AQ10-R5). 조심할 때는 모두 끝나는 날까지 말합니다(AQ14): caution은 month_date와 end_date, caution_now는 end_date, caution.some은 periods(때마다 시작과 끝, 물결표와 쉼표), caution.some_now는 end_date와 periods(남은 때)입니다. best는 올해 가장 좋은 날(best_date)입니다. good, caution, best의 차례로 잇고 없는 것은 뺍니다(AQ10-S2)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
-    - params: {month_date: text, best_date: text, start_date: text, end_date: text, start_dates: text}
+    - params: {month_date: text, best_date: text, start_date: text, end_date: text, start_dates: text, periods: text}
       keys:
         - new_year.wrap_dates.best
         - new_year.wrap_dates.good
@@ -1150,8 +1164,8 @@
         - new_year.wrap_dates.caution.span_now
         - new_year.wrap_dates.caution.some
         - new_year.wrap_dates.caution.some_now
+        - new_year.wrap_dates.caution_now
     - new_year.wrap_dates.good_now
-    - new_year.wrap_dates.caution_now
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -1567,6 +1581,137 @@
   examples:
     good:
       - {lang: ko, key: new_year_2027.stem.gap, text: "참아 온 의견과 숨은 솜씨가 눈에 띄는 해예요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주기도 해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.when
+  where: "2027 신년 리포트 4 올해의 이름 풀이. 언제, 누구에게"
+  ia: [toss-report.year.stem.body]
+  purpose: info
+  user_state: "올해의 이름을 언제 어떻게 쓸지 읽습니다."
+  structure: "가장 힘이 붙는 때의 첫날과, 그때 누구에게 무엇을 할지. 올해의 이름과 힘이 붙는 때는 따로 계산한 것이라 둘을 한 까닭처럼 말하지 않습니다(AQ14-R2)."
+  select: "stem과 stem_role 뒤에 잇습니다. when.<일간>. month_date는 한눈에의 힘이 붙는 때 가운데 아직 시작하지 않은 첫 때의 첫날이고, 없으면 뺍니다. 나이 끝은 headline과 같고, 없으면 끝 없는 키입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - params: {month_date: text}
+      keys:
+        - new_year_2027.when.gap
+        - new_year_2027.when.eul
+        - new_year_2027.when.eul.teen
+        - new_year_2027.when.eul.senior
+        - new_year_2027.when.byeong
+        - new_year_2027.when.byeong.teen
+        - new_year_2027.when.byeong.senior
+        - new_year_2027.when.jeong
+        - new_year_2027.when.jeong.teen
+        - new_year_2027.when.jeong.senior
+        - new_year_2027.when.mu
+        - new_year_2027.when.gi
+        - new_year_2027.when.gi.teen
+        - new_year_2027.when.gyeong
+        - new_year_2027.when.gyeong.teen
+        - new_year_2027.when.gyeong.senior
+        - new_year_2027.when.sin
+        - new_year_2027.when.im
+        - new_year_2027.when.im.teen
+        - new_year_2027.when.gye
+        - new_year_2027.when.gye.teen
+        - new_year_2027.when.gye.senior
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.when.gap, text: "{month_date}에 가장 힘이 붙는 때가 시작돼요. 아직 못 한 말은 꼭 들어줬으면 하는 사람에게 그때 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.work_link
+  where: "2027 신년 리포트 일 주제의 맨 앞"
+  ia: [toss-report.topic.item.body]
+  purpose: info
+  user_state: "올해의 이름이 일에서는 어떻게 나타나는지 읽습니다."
+  structure: "올해의 이름과 일 주제를 잇는 한 문장. 바로 뒤의 new_year.topic.work와 같은 말을 하지 않습니다."
+  select: "일 주제의 맨 앞에 잇습니다. work_link.<일간>. 나이 끝은 headline과 같고, 없으면 끝 없는 키입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.work_link.gap
+    - new_year_2027.work_link.gap.teen
+    - new_year_2027.work_link.gap.senior
+    - new_year_2027.work_link.eul
+    - new_year_2027.work_link.eul.teen
+    - new_year_2027.work_link.eul.senior
+    - new_year_2027.work_link.byeong
+    - new_year_2027.work_link.byeong.teen
+    - new_year_2027.work_link.byeong.senior
+    - new_year_2027.work_link.jeong
+    - new_year_2027.work_link.jeong.teen
+    - new_year_2027.work_link.jeong.senior
+    - new_year_2027.work_link.mu
+    - new_year_2027.work_link.mu.teen
+    - new_year_2027.work_link.mu.senior
+    - new_year_2027.work_link.gi
+    - new_year_2027.work_link.gi.teen
+    - new_year_2027.work_link.gi.senior
+    - new_year_2027.work_link.gyeong
+    - new_year_2027.work_link.gyeong.teen
+    - new_year_2027.work_link.gyeong.senior
+    - new_year_2027.work_link.sin
+    - new_year_2027.work_link.sin.teen
+    - new_year_2027.work_link.sin.senior
+    - new_year_2027.work_link.im
+    - new_year_2027.work_link.im.teen
+    - new_year_2027.work_link.im.senior
+    - new_year_2027.work_link.gye
+    - new_year_2027.work_link.gye.teen
+    - new_year_2027.work_link.gye.senior
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.work_link.gap, text: "일에서는 그동안 속으로만 했던 생각이 쓸모를 얻기 쉬워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
+- id: new_year_2027.best_use
+  where: "2027 신년 리포트 8 가장 좋은 날의 할 일"
+  ia: [toss-report.special.item.body]
+  purpose: info
+  user_state: "가장 좋은 날에 올해와 어울리는 일을 하나 고릅니다."
+  structure: "올해의 제목을 부르고 할 일 하나를 권합니다. when과 work_link와 다른 일을 말합니다."
+  select: "new_year.day.best.<쓰임> 뒤, best_reason 앞에 잇습니다. best.trip이면 뺍니다. best_use.<일간>. 나이 끝은 headline과 같고, 없으면 끝 없는 키입니다."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - new_year_2027.best_use.gap
+    - new_year_2027.best_use.eul
+    - new_year_2027.best_use.byeong
+    - new_year_2027.best_use.byeong.senior
+    - new_year_2027.best_use.jeong
+    - new_year_2027.best_use.mu
+    - new_year_2027.best_use.mu.teen
+    - new_year_2027.best_use.gi
+    - new_year_2027.best_use.gyeong
+    - new_year_2027.best_use.sin
+    - new_year_2027.best_use.im
+    - new_year_2027.best_use.im.teen
+    - new_year_2027.best_use.gye
+    - new_year_2027.best_use.gye.teen
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year_2027.best_use.gap, text: "하고 싶은 말을 꺼내는 해인 만큼, 자주 못 보는 사람에게 편지를 써 보아도 좋아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

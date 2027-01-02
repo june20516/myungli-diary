@@ -82,6 +82,14 @@ PARAM_SOURCES: dict[str, Source] = {
     "end_date": REPORT_DAY,
     # 떨어진 첫날 셋을 쉼표로 이은 값입니다. 2027년 2월 4일부터라 해를 붙이는 날짜는 마지막 하나뿐입니다.
     "start_dates": _same("10월 10일, 11월 10일, 2028년 1월 10일"),
+    # 떨어진 조심할 때의 시작과 끝. 때는 많아야 둘이고 이듬해에 시작하면 해를 한 번 붙입니다(#2207).
+    "periods": _same("11월 10일~12월 10일, 2028년 1월 10일~2월 10일"),
+    # 여행 기간 안에서 역마가 드는 날은 많아야 둘입니다(#2207).
+    "yeokma_dates": _same("12월 10일, 12월 22일"),
+    # 삼합의 글자(지지) 이름
+    "natal_letters": _same("해, 묘"),
+    "natal_letter": _same("해"),
+    "day_letter": _same("미"),
     "holiday": HOLIDAY,
     "day": _same("31"),
     "month": _same("12"),
