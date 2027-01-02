@@ -73,6 +73,13 @@ test("줄은 늘 세 달이고 날이 없는 줄은 빠짐", () => {
 const IN_CAUTION = noGoodLeft.newYear as NewYearReport;
 /** 조심할 달의 한마디를 내지 않는 새 server의 리포트 */
 const withoutNotes = (report: NewYearReport) => JSON.parse(JSON.stringify(report, (key, value: unknown) => (key === "note" ? undefined : value))) as NewYearReport;
+/** 앞 server처럼 가장 좋은 날과 여행에만 조심할 달의 한마디를 붙임 */
+function withNotes(report: NewYearReport): NewYearReport {
+  const { best, trip, ...others } = report.specialDays;
+  if (best === undefined || trip === undefined) throw new Error("견본에 가장 좋은 날이나 여행이 없음");
+  const note = { segments: [{ text: "조심할 달에 든 날이라, 큰 약속은 하나만 잡아 보세요." }] };
+  return { ...report, specialDays: { ...others, best: { ...best, note }, trip: { ...trip, note } } };
+}
 const lessOf = (report: NewYearReport) => specialItems(report, report.tags ?? [], madeOn(report)).filter(({ when }) => when.stretches.some(({ inCaution }) => inCaution)).map((item) => ({
   isNoted: item.note !== undefined,
   hasNote: renderToStaticMarkup(<CautionFirst item={item} cautions={cautionsOf(report)} />) !== "",
@@ -85,8 +92,9 @@ test("한마디가 없는 새 리포트: 날이 하나뿐이어도, 며칠 이�
 });
 
 test("조심할 달의 한마디가 있는 앞 리포트: 같은 말을 두 번 하지 않음", () => {
-  const less = lessOf(IN_CAUTION);
-  expect(less.filter(({ isNoted }) => isNoted)).toHaveLength(3);
+  const less = lessOf(withNotes(withoutNotes(IN_CAUTION)));
+  expect(less.filter(({ isNoted }) => isNoted)).toHaveLength(2);
+  expect(less.length).toBeGreaterThan(2);
   for (const { isNoted, hasNote } of less) expect(hasNote).toBe(!isNoted);
 });
 
