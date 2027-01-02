@@ -826,7 +826,7 @@
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
   structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 첫 문장은 할 일입니다. 가장 좋은 날은 쓰임(best.trip, holiday, weekend, school_break, weekday 가운데 하나)이 먼저이고, 고른 까닭(best_reason.yongsin_day나 gwiin_day)과 덕일이면 둘째 까닭(best_reason.virtue)을 잇습니다(AQ12). 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. promise 뒤에는 보이는 날 가운데 하나라도 태어난 날의 글자와 부딪히거나 어긋나는 달에 들 때만 promise.clash_month를 잇습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -852,7 +852,6 @@
     - new_year.day.promise.teen
     - new_year.day.trip_length.two
     - new_year.day.trip_length.long
-    - new_year.day.promise.clash_month
     - new_year.day.same_name.caution.teen
     - new_year.day.trip.north.senior
     - new_year.day.trip.east.senior
@@ -878,31 +877,20 @@
   where: "신년 리포트 8 특별한 날. 그날에만 붙는 한마디"
   ia: [toss-report.special.item.note]
   purpose: info
-  user_state: "그날이 조심할 달 안에 있거나 1월 1일일 때, 무엇을 달리하면 좋은지 봅니다."
-  structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 달이라는 말과 그날을 어떻게 쓰면 좋은지를 어긋나지 않게 함께 말합니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.<best|trip|run|promise>는 그날(여행과 잇따르는 며칠은 모든 날)이 흐름이 caution인 달에 들 때마다 붙고, note.tag는 앞에서 아무 한마디도 하지 않았을 때만 붙습니다. 약속의 날과 이름표의 날짜 가운데 일부만 들면 promise.some과 tag.some이고, {date}는 그런 날을 모두 이은 글입니다('9월 30일', '8월 11일과 10월 10일', '8월 11일, 10월 10일과 12월 9일' 꼴이고 늘 '일'로 끝납니다). note.later는 한마디를 붙이지 않은 이름표의 날이 뒤에 더 조심할 달에 들 때 첫 한마디 뒤에 한 문장으로 잇습니다. note.tag.many는 드는 날이 여섯 이상인 이름표에서 그 일부가 조심할 달에 들 때 쓰고 날짜를 대지 않습니다. 바로 뒤에 note.later가 이어질 수 있어 둘을 이어 100자 안입니다(AQ11-R9, R10). note.same_name은 이름이 같은 날(7월 27일)이 조심할 달에 든 좋은 날일 때 붙습니다(AQ11-R6, S5). note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
+  user_state: "약속의 날이 1월 1일이거나 7월 27일이 조심할 달에 든 좋은 날일 때, 무엇을 달리하면 좋은지 봅니다."
+  structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 때와 겹칠 때의 규칙은 toss-report.special.rule.body가 한 번만 말하므로 여기서 되풀이하지 않습니다(AQ12-R4)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.same_name은 이름이 같은 날(7월 27일)이 조심할 달에 든 좋은 날일 때 붙습니다(AQ11-R6, S5). note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
-    - params: {date: text}
-      keys:
-        - new_year.day.note.tag.some
-        - new_year.day.note.promise.some
-    - new_year.day.note.best
-    - new_year.day.note.trip
-    - new_year.day.note.promise
-    - new_year.day.note.tag
     - new_year.day.note.new_year_day
-    - new_year.day.note.run
-    - new_year.day.note.later
     - new_year.day.note.same_name
-    - new_year.day.note.tag.many
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.day.note.best, text: "조심할 달 안에 있지만, 이날은 흐름이 달라요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.day.note.new_year_day, text: "1월 1일은 쉬는 곳이 많아요. 만날 곳이 문을 여는지 먼저 확인하고, 전화로 정해도 되는 약속이면 전화로 하세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
