@@ -47,7 +47,7 @@
 
 - id: new_year.natal_year
   where: "신년 리포트 2 타고난 사주. 태어난 해의 글자에 붙는 설명"
-  ia: [toss-report.nature.main.body]
+  ia: [toss-report.natal.year.note]
   purpose: info
   user_state: "태어난 해의 글자가 평소 아는 띠와 달라 잘못된 것이 아닌지 살핍니다."
   structure: "해가 언제 바뀌는지, 그래서 어느 해의 글자를 쓰는지, 평소 아는 띠와 다를 수 있다는 것. 어느 띠로 알고 있는지는 사람마다 달라 단정하지 않습니다(AQ13-S2)."
