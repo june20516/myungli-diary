@@ -85,6 +85,19 @@ test("특별한 날: 이름을 누르면 그 풀이로 가고, 월별로 보면 
   await toss.expectNoOverflow();
 });
 
+test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와 파일이 나옴", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const method of ["toSorted", "toReversed", "toSpliced", "with"]) Reflect.deleteProperty(Array.prototype, method);
+  });
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  await expect(toss.app.locator("#days .blocks a")).not.toHaveCount(0);
+  await expect(toss.app.locator("main .board").last()).toBeVisible();
+  await toss.button(copy("toss-report.save.open.cta")).first().click();
+  await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), toss.tap(copy("toss-save.file.cta"))]);
+});
+
 test("입력 화면의 고르기는 본문의 달 고르기와 섞이지 않음", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();

@@ -19,6 +19,11 @@ export default tseslint.config(
   },
   // 토스판(web/toss)의 의존 방향(spec 4절). 토스 SDK는 연결부 하나에서만 부르고, 구매 순서와 리포트 본문은 바깥을 모릅니다.
   { files: ["toss/src/**/*.{ts,tsx}"], languageOptions: { globals: { ...globals.browser } } },
+  // vite.config.ts의 지원 범위는 chrome107이고, 이 메서드들은 Chrome 110부터입니다. 빌드는 문법만 바꾸고 메서드는 채우지 않습니다.
+  {
+    files: ["toss/src/**/*.{ts,tsx}"],
+    rules: { "no-restricted-properties": ["error", ...["toSorted", "toReversed", "toSpliced"].map((property) => ({ property, message: "chrome107에 없습니다. 복사한 배열을 sort, reverse, splice로 바꿉니다." }))] },
+  },
   ...tossLayer(["toss/src/**/*.{ts,tsx}"], ["toss/src/toss/real.ts"], ["@apps-in-toss/*", "@toss/*"], "토스 SDK는 src/toss/real.ts에서만 부릅니다."),
   ...tossLayer(["toss/src/purchase/**"], [], ["@apps-in-toss/*", "@toss/*", "react", "react-dom", "**/screens/**", "**/real.ts", "**/http.ts"], "구매 순서는 화면과 진짜 연결부를 모릅니다(port.ts만)."),
   ...tossLayer(["toss/src/report/**"], [], ["@apps-in-toss/*", "@toss/*", "../toss/**", "**/purchase/**", "**/api/**", "**/screens/**"], "리포트 본문은 토스, 구매, server를 모릅니다."),

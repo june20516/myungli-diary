@@ -28,5 +28,7 @@ declare module "@design/web/toss/board/board.js" {
   /** 잇따르는 날을 한 덩이로 */
   export function runsOf(dates: readonly string[]): readonly Run[];
   export function boardOf(from: string, kinds: readonly { readonly id: string; readonly runs: readonly Run[] }[]): readonly BoardMonth[];
+  /** 날이 든 첫 줄부터 마지막 줄까지. 사이의 빈 줄도 있습니다. */
+  export function rowsBetween(months: readonly BoardMonth[]): readonly BoardMonth[];
   export function touches(run: Run, periods: readonly Run[]): boolean;
 }

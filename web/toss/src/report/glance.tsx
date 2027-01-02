@@ -102,7 +102,7 @@ export function GoodItem({ glance, report, today }: GlanceProps) {
     );
   }
   const similar = good.similar?.months ?? [];
-  const rows = [...ownPeriod(good).map((period) => ({ ...period, text: good.text })), ...similar].toSorted((a, b) => a.start.localeCompare(b.start));
+  const rows = [...ownPeriod(good).map((period) => ({ ...period, text: good.text })), ...similar].sort((a, b) => a.start.localeCompare(b.start));
   return (
     <Item chapter="good" label={glanceTime("good", glance, months).label}>
       {good.similar !== undefined && <p className="small">{plain(good.similar.text)}</p>}

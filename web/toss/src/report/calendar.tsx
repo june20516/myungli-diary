@@ -1,9 +1,9 @@
 // 날짜로 찾기: 등급을 고르면 그 등급의 날짜와 요일이 달마다 나옵니다. 한 달의 날짜 달력도 여기 있습니다.
-import { boardOf } from "@design/web/toss/board/board.js";
+import { boardOf, rowsBetween } from "@design/web/toss/board/board.js";
 import { useState } from "react";
 import { t } from "../copy/ko.ts";
 import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
-import { MonthPlace, PieceText, datedRows } from "./board.tsx";
+import { MonthPlace, PieceText } from "./board.tsx";
 import { Cell, LEVELS, LevelTone, MARKED, levelCount } from "./levels.tsx";
 import { weekCells } from "./figures.ts";
 import { Read, Section } from "./text.tsx";
@@ -63,7 +63,7 @@ export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sa
 
 /** 등급마다 날짜와 요일. 특별한 날과 같은 열두 달 판이고, 등급의 색은 단추에만 있습니다. */
 function GradeBoard({ dates, from, today }: { readonly dates: readonly string[]; readonly from: string; readonly today: string }) {
-  const months = datedRows(boardOf(from, [{ id: "grade", runs: dates.map((date) => ({ start: date, end: date })) }]));
+  const months = rowsBetween(boardOf(from, [{ id: "grade", runs: dates.map((date) => ({ start: date, end: date })) }]));
   return (
     <div className="board grades">
       {months.map((month) => (
