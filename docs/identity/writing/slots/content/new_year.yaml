@@ -775,8 +775,8 @@
   where: "신년 리포트 6 열두 달 본문. 조심할 달 안에 특별한 날이 있을 때 덧붙이는 말"
   ia: [toss-report.month.item.body]
   purpose: info
-  user_state: "조심할 달에 좋은 날이 있다는 것을 어떻게 받아들일지 읽습니다."
-  structure: "달 글 뒤에 한 편에 한 번만 잇습니다. 좋은 날은 즐기고 앞뒤를 비우라는 말입니다(AQ11)."
+  user_state: "조심할 달에 특별한 날이 있을 때 그달을 어떻게 지낼지 읽습니다."
+  structure: "달 글 뒤에 한 편에 한 번만 잇습니다. 특별한 날에는 그 일 하나만 하고 다른 날을 줄이라는 한 문장입니다. 겹칠 때의 규칙은 toss-report.special.rule.body가 말하므로 되풀이하지 않습니다(AQ12-R8)."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 흐름이 caution인 달 안에 리포트가 보여 주는 좋은 날이 정말 있을 때, 처음 드는 달 하나에만."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -787,7 +787,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.month.caution_with_day, text: "이달의 특별한 날에는 이름에 적힌 일 하나만 하고, 다른 날에는 약속을 조금 줄여 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -1481,7 +1481,7 @@
   ia: [toss-report.year.stem.body]
   purpose: info
   user_state: "올해 하늘의 글자가 무엇을 가져오는지 읽습니다."
-  structure: "올해가 어떤 해인지가 첫 문장, 등불에 빗댄 그림, 해 볼 일. 글자의 뜻(정은 불)은 화면의 글자 이름표가 말하므로 되풀이하지 않습니다. 뒤에 new_year.year.stem_role이 이어집니다."
+  structure: "올해가 어떤 해인지가 첫 문장, 해 볼 일. 그 사이의 등불에 빗댄 그림은 뜻을 더할 때만 넣습니다(AQ12-R12). 글자의 뜻(정은 불)은 화면의 글자 이름표가 말하므로 되풀이하지 않습니다. 뒤에 new_year.year.stem_role이 이어집니다."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. stem.<일간>. 나이 끝은 headline과 같습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -1551,7 +1551,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.stem.gap, text: "참아 온 의견과 숨은 솜씨가 눈에 띄는 해예요. 어두운 방에 등을 켜자 물건이 보이는 것과 같아요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주기도 해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.stem.gap, text: "참아 온 의견과 숨은 솜씨가 눈에 띄는 해예요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주기도 해요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -1562,7 +1562,7 @@
   ia: [toss-report.year.branch.body]
   purpose: info
   user_state: "올해 땅의 글자가 무엇을 가져오는지 읽습니다."
-  structure: "올해가 어떤 해인지가 첫 문장, 흙에 빗댄 그림, 생활에서 보이는 일. 글자의 뜻(미는 흙)은 화면의 글자 이름표가 말합니다. 뒤에 new_year.year.branch_role이 이어집니다."
+  structure: "올해가 어떤 해인지가 첫 문장, 생활에서 보이는 일. 그 사이의 흙에 빗댄 그림은 뜻을 더할 때만 넣습니다(AQ12-R12). 글자의 뜻(미는 흙)은 화면의 글자 이름표가 말합니다. 뒤에 new_year.year.branch_role이 이어집니다."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. branch.<일간>. 나이 끝은 headline과 같습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -1632,7 +1632,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.branch.gap, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 방을 꾸미거나 돈을 모으는 일부터 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.branch.gap, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 방을 꾸미거나 돈을 모으기 좋아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

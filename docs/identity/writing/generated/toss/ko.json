@@ -570,7 +570,7 @@
     "text": "2027년의 특별한 날"
   },
   "toss-report.special.rule.body": {
-    "text": "특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."
+    "text": "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."
   },
   "toss-report.special.readings.head": {
     "text": "특별한 날 풀이"
@@ -594,12 +594,12 @@
   "toss-report.special.tag.count.label": {
     "times": "모두 {n}번",
     "days": "{n}일 이어져요",
-    "months": "{n}달 이어져요",
+    "months": "{n}개월 이어져요",
     "year": "한 해 내내",
     "runs": "{n}일씩 {k}번"
   },
   "toss-report.special.tag.rare.label": {
-    "text": "약 {n}명 중 1명에게 와요"
+    "text": "약 {n}명 중 1명만 받는 이름"
   },
   "toss-report.special.all.note": {
     "year": "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요.",
@@ -643,7 +643,7 @@
     "text": "{date}까지 이어져요."
   },
   "toss-report.special.promise.title": {
-    "text": "중요한 약속 잡기 좋은 날"
+    "text": "중요한 이야기 나누기 좋은 날"
   },
   "toss-report.special.jeongmi.title": {
     "text": "7월 27일, 정미가 세 번 겹치는 날"
