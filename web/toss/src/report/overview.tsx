@@ -100,12 +100,11 @@ export function OverlapRule() {
   return <p className="rule">{t("toss-report.special.rule.body")}</p>;
 }
 
-/** 조심할 때의 표시와 기간, 그때 좋은 날을 쓰는 법 */
+/** 조심할 때의 표시와 기간. 겹칠 때의 규칙은 OverlapRule이 한 번만 말합니다(AQ13-R4). */
 export function CareNote({ cautions }: { readonly cautions: readonly Period[] }) {
   return (
     <div className="care-note">
       <p className="name"><MonthSign tone="caution" />{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></p>
-      <p>{t("toss-report.special.when.less.note")}</p>
     </div>
   );
 }

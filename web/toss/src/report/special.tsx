@@ -64,7 +64,7 @@ export function SpecialTodo({ item: { text } }: { readonly item: SpecialItem }) 
 /** 한마디가 조심할 달을 이미 말하는지. 앞 리포트에만 있고, 새 리포트에는 1월 1일의 한마디만 남습니다(AQ12-R4). */
 const saysCaution = (note: RenderedText | undefined) => note !== undefined && plain(note).includes("조심할 달");
 
-/** 드는 날이 조심할 때와 겹치면 판 바로 위에서 그 기간과 할 일을 한 번 말합니다(AQ12-R5). 한마디가 같은 말을 하면 뺍니다. */
+/** 드는 날이 조심할 때와 겹치면 판 바로 위에서 그 기간을 한 번 말합니다(AQ12-R5, AQ13-R4). 한마디가 같은 말을 하면 뺍니다. */
 export function CautionFirst({ item: { when, note }, cautions }: { readonly item: SpecialItem; readonly cautions: readonly Period[] }) {
   const met = saysCaution(note) ? [] : cautionsMet(when.stretches, cautions);
   return met.length > 0 && <CareNote cautions={met} />;
