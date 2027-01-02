@@ -15,6 +15,8 @@ abstract class _$ReportNatalCWProxy {
 
   ReportNatal paragraphs(List<ReportText> paragraphs);
 
+  ReportNatal yearNote(ReportText? yearNote);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportNatal(...).copyWith.fieldName(value)`.
@@ -28,6 +30,7 @@ abstract class _$ReportNatalCWProxy {
     StrengthLevel strength,
     FiveElement yongsin,
     List<ReportText> paragraphs,
+    ReportText? yearNote,
   });
 }
 
@@ -51,6 +54,9 @@ class _$ReportNatalCWProxyImpl implements _$ReportNatalCWProxy {
   ReportNatal paragraphs(List<ReportText> paragraphs) =>
       call(paragraphs: paragraphs);
 
+  @override
+  ReportNatal yearNote(ReportText? yearNote) => call(yearNote: yearNote);
+
   /// Creates a new instance with the provided field values.
   /// Omitted fields keep their values; explicit `null` clears nullable fields.
   /// The public API rejects `null` for non-nullable fields. To update a single field use `ReportNatal(...).copyWith.fieldName(value)`.
@@ -65,6 +71,7 @@ class _$ReportNatalCWProxyImpl implements _$ReportNatalCWProxy {
     Object? strength = const $CopyWithPlaceholder(),
     Object? yongsin = const $CopyWithPlaceholder(),
     Object? paragraphs = const $CopyWithPlaceholder(),
+    Object? yearNote = const $CopyWithPlaceholder(),
   }) {
     return ReportNatal(
       pillars: pillars == const $CopyWithPlaceholder() || pillars == null
@@ -84,6 +91,10 @@ class _$ReportNatalCWProxyImpl implements _$ReportNatalCWProxy {
           ? _value.paragraphs
           // ignore: cast_nullable_to_non_nullable
           : paragraphs as List<ReportText>,
+      yearNote: yearNote == const $CopyWithPlaceholder()
+          ? _value.yearNote
+          // ignore: cast_nullable_to_non_nullable
+          : yearNote as ReportText?,
     );
   }
 }
@@ -124,6 +135,11 @@ ReportNatal _$ReportNatalFromJson(Map<String, dynamic> json) =>
               .map((e) => ReportText.fromJson(e as Map<String, dynamic>))
               .toList(),
         ),
+        yearNote: $checkedConvert(
+          'yearNote',
+          (v) =>
+              v == null ? null : ReportText.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -134,6 +150,7 @@ Map<String, dynamic> _$ReportNatalToJson(ReportNatal instance) =>
       'strength': _$StrengthLevelEnumMap[instance.strength]!,
       'yongsin': _$FiveElementEnumMap[instance.yongsin]!,
       'paragraphs': instance.paragraphs.map((e) => e.toJson()).toList(),
+      'yearNote': ?instance.yearNote?.toJson(),
     };
 
 const _$StrengthLevelEnumMap = {
