@@ -1432,12 +1432,12 @@
     {
      "id": "toss-report.special.all.count.label",
      "source": "ui",
-     "role": "때가 일곱 번 이상일 때 가까운 날짜 셋 뒤. 그 뒤로 몇 번 더 있는지"
+     "role": "첫머리의 장면에서만. 때가 넷 이상일 때 가까운 날짜 셋 뒤에 그 뒤로 몇 번 더 있는지. 모아 보는 곳은 날짜를 모두 적음(AQ12-R10)"
     },
     {
      "id": "toss-report.special.all.more.cta",
      "source": "ui",
-     "role": "이름마다 있는 글자 링크 둘. 그날의 풀이로 감. 때가 일곱 번 이상이면 거기서 날짜를 모두 본다는 말. 파일에는 없음"
+     "role": "이름마다 있는 글자 링크. 그날의 풀이로 감. 파일에는 없음. 날짜를 모두 본다는 말(#dates)은 없앨 글: web이 쓰지 않게 된 뒤에 지움(AQ12-R10)"
     },
     {
      "id": "toss-report.special.all.month.best.label",
