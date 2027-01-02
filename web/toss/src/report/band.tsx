@@ -17,7 +17,7 @@ const TAG_GROUNDS = ["violet", "sun", "mint", "night"] as const;
 export const tagGround = (index: number): Ground => TAG_GROUNDS[index % TAG_GROUNDS.length] ?? "violet";
 
 /** 무지갯빛 막은 장마다 다른 곳을 잘라 색이 다릅니다. */
-const FILM_CUTS = { born: "0% 0%", theme: "100% 20%", months: "0% 55%", best: "100% 75%", trip: "50% 100%", promise: "0% 100%", rarity: "60% 0%", end: "0% 0%" } as const;
+const FILM_CUTS = { born: "0% 0%", theme: "100% 20%", months: "0% 55%", best: "100% 75%", trip: "50% 100%", promise: "0% 100%", rarity: "60% 0%", special: "0% 0%", end: "0% 0%" } as const;
 export type FilmCut = keyof typeof FILM_CUTS;
 
 export function groundLook(ground: Ground) {

@@ -6,12 +6,12 @@ import overlap from "@examples/new-year-report-overlap.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { SpokenDates, WhenBoard, boardRows, whenMonths } from "../src/report/board.tsx";
-import { CautionFirst, SpecialPart, madeOn, specialItems } from "../src/report/special.tsx";
+import { CautionFirst, SpecialPart, specialItems } from "../src/report/special.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { blocksOf } from "../src/save/blocks.tsx";
 import { cautionText, nextText, stretchText, whenText } from "../src/report/when-words.ts";
 import { t } from "../src/copy/ko.ts";
-import { cautionsOf, whensOf, type When } from "../src/report/when.ts";
+import { cautionsOf, madeOn, whensOf, type When } from "../src/report/when.ts";
 
 const ME = me.newYear as NewYearReport;
 const TEXT = { segments: [{ text: "글" }] };
@@ -117,13 +117,15 @@ test("빈 달에는 없다고 적음", () => {
 
 test("조심할 때는 날짜마다 붙지 않고, 판보다 먼저 한 번 나옴(화면과 파일)", () => {
   const report = withoutNotes(ME);
-  const note = /<p class="care-note">/g;
   const screen = renderToStaticMarkup(<SpecialPart report={report} tags={report.tags ?? []} items={specialItems(report, report.tags ?? [], "2027-02-04")} today="2027-02-04" />);
   const inFile = renderToStaticMarkup(<>{blocksOf(report).map(({ content }, index) => <div key={index}>{content}</div>)}</>);
-  for (const html of [screen, inFile]) {
-    for (const { index } of html.matchAll(note)) expect(html.indexOf('class="board', index) - index).toBeLessThan(900);
-  }
-  expect(screen.match(note)?.length).toBe(inFile.match(note)?.length);
+  const noteCounts = [screen, inFile].map((html) => html.split('class="head').filter((item) => item.includes('class="board')).map((item) => {
+    const [beforeBoard = "", ...boards] = item.split('class="board');
+    expect(boards.join("")).not.toContain("care-note");
+    return beforeBoard.split("care-note").length - 1;
+  }));
+  expect(Math.max(...noteCounts.flat())).toBe(1);
+  expect(noteCounts[0]).toEqual(noteCounts[1]);
 });
 
 test("지난 날만 든 조심할 때는 말하지 않음", () => {

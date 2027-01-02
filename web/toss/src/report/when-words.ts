@@ -8,11 +8,16 @@ import { dayText, daysUntil, monthTitle, periodText, shortPeriodText, weekdayNam
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
 
+type Dates = Pick<Stretch, "start" | "end" | "length">;
+
 /** 10월 24일(일), 6월 10~11일(목, 금), 5월 21~24일(금~월), 3월 3일~4월 5일. 화면의 요일은 어디서나 이 꼴입니다(V173). */
-export function stretchText({ start, end, length }: Pick<Stretch, "start" | "end" | "length">): string {
-  const days = start === end ? dayText(start) : daysText(start, end);
+export const stretchText = (stretch: Dates) => stretchDays(stretch) + stretchWeekdays(stretch);
+
+export const stretchDays = ({ start, end }: Period) => (start === end ? dayText(start) : daysText(start, end));
+
+export function stretchWeekdays({ start, end, length }: Dates): string {
   const weekdays = [...new Set([start, end])].map((date) => weekdayName(date).charAt(0));
-  return length > WEEKDAYS_UP_TO ? days : `${days}${weekdaysNote(weekdays, length)}`;
+  return length > WEEKDAYS_UP_TO ? "" : weekdaysNote(weekdays, length);
 }
 
 /** 달과 해가 같으면 뒤에는 되풀이하지 않습니다. */
@@ -60,8 +65,10 @@ export function nextText({ stretches }: When, today: string): string | null {
 export function cautionText(stretches: readonly Stretch[], cautions: readonly Period[]): string | null {
   const ahead = stretches.filter(({ isPast }) => !isPast);
   const met = cautions.filter((caution) => ahead.some((stretch) => touches(stretch, [caution])));
-  return met.length === 0 ? null : t("toss-report.special.when.less.note", { periods: met.map(({ start, end }) => daysText(start, end)).join(", ") });
+  return met.length === 0 ? null : cautionSentence(met);
 }
+
+export const cautionSentence = (cautions: readonly Period[]) => t("toss-report.special.when.less.note", { periods: cautions.map(stretchDays).join(", ") });
 
 /** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */
 export const spokenStretch = ({ start, end }: Stretch) => (start === end ? weekdayText(start) : shortPeriodText({ start, end }, weekdayText));

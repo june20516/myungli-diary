@@ -35,9 +35,10 @@ function Weekdays({ piece: { weekdays, length } }: { readonly piece: Piece }) {
   return <small>{weekdaysNote(weekdays.map(({ name }) => name), length)}</small>;
 }
 
-function PieceText({ piece }: { readonly piece: Piece }) {
+/** unit은 숫자 뒤의 낱말입니다. 판에서는 칸이 좁아 붙이지 않습니다. */
+export function PieceText({ piece, unit = "" }: { readonly piece: Piece; readonly unit?: string }) {
   const { shape, days } = piece;
-  return shape === "whole" ? <>{days}<Weekdays piece={piece} /></> : t(`toss-report.special.when.span.label.${shape}`, { d: days });
+  return shape === "whole" ? <>{days}{unit}<Weekdays piece={piece} /></> : t(`toss-report.special.when.span.label.${shape}`, { d: days });
 }
 
 function DateMark({ piece, stretch, look }: { readonly piece: Piece; readonly stretch: Stretch | undefined; readonly look: DateLook }) {
@@ -58,7 +59,7 @@ export function WhenBoard({ when: { stretches }, months, look }: { readonly when
         <div key={month.key} className={[...(month.pieces.length === 0 ? ["empty"] : []), ...(month.gone ? ["gone"] : [])].join(" ")}>
           <MonthName month={month} />
           <div className="dates">{month.pieces.map((piece) => <DateMark key={piece.start} piece={piece} stretch={stretchAt.get(piece.start)} look={look} />)}</div>
-          {month.pieces.length === 0 && <span className="none">{t("toss-report.special.all.none.label")}</span>}
+          {month.pieces.length === 0 && <span className="none">{t("toss-report.special.all.none.label.cell")}</span>}
         </div>
       ))}
     </div>

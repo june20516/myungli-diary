@@ -2,15 +2,16 @@
 // 저마다 이름, 드는 날, 할 일 한 문장, 열두 달 판, 풀이의 차례입니다(V172).
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { BEST_PROP, PROMISE_PROP, propOf, tagPoses } from "../stickers/props.ts";
+import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head, tagGround, type HeadLook } from "./band.tsx";
 import { SpokenDates, WhenBoard, whenMonths, type DateLook } from "./board.tsx";
+import { Overview } from "./overview.tsx";
 import { rarityText } from "./tags.ts";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
 import { cautionText, nextText, whenText } from "./when-words.ts";
-import { cautionsOf, tagKey, whensOf, type When } from "./when.ts";
+import { cautionsOf, madeOn, tagKey, whensOf, type When } from "./when.ts";
 import { leadAndRest, plain } from "./words.ts";
 
 export interface SpecialItem {
@@ -18,6 +19,7 @@ export interface SpecialItem {
   readonly head: HeadLook;
   readonly dates: DateLook;
   readonly sheep: ReactNode;
+  readonly prop: string | undefined;
   readonly text: RenderedText;
   readonly note: RenderedText | undefined;
   readonly rarity: string | null;
@@ -28,14 +30,14 @@ export function specialItems(report: NewYearReport, tags: readonly ReportTag[], 
   const { best, trip, promise } = report.specialDays;
   const poses = tagPoses(tags);
   const looks = new Map<string, Omit<SpecialItem, "when">>([
-    ...(best === undefined ? [] : [["best", { head: { cut: "best" }, dates: "film", sheep: <ChapterSheep chapter="best" prop={BEST_PROP} />, text: best.text, note: best.note, rarity: null }]] as const),
-    ...(trip === undefined ? [] : [["trip", { head: { cut: "trip" }, dates: "film", sheep: <ChapterSheep chapter="trip" />, text: trip.text, note: trip.note, rarity: null }]] as const),
+    ...(best === undefined ? [] : [["best", { head: { cut: "best" }, dates: "film", sheep: <ChapterSheep chapter="best" prop={BEST_PROP} />, prop: BEST_PROP, text: best.text, note: best.note, rarity: null }]] as const),
+    ...(trip === undefined ? [] : [["trip", { head: { cut: "trip" }, dates: "film", sheep: <ChapterSheep chapter="trip" />, prop: TRIP_PROP, text: trip.text, note: trip.note, rarity: null }]] as const),
     ...tags.map((tag, index) => {
       const ground = tagGround(index);
       const sheep = <Stickers picture={{ kind: "chapter", sheep: poses[index] ?? "chew", prop: propOf(tag) }} moving={false} />;
-      return [tagKey(tag), { head: { ground }, dates: { ground }, sheep, text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
+      return [tagKey(tag), { head: { ground }, dates: { ground }, sheep, prop: propOf(tag), text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
     }),
-    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: "note", prop: PROMISE_PROP }} moving={false} />, text: promise.text, note: promise.note, rarity: null }]] as const),
+    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: "note", prop: PROMISE_PROP }} moving={false} />, prop: PROMISE_PROP, text: promise.text, note: promise.note, rarity: null }]] as const),
   ]);
   return whensOf(report, tags, today).flatMap((when) => {
     const look = looks.get(when.key);
@@ -47,10 +49,6 @@ export function specialItems(report: NewYearReport, tags: readonly ReportTag[], 
 export function meetsNeutral({ calendar: { days }, specialDays: { promise } }: NewYearReport, tags: readonly ReportTag[]): boolean {
   const special = new Set([...(promise?.dates ?? []), ...tags.flatMap(({ allDates = [] }) => allDates)]);
   return days.some(({ date, luckLevel }) => luckLevel === "neutral" && special.has(date));
-}
-
-export function SpecialTitle() {
-  return <h2 className="big">{t("toss-report.special.section.head")}</h2>;
 }
 
 export function BasisNote() {
@@ -103,13 +101,10 @@ function WhenFigure({ item, report, today }: { readonly item: SpecialItem; reado
   );
 }
 
-/** 리포트를 만든 날. 앞 리포트는 이 해의 첫날부터 셉니다. */
-export const madeOn = ({ start, calendar: { countsFrom = start } }: NewYearReport) => countsFrom;
-
 export function SpecialPart({ report, tags, items, today }: { readonly report: NewYearReport; readonly tags: readonly ReportTag[]; readonly items: readonly SpecialItem[]; readonly today: string }) {
   return (
     <div id="days">
-      <Section><div className="text"><SpecialTitle /></div></Section>
+      <Overview report={report} items={items} today={today} />
       {items.map((item) => (
         <Section key={item.when.key} id={item.when.key}>
           <SpecialHead item={item} />

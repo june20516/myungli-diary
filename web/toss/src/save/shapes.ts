@@ -129,9 +129,18 @@ function pictureShape(element: Element, origin: DOMRect): Shape {
   };
 }
 
+/** 글 옆에 홀로 놓인 소품 */
+function propShape(image: HTMLImageElement, origin: DOMRect): Shape {
+  const { left, top, width, height } = image.getBoundingClientRect();
+  const place = { x: left - origin.left, y: top - origin.top, width, height };
+  const area = { x: place.x - SHADOW_SPILL, y: place.y - SHADOW_SPILL, width: width + SHADOW_SPILL * 2, height: height + SHADOW_SPILL * 2 };
+  return { kind: "picture", ...area, ground: place, fill: PAPER, film: null, stickers: [{ src: image.src, x: place.x, y: place.y, width, turn: 0, isProp: true }] };
+}
+
+/** 사방을 두른 테두리 */
 function borderStroke(style: CSSStyleDeclaration): Stroke | null {
   const width = px(style.borderLeftWidth);
-  return width === 0 ? null : { color: style.borderLeftColor, width, dashed: style.borderLeftStyle === "dashed" };
+  return width === 0 || px(style.borderRightWidth) === 0 ? null : { color: style.borderLeftColor, width, dashed: style.borderLeftStyle === "dashed" };
 }
 
 function boxShapes(element: Element, origin: DOMRect): Shape[] {
@@ -142,6 +151,9 @@ function boxShapes(element: Element, origin: DOMRect): Shape[] {
   const stroke = insetStroke(style.boxShadow) ?? borderStroke(style);
   const radius = Math.min(px(style.borderTopLeftRadius), rect.width / 2, rect.height / 2);
   const shapes: Shape[] = fill === null && stroke === null ? [] : [{ kind: "box", ...place, radius, fill, stroke }];
+  // 왼쪽에만 있는 테두리는 이어진 날을 묶는 줄입니다.
+  const leftLine = px(style.borderLeftWidth);
+  if (stroke === null && leftLine > 0) shapes.push({ kind: "box", ...place, width: leftLine, radius: 0, fill: style.borderLeftColor, stroke: null });
   const topLine = px(style.borderTopWidth);
   // 위에만 있는 테두리는 항목을 나누는 가는 줄입니다.
   if (stroke === null && topLine > 0) shapes.push({ kind: "box", ...place, height: topLine, radius: 0, fill: style.borderTopColor, stroke: null });
@@ -236,6 +248,7 @@ export function shapesOf(page: Element): readonly Shape[] {
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
     if (node instanceof SVGRectElement) return [rectShape(node, origin)];
     if (node instanceof SVGLineElement) return [lineShape(node, origin)];
+    if (node instanceof HTMLImageElement) return [propShape(node, origin)];
     if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
     if (node.matches(".stickers") && inPicture) return [];
     const isPicture = node.matches(PICTURE);

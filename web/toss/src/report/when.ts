@@ -36,6 +36,9 @@ export function bestTitle({ date }: { readonly date: string }, { countsFrom = ""
   return t(madeLate || isNextYear(date) ? "toss-report.special.best.next.title" : "toss-report.special.best.title");
 }
 
+/** 리포트를 만든 날. 앞 리포트는 이 해의 첫날부터 셉니다. */
+export const madeOn = ({ start, calendar: { countsFrom = start } }: NewYearReport) => countsFrom;
+
 /** 조심할 때: 흐름이 조심인 달의 기간. 잇따르는 달은 한 덩이입니다. */
 export function cautionsOf({ months }: Pick<NewYearReport, "months">): readonly Period[] {
   const periods: Period[] = [];

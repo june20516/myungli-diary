@@ -5,15 +5,16 @@ import { WhenBoard, boardRows, whenMonths } from "../report/board.tsx";
 import { CalendarHead, CautionNote, LevelCounts, NumberedDays, SameNameDay } from "../report/calendar.tsx";
 import { CautionItem, GlanceRows, GlanceTitle, GoodItem, RememberItem } from "../report/glance.tsx";
 import { AheadText, MonthHead, MonthMeeting, MonthsHead, PastMonth, PastTitle, splitMonths } from "../report/months.tsx";
+import { KindRow, KindsCaution, MonthDays, OverviewHead, rareFirst, specialMonths } from "../report/overview.tsx";
 import { DecadeFigure, DecadeHead, NatalFigure, NatalHead } from "../report/natal.tsx";
 import { ClosingHead, ClosingNotes, RarityHead, YearFigure } from "../report/report.tsx";
-import { BasisNote, CautionFirst, SpecialHead, SpecialRead, SpecialTitle, SpecialTodo, madeOn, meetsNeutral, specialItems } from "../report/special.tsx";
+import { BasisNote, CautionFirst, SpecialHead, SpecialRead, SpecialTodo, meetsNeutral, specialItems, type SpecialItem } from "../report/special.tsx";
 import { knownTags } from "../report/tags.ts";
 import { Read } from "../report/text.tsx";
 import { LetterLabel, MeetingFigure, ThemeHead } from "../report/theme.tsx";
 import { TopicHead, knownTopics, topicMonths } from "../report/topics.tsx";
 import type { Daeun, Month, Natal, NewYearReport, RenderedText, Theme, Topic } from "../report/types.ts";
-import { cautionsOf } from "../report/when.ts";
+import { cautionsOf, madeOn } from "../report/when.ts";
 import { groupByMonth, monthTitle, plain } from "../report/words.ts";
 
 type Blocks = readonly ReactNode[];
@@ -94,19 +95,29 @@ function calendarBlocks({ calendar: { text, counts, countsFrom = "", days }, spe
   ];
 }
 
+/** 종류별로 본 것 뒤에 달마다 본 것을 모두 펼칩니다. */
+function overviewBlocks(report: NewYearReport, items: readonly SpecialItem[]): Blocks {
+  if (items.length === 0) return [];
+  const cautions = cautionsOf(report);
+  return [
+    ...rareFirst(items).map((item, index) => <>{index === 0 && <><OverviewHead report={report} /><KindsCaution items={items} cautions={cautions} /></>}<KindRow item={item} isLink={false} /></>),
+    ...specialMonths(items, madeOn(report)).map((month) => <div className="month-panel"><MonthDays month={month} items={items} cautions={cautions} /></div>),
+  ];
+}
+
 /** 머리와 할 일은 판의 첫 줄과 한 덩이이고, 날이 많으면 판이 줄 사이에서 쪽이 나뉩니다. 오늘을 모르는 파일에는 가까운 날이 없습니다. */
 function specialBlocks(report: NewYearReport): Blocks {
   const tags = knownTags(report.tags);
   const items = specialItems(report, tags, madeOn(report));
-  const blocks = items.flatMap((item, index) => {
+  const blocks = items.flatMap((item) => {
     const { when, dates } = item;
     const rows = boardRows(whenMonths(when, madeOn(report)));
-    const head = <>{index === 0 && <SpecialTitle />}<SpecialHead item={item} /><SpecialTodo item={item} /><CautionFirst item={item} cautions={cautionsOf(report)} /></>;
+    const head = <><SpecialHead item={item} /><SpecialTodo item={item} /><CautionFirst item={item} cautions={cautionsOf(report)} /></>;
     const boards = rows.map((months) => <WhenBoard when={when} months={months} look={dates} />);
     const [first, ...others] = boards;
     return [<>{head}{first}</>, ...others, <SpecialRead item={item} />];
   });
-  return meetsNeutral(report, tags) ? [...blocks, <BasisNote />] : blocks;
+  return [...overviewBlocks(report, items), ...blocks, ...(meetsNeutral(report, tags) ? [<BasisNote />] : [])];
 }
 
 export function blocksOf(report: NewYearReport): readonly FileBlock[] {
