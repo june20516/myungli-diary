@@ -564,7 +564,7 @@
 - {slot: new_year.calendar, key: new_year.calendar.left.teen, text: "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에는 비싼 물건을 사지 말고 약속도 하나쯤 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar.good_in_caution, text: "조심할 때라고 모든 날이 무겁지는 않아요. 그 안에도 잘 풀리는 날이 있으니, 꼭 해야 할 일은 그런 날에 하세요."}
 - {slot: new_year.day, key: new_year.day.best_reason.yongsin_day, text: "타고난 사주에서 가장 필요하다고 본 {element} 기운이 그날의 글자에 들고, 부담이 되는 기운은 없어요."}
-- {slot: new_year.day, key: new_year.day.best_reason.gwiin_day, text: "사주에서 어려울 때 돕는 사람을 뜻하는 천을귀인이 드는 날이에요. 귀인의 날은 태어난 날의 글자로 찾아요."}
+- {slot: new_year.day, key: new_year.day.best_reason.gwiin_day, text: "어려울 때 돕는 사람을 사주에서는 천을귀인이라고 해요. 이날은 그 귀인이 드는 날이에요. 귀인의 날은 태어난 날의 글자로 찾아요."}
 - {slot: new_year.day, key: new_year.day.best_reason.virtue, text: "옛 책에서 달마다 따로 꼽아 둔 좋은 날이기도 해요."}
 - {slot: new_year.day, key: new_year.day.best_reason.virtue.cheondeok, text: "날을 고르는 옛 책인 협기변방서에 좋은 날로 적힌 천덕일이기도 해요."}
 - {slot: new_year.day, key: new_year.day.best_reason.virtue.woldeok, text: "날을 고르는 옛 책인 협기변방서에 좋은 날로 적힌 월덕일이기도 해요."}
