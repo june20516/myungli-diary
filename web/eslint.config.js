@@ -21,7 +21,7 @@ export default tseslint.config(
   { files: ["toss/src/**/*.{ts,tsx}"], languageOptions: { globals: { ...globals.browser } } },
   ...tossLayer(["toss/src/**/*.{ts,tsx}"], ["toss/src/toss/real.ts"], ["@apps-in-toss/*", "@toss/*"], "토스 SDK는 src/toss/real.ts에서만 부릅니다."),
   ...tossLayer(["toss/src/purchase/**"], [], ["@apps-in-toss/*", "@toss/*", "react", "react-dom", "**/screens/**", "**/real.ts", "**/http.ts"], "구매 순서는 화면과 진짜 연결부를 모릅니다(port.ts만)."),
-  ...tossLayer(["toss/src/report/**"], [], ["@apps-in-toss/*", "@toss/*", "**/toss/**", "**/purchase/**", "**/api/**", "**/screens/**"], "리포트 본문은 토스, 구매, server를 모릅니다."),
+  ...tossLayer(["toss/src/report/**"], [], ["@apps-in-toss/*", "@toss/*", "../toss/**", "**/purchase/**", "**/api/**", "**/screens/**"], "리포트 본문은 토스, 구매, server를 모릅니다."),
   ...tossLayer(["toss/src/birth/**"], [], ["@apps-in-toss/*", "@toss/*", "react", "**/toss/**", "**/purchase/**", "**/api/**", "**/screens/**"], "사주 입력 검사는 순수 코드입니다."),
   // 템플릿 식에서 `{조건 || <요소>}`는 조건이 참일 때 그 값(true 등)을 글자로 그립니다(F20, D156, #1654).
   // 조건부 렌더는 `{조건 && <요소>}`나 `{조건 ? <요소> : null}`로 씁니다.

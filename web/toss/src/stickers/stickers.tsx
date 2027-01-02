@@ -26,6 +26,11 @@ function Ears({ fill }: { readonly fill: string }) {
   return <>{[22, 98].map((x) => <ellipse key={x} cx={x} cy="66" rx="12" ry="7" fill={fill} />)}</>;
 }
 
+/** 글 옆에 홀로 놓는 소품. alt를 주지 않으면 꾸밈입니다. */
+export function PropImage({ prop, alt = "" }: { readonly prop: string; readonly alt?: string }) {
+  return <img className="prop" src={imageUrl(prop)} alt={alt} />;
+}
+
 /** 흰 양의 얼굴 */
 function WhiteSheep() {
   return (
@@ -56,7 +61,7 @@ function sheepMarkup(pose: SheepPose, moving: boolean): string {
 }
 
 function stickerBody(sticker: Sticker): ReactNode {
-  if ("prop" in sticker) return <img className="prop" src={imageUrl(sticker.prop)} alt="" />;
+  if ("prop" in sticker) return <PropImage prop={sticker.prop} />;
   if ("crowd" in sticker) return <WhiteSheep />;
   if ("word" in sticker) return <Word word={sticker.word} color={sticker.color} />;
   if ("hanja" in sticker) return <Badge color={sticker.color}><text x="60" y="82.3" textAnchor="middle" fontWeight="600" fontSize="62" lang="ko-Hani" fill={INK_ON[sticker.color]}>{sticker.hanja}</text></Badge>;

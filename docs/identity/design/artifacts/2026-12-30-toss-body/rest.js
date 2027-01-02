@@ -1,6 +1,6 @@
 // 첫 화면(?screen=home), 구매 전 확인(confirm), 공유 시트(save), 공유 그림(image), 목록(list). 문구는 가안이다.
 import { TOPIC, cellKey, chapterSheep, crowd, glanceOf, glanceRows, told, picture, query, receivedProps, text, when } from "./parts.js";
-import { flowKey, flowSign, glanceRow, monthDays, monthRow } from "../2027-01-02-toss-year/figures.js";
+import { flowKey, flowSign, glanceRow, monthDays } from "../2027-01-02-toss-year/figures.js";
 import { specialOf } from "../2027-01-02-toss-days/special.js";
 import { thumb } from "../2026-12-30-toss-story/draw.js";
 
@@ -17,9 +17,9 @@ function home() {
   return `${NAV}<main class="report"><header class="film front-page">${picture({ kind: "home" })}<h1 class="big">태어난 날로 읽는<br>나의 2027년</h1><p class="name">태어난 날과 성별만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요.</p></header>
     <section><div class="text"><h2 class="big">이런 것을 알게 돼요</h2><p class="small quiet">1997년 4월에 태어난 가상 인물의 리포트예요.</p></div><ul class="tastes">
       ${item("특별한 날", "나에게만 드는 날을 많아야 네 가지 골라 드려요.", sample.map(special.row).join(""))}
-      ${item("한 해를 한눈에", "힘낼 달과 조심할 달부터 보여 드려요.", glanceRow(glance, year.months, today) + glanceRows(glance, undefined, flowSign))}
-      ${item("날짜로 찾기", "잘 풀리는 날과 조심할 날을 날짜로 찾아요.", `<h4 class="name">10월</h4>${monthDays(october)}${cellKey()}`)}
-      ${item("열두 달", "달마다 무엇에 힘을 쓸지 읽어요.", monthRow(year.months, ({ flow }) => flow) + flowKey())}
+      ${item("한 해를 한눈에", "힘이 붙는 달과 조심할 달부터 보여 드려요.", glanceRow(glance, year.months, today) + glanceRows(glance, undefined, flowSign))}
+      ${item("잘 풀리는 날, 조심할 날", "잘 풀리는 날과 조심할 날을 날짜로 찾아요.", `<h4 class="name">10월</h4>${monthDays(october)}${cellKey()}`)}
+      ${item("열두 달", "달마다 무엇에 힘을 쓸지 읽어요.", glanceRow(glance, year.months, today) + flowKey(year.months, glance, today))}
       ${item("일, 돈, 관계, 몸과 마음", "네 가지를 따로 풀어 드려요.", `<div class="four">${Object.entries(TOPIC).map(([topic, [name, ground]]) => `<div class="band ${["--sun", "--mint"].includes(ground) ? "on-ink" : ""}" style="--ground:var(${ground})"><p class="name">${name}</p>${chapterSheep(topic)}</div>`).join("")}</div><div class="passage"><p class="small quiet">'일'의 첫 단락이에요. 리포트에는 이런 글이 이어져요.</p>${told(year.topics.find(({ topic }) => topic === "work").paragraphs[0])}</div>`)}
     </ul></section>
     <section><div class="text"><p class="rest">가족이나 친구의 사주로도 볼 수 있어요.</p><h2 class="name">사기 전에 알아 둘 것</h2><ul class="bullets"><li>2029년 2월 4일까지 보관하고 그 뒤에는 지워요.</li><li>태어난 시간을 몰라도 볼 수 있어요.</li><li>내용에 문제가 있으면 환불을 신청할 수 있어요. 환불은 토스 앱의 구매내역에서 신청해요.</li><li>양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬은 것을 사주 계산에 맞춰 골랐어요.</li></ul></div></section>
@@ -27,7 +27,7 @@ function home() {
 }
 
 function confirm() {
-  const inside = [["cup", "힘낼 때와 조심할 때"], ["certificate", "일, 돈, 관계, 몸과 마음"], ["clover", "열두 달과 하루하루 달력"], ["gift", "나에게만 드는 특별한 날"]];
+  const inside = [["cup", "힘이 붙는 때와 조심할 때"], ["certificate", "일, 돈, 관계, 몸과 마음"], ["clover", "열두 달, 잘 풀리는 날과 조심할 날"], ["gift", "나에게만 드는 특별한 날"]];
   return `${NAV}<main><header class="ask"><h1 class="display">엄마의 리포트가 맞나요?</h1><p class="price-big"><span class="name">가격</span><span class="big">${PRICE}</span></p></header>
     <div class="sheetcard"><div class="top"><p class="subtitle">엄마</p><button class="text-btn">고치기</button></div><p>양력 1964년 10월 3일, 오전 6시 20분</p><p>여성</p><p>한국에서 태어난 것으로 계산해요</p></div>
     <ul class="holds">${inside.map(([prop, words]) => `<li>${image(prop)}<span class="name">${words}</span></li>`).join("")}</ul>

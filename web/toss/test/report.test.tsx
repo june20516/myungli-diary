@@ -4,13 +4,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { t } from "../src/copy/ko.ts";
 import { REPORTS, withOneGoodMonth } from "../preview/reports.ts";
+import { monthTone } from "../src/report/glance.tsx";
 import { monthIndexOf } from "../src/report/months.tsx";
 import { ReportBody } from "../src/report/report.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { periodText, plain, weekdayText } from "../src/report/words.ts";
 
 const REPORT = me.newYear as NewYearReport;
-const render = (report: NewYearReport, name = "하늘") => renderToStaticMarkup(<ReportBody name={name} report={report} today="2027-07-10" after={null} />);
+const render = (report: NewYearReport, name = "하늘", today = "2027-07-10") => renderToStaticMarkup(<ReportBody name={name} report={report} today={today} after={null} />);
 function without<T extends object, K extends keyof T>(value: T, key: K): Omit<T, K> {
   const copy = { ...value };
   Reflect.deleteProperty(copy, key);
@@ -19,12 +20,17 @@ function without<T extends object, K extends keyof T>(value: T, key: K): Omit<T,
 /** 태그와 날짜 사이의 묶음을 뺀 글 */
 const wordsOf = (html: string) => html.replaceAll(/<[^>]*>/g, "");
 const titles = (html: string) => [...html.matchAll(/<h2[^>]*>([^<]*)/g)].map(([, title]) => title);
-const PARTS = ["nature", "decade"] as const;
-const LATER_PARTS = ["topic", "month", "calendar", "special", "same"] as const;
+const YEAR_PARTS = ["nature", "decade"] as const;
+const LATER_PARTS = ["topic", "month", "calendar"] as const;
+const headOf = (part: "nature" | "decade" | "topic" | "month" | "calendar" | "special" | "same" | "closing" | "glance") => t(`toss-report.${part}.section.head`);
 /** 올해의 제목은 그 사람의 글입니다. */
-const headsOf = (report: NewYearReport) => [
-  ...(report.glance === undefined ? [] : [t("toss-report.glance.section.head")]),
-  ...PARTS.map((part) => t(`toss-report.${part}.section.head`)), plain(report.theme.title), ...LATER_PARTS.map((part) => t(`toss-report.${part}.section.head`)), t("toss-report.closing.section.head"),
+const headsOf = (report: NewYearReport, { hasSpecial = true, hasRarity = true } = {}) => [
+  ...(report.glance === undefined ? [] : [headOf("glance")]),
+  ...(hasSpecial ? [headOf("special")] : []),
+  ...YEAR_PARTS.map(headOf), plain(report.theme.title), ...LATER_PARTS.map(headOf),
+  ...(hasSpecial ? [t("toss-report.special.readings.head")] : []),
+  ...(hasRarity ? [headOf("same")] : []),
+  headOf("closing"),
 ];
 
 test.each([["나", me], ["엄마", mom]])("%s의 견본 응답이 모든 항목으로 그려짐", (_, example) => {
@@ -37,7 +43,7 @@ test.each([["나", me], ["엄마", mom]])("%s의 견본 응답이 모든 항목�
 test("없는 항목만 빠지고 나머지는 그대로", () => {
   const rest = without(without(REPORT, "rarity"), "tags");
   const html = render({ ...rest, specialDays: {}, daeun: { paragraphs: REPORT.daeun.paragraphs }, theme: { ...REPORT.theme, meetings: [] } });
-  expect(titles(html)).toEqual([...headsOf(REPORT).slice(0, 7), t("toss-report.closing.section.head")]);
+  expect(titles(html)).toEqual(headsOf(REPORT, { hasSpecial: false, hasRarity: false }));
   expect(html).not.toContain("년 정미 대운");
   expect(html).not.toContain('href="#days"');
 });
@@ -81,10 +87,12 @@ test("달의 만남은 있는 달에만 풀이 아래에 따로 놓임", () => {
   expect(html.match(/<\/div><p class="small quiet">만남 이야기<\/p>/g)).toHaveLength(1);
 });
 
-test("늦게 만든 리포트: 눈여겨볼 달이 없으면 띠에 주제 이름만", () => {
-  expect(render(REPORT)).toContain('class="twelve"');
+test("눈여겨볼 달이 없으면 주제의 달 칸도 없음", () => {
+  const cellRows = (html: string) => html.match(/class="month-cells"/g)?.length;
+  // 주제 넷과 한눈에
+  expect(cellRows(render(REPORT))).toBe(5);
   const html = render({ ...REPORT, topics: REPORT.topics.map((topic) => ({ ...topic, notableMonths: [] })) });
-  expect(html).not.toContain('class="twelve"');
+  expect(cellRows(html)).toBe(1);
   expect(html).toContain(`<h3 class="big">${t("toss-report.topic.item.title.work")}</h3>`);
 });
 
@@ -151,24 +159,17 @@ test("이름표의 비율은 5명 중 1명부터 적음", () => {
   expect(tagged([{ ...first, rarity: { oneIn: 4 } }])).not.toContain(rare(4));
 });
 
-test("한 해 내내인 이름표의 막대는 높이가 모두 같고 띠를 넘지 않음", () => {
-  const wholeYear = TAGS.filter(({ kind }) => kind === "gwiin_year");
-  const svg = /<div class="tag-lines".*?<\/svg>/.exec(tagged(wholeYear))?.[0] ?? "";
-  const bars = [...svg.matchAll(/<rect class="day" x="([\d.]+)" y="[\d.]+" width="3" height="([\d.]+)"/g)];
-  expect(bars).toHaveLength(73);
-  expect(new Set(bars.map(([, , height]) => height)).size).toBe(1);
-  expect(Number(bars.at(-1)?.[1]) + 3).toBeLessThanOrEqual(366);
-});
-
-/** 달력의 버튼 줄마다 적힌 글. 등급 넷이 먼저이고 특별한 날이 다음입니다. */
-const marksOf = (html: string) => [...html.matchAll(/<div class="marks">(.*?)<\/div>/g)].map(([, row = ""]) => [...row.matchAll(/<button.*?<\/button>/g)].map(([button]) => wordsOf(button)));
-
-test("달력 고르기: 한 해 내내인 이름표와 날을 다 모르는 이름표는 버튼이 없음", () => {
-  // 가장 좋은 날, 여행, 약속의 날은 늘 버튼이 있습니다.
-  const labels = (tags: readonly ReportTag[]) => marksOf(tagged(tags))[1]?.slice(3);
-  expect(labels([])).toEqual([]);
-  expect(labels(TAGS)).toEqual(TAGS.filter(({ allDates }) => allDates !== undefined).map(({ title }) => plain(title)));
-  expect(labels(WITH_RUN.map((tag) => without(tag, "allDates")))).toEqual([plain(RUN.title)]);
+test("날짜로 찾기: 등급 셋의 단추에 날 수가 있고, 처음 고른 등급의 날짜가 그 수만큼", () => {
+  for (const report of [REPORT, REPORTS.november]) {
+    const html = render(report);
+    const calendar = html.slice(html.indexOf('id="calendar"'));
+    const buttons = [...(/<div class="views three">(.*?)<\/div>/.exec(calendar)?.[1] ?? "").matchAll(/<button.*?<\/button>/g)].map(([button]) => button);
+    const { veryGood, good, caution } = report.calendar.counts;
+    expect(buttons.map((button) => /<small>(\d+)일/.exec(button)?.[1])).toEqual([veryGood, good, caution].map(String));
+    expect(buttons.map((button) => button.includes('aria-pressed="true"'))).toEqual([true, false, false]);
+    const [, board = ""] = calendar.split('class="board grades"');
+    expect(board.slice(0, board.indexOf("</section>")).match(/<small>\([일월화수목금토]\)/g)).toHaveLength(veryGood);
+  }
 });
 
 test("날짜: 요일, 2028년에는 해를 붙임", () => {
@@ -192,7 +193,7 @@ test("한눈에: 늘 석 줄이고, 꼽을 달이 없으면 달 이름도 '가�
 const ONE_GOOD = withOneGoodMonth();
 const monthsShown = (html: string) => [...html.matchAll(/<p class="big">([^<]*)<small>/g)].map(([, name]) => name);
 
-test("한눈에: 달이 하나일 때만 '가장'이고, 비슷한 달은 날짜 순서로 저마다 글이 있음", () => {
+test("한눈에: 좋은 때는 늘 '가장'이고 조심할 때는 모두 적으면 '가장'이 아니며, 비슷한 달은 날짜 순서로 저마다 글이 있음", () => {
   const one = glanceOf(render(ONE_GOOD));
   expect(monthsShown(one)).toEqual(["12월", "4월", "7월"]);
   expect(one).toContain(t("toss-report.glance.item.label.good"));
@@ -200,18 +201,41 @@ test("한눈에: 달이 하나일 때만 '가장'이고, 비슷한 달은 날짜
   expect(one).toContain(t("toss-report.glance.item.label.cautionMany"));
   const similar = glanceOf(render(REPORTS.similar));
   expect(monthsShown(similar)).toEqual(["2월", "11월", "12월", "4월", "7월"]);
+  const moreOn = (today: string) => moreMonths(glanceOf(render(REPORTS.similar, "하늘", today)));
+  expect(moreOn("2027-02-10")).toEqual([["fair", "3월"]]);
+  expect(moreOn("2027-04-05")).toEqual([]);
+  // 만든 날에 이미 지난 달은 여는 날과 상관없이 칠하지 않습니다.
+  const [cells = ""] = render(REPORTS.november, "하늘", "2027-01-02").split('class="month-cells"')[1]?.split("</div>") ?? [];
+  expect(cells.match(/class=" gone"/g)).toHaveLength(9);
   expect(similar).toContain(plain(REPORTS.similar.glance?.good.similar?.text ?? { segments: [] }));
   expect(similar.match(/<p class="name">/g)).toHaveLength(5);
-  expect(similar).not.toContain(t("toss-report.glance.item.label.good"));
+  expect(similar).toContain(`>${t("toss-report.glance.item.label.good")}<`);
 });
 
-test("한눈에: 이어진 조심할 달은 한 덩이이고 이름에서 '가장'을 뺌", () => {
+test("한눈에: 이어진 조심할 달은 한 덩이이고, 적지 않은 달이 남으면 '가장'과 함께 그달을 한 줄로 적음", () => {
   if (ONE_GOOD.glance === undefined) throw new Error("견본에 한눈에가 없음");
   const caution = { ...ONE_GOOD.glance.caution, periods: [{ start: "2027-07-08", end: "2027-10-08" }] };
-  const html = glanceOf(render({ ...ONE_GOOD, glance: { ...ONE_GOOD.glance, caution } }));
+  const html = glanceOf(render({ ...ONE_GOOD, glance: { ...ONE_GOOD.glance, caution } }, "하늘", "2027-02-10"));
   expect(monthsShown(html)).toEqual(["12월", "7월 ~ 9월"]);
   expect(html).toContain("7월 8일 ~ 10월 8일");
-  expect(html).not.toContain(t("toss-report.glance.item.label.caution"));
+  expect(html).toContain(t("toss-report.glance.item.label.caution"));
+  expect(moreMonths(html)).toEqual([["fair", "2월, 3월, 11월"], ["caution", "4월"]]);
+});
+
+/** 글 없이 이름과 달만 적은 줄 */
+const moreMonths = (html: string) => [...html.matchAll(/class="glance-more">.*?month-sign (\w+)".*?<span>([^<]*)<\/span>/g)].map(([, tone, names]) => [tone, names]);
+
+test.each(Object.entries(REPORTS).map(([name, report]): [string, NewYearReport] => [name, report]))("한눈에의 칸과 열두 달의 단추에서 같은 달은 같은 표시이고, 범례에도 그 표시만: %s", (_, report) => {
+  const html = render(report);
+  const [, pick = ""] = html.split('class="pick months12"');
+  const buttons = [...pick.slice(0, pick.indexOf("</div>")).matchAll(/<button[^>]*class="(\w+)"/g)].map(([, tone]) => tone);
+  const [, cells = ""] = html.split('class="month-cells"');
+  const tones = [...cells.slice(0, cells.indexOf("</div>")).matchAll(/<i class="([^"]*)"/g)].map(([, tone = ""]) => (tone.trim() === "gone" ? "neutral" : tone));
+  if (buttons.length > 0 && report.glance !== undefined) expect(tones.slice(-buttons.length)).toEqual(buttons);
+  expect(html).not.toContain('<p class="key"></p>');
+  const key = /id="months".*?<p class="key">(.*?)<\/p>/.exec(html)?.[1] ?? "";
+  const shown = report.months.filter(({ past }) => past !== true).map((month) => monthTone(month, report.glance));
+  expect([...key.matchAll(/month-sign (\w+)/g)].map(([, tone]) => tone)).toEqual(["good", "fair", "caution"].filter((tone) => shown.some((one) => one === tone)));
 });
 
 test("한눈에: 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날, 그날도 없으면 글만", () => {
@@ -225,21 +249,8 @@ test("한눈에: 남은 달에 좋은 달이 없으면 남은 날 가운데 가�
   expect(monthsShown(none)).toEqual(["11월 ~ 2028년 1월"]);
 });
 
-test("같은 길이로 이어지는 때: 다섯까지는 모두, 넘으면 첫째 때와 날을 모두 더한 수의 버튼", () => {
-  const html = render(REPORTS.similar);
-  expect(html).toContain(t("toss-report.special.tag.count.label.runs", { n: 6, k: 3 }));
-  for (const range of ["3월 10일 ~ 3월 15일", "6월 10일 ~ 6월 15일", "10월 10일 ~ 10월 15일"]) expect(html).toContain(`<span>${range}</span>`);
-  expect(html).not.toContain("8월 10일 ~ 8월 15일");
-  expect(html).toContain(t("toss-report.special.tag.all.cta", { n: 42 }));
-  expect(html).toContain(t("toss-report.special.tag.pick.note.period"));
-});
-
 test("비슷한 달이 셋을 넘는 사람: 꼽은 셋만 저마다 글과 함께", () => {
   expect(monthsShown(glanceOf(render(REPORTS.earth)))).toEqual(["7월", "9월", "2028년 1월", "2월 ~ 3월"]);
-});
-
-test("고른 까닭은 같으면 처음 나오는 이름표에만", () => {
-  expect(render(REPORT).split(t("toss-report.special.tag.pick.note.days"))).toHaveLength(2);
 });
 
 test("그날에만 붙는 한마디는 값이 있는 날에만", () => {
@@ -261,12 +272,12 @@ test("한눈에가 없는 앞 리포트: 제목도 항목 띠의 칸도 없음",
 
 const pickersOf = (html: string) => [...html.matchAll(/<div class="pick.*?<\/div>/g)].map(([group]) => group);
 
-test("지나온 달: 남은 달 뒤에 모으고 막대가 없음", () => {
+test("지나온 달: 남은 달 뒤에 모으고 흐름의 색이 없음", () => {
   const [remaining = "", past = ""] = pickersOf(render(REPORTS.july));
   expect(remaining.match(/<button/g)).toHaveLength(8);
-  expect(remaining.match(/class="bar"/g)).toHaveLength(8);
+  expect(remaining.match(/class="(good|neutral|caution)"/g)).toHaveLength(8);
   expect(past.match(/<button/g)).toHaveLength(4);
-  expect(past).not.toContain('class="bar"');
+  expect(past).not.toMatch(/<button[^>]*class=/);
 });
 
 test("남은 달이 셋이면 고르지 않고 모두 펼치고, 칸의 범례는 첫 달력에만 있음", () => {
@@ -278,35 +289,35 @@ test("남은 달이 셋이면 고르지 않고 모두 펼치고, 칸의 범례�
   expect(html).not.toContain(t("toss-report.month.next.cta"));
 });
 
-test("이름표의 날: 다섯까지는 모두 적고 달력 버튼이 없으며, 여섯이면 고른 날만 적음", () => {
-  const [first] = TAGS;
-  if (first === undefined) throw new Error("견본에 이름표가 없음");
-  const days = ["2027-03-01", "2027-04-02", "2027-05-03", "2027-06-04", "2027-07-05", "2027-08-06"];
-  const chipsWith = (count: number) => {
-    const html = tagged([{ ...first, dates: days.slice(0, 3), allDates: days.slice(0, count) }]);
-    const box = html.slice(html.indexOf('class="tag-lines"'));
-    return { chips: /<p class="chips">.*?<\/p>/.exec(box)?.[0].match(/<span>/g)?.length, hasButton: box.includes(t("toss-report.special.tag.all.cta", { n: count })) };
-  };
-  expect(chipsWith(5)).toEqual({ chips: 5, hasButton: false });
-  expect(chipsWith(6)).toEqual({ chips: 3, hasButton: true });
+test("날짜로 찾기: 남은 날이 없는 등급은 단추가 없고 다음 등급이 골라져 있음", () => {
+  const { counts } = REPORTS.nothingSpecial.calendar;
+  expect([counts.veryGood, counts.good, counts.caution]).toEqual([0, 0, 0]);
+  const withCautionOnly = render({ ...REPORT, calendar: { ...REPORT.calendar, counts: { ...REPORT.calendar.counts, veryGood: 0, good: 0 } } });
+  expect(withCautionOnly.match(/<button[^>]*aria-pressed="true"><span><i class="cell/g)).toHaveLength(1);
+  const html = render(REPORTS.nothingSpecial);
+  expect(html).not.toContain('class="views three"');
+  expect(html).not.toContain('class="board grades"');
 });
 
-test("한 장의 달력은 해가 바뀐 달에만 해를 적음", () => {
-  expect(render(REPORT).match(/<small>2028년<\/small>/g)).toHaveLength(2);
+test("한 달의 날짜 달력: 도중에 달이 바뀌는 날에만 달 이름이 붙음", () => {
+  const [, calendar = ""] = render(REPORT).split('class="days7"');
+  const days = calendar.slice(0, calendar.indexOf("</div>"));
+  expect([...days.matchAll(/<small>(\d+월)<\/small>(\d+)/g)].map(([, month, day]) => [month, day])).toEqual([["8월", "1"]]);
 });
 
-test("특별한 날이 하나도 없으면 장과 항목 띠의 칸, 달력의 버튼 줄이 모두 없음", () => {
+test("특별한 날이 하나도 없으면 모아 보는 곳과 풀이, 항목 띠의 칸이 모두 없음", () => {
   const html = render(REPORTS.nothingSpecial);
   expect(titles(html)).not.toContain(t("toss-report.special.section.head"));
   expect(html).not.toContain('href="#days"');
-  expect(marksOf(html)).toHaveLength(1);
-  expect(html).not.toContain(t("toss-report.special.basis.note"));
+  expect(titles(html)).not.toContain(t("toss-report.special.readings.head"));
+  expect(html).not.toContain('class="rule"');
 });
 
-test("가장 좋은 날만 없으면 그 자리와 버튼만 빠짐", () => {
+test("가장 좋은 날만 없으면 그 자리만 빠짐", () => {
   const html = render(REPORTS.noBest);
   expect(html).not.toContain(t("toss-report.special.best.title"));
-  expect(marksOf(html)[1]?.[0]).toBe(t("toss-report.special.travel.title"));
+  expect(html).not.toContain('href="#best"');
+  expect(html).toContain('href="#trip"');
   expect(titles(html)).toContain(t("toss-report.special.section.head"));
 });
 
@@ -314,7 +325,7 @@ test("가장 좋은 날이 2028년이면 제목에서 2027년을 말하지 않�
   const html = render(REPORTS.bestIn2028);
   expect(html).toContain(t("toss-report.special.best.next.title"));
   expect(html).not.toContain(t("toss-report.special.best.title"));
-  expect(html).toContain('<p class="big">2028년 1월 13일</p>');
+  expect(html).toContain('<p class="name">2028년 1월 13일(목)</p>');
 });
 
 test("늦게 만든 리포트의 가장 좋은 날은 남은 날에서만 고른 것이라 제목에서 2027년을 말하지 않음", () => {
@@ -326,15 +337,13 @@ test("늦게 만든 리포트의 가장 좋은 날은 남은 날에서만 고른
   expect(render(REPORTS.earth)).toContain(t("toss-report.special.best.title"));
 });
 
-test("기준이 다르다는 줄은 실제로 다를 때만", () => {
-  const [monthNote, specialNote] = [t("toss-report.month.basis.note"), t("toss-report.special.basis.note")];
+test("겹칠 때의 규칙은 한 번만, 주제의 달을 보라는 줄은 실제로 다를 때만", () => {
+  const monthNote = t("toss-report.month.basis.note");
+  expect(render(REPORTS.early).split(t("toss-report.special.rule.body"))).toHaveLength(2);
   expect(render(REPORTS.early)).toContain(monthNote);
-  expect(render(REPORTS.early)).toContain(specialNote);
   const flowAt = (start: string) => REPORT.months.find((month) => month.start === start)?.flow;
   const agreeing = REPORT.topics.map((topic) => ({ ...topic, notableMonths: topic.notableMonths.filter(({ kind, start }) => flowAt(start) === kind) }));
   expect(render({ ...REPORT, topics: agreeing })).not.toContain(monthNote);
-  const days = REPORT.calendar.days.map((day) => ({ ...day, luckLevel: "good" as const }));
-  expect(render({ ...REPORT, calendar: { ...REPORT.calendar, days } })).not.toContain(specialNote);
 });
 
 test("7월 27일에는 달력의 등급이 함께 적힘", () => {

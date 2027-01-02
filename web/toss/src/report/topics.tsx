@@ -1,11 +1,10 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { ChapterSheep, Head, TOPIC_GROUND } from "./band.tsx";
-import { monthMarks, type MonthMark } from "./figures.ts";
-import { BusyMark, FlowMark } from "./lines.tsx";
+import { MonthCells, Sign } from "./cells.tsx";
 import { Paragraphs, Section } from "./text.tsx";
 import { TOPIC_NAMES, type Month, type NotableMonth, type Topic, type TopicName } from "./types.ts";
-import { monthOf, periodText, plain } from "./words.ts";
+import { periodText, plain } from "./words.ts";
 
 type KnownTopic = Topic & { readonly topic: TopicName };
 
@@ -19,8 +18,8 @@ function monthLabel(topic: TopicName, kind: NotableMonth["kind"]): string {
 function Notable({ topic, month }: { readonly topic: TopicName; readonly month: NotableMonth }) {
   return (
     <div className="when-row">
-      <p className="tone small">{month.kind === "busy" ? <BusyMark /> : <FlowMark flow={month.kind} />}{monthLabel(topic, month.kind)}</p>
-      <p className="name">{periodText(month)}</p>
+      <p className="small name"><Sign tone={month.kind}>{monthLabel(topic, month.kind)}</Sign></p>
+      <p className="big">{periodText(month)}</p>
       {month.text !== undefined && <p className="rest">{plain(month.text)}</p>}
     </div>
   );
@@ -34,21 +33,12 @@ export function knownTopics(topics: readonly Topic[]): readonly KnownTopic[] {
   });
 }
 
-/** 열두 달 막대에서 눈여겨볼 달만 모습이 다릅니다. */
-export function TwelveMonths({ marks }: { readonly marks: readonly MonthMark<string>[] }) {
-  return (
-    <div className="twelve" aria-hidden="true">
-      {marks.map(({ start, look }, index) => <span key={start} className={look}><i className="bar" style={{ "--k": index } as CSSProperties} />{monthOf(start)}</span>)}
-    </div>
-  );
-}
-
-/** 눈여겨볼 달마다 한 덩이. 막대는 첫 달의 글과 함께 있고, 그런 달이 없으면 막대도 없습니다. */
+/** 눈여겨볼 달마다 한 덩이. 달 칸은 첫 달의 글과 함께 있고, 그런 달이 없으면 칸도 없습니다. */
 export function topicMonths({ topic, notableMonths }: KnownTopic, months: readonly Month[]): readonly ReactNode[] {
-  const marks = monthMarks(months, (start) => notableMonths.find((month) => month.start <= start && start <= month.end)?.kind);
+  const toneOf = ({ start }: Month) => notableMonths.find((month) => month.start <= start && start <= month.end)?.kind;
   return notableMonths.map((month, index) => (
     <div key={month.start} className="topic-months">
-      {index === 0 && <div><TwelveMonths marks={marks} /></div>}
+      {index === 0 && <MonthCells months={months} toneOf={toneOf} />}
       <Notable topic={topic} month={month} />
     </div>
   ));

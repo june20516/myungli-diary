@@ -1,10 +1,14 @@
-// 시험 화면에서 고르는 리포트. 1월, 7월, 11월의 것과 용신이 토인 사람의 것은 server가 실제로 만든 응답입니다.
+// 시험 화면에서 고르는 리포트. nothingSpecial 앞의 것은 server가 실제로 만든 응답입니다.
 // 나머지는 드문 경우를 보려고 견본을 고친 것이고, 거기에 적은 글은 원고가 아닙니다.
+import busy from "@examples/new-year-report-busy.json";
 import earth from "@examples/new-year-report-earth.json";
 import july from "@examples/new-year-report-july.json";
 import example from "@examples/new-year-report-me.json";
 import noGoodLeft from "@examples/new-year-report-no-good-left.json";
 import november from "@examples/new-year-report-november.json";
+import overlap from "@examples/new-year-report-overlap.json";
+import sparse from "@examples/new-year-report-sparse.json";
+import twoTags from "@examples/new-year-report-two-tags.json";
 import type { Glance, GlanceGood, GlanceMonth, LuckLevel, NewYearReport, RenderedText, ReportTag } from "../src/report/types.ts";
 import type { ReportKind } from "./report-kinds.ts";
 
@@ -101,6 +105,10 @@ export const REPORTS = {
   november: november.newYear as NewYearReport,
   noGoodLeft: noGoodLeft.newYear as NewYearReport,
   earth: earth.newYear as NewYearReport,
+  busy: busy.newYear as NewYearReport,
+  overlap: overlap.newYear as NewYearReport,
+  twoTags: twoTags.newYear as NewYearReport,
+  sparse: sparse.newYear as NewYearReport,
   /** 2028년 2월 1일에 만든 리포트의 일부 */
   nothingSpecial: { ...madeOn("2028-02-01"), specialDays: {}, tags: [] },
   similar: withEverything(),
