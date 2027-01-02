@@ -20,7 +20,7 @@ const itemsOf = (report: NewYearReport, today = madeOn(report)) => specialItems(
 const overviewOf = (report: NewYearReport, today = madeOn(report)) => renderToStaticMarkup(<Overview report={report} items={itemsOf(report, today)} today={today} />);
 const keysOf = (items: readonly SpecialItem[]) => items.map(({ when }) => when.key);
 
-const stretch = (start: string, end = start): Stretch => ({ start, end, length: lengthOf({ start, end }), isPast: false, inCaution: false });
+const stretch = (start: string, end = start): Stretch => ({ start, end, length: lengthOf({ start, end }), isPast: false });
 /** 날짜만 바꾼 항목. 날짜는 "시작~끝" 모양입니다. */
 function itemOn(key: string, ...dates: readonly string[]): SpecialItem {
   const [item] = itemsOf(ME);
@@ -31,11 +31,14 @@ function itemOn(key: string, ...dates: readonly string[]): SpecialItem {
 const wordsOf = (html: string) => html.replaceAll(/<span class="spoken">[^<]*<\/span>/g, "").replaceAll(/<[^>]+>/g, "").replaceAll("&#x27;", "'");
 /** 낭독기가 읽는 날짜. 뒤의 쉼표는 뺍니다. */
 const spokenIn = (html: string) => [...html.matchAll(/<span class="spoken">([^<]*?),? <\/span>/g)].map(([, date]) => date);
-/** 표의 줄마다 보이는 글 */
+/** 빈칸은 낭독기에만 "없음"입니다. */
+const NONE = t("toss-report.special.all.none.label.cell");
+/** 표의 줄마다 보이는 글. 빈칸은 "없음"으로 적습니다. */
 function rowsOf(items: readonly SpecialItem[], cautions: readonly Period[] = [], since = "2027-02-04"): readonly string[] {
   const months = monthsOf(items, cautions, since);
   const html = renderToStaticMarkup(<YearTable items={items} cautions={cautions} months={months} firstNextYear={firstNextYearOf(months)} />);
-  return [...(/<tbody>(.*)<\/tbody>/.exec(html)?.[1] ?? "").matchAll(/<tr[^>]*>(.*?)<\/tr>/g)].map(([, row = ""]) => [...row.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, cell = ""]) => wordsOf(cell)).filter((text) => text !== "").join(" | "));
+  const visible = html.replaceAll(/<span class="spoken">([^<]*)<\/span>(?=<\/td>)/g, (spoken, text) => (text === NONE ? NONE : spoken));
+  return [...(/<tbody>(.*)<\/tbody>/.exec(visible)?.[1] ?? "").matchAll(/<tr[^>]*>(.*?)<\/tr>/g)].map(([, row = ""]) => [...row.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map(([, cell = ""]) => wordsOf(cell)).filter((text) => text !== "").join(" | "));
 }
 const times = (n: number) => Array.from({ length: n }, (_, index) => `2027-03-${String(index * 2 + 1).padStart(2, "0")}`);
 
@@ -44,7 +47,7 @@ test("이름과 첫 문장이 모두 있고, 누를 단추가 없음", () => {
     const html = overviewOf(report);
     for (const { when, text } of itemsOf(report)) {
       expect(html).toContain(`<h4 class="name">${when.title}</h4>`);
-      if (text.leadCount !== undefined) expect(html).toContain(`<p class="todo">${plain({ segments: text.segments.slice(0, text.leadCount) })}</p>`);
+      if (text.leadCount !== undefined) expect(html).toContain(`<p class="todo">${plain({ segments: text.segments.slice(0, text.leadCount) })}`);
     }
     expect(html).not.toContain("<button");
     expect([...html.matchAll(/<a href="#([^"]+)" class="go"/g)].map(([, key]) => key).sort()).toEqual(keysOf(itemsOf(report)).sort());
@@ -209,5 +212,5 @@ test("늦게 산 사람에게 먼저 끝난 조심할 때를 말하지 않고, �
   expect(cautionsLeft(late, today)).toEqual(cautionsOf(late).filter(({ end }) => end >= today));
   const html = overviewOf({ ...late, months: late.months.map((month) => ({ ...month, flow: "neutral" as const })) }, today);
   expect(html).not.toContain('id="care"');
-  expect(/<nav class="ways".*?<\/nav>/.exec(html)?.[0].match(/<a /g)).toHaveLength(2);
+  expect(/<nav class="jumps".*?<\/nav>/.exec(html)?.[0].match(/<a /g)).toHaveLength(2);
 });

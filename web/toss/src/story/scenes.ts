@@ -91,7 +91,7 @@ function bigMonths(report: NewYearReport): readonly BigMonth[] {
   return bestDay === undefined ? times : [{ label: t("toss-report.glance.item.label.bestDay"), name: dayText(bestDay) }, ...times];
 }
 
-const stretchOf = ({ start, end }: Period): Stretch => ({ start, end, length: lengthOf({ start, end }), isPast: false, inCaution: false });
+const stretchOf = ({ start, end }: Period): Stretch => ({ start, end, length: lengthOf({ start, end }), isPast: false });
 
 export function scenesOf(name: string, report: NewYearReport): readonly Scene[] {
   const { headline, theme, specialDays: { best, trip }, tags, rarity } = report;

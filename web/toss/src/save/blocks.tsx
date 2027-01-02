@@ -1,7 +1,6 @@
 // 내려받는 파일의 덩이(design README "내려받는 파일"). 덩이는 쪽 사이에서 나누지 않습니다.
 // 제목과 그림은 첫 단락과 한 덩이라 쪽 끝에 홀로 남지 않고, 항목이 바뀌어도 남은 자리에서 이어 시작합니다. 주제 넷만 새 쪽에서 시작합니다.
 import type { ReactNode } from "react";
-import { WhenBoard, boardRows, hasBoard, whenMonths } from "../report/board.tsx";
 import { CalendarHead, CautionNote, LevelCounts, NumberedDays, SameNameDay } from "../report/calendar.tsx";
 import { CautionItem, GlanceTitle, GoodItem, RememberItem, ToneCells } from "../report/glance.tsx";
 import { AheadText, MonthHead, MonthMeeting, MonthsHead, PastMonth, PastTitle, splitMonths } from "../report/months.tsx";
@@ -9,7 +8,7 @@ import { overlapsOf } from "../report/groups.ts";
 import { ByMonthTitle, ByNameTitle, Care, KindEntry, Overlaps, OverviewHead, inNameOrder } from "../report/overview.tsx";
 import { DecadeFigure, DecadeHead, NatalFigure, NatalHead } from "../report/natal.tsx";
 import { ClosingHead, ClosingNotes, RarityHead } from "../report/report.tsx";
-import { CautionFirst, ReadingsTitle, SpecialHead, SpecialRead, specialItems } from "../report/special.tsx";
+import { ReadingsTitle, SpecialHead, SpecialRead, specialItems } from "../report/special.tsx";
 import { knownTags } from "../report/tags.ts";
 import { Read } from "../report/text.tsx";
 import { LetterLabel, MeetingFigure, ThemeHead } from "../report/theme.tsx";
@@ -106,25 +105,18 @@ function overviewBlocks(report: NewYearReport): readonly FileBlock[] {
   const months = monthsOf(items, cautions, madeOn(report));
   const blocks: Blocks = [
     ...inNameOrder(items).map((item, index) => <>{index === 0 && <><OverviewHead report={report} /><ByNameTitle items={items} /></>}<ul className="blocks"><KindEntry item={item} /></ul></>),
-    ...months.map((month, index) => <>{index === 0 && <ByMonthTitle />}<YearTable items={items} cautions={cautions} months={[month]} firstNextYear={firstNextYearOf(months)} /></>),
     ...(cautions.length > 0 ? [<div className="day-notes"><Care report={report} cautions={cautions} /></div>] : []),
     ...(overlaps.length > 0 ? [<div className="day-notes"><Overlaps overlaps={overlaps} /></div>] : []),
+    ...months.map((month, index) => <>{index === 0 && <ByMonthTitle />}<YearTable items={items} cautions={cautions} months={[month]} firstNextYear={firstNextYearOf(months)} /></>),
   ];
   return blocks.map((content, index) => ({ content, opensPage: index === 0 }));
 }
 
 const itemsOf = (report: NewYearReport) => specialItems(report, knownTags(report.tags), madeOn(report));
 
-/** 머리는 판의 첫 줄과 한 덩이이고, 날이 많으면 판이 줄 사이에서 쪽이 나뉩니다. 오늘을 모르는 파일에는 가까운 날이 없습니다. */
+/** 이름마다 한 덩이. 차례는 모아 보는 곳과 같습니다. */
 function specialBlocks(report: NewYearReport): Blocks {
-  return itemsOf(report).flatMap((item, index) => {
-    const { when } = item;
-    const rows = hasBoard(when) ? boardRows(whenMonths(when, madeOn(report))) : [];
-    const head = <>{index === 0 && <ReadingsTitle />}<SpecialHead item={item} /><CautionFirst item={item} cautions={cautionsOf(report)} /></>;
-    const boards = rows.map((months) => <WhenBoard when={when} months={months} />);
-    const [first, ...others] = boards;
-    return [<>{head}{first}</>, ...others, <SpecialRead item={item} />];
-  });
+  return inNameOrder(itemsOf(report)).map((item, index) => <>{index === 0 && <ReadingsTitle />}<SpecialHead item={item} /><SpecialRead item={item} cautions={cautionsOf(report)} /></>);
 }
 
 export function blocksOf(report: NewYearReport): readonly FileBlock[] {

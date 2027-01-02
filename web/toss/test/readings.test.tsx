@@ -9,7 +9,7 @@ import { leadAndRest } from "../src/report/words.ts";
 import { blocksOf } from "../src/save/blocks.tsx";
 
 const itemsOf = (report: NewYearReport) => specialItems(report, knownTags(report.tags), madeOn(report));
-const readingOf = (item: SpecialItem) => /<p class="rest">([^<]*)<\/p>/.exec(renderToStaticMarkup(<SpecialRead item={item} />))?.[1];
+const readingOf = (item: SpecialItem) => /<p class="rest">([^<]*)<\/p>/.exec(renderToStaticMarkup(<SpecialRead item={item} cautions={[]} />))?.[1];
 
 test("특별한 날의 풀이는 비지 않고, 목록에서 말한 할 일을 되풀이하지 않음(화면과 파일)", () => {
   for (const report of Object.values(REPORTS)) {

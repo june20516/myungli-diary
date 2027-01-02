@@ -1,5 +1,5 @@
 // "어떤 날이 언제부터 언제까지"를 하나의 모양으로. 가장 좋은 날, 여행, 이름표, 약속의 날이 모두 이 모양입니다. 그리는 법은 모릅니다.
-import { runsOf, touches } from "@design/web/toss/board/board.js";
+import { runsOf } from "@design/web/toss/board/board.js";
 import { t } from "../copy/ko.ts";
 import { periodsOf } from "./tags.ts";
 import type { NewYearReport, Period, ReportTag } from "./types.ts";
@@ -10,8 +10,6 @@ export interface Stretch extends Period {
   /** 양 끝을 모두 센 날 수 */
   readonly length: number;
   readonly isPast: boolean;
-  /** 흐름이 조심인 달에 하루라도 드는지 */
-  readonly inCaution: boolean;
 }
 
 export interface When {
@@ -58,12 +56,10 @@ export function cautionsLeft(report: NewYearReport, today: string): readonly Per
 /** 특별한 날 모두, 본문의 차례대로. today보다 먼저 끝난 덩이는 지난 것입니다. */
 export function whensOf(report: NewYearReport, tags: readonly ReportTag[], today: string): readonly When[] {
   const { calendar, specialDays: { best, trip, promise } } = report;
-  const cautions = cautionsOf(report);
   const stretchesOf = (periods: readonly Period[]) => periods.map(({ start, end }): Stretch => ({
     start, end,
     length: lengthOf({ start, end }),
     isPast: end < today,
-    inCaution: touches({ start, end }, cautions),
   }));
   const ofTag = (tag: ReportTag): When => {
     const base = { key: tagKey(tag), kind: "tag", title: plain(tag.title) } as const;

@@ -96,7 +96,7 @@ test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와
   await toss.open();
   await toss.toReport();
   await expect(toss.app.locator("#days .blocks > li")).not.toHaveCount(0);
-  await expect(toss.app.locator("main .board").last()).toBeVisible();
+  await expect(toss.app.locator("main .day-page")).toBeVisible();
   await toss.button(copy("toss-report.save.open.cta")).first().click();
   await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), toss.tap(copy("toss-save.file.cta"))]);
 });

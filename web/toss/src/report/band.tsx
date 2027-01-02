@@ -32,7 +32,11 @@ export function ChapterSheep({ chapter, prop }: { readonly chapter: Chapter; rea
 /** 색을 정하면 색 띠, 자를 곳(cut)을 정하면 막입니다. */
 export type HeadLook = { readonly ground: Ground } | { readonly cut: FilmCut };
 
+export function filmLook(cut: FilmCut) {
+  return { className: "film", style: { "--at": FILM_CUTS[cut] } as CSSProperties };
+}
+
 export function Head({ sheep, children, ...look }: { readonly sheep: ReactNode; readonly children: ReactNode } & HeadLook) {
-  const { className, style } = "ground" in look ? bandLook(look.ground) : { className: "film", style: { "--at": FILM_CUTS[look.cut] } as CSSProperties };
+  const { className, style } = "ground" in look ? bandLook(look.ground) : filmLook(look.cut);
   return <div className={`head ${className}`} style={style}><div className="words">{children}</div>{sheep}</div>;
 }

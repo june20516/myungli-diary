@@ -1,18 +1,17 @@
 // 특별한 날: 가장 좋은 날, 여행, 사람마다 다른 이름표(0~4개), 약속의 날. 하나도 없으면 장 전체가 빠집니다.
-// 저마다 이름, 드는 날, 열두 달 판, 풀이의 차례입니다(V172). 할 일 한 문장은 첫머리와 모아 보는 곳에만 있습니다(AQ14-R1).
+// 목록을 본 다음에 읽는 곳이라 목록에 없던 까닭부터 시작합니다(V180). 할 일과 드는 날은 모아 보는 곳에 있습니다.
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { BEST_PROP, PROMISE_PROP, TRIP_PROP, promisePose, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
-import { ChapterSheep, Head, tagCut, type HeadLook } from "./band.tsx";
-import { SpokenDates, WhenBoard, hasBoard, whenMonths } from "./board.tsx";
-import { CareNote } from "./overview.tsx";
+import { ChapterSheep, Head, filmLook, tagCut, type HeadLook } from "./band.tsx";
+import { CareNote, inNameOrder } from "./overview.tsx";
 import { rarityText } from "./tags.ts";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
 import { cautionsMet, exceptText, joinedOf, nextText, whenText } from "./when-words.ts";
-import { cautionsOf, madeOn, tagKey, whensOf, type When } from "./when.ts";
-import { leadAndRest, plain } from "./words.ts";
+import { cautionsOf, tagKey, whensOf, type When } from "./when.ts";
+import { dayNumber, leadAndRest, monthTitle, plain, weekdayName } from "./words.ts";
 
 export interface SpecialItem {
   readonly when: When;
@@ -48,7 +47,17 @@ export function ReadingsTitle() {
   return <h2 className="big">{t("toss-report.special.readings.head")}</h2>;
 }
 
+/** 일력 한 장. 2028년이면 달 앞에 해가 붙습니다. */
+function DayPage({ date }: { readonly date: string }) {
+  return <p className="day-page"><span>{monthTitle(date.slice(0, 7))}</span> <b>{dayNumber({ date })}<span className="spoken">일</span></b> <span>{weekdayName(date)}</span></p>;
+}
+
 export function SpecialHead({ item: { when, head, sheep } }: { readonly item: SpecialItem }) {
+  const [first] = when.stretches;
+  if (when.kind === "best" && first !== undefined) {
+    const { className, style } = filmLook("special");
+    return <div className={`head ${className} best-head`} style={style}><h3 className="big">{when.title}</h3><DayPage date={first.start} />{sheep}</div>;
+  }
   const time = whenText(when);
   const joined = joinedOf(when.stretches);
   return (
@@ -63,9 +72,9 @@ export function SpecialHead({ item: { when, head, sheep } }: { readonly item: Sp
 /** 한마디가 조심할 달을 이미 말하는지. 앞 리포트에만 있고, 새 리포트에는 1월 1일의 한마디만 남습니다(AQ12-R4). */
 const saysCaution = (note: RenderedText | undefined) => note !== undefined && plain(note).includes("조심할 달");
 
-/** 드는 날이 조심할 때와 겹치면 판 바로 위에서 그 기간을 한 번 말합니다(AQ12-R5, AQ13-R4). 한마디가 같은 말을 하면 뺍니다. */
-export function CautionFirst({ item: { when, note }, cautions }: { readonly item: SpecialItem; readonly cautions: readonly Period[] }) {
-  const met = saysCaution(note) ? [] : cautionsMet(when.stretches, cautions);
+/** 때가 하나인 이름에만, 그날이 드는 조심할 때의 기간을 적습니다(V180). 한마디가 같은 말을 하면 뺍니다. */
+export function CautionSpan({ item: { when, note }, cautions }: { readonly item: SpecialItem; readonly cautions: readonly Period[] }) {
+  const met = when.stretches.length !== 1 || saysCaution(note) ? [] : cautionsMet(when.stretches, cautions);
   return met.length > 0 && <CareNote cautions={met} />;
 }
 
@@ -75,38 +84,30 @@ function readingOf(text: RenderedText): string {
   return rest === "" ? plain(text) : rest;
 }
 
-/** 풀이와 그날에만 붙는 한마디, 드문 정도 */
-export function SpecialRead({ item: { text, note, rarity } }: { readonly item: SpecialItem }) {
+/** 까닭, 그날에만 붙는 한마디, 가장 가까운 날, 조심할 때, 드문 정도. 파일은 오늘을 몰라 가까운 날이 없습니다. */
+export function SpecialRead({ item, cautions, today }: { readonly item: SpecialItem; readonly cautions: readonly Period[]; readonly today?: string }) {
+  const { when, text, note, rarity } = item;
+  const next = today === undefined ? null : nextText(when, today);
   return (
     <>
       <p className="rest">{readingOf(text)}</p>
       {note !== undefined && <p className="small quiet">{plain(note)}</p>}
+      {next !== null && <p className="next-day">{next}</p>}
+      <CautionSpan item={item} cautions={cautions} />
       {rarity !== null && <p className="small quiet">{rarity}</p>}
     </>
   );
 }
 
-function WhenFigure({ item, report, today }: { readonly item: SpecialItem; readonly report: NewYearReport; readonly today: string }) {
-  const { when } = item;
-  if (when.span === "year") return null;
-  const next = nextText(when, today);
-  return (
-    <div className="when">
-      {next !== null && <p className="next-day">{next}</p>}
-      <CautionFirst item={item} cautions={cautionsOf(report)} />
-      {hasBoard(when) && <><WhenBoard when={when} months={whenMonths(when, madeOn(report))} /><SpokenDates when={when} /></>}
-    </div>
-  );
-}
-
+/** 차례는 모아 보는 곳의 목록과 같습니다. */
 export function ReadingsPart({ report, items, today }: { readonly report: NewYearReport; readonly items: readonly SpecialItem[]; readonly today: string }) {
   return (
     <>
       <Section><div className="text"><ReadingsTitle /></div></Section>
-      {items.map((item) => (
+      {inNameOrder(items).map((item) => (
         <Section key={item.when.key} id={item.when.key}>
           <SpecialHead item={item} />
-          <div className="text"><WhenFigure item={item} report={report} today={today} /><SpecialRead item={item} /></div>
+          <div className="text"><SpecialRead item={item} cautions={cautionsOf(report)} today={today} /></div>
         </Section>
       ))}
     </>

@@ -67,7 +67,7 @@ function Cell({ column, month }: { readonly column: Items; readonly month: strin
   const carried = here.filter(({ start }) => monthKey(start) < month).map((stretch) => partText(month, stretch));
   return (
     <td data-name={column.map(({ when }) => shortTitle(when.title)).join(", ")}>
-      {here.length === 0 && <span className="none">{t("toss-report.special.all.none.label.cell")}</span>}
+      {here.length === 0 && <span className="spoken">{t("toss-report.special.all.none.label.cell")}</span>}
       {carried.length > 0 && <span>{carried.join(", ")}{started.length > 0 && ", "}</span>}
       <DayNumbers stretches={started} />
     </td>

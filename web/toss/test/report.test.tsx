@@ -6,9 +6,12 @@ import { t } from "../src/copy/ko.ts";
 import { REPORTS, withOneGoodMonth } from "../preview/reports.ts";
 import { SpokenLevels } from "../src/report/calendar.tsx";
 import { monthIndexOf } from "../src/report/months.tsx";
+import { inNameOrder } from "../src/report/overview.tsx";
 import { ReportBody } from "../src/report/report.tsx";
+import { specialItems } from "../src/report/special.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
-import { periodText, plain, weekdayText } from "../src/report/words.ts";
+import { madeOn } from "../src/report/when.ts";
+import { periodText, plain } from "../src/report/words.ts";
 
 const REPORT = me.newYear as NewYearReport;
 const render = (report: NewYearReport, name = "하늘", today = "2027-07-10") => renderToStaticMarkup(<ReportBody name={name} report={report} today={today} after={null} />);
@@ -124,10 +127,11 @@ const RUN: ReportTag = {
 const WITH_RUN = [...TAGS.slice(0, 3), RUN];
 const tagged = (tags: readonly ReportTag[]) => render({ ...REPORT, tags });
 
-test("이름표: 있는 만큼만 차례대로, 0개이거나 필드가 없으면 자리도 없음", () => {
+test("이름표: 있는 만큼 목록과 같은 차례로, 0개이거나 필드가 없으면 자리도 없음", () => {
   expect(TAGS).toHaveLength(4);
   const html = tagged(TAGS);
-  const places = TAGS.map(({ title }) => html.indexOf(`<h3 class="big">${plain(title)}</h3>`));
+  const titles = inNameOrder(specialItems(REPORT, TAGS, madeOn(REPORT))).map(({ when }) => when.title);
+  const places = titles.map((title) => html.indexOf(`<h3 class="big">${title}</h3>`));
   expect(places).not.toContain(-1);
   expect(places).toEqual([...places].sort((a, b) => a - b));
   expect(tagged([])).toBe(render(without(REPORT, "tags")));
@@ -176,7 +180,6 @@ test("날짜로 찾기: 등급 셋의 단추에 날 수가 있고, 처음 고른
 });
 
 test("날짜: 요일, 2028년에는 해를 붙임", () => {
-  expect(weekdayText("2027-07-27")).toBe("7월 27일 화요일");
   expect(periodText({ start: "2027-11-08", end: "2027-12-06" })).toBe("11월 8일 ~ 12월 6일");
   expect(periodText({ start: "2027-12-07", end: "2028-01-05" })).toBe("12월 7일 ~ 2028년 1월 5일");
   expect(periodText({ start: "2028-01-06", end: "2028-02-04" })).toBe("2028년 1월 6일 ~ 2월 4일");

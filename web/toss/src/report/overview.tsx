@@ -4,7 +4,6 @@ import { t } from "../copy/ko.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
 import { Head } from "./band.tsx";
 import { StretchDate } from "./board.tsx";
-import { MonthSign } from "./cells.tsx";
 import { allSameDays, isLong, kindsOf, overlapsOf, ruleOf, shortTitle, stretchesIn, type Overlap } from "./groups.ts";
 import { JumpLink } from "./jump.tsx";
 import type { SpecialItem } from "./special.tsx";
@@ -12,7 +11,7 @@ import { Section, SpokenPause } from "./text.tsx";
 import type { NewYearReport, Period } from "./types.ts";
 import { exceptText, joinedOf, stretchDays, stretchesLeft } from "./when-words.ts";
 import { cautionsLeft, madeOn, type When } from "./when.ts";
-import { dayText, groupByMonth, isNextYear, leadAndRest, monthOf, plain, yearOf } from "./words.ts";
+import { dayText, groupByMonth, leadAndRest, monthTitle, plain } from "./words.ts";
 import { DayNumbers, YearTable, firstNextYearOf, monthsOf } from "./year-table.tsx";
 
 type Items = readonly SpecialItem[];
@@ -32,23 +31,10 @@ function Marked({ children }: { readonly children: ReactNode }) {
   return <p className="date-marks"><span className="marked">{children}</span></p>;
 }
 
-/** 여러 번 오는 날은 달마다 모아 적습니다. */
+/** 여러 번 오는 날은 달을 이어 적습니다. 줄이 바뀌어도 알도록 2028년의 달에는 달마다 해를 붙입니다. */
 function DatesByMonth({ when }: { readonly when: When }) {
   const months = groupByMonth(stretchesLeft(when).map((stretch) => ({ ...stretch, date: stretch.start })));
-  const firstNextYear = firstNextYearOf(months.map(({ key }) => key));
-  return (
-    <dl className="by-month">
-      {months.map(({ key, days }) => {
-        const first = `${key}-01`;
-        return (
-          <div key={key} className={key === firstNextYear ? "next-year" : undefined}>
-            <dt>{isNextYear(first) && <small>{yearOf(first)}년 </small>}{monthOf(first)}월</dt>
-            <dd><DayNumbers stretches={days} /></dd>
-          </div>
-        );
-      })}
-    </dl>
-  );
+  return <dl className="month-flow">{months.map(({ key, days }) => <div key={key}><dt>{monthTitle(key)}</dt><dd><DayNumbers stretches={days} /></dd></div>)}</dl>;
 }
 
 /** 남은 날을 접지 않고 모두 적습니다(AQ12-R10). 꼴은 날의 수를 따릅니다. */
@@ -70,11 +56,8 @@ export function KindEntry({ item: { when, prop, text }, hasLink = false }: { rea
     <li>
       {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
       <div>
-        <div className="name-row">
-          <h4 className="name">{when.title}</h4>
-          {hasLink && <JumpLink to={when.key} className="go" label={`${when.title} ${read}`}>{read}</JumpLink>}
-        </div>
-        {todo !== undefined && <p className="todo">{todo}</p>}
+        <h4 className="name">{when.title}</h4>
+        {(todo !== undefined || hasLink) && <p className="todo">{todo} {hasLink && <JumpLink to={when.key} className="go" label={`${when.title} ${read}`}>{read}</JumpLink>}</p>}
         <KindDates when={when} />
       </div>
     </li>
@@ -147,13 +130,15 @@ export function Overlaps({ overlaps }: { readonly overlaps: readonly Overlap[] }
   );
 }
 
-/** 찾는 길. 맨 아래에 있는 조심할 때도 여기서 미리 압니다. */
+/** 찾는 길. 조심할 때의 기간도 여기서 미리 압니다. */
 function Ways({ hasMonths, cautions }: { readonly hasMonths: boolean; readonly cautions: readonly Period[] }) {
   return (
-    <nav className="ways" aria-labelledby="days-title">
-      <JumpLink to="by-name">{t("toss-report.special.all.way.label.todo")}</JumpLink>
-      {hasMonths && <JumpLink to="by-month">{t("toss-report.special.all.way.label.month")}</JumpLink>}
-      {cautions.length > 0 && <JumpLink to="care" className="to-care">{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></JumpLink>}
+    <nav className="jumps" aria-labelledby="days-title">
+      <p>
+        <JumpLink to="by-name">{t("toss-report.special.all.way.label.todo")}</JumpLink>
+        {hasMonths && <JumpLink to="by-month">{t("toss-report.special.all.way.label.month")}</JumpLink>}
+      </p>
+      {cautions.length > 0 && <p className="of-month care"><JumpLink to="care">{t("toss-report.glance.item.label.cautionMany")} {cautions.map(stretchDays).join(", ")}</JumpLink></p>}
     </nav>
   );
 }
@@ -169,25 +154,21 @@ export function Overview({ report, items, today }: { readonly report: NewYearRep
         <Ways hasMonths={months.length > 0} cautions={cautions} />
         <ByNameTitle items={items} />
         <ul className="blocks">{inNameOrder(items).map((item) => <KindEntry key={item.when.key} item={item} hasLink />)}</ul>
-        {months.length > 0 && <><ByMonthTitle /><YearTable items={items} cautions={cautions} months={months} firstNextYear={firstNextYearOf(months)} /></>}
         {(cautions.length > 0 || overlaps.length > 0) && (
           <div className="day-notes">
             {cautions.length > 0 && <Care report={report} cautions={cautions} />}
             {overlaps.length > 0 && <Overlaps overlaps={overlaps} />}
           </div>
         )}
+        {months.length > 0 && <><ByMonthTitle /><YearTable items={items} cautions={cautions} months={months} firstNextYear={firstNextYearOf(months)} /></>}
       </div>
     </Section>
   );
 }
 
-/** 풀이의 판 위에 적는 조심할 때의 기간. 그때 할 일은 모아 보는 곳에서 한 번만 말합니다(AQ13-R4). */
+/** 풀이에 적는 조심할 때의 기간. 그때 할 일은 모아 보는 곳에서 한 번만 말합니다(AQ13-R4). */
 export function CareNote({ cautions }: { readonly cautions: readonly Period[] }) {
-  return (
-    <div className="care-note">
-      <p className="name"><MonthSign tone="caution" />{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></p>
-    </div>
-  );
+  return <div className="care-note"><p className="of-month care"><span>{t("toss-report.glance.item.label.cautionMany")} {cautions.map(stretchDays).join(", ")}</span></p></div>;
 }
 
 interface DatedRow {
