@@ -64,9 +64,11 @@ test("달을 넘는 기간은 칸마다 이어지고, 지난 날은 옅음", () 
   for (const shape of ["from", "through", "to"]) expect(html).toContain(`class="date ${shape} film past"`);
 });
 
-test("줄은 늘 세 달이고 날이 없는 줄은 빠짐", () => {
-  const rows = boardRows(whenMonths(whenOf({ allDates: ["2027-02-10", "2027-12-10"] }), "2027-02-04"));
-  expect(rows.map((row) => row.map(({ month }) => month))).toEqual([[2, 3, 4], [11, 12, 1]]);
+test("줄은 늘 세 달이고, 날이 든 첫 줄부터 마지막 줄까지 빈 줄도 그림", () => {
+  const rowsOf = (...allDates: readonly string[]) => boardRows(whenMonths(whenOf({ allDates }), "2027-02-04")).map((row) => row.map(({ month }) => month));
+  expect(rowsOf("2027-04-10", "2027-10-10", "2028-01-10")).toEqual([[2, 3, 4], [5, 6, 7], [8, 9, 10], [11, 12, 1]]);
+  expect(rowsOf("2027-06-10", "2027-12-10")).toEqual([[5, 6, 7], [8, 9, 10], [11, 12, 1]]);
+  expect(rowsOf("2027-09-28")).toEqual([[8, 9, 10]]);
 });
 
 /** 날이 하나인 가장 좋은 날, 여행, 며칠 이어지는 때가 모두 조심할 달에 드는 리포트 */
