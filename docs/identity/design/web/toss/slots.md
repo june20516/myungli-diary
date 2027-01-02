@@ -243,7 +243,6 @@
 | `toss-report.month.item.title` | 화면 문구 | 6 달 이름. 간지만. 큰 글씨의 날짜 아래에 작게 놓임 (12개) | **16** | pillar 2 | 1 | `type.caption.lg` 13 | 200 / 270 | 늘 |
 | `toss-report.month.flow.label` | 화면 문구 | 6 달의 표시 이름 넷: 가장 힘이 붙는 달(한눈에가 적은 달), 힘이 붙는 달, 무난한 달, 조심할 달. 고른 달의 날짜 위 작은 말, 열두 달의 범례, 달 고르기의 화면 낭독. 한눈에에서는 글로 적지 않은 달 앞에 붙음("힘이 붙는 달 2월, 3월") (4개) | **25** |  | 1 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.key.label` | 화면 문구 | 달과 날이 함께 쓰는 범례 한 벌의 말 셋: 가장 좋음, 좋음, 조심. 달을 고르는 칸 아래와 그달의 날짜 달력 아래 (3개) | **6** |  | 1 | `type.caption.lg` 13 | 72 / 96 | 늘 |
-| `toss-report.month.basis.note` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 일이나 돈처럼 한 가지의 때를 잡을 때는 앞의 주제에 적힌 달을 보라는 한 줄. 까닭이 아니라 할 일(AQ12-R8). 주제에서 꼽은 달과 열두 달의 흐름이 실제로 다를 때만 보임 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.past.label` | 화면 문구 | 이미 지난 달을 모은 묶음의 이름이자, 지난 달을 펼쳤을 때 날짜 위의 말. 남은 달 뒤에 놓임 | **25** |  | 1 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.month.past.closing.body` | 리포트 문장 | 지나온 달의 끝에 묶는 두세 문장. 지나온 가장 좋은 달과 조심할 달로 한 해의 앞을 정리함. 지나온 달의 단추 바로 아래에 늘 보임. 지나온 달이 셋보다 적으면 없음(AQ11-R1) | **136** |  | 8 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.month.item.body` | 리포트 문장 | 6 달 풀이 (12개) | **255** |  | 15 | `type.sentence.card` 17 | 280 / 350 | 늘 |
@@ -266,12 +265,9 @@
 | `toss-report.special.all.overlap.note` | 화면 문구 | 겹치는 날에 할 일 한 문장. 하루에 하나만 고른다는 것. 아래에 겹치는 이름과 날짜가 이어짐 | **46** |  | 2 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-report.special.all.overlap.long.note` | 화면 문구 | 겹치는 날의 할 일 바로 뒤에 이어지는 한 문장. 길게 이어지는 때의 일은 다른 날 해도 된다는 것. 길게 이어지는 때가 하나라도 있을 때만 | **46** |  | 2 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-report.special.all.overlap.same.label` | 화면 문구 | 겹치는 짝의 날이 처음부터 끝까지 모두 같을 때, 날짜를 늘어놓는 대신 적는 한 마디. 날짜는 위의 표 한 칸에 있음. 파일에도 있음 | **17** |  | 1 | `type.body.ui` 14 | 212 / 282 | 늘 |
-| `toss-report.special.rule.body` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 겹칠 때 무엇을 따르는지 한 번만 말하는 곳(AQ12-R8). 이름에 적힌 일은 조심할 때와 겹쳐도 그날 하면 되고, 한 날에 이름이 둘이면 하나만 고르고, 그 밖의 일은 그날과 그달의 흐름을 따른다는 것. 까닭이 아니라 할 일. 특별한 날의 막 바로 아래, 보기 단추 위. 파일에도 | **92** |  | 4 | `type.body.ui` 14 | 280 / 350 | 늘 |
-| `toss-report.special.all.view.label` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로 (2개) | **11** |  | 1 | `type.label.lg` 14 | 130 / 170 | 늘 |
+| `toss-report.special.all.view.label` | 화면 문구 | 파일의 달마다 본 목록 맨 앞의 제목(`month`). 화면에는 없음 | **12** |  | 1 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.special.all.count.label` | 화면 문구 | 첫머리의 장면에서만. 때가 넷 이상일 때 가까운 날짜 셋 뒤에 그 뒤로 몇 번 더 있는지. 모아 보는 곳은 날짜를 모두 적음(AQ12-R10) | **16** | n 2 | 1 | `type.body.ui` 14 | 224 / 294 | 늘 |
 | `toss-report.special.all.more.cta` | 화면 문구 | 이름마다 오른쪽에 있는 밑줄 친 글자 링크. 그날의 풀이로 감. 파일에는 없음 | **8** |  | 1 | `type.caption.lg` 13 | 88 / 104 | 늘 |
-| `toss-report.special.all.month.best.label` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 달 단추 아래 한 줄. 트로피가 붙은 달에 가장 좋은 날이 있다는 것을 그 날짜와 함께 | **33** | date 13 | 2 | `type.caption.lg` 13 | 256 / 326 | 늘 |
-| `toss-report.special.all.month.none.body` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 고른 달에 특별한 날이 없으면 목록 자리에 한 줄 | **19** |  | 1 | `toss.name` 17 | 280 / 350 | 늘 |
 | `toss-report.special.all.none.label` | 화면 문구 | 특별한 날이나 그 등급의 날이 하나도 없는 달. 판의 빈 칸과 달 단추에 적는 짧은 말 둘 (2개) | **3** |  | 1 | `type.caption.lg` 13 | 40 / 56 | 늘 |
 | `toss-report.special.readings.head` | 화면 문구 | 특별한 날 하나하나의 날짜와 풀이가 시작되는 곳의 제목. 날짜로 찾는 곳 다음 | **12** |  | 1 | `toss.big` 28 | 280 / 350 | 늘 |
 | `toss-report.special.item.todo.body` | 리포트 문장 | 이름과 드는 날 바로 아래의 할 일 한 문장. 가장 좋은 날, 여행, 이름표, 약속의 날마다 하나. 이름을 되풀이하지 않음 (1~7개) | **68** |  | 4 | `toss.first` 19 | 280 / 350 | 늘 |
@@ -279,7 +275,7 @@
 | `toss-report.special.when.span.label` | 화면 문구 | 달을 넘는 기간의 띠에 적는 낱말 셋: 시작하는 날 뒤, 이어지는 달, 끝나는 날 뒤 (3개) | **4** | d 2 | 1 | `type.label.lg` 14 | 72 / 88 | 늘 |
 | `toss-report.special.when.less.note` | 화면 문구 | 조심할 때에 지킬 것(하루에 한 가지만)과, 그 안에 드는 특별한 날의 일은 해도 된다는 것. 모아 보는 곳의 맨 끝에 한 번만(AQ13-R4). 바로 위에 이름과 기간이 있으므로 되풀이하지 않음. 풀이에는 기간만 있고 이 문장은 없음 | **88** |  | 4 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-report.special.when.less.where.note` | 화면 문구 | 조심할 때의 할 일 바로 뒤에 이어지는 한 문장. 무엇을 조심할지가 리포트 맨 앞에 있다는 것. 모아 보는 곳에만 있고, 한눈에의 값이 없는 앞선 리포트에는 없음 | **44** |  | 2 | `type.body.ui` 14 | 264 / 334 | 늘 |
-| `toss-report.special.when.less.until.label` | 화면 문구 | web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 조심할 때의 묶음 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄 | **11** | date 13 | 1 | `type.caption.lg` 13 | 264 / 334 | 늘 |
+| `toss-report.special.when.less.until.label` | 화면 문구 | 파일의 달마다 본 목록에서 조심할 때의 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄 | **11** | date 13 | 1 | `type.caption.lg` 13 | 264 / 334 | 늘 |
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년이거나, 풀이 기간이 시작한 뒤에 만들어 남은 날에서만 고른 리포트의 제목(AQ11-WB3). 해를 말하지 않음. 2028년이면 날짜에 해가 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |

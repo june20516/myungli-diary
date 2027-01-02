@@ -1370,11 +1370,6 @@
      "role": "달과 날이 함께 쓰는 범례 한 벌의 말 셋: 가장 좋음, 좋음, 조심. 달을 고르는 칸 아래와 그달의 날짜 달력 아래"
     },
     {
-     "id": "toss-report.month.basis.note",
-     "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 일이나 돈처럼 한 가지의 때를 잡을 때는 앞의 주제에 적힌 달을 보라는 한 줄. 까닭이 아니라 할 일(AQ12-R8). 주제에서 꼽은 달과 열두 달의 흐름이 실제로 다를 때만 보임"
-    },
-    {
      "id": "toss-report.month.past.label",
      "source": "ui",
      "role": "이미 지난 달을 모은 묶음의 이름이자, 지난 달을 펼쳤을 때 날짜 위의 말. 남은 달 뒤에 놓임"
@@ -1485,14 +1480,9 @@
      "role": "겹치는 짝의 날이 처음부터 끝까지 모두 같을 때, 날짜를 늘어놓는 대신 적는 한 마디. 날짜는 위의 표 한 칸에 있음. 파일에도 있음"
     },
     {
-     "id": "toss-report.special.rule.body",
-     "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 겹칠 때 무엇을 따르는지 한 번만 말하는 곳(AQ12-R8). 이름에 적힌 일은 조심할 때와 겹쳐도 그날 하면 되고, 한 날에 이름이 둘이면 하나만 고르고, 그 밖의 일은 그날과 그달의 흐름을 따른다는 것. 까닭이 아니라 할 일. 특별한 날의 막 바로 아래, 보기 단추 위. 파일에도"
-    },
-    {
      "id": "toss-report.special.all.view.label",
      "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로"
+     "role": "파일의 달마다 본 목록 맨 앞의 제목(`month`). 화면에는 없음"
     },
     {
      "id": "toss-report.special.all.count.label",
@@ -1503,16 +1493,6 @@
      "id": "toss-report.special.all.more.cta",
      "source": "ui",
      "role": "이름마다 오른쪽에 있는 밑줄 친 글자 링크. 그날의 풀이로 감. 파일에는 없음"
-    },
-    {
-     "id": "toss-report.special.all.month.best.label",
-     "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 달 단추 아래 한 줄. 트로피가 붙은 달에 가장 좋은 날이 있다는 것을 그 날짜와 함께"
-    },
-    {
-     "id": "toss-report.special.all.month.none.body",
-     "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 고른 달에 특별한 날이 없으면 목록 자리에 한 줄"
     },
     {
      "id": "toss-report.special.all.none.label",
@@ -1552,7 +1532,7 @@
     {
      "id": "toss-report.special.when.less.until.label",
      "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 월별로 볼 때 조심할 때의 묶음 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄"
+     "role": "파일의 달마다 본 목록에서 조심할 때의 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄"
     },
     {
      "id": "toss-report.special.best.title",
