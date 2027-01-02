@@ -253,18 +253,17 @@
 | `toss-report.calendar.legend.label` | 화면 문구 | 7 네 등급 이름과 날 수. 누르면 그 날만 남는 버튼 (4개) | **16** | n 3 | 1 | `type.label.lg` 14 | 232 / 302 | 늘 |
 | `toss-report.calendar.caution.note` | 화면 문구 | 조심할 날이 무슨 뜻인지 한 줄. 나쁜 일이 생기는 날이 아니라 무엇을 줄이면 좋은 날인지. 등급 버튼 바로 아래, 파일에서는 날 수 넷 아래 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.section.head` | 화면 문구 | 8 특별한 날 제목. 모아 보는 곳의 제목이기도 함 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
-| `toss-report.special.all.note` | 화면 문구 | 특별한 날을 모아 보는 곳의 제목 바로 아래. 왜 2월 4일부터 1년인지 짧게. 풀이 기간이 시작한 뒤에 만든 리포트는 만든 날부터 2028년 2월 4일까지 남은 날이라는 것 | **55** |  | 5 | `type.caption.lg` 13 | 128 / 198 | 늘 |
+| `toss-report.special.all.note` | 화면 문구 | 특별한 날을 모아 보는 곳의 제목 바로 아래. 왜 2월 4일부터 1년인지 짧게. 풀이 기간이 시작한 뒤에 만든 리포트는 만든 날부터 2028년 2월 4일까지 남은 날이라는 것 (2개) | **42** | date 13 | 5 | `type.caption.lg` 13 | 128 / 198 | 늘 |
 | `toss-report.special.all.view.label` | 화면 문구 | 모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로 (2개) | **11** |  | 1 | `type.label.lg` 14 | 130 / 170 | 늘 |
 | `toss-report.special.all.count.label` | 화면 문구 | 때가 일곱 번 이상일 때 가까운 날짜 셋 뒤. 그 뒤로 몇 번 더 있는지 | **16** | n 2 | 1 | `type.body.ui` 14 | 224 / 294 | 늘 |
 | `toss-report.special.all.more.cta` | 화면 문구 | 이름마다 있는 글자 링크 둘. 그날의 풀이로 감. 때가 일곱 번 이상이면 거기서 날짜를 모두 본다는 말. 파일에는 없음 (2개) | **8** |  | 1 | `type.caption.lg` 13 | 88 / 104 | 늘 |
-| `toss-report.special.all.month.count.label` | 화면 문구 | 월별로 볼 때 고른 달 이름 옆. 그달에 특별한 날이 몇 개인지. 하루에 둘이면 둘로 셈. 달 단추에도 수를 짧게 적음 | **14** | n 2 | 1 | `type.label.lg` 14 | 200 / 270 | 늘 |
+| `toss-report.special.all.month.most.label` | 화면 문구 | 월별로 볼 때 달 단추 아래. 특별한 날이 가장 많은 달 하나에서 셋. 넷 넘게 같으면 없음 | **36** | months 14 | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.all.month.best.label` | 화면 문구 | 월별로 볼 때 달 단추 아래. 트로피가 붙은 달에 가장 좋은 날이 있다는 것 | **23** |  | 1 | `type.caption.lg` 13 | 256 / 326 | 늘 |
 | `toss-report.special.all.none.label` | 화면 문구 | 특별한 날이 하나도 없는 달. 하나짜리 판의 빈 칸, 달 단추의 짧은 말과 고른 달의 한 줄 (2개) | **3** |  | 1 | `type.caption.lg` 13 | 40 / 56 | 늘 |
 | `toss-report.special.item.todo.body` | 리포트 문장 | 이름과 드는 날 바로 아래의 할 일 한 문장. 가장 좋은 날, 여행, 이름표, 약속의 날마다 하나. 이름을 되풀이하지 않음 (1~7개) | **68** |  | 4 | `toss.first` 19 | 280 / 350 | 늘 |
 | `toss-report.special.when.next.label` | 화면 문구 | 그림 위 한 줄. 때가 여럿이면 가장 가까운 날과 남은 날, 하나뿐이면 시작까지 남은 날, 오늘이면 오늘임. 파일에는 없음. 이미 시작한 기간에는 없음 (3개) | **30** | date 13, n 3 | 2 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.when.span.label` | 화면 문구 | 달을 넘는 기간의 띠에 적는 낱말 셋: 시작하는 날 뒤, 이어지는 달, 끝나는 날 뒤 (3개) | **4** | d 2 | 1 | `type.label.lg` 14 | 72 / 88 | 늘 |
-| `toss-report.special.when.less.label` | 화면 문구 | 조심할 때에 드는 날의 날짜 표에 붙는 낱말. 나쁜 날이 아니라 가볍게 하라는 말로 읽혀야 함 | **4** |  | 1 | `type.caption.lg` 13 | 48 / 48 | 늘 |
-| `toss-report.special.when.less.note` | 화면 문구 | 그 낱말의 뜻과 조심할 때의 기간. 붙은 날이 하나라도 있을 때만 판 아래 | **92** | periods 33 | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-report.special.when.less.note` | 화면 문구 | 조심할 때의 기간과 그때 할 일 한 문장. 그 안에 드는 좋은 날이 있을 때만, 날짜보다 먼저. 하나짜리 판의 위, 종류별로 볼 때 목록의 위, 월별로 볼 때 그 기간에 드는 날을 묶은 줄의 머리에서 같은 글을 씀. 좋은 날을 쓰지 말라는 말로 읽히지 않아야 함 | **77** | periods 33 | 5 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-report.special.basis.note` | 화면 문구 | 특별한 날과 달력의 등급은 보는 기준이 달라, 특별한 날이 달력에서는 무난한 날일 수 있다는 것. 재료는 core의 답(#2033). 약속의 날이나 이름표가 드는 날에 달력에서 무난한 날이 있을 때만 보임(AQ10-S2) | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년이거나, 풀이 기간이 시작한 뒤에 만들어 남은 날에서만 고른 리포트의 제목(AQ11-WB3). 해를 말하지 않음. 2028년이면 날짜에 해가 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
