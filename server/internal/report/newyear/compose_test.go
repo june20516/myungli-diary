@@ -566,6 +566,9 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
 
+	reasoned := day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}
+	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue", plain(c.bestText(reasoned, nil)), "할 일이 까닭보다 먼저")
+
 	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
 	assert.Equal(t, "school_break", text(time.July, 26))
 	assert.Equal(t, "weekday", text(time.July, 16))

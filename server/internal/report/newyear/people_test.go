@@ -526,6 +526,24 @@ func readLines(t *testing.T, path string, lines chan<- personLine) {
 	require.NoError(t, scanner.Err())
 }
 
+// specialTexts는 화면이 첫 문장을 할 일로 따로 보이는 글입니다(AQ12).
+func specialTexts(r gen.NewYearReport) map[string]gen.ReportText {
+	out := map[string]gen.ReportText{}
+	if best := r.SpecialDays.Best; best != nil {
+		out["가장 좋은 날"] = best.Text
+	}
+	if trip := r.SpecialDays.Trip; trip != nil {
+		out["여행"] = trip.Text
+	}
+	if promise := r.SpecialDays.Promise; promise != nil {
+		out["약속의 날"] = promise.Text
+	}
+	for _, tag := range *r.Tags {
+		out[string(tag.Kind)] = tag.Text
+	}
+	return out
+}
+
 // checkReport는 리포트 한 편의 문제를 모두 돌려줍니다. full이면 모든 항목이 있어야 하는 때(2월 4일까지)입니다.
 func checkReport(r gen.NewYearReport, full bool) []string {
 	var problems []string
@@ -564,6 +582,9 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 		levels[day.Date.String()] = day.LuckLevel
 	}
 	special := r.SpecialDays
+	for name, text := range specialTexts(r) {
+		fail(text.LeadCount != nil, name+"의 글에 첫 문장의 길이가 없음")
+	}
 	fail(!full || (special.Best != nil && special.Trip != nil && special.Promise != nil && special.SameName != nil), "특별한 날이 빠짐")
 	calm := func(date time.Time) bool {
 		level, known := levels[date.Format(time.DateOnly)]

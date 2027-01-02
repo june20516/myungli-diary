@@ -903,25 +903,25 @@ func hasDayIn(days []day, m gen.ReportMonth) bool {
 	return slices.ContainsFunc(days, func(d day) bool { return !d.date.Before(m.Start.Time) && !d.date.After(m.End.Time) })
 }
 
-// bestText는 가장 좋은 날의 글입니다. 고른 까닭, 그날에 맞는 권유, 조심할 달에 들었을 때의 설명을 잇습니다.
+// bestText는 가장 좋은 날의 글입니다. 화면이 첫 문장을 할 일로 크게 보이므로, 그날에 맞는 권유를 먼저 쓰고 고른 까닭을 잇습니다(AQ12).
 func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	const slot = "new_year.day"
 	advice := func(key string, params values) sentence { return c.say(slot, slot+".best."+key, params) }
-	parts := c.bestReasons(best)
+	var use sentence
 	holiday, isHoliday := c.edition.holidayName(best.date)
 	switch {
 	case slices.ContainsFunc(trip, func(d day) bool { return d.date.Equal(best.date) }):
-		parts = append(parts, advice("trip", nil))
+		use = advice("trip", nil)
 	case isHoliday:
-		parts = append(parts, advice("holiday", values{"holiday": {Kind: render.ValueText, Text: holiday}}))
+		use = advice("holiday", values{"holiday": {Kind: render.ValueText, Text: holiday}})
 	case c.edition.isDayOff(best.date):
-		parts = append(parts, advice("weekend", nil))
+		use = advice("weekend", nil)
 	case !c.hasTurned(adultAge) && isSchoolBreak(best.date):
-		parts = append(parts, advice("school_break", nil))
+		use = advice("school_break", nil)
 	default:
-		parts = append(parts, advice("weekday", nil))
+		use = advice("weekday", nil)
 	}
-	return c.text(parts...)
+	return c.text(append([]sentence{use}, c.bestReasons(best)...)...)
 }
 
 func (c *composer) inCautionMonth(date time.Time) bool {
