@@ -29,6 +29,8 @@ class ReportNatal {
     required this.yongsin,
 
     required this.paragraphs,
+
+    this.yearNote,
   });
 
   @JsonKey(name: r'pillars', required: true, includeIfNull: false)
@@ -43,6 +45,10 @@ class ReportNatal {
   @JsonKey(name: r'paragraphs', required: true, includeIfNull: false)
   final List<ReportText> paragraphs;
 
+  /// 사주에서 보는 태어난 해가 평소 아는 띠와 다를 수 있는 까닭입니다(1.25.0에서 더함). 1월 1일부터, 그해 입춘과 설 가운데 늦은 날의 전날까지 태어난 사람에게만 있습니다. 앞서 만든 리포트에는 없습니다.
+  @JsonKey(name: r'yearNote', required: false, includeIfNull: false)
+  final ReportText? yearNote;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -50,14 +56,16 @@ class ReportNatal {
           other.pillars == pillars &&
           other.strength == strength &&
           other.yongsin == yongsin &&
-          other.paragraphs == paragraphs;
+          other.paragraphs == paragraphs &&
+          other.yearNote == yearNote;
 
   @override
   int get hashCode =>
       pillars.hashCode +
       strength.hashCode +
       yongsin.hashCode +
-      paragraphs.hashCode;
+      paragraphs.hashCode +
+      yearNote.hashCode;
 
   factory ReportNatal.fromJson(Map<String, dynamic> json) =>
       _$ReportNatalFromJson(json);

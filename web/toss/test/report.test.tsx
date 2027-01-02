@@ -194,7 +194,7 @@ test("한눈에: 늘 석 줄이고, 꼽을 달이 없으면 달 이름도 '가�
 });
 
 const ONE_GOOD = withOneGoodMonth();
-const monthsShown = (html: string) => [...html.matchAll(/<p class="big">([^<]*)<small>/g)].map(([, name]) => name);
+const monthsShown = (html: string) => [...html.matchAll(/<p class="big">([^<]*)<span class="spoken">, <\/span><small>/g)].map(([, name]) => name);
 
 test("한눈에: 좋은 때는 늘 '가장'이고 조심할 때는 모두 적으면 '가장'이 아니며, 비슷한 달은 날짜 순서로 저마다 글이 있음", () => {
   const one = glanceOf(render(ONE_GOOD));
@@ -254,7 +254,7 @@ test.each(Object.entries(REPORTS).map(([name, report]): [string, NewYearReport] 
 test("한눈에: 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날, 그날도 없으면 글만", () => {
   const html = glanceOf(render(REPORTS.noGoodLeft));
   expect(html).toContain(t("toss-report.glance.item.label.bestDay"));
-  expect(html).toContain("11월 30일<small>화요일");
+  expect(html).toContain('11월 30일<span class="spoken">, </span><small>화요일');
   expect(html).toContain(`${t("toss-report.glance.item.label.passed")} 6월, 6월 6일 ~ 7월 7일`);
   const none = glanceOf(render({ ...REPORTS.noGoodLeft, specialDays: {} }));
   expect(none).toContain(t("toss-report.glance.item.label.goodMany"));
@@ -399,4 +399,8 @@ test("지나온 달에는 값이 있어도 만남을 내지 않음", () => {
   const withMeeting = (past: boolean) => render({ ...REPORT, months: [{ ...first, past, meeting: { text: { segments: [{ text: "만남 이야기" }] } } }] });
   expect(withMeeting(false)).toContain("만남 이야기");
   expect(withMeeting(true)).not.toContain("만남 이야기");
+});
+
+test("한눈에의 달 이름과 기간 사이에서 낭독기가 쉬어 읽음", () => {
+  expect(wordsOf(render(REPORTS.sameDates))).toContain("5월, 5월 6일 ~ 6월 5일");
 });
