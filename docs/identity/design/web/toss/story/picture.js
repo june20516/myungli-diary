@@ -47,6 +47,9 @@ const flock = () => Array.from({ length: 5 }, (_, row) => Array.from({ length: 8
 /** 칸의 가운데에 칸 크기의 share만큼으로 붙인다 */
 const inCell = ({ x, y, size }, share, i) => ({ x: x + (size * (1 - share)) / 2, y: y + (size * (1 - share)) / 2, width: size * share, turn: turnOf(i) });
 
+/** 일곱이면 넷과 셋으로 두 줄. 세 줄이면 웅크린 양을 덮는다 */
+const twoRows = (props) => props.map((prop, i) => ({ prop, x: (i % 4) * 25 + (i < 4 ? 0 : 12.5), y: i < 4 ? 0 : 25, width: 24, turn: turnOf(i) }));
+
 const pictures = {
   open: () => [
     { sheep: "front", x: 14, y: 10, width: 72, turn: -3 },
@@ -77,13 +80,13 @@ const pictures = {
   ],
   // 이 사람이 받은 소품이 모두 모인다
   end: ({ props }) => [
-    ...props.map((prop, i) => ({ prop, x: (i % 3) * 33 + (props.length < 3 ? 17 : 0), y: Math.floor(i / 3) * 27, width: props.length > 3 ? 27 : 33, turn: turnOf(i) })),
+    ...(props.length > 6 ? twoRows(props) : props.map((prop, i) => ({ prop, x: (i % 3) * 33 + (props.length < 3 ? 17 : 0), y: Math.floor(i / 3) * 27, width: props.length > 3 ? 27 : 33, turn: turnOf(i) }))),
     standing("nap", { x: 9, top: props.length > 3 ? 50 : 38, width: 80 }, -2),
   ],
 };
 
-/** 양 하나와 둘레의 소품 여섯 자리 */
-const AROUND = [[0, 4, -9], [72, 0, 8], [0, 66, 6], [73, 64, -7], [0, 35, 5], [73, 32, -5]];
+/** 양 하나와 둘레의 소품 일곱 자리. 일곱째는 발 아래 */
+const AROUND = [[0, 4, -9], [72, 0, 8], [0, 66, 6], [73, 64, -7], [0, 35, 5], [73, 32, -5], [37, 74, 4]];
 const surrounded = (sheep, width, props) => [
   ...props.map((prop, i) => ({ prop, x: AROUND[i][0], y: AROUND[i][1], width: 27, turn: AROUND[i][2] })),
   { sheep, x: (100 - width) / 2, y: 13, width, turn: -3 },
