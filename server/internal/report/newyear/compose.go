@@ -956,7 +956,7 @@ func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) ge
 
 // bestText는 가장 좋은 날의 글입니다. 화면이 첫 문장을 할 일로 크게 보이므로, 그날에 맞는 권유를 먼저 쓰고 고른 까닭을 잇습니다(AQ12).
 // 올해의 이름을 따르는 일은 까닭보다 먼저 나오면 할 일이 둘로 들려 맨 끝에 둡니다(AQ14).
-func (c *composer) bestText(best day, trip []day) gen.ReportText {
+func (c *composer) bestText(best bestChoice, trip []day) gen.ReportText {
 	const slot = "new_year.day"
 	advice := func(key string, params values) sentence { return c.say(slot, slot+".best."+key, params) }
 	link := c.optionalEditionText("best_use", c.dayStem(), nil)
@@ -1014,20 +1014,26 @@ func (c *composer) sameNameText(d day, level gen.LuckLevel) gen.ReportText {
 
 // bestReasons는 가장 좋은 날을 고른 까닭입니다. 등급 점수를 가장 크게 올린 날의 성격을 말하고, 덕일이 들면 덧붙입니다.
 // 늦게 만들어 다른 성격의 날이 뽑히면 틀린 까닭을 말하지 않고 비웁니다(AQ8-R14).
-func (c *composer) bestReasons(best day) []sentence {
+func (c *composer) bestReasons(best bestChoice) []sentence {
 	const slot, key = "new_year.day", "new_year.day.best_reason."
 	if best.kind != enginev1.DayKind_DAY_KIND_YONGSIN_DAY && best.kind != enginev1.DayKind_DAY_KIND_GWIIN_DAY {
 		return nil
 	}
 	reasons := []sentence{c.say(slot, key+enumName(best.kind), c.yongsinValue())}
 	if best.virtues > 0 {
-		virtue, ok := c.find(slot, key+"virtue."+virtueKey(best), nil)
+		virtue, ok := c.find(slot, key+"virtue."+virtueKey(best.day), nil)
 		if !ok {
 			virtue = c.say(slot, key+"virtue", nil)
 		}
 		reasons = append(reasons, virtue)
 	}
-	return reasons
+	// 글이 "연말까지"의 날과 견주므로, 그해가 거의 지나 이듬해의 날을 고른 사람에게는 잇지 않습니다.
+	if best.pick == "" || best.date.Year() > c.edition.year {
+		return reasons
+	}
+	// 앞의 까닭은 점수가 같은 여러 날에 함께 맞는 말이라, 그 가운데 왜 이날인지를 잇습니다(AQ14-R7).
+	pick, _ := c.find(slot, key+"pick."+best.pick, values{"count": number(best.tied)})
+	return append(reasons, pick)
 }
 
 // virtueKey는 옛 책이 꼽은 좋은 날 가운데 어느 것인지의 글 키입니다.

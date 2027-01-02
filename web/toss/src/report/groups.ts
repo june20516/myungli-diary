@@ -68,20 +68,51 @@ export function overlapsOf(items: readonly SpecialItem[], today: string): readon
   return [...overlaps.values()];
 }
 
-/** 겹치는 날에 무엇을 할지. 글 자리 overlap.rule.note의 이름입니다. */
-export type OverlapRule = "together" | "best" | "trip" | "single" | "split" | "one";
+/** 한 번 오는 일이 끼었거나 함께 해도 되는 짝의 안내. 글 자리 overlap.rule.note의 이름이고, 화면에 놓이는 차례입니다. */
+const RULES = ["best", "trip", "single", "one", "together"] as const;
+type OverlapRule = (typeof RULES)[number];
 
 const isInside = (inner: SpecialItem, outer: SpecialItem) => inner.when.stretches.every(({ start, end }) => outer.when.stretches.some((one) => one.start <= start && end <= one.end));
 
-export function ruleOf(items: readonly SpecialItem[]): OverlapRule {
+/** 여러 번 오는 일끼리면 null */
+export function ruleOf(items: readonly SpecialItem[]): OverlapRule | null {
   const singles = items.filter((item) => timesLeft(item) === 1);
   const [first, second] = singles;
   const isOneInOther = items.length === 2 && first !== undefined && second !== undefined && (isInside(first, second) || isInside(second, first));
   if (allSameDays(items) || isOneInOther) return "together";
   if (singles.length > 1) return "one";
-  if (first === undefined) return "split";
+  if (first === undefined) return null;
   const { kind } = first.when;
   return kind === "best" || kind === "trip" ? kind : "single";
+}
+
+/** 남은 횟수가 가장 적은 이름. 둘 넘게 같으면 null */
+export function fewestOf(items: readonly SpecialItem[]): SpecialItem | null {
+  const fewest = Math.min(...items.map(timesLeft));
+  const [first, ...others] = items.filter((item) => timesLeft(item) === fewest);
+  return first === undefined || others.length > 0 ? null : first;
+}
+
+export interface RuledOverlaps {
+  readonly rule: OverlapRule;
+  readonly overlaps: readonly Overlap[];
+}
+
+/** 여러 번 오는 일끼리 겹친 짝. 하나만 고른다면 first부터이고, 남은 횟수가 같으면 null입니다. */
+export interface ChoiceOverlaps {
+  readonly first: SpecialItem | null;
+  readonly overlaps: readonly Overlap[];
+}
+
+/** 같은 안내를 따르는 짝끼리 모읍니다(AQ14-R6). */
+export function overlapGroups(overlaps: readonly Overlap[]): { readonly ruled: readonly RuledOverlaps[]; readonly choices: readonly ChoiceOverlaps[] } {
+  const ruled = RULES.map((rule) => ({ rule, overlaps: overlaps.filter(({ items }) => ruleOf(items) === rule) }));
+  const often = overlaps.filter(({ items }) => ruleOf(items) === null);
+  const firsts = [...new Set(often.map(({ items }) => fewestOf(items)))];
+  return {
+    ruled: ruled.filter(({ overlaps: some }) => some.length > 0),
+    choices: firsts.map((first) => ({ first, overlaps: often.filter(({ items }) => fewestOf(items) === first) })),
+  };
 }
 
 export const itemsOn = (items: readonly SpecialItem[], date: string) => items.filter(({ when }) => when.stretches.some(({ start, end }) => start <= date && date <= end));
