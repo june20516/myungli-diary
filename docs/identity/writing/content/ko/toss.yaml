@@ -248,7 +248,7 @@
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}개월 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#runs", text: "{n}일씩 {k}번"}
-- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명에게만 있어요"}
+- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명꼴로 드물어요"}
 - {slot: toss-report, key: "toss-report.special.all.note#year", text: "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.note#left", text: "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.group.label#rare", text: "드물게 오는 날"}

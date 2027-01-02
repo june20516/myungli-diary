@@ -595,7 +595,7 @@
     "runs": "{n}일씩 {k}번"
   },
   "toss-report.special.tag.rare.label": {
-    "text": "약 {n}명 중 1명에게만 있어요"
+    "text": "약 {n}명 중 1명꼴로 드물어요"
   },
   "toss-report.special.all.note": {
     "year": "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요.",

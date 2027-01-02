@@ -160,9 +160,9 @@
 | my-saju.record.few | my-saju.record.few | guide | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.record.title | my-saju.record.title | info | - | 1 | 1 | - | ko -, en -, ja - |
 | my-saju.yongsin.title | my-saju.yongsin.title | info | - | 1 | 1 | - | ko -, en -, ja - |
-| new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 4 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 5 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.daeun | toss-report.decade.main.body<br>toss-report.decade.tip.body | info | - | 1 | 24 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.day | toss-report.special.item.todo.body<br>toss-report.special.item.body | info | - | 1 | 33 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.day | toss-report.special.item.todo.body<br>toss-report.special.item.body | info | - | 1 | 36 | `holiday`: text<br>`element`: element, color<br>`yeokma_dates`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.day_note | toss-report.special.item.note | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance | toss-report.glance.good.body<br>toss-report.glance.caution.body | info | - | 1 | 6 | `month_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance_similar | toss-report.glance.similar.body | info | - | 1 | 4 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
@@ -172,14 +172,15 @@
 | new_year.natal | toss-report.nature.main.body<br>toss-report.nature.help.body | info | - | 1 | 20 | `element`: element, color | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.natal_year | toss-report.natal.year.note | info | - | 1 | 1 | `year`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.rarity | toss-report.same.basis.note | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.tag | toss-report.special.tag.title<br>toss-report.special.item.todo.body<br>toss-report.special.tag.body | info | - | 1 | 44 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.tag | toss-report.special.tag.title<br>toss-report.special.item.todo.body<br>toss-report.special.tag.body | info | - | 1 | 46 | `natal_letters`: text<br>`day_letter`: text<br>`natal_letter`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic | toss-report.topic.item.body | info | - | 1 | 341 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic_month | toss-report.topic.month.body | info | - | 1 | 36 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic_recover | toss-report.topic.item.body | info | - | 1 | 5 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.wrap_dates | toss-report.closing.main.body | info | - | 1 | 13 | `month_date`: text<br>`best_date`: text<br>`start_date`: text<br>`end_date`: text<br>`start_dates`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.wrap_dates | toss-report.closing.main.body | info | - | 1 | 13 | `month_date`: text<br>`best_date`: text<br>`start_date`: text<br>`end_date`: text<br>`start_dates`: text<br>`periods`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.year_meet | toss-report.year.meet.body | info | - | 1 | 24 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.year_role | toss-report.year.role.body | info | - | 1 | 40 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.ahead | toss-report.month.ahead.body | info | - | 1 | 55 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year_2027.best_use | toss-report.special.item.body | info | - | 1 | 14 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.branch | toss-report.year.branch.body | info | - | 1 | 60 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.day | toss-report.special.item.body | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.glance | toss-report.glance.good.body<br>toss-report.glance.caution.body | info | - | 1 | 598 | `month_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
@@ -190,6 +191,8 @@
 | new_year_2027.remember | toss-report.glance.remember.body | info | - | 1 | 63 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.stem | toss-report.year.stem.body | info | - | 1 | 60 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.title | toss-report.year.theme.title<br>toss-save.image.headline<br>toss-list.row.theme | info | - | 1 | 10 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year_2027.when | toss-report.year.stem.body | info | - | 1 | 22 | `month_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year_2027.work_link | toss-report.topic.item.body | info | - | 1 | 30 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.wrap_close | toss-report.closing.main.body | info | - | 1 | 60 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year_2027.wrap_open | toss-report.closing.main.body | info | - | 1 | 10 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | notify-ask.bar.title | notify-ask.bar.title | guide | - | 1 | 1 | - | ko -, en -, ja - |
