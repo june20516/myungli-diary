@@ -466,7 +466,7 @@
 | toss-report.year.section.head | ui | toss-report |
 | toss-report.year.theme.title | content | new_year_2027.title |
 | toss-report.year.letter.label | ui | toss-report |
-| toss-report.year.stem.body | content | new_year_2027.stem |
+| toss-report.year.stem.body | content | new_year_2027.stem, new_year_2027.when |
 | toss-report.year.branch.body | content | new_year_2027.branch |
 | toss-report.year.role.body | content | new_year.year_role |
 | toss-report.year.meet.label | ui | toss-report |
@@ -475,7 +475,7 @@
 | toss-report.topic.section.head | ui | toss-report |
 | toss-report.topic.basis.note | ui | toss-report |
 | toss-report.topic.item.title | ui | toss-report |
-| toss-report.topic.item.body | content | new_year.topic, new_year.topic_recover |
+| toss-report.topic.item.body | content | new_year.topic, new_year.topic_recover, new_year_2027.work_link |
 | toss-report.topic.month.label | ui | toss-report |
 | toss-report.topic.month.body | content | new_year.topic_month |
 | toss-report.month.section.head | ui | toss-report |
@@ -498,6 +498,10 @@
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
 | toss-report.special.all.note | ui | toss-report |
+| toss-report.special.all.way.label | ui | toss-report |
+| toss-report.special.all.weekday.note | ui | toss-report |
+| toss-report.special.all.part.label | ui | toss-report |
+| toss-report.special.all.overlap.rule.note | ui | toss-report |
 | toss-report.special.all.group.label | ui | toss-report |
 | toss-report.special.all.except.label | ui | toss-report |
 | toss-report.special.all.often.note | ui | toss-report |
@@ -527,7 +531,7 @@
 | toss-report.special.tag.body | content | new_year.tag |
 | toss-report.special.promise.title | ui | toss-report |
 | toss-report.special.jeongmi.title | ui | toss-report |
-| toss-report.special.item.body | content | new_year.day, new_year_2027.day |
+| toss-report.special.item.body | content | new_year.day, new_year_2027.best_use, new_year_2027.day |
 | toss-report.special.item.note | content | new_year.day_note |
 | toss-report.same.section.head | ui | toss-report |
 | toss-report.same.count.title | ui | toss-report |
