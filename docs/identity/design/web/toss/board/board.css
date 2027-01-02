@@ -70,7 +70,7 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}.da
 .grade-days .past{opacity:.38}.views .cell{display:inline-block;width:13px;height:16px;margin-right:4px;vertical-align:-.25em}
 .grades>div{padding-top:10px}#grade>*+*{margin-top:12px}
 /* 파일: 달로 본 열두 달 */
-.leafpage .month-list{font-size:13px}.leafpage .month-list>*+*{margin-top:4px}.month-list dl>div+div{margin-top:2px}.month-list dl>div{font-weight:400}
+.leafpage .month-list{font-size:13px}.leafpage .month-list>*+*{margin-top:4px}.month-list dl>div+div{margin-top:2px}.month-list dl>div{font-weight:400}.month-list dt{white-space:normal;word-break:keep-all}.month-list dt small{display:inline-block}
 /* 조심할 때는 기간 하나. 그 안의 날을 왼쪽 줄로 묶고 머리에 기간과 할 일을 글로 적는다 */
 .care-note{font-size:.9375rem;line-height:1.5}.care-note .name{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.care-note .name span{font-size:1.125rem;word-break:keep-all}.care-note p+p{margin-top:4px}.care-group{border-left:4px solid var(--care);padding-left:12px}.care-group>*+*{margin-top:12px}.month-panel>dl+.care-group,.month-panel>.care-group+dl{margin-top:20px}.blocks+.care-note{border-top:1px solid var(--hair);padding-top:16px;margin-top:0}
 .month-title{display:flex;align-items:center;justify-content:space-between}.month-title .stickers{width:72px}

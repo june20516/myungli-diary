@@ -11,9 +11,10 @@ const today = query.get("today") ?? "2027-01-02";
 const hasSpecial = ({ specialDays: { best, trip, promise }, tags }) => Boolean(best || trip || promise || tags.length);
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
 const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
-/** server의 새 견본(날이 모두 같은 두 이름, 떨어진 조심할 때마다 글)이 오기 전의 흉내 */
+/** 시간 모름(?notime), server의 새 견본(날이 모두 같은 두 이름, 떨어진 조심할 때마다 글)이 오기 전의 흉내 */
 function imitate(year) {
   const words = (one) => ({ segments: [{ text: one }] });
+  if (query.has("notime")) delete year.natal.pillars.hour;
   if (query.has("same")) year.tags[1].allDates = year.tags[0].allDates;
   const { caution } = year.glance, other = caution.periods?.find(({ start, end }) => caution.start < start || end < caution.start);
   if (query.has("cares") && other) caution.similar = { text: words("조심할 때가 두 번이에요."), months: [{ ...year.months.find(({ start }) => start === other.start), text: words("할 일이 겹치기 쉬워요. 급한 것부터 하나씩 끝내 보세요.") }] };
