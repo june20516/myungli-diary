@@ -1,23 +1,23 @@
 // 열두 달: 달을 고르면 그달의 글이 바로 아래에 나옵니다. 남은 달이 적으면 모두 펼치고, 지나온 달은 그 뒤에 작게 모읍니다.
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { monthProp } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head } from "./band.tsx";
-import { NumberedDays } from "./calendar.tsx";
+import { NumberedDays, SpokenLevels } from "./calendar.tsx";
+import { Sign, isOver } from "./cells.tsx";
+import { monthTone, toneText, type MonthTone } from "./glance.tsx";
 import { CellNames } from "./levels.tsx";
-import { FlowMark } from "./lines.tsx";
 import { PeriodTitle, Read, Section } from "./text.tsx";
-import type { Day, Month, NewYearReport, RenderedText } from "./types.ts";
-import { monthOf, periodText, pillarText, plain } from "./words.ts";
+import type { Day, Glance, Month, NewYearReport, RenderedText } from "./types.ts";
+import { dayNumber, isNextYear, monthOf, periodText, pillarText, plain, yearOf } from "./words.ts";
 
 /** 오늘이 든 달. 이 해가 아니면 첫 달입니다. */
 export function monthIndexOf(months: readonly Month[], today: string): number {
   return Math.max(0, months.findIndex(({ start, end }) => start <= today && today <= end));
 }
 
-const FLOWS = ["good", "caution"] as const;
-const flowText = (flow: Month["flow"]) => t(`toss-report.month.flow.label.${flow}`);
+const TONES = ["good", "fair", "caution"] as const;
 const isPast = ({ past }: Month) => past === true;
 
 /** 남은 달과 지나온 달을 가릅니다. 지나온 달은 남은 달의 글이 모두 끝난 뒤에 모읍니다. */
@@ -39,11 +39,12 @@ export function MonthsHead({ children }: { readonly children?: ReactNode }) {
   );
 }
 
-export function MonthHead({ month }: { readonly month: Month }) {
+export function MonthHead({ month, glance }: { readonly month: Month; readonly glance: Glance | undefined }) {
+  const tone = monthTone(month, glance);
   return (
     <div className="month-head">
       <div>
-        <p className="tone small"><FlowMark flow={month.flow} />{flowText(month.flow)}</p>
+        <p className="name small"><Sign tone={tone}>{toneText(tone)}</Sign></p>
         <h3 className="big"><PeriodTitle period={month} /></h3>
         <p className="small quiet">{t("toss-report.month.item.title", { pillar: pillarText(month.pillar) })}</p>
       </div>
@@ -58,8 +59,16 @@ export function MonthMeeting({ month }: { readonly month: Month }) {
   return meeting !== undefined && <p className="small quiet">{plain(meeting.text)}</p>;
 }
 
-export function FlowKey() {
-  return <p className="key">{FLOWS.map((flow) => <span key={flow}><FlowMark flow={flow} />{flowText(flow)}</span>)}</p>;
+/** 이 리포트에 있는 표시의 이름만 적습니다. 지나온 달에는 표시가 없습니다. */
+export function FlowKey({ report: { months, glance } }: { readonly report: NewYearReport }) {
+  const shown = splitMonths(months).ahead.map((month) => monthTone(month, glance));
+  const tones = TONES.filter((tone) => shown.includes(tone));
+  return tones.length > 0 && <p className="key">{tones.map((tone) => <Sign key={tone} tone={tone}>{toneText(tone)}</Sign>)}</p>;
+}
+
+/** 주제에서 꼽은 달을 언제 보는지. 열두 달의 흐름과 다르게 보일 때만 있습니다. */
+export function MonthBasis({ report }: { readonly report: NewYearReport }) {
+  return topicsDiffer(report) && <p className="small quiet">{t("toss-report.month.basis.note")}</p>;
 }
 
 /** 남은 달의 머리글. 늦게 산 사람에게만 있습니다. */
@@ -76,35 +85,45 @@ export function PastMonth({ month }: { readonly month: Month }) {
   return <div className="past-month"><p className="name">{periodText(month)}</p><Read text={month.text} /></div>;
 }
 
-function MonthRead({ month, days, withKey }: { readonly month: Month; readonly days: readonly Day[]; readonly withKey: boolean }) {
+function MonthRead({ month, glance, days, withKey }: { readonly month: Month; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly withKey: boolean }) {
+  const ours = days.filter(({ date }) => month.start <= date && date <= month.end);
   return (
     <>
-      <MonthHead month={month} />
+      <MonthHead month={month} glance={glance} />
       <div><Read text={month.text} /></div>
       <MonthMeeting month={month} />
-      <NumberedDays days={days.filter(({ date }) => month.start <= date && date <= month.end)} />
+      <NumberedDays days={ours} />
+      <SpokenLevels days={ours} />
       {withKey && <CellNames />}
     </>
   );
 }
 
-function MonthButton({ month, pressed, onPick, children }: { readonly month: Month; readonly pressed: boolean; readonly onPick: () => void; readonly children?: ReactNode }) {
-  const label = isPast(month) ? t("toss-report.month.past.label") : flowText(month.flow);
-  return <button type="button" className={month.flow} aria-pressed={pressed} aria-label={`${periodText(month)}, ${label}`} onClick={onPick}>{children}{monthOf(month.start)}월</button>;
+/** 사주의 달은 1일에 시작하지 않아, 며칠부터인지 함께 적습니다. */
+function MonthButton({ month, tone, label, pressed, onPick }: { readonly month: Month; readonly tone?: MonthTone; readonly label: string; readonly pressed: boolean; readonly onPick: () => void }) {
+  return (
+    <button type="button" className={tone} aria-pressed={pressed} aria-label={`${periodText(month)}, ${label}`} onClick={onPick}>
+      {isNextYear(month.start) && <small>{yearOf(month.start)}년</small>}
+      {monthOf(month.start)}월
+      <small>{t("toss-report.month.start.label", { d: dayNumber({ date: month.start }) })}</small>
+    </button>
+  );
 }
 
-function MonthPicker({ months, picked, onPick }: { readonly months: readonly Month[]; readonly picked: number; readonly onPick: (index: number) => void }) {
+/** 색은 한눈에의 칸과 같아, 오늘보다 먼저 끝난 달에는 없습니다. 이름은 그대로 읽습니다. */
+function MonthPicker({ months, glance, today, picked, onPick }: { readonly months: readonly Month[]; readonly glance: Glance | undefined; readonly today: string; readonly picked: number; readonly onPick: (index: number) => void }) {
   return (
-    <div className="pick" role="group" aria-labelledby="months-title">
-      {months.map((month, index) => (
-        <MonthButton key={month.start} month={month} pressed={index === picked} onPick={() => { onPick(index); }}><i className="bar" style={{ "--k": index } as CSSProperties} /></MonthButton>
-      ))}
+    <div className="pick months12" role="group" aria-labelledby="months-title">
+      {months.map((month, index) => {
+        const tone = monthTone(month, glance);
+        return <MonthButton key={month.start} month={month} tone={isOver(month, today) ? "neutral" : tone} label={toneText(tone)} pressed={index === picked} onPick={() => { onPick(index); }} />;
+      })}
     </div>
   );
 }
 
 /** 고른 달 하나와, 앞뒤 달로 넘기는 버튼 */
-function PickedMonth({ months, days, picked, onPick }: { readonly months: readonly Month[]; readonly days: readonly Day[]; readonly picked: number; readonly onPick: (index: number) => void }) {
+function PickedMonth({ months, glance, days, picked, onPick }: { readonly months: readonly Month[]; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly picked: number; readonly onPick: (index: number) => void }) {
   const text = useRef<HTMLDivElement>(null);
   /** 글 끝의 버튼으로 넘기면 새 글의 처음부터 보이게 합니다. */
   const turnTo = (index: number) => {
@@ -114,7 +133,7 @@ function PickedMonth({ months, days, picked, onPick }: { readonly months: readon
   const month = months[picked];
   return month !== undefined && (
     <div className="text" id="month" ref={text} aria-live="polite">
-      <MonthRead month={month} days={days} withKey />
+      <MonthRead month={month} glance={glance} days={days} withKey />
       <div className="turn">
         <button type="button" disabled={picked === 0} onClick={() => { turnTo(picked - 1); }}>{t("toss-report.month.prev.cta")}</button>
         <button type="button" disabled={picked === months.length - 1} onClick={() => { turnTo(picked + 1); }}>{t("toss-report.month.next.cta")}</button>
@@ -130,7 +149,7 @@ function PastMonths({ months, closing }: { readonly months: readonly Month[]; re
     <div className="text past-months">
       <PastTitle look="name" />
       <div className="pick gone" role="group" aria-labelledby="months-past">
-        {months.map((month) => <MonthButton key={month.start} month={month} pressed={month === picked} onPick={() => { setPicked(month); }} />)}
+        {months.map((month) => <MonthButton key={month.start} month={month} label={t("toss-report.month.past.label")} pressed={month === picked} onPick={() => { setPicked(month); }} />)}
       </div>
       <div id="past-month" aria-live="polite">{picked !== null && <PastMonth month={picked} />}</div>
       {closing !== undefined && <div><Read text={closing} /></div>}
@@ -142,7 +161,8 @@ function PastMonths({ months, closing }: { readonly months: readonly Month[]; re
 const PICK_FROM = 4;
 
 export function MonthsPart({ report, days, today }: { readonly report: NewYearReport; readonly days: readonly Day[]; readonly today: string }) {
-  const { ahead, past } = splitMonths(report.months);
+  const { glance, months } = report;
+  const { ahead, past } = splitMonths(months);
   const [picked, setPicked] = useState(() => monthIndexOf(ahead, today));
   const picking = ahead.length >= PICK_FROM;
   return (
@@ -150,13 +170,13 @@ export function MonthsPart({ report, days, today }: { readonly report: NewYearRe
       <MonthsHead>{picking && <p className="small">{t("toss-report.month.pick.note")}</p>}</MonthsHead>
       <div className="text">
         <AheadText report={report} />
-        {picking && <MonthPicker months={ahead} picked={picked} onPick={setPicked} />}
-        <FlowKey />
-        {topicsDiffer(report) && <p className="small quiet">{t("toss-report.month.basis.note")}</p>}
+        {picking && <MonthPicker months={ahead} glance={glance} today={today} picked={picked} onPick={setPicked} />}
+        <FlowKey report={report} />
+        <MonthBasis report={report} />
       </div>
       {picking
-        ? <PickedMonth months={ahead} days={days} picked={picked} onPick={setPicked} />
-        : ahead.map((month, index) => <div key={month.start} className="text"><MonthRead month={month} days={days} withKey={index === 0} /></div>)}
+        ? <PickedMonth months={ahead} glance={glance} days={days} picked={picked} onPick={setPicked} />
+        : ahead.map((month, index) => <div key={month.start} className="text"><MonthRead month={month} glance={glance} days={days} withKey={index === 0} /></div>)}
       {past.length > 0 && <PastMonths months={past} closing={report.monthsPast} />}
     </Section>
   );

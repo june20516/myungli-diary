@@ -6,11 +6,11 @@ import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf, tagPoses } from "../sticker
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head, tagGround, type HeadLook } from "./band.tsx";
 import { SpokenDates, WhenBoard, whenMonths, type DateLook } from "./board.tsx";
-import { Overview } from "./overview.tsx";
+import { CareNote } from "./overview.tsx";
 import { rarityText } from "./tags.ts";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
-import { cautionText, nextText, whenText } from "./when-words.ts";
+import { cautionsMet, nextText, whenText } from "./when-words.ts";
 import { cautionsOf, madeOn, tagKey, whensOf, type When } from "./when.ts";
 import { leadAndRest, plain } from "./words.ts";
 
@@ -45,14 +45,9 @@ export function specialItems(report: NewYearReport, tags: readonly ReportTag[], 
   });
 }
 
-/** 약속의 날이나 이름표가 드는 날 가운데 달력에서 무난한 날이 있는지(AQ10-S2). 있으면 둘의 기준이 다르다고 알립니다. */
-export function meetsNeutral({ calendar: { days }, specialDays: { promise } }: NewYearReport, tags: readonly ReportTag[]): boolean {
-  const special = new Set([...(promise?.dates ?? []), ...tags.flatMap(({ allDates = [] }) => allDates)]);
-  return days.some(({ date, luckLevel }) => luckLevel === "neutral" && special.has(date));
-}
-
-export function BasisNote() {
-  return <p className="small quiet">{t("toss-report.special.basis.note")}</p>;
+/** 특별한 날 하나하나의 풀이가 시작되는 곳의 제목 */
+export function ReadingsTitle() {
+  return <h2 className="big">{t("toss-report.special.readings.head")}</h2>;
 }
 
 export function SpecialHead({ item: { when, head, sheep } }: { readonly item: SpecialItem }) {
@@ -71,8 +66,8 @@ const saysCaution = (note: RenderedText | undefined) => note !== undefined && pl
 
 /** 드는 날이 조심할 때와 겹치면 판 바로 위에서 그 기간과 할 일을 한 번 말합니다(AQ12-R5). 한마디가 같은 말을 하면 뺍니다. */
 export function CautionFirst({ item: { when, note }, cautions }: { readonly item: SpecialItem; readonly cautions: readonly Period[] }) {
-  const text = saysCaution(note) ? null : cautionText(when.stretches, cautions);
-  return text !== null && <p className="care-note">{text}</p>;
+  const met = saysCaution(note) ? [] : cautionsMet(when.stretches, cautions);
+  return met.length > 0 && <CareNote cautions={met} />;
 }
 
 /** 풀이와 그날에만 붙는 한마디, 드문 정도 */
@@ -101,17 +96,16 @@ function WhenFigure({ item, report, today }: { readonly item: SpecialItem; reado
   );
 }
 
-export function SpecialPart({ report, tags, items, today }: { readonly report: NewYearReport; readonly tags: readonly ReportTag[]; readonly items: readonly SpecialItem[]; readonly today: string }) {
+export function ReadingsPart({ report, items, today }: { readonly report: NewYearReport; readonly items: readonly SpecialItem[]; readonly today: string }) {
   return (
-    <div id="days">
-      <Overview report={report} items={items} today={today} />
+    <>
+      <Section><div className="text"><ReadingsTitle /></div></Section>
       {items.map((item) => (
         <Section key={item.when.key} id={item.when.key}>
           <SpecialHead item={item} />
           <div className="text"><SpecialTodo item={item} /><WhenFigure item={item} report={report} today={today} /><SpecialRead item={item} /></div>
         </Section>
       ))}
-      {meetsNeutral(report, tags) && <Section><div className="text"><BasisNote /></div></Section>}
-    </div>
+    </>
   );
 }

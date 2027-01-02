@@ -6,10 +6,11 @@ import overlap from "@examples/new-year-report-overlap.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { SpokenDates, WhenBoard, boardRows, whenMonths } from "../src/report/board.tsx";
-import { CautionFirst, SpecialPart, specialItems } from "../src/report/special.tsx";
+import { Overview } from "../src/report/overview.tsx";
+import { CautionFirst, ReadingsPart, specialItems } from "../src/report/special.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { blocksOf } from "../src/save/blocks.tsx";
-import { cautionText, nextText, stretchText, whenText } from "../src/report/when-words.ts";
+import { cautionsMet, nextText, stretchText, whenText } from "../src/report/when-words.ts";
 import { t } from "../src/copy/ko.ts";
 import { cautionsOf, madeOn, whensOf, type When } from "../src/report/when.ts";
 
@@ -37,10 +38,10 @@ test.each([["나", me], ["7월", july], ["날이 가장 많음", busy], ["가장
 
 test("이름 아래의 글: 하루, 며칠, 이레가 넘는 기간, 몇 달, 한 해 내내", () => {
   expect(whenText(whenOf({ allDates: ["2027-10-24"] }))).toBe("10월 24일(일)");
-  expect(whenText(whenOf({ allPeriods: [period("2027-09-16", "2027-09-19")] }))).toMatch(/^9월 16~19일\(목~일\), .*4/);
+  expect(whenText(whenOf({ allPeriods: [period("2027-09-16", "2027-09-19")] }))).toBe("9월 16~19일(목~일)");
   expect(whenText(whenOf({ allPeriods: [period("2027-03-03", "2027-04-05")] }))).toMatch(/^3월 3일~4월 5일, .*34/);
   expect(whenText(whenOf({ count: { value: 5, unit: "month" }, allPeriods: [period("2027-06-06", "2027-11-07")] }))).toMatch(/^6월 6일~11월 7일, .*5/);
-  expect(whenText(whenOf({ allPeriods: [period("2027-12-30", "2028-01-02")] }))).toMatch(/^12월 30일~2028년 1월 2일\(목~일\), /);
+  expect(whenText(whenOf({ allPeriods: [period("2027-12-30", "2028-01-02")] }))).toBe("12월 30일~2028년 1월 2일(목~일)");
 });
 
 test("고른 날만 아는 앞 리포트는 날 수를 말하지 않음", () => {
@@ -117,12 +118,13 @@ test("빈 달에는 없다고 적음", () => {
 
 test("조심할 때는 날짜마다 붙지 않고, 판보다 먼저 한 번 나옴(화면과 파일)", () => {
   const report = withoutNotes(ME);
-  const screen = renderToStaticMarkup(<SpecialPart report={report} tags={report.tags ?? []} items={specialItems(report, report.tags ?? [], "2027-02-04")} today="2027-02-04" />);
+  const props = { report, tags: report.tags ?? [], items: specialItems(report, report.tags ?? [], "2027-02-04"), today: "2027-02-04" };
+  const screen = renderToStaticMarkup(<><Overview {...props} /><ReadingsPart {...props} /></>);
   const inFile = renderToStaticMarkup(<>{blocksOf(report).map(({ content }, index) => <div key={index}>{content}</div>)}</>);
   const noteCounts = [screen, inFile].map((html) => html.split('class="head').filter((item) => item.includes('class="board')).map((item) => {
     const [beforeBoard = "", ...boards] = item.split('class="board');
     expect(boards.join("")).not.toContain("care-note");
-    return beforeBoard.split("care-note").length - 1;
+    return beforeBoard.split('class="care-note"').length - 1;
   }));
   expect(Math.max(...noteCounts.flat())).toBe(1);
   expect(noteCounts[0]).toEqual(noteCounts[1]);
@@ -130,10 +132,10 @@ test("조심할 때는 날짜마다 붙지 않고, 판보다 먼저 한 번 나�
 
 test("지난 날만 든 조심할 때는 말하지 않음", () => {
   const cautions = [period("2027-03-06", "2027-04-04"), period("2027-08-08", "2027-09-07")];
-  const textOn = (today: string) => cautionText(whenOf({ allDates: ["2027-03-10", "2027-08-10"] }, today).stretches, cautions);
-  expect(textOn("2027-02-04")).toContain("3월 6일~4월 4일, 8월 8일~9월 7일");
-  expect(textOn("2027-05-01")).not.toContain("3월");
-  expect(textOn("2027-08-11")).toBeNull();
+  const metOn = (today: string) => cautionsMet(whenOf({ allDates: ["2027-03-10", "2027-08-10"] }, today).stretches, cautions);
+  expect(metOn("2027-02-04")).toEqual(cautions);
+  expect(metOn("2027-05-01")).toEqual(cautions.slice(1));
+  expect(metOn("2027-08-11")).toEqual([]);
 });
 
 test("요일: 하루는 하나, 이틀은 쉼표, 사흘부터는 물결", () => {

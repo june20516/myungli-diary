@@ -7,6 +7,8 @@ import { dayText, daysUntil, monthTitle, periodText, shortPeriodText, weekdayNam
 
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
+/** 다 적지 않을 때 적는 수 */
+export const NEAREST = 3;
 
 type Dates = Pick<Stretch, "start" | "end" | "length">;
 
@@ -41,12 +43,12 @@ export function countText({ span, stretches, months, isComplete }: When): string
     : t("toss-report.special.tag.count.label.times", { n: stretches.length });
 }
 
-/** 이름 아래의 글. 때가 하나면 그 날짜와 길이, 여럿이면 묶음말입니다. */
+/** 이름 아래의 글. 때가 하나면 그 날짜, 여럿이면 묶음말입니다. 요일을 적지 않는 긴 기간에는 길이를 붙입니다. */
 export function whenText(when: When): string | null {
   const [first] = when.stretches;
   const count = countText(when);
   if (first === undefined || when.stretches.length > 1) return count;
-  return first.length === 1 ? stretchText(first) : [stretchText(first), count].join(", ");
+  return first.length > WEEKDAYS_UP_TO ? [stretchText(first), count].join(", ") : stretchText(first);
 }
 
 /** 가장 가까운 날과 남은 날. 모두 지났거나 이미 시작한 기간이면 없습니다. */
@@ -61,14 +63,19 @@ export function nextText({ stretches }: When, today: string): string | null {
     : t("toss-report.special.when.next.label.next", { date: stretchText({ start: next.start, end: next.start, length: 1 }), n: left });
 }
 
-/** 조심할 때의 기간과 그때 할 일. 아직 지나지 않은 날과 겹치는 기간만 말하고, 없으면 null입니다. */
-export function cautionText(stretches: readonly Stretch[], cautions: readonly Period[]): string | null {
+/** 아직 지나지 않은 날과 겹치는 조심할 때 */
+export function cautionsMet(stretches: readonly Stretch[], cautions: readonly Period[]): readonly Period[] {
   const ahead = stretches.filter(({ isPast }) => !isPast);
-  const met = cautions.filter((caution) => ahead.some((stretch) => touches(stretch, [caution])));
-  return met.length === 0 ? null : cautionSentence(met);
+  return cautions.filter((caution) => ahead.some((stretch) => touches(stretch, [caution])));
 }
 
-export const cautionSentence = (cautions: readonly Period[]) => t("toss-report.special.when.less.note", { periods: cautions.map(stretchDays).join(", ") });
+/** 가까운 몇과 그 뒤의 수. 지난 것은 빼고, 모두 지났으면 모두 봅니다. upTo까지는 모두 적습니다. */
+export function nearest({ stretches }: When, upTo: number): { readonly shown: readonly Stretch[]; readonly rest: number } {
+  const ahead = stretches.filter(({ isPast }) => !isPast);
+  const left = ahead.length > 0 ? ahead : stretches;
+  const shown = stretches.length > upTo ? left.slice(0, NEAREST) : left;
+  return { shown, rest: left.length - shown.length };
+}
 
 /** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */
 export const spokenStretch = ({ start, end }: Stretch) => (start === end ? weekdayText(start) : shortPeriodText({ start, end }, weekdayText));
