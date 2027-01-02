@@ -1617,7 +1617,7 @@
   },
   {
     "id": "design-aq14-toss-overview",
-    "title": "신년 리포트 토스판: 새 차례의 본문과 파일, 같은 칸으로 그린 기간(AQ12, #2118)",
+    "title": "신년 리포트 토스판: 할 일과 달로 찾는 특별한 날",
     "kind": "mockup",
     "file": "2027-01-02-toss-year/report.html",
     "source": "2027-01-03-toss-overview/overview.js",
@@ -1627,9 +1627,10 @@
       "toss-report"
     ],
     "decisions": [
-      "V179"
+      "V179",
+      "V180"
     ],
     "status": "chosen",
-    "note": "모아 보는 화면. ?who=busy|overlap|before-ipchun|same-dates|november|sparse&old=1(한눈에가 없는 앞 리포트)&screen=file. 문구는 writing이 정하기 전의 가안"
+    "note": "모아 보는 화면(#all)과 풀이(#readings). ?who=busy|overlap|before-ipchun|same-dates|november|sparse&old=1(한눈에가 없는 앞 리포트)&screen=file. 문구는 writing이 정하기 전의 가안. &use는 writing의 새 할 일(AQ14-R2)"
   }
 ]
