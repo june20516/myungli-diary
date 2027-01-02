@@ -10,7 +10,7 @@ export const SOCIAL_URL = "http://127.0.0.1:47296";
  * 시험용 Chrome이 바깥으로 요청하지 않게 합니다. Chrome은 연 페이지와 상관없이 Google에도 요청을 보냅니다.
  * "없는 주소"의 표기는 ^NOTFOUND입니다(Chromium net/dns/mapped_host_resolver.cc). 오래된 문서의 ~NOTFOUND는 그 이름을 실제 DNS에 묻습니다.
  */
-const LOCAL_ONLY = "--host-resolver-rules=MAP * ^NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1";
+export const LOCAL_ONLY = "--host-resolver-rules=MAP * ^NOTFOUND , EXCLUDE localhost , EXCLUDE 127.0.0.1";
 
 export default defineConfig({
   testDir: ".",
