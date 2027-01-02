@@ -411,7 +411,6 @@
     - params: {n: text}
       keys: [toss-report.special.all.count.label]
     - "toss-report.special.all.more.cta#read"
-    - "toss-report.special.all.more.cta#dates"
     - params: {date: text}
       keys: [toss-report.special.all.month.best.label]
     - toss-report.special.all.month.none.body
