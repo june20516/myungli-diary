@@ -456,7 +456,7 @@
 | toss-report.nature.section.head | ui | toss-report |
 | toss-report.nature.pillar.label | ui | toss-report |
 | toss-report.nature.time-unknown.label | ui | toss-report |
-| toss-report.nature.main.body | content | new_year.natal |
+| toss-report.nature.main.body | content | new_year.natal, new_year.natal_year |
 | toss-report.nature.help.body | content | new_year.natal |
 | toss-report.decade.section.head | ui | toss-report |
 | toss-report.decade.range.note | ui | toss-report |

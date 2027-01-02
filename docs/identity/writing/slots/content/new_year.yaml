@@ -45,6 +45,30 @@
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
     screen_reader: 문장 그대로 읽습니다.
 
+- id: new_year.natal_year
+  where: "신년 리포트 2 타고난 사주. 태어난 해의 글자에 붙는 설명"
+  ia: [toss-report.nature.main.body]
+  purpose: info
+  user_state: "태어난 해의 글자가 평소 아는 띠와 달라 잘못된 것이 아닌지 살핍니다."
+  structure: "해가 언제 바뀌는지, 그래서 어느 해의 글자를 쓰는지, 평소 아는 띠와 다를 수 있다는 것. 어느 띠로 알고 있는지는 사람마다 달라 단정하지 않습니다(AQ13-S2)."
+  select: "리포트를 만드는 server가 고릅니다. 입춘 전에 태어났거나 입춘과 설날 사이에 태어난 사람에게만 냅니다(음력으로 넣은 사람 포함). year는 사주에서 보는 해이고 네 자리 글자입니다(예: 2001)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - params: {year: text}
+      keys:
+        - new_year.natal.year_note
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.natal.year_note, text: "사주에서는 1월 1일이나 설날이 아니라, 2월 4일쯤인 입춘에 해가 바뀌어요. 그래서 태어난 해를 {year}년으로 보고 그해의 글자를 써요. 평소 아는 띠와 다를 수 있어요.", why: "틀린 것이 아니라 기준이 다르다는 것을 먼저 말함", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
 - id: new_year.daeun
   where: "신년 리포트 3 지금 지나는 10년"
   ia: [toss-report.decade.main.body, toss-report.decade.tip.body]
@@ -826,7 +850,7 @@
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
   structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 첫 문장은 할 일입니다. 가장 좋은 날은 쓰임(best.trip, holiday, weekend, school_break, weekday 가운데 하나)이 먼저이고, 고른 까닭(best_reason.yongsin_day나 gwiin_day)과 덕일이면 둘째 까닭(best_reason.virtue)을 잇습니다(AQ12). 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. 그 며칠을 고른 까닭은 역마가 드는 날이 있으면 trip_reason.yeokma, 없으면 trip_reason.plain이고, 방향의 까닭과 섞어 말하지 않습니다(방향은 날짜와 상관없음, AQ13). same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 무난한 날이 조심할 달 안에 들면 same_name.neutral 대신 same_name.neutral.caution_month입니다(AQ13). 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -848,6 +872,9 @@
     - new_year.day.same_name.very_good
     - new_year.day.same_name.good
     - new_year.day.same_name.neutral
+    - new_year.day.same_name.neutral.caution_month
+    - new_year.day.trip_reason.yeokma
+    - new_year.day.trip_reason.plain
     - new_year.day.same_name.caution
     - new_year.day.promise.teen
     - new_year.day.trip_length.two
@@ -1024,18 +1051,19 @@
     screen_reader: 문장 그대로 읽습니다.
 
 - id: new_year.glance_similar
-  where: "신년 리포트 한 해를 한눈에. 비슷하게 좋은 달이 여럿일 때의 머리말"
+  where: "신년 리포트 한 해를 한눈에. 비슷하게 좋은 달이 여럿이거나 조심할 때가 둘로 떨어져 있을 때의 머리말"
   ia: [toss-report.glance.similar.body]
   purpose: info
   user_state: "좋은 달이 하나가 아니라는 것을 알고 달마다의 글을 읽습니다."
   structure: "달마다의 글(new_year_2027.glance) 앞에 한 번 나옵니다. 달의 수와, 여럿이라 어떻게 쓰면 좋은지를 말합니다. 전체 42자 안입니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. similar.<two|three|more>. 함께 보이는 달이 모두 둘이면 two, 셋이면 three, 더 있는데 셋만 보이면 more입니다(AQ11-S1, S3)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good.similar.<two|three|more>. 함께 보이는 달이 모두 둘이면 two, 셋이면 three, 더 있는데 셋만 보이면 more입니다(AQ11-S1, S3). caution.similar.two는 조심할 때가 둘로 떨어져 있을 때이고 날짜와 할 일을 말하지 않습니다(AQ13-R2)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - new_year.glance.good.similar.two
     - new_year.glance.good.similar.three
     - new_year.glance.good.similar.more
+    - new_year.glance.caution.similar.two
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -1053,7 +1081,7 @@
   purpose: info
   user_state: "한 해에 언제 힘을 내고 언제 아낄지 석 줄로 봅니다."
   structure: "none은 조심할 달이 모두 지났을 때, none.ending은 이레 이하로 남은 조심할 달이 마지막일 때이고, 홀로 48자 안입니다. run과 also는 한 달 글(new_year_2027.glance) 앞에 한 번 잇는 머리말이고, 뒤의 글이 어느 달 이야기인지 말합니다. 이으면 96자 안입니다(AQ11-R2)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 남은 달 가운데 조심할 때가 없으면 caution.none입니다. 조심할 달이 이어지면 caution.run.<two|three>, 이어진 달의 점수가 같으면 뒤에 .tied, 점수가 같은 달이 떨어져 있으면 caution.also입니다. month_date는 뒤에 잇는 글이 말하는 달의 첫날입니다(server #2068). 남은 달에 힘이 붙는 때가 없으면 new_year_2027.glance의 passed입니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 남은 달 가운데 조심할 때가 없으면 caution.none입니다. 조심할 달이 이어지면 caution.run.<two|three>, 이어진 달의 점수가 같으면 뒤에 .tied, 조심할 때가 둘로 떨어져 있으면 머리말 caution.similar.two 아래에 때마다 new_year_2027.glance의 글 하나가 따로 나옵니다(AQ13-R2, 떨어진 때는 많아야 둘). caution.also는 이 값을 내기 전의 머리말이고, server가 부르지 않게 되면 지웁니다. month_date는 뒤에 잇는 글이 말하는 달의 첫날입니다(server #2068). 남은 달에 힘이 붙는 때가 없으면 new_year_2027.glance의 passed입니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:

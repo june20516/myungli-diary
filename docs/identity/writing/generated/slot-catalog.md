@@ -162,14 +162,15 @@
 | my-saju.yongsin.title | my-saju.yongsin.title | info | - | 1 | 1 | - | ko -, en -, ja - |
 | new_year.calendar | toss-report.calendar.main.body | info | - | 1 | 4 | `good_days`: number<br>`caution_days`: number | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.daeun | toss-report.decade.main.body<br>toss-report.decade.tip.body | info | - | 1 | 24 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.day | toss-report.special.item.todo.body<br>toss-report.special.item.body | info | - | 1 | 30 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.day | toss-report.special.item.todo.body<br>toss-report.special.item.body | info | - | 1 | 33 | `holiday`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.day_note | toss-report.special.item.note | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.glance | toss-report.glance.good.body<br>toss-report.glance.caution.body | info | - | 1 | 7 | `month_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
-| new_year.glance_similar | toss-report.glance.similar.body | info | - | 1 | 3 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.glance_similar | toss-report.glance.similar.body | info | - | 1 | 4 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.month_caution_day | toss-report.month.item.body | info | - | 1 | 1 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.month_ending | toss-report.month.item.body | info | - | 1 | 5 | `end_date`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.month_meet | toss-report.month.meet.body | info | - | 1 | 16 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.natal | toss-report.nature.main.body<br>toss-report.nature.help.body | info | - | 1 | 20 | `element`: element, color | ko 상한 없음, en 상한 없음, ja 상한 없음 |
+| new_year.natal_year | toss-report.nature.main.body | info | - | 1 | 1 | `year`: text | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.rarity | toss-report.same.basis.note | info | - | 1 | 2 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.tag | toss-report.special.tag.title<br>toss-report.special.item.todo.body<br>toss-report.special.tag.body | info | - | 1 | 44 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
 | new_year.topic | toss-report.topic.item.body | info | - | 1 | 341 | - | ko 상한 없음, en 상한 없음, ja 상한 없음 |
