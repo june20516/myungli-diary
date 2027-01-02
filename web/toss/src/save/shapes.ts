@@ -13,8 +13,6 @@ export type Shape =
   | ({ readonly kind: "picture"; readonly ground: Box; readonly fill: string; readonly film: Film | null; readonly stickers: readonly PlacedSticker[] } & Box)
   | ({ readonly kind: "box"; readonly radius: number; readonly fill: string | null; readonly stroke: Stroke | null } & Box)
   | { readonly kind: "line"; readonly x1: number; readonly y1: number; readonly x2: number; readonly y2: number; readonly width: number; readonly color: string }
-  /** 아래로 뾰족한 세모 */
-  | ({ readonly kind: "triangle"; readonly fill: string } & Box)
   | { readonly kind: "circle"; readonly cx: number; readonly cy: number; readonly r: number; readonly fill: string }
   | { readonly kind: "text"; readonly text: string; readonly x: number; readonly baseline: number; readonly width: number; readonly font: Font; readonly color: string };
 
@@ -33,43 +31,12 @@ function insetStroke(shadow: string): Stroke | null {
   return color === undefined || width === undefined ? null : { color, width: Number(width), dashed: false };
 }
 
-/** "rgb(…) 0px -4px 0px 0px inset"처럼 상자의 아래(-)나 위(+)에 긋는 줄로 쓰는 안쪽 그림자 */
-function insetLine(shadow: string, { x, y, width, height }: Box): Shape[] {
-  const [, color, offset] = /^(rgba?\([^)]*\)) 0px (-?[\d.]+)px 0px 0px inset$/.exec(shadow) ?? [];
-  if (color === undefined || Number(offset) === 0) return [];
-  const thick = Math.abs(Number(offset));
-  const top = Number(offset) < 0 ? y + height - thick : y;
-  return [{ kind: "box", x, y: top, width, height: thick, radius: 0, fill: color, stroke: null }];
-}
-
-/** 위에서 아래로 되풀이하는 줄무늬(챙길 것이 많은 달) */
-function stripes(image: string, place: Box): Shape[] {
-  const [, color, thick, , step] = /^repeating-linear-gradient\((rgba?\([^)]*\)) 0px, \1 ([\d.]+)px, (rgba?\([^)]*\)) \2px, \3 ([\d.]+)px\)$/.exec(image) ?? [];
-  if (color === undefined) return [];
-  const gap = Number(step);
-  return Array.from({ length: Math.ceil(place.height / gap) }, (_, index) => {
-    const top = index * gap;
-    return { kind: "box", x: place.x, y: place.y + top, width: place.width, height: Math.min(Number(thick), place.height - top), radius: 0, fill: color, stroke: null };
-  });
-}
-
-/** 옆 테두리가 투명해 아래로 뾰족해진 세모(10년의 칸에서 올해를 가리킴) */
-function borderTriangle(style: CSSStyleDeclaration, { x, y }: Box): Shape[] {
-  if (style.borderLeftColor !== TRANSPARENT || style.borderTopColor === TRANSPARENT || px(style.borderTopWidth) === 0) return [];
-  const moved = style.transform === "none" ? 0 : new DOMMatrix(style.transform).e;
-  return [{ kind: "triangle", x: x + moved, y, width: px(style.borderLeftWidth) + px(style.borderRightWidth), height: px(style.borderTopWidth), fill: style.borderTopColor }];
-}
-
-/** 달의 막대처럼 ::before와 ::after로 그린 면 */
-function pseudoShapes(element: Element, origin: DOMRect): Shape[] {
-  const rect = element.getBoundingClientRect();
-  return ["::before", "::after"].flatMap((name) => {
-    const style = getComputedStyle(element, name);
-    if (style.content === "none" || style.position !== "absolute") return [];
-    const place = { x: rect.left - origin.left + px(style.left), y: rect.top - origin.top + px(style.top), width: px(style.width), height: px(style.height) };
-    if (place.height === 0) return borderTriangle(style, place);
-    const fill: Shape[] = style.backgroundColor === TRANSPARENT ? [] : [{ kind: "box", ...place, radius: 0, fill: style.backgroundColor, stroke: null }];
-    return [...fill, ...stripes(style.backgroundImage, place)];
+/** "rgb(…) 0px -4px 0px 0px inset"처럼 상자의 아래(-)나 위(+)에 긋는 줄로 쓰는 안쪽 그림자. 둘일 수 있습니다. */
+function insetLines(shadow: string, { x, y, width, height }: Box): Shape[] {
+  return [...shadow.matchAll(/(rgba?\([^)]*\)) 0px (-?[\d.]+)px 0px 0px inset/g)].flatMap(([, color = "", offset]) => {
+    const thick = Math.abs(Number(offset));
+    const top = Number(offset) < 0 ? y + height - thick : y;
+    return thick === 0 ? [] : [{ kind: "box", x, y: top, width, height: thick, radius: 0, fill: color, stroke: null }];
   });
 }
 
@@ -129,9 +96,18 @@ function pictureShape(element: Element, origin: DOMRect): Shape {
   };
 }
 
+/** 글 옆에 홀로 놓인 소품 */
+function propShape(image: HTMLImageElement, origin: DOMRect): Shape {
+  const { left, top, width, height } = image.getBoundingClientRect();
+  const place = { x: left - origin.left, y: top - origin.top, width, height };
+  const area = { x: place.x - SHADOW_SPILL, y: place.y - SHADOW_SPILL, width: width + SHADOW_SPILL * 2, height: height + SHADOW_SPILL * 2 };
+  return { kind: "picture", ...area, ground: place, fill: PAPER, film: null, stickers: [{ src: image.src, x: place.x, y: place.y, width, turn: 0, isProp: true }] };
+}
+
+/** 사방을 두른 테두리 */
 function borderStroke(style: CSSStyleDeclaration): Stroke | null {
   const width = px(style.borderLeftWidth);
-  return width === 0 ? null : { color: style.borderLeftColor, width, dashed: style.borderLeftStyle === "dashed" };
+  return width === 0 || px(style.borderRightWidth) === 0 ? null : { color: style.borderLeftColor, width, dashed: style.borderLeftStyle === "dashed" };
 }
 
 function boxShapes(element: Element, origin: DOMRect): Shape[] {
@@ -142,17 +118,15 @@ function boxShapes(element: Element, origin: DOMRect): Shape[] {
   const stroke = insetStroke(style.boxShadow) ?? borderStroke(style);
   const radius = Math.min(px(style.borderTopLeftRadius), rect.width / 2, rect.height / 2);
   const shapes: Shape[] = fill === null && stroke === null ? [] : [{ kind: "box", ...place, radius, fill, stroke }];
+  // 왼쪽에만 있는 테두리는 이어진 날을 묶는 줄입니다.
+  const leftLine = px(style.borderLeftWidth);
+  if (stroke === null && leftLine > 0) shapes.push({ kind: "box", ...place, width: leftLine, radius: 0, fill: style.borderLeftColor, stroke: null });
   const topLine = px(style.borderTopWidth);
   // 위에만 있는 테두리는 항목을 나누는 가는 줄입니다.
   if (stroke === null && topLine > 0) shapes.push({ kind: "box", ...place, height: topLine, radius: 0, fill: style.borderTopColor, stroke: null });
   const bottomLine = px(style.borderBottomWidth);
   if (stroke === null && bottomLine > 0) shapes.push({ kind: "box", ...place, y: place.y + place.height - bottomLine, height: bottomLine, radius: 0, fill: style.borderBottomColor, stroke: null });
-  return [...shapes, ...insetLine(style.boxShadow, place), ...stripes(style.backgroundImage, place)];
-}
-
-function rectShape(rect: SVGRectElement, origin: DOMRect): Shape {
-  const { left, top, width, height } = rect.getBoundingClientRect();
-  return { kind: "box", x: left - origin.left, y: top - origin.top, width, height, radius: 0, fill: getComputedStyle(rect).fill, stroke: null };
+  return [...shapes, ...insetLines(style.boxShadow, place)];
 }
 
 function lineShape(line: SVGLineElement, origin: DOMRect): Shape {
@@ -190,6 +164,9 @@ function fontOf(style: CSSStyleDeclaration): Font {
   };
 }
 
+/** 지난 달과 해의 숫자를 지나는 줄의 높이. 글자 크기에 견준 비율입니다. */
+const DIGIT_MIDDLE = 0.35;
+
 /** 글을 화면의 줄마다 한 조각으로 나눕니다. */
 function textShapes(node: Text, origin: DOMRect): Shape[] {
   const parent = node.parentElement;
@@ -209,9 +186,15 @@ function textShapes(node: Text, origin: DOMRect): Shape[] {
     if (line !== undefined && Math.abs(line.top - rect.top) < font.size / 2) Object.assign(line, { text: line.text + letter, right: rect.right });
     else lines.push({ text: letter, left: rect.left, right: rect.right, top: rect.top });
   }
-  return lines.map(({ text, left, right, top }) => ({
-    kind: "text", text: text.trimEnd(), x: left - origin.left, baseline: top - origin.top + ascent, width: right - left, font, color: style.color,
-  }));
+  const isStruck = style.textDecorationLine.includes("line-through");
+  return lines.flatMap(({ text, left, right, top }) => {
+    const [x, baseline, width] = [left - origin.left, top - origin.top + ascent, right - left];
+    const middle = baseline - font.size * DIGIT_MIDDLE;
+    return [
+      { kind: "text", text: text.trimEnd(), x, baseline, width, font, color: style.color },
+      ...(isStruck ? [{ kind: "line", x1: x, y1: middle, x2: x + width, y2: middle, width: 1, color: style.color } as const] : []),
+    ];
+  });
 }
 
 const faded = (color: string, opacity: number) => {
@@ -222,7 +205,7 @@ const faded = (color: string, opacity: number) => {
 function withOpacity(shape: Shape, opacity: number): Shape {
   switch (shape.kind) {
     case "box": return { ...shape, fill: shape.fill === null ? null : faded(shape.fill, opacity), stroke: shape.stroke === null ? null : { ...shape.stroke, color: faded(shape.stroke.color, opacity) } };
-    case "circle": case "triangle": return { ...shape, fill: faded(shape.fill, opacity) };
+    case "circle": return { ...shape, fill: faded(shape.fill, opacity) };
     case "picture": return shape;
     case "line": case "text": return { ...shape, color: faded(shape.color, opacity) };
   }
@@ -234,12 +217,12 @@ export function shapesOf(page: Element): readonly Shape[] {
   const read = (node: Node, inPicture = false): Shape[] => {
     if (node instanceof Text) return textShapes(node, origin);
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
-    if (node instanceof SVGRectElement) return [rectShape(node, origin)];
     if (node instanceof SVGLineElement) return [lineShape(node, origin)];
+    if (node instanceof HTMLImageElement) return [propShape(node, origin)];
     if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
     if (node.matches(".stickers") && inPicture) return [];
     const isPicture = node.matches(PICTURE);
-    const own = isPicture ? [pictureShape(node, origin)] : [...boxShapes(node, origin), ...pseudoShapes(node, origin)];
+    const own = isPicture ? [pictureShape(node, origin)] : boxShapes(node, origin);
     const shapes = node.matches(".stickers") ? own : [...own, ...[...node.childNodes].flatMap((child) => read(child, inPicture || isPicture))];
     const opacity = Number(getComputedStyle(node).opacity);
     return opacity === 1 ? shapes : shapes.map((shape) => withOpacity(shape, opacity));

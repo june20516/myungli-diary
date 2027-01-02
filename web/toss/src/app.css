@@ -21,9 +21,7 @@ a { color: inherit; }
 .front-page { overflow-x: clip; }
 /* 칸보다 길면 그 안에서는 줄을 바꿉니다. */
 .unbroken { display: inline-block; }
-/* 고른 날의 글에서도 한 해의 선(.sheet366)처럼 해를 달 위에 작게 적고, 날짜는 달과 같은 줄에 둡니다. */
-.found small { display: block; font-size: .6875rem; line-height: 1.2; letter-spacing: -.04em; color: var(--quiet); }
-.found p:has(small) { align-items: last baseline; }
+.month-days > * + * { margin-top: 12px; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* 내려받는 파일과 공유 그림을 그리는 자리(save/stage.ts). PDF의 글자 폭과 맞도록 글꼴의 꾸밈을 끕니다. */
 .save-stage { position: fixed; top: 0; left: -10000px; font-kerning: none; font-feature-settings: normal; }

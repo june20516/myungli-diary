@@ -46,6 +46,9 @@ export function dayText(date: string): string {
 
 export const weekdayName = (date: string) => `${"일월화수목금토".charAt(weekdayOf(date))}요일`;
 
+/** (일), (수, 목), (금~월). 셋부터는 양 끝만 적습니다. */
+export const weekdaysNote = (names: readonly string[], length: number) => `(${names.join(length > 2 ? "~" : ", ")})`;
+
 export function weekdayText(date: string): string {
   return `${dayText(date)} ${weekdayName(date)}`;
 }
@@ -53,15 +56,12 @@ export function weekdayText(date: string): string {
 export const dayNumber = ({ date }: Pick<Day, "date">) => Number(date.slice(8));
 
 const DAY_MS = 86_400_000;
-export const nextDate = (date: string) => new Date(at(date).getTime() + DAY_MS).toISOString().slice(0, 10);
+/** from에서 to까지 남은 날 수 */
+export const daysUntil = (from: string, to: string) => (at(to).getTime() - at(from).getTime()) / DAY_MS;
 /** 양 끝을 모두 센 날 수 */
-export const lengthOf = ({ start, end }: Period) => (at(end).getTime() - at(start).getTime()) / DAY_MS + 1;
+export const lengthOf = ({ start, end }: Period) => daysUntil(start, end) + 1;
 
 export const isNextYear = (date: string) => yearOf(date) !== FIRST_YEAR;
-
-export function datesWithin({ start, end }: Period, days: readonly Day[]): readonly string[] {
-  return days.map(({ date }) => date).filter((date) => start <= date && date <= end);
-}
 
 /** 달력의 달마다. key는 2027-02 모양입니다. */
 export function groupByMonth<T extends Pick<Day, "date">>(days: readonly T[]): readonly { readonly key: string; readonly days: readonly T[] }[] {
@@ -91,4 +91,11 @@ export function periodText({ start, end }: Period): string {
   // 해가 같으면 뒤에는 되풀이하지 않습니다.
   const last = yearOf(start) === yearOf(end) ? `${String(monthOf(end))}월 ${String(at(end).getUTCDate())}일` : dayText(end);
   return `${dayText(start)} ~ ${last}`;
+}
+
+/** 9월 16일 목요일 ~ 19일 일요일. 달이 같으면 뒤에는 되풀이하지 않습니다. */
+export function shortPeriodText({ start, end }: Period, textOf: (date: string) => string): string {
+  const month = monthTitle(end.slice(0, 7));
+  const last = monthTitle(start.slice(0, 7)) === month ? textOf(end).replace(`${month} `, "") : textOf(end);
+  return `${textOf(start)} ~ ${last}`;
 }

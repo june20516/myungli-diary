@@ -1,6 +1,8 @@
 // 넘겨 보는 첫머리. 저절로 넘어가지 않습니다. 화면 누르기, 밀기, 아래 버튼, 방향키가 같은 일을 합니다.
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type RefObject } from "react";
 import { t } from "../copy/ko.ts";
+import { StretchDate } from "../report/board.tsx";
+import { MonthSign } from "../report/cells.tsx";
 import { Stickers } from "../stickers/stickers.tsx";
 import { Backdrop } from "./backdrop.tsx";
 import type { StoryMode } from "../switches.ts";
@@ -36,9 +38,9 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
   return (
     <div className="story-words">
       {scene.over !== undefined && <p className="over">{scene.over}</p>}
-      <h1 ref={title} tabIndex={-1} className={scene.long === true ? "long" : undefined}>{scene.title}{scene.spoken !== undefined && <span className="hidden"> {scene.spoken}</span>}</h1>
-      {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((date) => <span key={date}>{date}</span>)}</p>}
-      {scene.months !== undefined && scene.months.length > 0 && <p className="two-months-big">{scene.months.map(({ label, name }) => <span key={label}>{label} <b>{name}</b></span>)}</p>}
+      <h1 ref={title} tabIndex={-1} className={scene.long === true ? "long" : undefined}>{typeof scene.title === "string" ? scene.title : <StretchDate stretch={scene.title} />}</h1>
+      {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}{scene.datesLeft !== undefined && scene.datesLeft > 0 && <span><small>{t("toss-report.special.all.count.label", { n: scene.datesLeft })}</small></span>}</p>}
+      {scene.months !== undefined && scene.months.length > 0 && <p className="two-months-big">{scene.months.map(({ flow, label, name }) => <span key={label}>{flow !== undefined && <MonthSign tone={flow} />}{label} <b>{name}</b></span>)}</p>}
       {scene.line !== undefined && <p className="line">{scene.line}</p>}
       {scene.rare !== undefined && <p className="rare">{scene.rare}</p>}
       {scene.estimate !== undefined && <p className="estimate">{scene.estimate}</p>}

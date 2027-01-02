@@ -15,7 +15,7 @@ export const CHAPTERS = table.chapters as Readonly<Record<Chapter, SheepPose>>;
 export const BEST_PROP = table.best;
 export const TRIP_PROP = table.trip;
 export const THEME_PROP = "balloons";
-export const PROMISE_PROP = "clover";
+export const PROMISE_PROP = table.promise;
 /** 그달이 시작하는 달의 소품. start는 2027-02-04 모양입니다. */
 export const monthProp = (start: string) => `month-${start.slice(5, 7)}`;
 

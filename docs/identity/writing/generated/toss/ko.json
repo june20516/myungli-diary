@@ -29,7 +29,7 @@
   "toss-home.inside.item.title": {
     "year": "2027년 한 해",
     "months": "열두 달",
-    "calendar": "하루하루 달력",
+    "calendar": "잘 풀리는 날, 조심할 날",
     "days": "특별한 날",
     "same": "같은 2027년을 만나는 사람",
     "glance": "한 해를 한눈에",
@@ -38,10 +38,10 @@
   "toss-home.inside.item.body": {
     "year": "하고 싶은 일도 챙길 일도 함께 늘어나는 해예요.",
     "months": "달마다 어떤 일이 있고 무엇을 하면 좋은지 읽어요. 나이에 따라 글이 달라요.",
-    "calendar": "잘 풀리는 날과 조심할 날을 하루마다 볼 수 있어요. 약속을 잡을 때 펼쳐 보세요.",
+    "calendar": "어느 날이 잘 풀리고 어느 날을 조심할지 날짜로 알려 드려요. 약속을 잡을 때 펼쳐 보세요.",
     "days": "가장 좋은 날과 여행 가기 좋은 날, 사주마다 다른 날을 날짜로 알려 드려요.",
     "same": "약 800명 중 1명",
-    "glance": "언제 힘을 내고 언제 아낄지, 올해 기억할 한 가지까지 석 줄로 봐요.",
+    "glance": "언제 힘이 붙고 언제 조심할지, 올해 기억할 한 가지까지 석 줄로 봐요.",
     "topics": "올해 네 가지가 어떻게 흘러가는지, 눈여겨볼 달은 언제인지 읽어요."
   },
   "toss-home.inside.read.label": {
@@ -261,9 +261,9 @@
     "text": "한국에서 태어난 것으로 계산"
   },
   "toss-confirm.inside.item.label": {
-    "glance": "힘낼 때와 조심할 때를 한눈에",
+    "glance": "힘이 붙는 때와 조심할 때를 한눈에",
     "topics": "일, 돈, 관계, 몸과 마음",
-    "months": "열두 달과 하루하루 달력",
+    "months": "열두 달, 잘 풀리는 날과 조심할 날",
     "days": "사주마다 다른 특별한 날"
   },
   "toss-confirm.period.head": {
@@ -453,7 +453,7 @@
     "year": "한 해",
     "topics": "주제",
     "months": "열두 달",
-    "calendar": "달력",
+    "calendar": "잘 풀리는 날",
     "days": "특별한 날",
     "glance": "한눈에"
   },
@@ -464,13 +464,13 @@
     "text": "한 해를 한눈에"
   },
   "toss-report.glance.item.label": {
-    "good": "가장 힘낼 때",
+    "good": "가장 힘이 붙는 때",
     "caution": "가장 조심할 때",
     "remember": "올해 하나만 기억한다면",
-    "goodMany": "힘낼 때",
+    "goodMany": "힘이 붙는 때",
     "cautionMany": "조심할 때",
     "bestDay": "남은 날 가운데 가장 좋은 날",
-    "passed": "올해 좋은 때"
+    "passed": "힘이 붙었던 때"
   },
   "toss-report.nature.section.head": {
     "text": "타고난 사주"
@@ -533,16 +533,20 @@
   "toss-report.month.pick.note": {
     "text": "달을 누르면 그달 이야기가 나와요."
   },
+  "toss-report.month.start.label": {
+    "text": "{d}일부터"
+  },
   "toss-report.month.item.title": {
     "text": "{pillar}월"
   },
   "toss-report.month.flow.label": {
+    "best": "가장 힘이 붙는 달",
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
-    "caution": "힘을 아낄 달"
+    "caution": "조심할 달"
   },
   "toss-report.month.basis.note": {
-    "text": "주제의 달은 일이나 돈 하나만 보고 꼽아서, 열두 달의 흐름과 다를 수 있어요."
+    "text": "일이나 돈에 좋은 달을 찾는다면, 앞의 주제별 글에 적힌 달을 보세요."
   },
   "toss-report.month.past.label": {
     "text": "지나온 달"
@@ -554,7 +558,7 @@
     "text": "다음 달"
   },
   "toss-report.calendar.section.head": {
-    "text": "하루하루 달력"
+    "text": "잘 풀리는 날, 조심할 날"
   },
   "toss-report.calendar.pick.note": {
     "text": "아래에서 하나를 누르면 그날만 남고, 날짜도 글로 나와요."
@@ -566,13 +570,19 @@
     "caution": "조심 {n}일"
   },
   "toss-report.calendar.caution.note": {
-    "text": "조심할 날은 나쁜 일이 생기는 날이 아니에요. 큰 결정이나 무리한 일정을 줄이면 좋은 날이에요."
+    "text": "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날은 아니니, 큰 결정만 미뤄 보세요."
   },
   "toss-report.special.section.head": {
     "text": "2027년의 특별한 날"
   },
+  "toss-report.special.rule.body": {
+    "text": "특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."
+  },
   "toss-report.special.basis.note": {
-    "text": "특별한 날은 한 가지만 보고 골라서, 달력에서는 무난한 날일 수 있어요."
+    "text": "특별한 날은 한 가지만 보고 골라서, 하루 전체로 보면 무난한 날일 수 있어요."
+  },
+  "toss-report.special.readings.head": {
+    "text": "특별한 날 풀이"
   },
   "toss-report.special.best.title": {
     "text": "2027년에 가장 좋은 날"
@@ -626,7 +636,10 @@
     "text": "{months}에 특별한 날이 가장 많아요."
   },
   "toss-report.special.all.month.best.label": {
-    "text": "가장 좋은 날이 있는 달"
+    "text": "가장 좋은 날은 {date}이에요."
+  },
+  "toss-report.special.all.month.none.body": {
+    "text": "이달에는 특별한 날이 없어요."
   },
   "toss-report.special.all.none.label": {
     "cell": "없음",
@@ -643,7 +656,10 @@
     "to": "{d}일까지"
   },
   "toss-report.special.when.less.note": {
-    "text": "{periods}은 조심할 때예요. 이때도 좋은 날에 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하세요."
+    "text": "이때는 하루에 한 가지만 하세요."
+  },
+  "toss-report.special.when.less.until.label": {
+    "text": "{date}까지 이어져요."
   },
   "toss-report.special.promise.title": {
     "text": "중요한 약속 잡기 좋은 날"

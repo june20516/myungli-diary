@@ -3,28 +3,24 @@ import sample from "@examples/new-year-report-me.json";
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { Band, ChapterSheep, TOPIC_GROUND } from "../report/band.tsx";
-import { GlanceRows } from "../report/glance.tsx";
-import { monthMarks } from "../report/figures.ts";
-import { LevelNames } from "../report/levels.tsx";
-import { WhenLines, YearSheet } from "../report/lines.tsx";
+import { NumberedDays } from "../report/calendar.tsx";
+import { GlanceRows, ToneCells } from "../report/glance.tsx";
+import { CellNames } from "../report/levels.tsx";
 import { FlowKey } from "../report/months.tsx";
-import { TagDates, TagHead } from "../report/special.tsx";
+import { KindRow, rareFirst } from "../report/overview.tsx";
+import { specialItems } from "../report/special.tsx";
+import { madeOn } from "../report/when.ts";
 import { Read } from "../report/text.tsx";
-import { TwelveMonths, knownTopics } from "../report/topics.tsx";
+import { knownTopics } from "../report/topics.tsx";
 import type { NewYearReport } from "../report/types.ts";
-import { whensOf } from "../report/when.ts";
-import { firstSentence } from "../report/words.ts";
-import { tagPoses } from "../stickers/props.ts";
 
 const REPORT = sample.newYear as NewYearReport;
 const { year: BORN_YEAR, month: BORN_MONTH } = sample.birth.date;
-const DAYS = REPORT.calendar.days;
-const AUTUMN = DAYS.filter(({ date }) => date >= "2027-09-01" && date < "2027-12-01");
-const [TAG] = REPORT.tags ?? [];
-const TAG_WHEN = whensOf(REPORT, REPORT.tags ?? [], "").find(({ kind }) => kind === "tag");
-const [POSE = "chew"] = tagPoses(REPORT.tags ?? []);
+/** 가장 좋은 날이 있는 달 */
+const OCTOBER = REPORT.calendar.days.filter(({ date }) => date.startsWith("2027-10"));
+/** 하나뿐인 날 둘과 여럿인 날 둘 */
+const SPECIALS = rareFirst(specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT))).slice(0, 4);
 const WORK = REPORT.topics.find(({ topic }) => topic === "work")?.paragraphs[0];
-const FLOWS = monthMarks(REPORT.months, (start) => REPORT.months.find((month) => month.start === start)?.flow);
 
 function Taste({ item, children }: { readonly item: "days" | "glance" | "calendar" | "months" | "topics"; readonly children: ReactNode }) {
   return (
@@ -44,10 +40,10 @@ export function Inside() {
         <p className="small quiet">{t("toss-home.inside.note", { year: BORN_YEAR, month: BORN_MONTH })}</p>
       </div>
       <ul className="tastes">
-        {TAG !== undefined && TAG_WHEN !== undefined && <Taste item="days"><TagHead tag={TAG} index={0} pose={POSE} /><WhenLines when={TAG_WHEN} days={DAYS} /><TagDates tag={TAG} /><p className="rest">{firstSentence(TAG.text)}</p></Taste>}
-        {REPORT.glance !== undefined && <Taste item="glance"><GlanceRows glance={REPORT.glance} report={REPORT} /></Taste>}
-        <Taste item="calendar"><YearSheet days={AUTUMN} today="" lit={null} /><LevelNames /></Taste>
-        <Taste item="months"><TwelveMonths marks={FLOWS} /><FlowKey /></Taste>
+        <Taste item="days">{SPECIALS.map((item) => <KindRow key={item.when.key} item={item} isLink={false} />)}</Taste>
+        {REPORT.glance !== undefined && <Taste item="glance"><ToneCells report={REPORT} today="" /><GlanceRows glance={REPORT.glance} report={REPORT} today="" /></Taste>}
+        <Taste item="calendar"><h4 className="name">{t("toss-home.inside.calendar.month.label")}</h4><NumberedDays days={OCTOBER} /><CellNames /></Taste>
+        <Taste item="months"><ToneCells report={REPORT} today="" /><FlowKey report={REPORT} /></Taste>
         <Taste item="topics">
           <div className="four">
             {knownTopics(REPORT.topics).map(({ topic }) => <Band key={topic} ground={TOPIC_GROUND[topic]}><p className="name">{t(`toss-report.topic.item.title.${topic}`)}</p><ChapterSheep chapter={topic} /></Band>)}

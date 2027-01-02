@@ -40,8 +40,17 @@ test("이어지는 기간은 시작과 끝을 적고, 한 해 내내이면 날�
   const { kind, family, title, text } = TAG;
   const year = { kind, family, title, text };
   const period = { ...year, count: { value: 7, unit: "day" as const }, dates: [], period: { start: "2027-11-03", end: "2027-11-09" } };
-  expect(tagScenes(period)[0]?.dates).toEqual(["11월 3일 ~ 11월 9일"]);
+  expect(tagScenes(period)[0]?.dates).toMatchObject([{ start: "2027-11-03", end: "2027-11-09" }]);
   expect(tagScenes({ ...year, dates: [] })[0]?.dates).toEqual([]);
+});
+
+test("첫머리의 이름표: 날짜는 셋까지만 적고 나머지는 수로, 때가 하나면 수를 적지 않음", () => {
+  const allDates = ["2027-03-01", "2027-05-03", "2027-07-05", "2027-09-07", "2027-11-09"];
+  const sceneWith = (count: number) => tagScenes({ ...TAG, allDates: allDates.slice(0, count) })[0];
+  expect(sceneWith(5)).toMatchObject({ dates: allDates.slice(0, 3).map((start) => ({ start })), datesLeft: 2 });
+  expect(sceneWith(3)).toMatchObject({ dates: allDates.slice(0, 3).map((start) => ({ start })), datesLeft: 0 });
+  expect(sceneWith(3)?.over).toBeDefined();
+  expect(sceneWith(1)?.over).toBeUndefined();
 });
 
 test("이름표의 스티커는 드는 날의 수만큼이고 모두 무대 안", () => {
@@ -96,7 +105,7 @@ test("특별한 날이 없거나 가장 좋은 날만 없으면 그 장면과 �
 });
 
 test("가장 좋은 날이 2028년이면 첫머리의 제목도 2027년을 말하지 않음", () => {
-  expect(scenes(REPORTS.bestIn2028).find(({ key }) => key === "best")).toMatchObject({ over: t("toss-report.special.best.next.title"), title: "2028년 1월 13일" });
+  expect(scenes(REPORTS.bestIn2028).find(({ key }) => key === "best")).toMatchObject({ over: t("toss-report.special.best.next.title"), title: { start: "2028-01-13", end: "2028-01-13" } });
 });
 
 test("이름표마다 양의 자세가 겹치지 않음", () => {
