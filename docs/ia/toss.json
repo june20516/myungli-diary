@@ -197,11 +197,6 @@
      "role": "달력 견본이 어느 달인지. 2027년 10월"
     },
     {
-     "id": "toss-home.inside.calendar.legend.label",
-     "source": "ui",
-     "role": "달력 견본의 표시 설명: 아주 잘 풀리는 날, 잘 풀리는 날, 조심할 날. 달력의 색 설명과 같은 말"
-    },
-    {
      "id": "toss-home.others.body",
      "source": "ui",
      "role": "가족이나 친구의 사주로도 볼 수 있다는 설명. 무엇을 알면 되는지는 hero.body와 같은 말"
@@ -1548,11 +1543,6 @@
      "id": "toss-report.special.travel.title",
      "source": "ui",
      "role": "8 여행 가기 좋은 기간 이름"
-    },
-    {
-     "id": "toss-report.special.travel.direction.label",
-     "source": "ui",
-     "role": "8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음"
     },
     {
      "id": "toss-report.special.tag.title",
