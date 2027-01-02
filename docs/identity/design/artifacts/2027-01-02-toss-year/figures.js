@@ -24,8 +24,10 @@ export function monthDays(days, propsOn = () => "") {
   };
   return `<div class="days7" aria-hidden="true">${[..."일월화수목금토"].map((name) => `<small>${name}</small>`).join("")}${"<b></b>".repeat(at(days[0].date).getUTCDay())}${days.map(one).join("")}</div>`;
 }
-/** 범례는 달과 날이 한 벌이다. 같은 칸, 같은 말(AQ13) */
-export const toneKey = () => `<p class="key small">${[["good", "가장 좋음"], ["fair", "좋음"], ["caution", "조심"]].map(([tone, words]) => sign(tone, words)).join("")}</p>`;
+/** 표시는 한 벌, 말은 곁에 있는 것의 이름이다(AQ14-R3). 달 칸 아래와 날짜 달력 아래에 둔다 */
+const keyOf = (names) => `<p class="key small">${Object.entries(names).map(([tone, words]) => sign(tone, words)).join("")}</p>`;
+export const monthKey = () => keyOf({ good: "가장 힘이 붙음", fair: "힘이 붙음", caution: "조심" });
+export const dayKey = () => keyOf({ good: "아주 잘 풀림", fair: "잘 풀림", caution: "조심" });
 
 /** 주제의 달은 검정으로만 그린다. 빨강과 파랑은 한 해의 흐름과 하루의 흐름에만 쓴다(AQ12-R11) */
 const TOPIC_TONE = { good: "topic-good", busy: "topic-busy", caution: "topic-caution" };

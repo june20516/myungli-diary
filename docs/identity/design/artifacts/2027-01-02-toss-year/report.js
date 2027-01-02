@@ -1,7 +1,7 @@
 // 본문(?screen 없음)과 내려받는 파일(?screen=file)의 새 차례와 기간 그림(AQ12). ?who=me|mom|earth|july|november|no-good-left, ?tags=0~4, ?month=0~11, ?today=2027-07-01, ?level=very_good|good|caution(날짜로 볼 등급), ?open=2027-04(특별한 날을 달로 보기)
 import { cell, monthTitle, DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, glanceOf, glanceRows, head, LEVEL_NAME, meetFigure, monthOf, numbered, picture, propOf, query, range, receivedProps, text, told, when } from "../2026-12-30-toss-body/parts.js";
 import { specialOf } from "../2027-01-02-toss-days/special.js";
-import { decadeCells, flowSign, glanceRow, gradeBoard, monthFlow, monthTone, monthDays, notable, toneKey, topicRow } from "./figures.js";
+import { decadeCells, flowSign, glanceRow, gradeBoard, monthFlow, monthTone, monthDays, notable, monthKey, dayKey, topicRow } from "./figures.js";
 
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
@@ -66,7 +66,7 @@ function screenReport({ name, number, newYear: year }) {
     ${section("", head(title("지금 지나는 10년"), chapterSheep("decade")) + body(when(year.daeun.period, () => decadeCells(year.daeun.period)), ...year.daeun.paragraphs.map(both)))}
     ${section("", themeHead(year.theme) + body(...year.theme.paragraphs.map((p, i) => `<div>${when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`)}${told(p)}</div>`), ...year.theme.meetings.map((one) => meetFigure(one, year.natal) + both(one.text))))}
     <div id="topics">${when(topicsDiffer(year), () => body(topicsNote(year)))}${year.topics.map((one) => section("", topicHead(one) + body(...one.paragraphs.map(both), topicMonths(one, year.months).join("")))).join("")}</div>
-    ${section("months", head(`${title("열두 달")}${when(ahead.length >= PICK_FROM, () => `<p class="small">달을 누르면 그달 이야기가 나와요.</p>`)}`, chapterSheep("months")) + body(when(gone.length >= 3, () => `<div>${AHEAD}</div>`), when(ahead.length >= PICK_FROM, () => picker), toneKey()) + `${ahead.length < PICK_FROM ? ahead.map((month, i) => `<div class="text">${monthRead(year, month, !i)}</div>`).join("") : `<div class="text" id="month" aria-live="polite"></div>`}${when(gone.length, () => `<div class="text past-months"><h3 class="name">지나온 달</h3>${goneRow}<div id="past-month" aria-live="polite"></div>${when(gone.length >= 3, () => `<div>${PAST_CLOSING}</div>`)}</div>`)}`)}
+    ${section("months", head(`${title("열두 달")}${when(ahead.length >= PICK_FROM, () => `<p class="small">달을 누르면 그달 이야기가 나와요.</p>`)}`, chapterSheep("months")) + body(when(gone.length >= 3, () => `<div>${AHEAD}</div>`), when(ahead.length >= PICK_FROM, () => picker), monthKey()) + `${ahead.length < PICK_FROM ? ahead.map((month, i) => `<div class="text">${monthRead(year, month, !i)}</div>`).join("") : `<div class="text" id="month" aria-live="polite"></div>`}${when(gone.length, () => `<div class="text past-months"><h3 class="name">지나온 달</h3>${goneRow}<div id="past-month" aria-live="polite"></div>${when(gone.length >= 3, () => `<div>${PAST_CLOSING}</div>`)}</div>`)}`)}
     ${section("calendar", head(title("잘 풀리는 날, 조심할 날"), chapterSheep("calendar")) + body(both(year.calendar.text), when(gradesLeft(counts).length, () => `<div class="views three">${gradesLeft(counts).map(([level, , key]) => `<button data-level="${level}"><span>${cell(level)}${LEVEL_SHORT[level]}</span><small>${counts[key]}일</small></button>`).join("")}</div><div id="grade" aria-live="polite"></div>`), when(sameName, () => sameDay(sameName, days))))}
     ${when(hasSpecial(year), () => `<div id="readings">${section("", body(title("특별한 날 풀이")))}${special.ordered.map((kind) => special.item(kind)).join("")}</div>`)}
     ${when(year.rarity, () => section("", rarityHead(year.rarity) + body(`<p class="rest">${text(year.rarity.text)}</p>`)))}
@@ -76,7 +76,7 @@ function screenReport({ name, number, newYear: year }) {
 /** 남은 달 하나: 흐름, 기간, 소품, 풀이, 만남, 날짜 달력 */
 function monthRead(year, month, withKey = true) {
   const days = year.calendar.days.filter(({ date }) => month.start <= date && date <= month.end), special = specialOf(year, { today });
-  return `<div class="month-head"><div>${flowSign(monthTone(month, glanceOf(year, today), today))}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${monthDays(days, special.propsOn)}${when(withKey, toneKey)}${special.daysList(month)}`;
+  return `<div class="month-head"><div>${flowSign(monthTone(month, glanceOf(year, today), today))}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${monthDays(days, special.propsOn)}${when(withKey, dayKey)}${special.daysList(month)}`;
 }
 /** 지나온 달 하나: 기간과 돌아보는 글만 작게 */
 const pastRead = (month) => `<div class="past-month"><p class="name">${range(month)}</p>${both(month.text)}</div>`;
