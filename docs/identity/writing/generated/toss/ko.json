@@ -440,9 +440,6 @@
   "toss-report.cover.period.note": {
     "text": "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요."
   },
-  "toss-report.cover.pattern.note": {
-    "text": "선 하나가 하루예요. 2027년 2월 4일부터 366일을 차례로 세웠어요."
-  },
   "toss-report.level.label": {
     "veryGood": "아주 잘 풀리는 날",
     "good": "잘 풀리는 날",
@@ -560,9 +557,6 @@
   "toss-report.calendar.section.head": {
     "text": "잘 풀리는 날, 조심할 날"
   },
-  "toss-report.calendar.pick.note": {
-    "text": "아래에서 하나를 누르면 그날만 남고, 날짜도 글로 나와요."
-  },
   "toss-report.calendar.legend.label": {
     "veryGood": "아주 잘 풀림 {n}일",
     "good": "잘 풀림 {n}일",
@@ -577,9 +571,6 @@
   },
   "toss-report.special.rule.body": {
     "text": "특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."
-  },
-  "toss-report.special.basis.note": {
-    "text": "특별한 날은 한 가지만 보고 골라서, 하루 전체로 보면 무난한 날일 수 있어요."
   },
   "toss-report.special.readings.head": {
     "text": "특별한 날 풀이"
@@ -607,13 +598,6 @@
     "year": "한 해 내내",
     "runs": "{n}일씩 {k}번"
   },
-  "toss-report.special.tag.pick.note": {
-    "days": "앞에서 말한 날과 겹치지 않는 날 가운데, 달력에서 더 잘 풀리는 날부터 세 날을 골랐어요.",
-    "period": "같은 길이로 이어지는 때가 여러 번이라, 가장 먼저 오는 때를 적었어요."
-  },
-  "toss-report.special.tag.all.cta": {
-    "text": "달력에서 {n}일 모두 보기"
-  },
   "toss-report.special.tag.rare.label": {
     "text": "약 {n}명 중 1명에게 와요"
   },
@@ -631,9 +615,6 @@
   "toss-report.special.all.more.cta": {
     "read": "풀이 보기",
     "dates": "날짜 모두 보기"
-  },
-  "toss-report.special.all.month.most.label": {
-    "text": "{months}에 특별한 날이 가장 많아요."
   },
   "toss-report.special.all.month.best.label": {
     "text": "가장 좋은 날은 {date}이에요."

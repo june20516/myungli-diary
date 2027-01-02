@@ -112,7 +112,7 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
-**v1.73 (2027-01-02, writing, AQ12, 글만):** `new_year_2027.glance.<일간>.passed` 열 개가 윗줄과 겹치던 날짜(`month_date`)를 쓰지 않음. 값을 넘겨도 오류는 아니며 명세의 params는 그대로입니다. 토스판 화면 문구 둘의 글이 바뀜. 받는 쪽은 server(시드)와 web입니다.
+**v1.73 (2027-01-02, writing, AQ12, 글과 자리만):** `new_year_2027.glance.<일간>.passed` 열 개가 윗줄과 겹치던 날짜(`month_date`)를 쓰지 않음. 값을 넘겨도 오류는 아니며 명세의 params는 그대로입니다. 토스판 화면 문구 둘의 글이 바뀌고, web이 쓰지 않는 자리 여섯(`cover.pattern.note`, `calendar.pick.note`, `special.all.month.most.label`, `special.basis.note`, `special.tag.pick.note`, `special.tag.all.cta`)의 글을 지움. 받는 쪽은 server(시드)와 web입니다.
 
 **v1.72 (2027-01-02, writing, AQ12, 글과 자리만):** 같은 표시를 같은 말로 부름(AQ12-R6): 빨간 표시는 "힘이 붙는", 파란 표시는 "조심할". 토스판에 `special.rule.body`(겹칠 때의 규칙), `month.flow.label#best`, `month.start.label`, `special.all.month.none.body`, `special.readings.head`, `special.when.less.until.label`을 더하고, `special.when.less.note`에서 `periods`를 빼고 `special.all.month.best.label`에 `date`를 더함. `new_year.wrap_dates.good*`, `new_year.glance.caution.none*`, `new_year.tag.*_run`, `new_year.tag.gwiin_year.gisin`, `new_year_2027.past.*`의 글이 바뀜. 받는 쪽은 server(시드)와 web입니다.
 

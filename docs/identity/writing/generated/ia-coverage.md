@@ -443,7 +443,6 @@
 | toss-story.restart.cta | ui | toss-story |
 | toss-report.cover.title | ui | toss-report |
 | toss-report.cover.period.note | ui | toss-report |
-| toss-report.cover.pattern.note | ui | toss-report |
 | toss-report.level.label | ui | toss-report |
 | toss-report.strip.item.label | ui | toss-report |
 | toss-report.headline.main.body | content | new_year_2027.headline |
@@ -493,7 +492,6 @@
 | toss-report.month.next.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
 | toss-report.calendar.main.body | content | new_year.calendar |
-| toss-report.calendar.pick.note | ui | toss-report |
 | toss-report.calendar.legend.label | ui | toss-report |
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
@@ -502,7 +500,6 @@
 | toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |
 | toss-report.special.all.more.cta | ui | toss-report |
-| toss-report.special.all.month.most.label | ui | toss-report |
 | toss-report.special.all.month.best.label | ui | toss-report |
 | toss-report.special.all.month.none.body | ui | toss-report |
 | toss-report.special.all.none.label | ui | toss-report |
@@ -512,15 +509,12 @@
 | toss-report.special.when.span.label | ui | toss-report |
 | toss-report.special.when.less.note | ui | toss-report |
 | toss-report.special.when.less.until.label | ui | toss-report |
-| toss-report.special.basis.note | ui | toss-report |
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |
 | toss-report.special.travel.title | ui | toss-report |
 | toss-report.special.travel.direction.label | ui | toss-report |
 | toss-report.special.tag.title | content | new_year.tag |
 | toss-report.special.tag.count.label | ui | toss-report |
-| toss-report.special.tag.pick.note | ui | toss-report |
-| toss-report.special.tag.all.cta | ui | toss-report |
 | toss-report.special.tag.rare.label | ui | toss-report |
 | toss-report.special.tag.body | content | new_year.tag |
 | toss-report.special.promise.title | ui | toss-report |
