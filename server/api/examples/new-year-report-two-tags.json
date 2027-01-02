@@ -2057,17 +2057,6 @@
           "2027-09-10",
           "2027-11-09"
         ],
-        "note": {
-          "leadCount": 1,
-          "segments": [
-            {
-              "text": "9월 10일은 조심할 달이어도 약속하기에는 좋은 날이에요."
-            },
-            {
-              "text": " 가장 중요한 이야기부터 꺼내고, 그날 다른 약속은 잡지 마세요."
-            }
-          ]
-        },
         "text": {
           "leadCount": 1,
           "segments": [
@@ -2200,17 +2189,6 @@
         ],
         "family": "learning",
         "kind": "inseong_day",
-        "note": {
-          "leadCount": 1,
-          "segments": [
-            {
-              "text": "이런 날 가운데 일부는 조심할 달에 들어요."
-            },
-            {
-              "text": " 그때는 많이 하려고 하지 말고 조금만 해 보세요."
-            }
-          ]
-        },
         "text": {
           "leadCount": 1,
           "segments": [

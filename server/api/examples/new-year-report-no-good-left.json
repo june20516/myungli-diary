@@ -1960,20 +1960,6 @@
     "specialDays": {
       "best": {
         "date": "2027-11-30",
-        "note": {
-          "leadCount": 1,
-          "segments": [
-            {
-              "text": "조심할 달 안에 있지만, 이날은 흐름이 달라요."
-            },
-            {
-              "text": " "
-            },
-            {
-              "text": "뒤에 나오는 날 가운데 조심할 달에 든 날은 서두르지 말고 느긋하게 보내면 돼요."
-            }
-          ]
-        },
         "text": {
           "leadCount": 1,
           "segments": [
@@ -1992,17 +1978,6 @@
       "trip": {
         "direction": "s",
         "end": "2027-12-12",
-        "note": {
-          "leadCount": 1,
-          "segments": [
-            {
-              "text": "조심할 달 안에 있는 날이에요."
-            },
-            {
-              "text": " 하루에 한두 곳만 정해서 느긋하게 다녀오세요."
-            }
-          ]
-        },
         "start": "2027-12-09",
         "text": {
           "leadCount": 1,
@@ -2079,17 +2054,6 @@
         "dates": [],
         "family": "timing",
         "kind": "good_days_run",
-        "note": {
-          "leadCount": 1,
-          "segments": [
-            {
-              "text": "조심할 달이지만 이 며칠은 잘 풀리는 편이에요."
-            },
-            {
-              "text": " 내내 바쁘게 보내지 말고, 하루쯤은 쉬어 가세요."
-            }
-          ]
-        },
         "period": {
           "end": "2027-12-06",
           "start": "2027-12-03"
