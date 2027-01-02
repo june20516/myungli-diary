@@ -152,6 +152,8 @@ PARAM_SOURCES: dict[str, Source] = {
 
 # (슬롯, 매개변수) -> 값 출처입니다. 슬롯 설명에 적힌 서식을 따릅니다.
 SLOT_PARAM_SOURCES: dict[tuple[str, str], Source] = {
+    # 겹치는 날에서 부르는 특별한 날의 이름("좋은 날"을 뺀 것, #2205)
+    ("toss-report.special.all.overlap.rule.note", "name"): _same("혼자 하던 일 함께하기"),
     ("ui.account-merge.saju", "date"): SHORT_DATE,
     ("preview.used.input", "date"): SHORT_DATE,
     ("ui.purchase.meta", "date"): SHORT_DATE,

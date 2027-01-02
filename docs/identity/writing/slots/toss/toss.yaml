@@ -422,6 +422,9 @@
     - "toss-report.special.all.overlap.rule.note#single"
     - "toss-report.special.all.overlap.rule.note#split"
     - "toss-report.special.all.overlap.rule.note#one"
+    - "toss-report.special.all.overlap.rule.note#often"
+    - "toss-report.special.all.overlap.rule.note#first"
+    - "toss-report.special.all.overlap.rule.note#tie"
     - toss-report.special.all.overlap.same.label
     - params: {n: text}
       keys: [toss-report.special.all.count.label]
