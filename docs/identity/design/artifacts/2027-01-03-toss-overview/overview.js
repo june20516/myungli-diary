@@ -95,9 +95,9 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
   const isSame = (some) => new Set(some.map(datesKey)).size === 1;
   const isInside = (inner, outer) => inner.runs.every((run) => outer.runs.some((one) => one.start <= run.start && run.end <= one.end));
   const RULES = { best: "이날은 가장 좋은 날의 일만 하세요. 나머지는 다른 날에 해도 늦지 않아요.", trip: "이날은 여행만 챙기세요. 다른 일까지 넣으면 여행이 바빠져요.", single: "하루뿐인 일을 이날 하세요. 나머지는 다른 날에도 할 수 있어요.", one: "하루뿐인 일이 겹쳤어요. 더 하고 싶은 것 하나만 고르세요.", together: "이날은 함께 해도 돼요." };
-  const TOGETHER_TOO = "여러 번 오는 일끼리 겹치면 함께 해도 돼요.";
-  const TIE = "남은 횟수가 같으니 하나만 고른다면 마음 가는 것부터 하세요.";
-  const firstRule = (kind) => `하나만 고른다면 남은 횟수가 적은 ${shortName(kind.title)}부터 하세요.`;
+  const TOGETHER_TOO = "여러 번 오는 일끼리 겹친 날이에요. 조심할 때가 아니면 함께 해도 돼요.";
+  const TIE = "하나만 고른다면 마음 가는 것부터 하세요. 남은 날수는 같아요.";
+  const firstRule = (kind) => `하나만 고른다면 '${shortName(kind.title)}'부터 하세요. 남은 날수가 더 적어요.`;
   /** 한 번 오는 일이 낀 짝과 함께 하는 짝의 안내. 여러 번 오는 일끼리면 없음 */
   function ruleOf(some) {
     const [first, second] = some, singles = some.filter(isOnce);
@@ -105,9 +105,11 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
     if (singles.length === 1) return RULES[singles[0].id] ? singles[0].id : "single";
     return singles.length ? "one" : undefined;
   }
-  /** 여러 번 오는 일끼리면 남은 횟수가 가장 적은 일부터 */
+  /** 남은 날수. 나흘 이어지는 때는 나흘이다. 횟수로 세면 이튿날에도 할 수 있는 일을 먼저 하라고 한다(AQ14-R10) */
+  const daysLeft = (kind) => kind.runs.flatMap(eachDay).filter(({ start }) => start >= today).length;
+  /** 여러 번 오는 일끼리면 남은 날수가 적은 일부터 */
   function choiceOf(some) {
-    const fewest = Math.min(...some.map((kind) => left(kind).length)), firsts = some.filter((kind) => left(kind).length === fewest);
+    const fewest = Math.min(...some.map(daysLeft)), firsts = some.filter((kind) => daysLeft(kind) === fewest);
     return firsts.length === 1 ? firstRule(firsts[0]) : TIE;
   }
   const pairs = [...Map.groupBy(shared, ({ ids }) => ids.join()).values()].map((pieces) => ({ pieces, some: pieces[0].ids.map((id) => kinds.find((kind) => kind.id === id)) }));
