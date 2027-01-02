@@ -69,7 +69,10 @@ test("자주 오는 날의 표: 남은 날이 모두 있고, 달을 넘는 날�
   const months = ledgerMonths(items);
   expect(months).toEqual(["2027-04", "2027-05", "2028-01"]);
   const html = renderToStaticMarkup(<Ledger items={items} months={months} />);
-  const cells = [...html.matchAll(/<td data-name="([^"]+)">(.*?)<\/td>/g)].map(([, name, cell = ""]) => `${name ?? ""}: ${cell.replaceAll(/<[^>]+>/g, "")}`);
+  const spoken = [...html.matchAll(/<span class="spoken">([^<]*)<\/span>/g)].map(([, text]) => text);
+  expect(spoken).toEqual(["4월 30일~5월 1일(금, 토) ", "5월 8일(토), ", "5월 10일 ", "2028년 1월 3일 "]);
+  const shown = html.replaceAll(/<span class="spoken">[^<]*<\/span>/g, "");
+  const cells = [...shown.matchAll(/<td data-name="([^"]+)">(.*?)<\/td>/g)].map(([, name, cell = ""]) => `${name ?? ""}: ${cell.replaceAll(/<[^>]+>/g, "")}`);
   const none = t("toss-report.special.all.none.label.cell");
   expect(cells).toEqual(["산책하기: 30~5월 1(금, 토)", `모임하기: ${none}`, "산책하기: 8(토), 10", `모임하기: ${none}`, `산책하기: ${none}`, "모임하기: 3"]);
   expect(html).toContain("<small>2028년 </small>1월");
