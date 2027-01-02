@@ -6,6 +6,7 @@
     "dev": "vite --port 47298",
     "build": "vite build && ait build && node scripts/check-dist.ts",
     "build:preview": "vite build --config vite.preview.config.ts",
+    "review": "SOCIAL_ORIGIN=http://127.0.0.1:47296 vite build --config vite.preview.config.ts && node scripts/review.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
