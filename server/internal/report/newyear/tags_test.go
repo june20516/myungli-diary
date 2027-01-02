@@ -98,7 +98,7 @@ func TestSameNameDay_IsNeverRecommended(t *testing.T) {
 
 	best, _ := bestDay(days)
 	assert.Equal(t, days[0].date, best.date)
-	promises, _ := promiseDays(days, nil)
+	promises := promiseDays(days, nil)
 	assert.NotContains(t, promises, days[5])
 	_, hasTrip := bestTrip(days, tripLengths)
 	assert.False(t, hasTrip, "주말에 이날이 든 여행")
@@ -265,6 +265,30 @@ func TestTagsOn_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 	hits = tagsOn(r, []day{plain(madeOn), plain(madeOn.AddDate(0, 0, 1)), noble(newYear)}, madeOn)
 	require.Len(t, hits, 1)
 	assert.Equal(t, newYear, hits[0].days[0].date)
+}
+
+// 고른 이름표는 드는 날과 때를 풀이의 끝까지 담고, 드문 정도는 고를 때의 것 그대로입니다.
+func TestThroughEnd(t *testing.T) {
+	yeokma, goodDays := tagRule{kind: "yeokma"}, tagRule{kind: "good_days_run"}
+	december, january := day{date: on2027(time.December, 20)}, day{date: on2027(time.January, 10).AddDate(1, 0, 0)}
+	run := func(length int, starts ...day) tagHit {
+		hit := tagHit{rule: goodDays, value: length}
+		for _, start := range starts {
+			hit.periods = append(hit.periods, periodOfDays([]day{start, {date: start.date.AddDate(0, 0, length-1)}}))
+		}
+		hit.period = &hit.periods[0]
+		return hit
+	}
+
+	inYear := chosenTag{tagHit: tagHit{rule: yeokma, value: 1, days: []day{december}}, share: 10}
+	both := tagHit{rule: yeokma, value: 2, days: []day{december, january}}
+	assert.Equal(t, chosenTag{tagHit: both, share: 10}, throughEnd(inYear, []tagHit{run(4, december), both}))
+
+	calm := chosenTag{tagHit: run(4, december)}
+	assert.Len(t, throughEnd(calm, []tagHit{run(4, december, january)}).periods, 2, "이듬해에 같은 길이의 때가 더 있습니다")
+	assert.Equal(t, 14, throughEnd(calm, []tagHit{run(14, december)}).value, "12월 31일을 넘어 이어집니다")
+	assert.Equal(t, calm, throughEnd(calm, []tagHit{run(5, january)}), "더 긴 때가 이듬해에 시작하면 그해의 것을 지킵니다")
+	assert.Equal(t, calm, throughEnd(calm, nil))
 }
 
 // 설과 추석 당일은 돈 이야기를 꺼내기 좋은 날로 권하지 않습니다.

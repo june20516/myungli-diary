@@ -142,14 +142,27 @@ func chooseTags(hits []tagHit, shares tagShares, madeOn int) []chosenTag {
 	return chosen
 }
 
+// throughEnd는 그해에서 고른 이름표의 드는 날과 때를 풀이의 끝까지 늘린 것입니다. whole은 풀이의 끝까지 본 이름표 전부입니다.
+// 화면이 이듬해 1월까지 그리므로 있는 날을 없다고 말하지 않게 합니다(AQ12-R9). 드문 정도는 고를 때의 것 그대로입니다.
+// 더 긴 기간이 이듬해에 시작하면 그해의 기간을 지킵니다. 올해의 이름표가 이듬해만 말하지 않기 위해서입니다.
+func throughEnd(tag chosenTag, whole []tagHit) chosenTag {
+	i := slices.IndexFunc(whole, func(hit tagHit) bool { return hit.rule.kind == tag.rule.kind })
+	if i < 0 || tag.period != nil && whole[i].period.Start.Year() > tag.period.Start.Year() {
+		return tag
+	}
+	tag.tagHit = whole[i]
+	return tag
+}
+
 // tags는 리포트의 이름표입니다. 글로 적는 날짜는 특별한 날(special)과 앞의 이름표가 말한 날이 아닌 것부터 고릅니다.
 // 한 날에 되도록 서로 다른 말을 하지 않기 위해서입니다.
 func (c *composer) tags(days []day, special gen.ReportSpecialDays) *[]gen.ReportTag {
 	spoken := datesSpoken(special)
 	hits := tagsOn(c.reading, days, c.madeOn)
+	whole := findTags(newTagPerson(c.reading, daysLeft(days, c.madeOn), c.madeOn))
 	out := []gen.ReportTag{}
 	for _, tag := range chooseTags(hits, c.edition.tagShares.shares(c.timeKnown()), c.edition.dayNumber(c.madeOn)) {
-		written := c.tag(tag, spoken)
+		written := c.tag(throughEnd(tag, whole), spoken)
 		spoken = append(spoken, written.Dates...)
 		out = append(out, written)
 	}

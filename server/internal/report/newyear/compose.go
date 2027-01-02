@@ -82,7 +82,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 	year := r.year
 	days := toDays(r, e)
 	topics, months := c.topics(), c.months()
-	special := c.specialDays(daysLeft(days, c.madeOn), months, notableMonth(topics, "people", "caution"))
+	special := c.specialDays(daysLeft(days, c.madeOn), notableMonth(topics, "people", "caution"))
 	report := gen.NewYearReport{
 		Year: e.year, Pillar: c.pillar(year.GetReading().GetPillar()), Start: date(year.GetStart()), End: date(year.GetEnd()),
 		Headline:    c.headline(),
@@ -845,9 +845,10 @@ func (c *composer) calendar(days []day) gen.ReportCalendar {
 
 func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, Text: strconv.Itoa(n)} }
 
-// specialDays는 남은 날에서 특별한 날을 고릅니다. 종류마다 그해 안에서 먼저 고르고, 하나도 없을 때만 풀이의 끝까지 봅니다(AQ10-R1).
+// specialDays는 남은 날에서 특별한 날을 고릅니다. 하나만 고르는 것은 그해 안에서 먼저 고르고, 없을 때만 풀이의 끝까지 봅니다(AQ10-R1).
+// 약속의 날은 목록이라 풀이의 끝까지 모두 담습니다(AQ12-R9).
 // 그래도 없는 종류는 뺍니다. 관계에서 조심하라고 한 달(hardMonth)에는 약속을 권하지 않습니다(AQ8-R13).
-func (c *composer) specialDays(left []day, months []gen.ReportMonth, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
+func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
 	var out gen.ReportSpecialDays
 	ranges := [][]day{withinYear(left, c.edition.year), left}
@@ -870,8 +871,8 @@ func (c *composer) specialDays(left []day, months []gen.ReportMonth, hardMonth *
 			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil), c.say(slot, slot+".trip_length."+length, nil)),
 		}
 	}
-	if promises, ok := firstFound(ranges, func(days []day) ([]day, bool) { return promiseDays(days, hardMonth) }); ok {
-		out.Promise = &gen.ReportPromiseDays{Text: c.promiseText(promises, months), Dates: datesOf(promises)}
+	if promises := promiseDays(left, hardMonth); len(promises) > 0 {
+		out.Promise = &gen.ReportPromiseDays{Text: c.text(c.say(slot, slot+".promise", nil)), Dates: datesOf(promises)}
 	}
 	if i := slices.IndexFunc(left, func(d day) bool { return d.sameName }); i >= 0 {
 		level := contractEnum[gen.LuckLevel](c, left[i].level)
@@ -881,26 +882,6 @@ func (c *composer) specialDays(left []day, months []gen.ReportMonth, hardMonth *
 		}
 	}
 	return out
-}
-
-// promiseText는 약속의 날의 글입니다. 가까운 사람과 어긋나기 쉽다고 말한 달에 드는 날이 있으면 왜 괜찮은지 덧붙입니다(AQ10-R5).
-// 덧붙이는 글은 "이 가운데"로 시작해서, 날이 하루뿐이면 쓰지 않습니다(AQ11-R6).
-func (c *composer) promiseText(promises []day, months []gen.ReportMonth) gen.ReportText {
-	const slot = "new_year.day"
-	parts := []sentence{c.say(slot, slot+".promise", nil)}
-	if len(promises) > 1 && slices.ContainsFunc(months, func(m gen.ReportMonth) bool { return clashesWithDay(m) && hasDayIn(promises, m) }) {
-		parts = append(parts, c.say(slot, slot+".promise.clash_month", nil))
-	}
-	return c.text(parts...)
-}
-
-// clashesWithDay는 태어난 날의 글자와 부딪히거나 어긋나는 만남이 붙은 달인지입니다.
-func clashesWithDay(m gen.ReportMonth) bool {
-	return m.Meeting != nil && m.Meeting.NatalPosition == "day_branch" && (m.Meeting.Kind == "chung" || m.Meeting.Kind == "hyeong")
-}
-
-func hasDayIn(days []day, m gen.ReportMonth) bool {
-	return slices.ContainsFunc(days, func(d day) bool { return !d.date.Before(m.Start.Time) && !d.date.After(m.End.Time) })
 }
 
 // bestText는 가장 좋은 날의 글입니다. 화면이 첫 문장을 할 일로 크게 보이므로, 그날에 맞는 권유를 먼저 쓰고 고른 까닭을 잇습니다(AQ12).
