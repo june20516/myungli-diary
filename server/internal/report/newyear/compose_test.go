@@ -91,6 +91,7 @@ func composeKeys(t *testing.T, name string, at time.Time) gen.NewYearReport {
 func TestCompose_MatchesContractExamples(t *testing.T) {
 	for example, name := range map[string]string{
 		"me": "known", "mom": "unknown", "november": "known", "july": "fire", "no-good-left": "fire", "earth": "earth_adult",
+		"busy": "busy", "overlap": "overlap", "sparse": "sparse", "two-tags": "two_tags",
 	} {
 		path := "../../../api/examples/new-year-report-" + example + ".json"
 		raw, err := os.ReadFile(path) //nolint:gosec // 저장소에 있는 시험 자료입니다.
