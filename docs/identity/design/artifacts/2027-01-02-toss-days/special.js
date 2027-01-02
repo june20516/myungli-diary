@@ -46,7 +46,7 @@ export function specialOf(report, { today, still = false }) {
     promise && { id: "promise", title: "중요한 약속 잡기 좋은 날", todo: "어려운 부탁이나 화해, 중요한 의논이 있다면 이날 만나서 이야기해 보세요.", prop: PROPS.promise, sheep: "note", line: true, runs: runsOf(promise.dates), text: promise.text, note: promise.note },
   ].filter(Boolean);
   const state = (run) => `${run.end < today ? " past" : ""}${touches(run, cautions) ? " care" : ""}`;
-  const date = (kind) => (piece) => `<span class="date ${piece.shape} ${look(kind)}${state(piece)}">${piece.shape === "whole" ? `${piece.days}${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}${when(piece.shape !== "through" && touches(piece, cautions), () => '<span class="less">가볍게</span>')}</span>`;
+  const date = (kind) => (piece) => `<span class="date ${piece.shape} ${look(kind)}${state(piece)}">${piece.shape === "whole" ? `${piece.days}${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}${when(touches(piece, cautions), () => '<span class="less">가볍게</span>')}</span>`;
   const board = (kind) => `<div class="board" ${color(kind)}>${cells(filledRows(boardOf(from, [kind])), ({ pieces }) => `<div class="dates">${pieces.map(date(kind)).join("") || '<span class="none">없음</span>'}</div>`)}</div>`;
   const coming = ({ runs, whole }) => (whole ? undefined : runs.find(({ end }) => end >= today));
   function nextDay(kind) {
@@ -66,7 +66,7 @@ export function specialOf(report, { today, still = false }) {
     return `${named(start)} ~ ${named(end, last)}${brief ? "" : `, ${months ? `${months}개월` : `${length}일`}`}`;
   }
   const careMonths = (runs) => cautions.filter((month) => runs.some((run) => touches(run, [month]))).map(({ start, end }) => `${day(start)} ~ ${day(end)}`).join(", ");
-  const careKey = (kind) => when(!kind.whole && kind.runs.some((run) => touches(run, cautions)), () => `<p class="small">'가볍게'가 붙은 날은 조심할 때(${careMonths(kind.runs)})와 겹쳐요. 좋은 날이지만 일을 크게 벌이지는 마세요.</p>`);
+  const careKey = (kind) => when(!kind.whole && !kind.note && kind.runs.some((run) => touches(run, cautions)), () => `<p class="small">'가볍게'가 붙은 날은 조심할 때(${careMonths(kind.runs)})와 겹쳐요. 좋은 날이지만 일을 크게 벌이지는 마세요.</p>`);
   function item(kind, drawing = board, tail = careKey) {
     const lead = kind.text.segments.slice(0, kind.text.leadCount).map((one) => one.text).join("").trim();
     const rest = kind.text.segments.slice(kind.text.leadCount).map((one) => one.text).join("").trim();
