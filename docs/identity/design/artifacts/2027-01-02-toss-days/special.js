@@ -79,10 +79,10 @@ export function specialOf(report, { today, still = false }) {
     return `${dateText(runs[0])}${when(!brief && length > 7, () => `, ${months ? `${months}개월` : `${length}일 동안`}`)}`;
   }
   /** 조심할 때는 기간으로 한 번만 말한다(AQ12-R5). 그 안에 드는 날이 있을 때, 날짜보다 먼저 */
-  const CARE_TIP = "이때는 여러 일을 벌이지 말고 하루에 한 가지만 하세요. 위에 적힌 날의 일은 해도 괜찮아요.";
+  const CARE_TIP = "평소보다 일을 줄이는 때예요. 특별한 날에는 그날의 일 하나만 하고, 다른 날에는 쉬엄쉬엄 지내세요.";
   const careIn = (runs) => cautions.filter((month) => runs.some((run) => run.end >= today && touches(run, [month])));
   /** tip은 모아 보는 화면에서 한 번만(AQ13-R4) */
-  const careHead = (months, tip = false) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${dayWithYear(end)}`).join(", ")}</span></p>${when(tip, () => `<p class="todo">${CARE_TIP}</p>`)}</div>`;
+  const careHead = (months, tip = false) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${dayWithYear(end)}`).join(", ")}</span></p>${when(tip, () => `<p class="todo">${CARE_TIP}${when(report.glance?.caution && !query.has("old"), () => " 무엇을 조심할지는 리포트 맨 앞에 적혀 있어요.")}</p>`)}</div>`;
   const careNote = (runs, tip) => when(careIn(runs).length, () => careHead(careIn(runs), tip));
   const itemCare = (kind) => when(!query.has("oldnote") || !saysCare(kind), () => careNote(kind.runs));
   const textOf = ({ text: { segments, leadCount } }) => [segments.slice(0, leadCount), segments.slice(leadCount)].map((some) => some.map((one) => one.text).join("").trim());
@@ -157,8 +157,8 @@ export function specialOf(report, { today, still = false }) {
   const shared = boardOf(from, kinds.filter((kind) => !isLong(kind)).map((kind) => ({ id: kind.id, runs: kind.runs.flatMap(eachDay) }))).flatMap(({ pieces }) => pieces).filter(({ ids, end }) => ids.length > 1 && end >= today);
   /** 겹치는 짝마다 소품, 이름, 날짜. 날짜만 적으면 무엇이 겹치는지 다시 찾게 된다 */
   const pairs = [...Map.groupBy(shared, ({ ids }) => ids.join())].map(([, pieces]) => ({ some: pieces[0].ids.map((id) => kinds.find((kind) => kind.id === id)), pieces }));
-  const pair = ({ some, pieces }) => `<li><p class="props">${some.map(sticker).join("")}</p><div><p class="name">${some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${new Set(some.map(datesKey)).size === 1 ? "모든 날이 같아요." : pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", ")}</p></div></li>`;
-  const notes = () => when(pairs.length || allCare(), () => `<div class="day-notes">${when(pairs.length, () => `<div><h3 class="name">겹치는 날</h3><p class="todo">하루에 하나만 골라서 하세요.</p><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`)}${allCare()}</div>`);
+  const pair = ({ some, pieces }) => `<li><p class="props">${some.map(sticker).join("")}</p><div><p class="name">${some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${new Set(some.map(datesKey)).size === 1 ? "날짜가 모두 같아요." : pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", ")}</p></div></li>`;
+  const notes = () => when(pairs.length || allCare(), () => `<div class="day-notes">${when(pairs.length, () => `<div><h3 class="name">겹치는 날</h3><p class="todo">하루에 하나만 고르세요.${when(long.length, () => " 길게 이어지는 때의 일은 다른 날 해도 돼요.")}</p><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`)}${allCare()}</div>`);
   const together = () => `<section id="all">${top}<div class="text">${group("드물게 오는 날", rare)}${group("길게 이어지는 때", long)}${when(often.length, () => `${oftenHead()}<ul class="blocks often">${often.map((kind) => entry(kind)).join("")}</ul>${ledgers().join("")}<a class="btn line to-months" href="#months">한 달씩 모아 보기</a>`)}${notes()}</div></section>`;
   /** 열두 달의 달력에 놓을 소품과 그 아래의 목록. 길게 이어지는 때는 넣지 않는다 */
   const shortKinds = kinds.filter((kind) => !isLong(kind));
