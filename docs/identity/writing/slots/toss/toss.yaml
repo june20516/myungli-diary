@@ -368,6 +368,9 @@
     - "toss-report.month.key.label#best"
     - "toss-report.month.key.label#good"
     - "toss-report.month.key.label#caution"
+    - "toss-report.month.key.label#dayBest"
+    - "toss-report.month.key.label#dayGood"
+    - "toss-report.month.key.label#dayCaution"
     - toss-report.month.days.title
     - toss-report.month.past.label
     - toss-report.month.prev.cta

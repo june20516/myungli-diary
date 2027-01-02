@@ -225,6 +225,9 @@
 - {slot: toss-report, key: "toss-report.month.key.label#best", text: "가장 힘이 붙음"}
 - {slot: toss-report, key: "toss-report.month.key.label#good", text: "힘이 붙음"}
 - {slot: toss-report, key: "toss-report.month.key.label#caution", text: "조심"}
+- {slot: toss-report, key: "toss-report.month.key.label#dayBest", text: "아주 잘 풀림"}
+- {slot: toss-report, key: "toss-report.month.key.label#dayGood", text: "잘 풀림"}
+- {slot: toss-report, key: "toss-report.month.key.label#dayCaution", text: "조심"}
 - {slot: toss-report, key: "toss-report.month.days.title", text: "이달의 특별한 날"}
 - {slot: toss-report, key: "toss-report.month.past.label", text: "지나온 달"}
 - {slot: toss-report, key: "toss-report.month.prev.cta", text: "앞 달"}
