@@ -6,11 +6,11 @@ import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
 import { FoundDates } from "./found-dates.tsx";
 import { Cell, LEVELS, LevelTone, levelCount } from "./levels.tsx";
 import { LevelMark, YearSheet } from "./lines.tsx";
-import { bestTitle } from "./special.tsx";
-import { datesOfTag } from "./tags.ts";
+import { weekCells } from "./figures.ts";
 import { Read, Section } from "./text.tsx";
 import type { Day, LuckLevel, NewYearReport, ReportTag, SpecialDays } from "./types.ts";
-import { datesWithin, dayNumber, groupByMonth, monthTitle, plain, weekdayOf } from "./words.ts";
+import { tagKey, type When } from "./when.ts";
+import { datesWithin, dayNumber, groupByMonth, monthTitle, plain } from "./words.ts";
 
 /** 화면 낭독기로 읽어 줄 등급. 무난한 날은 건너뜁니다. */
 const SPOKEN: readonly LuckLevel[] = ["very_good", "good", "caution"];
@@ -25,13 +25,13 @@ function spokenDays(days: readonly Day[]): string {
 
 /** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있습니다. */
 export function NumberedDays({ days, from = "" }: { readonly days: readonly Day[]; readonly from?: string }) {
-  const [first] = days;
-  if (first === undefined) return null;
+  const cells = weekCells(days, from);
+  if (cells === null) return null;
   return (
     <div className="days7" aria-hidden="true">
       {WEEKDAYS.map((name) => <small key={name}>{name}</small>)}
-      {Array.from({ length: weekdayOf(first.date) }, (_, index) => <b key={index} />)}
-      {days.map((day) => <span key={day.date} className={day.date < from ? "gone" : `d-${day.luckLevel}`}>{dayNumber(day)}</span>)}
+      {Array.from({ length: cells.blanks }, (_, index) => <b key={index} />)}
+      {cells.days.map(({ date, number, level }) => <span key={date} className={level === null ? "gone" : `d-${level}`}>{number}</span>)}
     </div>
   );
 }
@@ -74,31 +74,25 @@ function levelMarks({ calendar: { counts, countsFrom = "", days } }: NewYearRepo
   }));
 }
 
-export const tagKey = ({ kind }: ReportTag) => `tag-${kind}`;
-
-function specialMarks({ calendar, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[]): readonly (Mark & { readonly prop: string | undefined })[] {
-  const { days } = calendar;
-  return [
-    best && { key: "best", label: bestTitle(best, calendar), prop: BEST_PROP, dates: [best.date] },
-    trip && { key: "trip", label: t("toss-report.special.travel.title"), prop: TRIP_PROP, dates: datesWithin(trip, days) },
-    promise && { key: "promise", label: t("toss-report.special.promise.title"), prop: PROMISE_PROP, dates: promise.dates },
-    ...tags.map((tag) => {
-      const dates = datesOfTag(tag, days);
-      return dates === null ? undefined : { key: tagKey(tag), label: plain(tag.title), prop: propOf(tag), dates };
-    }),
-  ].filter((mark) => mark !== undefined);
+/** 버튼의 차례와 소품. 한 해 내내이거나 드는 날을 다 모르면 버튼이 없습니다. */
+function specialMarks(whens: readonly When[], tags: readonly ReportTag[], days: readonly Day[]): readonly (Mark & { readonly prop: string | undefined })[] {
+  const props = new Map([["best", BEST_PROP], ["trip", TRIP_PROP], ["promise", PROMISE_PROP], ...tags.map((tag) => [tagKey(tag), propOf(tag)] as const)]);
+  const shown = whens.filter(({ span, isComplete }) => span !== "year" && isComplete);
+  const [ours, theirs] = [shown.filter(({ kind }) => kind !== "tag"), shown.filter(({ kind }) => kind === "tag")];
+  return [...ours, ...theirs].map(({ key, title, stretches }) => ({ key, label: title, prop: props.get(key), dates: stretches.flatMap((stretch) => datesWithin(stretch, days)) }));
 }
 
-export function CalendarPart({ report, tags, today, picked, onPick }: {
+export function CalendarPart({ report, tags, whens, today, picked, onPick }: {
   readonly report: NewYearReport;
   readonly tags: readonly ReportTag[];
+  readonly whens: readonly When[];
   readonly today: string;
   readonly picked: string | null;
   readonly onPick: (key: string | null) => void;
 }) {
   const { calendar: { text, days }, specialDays: { sameName } } = report;
   const levels = levelMarks(report);
-  const specials = specialMarks(report, tags);
+  const specials = specialMarks(whens, tags, days);
   const dates = [...levels, ...specials].find(({ key }) => key === picked)?.dates;
   const choice = (key: string) => ({ type: "button", "aria-pressed": key === picked, onClick: () => { onPick(key === picked ? null : key); } }) as const;
   return (

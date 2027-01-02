@@ -52,6 +52,11 @@ export function weekdayText(date: string): string {
 
 export const dayNumber = ({ date }: Pick<Day, "date">) => Number(date.slice(8));
 
+const DAY_MS = 86_400_000;
+export const nextDate = (date: string) => new Date(at(date).getTime() + DAY_MS).toISOString().slice(0, 10);
+/** 양 끝을 모두 센 날 수 */
+export const lengthOf = ({ start, end }: Period) => (at(end).getTime() - at(start).getTime()) / DAY_MS + 1;
+
 export const isNextYear = (date: string) => yearOf(date) !== FIRST_YEAR;
 
 export function datesWithin({ start, end }: Period, days: readonly Day[]): readonly string[] {

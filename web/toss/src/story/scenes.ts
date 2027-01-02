@@ -3,9 +3,9 @@ import { calmOf } from "@design/web/toss/story/picture.js";
 import { t } from "../copy/ko.ts";
 import { bestDayInstead, glanceTime, monthNames } from "../report/glance.tsx";
 import { rarityCount } from "../report/report.tsx";
-import { bestTitle } from "../report/special.tsx";
 import { countText, knownTags, rarityText } from "../report/tags.ts";
 import type { NewYearReport, ReportTag } from "../report/types.ts";
+import { bestTitle } from "../report/when.ts";
 import { dayText, firstSentence, periodText, plain, weekdayName } from "../report/words.ts";
 import { BEST_PROP, propOf, receivedProps, tagPoses } from "../stickers/props.ts";
 

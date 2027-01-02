@@ -1,10 +1,11 @@
 // 선 하나가 하루인 그림들. 기준선 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날입니다.
 import { Fragment, memo, type CSSProperties } from "react";
 import { BAR, barPlaces } from "./bar-places.ts";
-import { periodsOf } from "./tags.ts";
+import { sheetRows, yearRows } from "./figures.ts";
 import { MonthLabel } from "./text.tsx";
-import type { Day, LuckLevel, Month, ReportTag } from "./types.ts";
-import { datesWithin, dayNumber, dayText, groupByMonth } from "./words.ts";
+import type { Day, LuckLevel, Month } from "./types.ts";
+import type { When } from "./when.ts";
+import { dayText } from "./words.ts";
 
 const DAYS = 366;
 /** 등급마다 선의 [위 끝, 높이]. 기준선은 28이고 전체 높이는 44입니다. */
@@ -18,25 +19,20 @@ function DayLine({ level, x, width, order = 0, look = "" }: { readonly level: Lu
   return <rect className={`day ${level}${look}`} x={x} y={top} width={width} height={height} style={growing(order, level === "caution" ? "0%" : "100%")} />;
 }
 
-const COVER_ROWS = [0, 1, 2] as const;
-const ROW_DAYS = DAYS / COVER_ROWS.length;
+const COVER_ROWS = 3;
 
 /** 한 해를 세 줄로. 줄마다 시작하는 날과 끝나는 날을 적습니다. */
 export const YearLines = memo(function YearLines({ days }: { readonly days: readonly Day[] }) {
   return (
     <div aria-hidden="true">
-      {COVER_ROWS.map((row) => {
-        const line = days.slice(row * ROW_DAYS, (row + 1) * ROW_DAYS);
-        const [first, last] = [line[0], line.at(-1)];
-        return first !== undefined && last !== undefined && (
-          <Fragment key={row}>
-            <svg className="lines" viewBox={`0 0 ${String(DAYS)} 44`} preserveAspectRatio="none" style={{ height: 68 }}>
-              {line.map(({ date, luckLevel }, index) => <DayLine key={date} level={luckLevel} x={index * 3} width={1.9} order={row * 40 + index} />)}
-            </svg>
-            <p className="scale quiet"><span>{dayText(first.date)}</span><span>{dayText(last.date)}</span></p>
-          </Fragment>
-        );
-      })}
+      {yearRows(days, COVER_ROWS).map(({ first, last, days: line }, row) => (
+        <Fragment key={first.date}>
+          <svg className="lines" viewBox={`0 0 ${String(DAYS)} 44`} preserveAspectRatio="none" style={{ height: 68 }}>
+            {line.map(({ date, luckLevel }, index) => <DayLine key={date} level={luckLevel} x={index * COVER_ROWS} width={1.9} order={row * 40 + index} />)}
+          </svg>
+          <p className="scale quiet"><span>{dayText(first.date)}</span><span>{dayText(last.date)}</span></p>
+        </Fragment>
+      ))}
     </div>
   );
 });
@@ -62,6 +58,7 @@ export function BusyMark() {
 const TICKS = [1, 10, 20, 30] as const;
 const CELL = 10;
 const SHEET_WIDTH = 31 * CELL;
+const NONE: ReadonlySet<string> = new Set();
 const cellLeft = (day: number) => (day - 1) * CELL;
 
 /** 366칸 한 장. 달마다 한 줄이고, lit이 있으면 그 날에 테두리가 서고 나머지는 옅어집니다. */
@@ -69,17 +66,16 @@ export function YearSheet({ days, today, lit }: { readonly days: readonly Day[];
   return (
     <div className={lit === null ? "sheet366" : "sheet366 only"} aria-hidden="true">
       <p className="rule"><span /><span>{TICKS.map((tick) => <b key={tick} style={{ "--at": ((cellLeft(tick) + 3.7) / SHEET_WIDTH) * 100 } as CSSProperties}>{tick}</b>)}</span></p>
-      {groupByMonth(days).map(({ key, days: month }, row) => (
+      {sheetRows(days, today, lit ?? NONE).map(({ key, days: month }, row) => (
         <p key={key}>
           <span><MonthLabel month={key} /></span>
           <svg className="lines" viewBox={`0 0 ${String(SHEET_WIDTH)} 44`} preserveAspectRatio="none">
             {TICKS.map((tick) => <rect key={tick} className="tick" x={cellLeft(tick) + 3.2} width={1} height={44} />)}
-            {month.map((day) => {
-              const isLit = lit?.has(day.date) ?? false;
-              const x = cellLeft(dayNumber(day));
+            {month.map(({ date, number, level, isPast, isLit }) => {
+              const x = cellLeft(number);
               return (
-                <Fragment key={day.date}>
-                  <DayLine level={day.luckLevel} x={x} width={7.5} order={row * 12} look={`${day.date < today ? " past" : ""}${isLit ? " lit" : ""}`} />
+                <Fragment key={date}>
+                  <DayLine level={level} x={x} width={7.5} order={row * 12} look={`${isPast ? " past" : ""}${isLit ? " lit" : ""}`} />
                   {isLit && <rect className="hit lit" x={x - 0.6} width={8.7} height={44} />}
                 </Fragment>
               );
@@ -107,25 +103,23 @@ function WholeYear() {
   return Array.from({ length: WHOLE_LINES }, (_, index) => <Bar key={index} x={index * WHOLE_STEP + 1} width={3} order={index * 4} />);
 }
 
-function TagBars({ tag, days }: { readonly tag: ReportTag; readonly days: readonly Day[] }) {
-  if (tag.period !== undefined) {
-    return periodsOf(tag).map((period, order) => <Bar key={period.start} x={days.findIndex(({ date }) => date >= period.start)} width={datesWithin(period, days).length} order={order} />);
-  }
-  const dates = tag.allDates ?? tag.dates;
-  if (dates.length === 0) return <WholeYear />;
-  const places = barPlaces(dates.map((date) => days.findIndex((day) => day.date === date)));
-  return dates.map((date, order) => <Bar key={date} x={places[order] ?? 0} width={BAR} order={order} />);
+function WhenBars({ when: { span, stretches }, days }: { readonly when: When; readonly days: readonly Day[] }) {
+  if (span === "year") return <WholeYear />;
+  const indexOf = (start: string) => days.findIndex(({ date }) => date === start);
+  if (span === "periods") return stretches.map(({ start, length }, order) => <Bar key={start} x={indexOf(start)} width={length} order={order} />);
+  const dayIndexes = stretches.flatMap(({ start, length }) => Array.from({ length }, (_, index) => indexOf(start) + index));
+  return barPlaces(dayIndexes).map((x, order) => <Bar key={order} x={x} width={BAR} order={order} />);
 }
 
 const SCALE_MONTHS = [2, 5, 8, 11, 2] as const;
 
-/** 이름표의 한 해 띠. 드는 날마다 막대 하나입니다. */
-export function TagLines({ tag, days }: { readonly tag: ReportTag; readonly days: readonly Day[] }) {
+/** 특별한 날의 한 해 띠. 드는 날마다 막대 하나입니다. */
+export function WhenLines({ when, days }: { readonly when: When; readonly days: readonly Day[] }) {
   return (
     <div className="tag-lines" aria-hidden="true">
       <svg className="lines" viewBox={`0 ${String(TAG_TOP)} ${String(DAYS)} 54`} preserveAspectRatio="none" style={{ height: 44 }}>
         <rect y={TAG_BASE} width={DAYS} height={2} fill="currentColor" />
-        <TagBars tag={tag} days={days} />
+        <WhenBars when={when} days={days} />
       </svg>
       <p className="scale">{SCALE_MONTHS.map((month, index) => <span key={index}>{month}월</span>)}</p>
     </div>

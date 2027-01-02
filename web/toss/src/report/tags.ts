@@ -1,7 +1,7 @@
 // 사람마다 다른 이름표(0~4개)를 읽는 말로. 본문, 첫머리, 파일이 함께 씁니다.
 import { t } from "../copy/ko.ts";
-import { TAG_FAMILIES, type Day, type Period, type ReportTag } from "./types.ts";
-import { datesWithin, dayText, periodText } from "./words.ts";
+import { TAG_FAMILIES, type Period, type ReportTag } from "./types.ts";
+import { dayText, periodText } from "./words.ts";
 
 /** 화면이 아는 갈래의 이름표만(계약 1.21.0). 전에 만든 리포트에는 tags가 없습니다. */
 export function knownTags(tags: readonly ReportTag[] = []): readonly ReportTag[] {
@@ -46,11 +46,4 @@ export function writtenTimes(tag: ReportTag): Written {
   }
   if (allDates.length > WRITTEN_ALL) return { texts: dates.map(dayText), picked: "days" };
   return { texts: (allDates.length > 0 ? allDates : dates).map(dayText), picked: null };
-}
-
-/** 드는 날 모두. 한 해 내내이거나 날을 다 모르면 null입니다. */
-export function datesOfTag(tag: ReportTag, days: readonly Day[]): readonly string[] | null {
-  const { period, allDates } = tag;
-  if (period !== undefined) return periodsOf(tag).flatMap((one) => datesWithin(one, days));
-  return allDates === undefined || allDates.length === 0 ? null : allDates;
 }
