@@ -303,6 +303,7 @@ func (c *composer) glancePassed(passed []*enginev1.MonthLuck) gen.ReportGlanceMo
 }
 
 // glanceCaution은 가장 조심할 달입니다. 그달과 점수가 같은 달, 그 달들과 이어진 조심할 달을 함께 담습니다(AQ11-S1, R2).
+// 조심할 때가 떨어져 있으면 때마다 글이 하나씩 있습니다(AQ13-R2).
 func (c *composer) glanceCaution() gen.ReportGlanceMonth {
 	const caution = enginev1.LuckFlow_LUCK_FLOW_CAUTION
 	ahead := monthsAhead(c.reading.year.GetMonths(), c.madeOn)
@@ -313,7 +314,18 @@ func (c *composer) glanceCaution() gen.ReportGlanceMonth {
 	runs := cautionRuns(ahead, scoreOf(hardest[0]))
 	out := c.glanceMonth("caution", hardest[0])
 	out.Periods = ptr(periodsOf(slices.Concat(runs...)))
-	out.Text = c.cautionText(hardest[0], runs)
+	if len(runs) > 1 {
+		out.Similar = &gen.ReportGlanceSimilar{Text: c.text(c.say("new_year.glance_similar", "new_year.glance.caution.similar.two", nil))}
+	}
+	for _, run := range runs {
+		month := c.byStrength(run, caution)[0]
+		text := c.cautionText(month, run)
+		if month == hardest[0] {
+			out.Text = text
+			continue
+		}
+		out.Similar.Months = append(out.Similar.Months, gen.ReportSimilarMonth{Start: date(month.GetStart()), End: date(month.GetEnd()), Text: text})
+	}
 	return out
 }
 
@@ -327,12 +339,12 @@ func (c *composer) noCautionLeft() gen.ReportGlanceMonth {
 	return gen.ReportGlanceMonth{Text: c.text(c.say(slot, key, nil))}
 }
 
-// cautionText는 고른 달의 글입니다. 함께 보이는 조심할 달이 더 있으면, 글이 어느 달 이야기인지 먼저 말합니다.
-func (c *composer) cautionText(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) gen.ReportText {
+// cautionText는 이어진 때(run)에서 가장 조심할 달의 글입니다. 이어진 달이 더 있으면, 글이 어느 달 이야기인지 먼저 말합니다.
+func (c *composer) cautionText(hardest *enginev1.MonthLuck, run []*enginev1.MonthLuck) gen.ReportText {
 	const slot = "new_year.glance"
 	branch := string(c.pillar(hardest.GetReading().GetPillar()).Branch)
 	text := c.editionText("glance", c.dayStem(), branch, "caution")
-	key := cautionLead(hardest, runs)
+	key := cautionLead(hardest, run)
 	if key == "" {
 		return c.text(text)
 	}
@@ -342,12 +354,9 @@ func (c *composer) cautionText(hardest *enginev1.MonthLuck, runs [][]*enginev1.M
 
 // cautionLead는 조심할 때의 머리말 키입니다. 한 달뿐이면 빈 문자열입니다.
 // 이어진 달의 점수가 똑같으면 한 달만 "가장"이라고 하지 않도록 키를 나눕니다(AQ11-R2).
-func cautionLead(hardest *enginev1.MonthLuck, runs [][]*enginev1.MonthLuck) string {
-	if len(runs) > 1 {
-		return "also"
-	}
-	key := map[int]string{2: "run.two", 3: "run.three"}[len(runs[0])]
-	isTied := slices.ContainsFunc(runs[0], func(m *enginev1.MonthLuck) bool { return m != hardest && scoreOf(m) == scoreOf(hardest) })
+func cautionLead(hardest *enginev1.MonthLuck, run []*enginev1.MonthLuck) string {
+	key := map[int]string{2: "run.two", 3: "run.three"}[len(run)]
+	isTied := slices.ContainsFunc(run, func(m *enginev1.MonthLuck) bool { return m != hardest && scoreOf(m) == scoreOf(hardest) })
 	if key != "" && isTied {
 		key += ".tied"
 	}
@@ -469,7 +478,22 @@ func (c *composer) natal() gen.ReportNatal {
 		hour := c.pillar(pillars.GetHour())
 		out.Pillars.Hour = &hour
 	}
+	if year := c.sajuYear(); year != c.bornOn.Year() || c.reading.beforeLunarNewYear {
+		params := values{"year": {Kind: render.ValueText, Text: strconv.Itoa(year)}}
+		out.YearNote = ptr(c.text(c.say("new_year.natal_year", slot+".year_note", params)))
+	}
 	return out
+}
+
+// sajuYear는 사주에서 보는 태어난 해입니다. 해가 입춘에 바뀌어, 입춘 전에 태어났으면 생일의 앞 해입니다(AQ13-S2).
+func (c *composer) sajuYear() int {
+	const branches, firstYear = 12, 4 // 서기 4년이 자(子)년입니다.
+	year := c.bornOn.Year()
+	calendarBranch := enginev1.Branch((year-firstYear)%branches + 1)
+	if c.reading.chart.GetPillars().GetYear().GetBranch() != calendarBranch {
+		return year - 1
+	}
+	return year
 }
 
 // yongsinGroup은 용신 오행이 든 십성 묶음입니다.
@@ -571,7 +595,7 @@ func (c *composer) topics() []gen.ReportTopic {
 			Paragraphs:    []gen.ReportText{c.text(body...)},
 			NotableMonths: []gen.ReportNotableMonth{},
 		}
-		for _, notable := range notableMonths(monthsAhead(c.reading.year.GetMonths(), c.madeOn), topic.group, state.GetRole()) {
+		for _, notable := range c.notableMonths(monthsAhead(c.reading.year.GetMonths(), c.madeOn), topic.group, state.GetRole()) {
 			text := c.text(c.say("new_year.topic_month", slot+"."+string(topic.kind)+".month."+string(notable.Kind), nil))
 			notable.Text = &text
 			out[i].NotableMonths = append(out[i].NotableMonths, notable)
@@ -649,10 +673,15 @@ func (c *composer) group(r *enginev1.LuckReading, group enginev1.TenGodGroup) *e
 // 열두 달의 글은 그달 지지의 십성으로 쓰여서, 그 십성이 주제의 묶음에 드는 달에서만 고릅니다(AQ8-R15).
 // months는 아직 끝나지 않은 달이라, 늦게 만들면 없을 수 있습니다.
 // 흐름이 보통인 달은 묶음이 반가운 기운일 때만 good입니다. 기신이면 good과 caution을 내지 않습니다(AQ8-R6, R16).
-func notableMonths(months []*enginev1.MonthLuck, group enginev1.TenGodGroup, role enginev1.YongsinRole) []gen.ReportNotableMonth {
+// 잘 풀리는 달이 여럿이면 한눈에와 같은 차례로 가장 뚜렷한 달을 골라, 둘이 다른 달을 말하지 않게 합니다(AQ13-R5).
+func (c *composer) notableMonths(months []*enginev1.MonthLuck, group enginev1.TenGodGroup, role enginev1.YongsinRole) []gen.ReportNotableMonth {
 	const good, neutral, caution = enginev1.LuckFlow_LUCK_FLOW_GOOD, enginev1.LuckFlow_LUCK_FLOW_NEUTRAL, enginev1.LuckFlow_LUCK_FLOW_CAUTION
 	pick := func(kind gen.ReportNotableMonthKind, flows ...enginev1.LuckFlow) []gen.ReportNotableMonth {
-		month := pickMonth(months, group, flows...)
+		candidates := months
+		if kind == "good" {
+			candidates = slices.Concat(c.byStrength(months, good), months)
+		}
+		month := pickMonth(candidates, group, flows...)
 		if month == nil {
 			return nil
 		}
@@ -672,7 +701,7 @@ func notableMonths(months []*enginev1.MonthLuck, group enginev1.TenGodGroup, rol
 	}
 }
 
-// pickMonth는 지지의 십성이 group에 들고 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, 이른 달 차례로 고릅니다.
+// pickMonth는 지지의 십성이 group에 들고 흐름이 flows에 있는 달 하나입니다. flows의 앞에 있는 흐름, months의 앞에 있는 달 차례로 고릅니다.
 func pickMonth(months []*enginev1.MonthLuck, group enginev1.TenGodGroup, flows ...enginev1.LuckFlow) *enginev1.MonthLuck {
 	for _, flow := range flows {
 		for _, month := range months {
@@ -803,7 +832,7 @@ func (c *composer) peopleMonths() map[int]gen.ReportNotableMonthKind {
 	role := c.group(c.reading.year.GetReading(), group).GetRole()
 	out := map[int]gen.ReportNotableMonthKind{}
 	for from := range months {
-		for _, notable := range notableMonths(months[from:], group, role) {
+		for _, notable := range c.notableMonths(months[from:], group, role) {
 			i := slices.IndexFunc(months, func(m *enginev1.MonthLuck) bool { return date(m.GetStart()) == notable.Start })
 			out[i] = notable.Kind
 		}
@@ -868,7 +897,8 @@ func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) ge
 		}
 		out.Trip = &gen.ReportTrip{
 			Start: openapi_types.Date{Time: trip[0].date}, End: openapi_types.Date{Time: trip[len(trip)-1].date},
-			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil), c.say(slot, slot+".trip_length."+length, nil)),
+			Direction: direction,
+			Text:      c.text(c.say(slot, slot+".trip."+key, nil), c.tripReason(trip), c.say(slot, slot+".trip_length."+length, nil)),
 		}
 	}
 	if promises := promiseDays(left, hardMonth); len(promises) > 0 {
@@ -905,16 +935,31 @@ func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	return c.text(append([]sentence{use}, c.bestReasons(best)...)...)
 }
 
+// tripReason은 그때를 여행으로 고른 까닭입니다. 역마는 드는 날이 있을 때만 말합니다(AQ13, N11).
+func (c *composer) tripReason(trip []day) sentence {
+	const slot = "new_year.day"
+	reason := "plain"
+	if slices.ContainsFunc(trip, isTravelDay) {
+		reason = "yeokma"
+	}
+	return c.say(slot, slot+".trip_reason."+reason, nil)
+}
+
 func (c *composer) inCautionMonth(date time.Time) bool {
 	return isCautionMonth(monthOf(c.reading.year.GetMonths(), date))
 }
 
-// sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 그 까닭을 덧붙입니다.
+// sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 그 까닭을 덧붙이고,
+// 무난한 날이면 평소처럼 지내라고 하지 않습니다(AQ13, N11).
 // 화면에서 달력 아래에 있어 특별한 날보다 먼저 읽히므로 여기서 따로 말합니다(AQ11-S5).
 func (c *composer) sameNameText(d day, level gen.LuckLevel) gen.ReportText {
 	const slot = "new_year.day"
-	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)}
-	if d.isGood() && c.inCautionMonth(d.date) {
+	isHardMonth, key := c.inCautionMonth(d.date), slot+".same_name."+string(level)
+	if isHardMonth && level == "neutral" {
+		key += ".caution_month"
+	}
+	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, key, nil)}
+	if isHardMonth && d.isGood() {
 		parts = append(parts, c.dayNote("same_name", nil))
 	}
 	return c.text(parts...)

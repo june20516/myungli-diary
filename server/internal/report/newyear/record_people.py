@@ -34,7 +34,8 @@ SAMPLE_FIRST_BIRTH = date(1948, 1, 1)
 ENGINE = MyungliEngineServicer()
 
 # 시험용: 시간을 아는 양력, 시간을 모르는 음력 윤달, 첫 대운 전의 아이, 용신이 화와 토인 어른(AQ11-S4),
-# 1만 명 가운데 특별한 날이 가장 많은 사람(busy), 서로 가장 겹치는 사람(overlap), 2028년 1월에 하루만 남는 사람(sparse), 이름표가 둘인 사람(two_tags)(AQ12, #2121)
+# 1만 명 가운데 특별한 날이 가장 많은 사람(busy), 서로 가장 겹치는 사람(overlap), 2028년 1월에 하루만 남는 사람(sparse), 이름표가 둘인 사람(two_tags)(AQ12, #2121),
+# 두 이름표의 날이 31일 모두 같은 사람(same_dates), 입춘 전에 태어나 띠가 생일의 해와 다르고 조심할 때가 둘인 사람(before_ipchun)(AQ13, #2172)
 FIXTURES = {
     "known": {"date": (1997, 4, 12), "time": (14, 30), "gender": "female"},
     "unknown": {"date": (1968, 7, 12), "lunar": True, "leap": True, "gender": "female"},
@@ -45,6 +46,8 @@ FIXTURES = {
     "overlap": {"date": (1960, 8, 15), "time": (4, 15), "gender": "female"},
     "two_tags": {"date": (1950, 5, 2), "time": (15, 13), "gender": "female"},
     "sparse": {"date": (2005, 5, 29), "time": (14, 55), "gender": "male"},
+    "same_dates": {"date": (1990, 12, 24), "time": (19, 45), "gender": "female"},
+    "before_ipchun": {"date": (2002, 1, 26), "time": (20, 22), "gender": "male"},
 }
 
 # 조립본을 읽을 가상의 열두 사람: 만 14, 16, 24, 29, 36, 45, 52, 71, 89, 33, 61, 40세(2027-02-04). 71세와 89세는 태어난 시간을 모른다.

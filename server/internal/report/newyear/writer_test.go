@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"slices"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -44,6 +45,33 @@ func (e recordedEngine) MonthUncached(_ context.Context, _ profile.Birth, year, 
 	return out, nil
 }
 
+// lunarNewYear는 음력 1월 1일의 양력 날짜만 아는 달력입니다.
+type lunarNewYear struct {
+	solar *enginev1.LocalDate
+	err   error
+}
+
+func (l lunarNewYear) ConvertLunarDate(context.Context, *enginev1.LunarDateRequest) (*enginev1.LunarDateResponse, error) {
+	return &enginev1.LunarDateResponse{Solar: l.solar}, l.err
+}
+
+func TestIsBeforeLunarNewYear(t *testing.T) {
+	seollal := lunarNewYear{solar: &enginev1.LocalDate{Year: 1996, Month: 2, Day: 19}}
+	for day, want := range map[string]bool{"1996-01-01": true, "1996-02-18": true, "1996-02-19": false, "1996-12-31": false} {
+		bornOn, err := time.Parse(time.DateOnly, day)
+		require.NoError(t, err)
+		got, err := (&Writer{lunar: seollal}).isBeforeLunarNewYear(t.Context(), bornOn)
+		require.NoError(t, err)
+		assert.Equal(t, want, got, day)
+	}
+
+	engineDown := &Writer{lunar: lunarNewYear{err: errors.New("엔진이 답하지 않음")}}
+	_, err := engineDown.isBeforeLunarNewYear(t.Context(), time.Date(1996, time.February, 20, 0, 0, 0, 0, time.UTC))
+	require.Error(t, err)
+	_, err = engineDown.isBeforeLunarNewYear(t.Context(), time.Date(1996, time.February, 21, 0, 0, 0, 0, time.UTC))
+	require.NoError(t, err, "설이 지난 것이 분명하면 묻지 않습니다")
+}
+
 // anyTexts는 모든 신년 리포트 키에 같은 문장을 주는 시드입니다.
 type anyTexts struct{ seedTemplates }
 
@@ -62,7 +90,7 @@ func TestWriter_AsksThirteenMonthsAndJoinsTheYear(t *testing.T) {
 	order := report.WriteOrder{ContentID: report.NewYear2027, BornOn: bornOn, MadeOn: bornOn}
 	renderer := content.NewRenderer(slog.New(slog.DiscardHandler))
 
-	raw, err := NewWriter(recordedEngine{reading: r}, anyTexts{}, renderer).Write(t.Context(), order)
+	raw, err := NewWriter(recordedEngine{reading: r}, lunarNewYear{}, anyTexts{}, renderer).Write(t.Context(), order)
 	require.NoError(t, err)
 	var got gen.NewYearReport
 	require.NoError(t, json.Unmarshal(raw, &got))
@@ -72,20 +100,20 @@ func TestWriter_AsksThirteenMonthsAndJoinsTheYear(t *testing.T) {
 
 	mixed := reading{chart: proto.CloneOf(r.chart), year: r.year, days: r.days}
 	mixed.chart.Meta = &enginev1.ResponseMeta{EngineVersion: "0.3.0"}
-	_, err = NewWriter(recordedEngine{reading: mixed}, anyTexts{}, renderer).Write(t.Context(), order)
+	_, err = NewWriter(recordedEngine{reading: mixed}, lunarNewYear{}, anyTexts{}, renderer).Write(t.Context(), order)
 	require.ErrorContains(t, err, "여러 버전", "배포하는 동안 섞인 답")
 
 	old := reading{chart: r.chart, year: r.year, days: slices.Clone(r.days)}
 	old.days[0] = proto.CloneOf(old.days[0])
 	old.days[0].StemTenGod = nil
-	_, err = NewWriter(recordedEngine{reading: old}, anyTexts{}, renderer).Write(t.Context(), order)
+	_, err = NewWriter(recordedEngine{reading: old}, lunarNewYear{}, anyTexts{}, renderer).Write(t.Context(), order)
 	require.ErrorContains(t, err, "십성을 모르는")
 
 	engineDown := errors.New("엔진이 답하지 않음")
-	_, err = NewWriter(recordedEngine{reading: r, err: engineDown}, anyTexts{}, renderer).Write(t.Context(), order)
+	_, err = NewWriter(recordedEngine{reading: r, err: engineDown}, lunarNewYear{}, anyTexts{}, renderer).Write(t.Context(), order)
 	require.ErrorIs(t, err, engineDown)
 
 	order.ContentID = "other"
-	_, err = NewWriter(recordedEngine{reading: r}, anyTexts{}, renderer).Write(t.Context(), order)
+	_, err = NewWriter(recordedEngine{reading: r}, lunarNewYear{}, anyTexts{}, renderer).Write(t.Context(), order)
 	require.Error(t, err)
 }
