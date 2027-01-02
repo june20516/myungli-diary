@@ -80,7 +80,7 @@ class ReportTag {
   @JsonKey(name: r'dates', required: true, includeIfNull: false)
   final List<String> dates;
 
-  /// 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다.
+  /// 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다. 만든 날부터 풀이의 끝(이듬해 입춘)까지입니다(1.24.3 전에 만든 리포트는 그해 12월 31일까지).
   @JsonKey(name: r'allDates', required: false, includeIfNull: false)
   final List<String>? allDates;
 
