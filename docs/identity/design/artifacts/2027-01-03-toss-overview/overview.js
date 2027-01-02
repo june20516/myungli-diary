@@ -48,7 +48,11 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
   const weightOf = ([kind]) => 3 + Math.min(4, Math.max(...[...byMonth(kind).values()].map((runs) => runs.reduce((sum, { start, end }) => sum + (start === end ? 1 : 2), 0))));
   const total = columns.map(weightOf).reduce((sum, one) => sum + one, 0);
   const cols = `<colgroup><col style="width:${MONTH_WIDTH}%">${columns.map((column) => `<col style="width:${((100 - MONTH_WIDTH) * weightOf(column)) / total}%">`).join("") || "<col>"}</colgroup>`;
-  const keys = [...new Set([...timed, ...limited].flatMap(left).concat(spells).flatMap((run) => eachDay(run)).map(({ start }) => keyOf(start)))].filter((key) => key >= keyOf(since)).sort();
+  const touched = [...new Set([...timed, ...limited].flatMap(left).concat(spells).flatMap((run) => eachDay(run)).map(({ start }) => keyOf(start)))].filter((key) => key >= keyOf(since)).sort();
+  /** 첫 달부터 마지막 달까지. 일이 없는 달을 빼면 달이 빠진 것으로 보인다(AQ14-R9) */
+  const nextMonth = (key) => new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5)), 1)).toISOString().slice(0, 7);
+  const keys = touched.slice(0, 1);
+  while (keys.length && keys.at(-1) < touched.at(-1)) keys.push(nextMonth(keys.at(-1)));
   /** 그달에 걸치는 만큼: 6일부터, 한 달 내내, 7일까지. 막대로 그리면 6일에 시작해도 달 전체로 읽힌다 */
   function partOf(key, { start, end }) {
     const startsHere = keyOf(start) === key, endsHere = keyOf(end) === key;
@@ -71,6 +75,7 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
   const width = Math.max(columns.length, 1) + 1;
   function row(key) {
     const lines = linesOf(key), yearLine = when(key === keys.find(isNextYear), () => `<tr class="next-year"><th colspan="${width}">2028년</th></tr>`);
+    if (!touched.includes(key)) return `${yearLine}<tr><th>${monthLabel(key)}</th><td class="no-days" colspan="${width - 1}">없음</td></tr>`;
     if (!columns.length) return `${yearLine}<tr><th>${monthLabel(key)}</th><td>${lines}</td></tr>`;
     return `${yearLine}<tr><th>${monthLabel(key)}</th>${columns.map((column) => cell(column, key)).join("")}</tr>${when(lines, () => `<tr class="month-also"><td></td><td colspan="${width - 1}">${lines}</td></tr>`)}`;
   }
@@ -85,19 +90,35 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
   }
   const care = () => when(spells.length, () => `<div id="care"><h3 class="big">조심할 때</h3>${spells.map((spell) => `<div class="care-plain"><p class="care-dates">${spellText(spell)}</p>${when(whatOf(spell), () => `<p class="todo">${whatOf(spell)}</p>`)}</div>`).join("")}<p class="todo">${careTip}</p></div>`);
 
-  // 겹치는 날: 짝마다 그날 무엇을 할지. 늘 "하나만 고르세요"면 날이 모두 같은 두 이름이나 여행의 끝날에는 맞지 않는다
-  const ONLY = { best: "가장 좋은 날의 일만", trip: "여행만" };
+  // 겹치는 날: 안내 하나 아래에 그 안내를 따르는 짝을 모은다. 줄마다 적으면 같은 말이 되풀이된다(AQ14-R6)
+  const MANY_OVERLAPS = 8; // 여기부터는 날짜 대신 횟수. 날짜는 위의 목록과 아래의 표에 있다
   const isSame = (some) => new Set(some.map(datesKey)).size === 1;
   const isInside = (inner, outer) => inner.runs.every((run) => outer.runs.some((one) => one.start <= run.start && run.end <= one.end));
+  const RULES = { best: "이날은 가장 좋은 날의 일만 하세요. 나머지는 다른 날에 해도 늦지 않아요.", trip: "이날은 여행만 챙기세요. 다른 일까지 넣으면 여행이 바빠져요.", single: "하루뿐인 일을 이날 하세요. 나머지는 다른 날에도 할 수 있어요.", one: "하루뿐인 일이 겹쳤어요. 더 하고 싶은 것 하나만 고르세요.", together: "이날은 함께 해도 돼요." };
+  const TOGETHER_TOO = "여러 번 오는 일끼리 겹치면 함께 해도 돼요.";
+  const TIE = "남은 횟수가 같으니 하나만 고른다면 마음 가는 것부터 하세요.";
+  const firstRule = (kind) => `하나만 고른다면 남은 횟수가 적은 ${shortName(kind.title)}부터 하세요.`;
+  /** 한 번 오는 일이 낀 짝과 함께 하는 짝의 안내. 여러 번 오는 일끼리면 없음 */
   function ruleOf(some) {
     const [first, second] = some, singles = some.filter(isOnce);
-    if (isSame(some) || (some.length === 2 && singles.length === 2 && (isInside(first, second) || isInside(second, first)))) return "이날은 함께 해도 돼요.";
-    if (singles.length === 1) return `이날은 ${ONLY[singles[0].id] ?? "하루뿐인 일만"} 챙기고, 다른 일은 다른 날에 하세요.`;
-    return singles.length ? "이날은 하나만 고르세요." : "이날은 하나만 하고, 다른 일은 겹치지 않는 날에 하세요.";
+    if (isSame(some) || (some.length === 2 && singles.length === 2 && (isInside(first, second) || isInside(second, first)))) return "together";
+    if (singles.length === 1) return RULES[singles[0].id] ? singles[0].id : "single";
+    return singles.length ? "one" : undefined;
+  }
+  /** 여러 번 오는 일끼리면 남은 횟수가 가장 적은 일부터 */
+  function choiceOf(some) {
+    const fewest = Math.min(...some.map((kind) => left(kind).length)), firsts = some.filter((kind) => left(kind).length === fewest);
+    return firsts.length === 1 ? firstRule(firsts[0]) : TIE;
   }
   const pairs = [...Map.groupBy(shared, ({ ids }) => ids.join()).values()].map((pieces) => ({ pieces, some: pieces[0].ids.map((id) => kinds.find((kind) => kind.id === id)) }));
-  const pair = ({ some, pieces }) => `<li><p class="props">${some.map(sticker).join("")}</p><div><p class="name">${some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${isSame(some) ? "날짜가 모두 같아요." : pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", ")}</p><p class="todo">${ruleOf(some)}</p></div></li>`;
-  const overlaps = () => when(pairs.length, () => `<div class="overlaps"><h3 class="big">겹치는 날</h3><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`);
+  const overlapDates = ({ some, pieces }) => (isSame(some) ? "날짜가 모두 같아요." : pieces.length >= MANY_OVERLAPS ? `모두 ${pieces.length}번` : pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", "));
+  const pair = (one) => `<li><p class="props">${one.some.map(sticker).join("")}</p><div><p class="name">${one.some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${overlapDates(one)}</p></div></li>`;
+  const ruled = (rule, some) => `<div class="overlap-rule"><p class="todo">${rule}</p><ul class="pairs">${some.map(pair).join("")}</ul></div>`;
+  function overlaps() {
+    const byRule = Map.groupBy(pairs, ({ some }) => ruleOf(some)), often = byRule.get(undefined) ?? [];
+    const choices = [...Map.groupBy(often, ({ some }) => choiceOf(some))];
+    return when(pairs.length, () => `<div class="overlaps"><h3 class="big">겹치는 날</h3>${Object.keys(RULES).filter((id) => byRule.has(id)).map((id) => ruled(RULES[id], byRule.get(id))).join("")}${choices.map(([choice, some], i) => ruled(`${when(!i, () => `${TOGETHER_TOO} `)}${choice}`, some)).join("")}</div>`);
+  }
   const notes = () => when(spells.length || pairs.length, () => `<div class="day-notes">${care()}${overlaps()}</div>`);
 
   const ways = () => `<nav class="jumps"><p><a href="#by-name">할 일로 찾기</a><a href="#by-month">달로 찾기</a></p>${when(spells.length, () => `<p class="of-month care"><a href="#care">조심할 때 ${spells.map(spellText).join(", ")}</a></p>`)}</nav>`;

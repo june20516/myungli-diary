@@ -1629,7 +1629,8 @@
     "decisions": [
       "V179",
       "V180",
-      "V181"
+      "V181",
+      "V182"
     ],
     "status": "chosen",
     "note": "모아 보는 화면(#all)과 풀이(#readings). ?who=busy|overlap|before-ipchun|same-dates|november|sparse&old=1(한눈에가 없는 앞 리포트)&screen=file. 문구는 writing이 정하기 전의 가안. &use는 writing의 새 할 일(AQ14-R2)"
