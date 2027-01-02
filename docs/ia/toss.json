@@ -1445,6 +1445,11 @@
      "role": "모아 보는 곳의 묶음 제목 셋: 드물게 오는 날(여섯 번까지), 길게 이어지는 때(한 번에 이레를 넘거나 한 해 내내), 자주 오는 날(일곱 번부터). 드는 이름이 없는 묶음은 없음"
     },
     {
+     "id": "toss-report.special.all.except.label",
+     "source": "ui",
+     "role": "길게 이어지는 때가 하루씩만 세 번까지 끊겼을 때, 한 기간으로 적은 날짜 아래에 빠진 날을 알림. 채움은 날짜 하나에서 셋. 모아 보는 곳, 첫머리, 풀이의 머리, 파일"
+    },
+    {
      "id": "toss-report.special.all.often.note",
      "source": "ui",
      "role": "자주 오는 날의 제목 바로 아래. 모두 챙기지 않아도 된다는 것과, 표에는 토요일과 일요일에만 요일을 적었다는 것"
@@ -1455,9 +1460,9 @@
      "role": "자주 오는 날의 표에서 첫 칸의 머리(달)"
     },
     {
-     "id": "toss-report.special.all.month.note",
+     "id": "toss-report.special.all.month.cta",
      "source": "ui",
-     "role": "자주 오는 날의 표 아래 한 줄. 한 달의 날짜를 모두 보려면 열두 달에서 달을 고르라는 것. 열두 달로 가는 글자 링크가 들어 있음. 파일에는 없음"
+     "role": "자주 오는 날의 표 아래 버튼. 열두 달로 옮겨 가 한 달의 날짜를 모두 봄. 파일에는 없음"
     },
     {
      "id": "toss-report.special.all.overlap.title",
@@ -1468,6 +1473,11 @@
      "id": "toss-report.special.all.overlap.note",
      "source": "ui",
      "role": "겹치는 날에 할 일 한 문장. 하루에 하나만 고른다는 것. 아래에 겹치는 이름과 날짜가 이어짐"
+    },
+    {
+     "id": "toss-report.special.all.overlap.same.label",
+     "source": "ui",
+     "role": "겹치는 짝의 날이 처음부터 끝까지 모두 같을 때, 날짜를 늘어놓는 대신 적는 한 마디. 날짜는 위의 표 한 칸에 있음. 파일에도 있음"
     },
     {
      "id": "toss-report.special.rule.body",
@@ -1487,7 +1497,7 @@
     {
      "id": "toss-report.special.all.more.cta",
      "source": "ui",
-     "role": "web이 AQ13의 화면으로 옮기면 지우는 자리. 이름마다 있는 글자 링크. 그날의 풀이로 감. 파일에는 없음"
+     "role": "이름마다 오른쪽에 있는 밑줄 친 글자 링크. 그날의 풀이로 감. 파일에는 없음"
     },
     {
      "id": "toss-report.special.all.month.best.label",
