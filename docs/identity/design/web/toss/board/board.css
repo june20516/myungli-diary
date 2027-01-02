@@ -19,16 +19,15 @@
 .date.from,.date.through{margin-right:-9px}.date.to,.date.through{margin-left:-5px}
 .date.past{opacity:.38}
 /* 조심할 달에 드는 날. 줄이나 색만으로는 "더 좋은 날"로 읽혀(새 독자 둘) 낱말을 붙인다 */
-.date .less{font-size:.75rem;font-weight:400;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:2px}
+.less{font-style:normal;font-size:.75rem;font-weight:400;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:2px}
 .when>*+*{margin-top:12px}
 .next-day{font-weight:600;font-size:.9375rem;line-height:1.45}.next-day span{display:inline-block}
 /* 모아 보는 곳(AQ12-R2): 이름 바로 곁에 날짜가 글로 있고, 모두가 같은 열두 달 자를 쓴다 */
 .blocks{list-style:none;padding:0}.blocks :is(a,div:has(>.prop)){display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0;border-top:1px solid var(--hair);color:inherit;text-decoration:none}.blocks li:first-child a{border-top:0;padding-top:0}
 .blocks .prop{width:44px;height:44px;object-fit:contain}
 .dates-line{font-weight:600;font-size:1.25rem;line-height:1.4;letter-spacing:-.035em}
-.after{font-size:.9375rem;line-height:1.55;letter-spacing:-.02em}.after span{white-space:nowrap}.after.dates>*{margin:0}.after.dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));column-gap:8px}.after.spans{grid-template-columns:repeat(auto-fill,minmax(7.9rem,1fr))}.after small{font-size:.875rem}
-.ruler{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(1.35em,(100% - 22px)/12),1fr));gap:2px;margin-top:8px;font-size:.75rem;text-align:center}
-.ruler i{font-style:normal;line-height:1.6;color:var(--quiet);background:#f3f2f7}.ruler small{font-size:.625rem;letter-spacing:-.06em}.month-panel h3 small{margin-left:8px;font-size:1rem}.ruler .gone{text-decoration:line-through}.ruler .on{background:var(--ink);color:#fff;font-weight:600}
+.after{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:2px 8px;margin-top:4px;font-weight:600;font-size:1.0625rem;line-height:1.5;letter-spacing:-.035em}.after.spans{grid-template-columns:repeat(auto-fill,minmax(8.1rem,1fr))}
+.after span{margin:0;white-space:nowrap}.dates-line small,.after small{font-weight:400;font-size:.875rem}.after .rest-count{font-weight:400;font-size:.9375rem;align-self:center}
 .views{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink)}.views button{min-height:48px;font-weight:600;background:#fff;color:var(--ink)}.views [aria-pressed=true]{background:var(--ink);color:#fff}
 .month-panel>*+*{margin-top:12px}.month-panel h3{margin-top:24px}
 .month-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(2.6rem,(100% - 20px)/6),1fr));gap:4px}.month-row button{min-height:52px;line-height:1.3;font-weight:600;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}.month-row [aria-pressed=true]{background:var(--ink);color:#fff}
@@ -58,3 +57,6 @@
 .grades>div{padding-top:10px}
 /* 파일: 달로 본 열두 달 */
 .month-list dl{display:grid;grid-template-columns:7rem 1fr;gap:2px 8px}.month-list dd span{display:block}.leafpage .month-list{font-size:13px}.leafpage .month-list>*+*{margin-top:4px}
+.month-panel h3 small{margin-left:8px;font-size:1rem}.month-panel .less,.dates-line .less{font-size:.875rem}.month-panel dd .less{display:inline-block;margin-left:6px}
+/* 가장 좋은 날이 든 달. 뜻은 단추 아래에 글로 있다 */
+.month-row img{display:inline-block;width:14px;height:14px;margin:0 0 -2px 2px}.best-key{display:flex;align-items:center;gap:4px}.best-key img{width:20px;height:20px}
