@@ -1080,8 +1080,8 @@
   ia: [toss-report.glance.good.body, toss-report.glance.caution.body]
   purpose: info
   user_state: "한 해에 언제 힘을 내고 언제 아낄지 석 줄로 봅니다."
-  structure: "none은 조심할 달이 모두 지났을 때, none.ending은 이레 이하로 남은 조심할 달이 마지막일 때이고, 홀로 48자 안입니다. run과 also는 한 달 글(new_year_2027.glance) 앞에 한 번 잇는 머리말이고, 뒤의 글이 어느 달 이야기인지 말합니다. 이으면 96자 안입니다(AQ11-R2)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 남은 달 가운데 조심할 때가 없으면 caution.none입니다. 조심할 달이 이어지면 caution.run.<two|three>, 이어진 달의 점수가 같으면 뒤에 .tied, 조심할 때가 둘로 떨어져 있으면 머리말 caution.similar.two 아래에 때마다 new_year_2027.glance의 글 하나가 따로 나옵니다(AQ13-R2, 떨어진 때는 많아야 둘). caution.also는 이 값을 내기 전의 머리말이고, server가 부르지 않게 되면 지웁니다. month_date는 뒤에 잇는 글이 말하는 달의 첫날입니다(server #2068). 남은 달에 힘이 붙는 때가 없으면 new_year_2027.glance의 passed입니다."
+  structure: "none은 조심할 달이 모두 지났을 때, none.ending은 이레 이하로 남은 조심할 달이 마지막일 때이고, 홀로 48자 안입니다. run은 한 달 글(new_year_2027.glance) 앞에 한 번 잇는 머리말이고, 뒤의 글이 어느 달 이야기인지 말합니다. 이으면 96자 안입니다(AQ11-R2)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 남은 달 가운데 조심할 때가 없으면 caution.none입니다. 조심할 달이 이어지면 caution.run.<two|three>, 이어진 달의 점수가 같으면 뒤에 .tied, 조심할 때가 둘로 떨어져 있으면 머리말 caution.similar.two 아래에 때마다 new_year_2027.glance의 글 하나가 따로 나옵니다(AQ13-R2, 떨어진 때는 많아야 둘). month_date는 뒤에 잇는 글이 말하는 달의 첫날입니다(server #2068). 남은 달에 힘이 붙는 때가 없으면 new_year_2027.glance의 passed입니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -1091,7 +1091,6 @@
         - new_year.glance.caution.run.three
         - new_year.glance.caution.run.two.tied
         - new_year.glance.caution.run.three.tied
-        - new_year.glance.caution.also
     - new_year.glance.caution.none
     - new_year.glance.caution.none.ending
   pending:

@@ -538,10 +538,10 @@
 - {slot: new_year.month_meet, key: new_year.month.meet.stem_hap.month, text: "태어난 달의 글자와 짝을 이루는 달이에요. 매일 가는 곳에서 손발이 잘 맞는 사람을 만나기 쉬워요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.stem_hap.day, text: "태어난 날의 글자와 짝을 이루는 달이에요. 가까운 사람과 산책이든 취미든 함께 시작하면 오래 이어져요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.stem_hap.hour, text: "태어난 시간의 글자와 짝을 이루는 달이에요. 앞으로의 계획을 이야기하다 뜻이 맞는 사람을 찾기도 해요."}
-- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.year, text: "태어난 해의 글자와 잘 어울리는 달이에요. 친척이나 오래 알고 지낸 사람과 보내는 시간이 유난히 편안해요."}
-- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.month, text: "태어난 달의 글자와 잘 어울리는 달이에요. 매일 가는 곳의 분위기가 한결 부드러워져요."}
-- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.day, text: "태어난 날의 글자와 잘 어울리는 달이에요. 도와 달라고 하면 가까운 사람이 선뜻 나서 줘요."}
-- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.hour, text: "태어난 시간의 글자와 잘 어울리는 달이에요. 새로 하고 싶던 일을 꺼내면 귀 기울여 주는 사람이 있어요."}
+- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.year, text: "태어난 해의 글자와 이달의 글자가 짝을 이뤄요. 친척이나 오래 알고 지낸 사람과 보내는 시간이 유난히 편안해요."}
+- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.month, text: "태어난 달의 글자와 이달의 글자가 짝을 이뤄요. 매일 가는 곳의 분위기가 한결 부드러워져요."}
+- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.day, text: "태어난 날의 글자와 이달의 글자가 짝을 이뤄요. 도와 달라고 하면 가까운 사람이 선뜻 나서 줘요."}
+- {slot: new_year.month_meet, key: new_year.month.meet.branch_hap.hour, text: "태어난 시간의 글자와 이달의 글자가 짝을 이뤄요. 새로 하고 싶던 일을 꺼내면 귀 기울여 주는 사람이 있어요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.chung.year, text: "태어난 해의 글자와 부딪히는 달이에요. 집안 일정이 바뀔 수 있으니, 며칠 전에 날짜를 다시 물어보면 안심이에요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.chung.month, text: "태어난 달의 글자와 부딪히는 달이에요. 매일 하던 일의 순서나 시간이 바뀌는 날에는, 꼭 할 일 하나만 정해 두면 덜 허둥대요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.chung.day, text: "태어난 날의 글자와 부딪히는 달이에요. 가까운 사람과 시간이 어긋나기 쉬워서, 전날 한 번 더 맞추면 기다릴 일이 줄어요."}
@@ -686,7 +686,6 @@
 - {slot: new_year.glance, key: new_year.glance.caution.run.three, text: "석 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two.tied, text: "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three.tied, text: "석 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
-- {slot: new_year.glance, key: new_year.glance.caution.also, text: "비슷하게 조심할 때가 둘이에요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance_similar, key: new_year.glance.caution.similar.two, text: "조심할 때가 둘이고, 때마다 조심할 것이 달라요."}
 - {slot: new_year.glance, key: new_year.glance.caution.none.ending, text: "크게 조심할 달은 거의 다 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."}
 - {slot: new_year.rarity, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같으면 거의 같다고 보았어요. 태어날 수 있는 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}
