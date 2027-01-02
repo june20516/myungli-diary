@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.83 (2027-01-03, writing, AQ14):** `new_year_2027.best_use`를 잇는 자리를 `best_reason`과 `virtue`의 뒤, 맨 끝으로 바꿈(까닭이 먼저, #2206). 키와 자리표시자는 그대로.
+
 **v1.82 (2027-01-03, writing, AQ14):** 신년 리포트의 풀이에 언제, 누구에게, 왜를 더함(#2206).
 * 새 키: `new_year_2027.when.<일간>`(`{month_date}`), `new_year_2027.work_link.<일간>`, `new_year_2027.best_use.<일간>`(셋 다 나이 끝 `.teen`, `.senior`가 있으면 씀), `new_year.calendar.good_in_caution`, `new_year.day.best_reason.virtue.<cheondeok|woldeok|both>`, `new_year.tag.samhap.text.letters`(`{natal_letters}`, `{day_letter}`), `new_year.tag.samhap_with_year.text.letters`(`{natal_letter}`, `{day_letter}`)
 * 토스판의 새 키: `toss-report.month.key.label`의 `dayBest`, `dayGood`, `dayCaution`, `toss-report.special.all`의 `way.label`(`todo`, `month`), `weekday.note`, `part.label`(`from`, `to`에 `{d}`, `through`, `except`에 `{dates}`), `overlap.rule.note`(`together`, `best`, `trip`, `single`, `split`, `one`). `month.key.label`의 `best`, `good`은 달의 말로 바뀌어, 날짜 달력은 `day`로 시작하는 셋을 씀
