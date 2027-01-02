@@ -18,12 +18,14 @@ function gh(args) {
   return JSON.parse(execFileSync("gh", ["-R", REPO, ...args], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }));
 }
 
-/** "번호: 값" 줄들을 칸 객체로 읽습니다. 칸 이름은 README §5와 같습니다. */
-function parseRuling(body) {
+/** "번호: 값" 줄들을 칸 객체로 읽습니다. 칸 이름은 README §5와 같습니다. 번호가 여럿이면 번호마다 하나씩 돌려줍니다. */
+function parseRulings({ body, createdAt, url }) {
   const field = (name) => body.match(new RegExp(`^\\s*${name}:\\s*(.*)$`, "m"))?.[1].trim() ?? "";
   const refs = (text) => [...text.matchAll(/AQ\d+-[A-Z]+\d+|#\d+/g)].map((m) => m[0]);
-  return {
-    id: field("번호"),
+  const ids = refs(field("번호"));
+  if (ids.length === 0) throw new Error(`번호가 없는 Ruling입니다. README §5의 형식으로 고친 뒤 다시 모으세요: ${url}`);
+  return ids.map((id) => ({
+    id,
     by: field("누가"),
     type: field("종류"),
     answers: field("답하는 Uplink"),
@@ -33,7 +35,9 @@ function parseRuling(body) {
     what: field("무엇"),
     why: field("근거"),
     related: refs(field("관련")),
-  };
+    at: createdAt,
+    url,
+  }));
 }
 
 function unitOf(labels, headRefName) {
@@ -63,7 +67,7 @@ const marker = (name) => trackFull.comments.find((c) => c.body.includes(`<!-- au
 
 const rulings = trackFull.comments
   .filter((c) => c.body.includes("<!-- audesq-ruling -->"))
-  .map((c) => ({ ...parseRuling(c.body), at: c.createdAt, url: c.url }));
+  .flatMap(parseRulings);
 
 const issues = gh(["issue", "list", "--label", `audesq:${aq}`, "--state", "all", "--limit", "200",
   "--json", "number,title,url,labels,createdAt,closedAt,state"])

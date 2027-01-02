@@ -10,6 +10,8 @@ node tools/audesq/report/collect.mjs AQ1 "$SCRATCH/audesq-AQ1"   # data.json과 
 
 그 폴더의 `index.html`과 `data.json`을 Claude 아티팩트로 게시합니다(`publish_files`, 처음에는 새로, 다음부터는 같은 slug에 `base_version`). 첫 게시 뒤 아티팩트 주소를 Ledger에 코멘트로 남깁니다.
 
+**게시한 주소를 직접 열어 확인한 뒤에 사용자에게 알립니다.** 제목이 Ledger의 제목이고, Ruling 표와 그래프가 보여야 합니다. 번호가 없는 Ruling이 있으면 `collect.mjs`가 그 코멘트의 주소를 알리고 멈춥니다. 코멘트를 형식대로 고친 뒤 다시 모읍니다.
+
 ## 페이지가 읽는 것
 
 | 내용 | 출처 |
