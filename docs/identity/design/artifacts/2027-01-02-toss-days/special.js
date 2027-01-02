@@ -99,9 +99,9 @@ export function specialOf(report, { today, still = false }) {
   const monthKeys = monthsFrom(from, []).filter(({ gone }) => !gone);
   /** 2월 19일(금), 5월 21~24일(금~월). 이레보다 길면 요일을 뺀다 */
   function dateText({ start, end }) {
-    const until = monthOf(start) === monthOf(end) ? `${at(end).getUTCDate()}일` : day(end);
+    const until = monthOf(start) === monthOf(end) ? `${at(end).getUTCDate()}일` : start.slice(0, 4) === end.slice(0, 4) ? day(end) : dayWithYear(end);
     const names = [...new Set([start, end])].map((iso) => weekday(iso)[0]);
-    return `${start === end ? day(start) : `${day(start).slice(0, until.includes("월") ? undefined : -1)}~${until}`}${when(daysIn({ start, end }) <= 7, () => weekNames(names, daysIn({ start, end })))}`;
+    return `${start === end ? dayWithYear(start) : `${dayWithYear(start).slice(0, until.includes("월") ? undefined : -1)}~${until}`}${when(daysIn({ start, end }) <= 7, () => weekNames(names, daysIn({ start, end })))}`;
   }
   const many = (kind) => kind.runs.length > WRITTEN;
   /** 적을 날과 그 뒤의 수. limit을 넘으면 가까운 셋만 */
@@ -121,7 +121,8 @@ export function specialOf(report, { today, still = false }) {
     const { shown } = nearest(kind, Infinity);
     if (many(kind)) return byMonths(shown);
     if (kind.runs.length === 1) return `<p class="dates-line">${dateText(shown[0])}</p>`;
-    return `<p class="after${shown.some(({ start, end }) => start !== end) ? " spans" : ""}">${shown.map((run) => `<span>${dateText(run)}</span>`).join("")}</p>`;
+    // 이어진 날과 해가 붙는 날은 길어서 넓은 칸에 놓는다
+    return `<p class="after${shown.some(({ start, end }) => start !== end || start.startsWith("2028")) ? " spans" : ""}">${shown.map((run) => `<span>${dateText(run)}</span>`).join("")}</p>`;
   }
   /** 드문 것부터. 많은 것이 드문 것을 묻지 않게 한다 */
   const rareFirst = [...kinds].sort((a, b) => (a.whole ?? false) - (b.whole ?? false) || (a.runs.length > WRITTEN) - (b.runs.length > WRITTEN));

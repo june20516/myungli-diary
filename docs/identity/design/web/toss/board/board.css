@@ -46,7 +46,7 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}.da
 .month-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(1.35em,(100% - 33px)/12),1fr));gap:3px;text-align:center;font-weight:600;font-size:.875rem}
 .month-cells.years{grid-template-columns:repeat(auto-fill,minmax(max(1.6em,(100% - 27px)/10),1fr))}
 .month-cells i,.month-sign{font-style:normal;background:#f3f2f7}.month-cells i{padding:8px 0;line-height:1.5;color:var(--quiet);font-weight:400}
-.month-cells :is(.good,.fair,.busy,.caution,.now,.topic-good,.topic-busy,.topic-caution){font-weight:600;color:var(--ink)}.month-cells .gone{text-decoration:line-through}
+.month-cells :is(.good,.fair,.caution,.now,.topic-good,.topic-busy,.topic-caution){font-weight:600;color:var(--ink)}.month-cells .gone{text-decoration:line-through}
 :is(.month-cells,.months12) .good,.month-sign.good{background:var(--good)}
 /* 좋은 달의 둘째 단계. 날짜의 "잘 풀리는 날"과 같은 모습 */
 :is(.month-cells,.months12) .fair,.month-sign.fair{background:var(--pale-good);box-shadow:inset 0 5px 0 var(--good)}
@@ -55,8 +55,7 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}.da
 /* 주제의 달은 먹색으로만 그리고 모양으로 가른다: 잘 풀림은 다 채움, 조심은 아래 줄, 챙길 것은 위아래 줄 */
 .month-cells .topic-good,.month-sign.topic-good{background:var(--ink)}.month-cells .topic-good{color:#fff}
 .month-cells .topic-caution,.month-sign.topic-caution{box-shadow:inset 0 -6px 0 var(--ink)}
-/* .busy는 web이 topic-busy로 바꾸면 지운다 */
-:is(.month-cells,.sign) :is(.topic-busy,.busy){box-shadow:inset 0 5px 0 var(--ink),inset 0 -5px 0 var(--ink)}
+.month-cells .topic-busy,.month-sign.topic-busy{box-shadow:inset 0 5px 0 var(--ink),inset 0 -5px 0 var(--ink)}
 .days7 span small{display:block;padding-top:5px;font-size:.6875rem;line-height:1;font-weight:400}
 .two-months-big .month-sign{display:inline-block;margin-right:6px;vertical-align:-.3em}.story-words h1 small,.story-words .dates small{font-size:.6em;font-weight:400;letter-spacing:0}.story-words .dates small{font-size:.8em}
 .glance-more{margin-top:12px}.glance-more .sign{display:block}.glance-more .month-sign{display:inline-block;margin-right:6px;vertical-align:-.35em}p.rule{font-size:.9375rem;line-height:1.55}
