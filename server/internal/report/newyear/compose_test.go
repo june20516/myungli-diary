@@ -459,15 +459,15 @@ func TestSpecialDays_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 
 	// 12월 30일(목)과 31일(금)만 남아 여행 갈 주말도, 달력에서 좋은 날도 없습니다.
 	c := &composer{edition: editions[report.NewYear2027], reading: r, texts: keyTexts, variants: baseText}
-	made := c.specialDays(daysLeft(days, on2027(time.December, 30)), nil, nil)
+	made := c.specialDays(daysLeft(days, on2027(time.December, 30)), nil)
 	require.NotNil(t, made.Best)
 	require.NotNil(t, made.Trip)
 	assert.Equal(t, 2028, made.Best.Date.Year(), "무난한 날을 최고의 날로 권하지 않습니다")
 	assert.Equal(t, 2028, made.Trip.End.Year())
-	afterNewYear := c.specialDays(daysLeft(days, newYear), nil, nil)
+	afterNewYear := c.specialDays(daysLeft(days, newYear), nil)
 	require.NotNil(t, afterNewYear.Best)
 	assert.Equal(t, 2028, afterNewYear.Best.Date.Year())
-	assert.Equal(t, gen.ReportSpecialDays{}, c.specialDays(nil, nil, nil))
+	assert.Equal(t, gen.ReportSpecialDays{}, c.specialDays(nil, nil))
 }
 
 func TestCompose_MissingTextIsError(t *testing.T) {
@@ -531,26 +531,6 @@ func TestSameNameText_CautionMonth(t *testing.T) {
 	assert.Equal(t, said+" new_year.day.note.same_name", compose(caution, good))
 	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL))
 	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good))
-}
-
-// 약속의 날이 "태어난 날의 글자와 부딪히는 달"에 들 때만 왜 괜찮은지 덧붙입니다.
-func TestPromiseText(t *testing.T) {
-	c := &composer{texts: keyTexts, variants: baseText}
-	month := func(position gen.Position, kind gen.RelationKind) []gen.ReportMonth {
-		return []gen.ReportMonth{{
-			Start: openapi_types.Date{Time: on2027(time.May, 6)}, End: openapi_types.Date{Time: on2027(time.June, 5)},
-			Meeting: &gen.ReportMeeting{NatalPosition: position, Kind: kind},
-		}}
-	}
-	inside, outside := []day{{date: on2027(time.April, 6)}, {date: on2027(time.June, 5)}}, []day{{date: on2027(time.April, 7)}, {date: on2027(time.June, 6)}}
-	const promise, clash = "new_year.day.promise", "new_year.day.promise new_year.day.promise.clash_month"
-	assert.Equal(t, clash, plain(c.promiseText(inside, month("day_branch", "chung"))))
-	assert.Equal(t, clash, plain(c.promiseText(inside, month("day_branch", "hyeong"))))
-	assert.Equal(t, promise, plain(c.promiseText(outside, month("day_branch", "chung"))))
-	assert.Equal(t, promise, plain(c.promiseText(inside, month("year_branch", "chung"))))
-	assert.Equal(t, promise, plain(c.promiseText(inside, month("day_branch", "branch_hap"))))
-	assert.Equal(t, promise, plain(c.promiseText(inside, []gen.ReportMonth{{}})))
-	assert.Equal(t, promise, plain(c.promiseText(inside[1:], month("day_branch", "chung"))), "하루뿐이면 \"이 가운데\"라고 하지 않습니다")
 }
 
 func TestBestText(t *testing.T) {
