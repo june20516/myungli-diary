@@ -47,6 +47,9 @@ test("날짜로 찾기: 등급을 고르면 그 등급의 날짜가 적힌 수�
   const grades = toss.app.locator("#calendar .views button");
   const dates = toss.app.locator("#grade .grade-days > span");
   await expect(grades).toHaveCount(3);
+  // 표시와 이름이 한 묶음이어야 둘 사이가 벌어집니다.
+  await expect(grades.nth(0).locator("span")).toHaveText("아주 잘 풀림");
+  await expect(grades.locator("span > .cell")).toHaveCount(3);
   await expect(grades.nth(0)).toHaveAttribute("aria-pressed", "true");
   for (const index of [1, 2, 0]) {
     await grades.nth(index).click();

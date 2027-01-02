@@ -7,7 +7,7 @@ import { MonthPlace, PieceText } from "./board.tsx";
 import { Cell, LEVELS, LevelTone, MARKED, levelCount } from "./levels.tsx";
 import { weekCells } from "./figures.ts";
 import { Read, Section } from "./text.tsx";
-import type { Day, NewYearReport, SpecialDays } from "./types.ts";
+import type { Day, LuckLevel, NewYearReport, SpecialDays } from "./types.ts";
 import { madeOn } from "./when.ts";
 import { dayNumber, monthOf, plain } from "./words.ts";
 
@@ -73,10 +73,11 @@ function GradeBoard({ dates, from, today }: { readonly dates: readonly string[];
   );
 }
 
-/** "아주 잘 풀림 42일"을 이름과 수의 두 줄로 */
-function CountLines({ text }: { readonly text: string }) {
+/** "아주 잘 풀림 42일"을 표시와 이름, 수의 두 줄로 */
+function GradeLines({ level, count }: { readonly level: LuckLevel; readonly count: number }) {
+  const text = levelCount(level, count);
   const space = text.lastIndexOf(" ");
-  return <>{text.slice(0, space)}<small>{text.slice(space + 1)}</small></>;
+  return <><span><Cell level={level} />{text.slice(0, space)}</span><small>{text.slice(space + 1)}</small></>;
 }
 
 /** 등급 하나는 늘 골라져 있습니다. 수와 날짜는 모두 만든 날부터 세고, 남은 날이 없는 등급은 단추도 없습니다. */
@@ -95,7 +96,7 @@ export function CalendarPart({ report, today }: { readonly report: NewYearReport
           <>
             <div className="views three">
               {grades.map(({ level, count }) => (
-                <button key={level} type="button" aria-pressed={level === picked} onClick={() => { setPicked(level); }}><span><Cell level={level} /></span><CountLines text={levelCount(level, count)} /></button>
+                <button key={level} type="button" aria-pressed={level === picked} onClick={() => { setPicked(level); }}><GradeLines level={level} count={count} /></button>
               ))}
             </div>
             <div id="grade" aria-live="polite">
