@@ -210,10 +210,10 @@ details[open] .flow::after{transform:translateY(2px) rotate(225deg)}
 .special{padding:20px 0;border-top:1px solid var(--color-line)}
 .special>*+*{margin-top:8px}
 .special .label{color:var(--color-text-secondary)}
-.dates{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:1.125rem}.dates li{list-style:none}
+ul.dates{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:1.125rem}ul.dates li{list-style:none}
 .closing{border-radius:var(--radius-lg);background:var(--color-bg-sheet);margin-left:20px;margin-right:20px;padding:24px 20px}
 .number{font-weight:600;font-size:1.25rem;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.after>*+*{margin-top:4px}.after .mail{display:flex;margin-bottom:16px}
+:is(div,section).after>*+*{margin-top:4px}:is(div,section).after .mail{display:flex;margin-bottom:16px}
 .text-btn.faint{color:var(--color-text-secondary)}
 
 /* 내려받기와 공유 */
