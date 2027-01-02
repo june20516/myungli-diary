@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.84 (2027-01-03, writing, AQ14):** web이 쓰지 않는 토스판 키 열넷을 지움(#2216, #2222). 앞은 모두 `toss-report.special.`: `all.group.label`의 `rare`, `long`, `often`, `all.often.note`, `all.month.cta`, `all.overlap.note`, `all.overlap.long.note`, `all.view.label#month`, `all.none.label#month`, `when.span.label`의 `from`, `through`, `to`, `when.less.where.note`, `when.less.until.label`. `all.none.label#cell`은 그대로. 받는 쪽은 web이고 새 화면은 이미 쓰지 않음.
+
 **v1.83 (2027-01-03, writing, AQ14):** `new_year_2027.best_use`를 잇는 자리를 `best_reason`과 `virtue`의 뒤, 맨 끝으로 바꿈(까닭이 먼저, #2206). 키와 자리표시자는 그대로.
 
 **v1.82 (2027-01-03, writing, AQ14):** 신년 리포트의 풀이에 언제, 누구에게, 왜를 더함(#2206).
