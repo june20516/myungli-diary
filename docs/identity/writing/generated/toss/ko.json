@@ -542,7 +542,7 @@
     "caution": "힘을 아낄 달"
   },
   "toss-report.month.basis.note": {
-    "text": "주제에서 꼽은 달은 일이나 돈처럼 한 가지만 본 것이고, 열두 달의 흐름은 그달의 두 글자가 사주에 반가운지를 본 것이에요. 그래서 서로 다를 수 있어요."
+    "text": "주제의 달은 일이나 돈 하나만 보고 꼽아서, 열두 달의 흐름과 다를 수 있어요."
   },
   "toss-report.month.past.label": {
     "text": "지나온 달"
@@ -569,10 +569,10 @@
     "text": "조심할 날은 나쁜 일이 생기는 날이 아니에요. 큰 결정이나 무리한 일정을 줄이면 좋은 날이에요."
   },
   "toss-report.special.section.head": {
-    "text": "특별한 날"
+    "text": "2027년의 특별한 날"
   },
   "toss-report.special.basis.note": {
-    "text": "달력은 그날의 기운을 두루 보고, 특별한 날은 이름에 맞는 한 가지만 봐요. 그래서 여기 있는 날이 달력에서는 무난한 날일 수 있어요."
+    "text": "특별한 날은 한 가지만 보고 골라서, 달력에서는 무난한 날일 수 있어요."
   },
   "toss-report.special.best.title": {
     "text": "2027년에 가장 좋은 날"
@@ -591,11 +591,11 @@
     "sw": "남서쪽"
   },
   "toss-report.special.tag.count.label": {
-    "times": "{n}일 있어요",
+    "times": "모두 합쳐 {n}일",
     "days": "{n}일 이어져요",
     "months": "{n}달 이어져요",
     "year": "한 해 내내",
-    "runs": "{n}일 이어지는 때가 {k}번 있어요"
+    "runs": "{n}일씩 {k}번"
   },
   "toss-report.special.tag.pick.note": {
     "days": "앞에서 말한 날과 겹치지 않는 날 가운데, 달력에서 더 잘 풀리는 날부터 세 날을 골랐어요.",
@@ -607,8 +607,33 @@
   "toss-report.special.tag.rare.label": {
     "text": "약 {n}명 중 1명에게 와요"
   },
+  "toss-report.special.all.note": {
+    "text": "이름을 누르면 그날의 풀이를 볼 수 있어요."
+  },
+  "toss-report.special.all.always.label": {
+    "text": "한 해 내내 {title}"
+  },
+  "toss-report.special.all.none.label": {
+    "text": "없음"
+  },
+  "toss-report.special.when.next.label": {
+    "next": "가장 가까운 날은 {date}, {n}일 뒤예요.",
+    "start": "{n}일 뒤에 시작해요.",
+    "today": "오늘이에요."
+  },
+  "toss-report.special.when.span.label": {
+    "from": "{d}일부터",
+    "through": "내내",
+    "to": "{d}일까지"
+  },
+  "toss-report.special.when.less.label": {
+    "text": "가볍게"
+  },
+  "toss-report.special.when.less.note": {
+    "text": "{periods}은 조심할 때예요. 그 안의 좋은 날에는 '가볍게'를 붙였어요. 그날은 즐기되 크게 벌이지는 마세요."
+  },
   "toss-report.special.promise.title": {
-    "text": "중요한 약속을 잡기 좋은 날"
+    "text": "중요한 약속 잡기 좋은 날"
   },
   "toss-report.special.jeongmi.title": {
     "text": "7월 27일, 정미가 세 번 겹치는 날"
