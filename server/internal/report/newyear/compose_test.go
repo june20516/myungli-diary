@@ -812,7 +812,7 @@ func TestCautionNote_SeesAllDates(t *testing.T) {
 	on := func(m time.Month, d int) openapi_types.Date { return openapi_types.Date{Time: on2027(m, d)} }
 	picked := []openapi_types.Date{on(time.September, 20)}
 	note := func(all ...openapi_types.Date) string {
-		return plain(c.text(c.cautionNote(noteForTag(&gen.ReportTag{Dates: picked, AllDates: &all}))))
+		return plain(c.text(c.cautionNote(notedItem{key: "tag", dates: datesOfTag(gen.ReportTag{Dates: picked, AllDates: &all})})))
 	}
 	assert.Equal(t, "tag ", note(on(time.September, 10), on(time.September, 20)), "모두 조심할 달입니다")
 	assert.Equal(t, "tag.some 9월 10일과 9월 20일", note(on(time.March, 2), on(time.September, 10), on(time.September, 20)))
@@ -824,7 +824,7 @@ func TestCautionNote_SeesAllDates(t *testing.T) {
 		sixInSeptember = append(sixInSeptember, on(time.September, d))
 	}
 	assert.Equal(t, "tag ", note(sixInSeptember...), "모두 조심할 달이면 일부라고 말하지 않습니다")
-	assert.Nil(t, c.cautionNote(noteForTag(&gen.ReportTag{Dates: picked, AllDates: &sixInMarch})), "드는 날에 조심할 달이 없습니다")
+	assert.Nil(t, c.cautionNote(notedItem{key: "tag", dates: datesOfTag(gen.ReportTag{Dates: picked, AllDates: &sixInMarch})}), "드는 날에 조심할 달이 없습니다")
 	require.NoError(t, c.err)
 }
 
@@ -836,38 +836,20 @@ func TestDatesText(t *testing.T) {
 	assert.Equal(t, "8월 11일, 10월 10일과 2028년 1월 5일", c.datesText(dates).Text)
 }
 
-// 화면에 적힌 날끼리 붙어 있으면, 고르지 않은 날이어도 쉬는 날을 말하는 한 줄을 잇지 않습니다.
-func TestAddRestNote_SeesTheWrittenDates(t *testing.T) {
+// 화면과 파일은 드는 날을 몇이든 모두 적습니다. 고른 날이 아닌 날이 조심할 달에 들어도 잇고, 날끼리 붙어 있어도 잇습니다(AQ12-R3).
+func TestAddRestNote_SeesAllDates(t *testing.T) {
 	c := &composer{texts: keyTexts, variants: baseText}
-	on := func(d int) openapi_types.Date { return openapi_types.Date{Time: on2027(time.May, d)} }
+	on := func(m time.Month, d int) openapi_types.Date { return openapi_types.Date{Time: on2027(m, d)} }
 	text := func(all ...openapi_types.Date) string {
 		r := gen.NewYearReport{
-			Months: []gen.ReportMonth{{Start: on(1), End: on(31), Flow: "caution", Past: ptr(false), Text: c.text(sentence{{Text: "달 글."}})}},
-			Tags:   &[]gen.ReportTag{{Kind: "samhap", Dates: []openapi_types.Date{on(10)}, AllDates: &all}},
+			Months: []gen.ReportMonth{{Start: on(time.May, 1), End: on(time.May, 31), Flow: "caution", Past: ptr(false), Text: c.text(sentence{{Text: "달 글."}})}},
+			Tags:   &[]gen.ReportTag{{Kind: "samhap", Dates: []openapi_types.Date{on(time.March, 10)}, AllDates: &all}},
 		}
 		c.addRestNote(&r)
 		return plain(r.Months[0].Text)
 	}
-	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(on(10), on(20)))
-	assert.Equal(t, "달 글.", text(on(10), on(11)))
-}
-
-func TestIsCrowded(t *testing.T) {
-	month := gen.ReportMonth{Start: openapi_types.Date{Time: on2027(time.December, 8)}, End: openapi_types.Date{Time: on2027(time.December, 31)}}
-	during := func(from, to int) gen.ReportPeriod {
-		return gen.ReportPeriod{Start: openapi_types.Date{Time: on2027(time.December, from)}, End: openapi_types.Date{Time: on2027(time.December, to)}}
-	}
-	for name, tt := range map[string]struct {
-		picks []gen.ReportPeriod
-		want  bool
-	}{
-		"하루 비어 있음":       {[]gen.ReportPeriod{during(9, 12), during(14, 14)}, false},
-		"바로 다음 날":        {[]gen.ReportPeriod{during(9, 12), during(13, 13)}, true},
-		"겹침":             {[]gen.ReportPeriod{during(9, 12), during(10, 10)}, true},
-		"까닭이 둘인 같은 하루":   {[]gen.ReportPeriod{during(10, 10), during(10, 10)}, false},
-		"다른 달에서 붙음":      {[]gen.ReportPeriod{during(2, 2), during(3, 6), during(20, 20)}, false},
-		"달이 바뀌는 자리에서 붙음": {[]gen.ReportPeriod{during(7, 7), during(8, 8)}, true},
-	} {
-		assert.Equal(t, tt.want, isCrowded(month, tt.picks), name)
-	}
+	inMarch := []openapi_types.Date{on(time.March, 10), on(time.March, 12), on(time.March, 14), on(time.March, 16), on(time.March, 18)}
+	assert.Equal(t, "달 글.", text(inMarch...))
+	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(append(inMarch, on(time.May, 10))...), "여섯부터도 모두 봅니다")
+	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(on(time.May, 10), on(time.May, 11)), "붙어 있어도 잇습니다")
 }

@@ -19,24 +19,15 @@ type notedItem struct {
 	note  **gen.ReportDayNote
 }
 
-// maxWrittenDates는 화면이 이름표의 드는 날을 모두 적는 수입니다(web의 WRITTEN_ALL). 넘으면 고른 날(dates)만 적습니다.
-const maxWrittenDates = 5
+// maxDatesInNote는 한마디에서 날짜를 하나하나 대는 수입니다. 드는 날이 이보다 많으면 날짜를 대지 않습니다(AQ11-R9).
+const maxDatesInNote = 5
 
-// writtenDates는 이름표에서 화면에 적히는 날입니다(AQ11-R7). 내려받는 파일은 드는 날을 모두 적습니다.
-func writtenDates(tag gen.ReportTag) []openapi_types.Date {
-	if tag.AllDates != nil && len(*tag.AllDates) <= maxWrittenDates {
+// datesOfTag는 이름표의 드는 날 전부입니다. 화면과 내려받는 파일이 모두 적습니다(AQ12-R3). 기간과 한 해의 이름표에는 없습니다.
+func datesOfTag(tag gen.ReportTag) []openapi_types.Date {
+	if tag.AllDates != nil {
 		return *tag.AllDates
 	}
 	return tag.Dates
-}
-
-// noteForTag는 날을 세는 이름표입니다. 내려받는 파일이 드는 날을 모두 적으므로 드는 날 전부를 봅니다(AQ11-R9).
-func noteForTag(tag *gen.ReportTag) notedItem {
-	dates := tag.Dates
-	if tag.AllDates != nil {
-		dates = *tag.AllDates
-	}
-	return notedItem{"tag", dates, &tag.Note}
 }
 
 func (c *composer) isTagInCautionMonth(item notedItem) bool {
@@ -63,7 +54,7 @@ func (c *composer) addDayNotes(r *gen.NewYearReport) {
 			items = append(items, notedItem{"run", datesBetween(tag.Period.Start, tag.Period.End), &tag.Note})
 			continue
 		}
-		items = append(items, noteForTag(tag))
+		items = append(items, notedItem{"tag", datesOfTag(*tag), &tag.Note})
 	}
 	if promise := special.Promise; promise != nil {
 		items = append(items, notedItem{"promise", promise.Dates, &promise.Note})
@@ -99,7 +90,7 @@ func (c *composer) cautionNote(item notedItem) sentence {
 		return c.dayNote(item.key, nil)
 	case item.key == "trip" || item.key == "run":
 		return nil
-	case item.key == "tag" && len(item.dates) > maxWrittenDates:
+	case item.key == "tag" && len(item.dates) > maxDatesInNote:
 		return c.dayNote("tag.many", nil)
 	default:
 		return c.dayNote(item.key+".some", values{"date": c.datesText(inside)})
@@ -120,13 +111,12 @@ func isNewYearDay(d openapi_types.Date) bool { return d.Month() == time.January 
 
 // addRestNote는 쉬라는 달에 만남이나 여행의 날이 들면, 쉬는 날과 만나는 날을 가르는 한 줄을 그달의 글에 잇습니다.
 // 같은 말이 되풀이되지 않게 처음 그런 달에만 잇습니다.
-// 화면에 적힌 권한 날이 붙어 있어 쉴 틈이 없는 달에는 잇지 않습니다(AQ11-R6, R10).
 func (c *composer) addRestNote(r *gen.NewYearReport) {
 	const slot, key = "new_year.month_caution_day", "new_year.month.caution_with_day"
-	outings, picks := outingDates(*r), pickedPeriods(*r)
+	outings := outingDates(*r)
 	for i, month := range r.Months {
 		isAhead := !*month.Past && (month.DaysLeft == nil || *month.DaysLeft > endingDays)
-		if month.Flow == "caution" && isAhead && slices.ContainsFunc(outings, func(d openapi_types.Date) bool { return isWithin(d, month) }) && !isCrowded(month, picks) {
+		if month.Flow == "caution" && isAhead && slices.ContainsFunc(outings, func(d openapi_types.Date) bool { return isWithin(d, month) }) {
 			note := append([]gen.Segment{{Text: " "}}, toSegments(c.say(slot, key, nil))...)
 			r.Months[i].Text.Segments = append(month.Text.Segments, note...)
 			return
@@ -145,48 +135,10 @@ func outingDates(r gen.NewYearReport) []openapi_types.Date {
 	}
 	for _, tag := range *r.Tags {
 		if slices.Contains(gatheringTags, tag.Kind) {
-			out = append(out, writtenDates(tag)...)
+			out = append(out, datesOfTag(tag)...)
 		}
 	}
 	return out
-}
-
-// pickedPeriods는 리포트가 권한 날과 며칠입니다. 하루는 시작과 끝이 같습니다. 몇 달씩 이어지는 이름표는 뺍니다.
-func pickedPeriods(r gen.NewYearReport) []gen.ReportPeriod {
-	var dates []openapi_types.Date
-	var out []gen.ReportPeriod
-	if best := r.SpecialDays.Best; best != nil {
-		dates = append(dates, best.Date)
-	}
-	if trip := r.SpecialDays.Trip; trip != nil {
-		out = append(out, gen.ReportPeriod{Start: trip.Start, End: trip.End})
-	}
-	if promise := r.SpecialDays.Promise; promise != nil {
-		dates = append(dates, promise.Dates...)
-	}
-	for _, tag := range *r.Tags {
-		dates = append(dates, writtenDates(tag)...)
-		if tag.Kind == "good_days_run" {
-			out = append(out, gen.ReportPeriod{Start: tag.Period.Start, End: tag.Period.End})
-		}
-	}
-	for _, d := range dates {
-		out = append(out, gen.ReportPeriod{Start: d, End: d})
-	}
-	return out
-}
-
-// isCrowded는 month에 드는 권한 날이 다른 권한 날과 겹치거나 바로 붙어 있는지입니다. 여러 까닭으로 같은 하루를 권한 것은 붙은 것이 아닙니다.
-func isCrowded(month gen.ReportMonth, picks []gen.ReportPeriod) bool {
-	return slices.ContainsFunc(picks, func(a gen.ReportPeriod) bool {
-		return !a.End.Before(month.Start.Time) && !a.Start.After(month.End.Time) &&
-			slices.ContainsFunc(picks, func(b gen.ReportPeriod) bool { return a != b && areTouching(a, b) })
-	})
-}
-
-// areTouching은 두 기간 사이에 비는 날이 없는지입니다.
-func areTouching(a, b gen.ReportPeriod) bool {
-	return !a.Start.After(b.End.AddDate(0, 0, 1)) && !b.Start.After(a.End.AddDate(0, 0, 1))
 }
 
 func isWithin(d openapi_types.Date, month gen.ReportMonth) bool {
