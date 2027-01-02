@@ -24,8 +24,10 @@ export function flowKey(months, glance, today) {
   return `<p class="key">${["good", "fair", "caution"].filter((tone) => tones.includes(tone)).map((tone) => sign(tone, FLOW[tone])).join("")}</p>`;
 }
 
-export const topicRow = ({ notableMonths }, months) => monthRow(months, ({ start }) => notableMonths.find((one) => one.start === start)?.kind);
-export const notable = (topic, month) => `<div class="when-row"><p class="small name">${sign(month.kind, (topic === "rest" ? REST_KIND : KIND)[month.kind])}</p><p class="big">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
+/** 주제의 달은 검정으로만 그린다. 빨강과 파랑은 한 해의 흐름과 하루의 흐름에만 쓴다(AQ12-R11) */
+const TOPIC_TONE = { good: "topic-good", busy: "topic-busy", caution: "topic-caution" };
+export const topicRow = ({ notableMonths }, months) => monthRow(months, ({ start }) => TOPIC_TONE[notableMonths.find((one) => one.start === start)?.kind]);
+export const notable = (topic, month) => `<div class="when-row"><p class="small name">${sign(TOPIC_TONE[month.kind], (topic === "rest" ? REST_KIND : KIND)[month.kind])}</p><p class="big">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
 
 /** 10년도 같은 칸이다. 지난 해는 줄을 긋고 올해만 먹색 */
 export const decadeCells = ({ startYear }) => `<div class="month-cells years" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => startYear + k).map((year) => `<i class="${year === 2027 ? "now" : year < 2027 ? "gone" : ""}">${String(year).slice(2)}</i>`).join("")}</div><p class="name">${startYear}년 ~ ${startYear + 9}년, 2027년은 ${2027 - startYear + 1}년째</p>`;
