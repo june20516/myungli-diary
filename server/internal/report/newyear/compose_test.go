@@ -619,6 +619,9 @@ func TestBestText(t *testing.T) {
 
 	reasoned := bestChoice{day: day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}, pick: "early"}
 	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok new_year.day.best_reason.pick.early new_year_2027.best_use."+c.dayStem(), plain(c.bestText(reasoned, nil)), "할 일, 까닭, 올해의 이름을 따르는 일의 차례")
+	reasoned.kind = enginev1.DayKind_DAY_KIND_GWIIN_DAY
+	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.gwiin_day new_year.day.best_reason.virtue.woldeok new_year.day.best_reason.pick.early new_year.day.best_use.gwiin", plain(c.bestText(reasoned, nil)), "귀인의 날에는 올해의 이름 대신 귀인을 따르는 일")
+	assert.NotContains(t, plain(c.bestText(reasoned, []day{reasoned.day})), "best_use", "여행과 겹치면 할 일을 더 잇지 않습니다")
 
 	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
 	assert.Equal(t, "school_break link", text(time.July, 26))
@@ -874,7 +877,7 @@ func TestWhenText(t *testing.T) {
 
 // 새 문장이 아직 없는 원고에서도 지금 글로 리포트를 만듭니다.
 func TestCompose_WithoutOptionalTexts(t *testing.T) {
-	optional := []string{"new_year_2027.when.", "new_year_2027.work_link.", "new_year_2027.best_use.", "new_year.calendar.good_in_caution", "new_year.day.best_reason.virtue.", "new_year.day.best_reason.pick."}
+	optional := []string{"new_year_2027.when.", "new_year_2027.work_link.", "new_year_2027.best_use.", "new_year.calendar.good_in_caution", "new_year.day.best_reason.virtue.", "new_year.day.best_reason.pick.", "new_year.day.best_use."}
 	r, bornOn := loadPerson(t, "known")
 	_, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.February, 4), func(_, key string, _ values) (sentence, bool) {
 		missing := slices.ContainsFunc(optional, func(prefix string) bool { return strings.HasPrefix(key, prefix) })
