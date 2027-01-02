@@ -524,13 +524,13 @@ func TestBestReasons(t *testing.T) {
 	const cheondeok, woldeok = enginev1.DayVirtue_DAY_VIRTUE_CHEONDEOK_DAY, enginev1.DayVirtue_DAY_VIRTUE_WOLDEOK_DAY
 	c := &composer{texts: keyTexts, variants: baseText}
 	reasons := func(kind enginev1.DayKind, virtues ...enginev1.DayVirtue) string {
-		best := day{engine: &enginev1.MonthDay{DayVirtues: virtues}, kind: kind, virtues: len(virtues)}
+		best := bestChoice{day: day{engine: &enginev1.MonthDay{DayVirtues: virtues}, kind: kind, virtues: len(virtues)}, pick: "month"}
 		return strings.ReplaceAll(plain(c.text(c.bestReasons(best)...)), "new_year.day.best_reason.", "")
 	}
-	assert.Equal(t, "yongsin_day virtue.both", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok, woldeok))
-	assert.Equal(t, "yongsin_day virtue.cheondeok", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok))
-	assert.Equal(t, "gwiin_day virtue.woldeok", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, woldeok))
-	assert.Equal(t, "gwiin_day", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY))
+	assert.Equal(t, "yongsin_day virtue.both pick.month", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok, woldeok))
+	assert.Equal(t, "yongsin_day virtue.cheondeok pick.month", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok))
+	assert.Equal(t, "gwiin_day virtue.woldeok pick.month", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, woldeok))
+	assert.Equal(t, "gwiin_day pick.month", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY))
 	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, cheondeok))
 }
 
@@ -602,7 +602,7 @@ func TestBestText(t *testing.T) {
 	r, _ := loadPerson(t, "known")
 	c := &composer{edition: editions[report.NewYear2027], reading: r, bornOn: on2027(time.May, 1).AddDate(-30, 0, 0), texts: keyTexts, variants: baseText}
 	text := func(month time.Month, dayOfMonth int, trip ...day) string {
-		text := strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
+		text := strings.ReplaceAll(plain(c.bestText(bestChoice{day: day{date: on2027(month, dayOfMonth)}}, trip)), "new_year.day.best.", "")
 		return strings.ReplaceAll(text, "new_year_2027.best_use."+c.dayStem(), "link")
 	}
 	assert.Equal(t, "weekday link", text(time.March, 2))
@@ -612,8 +612,8 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
 	assert.Equal(t, "weekend link", text(time.March, 6, day{date: on2027(time.March, 7)}))
 
-	reasoned := day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}
-	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok new_year_2027.best_use."+c.dayStem(), plain(c.bestText(reasoned, nil)), "할 일, 까닭, 올해의 이름을 따르는 일의 차례")
+	reasoned := bestChoice{day: day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}, pick: "early"}
+	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok new_year.day.best_reason.pick.early new_year_2027.best_use."+c.dayStem(), plain(c.bestText(reasoned, nil)), "할 일, 까닭, 올해의 이름을 따르는 일의 차례")
 
 	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
 	assert.Equal(t, "school_break link", text(time.July, 26))
@@ -869,7 +869,7 @@ func TestWhenText(t *testing.T) {
 
 // 새 문장이 아직 없는 원고에서도 지금 글로 리포트를 만듭니다.
 func TestCompose_WithoutOptionalTexts(t *testing.T) {
-	optional := []string{"new_year_2027.when.", "new_year_2027.work_link.", "new_year_2027.best_use.", "new_year.calendar.good_in_caution", "new_year.day.best_reason.virtue."}
+	optional := []string{"new_year_2027.when.", "new_year_2027.work_link.", "new_year_2027.best_use.", "new_year.calendar.good_in_caution", "new_year.day.best_reason.virtue.", "new_year.day.best_reason.pick."}
 	r, bornOn := loadPerson(t, "known")
 	_, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.February, 4), func(_, key string, _ values) (sentence, bool) {
 		missing := slices.ContainsFunc(optional, func(prefix string) bool { return strings.HasPrefix(key, prefix) })
@@ -886,4 +886,31 @@ func TestCompose_LinksTheYearTitle(t *testing.T) {
 	assert.Contains(t, plain(got.Theme.Paragraphs[0]), "new_year_2027.when."+stem)
 	assert.True(t, strings.HasPrefix(plain(got.Topics[0].Paragraphs[0]), "new_year_2027.work_link."+stem), plain(got.Topics[0].Paragraphs[0]))
 	assert.Contains(t, plain(got.Calendar.Text), "new_year.calendar.good_in_caution")
+}
+
+// 최고의 날을 고른 기준은 실제로 고르는 차례에서 나오고, 수는 그 기준을 보기 직전까지 같았던 날입니다(AQ14-R7).
+func TestBestDay_SaysWhatDecided(t *testing.T) {
+	good := func(dayOfMonth, score, virtues, monthScore int, noble bool) day {
+		return day{date: on2027(time.March, dayOfMonth), level: enginev1.LuckLevel_LUCK_LEVEL_GOOD, score: score, virtues: virtues, monthScore: monthScore, noble: noble}
+	}
+	caution := day{date: on2027(time.March, 1), level: enginev1.LuckLevel_LUCK_LEVEL_CAUTION, caution: true, score: 3, virtues: 2}
+	for _, tt := range []struct {
+		pick string
+		tied int
+		day  int
+		days []day
+	}{
+		{"score", 2, 3, []day{good(2, 2, 2, 3, true), good(3, 3, 0, 0, false)}},
+		{"virtue", 2, 4, []day{good(2, 2, 2, 3, true), good(3, 3, 1, 3, true), good(4, 3, 2, 0, false)}},
+		{"month", 2, 4, []day{good(2, 3, 1, 3, true), good(3, 3, 2, -1, true), good(4, 3, 2, 0, false)}},
+		{"gwiin", 2, 4, []day{good(2, 3, 2, 0, false), good(3, 3, 2, -1, true), good(4, 3, 2, 0, true)}},
+		{"early", 3, 2, []day{good(4, 3, 2, 0, true), good(2, 3, 2, 0, true), good(3, 3, 2, 0, true)}},
+		{"score", 1, 5, []day{good(5, 2, 0, 0, false)}},
+	} {
+		best, ok := bestDay(append(tt.days, caution))
+		require.True(t, ok)
+		assert.Equal(t, tt.day, best.date.Day(), tt.pick)
+		assert.Equal(t, tt.pick, best.pick)
+		assert.Equal(t, tt.tied, best.tied, tt.pick)
+	}
 }

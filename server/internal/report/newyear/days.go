@@ -145,24 +145,51 @@ func firstFound[T any](ranges [][]day, pick func([]day) (T, bool)) (T, bool) {
 	return none, false
 }
 
+// bestChoice는 올해 나의 최고의 날과, 좋은 날들 가운데 그날 하나를 고른 기준입니다.
+type bestChoice struct {
+	day
+	// pick은 이날만 남긴 기준의 이름입니다. 모든 기준이 같아 이른 날을 골랐으면 early입니다.
+	pick string
+	// tied는 그 기준을 보기 직전까지 이날과 같았던 날의 수입니다(이날 포함).
+	tied int
+}
+
 // bestDay는 올해 나의 최고의 날입니다. 달력에서 좋은 날(좋음, 아주 좋음)에서만 고릅니다(AQ10-R4).
-func bestDay(days []day) (day, bool) {
+func bestDay(days []day) (bestChoice, bool) {
 	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isPickable() || !d.isGood() })
 	if len(candidates) == 0 {
-		return day{}, false
+		return bestChoice{}, false
 	}
-	return slices.MinFunc(candidates, compareDays), true
+	best := slices.MinFunc(candidates, compareDays)
+	for _, criterion := range dayCriteria {
+		tied := len(candidates)
+		candidates = slices.DeleteFunc(candidates, func(d day) bool { return criterion.compare(best, d) != 0 })
+		if len(candidates) == 1 {
+			return bestChoice{day: best, pick: criterion.name, tied: tied}, true
+		}
+	}
+	return bestChoice{day: best, pick: "early", tied: len(candidates)}, true
+}
+
+// dayCriteria는 더 좋은 날을 가르는 기준이고, 앞의 것이 같을 때만 다음을 봅니다. 이름은 글 키의 끝입니다.
+var dayCriteria = []struct {
+	name    string
+	compare func(a, b day) int
+}{
+	{"score", func(a, b day) int { return cmp.Compare(b.score, a.score) }},
+	{"virtue", func(a, b day) int { return cmp.Compare(b.virtues, a.virtues) }},
+	{"month", func(a, b day) int { return cmp.Compare(b.monthScore, a.monthScore) }},
+	{"gwiin", func(a, b day) int { return preferTrue(a.noble, b.noble) }},
 }
 
 // compareDays는 더 좋은 날을 앞에 둡니다. 똑같이 좋으면 이른 날이 앞입니다.
 func compareDays(a, b day) int {
-	return cmp.Or(
-		cmp.Compare(b.score, a.score),
-		cmp.Compare(b.virtues, a.virtues),
-		cmp.Compare(b.monthScore, a.monthScore),
-		preferTrue(a.noble, b.noble),
-		a.date.Compare(b.date),
-	)
+	for _, criterion := range dayCriteria {
+		if order := criterion.compare(a, b); order != 0 {
+			return order
+		}
+	}
+	return a.date.Compare(b.date)
 }
 
 // promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다. hardMonth(없으면 nil)에 든 날은 뺍니다.
