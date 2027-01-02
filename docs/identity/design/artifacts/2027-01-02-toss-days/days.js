@@ -95,7 +95,7 @@ function whenOf({ runs, whole, months }, brief = false) {
   return `${named(start)} ~ ${named(end, last)}${brief ? "" : `, ${months ? `${months}개월` : `${length}일`}`}`;
 }
 const careMonths = (runs) => cautions.filter((month) => runs.some((run) => touches(run, [month]))).map(({ start, end }) => `${day(start)} ~ ${day(end)}`).join(", ");
-const careKey = (kind) => when(!kind.whole && kind.runs.some((run) => touches(run, cautions)), () => `<p class="small">'가볍게'이 붙은 날은 조심할 때(${careMonths(kind.runs)})와 겹쳐요. 좋은 날이지만 일을 크게 벌이지는 마세요.</p>`);
+const careKey = (kind) => when(!kind.whole && kind.runs.some((run) => touches(run, cautions)), () => `<p class="small">'가볍게'가 붙은 날은 조심할 때(${careMonths(kind.runs)})와 겹쳐요. 좋은 날이지만 일을 크게 벌이지는 마세요.</p>`);
 function item(kind) {
   const lead = kind.text.segments.slice(0, kind.text.leadCount).map((one) => one.text).join("").trim();
   const rest = kind.text.segments.slice(kind.text.leadCount).map((one) => one.text).join("").trim();
