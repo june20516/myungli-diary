@@ -11,7 +11,7 @@ const today = query.get("today") ?? "2027-01-02";
 const hasSpecial = ({ specialDays: { best, trip, promise }, tags }) => Boolean(best || trip || promise || tags.length);
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
 const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
-const MONTH_BASIS = "일이나 돈의 때를 잡을 때는 앞의 주제에 적힌 달을 보세요.";
+const MONTH_BASIS = "일이나 돈에 좋은 달을 찾는다면, 앞의 주제별 글에 적힌 달을 보세요.";
 /** 열두 달이 주제와 다르게 보이는 까닭. 화면과 파일이 같다 */
 const monthNotes = (year) => when(topicsDiffer(year), () => `<p class="small quiet">${MONTH_BASIS}</p>`);
 /** 등급의 이름 앞에 날짜 달력과 같은 칸을 둔다. 무난한 날은 칸에 표시가 없어 이름만 적는다 */

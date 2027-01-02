@@ -142,7 +142,7 @@ export function specialOf(report, { today, still = false }) {
   const byMonth = query.has("open");
   const daysOf = (key, runs) => runs.filter(({ start, end }) => start.slice(0, 7) <= key && key <= end.slice(0, 7));
   /** 겹칠 때 무엇을 따르는지. 리포트에서 한 번만 말한다(AQ12-R8) */
-  const RULE = "<p class=\"rule\">이름에 적힌 일은 조심할 때와 겹쳐도 그날 하면 돼요. 그 밖의 일은 그날과 그달의 흐름을 따르세요.</p>";
+  const RULE = "<p class=\"rule\">특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요.</p>";
   const OVERVIEW = {
     // 안 1: 이름마다 한 덩이. 달로도 본다
     block: () => `${top}<div class="text">${RULE}${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>${allCare()}`}</div>`,
