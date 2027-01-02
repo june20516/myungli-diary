@@ -461,7 +461,7 @@ func TestTopicTexts_CoverEveryPair(t *testing.T) {
 func TestRareTexts_AreInTheSeed(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
 	params := values{"days": number(3)}
-	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates"} {
+	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates", "periods", "yeokma_dates"} {
 		params[name] = c.dateText(on2027(time.July, 8))
 	}
 	for _, count := range []int{2, 3, 4} {
@@ -485,8 +485,19 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		slot, key := c.editionKey("glance", stem, "passed")
 		c.say(slot, key, params)
 	}
-	for _, key := range []string{"best.school_break", "trip_reason.yeokma", "trip_reason.plain", "same_name.neutral.caution_month"} {
-		c.say("new_year.day", "new_year.day."+key, nil)
+	for _, key := range []string{"best.school_break", "trip_reason.yeokma", "trip_reason.plain", "same_name.neutral.caution_month",
+		"best_reason.virtue.cheondeok", "best_reason.virtue.woldeok", "best_reason.virtue.both"} {
+		c.say("new_year.day", "new_year.day."+key, params)
+	}
+	c.say("new_year.calendar", "new_year.calendar.good_in_caution", nil)
+	for _, key := range []string{"samhap.text", "samhap.text.letters", "samhap_with_year.text", "samhap_with_year.text.letters"} {
+		c.say("new_year.tag", "new_year.tag."+key, values{"natal_letters": textValue("해, 묘"), "natal_letter": textValue("해"), "day_letter": textValue("미")})
+	}
+	for stem := range impossibleMonths {
+		for _, slot := range []string{"when", "work_link", "best_use"} {
+			slot, key := c.editionKey(slot, stem)
+			c.say(slot, key, params)
+		}
 	}
 	c.say("new_year.glance_similar", "new_year.glance.caution.similar.two", nil)
 	c.say("new_year.natal_year", "new_year.natal.year_note", values{"year": {Kind: render.ValueText, Text: "2001"}})

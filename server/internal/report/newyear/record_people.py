@@ -120,7 +120,7 @@ def record(args):
         month = ENGINE.GetMonthCalendar(pb.MonthRequest(birth=birth, year=y, month=m, current_timezone="Asia/Seoul"), Context())
         for d in month.days:
             days.days.add(
-                date=d.date, luck_level=d.luck_level, score=d.score, day_virtues=d.day_virtues,
+                date=d.date, pillar=d.pillar, luck_level=d.luck_level, score=d.score, day_virtues=d.day_virtues,
                 relations=d.relations, shinsal=d.shinsal, kind=d.kind,
                 stem_ten_god=d.stem_ten_god, branch_ten_god=d.branch_ten_god, is_cheonsa_day=d.is_cheonsa_day,
                 triple_hap=d.triple_hap if d.HasField("triple_hap") else None,

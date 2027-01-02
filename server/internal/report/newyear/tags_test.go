@@ -1,6 +1,7 @@
 package newyear
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -215,7 +216,7 @@ func TestTagText_GwiinYear(t *testing.T) {
 		c := &composer{texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
 			Reading: &enginev1.LuckReading{Branch: &enginev1.LuckTenGod{Role: role}},
 		}}}
-		return plain(c.text(c.tagText(kind)...))
+		return plain(c.text(c.tagText(tagHit{rule: tagRule{kind: kind}})...))
 	}
 	assert.Equal(t, "new_year.tag.gwiin_year.text new_year.tag.gwiin_year.gisin", text("gwiin_year", gisin))
 	assert.Equal(t, "new_year.tag.gwiin_year.text", text("gwiin_year", enginev1.YongsinRole_YONGSIN_ROLE_YONGSIN))
@@ -325,4 +326,32 @@ func TestIsSchoolBreak(t *testing.T) {
 	} {
 		assert.Equal(t, want, isSchoolBreak(date), date)
 	}
+}
+
+// 삼합의 이름표는 타고난 글자와 그날의 글자를 부르고, 삼합이 둘이면 글자 없는 글을 씁니다(AQ14).
+func TestTagText_NamesTripleLetters(t *testing.T) {
+	const ja, in, myo, o, mi, sul, hae = enginev1.Branch_BRANCH_JA, enginev1.Branch_BRANCH_IN, enginev1.Branch_BRANCH_MYO, enginev1.Branch_BRANCH_O,
+		enginev1.Branch_BRANCH_MI, enginev1.Branch_BRANCH_SUL, enginev1.Branch_BRANCH_HAE
+	pillar := func(b enginev1.Branch) *enginev1.Pillar { return &enginev1.Pillar{Branch: b} }
+	chart := func(year, month, dayOf, hour enginev1.Branch) *enginev1.ChartResponse {
+		return &enginev1.ChartResponse{Pillars: &enginev1.FourPillars{Year: pillar(year), Month: pillar(month), Day: pillar(dayOf), Hour: pillar(hour)}}
+	}
+	text := func(kind gen.ReportTagKind, natal *enginev1.ChartResponse, branches ...enginev1.Branch) string {
+		c := &composer{reading: reading{chart: natal}, variants: baseText, texts: func(_, key string, params values) (sentence, bool) {
+			name := strings.TrimPrefix(strings.TrimPrefix(key, "branch."), "new_year.tag.")
+			if params != nil {
+				name += " " + params["natal_letters"].Text + " + " + params["day_letter"].Text
+			}
+			return sentence{{Text: name}}, true
+		}}
+		hit := tagHit{rule: tagRule{kind: kind}}
+		for _, b := range branches {
+			hit.days = append(hit.days, day{engine: &enginev1.MonthDay{Pillar: pillar(b)}})
+		}
+		return plain(c.text(c.tagText(hit)...))
+	}
+	assert.Equal(t, "samhap.text.letters hae, myo + mi", text("samhap", chart(myo, ja, hae, myo), mi, mi), "부르는 차례대로, 같은 글자는 한 번")
+	assert.Equal(t, "samhap_with_year.text.letters hae + myo", text("samhap_with_year", chart(hae, ja, in, ja), myo))
+	assert.Equal(t, "samhap.text", text("samhap", chart(hae, myo, in, o), mi, sul), "삼합이 둘")
+	assert.Equal(t, "dohwa.text", text("dohwa", chart(hae, myo, in, o), mi))
 }

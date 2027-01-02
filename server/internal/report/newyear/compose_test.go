@@ -613,7 +613,7 @@ func TestBestText(t *testing.T) {
 	assert.Equal(t, "weekend link", text(time.March, 6, day{date: on2027(time.March, 7)}))
 
 	reasoned := day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}
-	assert.Equal(t, "new_year.day.best.weekday new_year_2027.best_use."+c.dayStem()+" new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok", plain(c.bestText(reasoned, nil)), "할 일이 까닭보다 먼저")
+	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok new_year_2027.best_use."+c.dayStem(), plain(c.bestText(reasoned, nil)), "할 일, 까닭, 올해의 이름을 따르는 일의 차례")
 
 	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
 	assert.Equal(t, "school_break link", text(time.July, 26))
@@ -852,12 +852,17 @@ func TestWhenText(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
 		return sentence{{Text: key + " " + params["month_date"].Text}}, true
 	}}
-	startingOn := func(start time.Time) gen.ReportGlanceMonth {
-		return gen.ReportGlanceMonth{Start: &openapi_types.Date{Time: start}}
+	startingOn := func(starts ...time.Time) gen.ReportGlanceMonth {
+		var periods []gen.ReportPeriod
+		for _, start := range starts {
+			periods = append(periods, gen.ReportPeriod{Start: openapi_types.Date{Time: start}})
+		}
+		return gen.ReportGlanceMonth{Periods: &periods}
 	}
 	key := "new_year_2027.when." + c.dayStem()
 	assert.Equal(t, key+" 8월 8일", plain(c.text(c.whenText(startingOn(on2027(time.August, 8))))))
 	assert.Equal(t, key+" 5월 6일", plain(c.text(c.whenText(startingOn(on2027(time.May, 6))))))
+	assert.Equal(t, key+" 8월 8일", plain(c.text(c.whenText(startingOn(on2027(time.May, 5), on2027(time.August, 8), on2027(time.October, 8))))), "아직 시작하지 않은 첫 때")
 	assert.Empty(t, c.whenText(startingOn(on2027(time.May, 5))), "이미 시작한 때")
 	assert.Empty(t, c.whenText(gen.ReportGlanceMonth{}), "남은 달에 좋은 달이 없는 사람")
 }
