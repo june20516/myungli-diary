@@ -54,9 +54,9 @@ function DayPage({ date }: { readonly date: string }) {
 }
 
 /** 모두 25번. 날짜는 모아 보는 곳에 있어, 누르면 그 이름으로 갑니다(AQ14-R4). */
-function CountLink({ itemKey, count }: { readonly itemKey: string; readonly count: string }) {
-  const label = [count, t("toss-report.special.section.head"), t("toss-report.special.all.way.label.todo")].join(", ");
-  return <JumpLink to={entryId(itemKey)} className="link" label={label}>{count}</JumpLink>;
+function CountLink({ when: { key, title }, count }: { readonly when: When; readonly count: string }) {
+  const label = [count, title, t("toss-report.special.all.way.label.todo")].join(", ");
+  return <JumpLink to={entryId(key)} className="to-dates" label={label}>{count}</JumpLink>;
 }
 
 /** 파일에는 누를 것이 없습니다. */
@@ -72,7 +72,7 @@ export function SpecialHead({ item: { when, head, sheep }, hasLink = false }: { 
   return (
     <Head {...head} sheep={sheep}>
       <h3 className="big">{when.title}</h3>
-      {time !== null && <p className="name">{hasLink && isCount ? <CountLink itemKey={when.key} count={time} /> : time}</p>}
+      {time !== null && <p className="name">{hasLink && isCount ? <CountLink when={when} count={time} /> : time}</p>}
       {joined !== null && <p className="small">{exceptText(joined)}</p>}
     </Head>
   );

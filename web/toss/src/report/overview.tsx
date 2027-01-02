@@ -56,7 +56,7 @@ export function KindEntry({ item: { when, prop, text }, hasLink = false }: { rea
   const read = t("toss-report.special.all.more.cta.read");
   const todo = leadAndRest(text)?.lead;
   return (
-    <li id={hasLink ? entryId(when.key) : undefined}>
+    <li {...(hasLink && { id: entryId(when.key), tabIndex: -1 })}>
       {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
       <div>
         <h4 className="name">{when.title}</h4>

@@ -88,6 +88,20 @@ test("특별한 날: 누르지 않고 이름과 날짜가 모두 보이고, 찾�
   expect(Math.abs(headTop - await strip.evaluate((element) => element.getBoundingClientRect().bottom))).toBeLessThan(2);
 });
 
+test("풀이의 묶음말을 누르면 모아 보는 곳의 그 이름이 메뉴 바로 아래에 오고 초점도 옮겨 감", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  const count = toss.app.locator("#promise .to-dates");
+  expect((await count.boundingBox())?.height).toBeGreaterThanOrEqual(40);
+  await count.click();
+  const entry = toss.app.locator("#dates-promise");
+  await expect(entry).toBeFocused();
+  const gap = async () => (await entry.evaluate((element) => element.getBoundingClientRect().top)) - (await toss.app.locator(".strip").evaluate((element) => element.getBoundingClientRect().bottom));
+  await expect.poll(gap).toBeGreaterThanOrEqual(0);
+  expect(await gap()).toBeLessThan(24);
+});
+
 test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와 파일이 나옴", async ({ page }) => {
   await page.addInitScript(() => {
     for (const method of ["toSorted", "toReversed", "toSpliced", "with"]) Reflect.deleteProperty(Array.prototype, method);
