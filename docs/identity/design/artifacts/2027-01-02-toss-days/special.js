@@ -89,7 +89,10 @@ export function specialOf(report, { today, still = false }) {
   /** 날짜가 풀이에 적힌 이름(때가 하나)에만 둔다. 여러 번 오는 날의 조심할 때는 날짜와 함께 모아 보는 곳에 있다 */
   const itemCare = (kind) => when(kind.runs.length === 1 && (!query.has("oldnote") || !saysCare(kind)), () => careNote(kind.runs));
   const textOf = ({ text: { segments, leadCount } }) => [segments.slice(0, leadCount), segments.slice(leadCount)].map((some) => some.map((one) => one.text).join("").trim());
-  const itemHead = (kind) => head(`<h3 class="big">${kind.title}</h3><p class="name">${whenOf(kind)}</p>${when(joinedOf(kind.runs), () => `<p class="small">${exceptText(joinedOf(kind.runs))}</p>`)}`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground);
+  /** 날이 여럿이면 풀이에는 수만 있다. 누르면 모아 보는 곳의 그 이름, 날짜가 모두 적힌 자리로 간다(AQ14-R4) */
+  const isCounted = ({ runs, whole }) => !whole && runs.length > 1 && !joinedOf(runs);
+  const whenLine = (kind) => (isCounted(kind) && !still ? `<a class="to-dates" href="#dates-${kind.id}" aria-label="${whenOf(kind)}, ${kind.title}, 할 일로 찾기">${whenOf(kind)}</a>` : whenOf(kind));
+  const itemHead = (kind) => head(`<h3 class="big">${kind.title}</h3><p class="name">${whenLine(kind)}</p>${when(joinedOf(kind.runs), () => `<p class="small">${exceptText(joinedOf(kind.runs))}</p>`)}`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground);
   const itemRest = (kind) => `<p class="rest">${textOf(kind)[1]}</p>${when(kind.note && (query.has("oldnote") || !saysCare(kind)), () => `<p class="small quiet">${text(kind.note)}</p>`)}`;
   /** 할 일은 첫머리와 모아 보는 곳에서 말했다. 풀이는 까닭부터 시작하고, 까닭이 없을 때만 할 일을 둔다(AQ14-R1) */
   const itemWhy = (kind) => (textOf(kind)[1] ? itemRest(kind) : `<p class="first">${textOf(kind)[0]}</p>`);
