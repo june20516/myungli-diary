@@ -522,9 +522,10 @@ func TestWrap(t *testing.T) {
 
 func TestBestReasons(t *testing.T) {
 	const cheondeok, woldeok = enginev1.DayVirtue_DAY_VIRTUE_CHEONDEOK_DAY, enginev1.DayVirtue_DAY_VIRTUE_WOLDEOK_DAY
-	c := &composer{texts: keyTexts, variants: baseText}
+	c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText}
+	bestOn := on2027(time.December, 31)
 	reasons := func(kind enginev1.DayKind, virtues ...enginev1.DayVirtue) string {
-		best := bestChoice{day: day{engine: &enginev1.MonthDay{DayVirtues: virtues}, kind: kind, virtues: len(virtues)}, pick: "month"}
+		best := bestChoice{day: day{date: bestOn, engine: &enginev1.MonthDay{DayVirtues: virtues}, kind: kind, virtues: len(virtues)}, pick: "month"}
 		return strings.ReplaceAll(plain(c.text(c.bestReasons(best)...)), "new_year.day.best_reason.", "")
 	}
 	assert.Equal(t, "yongsin_day virtue.both pick.month", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok, woldeok))
@@ -532,6 +533,9 @@ func TestBestReasons(t *testing.T) {
 	assert.Equal(t, "gwiin_day virtue.woldeok pick.month", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, woldeok))
 	assert.Equal(t, "gwiin_day pick.month", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY))
 	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, cheondeok))
+
+	bestOn = bestOn.AddDate(0, 0, 1)
+	assert.Equal(t, "yongsin_day virtue.cheondeok", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok), "이듬해의 날은 연말까지의 날과 견주지 않습니다")
 }
 
 // 조심할 달에 든 좋은 날이면 왜 괜찮은지 말합니다.

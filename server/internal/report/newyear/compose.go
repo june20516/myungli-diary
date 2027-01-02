@@ -1027,6 +1027,10 @@ func (c *composer) bestReasons(best bestChoice) []sentence {
 		}
 		reasons = append(reasons, virtue)
 	}
+	// 글이 "연말까지"의 날과 견주므로, 그해가 거의 지나 이듬해의 날을 고른 사람에게는 잇지 않습니다.
+	if best.date.Year() > c.edition.year {
+		return reasons
+	}
 	// 앞의 까닭은 점수가 같은 여러 날에 함께 맞는 말이라, 그 가운데 왜 이날인지를 잇습니다(AQ14-R7).
 	pick, _ := c.find(slot, key+"pick."+best.pick, values{"count": number(best.tied)})
 	return append(reasons, pick)
