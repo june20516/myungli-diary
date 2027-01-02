@@ -47,6 +47,7 @@
 /* 챙길 것이 많은 달은 좋음의 자리와 조심의 자리 둘 다에 먹색 줄 */
 .month-cells .busy,.month-sign.busy{box-shadow:inset 0 5px 0 var(--ink),inset 0 -5px 0 var(--ink)}
 .days7 span small{display:block;font-size:.6875rem;line-height:1;font-weight:400}
+.two-months-big .month-sign{display:inline-block;margin-right:6px;vertical-align:-.3em}.story-words h1 small,.story-words .dates small{font-size:.6em;font-weight:400;letter-spacing:0}.story-words .dates small{font-size:.8em}
 .sign{display:inline-flex;align-items:center;gap:6px}.month-sign{flex:none;width:18px;height:22px}
 /* 달 고르기: 같은 칸이 버튼이 된다 */
 .report .months12{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(max(3.2rem,(100% - 12px)/4),1fr))}

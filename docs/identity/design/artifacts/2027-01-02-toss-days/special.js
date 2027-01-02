@@ -89,12 +89,19 @@ export function specialOf(report, { today, still = false }) {
     return `${start === end ? day(start) : `${day(start).slice(0, until.includes("월") ? undefined : -1)}~${until}`}${when(daysIn({ start, end }) <= 7, () => weekNames(names, daysIn({ start, end })))}`;
   }
   const many = (kind) => kind.runs.length > WRITTEN;
+  /** 적을 날과 그 뒤의 수. limit을 넘으면 가까운 셋만 */
+  function nearest({ runs }, limit = WRITTEN) {
+    const left = runs.filter(({ end }) => end >= today), all = left.length ? left : runs;
+    const shown = runs.length > limit ? all.slice(0, NEAREST) : all;
+    return { shown, rest: all.length - shown.length };
+  }
+  /** 첫머리의 한 줄: 셋까지, 나머지는 수로 */
+  const shortDates = (kind) => { const { shown, rest } = nearest(kind, NEAREST); return [...shown.map(dateText), ...(rest ? [`<small>그 뒤로 ${rest}번 더</small>`] : [])]; };
   /** 하나뿐인 날은 크게, 여럿이면 모두 같은 크기로. 일곱 번부터는 가까운 셋과 남은 횟수를 같은 꼴로 적는다 */
   function written(kind) {
     if (kind.whole) return `<p class="dates-line">한 해 내내</p>`;
-    const left = kind.runs.filter(({ end }) => end >= today), runs = left.length ? left : kind.runs;
-    if (kind.runs.length === 1) return `<p class="dates-line">${dateText(runs[0])}</p>`;
-    const shown = many(kind) ? runs.slice(0, NEAREST) : runs, rest = runs.length - shown.length;
+    const { shown, rest } = nearest(kind);
+    if (kind.runs.length === 1) return `<p class="dates-line">${dateText(shown[0])}</p>`;
     return `<p class="after${shown.some(({ start, end }) => start !== end) ? " spans" : ""}">${shown.map((run) => `<span>${dateText(run)}</span>`).join("")}${when(rest, () => `<span class="rest-count">그 뒤로 ${rest}번 더</span>`)}</p>`;
   }
   /** 드문 것부터. 많은 것이 드문 것을 묻지 않게 한다 */
@@ -141,5 +148,5 @@ export function specialOf(report, { today, still = false }) {
     const care = `<div class="text">${careNote(kinds.filter(({ whole }) => !whole).flatMap(({ runs }) => runs))}</div>`;
     return [top + care + rows[0], ...rows.slice(1), ...months.map((one, i) => (i ? one : `<h3 class="big">월별로 보기</h3>${one}`))];
   };
-  return { kinds, item, fileItem, together, sheets, board, whenOf, state };
+  return { kinds, item, row, shortDates, dateText, fileItem, together, sheets, board, whenOf, state };
 }
