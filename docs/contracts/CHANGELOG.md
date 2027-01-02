@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.86 (2027-01-03, writing, AQ14):** 새 화면이 쓰지 않는 `toss-report.special.all.overlap.rule.note#split`을 지움(#2229, #2231 뒤).
+
 **v1.85 (2027-01-03, writing, AQ14):** 새 키 `new_year.day.best_reason.pick.<score|virtue|month|gwiin|early>`(`score` 말고는 `{count}`): 가장 좋은 날을 다른 좋은 날과 가른 기준 하나(AQ14-R7). `virtue` 뒤, `best_use` 앞에 이음. 받는 쪽은 server(#2207). 토스판 `toss-report.special.all.overlap.rule.note`에 `often`, `first`(`{name}`), `tie`(AQ14-R6). 받는 쪽은 web(#2208). `split`은 web이 옮긴 뒤 지움.
 
 **v1.84 (2027-01-03, writing, AQ14):** web이 쓰지 않는 토스판 키 열넷을 지움(#2216, #2222). 앞은 모두 `toss-report.special.`: `all.group.label`의 `rare`, `long`, `often`, `all.often.note`, `all.month.cta`, `all.overlap.note`, `all.overlap.long.note`, `all.view.label#month`, `all.none.label#month`, `when.span.label`의 `from`, `through`, `to`, `when.less.where.note`, `when.less.until.label`. `all.none.label#cell`은 그대로. 받는 쪽은 web이고 새 화면은 이미 쓰지 않음.
