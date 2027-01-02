@@ -184,7 +184,7 @@
 - {slot: toss-report, key: "toss-report.glance.item.label#good", text: "가장 힘이 붙는 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#caution", text: "가장 조심할 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#remember", text: "올해 하나만 기억한다면"}
-- {slot: toss-report, key: "toss-report.glance.item.label#goodMany", text: "특히 힘이 붙는 때"}
+- {slot: toss-report, key: "toss-report.glance.item.label#goodMany", text: "힘이 붙는 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#cautionMany", text: "조심할 때"}
 - {slot: toss-report, key: "toss-report.glance.item.label#bestDay", text: "남은 날 가운데 가장 좋은 날"}
 - {slot: toss-report, key: "toss-report.glance.item.label#passed", text: "힘이 붙었던 때"}
@@ -224,7 +224,6 @@
 - {slot: toss-report, key: "toss-report.month.flow.label#good", text: "힘이 붙는 달"}
 - {slot: toss-report, key: "toss-report.month.flow.label#neutral", text: "무난한 달"}
 - {slot: toss-report, key: "toss-report.month.flow.label#caution", text: "조심할 달"}
-- {slot: toss-report, key: "toss-report.month.glance.note", text: "맨 앞에는 이 가운데 특히 힘이 붙는 달만 적었어요."}
 - {slot: toss-report, key: "toss-report.month.basis.note", text: "주제의 달은 일이나 돈 하나만 보고 꼽아서, 열두 달의 흐름과 다를 수 있어요."}
 - {slot: toss-report, key: "toss-report.month.past.label", text: "지나온 달"}
 - {slot: toss-report, key: "toss-report.month.prev.cta", text: "앞 달"}

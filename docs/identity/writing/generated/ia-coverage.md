@@ -485,7 +485,6 @@
 | toss-report.month.item.title | ui | toss-report |
 | toss-report.month.flow.label | ui | toss-report |
 | toss-report.month.basis.note | ui | toss-report |
-| toss-report.month.glance.note | ui | toss-report |
 | toss-report.month.past.label | ui | toss-report |
 | toss-report.month.past.closing.body | content | new_year_2027.past |
 | toss-report.month.item.body | content | new_year.month_caution_day, new_year.month_ending, new_year_2027.month, new_year_2027.month_past |

@@ -701,10 +701,10 @@
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.good_now, text: "이 리포트를 만든 때가 마침 가장 힘이 붙는 달이에요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution, text: "가장 조심할 달은 {month_date}부터 한 달이니, 평소보다 천천히 지내도 괜찮아요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution_now, text: "이 리포트를 만든 달이 가장 조심할 때라, 서두르지 않아도 돼요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span, text: "특히 힘이 붙는 때는 {start_date}부터 {end_date}까지예요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span_now, text: "특히 힘이 붙는 때는 지금부터 {end_date}까지예요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some, text: "특히 힘이 붙는 때는 {start_dates}에 시작해요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some_now, text: "지금이 특히 힘이 붙는 때이고, 다음은 {start_dates}에 시작해요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span, text: "가장 힘이 붙는 때는 {start_date}부터 {end_date}까지예요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span_now, text: "가장 힘이 붙는 때는 지금부터 {end_date}까지예요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some, text: "가장 힘이 붙는 때는 {start_dates}에 시작해요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some_now, text: "지금이 가장 힘이 붙는 때이고, 다음은 {start_dates}에 시작해요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span, text: "{start_date}부터 {end_date}까지는 조심할 때이니, 평소보다 천천히 지내도 괜찮아요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span_now, text: "지금부터 {end_date}까지는 조심할 때라, 서두르지 않아도 돼요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.some, text: "조심할 때는 {start_dates}에 시작해요. 그 무렵에는 약속을 조금 덜 잡아도 돼요."}

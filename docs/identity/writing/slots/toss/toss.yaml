@@ -367,7 +367,6 @@
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
-    - toss-report.month.glance.note
     - toss-report.month.basis.note
     - toss-report.month.past.label
     - toss-report.month.prev.cta

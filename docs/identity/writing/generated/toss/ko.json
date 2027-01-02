@@ -467,7 +467,7 @@
     "good": "가장 힘이 붙는 때",
     "caution": "가장 조심할 때",
     "remember": "올해 하나만 기억한다면",
-    "goodMany": "특히 힘이 붙는 때",
+    "goodMany": "힘이 붙는 때",
     "cautionMany": "조심할 때",
     "bestDay": "남은 날 가운데 가장 좋은 날",
     "passed": "힘이 붙었던 때"
@@ -543,9 +543,6 @@
     "good": "힘이 붙는 달",
     "neutral": "무난한 달",
     "caution": "조심할 달"
-  },
-  "toss-report.month.glance.note": {
-    "text": "맨 앞에는 이 가운데 특히 힘이 붙는 달만 적었어요."
   },
   "toss-report.month.basis.note": {
     "text": "주제의 달은 일이나 돈 하나만 보고 꼽아서, 열두 달의 흐름과 다를 수 있어요."
