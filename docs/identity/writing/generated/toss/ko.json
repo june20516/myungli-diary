@@ -541,12 +541,9 @@
     "caution": "조심할 달"
   },
   "toss-report.month.key.label": {
-    "best": "가장 힘이 붙음",
-    "good": "힘이 붙음",
-    "caution": "조심",
-    "dayBest": "아주 잘 풀림",
-    "dayGood": "잘 풀림",
-    "dayCaution": "조심"
+    "best": "가장 좋음",
+    "good": "좋음",
+    "caution": "조심"
   },
   "toss-report.month.days.title": {
     "text": "이달의 특별한 날"

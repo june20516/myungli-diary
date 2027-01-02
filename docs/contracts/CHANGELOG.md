@@ -119,7 +119,7 @@
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
 **v1.82 (2027-01-03, writing, AQ14):** 신년 리포트의 풀이에 언제, 누구에게, 왜를 더함(#2206).
-* 새 키: `new_year_2027.when.<일간>`(`{month_date}`), `new_year_2027.work_link.<일간>`, `new_year_2027.best_use.<일간>`(셋 다 나이 끝 `.teen`, `.senior`가 있으면 씀), `new_year.calendar.good_in_caution`, `new_year.day.best_reason.virtue.<cheondeok|woldeok|both>`, `new_year.tag.samhap.text.letters`(`{natal_letters}`, `{day_letter}`), `new_year.tag.samhap_with_year.text.letters`(`{natal_letter}`, `{day_letter}`), 토스판 `toss-report.month.key.label`의 `dayBest`, `dayGood`, `dayCaution`
+* 새 키: `new_year_2027.when.<일간>`(`{month_date}`), `new_year_2027.work_link.<일간>`, `new_year_2027.best_use.<일간>`(셋 다 나이 끝 `.teen`, `.senior`가 있으면 씀), `new_year.calendar.good_in_caution`, `new_year.day.best_reason.virtue.<cheondeok|woldeok|both>`, `new_year.tag.samhap.text.letters`(`{natal_letters}`, `{day_letter}`), `new_year.tag.samhap_with_year.text.letters`(`{natal_letter}`, `{day_letter}`)
 * 있던 키에 새 자리표시자: `best_reason.yongsin_day`에 `{element}`, `trip_reason.yeokma`에 `{yeokma_dates}`, `wrap_dates.caution`에 `{month_date}`와 `{end_date}`, `.caution_now`에 `{end_date}`, `.caution.some`에 `{periods}`, `.caution.some_now`에 `{end_date}`와 `{periods}`. server는 값을 함께 넣는 PR에서 시드를 갱신함
 
 **v1.81 (2027-01-02, writing, AQ13):** web이 쓰지 않는 토스판 키 열셋을 지움(#2200): `month.basis.note`, `special.rule.body`, `special.all.month.best.label`, `special.all.month.none.body`, `special.all.view.label#kind`, `special.travel.direction.label`의 다섯(앞에 `toss-report.`), `toss-home.inside.calendar.legend.label`의 셋. `special.all.view.label#month`는 파일에서 달마다 본 목록의 제목이 됨. 받는 쪽은 web입니다.
