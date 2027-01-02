@@ -1579,5 +1579,22 @@
     ],
     "status": "chosen",
     "note": "report.html?who=me|mom&tags=0~4&today=YYYY-MM-DD&pick=tag-0&old&screen=file, rest.html?screen=home|confirm|save|list|image. 문구는 가안"
+  },
+  {
+    "id": "design-aq12-toss-days",
+    "title": "신년 리포트 토스판: 특별한 날 하나와 한꺼번에 보는 판, 다섯 안의 비교(AQ12, #2118)",
+    "kind": "mockup",
+    "file": "2027-01-02-toss-days/index.html",
+    "source": "2027-01-02-toss-days/days.js",
+    "date": "2027-01-02",
+    "milestone": "AQ12",
+    "screens": [
+      "toss-report"
+    ],
+    "decisions": [
+      "V172"
+    ],
+    "status": "chosen",
+    "note": "?who=me|mom|earth|july|november|no-good-left&item=tag-0~3|best|trip|promise|all|every&plan=board(고름)|row|list|mini|strip&tags=0~4&today=YYYY-MM-DD&many&long. 문구는 writing의 안(#2118)과 가안"
   }
 ]
