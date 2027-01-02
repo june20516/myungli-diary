@@ -515,7 +515,7 @@
     "rest": "몸과 마음"
   },
   "toss-report.topic.month.label": {
-    "good": "잘 풀리는 달",
+    "good": "좋은 달",
     "busy": "챙길 것이 많은 달",
     "caution": "서두르지 않으면 좋은 달",
     "restGood": "몸이 가벼운 달",
@@ -541,8 +541,8 @@
     "caution": "조심할 달"
   },
   "toss-report.month.key.label": {
-    "best": "가장 좋음",
-    "good": "좋음",
+    "best": "가장 힘이 붙음",
+    "good": "힘이 붙음",
     "caution": "조심"
   },
   "toss-report.month.days.title": {

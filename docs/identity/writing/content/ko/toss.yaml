@@ -208,7 +208,7 @@
 - {slot: toss-report, key: "toss-report.topic.item.title#money", text: "돈"}
 - {slot: toss-report, key: "toss-report.topic.item.title#people", text: "관계"}
 - {slot: toss-report, key: "toss-report.topic.item.title#rest", text: "몸과 마음"}
-- {slot: toss-report, key: "toss-report.topic.month.label#good", text: "잘 풀리는 달"}
+- {slot: toss-report, key: "toss-report.topic.month.label#good", text: "좋은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#busy", text: "챙길 것이 많은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "서두르지 않으면 좋은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "몸이 가벼운 달"}
@@ -222,8 +222,8 @@
 - {slot: toss-report, key: "toss-report.month.flow.label#good", text: "힘이 붙는 달"}
 - {slot: toss-report, key: "toss-report.month.flow.label#neutral", text: "무난한 달"}
 - {slot: toss-report, key: "toss-report.month.flow.label#caution", text: "조심할 달"}
-- {slot: toss-report, key: "toss-report.month.key.label#best", text: "가장 좋음"}
-- {slot: toss-report, key: "toss-report.month.key.label#good", text: "좋음"}
+- {slot: toss-report, key: "toss-report.month.key.label#best", text: "가장 힘이 붙음"}
+- {slot: toss-report, key: "toss-report.month.key.label#good", text: "힘이 붙음"}
 - {slot: toss-report, key: "toss-report.month.key.label#caution", text: "조심"}
 - {slot: toss-report, key: "toss-report.month.days.title", text: "이달의 특별한 날"}
 - {slot: toss-report, key: "toss-report.month.past.label", text: "지나온 달"}
