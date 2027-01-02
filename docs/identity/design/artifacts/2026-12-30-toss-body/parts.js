@@ -30,7 +30,8 @@ export const monthOf = (iso) => at(iso).getUTCMonth() + 1;
 export const day = (iso) => `${monthOf(iso)}월 ${at(iso).getUTCDate()}일`;
 export const weekday = (iso) => `${"일월화수목금토"[at(iso).getUTCDay()]}요일`;
 /** 해가 바뀐 날짜에는 해를 한 번 붙인다: 12월 8일 ~ 2028년 1월 5일, 2028년 1월 6일 ~ 2월 4일 */
-export const range = ({ start, end }) => [start, end].map((iso, i) => `${iso.startsWith("2028") && (!i || !start.startsWith("2028")) ? "2028년 " : ""}${day(iso)}`).join(" ~ ");
+/** 달과 날 사이는 줄이 꺾이지 않는다 */
+export const range = ({ start, end }) => [start, end].map((iso, i) => `${iso.startsWith("2028") && (!i || !start.startsWith("2028")) ? "2028년 " : ""}${day(iso).replace(" ", "\u00a0")}`).join(" ~ ");
 export const crowd = ({ oneIn, under }) => (under ? `${oneIn.toLocaleString("ko")}명 중 1명도 안 돼요` : `약 ${oneIn.toLocaleString("ko")}명 중 1명`);
 const chip = (code) => `<span class="chip ${code.slice(2)}"><b lang="ko-Hani">${code[0]}</b>${code[1]}</span>`;
 
