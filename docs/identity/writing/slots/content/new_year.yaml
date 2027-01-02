@@ -1625,7 +1625,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.when.gap, text: "{month_date}에 가장 힘이 붙는 때가 시작돼요. 오래 담아 둔 말은 꼭 들어줬으면 하는 사람에게 그때 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.when.gap, text: "{month_date}에 가장 힘이 붙는 때가 시작돼요. 아직 못 한 말은 꼭 들어줬으면 하는 사람에게 그때 해 보세요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -1711,7 +1711,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.best_use.gap, text: "하고 싶은 말을 꺼내는 해답게, 오래 담아 둔 말을 편지로 써 보아도 좋아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.best_use.gap, text: "하고 싶은 말을 꺼내는 해인 만큼, 자주 못 보는 사람에게 편지를 써 보아도 좋아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
