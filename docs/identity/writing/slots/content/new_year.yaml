@@ -857,7 +857,7 @@
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
   structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 첫 문장은 할 일입니다. 가장 좋은 날은 쓰임(best.trip, holiday, weekend, school_break, weekday 가운데 하나)이 먼저이고, 고른 까닭(best_reason.yongsin_day나 gwiin_day)과 덕일이면 둘째 까닭(best_reason.virtue)을 잇습니다(AQ12). 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙고, 천덕일이면 virtue.cheondeok, 월덕일이면 virtue.woldeok, 둘 다이면 virtue.both입니다(AQ14). element는 용신의 오행, yeokma_dates는 그때 안에서 역마가 드는 날입니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. 그 며칠을 고른 까닭은 역마가 드는 날이 있으면 trip_reason.yeokma, 없으면 trip_reason.plain이고, 방향의 까닭과 섞어 말하지 않습니다(방향은 날짜와 상관없음, AQ13). same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 무난한 날이 조심할 달 안에 들면 same_name.neutral 대신 same_name.neutral.caution_month입니다(AQ13). 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙고, 천덕일이면 virtue.cheondeok, 월덕일이면 virtue.woldeok, 둘 다이면 virtue.both입니다(AQ14). pick은 이날과 다른 좋은 날을 마지막으로 가른 기준 하나입니다(AQ14-R7): score는 점수가 가장 높은 날이 이날뿐, virtue는 덕일의 수, month는 그달의 점수, gwiin은 귀인, early는 모두 같아 이른 날. count는 그 기준 직전까지 똑같은 날의 수(이날 포함)입니다. 견주는 범위는 리포트를 만든 날부터 그해 12월 31일까지이고 7월 27일은 뺍니다. month는 견주어 낫다는 뜻뿐이라 운이 좋은 달이라고 말하지 않습니다(가장 좋은 날이 조심할 달에 들 수 있음). 차례는 쓰임, 날의 성격, virtue, pick, best_use이고, 까닭을 비우는 날에는 pick도 뺍니다. element는 용신의 오행, yeokma_dates는 그때 안에서 역마가 드는 날입니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. 그 며칠을 고른 까닭은 역마가 드는 날이 있으면 trip_reason.yeokma, 없으면 trip_reason.plain이고, 방향의 까닭과 섞어 말하지 않습니다(방향은 날짜와 상관없음, AQ13). same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 무난한 날이 조심할 달 안에 들면 same_name.neutral 대신 same_name.neutral.caution_month입니다(AQ13). 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
@@ -875,6 +875,13 @@
     - new_year.day.best_reason.virtue.cheondeok
     - new_year.day.best_reason.virtue.woldeok
     - new_year.day.best_reason.virtue.both
+    - new_year.day.best_reason.pick.score
+    - params: {count: number}
+      keys:
+        - new_year.day.best_reason.pick.virtue
+        - new_year.day.best_reason.pick.month
+        - new_year.day.best_reason.pick.gwiin
+        - new_year.day.best_reason.pick.early
     - new_year.day.best.weekday
     - new_year.day.best.weekend
     - new_year.day.promise
@@ -908,7 +915,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "타고난 사주에서 가장 필요하다고 본 {element} 기운이 그날의 글자에 들고, 부담이 되는 기운은 없어요. 그래서 이 리포트에 담은 날 가운데 가장 좋은 날로 꼽았어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "타고난 사주에서 가장 필요하다고 본 {element} 기운이 그날의 글자에 들고, 부담이 되는 기운은 없어요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -1687,7 +1694,7 @@
   ia: [toss-report.special.item.body]
   purpose: info
   user_state: "가장 좋은 날에 올해와 어울리는 일을 하나 고릅니다."
-  structure: "첫 문장의 할 일이 으뜸이고, 이것은 정한 일이 없는 사람에게 주는 보기입니다. 올해의 제목을 부르고 할 일 하나를 권합니다. when과 work_link와 다른 일을 말합니다."
+  structure: "첫 문장의 할 일을 어떻게 쓸지 보여 주는 보기이고, 둘째 할 일로 들리지 않게 씁니다(AQ14-R7). 왜 어울리는지는 올해의 제목으로 말합니다. when과 work_link와 다른 일을 말합니다."
   select: "new_year.day.best.<쓰임>과 best_reason 뒤, 맨 끝에 잇습니다(까닭이 먼저, 할 일의 보기가 나중). best.trip이면 뺍니다. best_use.<일간>. 나이 끝은 headline과 같고, 없으면 끝 없는 키입니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -1711,7 +1718,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.best_use.gap, text: "따로 정한 일이 없다면 올해의 이름을 따라 보세요. 하고 싶은 말을 꺼내는 해인 만큼, 자주 못 보는 사람에게 편지를 써 보아도 좋아요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.best_use.gap, text: "그날 할 일로는 자주 못 보는 사람에게 편지 쓰기 같은 것이 어울려요. 올해는 하고 싶은 말을 꺼내는 해니까요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
