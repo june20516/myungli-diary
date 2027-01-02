@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.87 (2027-01-03, writing, AQ14):** 새 키 `new_year.day.best_use.gwiin`: 가장 좋은 날의 까닭이 `best_reason.gwiin_day`이면 `new_year_2027.best_use.<일간>` 대신 맨 끝에 이음(AQ14-R11). 받는 쪽은 server(#2207). `overlap.rule.note`의 `often`, `first`, `tie`는 횟수가 아니라 날수로 말함(AQ14-R10).
+
 **v1.86 (2027-01-03, writing, AQ14):** 새 화면이 쓰지 않는 `toss-report.special.all.overlap.rule.note#split`을 지움(#2229, #2231 뒤).
 
 **v1.85 (2027-01-03, writing, AQ14):** 새 키 `new_year.day.best_reason.pick.<score|virtue|month|gwiin|early>`(`score` 말고는 `{count}`): 가장 좋은 날을 다른 좋은 날과 가른 기준 하나(AQ14-R7). `virtue` 뒤, `best_use` 앞에 이음. 받는 쪽은 server(#2207). 토스판 `toss-report.special.all.overlap.rule.note`에 `often`, `first`(`{name}`), `tie`(AQ14-R6). 받는 쪽은 web(#2208). `split`은 web이 옮긴 뒤 지움.

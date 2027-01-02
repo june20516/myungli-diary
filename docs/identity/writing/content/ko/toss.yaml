@@ -266,9 +266,9 @@
 - {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#trip", text: "여행 가기 좋은 날에 겹친 일이에요. 여행을 떠난다면 다른 일은 다른 날에 하세요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#single", text: "하루뿐인 일과 여러 번 오는 일이 겹쳤어요. 그날은 하루뿐인 일을 하세요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#one", text: "하루뿐인 일끼리 겹쳤어요. 더 하고 싶은 것 하나만 고르세요."}
-- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#often", text: "여러 번 오는 일끼리 겹친 날이에요. 함께 해도 돼요."}
-- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#first", text: "하나만 고른다면 '{name}'부터 하세요. 남은 횟수가 가장 적어요."}
-- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#tie", text: "하나만 고른다면 마음 가는 것부터 하세요. 남은 횟수는 같아요."}
+- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#often", text: "여러 번 오는 일끼리 겹친 날이에요. 조심할 때가 아니면 함께 해도 돼요."}
+- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#first", text: "하나만 고른다면 '{name}'부터 하세요. 그 일을 할 날이 더 적게 남았어요."}
+- {slot: toss-report, key: "toss-report.special.all.overlap.rule.note#tie", text: "하나만 고른다면 마음 가는 것부터 하세요. 남은 날수가 같아요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.same.label", text: "날짜가 모두 같아요."}
 - {slot: toss-report, key: "toss-report.special.all.count.label", text: "그 뒤로 {n}번 더 있어요"}
 - {slot: toss-report, key: "toss-report.special.all.more.cta#read", text: "풀이 보기"}
