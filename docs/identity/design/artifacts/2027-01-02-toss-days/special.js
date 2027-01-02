@@ -150,7 +150,7 @@ export function specialOf(report, { today, still = false }) {
     const columns = [...Map.groupBy(left, datesKey).values()];
     const keys = [...new Set(left.flatMap(({ months }) => [...months.keys()]))].sort();
     const cell = (column, key) => `<td data-name="${column.map(({ title }) => shortName(title)).join(", ")}">${(column[0].months.get(key) ?? []).map((run, i, all) => `<span>${inMonth(run)}${weekend(run)}${i < all.length - 1 ? "," : ""}</span>`).join(" ") || '<span class="none">없음</span>'}</td>`;
-    const table = (some) => `<div class="ledger"><table><thead><tr><th>달</th>${columns.map((column) => `<th><p class="heads">${column.map(sticker).join("")}</p><span>${column.map(({ title }) => shortName(title)).join(",<br>")}</span></th>`).join("")}</tr></thead><tbody>${some.map((key) => `<tr><th>${when(key > "2028", () => "<small>2028년</small>")}${Number(key.slice(5))}월</th>${columns.map((column) => cell(column, key)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const table = (some) => `<div class="ledger"><table class="wide"><thead class="film"><tr><th>달</th>${columns.map((column) => `<th><p class="heads">${column.map(sticker).join("")}</p><span>${column.map(({ title }) => shortName(title)).join(",<br>")}</span></th>`).join("")}</tr></thead><tbody>${some.map((key) => `<tr><th>${when(key > "2028", () => "<small>2028년</small>")}${Number(key.slice(5))}월</th>${columns.map((column) => cell(column, key)).join("")}</tr>`).join("")}</tbody></table></div>`;
     return Array.from({ length: Math.ceil(keys.length / rows) }, (_, i) => table(keys.slice(i * rows, (i + 1) * rows)));
   }
   /** 하루에 이름이 둘 넘게 드는 날. 길게 이어지는 때는 세지 않는다 */
