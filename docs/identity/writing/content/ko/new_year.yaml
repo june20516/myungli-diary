@@ -285,7 +285,7 @@
 - {slot: new_year.topic, key: new_year.topic.work.supported.plain.many.senior, text: "집안일, 모임, 이웃의 부탁이 한 주에 겹치기 쉬워요. 요일마다 하는 일을 하나씩 정해 보세요. 월요일은 장 보는 날처럼 이름을 붙이면 잊을 일이 적어요."}
 - {slot: new_year.topic, key: new_year.topic.work.supported.heavy.many.senior, text: "여러 사람을 챙기다 보면 스스로를 챙길 시간이 없어요. 오래 맡아 온 일 하나는 이제 다른 사람에게 넘겨 보세요. 한두 번 옆에서 봐 주면 생각보다 잘해요."}
 - {slot: new_year.topic, key: new_year.topic.work.neutral.welcome.none.senior, text: "하루를 스스로 꾸리는 솜씨가 좋아지는 해예요. 늘 하던 집안일이나 만들던 것의 순서를 한번 바꿔 보세요. 더 편한 방법을 찾으면 묻는 사람에게 알려 줄 것도 생겨요."}
-- {slot: new_year.topic, key: new_year.topic.work.neutral.welcome.many.senior, text: "해 온 일 이야기를 들려줄 자리가 생기기 쉬워요. 그 가운데 누가 가르쳐 달라던 것이 있으면 한번 알려 주세요. 가르치다 보면 잊고 있던 요령까지 떠올라요."}
+- {slot: new_year.topic, key: new_year.topic.work.neutral.welcome.many.senior, text: "해 온 일 이야기를 들려주기 좋은 해예요. 그 가운데 누가 가르쳐 달라던 것이 있으면 한번 알려 주세요. 가르치다 보면 잊고 있던 요령까지 떠올라요."}
 - {slot: new_year.topic, key: new_year.topic.work.neutral.plain.none.senior, text: "격식 차리는 자리보다 편한 자리가 더 좋아져요. 가기 싫은 모임은 한 번쯤 건너뛰어도 괜찮아요. 그 시간에 집에서 하고 싶던 일을 하면 하루가 뿌듯해요."}
 - {slot: new_year.topic, key: new_year.topic.work.neutral.plain.many.senior, text: "별일이 없어 보여도 소소하게 챙길 것이 여럿이에요. 약속이 없는 날을 일주일에 하루 정해 두세요. 그날 아침에 천천히 마시는 차가 일주일의 낙이 돼요."}
 - {slot: new_year.topic, key: new_year.topic.work.suppressed.welcome.none.senior, text: "남의 부탁이 없는 날에 오히려 손이 바빠요. 하고 싶어서 만드는 것은 완성이 늦어도 즐거워요. 다 만든 날짜를 적어 두면 나중에 꺼내 보는 재미가 있어요."}
