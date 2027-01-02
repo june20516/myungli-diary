@@ -2929,7 +2929,7 @@ export interface components {
       text: components['schemas']['ReportText'];
       note?: components['schemas']['ReportDayNote'];
     };
-    /** @description 중요한 약속을 잡기 좋은 날 */
+    /** @description 중요한 약속을 잡기 좋은 날. 만든 날부터 풀이의 끝(이듬해 입춘)까지 모두입니다(1.24.3 전에 만든 리포트는 그해 12월 31일까지). */
     ReportPromiseDays: {
       dates: string[];
       text: components['schemas']['ReportText'];
@@ -3025,7 +3025,10 @@ export interface components {
       count?: components['schemas']['ReportTagCount'];
       /** @description 드는 날 가운데 가장 좋은 날 셋까지. 날짜 순서입니다. 드는 날의 수는 `count`입니다. */
       dates: string[];
-      /** @description 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다. */
+      /**
+       * @description 드는 날 전부. 날짜 순서이고 달력에 표시할 때 씁니다. 날을 말하는 이름표에만 있습니다.
+       *     만든 날부터 풀이의 끝(이듬해 입춘)까지입니다(1.24.3 전에 만든 리포트는 그해 12월 31일까지).
+       */
       allDates?: string[];
       period?: components['schemas']['ReportTagPeriod'];
       /**
@@ -3052,6 +3055,7 @@ export interface components {
     };
     /**
      * @description 이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
+     *     그해 12월 31일까지 드는 수로 셉니다. `count`는 풀이의 끝까지 세므로 이보다 클 수 있습니다.
      *     5명 중 1명보다 흔한 이름표에는 없습니다(1.22.0 전에 만든 리포트에는 2명 중 1명까지 있음). 그때는 드문 정도를 말하지 않습니다.
      *     가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
      */
