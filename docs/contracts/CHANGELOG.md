@@ -116,6 +116,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.76 (2027-01-02, writing, AQ12-R14):** 역마, 도화, 화개의 이름표가 "같은 글자가 한 번 더 온다"고 하던 것을 실제 규칙(같은 신살에 드는 글자가 사주와 그날에 있음)대로 고침. 비율은 "약 {n}명 중 1명에게만 있어요", `new_year.rarity`는 센 것이 아니라 어림한 것으로 적음. 그 밖에 읽기에서 짚은 본문을 고침. 토스판의 `toss-report.special.all.more.cta#dates`를 지움. 받는 쪽은 server(시드)와 web입니다.
+
 **v1.75 (2027-01-02, writing, AQ12-R4, R12, 키를 지움):** server가 더는 부르지 않는 키 열을 지움. `new_year.day.promise.clash_month`와 `new_year.day.note.<best|trip|tag|tag.some|tag.many|promise|promise.some|run|later>`. `new_year.day_note`에는 `new_year_day`와 `same_name`만 남습니다. 받는 쪽은 server(시드)입니다.
 
 **v1.74 (2027-01-02, writing, AQ12-R12, 글만):** 약속의 날 이름이 "중요한 이야기 나누기 좋은 날"로, 이름표의 비율이 "약 {n}명 중 1명만 받는 이름"으로 바뀜. 조심할 때의 글이 특별한 날의 규칙과 같은 말을 쓰고, 통독에서 짚은 본문의 문장을 고침. 주제의 "조심할 달"은 한 해의 흐름과 겹쳐 "서두르지 않으면 좋은 달"로 바뀜. 키와 params는 그대로입니다. 받는 쪽은 server(시드)와 web입니다.

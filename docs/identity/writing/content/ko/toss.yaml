@@ -250,14 +250,13 @@
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}개월 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#runs", text: "{n}일씩 {k}번"}
-- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명만 받는 이름"}
+- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명에게만 있어요"}
 - {slot: toss-report, key: "toss-report.special.all.note#year", text: "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.note#left", text: "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.view.label#kind", text: "종류별로 보기"}
 - {slot: toss-report, key: "toss-report.special.all.view.label#month", text: "월별로 보기"}
 - {slot: toss-report, key: "toss-report.special.all.count.label", text: "그 뒤로 {n}번 더 있어요"}
 - {slot: toss-report, key: "toss-report.special.all.more.cta#read", text: "풀이 보기"}
-- {slot: toss-report, key: "toss-report.special.all.more.cta#dates", text: "날짜 모두 보기"}
 - {slot: toss-report, key: "toss-report.special.all.month.best.label", text: "가장 좋은 날은 {date}이에요."}
 - {slot: toss-report, key: "toss-report.special.all.month.none.body", text: "이달에는 특별한 날이 없어요."}
 - {slot: toss-report, key: "toss-report.special.all.none.label#cell", text: "없음"}
