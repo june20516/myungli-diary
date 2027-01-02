@@ -2752,12 +2752,13 @@ export interface components {
       passed?: components['schemas']['ReportPeriod'];
     };
     /**
-     * @description 가장 좋은 달과 비슷하게 좋은 달입니다(1.23.0에서 더함). `glance.good`에만 있고, 비슷한 달이 없으면 필드가 없습니다.
-     *     `text`는 머리말입니다. 비슷한 달이 셋째보다 더 있으면 그 사실을 `text`가 말합니다.
+     * @description 고른 달과 함께 말하는 다른 달입니다(1.23.0에서 더함). 그런 달이 없으면 필드가 없습니다. `text`는 머리말입니다.
+     *     `glance.good`은 비슷하게 좋은 달입니다. 셋째보다 더 있으면 그 사실을 `text`가 말합니다.
+     *     `glance.caution`은 조심할 때가 서로 떨어져 있을 때, 고른 달이 없는 때마다 가장 조심할 달 하나입니다(1.25.0에서 더함). 그 달이 든 때는 `periods`에 있습니다. 이어진 때가 하나뿐이면 없습니다.
      */
     ReportGlanceSimilar: {
       text: components['schemas']['ReportText'];
-      /** @description 가장 좋은 달을 뺀 나머지. 날짜 순서입니다. */
+      /** @description 고른 달(`start`, `end`)을 뺀 나머지. 날짜 순서입니다. */
       months: components['schemas']['ReportSimilarMonth'][];
     };
     ReportSimilarMonth: {
@@ -2786,6 +2787,11 @@ export interface components {
       strength: components['schemas']['StrengthLevel'];
       yongsin: components['schemas']['FiveElement'];
       paragraphs: components['schemas']['ReportText'][];
+      /**
+       * @description 사주에서 보는 태어난 해가 평소 아는 띠와 다를 수 있는 까닭입니다(1.25.0에서 더함).
+       *     1월 1일부터, 그해 입춘과 설 가운데 늦은 날의 전날까지 태어난 사람에게만 있습니다. 앞서 만든 리포트에는 없습니다.
+       */
+      yearNote?: components['schemas']['ReportText'];
     };
     /** @description 지금 지나는 10년입니다. 첫 대운 전이면 `period`가 없고 글만 있습니다. */
     ReportDaeun: {
@@ -2822,6 +2828,7 @@ export interface components {
     };
     /**
      * @description `good`은 그 주제가 잘 풀리는 달, `busy`는 그 일이 커져 챙길 것이 많은 달, `caution`은 조심할 달입니다.
+     *     `good`이 될 수 있는 달이 여럿이면 가장 뚜렷한 달이라 `glance.good`과 어긋나지 않습니다(1.25.0 전에 만든 리포트는 가장 이른 달).
      *     `rest`(몸과 마음)의 `good`은 몸이 가벼운 달, `caution`은 몸을 아끼면 좋은 달입니다.
      *     `caution`인 달은 `months`에서도 `flow`가 `caution`입니다. `text`는 1.19.1부터 네 주제에 모두 있고, 그 전에 만든 리포트의 `rest`에는 없습니다.
      */
@@ -3055,7 +3062,7 @@ export interface components {
     };
     /**
      * @description 이만큼, 또는 더 많이 드는 사람이 약 `oneIn`명 중 1명입니다. 이 말은 화면이 만듭니다.
-     *     그해 12월 31일까지 드는 수로 셉니다. `count`는 풀이의 끝까지 세므로 이보다 클 수 있습니다.
+     *     `count`와 같은 기간(만든 날부터 풀이의 끝까지)으로 셉니다. 1.25.0 전에 만든 리포트는 그해 12월 31일까지로 세었습니다.
      *     5명 중 1명보다 흔한 이름표에는 없습니다(1.22.0 전에 만든 리포트에는 2명 중 1명까지 있음). 그때는 드문 정도를 말하지 않습니다.
      *     가상의 태어난 날로 계산한 값이고 실제 이용자 수가 아닙니다.
      */
