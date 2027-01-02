@@ -62,6 +62,31 @@ test("달력: 등급이나 특별한 날을 누르면 그 날만 남고 날짜�
   await expect(toss.app.locator("#found p")).toHaveCount(0);
 });
 
+test("특별한 날: 이름을 누르면 그 풀이로 가고, 월별로 보면 고른 달의 날짜와 이름이 나옴", async ({ page }) => {
+  const toss = new TossApp(page);
+  await toss.open();
+  await toss.toReport();
+  const url = await toss.app.locator("html").evaluate(() => location.href);
+  const days = toss.app.locator("#days");
+  await days.getByRole("link", { name: copy("toss-report.special.promise.title") }).click();
+  const top = await toss.app.locator("#promise").evaluate((element) => element.getBoundingClientRect().top);
+  const strip = await toss.app.getByRole("navigation").evaluate((element) => element.getBoundingClientRect().bottom);
+  expect(Math.abs(top - strip)).toBeLessThan(2);
+  expect(await toss.app.locator("html").evaluate(() => location.href)).toBe(url);
+
+  await toss.tap(copy("toss-report.special.all.view.label.month"));
+  await expect(days.getByRole("link")).toHaveCount(0);
+  const months = days.locator(".month-row button");
+  await expect(months).toHaveCount(12);
+  await months.filter({ hasText: /^4월/ }).click();
+  await expect(days.locator(".month-panel h3")).toHaveText("4월");
+  await expect(days.locator(".month-panel .care-group")).toHaveCount(1);
+  await toss.resize("small-large-text");
+  await toss.expectNoOverflow();
+  await toss.tap(copy("toss-report.special.all.view.label.kind"));
+  await toss.expectNoOverflow();
+});
+
 test("입력 화면의 고르기는 본문의 달 고르기와 섞이지 않음", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();

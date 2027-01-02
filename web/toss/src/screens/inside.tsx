@@ -5,24 +5,20 @@ import { t } from "../copy/ko.ts";
 import { Band, ChapterSheep, TOPIC_GROUND } from "../report/band.tsx";
 import { GlanceRows } from "../report/glance.tsx";
 import { monthMarks } from "../report/figures.ts";
+import { WhenBoard, whenMonths } from "../report/board.tsx";
 import { LevelNames } from "../report/levels.tsx";
-import { WhenLines, YearSheet } from "../report/lines.tsx";
+import { YearSheet } from "../report/lines.tsx";
 import { FlowKey } from "../report/months.tsx";
-import { TagDates, TagHead } from "../report/special.tsx";
+import { SpecialHead, SpecialTodo, specialItems } from "../report/special.tsx";
+import { madeOn } from "../report/when.ts";
 import { Read } from "../report/text.tsx";
 import { TwelveMonths, knownTopics } from "../report/topics.tsx";
 import type { NewYearReport } from "../report/types.ts";
-import { whensOf } from "../report/when.ts";
-import { firstSentence } from "../report/words.ts";
-import { tagPoses } from "../stickers/props.ts";
 
 const REPORT = sample.newYear as NewYearReport;
 const { year: BORN_YEAR, month: BORN_MONTH } = sample.birth.date;
-const DAYS = REPORT.calendar.days;
-const AUTUMN = DAYS.filter(({ date }) => date >= "2027-09-01" && date < "2027-12-01");
-const [TAG] = REPORT.tags ?? [];
-const TAG_WHEN = whensOf(REPORT, REPORT.tags ?? [], "").find(({ kind }) => kind === "tag");
-const [POSE = "chew"] = tagPoses(REPORT.tags ?? []);
+const AUTUMN = REPORT.calendar.days.filter(({ date }) => date >= "2027-09-01" && date < "2027-12-01");
+const SPECIAL = specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT)).find(({ when }) => when.kind === "tag");
 const WORK = REPORT.topics.find(({ topic }) => topic === "work")?.paragraphs[0];
 const FLOWS = monthMarks(REPORT.months, (start) => REPORT.months.find((month) => month.start === start)?.flow);
 
@@ -44,7 +40,7 @@ export function Inside() {
         <p className="small quiet">{t("toss-home.inside.note", { year: BORN_YEAR, month: BORN_MONTH })}</p>
       </div>
       <ul className="tastes">
-        {TAG !== undefined && TAG_WHEN !== undefined && <Taste item="days"><TagHead tag={TAG} index={0} pose={POSE} /><WhenLines when={TAG_WHEN} days={DAYS} /><TagDates tag={TAG} /><p className="rest">{firstSentence(TAG.text)}</p></Taste>}
+        {SPECIAL !== undefined && <Taste item="days"><SpecialHead item={SPECIAL} /><SpecialTodo item={SPECIAL} /><WhenBoard when={SPECIAL.when} months={whenMonths(SPECIAL.when, madeOn(REPORT))} look={SPECIAL.dates} /></Taste>}
         {REPORT.glance !== undefined && <Taste item="glance"><GlanceRows glance={REPORT.glance} report={REPORT} /></Taste>}
         <Taste item="calendar"><YearSheet days={AUTUMN} today="" lit={null} /><LevelNames /></Taste>
         <Taste item="months"><TwelveMonths marks={FLOWS} /><FlowKey /></Taste>

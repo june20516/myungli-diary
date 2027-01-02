@@ -24,6 +24,15 @@ a { color: inherit; }
 /* 고른 날의 글에서도 한 해의 선(.sheet366)처럼 해를 달 위에 작게 적고, 날짜는 달과 같은 줄에 둡니다. */
 .found small { display: block; font-size: .6875rem; line-height: 1.2; letter-spacing: -.04em; color: var(--quiet); }
 .found p:has(small) { align-items: last baseline; }
+/* 모아 보는 곳: 날짜와 이름의 짝을 div로 묶어도 design의 두 칸을 그대로 씁니다. 파일의 이름은 링크가 아니라 같은 모습을 여기서 줍니다. */
+.month-panel dl > div { display: contents; }
+.month-days > * + * { margin-top: 12px; }
+/* 나머지 수는 날짜 한 칸보다 길어 줄 전체를 씁니다. */
+.after > .rest-count { grid-column: 1 / -1; }
+.kind { display: grid; grid-template-columns: 44px 1fr; gap: 0 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+.kind > .prop { width: 44px; height: 44px; object-fit: contain; }
+/* 파일에서 쪽이 나뉠 수 있게 줄마다 가른 판은 한 판처럼 붙여 놓습니다. */
+.leafpage .body > div:has(> .board:only-child) { margin-top: 4px; }
 .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* 내려받는 파일과 공유 그림을 그리는 자리(save/stage.ts). PDF의 글자 폭과 맞도록 글꼴의 꾸밈을 끕니다. */
 .save-stage { position: fixed; top: 0; left: -10000px; font-kerning: none; font-feature-settings: normal; }
