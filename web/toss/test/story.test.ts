@@ -134,3 +134,17 @@ test.each(Object.entries(REPORTS))("첫머리에 본문의 특별한 날이 모�
   const inStory = scenes(report).map(({ key }) => key);
   expect(inBody.filter((key) => !inStory.includes(key))).toEqual([]);
 });
+
+test("어림한 값이라는 한마디는 비율이 처음 나오는 이름표와 비율 장면에서만", () => {
+  const withEstimate = (report: NewYearReport) => scenes(report).filter(({ estimate }) => estimate !== undefined);
+  for (const report of Object.values(REPORTS)) {
+    const firstRare = scenes(report).find(({ rare }) => rare !== undefined);
+    const last = scenes(report).find(({ key }) => key === "rarity");
+    expect(withEstimate(report)).toEqual([firstRare, last].filter((scene) => scene !== undefined));
+  }
+  const [first, second, third] = REPORT.tags ?? [];
+  if (first === undefined || second === undefined || third === undefined) throw new Error("견본의 이름표가 셋보다 적음");
+  const common = { ...first, rarity: { oneIn: 2 } };
+  const rare = [second, third].map((tag) => ({ ...tag, rarity: { oneIn: 20 } }));
+  expect(tagScenes(common, ...rare).map(({ rare: ratio, estimate }) => [ratio !== undefined, estimate !== undefined])).toEqual([[false, false], [true, true], [true, false]]);
+});

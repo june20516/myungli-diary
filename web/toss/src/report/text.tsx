@@ -19,6 +19,11 @@ export function PeriodTitle({ period }: { readonly period: Period }) {
   return <><span className="unbroken">{start} ~</span> <span className="unbroken">{end}</span></>;
 }
 
+/** 눈으로는 자리와 크기로 나뉘는 두 글 사이에서 낭독기만 쉬어 읽습니다. */
+export function SpokenPause() {
+  return <span className="spoken">, </span>;
+}
+
 /** 항목 하나. 화면에 처음 들어올 때 안의 그림이 한 번 자랍니다(body.css의 .seen). */
 export function Section({ id, children }: { readonly id?: string; readonly children: ReactNode }) {
   const section = useRef<HTMLElement>(null);

@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { ChapterSheep } from "./band.tsx";
 import { MonthCells, Sign, isOver } from "./cells.tsx";
-import { PeriodTitle } from "./text.tsx";
+import { PeriodTitle, SpokenPause } from "./text.tsx";
 import type { Glance, GlanceCaution, GlanceMonth, Month, NewYearReport, Period } from "./types.ts";
 import { dayText, monthTitle, periodText, plain, weekdayName } from "./words.ts";
 
@@ -68,7 +68,7 @@ function Item({ chapter, label, children }: { readonly chapter: "good" | "cautio
 }
 
 function MonthName({ period, months }: { readonly period: Period; readonly months: readonly Month[] }) {
-  return <p className="big">{monthNames(period, months)}<small><PeriodTitle period={period} /></small></p>;
+  return <p className="big">{monthNames(period, months)}<SpokenPause /><small><PeriodTitle period={period} /></small></p>;
 }
 
 interface GlanceProps {
@@ -96,7 +96,7 @@ export function GoodItem({ glance, report, today }: GlanceProps) {
   if (bestDay !== undefined && good.passed !== undefined) {
     return (
       <Item chapter="good" label={t("toss-report.glance.item.label.bestDay")}>
-        <p className="big">{dayText(bestDay)}<small>{weekdayName(bestDay)}</small></p>
+        <p className="big">{dayText(bestDay)}<SpokenPause /><small>{weekdayName(bestDay)}</small></p>
         <p className="small quiet">{t("toss-report.glance.item.label.passed")} {monthNames(good.passed, months)}, {periodText(good.passed)}</p>
         <p className="name">{plain(good.text)}</p>
       </Item>
