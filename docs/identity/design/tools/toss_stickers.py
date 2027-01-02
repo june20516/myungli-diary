@@ -17,7 +17,7 @@ OUT = Path(__file__).resolve().parents[1] / "web/toss/story/img"
 # 받은 이름 → 쓰는 이름. front~curl은 테두리가 이미 얇고 덧그림의 좌표(sheep.js)와 맞아 자르지 않는다
 KEPT_SHEEP = {"front": "front", "side": "chew", "back": "back", "curl": "nap"}
 TRIMMED_SHEEP = ("friends", "jump", "star", "trip", "wow", "cheer", "umbrella", "note", "desk", "piggy", "stretch", "look", "walk", "calendar", "wave")
-UNUSED_PROPS = {"letter"}  # 하트 편지는 묵은 일을 터는 날과 맞지 않아 빗자루로 바꿈(V170)
+UNUSED_PROPS = {"broom"}  # "미안했던 일 풀기 좋은 날"(AQ12)에는 빗자루보다 부치지 않은 편지가 맞다
 EDGE = 9  # 남길 흰 테두리(폭 640 그림에서)
 SHADOW = (8, 5, 0.3)  # 양의 그림자: 아래로, 흐림, 진하기. 움직이는 양에 CSS 그림자를 걸면 매번 다시 그려 느리다
 NO_PINK = {"lantern", "mugs", "wave"}  # 분홍과 보라가 없는 소품. 안쪽에 갇힌 잔색까지 지운다

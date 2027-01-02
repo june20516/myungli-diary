@@ -1,0 +1,6 @@
+/* 견주려고 그린 안의 모습. 고른 안(달 칸 판)은 web/toss/board/board.css에 있다 */
+.rows{display:grid;gap:0}.rows>div{display:grid;grid-template-columns:3rem 1fr;align-items:center;border-top:1px solid #eeedf2;min-height:34px}.rows .month{font-weight:600;font-size:.8125rem}.rows .month small{display:block;font-size:.6875rem}
+.track{position:relative;height:28px}.track i{position:absolute;top:0;height:28px;min-width:26px;background:var(--ground);color:var(--on,#fff);font-style:normal;display:grid;place-items:center;font-size:.8125rem}.track b{font-weight:600}
+.written{display:grid;gap:8px;font-weight:600;font-size:1.0625rem}.written p{display:grid;grid-template-columns:3rem 1fr}
+.minis .seven{display:grid;grid-template-columns:repeat(7,1fr);font-size:8px;text-align:center;margin-top:4px}.minis i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;color:#8b899a}.minis .on{background:var(--ground,var(--ink));color:var(--on,#fff);font-weight:600}
+.strip12{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center;font-weight:600;font-size:.75rem;margin-bottom:16px}.slot{position:relative;height:44px;background:#f3f2f7;margin-bottom:4px}.slot i{position:absolute;inset-block:0;background:var(--ground,var(--ink))}

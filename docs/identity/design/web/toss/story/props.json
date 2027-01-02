@@ -1,6 +1,7 @@
 {
  "best": "cup",
  "trip": "suitcase",
+ "promise": "talk",
  "kinds": {
   "samhap": "mugs",
   "samhap_with_year": "puzzle",
@@ -19,7 +20,7 @@
   "good_days_run": "clover",
   "no_caution_run": "umbrella",
   "good_months_run": "sprout",
-  "cheonsa": "broom"
+  "cheonsa": "letter"
  },
  "families": {
   "people": "mugs",
@@ -32,7 +33,7 @@
   "attention": "hat",
   "focus": "moon",
   "timing": "clover",
-  "fresh_start": "broom"
+  "fresh_start": "letter"
  },
  "sheep": {
   "samhap": "friends",
