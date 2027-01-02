@@ -1362,7 +1362,7 @@
     {
      "id": "toss-report.month.key.label",
      "source": "ui",
-     "role": "달과 날이 함께 쓰는 범례 한 벌의 말 셋: 가장 좋음, 좋음, 조심. 달을 고르는 칸 아래와 그달의 날짜 달력 아래"
+     "role": "범례 두 벌의 말 셋씩. 달을 고르는 칸 아래는 달의 흐름(`best`, `good`, `caution`), 그달의 날짜 달력 아래는 날의 등급(`dayBest`, `dayGood`, `dayCaution`). 표시와 색은 한 벌이고 말만 옆에 있는 것의 이름을 따름(AQ14-R3)"
     },
     {
      "id": "toss-report.month.past.label",
@@ -1428,6 +1428,26 @@
      "id": "toss-report.special.all.note",
      "source": "ui",
      "role": "특별한 날을 모아 보는 곳의 제목 바로 아래. 왜 2월 4일부터 1년인지 짧게. 풀이 기간이 시작한 뒤에 만든 리포트는 만든 날부터 2028년 2월 4일까지 남은 날이라는 것"
+    },
+    {
+     "id": "toss-report.special.all.way.label",
+     "source": "ui",
+     "role": "모아 보는 곳에서 찾는 길 둘의 이름: 할 일로 찾기, 달로 찾기. 맨 위의 누를 글자와 각 묶음의 제목이 같은 말을 씀. 파일에는 제목만 있음"
+    },
+    {
+     "id": "toss-report.special.all.weekday.note",
+     "source": "ui",
+     "role": "할 일로 찾기의 제목 바로 아래. 날이 여럿인 이름과 표에서는 토요일이나 일요일이 든 날에만 요일을 적었다는 것. 날이 여럿인 이름이 없으면 없음"
+    },
+    {
+     "id": "toss-report.special.all.part.label",
+     "source": "ui",
+     "role": "달로 찾기의 표에서 이어지는 때와 조심할 때가 그달의 어디인지 넷: 며칠부터(`from`), 며칠까지(`to`), 한 달 내내(`through`), 며칠만 빼고 한 달 내내(`except`, 날짜는 하나에서 셋)"
+    },
+    {
+     "id": "toss-report.special.all.overlap.rule.note",
+     "source": "ui",
+     "role": "겹치는 짝마다 날짜 아래 한 줄, 그날 무엇을 할지 여섯: 날이 모두 같거나 여행 안에 드는 하루라 함께 해도 됨(`together`), 가장 좋은 날의 일만(`best`), 여행만(`trip`), 그 밖의 하루뿐인 일만(`single`), 하나만 하고 다른 일은 겹치지 않는 날에(`split`), 하루뿐인 일이 둘 넘어 하나만 고름(`one`). 먼저 하라고 하면 그다음에 다른 일도 하라는 말로 읽힘"
     },
     {
      "id": "toss-report.special.all.group.label",
