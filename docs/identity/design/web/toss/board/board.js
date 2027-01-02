@@ -64,5 +64,15 @@ export function boardOf(from, kinds) {
 /** 조심할 달(절기로 나눈 달)에 드는지. 기간은 하루라도 걸치면 든다 */
 export const touches = ({ start, end }, periods) => periods.some((period) => start <= period.end && period.start <= end);
 
+/** 날이 든 첫 줄(철)부터 마지막 줄까지. 가운데 줄은 비어도 그려야 달이 빠진 것으로 읽히지 않는다(AQ12-R13) */
+export function rowsBetween(months) {
+  const rowOf = (index) => Math.floor(index / ROW);
+  const isFilled = ({ pieces }) => pieces.length > 0;
+  const first = months.findIndex(isFilled);
+  if (first === -1) return [];
+  return months.slice(rowOf(first) * ROW, (rowOf(months.findLastIndex(isFilled)) + 1) * ROW);
+}
+
+/* 옛 규칙. web이 rowsBetween으로 바꾸면 지운다 */
 /** 표시가 하나도 없는 줄(철)을 뺀다. 칸의 자리는 그대로라 어느 줄이든 2, 5, 8, 11월에서 시작한다 */
 export const filledRows = (months) => months.filter((_, i) => months.slice(i - (i % ROW), i - (i % ROW) + ROW).some(({ pieces }) => pieces.length > 0));

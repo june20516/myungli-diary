@@ -1,5 +1,5 @@
 // 특별한 날의 그림(하나, 모아 보는 판)과 달 칸. 시안의 모든 화면과 파일이 함께 쓴다. 문구는 writing의 안(#2118)과 가안이다
-import { boardOf, filledRows, monthsFrom, runsOf, touches } from "../../web/toss/board/board.js";
+import { boardOf, rowsBetween, monthsFrom, runsOf, touches } from "../../web/toss/board/board.js";
 import { PROPS, propOf } from "../2026-12-30-toss-story/draw.js";
 import { at, day, head, monthOf, picture, query, range, tagPoses, text, weekday, when } from "../2026-12-30-toss-body/parts.js";
 
@@ -62,7 +62,7 @@ export function specialOf(report, { today, still = false }) {
   ].filter(Boolean);
   const state = (run) => `${run.end < today ? " past" : ""}${touches(run, cautions) ? " care" : ""}`;
   const date = (kind) => (piece) => `<span class="date ${piece.shape} ${look(kind)}${state(piece)}">${piece.shape === "whole" ? `${piece.days}${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</span>`;
-  const boardMonths = (kind) => filledRows(boardOf(from, [kind]));
+  const boardMonths = (kind) => rowsBetween(boardOf(from, [kind]));
   const board = (kind, months = boardMonths(kind)) => `<div class="board" ${color(kind)}>${cells(months, ({ pieces }) => `<div class="dates">${pieces.map(date(kind)).join("") || '<span class="none">없음</span>'}</div>`)}</div>`;
   const coming = ({ runs, whole }) => (whole ? undefined : runs.find(({ end }) => end >= today));
   function nextDay(kind) {

@@ -57,6 +57,22 @@ def test_the_last_four_days_get_a_cell_only_when_needed():
     assert call("monthsFrom", "2027-02-04", [{"start": "2028-02-02", "end": "2028-02-02"}])[-1]["key"] == "2028-02"
 
 
+def rows_drawn(*dates: str) -> list[str]:
+    months = call("boardOf", "2027-02-04", [{"id": "a", "runs": [{"start": date, "end": date} for date in dates]}])
+    return [month["key"] for month in call("rowsBetween", months)]
+
+
+def test_rows_between_the_first_and_last_day_are_kept():
+    """가운데 줄을 빼면 4월 다음에 8월이 나와 달이 빠진 것으로 읽힙니다(AQ12-R13)."""
+    drawn = rows_drawn("2027-04-20", "2027-10-17", "2028-01-15")
+    assert len(drawn) == 12 and drawn[0] == "2027-02" and drawn[-1] == "2028-01"
+
+
+def test_rows_outside_the_days_are_dropped():
+    assert rows_drawn("2027-10-24") == ["2027-08", "2027-09", "2027-10"]
+    assert rows_drawn() == []
+
+
 @pytest.mark.parametrize("path", SAMPLES, ids=lambda path: path.stem)
 def test_every_day_of_the_samples_is_on_the_board(path):
     report = json.loads(path.read_text(encoding="utf-8"))
