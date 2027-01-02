@@ -20,7 +20,7 @@
 - {slot: toss-home, key: "toss-home.inside.item.body#calendar", text: "어느 날이 잘 풀리고 어느 날을 조심할지 날짜로 알려 드려요. 약속을 잡을 때 펼쳐 보세요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#days", text: "가장 좋은 날과 여행 가기 좋은 날, 사주마다 다른 날을 날짜로 알려 드려요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#same", text: "약 800명 중 1명"}
-- {slot: toss-home, key: "toss-home.inside.item.body#glance", text: "언제 힘이 붙고 언제 조심할지, 올해 기억할 한 가지까지 석 줄로 봐요."}
+- {slot: toss-home, key: "toss-home.inside.item.body#glance", text: "언제 힘이 붙고 언제 조심할지, 올해 기억할 한 가지까지 한자리에서 봐요."}
 - {slot: toss-home, key: "toss-home.inside.item.body#topics", text: "올해 네 가지가 어떻게 흘러가는지, 눈여겨볼 달은 언제인지 읽어요."}
 - {slot: toss-home, key: "toss-home.inside.read.label", text: "가상 인물의 리포트에서 '일'의 첫 단락을 그대로 옮겼어요"}
 - {slot: toss-home, key: "toss-home.inside.calendar.month.label", text: "2027년 10월"}
@@ -235,7 +235,7 @@
 - {slot: toss-report, key: "toss-report.calendar.legend.label#good", text: "잘 풀림 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#neutral", text: "무난 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.legend.label#caution", text: "조심 {n}일"}
-- {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날은 아니니, 큰 결정만 미뤄 보세요."}
+- {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날이라는 뜻은 아니에요."}
 - {slot: toss-report, key: "toss-report.special.section.head", text: "2027년의 특별한 날"}
 - {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."}
 - {slot: toss-report, key: "toss-report.special.basis.note", text: "특별한 날은 한 가지만 보고 골라서, 하루 전체로 보면 무난한 날일 수 있어요."}
