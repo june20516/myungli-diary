@@ -33,7 +33,7 @@ const ESTIMATE = "태어날 수 있는 날로 어림한 수예요.";
 const scenes = [
   { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
   { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
-  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.count?.value, over: kindOf(`tag-${i}`).runs.length === 1 && !kindOf(`tag-${i}`).whole ? "" : special.whenOf(kindOf(`tag-${i}`)), title: kindOf(`tag-${i}`).title, long: true, dates: kindOf(`tag-${i}`).whole ? [] : special.shortDates(kindOf(`tag-${i}`)), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명만 받는 이름`, estimate: tag.rarity?.oneIn >= 5 && ESTIMATE })),
+  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.count?.value, over: kindOf(`tag-${i}`).runs.length === 1 && !kindOf(`tag-${i}`).whole ? "" : special.whenOf(kindOf(`tag-${i}`)), title: kindOf(`tag-${i}`).title, long: true, dates: kindOf(`tag-${i}`).whole ? [] : special.shortDates(kindOf(`tag-${i}`)), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게만 있어요`, estimate: tag.rarity?.oneIn >= 5 && ESTIMATE })),
   trip && { kind: "trip", prop: PROPS.trip, direction: trip.direction, over: "여행 가기 좋은 날", title: special.dateText(trip), line: first(trip.text) },
   best && { kind: "best", prop: PROPS.best, weekday: weekday(best.date), over: "2027년에 가장 좋은 날", title: special.dateText({ start: best.date, end: best.date }), line: first(best.text) },
   year.rarity && { kind: "rarity", over: "같은 2027년을 만나는 사람", title: `약 ${year.rarity.oneIn.toLocaleString("ko")}명 중 1명`, estimate: ESTIMATE },
