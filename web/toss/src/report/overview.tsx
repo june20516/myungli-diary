@@ -135,21 +135,22 @@ export function CareNote({ cautions, children }: { readonly cautions: readonly P
   );
 }
 
-/** 겹치는 날과 조심할 때. 규칙은 그것이 쓰이는 자리에서 말합니다. 둘 다 없으면 null입니다. */
+/** 겹치는 날과 조심할 때. 규칙은 그것이 쓰이는 자리에서 말하고, 이 리포트에 없는 것은 가리키지 않습니다. 둘 다 없으면 null입니다. */
 export function dayNotes(report: NewYearReport, items: Items, today: string): ReactNode {
   const overlaps = overlapsOf(items, today);
   const cautions = cautionsMet(items.flatMap(({ when }) => when.stretches), cautionsOf(report));
   if (overlaps.length === 0 && cautions.length === 0) return null;
+  const hasLong = groupsOf(items).long.length > 0;
   return (
     <div className="day-notes">
       {overlaps.length > 0 && (
         <div>
           <h3 className="name">{t("toss-report.special.all.overlap.title")}</h3>
-          <p className="todo">{t("toss-report.special.all.overlap.note")}</p>
+          <p className="todo">{t("toss-report.special.all.overlap.note")}{hasLong && ` ${t("toss-report.special.all.overlap.long.note")}`}</p>
           <ul className="pairs">{overlaps.map((overlap) => <OverlapRow key={overlap.dates[0]} overlap={overlap} />)}</ul>
         </div>
       )}
-      {cautions.length > 0 && <CareNote cautions={cautions}><p className="todo">{t("toss-report.special.when.less.note")}</p></CareNote>}
+      {cautions.length > 0 && <CareNote cautions={cautions}><p className="todo">{t("toss-report.special.when.less.note")}{report.glance !== undefined && ` ${t("toss-report.special.when.less.where.note")}`}</p></CareNote>}
     </div>
   );
 }

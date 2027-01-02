@@ -9,6 +9,7 @@ import { groupOf, groupsOf, ledgerColumns, ledgerMonths, overlapsOf, shortItems,
 import { KindEntry, Ledger, MonthDays, Overview, dayNotes, specialMonths } from "../src/report/overview.tsx";
 import { specialItems, type SpecialItem } from "../src/report/special.tsx";
 import type { NewYearReport } from "../src/report/types.ts";
+import { weekendNote } from "../src/report/when-words.ts";
 import { cautionsOf, madeOn, type Stretch } from "../src/report/when.ts";
 import { lengthOf, plain } from "../src/report/words.ts";
 
@@ -70,7 +71,7 @@ test("자주 오는 날의 표: 남은 날이 모두 있고, 달을 넘는 날�
   const html = renderToStaticMarkup(<Ledger items={items} months={months} />);
   const cells = [...html.matchAll(/<td data-name="([^"]+)">(.*?)<\/td>/g)].map(([, name, cell = ""]) => `${name ?? ""}: ${cell.replaceAll(/<[^>]+>/g, "")}`);
   const none = t("toss-report.special.all.none.label.cell");
-  expect(cells).toEqual(["산책하기: 30~5월 1", `모임하기: ${none}`, "산책하기: 8(토), 10", `모임하기: ${none}`, `산책하기: ${none}`, "모임하기: 3"]);
+  expect(cells).toEqual(["산책하기: 30~5월 1(금, 토)", `모임하기: ${none}`, "산책하기: 8(토), 10", `모임하기: ${none}`, `산책하기: ${none}`, "모임하기: 3"]);
   expect(html).toContain("<small>2028년 </small>1월");
 });
 
@@ -145,4 +146,28 @@ test("조심할 때가 다음 달로 이어지면 묶음 끝에 언제까지인�
   const until = t("toss-report.special.when.less.until.label", { date: "5월 5일" });
   expect(april).toContain(until);
   expect(may).not.toContain(until);
+});
+
+test("표의 요일은 토요일이나 일요일이 하루라도 든 때에만, 이틀이면 둘 다, 사흘부터는 양 끝", () => {
+  expect(weekendNote(stretch("2027-06-03", "2027-06-04"))).toBe("");
+  expect(weekendNote(stretch("2027-06-05"))).toBe("(토)");
+  expect(weekendNote(stretch("2027-06-04", "2027-06-05"))).toBe("(금, 토)");
+  expect(weekendNote(stretch("2027-06-04", "2027-06-07"))).toBe("(금~월)");
+});
+
+test("안내는 이 리포트에 있는 것만 가리킴", () => {
+  const long = t("toss-report.special.all.overlap.long.note");
+  const where = t("toss-report.special.when.less.where.note");
+  const overlapped = [itemOn("산책", "2027-06-10"), itemOn("요리", "2027-06-10")];
+  const notesOf = (report: NewYearReport, items: readonly SpecialItem[]) => renderToStaticMarkup(<>{dayNotes(report, items, "2027-02-04")}</>).replaceAll("&#x27;", "'");
+  expect(notesOf(ME, overlapped)).not.toContain(long);
+  expect(notesOf(ME, [...overlapped, itemOn("정리", "2027-03-01~2027-04-20")])).toContain(long);
+
+  const withoutGlance = { ...ME };
+  Reflect.deleteProperty(withoutGlance, "glance");
+  const inCaution = cautionsOf(ME).map(({ start }) => itemOn("산책", start));
+  expect(notesOf(ME, inCaution)).toContain(where);
+  const old = notesOf(withoutGlance, inCaution);
+  expect(old).toContain(t("toss-report.special.when.less.note"));
+  expect(old).not.toContain(where);
 });
