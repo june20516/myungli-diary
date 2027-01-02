@@ -9,8 +9,13 @@ import (
 	"github.com/june20516/myungli-diary/server/internal/httpapi/gen"
 )
 
-//go:embed tag_shares_2027.json
-var tagShares2027 []byte
+// tagShares2027은 이름표를 고를 때의 비율(그해 12월 31일까지), shownShares2027은 화면이 말하는 비율(풀이의 끝까지)입니다.
+var (
+	//go:embed tag_shares_2027.json
+	tagShares2027 []byte
+	//go:embed tag_shares_shown_2027.json
+	shownShares2027 []byte
+)
 
 // everyone은 비율의 분모입니다.
 const everyone = 10000
@@ -38,7 +43,7 @@ type tagStep [2]int
 type tagShares map[gen.ReportTagKind]map[int][]tagStep
 
 // tagShareTable은 비율 표입니다. 원국의 글자를 보는 이름표가 있어 태어난 시간을 아는 사람과 모르는 사람을 나눕니다.
-// 가상의 사람들에게 tagsOn을 돌려 셉니다(TestTagShareTable).
+// 가상의 사람들에게 tagsOn(고르는 비율)과 shownTagsOn(보여 주는 비율)을 돌려 셉니다(TestTagShareTable).
 type tagShareTable struct {
 	TimeKnown   tagShares `json:"timeKnown"`
 	TimeUnknown tagShares `json:"timeUnknown"`
