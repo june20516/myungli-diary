@@ -3,7 +3,7 @@ import { touches } from "@design/web/toss/board/board.js";
 import { t } from "../copy/ko.ts";
 import type { Period } from "./types.ts";
 import type { Stretch, When } from "./when.ts";
-import { datesIn, dayAfter, dayNumber, dayText, daysUntil, endText, lengthOf, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
+import { datesIn, dayAfter, dayNumber, dayText, daysUntil, endText, lengthOf, monthTitle, periodText, weekdayName, weekdaysNote } from "./words.ts";
 
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
@@ -123,6 +123,3 @@ export function weekendNote(stretch: Dates): string {
   const hasWeekend = datesIn(stretch).some((date) => "토일".includes(weekdayName(date).charAt(0)));
   return hasWeekend ? stretchWeekdays(stretch) : "";
 }
-
-/** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */
-export const spokenStretch = ({ start, end }: Stretch) => (start === end ? weekdayText(start) : shortPeriodText({ start, end }, weekdayText));

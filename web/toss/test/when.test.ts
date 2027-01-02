@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 import { REPORTS } from "../preview/reports.ts";
 import { knownTags } from "../src/report/tags.ts";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
+import { cautionsMet } from "../src/report/when-words.ts";
 import { cautionsOf, whensOf, type When } from "../src/report/when.ts";
 
 const ME = me.newYear as NewYearReport;
@@ -21,7 +22,7 @@ test("본문의 차례대로 모두 같은 모양으로 나옴", () => {
 
 test("하루와 나흘: 양 끝을 모두 센 길이", () => {
   const [best, trip] = whens(ME);
-  expect(best?.stretches).toEqual([{ start: "2027-10-24", end: "2027-10-24", length: 1, isPast: false, inCaution: false }]);
+  expect(best?.stretches).toEqual([{ start: "2027-10-24", end: "2027-10-24", length: 1, isPast: false }]);
   expect(trip?.stretches).toMatchObject([{ start: "2027-05-21", end: "2027-05-24", length: 4 }]);
 });
 
@@ -54,7 +55,7 @@ test("조심할 달에 하루라도 드는지", () => {
   const caution = ME.months.find(({ flow }) => flow === "caution");
   if (caution === undefined) throw new Error("견본에 조심할 달이 없음");
   const only = { ...ME, specialDays: {}, months: [caution] };
-  const overlap = (start: string, end: string) => whensOf(only, [tagOf({ period: { start, end } })], "")[0]?.stretches[0]?.inCaution;
+  const overlap = (start: string, end: string) => cautionsMet(whensOf(only, [tagOf({ period: { start, end } })], "")[0]?.stretches ?? [], cautionsOf(only)).length > 0;
   expect(overlap(caution.start, caution.end)).toBe(true);
   expect(overlap("2027-02-04", caution.start)).toBe(true);
   expect(overlap("2028-01-20", "2028-01-22")).toBe(false);

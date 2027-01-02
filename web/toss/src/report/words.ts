@@ -49,10 +49,6 @@ export const weekdayName = (date: string) => `${"일월화수목금토".charAt(w
 /** (일), (수, 목), (금~월). 셋부터는 양 끝만 적습니다. */
 export const weekdaysNote = (names: readonly string[], length: number) => `(${names.join(length > 2 ? "~" : ", ")})`;
 
-export function weekdayText(date: string): string {
-  return `${dayText(date)} ${weekdayName(date)}`;
-}
-
 export const dayNumber = ({ date }: Pick<Day, "date">) => Number(date.slice(8));
 
 const DAY_MS = 86_400_000;
@@ -95,10 +91,3 @@ export function decadeText({ startYear, endYear, pillar }: NonNullable<Daeun["pe
 export const endText = ({ start, end }: Period) => (yearOf(start) === yearOf(end) ? `${String(monthOf(end))}월 ${String(at(end).getUTCDate())}일` : dayText(end));
 
 export const periodText = (period: Period) => `${dayText(period.start)} ~ ${endText(period)}`;
-
-/** 9월 16일 목요일 ~ 19일 일요일. 달이 같으면 뒤에는 되풀이하지 않습니다. */
-export function shortPeriodText({ start, end }: Period, textOf: (date: string) => string): string {
-  const month = monthTitle(end.slice(0, 7));
-  const last = monthTitle(start.slice(0, 7)) === month ? textOf(end).replace(`${month} `, "") : textOf(end);
-  return `${textOf(start)} ~ ${last}`;
-}
