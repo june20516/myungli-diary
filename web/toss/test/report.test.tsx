@@ -137,7 +137,9 @@ test("이름표: 있는 만큼만 차례대로, 0개이거나 필드가 없으�
 
 test("이름표의 날 수: 흩어진 날, 이어지는 날, 한 해 내내", () => {
   const html = tagged(WITH_RUN);
-  expect(html).toContain(t("toss-report.special.tag.count.label.times", { n: 22 }));
+  const [first] = TAGS;
+  if (first === undefined) throw new Error("견본에 이름표가 없음");
+  expect(tagged([{ ...first, allDates: ["2027-03-02", "2027-05-09", "2028-02-04"] }])).toContain(t("toss-report.special.tag.count.label.times", { n: 3 }));
   expect(html).toContain(t("toss-report.special.tag.count.label.days", { n: 32 }));
   expect(html).toContain(t("toss-report.special.tag.count.label.year"));
   expect(tagged([{ ...RUN, kind: "good_months_run", count: { value: 3, unit: "month" } }])).toContain(t("toss-report.special.tag.count.label.months", { n: 3 }));

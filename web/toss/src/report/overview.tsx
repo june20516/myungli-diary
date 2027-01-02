@@ -54,8 +54,10 @@ function KindDates({ when }: { readonly when: When }) {
   if (stretches.length === 1 && only !== undefined) return <p className="dates-line"><StretchDate stretch={only} /></p>;
   const left = stretchesLeft(when);
   if (isMany(when)) return <MonthDates stretches={left} />;
+  // 이어진 날과 해가 붙는 날은 길어서 넓은 칸에 놓습니다.
+  const isLong = left.some(({ start, length }) => length > 1 || isNextYear(start));
   return (
-    <p className={left.some(({ length }) => length > 1) ? "after spans" : "after"}>
+    <p className={isLong ? "after spans" : "after"}>
       {left.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}
     </p>
   );
