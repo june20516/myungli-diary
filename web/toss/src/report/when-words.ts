@@ -3,7 +3,7 @@ import { touches } from "@design/web/toss/board/board.js";
 import { t } from "../copy/ko.ts";
 import type { Period } from "./types.ts";
 import type { Stretch, When } from "./when.ts";
-import { dayAfter, dayNumber, dayText, daysUntil, endText, lengthOf, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
+import { datesIn, dayAfter, dayNumber, dayText, daysUntil, endText, lengthOf, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
 
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
@@ -118,10 +118,10 @@ export function daysInMonth({ start, end }: Period): string {
   return `${first}~${isSameMonth ? String(dayNumber({ date: end })) : endText({ start, end }).replace(/일$/, "")}`;
 }
 
-/** 자주 오는 날의 표에서는 토요일과 일요일에만 요일을 붙입니다. */
-export function weekendNote({ start }: Period): string {
-  const weekday = weekdayName(start).charAt(0);
-  return "토일".includes(weekday) ? weekdaysNote([weekday], 1) : "";
+/** 자주 오는 날의 표에서는 토요일이나 일요일이 하루라도 든 때에만 요일을 붙입니다. 4~5(금, 토) */
+export function weekendNote(stretch: Dates): string {
+  const hasWeekend = datesIn(stretch).some((date) => "토일".includes(weekdayName(date).charAt(0)));
+  return hasWeekend ? stretchWeekdays(stretch) : "";
 }
 
 /** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */
