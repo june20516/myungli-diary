@@ -1,5 +1,5 @@
 {
-  "version": "76b52bebce5ec3ce",
+  "version": "730b5cc085438526",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -15868,7 +15868,7 @@
       "key": "new_year.day.best_reason.gwiin_day",
       "variant": "single",
       "lang": "ko",
-      "body": "사주에서 어려울 때 돕는 사람을 뜻하는 천을귀인이 드는 날이에요. 귀인의 날은 태어난 날의 글자로 찾아요."
+      "body": "어려울 때 돕는 사람을 사주에서는 천을귀인이라고 해요. 이날은 그 귀인이 드는 날이에요. 귀인의 날은 태어난 날의 글자로 찾아요."
     },
     {
       "slot": "new_year.day",
@@ -16225,7 +16225,7 @@
       "key": "new_year.month_ending.siksang",
       "variant": "single",
       "lang": "ko",
-      "body": "지금 달은 {end_date}까지예요. 하고 싶은 말이나 만들던 것이 있다면 하나만 마저 해 보세요."
+      "body": "지금 달은 {end_date}까지예요. 하고 싶은 말이나 만들던 것이 있다면 그 전에 마저 해 보세요."
     },
     {
       "slot": "new_year.month_meet",
@@ -20614,7 +20614,7 @@
       "key": "new_year_2027.branch.gap.late",
       "variant": "single",
       "lang": "ko",
-      "body": "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 사려던 것과 고치려던 것 가운데, 아직도 마음이 가는 하나만 올해 안에 해도 충분해요."
+      "body": "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 사려던 것과 고치려던 것이 남아 있다면, 아직도 마음이 가는 것부터 챙겨 보세요."
     },
     {
       "slot": "new_year_2027.branch",
