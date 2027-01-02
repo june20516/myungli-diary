@@ -64,13 +64,15 @@ function daysScenes(report: NewYearReport, tags: readonly ReportTag[]): readonly
   const { promise } = report.specialDays;
   const whens = new Map(whensOf(report, tags, madeOn(report)).map((when) => [when.key, when]));
   const poses = tagPoses(tags);
+  // 어림한 값이라는 한마디는 비율이 처음 나오는 장면에서만 합니다(AQ13-R7).
+  const firstRare = tags.find((tag) => rarityText(tag) !== null && propOf(tag) !== undefined && whens.has(tagKey(tag)));
   const ofTags = tags.flatMap((tag, index) => {
     const prop = propOf(tag);
     const rare = rarityText(tag);
     const when = whens.get(tagKey(tag));
     if (prop === undefined || when === undefined) return [];
     const scene = daysScene(when, index, { prop, sheep: poses[index], count: tag.count?.value }, tag.text);
-    return [rare === null ? scene : { ...scene, rare, estimate: t("toss-story.rarity.note") }];
+    return [{ ...scene, ...(rare !== null && { rare }), ...(tag === firstRare && { estimate: t("toss-story.rarity.note") }) }];
   });
   const promised = whens.get("promise");
   if (promise === undefined || promised === undefined) return ofTags;

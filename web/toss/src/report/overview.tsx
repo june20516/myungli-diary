@@ -9,7 +9,7 @@ import { MonthSign } from "./cells.tsx";
 import { allSameDays, groupOf, groupsOf, ledgerColumns, ledgerMonths, overlapsOf, shortItems, shortTitle, stretchesIn, type GroupName, type Overlap } from "./groups.ts";
 import { JumpLink } from "./jump.tsx";
 import type { SpecialItem } from "./special.tsx";
-import { Section } from "./text.tsx";
+import { Section, SpokenPause } from "./text.tsx";
 import type { NewYearReport, Period } from "./types.ts";
 import { cautionsMet, daysInMonth, exceptText, joinedOf, stretchDays, stretchesLeft, weekendNote } from "./when-words.ts";
 import { cautionsOf, madeOn, type When } from "./when.ts";
@@ -186,7 +186,7 @@ function DatedNames({ rows }: { readonly rows: readonly DatedRow[] }) {
       {rows.map(({ key, date, items }) => (
         <div key={key}>
           <dt>{date}</dt>
-          <dd>{items.map(({ when, prop }) => <span key={when.key}>{prop !== undefined && <PropImage prop={prop} />}{when.title}</span>)}</dd>
+          <dd>{items.map(({ when, prop }, index) => <span key={when.key}>{index > 0 && <SpokenPause />}{prop !== undefined && <PropImage prop={prop} />}{when.title}</span>)}</dd>
         </div>
       ))}
     </dl>
