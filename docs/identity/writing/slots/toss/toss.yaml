@@ -416,9 +416,12 @@
     - "toss-report.special.all.group.label#often"
     - toss-report.special.all.often.note
     - toss-report.special.all.axis.label
-    - toss-report.special.all.month.note
+    - toss-report.special.all.month.cta
+    - params: {dates: text}
+      keys: [toss-report.special.all.except.label]
     - toss-report.special.all.overlap.title
     - toss-report.special.all.overlap.note
+    - toss-report.special.all.overlap.same.label
     - "toss-report.special.all.view.label#kind"
     - "toss-report.special.all.view.label#month"
     - params: {n: text}
