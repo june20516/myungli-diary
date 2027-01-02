@@ -4,7 +4,7 @@ import me from "@examples/new-year-report-me.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { t } from "../src/copy/ko.ts";
-import { KindRow, MonthDays, Overview, busiestMonths, rareFirst, specialMonths } from "../src/report/overview.tsx";
+import { KindRow, MonthDays, Overview, rareFirst, specialMonths } from "../src/report/overview.tsx";
 import { specialItems } from "../src/report/special.tsx";
 import type { NewYearReport } from "../src/report/types.ts";
 import { cautionsOf, madeOn } from "../src/report/when.ts";
@@ -71,10 +71,13 @@ test("7월에 산 사람의 달은 7월부터", () => {
   expect(specialMonths(itemsOf(report), madeOn(report))[0]?.key).toBe("2027-07");
 });
 
-test("몰린 달은 셋까지만 말함", () => {
-  const month = (key: string, count: number) => ({ key, month: Number(key.slice(5)), year: null, gone: false, pieces: Array.from({ length: count }, (_, day) => ({ shape: "whole" as const, start: `${key}-0${String(day + 1)}`, end: `${key}-0${String(day + 1)}`, length: 1, days: String(day + 1), weekdays: [], ids: ["best"] })) });
-  const months = (...counts: number[]) => busiestMonths(counts.map((count, index) => month(`2027-0${String(index + 2)}`, count))).map(({ key }) => key);
-  expect(months(1, 3, 3, 0)).toEqual(["2027-03", "2027-04"]);
-  expect(months(2, 2, 2, 2)).toEqual([]);
-  expect(months(0, 0)).toEqual([]);
+test("조심할 때가 다음 달로 이어지면 묶음 끝에 언제까지인지 적음", () => {
+  const [april, may] = ["2027-04", "2027-05"].map((key) => {
+    const month = specialMonths(itemsOf(ME), madeOn(ME)).find((one) => one.key === key);
+    if (month === undefined) throw new Error(`견본에 없음: ${key}`);
+    return renderToStaticMarkup(<MonthDays month={month} items={itemsOf(ME)} cautions={cautionsOf(ME)} />);
+  });
+  const until = t("toss-report.special.when.less.until.label", { date: "5월 5일" });
+  expect(april).toContain(until);
+  expect(may).not.toContain(until);
 });

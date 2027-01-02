@@ -1,29 +1,28 @@
-// 한 해를 한 장에. 등급이나 특별한 날을 누르면 그 날만 남고, 날짜가 글로도 나옵니다.
+// 날짜로 찾기: 등급을 고르면 그 등급의 날짜와 요일이 달마다 나옵니다. 한 달의 날짜 달력도 여기 있습니다.
+import { boardOf, filledRows } from "@design/web/toss/board/board.js";
+import { useState } from "react";
 import { t } from "../copy/ko.ts";
-import { imageUrl } from "../stickers/images.ts";
-import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf } from "../stickers/props.ts";
 import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
-import { FoundDates } from "./found-dates.tsx";
-import { Cell, LEVELS, LevelTone, levelCount } from "./levels.tsx";
-import { LevelMark, YearSheet } from "./lines.tsx";
+import { MonthPlace, PieceText } from "./board.tsx";
+import { Cell, LEVELS, LevelTone, MARKED, levelCount } from "./levels.tsx";
 import { weekCells } from "./figures.ts";
 import { Read, Section } from "./text.tsx";
-import type { Day, LuckLevel, NewYearReport, ReportTag, SpecialDays } from "./types.ts";
-import { tagKey, type When } from "./when.ts";
-import { datesWithin, dayNumber, groupByMonth, monthTitle, plain } from "./words.ts";
+import type { Day, NewYearReport, SpecialDays } from "./types.ts";
+import { madeOn } from "./when.ts";
+import { dayNumber, monthOf, plain } from "./words.ts";
 
-/** 화면 낭독기로 읽어 줄 등급. 무난한 날은 건너뜁니다. */
-const SPOKEN: readonly LuckLevel[] = ["very_good", "good", "caution"];
 const WEEKDAYS = [..."일월화수목금토"];
 
-function spokenDays(days: readonly Day[]): string {
-  return SPOKEN.flatMap((level) => {
+/** 낭독기로는 그달에 등급이 있는 날만 읽습니다. 무난한 날은 건너뜁니다. */
+export function SpokenLevels({ days }: { readonly days: readonly Day[] }) {
+  const lines = MARKED.flatMap((level) => {
     const numbers = days.filter(({ luckLevel }) => luckLevel === level).map(dayNumber);
     return numbers.length === 0 ? [] : [levelCount(level, numbers.join(", "))];
-  }).join(". ");
+  });
+  return <p className="spoken">{lines.join(". ")}</p>;
 }
 
-/** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있습니다. */
+/** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있고, 도중에 달이 바뀌는 날에는 달 이름이 붙습니다. */
 export function NumberedDays({ days, from = "" }: { readonly days: readonly Day[]; readonly from?: string }) {
   const cells = weekCells(days, from);
   if (cells === null) return null;
@@ -31,7 +30,7 @@ export function NumberedDays({ days, from = "" }: { readonly days: readonly Day[
     <div className="days7" aria-hidden="true">
       {WEEKDAYS.map((name) => <small key={name}>{name}</small>)}
       {Array.from({ length: cells.blanks }, (_, index) => <b key={index} />)}
-      {cells.days.map(({ date, number, level }) => <span key={date} className={level === null ? "gone" : `d-${level}`}>{number}</span>)}
+      {cells.days.map(({ date, number, level }, index) => <span key={date} className={level === null ? "gone" : `d-${level}`}>{index > 0 && number === 1 && <small>{monthOf(date)}월</small>}{number}</span>)}
     </div>
   );
 }
@@ -60,57 +59,51 @@ export function SameNameDay({ day }: { readonly day: NonNullable<SpecialDays["sa
   );
 }
 
-interface Mark {
-  readonly key: string;
-  readonly label: string;
-  readonly dates: readonly string[];
+/** 등급마다 날짜와 요일. 특별한 날과 같은 열두 달 판이고, 등급의 색은 단추에만 있습니다. */
+function GradeBoard({ dates, from, today }: { readonly dates: readonly string[]; readonly from: string; readonly today: string }) {
+  const months = filledRows(boardOf(from, [{ id: "grade", runs: dates.map((date) => ({ start: date, end: date })) }]));
+  return (
+    <div className="board grades">
+      {months.map((month) => (
+        <MonthPlace key={month.key} month={month}>
+          <div className="grade-days">{month.pieces.map((piece) => <span key={piece.start} className={piece.end < today ? "past" : undefined}><PieceText piece={piece} /></span>)}</div>
+        </MonthPlace>
+      ))}
+    </div>
+  );
 }
 
-/** 달력의 수는 만든 날부터 센 것이라, 고른 날도 그날부터입니다. */
-function levelMarks({ calendar: { counts, countsFrom = "", days } }: NewYearReport): readonly (Mark & { readonly level: LuckLevel })[] {
-  return LEVELS.map(([level, key]) => ({
-    key: level, level, label: levelCount(level, counts[key]),
-    dates: days.filter(({ date, luckLevel }) => luckLevel === level && date >= countsFrom).map(({ date }) => date),
-  }));
+/** "아주 잘 풀림 42일"을 이름과 수의 두 줄로 */
+function CountLines({ text }: { readonly text: string }) {
+  const space = text.lastIndexOf(" ");
+  return <>{text.slice(0, space)}<small>{text.slice(space + 1)}</small></>;
 }
 
-/** 버튼의 차례와 소품. 한 해 내내이거나 고른 날만 알면 버튼이 없습니다. 첫째 때만 아는 기간은 그때를 켭니다. */
-function specialMarks(whens: readonly When[], tags: readonly ReportTag[], days: readonly Day[]): readonly (Mark & { readonly prop: string | undefined })[] {
-  const props = new Map([["best", BEST_PROP], ["trip", TRIP_PROP], ["promise", PROMISE_PROP], ...tags.map((tag) => [tagKey(tag), propOf(tag)] as const)]);
-  const shown = whens.filter(({ span, isComplete }) => span === "periods" || (span === "days" && isComplete));
-  const [ours, theirs] = [shown.filter(({ kind }) => kind !== "tag"), shown.filter(({ kind }) => kind === "tag")];
-  return [...ours, ...theirs].map(({ key, title, stretches }) => ({ key, label: title, prop: props.get(key), dates: stretches.flatMap((stretch) => datesWithin(stretch, days)) }));
-}
-
-export function CalendarPart({ report, tags, whens, today, picked, onPick }: {
-  readonly report: NewYearReport;
-  readonly tags: readonly ReportTag[];
-  readonly whens: readonly When[];
-  readonly today: string;
-  readonly picked: string | null;
-  readonly onPick: (key: string | null) => void;
-}) {
-  const { calendar: { text, days }, specialDays: { sameName } } = report;
-  const levels = levelMarks(report);
-  const specials = specialMarks(whens, tags, days);
-  const dates = [...levels, ...specials].find(({ key }) => key === picked)?.dates;
-  const choice = (key: string) => ({ type: "button", "aria-pressed": key === picked, onClick: () => { onPick(key === picked ? null : key); } }) as const;
+/** 등급 하나는 늘 골라져 있습니다. 수와 날짜는 모두 만든 날부터 세고, 남은 날이 없는 등급은 단추도 없습니다. */
+export function CalendarPart({ report, today }: { readonly report: NewYearReport; readonly today: string }) {
+  const { calendar: { text, days, counts }, specialDays: { sameName } } = report;
+  const grades = LEVELS.flatMap(([level, key]) => (level === "neutral" || counts[key] === 0 ? [] : [{ level, count: counts[key] }]));
+  const [picked, setPicked] = useState(grades[0]?.level);
+  const from = madeOn(report);
+  const dates = days.filter(({ date, luckLevel }) => luckLevel === picked && date >= from).map(({ date }) => date);
   return (
     <Section id="calendar">
       <CalendarHead />
       <div className="text">
         <div><Read text={text} /></div>
-        <p className="small quiet">{t("toss-report.calendar.pick.note")}</p>
-        <div className="marks">{levels.map(({ key, label, level }) => <button key={key} {...choice(key)}><LevelMark level={level} />{label}</button>)}</div>
-        <CautionNote />
-        {specials.length > 0 && (
-          <div className="marks">{specials.map(({ key, label, prop }) => <button key={key} {...choice(key)}>{prop !== undefined && <img src={imageUrl(prop)} alt="" />}{label}</button>)}</div>
+        {picked !== undefined && (
+          <>
+            <div className="views three">
+              {grades.map(({ level, count }) => (
+                <button key={level} type="button" aria-pressed={level === picked} onClick={() => { setPicked(level); }}><span><Cell level={level} /></span><CountLines text={levelCount(level, count)} /></button>
+              ))}
+            </div>
+            <div id="grade" aria-live="polite">
+              <GradeBoard dates={dates} from={from} today={today} />
+              {picked === "caution" && <CautionNote />}
+            </div>
+          </>
         )}
-        <div id="found" aria-live="polite">{dates !== undefined && <FoundDates dates={dates} />}</div>
-        <YearSheet days={days} today={today} lit={dates === undefined ? null : new Set(dates)} />
-        <ul className="spoken">
-          {groupByMonth(days).map(({ key, days: month }) => <li key={key}>{monthTitle(key)}. {spokenDays(month)}</li>)}
-        </ul>
         {sameName !== undefined && <SameNameDay day={sameName} />}
       </div>
     </Section>

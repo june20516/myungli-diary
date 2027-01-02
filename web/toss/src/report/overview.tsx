@@ -2,22 +2,20 @@
 import { boardOf, touches, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
 import { useState } from "react";
 import { t } from "../copy/ko.ts";
-import { BEST_PROP } from "../stickers/props.ts";
+import { BEST_PROP, monthProp } from "../stickers/props.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
 import { Head } from "./band.tsx";
-import { PieceText } from "./board.tsx";
+import { PieceText, StretchDate } from "./board.tsx";
+import { MonthSign } from "./cells.tsx";
 import type { SpecialItem } from "./special.tsx";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period } from "./types.ts";
-import { cautionSentence, cautionText, stretchDays, stretchWeekdays } from "./when-words.ts";
-import { cautionsOf, madeOn, type Stretch, type When } from "./when.ts";
-import { dayText, monthTitle } from "./words.ts";
+import { cautionsMet, nearest, stretchDays, stretchText } from "./when-words.ts";
+import { cautionsOf, madeOn, type When } from "./when.ts";
+import { dayText, isNextYear, monthTitle } from "./words.ts";
 
-/** 여기까지는 드는 때를 모두 적고, 넘으면 가까운 것 몇만 적습니다. 모두는 풀이의 판에 있습니다. */
+/** 여기까지는 드는 때를 모두 적습니다. 넘으면 모두는 풀이의 판에 있습니다. */
 const WRITTEN = 6;
-const NEAREST = 3;
-/** 가장 많은 달이 이보다 많으면 몰린 달이 없는 것입니다. */
-const BUSIEST_UP_TO = 3;
 
 const isMany = ({ stretches }: When) => stretches.length > WRITTEN;
 
@@ -31,20 +29,13 @@ export function OverviewHead({ report }: { readonly report: NewYearReport }) {
   );
 }
 
-function StretchDate({ stretch }: { readonly stretch: Stretch }) {
-  return <>{stretchDays(stretch)}<small>{stretchWeekdays(stretch)}</small></>;
-}
-
 /** 하나뿐인 날만 크게 적습니다. 여럿 가운데 하나가 크면 제일 좋은 날로 읽힙니다. */
 function KindDates({ when }: { readonly when: When }) {
   const { span, stretches } = when;
   if (span === "year") return <p className="dates-line">{t("toss-report.special.tag.count.label.year")}</p>;
   const [only] = stretches;
   if (stretches.length === 1 && only !== undefined) return <p className="dates-line"><StretchDate stretch={only} /></p>;
-  const ahead = stretches.filter(({ isPast }) => !isPast);
-  const left = ahead.length > 0 ? ahead : stretches;
-  const shown = isMany(when) ? left.slice(0, NEAREST) : left;
-  const rest = left.length - shown.length;
+  const { shown, rest } = nearest(when, WRITTEN);
   return (
     <p className={shown.some(({ length }) => length > 1) ? "after spans" : "after"}>
       {shown.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}
@@ -57,7 +48,7 @@ function KindDates({ when }: { readonly when: When }) {
 export function KindRow({ item: { when, prop }, isLink }: { readonly item: SpecialItem; readonly isLink: boolean }) {
   const inside = (
     <>
-      {prop === undefined ? <span /> : <PropImage prop={prop} />}
+      {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
       <div>
         <div className="name-row">
           <p className="name">{when.title}</p>
@@ -67,7 +58,7 @@ export function KindRow({ item: { when, prop }, isLink }: { readonly item: Speci
       </div>
     </>
   );
-  if (!isLink) return <div className="kind">{inside}</div>;
+  if (!isLink) return <div className="blocks"><div>{inside}</div></div>;
   return (
     <a href={`#${when.key}`} onClick={(event) => {
       // 앱의 주소가 # 뒤를 쓰므로 주소는 그대로 두고 옮겨만 갑니다.
@@ -85,17 +76,30 @@ export function rareFirst(items: readonly SpecialItem[]): readonly SpecialItem[]
   return items.toSorted((a, b) => rank(a) - rank(b));
 }
 
-/** 드는 날이 조심할 때와 겹치면 그 기간과 할 일 */
-export function KindsCaution({ items, cautions }: { readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[] }) {
-  const text = cautionText(items.flatMap(({ when }) => when.stretches), cautions);
-  return text !== null && <p className="care-note">{text}</p>;
+/** 겹칠 때 무엇을 따르는지. 리포트에서 한 번만 말합니다(AQ12-R8). */
+export function OverlapRule() {
+  return <p className="rule">{t("toss-report.special.rule.body")}</p>;
 }
 
+/** 조심할 때의 표시와 기간, 그때 좋은 날을 쓰는 법 */
+export function CareNote({ cautions }: { readonly cautions: readonly Period[] }) {
+  return (
+    <div className="care-note">
+      <p className="name"><MonthSign tone="caution" />{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></p>
+      <p>{t("toss-report.special.when.less.note")}</p>
+    </div>
+  );
+}
+
+/** 모은 날 가운데 조심할 때와 겹치는 것이 있으면 그 기간 모두 */
+export const kindsCautions = (items: readonly SpecialItem[], cautions: readonly Period[]) => cautionsMet(items.flatMap(({ when }) => when.stretches), cautions);
+
 function ByKind({ items, cautions }: { readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[] }) {
+  const met = kindsCautions(items, cautions);
   return (
     <>
-      <KindsCaution items={items} cautions={cautions} />
       <ul className="blocks">{rareFirst(items).map((item) => <li key={item.when.key}><KindRow item={item} isLink /></li>)}</ul>
+      {met.length > 0 && <CareNote cautions={met} />}
     </>
   );
 }
@@ -120,48 +124,40 @@ function groupsOf(pieces: readonly Piece[], cautions: readonly Period[]): readon
   }, []);
 }
 
-function PieceList({ pieces, titles }: { readonly pieces: readonly Piece[]; readonly titles: ReadonlyMap<string, string> }) {
+function PieceList({ pieces, items }: { readonly pieces: readonly Piece[]; readonly items: readonly SpecialItem[] }) {
   return (
     <dl>
       {pieces.map((piece) => (
         <div key={`${piece.start} ${piece.end}`}>
           <dt><PieceText piece={piece} unit="일" /></dt>
-          <dd>{piece.ids.map((id) => <span key={id}>{titles.get(id)}</span>)}</dd>
+          <dd>{items.filter(({ when }) => piece.ids.includes(when.key)).map(({ when, prop }) => <span key={when.key}>{prop !== undefined && <PropImage prop={prop} />}{when.title}</span>)}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** 한 달의 날짜와 이름 모두 */
+/** 한 달의 날짜와 이름 모두. 조심할 때가 다음 달로 이어지면 묶음 끝에 언제까지인지 적습니다. */
 export function MonthDays({ month: { key, pieces }, items, cautions }: { readonly month: BoardMonth; readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[] }) {
-  const titles = new Map(items.map(({ when }) => [when.key, when.title]));
-  return (
-    <>
-      <h3 className="big">{monthTitle(key)}</h3>
-      {pieces.length === 0 && <p className="name">{t("toss-report.special.all.none.label.month")}</p>}
-      {groupsOf(pieces, cautions).map(({ caution, pieces: group }) => {
-        const list = <PieceList key={group[0]?.start} pieces={group} titles={titles} />;
-        return caution === undefined ? list : <div key={group[0]?.start} className="care-group"><p className="care-note">{cautionSentence([caution])}</p>{list}</div>;
-      })}
-    </>
-  );
+  return groupsOf(pieces, cautions).map(({ caution, pieces: group }) => {
+    const list = <PieceList key={group[0]?.start} pieces={group} items={items} />;
+    return caution === undefined ? list : (
+      <div key={group[0]?.start} className="care-group">
+        <CareNote cautions={[caution]} />
+        {list}
+        {caution.end.slice(0, 7) > key && <p className="small">{t("toss-report.special.when.less.until.label", { date: dayText(caution.end) })}</p>}
+      </div>
+    );
+  });
 }
 
-/** 날짜가 가장 많은 달. 여러 달이 같으면 몰린 달이 없습니다. */
-export function busiestMonths(months: readonly BoardMonth[]): readonly BoardMonth[] {
-  const most = Math.max(0, ...months.map(({ pieces }) => pieces.length));
-  const busiest = months.filter(({ pieces }) => pieces.length === most);
-  return most > 0 && busiest.length <= BUSIEST_UP_TO ? busiest : [];
-}
-
-function MonthButton({ month: { key, month, pieces }, hasBest, pressed, onPick }: { readonly month: BoardMonth; readonly hasBest: boolean; readonly pressed: boolean; readonly onPick: () => void }) {
+function MonthButton({ month: { key, month, pieces }, bestText, pressed, onPick }: { readonly month: BoardMonth; readonly bestText: string | undefined; readonly pressed: boolean; readonly onPick: () => void }) {
   return (
     <button type="button" aria-pressed={pressed} onClick={onPick}>
-      {key === "2028-01" && <small>2028년</small>}
+      {isNextYear(`${key}-01`) && <small>{key.slice(0, 4)}년</small>}
       {month}월
       {pieces.length === 0 && <small>{t("toss-report.special.all.none.label.cell")}</small>}
-      {hasBest && <PropImage prop={BEST_PROP} alt={t("toss-report.special.all.month.best.label")} />}
+      {bestText !== undefined && <PropImage prop={BEST_PROP} alt={bestText} />}
     </button>
   );
 }
@@ -170,16 +166,21 @@ function ByMonth({ items, cautions, from, today }: { readonly items: readonly Sp
   const months = specialMonths(items, from);
   const [picked, setPicked] = useState(today.slice(0, 7));
   const shown = months.find(({ key }) => key === picked) ?? months[0];
-  const bestMonth = items.find(({ when }) => when.kind === "best")?.when.stretches[0]?.start.slice(0, 7);
-  const busiest = busiestMonths(months);
+  const best = items.find(({ when }) => when.kind === "best")?.when.stretches[0];
+  const bestText = best && t("toss-report.special.all.month.best.label", { date: stretchText(best) });
+  const hasBest = ({ key }: BoardMonth) => key === best?.start.slice(0, 7);
   return (
     <div className="month-panel">
       <div className="month-row">
-        {months.map((month) => <MonthButton key={month.key} month={month} hasBest={month.key === bestMonth} pressed={month === shown} onPick={() => { setPicked(month.key); }} />)}
+        {months.map((month) => <MonthButton key={month.key} month={month} bestText={hasBest(month) ? bestText : undefined} pressed={month === shown} onPick={() => { setPicked(month.key); }} />)}
       </div>
-      {bestMonth !== undefined && <p className="small best-key"><PropImage prop={BEST_PROP} />{t("toss-report.special.all.month.best.label")}</p>}
-      {busiest.length > 0 && <p className="small">{t("toss-report.special.all.month.most.label", { months: busiest.map(({ key }) => monthTitle(key)).join(", ") })}</p>}
-      <div className="month-days" aria-live="polite">{shown !== undefined && <MonthDays month={shown} items={items} cautions={cautions} />}</div>
+      {bestText !== undefined && <p className="small best-key"><PropImage prop={BEST_PROP} /><span>{bestText}</span></p>}
+      {shown !== undefined && (
+        <div className="month-days" aria-live="polite">
+          <div className="month-title"><h3 className="big">{monthTitle(shown.key)}</h3><Stickers picture={{ kind: "alone", prop: monthProp(shown.key) }} moving={false} /></div>
+          {shown.pieces.length === 0 ? <p className="name">{t("toss-report.special.all.month.none.body")}</p> : <MonthDays month={shown} items={items} cautions={cautions} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -190,9 +191,10 @@ export function Overview({ report, items, today }: { readonly report: NewYearRep
   const [view, setView] = useState<(typeof VIEWS)[number]>("kind");
   const cautions = cautionsOf(report);
   return (
-    <Section>
+    <Section id="days">
       <OverviewHead report={report} />
       <div className="text">
+        <OverlapRule />
         <div className="views">
           {VIEWS.map((one) => <button key={one} type="button" aria-pressed={one === view} onClick={() => { setView(one); }}>{t(`toss-report.special.all.view.label.${one}`)}</button>)}
         </div>

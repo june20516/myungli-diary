@@ -86,7 +86,7 @@ for (const [report, months, veryGood] of [["november", "11월,12월,2028년 1월
 test("파일의 한마디: 가장 좋은 날, 여행, 이름표, 약속의 날의 것이 저마다 자기 덩이에 한 번씩", async ({ page }) => {
   await keepFilePages(page);
   const toss = await openSheet(page, "similar");
-  const notes = toss.app.locator("#days .text > .small.quiet", { hasText: /조심할 달|1월 1일/ });
+  const notes = toss.app.locator("#best .text > .small.quiet, #trip .text > .small.quiet, [id^=tag-] .text > .small.quiet, #promise .text > .small.quiet", { hasText: /조심할 달|1월 1일/ });
   await expect(notes).toHaveCount(4);
   const texts = await notes.allTextContents();
   await save(page, toss, copy("toss-save.file.cta"));

@@ -17,7 +17,7 @@ const itemLabels = (...items: readonly ("glance" | "year" | "topics" | "months" 
 
 /** 글도 그림도 없이 자리만 남은 곳 */
 const emptyPlaces = (toss: TossApp) => toss.app.locator("main").evaluate((main) =>
-  [...main.querySelectorAll("section, h2, h3, p, ul, .marks:not(:empty), .head, .band")]
+  [...main.querySelectorAll("section, h2, h3, p, ul, .board, .month-cells, .head, .band")]
     .filter((place) => (place.textContent ?? "").trim() === "" && place.querySelector("svg, img") === null)
     .map((place) => place.outerHTML.slice(0, 120)));
 
@@ -51,17 +51,18 @@ for (const [report, madeAt, remaining] of [["july", "2027-07-01", 8], ["november
   });
 }
 
-test("특별한 날이 하나도 없는 리포트: 장, 항목 띠의 칸, 달력의 버튼 줄이 없음", async ({ page }) => {
+test("특별한 날이 하나도 없는 리포트: 모아 보는 곳과 풀이, 항목 띠의 칸이 없음", async ({ page }) => {
   const toss = await openReport(page, "nothingSpecial", "2028-02-01");
   expect(await stripItems(toss)).toEqual(itemLabels("glance", "year", "topics", "months", "calendar"));
   await expect(toss.app.getByText(copy("toss-report.special.section.head"), { exact: true })).toHaveCount(0);
-  await expect(toss.app.locator(".marks")).toHaveCount(1);
+  await expect(toss.app.getByText(copy("toss-report.special.readings.head"), { exact: true })).toHaveCount(0);
 });
 
 test("가장 좋은 날만 없는 리포트: 나머지 특별한 날은 그대로", async ({ page }) => {
   const toss = await openReport(page, "noBest", "2027-01-20");
   await expect(toss.app.getByText(copy("toss-report.special.best.title"))).toHaveCount(0);
-  await expect(toss.app.locator(".marks button")).toHaveCount(9);
+  // 여행, 이름표 넷, 약속의 날
+  await expect(toss.app.locator("#days .blocks a")).toHaveCount(6);
   expect(await emptyPlaces(toss)).toEqual([]);
   await expectSaved(page, toss);
 });
@@ -70,16 +71,10 @@ test("가장 좋은 날이 2028년인 리포트: 제목과 날짜가 해를 바�
   const toss = await openReport(page, "bestIn2028", "2027-01-20");
   await expect(toss.app.getByText(copy("toss-report.special.best.title"))).toHaveCount(0);
   await expect(toss.app.getByText("2028년 1월 13일(목)", { exact: true }).first()).toBeVisible();
-  await toss.app.getByRole("button", { name: copy("toss-report.special.best.next.title") }).click();
-  await expect(toss.app.locator("#found p")).toHaveText("2028년 1월13일");
 });
 
-test("비슷한 달과 이어지는 때가 모두 있는 리포트: 달력에서 이어지는 때의 날이 모두 켜짐", async ({ page }) => {
+test("비슷한 달과 이어지는 때가 모두 있는 리포트: 빈 자리 없이 그려지고 저장됨", async ({ page }) => {
   const toss = await openReport(page, "similar", "2027-01-20");
-  // 등급 넷의 줄 다음이 특별한 날의 줄이고, 이름표 넷은 가장 좋은 날, 여행, 약속의 날 다음입니다.
-  await toss.app.locator(".marks").nth(1).locator("button").nth(3 + 3).click();
-  await expect(toss.app.locator("#found p")).toHaveCount(7);
-  await expect(toss.app.locator(".sheet366 .day.lit")).toHaveCount(42);
   expect(await emptyPlaces(toss)).toEqual([]);
   await toss.expectNoOverflow();
   await expectSaved(page, toss);
@@ -93,9 +88,9 @@ for (const [report, madeAt] of [["similar", "2027-01-20"], ["earth", "2027-01-20
   });
 }
 
-test("한눈에가 없는 앞 리포트: 항목 띠가 한 해부터이고 빈 자리가 없음", async ({ page }) => {
+test("한눈에가 없는 앞 리포트: 항목 띠가 특별한 날부터이고 빈 자리가 없음", async ({ page }) => {
   const toss = await openReport(page, "old", "2027-01-20");
-  expect(await stripItems(toss)).toEqual(itemLabels("year", "topics", "months", "calendar", "days"));
+  expect(await stripItems(toss)).toEqual(itemLabels("days", "year", "topics", "months", "calendar"));
   expect(await emptyPlaces(toss)).toEqual([]);
   await expectSaved(page, toss);
 });

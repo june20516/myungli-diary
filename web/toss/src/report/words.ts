@@ -63,10 +63,6 @@ export const lengthOf = ({ start, end }: Period) => daysUntil(start, end) + 1;
 
 export const isNextYear = (date: string) => yearOf(date) !== FIRST_YEAR;
 
-export function datesWithin({ start, end }: Period, days: readonly Day[]): readonly string[] {
-  return days.map(({ date }) => date).filter((date) => start <= date && date <= end);
-}
-
 /** 달력의 달마다. key는 2027-02 모양입니다. */
 export function groupByMonth<T extends Pick<Day, "date">>(days: readonly T[]): readonly { readonly key: string; readonly days: readonly T[] }[] {
   const months = new Map<string, T[]>();

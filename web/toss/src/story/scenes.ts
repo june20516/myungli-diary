@@ -4,14 +4,16 @@ import { t } from "../copy/ko.ts";
 import { bestDayInstead, glanceTime, monthNames } from "../report/glance.tsx";
 import { rarityCount } from "../report/report.tsx";
 import { knownTags, rarityText } from "../report/tags.ts";
-import type { NewYearReport, ReportTag } from "../report/types.ts";
-import { countText } from "../report/when-words.ts";
-import { bestTitle, tagKey, whensOf } from "../report/when.ts";
-import { dayText, firstSentence, periodText, plain, weekdayName } from "../report/words.ts";
+import type { NewYearReport, Period, ReportTag } from "../report/types.ts";
+import { NEAREST, countText, nearest } from "../report/when-words.ts";
+import { bestTitle, madeOn, tagKey, whensOf, type Stretch } from "../report/when.ts";
+import { dayText, firstSentence, lengthOf, plain, weekdayName } from "../report/words.ts";
 import { BEST_PROP, propOf, receivedProps, tagPoses } from "../stickers/props.ts";
 
 /** 크게 적는 달 하나 */
 export interface BigMonth {
+  /** 달의 흐름이 아니라 하루를 말하면 없습니다. */
+  readonly flow?: "good" | "caution";
   readonly label: string;
   readonly name: string;
 }
@@ -23,12 +25,13 @@ export interface Scene {
   readonly calm: number;
   /** 제목 위의 작은 글 */
   readonly over?: string;
-  readonly title: string;
-  /** 스티커에만 적힌 말. 화면 낭독기가 제목에 이어 읽습니다. */
-  readonly spoken?: string;
+  /** 글, 또는 요일까지 적을 날짜 */
+  readonly title: string | Stretch;
   /** 날짜가 아니라 문장인 제목은 조금 작습니다. */
   readonly long?: boolean;
-  readonly dates?: readonly string[];
+  readonly dates?: readonly Stretch[];
+  /** 적은 날짜 뒤에 남은 횟수 */
+  readonly datesLeft?: number;
   readonly months?: readonly BigMonth[];
   readonly line?: string;
   readonly rare?: string | undefined;
@@ -37,21 +40,25 @@ export interface Scene {
 }
 
 function tagScenes(report: NewYearReport, tags: readonly ReportTag[]): readonly Scene[] {
-  const whens = new Map(whensOf(report, tags, "").map((when) => [when.key, when]));
+  const whens = new Map(whensOf(report, tags, madeOn(report)).map((when) => [when.key, when]));
   const poses = tagPoses(tags);
   return tags.flatMap((tag, index) => {
     const prop = propOf(tag);
     const rare = rarityText(tag);
     const when = whens.get(tagKey(tag));
-    const over = when === undefined ? null : countText(when);
-    return prop === undefined ? [] : [{
+    if (prop === undefined || when === undefined) return [];
+    // 때가 하나면 아래에 적는 날짜가 말합니다.
+    const over = when.stretches.length === 1 ? null : countText(when);
+    const { shown, rest: datesLeft } = nearest(when, NEAREST);
+    return [{
       key: tagKey(tag),
       picture: { kind: "tag", prop, sheep: poses[index], count: tag.count?.value } as const,
       calm: calmOf("tag", index),
       ...(over !== null && { over }),
-      title: plain(tag.title),
+      title: when.title,
       long: true,
-      dates: tag.period === undefined ? tag.dates.map(dayText) : [periodText(tag.period)],
+      dates: shown,
+      datesLeft,
       line: firstSentence(tag.text),
       ...(rare !== null && { rare, estimate: t("toss-story.rarity.note") }),
     }];
@@ -65,10 +72,12 @@ function bigMonths(report: NewYearReport): readonly BigMonth[] {
   const bestDay = bestDayInstead(report);
   const times = (["good", "caution"] as const).flatMap((kind) => {
     const { label, periods } = glanceTime(kind, glance, months);
-    return periods.length === 0 ? [] : [{ label, name: periods.map((period) => monthNames(period, months)).join(", ") }];
+    return periods.length === 0 ? [] : [{ label, flow: kind, name: periods.map((period) => monthNames(period, months)).join(", ") }];
   });
   return bestDay === undefined ? times : [{ label: t("toss-report.glance.item.label.bestDay"), name: dayText(bestDay) }, ...times];
 }
+
+const stretchOf = ({ start, end }: Period): Stretch => ({ start, end, length: lengthOf({ start, end }), isPast: false, inCaution: false });
 
 export function scenesOf(name: string, report: NewYearReport): readonly Scene[] {
   const { headline, theme, specialDays: { best, trip }, tags, rarity } = report;
@@ -76,8 +85,8 @@ export function scenesOf(name: string, report: NewYearReport): readonly Scene[] 
     { key: "open", picture: { kind: "open" }, title: t("toss-report.cover.title", { name }), line: t("toss-report.cover.period.note") },
     { key: "theme", picture: { kind: "theme" }, over: t("toss-report.year.section.head"), title: plain(theme.title), long: true, line: firstSentence(headline) },
     ...tagScenes(report, knownTags(tags)),
-    trip && { key: "trip", picture: { kind: "trip", direction: trip.direction }, over: t("toss-report.special.travel.title"), title: periodText(trip), line: firstSentence(trip.text) },
-    best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: bestTitle(best, report.calendar), title: dayText(best.date), spoken: weekdayName(best.date), line: firstSentence(best.text) },
+    trip && { key: "trip", picture: { kind: "trip", direction: trip.direction }, over: t("toss-report.special.travel.title"), title: stretchOf(trip), line: firstSentence(trip.text) },
+    best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: bestTitle(best, report.calendar), title: stretchOf({ start: best.date, end: best.date }), line: firstSentence(best.text) },
     rarity && { key: "rarity", picture: { kind: "rarity" }, over: t("toss-report.same.section.head"), title: rarityCount(rarity), estimate: t("toss-story.rarity.note") },
     { key: "end", picture: { kind: "end", props: receivedProps(report) }, title: t("toss-story.end.title"), months: bigMonths(report), line: t("toss-story.end.body") },
   ];

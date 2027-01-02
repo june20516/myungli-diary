@@ -1,10 +1,10 @@
 // 열두 달 판(design README "기간을 그리는 부품"). 한 줄이 세 달이고, 드는 날을 몇이든 날짜와 요일로 모두 적습니다.
 import { boardOf, filledRows, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { groundLook, type Ground } from "./band.tsx";
 import type { Stretch, When } from "./when.ts";
-import { spokenStretch } from "./when-words.ts";
+import { spokenStretch, stretchDays, stretchWeekdays } from "./when-words.ts";
 import { weekdaysNote } from "./words.ts";
 
 /** 날짜 표의 바탕: 이름표의 띠 색, 막(가장 좋은 날과 여행), 먹색(약속의 날) */
@@ -46,8 +46,24 @@ function DateMark({ piece, stretch, look }: { readonly piece: Piece; readonly st
   return <span className={names.join(" ")}><PieceText piece={piece} /></span>;
 }
 
-export function MonthName({ month: { month, year } }: { readonly month: BoardMonth }) {
+function MonthName({ month: { month, year } }: { readonly month: BoardMonth }) {
   return <p className="month">{year !== null && <small>{year}년</small>}{month}월</p>;
+}
+
+/** 판의 달 하나. 날짜가 없으면 "없음"을 적습니다. */
+export function MonthPlace({ month, children }: { readonly month: BoardMonth; readonly children: ReactNode }) {
+  const isEmpty = month.pieces.length === 0;
+  return (
+    <div className={[...(isEmpty ? ["empty"] : []), ...(month.gone ? ["gone"] : [])].join(" ")}>
+      <MonthName month={month} />
+      {isEmpty ? <span className="none">{t("toss-report.special.all.none.label.cell")}</span> : children}
+    </div>
+  );
+}
+
+/** 10월 24일(일). 요일은 작게 적습니다. */
+export function StretchDate({ stretch }: { readonly stretch: Stretch }) {
+  return <>{stretchDays(stretch)}<small>{stretchWeekdays(stretch)}</small></>;
 }
 
 /** 특별한 날 하나의 판. months는 whenMonths이고, 파일은 줄을 나누어 그립니다. */
@@ -56,11 +72,9 @@ export function WhenBoard({ when: { stretches }, months, look }: { readonly when
   return (
     <div {...inherited(look)} aria-hidden="true">
       {months.map((month) => (
-        <div key={month.key} className={[...(month.pieces.length === 0 ? ["empty"] : []), ...(month.gone ? ["gone"] : [])].join(" ")}>
-          <MonthName month={month} />
+        <MonthPlace key={month.key} month={month}>
           <div className="dates">{month.pieces.map((piece) => <DateMark key={piece.start} piece={piece} stretch={stretchAt.get(piece.start)} look={look} />)}</div>
-          {month.pieces.length === 0 && <span className="none">{t("toss-report.special.all.none.label.cell")}</span>}
-        </div>
+        </MonthPlace>
       ))}
     </div>
   );

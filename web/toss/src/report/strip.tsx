@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../copy/ko.ts";
 
-const ITEMS = ["glance", "year", "topics", "months", "calendar", "days"] as const;
+const ITEMS = ["glance", "days", "year", "topics", "months", "calendar"] as const;
 export type StripItem = (typeof ITEMS)[number];
 
 /** 화면 위쪽 이 비율 안에 들어온 마지막 항목을 읽는 중으로 봅니다. */
