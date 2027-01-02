@@ -364,6 +364,7 @@
       keys: [toss-report.month.start.label]
     - params: {pillar: text}
       keys: [toss-report.month.item.title]
+    - "toss-report.month.flow.label#best"
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
@@ -383,6 +384,7 @@
       keys: ["toss-report.calendar.legend.label#caution"]
     - toss-report.calendar.caution.note
     - toss-report.special.section.head
+    - toss-report.special.rule.body
     - toss-report.special.basis.note
     - toss-report.special.readings.head
     - toss-report.special.best.title

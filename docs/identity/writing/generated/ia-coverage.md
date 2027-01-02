@@ -498,6 +498,7 @@
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
 | toss-report.special.all.note | ui | toss-report |
+| toss-report.special.rule.body | ui | toss-report |
 | toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |
 | toss-report.special.all.more.cta | ui | toss-report |
