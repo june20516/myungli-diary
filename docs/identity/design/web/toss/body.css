@@ -60,8 +60,9 @@
 .report .chip{border-radius:0;min-height:76px}
 .report .pillars{gap:4px}.report .pillars>div{gap:4px}
 .five{display:flex;flex-wrap:wrap}
-.five .zero{background:none;color:var(--quiet);box-shadow:inset 0 0 0 1px var(--hair)}
 .five span{flex:var(--n) 0 0;min-width:3.25rem;min-height:3.25rem;display:grid;place-items:center;font-weight:600}
+/* 없는 오행은 칸 없이 글자만. 너비가 곧 수이다 */
+.five .zero{flex:none;min-width:0;padding:0 8px;background:none;box-shadow:none;color:var(--quiet);font-weight:400}
 .wood{background:var(--color-ohaeng-wood-bg);color:var(--color-ohaeng-wood-fg)}.fire{background:var(--color-ohaeng-fire-bg);color:var(--color-ohaeng-fire-fg)}.earth{background:var(--color-ohaeng-earth-bg);color:var(--color-ohaeng-earth-fg)}.metal{background:var(--color-ohaeng-metal-bg);color:var(--color-ohaeng-metal-fg);box-shadow:inset 0 0 0 1px var(--color-ohaeng-metal-border)}.water{background:var(--color-ohaeng-water-bg);color:var(--color-ohaeng-water-fg)}
 /* 10년: 높이는 모두 같다. 높으면 좋은 해로 읽힌다. 올해는 먹색과 위의 세모로 가린다 */
 .ten{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding-top:14px}
@@ -162,7 +163,7 @@
 .leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
 .leafpage .glance>div{padding:6px 0;margin:0!important}
 /* 비슷한 달이 셋씩이어도 한 쪽에 들어가게 */
-.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance>div+div .stickers{margin-bottom:16px}.leafpage .glance p+p{margin-top:2px}
+.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name+.big{margin-top:8px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance>div+div .stickers{margin-bottom:16px}.leafpage .glance p+p{margin-top:2px}
 .leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
 /* 날 수 넷은 늘 한 줄. 이름과 수는 칸 안에서 두 줄로 나뉜다 */
 .leafpage .facts{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:4px}.leafpage .facts span{display:flex;align-items:center;gap:6px}

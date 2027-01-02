@@ -19,7 +19,7 @@ const weekday = (date) => `${"일월화수목금토"[new Date(`${date}T00:00:00Z
 const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", w: "서쪽", sw: "남서쪽" };
 
 if (query.has("nobest")) delete year.specialDays.best; // 가장 좋은 날이 없는 리포트(AQ10-R4)
-const { best, trip } = year.specialDays;
+const { best, trip, promise } = year.specialDays;
 // 본문과 같은 이름, 같은 꼴의 날짜(AQ12)
 const special = specialOf({ ...year, tags }, { today: query.get("today") ?? "2027-01-02" }), kindOf = (id) => special.kinds.find((kind) => kind.id === id);
 const poses = posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
@@ -34,10 +34,11 @@ const scenes = [
   { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
   { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
   ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.count?.value, over: kindOf(`tag-${i}`).runs.length === 1 && !kindOf(`tag-${i}`).whole ? "" : special.whenOf(kindOf(`tag-${i}`)), title: kindOf(`tag-${i}`).title, long: true, dates: kindOf(`tag-${i}`).whole ? [] : special.shortDates(kindOf(`tag-${i}`)), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게만 있어요`, estimate: tag.rarity?.oneIn >= 5 && ESTIMATE })),
+  promise && { kind: "tag", prop: PROPS.promise, sheep: "note", calm: calmOf("tag", tags.length), count: 0, over: special.whenOf(kindOf("promise")), title: kindOf("promise").title, long: true, dates: special.shortDates(kindOf("promise")), line: first(promise.text) },
   trip && { kind: "trip", prop: PROPS.trip, direction: trip.direction, over: "여행 가기 좋은 날", title: special.dateText(trip), line: first(trip.text) },
   best && { kind: "best", prop: PROPS.best, weekday: weekday(best.date), over: "2027년에 가장 좋은 날", title: special.dateText({ start: best.date, end: best.date }), line: first(best.text) },
   year.rarity && { kind: "rarity", over: "같은 2027년을 만나는 사람", title: `약 ${year.rarity.oneIn.toLocaleString("ko")}명 중 1명`, estimate: ESTIMATE },
-  { kind: "end", props: [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean), title: "이제 글로 읽어 볼까요?", long: true, months, line: "까닭과 나머지 날은 리포트에 있어요." },
+  { kind: "end", props: [...tags.map(propOf), promise && PROPS.promise, trip && PROPS.trip, best && PROPS.best].filter(Boolean), title: "이제 글로 읽어 볼까요?", long: true, months, line: "까닭과 나머지 날은 리포트에 있어요." },
 ].filter(Boolean);
 
 let at = Number(query.get("at") ?? 0), moving = !query.has("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches;

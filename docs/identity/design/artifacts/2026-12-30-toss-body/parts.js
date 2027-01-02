@@ -200,5 +200,5 @@ export function glanceRows({ months, caution, goodLabel, cautionLabel, restGood,
   };
   return `<div class="glance">${only.map((name) => rows[name]()).join("")}</div>`;
 }
-export const receivedProps = ({ tags, specialDays: { trip, best } }) => [...tags.map(propOf), trip && PROPS.trip, best && PROPS.best].filter(Boolean);
+export const receivedProps = ({ tags, specialDays: { trip, best, promise } }) => [...tags.map(propOf), promise && PROPS.promise, trip && PROPS.trip, best && PROPS.best].filter(Boolean);
 export { PROPS, propOf };
