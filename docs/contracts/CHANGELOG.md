@@ -118,6 +118,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.81 (2027-01-02, writing, AQ13):** web이 쓰지 않는 토스판 키 열셋을 지움(#2200): `month.basis.note`, `special.rule.body`, `special.all.month.best.label`, `special.all.month.none.body`, `special.all.view.label#kind`, `special.travel.direction.label`의 다섯(앞에 `toss-report.`), `toss-home.inside.calendar.legend.label`의 셋. `special.all.view.label#month`는 파일에서 달마다 본 목록의 제목이 됨. 받는 쪽은 web입니다.
+
 **v1.80 (2027-01-02, writing, AQ13):** 화면에 있는 것만 가리키도록 두 문장을 새 키로 나눔(#2191). `toss-report.special.all.overlap.long.note`는 길게 이어지는 때가 있을 때만 `overlap.note` 뒤에, `toss-report.special.when.less.where.note`는 한눈에의 값이 있을 때만 `when.less.note` 뒤에 이음. `new_year.glance.caution.also`를 지우고(server가 `similar.two`로 바꿔 더는 부르지 않음), `new_year.month.meet.branch_hap.<year|month|day|hour>`의 첫 문장을 고침. 받는 쪽은 web과 server입니다.
 
 **v1.79 (2027-01-02, writing, AQ13):** #2183의 자리를 따라감. `toss-report.special.all.month.note`를 지우고 `special.all.month.cta`, `special.all.except.label`(`{dates}`에 날짜 하나에서 셋), `special.all.overlap.same.label`을 더함. `overlap.note`와 `special.when.less.note`의 말을 나눔. 받는 쪽은 web입니다.

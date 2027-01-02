@@ -24,9 +24,6 @@
 - {slot: toss-home, key: "toss-home.inside.item.body#topics", text: "올해 네 가지가 어떻게 흘러가는지, 눈여겨볼 달은 언제인지 읽어요."}
 - {slot: toss-home, key: "toss-home.inside.read.label", text: "가상 인물의 리포트에서 '일'의 첫 단락을 그대로 옮겼어요"}
 - {slot: toss-home, key: "toss-home.inside.calendar.month.label", text: "2027년 10월"}
-- {slot: toss-home, key: "toss-home.inside.calendar.legend.label#veryGood", text: "아주 잘 풀리는 날"}
-- {slot: toss-home, key: "toss-home.inside.calendar.legend.label#good", text: "잘 풀리는 날"}
-- {slot: toss-home, key: "toss-home.inside.calendar.legend.label#caution", text: "조심할 날"}
 - {slot: toss-home, key: "toss-home.others.body", text: "엄마, 아빠, 친구의 2027년도 볼 수 있어요. 태어난 날과 성별만 알면 돼요."}
 - {slot: toss-home, key: "toss-home.notice.head", text: "구매 전에 확인할 것"}
 - {slot: toss-home, key: "toss-home.notice.item#keep", text: "리포트는 2029년 2월 4일까지 보관하고, 그 뒤에는 지워요."}
@@ -229,7 +226,6 @@
 - {slot: toss-report, key: "toss-report.month.key.label#good", text: "좋음"}
 - {slot: toss-report, key: "toss-report.month.key.label#caution", text: "조심"}
 - {slot: toss-report, key: "toss-report.month.days.title", text: "이달의 특별한 날"}
-- {slot: toss-report, key: "toss-report.month.basis.note", text: "일이나 돈에 좋은 달을 찾는다면, 앞의 주제별 글에 적힌 달을 보세요."}
 - {slot: toss-report, key: "toss-report.month.past.label", text: "지나온 달"}
 - {slot: toss-report, key: "toss-report.month.prev.cta", text: "앞 달"}
 - {slot: toss-report, key: "toss-report.month.next.cta", text: "다음 달"}
@@ -240,16 +236,10 @@
 - {slot: toss-report, key: "toss-report.calendar.legend.label#caution", text: "조심 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날이라는 뜻은 아니에요."}
 - {slot: toss-report, key: "toss-report.special.section.head", text: "2027년의 특별한 날"}
-- {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹치면 그 일만 하고, 다른 일은 뒤로 미루세요."}
 - {slot: toss-report, key: "toss-report.special.readings.head", text: "특별한 날 풀이"}
 - {slot: toss-report, key: "toss-report.special.best.title", text: "2027년에 가장 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.best.next.title", text: "앞으로 가장 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.travel.title", text: "여행 가기 좋은 날"}
-- {slot: toss-report, key: "toss-report.special.travel.direction.label#n", text: "북쪽"}
-- {slot: toss-report, key: "toss-report.special.travel.direction.label#e", text: "동쪽"}
-- {slot: toss-report, key: "toss-report.special.travel.direction.label#s", text: "남쪽"}
-- {slot: toss-report, key: "toss-report.special.travel.direction.label#w", text: "서쪽"}
-- {slot: toss-report, key: "toss-report.special.travel.direction.label#sw", text: "남서쪽"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "모두 {n}번"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#days", text: "{n}일 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}개월 이어져요"}
@@ -261,7 +251,7 @@
 - {slot: toss-report, key: "toss-report.special.all.group.label#rare", text: "드물게 오는 날"}
 - {slot: toss-report, key: "toss-report.special.all.group.label#long", text: "길게 이어지는 때"}
 - {slot: toss-report, key: "toss-report.special.all.group.label#often", text: "자주 오는 날"}
-- {slot: toss-report, key: "toss-report.special.all.often.note", text: "다 챙기지 않아도 돼요. 시간이 나는 날을 골라 보세요. 요일은 토요일과 일요일에만 적었어요."}
+- {slot: toss-report, key: "toss-report.special.all.often.note", text: "다 챙기지 않아도 돼요. 시간이 나는 날을 골라 보세요. 요일은 주말이 든 때에만 적었어요."}
 - {slot: toss-report, key: "toss-report.special.all.axis.label", text: "달"}
 - {slot: toss-report, key: "toss-report.special.all.month.cta", text: "한 달씩 모아 보기"}
 - {slot: toss-report, key: "toss-report.special.all.except.label", text: "{dates}은 빼고"}
@@ -269,12 +259,9 @@
 - {slot: toss-report, key: "toss-report.special.all.overlap.note", text: "하루에 하나만 고르세요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.long.note", text: "길게 이어지는 때의 일은 다른 날 해도 돼요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.same.label", text: "날짜가 모두 같아요."}
-- {slot: toss-report, key: "toss-report.special.all.view.label#kind", text: "종류별로 보기"}
-- {slot: toss-report, key: "toss-report.special.all.view.label#month", text: "월별로 보기"}
+- {slot: toss-report, key: "toss-report.special.all.view.label#month", text: "달마다 모은 특별한 날"}
 - {slot: toss-report, key: "toss-report.special.all.count.label", text: "그 뒤로 {n}번 더 있어요"}
 - {slot: toss-report, key: "toss-report.special.all.more.cta#read", text: "풀이 보기"}
-- {slot: toss-report, key: "toss-report.special.all.month.best.label", text: "가장 좋은 날은 {date}이에요."}
-- {slot: toss-report, key: "toss-report.special.all.month.none.body", text: "이달에는 특별한 날이 없어요."}
 - {slot: toss-report, key: "toss-report.special.all.none.label#cell", text: "없음"}
 - {slot: toss-report, key: "toss-report.special.all.none.label#month", text: "없음"}
 - {slot: toss-report, key: "toss-report.special.when.next.label#next", text: "가장 가까운 날은 {date}, {n}일 뒤예요."}

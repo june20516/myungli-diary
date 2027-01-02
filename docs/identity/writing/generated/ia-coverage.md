@@ -320,7 +320,6 @@
 | toss-home.inside.item.body | ui | toss-home |
 | toss-home.inside.read.label | ui | toss-home |
 | toss-home.inside.calendar.month.label | ui | toss-home |
-| toss-home.inside.calendar.legend.label | ui | toss-home |
 | toss-home.others.body | ui | toss-home |
 | toss-home.notice.head | ui | toss-home |
 | toss-home.notice.item | ui | toss-home |
@@ -486,7 +485,6 @@
 | toss-report.month.item.title | ui | toss-report |
 | toss-report.month.flow.label | ui | toss-report |
 | toss-report.month.key.label | ui | toss-report |
-| toss-report.month.basis.note | ui | toss-report |
 | toss-report.month.past.label | ui | toss-report |
 | toss-report.month.past.closing.body | content | new_year_2027.past |
 | toss-report.month.item.body | content | new_year.month_caution_day, new_year.month_ending, new_year_2027.month, new_year_2027.month_past |
@@ -509,12 +507,9 @@
 | toss-report.special.all.overlap.note | ui | toss-report |
 | toss-report.special.all.overlap.long.note | ui | toss-report |
 | toss-report.special.all.overlap.same.label | ui | toss-report |
-| toss-report.special.rule.body | ui | toss-report |
 | toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |
 | toss-report.special.all.more.cta | ui | toss-report |
-| toss-report.special.all.month.best.label | ui | toss-report |
-| toss-report.special.all.month.none.body | ui | toss-report |
 | toss-report.special.all.none.label | ui | toss-report |
 | toss-report.special.readings.head | ui | toss-report |
 | toss-report.special.item.todo.body | content | new_year.day, new_year.tag |
@@ -526,7 +521,6 @@
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |
 | toss-report.special.travel.title | ui | toss-report |
-| toss-report.special.travel.direction.label | ui | toss-report |
 | toss-report.special.tag.title | content | new_year.tag |
 | toss-report.special.tag.count.label | ui | toss-report |
 | toss-report.special.tag.rare.label | ui | toss-report |
