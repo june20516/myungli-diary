@@ -405,6 +405,23 @@
       keys: [toss-report.special.tag.all.cta]
     - params: {n: text}
       keys: [toss-report.special.tag.rare.label]
+    - toss-report.special.all.note
+    - params: {title: text}
+      keys: [toss-report.special.all.always.label]
+    - toss-report.special.all.none.label
+    - params: {date: text, n: text}
+      keys: ["toss-report.special.when.next.label#next"]
+    - params: {n: text}
+      keys: ["toss-report.special.when.next.label#start"]
+    - "toss-report.special.when.next.label#today"
+    - params: {d: text}
+      keys: ["toss-report.special.when.span.label#from"]
+    - "toss-report.special.when.span.label#through"
+    - params: {d: text}
+      keys: ["toss-report.special.when.span.label#to"]
+    - toss-report.special.when.less.label
+    - params: {periods: text}
+      keys: [toss-report.special.when.less.note]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
     - toss-report.same.section.head
