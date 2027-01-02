@@ -4,7 +4,7 @@ import { t } from "../copy/ko.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
 import { Head } from "./band.tsx";
 import { StretchDate } from "./board.tsx";
-import { allSameDays, isLong, kindsOf, overlapsOf, ruleOf, shortTitle, stretchesIn, type Overlap } from "./groups.ts";
+import { allSameDays, isLong, kindsOf, overlapGroups, overlapsOf, shortTitle, stretchesIn, type ChoiceOverlaps, type Overlap } from "./groups.ts";
 import { JumpLink } from "./jump.tsx";
 import type { SpecialItem } from "./special.tsx";
 import { Section, SpokenPause } from "./text.tsx";
@@ -110,25 +110,52 @@ export function Care({ report, cautions }: { readonly report: NewYearReport; rea
   );
 }
 
-/** 무엇과 무엇이 겹치고, 그날 무엇을 할지 */
-function OverlapRow({ overlap: { items, dates } }: { readonly overlap: Overlap }) {
+/** 겹치는 날이 이만큼이면 날짜 대신 횟수. 날짜는 목록과 표에 있습니다. */
+const TOO_MANY_DATES = 8;
+
+function OverlapDates({ overlap: { items, dates } }: { readonly overlap: Overlap }) {
+  if (allSameDays(items)) return t("toss-report.special.all.overlap.same.label");
+  if (dates.length >= TOO_MANY_DATES) return t("toss-report.special.tag.count.label.times", { n: dates.length });
+  return dates.map((date, index) => <Fragment key={date}>{index > 0 && ", "}<span>{dayText(date)}</span></Fragment>);
+}
+
+/** 무엇과 무엇이 언제 겹치는지 */
+function OverlapRow({ overlap }: { readonly overlap: Overlap }) {
+  const { items } = overlap;
   return (
     <li>
       <p className="props">{items.map(({ when, prop }) => prop !== undefined && <PropImage key={when.key} prop={prop} />)}</p>
       <div>
         <p className="name">{items.map(({ when }, index) => <Fragment key={when.key}>{index > 0 && ", "}<span>{shortTitle(when.title)}</span></Fragment>)}</p>
-        <p className="todo">{allSameDays(items) ? t("toss-report.special.all.overlap.same.label") : dates.map((date, index) => <Fragment key={date}>{index > 0 && ", "}<span>{dayText(date)}</span></Fragment>)}</p>
-        <p className="todo">{t(`toss-report.special.all.overlap.rule.note.${ruleOf(items)}`)}</p>
+        <p className="todo"><OverlapDates overlap={overlap} /></p>
       </div>
     </li>
   );
 }
 
+/** 그날 무엇을 할지 한 번 말하고, 이를 따르는 짝을 아래에 모읍니다. */
+function OverlapRule({ note, overlaps }: { readonly note: string; readonly overlaps: readonly Overlap[] }) {
+  return (
+    <div className="overlap-rule">
+      <p className="todo">{note}</p>
+      <ul className="pairs">{overlaps.map((overlap) => <OverlapRow key={overlap.dates[0]} overlap={overlap} />)}</ul>
+    </div>
+  );
+}
+
+const choiceNote = ({ first }: ChoiceOverlaps) => (first === null
+  ? t("toss-report.special.all.overlap.rule.note.tie")
+  : t("toss-report.special.all.overlap.rule.note.first", { name: shortTitle(first.when.title) }));
+
 export function Overlaps({ overlaps }: { readonly overlaps: readonly Overlap[] }) {
+  const { ruled, choices } = overlapGroups(overlaps);
   return (
     <div className="overlaps">
       <h3 className="big">{t("toss-report.special.all.overlap.title")}</h3>
-      <ul className="pairs">{overlaps.map((overlap) => <OverlapRow key={overlap.dates[0]} overlap={overlap} />)}</ul>
+      {ruled.map(({ rule, overlaps: some }) => <OverlapRule key={rule} note={t(`toss-report.special.all.overlap.rule.note.${rule}`)} overlaps={some} />)}
+      {choices.map((choice, index) => (
+        <OverlapRule key={choice.first?.when.key ?? "tie"} note={`${index === 0 ? `${t("toss-report.special.all.overlap.rule.note.often")} ` : ""}${choiceNote(choice)}`} overlaps={choice.overlaps} />
+      ))}
     </div>
   );
 }
