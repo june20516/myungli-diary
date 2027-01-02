@@ -39,7 +39,7 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
     return `<dl class="month-flow">${[...byMonth(kind)].map(([key, runs]) => `<div><dt>${when(isNextYear(key), () => "2028년 ")}${monthLabel(key)}</dt><dd>${numbers(runs)}</dd></div>`).join("")}</dl>`;
   }
   const datesOf = (kind) => (isLong(kind) ? longDates(kind) : isOnce(kind) ? marked(dateText(left(kind)[0])) : monthlyDates(kind));
-  const entry = (kind) => `<li>${sticker(kind)}<div><h4 class="name">${kind.title}</h4><p class="todo">${firstOf(kind)} ${goReading(kind)}</p>${datesOf(kind)}</div></li>`;
+  const entry = (kind) => `<li id="dates-${kind.id}">${sticker(kind)}<div><h4 class="name">${kind.title}</h4><p class="todo">${firstOf(kind)} ${goReading(kind)}</p>${datesOf(kind)}</div></li>`;
   const byNameHead = `<h3 class="big" id="by-name">할 일로 찾기</h3>${when(many.length, () => '<p class="todo">날이 여럿이면 요일은 토요일과 일요일이 든 날에만 적었어요.</p>')}`;
 
   // 달로 찾기: 줄은 달, 칸은 여러 번 오는 이름. 나머지는 그달의 줄 아래에 한 줄씩
