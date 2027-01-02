@@ -1,5 +1,5 @@
 {
-  "version": "415c1b8f1efe89cd",
+  "version": "f8ef07e907af6248",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -856,6 +856,15 @@
             "element",
             "color"
           ]
+        }
+      }
+    },
+    "new_year.natal_year": {
+      "id": "new_year.natal_year",
+      "rotation": "none",
+      "params": {
+        "year": {
+          "kind": "text"
         }
       }
     },
@@ -15868,6 +15877,13 @@
     },
     {
       "slot": "new_year.day",
+      "key": "new_year.day.same_name.neutral.caution_month",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사주로 보면 조심할 달에 든 무난한 날이라, 큰일을 넣지 말고 쉬어 가면 돼요."
+    },
+    {
+      "slot": "new_year.day",
       "key": "new_year.day.same_name.very_good",
       "variant": "single",
       "lang": "ko",
@@ -15955,7 +15971,7 @@
       "key": "new_year.day.trip_length.long",
       "variant": "single",
       "lang": "ko",
-      "body": "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요."
+      "body": "며칠을 다 쓰기 어려우면 이틀만 다녀와도 돼요."
     },
     {
       "slot": "new_year.day",
@@ -15963,6 +15979,20 @@
       "variant": "single",
       "lang": "ko",
       "body": "좋은 날이 이틀이니, 한곳에 머물며 느긋하게 쉬어도 좋아요."
+    },
+    {
+      "slot": "new_year.day",
+      "key": "new_year.day.trip_reason.plain",
+      "variant": "single",
+      "lang": "ko",
+      "body": "주말이 들어 있고 조심할 날이 하나도 없는 때라서 골랐어요."
+    },
+    {
+      "slot": "new_year.day",
+      "key": "new_year.day.trip_reason.yeokma",
+      "variant": "single",
+      "lang": "ko",
+      "body": "주말이 들어 있고 조심할 날이 없는 때예요. 먼 길을 뜻하는 역마가 드는 날도 있어서 골랐어요."
     },
     {
       "slot": "new_year.day_note",
@@ -16026,6 +16056,13 @@
       "variant": "single",
       "lang": "ko",
       "body": "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."
+    },
+    {
+      "slot": "new_year.glance_similar",
+      "key": "new_year.glance.caution.similar.two",
+      "variant": "single",
+      "lang": "ko",
+      "body": "조심할 때가 둘이고, 때마다 조심할 것이 달라요."
     },
     {
       "slot": "new_year.glance_similar",
@@ -16343,6 +16380,13 @@
       "body": "만들고, 쓰고, 이야기로 풀어낼 때 마음이 가벼워져요. 사주에서는 {element} 기운이 마음을 이렇게 풀어 준다고 봐요."
     },
     {
+      "slot": "new_year.natal_year",
+      "key": "new_year.natal.year_note",
+      "variant": "single",
+      "lang": "ko",
+      "body": "사주에서는 1월 1일이나 설날이 아니라, 2월 4일쯤인 입춘에 해가 바뀌어요. 그래서 태어난 해를 {year}년으로 보고 그해의 글자를 써요. 평소 아는 띠와 다를 수 있어요."
+    },
+    {
       "slot": "new_year.rarity",
       "key": "new_year.rarity",
       "variant": "single",
@@ -16361,7 +16405,7 @@
       "key": "new_year.tag.bigyeop_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "짐을 옮기든 공부를 하든, 뜻이 맞는 사람 하나를 불러 보세요. 사주로 보면 친구와 동료를 뜻하는 기운이 두 겹으로 드는 날이에요. 혼자서 미루던 일도 둘이면 시작하기 쉬워요."
+      "body": "짐을 옮기든 공부를 하든, 뜻이 맞는 사람 하나를 불러 보세요. 친구와 동료를 뜻하는 글자 둘이 나란히 와서 이 사주에 힘을 보태요. 혼자서 미루던 일도 둘이면 시작하기 쉬워요."
     },
     {
       "slot": "new_year.tag",
@@ -16389,7 +16433,7 @@
       "key": "new_year.tag.dohwa.text",
       "variant": "single",
       "lang": "ko",
-      "body": "아끼느라 못 입던 옷을 꺼내 입고 사진도 한 장 남겨 보세요. 도화는 눈길을 끄는 복숭아꽃이라는 뜻이고, 도화에 드는 글자가 사주에도 그날에도 있어요. 멀리 가지 않고 동네만 걸어도 돼요."
+      "body": "아끼느라 못 입던 옷을 꺼내 입고 사진도 한 장 남겨 보세요. 도화는 눈길을 끄는 복숭아꽃이라는 뜻이에요. 타고난 사주에 있는 도화가 이날에도 들어요. 멀리 가지 않고 동네만 걸어도 돼요."
     },
     {
       "slot": "new_year.tag",
@@ -16445,14 +16489,14 @@
       "key": "new_year.tag.gwanseong_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "하기로 한 일을 이런 날 끝내고, 다 됐다고 알려 주세요. 사주로 보면 맡은 일과 책임의 기운이 두 겹으로 드는 날이에요. 오래 끈 일이 있다면 그것부터 끝내 보세요."
+      "body": "거의 다 해 놓고 남겨 둔 일 하나를 끝내고, 다 됐다고 알려 주세요. 맡은 일과 책임을 뜻하는 글자가 둘이나 오고, 그 기운이 이 사주를 도와요. 오래 끈 일이 있다면 그것부터 끝내 보세요."
     },
     {
       "slot": "new_year.tag",
       "key": "new_year.tag.gwanseong_day.text.teen",
       "variant": "single",
       "lang": "ko",
-      "body": "과제든 연습이든, 거의 다 한 것을 이런 날 끝내고 보여 주세요. 사주로 보면 약속을 지키게 하는 기운이 두 겹으로 드는 날이에요. 끝낸 뒤에는 마음껏 놀아도 돼요."
+      "body": "과제든 연습이든, 거의 다 한 것을 이런 날 끝내고 보여 주세요. 약속을 지키게 하는 글자가 둘이나 오고, 그 기운이 이 사주를 도와요. 끝낸 뒤에는 마음껏 놀아도 돼요."
     },
     {
       "slot": "new_year.tag",
@@ -16501,7 +16545,7 @@
       "key": "new_year.tag.hwagae.text",
       "variant": "single",
       "lang": "ko",
-      "body": "글, 그림, 공부 가운데 하나를 골라 조용한 자리에서 해 보세요. 옛 책은 화개가 있으면 글과 예술을 가까이한다고 보았어요. 화개에 드는 글자가 사주에도 그날에도 있어요."
+      "body": "글, 그림, 공부 가운데 하나를 골라 조용한 자리에서 해 보세요. 옛 책은 화개가 있으면 글과 예술을 가까이한다고 보았어요. 그 화개가 사주에 있고, 이날 또 들어요."
     },
     {
       "slot": "new_year.tag",
@@ -16515,7 +16559,7 @@
       "key": "new_year.tag.inseong_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요. 사주로 보면 배움과 도움의 기운이 두 겹으로 드는 날이에요. 궁금한 것을 두세 가지로 추려서 가세요."
+      "body": "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요. 배움의 기운을 반기는 사주인데, 그날은 두 글자가 모두 배움과 도움을 뜻해요. 궁금한 것을 두세 가지로 추려서 가세요."
     },
     {
       "slot": "new_year.tag",
@@ -16529,14 +16573,14 @@
       "key": "new_year.tag.jaeseong_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "받을 돈이나 함께 낼 돈이 있다면 이런 날 말해 보세요. 사주로 보면 돈의 기운이 두 겹으로 드는 날이에요. 금액부터 말하면 길게 설명하지 않아도 돼요."
+      "body": "받을 돈이나 함께 낼 돈이 있다면 이런 날 말해 보세요. 그날의 두 글자가 모두 돈을 뜻하고, 이 사주에 도움이 되는 기운이에요. 금액부터 말하면 길게 설명하지 않아도 돼요."
     },
     {
       "slot": "new_year.tag",
       "key": "new_year.tag.jaeseong_day.text.teen",
       "variant": "single",
       "lang": "ko",
-      "body": "필요한 용돈이 있다면 이런 날 말해 보세요. 사주로 보면 돈의 기운이 두 겹으로 드는 날이에요. 얼마가 왜 필요한지부터 말하면 돼요."
+      "body": "필요한 용돈이 있다면 이런 날 말해 보세요. 그날의 두 글자가 모두 돈을 뜻하고, 이 사주에 도움이 되는 기운이에요. 얼마가 왜 필요한지부터 말하면 돼요."
     },
     {
       "slot": "new_year.tag",
@@ -16571,7 +16615,7 @@
       "key": "new_year.tag.no_caution_run.text",
       "variant": "single",
       "lang": "ko",
-      "body": "이사든 모임이든, 날짜를 못 정한 일이 있다면 이 안에서 골라 보세요. 이 리포트에서 조심할 날로 꼽은 날이 한동안 없는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."
+      "body": "이사할 날이나 여럿이 만날 날을 이 안에서 골라 보세요. 이 리포트에서 조심할 날로 꼽은 날이 한동안 없는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."
     },
     {
       "slot": "new_year.tag",
@@ -16613,7 +16657,7 @@
       "key": "new_year.tag.siksang_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "가까운 사람과 요리를 해서 먹으며 오래 이야기해 보세요. 사주로 보면 만들고 말하고 맛보는 기운이 두 겹으로 드는 날이에요. 요리가 서툴면 한 가지만 만들고 나머지는 사 와도 돼요."
+      "body": "김밥이든 부침개든 하나를 같이 만들어, 먹으면서 이야기해 보세요. 만들고 말하고 맛보는 기운으로만 채워지는 날이고, 이 사주와도 잘 맞아요. 요리가 서툴면 사 온 음식을 차려 놓고 이야기만 나눠도 돼요."
     },
     {
       "slot": "new_year.tag",
@@ -16627,7 +16671,7 @@
       "key": "new_year.tag.siksin_jaeseong.text",
       "variant": "single",
       "lang": "ko",
-      "body": "손수 만든 것이나 잘하는 것을 반가워할 사람에게 보여 주세요. 사주로 보면 솜씨와, 솜씨로 얻는 돈의 기운이 함께 드는 날이에요. 그림 한 장, 반찬 한 통이어도 좋아요."
+      "body": "그림 한 장이든 반찬 한 통이든, 반가워할 사람에게 보여 주세요. 사주로 보면 솜씨와, 솜씨로 얻는 돈의 기운이 함께 드는 날이에요. 잘하지 못해도 직접 만든 것이면 충분해요."
     },
     {
       "slot": "new_year.tag",
@@ -19756,7 +19800,7 @@
       "key": "new_year.year.stem_role.bigyeop.neutral",
       "variant": "single",
       "lang": "ko",
-      "body": "남을 따라 서두르지 않아도 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 제 속도가 가장 잘 맞아요."
+      "body": "남을 따라 서두르지 않아도 돼요. 스스로 정한 속도가 가장 잘 맞아요."
     },
     {
       "slot": "new_year.year_role",
@@ -19784,7 +19828,7 @@
       "key": "new_year.year.stem_role.gwanseong.neutral",
       "variant": "single",
       "lang": "ko",
-      "body": "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."
+      "body": "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요."
     },
     {
       "slot": "new_year.year_role",
@@ -19812,7 +19856,7 @@
       "key": "new_year.year.stem_role.inseong.neutral",
       "variant": "single",
       "lang": "ko",
-      "body": "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."
+      "body": "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요."
     },
     {
       "slot": "new_year.year_role",
@@ -19840,7 +19884,7 @@
       "key": "new_year.year.stem_role.jaeseong.neutral",
       "variant": "single",
       "lang": "ko",
-      "body": "달마다 떼어 둔 만큼 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 살림이 갑자기 늘거나 줄 일은 적어요."
+      "body": "달마다 떼어 둔 만큼 남아요. 살림이 갑자기 늘거나 줄 일은 적어요."
     },
     {
       "slot": "new_year.year_role",
@@ -19868,7 +19912,7 @@
       "key": "new_year.year.stem_role.siksang.neutral",
       "variant": "single",
       "lang": "ko",
-      "body": "남들 앞에 얼마나 나설지는 스스로 정하면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."
+      "body": "남들 앞에 얼마나 나설지는 스스로 정하면 돼요."
     },
     {
       "slot": "new_year.year_role",

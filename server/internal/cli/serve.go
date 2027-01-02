@@ -209,7 +209,7 @@ func runServe(ctx context.Context, args []string, getenv func(string) string, _,
 	}
 	quizzes := quizstats.NewCounter(pool, allowlist, clock.System{}, logger)
 
-	reportWriter := newyear.NewWriter(fortuneService, contents, content.NewRenderer(logger))
+	reportWriter := newyear.NewWriter(fortuneService, engineClient, contents, content.NewRenderer(logger))
 	contentShop := newContentShop(tossCfg, contentEngine{fortuneService, engineClient}, reportWriter, clock.System{}, logger)
 	if contentShop.Toss == nil {
 		logger.WarnContext(ctx, "토스 설정이 없어 콘텐츠 판매를 끈 채 시작합니다", "env", cfg.Env)

@@ -34,6 +34,11 @@ type Engine interface {
 	MonthUncached(ctx context.Context, birth profile.Birth, year, month int, timezone string) (*enginev1.MonthResponse, error)
 }
 
+// LunarCalendar는 음력 날짜를 양력으로 바꿉니다. *engine.Client가 만족합니다.
+type LunarCalendar interface {
+	ConvertLunarDate(ctx context.Context, req *enginev1.LunarDateRequest) (*enginev1.LunarDateResponse, error)
+}
+
 // Texts는 활성 시드의 문장 틀입니다. *content.Store가 만족합니다.
 type Texts interface {
 	Active(ctx context.Context) (string, error)
@@ -43,6 +48,7 @@ type Texts interface {
 // Writer는 신년 리포트의 본문을 만듭니다.
 type Writer struct {
 	engine   Engine
+	lunar    LunarCalendar
 	texts    Texts
 	renderer *content.Renderer
 }
@@ -50,8 +56,8 @@ type Writer struct {
 var _ report.Writer = (*Writer)(nil)
 
 // NewWriter는 Writer를 만듭니다.
-func NewWriter(engine Engine, texts Texts, renderer *content.Renderer) *Writer {
-	return &Writer{engine: engine, texts: texts, renderer: renderer}
+func NewWriter(engine Engine, lunar LunarCalendar, texts Texts, renderer *content.Renderer) *Writer {
+	return &Writer{engine: engine, lunar: lunar, texts: texts, renderer: renderer}
 }
 
 // Write는 리포트 한 편의 본문(계약 NewYearReport의 JSON)을 만듭니다. 문장이 하나라도 없으면 오류입니다.
@@ -62,6 +68,9 @@ func (w *Writer) Write(ctx context.Context, order report.WriteOrder) (json.RawMe
 	}
 	reading, err := w.read(ctx, order.Subject.Birth, edition.year)
 	if err != nil {
+		return nil, err
+	}
+	if reading.beforeLunarNewYear, err = w.isBeforeLunarNewYear(ctx, order.BornOn); err != nil {
 		return nil, err
 	}
 	version, err := w.texts.Active(ctx)
@@ -92,6 +101,24 @@ type reading struct {
 	year  *enginev1.YearLuckResponse
 	// days는 해의 첫날부터 마지막 날까지입니다.
 	days []*enginev1.MonthDay
+	// beforeLunarNewYear는 태어난 해의 설 전에 태어났는지입니다.
+	beforeLunarNewYear bool
+}
+
+// lastLunarNewYear는 설이 가장 늦게 드는 날(2월 20일)입니다.
+const lastLunarNewYear = 31 + 20
+
+// isBeforeLunarNewYear는 태어난 해의 설 전에 태어났는지입니다. 설이 지난 것이 분명한 날에는 엔진에 묻지 않습니다.
+func (w *Writer) isBeforeLunarNewYear(ctx context.Context, bornOn time.Time) (bool, error) {
+	if bornOn.YearDay() > lastLunarNewYear {
+		return false, nil
+	}
+	firstDay := &enginev1.LocalDate{Year: int32(bornOn.Year()), Month: 1, Day: 1} //nolint:gosec // 달력의 해입니다.
+	answer, err := w.lunar.ConvertLunarDate(ctx, &enginev1.LunarDateRequest{Date: firstDay})
+	if err != nil {
+		return false, err
+	}
+	return bornOn.Before(toDate(answer.GetSolar())), nil
 }
 
 // read는 엔진에 원국, 해의 풀이, 그해의 하루하루를 묻습니다. 한 해는 2월 초에 시작해 다음 해 2월 초에 끝나므로 달력은 13달입니다.
