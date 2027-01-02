@@ -99,7 +99,7 @@ func compose(e edition, r reading, bornOn, madeOn time.Time, texts textSource) (
 		Rarity:      c.rarity(),
 	}
 	report.Tags = c.tags(days, report.SpecialDays)
-	c.addDayNotes(&report)
+	c.addPromiseNote(&report)
 	c.addRestNote(&report)
 	report.Wrap = c.wrap(report)
 	return report, c.err
@@ -929,7 +929,7 @@ func (c *composer) inCautionMonth(date time.Time) bool {
 }
 
 // sameNameText는 해, 달, 날의 간지가 같은 날의 글입니다. 조심할 달에 든 좋은 날이면 그 까닭을 덧붙입니다.
-// 화면에서 달력 아래에 있어 특별한 날보다 먼저 읽히므로, 특별한 날의 한마디와 상관없이 붙입니다(AQ11-S5).
+// 화면에서 달력 아래에 있어 특별한 날보다 먼저 읽히므로 여기서 따로 말합니다(AQ11-S5).
 func (c *composer) sameNameText(d day, level gen.LuckLevel) gen.ReportText {
 	const slot = "new_year.day"
 	parts := []sentence{c.editionText("day", c.edition.sameNameKey), c.say(slot, slot+".same_name."+string(level), nil)}
@@ -1044,22 +1044,6 @@ func (c *composer) startDates(periods []gen.ReportPeriod) render.Value {
 		dates[i] = c.dateText(period.Start.Time).Text
 	}
 	return render.Value{Kind: render.ValueText, Text: strings.Join(dates, ", ")}
-}
-
-// datesText는 날짜를 "8월 11일, 9월 3일과 10월 10일"처럼 이은 글입니다. 날짜는 모두 "일"로 끝나 "과"가 맞습니다.
-func (c *composer) datesText(dates []openapi_types.Date) render.Value {
-	var text strings.Builder
-	for i, d := range dates {
-		switch {
-		case i == 0:
-		case i == len(dates)-1:
-			text.WriteString("과 ")
-		default:
-			text.WriteString(", ")
-		}
-		text.WriteString(c.dateText(d.Time).Text)
-	}
-	return render.Value{Kind: render.ValueText, Text: text.String()}
 }
 
 func (c *composer) pillar(p *enginev1.Pillar) gen.Pillar {
