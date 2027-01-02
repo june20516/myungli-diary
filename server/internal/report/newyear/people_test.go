@@ -461,7 +461,7 @@ func TestTopicTexts_CoverEveryPair(t *testing.T) {
 // 드물게 나오는 글도 원고의 자리에서 찾아져야 합니다.
 func TestRareTexts_AreInTheSeed(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
-	params := values{"days": number(3)}
+	params := values{"days": number(3), "count": number(3)}
 	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates", "periods", "yeokma_dates"} {
 		params[name] = c.dateText(on2027(time.July, 8))
 	}
@@ -487,7 +487,8 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		c.say(slot, key, params)
 	}
 	for _, key := range []string{"best.school_break", "trip_reason.yeokma", "trip_reason.plain", "same_name.neutral.caution_month",
-		"best_reason.virtue.cheondeok", "best_reason.virtue.woldeok", "best_reason.virtue.both"} {
+		"best_reason.virtue.cheondeok", "best_reason.virtue.woldeok", "best_reason.virtue.both",
+		"best_reason.pick.score", "best_reason.pick.virtue", "best_reason.pick.month", "best_reason.pick.gwiin", "best_reason.pick.early"} {
 		c.say("new_year.day", "new_year.day."+key, params)
 	}
 	c.say("new_year.calendar", "new_year.calendar.good_in_caution", nil)
