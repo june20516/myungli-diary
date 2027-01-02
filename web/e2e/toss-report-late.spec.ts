@@ -69,14 +69,15 @@ test("가장 좋은 날만 없는 리포트: 나머지 특별한 날은 그대�
 test("가장 좋은 날이 2028년인 리포트: 제목과 날짜가 해를 바르게 말함", async ({ page }) => {
   const toss = await openReport(page, "bestIn2028", "2027-01-20");
   await expect(toss.app.getByText(copy("toss-report.special.best.title"))).toHaveCount(0);
-  await expect(toss.app.getByText("2028년 1월 13일", { exact: true })).toBeVisible();
+  await expect(toss.app.getByText("2028년 1월 13일(목)", { exact: true }).first()).toBeVisible();
   await toss.app.getByRole("button", { name: copy("toss-report.special.best.next.title") }).click();
   await expect(toss.app.locator("#found p")).toHaveText("2028년 1월13일");
 });
 
 test("비슷한 달과 이어지는 때가 모두 있는 리포트: 달력에서 이어지는 때의 날이 모두 켜짐", async ({ page }) => {
   const toss = await openReport(page, "similar", "2027-01-20");
-  await toss.button(copy("toss-report.special.tag.all.cta", { n: 42 })).click();
+  // 등급 넷의 줄 다음이 특별한 날의 줄이고, 이름표 넷은 가장 좋은 날, 여행, 약속의 날 다음입니다.
+  await toss.app.locator(".marks").nth(1).locator("button").nth(3 + 3).click();
   await expect(toss.app.locator("#found p")).toHaveCount(7);
   await expect(toss.app.locator(".sheet366 .day.lit")).toHaveCount(42);
   expect(await emptyPlaces(toss)).toEqual([]);

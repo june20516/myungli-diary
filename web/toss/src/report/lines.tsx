@@ -1,10 +1,8 @@
 // 선 하나가 하루인 그림들. 기준선 위로 길수록 잘 풀리는 날, 아래로 내려온 선은 조심할 날입니다.
 import { Fragment, memo, type CSSProperties } from "react";
-import { BAR, barPlaces } from "./bar-places.ts";
 import { sheetRows, yearRows } from "./figures.ts";
 import { MonthLabel } from "./text.tsx";
 import type { Day, LuckLevel, Month } from "./types.ts";
-import type { When } from "./when.ts";
 import { dayText } from "./words.ts";
 
 const DAYS = 366;
@@ -83,45 +81,6 @@ export function YearSheet({ days, today, lit }: { readonly days: readonly Day[];
           </svg>
         </p>
       ))}
-    </div>
-  );
-}
-
-const TAG_TOP = 26;
-const TAG_BASE = 78;
-const WHOLE_LINES = 73;
-const WHOLE_STEP = 5;
-const BAR_HEIGHT = 52;
-
-/** 등급이 아니라 "그날"이므로 먹색이고 높이가 모두 같습니다. */
-function Bar({ x, width, order }: { readonly x: number; readonly width: number; readonly order: number }) {
-  return <rect className="day" x={x} y={TAG_TOP} width={width} height={BAR_HEIGHT} fill="currentColor" style={growing(order)} />;
-}
-
-/** 한 해 내내: 닷새에 막대 하나씩 채웁니다. */
-function WholeYear() {
-  return Array.from({ length: WHOLE_LINES }, (_, index) => <Bar key={index} x={index * WHOLE_STEP + 1} width={3} order={index * 4} />);
-}
-
-function WhenBars({ when: { span, stretches }, days }: { readonly when: When; readonly days: readonly Day[] }) {
-  if (span === "year") return <WholeYear />;
-  const indexOf = (start: string) => days.findIndex(({ date }) => date === start);
-  if (span === "periods") return stretches.map(({ start, length }, order) => <Bar key={start} x={indexOf(start)} width={length} order={order} />);
-  const dayIndexes = stretches.flatMap(({ start, length }) => Array.from({ length }, (_, index) => indexOf(start) + index));
-  return barPlaces(dayIndexes).map((x, order) => <Bar key={order} x={x} width={BAR} order={order} />);
-}
-
-const SCALE_MONTHS = [2, 5, 8, 11, 2] as const;
-
-/** 특별한 날의 한 해 띠. 드는 날마다 막대 하나입니다. */
-export function WhenLines({ when, days }: { readonly when: When; readonly days: readonly Day[] }) {
-  return (
-    <div className="tag-lines" aria-hidden="true">
-      <svg className="lines" viewBox={`0 ${String(TAG_TOP)} ${String(DAYS)} 54`} preserveAspectRatio="none" style={{ height: 44 }}>
-        <rect y={TAG_BASE} width={DAYS} height={2} fill="currentColor" />
-        <WhenBars when={when} days={days} />
-      </svg>
-      <p className="scale">{SCALE_MONTHS.map((month, index) => <span key={index}>{month}월</span>)}</p>
     </div>
   );
 }

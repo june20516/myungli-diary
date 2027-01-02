@@ -74,10 +74,10 @@ function levelMarks({ calendar: { counts, countsFrom = "", days } }: NewYearRepo
   }));
 }
 
-/** 버튼의 차례와 소품. 한 해 내내이거나 드는 날을 다 모르면 버튼이 없습니다. */
+/** 버튼의 차례와 소품. 한 해 내내이거나 고른 날만 알면 버튼이 없습니다. 첫째 때만 아는 기간은 그때를 켭니다. */
 function specialMarks(whens: readonly When[], tags: readonly ReportTag[], days: readonly Day[]): readonly (Mark & { readonly prop: string | undefined })[] {
   const props = new Map([["best", BEST_PROP], ["trip", TRIP_PROP], ["promise", PROMISE_PROP], ...tags.map((tag) => [tagKey(tag), propOf(tag)] as const)]);
-  const shown = whens.filter(({ span, isComplete }) => span !== "year" && isComplete);
+  const shown = whens.filter(({ span, isComplete }) => span === "periods" || (span === "days" && isComplete));
   const [ours, theirs] = [shown.filter(({ kind }) => kind !== "tag"), shown.filter(({ kind }) => kind === "tag")];
   return [...ours, ...theirs].map(({ key, title, stretches }) => ({ key, label: title, prop: props.get(key), dates: stretches.flatMap((stretch) => datesWithin(stretch, days)) }));
 }

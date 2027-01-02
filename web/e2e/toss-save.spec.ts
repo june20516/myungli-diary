@@ -56,11 +56,12 @@ test("파일의 쪽: 주제는 저마다 새 쪽에서 시작하고, 달의 만�
   const toss = await openSheet(page);
   await save(page, toss, copy("toss-save.file.cta"));
   const pages = JSON.parse(await toss.app.locator("html").getAttribute("data-file-pages") ?? "[]") as string[][];
+  const { newYear } = JSON.parse(await readFile(new URL("../../server/api/examples/new-year-report-me.json", import.meta.url), "utf8")) as { newYear: Pick<NewYearReport, "months" | "topics"> };
   for (const topic of ["work", "money", "people", "rest"] as const) {
-    const title = copy(`toss-report.topic.item.title.${topic}`);
-    expect(pages.filter(([first]) => first?.startsWith(title))).toHaveLength(1);
+    const lead = newYear.topics.find((one) => one.topic === topic)?.paragraphs[0]?.segments[0]?.text ?? "";
+    expect(lead).not.toBe("");
+    expect(pages.filter(([first]) => first?.startsWith(copy(`toss-report.topic.item.title.${topic}`) + lead))).toHaveLength(1);
   }
-  const { newYear } = JSON.parse(await readFile(new URL("../../server/api/examples/new-year-report-me.json", import.meta.url), "utf8")) as { newYear: Pick<NewYearReport, "months"> };
   const met = newYear.months.filter(({ meeting }) => meeting !== undefined);
   expect(met.length).toBeGreaterThan(0);
   for (const { text, meeting } of met) {
@@ -85,13 +86,12 @@ for (const [report, months, veryGood] of [["november", "11월,12월,2028년 1월
 test("파일의 한마디: 가장 좋은 날, 여행, 이름표, 약속의 날의 것이 저마다 자기 덩이에 한 번씩", async ({ page }) => {
   await keepFilePages(page);
   const toss = await openSheet(page, "similar");
-  // 첫 칸은 제목과 "달력과 기준이 다르다"는 줄입니다.
-  const notes = toss.app.locator("#days section:not(:first-child) .text > .small.quiet:last-child");
+  const notes = toss.app.locator("#days .text > .small.quiet", { hasText: /조심할 달|1월 1일/ });
   await expect(notes).toHaveCount(4);
   const texts = await notes.allTextContents();
   await save(page, toss, copy("toss-save.file.cta"));
   const blocks = (JSON.parse(await toss.app.locator("html").getAttribute("data-file-pages") ?? "[]") as string[][]).flat();
-  for (const text of texts) expect(blocks.filter((block) => block.endsWith(text))).toHaveLength(1);
+  for (const text of texts) expect(blocks.filter((block) => block.includes(text))).toHaveLength(1);
 });
 
 // 글의 길이에 따라 띠의 높이가 픽셀에 딱 맞지 않을 수 있어, 일부러 어긋나게도 해 봅니다.

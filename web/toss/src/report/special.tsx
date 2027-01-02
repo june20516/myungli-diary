@@ -1,127 +1,122 @@
 // 특별한 날: 가장 좋은 날, 여행, 사람마다 다른 이름표(0~4개), 약속의 날. 하나도 없으면 장 전체가 빠집니다.
+// 저마다 이름, 드는 날, 할 일 한 문장, 열두 달 판, 풀이의 차례입니다(V172).
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { BEST_PROP, propOf, tagPoses } from "../stickers/props.ts";
+import { BEST_PROP, PROMISE_PROP, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
-import { ChapterSheep, Head, tagGround } from "./band.tsx";
-import { FoundDates } from "./found-dates.tsx";
-import { WhenLines } from "./lines.tsx";
-import { countText, rarityText, periodsOf, writtenTimes } from "./tags.ts";
-import { PeriodTitle, Read, Section } from "./text.tsx";
-import type { NewYearReport, RenderedText, ReportTag, SpecialDays } from "./types.ts";
-import { bestTitle, tagKey, type When } from "./when.ts";
-import { dayText, periodText, plain, weekdayName } from "./words.ts";
-
-/** 원고에 이름이 있는 방향. 엔진은 다섯 방향만 냅니다(AQ8-R5). */
-const DIRECTIONS = ["n", "e", "s", "w", "sw"] as const;
-
-type Best = NonNullable<SpecialDays["best"]>;
-type Trip = NonNullable<SpecialDays["trip"]>;
-
-function directionText({ direction }: Trip): string | null {
-  const known = DIRECTIONS.find((name) => name === direction);
-  return known === undefined ? null : t(`toss-report.special.travel.direction.label.${known}`);
-}
-
-function Chips({ texts }: { readonly texts: readonly string[] }) {
-  return texts.length > 0 && <p className="chips">{texts.map((text) => <span key={text}>{text}</span>)}</p>;
-}
-
-function BestHead({ best, title }: { readonly best: Best; readonly title: string }) {
-  return (
-    <Head cut="best" sheep={<ChapterSheep chapter="best" prop={BEST_PROP} />}>
-      <h3 className="name">{title}</h3>
-      <p className="big">{dayText(best.date)}</p>
-      <p className="name">{weekdayName(best.date)}</p>
-    </Head>
-  );
-}
-
-function TripHead({ trip }: { readonly trip: Trip }) {
-  const direction = directionText(trip);
-  return (
-    <Head cut="trip" sheep={<ChapterSheep chapter="trip" />}>
-      <h3 className="name">{t("toss-report.special.travel.title")}</h3>
-      <p className="big"><PeriodTitle period={trip} /></p>
-      {direction !== null && <p className="name">{direction}</p>}
-    </Head>
-  );
-}
-
-export function TagHead({ tag, index, pose }: { readonly tag: ReportTag; readonly index: number; readonly pose: SheepPose }) {
-  const rarity = rarityText(tag);
-  return (
-    <Head ground={tagGround(index)} sheep={<Stickers picture={{ kind: "chapter", sheep: pose, prop: propOf(tag) }} moving={false} />}>
-      <h3 className="big">{plain(tag.title)}</h3>
-      <p className="name">{countText(tag)}</p>
-      {rarity !== null && <p className="small">{rarity}</p>}
-    </Head>
-  );
-}
-
-/** 드는 날이나 때. 일부만 적었으면 고른 까닭을 붙입니다. */
-export function TagDates({ tag, withReason = false }: { readonly tag: ReportTag; readonly withReason?: boolean }) {
-  const { texts, picked } = writtenTimes(tag);
-  return <><Chips texts={texts} />{withReason && picked !== null && <p className="small quiet">{t(`toss-report.special.tag.pick.note.${picked}`)}</p>}</>;
-}
-
-/** 파일에는 누를 것이 없어 모두 적습니다. */
-export function AllTagDates({ tag }: { readonly tag: ReportTag }) {
-  return tag.allDates === undefined ? <Chips texts={tag.period === undefined ? tag.dates.map(dayText) : periodsOf(tag).map(periodText)} /> : <FoundDates dates={tag.allDates} />;
-}
+import { ChapterSheep, Head, tagGround, type HeadLook } from "./band.tsx";
+import { SpokenDates, WhenBoard, whenMonths, type DateLook } from "./board.tsx";
+import { rarityText } from "./tags.ts";
+import { Section } from "./text.tsx";
+import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
+import { cautionText, nextText, whenText } from "./when-words.ts";
+import { cautionsOf, tagKey, whensOf, type When } from "./when.ts";
+import { leadAndRest, plain } from "./words.ts";
 
 export interface SpecialItem {
-  readonly key: string;
-  readonly head: ReactNode;
-  /** 머리 아래, 풀이 위에 놓이는 그림과 날짜 */
-  readonly figure?: ReactNode;
+  readonly when: When;
+  readonly head: HeadLook;
+  readonly dates: DateLook;
+  readonly sheep: ReactNode;
   readonly text: RenderedText;
-  readonly note?: RenderedText | undefined;
+  readonly note: RenderedText | undefined;
+  readonly rarity: string | null;
 }
 
-/** 있는 것만, 화면의 차례대로. 이름표의 날짜는 화면과 파일이 다르게 적습니다. */
-export function specialItems({ calendar, specialDays: { best, trip, promise } }: NewYearReport, tags: readonly ReportTag[], whens: readonly When[], datesOf: (tag: ReportTag) => ReactNode): readonly SpecialItem[] {
+/** 있는 것만, 화면의 차례대로 */
+export function specialItems(report: NewYearReport, tags: readonly ReportTag[], today: string): readonly SpecialItem[] {
+  const { best, trip, promise } = report.specialDays;
   const poses = tagPoses(tags);
-  return [
-    best && { key: "best", head: <BestHead best={best} title={bestTitle(best, calendar)} />, text: best.text, note: best.note },
-    trip && { key: "trip", head: <TripHead trip={trip} />, text: trip.text, note: trip.note },
+  const looks = new Map<string, Omit<SpecialItem, "when">>([
+    ...(best === undefined ? [] : [["best", { head: { cut: "best" }, dates: "film", sheep: <ChapterSheep chapter="best" prop={BEST_PROP} />, text: best.text, note: best.note, rarity: null }]] as const),
+    ...(trip === undefined ? [] : [["trip", { head: { cut: "trip" }, dates: "film", sheep: <ChapterSheep chapter="trip" />, text: trip.text, note: trip.note, rarity: null }]] as const),
     ...tags.map((tag, index) => {
-      const when = whens.find(({ key }) => key === tagKey(tag));
-      return {
-        key: tagKey(tag), head: <TagHead tag={tag} index={index} pose={poses[index] ?? "chew"} />,
-        figure: <>{when !== undefined && <WhenLines when={when} days={calendar.days} />}{datesOf(tag)}</>, text: tag.text, note: tag.note,
-      };
+      const ground = tagGround(index);
+      const sheep = <Stickers picture={{ kind: "chapter", sheep: poses[index] ?? "chew", prop: propOf(tag) }} moving={false} />;
+      return [tagKey(tag), { head: { ground }, dates: { ground }, sheep, text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
     }),
-    promise && { key: "promise", head: null, figure: <><h3 className="big">{t("toss-report.special.promise.title")}</h3><Chips texts={promise.dates.map(dayText)} /></>, text: promise.text, note: promise.note },
-  ].filter((item) => item !== undefined);
+    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: "note", prop: PROMISE_PROP }} moving={false} />, text: promise.text, note: promise.note, rarity: null }]] as const),
+  ]);
+  return whensOf(report, tags, today).flatMap((when) => {
+    const look = looks.get(when.key);
+    return look === undefined ? [] : [{ when, ...look }];
+  });
 }
 
-/** 약속의 날이나 이름표가 드는 날 가운데 달력에서 무난한 날이 있는지(AQ10-S2) */
-function meetsNeutral({ calendar: { days }, specialDays: { promise } }: NewYearReport, tags: readonly ReportTag[]): boolean {
+/** 약속의 날이나 이름표가 드는 날 가운데 달력에서 무난한 날이 있는지(AQ10-S2). 있으면 둘의 기준이 다르다고 알립니다. */
+export function meetsNeutral({ calendar: { days }, specialDays: { promise } }: NewYearReport, tags: readonly ReportTag[]): boolean {
   const special = new Set([...(promise?.dates ?? []), ...tags.flatMap(({ allDates = [] }) => allDates)]);
   return days.some(({ date, luckLevel }) => luckLevel === "neutral" && special.has(date));
 }
 
-/** 특별한 날의 제목과, 달력과 기준이 다르다는 한 줄(실제로 다를 때만) */
-export function SpecialTitle({ report, tags }: { readonly report: NewYearReport; readonly tags: readonly ReportTag[] }) {
+export function SpecialTitle() {
+  return <h2 className="big">{t("toss-report.special.section.head")}</h2>;
+}
+
+export function BasisNote() {
+  return <p className="small quiet">{t("toss-report.special.basis.note")}</p>;
+}
+
+export function SpecialHead({ item: { when, head, sheep } }: { readonly item: SpecialItem }) {
+  const time = whenText(when);
+  return <Head {...head} sheep={sheep}><h3 className="big">{when.title}</h3>{time !== null && <p className="name">{time}</p>}</Head>;
+}
+
+/** 첫 문장은 그날에 할 일입니다(AQ12-WR1). 나눌 자리를 모르는 앞 리포트에서는 글 전체를 풀이 자리에 둡니다. */
+export function SpecialTodo({ item: { text } }: { readonly item: SpecialItem }) {
+  const split = leadAndRest(text);
+  return split !== null && <p className="first">{split.lead}</p>;
+}
+
+/** 한마디가 조심할 달을 이미 말하는지. 앞 리포트에만 있고, 새 리포트에는 1월 1일의 한마디만 남습니다(AQ12-R4). */
+const saysCaution = (note: RenderedText | undefined) => note !== undefined && plain(note).includes("조심할 달");
+
+/** 드는 날이 조심할 때와 겹치면 판 바로 위에서 그 기간과 할 일을 한 번 말합니다(AQ12-R5). 한마디가 같은 말을 하면 뺍니다. */
+export function CautionFirst({ item: { when, note }, cautions }: { readonly item: SpecialItem; readonly cautions: readonly Period[] }) {
+  const text = saysCaution(note) ? null : cautionText(when.stretches, cautions);
+  return text !== null && <p className="care-note">{text}</p>;
+}
+
+/** 풀이와 그날에만 붙는 한마디, 드문 정도 */
+export function SpecialRead({ item: { text, note, rarity } }: { readonly item: SpecialItem }) {
+  const rest = leadAndRest(text)?.rest ?? plain(text);
   return (
     <>
-      <h2 className="big">{t("toss-report.special.section.head")}</h2>
-      {meetsNeutral(report, tags) && <p className="small quiet">{t("toss-report.special.basis.note")}</p>}
+      {rest !== "" && <p className="rest">{rest}</p>}
+      {note !== undefined && <p className="small quiet">{plain(note)}</p>}
+      {rarity !== null && <p className="small quiet">{rarity}</p>}
     </>
   );
 }
 
-/** 풀이와, 그날에만 붙는 한마디 */
-export function SpecialText({ item: { text, note } }: { readonly item: SpecialItem }) {
-  return <><div><Read text={text} /></div>{note !== undefined && <p className="small quiet">{plain(note)}</p>}</>;
+function WhenFigure({ item, report, today }: { readonly item: SpecialItem; readonly report: NewYearReport; readonly today: string }) {
+  const { when, dates } = item;
+  if (when.span === "year") return null;
+  const next = nextText(when, today);
+  return (
+    <div className="when">
+      {next !== null && <p className="next-day">{next}</p>}
+      <CautionFirst item={item} cautions={cautionsOf(report)} />
+      <WhenBoard when={when} months={whenMonths(when, madeOn(report))} look={dates} />
+      <SpokenDates when={when} />
+    </div>
+  );
 }
 
-export function SpecialPart({ title, items }: { readonly title: ReactNode; readonly items: readonly SpecialItem[] }) {
+/** 리포트를 만든 날. 앞 리포트는 이 해의 첫날부터 셉니다. */
+export const madeOn = ({ start, calendar: { countsFrom = start } }: NewYearReport) => countsFrom;
+
+export function SpecialPart({ report, tags, items, today }: { readonly report: NewYearReport; readonly tags: readonly ReportTag[]; readonly items: readonly SpecialItem[]; readonly today: string }) {
   return (
     <div id="days">
-      <Section><div className="text">{title}</div></Section>
-      {items.map((item) => <Section key={item.key}>{item.head}<div className="text">{item.figure}<SpecialText item={item} /></div></Section>)}
+      <Section><div className="text"><SpecialTitle /></div></Section>
+      {items.map((item) => (
+        <Section key={item.when.key} id={item.when.key}>
+          <SpecialHead item={item} />
+          <div className="text"><SpecialTodo item={item} /><WhenFigure item={item} report={report} today={today} /><SpecialRead item={item} /></div>
+        </Section>
+      ))}
+      {meetsNeutral(report, tags) && <Section><div className="text"><BasisNote /></div></Section>}
     </div>
   );
 }

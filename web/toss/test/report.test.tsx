@@ -151,15 +151,6 @@ test("이름표의 비율은 5명 중 1명부터 적음", () => {
   expect(tagged([{ ...first, rarity: { oneIn: 4 } }])).not.toContain(rare(4));
 });
 
-test("한 해 내내인 이름표의 막대는 높이가 모두 같고 띠를 넘지 않음", () => {
-  const wholeYear = TAGS.filter(({ kind }) => kind === "gwiin_year");
-  const svg = /<div class="tag-lines".*?<\/svg>/.exec(tagged(wholeYear))?.[0] ?? "";
-  const bars = [...svg.matchAll(/<rect class="day" x="([\d.]+)" y="[\d.]+" width="3" height="([\d.]+)"/g)];
-  expect(bars).toHaveLength(73);
-  expect(new Set(bars.map(([, , height]) => height)).size).toBe(1);
-  expect(Number(bars.at(-1)?.[1]) + 3).toBeLessThanOrEqual(366);
-});
-
 /** 달력의 버튼 줄마다 적힌 글. 등급 넷이 먼저이고 특별한 날이 다음입니다. */
 const marksOf = (html: string) => [...html.matchAll(/<div class="marks">(.*?)<\/div>/g)].map(([, row = ""]) => [...row.matchAll(/<button.*?<\/button>/g)].map(([button]) => wordsOf(button)));
 
@@ -169,6 +160,11 @@ test("달력 고르기: 한 해 내내인 이름표와 날을 다 모르는 이�
   expect(labels([])).toEqual([]);
   expect(labels(TAGS)).toEqual(TAGS.filter(({ allDates }) => allDates !== undefined).map(({ title }) => plain(title)));
   expect(labels(WITH_RUN.map((tag) => without(tag, "allDates")))).toEqual([plain(RUN.title)]);
+});
+
+test("달력 고르기: 첫째 때만 아는 앞 리포트의 기간도 버튼이 있음", () => {
+  const run: ReportTag = { kind: "good_days_run", family: "timing", title: { segments: [{ text: "이어지는 때" }] }, text: { segments: [{ text: "글" }] }, dates: [], count: { value: 4, unit: "day" }, period: { start: "2027-08-05", end: "2027-08-08" } };
+  expect(render({ ...REPORT, tags: [run] })).toMatch(/<button[^>]*>(<img[^>]*>)?이어지는 때<\/button>/);
 });
 
 test("날짜: 요일, 2028년에는 해를 붙임", () => {
@@ -225,21 +221,8 @@ test("한눈에: 남은 달에 좋은 달이 없으면 남은 날 가운데 가�
   expect(monthsShown(none)).toEqual(["11월 ~ 2028년 1월"]);
 });
 
-test("같은 길이로 이어지는 때: 다섯까지는 모두, 넘으면 첫째 때와 날을 모두 더한 수의 버튼", () => {
-  const html = render(REPORTS.similar);
-  expect(html).toContain(t("toss-report.special.tag.count.label.runs", { n: 6, k: 3 }));
-  for (const range of ["3월 10일 ~ 3월 15일", "6월 10일 ~ 6월 15일", "10월 10일 ~ 10월 15일"]) expect(html).toContain(`<span>${range}</span>`);
-  expect(html).not.toContain("8월 10일 ~ 8월 15일");
-  expect(html).toContain(t("toss-report.special.tag.all.cta", { n: 42 }));
-  expect(html).toContain(t("toss-report.special.tag.pick.note.period"));
-});
-
 test("비슷한 달이 셋을 넘는 사람: 꼽은 셋만 저마다 글과 함께", () => {
   expect(monthsShown(glanceOf(render(REPORTS.earth)))).toEqual(["7월", "9월", "2028년 1월", "2월 ~ 3월"]);
-});
-
-test("고른 까닭은 같으면 처음 나오는 이름표에만", () => {
-  expect(render(REPORT).split(t("toss-report.special.tag.pick.note.days"))).toHaveLength(2);
 });
 
 test("그날에만 붙는 한마디는 값이 있는 날에만", () => {
@@ -278,21 +261,9 @@ test("남은 달이 셋이면 고르지 않고 모두 펼치고, 칸의 범례�
   expect(html).not.toContain(t("toss-report.month.next.cta"));
 });
 
-test("이름표의 날: 다섯까지는 모두 적고 달력 버튼이 없으며, 여섯이면 고른 날만 적음", () => {
-  const [first] = TAGS;
-  if (first === undefined) throw new Error("견본에 이름표가 없음");
-  const days = ["2027-03-01", "2027-04-02", "2027-05-03", "2027-06-04", "2027-07-05", "2027-08-06"];
-  const chipsWith = (count: number) => {
-    const html = tagged([{ ...first, dates: days.slice(0, 3), allDates: days.slice(0, count) }]);
-    const box = html.slice(html.indexOf('class="tag-lines"'));
-    return { chips: /<p class="chips">.*?<\/p>/.exec(box)?.[0].match(/<span>/g)?.length, hasButton: box.includes(t("toss-report.special.tag.all.cta", { n: count })) };
-  };
-  expect(chipsWith(5)).toEqual({ chips: 5, hasButton: false });
-  expect(chipsWith(6)).toEqual({ chips: 3, hasButton: true });
-});
-
 test("한 장의 달력은 해가 바뀐 달에만 해를 적음", () => {
-  expect(render(REPORT).match(/<small>2028년<\/small>/g)).toHaveLength(2);
+  const [, sheet = ""] = render(REPORT).split('class="sheet366"');
+  expect(sheet.slice(0, sheet.indexOf("</div>")).match(/<small>2028년<\/small>/g)).toHaveLength(2);
 });
 
 test("특별한 날이 하나도 없으면 장과 항목 띠의 칸, 달력의 버튼 줄이 모두 없음", () => {
@@ -314,7 +285,7 @@ test("가장 좋은 날이 2028년이면 제목에서 2027년을 말하지 않�
   const html = render(REPORTS.bestIn2028);
   expect(html).toContain(t("toss-report.special.best.next.title"));
   expect(html).not.toContain(t("toss-report.special.best.title"));
-  expect(html).toContain('<p class="big">2028년 1월 13일</p>');
+  expect(html).toContain('<p class="name">2028년 1월 13일(목)</p>');
 });
 
 test("늦게 만든 리포트의 가장 좋은 날은 남은 날에서만 고른 것이라 제목에서 2027년을 말하지 않음", () => {

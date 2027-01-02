@@ -3,9 +3,10 @@ import { calmOf } from "@design/web/toss/story/picture.js";
 import { t } from "../copy/ko.ts";
 import { bestDayInstead, glanceTime, monthNames } from "../report/glance.tsx";
 import { rarityCount } from "../report/report.tsx";
-import { countText, knownTags, rarityText } from "../report/tags.ts";
+import { knownTags, rarityText } from "../report/tags.ts";
 import type { NewYearReport, ReportTag } from "../report/types.ts";
-import { bestTitle } from "../report/when.ts";
+import { countText } from "../report/when-words.ts";
+import { bestTitle, tagKey, whensOf } from "../report/when.ts";
 import { dayText, firstSentence, periodText, plain, weekdayName } from "../report/words.ts";
 import { BEST_PROP, propOf, receivedProps, tagPoses } from "../stickers/props.ts";
 
@@ -35,16 +36,19 @@ export interface Scene {
   readonly estimate?: string | undefined;
 }
 
-function tagScenes(tags: readonly ReportTag[]): readonly Scene[] {
+function tagScenes(report: NewYearReport, tags: readonly ReportTag[]): readonly Scene[] {
+  const whens = new Map(whensOf(report, tags, "").map((when) => [when.key, when]));
   const poses = tagPoses(tags);
   return tags.flatMap((tag, index) => {
     const prop = propOf(tag);
     const rare = rarityText(tag);
+    const when = whens.get(tagKey(tag));
+    const over = when === undefined ? null : countText(when);
     return prop === undefined ? [] : [{
-      key: `tag-${tag.kind}`,
+      key: tagKey(tag),
       picture: { kind: "tag", prop, sheep: poses[index], count: tag.count?.value } as const,
       calm: calmOf("tag", index),
-      over: countText(tag),
+      ...(over !== null && { over }),
       title: plain(tag.title),
       long: true,
       dates: tag.period === undefined ? tag.dates.map(dayText) : [periodText(tag.period)],
@@ -71,7 +75,7 @@ export function scenesOf(name: string, report: NewYearReport): readonly Scene[] 
   const scenes: readonly (Omit<Scene, "calm"> & { readonly calm?: number } | undefined)[] = [
     { key: "open", picture: { kind: "open" }, title: t("toss-report.cover.title", { name }), line: t("toss-report.cover.period.note") },
     { key: "theme", picture: { kind: "theme" }, over: t("toss-report.year.section.head"), title: plain(theme.title), long: true, line: firstSentence(headline) },
-    ...tagScenes(knownTags(tags)),
+    ...tagScenes(report, knownTags(tags)),
     trip && { key: "trip", picture: { kind: "trip", direction: trip.direction }, over: t("toss-report.special.travel.title"), title: periodText(trip), line: firstSentence(trip.text) },
     best && { key: "best", picture: { kind: "best", prop: BEST_PROP, weekday: weekdayName(best.date) }, over: bestTitle(best, report.calendar), title: dayText(best.date), spoken: weekdayName(best.date), line: firstSentence(best.text) },
     rarity && { key: "rarity", picture: { kind: "rarity" }, over: t("toss-report.same.section.head"), title: rarityCount(rarity), estimate: t("toss-story.rarity.note") },

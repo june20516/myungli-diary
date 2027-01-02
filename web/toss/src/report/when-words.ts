@@ -1,0 +1,67 @@
+// 특별한 날이 언제인지 글로. 달마다의 날짜는 판(board.tsx)이 적습니다.
+import { touches } from "@design/web/toss/board/board.js";
+import { t } from "../copy/ko.ts";
+import type { Period } from "./types.ts";
+import type { Stretch, When } from "./when.ts";
+import { dayText, daysUntil, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
+
+/** 이보다 길면 요일을 적지 않습니다. */
+const WEEKDAYS_UP_TO = 7;
+
+/** 10월 24일(일), 6월 10~11일(목, 금), 5월 21~24일(금~월), 3월 3일~4월 5일. 화면의 요일은 어디서나 이 꼴입니다(V173). */
+export function stretchText({ start, end, length }: Pick<Stretch, "start" | "end" | "length">): string {
+  const days = start === end ? dayText(start) : daysText(start, end);
+  const weekdays = [...new Set([start, end])].map((date) => weekdayName(date).charAt(0));
+  return length > WEEKDAYS_UP_TO ? days : `${days}${weekdaysNote(weekdays, length)}`;
+}
+
+/** 달과 해가 같으면 뒤에는 되풀이하지 않습니다. */
+function daysText(start: string, end: string): string {
+  const month = monthTitle(start.slice(0, 7));
+  const isSameMonth = month === monthTitle(end.slice(0, 7));
+  return isSameMonth ? `${dayText(start).replace(/일$/, "")}~${dayText(end).replace(`${month} `, "")}` : periodText({ start, end }).replace(" ~ ", "~");
+}
+
+/** 모두 22번, 2일씩 6번, 4일, 5달, 한 해 내내. "22일"은 날짜로 읽혀 번으로 셉니다(V173). 다 모르면 말하지 않습니다. */
+export function countText({ span, stretches, months, isComplete }: When): string | null {
+  if (span === "year") return t("toss-report.special.tag.count.label.year");
+  const [first] = stretches;
+  if (stretches.length === 1 && first !== undefined) {
+    return months === undefined ? t("toss-report.special.tag.count.label.days", { n: first.length }) : t("toss-report.special.tag.count.label.months", { n: months });
+  }
+  if (!isComplete) return null;
+  const isSameLength = first !== undefined && first.length > 1 && stretches.every(({ length }) => length === first.length);
+  return isSameLength
+    ? t("toss-report.special.tag.count.label.runs", { n: first.length, k: stretches.length })
+    : t("toss-report.special.tag.count.label.times", { n: stretches.length });
+}
+
+/** 이름 아래의 글. 때가 하나면 그 날짜와 길이, 여럿이면 묶음말입니다. */
+export function whenText(when: When): string | null {
+  const [first] = when.stretches;
+  const count = countText(when);
+  if (first === undefined || when.stretches.length > 1) return count;
+  return first.length === 1 ? stretchText(first) : [stretchText(first), count].join(", ");
+}
+
+/** 가장 가까운 날과 남은 날. 모두 지났거나 이미 시작한 기간이면 없습니다. */
+export function nextText({ stretches }: When, today: string): string | null {
+  const next = stretches.find(({ isPast }) => !isPast);
+  if (next === undefined) return null;
+  const left = daysUntil(today, next.start);
+  if (left < 0) return null;
+  if (left === 0) return t("toss-report.special.when.next.label.today");
+  return stretches.length === 1
+    ? t("toss-report.special.when.next.label.start", { n: left })
+    : t("toss-report.special.when.next.label.next", { date: stretchText({ start: next.start, end: next.start, length: 1 }), n: left });
+}
+
+/** 조심할 때의 기간과 그때 할 일. 아직 지나지 않은 날과 겹치는 기간만 말하고, 없으면 null입니다. */
+export function cautionText(stretches: readonly Stretch[], cautions: readonly Period[]): string | null {
+  const ahead = stretches.filter(({ isPast }) => !isPast);
+  const met = cautions.filter((caution) => ahead.some((stretch) => touches(stretch, [caution])));
+  return met.length === 0 ? null : t("toss-report.special.when.less.note", { periods: met.map(({ start, end }) => daysText(start, end)).join(", ") });
+}
+
+/** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */
+export const spokenStretch = ({ start, end }: Stretch) => (start === end ? weekdayText(start) : shortPeriodText({ start, end }, weekdayText));
