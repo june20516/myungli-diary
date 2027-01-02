@@ -787,7 +787,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 가볍게 즐기고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 한 가지만 잡아 즐기고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -868,7 +868,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요하던 기운이 들어와, 애쓴 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요한 기운이 들어와, 마음먹은 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

@@ -244,7 +244,7 @@
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#s", text: "남쪽"}
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#w", text: "서쪽"}
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#sw", text: "남서쪽"}
-- {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "모두 합쳐 {n}일"}
+- {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "모두 {n}번"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#days", text: "{n}일 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}달 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
@@ -263,7 +263,7 @@
 - {slot: toss-report, key: "toss-report.special.when.span.label#through", text: "내내"}
 - {slot: toss-report, key: "toss-report.special.when.span.label#to", text: "{d}일까지"}
 - {slot: toss-report, key: "toss-report.special.when.less.label", text: "가볍게"}
-- {slot: toss-report, key: "toss-report.special.when.less.note", text: "{periods}은 조심할 때예요. 그 안의 좋은 날에는 '가볍게'를 붙였어요. 그날은 즐기되 크게 벌이지는 마세요."}
+- {slot: toss-report, key: "toss-report.special.when.less.note", text: "{periods}은 조심할 때예요. 이때 있는 좋은 날은 그대로 쓰되, 하루에 한 가지만 잡으세요."}
 - {slot: toss-report, key: "toss-report.special.promise.title", text: "중요한 약속 잡기 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.jeongmi.title", text: "7월 27일, 정미가 세 번 겹치는 날"}
 - {slot: toss-report, key: "toss-report.same.section.head", text: "같은 2027년을 만나는 사람"}

@@ -591,7 +591,7 @@
     "sw": "남서쪽"
   },
   "toss-report.special.tag.count.label": {
-    "times": "모두 합쳐 {n}일",
+    "times": "모두 {n}번",
     "days": "{n}일 이어져요",
     "months": "{n}달 이어져요",
     "year": "한 해 내내",
@@ -630,7 +630,7 @@
     "text": "가볍게"
   },
   "toss-report.special.when.less.note": {
-    "text": "{periods}은 조심할 때예요. 그 안의 좋은 날에는 '가볍게'를 붙였어요. 그날은 즐기되 크게 벌이지는 마세요."
+    "text": "{periods}은 조심할 때예요. 이때 있는 좋은 날은 그대로 쓰되, 하루에 한 가지만 잡으세요."
   },
   "toss-report.special.promise.title": {
     "text": "중요한 약속 잡기 좋은 날"
