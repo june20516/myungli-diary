@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { t } from "../copy/ko.ts";
 import { ChapterSheep, DECADE_GROUND, Head } from "./band.tsx";
+import { decadeYears } from "./figures.ts";
 import { Paragraphs, Section } from "./text.tsx";
 import type { Daeun, Natal, Pillar } from "./types.ts";
 import { BRANCHES, ELEMENTS, STEMS, decadeText, type Letter } from "./words.ts";
@@ -65,19 +66,20 @@ export function NatalPart({ natal }: { readonly natal: Natal }) {
   );
 }
 
-const THIS_YEAR = 2027;
 const ORDINALS = ["첫째", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "여덟째", "아홉째", "열째"] as const;
+
+const PLACE_LOOKS = { gone: "gone", now: "now", ahead: undefined } as const;
 
 /** 칸 열 개. 높이는 모두 같고 올해만 먹색과 세모로 가립니다. 높으면 좋은 해로 읽힙니다(V171). */
 export function DecadeFigure({ period }: { readonly period: NonNullable<Daeun["period"]> }) {
   const { startYear, endYear } = period;
-  const ordinal = ORDINALS[THIS_YEAR - startYear];
-  const lookOf = (year: number) => (year === THIS_YEAR ? "now" : year < THIS_YEAR ? "gone" : undefined);
+  const years = decadeYears(period);
+  const ordinal = ORDINALS[years.findIndex(({ place }) => place === "now")];
   return (
     <>
       <p className="small quiet">{decadeText(period)}</p>
       <div aria-hidden="true">
-        <div className="ten">{ORDINALS.map((each, index) => <i key={each} className={lookOf(startYear + index)} style={{ "--k": index } as CSSProperties} />)}</div>
+        <div className="ten">{years.map(({ year, place }, index) => <i key={year} className={PLACE_LOOKS[place]} style={{ "--k": index } as CSSProperties} />)}</div>
         <p className="ends"><span>{startYear}년</span><span>{endYear}년</span></p>
       </div>
       {ordinal !== undefined && <p className="small quiet">{t("toss-report.decade.place.note", { n: ordinal })}</p>}

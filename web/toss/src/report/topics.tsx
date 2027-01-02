@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { ChapterSheep, Head, TOPIC_GROUND } from "./band.tsx";
+import { monthMarks, type MonthMark } from "./figures.ts";
 import { BusyMark, FlowMark } from "./lines.tsx";
 import { Paragraphs, Section } from "./text.tsx";
 import { TOPIC_NAMES, type Month, type NotableMonth, type Topic, type TopicName } from "./types.ts";
@@ -34,20 +35,20 @@ export function knownTopics(topics: readonly Topic[]): readonly KnownTopic[] {
 }
 
 /** 열두 달 막대에서 눈여겨볼 달만 모습이 다릅니다. */
-export function TwelveMonths({ months, lookOf }: { readonly months: readonly Pick<Month, "start">[]; readonly lookOf: (start: string) => string | undefined }) {
+export function TwelveMonths({ marks }: { readonly marks: readonly MonthMark<string>[] }) {
   return (
     <div className="twelve" aria-hidden="true">
-      {months.map(({ start }, index) => <span key={start} className={lookOf(start)}><i className="bar" style={{ "--k": index } as CSSProperties} />{monthOf(start)}</span>)}
+      {marks.map(({ start, look }, index) => <span key={start} className={look}><i className="bar" style={{ "--k": index } as CSSProperties} />{monthOf(start)}</span>)}
     </div>
   );
 }
 
 /** 눈여겨볼 달마다 한 덩이. 막대는 첫 달의 글과 함께 있고, 그런 달이 없으면 막대도 없습니다. */
 export function topicMonths({ topic, notableMonths }: KnownTopic, months: readonly Month[]): readonly ReactNode[] {
-  const lookOf = (start: string) => notableMonths.find((month) => month.start <= start && start <= month.end)?.kind;
+  const marks = monthMarks(months, (start) => notableMonths.find((month) => month.start <= start && start <= month.end)?.kind);
   return notableMonths.map((month, index) => (
     <div key={month.start} className="topic-months">
-      {index === 0 && <div><TwelveMonths months={months} lookOf={lookOf} /></div>}
+      {index === 0 && <div><TwelveMonths marks={marks} /></div>}
       <Notable topic={topic} month={month} />
     </div>
   ));

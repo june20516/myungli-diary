@@ -5,7 +5,7 @@ import { receivedProps } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { AI_NOTICE } from "../switches.ts";
 import { ChapterSheep, Head } from "./band.tsx";
-import { CalendarPart, tagKey } from "./calendar.tsx";
+import { CalendarPart } from "./calendar.tsx";
 import { GlanceRows, GlanceTitle } from "./glance.tsx";
 import { LevelNames } from "./levels.tsx";
 import { YearLines } from "./lines.tsx";
@@ -13,11 +13,12 @@ import { MonthsPart } from "./months.tsx";
 import { DaeunPart, NatalPart } from "./natal.tsx";
 import { SpecialPart, SpecialTitle, TagDates, specialItems } from "./special.tsx";
 import { Strip } from "./strip.tsx";
-import { datesOfTag, knownTags, writtenTimes } from "./tags.ts";
+import { knownTags, writtenTimes } from "./tags.ts";
 import { Read, Section } from "./text.tsx";
 import { ThemePart } from "./theme.tsx";
 import { TopicsPart } from "./topics.tsx";
 import type { NewYearReport, ReportTag } from "./types.ts";
+import { tagKey, whensOf } from "./when.ts";
 import { plain } from "./words.ts";
 
 /** 첫 장: 첫머리의 양과 받은 스티커, 이름, 올해의 제목 */
@@ -86,6 +87,7 @@ export function ReportBody({ name, report, today, coverAction, after }: {
   const { calendar: { days }, glance, natal, daeun, theme, topics, months, rarity } = report;
   const [picked, setPicked] = useState<string | null>(null);
   const tags = knownTags(report.tags);
+  const whens = whensOf(report, tags, today);
   /** 달력으로 가서 그 이름표의 날만 켭니다. */
   const showAll = (tag: ReportTag) => {
     setPicked(tagKey(tag));
@@ -96,14 +98,15 @@ export function ReportBody({ name, report, today, coverAction, after }: {
     if (pickedBy === null) return <TagDates tag={tag} />;
     // 고른 까닭이 같으면 처음 나오는 이름표에만 적습니다.
     const isFirst = tags.find((one) => writtenTimes(one).picked === pickedBy) === tag;
+    const n = whens.find(({ key }) => key === tagKey(tag))?.stretches.reduce((sum, { length }) => sum + length, 0) ?? 0;
     return (
       <>
         <TagDates tag={tag} withReason={isFirst} />
-        <button type="button" className="link" onClick={() => { showAll(tag); }}>{t("toss-report.special.tag.all.cta", { n: datesOfTag(tag, days)?.length ?? 0 })}</button>
+        <button type="button" className="link" onClick={() => { showAll(tag); }}>{t("toss-report.special.tag.all.cta", { n })}</button>
       </>
     );
   };
-  const special = specialItems(report, tags, datesOf);
+  const special = specialItems(report, tags, whens, datesOf);
   return (
     <main className="report">
       <FrontPage name={name} report={report} />
@@ -121,7 +124,7 @@ export function ReportBody({ name, report, today, coverAction, after }: {
       <ThemePart theme={theme} pillars={natal.pillars} />
       <TopicsPart topics={topics} months={months} />
       <MonthsPart report={report} days={days} today={today} />
-      <CalendarPart report={report} tags={tags} today={today} picked={picked} onPick={setPicked} />
+      <CalendarPart report={report} tags={tags} whens={whens} today={today} picked={picked} onPick={setPicked} />
       {special.length > 0 && <SpecialPart title={<SpecialTitle report={report} tags={tags} />} items={special} />}
       {rarity !== undefined && <Section><RarityHead rarity={rarity} /><div className="text"><p className="rest">{plain(rarity.text)}</p></div></Section>}
       <Section>

@@ -12,6 +12,7 @@ import { Read } from "../report/text.tsx";
 import { LetterLabel, MeetingFigure, ThemeHead } from "../report/theme.tsx";
 import { TopicHead, knownTopics, topicMonths } from "../report/topics.tsx";
 import type { Daeun, Month, Natal, NewYearReport, RenderedText, ReportTag, Theme, Topic } from "../report/types.ts";
+import { whensOf } from "../report/when.ts";
 import { groupByMonth, monthTitle, plain } from "../report/words.ts";
 
 type Blocks = readonly ReactNode[];
@@ -97,7 +98,9 @@ const datesOf = (tag: ReportTag) => <AllTagDates tag={tag} />;
 /** 장의 제목은 첫 항목과 한 덩이입니다. */
 function specialBlocks(report: NewYearReport): Blocks {
   const tags = knownTags(report.tags);
-  return specialItems(report, tags, datesOf).map((item, index) => (
+  // 파일에는 오늘이 없어 만든 날부터 셉니다.
+  const whens = whensOf(report, tags, report.calendar.countsFrom ?? "");
+  return specialItems(report, tags, whens, datesOf).map((item, index) => (
     <>{index === 0 && <SpecialTitle report={report} tags={tags} />}{item.head}{item.figure}<SpecialText item={item} /></>
   ));
 }
