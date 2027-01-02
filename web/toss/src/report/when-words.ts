@@ -3,12 +3,12 @@ import { touches } from "@design/web/toss/board/board.js";
 import { t } from "../copy/ko.ts";
 import type { Period } from "./types.ts";
 import type { Stretch, When } from "./when.ts";
-import { dayText, daysUntil, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
+import { dayNumber, dayText, daysUntil, endText, monthTitle, periodText, shortPeriodText, weekdayName, weekdayText, weekdaysNote } from "./words.ts";
 
 /** 이보다 길면 요일을 적지 않습니다. */
 const WEEKDAYS_UP_TO = 7;
-/** 다 적지 않을 때 적는 수 */
-export const NEAREST = 3;
+/** 첫머리의 장면이 적는 수 */
+const NEAREST = 3;
 
 type Dates = Pick<Stretch, "start" | "end" | "length">;
 
@@ -69,12 +69,25 @@ export function cautionsMet(stretches: readonly Stretch[], cautions: readonly Pe
   return cautions.filter((caution) => ahead.some((stretch) => touches(stretch, [caution])));
 }
 
-/** 가까운 몇과 그 뒤의 수. 지난 것은 빼고, 모두 지났으면 모두 봅니다. upTo까지는 모두 적습니다. */
-export function nearest({ stretches }: When, upTo: number): { readonly shown: readonly Stretch[]; readonly rest: number } {
+/** 아직 지나지 않은 때. 모두 지났으면 모두입니다. */
+export function stretchesLeft({ stretches }: When): readonly Stretch[] {
   const ahead = stretches.filter(({ isPast }) => !isPast);
-  const left = ahead.length > 0 ? ahead : stretches;
-  const shown = stretches.length > upTo ? left.slice(0, NEAREST) : left;
+  return ahead.length > 0 ? ahead : stretches;
+}
+
+/** 가까운 셋과 그 뒤의 수 */
+export function nearest(when: When): { readonly shown: readonly Stretch[]; readonly rest: number } {
+  const left = stretchesLeft(when);
+  const shown = left.slice(0, NEAREST);
   return { shown, rest: left.length - shown.length };
+}
+
+/** 달 이름 뒤에 적는 날. 14, 10~11, 달을 넘으면 30~5월 1. 마지막 "일"은 쓰는 쪽이 붙입니다. */
+export function daysInMonth({ start, end }: Period): string {
+  const first = String(dayNumber({ date: start }));
+  if (start === end) return first;
+  const isSameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return `${first}~${isSameMonth ? String(dayNumber({ date: end })) : endText({ start, end }).replace(/일$/, "")}`;
 }
 
 /** 낭독기로는 요일을 온전히 읽습니다: 4월 11일 일요일 ~ 12일 월요일 */

@@ -1,11 +1,11 @@
 // 기간을 그리는 칸(design README "뜻이 하나인 색"). 칸 하나가 달이나 해이고, 이름 앞의 작은 칸이 범례를 겸합니다.
 import type { ReactNode } from "react";
 import { decadeYears } from "./figures.ts";
-import type { Daeun, Month } from "./types.ts";
+import type { Daeun, Month, NotableMonth } from "./types.ts";
 import { monthOf } from "./words.ts";
 
-/** fair는 좋은 달 가운데 한눈에가 적지 않은 달입니다(AQ12-R7). */
-export type Tone = "good" | "fair" | "busy" | "caution";
+/** fair는 좋은 달 가운데 한눈에가 적지 않은 달입니다(AQ12-R7). 주제의 달은 한 해의 흐름과 다를 수 있어 먹색으로만 그립니다(AQ12-R11). */
+export type Tone = "good" | "fair" | "caution" | `topic-${NotableMonth["kind"]}`;
 
 /** 달 칸과 같은 모습의 작은 칸을 앞에 둔 이름. 무난한 달은 칸에 표시가 없어 이름만 적습니다. */
 export function Sign({ tone, children }: { readonly tone: Tone | "neutral"; readonly children: ReactNode }) {

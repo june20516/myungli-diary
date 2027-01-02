@@ -87,11 +87,10 @@ export function decadeText({ startYear, endYear, pillar }: NonNullable<Daeun["pe
   return t("toss-report.decade.range.note", { range: `${String(startYear)}년 ~ ${String(endYear)}년`, pillar: pillarText(pillar) });
 }
 
-export function periodText({ start, end }: Period): string {
-  // 해가 같으면 뒤에는 되풀이하지 않습니다.
-  const last = yearOf(start) === yearOf(end) ? `${String(monthOf(end))}월 ${String(at(end).getUTCDate())}일` : dayText(end);
-  return `${dayText(start)} ~ ${last}`;
-}
+/** 기간의 끝 날. 해가 같으면 되풀이하지 않습니다. */
+export const endText = ({ start, end }: Period) => (yearOf(start) === yearOf(end) ? `${String(monthOf(end))}월 ${String(at(end).getUTCDate())}일` : dayText(end));
+
+export const periodText = (period: Period) => `${dayText(period.start)} ~ ${endText(period)}`;
 
 /** 9월 16일 목요일 ~ 19일 일요일. 달이 같으면 뒤에는 되풀이하지 않습니다. */
 export function shortPeriodText({ start, end }: Period, textOf: (date: string) => string): string {

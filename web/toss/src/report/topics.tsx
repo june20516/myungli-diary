@@ -18,7 +18,7 @@ function monthLabel(topic: TopicName, kind: NotableMonth["kind"]): string {
 function Notable({ topic, month }: { readonly topic: TopicName; readonly month: NotableMonth }) {
   return (
     <div className="when-row">
-      <p className="small name"><Sign tone={month.kind}>{monthLabel(topic, month.kind)}</Sign></p>
+      <p className="small name"><Sign tone={`topic-${month.kind}`}>{monthLabel(topic, month.kind)}</Sign></p>
       <p className="big">{periodText(month)}</p>
       {month.text !== undefined && <p className="rest">{plain(month.text)}</p>}
     </div>
@@ -35,7 +35,10 @@ export function knownTopics(topics: readonly Topic[]): readonly KnownTopic[] {
 
 /** 눈여겨볼 달마다 한 덩이. 달 칸은 첫 달의 글과 함께 있고, 그런 달이 없으면 칸도 없습니다. */
 export function topicMonths({ topic, notableMonths }: KnownTopic, months: readonly Month[]): readonly ReactNode[] {
-  const toneOf = ({ start }: Month) => notableMonths.find((month) => month.start <= start && start <= month.end)?.kind;
+  const toneOf = ({ start }: Month) => {
+    const notable = notableMonths.find((month) => month.start <= start && start <= month.end);
+    return notable && (`topic-${notable.kind}` as const);
+  };
   return notableMonths.map((month, index) => (
     <div key={month.start} className="topic-months">
       {index === 0 && <MonthCells months={months} toneOf={toneOf} />}

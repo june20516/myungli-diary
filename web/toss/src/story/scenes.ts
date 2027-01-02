@@ -5,7 +5,7 @@ import { bestDayInstead, glanceTime, monthNames } from "../report/glance.tsx";
 import { rarityCount } from "../report/report.tsx";
 import { knownTags, rarityText } from "../report/tags.ts";
 import type { NewYearReport, Period, ReportTag } from "../report/types.ts";
-import { NEAREST, countText, nearest } from "../report/when-words.ts";
+import { countText, nearest } from "../report/when-words.ts";
 import { bestTitle, madeOn, tagKey, whensOf, type Stretch } from "../report/when.ts";
 import { dayText, firstSentence, lengthOf, plain, weekdayName } from "../report/words.ts";
 import { BEST_PROP, propOf, receivedProps, tagPoses } from "../stickers/props.ts";
@@ -49,7 +49,7 @@ function tagScenes(report: NewYearReport, tags: readonly ReportTag[]): readonly 
     if (prop === undefined || when === undefined) return [];
     // 때가 하나면 아래에 적는 날짜가 말합니다.
     const over = when.stretches.length === 1 ? null : countText(when);
-    const { shown, rest: datesLeft } = nearest(when, NEAREST);
+    const { shown, rest: datesLeft } = nearest(when);
     return [{
       key: tagKey(tag),
       picture: { kind: "tag", prop, sheep: poses[index], count: tag.count?.value } as const,
