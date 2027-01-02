@@ -1,5 +1,5 @@
 {
-  "version": "c08b5d3b31798035",
+  "version": "33aabf8d881d1559",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -16010,13 +16010,6 @@
     },
     {
       "slot": "new_year.glance",
-      "key": "new_year.glance.caution.also",
-      "variant": "single",
-      "lang": "ko",
-      "body": "비슷하게 조심할 때가 둘이에요. {month_date}부터는 이렇게 지내 보세요."
-    },
-    {
-      "slot": "new_year.glance",
       "key": "new_year.glance.caution.none",
       "variant": "single",
       "lang": "ko",
@@ -16132,28 +16125,28 @@
       "key": "new_year.month.meet.branch_hap.day",
       "variant": "single",
       "lang": "ko",
-      "body": "태어난 날의 글자와 잘 어울리는 달이에요. 도와 달라고 하면 가까운 사람이 선뜻 나서 줘요."
+      "body": "태어난 날의 글자와 이달의 글자가 짝을 이뤄요. 도와 달라고 하면 가까운 사람이 선뜻 나서 줘요."
     },
     {
       "slot": "new_year.month_meet",
       "key": "new_year.month.meet.branch_hap.hour",
       "variant": "single",
       "lang": "ko",
-      "body": "태어난 시간의 글자와 잘 어울리는 달이에요. 새로 하고 싶던 일을 꺼내면 귀 기울여 주는 사람이 있어요."
+      "body": "태어난 시간의 글자와 이달의 글자가 짝을 이뤄요. 새로 하고 싶던 일을 꺼내면 귀 기울여 주는 사람이 있어요."
     },
     {
       "slot": "new_year.month_meet",
       "key": "new_year.month.meet.branch_hap.month",
       "variant": "single",
       "lang": "ko",
-      "body": "태어난 달의 글자와 잘 어울리는 달이에요. 매일 가는 곳의 분위기가 한결 부드러워져요."
+      "body": "태어난 달의 글자와 이달의 글자가 짝을 이뤄요. 매일 가는 곳의 분위기가 한결 부드러워져요."
     },
     {
       "slot": "new_year.month_meet",
       "key": "new_year.month.meet.branch_hap.year",
       "variant": "single",
       "lang": "ko",
-      "body": "태어난 해의 글자와 잘 어울리는 달이에요. 친척이나 오래 알고 지낸 사람과 보내는 시간이 유난히 편안해요."
+      "body": "태어난 해의 글자와 이달의 글자가 짝을 이뤄요. 친척이나 오래 알고 지낸 사람과 보내는 시간이 유난히 편안해요."
     },
     {
       "slot": "new_year.month_meet",

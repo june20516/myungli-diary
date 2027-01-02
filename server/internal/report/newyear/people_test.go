@@ -470,7 +470,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, key := range []string{"same_name", "new_year_day"} {
 		c.dayNote(key, params)
 	}
-	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
+	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "none", "none.ending"} {
 		c.say("new_year.glance", "new_year.glance.caution."+key, params)
 	}
 	for _, kind := range []string{"good", "caution"} {
@@ -485,7 +485,11 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		slot, key := c.editionKey("glance", stem, "passed")
 		c.say(slot, key, params)
 	}
-	c.say("new_year.day", "new_year.day.best.school_break", nil)
+	for _, key := range []string{"best.school_break", "trip_reason.yeokma", "trip_reason.plain", "same_name.neutral.caution_month"} {
+		c.say("new_year.day", "new_year.day."+key, nil)
+	}
+	c.say("new_year.glance_similar", "new_year.glance.caution.similar.two", nil)
+	c.say("new_year.natal_year", "new_year.natal.year_note", values{"year": {Kind: render.ValueText, Text: "2001"}})
 	c.say("new_year.month_caution_day", "new_year.month.caution_with_day", params)
 	assert.NoError(t, c.err)
 }
