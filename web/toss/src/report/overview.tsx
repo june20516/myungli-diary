@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
 import { Head } from "./band.tsx";
-import { PieceText, StretchDate } from "./board.tsx";
+import { PieceText, ShortDate, StretchDate } from "./board.tsx";
 import { MonthSign } from "./cells.tsx";
 import { allSameDays, groupOf, groupsOf, ledgerColumns, ledgerMonths, overlapsOf, shortItems, shortTitle, stretchesIn, type GroupName, type Overlap } from "./groups.ts";
 import { JumpLink } from "./jump.tsx";
@@ -72,7 +72,10 @@ function LedgerCell({ column, month }: { readonly column: Items; readonly month:
     <td data-name={column.map(({ when }) => shortTitle(when.title)).join(", ")}>
       {days.length === 0
         ? <span className="none">{t("toss-report.special.all.none.label.cell")}</span>
-        : days.map((day, index) => <Fragment key={day.start}>{index > 0 && " "}<span>{daysInMonth(day)}<small>{weekendNote(day)}</small>{index < days.length - 1 && ","}</span></Fragment>)}
+        : days.map((day, index) => {
+          const comma = index < days.length - 1 ? "," : "";
+          return <Fragment key={day.start}>{index > 0 && " "}<ShortDate spoken={stretchDays(day) + weekendNote(day) + comma}>{daysInMonth(day)}<small>{weekendNote(day)}</small>{comma}</ShortDate></Fragment>;
+        })}
     </td>
   );
 }

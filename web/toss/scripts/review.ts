@@ -1,4 +1,4 @@
-// 사람이나 에이전트가 읽어 볼 것을 견본마다 뽑습니다. 낭독기가 읽는 차례와 이름은 글로, 특별한 날을 모아 보는 화면은 그림 한 장으로.
+// 사람이나 에이전트가 읽어 볼 것을 견본마다 뽑습니다. 낭독기가 읽는 차례와 이름은 글로, 본문은 항목마다 그림 한 장으로.
 // 쓰는 법은 docs/review-toss.md에 있습니다.
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,8 @@ const APP = `http://127.0.0.1:${String(PORT)}/app/`;
 const OUT = fileURLToPath(new URL("../../.local/toss-review/", import.meta.url));
 const NUMBER = "TEST00000001";
 const PHONE = { width: 390, height: 844 };
-/** 리포트를 굴리지 않고 찍어, 위에 붙는 항목 띠가 그림을 가리지 않게 합니다. */
+/** 그림에서만 숨깁니다. 굴릴 때 위에 붙는 항목 띠가 글을 가립니다. */
+const WITHOUT_STRIP = ".strip { visibility: hidden !important; }";
 const WHOLE = { width: 390, height: 6000 };
 
 /** 이미 산 리포트 하나가 있는 기기. 생년월일은 가상입니다. */
@@ -64,9 +65,11 @@ async function review(browser: Browser, kind: string): Promise<void> {
   await writeFile(`${OUT}${kind}-story.txt`, await readStory(page));
 
   await page.setViewportSize(WHOLE);
-  const days = page.locator("#days");
-  // 특별한 날이 하나도 없는 사람에게는 이 화면이 없습니다.
-  if (await days.count() > 0) await days.screenshot({ path: `${OUT}${kind}-days.png` });
+  // 항목 띠에 있는 항목마다 한 장. 특별한 날처럼 없는 항목은 띠에도 없습니다.
+  for (const link of await page.locator(".strip a").all()) {
+    const id = (await link.getAttribute("href"))?.slice(1) ?? "";
+    await page.locator(`#${id}`).screenshot({ path: `${OUT}${kind}-${id}.png`, style: WITHOUT_STRIP });
+  }
   await writeFile(`${OUT}${kind}-report.txt`, await readReport(page));
   await context.close();
 }
