@@ -1,5 +1,5 @@
 {
-  "version": "f8ef07e907af6248",
+  "version": "c08b5d3b31798035",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -15880,7 +15880,7 @@
       "key": "new_year.day.same_name.neutral.caution_month",
       "variant": "single",
       "lang": "ko",
-      "body": "사주로 보면 조심할 달에 든 무난한 날이라, 큰일을 넣지 말고 쉬어 가면 돼요."
+      "body": "사주로 보면 조심할 달에 든 무난한 날이라, 큰일은 잡지 말고 쉬어 가면 돼요."
     },
     {
       "slot": "new_year.day",
@@ -16559,7 +16559,7 @@
       "key": "new_year.tag.inseong_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요. 배움의 기운을 반기는 사주인데, 그날은 두 글자가 모두 배움과 도움을 뜻해요. 궁금한 것을 두세 가지로 추려서 가세요."
+      "body": "요리든 기타든, 주변에서 잘하는 사람에게 비결을 물어보세요. 배움의 기운을 반기는 사주인데, 그날은 온통 배움과 도움의 기운이에요. 궁금한 것을 두세 가지로 추려서 가세요."
     },
     {
       "slot": "new_year.tag",
@@ -16573,14 +16573,14 @@
       "key": "new_year.tag.jaeseong_day.text",
       "variant": "single",
       "lang": "ko",
-      "body": "받을 돈이나 함께 낼 돈이 있다면 이런 날 말해 보세요. 그날의 두 글자가 모두 돈을 뜻하고, 이 사주에 도움이 되는 기운이에요. 금액부터 말하면 길게 설명하지 않아도 돼요."
+      "body": "받을 돈이나 함께 낼 돈이 있다면 이런 날 말해 보세요. 돈의 기운이 유난히 많이 드는 날인데, 이 사주에는 그 기운이 도움이 돼요. 금액부터 말하면 길게 설명하지 않아도 돼요."
     },
     {
       "slot": "new_year.tag",
       "key": "new_year.tag.jaeseong_day.text.teen",
       "variant": "single",
       "lang": "ko",
-      "body": "필요한 용돈이 있다면 이런 날 말해 보세요. 그날의 두 글자가 모두 돈을 뜻하고, 이 사주에 도움이 되는 기운이에요. 얼마가 왜 필요한지부터 말하면 돼요."
+      "body": "필요한 용돈이 있다면 이런 날 말해 보세요. 돈의 기운이 유난히 많이 드는 날인데, 이 사주에는 그 기운이 도움이 돼요. 얼마가 왜 필요한지부터 말하면 돼요."
     },
     {
       "slot": "new_year.tag",
