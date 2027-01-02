@@ -12,13 +12,13 @@ const image = (name) => `<img src="/docs/identity/design/web/toss/story/img/${na
 function home() {
   const item = (title, words, figure) => `<li><h3 class="big">${title}</h3><p class="rest">${words}</p><div class="taste">${figure}</div></li>`;
   const today = "2027-01-02", special = specialOf(year, { today }), glance = glanceOf(year, today);
-  const april = year.calendar.days.filter(({ date }) => date.startsWith("2027-04"));
+  const october = year.calendar.days.filter(({ date }) => date.startsWith("2027-10"));
   const sample = ["best", "promise", "tag-0"].map((id) => special.kinds.find((kind) => kind.id === id));
   return `${NAV}<main class="report"><header class="film front-page">${picture({ kind: "home" })}<h1 class="big">태어난 날로 읽는<br>나의 2027년</h1><p class="name">태어난 날과 성별만 알면 돼요. 2027년 2월 4일 입춘부터 1년을 사주로 읽어요.</p></header>
     <section><div class="text"><h2 class="big">이런 것을 알게 돼요</h2><p class="small quiet">1997년 4월에 태어난 가상 인물의 리포트예요.</p></div><ul class="tastes">
       ${item("특별한 날", "나에게만 드는 날을 많아야 네 가지 골라 드려요.", sample.map(special.row).join(""))}
       ${item("한 해를 한눈에", "힘낼 달과 조심할 달부터 보여 드려요.", glanceRow(glance, year.months, today) + glanceRows(glance, undefined, flowSign))}
-      ${item("날짜로 찾기", "잘 풀리는 날과 조심할 날을 날짜로 찾아요.", `<h4 class="name">4월</h4>${monthDays(april)}${cellKey()}`)}
+      ${item("날짜로 찾기", "잘 풀리는 날과 조심할 날을 날짜로 찾아요.", `<h4 class="name">10월</h4>${monthDays(october)}${cellKey()}`)}
       ${item("열두 달", "달마다 무엇에 힘을 쓸지 읽어요.", monthRow(year.months, ({ flow }) => flow) + flowKey())}
       ${item("일, 돈, 관계, 몸과 마음", "네 가지를 따로 풀어 드려요.", `<div class="four">${Object.entries(TOPIC).map(([topic, [name, ground]]) => `<div class="band ${["--sun", "--mint"].includes(ground) ? "on-ink" : ""}" style="--ground:var(${ground})"><p class="name">${name}</p>${chapterSheep(topic)}</div>`).join("")}</div><div class="passage"><p class="small quiet">'일'의 첫 단락이에요. 리포트에는 이런 글이 이어져요.</p>${told(year.topics.find(({ topic }) => topic === "work").paragraphs[0])}</div>`)}
     </ul></section>
