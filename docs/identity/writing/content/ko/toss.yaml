@@ -266,7 +266,8 @@
 - {slot: toss-report, key: "toss-report.special.all.month.cta", text: "한 달씩 모아 보기"}
 - {slot: toss-report, key: "toss-report.special.all.except.label", text: "{dates}은 빼고"}
 - {slot: toss-report, key: "toss-report.special.all.overlap.title", text: "둘 이상 겹치는 날"}
-- {slot: toss-report, key: "toss-report.special.all.overlap.note", text: "하루에 하나만 고르세요. 길게 이어지는 때의 일은 다른 날 해도 돼요."}
+- {slot: toss-report, key: "toss-report.special.all.overlap.note", text: "하루에 하나만 고르세요."}
+- {slot: toss-report, key: "toss-report.special.all.overlap.long.note", text: "길게 이어지는 때의 일은 다른 날 해도 돼요."}
 - {slot: toss-report, key: "toss-report.special.all.overlap.same.label", text: "날짜가 모두 같아요."}
 - {slot: toss-report, key: "toss-report.special.all.view.label#kind", text: "종류별로 보기"}
 - {slot: toss-report, key: "toss-report.special.all.view.label#month", text: "월별로 보기"}
@@ -282,7 +283,8 @@
 - {slot: toss-report, key: "toss-report.special.when.span.label#from", text: "{d}일부터"}
 - {slot: toss-report, key: "toss-report.special.when.span.label#through", text: "내내"}
 - {slot: toss-report, key: "toss-report.special.when.span.label#to", text: "{d}일까지"}
-- {slot: toss-report, key: "toss-report.special.when.less.note", text: "평소보다 일을 줄이는 때예요. 특별한 날에는 그날의 일 하나만 하고, 다른 날에는 쉬엄쉬엄 지내세요. 무엇을 조심할지는 리포트 맨 앞에 적혀 있어요."}
+- {slot: toss-report, key: "toss-report.special.when.less.note", text: "평소보다 일을 줄이는 때예요. 특별한 날에는 그날의 일 하나만 하고, 다른 날에는 쉬엄쉬엄 지내세요."}
+- {slot: toss-report, key: "toss-report.special.when.less.where.note", text: "무엇을 조심할지는 앞의 '한 해를 한눈에'를 보세요."}
 - {slot: toss-report, key: "toss-report.special.when.less.until.label", text: "{date}까지 이어져요."}
 - {slot: toss-report, key: "toss-report.special.promise.title", text: "중요한 이야기 나누기 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.jeongmi.title", text: "7월 27일, 정미가 세 번 겹치는 날"}

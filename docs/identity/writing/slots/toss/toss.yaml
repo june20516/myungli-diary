@@ -421,6 +421,7 @@
       keys: [toss-report.special.all.except.label]
     - toss-report.special.all.overlap.title
     - toss-report.special.all.overlap.note
+    - toss-report.special.all.overlap.long.note
     - toss-report.special.all.overlap.same.label
     - "toss-report.special.all.view.label#kind"
     - "toss-report.special.all.view.label#month"
@@ -443,6 +444,7 @@
     - params: {d: text}
       keys: ["toss-report.special.when.span.label#to"]
     - toss-report.special.when.less.note
+    - toss-report.special.when.less.where.note
     - params: {date: text}
       keys: [toss-report.special.when.less.until.label]
     - toss-report.special.promise.title
