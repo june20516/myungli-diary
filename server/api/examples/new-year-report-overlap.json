@@ -1,0 +1,2630 @@
+{
+  "birth": {
+    "calendar": "solar",
+    "date": {
+      "day": 15,
+      "month": 8,
+      "year": 1960
+    },
+    "gender": "female",
+    "isLeapMonth": false,
+    "place": {
+      "status": "not_asked"
+    },
+    "time": {
+      "status": "known",
+      "value": "04:15"
+    },
+    "timezone": "Asia/Seoul"
+  },
+  "contentId": "new-year-2027",
+  "createdAt": "2026-12-30T03:00:00Z",
+  "expiresAt": "2029-02-03T15:00:00Z",
+  "name": "정희",
+  "newYear": {
+    "calendar": {
+      "counts": {
+        "caution": 6,
+        "good": 86,
+        "neutral": 262,
+        "veryGood": 12
+      },
+      "countsFrom": "2027-02-04",
+      "days": [
+        {
+          "date": "2027-02-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-06",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-07",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-14",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-16",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-19",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-20",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-02-26",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-02-27",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-02-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-03",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-04",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-03-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-08",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-10",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-19",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-22",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-03-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-27",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-29",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-03-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-03-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-03",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-07",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-08",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-15",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-17",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-20",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-21",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-27",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-04-28",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-04-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-04-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-02",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-03",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-05-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-07",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-09",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-18",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-21",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-05-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-26",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-28",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-05-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-05-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-02",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-06",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-07",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-14",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-16",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-19",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-20",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-26",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-06-27",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-06-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-06-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-01",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-02",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-07-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-06",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-08",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-17",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-20",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-07-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-25",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-27",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-07-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-07-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-01",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-05",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-06",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-13",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-15",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-18",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-19",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-25",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-26",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-08-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-08-30",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-08-31",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-09-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-04",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-09-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-06",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-09-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-15",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-09-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-18",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-09-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-23",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-09-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-25",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-09-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-09-30",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-04",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-05",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-12",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-14",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-17",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-18",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-24",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-25",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-10-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-10-29",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-10-30",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-10-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-03",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-04",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-05",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-13",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-14",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-16",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-17",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-11-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-22",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-23",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-24",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-28",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-11-29",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-11-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-02",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-03",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-04",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-11",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-13",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-16",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-17",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-21",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-23",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-24",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2027-12-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-28",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2027-12-29",
+          "luckLevel": "caution"
+        },
+        {
+          "date": "2027-12-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2027-12-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-01",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-02",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-04",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-05",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-06",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-07",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-08",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-09",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-10",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-11",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-12",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-13",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-14",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-15",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-16",
+          "luckLevel": "very_good"
+        },
+        {
+          "date": "2028-01-17",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-18",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-19",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-20",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-21",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-22",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-23",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-24",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-25",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-26",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-27",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-28",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-01-29",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-30",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-01-31",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-02-01",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-02-02",
+          "luckLevel": "good"
+        },
+        {
+          "date": "2028-02-03",
+          "luckLevel": "neutral"
+        },
+        {
+          "date": "2028-02-04",
+          "luckLevel": "neutral"
+        }
+      ],
+      "text": {
+        "leadCount": 1,
+        "segments": [
+          {
+            "text": "잘 풀리는 날이 98일, 조심할 날이 6일 있어요."
+          },
+          {
+            "text": " 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날에는 큰 결정을 다른 날로 옮기고 할 일을 하나쯤 줄여 보세요."
+          }
+        ]
+      }
+    },
+    "daeun": {
+      "paragraphs": [
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "좋아하는 일을 꾸준히 해서 솜씨를 쌓는 10년이에요."
+            },
+            {
+              "text": " 서두르지 않고 즐기며 한 일이 가장 오래 남아요."
+            }
+          ]
+        },
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "이 10년과 2027년은 하늘의 글자가 같아서, 애쓴 일이 올해 사람들 눈에 더 잘 띄어요."
+            },
+            {
+              "text": " 오래 해 온 것이 있다면 한번 내보여도 좋아요."
+            }
+          ]
+        }
+      ],
+      "period": {
+        "endYear": 2032,
+        "pillar": {
+          "branch": "chuk",
+          "stem": "jeong"
+        },
+        "startYear": 2023
+      }
+    },
+    "end": "2028-02-04",
+    "glance": {
+      "caution": {
+        "end": "2028-01-05",
+        "periods": [
+          {
+            "end": "2028-02-04",
+            "start": "2027-11-08"
+          }
+        ],
+        "start": "2027-12-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "석 달이 이어져요."
+            },
+            {
+              "text": " 그 가운데 12월 8일부터가 가장 조심할 때예요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "찬 날의 바깥일은 두 배로 힘들어요. 날이 풀리는 날에 몰아서 보세요."
+            }
+          ]
+        }
+      },
+      "good": {
+        "end": "2027-07-07",
+        "periods": [
+          {
+            "end": "2027-07-07",
+            "start": "2027-05-06"
+          }
+        ],
+        "similar": {
+          "months": [
+            {
+              "end": "2027-06-05",
+              "start": "2027-05-06",
+              "text": {
+                "leadCount": 1,
+                "segments": [
+                  {
+                    "text": "이야기가 술술 나와요."
+                  },
+                  {
+                    "text": " 살면서 익힌 요령을 들려주세요."
+                  }
+                ]
+              }
+            }
+          ],
+          "text": {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "비슷하게 좋은 달이 둘이에요."
+              },
+              {
+                "text": " 하고 싶은 일을 나누어 해 보세요."
+              }
+            ]
+          }
+        },
+        "start": "2027-06-06",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "긴 낮에 이야기꽃이 펴요."
+            },
+            {
+              "text": " 그리운 사람에게 먼저 연락해 보세요."
+            }
+          ]
+        }
+      },
+      "remember": {
+        "leadCount": 1,
+        "segments": [
+          {
+            "text": "오래 해 온 요령을 한 사람에게 알려 주세요."
+          }
+        ]
+      }
+    },
+    "headline": {
+      "leadCount": 1,
+      "segments": [
+        {
+          "text": "오래 쌓은 솜씨를 찾는 사람이 느는 해예요."
+        },
+        {
+          "text": " 늘 하던 음식이나 손재주가 누군가에게는 배우고 싶은 것이에요."
+        }
+      ]
+    },
+    "months": [
+      {
+        "end": "2027-03-05",
+        "flow": "neutral",
+        "past": false,
+        "pillar": {
+          "branch": "in",
+          "stem": "im"
+        },
+        "start": "2027-02-04",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "명절이 지나고 조용해지면 떠오르는 이름이 하나 있어요."
+            },
+            {
+              "text": " 별일 없느냐고만 물어도 이야기가 한참 이어져요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-04-04",
+        "flow": "neutral",
+        "past": false,
+        "pillar": {
+          "branch": "myo",
+          "stem": "gye"
+        },
+        "start": "2027-03-06",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "날이 풀려 같은 길을 걷는 사람들과 낯이 익어요."
+            },
+            {
+              "text": " 눈인사만 나누던 사이에 어느 날 날씨 이야기가 붙어요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-05-05",
+        "flow": "good",
+        "past": false,
+        "pillar": {
+          "branch": "jin",
+          "stem": "gap"
+        },
+        "start": "2027-04-05",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "살림에 여유가 생겨 벼르던 것을 하나 들일 만해요."
+            },
+            {
+              "text": " 날마다 쓰는 신발이나 베개처럼 몸에 닿는 것이면 더 좋아요. 아침에 신발을 신을 때마다 잘 샀다는 생각이 들어요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-06-05",
+        "flow": "good",
+        "meeting": {
+          "kind": "branch_hap",
+          "natalPosition": "month_branch",
+          "text": {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "태어난 달의 글자와 잘 어울리는 달이에요."
+              },
+              {
+                "text": " 매일 가는 곳의 분위기가 한결 부드러워져요."
+              }
+            ]
+          }
+        },
+        "past": false,
+        "pillar": {
+          "branch": "sa",
+          "stem": "eul"
+        },
+        "start": "2027-05-06",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "볕이 좋아 손으로 하는 일이 즐거운 달이에요."
+            },
+            {
+              "text": " 오래 해 온 음식이나 화분 가꾸기를 마음껏 벌여 보세요. 많이 만든 날은 나눠 줄 집부터 떠올라요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-07-07",
+        "flow": "good",
+        "past": false,
+        "pillar": {
+          "branch": "o",
+          "stem": "byeong"
+        },
+        "start": "2027-06-06",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "해가 길고 이야기도 길어지는 때예요."
+            },
+            {
+              "text": " 보고 싶던 사람에게 먼저 날을 잡자고 해 보세요. 만나서 할 말은 만나는 순간 다 떠올라요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-08-07",
+        "flow": "good",
+        "past": false,
+        "pillar": {
+          "branch": "mi",
+          "stem": "jeong"
+        },
+        "start": "2027-07-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "올해 이름이 정미년인데, 이달 이름도 정미월이에요."
+            },
+            {
+              "text": " 올해의 기운이 가장 짙은 달이라 솜씨 좋다는 말을 듣기 쉬워요. 이른 아침에 만든 것을 이웃과 나누면 한여름도 즐거워요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-09-07",
+        "flow": "neutral",
+        "meeting": {
+          "kind": "chung",
+          "natalPosition": "hour_branch",
+          "text": {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "태어난 시간의 글자와 부딪히는 달이에요."
+              },
+              {
+                "text": " 세워 둔 계획의 순서가 바뀔 수 있으니, 날짜를 하나 더 잡아 두면 든든해요."
+              }
+            ]
+          }
+        },
+        "past": false,
+        "pillar": {
+          "branch": "shin",
+          "stem": "mu"
+        },
+        "start": "2027-08-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "여름내 어질러진 서랍을 정리하다 잃어버린 줄 알았던 물건을 찾아요."
+            },
+            {
+              "text": " 정리는 뒷전이 되고 그 물건에 얽힌 이야기로 반나절이 가요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-10-08",
+        "flow": "neutral",
+        "past": false,
+        "pillar": {
+          "branch": "yu",
+          "stem": "gi"
+        },
+        "start": "2027-09-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "추석 무렵이면 달이 밝아 밤에도 바깥이 환해요."
+            },
+            {
+              "text": " 저녁을 먹고 잠깐 나가면 달을 찍는 사람들이 여기저기 서 있어요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-11-07",
+        "flow": "neutral",
+        "meeting": {
+          "kind": "stem_hap",
+          "natalPosition": "day_stem",
+          "text": {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "태어난 날의 글자와 짝을 이루는 달이에요."
+              },
+              {
+                "text": " 가까운 사람과 산책이든 취미든 함께 시작하면 오래 이어져요."
+              }
+            ]
+          }
+        },
+        "past": false,
+        "pillar": {
+          "branch": "sul",
+          "stem": "gyeong"
+        },
+        "start": "2027-10-09",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "두꺼운 옷을 내놓으며 집 안을 둘러보게 돼요."
+            },
+            {
+              "text": " 작년에 입던 외투 주머니에서 지폐 한 장이 나오면 그날은 운이 좋은 날이에요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2027-12-07",
+        "flow": "caution",
+        "meeting": {
+          "kind": "hyeong",
+          "natalPosition": "day_branch",
+          "text": {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "태어난 날의 글자와 조금 어긋나는 달이에요."
+              },
+              {
+                "text": " 가까운 사람의 사소한 습관이 유난히 눈에 띄어도, 이달에는 웃고 넘기는 편이 나아요."
+              }
+            ]
+          }
+        },
+        "past": false,
+        "pillar": {
+          "branch": "hae",
+          "stem": "sin"
+        },
+        "start": "2027-11-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "해가 일찍 져서 밤이 길고, 긴 밤에는 걱정도 길어져요."
+            },
+            {
+              "text": " 잠자리에서 뉴스를 보는 시간부터 줄여 보세요. 낮에 볕을 쬔 날은 잠이 한결 일찍 와요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2028-01-05",
+        "flow": "caution",
+        "past": false,
+        "pillar": {
+          "branch": "ja",
+          "stem": "im"
+        },
+        "start": "2027-12-08",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "춥고 밤이 길어 바깥일이 더 고되게 느껴져요."
+            },
+            {
+              "text": " 꼭 나갈 일이 아니면 따뜻한 날로 옮기세요. 방 안에서 듣는 라디오와 따뜻한 차로도 하루가 넉넉해요."
+            }
+          ]
+        }
+      },
+      {
+        "end": "2028-02-04",
+        "flow": "caution",
+        "past": false,
+        "pillar": {
+          "branch": "chuk",
+          "stem": "gye"
+        },
+        "start": "2028-01-06",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "춥고 바쁜 설 준비가 겹쳐 하루가 고단해요."
+            },
+            {
+              "text": " 큰돈이 드는 일은 봄에 정하고, 장보기는 두 번에 나눠서 하세요. 빠진 것이 하나쯤 있어도 명절은 명절이에요."
+            }
+          ]
+        }
+      }
+    ],
+    "natal": {
+      "paragraphs": [
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "바위틈에서도 뿌리를 내리는 풀과 덩굴을 닮았어요."
+            },
+            {
+              "text": " 형편에 맞춰 방법을 바꿀 줄 알고, 쉽게 포기하지 않아요."
+            }
+          ]
+        },
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "타고난 기운은 센 편이에요."
+            },
+            {
+              "text": " 스스로 정하고 움직일 때 힘이 나고, 가만히 기다리는 시간은 답답하게 느껴요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "만들고, 쓰고, 이야기로 풀어낼 때 마음이 가벼워져요. 사주에서는 화 기운이 마음을 이렇게 풀어 준다고 봐요."
+            }
+          ]
+        }
+      ],
+      "pillars": {
+        "day": {
+          "branch": "hae",
+          "stem": "eul"
+        },
+        "hour": {
+          "branch": "in",
+          "stem": "mu"
+        },
+        "month": {
+          "branch": "shin",
+          "stem": "gap"
+        },
+        "year": {
+          "branch": "ja",
+          "stem": "gyeong"
+        }
+      },
+      "strength": "strong",
+      "yongsin": "fire"
+    },
+    "pillar": {
+      "branch": "mi",
+      "stem": "jeong"
+    },
+    "rarity": {
+      "oneIn": 110,
+      "text": {
+        "leadCount": 1,
+        "segments": [
+          {
+            "text": "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요."
+          },
+          {
+            "text": " 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."
+          }
+        ]
+      },
+      "under": false
+    },
+    "specialDays": {
+      "best": {
+        "date": "2027-05-21",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "도와줄 사람이 가까이 온다고 보는 날이에요."
+            },
+            {
+              "text": " 태어난 날의 글자로 찾아서, 사람마다 날짜가 달라요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "옛 책에서 달마다 따로 꼽아 둔 좋은 날이기도 해요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "사람이 적은 평일이라, 가고 싶던 곳에 느긋하게 다녀오기 좋아요."
+            }
+          ]
+        }
+      },
+      "promise": {
+        "dates": [
+          "2027-03-12",
+          "2027-05-11",
+          "2027-07-10",
+          "2027-09-08",
+          "2027-11-07"
+        ],
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "상대와 뜻을 맞추기 쉬운 날이에요."
+            },
+            {
+              "text": " 어려운 부탁이나 화해, 중요한 의논을 할 날로 잡아 보세요. 태어난 날의 두 글자가 이날의 글자와 모두 짝을 이뤄요."
+            }
+          ]
+        }
+      },
+      "sameName": {
+        "date": "2027-07-27",
+        "luckLevel": "good",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "연, 월, 일의 글자가 모두 정미예요."
+            },
+            {
+              "text": " 이렇게 겹친 날은 1847년 뒤로 180년 만이에요. 사진 한 장을 남겨 두면 두고두고 꺼내 볼 만해요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "사주로 보아도 잘 풀리는 날이에요."
+            }
+          ]
+        }
+      },
+      "trip": {
+        "direction": "s",
+        "end": "2027-08-08",
+        "start": "2027-08-05",
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "사는 지역보다 남쪽, 저녁에도 불빛이 환한 동네가 잘 맞아요."
+            },
+            {
+              "text": " 저녁 구경을 나갈 날에는 낮에 숙소에서 한숨 쉬어 두세요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요."
+            }
+          ]
+        }
+      }
+    },
+    "start": "2027-02-04",
+    "tags": [
+      {
+        "allPeriods": [
+          {
+            "end": "2027-05-02",
+            "start": "2027-03-05"
+          },
+          {
+            "end": "2027-07-01",
+            "start": "2027-05-04"
+          },
+          {
+            "end": "2027-08-30",
+            "start": "2027-07-03"
+          },
+          {
+            "end": "2027-10-29",
+            "start": "2027-09-01"
+          }
+        ],
+        "count": {
+          "unit": "day",
+          "value": 59
+        },
+        "dates": [],
+        "family": "timing",
+        "kind": "no_caution_run",
+        "period": {
+          "end": "2027-05-02",
+          "start": "2027-03-05"
+        },
+        "rarity": {
+          "oneIn": 63
+        },
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "마음 편히 계획을 잡기 좋아요."
+            },
+            {
+              "text": " 달력에서 조심할 날이 한동안 나오지 않는 때예요. 여행이나 모임 날짜를 고른다면 여기부터 살펴보세요."
+            }
+          ]
+        },
+        "title": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "조심할 날이 없는 기간"
+            }
+          ]
+        }
+      },
+      {
+        "allDates": [
+          "2027-02-07",
+          "2027-02-16",
+          "2027-02-19",
+          "2027-03-03",
+          "2027-03-27",
+          "2027-04-08",
+          "2027-04-17",
+          "2027-04-20",
+          "2027-05-02",
+          "2027-05-26",
+          "2027-06-07",
+          "2027-06-16",
+          "2027-06-19",
+          "2027-07-01",
+          "2027-07-25",
+          "2027-08-06",
+          "2027-08-15",
+          "2027-08-18",
+          "2027-08-30",
+          "2027-09-23",
+          "2027-10-05",
+          "2027-10-14",
+          "2027-10-17",
+          "2027-10-29",
+          "2027-11-22",
+          "2027-12-04",
+          "2027-12-13",
+          "2027-12-16",
+          "2027-12-28"
+        ],
+        "count": {
+          "unit": "day",
+          "value": 29
+        },
+        "dates": [
+          "2027-02-07",
+          "2027-06-16",
+          "2027-10-14"
+        ],
+        "family": "movement",
+        "kind": "yeokma",
+        "note": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "이런 날 가운데 일부는 조심할 달에 들어요."
+            },
+            {
+              "text": " 그때는 많이 하려고 하지 말고 조금만 해 보세요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "뒤에 나오는 날 가운데 조심할 달에 든 날은 서두르지 말고 느긋하게 보내면 돼요."
+            }
+          ]
+        },
+        "rarity": {
+          "oneIn": 43
+        },
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "길을 나서거나 늘 있던 자리를 바꾸기 좋아요."
+            },
+            {
+              "text": " 사주에 있는 역마, 곧 먼 길을 달리는 말에서 온 글자가 이날에도 와요. 멀리 가지 못하면 안 가 본 골목도 좋아요."
+            }
+          ]
+        },
+        "title": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "훌쩍 떠나기 좋은 날"
+            }
+          ]
+        }
+      },
+      {
+        "allDates": [
+          "2027-02-14",
+          "2027-02-26",
+          "2027-03-10",
+          "2027-03-19",
+          "2027-03-22",
+          "2027-04-03",
+          "2027-04-15",
+          "2027-04-27",
+          "2027-05-09",
+          "2027-05-18",
+          "2027-05-21",
+          "2027-06-02",
+          "2027-06-14",
+          "2027-06-26",
+          "2027-07-08",
+          "2027-07-17",
+          "2027-07-20",
+          "2027-08-01",
+          "2027-08-13",
+          "2027-08-25",
+          "2027-09-06",
+          "2027-09-15",
+          "2027-09-18",
+          "2027-09-30",
+          "2027-10-12",
+          "2027-10-24",
+          "2027-11-05",
+          "2027-11-14",
+          "2027-11-17",
+          "2027-11-29",
+          "2027-12-11",
+          "2027-12-23"
+        ],
+        "count": {
+          "unit": "day",
+          "value": 32
+        },
+        "dates": [
+          "2027-03-22",
+          "2027-07-20",
+          "2027-09-18"
+        ],
+        "family": "attention",
+        "kind": "dohwa",
+        "rarity": {
+          "oneIn": 26
+        },
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "한껏 꾸미고 사람들 앞에 나서기 좋아요."
+            },
+            {
+              "text": " 사주에 있는 도화, 곧 복숭아꽃을 뜻하는 글자가 이날에도 와요. 사진을 찍거나 처음 인사하는 자리도 잘 어울려요."
+            }
+          ]
+        },
+        "title": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "차려입고 나서는 날"
+            }
+          ]
+        }
+      },
+      {
+        "allDates": [
+          "2027-02-27",
+          "2027-03-29",
+          "2027-04-28",
+          "2027-05-28",
+          "2027-06-27",
+          "2027-08-26",
+          "2027-09-25",
+          "2027-10-25",
+          "2027-11-24",
+          "2027-12-24"
+        ],
+        "count": {
+          "unit": "day",
+          "value": 10
+        },
+        "dates": [
+          "2027-02-27",
+          "2027-04-28",
+          "2027-06-27"
+        ],
+        "family": "money",
+        "kind": "siksin_jaeseong",
+        "rarity": {
+          "oneIn": 15
+        },
+        "text": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "손수 만든 것이나 잘하는 일을 남에게 보여 주기 좋아요."
+            },
+            {
+              "text": " 그날은 솜씨의 글자와 돈의 글자가 나란히 와요. 그림 한 장, 반찬 한 통도 좋으니 반길 만한 사람에게 건네 보세요."
+            }
+          ]
+        },
+        "title": {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "솜씨를 알아주는 날"
+            }
+          ]
+        }
+      }
+    ],
+    "theme": {
+      "meetings": [],
+      "paragraphs": [
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "오래 해 온 솜씨가 입에서 입으로 전해지는 해예요."
+            },
+            {
+              "text": " 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 눈대중으로 하던 것을 말로 알려 주면 받아 적는 사람도 있어요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "올해의 불은 사주에 꼭 필요하던 기운이라, 말하고 만드는 동안 답답하던 마음도 풀려요."
+            }
+          ]
+        },
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "다니는 곳이 넓어지고 아는 얼굴이 느는 해예요."
+            },
+            {
+              "text": " 덩굴이 담을 넘어가는 모습을 떠올리면 돼요. 버스로 몇 정거장 떨어진 공원에 단골 자리를 하나 만들어 보세요."
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "올해의 흙은 사주와 무난하게 어울려요. 멀리 가거나 큰돈을 들이지 않고, 가까운 곳부터 넓혀 가기 좋아요."
+            }
+          ]
+        },
+        {
+          "leadCount": 1,
+          "segments": [
+            {
+              "text": "생활이 통째로 바뀔 일은 적은 해예요."
+            },
+            {
+              "text": " 2027년의 두 글자가 사주의 어느 자리와도 세게 부딪히지 않아요. 달마다 작은 변화가 있어도 스스로 정한 계획을 이어 가기 좋아요."
+            }
+          ]
+        }
+      ],
+      "title": {
+        "leadCount": 1,
+        "segments": [
+          {
+            "text": "솜씨가 알려지는 해"
+          }
+        ]
+      }
+    },
+    "topics": [
+      {
+        "notableMonths": [
+          {
+            "end": "2027-09-07",
+            "kind": "busy",
+            "start": "2027-08-08",
+            "text": {
+              "leadCount": 1,
+              "segments": [
+                {
+                  "text": "챙겨 달라는 부탁이 많아질 수 있는 때예요."
+                },
+                {
+                  "text": " 하루에 하나씩만 하고, 급하지 않은 것은 언제 하겠다고 말해 두세요."
+                }
+              ]
+            }
+          }
+        ],
+        "paragraphs": [
+          {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "별일이 없어 보여도 소소하게 챙길 것이 여럿이에요."
+              },
+              {
+                "text": " 약속이 없는 날을 일주일에 하루 정해 두세요. 그날 아침에 천천히 마시는 차가 일주일의 낙이 돼요."
+              }
+            ]
+          }
+        ],
+        "topic": "work"
+      },
+      {
+        "notableMonths": [
+          {
+            "end": "2027-05-05",
+            "kind": "good",
+            "start": "2027-04-05",
+            "text": {
+              "leadCount": 1,
+              "segments": [
+                {
+                  "text": "살림을 정리하기 좋은 때예요."
+                },
+                {
+                  "text": " 다달이 빠져나가는 돈을 한 장에 적어 보면 줄일 것이 바로 보여요."
+                }
+              ]
+            }
+          },
+          {
+            "end": "2028-02-04",
+            "kind": "caution",
+            "start": "2028-01-06",
+            "text": {
+              "leadCount": 1,
+              "segments": [
+                {
+                  "text": "목돈 쓸 일이 생길 수 있는 때예요."
+                },
+                {
+                  "text": " 그 자리에서 정하지 말고, 값을 적어 와서 믿는 사람과 함께 보세요."
+                }
+              ]
+            }
+          }
+        ],
+        "paragraphs": [
+          {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "올해는 돈이 들어오고 나가는 횟수가 많아져요."
+              },
+              {
+                "text": " 한 달에 한 번은 쓴 돈을 훑어보는 편이 안심이에요. 잔치나 모임에 갈 일이 잦은 만큼 반가운 얼굴도 자주 봐요."
+              }
+            ]
+          }
+        ],
+        "topic": "money"
+      },
+      {
+        "notableMonths": [
+          {
+            "end": "2027-03-05",
+            "kind": "good",
+            "start": "2027-02-04",
+            "text": {
+              "leadCount": 1,
+              "segments": [
+                {
+                  "text": "오랜 사람과 이야기가 잘 통하는 때예요."
+                },
+                {
+                  "text": " 차 한 잔하자는 말을 먼저 꺼내면 날짜가 금방 정해져요."
+                }
+              ]
+            }
+          }
+        ],
+        "paragraphs": [
+          {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "자주 들르던 사람들이 저마다 바빠 보일 수 있어요."
+              },
+              {
+                "text": " 여러 일을 한꺼번에 부탁하기보다 급한 것부터 말하세요. 언제까지라고 알려 주면 듣는 쪽도 챙기기 쉬워요."
+              }
+            ]
+          }
+        ],
+        "topic": "people"
+      },
+      {
+        "notableMonths": [
+          {
+            "end": "2027-12-07",
+            "kind": "busy",
+            "start": "2027-11-08",
+            "text": {
+              "leadCount": 1,
+              "segments": [
+                {
+                  "text": "신경 쓸 것이 많아 생각이 늦게까지 이어질 수 있는 때예요."
+                },
+                {
+                  "text": " 저녁에는 내일 할 일을 적어 두고 일찍 불을 끄세요."
+                }
+              ]
+            }
+          }
+        ],
+        "paragraphs": [
+          {
+            "leadCount": 1,
+            "segments": [
+              {
+                "text": "오래 붙들고 있던 걱정이 조금씩 가벼워지는 해예요."
+              },
+              {
+                "text": " 생각만 하던 여행에도 나설 마음이 생겨요. 다녀온 다음 날을 비워 두어야 여행이 더 오래 즐거워요."
+              },
+              {
+                "text": " "
+              },
+              {
+                "text": "기운이 빠진 날에는 그림을 그리거나 무언가를 손으로 만드는 시간이 잘 맞아요."
+              }
+            ]
+          }
+        ],
+        "topic": "rest"
+      }
+    ],
+    "wrap": {
+      "leadCount": 1,
+      "segments": [
+        {
+          "text": "2027년은 솜씨가 알려지는 해예요."
+        },
+        {
+          "text": " "
+        },
+        {
+          "text": "힘낼 때는 5월 6일부터 7월 7일까지예요."
+        },
+        {
+          "text": " "
+        },
+        {
+          "text": "11월 8일부터 2028년 2월 4일까지는 조심할 때이니, 평소보다 천천히 지내도 괜찮아요."
+        },
+        {
+          "text": " "
+        },
+        {
+          "text": "가장 좋은 날 5월 21일도 기억해 두세요."
+        },
+        {
+          "text": " "
+        },
+        {
+          "text": "알려 준 솜씨가 다른 사람의 손에서도 이어지기를 바라요."
+        }
+      ]
+    },
+    "year": 2027
+  },
+  "number": "9WB3JTM6YK2PX",
+  "status": "ready"
+}
