@@ -481,7 +481,19 @@ func TestCompose_MissingTextIsError(t *testing.T) {
 func TestWrap(t *testing.T) {
 	r, _ := loadPerson(t, "known")
 	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
-		return sentence{{Text: strings.TrimPrefix(key, "new_year.wrap_dates.") + params["month_date"].Text + params["start_dates"].Text + params["end_date"].Text + params["best_date"].Text}}, true
+		name := strings.TrimPrefix(key, "new_year.wrap_dates.")
+		switch {
+		case strings.Contains(name, "wrap_open"), strings.Contains(name, "wrap_close"):
+		case name == "best":
+			name += params["best_date"].Text
+		case strings.HasSuffix(name, ".some"):
+			name += params["periods"].Text
+		case strings.HasSuffix(name, ".some_now"):
+			name += params["end_date"].Text + " 다음 " + params["periods"].Text
+		default:
+			name += params["start_date"].Text + "~" + params["end_date"].Text
+		}
+		return sentence{{Text: name}}, true
 	}}
 	during := func(months int, starts ...time.Time) gen.ReportGlanceMonth {
 		var periods []gen.ReportPeriod
@@ -498,24 +510,28 @@ func TestWrap(t *testing.T) {
 	}
 	none, best := gen.ReportGlanceMonth{}, &gen.ReportBestDay{Date: openapi_types.Date{Time: on2027(time.November, 8)}}
 	nextYear := on2027(time.December, 31).AddDate(0, 0, 6)
-	assert.Equal(t, "good6월 6일 caution12월 7일 best11월 8일", wrap(month(on2027(time.June, 6)), month(on2027(time.December, 7)), best))
-	assert.Equal(t, "good_now caution2028년 1월 6일", wrap(month(on2027(time.May, 5)), month(nextYear), nil))
-	assert.Equal(t, "good5월 6일", wrap(month(on2027(time.May, 6)), none, nil), "오늘 시작하는 달은 날짜로 말합니다")
-	assert.Equal(t, "caution_now best11월 8일", wrap(none, month(on2027(time.April, 5)), best))
-	assert.Equal(t, "good.span8월 5일 caution.span_now7월 4일", wrap(during(2, on2027(time.June, 6)), during(2, on2027(time.May, 5)), nil), "이어진 달은 끝나는 날까지 말합니다")
-	assert.Equal(t, "good.some6월 6일, 2028년 1월 6일 caution.some_now7월 8일",
-		wrap(during(1, on2027(time.June, 6), nextYear), during(1, on2027(time.May, 5), on2027(time.July, 8)), nil), "떨어진 때는 시작하는 날을 모두 말합니다")
+	assert.Equal(t, "good6월 6일~7월 6일 caution12월 7일~2028년 1월 6일 best11월 8일", wrap(month(on2027(time.June, 6)), month(on2027(time.December, 7)), best))
+	assert.Equal(t, "good_now5월 5일~6월 4일 caution2028년 1월 6일~2028년 2월 5일", wrap(month(on2027(time.May, 5)), month(nextYear), nil))
+	assert.Equal(t, "good5월 6일~6월 5일", wrap(month(on2027(time.May, 6)), none, nil), "오늘 시작하는 달은 날짜로 말합니다")
+	assert.Equal(t, "caution_now4월 5일~5월 5일 best11월 8일", wrap(none, month(on2027(time.April, 5)), best))
+	assert.Equal(t, "good.span6월 6일~8월 5일 caution.span_now5월 5일~7월 4일", wrap(during(2, on2027(time.June, 6)), during(2, on2027(time.May, 5)), nil), "이어진 달은 끝나는 날까지 말합니다")
+	assert.Equal(t, "good.some6월 6일~7월 6일, 2028년 1월 6일~2월 5일 caution.some_now6월 4일 다음 7월 8일~8월 7일",
+		wrap(during(1, on2027(time.June, 6), nextYear), during(1, on2027(time.May, 5), on2027(time.July, 8)), nil), "떨어진 때는 시작과 끝을 모두 말합니다")
 	assert.Empty(t, wrap(none, none, nil))
 }
 
 func TestBestReasons(t *testing.T) {
+	const cheondeok, woldeok = enginev1.DayVirtue_DAY_VIRTUE_CHEONDEOK_DAY, enginev1.DayVirtue_DAY_VIRTUE_WOLDEOK_DAY
 	c := &composer{texts: keyTexts, variants: baseText}
-	reasons := func(kind enginev1.DayKind, virtues int) string {
-		return plain(c.text(c.bestReasons(day{kind: kind, virtues: virtues})...))
+	reasons := func(kind enginev1.DayKind, virtues ...enginev1.DayVirtue) string {
+		best := day{engine: &enginev1.MonthDay{DayVirtues: virtues}, kind: kind, virtues: len(virtues)}
+		return strings.ReplaceAll(plain(c.text(c.bestReasons(best)...)), "new_year.day.best_reason.", "")
 	}
-	assert.Equal(t, "new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, 2))
-	assert.Equal(t, "new_year.day.best_reason.gwiin_day", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, 0))
-	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, 1))
+	assert.Equal(t, "yongsin_day virtue.both", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok, woldeok))
+	assert.Equal(t, "yongsin_day virtue.cheondeok", reasons(enginev1.DayKind_DAY_KIND_YONGSIN_DAY, cheondeok))
+	assert.Equal(t, "gwiin_day virtue.woldeok", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY, woldeok))
+	assert.Equal(t, "gwiin_day", reasons(enginev1.DayKind_DAY_KIND_GWIIN_DAY))
+	assert.Empty(t, reasons(enginev1.DayKind_DAY_KIND_ORDINARY_DAY, cheondeok))
 }
 
 // 조심할 달에 든 좋은 날이면 왜 괜찮은지 말합니다.
@@ -586,22 +602,23 @@ func TestBestText(t *testing.T) {
 	r, _ := loadPerson(t, "known")
 	c := &composer{edition: editions[report.NewYear2027], reading: r, bornOn: on2027(time.May, 1).AddDate(-30, 0, 0), texts: keyTexts, variants: baseText}
 	text := func(month time.Month, dayOfMonth int, trip ...day) string {
-		return strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
+		text := strings.ReplaceAll(plain(c.bestText(day{date: on2027(month, dayOfMonth)}, trip)), "new_year.day.best.", "")
+		return strings.ReplaceAll(text, "new_year_2027.best_use."+c.dayStem(), "link")
 	}
-	assert.Equal(t, "weekday", text(time.March, 2))
-	assert.Equal(t, "weekend", text(time.March, 6))
-	assert.Equal(t, "holiday", text(time.March, 1), "평일인 공휴일")
-	assert.Equal(t, "weekday", text(time.July, 26), "어른에게는 방학이 없습니다")
+	assert.Equal(t, "weekday link", text(time.March, 2))
+	assert.Equal(t, "weekend link", text(time.March, 6))
+	assert.Equal(t, "holiday link", text(time.March, 1), "평일인 공휴일")
+	assert.Equal(t, "weekday link", text(time.July, 26), "어른에게는 방학이 없습니다")
 	assert.Equal(t, "trip", text(time.March, 6, day{date: on2027(time.March, 5)}, day{date: on2027(time.March, 6)}), "여행이 요일보다 먼저")
-	assert.Equal(t, "weekend", text(time.March, 6, day{date: on2027(time.March, 7)}))
+	assert.Equal(t, "weekend link", text(time.March, 6, day{date: on2027(time.March, 7)}))
 
 	reasoned := day{date: on2027(time.March, 2), kind: enginev1.DayKind_DAY_KIND_YONGSIN_DAY, virtues: 1}
-	assert.Equal(t, "new_year.day.best.weekday new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue", plain(c.bestText(reasoned, nil)), "할 일이 까닭보다 먼저")
+	assert.Equal(t, "new_year.day.best.weekday new_year_2027.best_use."+c.dayStem()+" new_year.day.best_reason.yongsin_day new_year.day.best_reason.virtue.woldeok", plain(c.bestText(reasoned, nil)), "할 일이 까닭보다 먼저")
 
 	c.bornOn = on2027(time.May, 1).AddDate(-14, 0, 0)
-	assert.Equal(t, "school_break", text(time.July, 26))
-	assert.Equal(t, "weekday", text(time.July, 16))
-	assert.Equal(t, "weekend", text(time.July, 25), "방학에도 주말은 주말입니다")
+	assert.Equal(t, "school_break link", text(time.July, 26))
+	assert.Equal(t, "weekday link", text(time.July, 16))
+	assert.Equal(t, "weekend link", text(time.July, 25), "방학에도 주말은 주말입니다")
 }
 
 // 주말과 겹친 공휴일은 이미 쉬는 날이라 표에 넣지 않습니다.
@@ -827,4 +844,41 @@ func TestAddRestNote_SeesAllDates(t *testing.T) {
 	assert.Equal(t, "달 글.", text(inMarch...))
 	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(append(inMarch, on(time.May, 10))...), "여섯부터도 모두 봅니다")
 	assert.Equal(t, "달 글. new_year.month.caution_with_day", text(on(time.May, 10), on(time.May, 11)), "붙어 있어도 잇습니다")
+}
+
+// 가장 힘이 붙는 때가 오늘이나 앞으로 시작할 때만 그때를 권합니다(AQ14-R2).
+func TestWhenText(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
+		return sentence{{Text: key + " " + params["month_date"].Text}}, true
+	}}
+	startingOn := func(start time.Time) gen.ReportGlanceMonth {
+		return gen.ReportGlanceMonth{Start: &openapi_types.Date{Time: start}}
+	}
+	key := "new_year_2027.when." + c.dayStem()
+	assert.Equal(t, key+" 8월 8일", plain(c.text(c.whenText(startingOn(on2027(time.August, 8))))))
+	assert.Equal(t, key+" 5월 6일", plain(c.text(c.whenText(startingOn(on2027(time.May, 6))))))
+	assert.Empty(t, c.whenText(startingOn(on2027(time.May, 5))), "이미 시작한 때")
+	assert.Empty(t, c.whenText(gen.ReportGlanceMonth{}), "남은 달에 좋은 달이 없는 사람")
+}
+
+// 새 문장이 아직 없는 원고에서도 지금 글로 리포트를 만듭니다.
+func TestCompose_WithoutOptionalTexts(t *testing.T) {
+	optional := []string{"new_year_2027.when.", "new_year_2027.work_link.", "new_year_2027.best_use.", "new_year.calendar.good_in_caution", "new_year.day.best_reason.virtue."}
+	r, bornOn := loadPerson(t, "known")
+	_, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.February, 4), func(_, key string, _ values) (sentence, bool) {
+		missing := slices.ContainsFunc(optional, func(prefix string) bool { return strings.HasPrefix(key, prefix) })
+		return sentence{{Text: key}}, !missing
+	})
+	require.NoError(t, err)
+}
+
+// 정해진 자리에 문장이 들어갑니다(AQ14-R2).
+func TestCompose_LinksTheYearTitle(t *testing.T) {
+	r, _ := loadPerson(t, "known")
+	stem := (&composer{reading: r}).dayStem()
+	got := composeKeys(t, "known", madeOn(time.February, 4))
+	assert.Contains(t, plain(got.Theme.Paragraphs[0]), "new_year_2027.when."+stem)
+	assert.True(t, strings.HasPrefix(plain(got.Topics[0].Paragraphs[0]), "new_year_2027.work_link."+stem), plain(got.Topics[0].Paragraphs[0]))
+	assert.Contains(t, plain(got.Calendar.Text), "new_year.calendar.good_in_caution")
 }
