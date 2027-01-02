@@ -1,5 +1,6 @@
 // 특별한 날의 그림(하나, 모아 보는 판)과 달 칸. 시안의 모든 화면과 파일이 함께 쓴다. 문구는 writing의 안(#2118)과 가안이다
 import { boardOf, rowsBetween, monthsFrom, runsOf, touches } from "../../web/toss/board/board.js";
+import { posesOf } from "../../web/toss/story/picture.js";
 import { PROPS, propOf } from "../2026-12-30-toss-story/draw.js";
 import { at, day, head, monthOf, picture, query, range, tagPoses, text, weekday, when } from "../2026-12-30-toss-body/parts.js";
 
@@ -55,7 +56,7 @@ export function specialOf(report, { today, still = false }) {
     best && { id: "best", title: "2027년에 가장 좋은 날", prop: PROPS.best, sheep: "star", runs: [{ start: best.date, end: best.date }], text: best.text, note: best.note },
     trip && { id: "trip", title: "여행 가기 좋은 날", prop: PROPS.trip, sheep: "trip", runs: [trip], text: trip.text, note: trip.note },
     ...tags.map((tag, i) => ({ id: `tag-${i}`, title: text(tag.title), months: tag.count?.unit === "month" ? tag.count.value : 0, prop: propOf(tag), sheep: poses[i], runs: timesOf(tag), whole: !tag.count, text: tag.text, note: tag.note })),
-    promise && { id: "promise", title: "중요한 이야기 나누기 좋은 날", prop: PROPS.promise, sheep: "note", runs: runsOf(promise.dates), text: promise.text, note: promise.note },
+    promise && { id: "promise", title: "중요한 이야기 나누기 좋은 날", prop: PROPS.promise, sheep: posesOf([...poses, "note"], PROPS.others).at(-1), runs: runsOf(promise.dates), text: promise.text, note: promise.note },
   ].filter(Boolean);
   const state = (run) => `${run.end < today ? " past" : ""}${touches(run, cautions) ? " care" : ""}`;
   const date = (kind) => (piece) => `<span class="date ${piece.shape} ${look(kind)}${state(piece)}">${piece.shape === "whole" ? `${piece.days}${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</span>`;
