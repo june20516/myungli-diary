@@ -1,5 +1,5 @@
 // 특별한 날: 가장 좋은 날, 여행, 사람마다 다른 이름표(0~4개), 약속의 날. 하나도 없으면 장 전체가 빠집니다.
-// 저마다 이름, 드는 날, 할 일 한 문장, 열두 달 판, 풀이의 차례입니다(V172).
+// 저마다 이름, 드는 날, 열두 달 판, 풀이의 차례입니다(V172). 할 일 한 문장은 첫머리와 모아 보는 곳에만 있습니다(AQ14-R1).
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { BEST_PROP, PROMISE_PROP, TRIP_PROP, promisePose, propOf, tagPoses } from "../stickers/props.ts";
@@ -60,12 +60,6 @@ export function SpecialHead({ item: { when, head, sheep } }: { readonly item: Sp
   );
 }
 
-/** 첫 문장은 그날에 할 일입니다(AQ12-WR1). 나눌 자리를 모르는 앞 리포트에서는 글 전체를 풀이 자리에 둡니다. */
-export function SpecialTodo({ item: { text } }: { readonly item: SpecialItem }) {
-  const split = leadAndRest(text);
-  return split !== null && <p className="first">{split.lead}</p>;
-}
-
 /** 한마디가 조심할 달을 이미 말하는지. 앞 리포트에만 있고, 새 리포트에는 1월 1일의 한마디만 남습니다(AQ12-R4). */
 const saysCaution = (note: RenderedText | undefined) => note !== undefined && plain(note).includes("조심할 달");
 
@@ -75,12 +69,17 @@ export function CautionFirst({ item: { when, note }, cautions }: { readonly item
   return met.length > 0 && <CareNote cautions={met} />;
 }
 
+/** 첫 문장(할 일)을 뺀 풀이. 나눌 자리를 모르거나 한 문장뿐인 앞 리포트에서는 글 전체입니다. */
+function readingOf(text: RenderedText): string {
+  const rest = leadAndRest(text)?.rest ?? "";
+  return rest === "" ? plain(text) : rest;
+}
+
 /** 풀이와 그날에만 붙는 한마디, 드문 정도 */
 export function SpecialRead({ item: { text, note, rarity } }: { readonly item: SpecialItem }) {
-  const rest = leadAndRest(text)?.rest ?? plain(text);
   return (
     <>
-      {rest !== "" && <p className="rest">{rest}</p>}
+      <p className="rest">{readingOf(text)}</p>
       {note !== undefined && <p className="small quiet">{plain(note)}</p>}
       {rarity !== null && <p className="small quiet">{rarity}</p>}
     </>
@@ -107,7 +106,7 @@ export function ReadingsPart({ report, items, today }: { readonly report: NewYea
       {items.map((item) => (
         <Section key={item.when.key} id={item.when.key}>
           <SpecialHead item={item} />
-          <div className="text"><SpecialTodo item={item} /><WhenFigure item={item} report={report} today={today} /><SpecialRead item={item} /></div>
+          <div className="text"><WhenFigure item={item} report={report} today={today} /><SpecialRead item={item} /></div>
         </Section>
       ))}
     </>

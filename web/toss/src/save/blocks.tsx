@@ -10,7 +10,7 @@ import { groupsOf, ledgerMonths, type GroupName } from "../report/groups.ts";
 import { GroupTitle, KindEntry, Ledger, MonthDays, OverviewHead, dayNotes, specialMonths } from "../report/overview.tsx";
 import { DecadeFigure, DecadeHead, NatalFigure, NatalHead } from "../report/natal.tsx";
 import { ClosingHead, ClosingNotes, RarityHead } from "../report/report.tsx";
-import { CautionFirst, ReadingsTitle, SpecialHead, SpecialRead, SpecialTodo, specialItems } from "../report/special.tsx";
+import { CautionFirst, ReadingsTitle, SpecialHead, SpecialRead, specialItems } from "../report/special.tsx";
 import { knownTags } from "../report/tags.ts";
 import { Read } from "../report/text.tsx";
 import { LetterLabel, MeetingFigure, ThemeHead } from "../report/theme.tsx";
@@ -121,12 +121,12 @@ function overviewBlocks(report: NewYearReport): readonly FileBlock[] {
 
 const itemsOf = (report: NewYearReport) => specialItems(report, knownTags(report.tags), madeOn(report));
 
-/** 머리와 할 일은 판의 첫 줄과 한 덩이이고, 날이 많으면 판이 줄 사이에서 쪽이 나뉩니다. 오늘을 모르는 파일에는 가까운 날이 없습니다. */
+/** 머리는 판의 첫 줄과 한 덩이이고, 날이 많으면 판이 줄 사이에서 쪽이 나뉩니다. 오늘을 모르는 파일에는 가까운 날이 없습니다. */
 function specialBlocks(report: NewYearReport): Blocks {
   return itemsOf(report).flatMap((item, index) => {
     const { when } = item;
     const rows = hasBoard(when) ? boardRows(whenMonths(when, madeOn(report))) : [];
-    const head = <>{index === 0 && <ReadingsTitle />}<SpecialHead item={item} /><SpecialTodo item={item} /><CautionFirst item={item} cautions={cautionsOf(report)} /></>;
+    const head = <>{index === 0 && <ReadingsTitle />}<SpecialHead item={item} /><CautionFirst item={item} cautions={cautionsOf(report)} /></>;
     const boards = rows.map((months) => <WhenBoard when={when} months={months} />);
     const [first, ...others] = boards;
     return [<>{head}{first}</>, ...others, <SpecialRead item={item} />];
