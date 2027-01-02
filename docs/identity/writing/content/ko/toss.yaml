@@ -163,7 +163,7 @@
 - {slot: toss-story, key: "toss-story.next.cta", text: "다음"}
 - {slot: toss-story, key: "toss-story.rarity.note", text: "실제로 센 수가 아니라, 태어날 수 있는 날로 어림한 값이에요."}
 - {slot: toss-story, key: "toss-story.end.title", text: "이제 글로\n읽어 볼까요?"}
-- {slot: toss-story, key: "toss-story.end.body", text: "까닭과 나머지 날짜는 리포트에 모두 적혀 있어요."}
+- {slot: toss-story, key: "toss-story.end.body", text: "특별한 날의 날짜와 까닭은 리포트에 모두 적혀 있어요."}
 - {slot: toss-story, key: "toss-story.finish.cta", text: "리포트 읽기"}
 - {slot: toss-story, key: "toss-story.restart.cta", text: "처음부터 다시"}
 - {slot: toss-report, key: "toss-report.cover.title", text: "{name}의 2027년"}
@@ -235,7 +235,7 @@
 - {slot: toss-report, key: "toss-report.calendar.legend.label#caution", text: "조심 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날이라는 뜻은 아니에요."}
 - {slot: toss-report, key: "toss-report.special.section.head", text: "2027년의 특별한 날"}
-- {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."}
+- {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹치면 그 일만 하고, 다른 일은 뒤로 미루세요."}
 - {slot: toss-report, key: "toss-report.special.readings.head", text: "특별한 날 풀이"}
 - {slot: toss-report, key: "toss-report.special.best.title", text: "2027년에 가장 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.best.next.title", text: "앞으로 가장 좋은 날"}
