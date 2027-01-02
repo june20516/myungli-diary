@@ -72,7 +72,3 @@ export function rowsBetween(months) {
   if (first === -1) return [];
   return months.slice(rowOf(first) * ROW, (rowOf(months.findLastIndex(isFilled)) + 1) * ROW);
 }
-
-/* 옛 규칙. web이 rowsBetween으로 바꾸면 지운다 */
-/** 표시가 하나도 없는 줄(철)을 뺀다. 칸의 자리는 그대로라 어느 줄이든 2, 5, 8, 11월에서 시작한다 */
-export const filledRows = (months) => months.filter((_, i) => months.slice(i - (i % ROW), i - (i % ROW) + ROW).some(({ pieces }) => pieces.length > 0));

@@ -1517,7 +1517,7 @@
     {
      "id": "toss-report.special.tag.rare.label",
      "source": "ui",
-     "role": "8 이 이름을 받는 사람이 약 몇 명 중 한 명인지. 날의 횟수가 아니라 사람의 수로 읽혀야 함(AQ12-R12). 5명 중 1명보다 흔하면 줄을 뺌(AQ10)"
+     "role": "8 이 이름이 약 몇 명 중 한 명에게 있는지. 날의 횟수가 아니라 사람의 수로 읽혀야 함(AQ12-R12, R14). 5명 중 1명보다 흔하면 줄을 뺌(AQ10)"
     },
     {
      "id": "toss-report.special.tag.body",
