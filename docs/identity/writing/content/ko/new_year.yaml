@@ -45,23 +45,23 @@
 - {slot: new_year.daeun, key: new_year.daeun.now.siksin.teen, text: "좋아하는 것을 꾸준히 해서 재주로 키우는 10년이에요. 남보다 빠르지 않아도, 재미있어서 계속한 것이 실력이 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 말하고 만드는 동안 답답하던 마음도 풀려요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 가볍게 보여 준 솜씨가 곤란할 때 도움으로 돌아와요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.siksang.neutral, text: "남들 앞에 얼마나 나설지는 스스로 정하면 돼요. 올해의 불은 이 사주를 힘이 되지도 부담이 되지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.siksang.neutral, text: "남들 앞에 얼마나 나설지는 스스로 정하면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 말을 많이 한 날에는 금세 지쳐요. 여러 말보다 꼭 하고 싶은 말 하나를 고르면 힘이 남아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 혼자 버티던 일에 같은 편이 생겨요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 힘이 빠질 때쯤 함께 하자는 사람이 나타나요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.neutral, text: "남을 따라 서두르지 않아도 돼요. 올해의 불은 이 사주를 힘이 되지도 부담이 되지도 않아서, 제 속도가 가장 잘 맞아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.neutral, text: "남을 따라 서두르지 않아도 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 제 속도가 가장 잘 맞아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 지기 싫은 마음에 무리하기 쉬워요. 겨루지 않아도 되는 자리에서는 져 주는 것도 방법이에요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 배운 것이 머리에만 머물지 않고 생활에 힘이 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 먼저 청하지 않은 도움이 알맞은 때에 들어와요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.inseong.neutral, text: "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요. 올해의 불은 이 사주를 힘이 되지도 부담이 되지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.inseong.neutral, text: "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 생각만 하다가 하루가 지나기 쉬워요. 다 알지 못해도 먼저 시작해 보세요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 할 일이 정해질수록 마음이 오히려 편안해져요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이에요. 약속을 지켜 온 만큼 어려울 때 도움을 받기 쉬워요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.neutral, text: "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요. 올해의 불은 이 사주를 힘이 되지도 부담이 되지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.neutral, text: "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 남의 기대가 무겁게 느껴지는 날이 있어요. 하루쯤은 아무 역할 없이 쉬어도 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 애쓴 일이 손에 잡히는 결과로 남아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 큰돈보다 꼭 필요한 때 들어오는 작은 돈이 고마워요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.neutral, text: "달마다 떼어 둔 만큼 남아요. 올해의 불은 이 사주를 힘이 되지도 부담이 되지도 않아서, 살림이 갑자기 늘거나 줄 일은 적어요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.neutral, text: "달마다 떼어 둔 만큼 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 살림이 갑자기 늘거나 줄 일은 적어요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 욕심을 내다 지치기 쉬워요. 기회가 셋이면 하나만 골라도 충분해요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.yongsin, text: "올해의 흙은 사주가 가장 반기는 기운이에요. 집에 들인 정성이 지내기 편한 하루로 돌아와요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.huisin, text: "올해의 흙은 이 사주를 돕는 기운이에요. 살림이 제자리를 잡아 갈수록 마음도 덜 흔들려요."}
@@ -729,7 +729,7 @@
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.sin.open, text: "어렵던 일을 해내고 푹 쉬는 날까지, 한 해를 응원해요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.im.open, text: "애써 모은 것을 스스로를 위해 쓰는 날도 있기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gye.open, text: "북적이던 한 해의 끝에 반가운 얼굴이 많이 남기를 바라요."}
-- {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gap.careful, text: "다 하지 못한 일이 남아도 괜찮아요. 가장 하고 싶던 일 하나는 해냈기를 바라요."}
+- {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gap.careful, text: "다 하지 못한 일이 남아도 괜찮아요. 가장 하고 싶던 일 하나는 꼭 해내기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.eul.careful, text: "바쁜 날에도 만드는 즐거움만은 그대로이기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.byeong.careful, text: "함께 애쓴 사람과 서로 수고했다고 말하는 날이 오기를 응원해요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.jeong.careful, text: "손을 내밀면 잡아 줄 사람이 가까이에 있기를 바라요."}
@@ -3089,7 +3089,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good, text: "밤이 길어 배우는 데 집중하기 좋아요. 연습하던 것을 한 단계 더 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good.teen, text: "집에서 책 한 권에 빠지기 좋아요. 수업에 안 나오는 이야기를 찾아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good.senior, text: "마음이 차분해 배우기 좋아요. 읽다 만 책을 다시 펴 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good, text: "밤이 길어 푹 쉬기 좋아요. 쉬면서 새해에 하고 싶은 일을 골라 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good, text: "연말이라 푹 쉬기 좋은 때예요. 쉬면서 새해에 하고 싶은 일을 골라 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good.teen, text: "시험이 끝나면 시간이 넉넉해요. 해 보고 싶던 것을 살짝 맛보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good.senior, text: "밤이 길어 몸이 푹 쉬어요. 올해 즐거웠던 일을 새해에도 한 번 더 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.caution, text: "한 해를 돌아보다 생각이 많아져요. 못 한 일은 두고 일찍 주무세요."}

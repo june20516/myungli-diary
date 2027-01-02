@@ -519,7 +519,7 @@
   "toss-report.topic.month.label": {
     "good": "잘 풀리는 달",
     "busy": "챙길 것이 많은 달",
-    "caution": "조심할 달",
+    "caution": "서두르지 않으면 좋은 달",
     "restGood": "몸이 가벼운 달",
     "restBusy": "머리가 바쁜 달",
     "restCaution": "몸을 아끼면 좋은 달"

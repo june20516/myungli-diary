@@ -212,7 +212,7 @@
 - {slot: toss-report, key: "toss-report.topic.item.title#rest", text: "몸과 마음"}
 - {slot: toss-report, key: "toss-report.topic.month.label#good", text: "잘 풀리는 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#busy", text: "챙길 것이 많은 달"}
-- {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "조심할 달"}
+- {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "서두르지 않으면 좋은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "몸이 가벼운 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restBusy", text: "머리가 바쁜 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restCaution", text: "몸을 아끼면 좋은 달"}
