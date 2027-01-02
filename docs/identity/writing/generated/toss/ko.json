@@ -541,9 +541,12 @@
     "caution": "조심할 달"
   },
   "toss-report.month.key.label": {
-    "best": "가장 좋음",
-    "good": "좋음",
-    "caution": "조심"
+    "best": "가장 힘이 붙음",
+    "good": "힘이 붙음",
+    "caution": "조심",
+    "dayBest": "아주 잘 풀림",
+    "dayGood": "잘 풀림",
+    "dayCaution": "조심"
   },
   "toss-report.month.days.title": {
     "text": "이달의 특별한 날"
@@ -598,6 +601,19 @@
     "year": "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요.",
     "left": "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."
   },
+  "toss-report.special.all.way.label": {
+    "todo": "할 일로 찾기",
+    "month": "달로 찾기"
+  },
+  "toss-report.special.all.weekday.note": {
+    "text": "날이 여럿이면 토요일과 일요일이 든 날에만 요일을 적었어요."
+  },
+  "toss-report.special.all.part.label": {
+    "from": "{d}일부터",
+    "to": "{d}일까지",
+    "through": "한 달 내내",
+    "except": "{dates} 빼고 한 달 내내"
+  },
   "toss-report.special.all.group.label": {
     "rare": "드물게 오는 날",
     "long": "길게 이어지는 때",
@@ -620,6 +636,14 @@
   },
   "toss-report.special.all.overlap.note": {
     "text": "하루에 하나만 고르세요."
+  },
+  "toss-report.special.all.overlap.rule.note": {
+    "together": "이날은 함께 해도 돼요.",
+    "best": "이날은 가장 좋은 날의 일만 하세요. 나머지는 다른 날에 해도 늦지 않아요.",
+    "trip": "이날은 여행만 챙기세요. 다른 일까지 넣으면 여행이 바빠져요.",
+    "single": "하루뿐인 일을 이날 하세요. 나머지는 다른 날에도 할 수 있어요.",
+    "split": "이날은 하나만 하세요. 나머지는 겹치지 않는 날에 하면 돼요.",
+    "one": "하루뿐인 일이 겹쳤어요. 더 하고 싶은 것 하나만 고르세요."
   },
   "toss-report.special.all.overlap.long.note": {
     "text": "길게 이어지는 때의 일은 다른 날 해도 돼요."

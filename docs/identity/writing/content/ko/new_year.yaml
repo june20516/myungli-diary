@@ -486,7 +486,7 @@
 - {slot: new_year.tag, key: new_year.tag.hwagae.text, text: "글, 그림, 공부 가운데 하나를 골라 조용한 자리에서 해 보세요. 옛 책은 화개가 있으면 글과 예술을 가까이한다고 보았어요. 그 화개가 사주에 있고, 이날 또 들어요."}
 - {slot: new_year.tag, key: new_year.tag.good_days_run.title, text: "미룬 일 몰아서 하기 좋은 며칠"}
 - {slot: new_year.tag, key: new_year.tag.good_days_run.text, text: "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요. 이 리포트에서 잘 풀리는 날로 꼽은 날이 내리 붙어 있는 때예요. 하루에 조금씩 나눠 해도 며칠이면 끝나요."}
-- {slot: new_year.tag, key: new_year.tag.no_caution_run.title, text: "못 정한 날짜 잡기 좋은 때"}
+- {slot: new_year.tag, key: new_year.tag.no_caution_run.title, text: "이사나 큰 행사 치르기 좋은 때"}
 - {slot: new_year.tag, key: new_year.tag.no_caution_run.text, text: "이사할 날이나 여럿이 만날 날을 이 안에서 골라 보세요. 이 리포트에서 조심할 날로 꼽은 날이 한동안 없는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."}
 - {slot: new_year.tag, key: new_year.tag.good_months_run.title, text: "새로운 것 시작하기 좋은 때"}
 - {slot: new_year.tag, key: new_year.tag.good_months_run.text, text: "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요. 힘이 붙는 달이 내리 이어지는 때예요. 첫날은 이 리포트에서 잘 풀리는 날로 꼽은 날 가운데 골라 보세요."}
@@ -688,8 +688,8 @@
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.three, text: "비슷하게 좋은 달이 셋이고, 달마다 잘되는 일이 달라요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.more, text: "좋은 달이 여럿이에요. 여기에는 세 달만 먼저 적었어요."}
 - {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 모두 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."}
-- {slot: new_year.glance, key: new_year.glance.caution.run.two, text: "두 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
-- {slot: new_year.glance, key: new_year.glance.caution.run.three, text: "석 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
+- {slot: new_year.glance, key: new_year.glance.caution.run.two, text: "조심할 달이 둘 이어져요. 그 가운데 {month_date}부터 한 달이 가장 조심할 때예요."}
+- {slot: new_year.glance, key: new_year.glance.caution.run.three, text: "조심할 달이 셋 이어져요. 그 가운데 {month_date}부터 한 달이 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two.tied, text: "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three.tied, text: "석 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance_similar, key: new_year.glance.caution.similar.two, text: "조심할 때가 둘이고, 때마다 조심할 것이 달라요."}
@@ -2024,7 +2024,7 @@
 - {slot: new_year_2027.month, key: new_year_2027.month.im.o.good, text: "상반기에 애쓴 만큼 돈이 모인 것이 보여요. 하고 싶던 일을 하나 시작해도 되는 달이에요. 쓸 만큼만 따로 떼어 두면 마음 편히 쓸 수 있어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.im.o.good.teen, text: "꾸준히 모은 것이 눈에 보이기 시작해요. 용돈이든 문제집 쪽수든 세어 보면 힘이 나요. 절반을 넘은 문제집은 이상하게 끝까지 풀게 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.im.o.good.senior, text: "알뜰히 살아온 덕이 살림에 보이는 달이에요. 스스로에게 쓰는 돈도 이달에는 아깝지 않아요. 시원한 여름옷 한 벌에 나갈 마음이 절로 생겨요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.im.o.caution, text: "상반기 결산에 나갈 돈까지 몰려 머리가 뜨거워요. 돈 생각은 하루 한 번, 정한 시간에만 하세요. 계산기를 덮고 물가를 걷고 오면 급해 보이던 것도 다음 주 일이 돼요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.im.o.caution, text: "상반기 결산에 나갈 돈까지 몰려 머리가 뜨거워요. 돈 생각은 하루 한 번, 정한 시간에만 하세요. 계산기를 덮고 동네를 한 바퀴 돌고 오면 급해 보이던 것도 다음 주 일이 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.im.o.caution.teen, text: "더운 날씨에 사 먹는 것이 늘어 지갑이 가벼워요. 매일 사던 음료를 물병으로 바꾸기만 해도 돈이 남아요. 시험 기간에는 매점에 한 번만 가기로 해요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.im.o.caution.senior, text: "더위에 전기료며 수리비며 나갈 돈이 생각나 밤잠을 설쳐요. 돈 걱정은 낮에 한 번만 하세요. 더위를 참는 것이 아끼는 것은 아니니 선풍기는 마음 놓고 켜세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.im.mi, text: "올해와 이달이 똑같이 정미라 올해 정한 약속을 다시 보게 돼요. 잘 지킨 것은 칭찬하고, 못 지킨 것은 약속을 조금 줄여서 다시 해요."}
@@ -3205,7 +3205,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.ja.good.senior, text: "생각이 또렷해지는 때예요. 조용할 때 새해 계획을 하나만 적어 두세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.ja.caution, text: "모임과 정리로 잠이 모자라요. 모임 하나를 새해로 미루세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.ja.caution.teen, text: "긴장이 풀려 밤을 새우기 쉬워요. 재미있는 것은 내일 이어서 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.ja.caution.senior, text: "찬 날의 바깥일은 두 배로 힘들어요. 날이 풀리는 날에 몰아서 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.ja.caution.senior, text: "추운 날 바깥일은 두 배로 힘들어요. 급하지 않은 일은 덜 추운 날로 미루세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.chuk.good, text: "새는 돈을 찾아내기 좋아요. 다달이 나가는 큰돈부터 살펴보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.chuk.good.teen, text: "모으는 재미가 붙어요. 갖고 싶은 것의 값을 먼저 알아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.eul.chuk.good.senior, text: "살림을 새로 짜기 좋아요. 안 쓰는데 나가는 돈부터 정리해 보세요."}
@@ -3590,7 +3590,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good, text: "반년 동안 모은 돈이 든든해요. 쓸 몫을 나눠 두고 하고 싶은 일을 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good.teen, text: "반년 동안 한 것이 꽤 돼요. 용돈이든 문제집이든 양을 재 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good.senior, text: "알뜰한 덕이 살림에 보여요. 스스로에게도 조금 써 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution, text: "돈 계산이 머리를 떠나지 않아요. 통장은 하루 한 번만 보고 물가를 걸으세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution, text: "돈 계산이 머리를 떠나지 않아요. 통장은 하루 한 번만 보고, 답답하면 산책하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution.teen, text: "시원한 것을 사 먹다 용돈이 사라져요. 마실 것은 집에서 챙기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution.senior, text: "나갈 돈 생각에 밤잠을 설쳐요. 고지서는 낮에만 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.good, text: "지키고 모아 온 보람이 또렷해요. 해 온 것을 정리해 보여 주세요."}

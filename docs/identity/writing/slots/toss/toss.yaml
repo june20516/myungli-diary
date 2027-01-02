@@ -368,6 +368,9 @@
     - "toss-report.month.key.label#best"
     - "toss-report.month.key.label#good"
     - "toss-report.month.key.label#caution"
+    - "toss-report.month.key.label#dayBest"
+    - "toss-report.month.key.label#dayGood"
+    - "toss-report.month.key.label#dayCaution"
     - toss-report.month.days.title
     - toss-report.month.past.label
     - toss-report.month.prev.cta
@@ -401,6 +404,14 @@
     - "toss-report.special.all.note#year"
     - params: {date: text}
       keys: ["toss-report.special.all.note#left"]
+    - "toss-report.special.all.way.label#todo"
+    - "toss-report.special.all.way.label#month"
+    - "toss-report.special.all.weekday.note"
+    - params: {d: number}
+      keys: ["toss-report.special.all.part.label#from", "toss-report.special.all.part.label#to"]
+    - "toss-report.special.all.part.label#through"
+    - params: {dates: text}
+      keys: ["toss-report.special.all.part.label#except"]
     - "toss-report.special.all.group.label#rare"
     - "toss-report.special.all.group.label#long"
     - "toss-report.special.all.group.label#often"
@@ -411,6 +422,12 @@
       keys: [toss-report.special.all.except.label]
     - toss-report.special.all.overlap.title
     - toss-report.special.all.overlap.note
+    - "toss-report.special.all.overlap.rule.note#together"
+    - "toss-report.special.all.overlap.rule.note#best"
+    - "toss-report.special.all.overlap.rule.note#trip"
+    - "toss-report.special.all.overlap.rule.note#single"
+    - "toss-report.special.all.overlap.rule.note#split"
+    - "toss-report.special.all.overlap.rule.note#one"
     - toss-report.special.all.overlap.long.note
     - toss-report.special.all.overlap.same.label
     - "toss-report.special.all.view.label#month"

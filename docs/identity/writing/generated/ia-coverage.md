@@ -498,6 +498,10 @@
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
 | toss-report.special.all.note | ui | toss-report |
+| toss-report.special.all.way.label | ui | toss-report |
+| toss-report.special.all.weekday.note | ui | toss-report |
+| toss-report.special.all.part.label | ui | toss-report |
+| toss-report.special.all.overlap.rule.note | ui | toss-report |
 | toss-report.special.all.group.label | ui | toss-report |
 | toss-report.special.all.except.label | ui | toss-report |
 | toss-report.special.all.often.note | ui | toss-report |
