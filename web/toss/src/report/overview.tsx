@@ -147,8 +147,8 @@ const choiceNote = ({ first }: ChoiceOverlaps) => (first === null
   ? t("toss-report.special.all.overlap.rule.note.tie")
   : t("toss-report.special.all.overlap.rule.note.first", { name: shortTitle(first.when.title) }));
 
-export function Overlaps({ overlaps }: { readonly overlaps: readonly Overlap[] }) {
-  const { ruled, choices } = overlapGroups(overlaps);
+export function Overlaps({ overlaps, today }: { readonly overlaps: readonly Overlap[]; readonly today: string }) {
+  const { ruled, choices } = overlapGroups(overlaps, today);
   return (
     <div className="overlaps">
       <h3 className="big">{t("toss-report.special.all.overlap.title")}</h3>
@@ -187,7 +187,7 @@ export function Overview({ report, items, today }: { readonly report: NewYearRep
         {(cautions.length > 0 || overlaps.length > 0) && (
           <div className="day-notes">
             {cautions.length > 0 && <Care report={report} cautions={cautions} />}
-            {overlaps.length > 0 && <Overlaps overlaps={overlaps} />}
+            {overlaps.length > 0 && <Overlaps overlaps={overlaps} today={today} />}
           </div>
         )}
         {months.length > 0 && <><ByMonthTitle /><YearTable items={items} cautions={cautions} months={months} firstNextYear={firstNextYearOf(months)} /></>}

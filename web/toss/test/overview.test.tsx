@@ -166,7 +166,7 @@ test("날이 모두 같은 이름은 표의 한 칸이고, 겹치는 날에는 �
   const items = [itemOn("산책", ...times(7)), itemOn("모임", ...times(7)), itemOn("공부", ...times(8))];
   expect(columnsOf(items).map(keysOf)).toEqual([["산책", "모임"], ["공부"]]);
   expect(rowsOf(items)).toEqual(["3월 | 1, 3, 5, 7(일), 9, 11, 13(토) | 1, 3, 5, 7(일), 9, 11, 13(토), 15"]);
-  const notes = (...some: readonly SpecialItem[]) => renderToStaticMarkup(<Overlaps overlaps={overlapsOf(some, "2027-02-04")} />);
+  const notes = (...some: readonly SpecialItem[]) => renderToStaticMarkup(<Overlaps overlaps={overlapsOf(some, "2027-02-04")} today="2027-02-04" />);
   const same = t("toss-report.special.all.overlap.same.label");
   expect(notes(...items.slice(0, 2))).toContain(same);
   expect(notes(...items.slice(1))).not.toContain(same);
@@ -187,11 +187,18 @@ test("겹치는 날에 할 일: 위에서부터 먼저 맞는 것", () => {
   expect(ruleOf([many, tagOn("모임", ...times(4))])).toBeNull();
 });
 
-test("여러 번 오는 일끼리 겹치면 남은 횟수가 가장 적은 이름부터, 이틀 이어지면 한 번", () => {
-  const twoDays = itemOn("배움", "2027-03-01~2027-03-02", "2027-03-03~2027-03-04");
-  const walk = itemOn("산책", ...times(3));
-  expect(fewestOf([walk, twoDays])).toBe(twoDays);
-  expect(fewestOf([walk, itemOn("모임", ...times(4).slice(1))])).toBeNull();
+test("여러 번 오는 일끼리 겹치면 남은 날수가 가장 적은 이름부터: 나흘씩 두 번은 여드레", () => {
+  const chores = itemOn("미룬 일", "2027-03-01~2027-03-04", "2027-04-01~2027-04-04");
+  const learn = itemOn("배움", ...times(7));
+  expect(fewestOf([chores, learn], "2027-02-04")).toBe(learn);
+  expect(fewestOf([chores, itemOn("모임", ...times(8))], "2027-02-04")).toBeNull();
+});
+
+test("남은 날수: 이미 시작한 때는 오늘부터만", () => {
+  const chores = itemOn("미룬 일", "2027-03-01~2027-03-04", "2027-04-01~2027-04-04");
+  const learn = itemOn("배움", ...Array.from({ length: 7 }, (_, index) => `2027-05-${String(index * 2 + 10)}`));
+  expect(fewestOf([chores, learn], "2027-03-02")).toBeNull();
+  expect(fewestOf([chores, learn], "2027-03-03")).toBe(chores);
 });
 
 test("겹치는 날: 안내는 한 번씩, 정한 차례로, 여러 번 오는 일끼리는 먼저 할 이름마다", () => {
@@ -201,17 +208,17 @@ test("겹치는 날: 안내는 한 번씩, 정한 차례로, 여러 번 오는 �
   const meet = itemOn("모임", "2027-03-05", "2027-04-01", "2027-04-03", "2027-04-05", "2027-04-07");
   const clean = itemOn("정리", "2027-04-05", "2027-05-01", "2027-05-03", "2027-05-05", "2027-05-07");
   const overlaps = overlapsOf([meet, clean, best, walk, learn], "2027-02-04");
-  const { ruled, choices } = overlapGroups(overlaps);
+  const { ruled, choices } = overlapGroups(overlaps, "2027-02-04");
   expect(ruled.map(({ rule }) => rule)).toEqual(["best"]);
   expect(choices.map(({ first, overlaps: some }) => [first?.when.key, some.length])).toEqual([["배움", 2], ["산책", 1], [undefined, 1]]);
-  const words = wordsOf(renderToStaticMarkup(<Overlaps overlaps={overlaps} />));
+  const words = wordsOf(renderToStaticMarkup(<Overlaps overlaps={overlaps} today="2027-02-04" />));
   for (const note of ["best", "often", "tie"] as const) expect(words.split(t(`toss-report.special.all.overlap.rule.note.${note}`))).toHaveLength(2);
   expect(words).toContain(t("toss-report.special.all.overlap.rule.note.first", { name: "배움하기" }));
 });
 
 test("겹치는 날이 여덟 번부터는 날짜 대신 횟수", () => {
   const dates = Array.from({ length: 9 }, (_, index) => `2027-03-${String(index * 2 + 10)}`);
-  const html = (n: number) => wordsOf(renderToStaticMarkup(<Overlaps overlaps={overlapsOf([itemOn("산책", ...dates), itemOn("모임", ...dates.slice(0, n))], "2027-02-04")} />));
+  const html = (n: number) => wordsOf(renderToStaticMarkup(<Overlaps overlaps={overlapsOf([itemOn("산책", ...dates), itemOn("모임", ...dates.slice(0, n))], "2027-02-04")} today="2027-02-04" />));
   expect(html(7)).toContain("3월 10일, 3월 12일");
   expect(html(8)).toContain(t("toss-report.special.tag.count.label.times", { n: 8 }));
   expect(html(8)).not.toContain("3월 10일");
