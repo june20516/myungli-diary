@@ -197,11 +197,6 @@
      "role": "달력 견본이 어느 달인지. 2027년 10월"
     },
     {
-     "id": "toss-home.inside.calendar.legend.label",
-     "source": "ui",
-     "role": "달력 견본의 표시 설명: 아주 잘 풀리는 날, 잘 풀리는 날, 조심할 날. 달력의 색 설명과 같은 말"
-    },
-    {
      "id": "toss-home.others.body",
      "source": "ui",
      "role": "가족이나 친구의 사주로도 볼 수 있다는 설명. 무엇을 알면 되는지는 hero.body와 같은 말"
@@ -1090,7 +1085,7 @@
     {
      "id": "toss-story.rarity.note",
      "source": "ui",
-     "role": "\"약 몇 명 중 1명\"이 실제로 센 수가 아니라 태어날 수 있는 날로 어림한 값이라는 한마디. 비율 장면의 큰 수 아래와, 비율이 붙은 이름표 장면의 비율 스티커 아래"
+     "role": "\"약 몇 명 중 1명\"이 실제로 센 수가 아니라 태어날 수 있는 날로 어림한 값이라는 한마디. 비율 장면의 큰 수 아래와, 비율 스티커가 처음 나오는 이름표 장면의 스티커 아래에만(AQ13-R7)"
     },
     {
      "id": "toss-story.end.title",
@@ -1548,11 +1543,6 @@
      "id": "toss-report.special.travel.title",
      "source": "ui",
      "role": "8 여행 가기 좋은 기간 이름"
-    },
-    {
-     "id": "toss-report.special.travel.direction.label",
-     "source": "ui",
-     "role": "8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음"
     },
     {
      "id": "toss-report.special.tag.title",

@@ -321,7 +321,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | 1 시작 `open` | 정면의 양, 丁과 未 | `toss-report.cover.title`(40), `cover.period.note` | 늘 |
 | 2 올해의 제목 `theme` | 오물거리는 양, 풍선 | `year.section.head`, 제목(30), 한 줄의 첫 문장 | 늘 |
-| 3 이름표 `tag`, 0~4장 | **소품이 드는 날의 수만큼**(달을 세면 달의 수). 한 해 내내면 큰 소품 하나. 양의 자세는 `props.json`의 `sheep`, 없으면 `others`에서 차례로(`posesOf`). 한 첫머리에서 자세가 겹치지 않음 | `special.tag.count.label`, 이름표(30), 날짜 셋까지나 기간의 시작과 끝, 풀이의 첫 문장, 비율 스티커(`tag.rare.label`)와 그 아래 `rarity.note` | 이름표마다. 차례는 server가 준 대로 |
+| 3 이름표 `tag`, 0~4장 | **소품이 드는 날의 수만큼**(달을 세면 달의 수). 한 해 내내면 큰 소품 하나. 양의 자세는 `props.json`의 `sheep`, 없으면 `others`에서 차례로(`posesOf`). 한 첫머리에서 자세가 겹치지 않음 | `special.tag.count.label`, 이름표(30), 날짜 셋까지나 기간의 시작과 끝, 풀이의 첫 문장, 비율 스티커(`tag.rare.label`). 그 아래의 `rarity.note`는 비율 스티커가 처음 나오는 장면에만(AQ13-R7) | 이름표마다. 차례는 server가 준 대로 |
 | 4 여행 `trip` | 여행 가방을 든 양, 방향 화살표 | `special.travel.title`, 날짜(40), 풀이의 첫 문장(방향이 들어 있음) | 있으면 |
 | 5 가장 좋은 날 `best` | 별을 안은 양, 컵, 요일 스티커 | `special.best.title`, 날짜(40), 풀이의 첫 문장. 요일은 숨은 글로도 둠 | 있으면 |
 | 6 비율 `rarity` | 흰 양 무리 속의 붉은 양. 무리는 서로 겹치고 화면 밖까지 이어져 셀 수 없음 | `same.section.head`, `same.count.title`(40), 어림한 수라는 한마디(`rarity.note`) | 있으면 |

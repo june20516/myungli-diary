@@ -21,7 +21,6 @@
 | `toss-home.inside.item.body` | 화면 문구 | 담긴 것 하나의 설명 한두 문장. 바로 아래 그림이 결과 그대로이므로, 무엇을 알게 되는지를 말함 (5개) | **51** |  | 3 | `type.sentence.body` 15 | 240 / 310 | 늘 |
 | `toss-home.inside.read.label` | 화면 문구 | 견본 글 한 단락 위의 작은 말. 바로 아래에 가상 인물의 리포트에서 '일'의 첫 단락이 글자 그대로 놓임. 실제로 읽게 될 글이라는 것 | **44** |  | 2 | `type.caption.lg` 13 | 246 / 316 | 늘 |
 | `toss-home.inside.calendar.month.label` | 화면 문구 | 달력 견본이 어느 달인지. 2027년 10월 | **21** |  | 1 | `type.label.md` 13 | 240 / 310 | 늘 |
-| `toss-home.inside.calendar.legend.label` | 화면 문구 | 달력 견본의 표시 설명: 아주 잘 풀리는 날, 잘 풀리는 날, 조심할 날. 달력의 색 설명과 같은 말 (3개) | **18** |  | 1 | `type.caption.lg` 13 | 200 / 200 | 늘 |
 | `toss-home.others.body` | 화면 문구 | 가족이나 친구의 사주로도 볼 수 있다는 설명. 무엇을 알면 되는지는 hero.body와 같은 말 | **51** |  | 3 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-home.notice.head` | 화면 문구 | 사기 전에 알 것 묶음 제목 | **20** |  | 1 | `type.subtitle` 16 | 280 / 350 | 늘 |
 | `toss-home.notice.item` | 화면 문구 | 사기 전에 알 것: 보관 기한 2029년 2월 4일, 파일로 내려받기, 환불("신청할 수 있어요". 신청하는 곳은 toss-confirm.refund.where.body를 이 줄에 이어 씀), 태어난 시간을 모를 때, 재미와 참고로 보는 풀이, 생성형 AI(양과 스티커는 생성형 AI로 그렸고, 풀이 글도 AI로 써서 다듬은 것을 사주 계산에 맞춰 고름. 살 때마다 새로 쓰는 것처럼 읽히지 않게. 스위치로 뺄 수 있는 줄) (5~6개) | **88** |  | 4 | `type.body.ui` 14 | 264 / 334 | 늘 |
@@ -186,7 +185,7 @@
 | `toss-story.skip.cta` | 화면 문구 | 첫머리를 건너뛰고 본문으로 가는 글자 버튼. 장면마다 오른쪽 위에 있음 | **13** |  | 1 | `type.label.lg` 14 | 160 / 230 | 늘 |
 | `toss-story.previous.cta` | 화면 문구 | 앞 장면으로 | **5** |  | 1 | `type.subtitle` 16 | 72 / 72 | 늘 |
 | `toss-story.next.cta` | 화면 문구 | 다음 장면으로 | **10** |  | 1 | `type.subtitle` 16 | 140 / 160 | 늘 |
-| `toss-story.rarity.note` | 화면 문구 | "약 몇 명 중 1명"이 실제로 센 수가 아니라 태어날 수 있는 날로 어림한 값이라는 한마디. 비율 장면의 큰 수 아래와, 비율이 붙은 이름표 장면의 비율 스티커 아래 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
+| `toss-story.rarity.note` | 화면 문구 | "약 몇 명 중 1명"이 실제로 센 수가 아니라 태어날 수 있는 날로 어림한 값이라는 한마디. 비율 장면의 큰 수 아래와, 비율 스티커가 처음 나오는 이름표 장면의 스티커 아래에만(AQ13-R7) | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-story.end.title` | 화면 문구 | 마지막 장면의 제목. 아래에 힘이 붙는 때와 조심할 때의 달이 큰 글씨로 놓임(glance.item.label과 달 이름. 달은 저마다 하나에서 셋). 이 달들을 기억하라는 말이나 이제 글로 읽을 차례라는 말 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | last |
 | `toss-story.end.body` | 화면 문구 | 마지막 장면의 설명. 까닭과 나머지가 본문에 있다는 것. 한눈에 값이 없는 앞 리포트에서도 맞는 말 | **38** |  | 2 | `toss.input` 17 | 280 / 350 | last |
 | `toss-story.finish.cta` | 화면 문구 | 마지막 장면의 진한 버튼. 본문을 엶 | **7** |  | 1 | `type.subtitle` 16 | 104 / 140 | last |
@@ -279,7 +278,6 @@
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년이거나, 풀이 기간이 시작한 뒤에 만들어 남은 날에서만 고른 리포트의 제목(AQ11-WB3). 해를 말하지 않음. 2028년이면 날짜에 해가 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
-| `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **11** |  | 1 | `toss.name` 17 | 160 / 160 | 늘 |
 | `toss-report.special.tag.title` | 리포트 문장 | 8 이름표의 이름(열여덟 가지). 첫머리, 본문, 모아 보는 곳, 파일, 공유 그림에 같은 글 (0~4개) | **20** |  | 4 | `toss.big` 28 | 128 / 198 | 늘 |
 | `toss-report.special.tag.count.label` | 화면 문구 | 8 이름 아래의 작은 글. 때가 여럿일 때의 묶음말(모두 몇 번, 며칠씩 몇 번. "22일"은 날짜로 읽혀 번으로 셈)과 한 해 내내. 때가 하나면 그 날짜와 길이를 적음. 만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음 (5개) | **18** | n 3, k 2 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.tag.rare.label` | 화면 문구 | 8 이 이름이 약 몇 명 중 한 명에게 있는지. 날의 횟수가 아니라 사람의 수로 읽혀야 함(AQ12-R12, R14). 5명 중 1명보다 흔하면 줄을 뺌(AQ10) | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
