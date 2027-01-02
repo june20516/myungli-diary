@@ -852,12 +852,17 @@ func TestWhenText(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], reading: r, variants: baseText, madeOn: on2027(time.May, 6), texts: func(_, key string, params values) (sentence, bool) {
 		return sentence{{Text: key + " " + params["month_date"].Text}}, true
 	}}
-	startingOn := func(start time.Time) gen.ReportGlanceMonth {
-		return gen.ReportGlanceMonth{Start: &openapi_types.Date{Time: start}}
+	startingOn := func(starts ...time.Time) gen.ReportGlanceMonth {
+		var periods []gen.ReportPeriod
+		for _, start := range starts {
+			periods = append(periods, gen.ReportPeriod{Start: openapi_types.Date{Time: start}})
+		}
+		return gen.ReportGlanceMonth{Periods: &periods}
 	}
 	key := "new_year_2027.when." + c.dayStem()
 	assert.Equal(t, key+" 8월 8일", plain(c.text(c.whenText(startingOn(on2027(time.August, 8))))))
 	assert.Equal(t, key+" 5월 6일", plain(c.text(c.whenText(startingOn(on2027(time.May, 6))))))
+	assert.Equal(t, key+" 8월 8일", plain(c.text(c.whenText(startingOn(on2027(time.May, 5), on2027(time.August, 8), on2027(time.October, 8))))), "아직 시작하지 않은 첫 때")
 	assert.Empty(t, c.whenText(startingOn(on2027(time.May, 5))), "이미 시작한 때")
 	assert.Empty(t, c.whenText(gen.ReportGlanceMonth{}), "남은 달에 좋은 달이 없는 사람")
 }

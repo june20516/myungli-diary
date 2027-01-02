@@ -576,12 +576,18 @@ func (c *composer) theme(good gen.ReportGlanceMonth) gen.ReportTheme {
 }
 
 // letterKey는 해의 글자 하나의 글 키(십성 묶음과 역할)입니다.
-// whenText는 올해의 이름을 가장 힘이 붙는 때에 꺼내 보라고 권하는 문장입니다. 그때가 이미 시작했거나 지났으면 없습니다(AQ14-R2).
+// whenText는 올해의 이름을 가장 힘이 붙는 때에 꺼내 보라고 권하는 문장입니다.
+// 비슷하게 좋은 때가 여럿이면 아직 시작하지 않은 첫 때를 말하고, 모두 시작했으면 없습니다(AQ14-R2).
 func (c *composer) whenText(good gen.ReportGlanceMonth) sentence {
-	if good.Start == nil || good.Start.Before(c.madeOn) {
+	if good.Periods == nil {
 		return nil
 	}
-	return c.optionalEditionText("when", c.dayStem(), values{"month_date": c.dateText(good.Start.Time)})
+	for _, period := range *good.Periods {
+		if !period.Start.Before(c.madeOn) {
+			return c.optionalEditionText("when", c.dayStem(), values{"month_date": c.dateText(period.Start.Time)})
+		}
+	}
+	return nil
 }
 
 func letterKey(letter *enginev1.LuckTenGod) string {

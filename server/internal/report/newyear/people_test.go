@@ -461,7 +461,7 @@ func TestTopicTexts_CoverEveryPair(t *testing.T) {
 func TestRareTexts_AreInTheSeed(t *testing.T) {
 	c := &composer{edition: editions[report.NewYear2027], texts: seedTexts(newSeedTemplates(loadSeed(t))), variants: baseText}
 	params := values{"days": number(3)}
-	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates"} {
+	for _, name := range []string{"date", "month_date", "start_date", "end_date", "start_dates", "periods", "yeokma_dates"} {
 		params[name] = c.dateText(on2027(time.July, 8))
 	}
 	for _, count := range []int{2, 3, 4} {
@@ -486,7 +486,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 		c.say(slot, key, params)
 	}
 	for _, key := range []string{"best.school_break", "trip_reason.yeokma", "trip_reason.plain", "same_name.neutral.caution_month"} {
-		c.say("new_year.day", "new_year.day."+key, nil)
+		c.say("new_year.day", "new_year.day."+key, params)
 	}
 	c.say("new_year.glance_similar", "new_year.glance.caution.similar.two", nil)
 	c.say("new_year.natal_year", "new_year.natal.year_note", values{"year": {Kind: render.ValueText, Text: "2001"}})

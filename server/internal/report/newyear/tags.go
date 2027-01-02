@@ -3,6 +3,7 @@ package newyear
 import (
 	"cmp"
 	"slices"
+	"strings"
 	"time"
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
@@ -222,7 +223,7 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 	key := slot + "." + string(tag.rule.kind)
 	out := gen.ReportTag{
 		Kind: tag.rule.kind, Family: tag.rule.family, Period: tag.period, Dates: []openapi_types.Date{},
-		Title: c.text(c.say(slot, key+".title", nil)), Text: c.text(c.tagText(tag.rule.kind)...),
+		Title: c.text(c.say(slot, key+".title", nil)), Text: c.text(c.tagText(tag.tagHit)...),
 	}
 	if oneIn := tag.share.oneIn(); oneIn >= minOneIn {
 		out.Rarity = &gen.ReportTagRarity{OneIn: oneIn}
@@ -244,10 +245,18 @@ func (c *composer) tag(tag chosenTag, spoken []openapi_types.Date) gen.ReportTag
 }
 
 // tagText는 이름표의 글입니다. 올해 땅의 글자가 부담이 되는 사람에게는 그 글자를 귀인이라고도 부르는 까닭을 덧붙입니다.
-func (c *composer) tagText(kind gen.ReportTagKind) []sentence {
+func (c *composer) tagText(tag tagHit) []sentence {
 	const slot = "new_year.tag"
+	kind := tag.rule.kind
 	key := slot + "." + string(kind)
-	parts := []sentence{c.say(slot, key+".text", nil)}
+	text, ok := sentence(nil), false
+	if kind == "samhap" || kind == "samhap_with_year" {
+		text, ok = c.tripleText(slot, key+".text.letters", tag.days)
+	}
+	if !ok {
+		text = c.say(slot, key+".text", nil)
+	}
+	parts := []sentence{text}
 	if kind == "gwiin_year" && c.reading.year.GetReading().GetBranch().GetRole() == enginev1.YongsinRole_YONGSIN_ROLE_GISIN {
 		parts = append(parts, c.say(slot, key+".gisin", nil))
 	}
@@ -402,4 +411,45 @@ func longestRuns[T any](items []T, matches func(T) bool) [][]T {
 		longest = append(longest, run)
 	}
 	return longest
+}
+
+// tripleText는 삼합을 이루는 글자의 이름을 말하는 글입니다. 글자가 날마다 다른 사람(삼합이 둘)에게는 없습니다.
+func (c *composer) tripleText(slot, key string, days []day) (sentence, bool) {
+	arriving := branchOf(days[0])
+	if slices.ContainsFunc(days, func(d day) bool { return branchOf(d) != arriving }) {
+		return nil, false
+	}
+	var natal []string
+	for _, branch := range c.natalTriple(arriving) {
+		natal = append(natal, c.branchName(branch))
+	}
+	letters := textValue(strings.Join(natal, ", "))
+	return c.find(slot, key, values{"natal_letters": letters, "natal_letter": letters, "day_letter": textValue(c.branchName(arriving))})
+}
+
+func branchOf(d day) enginev1.Branch { return d.engine.GetPillar().GetBranch() }
+
+// natalTriple은 원국의 지지 가운데 arriving과 삼합인 글자입니다. 해묘미처럼 삼합을 부르는 차례입니다.
+func (c *composer) natalTriple(arriving enginev1.Branch) []enginev1.Branch {
+	// 삼합의 세 지지는 네 칸씩 떨어져 있고, 첫 글자(인, 사, 신, 해)는 순번이 3의 배수입니다.
+	const step, letters = 4, 3
+	pillars := c.reading.chart.GetPillars()
+	var out []enginev1.Branch
+	for _, pillar := range []*enginev1.Pillar{pillars.GetYear(), pillars.GetMonth(), pillars.GetDay(), pillars.GetHour()} {
+		branch := pillar.GetBranch()
+		if pillar != nil && branch != arriving && branch%step == arriving%step && !slices.Contains(out, branch) {
+			out = append(out, branch)
+		}
+	}
+	slices.SortFunc(out, func(a, b enginev1.Branch) int { return cmp.Compare(a%letters, b%letters) })
+	return out
+}
+
+// branchName은 지지의 이름입니다.
+func (c *composer) branchName(branch enginev1.Branch) string {
+	var name strings.Builder
+	for _, segment := range c.say("glossary.value_name", "branch."+enumName(branch), nil) {
+		name.WriteString(segment.Text)
+	}
+	return name.String()
 }
