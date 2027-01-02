@@ -360,11 +360,14 @@
     - "toss-report.topic.month.label#restCaution"
     - toss-report.month.section.head
     - toss-report.month.pick.note
+    - params: {d: text}
+      keys: [toss-report.month.start.label]
     - params: {pillar: text}
       keys: [toss-report.month.item.title]
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
+    - toss-report.month.glance.note
     - toss-report.month.basis.note
     - toss-report.month.past.label
     - toss-report.month.prev.cta
@@ -382,6 +385,7 @@
     - toss-report.calendar.caution.note
     - toss-report.special.section.head
     - toss-report.special.basis.note
+    - toss-report.special.readings.head
     - toss-report.special.best.title
     - toss-report.special.best.next.title
     - toss-report.special.travel.title
@@ -416,7 +420,9 @@
     - "toss-report.special.all.more.cta#dates"
     - params: {months: text}
       keys: [toss-report.special.all.month.most.label]
-    - toss-report.special.all.month.best.label
+    - params: {date: text}
+      keys: [toss-report.special.all.month.best.label]
+    - toss-report.special.all.month.none.body
     - "toss-report.special.all.none.label#cell"
     - "toss-report.special.all.none.label#month"
     - params: {date: text, n: text}
@@ -429,8 +435,9 @@
     - "toss-report.special.when.span.label#through"
     - params: {d: text}
       keys: ["toss-report.special.when.span.label#to"]
-    - params: {periods: text}
-      keys: [toss-report.special.when.less.note]
+    - toss-report.special.when.less.note
+    - params: {date: text}
+      keys: [toss-report.special.when.less.until.label]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
     - toss-report.same.section.head

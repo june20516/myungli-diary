@@ -482,11 +482,11 @@
 - {slot: new_year.tag, key: new_year.tag.hwagae.title, text: "조용히 몰두하기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.hwagae.text, text: "글, 그림, 공부 가운데 하나를 골라 조용한 자리에서 해 보세요. 옛 책은 화개라는 글자가 있으면 글과 예술을 가까이한다고 보았어요. 사주에 있는 그 글자가 그날 한 번 더 와요."}
 - {slot: new_year.tag, key: new_year.tag.good_days_run.title, text: "미룬 일 몰아서 하기 좋은 며칠"}
-- {slot: new_year.tag, key: new_year.tag.good_days_run.text, text: "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요. 이 리포트의 달력에서 잘 풀리는 날이 내리 붙어 있는 때예요. 하루에 조금씩 나눠 해도 며칠이면 끝나요."}
+- {slot: new_year.tag, key: new_year.tag.good_days_run.text, text: "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요. 이 리포트에서 잘 풀리는 날로 꼽은 날이 내리 붙어 있는 때예요. 하루에 조금씩 나눠 해도 며칠이면 끝나요."}
 - {slot: new_year.tag, key: new_year.tag.no_caution_run.title, text: "못 정한 날짜 잡기 좋은 때"}
-- {slot: new_year.tag, key: new_year.tag.no_caution_run.text, text: "이사든 모임이든, 날짜를 못 정한 일이 있다면 이 안에서 골라 보세요. 이 리포트의 달력에서 조심할 날이 한동안 나오지 않는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."}
+- {slot: new_year.tag, key: new_year.tag.no_caution_run.text, text: "이사든 모임이든, 날짜를 못 정한 일이 있다면 이 안에서 골라 보세요. 이 리포트에서 조심할 날로 꼽은 날이 한동안 없는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."}
 - {slot: new_year.tag, key: new_year.tag.good_months_run.title, text: "새로운 것 시작하기 좋은 때"}
-- {slot: new_year.tag, key: new_year.tag.good_months_run.text, text: "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요. 열두 달 가운데 좋은 달이 내리 이어지는 때예요. 첫날은 이 리포트의 달력에서 잘 풀리는 날로 골라 보세요."}
+- {slot: new_year.tag, key: new_year.tag.good_months_run.text, text: "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요. 힘이 붙는 달이 내리 이어지는 때예요. 첫날은 이 리포트에서 잘 풀리는 날로 꼽은 날 가운데 골라 보세요."}
 - {slot: new_year.tag, key: new_year.tag.cheonsa.title, text: "미안했던 일 풀기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.cheonsa.text, text: "늦은 사과라도 이런 날 짧게 전해 보세요. 옛 책에 하늘이 잘못을 용서하는 날로 적힌 날이에요. 그 가운데 이 사주에도 잘 풀리는 날만 골랐어요. 사과할 사람이 없다면 고맙다는 말을 전해도 좋아요."}
 - {slot: new_year.tag, key: new_year.tag.jaeseong_day.title.teen, text: "용돈 이야기 꺼내기 좋은 날"}
@@ -495,7 +495,7 @@
 - {slot: new_year.tag, key: new_year.tag.dohwa.text.teen, text: "좋아하는 옷을 입고 친구와 사진을 한 장 남겨 보세요. 사주에 있는 복숭아꽃을 뜻하는 글자가 그날 한 번 더 와요. 발표하거나 무대에 서는 날로도 잘 어울려요."}
 - {slot: new_year.tag, key: new_year.tag.yeokma.title.teen, text: "안 가 본 곳 가기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.yeokma.text.teen, text: "가 보고 싶던 곳이 있다면 친구나 어른과 함께 다녀와 보세요. 사주의 역마는 먼 길을 달리는 말을 뜻하는데, 그 글자가 그날 한 번 더 와요. 멀리 못 가면 안 가 본 도서관도 좋아요."}
-- {slot: new_year.tag, key: new_year.tag.gwiin_year.gisin, text: "귀인은 그 글자가 힘이 되는지 부담이 되는지와 상관없이 찾아요. 올해 글자가 부담이 되더라도 도와줄 사람은 있다고 보아요."}
+- {slot: new_year.tag, key: new_year.tag.gwiin_year.gisin, text: "올해의 글자가 이 사주에 부담이 되더라도, 귀인이 있는지는 따로 봐요. 도와줄 사람은 있다고 보아요."}
 - {slot: new_year.tag, key: new_year.tag.gwanseong_day.text.teen, text: "과제든 연습이든, 거의 다 한 것을 이런 날 끝내고 보여 주세요. 사주로 보면 약속을 지키게 하는 기운이 두 겹으로 드는 날이에요. 끝낸 뒤에는 마음껏 놀아도 돼요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.good, text: "그동안 해 온 일을 사람들 앞에 내놓기 좋은 때예요. 자신 있는 것 하나를 골라 보여 줘도 좋아요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.caution, text: "맡은 일이 한꺼번에 몰릴 수 있어요. 날짜가 겹치지 않게 먼저 조정해 두면 한결 수월해요."}
@@ -657,54 +657,54 @@
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gye.last.good, text: "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달은 가고 싶은 곳만 골라 가기에 좋아요. 올해 새로 알게 된 사람 가운데 한 사람에게 먼저 연락해 보세요."}
 - {slot: new_year_2027.ahead, key: new_year_2027.ahead.gye.last.caution, text: "올해의 제목은 \"사람과 돈이 오가는 해\"예요. 남은 달에는 오가는 일을 줄이고 조용한 날을 며칠 만들어 보세요. 받을 것과 줄 것만 적어 두면 나머지는 쉬어도 돼요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gap.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 꺼낸 말이나 시작한 일은 남은 달에도 이어 갈 만해요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.gap.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 바쁜 때를 지나왔으니, 끝내지 못한 일은 하나씩 해도 괜찮아요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.gap.mixed, text: "{good_date}부터 한 달은 말도 일도 힘이 붙는 때였어요. {caution_date}부터 한 달은 힘을 아낄 때였어요. 잘된 일은 이어 가고, 버거웠던 일은 순서를 바꿔 보세요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.gap.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 바쁜 때를 지나왔으니, 끝내지 못한 일은 하나씩 해도 괜찮아요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.gap.mixed, text: "{good_date}부터 한 달은 말도 일도 힘이 붙는 때였어요. {caution_date}부터 한 달은 조심할 때였어요. 잘된 일은 이어 가고, 버거웠던 일은 순서를 바꿔 보세요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.eul.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 손에 붙은 솜씨는 쉬었다가 다시 해도 금방 돌아와요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.eul.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 그때 거절하지 못한 부탁이 있었다면, 어디까지 할 수 있는지 알게 된 거예요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.eul.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 그때 거절하지 못한 부탁이 있었다면, 어디까지 할 수 있는지 알게 된 거예요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.eul.mixed, text: "{good_date}부터 한 달은 솜씨가 빛나기 좋은 때였어요. {caution_date}부터 한 달은 부탁이 버거울 만한 때였어요. 즐겁게 만든 것만 남은 달로 가져가세요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.byeong.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 함께한 사람이나 익힌 것이 있다면 남은 달에도 곁에 두세요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.byeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 남보다 늦다고 느낀 날이 있었어도, 그동안 해 온 것은 그대로 실력으로 남아요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.byeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 남보다 늦다고 느낀 날이 있었어도, 그동안 해 온 것은 그대로 실력으로 남아요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.byeong.mixed, text: "{good_date}부터 한 달은 배우고 겨루기 좋은 때였어요. {caution_date}부터 한 달은 쉽게 지칠 만한 때였어요. 두 달을 다 지나온 만큼 올해의 실력도 단단해졌을 거예요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.jeong.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 먼저 해 본 일이 있다면 남은 달에는 덜 떨릴 거예요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.jeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 혼자 다 하려다 힘들었던 일은, 남은 달에 한 사람과 나누면 한결 가벼워요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.jeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 혼자 다 하려다 힘들었던 일은, 남은 달에 한 사람과 나누면 한결 가벼워요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.jeong.mixed, text: "{good_date}부터 한 달은 앞에 나서기 좋은 때였어요. {caution_date}부터 한 달은 손을 빌리면 좋은 때였어요. 먼저 나서는 일도, 도와 달라고 하는 일도 모두 용기예요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.mu.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 묻거나 배운 것 하나는 지금 써먹어 볼 만해요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.mu.mixed, text: "{good_date}부터 한 달은 배우고 묻기 좋은 때였어요. {caution_date}부터 한 달은 벌여 둔 것이 많아 바쁠 만한 때였어요. 남은 달에는 그 가운데 하나만 끝내도 넉넉해요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gi.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 마음을 빼앗은 것이 아직도 좋다면 올해의 취향을 찾은 거예요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gi.mixed, text: "{good_date}부터 한 달은 한 가지에 빠져들기 좋은 때였어요. {caution_date}부터 한 달은 생각이 많아질 만한 때였어요. 좋아서 한 생각만 남기고 걱정은 두고 가도 돼요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gyeong.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 지킨 약속이 있다면 상대는 아직 기억하고 있을 거예요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.gyeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 못 지킨 약속이 마음에 걸린다면 지금 짧게 말해도 늦지 않아요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.gyeong.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 못 지킨 약속이 마음에 걸린다면 지금 짧게 말해도 늦지 않아요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gyeong.mixed, text: "{good_date}부터 한 달은 믿음을 얻기 좋은 때였어요. {caution_date}부터 한 달은 책임이 무겁게 느껴질 만한 때였어요. 지킨 약속이 하나라도 있다면 올해의 몫은 한 거예요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.sin.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 떨면서 해 본 일이 있다면 다음에는 반만 떨릴 거예요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.sin.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 쉬지 못하고 지나왔다면 남은 달의 첫 약속은 자기 자신과 잡으세요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.sin.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 쉬지 못하고 지나왔다면 남은 달의 첫 약속은 자기 자신과 잡으세요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.sin.mixed, text: "{good_date}부터 한 달은 실력을 보이기 좋은 때였어요. {caution_date}부터 한 달은 쉬어 갈 때였어요. 해 본 날과 쉰 날이 모두 다음 도전의 준비가 돼요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.im.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 모으거나 시작한 것이 있다면 얼마나 쌓였는지 한번 세어 보세요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.im.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 그때 쓴 돈이 아깝다면, 무엇에 썼는지만 적어 두세요. 다음에 같은 데서 멈추게 돼요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.im.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 그때 쓴 돈이 아깝다면, 무엇에 썼는지만 적어 두세요. 다음에 같은 데서 멈추게 돼요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.im.mixed, text: "{good_date}부터 한 달은 쌓아 가기 좋은 때였어요. {caution_date}부터 한 달은 쓸 일이 많을 만한 때였어요. 들고 난 것을 한 번 맞춰 보면 남은 달의 계획이 쉬워져요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gye.good, text: "지나온 달 가운데 {good_date}부터 한 달은 힘이 붙는 때였어요. 그때 만난 사람이나 가 본 곳 가운데 하나는 다시 찾아도 좋아요."}
-- {slot: new_year_2027.past, key: new_year_2027.past.gye.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 바쁘게 오가느라 놓친 것이 있다면, 주고받을 돈이나 물건부터 확인해 보세요."}
+- {slot: new_year_2027.past, key: new_year_2027.past.gye.caution, text: "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 바쁘게 오가느라 놓친 것이 있다면, 주고받을 돈이나 물건부터 확인해 보세요."}
 - {slot: new_year_2027.past, key: new_year_2027.past.gye.mixed, text: "{good_date}부터 한 달은 사람들 속에서 힘을 얻기 좋은 때였어요. {caution_date}부터 한 달은 오가는 일이 고단할 만한 때였어요. 즐거웠던 만남만 골라 이어 가도 돼요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.two, text: "비슷하게 좋은 달이 둘이에요. 하고 싶은 일을 나누어 해 보세요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.three, text: "비슷하게 좋은 달이 셋이에요. 한 달에 하나씩 해 봐도 좋아요."}
 - {slot: new_year.glance_similar, key: new_year.glance.good.similar.more, text: "좋은 달이 여럿이에요. 여기에는 세 달만 먼저 적었어요."}
-- {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 모두 지나왔어요. 날마다의 흐름은 달력에 표시해 두었어요."}
+- {slot: new_year.glance, key: new_year.glance.caution.none, text: "크게 조심할 달은 모두 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two, text: "두 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three, text: "석 달이 이어져요. 그 가운데 {month_date}부터가 가장 조심할 때예요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.two.tied, text: "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three.tied, text: "석 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.also, text: "비슷하게 조심할 때가 둘이에요. {month_date}부터는 이렇게 지내 보세요."}
-- {slot: new_year.glance, key: new_year.glance.caution.none.ending, text: "크게 조심할 달은 거의 다 지나왔어요. 날마다의 흐름은 달력에 표시해 두었어요."}
+- {slot: new_year.glance, key: new_year.glance.caution.none.ending, text: "크게 조심할 달은 거의 다 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."}
 - {slot: new_year.rarity, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}
 - {slot: new_year.rarity, key: new_year.rarity.time_unknown, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같은 사람을 세었어요. 태어난 시간은 빼고 날짜만으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.best, text: "가장 좋은 날 {best_date}도 기억해 두세요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good, text: "가장 힘낼 달은 {month_date}부터 한 달이에요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good_now, text: "이 리포트를 만든 때가 마침 가장 힘낼 달이에요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good, text: "가장 힘이 붙는 달은 {month_date}부터 한 달이에요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good_now, text: "이 리포트를 만든 때가 마침 가장 힘이 붙는 달이에요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution, text: "가장 조심할 달은 {month_date}부터 한 달이니, 평소보다 천천히 지내도 괜찮아요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution_now, text: "이 리포트를 만든 달이 가장 조심할 때라, 서두르지 않아도 돼요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span, text: "힘낼 때는 {start_date}부터 {end_date}까지예요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span_now, text: "힘낼 때는 지금부터 {end_date}까지예요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some, text: "힘낼 때는 {start_dates}에 시작해요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some_now, text: "지금이 힘낼 때이고, 다음은 {start_dates}에 시작해요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span, text: "특히 힘이 붙는 때는 {start_date}부터 {end_date}까지예요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.span_now, text: "특히 힘이 붙는 때는 지금부터 {end_date}까지예요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some, text: "특히 힘이 붙는 때는 {start_dates}에 시작해요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some_now, text: "지금이 특히 힘이 붙는 때이고, 다음은 {start_dates}에 시작해요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span, text: "{start_date}부터 {end_date}까지는 조심할 때이니, 평소보다 천천히 지내도 괜찮아요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span_now, text: "지금부터 {end_date}까지는 조심할 때라, 서두르지 않아도 돼요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.some, text: "조심할 때는 {start_dates}에 시작해요. 그 무렵에는 약속을 조금 덜 잡아도 돼요."}
