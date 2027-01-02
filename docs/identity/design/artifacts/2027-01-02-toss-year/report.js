@@ -68,7 +68,7 @@ function screenReport({ name, number, newYear: year }) {
     <div id="topics">${when(topicsDiffer(year), () => body(topicsNote(year)))}${year.topics.map((one) => section("", topicHead(one) + body(...one.paragraphs.map(both), topicMonths(one, year.months).join("")))).join("")}</div>
     ${section("months", head(`${title("열두 달")}${when(ahead.length >= PICK_FROM, () => `<p class="small">달을 누르면 그달 이야기가 나와요.</p>`)}`, chapterSheep("months")) + body(when(gone.length >= 3, () => `<div>${AHEAD}</div>`), when(ahead.length >= PICK_FROM, () => picker), toneKey()) + `${ahead.length < PICK_FROM ? ahead.map((month, i) => `<div class="text">${monthRead(year, month, !i)}</div>`).join("") : `<div class="text" id="month" aria-live="polite"></div>`}${when(gone.length, () => `<div class="text past-months"><h3 class="name">지나온 달</h3>${goneRow}<div id="past-month" aria-live="polite"></div>${when(gone.length >= 3, () => `<div>${PAST_CLOSING}</div>`)}</div>`)}`)}
     ${section("calendar", head(title("잘 풀리는 날, 조심할 날"), chapterSheep("calendar")) + body(both(year.calendar.text), when(gradesLeft(counts).length, () => `<div class="views three">${gradesLeft(counts).map(([level, , key]) => `<button data-level="${level}"><span>${cell(level)}${LEVEL_SHORT[level]}</span><small>${counts[key]}일</small></button>`).join("")}</div><div id="grade" aria-live="polite"></div>`), when(sameName, () => sameDay(sameName, days))))}
-    ${when(hasSpecial(year), () => `<div id="readings">${section("", body(title("특별한 날 풀이")))}${special.kinds.map((kind) => special.item(kind)).join("")}</div>`)}
+    ${when(hasSpecial(year), () => `<div id="readings">${section("", body(title("특별한 날 풀이")))}${special.ordered.map((kind) => special.item(kind)).join("")}</div>`)}
     ${when(year.rarity, () => section("", rarityHead(year.rarity) + body(`<p class="rest">${text(year.rarity.text)}</p>`)))}
     ${section("", head(title("이 해를 보내며"), chapterSheep("end")) + body(both(year.wrap), `<p class="small quiet">${DISCLAIMER}</p><p class="small quiet">${AI}</p>`, `<button class="btn fill">내려받기와 공유</button>`, `<div><p class="small quiet">리포트 번호</p><p class="number">${number}</p><p class="small quiet">2029년 2월 4일까지 보관해요.</p><button class="text-btn">이 리포트 지우기</button></div>`))}</main>`;
 }
@@ -124,7 +124,7 @@ function chunks({ newYear: year }) {
     ...withTitle(`<h3 class="big">지나온 달</h3>`, year.months.filter(isGone).map(pastRead)), ...(year.months.filter(isGone).length >= 3 ? [PAST_CLOSING] : []),
     `${head(title("잘 풀리는 날, 조심할 날"), chapterSheep("calendar"))}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([level, label, key]) => `<span>${cell(level)}${COUNT_NAME[level]} ${counts[key]}일</span>`).join("")}</p><p class="small quiet">${CAUTION}</p>`, ...pairs,
     ...(sameName ? [sameDay(sameName, days)] : []),
-    ...withTitle(title("특별한 날 풀이"), special.kinds.flatMap(special.fileItem)),
+    ...withTitle(title("특별한 날 풀이"), special.ordered.flatMap(special.fileItem)),
     ...(year.rarity ? [`${rarityHead(year.rarity)}<p class="rest">${text(year.rarity.text)}</p>`] : []),
     head(title("이 해를 보내며"), chapterSheep("end")) + told(year.wrap) + `<p class="small quiet">${DISCLAIMER}</p><p class="small quiet">${AI}</p>`,
   ];
@@ -153,6 +153,8 @@ function drawFile(data) {
 
 const data = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((response) => response.json());
 imitate(data.newYear);
+// writing의 새 문장(AQ14-R2, #2215)을 얹어 본다
+if (query.has("use")) data.newYear.specialDays.best?.text.segments.splice(1, 0, { text: " 돈을 차곡차곡 모으는 해인 만큼, 통장과 영수증을 펴 놓고 한 해 돈 계획을 다시 세워도 좋아요." });
 const year = data.newYear;
 if (query.has("nospecial")) Object.assign(year, { specialDays: {}, tags: [] }); // 2028년 2월 초에 만든 리포트
 year.tags = year.tags.slice(0, Number(query.get("tags") ?? 4));
