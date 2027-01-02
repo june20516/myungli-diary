@@ -163,7 +163,7 @@
 .leafpage .body>div:first-child>.head:first-child{margin-top:-32px;padding-top:24px}
 .leafpage .glance>div{padding:6px 0;margin:0!important}
 /* 비슷한 달이 셋씩이어도 한 쪽에 들어가게 */
-.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance>div+div .stickers{margin-bottom:16px}.leafpage .glance p+p{margin-top:2px}
+.leafpage .glance .big{font-size:21px}.leafpage .glance .big small{font-size:12px}.leafpage .glance .name+.big{margin-top:8px}.leafpage .glance .name{font-size:15px}.leafpage .glance .stickers{width:72px}.leafpage .glance>div+div .stickers{margin-bottom:16px}.leafpage .glance p+p{margin-top:2px}
 .leafpage .front-page{margin:-32px -24px 0;padding:28px 24px 16px}.leafpage .front-page .stickers{width:312px}
 /* 날 수 넷은 늘 한 줄. 이름과 수는 칸 안에서 두 줄로 나뉜다 */
 .leafpage .facts{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:4px}.leafpage .facts span{display:flex;align-items:center;gap:6px}
