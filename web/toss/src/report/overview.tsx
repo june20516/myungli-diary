@@ -1,25 +1,21 @@
-// 특별한 날을 모아 보는 곳(V173). 종류별로는 이름마다 날짜를, 월별로는 고른 달의 날짜마다 이름을 적습니다.
+// 특별한 날을 모아 보는 곳(V178). 이름, 할 일, 남은 날짜를 누르지 않고 모두 봅니다. 화면과 파일이 같은 부품을 씁니다.
 import { boardOf, touches, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
-import { Fragment, useState } from "react";
+import { Fragment, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { BEST_PROP, monthProp } from "../stickers/props.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
 import { Head } from "./band.tsx";
 import { PieceText, StretchDate } from "./board.tsx";
 import { MonthSign } from "./cells.tsx";
+import { allSameDays, groupOf, groupsOf, ledgerColumns, ledgerMonths, overlapsOf, shortItems, shortTitle, stretchesIn, type GroupName, type Overlap } from "./groups.ts";
+import { JumpLink } from "./jump.tsx";
 import type { SpecialItem } from "./special.tsx";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period } from "./types.ts";
-import { cautionsMet, daysInMonth, stretchDays, stretchText, stretchesLeft } from "./when-words.ts";
-import { cautionsOf, madeOn, type Stretch, type When } from "./when.ts";
-import { dayText, groupByMonth, isNextYear, monthOf, monthTitle } from "./words.ts";
+import { cautionsMet, daysInMonth, exceptText, joinedOf, stretchDays, stretchesLeft, weekendNote } from "./when-words.ts";
+import { cautionsOf, madeOn, type When } from "./when.ts";
+import { dayText, isNextYear, leadAndRest, monthOf, yearOf } from "./words.ts";
 
-/** 여기까지는 날짜마다 요일을 적습니다. 넘으면 달로 묶고 요일을 뺍니다. */
-const WITH_WEEKDAYS = 6;
-/** 한 달에 이만큼 들면 한 줄에 한 달만 놓습니다. 두 달씩이면 날짜가 줄을 꺾습니다. */
-const CROWDED = 5;
-
-const isMany = ({ stretches }: When) => stretches.length > WITH_WEEKDAYS;
+type Items = readonly SpecialItem[];
 
 export function OverviewHead({ report }: { readonly report: NewYearReport }) {
   const from = madeOn(report);
@@ -31,109 +27,189 @@ export function OverviewHead({ report }: { readonly report: NewYearReport }) {
   );
 }
 
-/** 달로 묶은 날짜: 2월 14, 26일 */
-function MonthDates({ stretches }: { readonly stretches: readonly Stretch[] }) {
-  const months = groupByMonth(stretches.map(({ start, end }) => ({ date: start, start, end })));
+/** 남은 날을 접지 않고 모두 적습니다(AQ12-R10). */
+function DateStickers({ when }: { readonly when: When }) {
+  const joined = joinedOf(stretchesLeft(when));
+  if (joined !== null) return <><p className="stuck"><span className="date film"><StretchDate stretch={joined.period} /></span></p><p className="todo">{exceptText(joined)}</p></>;
   return (
-    <dl className={months.some(({ days }) => days.length >= CROWDED) ? "month-dates one" : "month-dates"}>
-      {months.map(({ key, days }) => (
+    <p className="stuck">
+      {when.span === "year"
+        ? <span className="date film">{t("toss-report.special.tag.count.label.year")}</span>
+        : stretchesLeft(when).map((stretch) => <Fragment key={stretch.start}><span className="date film"><StretchDate stretch={stretch} /></span> </Fragment>)}
+    </p>
+  );
+}
+
+/** 이름 하나의 소품, 이름, 할 일. 자주 오는 날의 날짜는 표에 있습니다. 첫 문장을 모르는 앞 리포트에는 할 일이 없습니다. 파일과 첫 화면의 견본에는 풀이로 가는 링크가 없습니다. */
+export function KindEntry({ item: { when, prop, text }, hasLink = false }: { readonly item: SpecialItem; readonly hasLink?: boolean }) {
+  const read = t("toss-report.special.all.more.cta.read");
+  const todo = leadAndRest(text)?.lead;
+  return (
+    <li>
+      {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
+      <div>
+        <div className="name-row">
+          <h4 className="name">{when.title}</h4>
+          {hasLink && <JumpLink to={when.key} className="go" label={`${when.title} ${read}`}>{read}</JumpLink>}
+        </div>
+        {todo !== undefined && <p className="todo">{todo}</p>}
+        {groupOf(when) !== "often" && <DateStickers when={when} />}
+      </div>
+    </li>
+  );
+}
+
+export function GroupTitle({ name }: { readonly name: GroupName }) {
+  const title = <h3 className="big">{t(`toss-report.special.all.group.label.${name}`)}</h3>;
+  return name === "often" ? <div className="often-head">{title}<p className="todo">{t("toss-report.special.all.often.note")}</p></div> : title;
+}
+
+/** 날이 모두 같은 이름들의 한 칸 */
+function LedgerCell({ column, month }: { readonly column: Items; readonly month: string }) {
+  const [first] = column;
+  const days = (first === undefined ? [] : stretchesLeft(first.when)).filter(({ start }) => start.startsWith(month));
+  return (
+    <td data-name={column.map(({ when }) => shortTitle(when.title)).join(", ")}>
+      {days.length === 0
+        ? <span className="none">{t("toss-report.special.all.none.label.cell")}</span>
+        : days.map((day, index) => <Fragment key={day.start}>{index > 0 && " "}<span>{daysInMonth(day)}<small>{weekendNote(day)}</small>{index < days.length - 1 && ","}</span></Fragment>)}
+    </td>
+  );
+}
+
+/** 자주 오는 날의 표. 줄은 달, 칸은 이름이라 같은 달의 날짜가 나란히 놓입니다. */
+export function Ledger({ items, months }: { readonly items: Items; readonly months: readonly string[] }) {
+  const columns = ledgerColumns(items);
+  return (
+    <div className="ledger">
+      <table className="wide">
+        <thead className="film">
+          <tr>
+            <th scope="col">{t("toss-report.special.all.axis.label")}</th>
+            {columns.map((column) => (
+              <th key={column[0]?.when.key} scope="col">
+                <p className="heads">{column.map(({ when, prop }) => prop !== undefined && <PropImage key={when.key} prop={prop} />)}</p>
+                <span>{column.map(({ when }, index) => <Fragment key={when.key}>{index > 0 && <>,<br /></>}{shortTitle(when.title)}</Fragment>)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((month) => (
+            <tr key={month}>
+              <th scope="row"><MonthAxis month={month} /></th>
+              {columns.map((column) => <LedgerCell key={column[0]?.when.key} column={column} month={month} />)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MonthAxis({ month }: { readonly month: string }) {
+  const first = `${month}-01`;
+  return <>{isNextYear(first) && <small>{yearOf(first)}년 </small>}{monthOf(first)}월</>;
+}
+
+/** 무엇과 무엇이 겹치는지를 날짜와 함께 적습니다. */
+function OverlapRow({ overlap: { items, dates } }: { readonly overlap: Overlap }) {
+  return (
+    <li>
+      <p className="props">{items.map(({ when, prop }) => prop !== undefined && <PropImage key={when.key} prop={prop} />)}</p>
+      <div>
+        <p className="name">{items.map(({ when }) => shortTitle(when.title)).join(", ")}</p>
+        <p className="todo">{allSameDays(items) ? t("toss-report.special.all.overlap.same.label") : dates.map((date, index) => <Fragment key={date}>{index > 0 && ", "}<span>{dayText(date)}</span></Fragment>)}</p>
+      </div>
+    </li>
+  );
+}
+
+/** 조심할 때의 기간. 그때 할 일은 모아 보는 곳에서 한 번만 말합니다(AQ13-R4). */
+export function CareNote({ cautions, children }: { readonly cautions: readonly Period[]; readonly children?: ReactNode }) {
+  return (
+    <div className="care-note">
+      <p className="name"><MonthSign tone="caution" />{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></p>
+      {children}
+    </div>
+  );
+}
+
+/** 겹치는 날과 조심할 때. 규칙은 그것이 쓰이는 자리에서 말합니다. 둘 다 없으면 null입니다. */
+export function dayNotes(report: NewYearReport, items: Items, today: string): ReactNode {
+  const overlaps = overlapsOf(items, today);
+  const cautions = cautionsMet(items.flatMap(({ when }) => when.stretches), cautionsOf(report));
+  if (overlaps.length === 0 && cautions.length === 0) return null;
+  return (
+    <div className="day-notes">
+      {overlaps.length > 0 && (
+        <div>
+          <h3 className="name">{t("toss-report.special.all.overlap.title")}</h3>
+          <p className="todo">{t("toss-report.special.all.overlap.note")}</p>
+          <ul className="pairs">{overlaps.map((overlap) => <OverlapRow key={overlap.dates[0]} overlap={overlap} />)}</ul>
+        </div>
+      )}
+      {cautions.length > 0 && <CareNote cautions={cautions}><p className="todo">{t("toss-report.special.when.less.note")}</p></CareNote>}
+    </div>
+  );
+}
+
+export function Overview({ report, items, today }: { readonly report: NewYearReport; readonly items: Items; readonly today: string }) {
+  const groups = groupsOf(items);
+  return (
+    <Section id="days">
+      <OverviewHead report={report} />
+      <div className="text">
+        {(["rare", "long", "often"] as const).map((name) => groups[name].length > 0 && (
+          <Fragment key={name}>
+            <GroupTitle name={name} />
+            <ul className={name === "often" ? "blocks often" : "blocks"}>{groups[name].map((item) => <KindEntry key={item.when.key} item={item} hasLink />)}</ul>
+          </Fragment>
+        ))}
+        {groups.often.length > 0 && <><Ledger items={groups.often} months={ledgerMonths(groups.often)} /><JumpLink to="months" className="btn line to-months">{t("toss-report.special.all.month.cta")}</JumpLink></>}
+        {dayNotes(report, items, today)}
+      </div>
+    </Section>
+  );
+}
+
+interface DatedRow {
+  readonly key: string;
+  readonly date: ReactNode;
+  readonly items: Items;
+}
+/** 날짜마다 그날의 이름 */
+function DatedNames({ rows }: { readonly rows: readonly DatedRow[] }) {
+  return (
+    <dl>
+      {rows.map(({ key, date, items }) => (
         <div key={key}>
-          <dt>{isNextYear(`${key}-01`) && <small>{key.slice(0, 4)}년</small>}{monthOf(`${key}-01`)}월</dt>
-          <dd>{days.map((day, index) => <Fragment key={day.date}>{index > 0 && " "}<span>{daysInMonth(day)}{index < days.length - 1 ? "," : "일"}</span></Fragment>)}</dd>
+          <dt>{date}</dt>
+          <dd>{items.map(({ when, prop }) => <span key={when.key}>{prop !== undefined && <PropImage prop={prop} />}{when.title}</span>)}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-/** 남은 날을 접지 않고 모두 적습니다(AQ12-R10). 하나뿐인 날만 크게 적습니다. 여럿 가운데 하나가 크면 제일 좋은 날로 읽힙니다. */
-function KindDates({ when }: { readonly when: When }) {
-  const { span, stretches } = when;
-  if (span === "year") return <p className="dates-line">{t("toss-report.special.tag.count.label.year")}</p>;
-  const [only] = stretches;
-  if (stretches.length === 1 && only !== undefined) return <p className="dates-line"><StretchDate stretch={only} /></p>;
-  const left = stretchesLeft(when);
-  if (isMany(when)) return <MonthDates stretches={left} />;
-  // 이어진 날과 해가 붙는 날은 길어서 넓은 칸에 놓습니다.
-  const isLong = left.some(({ start, length }) => length > 1 || isNextYear(start));
-  return (
-    <p className={isLong ? "after spans" : "after"}>
-      {left.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}
-    </p>
-  );
+/** 열두 달에서 고른 달의 달력 아래에 놓는 목록. 달력의 소품이 무엇인지도 여기서 압니다. */
+export function DaysOfMonth({ items, period }: { readonly items: Items; readonly period: Period }) {
+  const rows = stretchesIn(items, period).map(({ stretch, items: here }) => ({ key: `${stretch.start} ${stretch.end}`, date: <StretchDate stretch={stretch} />, items: here }));
+  return rows.length > 0 && <div className="month-list"><h4 className="name">{t("toss-report.month.days.title")}</h4><DatedNames rows={rows} /></div>;
 }
 
-/** 이름 하나의 소품, 이름, 날짜. 화면에서는 전체가 풀이로 가는 링크입니다. */
-export function KindRow({ item: { when, prop }, isLink }: { readonly item: SpecialItem; readonly isLink: boolean }) {
-  const inside = (
-    <>
-      {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
-      <div>
-        <div className="name-row">
-          <p className="name">{when.title}</p>
-          {isLink && <span className="go">{t("toss-report.special.all.more.cta.read")}</span>}
-        </div>
-        <KindDates when={when} />
-      </div>
-    </>
-  );
-  if (!isLink) return <div className="blocks"><div>{inside}</div></div>;
-  return (
-    <a href={`#${when.key}`} onClick={(event) => {
-      // 앱의 주소가 # 뒤를 쓰므로 주소는 그대로 두고 옮겨만 갑니다.
-      event.preventDefault();
-      document.getElementById(when.key)?.scrollIntoView();
-    }}>
-      {inside}
-    </a>
-  );
+/** 파일에서 달마다 펼칠 것. 만든 날이 든 달부터이고, 화면의 열두 달처럼 길게 이어지는 때는 없습니다. */
+export function specialMonths(items: Items, from: string): readonly BoardMonth[] {
+  return boardOf(from, shortItems(items).map(({ when }) => ({ id: when.key, runs: when.stretches }))).filter(({ gone }) => !gone);
 }
 
-/** 드문 것, 많은 것, 한 해 내내의 차례. 많은 것이 드문 것을 묻지 않게 합니다. */
-export function rareFirst(items: readonly SpecialItem[]): readonly SpecialItem[] {
-  const rank = ({ when }: SpecialItem) => (when.span === "year" ? 2 : isMany(when) ? 1 : 0);
-  return [...items].sort((a, b) => rank(a) - rank(b));
-}
-
-/** 겹칠 때 무엇을 따르는지. 리포트에서 한 번만 말합니다(AQ12-R8). */
-export function OverlapRule() {
-  return <p className="rule">{t("toss-report.special.rule.body")}</p>;
-}
-
-/** 조심할 때의 표시와 기간. 겹칠 때의 규칙은 OverlapRule이 한 번만 말합니다(AQ13-R4). */
-export function CareNote({ cautions }: { readonly cautions: readonly Period[] }) {
-  return (
-    <div className="care-note">
-      <p className="name"><MonthSign tone="caution" />{t("toss-report.glance.item.label.cautionMany")} <span>{cautions.map(stretchDays).join(", ")}</span></p>
-    </div>
-  );
-}
-
-/** 모은 날 가운데 조심할 때와 겹치는 것이 있으면 그 기간 모두 */
-export const kindsCautions = (items: readonly SpecialItem[], cautions: readonly Period[]) => cautionsMet(items.flatMap(({ when }) => when.stretches), cautions);
-
-function ByKind({ items, cautions }: { readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[] }) {
-  const met = kindsCautions(items, cautions);
-  return (
-    <>
-      <ul className="blocks">{rareFirst(items).map((item) => <li key={item.when.key}><KindRow item={item} isLink /></li>)}</ul>
-      {met.length > 0 && <CareNote cautions={met} />}
-    </>
-  );
-}
-
-/** 만든 날이 든 달부터 */
-export function specialMonths(items: readonly SpecialItem[], from: string): readonly BoardMonth[] {
-  return boardOf(from, items.map(({ when }) => ({ id: when.key, runs: when.stretches }))).filter(({ gone }) => !gone);
-}
-
-interface Group {
+interface CautionGroup {
   readonly caution: Period | undefined;
   readonly pieces: readonly Piece[];
 }
 /** 조심할 때에 드는 날은 이어져 있어 한 묶음입니다. */
-function groupsOf(pieces: readonly Piece[], cautions: readonly Period[]): readonly Group[] {
-  return pieces.reduce<readonly Group[]>((groups, piece) => {
+function cautionGroups(pieces: readonly Piece[], cautions: readonly Period[]): readonly CautionGroup[] {
+  return pieces.reduce<readonly CautionGroup[]>((groups, piece) => {
     const caution = cautions.find((period) => touches(piece, [period]));
     const last = groups.at(-1);
     return last !== undefined && last.caution === caution
@@ -142,23 +218,11 @@ function groupsOf(pieces: readonly Piece[], cautions: readonly Period[]): readon
   }, []);
 }
 
-function PieceList({ pieces, items }: { readonly pieces: readonly Piece[]; readonly items: readonly SpecialItem[] }) {
-  return (
-    <dl>
-      {pieces.map((piece) => (
-        <div key={`${piece.start} ${piece.end}`}>
-          <dt><PieceText piece={piece} unit="일" /></dt>
-          <dd>{items.filter(({ when }) => piece.ids.includes(when.key)).map(({ when, prop }) => <span key={when.key}>{prop !== undefined && <PropImage prop={prop} />}{when.title}</span>)}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** 한 달의 날짜와 이름 모두. 조심할 때가 다음 달로 이어지면 묶음 끝에 언제까지인지 적습니다. */
-export function MonthDays({ month: { key, pieces }, items, cautions }: { readonly month: BoardMonth; readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[] }) {
-  return groupsOf(pieces, cautions).map(({ caution, pieces: group }) => {
-    const list = <PieceList key={group[0]?.start} pieces={group} items={items} />;
+/** 파일의 한 달: 날짜와 이름 모두. 조심할 때가 다음 달로 이어지면 묶음 끝에 언제까지인지 적습니다. */
+export function MonthDays({ month: { key, pieces }, items, cautions }: { readonly month: BoardMonth; readonly items: Items; readonly cautions: readonly Period[] }) {
+  return cautionGroups(pieces, cautions).map(({ caution, pieces: group }) => {
+    const rows = group.map((piece) => ({ key: `${piece.start} ${piece.end}`, date: <PieceText piece={piece} unit="일" />, items: items.filter(({ when }) => piece.ids.includes(when.key)) }));
+    const list = <DatedNames key={group[0]?.start} rows={rows} />;
     return caution === undefined ? list : (
       <div key={group[0]?.start} className="care-group">
         <CareNote cautions={[caution]} />
@@ -167,57 +231,4 @@ export function MonthDays({ month: { key, pieces }, items, cautions }: { readonl
       </div>
     );
   });
-}
-
-function MonthButton({ month: { key, month, pieces }, bestText, pressed, onPick }: { readonly month: BoardMonth; readonly bestText: string | undefined; readonly pressed: boolean; readonly onPick: () => void }) {
-  return (
-    <button type="button" aria-pressed={pressed} onClick={onPick}>
-      {isNextYear(`${key}-01`) && <small>{key.slice(0, 4)}년</small>}
-      {month}월
-      {pieces.length === 0 && <small>{t("toss-report.special.all.none.label.cell")}</small>}
-      {bestText !== undefined && <PropImage prop={BEST_PROP} alt={bestText} />}
-    </button>
-  );
-}
-
-function ByMonth({ items, cautions, from, today }: { readonly items: readonly SpecialItem[]; readonly cautions: readonly Period[]; readonly from: string; readonly today: string }) {
-  const months = specialMonths(items, from);
-  const [picked, setPicked] = useState(today.slice(0, 7));
-  const shown = months.find(({ key }) => key === picked) ?? months[0];
-  const best = items.find(({ when }) => when.kind === "best")?.when.stretches[0];
-  const bestText = best && t("toss-report.special.all.month.best.label", { date: stretchText(best) });
-  const hasBest = ({ key }: BoardMonth) => key === best?.start.slice(0, 7);
-  return (
-    <div className="month-panel">
-      <div className="month-row">
-        {months.map((month) => <MonthButton key={month.key} month={month} bestText={hasBest(month) ? bestText : undefined} pressed={month === shown} onPick={() => { setPicked(month.key); }} />)}
-      </div>
-      {bestText !== undefined && <p className="small best-key"><PropImage prop={BEST_PROP} /><span>{bestText}</span></p>}
-      {shown !== undefined && (
-        <div className="month-days" aria-live="polite">
-          <div className="month-title"><h3 className="big">{monthTitle(shown.key)}</h3><Stickers picture={{ kind: "alone", prop: monthProp(shown.key) }} moving={false} /></div>
-          {shown.pieces.length === 0 ? <p className="name">{t("toss-report.special.all.month.none.body")}</p> : <MonthDays month={shown} items={items} cautions={cautions} />}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const VIEWS = ["kind", "month"] as const;
-
-export function Overview({ report, items, today }: { readonly report: NewYearReport; readonly items: readonly SpecialItem[]; readonly today: string }) {
-  const [view, setView] = useState<(typeof VIEWS)[number]>("kind");
-  const cautions = cautionsOf(report);
-  return (
-    <Section id="days">
-      <OverviewHead report={report} />
-      <div className="text">
-        <OverlapRule />
-        <div className="views">
-          {VIEWS.map((one) => <button key={one} type="button" aria-pressed={one === view} onClick={() => { setView(one); }}>{t(`toss-report.special.all.view.label.${one}`)}</button>)}
-        </div>
-        {view === "kind" ? <ByKind items={items} cautions={cautions} /> : <ByMonth items={items} cautions={cautions} from={madeOn(report)} today={today} />}
-      </div>
-    </Section>
-  );
 }

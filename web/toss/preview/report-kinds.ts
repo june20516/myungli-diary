@@ -8,6 +8,8 @@ export const REPORT_LABELS = {
   busy: "1월에 만듦, 특별한 날이 가장 많음",
   overlap: "1월에 만듦, 특별한 날이 가장 겹침",
   twoTags: "1월에 만듦, 이름표가 둘",
+  sameDates: "1월에 만듦, 날짜가 모두 같은 이름이 둘",
+  beforeIpchun: "1월에 만듦, 입춘 앞에 태어난 사람",
   sparse: "2028년 1월 15일에 만듦, 이름표가 없음",
   nothingSpecial: "특별한 날이 없음",
   similar: "비슷한 달, 이어지는 때, 한마디가 모두 있음",

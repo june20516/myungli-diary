@@ -2,10 +2,13 @@
 import { boardOf, rowsBetween } from "@design/web/toss/board/board.js";
 import { useState } from "react";
 import { t } from "../copy/ko.ts";
-import { CALENDAR_GROUND, ChapterSheep, Head } from "./band.tsx";
+import { PropImage } from "../stickers/stickers.tsx";
+import { ChapterSheep, Head } from "./band.tsx";
 import { MonthPlace, PieceText } from "./board.tsx";
+import { itemsOn, shortItems } from "./groups.ts";
 import { Cell, LEVELS, LevelTone, MARKED, levelCount } from "./levels.tsx";
 import { weekCells } from "./figures.ts";
+import type { SpecialItem } from "./special.tsx";
 import { Read, Section } from "./text.tsx";
 import type { Day, LuckLevel, NewYearReport, SpecialDays } from "./types.ts";
 import { madeOn } from "./when.ts";
@@ -24,21 +27,27 @@ export function SpokenLevels({ days }: { readonly days: readonly Day[] }) {
   return <p className="spoken">{lines.join(". ")}</p>;
 }
 
-/** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있고, 도중에 달이 바뀌는 날에는 달 이름이 붙습니다. */
-export function NumberedDays({ days, from = "" }: { readonly days: readonly Day[]; readonly from?: string }) {
+/** 뜻은 달력 아래의 목록(DaysOfMonth)에 있습니다. */
+function DayProps({ items }: { readonly items: readonly SpecialItem[] }) {
+  return items.length > 0 && <b className="props">{items.map(({ when, prop }) => prop !== undefined && <PropImage key={when.key} prop={prop} />)}</b>;
+}
+
+/** 날짜가 보이는 달력. from보다 앞선 날은 등급 없이 회색 숫자만 있고, 도중에 달이 바뀌는 날에는 달 이름이 붙습니다. special을 주면 그날의 소품이 숫자 아래에 놓입니다. */
+export function NumberedDays({ days, from = "", special = [] }: { readonly days: readonly Day[]; readonly from?: string; readonly special?: readonly SpecialItem[] }) {
+  const short = shortItems(special);
   const cells = weekCells(days, from);
   if (cells === null) return null;
   return (
     <div className="days7" aria-hidden="true">
       {WEEKDAYS.map((name) => <small key={name}>{name}</small>)}
       {Array.from({ length: cells.blanks }, (_, index) => <b key={index} />)}
-      {cells.days.map(({ date, number, level }, index) => <span key={date} className={level === null ? "gone" : `d-${level}`}>{index > 0 && number === 1 && <small>{monthOf(date)}월</small>}{number}</span>)}
+      {cells.days.map(({ date, number, level }, index) => <span key={date} className={level === null ? "gone" : `d-${level}`}>{index > 0 && number === 1 && <small>{monthOf(date)}월</small>}{number}<DayProps items={itemsOn(short, date)} /></span>)}
     </div>
   );
 }
 
 export function CalendarHead() {
-  return <Head ground={CALENDAR_GROUND} sheep={<ChapterSheep chapter="calendar" />}><h2 className="big">{t("toss-report.calendar.section.head")}</h2></Head>;
+  return <Head cut="calendar" sheep={<ChapterSheep chapter="calendar" />}><h2 className="big">{t("toss-report.calendar.section.head")}</h2></Head>;
 }
 
 /** 파일의 날 수 넷. 달력의 범례를 겸합니다. */

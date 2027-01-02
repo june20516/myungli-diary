@@ -1,6 +1,7 @@
 // 표지를 지나면 위에 붙는 항목 띠. 지금 읽는 항목에 밑줄이 갑니다.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../copy/ko.ts";
+import { JumpLink } from "./jump.tsx";
 
 const ITEMS = ["glance", "days", "year", "topics", "months", "calendar"] as const;
 export type StripItem = (typeof ITEMS)[number];
@@ -34,13 +35,7 @@ export function Strip({ hasGlance, hasSpecial }: { readonly hasGlance: boolean; 
   return (
     <nav className="strip" ref={strip} aria-labelledby="report-title">
       {items.map((item) => (
-        <a key={item} href={`#${item}`} aria-current={item === current ? "true" : undefined} onClick={(event) => {
-          // 앱의 주소가 # 뒤를 쓰므로 주소는 그대로 두고 옮겨만 갑니다.
-          event.preventDefault();
-          document.getElementById(item)?.scrollIntoView();
-        }}>
-          {t(`toss-report.strip.item.label.${item}`)}
-        </a>
+        <JumpLink key={item} to={item} isCurrent={item === current}>{t(`toss-report.strip.item.label.${item}`)}</JumpLink>
       ))}
     </nav>
   );

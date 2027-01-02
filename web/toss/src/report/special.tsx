@@ -4,20 +4,19 @@ import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { BEST_PROP, PROMISE_PROP, TRIP_PROP, promisePose, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
-import { ChapterSheep, Head, tagGround, type HeadLook } from "./band.tsx";
-import { SpokenDates, WhenBoard, whenMonths, type DateLook } from "./board.tsx";
+import { ChapterSheep, Head, tagCut, type HeadLook } from "./band.tsx";
+import { SpokenDates, WhenBoard, hasBoard, whenMonths } from "./board.tsx";
 import { CareNote } from "./overview.tsx";
 import { rarityText } from "./tags.ts";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
-import { cautionsMet, nextText, whenText } from "./when-words.ts";
+import { cautionsMet, exceptText, joinedOf, nextText, whenText } from "./when-words.ts";
 import { cautionsOf, madeOn, tagKey, whensOf, type When } from "./when.ts";
 import { leadAndRest, plain } from "./words.ts";
 
 export interface SpecialItem {
   readonly when: When;
   readonly head: HeadLook;
-  readonly dates: DateLook;
   readonly sheep: ReactNode;
   readonly prop: string | undefined;
   readonly text: RenderedText;
@@ -30,14 +29,13 @@ export function specialItems(report: NewYearReport, tags: readonly ReportTag[], 
   const { best, trip, promise } = report.specialDays;
   const poses = tagPoses(tags);
   const looks = new Map<string, Omit<SpecialItem, "when">>([
-    ...(best === undefined ? [] : [["best", { head: { cut: "best" }, dates: "film", sheep: <ChapterSheep chapter="best" prop={BEST_PROP} />, prop: BEST_PROP, text: best.text, note: best.note, rarity: null }]] as const),
-    ...(trip === undefined ? [] : [["trip", { head: { cut: "trip" }, dates: "film", sheep: <ChapterSheep chapter="trip" />, prop: TRIP_PROP, text: trip.text, note: trip.note, rarity: null }]] as const),
+    ...(best === undefined ? [] : [["best", { head: { cut: "best" }, sheep: <ChapterSheep chapter="best" prop={BEST_PROP} />, prop: BEST_PROP, text: best.text, note: best.note, rarity: null }]] as const),
+    ...(trip === undefined ? [] : [["trip", { head: { cut: "trip" }, sheep: <ChapterSheep chapter="trip" />, prop: TRIP_PROP, text: trip.text, note: trip.note, rarity: null }]] as const),
     ...tags.map((tag, index) => {
-      const ground = tagGround(index);
       const sheep = <Stickers picture={{ kind: "chapter", sheep: poses[index] ?? "chew", prop: propOf(tag) }} moving={false} />;
-      return [tagKey(tag), { head: { ground }, dates: { ground }, sheep, prop: propOf(tag), text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
+      return [tagKey(tag), { head: { cut: tagCut(index) }, sheep, prop: propOf(tag), text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
     }),
-    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: promisePose(tags) ?? "note", prop: PROMISE_PROP }} moving={false} />, prop: PROMISE_PROP, text: promise.text, note: promise.note, rarity: null }]] as const),
+    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, sheep: <Stickers picture={{ kind: "chapter", sheep: promisePose(tags) ?? "note", prop: PROMISE_PROP }} moving={false} />, prop: PROMISE_PROP, text: promise.text, note: promise.note, rarity: null }]] as const),
   ]);
   return whensOf(report, tags, today).flatMap((when) => {
     const look = looks.get(when.key);
@@ -52,7 +50,14 @@ export function ReadingsTitle() {
 
 export function SpecialHead({ item: { when, head, sheep } }: { readonly item: SpecialItem }) {
   const time = whenText(when);
-  return <Head {...head} sheep={sheep}><h3 className="big">{when.title}</h3>{time !== null && <p className="name">{time}</p>}</Head>;
+  const joined = joinedOf(when.stretches);
+  return (
+    <Head {...head} sheep={sheep}>
+      <h3 className="big">{when.title}</h3>
+      {time !== null && <p className="name">{time}</p>}
+      {joined !== null && <p className="small">{exceptText(joined)}</p>}
+    </Head>
+  );
 }
 
 /** 첫 문장은 그날에 할 일입니다(AQ12-WR1). 나눌 자리를 모르는 앞 리포트에서는 글 전체를 풀이 자리에 둡니다. */
@@ -83,15 +88,14 @@ export function SpecialRead({ item: { text, note, rarity } }: { readonly item: S
 }
 
 function WhenFigure({ item, report, today }: { readonly item: SpecialItem; readonly report: NewYearReport; readonly today: string }) {
-  const { when, dates } = item;
+  const { when } = item;
   if (when.span === "year") return null;
   const next = nextText(when, today);
   return (
     <div className="when">
       {next !== null && <p className="next-day">{next}</p>}
       <CautionFirst item={item} cautions={cautionsOf(report)} />
-      <WhenBoard when={when} months={whenMonths(when, madeOn(report))} look={dates} />
-      <SpokenDates when={when} />
+      {hasBoard(when) && <><WhenBoard when={when} months={whenMonths(when, madeOn(report))} /><SpokenDates when={when} /></>}
     </div>
   );
 }

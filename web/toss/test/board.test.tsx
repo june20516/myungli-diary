@@ -5,12 +5,12 @@ import noGoodLeft from "@examples/new-year-report-no-good-left.json";
 import overlap from "@examples/new-year-report-overlap.json";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { SpokenDates, WhenBoard, boardRows, whenMonths } from "../src/report/board.tsx";
+import { SpokenDates, WhenBoard, boardRows, hasBoard, whenMonths } from "../src/report/board.tsx";
 import { Overview } from "../src/report/overview.tsx";
 import { CautionFirst, ReadingsPart, specialItems } from "../src/report/special.tsx";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { blocksOf } from "../src/save/blocks.tsx";
-import { cautionsMet, nextText, stretchText, whenText } from "../src/report/when-words.ts";
+import { cautionsMet, joinedOf, nextText, stretchText, whenText } from "../src/report/when-words.ts";
 import { t } from "../src/copy/ko.ts";
 import { cautionsOf, madeOn, whensOf, type When } from "../src/report/when.ts";
 
@@ -22,7 +22,7 @@ const whenOf = (tag: Partial<ReportTag>, today = "2027-02-04"): When => {
   return when;
 };
 const period = (start: string, end: string) => ({ start, end });
-const draw = (when: When, from = "2027-02-04") => renderToStaticMarkup(<WhenBoard when={when} months={whenMonths(when, from)} look="film" />);
+const draw = (when: When, from = "2027-02-04") => renderToStaticMarkup(<WhenBoard when={when} months={whenMonths(when, from)} />);
 const marks = (html: string) => html.match(/class="date [^"]*"/g)?.length ?? 0;
 
 test.each([["나", me], ["7월", july], ["날이 가장 많음", busy], ["가장 겹침", overlap]])("드는 날을 몇이든 모두 그리고 읽음: %s", (_, example) => {
@@ -121,23 +121,36 @@ test("이미 시작한 기간에는 남은 날이 없음", () => {
   expect(nextOn("2027-06-07")).toBeNull();
 });
 
+test("긴 기간을 하나로 적는 것은 하루씩, 세 번까지 끊겼을 때만", () => {
+  const joined = (...periods: readonly (readonly [string, string])[]) => joinedOf(whenOf({ allPeriods: periods.map(([start, end]) => period(start, end)) }).stretches);
+  expect(joined(["2027-03-05", "2027-05-02"], ["2027-05-04", "2027-07-01"])).toMatchObject({ period: { start: "2027-03-05", end: "2027-07-01" }, except: ["2027-05-03"] });
+  expect(joined(["2027-03-05", "2027-05-02"])).toBeNull();
+  expect(joined(["2027-03-05", "2027-05-02"], ["2027-05-05", "2027-07-01"])).toBeNull();
+  expect(joined(["2027-03-05", "2027-03-06"], ["2027-03-08", "2027-03-09"])).toBeNull();
+  const gaps = (n: number) => joined(["2027-03-01", "2027-03-20"], ...Array.from({ length: n }, (_, index) => [`2027-03-${String(22 + index * 2)}`, `2027-03-${String(22 + index * 2)}`] as const));
+  expect(gaps(3)?.except).toEqual(["2027-03-21", "2027-03-23", "2027-03-25"]);
+  expect(gaps(4)).toBeNull();
+  expect(whenText(whenOf({ allPeriods: [period("2027-03-05", "2027-05-02"), period("2027-05-04", "2027-07-01")] }))).toBe("3월 5일~7월 1일");
+});
+
+test("때가 하나이고 이레까지면 판이 없음", () => {
+  expect(hasBoard(whenOf({ allDates: ["2027-10-24"] }))).toBe(false);
+  expect(hasBoard(whenOf({ allPeriods: [period("2027-05-03", "2027-05-09")] }))).toBe(false);
+  expect(hasBoard(whenOf({ allPeriods: [period("2027-05-03", "2027-05-10")] }))).toBe(true);
+  expect(hasBoard(whenOf({ allDates: ["2027-10-24", "2027-11-24"] }))).toBe(true);
+});
+
 test("빈 달에는 없다고 적음", () => {
   const html = draw(whenOf({ allPeriods: [period("2027-02-20", "2027-12-20")] }));
   expect(html.match(/class="none"/g)).toHaveLength(1);
 });
 
-test("조심할 때는 날짜마다 붙지 않고, 판보다 먼저 한 번 나옴(화면과 파일)", () => {
+test("조심할 때에 할 일은 모아 보는 곳에서 한 번만 말함(화면과 파일)", () => {
   const report = withoutNotes(ME);
   const props = { report, tags: report.tags ?? [], items: specialItems(report, report.tags ?? [], "2027-02-04"), today: "2027-02-04" };
   const screen = renderToStaticMarkup(<><Overview {...props} /><ReadingsPart {...props} /></>);
   const inFile = renderToStaticMarkup(<>{blocksOf(report).map(({ content }, index) => <div key={index}>{content}</div>)}</>);
-  const noteCounts = [screen, inFile].map((html) => html.split('class="head').filter((item) => item.includes('class="board')).map((item) => {
-    const [beforeBoard = "", ...boards] = item.split('class="board');
-    expect(boards.join("")).not.toContain("care-note");
-    return beforeBoard.split('class="care-note"').length - 1;
-  }));
-  expect(Math.max(...noteCounts.flat())).toBe(1);
-  expect(noteCounts[0]).toEqual(noteCounts[1]);
+  for (const html of [screen, inFile]) expect(html.split(t("toss-report.special.when.less.note"))).toHaveLength(2);
 });
 
 test("지난 날만 든 조심할 때는 말하지 않음", () => {

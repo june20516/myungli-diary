@@ -1,22 +1,11 @@
 // 열두 달 판(design README "기간을 그리는 부품"). 한 줄이 세 달이고, 드는 날을 몇이든 날짜와 요일로 모두 적습니다.
 import { boardOf, rowsBetween, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { groundLook, type Ground } from "./band.tsx";
+import { groupOf } from "./groups.ts";
 import type { Stretch, When } from "./when.ts";
-import { spokenStretch, stretchDays, stretchWeekdays } from "./when-words.ts";
+import { spokenStretch, stretchDays, stretchWeekdays, type Dates } from "./when-words.ts";
 import { weekdaysNote } from "./words.ts";
-
-/** 날짜 표의 바탕: 이름표의 띠 색, 막(가장 좋은 날과 여행), 먹색(약속의 날) */
-export type DateLook = { readonly ground: Ground } | "film" | "ink";
-
-/** 날짜 표가 이어받을 색 */
-function inherited(look: DateLook): { readonly className: string; readonly style?: CSSProperties } {
-  if (look === "film") return { className: "board" };
-  if (look === "ink") return { className: "board", style: { "--ground": "var(--ink)" } as CSSProperties };
-  const { className, style } = groundLook(look.ground);
-  return { className: `board ${className}`, style };
-}
 
 const ROW = 3;
 
@@ -41,8 +30,8 @@ export function PieceText({ piece, unit = "" }: { readonly piece: Piece; readonl
   return shape === "whole" ? <>{days}{unit}<Weekdays piece={piece} /></> : t(`toss-report.special.when.span.label.${shape}`, { d: days });
 }
 
-function DateMark({ piece, stretch, look }: { readonly piece: Piece; readonly stretch: Stretch | undefined; readonly look: DateLook }) {
-  const names = ["date", piece.shape, ...(look === "film" ? ["film"] : []), ...(stretch?.isPast === true ? ["past"] : [])];
+function DateMark({ piece, stretch }: { readonly piece: Piece; readonly stretch: Stretch | undefined }) {
+  const names = ["date", piece.shape, "film", ...(stretch?.isPast === true ? ["past"] : [])];
   return <span className={names.join(" ")}><PieceText piece={piece} /></span>;
 }
 
@@ -62,18 +51,21 @@ export function MonthPlace({ month, children }: { readonly month: BoardMonth; re
 }
 
 /** 10월 24일(일). 요일은 작게 적습니다. */
-export function StretchDate({ stretch }: { readonly stretch: Stretch }) {
+export function StretchDate({ stretch }: { readonly stretch: Dates }) {
   return <>{stretchDays(stretch)}<small>{stretchWeekdays(stretch)}</small></>;
 }
 
+/** 때가 하나이고 이레까지면 이름 아래의 날짜로 충분합니다(AQ13). */
+export const hasBoard = (when: When) => when.span !== "year" && (when.stretches.length > 1 || groupOf(when) === "long");
+
 /** 특별한 날 하나의 판. months는 whenMonths이고, 파일은 줄을 나누어 그립니다. */
-export function WhenBoard({ when: { stretches }, months, look }: { readonly when: When; readonly months: readonly BoardMonth[]; readonly look: DateLook }) {
+export function WhenBoard({ when: { stretches }, months }: { readonly when: When; readonly months: readonly BoardMonth[] }) {
   const stretchAt = new Map(stretches.map((stretch) => [stretch.start, stretch]));
   return (
-    <div {...inherited(look)} aria-hidden="true">
+    <div className="board" aria-hidden="true">
       {months.map((month) => (
         <MonthPlace key={month.key} month={month}>
-          <div className="dates">{month.pieces.map((piece) => <DateMark key={piece.start} piece={piece} stretch={stretchAt.get(piece.start)} look={look} />)}</div>
+          <div className="dates">{month.pieces.map((piece) => <DateMark key={piece.start} piece={piece} stretch={stretchAt.get(piece.start)} />)}</div>
         </MonthPlace>
       ))}
     </div>

@@ -60,29 +60,25 @@ test("날짜로 찾기: 등급을 고르면 그 등급의 날짜가 적힌 수�
   }
 });
 
-test("특별한 날: 이름을 누르면 그 풀이로 가고, 월별로 보면 고른 달의 날짜와 이름이 나옴", async ({ page }) => {
+test("특별한 날: 누르지 않고 이름과 날짜가 모두 보이고, 풀이와 열두 달로 갈 수 있음", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
   const url = await toss.app.locator("html").evaluate(() => location.href);
   const days = toss.app.locator("#days");
-  await days.getByRole("link", { name: copy("toss-report.special.promise.title") }).click();
-  const top = await toss.app.locator("#promise").evaluate((element) => element.getBoundingClientRect().top);
-  const strip = await toss.app.getByRole("navigation").evaluate((element) => element.getBoundingClientRect().bottom);
-  expect(Math.abs(top - strip)).toBeLessThan(2);
-  expect(await toss.app.locator("html").evaluate(() => location.href)).toBe(url);
-
-  await toss.tap(copy("toss-report.special.all.view.label.month"));
-  await expect(days.getByRole("link")).toHaveCount(0);
-  const months = days.locator(".month-row button");
-  await expect(months).toHaveCount(12);
-  await months.filter({ hasText: /^4월/ }).click();
-  await expect(days.locator(".month-panel h3")).toHaveText("4월");
-  await expect(days.locator(".month-panel .care-group")).toHaveCount(1);
+  await expect(days.getByRole("button")).toHaveCount(0);
+  await expect(days.getByRole("heading", { name: copy("toss-report.special.promise.title") })).toBeVisible();
+  await expect(days.getByRole("table").getByRole("rowheader")).not.toHaveCount(0);
   await toss.resize("small-large-text");
   await toss.expectNoOverflow();
-  await toss.tap(copy("toss-report.special.all.view.label.kind"));
-  await toss.expectNoOverflow();
+
+  const strip = toss.app.getByRole("navigation");
+  for (const [name, id] of [[`${copy("toss-report.special.promise.title")} ${copy("toss-report.special.all.more.cta.read")}`, "promise"], [copy("toss-report.special.all.month.cta"), "months"]] as const) {
+    await days.getByRole("link", { name, exact: true }).click();
+    const top = await toss.app.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
+    expect(Math.abs(top - await strip.evaluate((element) => element.getBoundingClientRect().bottom))).toBeLessThan(2);
+  }
+  expect(await toss.app.locator("html").evaluate(() => location.href)).toBe(url);
 });
 
 test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와 파일이 나옴", async ({ page }) => {
@@ -92,7 +88,7 @@ test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
-  await expect(toss.app.locator("#days .blocks a")).not.toHaveCount(0);
+  await expect(toss.app.locator("#days .blocks > li")).not.toHaveCount(0);
   await expect(toss.app.locator("main .board").last()).toBeVisible();
   await toss.button(copy("toss-report.save.open.cta")).first().click();
   await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), toss.tap(copy("toss-save.file.cta"))]);

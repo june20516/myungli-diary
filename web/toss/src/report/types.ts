@@ -24,6 +24,8 @@ export interface Period {
 export interface Natal {
   /** 태어난 시간을 모르면 hour가 없습니다. */
   readonly pillars: { readonly year: Pillar; readonly month: Pillar; readonly day: Pillar; readonly hour?: Pillar };
+  /** 해가 입춘에 바뀌어 평소 아는 띠와 다를 수 있다는 글. 그런 사람에게만 있습니다. */
+  readonly yearNote?: RenderedText;
   readonly paragraphs: readonly RenderedText[];
 }
 
@@ -92,17 +94,28 @@ export interface GlanceMonth extends Partial<Period> {
   readonly periods?: readonly Period[];
 }
 
+/** 머리말과, 비슷한 달마다의 글 */
+interface SimilarMonths {
+  readonly text: RenderedText;
+  readonly months: readonly (Period & { readonly text: RenderedText })[];
+}
+
 export interface GlanceGood extends GlanceMonth {
   /** 비슷하게 좋은 달과 그 글(계약 1.23.0). 없으면 필드도 없습니다. */
-  readonly similar?: { readonly text: RenderedText; readonly months: readonly (Period & { readonly text: RenderedText })[] };
+  readonly similar?: SimilarMonths;
   /** 남은 달에 좋은 달이 없을 때, 지나온 달 가운데 가장 좋았던 달(계약 1.23.0) */
   readonly passed?: Period;
+}
+
+export interface GlanceCaution extends GlanceMonth {
+  /** 조심할 때가 떨어진 둘일 때만. 다른 기간의 가장 조심할 달과 그 글입니다(계약 1.25.0). */
+  readonly similar?: SimilarMonths;
 }
 
 /** 한 해를 한눈에(계약 1.22.0). 늘 석 줄입니다. */
 export interface Glance {
   readonly good: GlanceGood;
-  readonly caution: GlanceMonth;
+  readonly caution: GlanceCaution;
   readonly remember: RenderedText;
 }
 
