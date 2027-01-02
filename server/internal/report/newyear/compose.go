@@ -955,6 +955,7 @@ func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) ge
 }
 
 // bestText는 가장 좋은 날의 글입니다. 화면이 첫 문장을 할 일로 크게 보이므로, 그날에 맞는 권유를 먼저 쓰고 고른 까닭을 잇습니다(AQ12).
+// 올해의 이름을 따르는 일은 까닭보다 먼저 나오면 할 일이 둘로 들려 맨 끝에 둡니다(AQ14).
 func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	const slot = "new_year.day"
 	advice := func(key string, params values) sentence { return c.say(slot, slot+".best."+key, params) }
@@ -973,7 +974,7 @@ func (c *composer) bestText(best day, trip []day) gen.ReportText {
 	default:
 		use = advice("weekday", nil)
 	}
-	return c.text(append([]sentence{use, link}, c.bestReasons(best)...)...)
+	return c.text(slices.Concat([]sentence{use}, c.bestReasons(best), []sentence{link})...)
 }
 
 // tripReason은 그때를 여행으로 고른 까닭입니다. 역마는 드는 날이 있을 때만 말합니다(AQ13, N11).
