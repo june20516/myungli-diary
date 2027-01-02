@@ -24,7 +24,7 @@ class ReportGlanceSimilar {
   @JsonKey(name: r'text', required: true, includeIfNull: false)
   final ReportText text;
 
-  /// 가장 좋은 달을 뺀 나머지. 날짜 순서입니다.
+  /// 고른 달(`start`, `end`)을 뺀 나머지. 날짜 순서입니다.
   @JsonKey(name: r'months', required: true, includeIfNull: false)
   final List<ReportSimilarMonth> months;
 
