@@ -1475,6 +1475,11 @@
      "role": "겹치는 날에 할 일 한 문장. 하루에 하나만 고른다는 것. 아래에 겹치는 이름과 날짜가 이어짐"
     },
     {
+     "id": "toss-report.special.all.overlap.long.note",
+     "source": "ui",
+     "role": "겹치는 날의 할 일 바로 뒤에 이어지는 한 문장. 길게 이어지는 때의 일은 다른 날 해도 된다는 것. 길게 이어지는 때가 하나라도 있을 때만"
+    },
+    {
      "id": "toss-report.special.all.overlap.same.label",
      "source": "ui",
      "role": "겹치는 짝의 날이 처음부터 끝까지 모두 같을 때, 날짜를 늘어놓는 대신 적는 한 마디. 날짜는 위의 표 한 칸에 있음. 파일에도 있음"
@@ -1538,6 +1543,11 @@
      "id": "toss-report.special.when.less.note",
      "source": "ui",
      "role": "조심할 때에 지킬 것(하루에 한 가지만)과, 그 안에 드는 특별한 날의 일은 해도 된다는 것. 모아 보는 곳의 맨 끝에 한 번만(AQ13-R4). 바로 위에 이름과 기간이 있으므로 되풀이하지 않음. 풀이에는 기간만 있고 이 문장은 없음"
+    },
+    {
+     "id": "toss-report.special.when.less.where.note",
+     "source": "ui",
+     "role": "조심할 때의 할 일 바로 뒤에 이어지는 한 문장. 무엇을 조심할지가 리포트 맨 앞에 있다는 것. 모아 보는 곳에만 있고, 한눈에의 값이 없는 앞선 리포트에는 없음"
     },
     {
      "id": "toss-report.special.when.less.until.label",
