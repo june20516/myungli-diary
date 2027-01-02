@@ -507,6 +507,7 @@
 | toss-report.special.all.month.cta | ui | toss-report |
 | toss-report.special.all.overlap.title | ui | toss-report |
 | toss-report.special.all.overlap.note | ui | toss-report |
+| toss-report.special.all.overlap.long.note | ui | toss-report |
 | toss-report.special.all.overlap.same.label | ui | toss-report |
 | toss-report.special.rule.body | ui | toss-report |
 | toss-report.special.all.view.label | ui | toss-report |
@@ -520,6 +521,7 @@
 | toss-report.special.when.next.label | ui | toss-report |
 | toss-report.special.when.span.label | ui | toss-report |
 | toss-report.special.when.less.note | ui | toss-report |
+| toss-report.special.when.less.where.note | ui | toss-report |
 | toss-report.special.when.less.until.label | ui | toss-report |
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |

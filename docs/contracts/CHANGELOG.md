@@ -116,6 +116,8 @@
 
 ## 슬롯 명세 (원고 표기 포함: `{param}`, `{param:범주}`, 조사 표기 6쌍, 용어 토큰 `[[...]]`)
 
+**v1.80 (2027-01-02, writing, AQ13):** 화면에 있는 것만 가리키도록 두 문장을 새 키로 나눔(#2191). `toss-report.special.all.overlap.long.note`는 길게 이어지는 때가 있을 때만 `overlap.note` 뒤에, `toss-report.special.when.less.where.note`는 한눈에의 값이 있을 때만 `when.less.note` 뒤에 이음. 받는 쪽은 web입니다.
+
 **v1.79 (2027-01-02, writing, AQ13):** #2183의 자리를 따라감. `toss-report.special.all.month.note`를 지우고 `special.all.month.cta`, `special.all.except.label`(`{dates}`에 날짜 하나에서 셋), `special.all.overlap.same.label`을 더함. `overlap.note`와 `special.when.less.note`의 말을 나눔. 받는 쪽은 web입니다.
 
 **v1.78 (2027-01-02, writing, AQ13):** 모아 보는 화면과 달 칸의 새 자리(AQ13-DS1)에 키 열둘을 더함. `topic.basis.note`, `month.key.label#<best|good|caution>`, `month.days.title`, `special.all.group.label#<rare|long|often>`, `special.all.<often.note|axis.label|month.note|overlap.title|overlap.note>`(앞에 `toss-report.`). `month.note`에서는 "열두 달"이 링크. `special.when.less.note`는 모아 보는 곳의 맨 끝에 한 번만 나오는 글로 바뀜. `new_year.natal_year`의 IA 자리는 `toss-report.natal.year.note`. 지울 키는 web이 쓰지 않게 된 뒤에 지움. 받는 쪽은 web입니다.

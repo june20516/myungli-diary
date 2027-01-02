@@ -637,7 +637,10 @@
     "text": "둘 이상 겹치는 날"
   },
   "toss-report.special.all.overlap.note": {
-    "text": "하루에 하나만 고르세요. 길게 이어지는 때의 일은 다른 날 해도 돼요."
+    "text": "하루에 하나만 고르세요."
+  },
+  "toss-report.special.all.overlap.long.note": {
+    "text": "길게 이어지는 때의 일은 다른 날 해도 돼요."
   },
   "toss-report.special.all.overlap.same.label": {
     "text": "날짜가 모두 같아요."
@@ -673,7 +676,10 @@
     "to": "{d}일까지"
   },
   "toss-report.special.when.less.note": {
-    "text": "평소보다 일을 줄이는 때예요. 특별한 날에는 그날의 일 하나만 하고, 다른 날에는 쉬엄쉬엄 지내세요. 무엇을 조심할지는 리포트 맨 앞에 적혀 있어요."
+    "text": "평소보다 일을 줄이는 때예요. 특별한 날에는 그날의 일 하나만 하고, 다른 날에는 쉬엄쉬엄 지내세요."
+  },
+  "toss-report.special.when.less.where.note": {
+    "text": "무엇을 조심할지는 리포트 맨 앞에 적혀 있어요."
   },
   "toss-report.special.when.less.until.label": {
     "text": "{date}까지 이어져요."
