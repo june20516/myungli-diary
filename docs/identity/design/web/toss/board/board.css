@@ -18,7 +18,7 @@
 .date.from,.date.to,.date.through{flex:1 0 100%}
 .date.from,.date.through{margin-right:-9px}.date.to,.date.through{margin-left:-5px}
 .date.past{opacity:.38}
-/* 조심할 달에 드는 날. 줄이나 색만으로는 "더 좋은 날"로 읽혀(새 독자 둘) 낱말을 붙인다 */
+/* 조심할 달에 드는 날. 줄이나 색만으로는 "더 좋은 날"로 읽혀(처음 보는 에이전트 둘) 낱말을 붙인다 */
 .when>*+*{margin-top:12px}
 .next-day{font-weight:600;font-size:.9375rem;line-height:1.45}.next-day span{display:inline-block}
 /* 모아 보는 곳(AQ12-R2): 이름 바로 곁에 날짜가 글로 있고, 모두가 같은 열두 달 자를 쓴다 */
