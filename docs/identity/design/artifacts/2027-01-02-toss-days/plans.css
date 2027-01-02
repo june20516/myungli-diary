@@ -5,4 +5,23 @@
 .minis .seven{display:grid;grid-template-columns:repeat(7,1fr);font-size:8px;text-align:center;margin-top:4px}.minis i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;color:#8b899a}.minis .on{background:var(--ground,var(--ink));color:var(--on,#fff);font-weight:600}
 .strip12{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center;font-weight:600;font-size:.75rem;margin-bottom:16px}.slot{position:relative;height:44px;background:#f3f2f7;margin-bottom:4px}.slot i{position:absolute;inset-block:0;background:var(--ground,var(--ink))}
 .grid12 p{display:grid;grid-template-columns:5.2rem repeat(12,1fr);gap:1px;border-top:1px solid var(--hair);padding:6px 0;font-size:.6875rem;text-align:center;letter-spacing:-.06em}.grid12 b{font-weight:600;font-size:.8125rem;text-align:left;letter-spacing:-.04em}.grid12 i{font-style:normal;line-height:1.35}.grid12 .on{background-color:var(--ground,var(--ink));color:var(--on,#fff);font-weight:600}.grid12 .film{color:var(--ink)}.grid12 em{grid-column:2/-1;font-style:normal;font-weight:600;font-size:.8125rem;text-align:left}
-
+/* 날짜 판(V172). V180부터 본문에서 쓰지 않아 board.css에서 옮겨 왔다 */
+.board .dates{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;margin-top:4px;font-size:inherit}
+.date{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;padding:2px 5px 3px;border:2px solid #fff;background:var(--ground,var(--ink));color:var(--on,#fff);filter:drop-shadow(0 1px 1.5px rgb(22 21 28/.35));font-weight:600;font-size:1.125rem;line-height:1.25;letter-spacing:-.04em;white-space:nowrap}
+.date.whole:nth-child(odd){transform:rotate(-1.6deg)}
+.date.whole:nth-child(even){transform:rotate(1.4deg)}
+.date.from{border-right:0}
+.date.to{border-left:0}
+.date.through{border-inline:0}
+.date small{font-size:.75rem;letter-spacing:-.02em}
+.date small{font-weight:400}
+.date.film{background:#d9e6ff url(../../web/toss/story/img/film.webp) 40% 30%/300% auto;color:var(--ink)}
+.date.from{flex:1 0 100%}
+.date.to{flex:1 0 100%}
+.date.through{flex:1 0 100%}
+.date.from{margin-right:-9px}
+.date.through{margin-right:-9px}
+.date.to{margin-left:-5px}
+.date.through{margin-left:-5px}
+.date.past{opacity:.38}
+.date.film{background-position:0% 0%;background-size:420% auto}
