@@ -6,19 +6,21 @@ import { cells } from "../2027-01-02-toss-days/special.js";
 const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
 const REST_KIND = { good: "몸이 가벼운 달", busy: "머리가 바쁜 달", caution: "몸을 아끼면 좋은 달" };
 
-/** 달 칸 열둘. toneOf가 good, busy, caution을 내면 칠하고 아니면 빈 칸이다 */
+/** 달 칸 열둘. toneOf가 good, fair, busy, caution을 내면 칠하고 아니면 빈 칸이다 */
 export const monthRow = (months, toneOf, today = "") => `<div class="month-cells" aria-hidden="true">${months.map((month) => `<i class="${toneOf(month) ?? ""}${month.end < today ? " gone" : ""}">${monthOf(month.start)}</i>`).join("")}</div>`;
 const sign = (tone, words) => `<span class="sign"><i class="month-sign ${tone}"></i>${words}</span>`;
 /** 달의 흐름을 글 앞에 적을 때도 같은 칸을 쓴다 */
 export const flowSign = (flow, words = FLOW[flow]) => `<p class="name small">${flow === "neutral" ? words : sign(flow, words)}</p>`;
-/** 한눈에의 칸은 바로 아래에 적은 달만 칠한다. 이름표는 아래 글이 겸한다 */
-export function glanceRow({ months: good, caution }, months, today) {
-  const starts = (list) => list.map(({ start }) => start);
-  return monthRow(months, ({ start }) => (starts(good).includes(start) ? "good" : starts(caution.flat()).includes(start) ? "caution" : ""), today);
-}
+/** 달 하나의 표시. 한눈에, 열두 달, 첫 화면, 파일이 모두 이 값을 쓴다(AQ12-R7). 지난 달에는 표시가 없다 */
+export const monthTone = ({ start, end, flow }, glance, today) => (end < today ? "neutral" : glance.months.some((one) => one.start === start) ? "good" : flow === "good" ? "fair" : flow);
+export const glanceRow = (glance, months, today) => monthRow(months, (month) => monthTone(month, glance, today), today);
 /** 달 하나의 날짜 달력. 달이 바뀌는 날에는 달 이름을 붙인다 */
 export const monthDays = (days) => days.reduce((markup, { date }, i) => (i && date.endsWith("-01") ? markup.replace(/(<span class="[^"]*">)1<\/span>/, `$1<small>${monthOf(date)}월</small>1</span>`) : markup), numbered(days));
-export const flowKey = () => `<p class="key">${["good", "caution"].map((flow) => sign(flow, FLOW[flow])).join("")}</p>`;
+/** 범례. 이 리포트에 있는 표시만 적는다 */
+export function flowKey(months, glance, today) {
+  const tones = months.map((month) => monthTone(month, glance, today));
+  return `<p class="key">${["good", "fair", "caution"].filter((tone) => tones.includes(tone)).map((tone) => sign(tone, FLOW[tone])).join("")}</p>`;
+}
 
 export const topicRow = ({ notableMonths }, months) => monthRow(months, ({ start }) => notableMonths.find((one) => one.start === start)?.kind);
 export const notable = (topic, month) => `<div class="when-row"><p class="small name">${sign(month.kind, (topic === "rest" ? REST_KIND : KIND)[month.kind])}</p><p class="big">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
