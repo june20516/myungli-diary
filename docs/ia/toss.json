@@ -1155,11 +1155,6 @@
      "role": "2027년 2월 4일부터 2028년 2월 4일까지의 풀이라는 설명"
     },
     {
-     "id": "toss-report.cover.pattern.note",
-     "source": "ui",
-     "role": "없앨 자리(AQ12). 한 해의 선을 없앰. web이 달 칸으로 바꾸면 지움"
-    },
-    {
      "id": "toss-report.level.label",
      "source": "ui",
      "role": "하루의 등급 이름 넷(수 없이). 날짜 달력, 7월 27일, 파일에서 색과 모양 옆에 붙음. 첫 화면의 견본 달력과 같은 말"
@@ -1405,11 +1400,6 @@
      "role": "7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락"
     },
     {
-     "id": "toss-report.calendar.pick.note",
-     "source": "ui",
-     "role": "없앨 자리(AQ12). 등급 단추 셋이 늘 하나를 고른 채라 읽는 법이 필요 없음. web이 바꾸면 지움"
-    },
-    {
      "id": "toss-report.calendar.legend.label",
      "source": "ui",
      "role": "7 네 등급 이름과 날 수. 화면에서는 무난을 뺀 셋이 단추이고 누르면 그 등급의 날짜가 달마다 나옴. 파일에서는 넷 모두 달력의 범례"
@@ -1448,11 +1438,6 @@
      "id": "toss-report.special.all.more.cta",
      "source": "ui",
      "role": "이름마다 있는 글자 링크 둘. 그날의 풀이로 감. 때가 일곱 번 이상이면 거기서 날짜를 모두 본다는 말. 파일에는 없음"
-    },
-    {
-     "id": "toss-report.special.all.month.most.label",
-     "source": "ui",
-     "role": "없앨 자리(AQ12). 몰린 달을 가장 좋은 달로 읽음. web이 쓰지 않으면 지움"
     },
     {
      "id": "toss-report.special.all.month.best.label",
@@ -1500,11 +1485,6 @@
      "role": "월별로 볼 때 조심할 때의 묶음 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄"
     },
     {
-     "id": "toss-report.special.basis.note",
-     "source": "ui",
-     "role": "없앨 자리(AQ12-R8). 겹칠 때의 규칙은 special.rule.body가 한 번 말함. web이 쓰지 않게 된 뒤에 지움"
-    },
-    {
      "id": "toss-report.special.best.title",
      "source": "ui",
      "role": "8 올해 가장 좋은 날 이름"
@@ -1533,16 +1513,6 @@
      "id": "toss-report.special.tag.count.label",
      "source": "ui",
      "role": "8 이름 아래의 작은 글. 때가 여럿일 때의 묶음말(모두 몇 번, 며칠씩 몇 번. \"22일\"은 날짜로 읽혀 번으로 셈)과 한 해 내내. 때가 하나면 그 날짜와 길이를 적음. 만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음"
-    },
-    {
-     "id": "toss-report.special.tag.pick.note",
-     "source": "ui",
-     "role": "없앨 자리(AQ12). 드는 날을 모두 적어 고른 까닭이 필요 없음. web이 새 판으로 바꾸면 지움"
-    },
-    {
-     "id": "toss-report.special.tag.all.cta",
-     "source": "ui",
-     "role": "없앨 자리(AQ12). 드는 날을 모두 적어 달력으로 보낼 까닭이 없음. web이 새 판으로 바꾸면 지움"
     },
     {
      "id": "toss-report.special.tag.rare.label",
