@@ -126,6 +126,7 @@ func daysLeft(days []day, madeOn time.Time) []day {
 
 // withinYear는 left에서 그해(year) 12월 31일까지의 날입니다. 해가 바뀐 뒤라 하나도 없으면 left 그대로입니다.
 // 이듬해 1월도 사주로는 그해이지만, 일찍 만든 사람에게 "올해"의 날로 이듬해를 권하지 않습니다(AQ10-R1).
+// 하나만 고르는 것(가장 좋은 날, 여행)과 이름표를 고를 때 씁니다. 날짜의 목록은 풀이의 끝까지입니다(AQ12-R9).
 func withinYear(left []day, year int) []day {
 	if to := slices.IndexFunc(left, func(d day) bool { return d.date.Year() > year }); to > 0 {
 		return left[:to]
@@ -165,12 +166,11 @@ func compareDays(a, b day) int {
 }
 
 // promiseDays는 중요한 약속을 잡기 좋은 날 전부입니다. hardMonth(없으면 nil)에 든 날은 뺍니다.
-func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) ([]day, bool) {
-	promises := slices.DeleteFunc(slices.Clone(days), func(d day) bool {
+func promiseDays(days []day, hardMonth *gen.ReportNotableMonth) []day {
+	return slices.DeleteFunc(slices.Clone(days), func(d day) bool {
 		hard := hardMonth != nil && !d.date.Before(hardMonth.Start.Time) && !d.date.After(hardMonth.End.Time)
 		return !d.isPickable() || !d.promise || hard
 	})
-	return promises, len(promises) > 0
 }
 
 // 여행 기간의 길이입니다. 나흘이 없으면 사흘, 그다음 주말 이틀입니다.

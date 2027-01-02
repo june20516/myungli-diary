@@ -845,7 +845,8 @@ func (c *composer) calendar(days []day) gen.ReportCalendar {
 
 func number(n int) render.Value { return render.Value{Kind: render.ValueNumber, Text: strconv.Itoa(n)} }
 
-// specialDays는 남은 날에서 특별한 날을 고릅니다. 종류마다 그해 안에서 먼저 고르고, 하나도 없을 때만 풀이의 끝까지 봅니다(AQ10-R1).
+// specialDays는 남은 날에서 특별한 날을 고릅니다. 하나만 고르는 것은 그해 안에서 먼저 고르고, 없을 때만 풀이의 끝까지 봅니다(AQ10-R1).
+// 약속의 날은 목록이라 풀이의 끝까지 모두 담습니다(AQ12-R9).
 // 그래도 없는 종류는 뺍니다. 관계에서 조심하라고 한 달(hardMonth)에는 약속을 권하지 않습니다(AQ8-R13).
 func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) gen.ReportSpecialDays {
 	const slot = "new_year.day"
@@ -870,7 +871,7 @@ func (c *composer) specialDays(left []day, hardMonth *gen.ReportNotableMonth) ge
 			Direction: direction, Text: c.text(c.say(slot, slot+".trip."+key, nil), c.say(slot, slot+".trip_length."+length, nil)),
 		}
 	}
-	if promises, ok := firstFound(ranges, func(days []day) ([]day, bool) { return promiseDays(days, hardMonth) }); ok {
+	if promises := promiseDays(left, hardMonth); len(promises) > 0 {
 		out.Promise = &gen.ReportPromiseDays{Text: c.text(c.say(slot, slot+".promise", nil)), Dates: datesOf(promises)}
 	}
 	if i := slices.IndexFunc(left, func(d day) bool { return d.sameName }); i >= 0 {

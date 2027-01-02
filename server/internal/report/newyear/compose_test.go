@@ -585,9 +585,9 @@ func TestPromiseDays_SkipHardMonth(t *testing.T) {
 	}
 	days := []day{{date: on(8, 7), promise: true}, {date: on(8, 8), promise: true}, {date: on(9, 7), promise: true}, {date: on(9, 8), promise: true}}
 	hard := &gen.ReportNotableMonth{Start: openapi_types.Date{Time: on(8, 8)}, End: openapi_types.Date{Time: on(9, 7)}}
-	left, _ := promiseDays(days, hard)
+	left := promiseDays(days, hard)
 	assert.Equal(t, []day{days[0], days[3]}, left)
-	all, _ := promiseDays(days, nil)
+	all := promiseDays(days, nil)
 	assert.Len(t, all, 4)
 }
 
