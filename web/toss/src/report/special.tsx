@@ -2,7 +2,7 @@
 // 저마다 이름, 드는 날, 할 일 한 문장, 열두 달 판, 풀이의 차례입니다(V172).
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { BEST_PROP, PROMISE_PROP, TRIP_PROP, propOf, tagPoses } from "../stickers/props.ts";
+import { BEST_PROP, PROMISE_PROP, TRIP_PROP, promisePose, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head, tagGround, type HeadLook } from "./band.tsx";
 import { SpokenDates, WhenBoard, whenMonths, type DateLook } from "./board.tsx";
@@ -37,7 +37,7 @@ export function specialItems(report: NewYearReport, tags: readonly ReportTag[], 
       const sheep = <Stickers picture={{ kind: "chapter", sheep: poses[index] ?? "chew", prop: propOf(tag) }} moving={false} />;
       return [tagKey(tag), { head: { ground }, dates: { ground }, sheep, prop: propOf(tag), text: tag.text, note: tag.note, rarity: rarityText(tag) }] as const;
     }),
-    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: "note", prop: PROMISE_PROP }} moving={false} />, prop: PROMISE_PROP, text: promise.text, note: promise.note, rarity: null }]] as const),
+    ...(promise === undefined ? [] : [["promise", { head: { cut: "promise" }, dates: "ink", sheep: <Stickers picture={{ kind: "chapter", sheep: promisePose(tags) ?? "note", prop: PROMISE_PROP }} moving={false} />, prop: PROMISE_PROP, text: promise.text, note: promise.note, rarity: null }]] as const),
   ]);
   return whensOf(report, tags, today).flatMap((when) => {
     const look = looks.get(when.key);

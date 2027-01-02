@@ -3,7 +3,9 @@ import me from "@examples/new-year-report-me.json";
 import { expect, test } from "vitest";
 import { REPORTS, withOneGoodMonth } from "../preview/reports.ts";
 import { t } from "../src/copy/ko.ts";
+import { knownTags } from "../src/report/tags.ts";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
+import { madeOn, whensOf } from "../src/report/when.ts";
 import { scenesOf } from "../src/story/scenes.ts";
 import { hasSeenStory, markStorySeen } from "../src/story/seen.ts";
 import { createFakeToss } from "../src/toss/fake.ts";
@@ -18,17 +20,17 @@ const kinds = (report: NewYearReport) => scenes(report).map(({ picture }) => pic
 const [TAG] = REPORT.tags ?? [];
 if (TAG === undefined) throw new Error("견본에 이름표가 없음");
 const withTags = (...tags: readonly ReportTag[]): NewYearReport => ({ ...REPORT, tags });
-const tagScenes = (...tags: readonly ReportTag[]) => scenes(withTags(...tags)).filter(({ picture }) => picture.kind === "tag");
+const tagScenes = (...tags: readonly ReportTag[]) => scenes(withTags(...tags)).filter(({ key }) => key.startsWith("tag-"));
 
 test("값이 없는 장면은 자리째 빠지고, 시작과 제목과 끝은 늘 있음", () => {
-  expect(kinds(REPORT)).toEqual(["open", "theme", "tag", "tag", "tag", "tag", "trip", "best", "rarity", "end"]);
-  expect(kinds(withTags())).toEqual(["open", "theme", "trip", "best", "rarity", "end"]);
+  expect(kinds(REPORT)).toEqual(["open", "theme", "tag", "tag", "tag", "tag", "tag", "trip", "best", "rarity", "end"]);
+  expect(kinds(withTags())).toEqual(["open", "theme", "tag", "trip", "best", "rarity", "end"]);
   expect(kinds({ ...WITHOUT_RARITY, specialDays: {}, tags: [] })).toEqual(["open", "theme", "end"]);
 });
 
-test("마지막 장면에 받은 소품이 모두 모이고, 이름표가 없으면 여행과 가장 좋은 날만", () => {
-  expect(scenes(REPORT).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "suitcase", "cup"] });
-  expect(scenes(withTags()).at(-1)?.picture).toEqual({ kind: "end", props: ["suitcase", "cup"] });
+test("마지막 장면에 받은 소품이 모두 모이고, 이름표가 없으면 나머지만", () => {
+  expect(scenes(REPORT).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "talk", "suitcase", "cup"] });
+  expect(scenes(withTags()).at(-1)?.picture).toEqual({ kind: "end", props: ["talk", "suitcase", "cup"] });
 });
 
 test("모르는 종류는 갈래의 소품을 쓰고, 갈래도 모르면 장면이 빠짐", () => {
@@ -101,15 +103,21 @@ test("특별한 날이 없거나 가장 좋은 날만 없으면 그 장면과 �
   expect(kinds(REPORTS.nothingSpecial)).toEqual(["open", "theme", "rarity", "end"]);
   expect(scenes(REPORTS.nothingSpecial).at(-1)?.picture).toEqual({ kind: "end", props: [] });
   expect(kinds(REPORTS.noBest)).not.toContain("best");
-  expect(scenes(REPORTS.noBest).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "suitcase"] });
+  expect(scenes(REPORTS.noBest).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "talk", "suitcase"] });
 });
 
 test("가장 좋은 날이 2028년이면 첫머리의 제목도 2027년을 말하지 않음", () => {
   expect(scenes(REPORTS.bestIn2028).find(({ key }) => key === "best")).toMatchObject({ over: t("toss-report.special.best.next.title"), title: { start: "2028-01-13", end: "2028-01-13" } });
 });
 
-test("이름표마다 양의 자세가 겹치지 않음", () => {
+test("이름표와 약속의 날마다 양의 자세가 겹치지 않음", () => {
   const poses = scenes(REPORT).flatMap(({ picture }) => (picture.kind === "tag" ? [picture.sheep] : []));
-  expect(poses).toHaveLength(4);
-  expect(new Set(poses).size).toBe(4);
+  expect(poses).toHaveLength(5);
+  expect(new Set(poses).size).toBe(5);
+});
+
+test.each(Object.entries(REPORTS))("첫머리에 본문의 특별한 날이 모두 있음: %s", (_kind, report) => {
+  const inBody = whensOf(report, knownTags(report.tags), madeOn(report)).map(({ key }) => key);
+  const inStory = scenes(report).map(({ key }) => key);
+  expect(inBody.filter((key) => !inStory.includes(key))).toEqual([]);
 });
