@@ -1424,12 +1424,12 @@
     {
      "id": "toss-report.special.all.view.label",
      "source": "ui",
-     "role": "모아 보는 곳의 보기 둘을 바꾸는 단추: 할 일마다, 달마다. \"일\"과 \"날\"이 헷갈리지 않는 말"
+     "role": "모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로"
     },
     {
      "id": "toss-report.special.all.count.label",
      "source": "ui",
-     "role": "이름마다 크게 적은 첫 날짜 아래. 때가 일곱 번 이상일 때 그날부터 모두 몇 번인지. 바로 아래에 드는 달을 칠한 열두 달 자가 옴"
+     "role": "때가 일곱 번 이상일 때 가까운 날짜 셋 뒤. 그 뒤로 몇 번 더 있는지"
     },
     {
      "id": "toss-report.special.all.more.cta",
@@ -1439,7 +1439,12 @@
     {
      "id": "toss-report.special.all.month.count.label",
      "source": "ui",
-     "role": "달로 볼 때 고른 달 이름 옆. 그달에 특별한 날이 몇 번인지. 달 단추에도 수만 짧게 적음"
+     "role": "월별로 볼 때 고른 달 이름 옆. 그달에 특별한 날이 몇 개인지. 하루에 둘이면 둘로 셈. 달 단추에도 수를 짧게 적음"
+    },
+    {
+     "id": "toss-report.special.all.month.best.label",
+     "source": "ui",
+     "role": "월별로 볼 때 달 단추 아래. 트로피가 붙은 달에 가장 좋은 날이 있다는 것"
     },
     {
      "id": "toss-report.special.all.none.label",
