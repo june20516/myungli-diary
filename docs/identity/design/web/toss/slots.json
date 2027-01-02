@@ -350,7 +350,7 @@
     {"slot": "toss-report.special.all.way.label", "type": "toss.name", "width": [110, 145], "lines": 1, "items": [2, 2], "cap": [7, 10], "max": 7},
     {"slot": "toss-report.special.all.weekday.note", "type": "type.body.ui", "inset": 40, "lines": 2, "cap": [46, 58], "max": 46},
     {"slot": "toss-report.special.all.part.label", "type": "type.body.ui", "width": [210, 270], "lines": 2, "items": [4, 4], "fill": {"d": 2, "dates": 11}, "cap": [34, 44], "max": 21},
-    {"slot": "toss-report.special.all.overlap.rule.note", "type": "type.body.ui", "inset": 40, "lines": 3, "items": [9, 9], "fill": {"name": 12}, "cap": [69, 87], "max": 57},
+    {"slot": "toss-report.special.all.overlap.rule.note", "type": "type.body.ui", "inset": 40, "lines": 3, "items": [8, 8], "fill": {"name": 12}, "cap": [69, 87], "max": 57},
     {"slot": "toss-report.special.all.except.label", "type": "type.body.ui", "inset": 96, "lines": 3, "fill": {"dates": 30}, "cap": [54, 72], "max": 24},
     {"slot": "toss-report.special.all.axis.label", "type": "type.caption.lg", "width": [40, 40], "lines": 1, "cap": [3, 3], "max": 3},
     {"slot": "toss-report.special.all.overlap.title", "type": "toss.name", "inset": 40, "lines": 1, "cap": [19, 24], "max": 19},
