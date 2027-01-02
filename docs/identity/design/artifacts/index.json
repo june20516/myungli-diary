@@ -1597,5 +1597,22 @@
     ],
     "status": "chosen",
     "note": "?who=me|mom|earth|july|november|no-good-left&item=tag-0~3|best|trip|promise|all|every&plan=board(고름)|row|list|mini|strip&all=block(고름)|table|pick|next&open=2027-04(월별로 보기)&tags=0~4&today=YYYY-MM-DD&many&long. 문구는 writing의 안(#2118)과 가안"
+  },
+  {
+    "id": "design-aq12-toss-year",
+    "title": "신년 리포트 토스판: 새 차례의 본문과 파일, 같은 칸으로 그린 기간(AQ12, #2118)",
+    "kind": "mockup",
+    "file": "2027-01-02-toss-year/report.html",
+    "source": "2027-01-02-toss-year/report.js",
+    "date": "2027-01-02",
+    "milestone": "AQ12",
+    "screens": [
+      "toss-report"
+    ],
+    "decisions": [
+      "V174"
+    ],
+    "status": "chosen",
+    "note": "?who=me|mom|earth|july|november|no-good-left&item=tag-0~3|best|trip|promise|all|every&plan=board(고름)|row|list|mini|strip&all=block(고름)|table|pick|next&open=2027-04(월별로 보기)&tags=0~4&today=YYYY-MM-DD&many&long. 문구는 writing의 안(#2118)과 가안"
   }
 ]
