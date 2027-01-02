@@ -79,7 +79,26 @@ test("달로 찾기: 칸은 여러 번 오는 이름, 요일은 주말에만, �
   const items = [itemOn("산책", "2027-04-30~2027-05-01", "2027-05-08", "2027-05-10"), itemOn("모임", "2027-04-02", "2028-01-03")];
   const none = t("toss-report.special.all.none.label.cell");
   const until = t("toss-report.special.all.part.label.to", { d: 1 });
-  expect(rowsOf(items)).toEqual([`4월 | 2 | 30~5월 1(금, 토)`, `5월 | ${none} | ${until}, 8(토), 10`, "2028년", `1월 | 3 | ${none}`]);
+  expect(rowsOf(items)).toEqual([`4월 | 2 | 30~5월 1(금, 토)`, `5월 | ${none} | ${until}, 8(토), 10`, ...[6, 7, 8, 9, 10, 11, 12].map((month) => `${String(month)}월 | ${none}`), "2028년", `1월 | 3 | ${none}`]);
+});
+
+test("달로 찾기: 사이의 빈 달은 흐린 없음 한 번, 첫 달의 앞과 마지막 달의 뒤는 그리지 않음", () => {
+  const none = t("toss-report.special.all.none.label.cell");
+  expect(rowsOf([itemOn("산책", "2027-04-02", "2027-06-03"), itemOn("모임", "2027-04-05", "2027-06-07")])).toEqual(["4월 | 2 | 5", `5월 | ${none}`, "6월 | 3 | 7"]);
+  expect(rowsOf([itemOn("요리", "2027-04-02"), itemOn("정리", "2027-06-03")])).toEqual(["4월 | 4월 2일(금) 요리하기", `5월 | ${none}`, "6월 | 6월 3일(목) 정리하기"]);
+});
+
+test("달로 찾기: 날이 없는 칸에는 좁은 화면에서 보이는 칸 이름이 없음", () => {
+  const items = [itemOn("산책", "2027-04-02", "2027-05-03"), itemOn("모임", "2027-04-05", "2027-04-07")];
+  const html = renderToStaticMarkup(<YearTable items={items} cautions={[]} months={["2027-04", "2027-05"]} firstNextYear={undefined} />);
+  expect([...html.matchAll(/data-name="([^"]*)"/g)].map(([, name]) => name)).toEqual(["산책하기", "모임하기", "산책하기"]);
+});
+
+test("달로 찾기: 한 해 내내인 이름은 줄을 늘리지 않음", () => {
+  const item = itemOn("만남", "2027-02-04~2028-02-04");
+  const wholeYear = { ...item, when: { ...item.when, span: "year" as const } };
+  expect(rowsOf([wholeYear, itemOn("산책", "2027-04-02", "2027-05-03")])).toEqual(["4월 | 2", "5월 | 3"]);
+  expect(rowsOf([wholeYear])).toEqual([]);
 });
 
 test("달로 찾기: 한 번 오는 날, 길게 이어지는 때, 조심할 때는 그달의 줄 아래", () => {
@@ -120,15 +139,17 @@ test("견본마다 남은 날이 할 일로 찾기와 달로 찾기에 모두 �
   }
 });
 
-test("견본마다 표의 달이 남은 날과 조심할 때의 달과 같고, 지난 달은 없음", () => {
+test("견본마다 표에 남은 날과 조심할 때의 달이 빠짐없이 이어지고, 지난 달은 없음", () => {
   for (const report of EXAMPLES) {
     for (const today of [madeOn(report), "2027-10-25"]) {
       const cautions = cautionsLeft(report, today);
       const items = itemsOf(report, today);
-      const ahead = [...items.flatMap(({ when }) => when.stretches), ...cautions].flatMap(datesIn).filter((date) => date >= today);
+      const ahead = [...items.filter(({ when }) => when.span !== "year").flatMap(({ when }) => when.stretches), ...cautions].flatMap(datesIn).filter((date) => date >= today);
       const months = monthsOf(items, cautions, today);
       for (const date of ahead) expect(months).toContain(date.slice(0, 7));
       expect(months.every((month) => month >= today.slice(0, 7))).toBe(true);
+      const [first = ""] = months;
+      expect(months).toEqual([...new Set(datesIn({ start: `${first}-01`, end: `${months.at(-1) ?? ""}-01` }).map((date) => date.slice(0, 7)))]);
     }
   }
 });
