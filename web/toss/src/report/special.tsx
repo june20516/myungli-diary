@@ -5,7 +5,8 @@ import { t } from "../copy/ko.ts";
 import { BEST_PROP, PROMISE_PROP, TRIP_PROP, promisePose, propOf, tagPoses } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head, filmLook, tagCut, type HeadLook } from "./band.tsx";
-import { CareNote, inNameOrder } from "./overview.tsx";
+import { JumpLink } from "./jump.tsx";
+import { CareNote, entryId, inNameOrder } from "./overview.tsx";
 import { rarityText } from "./tags.ts";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "./types.ts";
@@ -52,7 +53,14 @@ function DayPage({ date }: { readonly date: string }) {
   return <p className="day-page"><span>{monthTitle(date.slice(0, 7))}</span> <b>{dayNumber({ date })}<span className="spoken">일</span></b> <span>{weekdayName(date)}</span></p>;
 }
 
-export function SpecialHead({ item: { when, head, sheep } }: { readonly item: SpecialItem }) {
+/** 모두 25번. 날짜는 모아 보는 곳에 있어, 누르면 그 이름으로 갑니다(AQ14-R4). */
+function CountLink({ itemKey, count }: { readonly itemKey: string; readonly count: string }) {
+  const label = [count, t("toss-report.special.section.head"), t("toss-report.special.all.way.label.todo")].join(", ");
+  return <JumpLink to={entryId(itemKey)} className="link" label={label}>{count}</JumpLink>;
+}
+
+/** 파일에는 누를 것이 없습니다. */
+export function SpecialHead({ item: { when, head, sheep }, hasLink = false }: { readonly item: SpecialItem; readonly hasLink?: boolean }) {
   const [first] = when.stretches;
   if (when.kind === "best" && first !== undefined) {
     const { className, style } = filmLook("special");
@@ -60,10 +68,11 @@ export function SpecialHead({ item: { when, head, sheep } }: { readonly item: Sp
   }
   const time = whenText(when);
   const joined = joinedOf(when.stretches);
+  const isCount = when.stretches.length > 1 && joined === null;
   return (
     <Head {...head} sheep={sheep}>
       <h3 className="big">{when.title}</h3>
-      {time !== null && <p className="name">{time}</p>}
+      {time !== null && <p className="name">{hasLink && isCount ? <CountLink itemKey={when.key} count={time} /> : time}</p>}
       {joined !== null && <p className="small">{exceptText(joined)}</p>}
     </Head>
   );
@@ -106,7 +115,7 @@ export function ReadingsPart({ report, items, today }: { readonly report: NewYea
       <Section><div className="text"><ReadingsTitle /></div></Section>
       {inNameOrder(items).map((item) => (
         <Section key={item.when.key} id={item.when.key}>
-          <SpecialHead item={item} />
+          <SpecialHead item={item} hasLink />
           <div className="text"><SpecialRead item={item} cautions={cautionsOf(report)} today={today} /></div>
         </Section>
       ))}

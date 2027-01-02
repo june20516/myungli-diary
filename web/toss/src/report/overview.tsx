@@ -48,12 +48,15 @@ function KindDates({ when }: { readonly when: When }) {
     : <DatesByMonth when={when} />;
 }
 
+/** 풀이에서 날짜를 보러 돌아올 자리 */
+export const entryId = (key: string) => `dates-${key}`;
+
 /** 이름 하나의 소품, 이름, 할 일, 날짜. 첫 문장을 모르는 앞 리포트에는 할 일이 없습니다. 파일과 첫 화면의 견본에는 풀이로 가는 링크가 없습니다. */
 export function KindEntry({ item: { when, prop, text }, hasLink = false }: { readonly item: SpecialItem; readonly hasLink?: boolean }) {
   const read = t("toss-report.special.all.more.cta.read");
   const todo = leadAndRest(text)?.lead;
   return (
-    <li>
+    <li id={hasLink ? entryId(when.key) : undefined}>
       {prop === undefined ? <span className="prop" /> : <PropImage prop={prop} />}
       <div>
         <h4 className="name">{when.title}</h4>
