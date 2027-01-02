@@ -1,5 +1,5 @@
 {
-  "version": "ea1e050cfc73dfd9",
+  "version": "35afdb4837da9bb3",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -21042,7 +21042,7 @@
       "key": "new_year_2027.glance.byeong.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 익힌 것을 이어 가세요."
+      "body": "남은 날에는 그때 익힌 것을 이어 가세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -21448,7 +21448,7 @@
       "key": "new_year_2027.glance.eul.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 만든 것을 다시 꺼내 보세요."
+      "body": "남은 날에는 그때 만든 것을 다시 꺼내 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -21791,7 +21791,7 @@
       "key": "new_year_2027.glance.gap.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 꺼낸 말의 답을 들어 보세요."
+      "body": "남은 날에는 그때 꺼낸 말의 답을 들어 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -22155,7 +22155,7 @@
       "key": "new_year_2027.glance.gi.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 빠졌던 것을 다시 펴 보세요."
+      "body": "남은 날에는 그때 빠졌던 것을 다시 펴 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -22582,7 +22582,7 @@
       "key": "new_year_2027.glance.gye.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 함께 웃은 사람을 만나 보세요."
+      "body": "남은 날에는 그때 함께 웃은 사람을 만나 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -23030,7 +23030,7 @@
       "key": "new_year_2027.glance.gyeong.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 한 약속을 마저 지키세요."
+      "body": "남은 날에는 그때 한 약속을 마저 지키세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -23499,7 +23499,7 @@
       "key": "new_year_2027.glance.im.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 모은 것을 세어 보세요."
+      "body": "남은 날에는 그때 모은 것을 세어 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -23926,7 +23926,7 @@
       "key": "new_year_2027.glance.jeong.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 시작한 일을 이어 가세요."
+      "body": "남은 날에는 그때 시작한 일을 이어 가세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -24353,7 +24353,7 @@
       "key": "new_year_2027.glance.mu.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 배운 것을 써먹어 보세요."
+      "body": "남은 날에는 그때 배운 것을 써먹어 보세요."
     },
     {
       "slot": "new_year_2027.glance",
@@ -24801,7 +24801,7 @@
       "key": "new_year_2027.glance.sin.passed",
       "variant": "single",
       "lang": "ko",
-      "body": "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 해낸 일을 떠올려 보세요."
+      "body": "남은 날에는 그때 해낸 일을 떠올려 보세요."
     },
     {
       "slot": "new_year_2027.glance",
