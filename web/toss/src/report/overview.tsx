@@ -1,6 +1,6 @@
 // 특별한 날을 모아 보는 곳(V173). 종류별로는 이름마다 날짜를, 월별로는 고른 달의 날짜마다 이름을 적습니다.
 import { boardOf, touches, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { t } from "../copy/ko.ts";
 import { BEST_PROP, monthProp } from "../stickers/props.ts";
 import { PropImage, Stickers } from "../stickers/stickers.tsx";
@@ -10,14 +10,16 @@ import { MonthSign } from "./cells.tsx";
 import type { SpecialItem } from "./special.tsx";
 import { Section } from "./text.tsx";
 import type { NewYearReport, Period } from "./types.ts";
-import { cautionsMet, nearest, stretchDays, stretchText } from "./when-words.ts";
-import { cautionsOf, madeOn, type When } from "./when.ts";
-import { dayText, isNextYear, monthTitle } from "./words.ts";
+import { cautionsMet, daysInMonth, stretchDays, stretchText, stretchesLeft } from "./when-words.ts";
+import { cautionsOf, madeOn, type Stretch, type When } from "./when.ts";
+import { dayText, groupByMonth, isNextYear, monthOf, monthTitle } from "./words.ts";
 
-/** 여기까지는 드는 때를 모두 적습니다. 넘으면 모두는 풀이의 판에 있습니다. */
-const WRITTEN = 6;
+/** 여기까지는 날짜마다 요일을 적습니다. 넘으면 달로 묶고 요일을 뺍니다. */
+const WITH_WEEKDAYS = 6;
+/** 한 달에 이만큼 들면 한 줄에 한 달만 놓습니다. 두 달씩이면 날짜가 줄을 꺾습니다. */
+const CROWDED = 5;
 
-const isMany = ({ stretches }: When) => stretches.length > WRITTEN;
+const isMany = ({ stretches }: When) => stretches.length > WITH_WEEKDAYS;
 
 export function OverviewHead({ report }: { readonly report: NewYearReport }) {
   const from = madeOn(report);
@@ -29,17 +31,34 @@ export function OverviewHead({ report }: { readonly report: NewYearReport }) {
   );
 }
 
-/** 하나뿐인 날만 크게 적습니다. 여럿 가운데 하나가 크면 제일 좋은 날로 읽힙니다. */
+/** 달로 묶은 날짜: 2월 14, 26일 */
+function MonthDates({ stretches }: { readonly stretches: readonly Stretch[] }) {
+  const months = groupByMonth(stretches.map(({ start, end }) => ({ date: start, start, end })));
+  return (
+    <dl className={months.some(({ days }) => days.length >= CROWDED) ? "month-dates one" : "month-dates"}>
+      {months.map(({ key, days }) => (
+        <div key={key}>
+          <dt>{isNextYear(`${key}-01`) && <small>{key.slice(0, 4)}년</small>}{monthOf(`${key}-01`)}월</dt>
+          <dd>{days.map((day, index) => <Fragment key={day.date}>{index > 0 && " "}<span>{daysInMonth(day)}{index < days.length - 1 ? "," : "일"}</span></Fragment>)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 남은 날을 접지 않고 모두 적습니다(AQ12-R10). 하나뿐인 날만 크게 적습니다. 여럿 가운데 하나가 크면 제일 좋은 날로 읽힙니다. */
 function KindDates({ when }: { readonly when: When }) {
   const { span, stretches } = when;
   if (span === "year") return <p className="dates-line">{t("toss-report.special.tag.count.label.year")}</p>;
   const [only] = stretches;
   if (stretches.length === 1 && only !== undefined) return <p className="dates-line"><StretchDate stretch={only} /></p>;
-  const { shown, rest } = nearest(when, WRITTEN);
+  const left = stretchesLeft(when);
+  if (isMany(when)) return <MonthDates stretches={left} />;
+  // 이어진 날과 해가 붙는 날은 길어서 넓은 칸에 놓습니다.
+  const isLong = left.some(({ start, length }) => length > 1 || isNextYear(start));
   return (
-    <p className={shown.some(({ length }) => length > 1) ? "after spans" : "after"}>
-      {shown.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}
-      {rest > 0 && <span className="rest-count">{t("toss-report.special.all.count.label", { n: rest })}</span>}
+    <p className={isLong ? "after spans" : "after"}>
+      {left.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}
     </p>
   );
 }
@@ -52,7 +71,7 @@ export function KindRow({ item: { when, prop }, isLink }: { readonly item: Speci
       <div>
         <div className="name-row">
           <p className="name">{when.title}</p>
-          {isLink && <span className="go">{t(`toss-report.special.all.more.cta.${isMany(when) ? "dates" : "read"}`)}</span>}
+          {isLink && <span className="go">{t("toss-report.special.all.more.cta.read")}</span>}
         </div>
         <KindDates when={when} />
       </div>

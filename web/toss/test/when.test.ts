@@ -32,7 +32,10 @@ test("잇따르는 날은 달과 해가 바뀌어도 한 덩이", () => {
 
 test("같은 길이로 이어지는 때는 모두, 앞서 만든 리포트는 첫째 때만 알고 다 모른다고 알림", () => {
   const run = whens(JULY).find(({ key }) => key === "tag-good_days_run");
-  expect([run?.stretches.length, run?.isComplete]).toEqual([3, true]);
+  const allPeriods = JULY.tags?.find(({ kind }) => kind === "good_days_run")?.allPeriods ?? [];
+  expect(allPeriods.length).toBeGreaterThan(1);
+  expect(run?.stretches.map(({ start, end }) => ({ start, end }))).toEqual(allPeriods.map(({ start, end }) => ({ start, end })));
+  expect(run?.isComplete).toBe(true);
   const period = { start: "2027-08-05", end: "2027-08-08" };
   expect(tagWhen({ period })).toMatchObject({ stretches: [{ ...period, length: 4 }], isComplete: false });
 });
