@@ -307,7 +307,6 @@
   keys:
     - toss-report.cover.title
     - toss-report.cover.period.note
-    - toss-report.cover.pattern.note
     - "toss-report.level.label#veryGood"
     - "toss-report.level.label#good"
     - "toss-report.level.label#neutral"
@@ -373,7 +372,6 @@
     - toss-report.month.prev.cta
     - toss-report.month.next.cta
     - toss-report.calendar.section.head
-    - toss-report.calendar.pick.note
     - params: {n: text}
       keys: ["toss-report.calendar.legend.label#veryGood"]
     - params: {n: text}
@@ -385,7 +383,6 @@
     - toss-report.calendar.caution.note
     - toss-report.special.section.head
     - toss-report.special.rule.body
-    - toss-report.special.basis.note
     - toss-report.special.readings.head
     - toss-report.special.best.title
     - toss-report.special.best.next.title
@@ -404,10 +401,6 @@
     - "toss-report.special.tag.count.label#year"
     - params: {n: text, k: text}
       keys: ["toss-report.special.tag.count.label#runs"]
-    - "toss-report.special.tag.pick.note#days"
-    - "toss-report.special.tag.pick.note#period"
-    - params: {n: text}
-      keys: [toss-report.special.tag.all.cta]
     - params: {n: text}
       keys: [toss-report.special.tag.rare.label]
     - "toss-report.special.all.note#year"
@@ -419,8 +412,6 @@
       keys: [toss-report.special.all.count.label]
     - "toss-report.special.all.more.cta#read"
     - "toss-report.special.all.more.cta#dates"
-    - params: {months: text}
-      keys: [toss-report.special.all.month.most.label]
     - params: {date: text}
       keys: [toss-report.special.all.month.best.label]
     - toss-report.special.all.month.none.body

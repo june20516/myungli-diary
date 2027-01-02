@@ -200,7 +200,6 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `toss-report.cover.title` | 화면 문구 | 첫 장에서 양 아래의 작은 제목. 이 사람의 2027년. 바로 아래에 올해의 제목(year.theme.title)이 크게 놓임 | **28** | name 10 | 2 | `toss.name` 17 | 280 / 350 | 늘 |
 | `toss-report.cover.period.note` | 화면 문구 | 2027년 2월 4일부터 2028년 2월 4일까지의 풀이라는 설명 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-report.cover.pattern.note` | 화면 문구 | 없앨 자리(AQ12). 한 해의 선을 없앰. web이 달 칸으로 바꾸면 지움 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.level.label` | 화면 문구 | 하루의 등급 이름 넷(수 없이). 날짜 달력, 7월 27일, 파일에서 색과 모양 옆에 붙음. 첫 화면의 견본 달력과 같은 말 (4개) | **11** |  | 1 | `type.label.lg` 14 | 132 / 160 | 늘 |
 | `toss-report.strip.item.label` | 화면 문구 | 항목 띠의 이름. 놓이는 차례대로 한눈에, 특별한 날, 한 해, 주제, 열두 달, 날짜로 찾는 곳 (5~6개). 가로로 밀리는 띠라 한 칸 폭 | **8** |  | 1 | `type.label.lg` 14 | 96 / 96 | 늘 |
 | `toss-report.headline.main.body` | 리포트 문장 | 1 한 줄. 올해를 말하는 첫 문장 | **96** |  | 6 | `toss.lead` 19 | 280 / 350 | 늘 |
@@ -250,7 +249,6 @@
 | `toss-report.month.next.cta` | 화면 문구 | 6 다음 달 보기 | **8** |  | 1 | `type.label.lg` 14 | 106 / 141 | 늘 |
 | `toss-report.calendar.section.head` | 화면 문구 | 7 등급마다 날짜를 찾아보는 곳의 제목. 바로 아래의 단추 셋이 등급이므로 날짜로 찾는 곳임을 말함. 특별한 날과 다른 것임이 이름에서 드러나야 함 | **15** |  | 3 | `toss.big` 28 | 128 / 198 | 늘 |
 | `toss-report.calendar.main.body` | 리포트 문장 | 7 잘 풀리는 날과 조심할 날의 수로 말하는 한 단락 | **99** | n 3 | 6 | `type.sentence.card` 17 | 280 / 350 | 늘 |
-| `toss-report.calendar.pick.note` | 화면 문구 | 없앨 자리(AQ12). 등급 단추 셋이 늘 하나를 고른 채라 읽는 법이 필요 없음. web이 바꾸면 지움 | **50** |  | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.calendar.legend.label` | 화면 문구 | 7 네 등급 이름과 날 수. 화면에서는 무난을 뺀 셋이 단추이고 누르면 그 등급의 날짜가 달마다 나옴. 파일에서는 넷 모두 달력의 범례 (4개). 이름 한 줄, 수 한 줄 | **11** | n 3 | 2 | `type.label.lg` 14 | 84 / 108 | 늘 |
 | `toss-report.calendar.caution.note` | 화면 문구 | 조심할 날이 무슨 뜻인지 한 줄. 나쁜 일이 생기는 날이 아니라 무엇을 줄이면 좋은 날인지. 몇 주 이어지는 조심할 때와 다르게 하루씩 따로라는 것이 드러나면 좋음(처음 보는 에이전트 둘이 둘의 관계를 물음). 조심을 고른 때의 날짜 아래, 파일에서는 날 수 넷 아래 | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.section.head` | 화면 문구 | 특별한 날 제목. 한눈에 바로 다음, 모아 보는 곳의 제목 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |
@@ -259,7 +257,6 @@
 | `toss-report.special.all.view.label` | 화면 문구 | 모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로 (2개) | **11** |  | 1 | `type.label.lg` 14 | 130 / 170 | 늘 |
 | `toss-report.special.all.count.label` | 화면 문구 | 때가 일곱 번 이상일 때 가까운 날짜 셋 뒤. 그 뒤로 몇 번 더 있는지 | **16** | n 2 | 1 | `type.body.ui` 14 | 224 / 294 | 늘 |
 | `toss-report.special.all.more.cta` | 화면 문구 | 이름마다 있는 글자 링크 둘. 그날의 풀이로 감. 때가 일곱 번 이상이면 거기서 날짜를 모두 본다는 말. 파일에는 없음 (2개) | **8** |  | 1 | `type.caption.lg` 13 | 88 / 104 | 늘 |
-| `toss-report.special.all.month.most.label` | 화면 문구 | 없앨 자리(AQ12). 몰린 달을 가장 좋은 달로 읽음. web이 쓰지 않으면 지움 | **36** | months 14 | 2 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.all.month.best.label` | 화면 문구 | 월별로 볼 때 달 단추 아래 한 줄. 트로피가 붙은 달에 가장 좋은 날이 있다는 것을 그 날짜와 함께 | **33** | date 13 | 2 | `type.caption.lg` 13 | 256 / 326 | 늘 |
 | `toss-report.special.all.month.none.body` | 화면 문구 | 월별로 볼 때 고른 달에 특별한 날이 없으면 목록 자리에 한 줄 | **19** |  | 1 | `toss.name` 17 | 280 / 350 | 늘 |
 | `toss-report.special.all.none.label` | 화면 문구 | 특별한 날이나 그 등급의 날이 하나도 없는 달. 판의 빈 칸과 달 단추에 적는 짧은 말 둘 (2개) | **3** |  | 1 | `type.caption.lg` 13 | 40 / 56 | 늘 |
@@ -269,15 +266,12 @@
 | `toss-report.special.when.span.label` | 화면 문구 | 달을 넘는 기간의 띠에 적는 낱말 셋: 시작하는 날 뒤, 이어지는 달, 끝나는 날 뒤 (3개) | **4** | d 2 | 1 | `type.label.lg` 14 | 72 / 88 | 늘 |
 | `toss-report.special.when.less.note` | 화면 문구 | 조심할 때에 지킬 것 한 문장(하루에 한 가지만). 바로 위에 표시와 이름(glance.item.label의 조심할 때)과 기간이 있으므로 기간을 되풀이하지 않음. 좋은 날과 겹쳐도 된다는 말은 special.rule.body가 이미 했으므로 되풀이하지 않음. 그 안에 드는 좋은 날이 있을 때만. 하나짜리 판에서는 날짜보다 먼저, 종류별로 볼 때는 목록이 끝난 바로 뒤, 월별로 볼 때는 그 기간에 드는 날을 묶은 줄의 머리 | **88** |  | 4 | `type.body.ui` 14 | 264 / 334 | 늘 |
 | `toss-report.special.when.less.until.label` | 화면 문구 | 월별로 볼 때 조심할 때의 묶음 끝. 기간이 다음 달로 이어지면 언제까지인지 한 줄 | **11** | date 13 | 1 | `type.caption.lg` 13 | 264 / 334 | 늘 |
-| `toss-report.special.basis.note` | 화면 문구 | 없앨 자리(AQ12-R8). 겹칠 때의 규칙은 special.rule.body가 한 번 말함. web이 쓰지 않게 된 뒤에 지움 | **125** |  | 5 | `type.caption.lg` 13 | 280 / 350 | 늘 |
 | `toss-report.special.best.title` | 화면 문구 | 8 올해 가장 좋은 날 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.best.next.title` | 화면 문구 | 가장 좋은 날이 2028년이거나, 풀이 기간이 시작한 뒤에 만들어 남은 날에서만 고른 리포트의 제목(AQ11-WB3). 해를 말하지 않음. 2028년이면 날짜에 해가 붙음. 첫머리에도 같은 글 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.title` | 화면 문구 | 8 여행 가기 좋은 기간 이름 | **24** |  | 3 | `toss.name` 17 | 128 / 198 | 늘 |
 | `toss-report.special.travel.direction.label` | 화면 문구 | 8 여행 방향 다섯(북, 동, 남, 서, 남서). 기간 뒤에 붙음 (5개) | **11** |  | 1 | `toss.name` 17 | 160 / 160 | 늘 |
 | `toss-report.special.tag.title` | 리포트 문장 | 8 이름표의 이름(열여덟 가지). 첫머리, 본문, 모아 보는 곳, 파일, 공유 그림에 같은 글 (0~4개) | **20** |  | 4 | `toss.big` 28 | 128 / 198 | 늘 |
 | `toss-report.special.tag.count.label` | 화면 문구 | 8 이름 아래의 작은 글. 때가 여럿일 때의 묶음말(모두 몇 번, 며칠씩 몇 번. "22일"은 날짜로 읽혀 번으로 셈)과 한 해 내내. 때가 하나면 그 날짜와 길이를 적음. 만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음 (5개) | **18** | n 3, k 2 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
-| `toss-report.special.tag.pick.note` | 화면 문구 | 없앨 자리(AQ12). 드는 날을 모두 적어 고른 까닭이 필요 없음. web이 새 판으로 바꾸면 지움 (2개) | **75** |  | 3 | `type.caption.lg` 13 | 280 / 350 | 늘 |
-| `toss-report.special.tag.all.cta` | 화면 문구 | 없앨 자리(AQ12). 드는 날을 모두 적어 달력으로 보낼 까닭이 없음. web이 새 판으로 바꾸면 지움 | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.tag.rare.label` | 화면 문구 | 8 이 이름표가 약 몇 명 중 한 명에게 있는지. 5명 중 1명보다 흔하면 줄을 뺌(AQ10) | **20** | n 3 | 1 | `type.label.lg` 14 | 280 / 350 | 늘 |
 | `toss-report.special.tag.body` | 리포트 문장 | 8 이름표의 풀이. 첫 문장은 요점. 원문이 해나 운을 말한 것이면 그날을 직접 말한 것처럼 적지 않음(D121) (0~4개) | **153** |  | 9 | `type.sentence.card` 17 | 280 / 350 | 늘 |
 | `toss-report.special.promise.title` | 화면 문구 | 8 중요한 약속을 잡기 좋은 날 이름 | **24** |  | 2 | `toss.big` 28 | 280 / 350 | 늘 |

@@ -3690,7 +3690,7 @@
   purpose: info
   user_state: "한 해에 언제 힘을 내고 언제 아낄지 봅니다."
   structure: "달 이름은 화면이 크게 보입니다. 어떤 때인지 한 문장, 할 일이나 덜 할 일 한 문장. 전체 48자 안입니다. 같은 천간, 달, 등급, 나이의 달 글(new_year_2027.month)과 까닭과 할 일이 같아야 하므로, 어느 한쪽을 고치면 다른 쪽도 함께 고칩니다(AQ10-R5)."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. glance.<일간>.<달의 지지>.<good|caution>. 뽑힐 수 있는 196짝만 있습니다(core #2068). 나이 끝은 month와 같습니다. 남은 달에 힘이 붙는 때가 없으면 glance.<일간>.passed이고, month_date는 올해의 힘이 붙는 달의 첫날입니다. 그달이 며칠 남았을 수도 있어 지났다고 말하지 않습니다(AQ11-R1)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. glance.<일간>.<달의 지지>.<good|caution>. 뽑힐 수 있는 196짝만 있습니다(core #2068). 나이 끝은 month와 같습니다. 남은 달에 힘이 붙는 때가 없으면 glance.<일간>.passed이고, month_date는 올해의 힘이 붙는 달의 첫날입니다. passed의 글은 바로 윗줄(glance.item.label의 passed와 기간)이 때를 말하므로 날짜를 되풀이하지 않습니다(AQ12)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:

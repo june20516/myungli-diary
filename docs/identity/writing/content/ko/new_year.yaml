@@ -3626,16 +3626,16 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.chuk.caution, text: "추운 아침마다 할 일이 많아 보여요. 사흘 하고 하루는 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.chuk.caution.teen, text: "이불 밖이 귀찮은 겨울이에요. 싫은 일은 오 분만 하고 쉬세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gye.chuk.caution.senior, text: "추위에 설 준비까지 겹쳐요. 바깥일은 해가 있는 낮에만 하세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 꺼낸 말의 답을 들어 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 만든 것을 다시 꺼내 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 익힌 것을 이어 가세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 시작한 일을 이어 가세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 배운 것을 써먹어 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 빠졌던 것을 다시 펴 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 한 약속을 마저 지키세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 해낸 일을 떠올려 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 모은 것을 세어 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gye.passed, text: "힘이 붙는 때는 {month_date}부터 한 달이었어요. 그때 함께 웃은 사람을 만나 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.passed, text: "남은 날에는 그때 꺼낸 말의 답을 들어 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.eul.passed, text: "남은 날에는 그때 만든 것을 다시 꺼내 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.byeong.passed, text: "남은 날에는 그때 익힌 것을 이어 가세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.jeong.passed, text: "남은 날에는 그때 시작한 일을 이어 가세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.mu.passed, text: "남은 날에는 그때 배운 것을 써먹어 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gi.passed, text: "남은 날에는 그때 빠졌던 것을 다시 펴 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gyeong.passed, text: "남은 날에는 그때 한 약속을 마저 지키세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.sin.passed, text: "남은 날에는 그때 해낸 일을 떠올려 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.passed, text: "남은 날에는 그때 모은 것을 세어 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gye.passed, text: "남은 날에는 그때 함께 웃은 사람을 만나 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.sa.good, text: "만들고 보여 주는 일에 힘이 붙어요. 좋아하는 것 하나를 사람들에게 보여 주세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.sa.good.teen, text: "재주를 보여 주기 좋은 때예요. 만든 것 하나를 친구에게 보여 주세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.sa.good.senior, text: "솜씨가 빛나는 때예요. 잘하는 것 하나를 나눠 보세요."}
