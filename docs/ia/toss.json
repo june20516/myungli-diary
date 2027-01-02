@@ -1414,22 +1414,37 @@
     {
      "id": "toss-report.special.section.head",
      "source": "ui",
-     "role": "8 특별한 날 제목. 모아 보는 판의 제목이기도 함"
+     "role": "8 특별한 날 제목. 모아 보는 곳의 제목이기도 함"
     },
     {
      "id": "toss-report.special.all.note",
      "source": "ui",
-     "role": "특별한 날을 한꺼번에 보는 판의 도움말. 이름을 누르면 그날의 풀이로 간다는 것. 제목과 풀이 기간 바로 아래"
+     "role": "특별한 날을 모아 보는 곳의 제목 바로 아래. 왜 2월 4일부터 1년인지 짧게. 풀이 기간이 시작한 뒤에 만든 리포트는 만든 날부터 2028년 2월 4일까지 남은 날이라는 것"
     },
     {
-     "id": "toss-report.special.all.always.label",
+     "id": "toss-report.special.all.view.label",
      "source": "ui",
-     "role": "모아 보는 판의 맨 위 한 줄. 한 해 내내인 이름표의 이름. 날짜가 없어 달 칸에 적지 않음"
+     "role": "모아 보는 곳의 보기 둘을 바꾸는 단추: 할 일마다, 달마다. \"일\"과 \"날\"이 헷갈리지 않는 말"
+    },
+    {
+     "id": "toss-report.special.all.count.label",
+     "source": "ui",
+     "role": "이름마다 크게 적은 첫 날짜 아래. 때가 일곱 번 이상일 때 그날부터 모두 몇 번인지. 바로 아래에 드는 달을 칠한 열두 달 자가 옴"
+    },
+    {
+     "id": "toss-report.special.all.more.cta",
+     "source": "ui",
+     "role": "이름마다 있는 글자 링크 둘. 그날의 풀이로 감. 때가 일곱 번 이상이면 거기서 날짜를 모두 본다는 말. 파일에는 없음"
+    },
+    {
+     "id": "toss-report.special.all.month.count.label",
+     "source": "ui",
+     "role": "달로 볼 때 고른 달 이름 옆. 그달에 특별한 날이 몇 번인지. 달 단추에도 수만 짧게 적음"
     },
     {
      "id": "toss-report.special.all.none.label",
      "source": "ui",
-     "role": "모아 보는 판에서 특별한 날이 하나도 없는 달의 칸"
+     "role": "특별한 날이 하나도 없는 달. 하나짜리 판의 빈 칸, 달 단추의 짧은 말과 고른 달의 한 줄"
     },
     {
      "id": "toss-report.special.item.todo.body",
@@ -1439,7 +1454,7 @@
     {
      "id": "toss-report.special.when.next.label",
      "source": "ui",
-     "role": "그림 위 한 줄. 때가 여럿이면 가장 가까운 날과 남은 날, 하나뿐이면 시작까지 남은 날, 오늘이면 오늘임. 파일에는 없음"
+     "role": "그림 위 한 줄. 때가 여럿이면 가장 가까운 날과 남은 날, 하나뿐이면 시작까지 남은 날, 오늘이면 오늘임. 파일에는 없음. 이미 시작한 기간에는 없음"
     },
     {
      "id": "toss-report.special.when.span.label",
@@ -1489,7 +1504,7 @@
     {
      "id": "toss-report.special.tag.count.label",
      "source": "ui",
-     "role": "8 이름 아래의 작은 글. 때가 여럿일 때의 묶음말(모두 며칠, 며칠씩 몇 번)과 한 해 내내. 때가 하나면 그 날짜와 길이를 적음. 만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음"
+     "role": "8 이름 아래의 작은 글. 때가 여럿일 때의 묶음말(모두 몇 번, 며칠씩 몇 번. \"22일\"은 날짜로 읽혀 번으로 셈)과 한 해 내내. 때가 하나면 그 날짜와 길이를 적음. 만든 날부터 남은 날만 센 값이라 한 해에 며칠이라고 하지 않음"
     },
     {
      "id": "toss-report.special.tag.pick.note",

@@ -1,0 +1,118 @@
+// 특별한 날의 그림(하나, 모아 보는 판)과 달 칸. 시안의 모든 화면과 파일이 함께 쓴다. 문구는 writing의 안(#2118)과 가안이다
+import { boardOf, filledRows, monthsFrom, runsOf, touches } from "../../web/toss/board/board.js";
+import { PROPS, propOf } from "../2026-12-30-toss-story/draw.js";
+import { at, day, head, monthOf, picture, query, range, tagPoses, text, weekday, when } from "../2026-12-30-toss-body/parts.js";
+
+const WRITTEN = 6;
+const IMG = "/docs/identity/design/web/toss/story/img/";
+const GROUNDS = ["--violet", "--sun", "--mint", "--night"];
+const onOf = (ground) => (["--sun", "--mint"].includes(ground) ? "var(--ink)" : "#fff");
+
+// writing이 정한 새 이름과 할 일 한 문장(#2118). 견본 응답에는 아직 앞 이름이 들어 있다
+const COPY = {
+  jaeseong_day: ["돈 이야기 꺼내기 좋은 날", "받을 돈이나 함께 낼 돈이 있다면 이날 말해 보세요."], gwanseong_day: ["맡은 일 마무리하기 좋은 날", "하기로 한 일을 이날 끝내고, 다 됐다고 알려 주세요."],
+  inseong_day: ["모르는 것 물어보기 좋은 날", "혼자 고민하던 것을 잘 아는 사람에게 물어보세요."], samhap: ["여럿이 모이기 좋은 날", "식사든 소풍이든, 여럿이 모이는 일을 이날로 잡아 보세요."],
+  gwiin_year: ["귀인에게 부탁하기 좋은 해", "어려운 일이 생기면 믿을 만한 사람에게 먼저 말해 보세요."], dohwa: ["차려입고 나서기 좋은 날", "아끼느라 못 입던 옷을 꺼내 입고 사진도 한 장 남겨 보세요."],
+  hwagae: ["조용히 몰두하기 좋은 날", "글, 그림, 공부 가운데 하나를 골라 조용한 자리에서 해 보세요."], good_days_run: ["미룬 일 몰아서 하기 좋은 며칠", "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요."],
+  good_months_run: ["새로운 것 시작하기 좋은 때", "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요."], cheonsa: ["미안했던 일 풀기 좋은 날", "늦은 사과라도 이날 짧게 전해 보세요."],
+};
+const timesOf = ({ period, allPeriods, allDates }) => allPeriods ?? (period ? [period] : runsOf(allDates ?? []));
+const daysIn = ({ start, end }) => (at(end) - at(start)) / 86400000 + 1;
+/** 날이 많을 때의 묶음말: 모두 22번, 이틀씩 6번. "22일"은 날짜로도 읽혀 번으로 센다 */
+function countOf(runs) {
+  const lengths = new Set(runs.map(daysIn));
+  const [length] = lengths;
+  if (lengths.size === 1 && length > 1) return `${length === 2 ? "이틀" : `${length}일`}씩 ${runs.length}번`;
+  return `모두 ${runs.length}번`;
+}
+export const color = ({ ground, line }) => (ground ? `style="--ground:var(${ground});--on:${onOf(ground)}"` : line ? `style="--ground:var(--ink)"` : "");
+export const look = ({ ground, line }) => (ground || line ? "" : "film");
+export const monthName = ({ month, year }) => `<p class="month">${when(year, () => `<small>${year}년</small>`)}${month}월</p>`;
+export const TAIL = { from: "부터", to: "까지", through: "내내" };
+export const week = ({ weekdays, length }) => `<small>${weekdays.map(({ name }) => name).join(length > 2 ? "~" : " ")}</small>`;
+const shortName = (title) => title.replace(/(기) 좋은 \S+$/, "$1");
+export const pin = (kind) => `<i class="pin ${look(kind)} ${kind.line ? "line" : ""}" ${kind.line ? "" : color(kind)}><img src="${IMG}${kind.prop}.webp" alt=""></i>`;
+/** 첫 날짜 칸부터 마지막 칸까지. inside(month)가 칸의 속을 그린다 */
+export const cells = (months, inside, extra = () => "") => months.map((month) => `<div class="${month.pieces?.length === 0 ? "empty" : ""}${month.gone ? " gone" : ""}" ${extra(month)}>${monthName(month)}${inside(month)}</div>`).join("");
+
+/** 리포트 하나의 특별한 날. today보다 앞은 옅게 둔다. still이면 남은 날을 세지 않는다(파일) */
+export function specialOf(report, { today, still = false }) {
+  const from = report.calendar.countsFrom ?? report.start, { best, trip, promise } = report.specialDays, tags = report.tags ?? [];
+  const cautions = report.months.filter(({ flow }) => flow === "caution"), poses = tagPoses(tags);
+  const kinds = [
+    best && { id: "best", title: "2027년에 가장 좋은 날", todo: "꼭 잘됐으면 하는 일 하나를 이날로 잡아 보세요.", prop: PROPS.best, sheep: "star", runs: [{ start: best.date, end: best.date }], text: best.text, note: best.note },
+    trip && { id: "trip", title: "여행 가기 좋은 날", todo: "사는 지역보다 북쪽에 있는, 강이나 바다가 보이는 숙소를 찾아보세요.", prop: PROPS.trip, sheep: "trip", runs: [trip], text: trip.text, note: trip.note },
+    ...tags.map((tag, i) => ({ id: `tag-${i}`, title: COPY[tag.kind]?.[0] ?? text(tag.title), todo: COPY[tag.kind]?.[1], months: tag.count?.unit === "month" ? tag.count.value : 0, prop: propOf(tag), sheep: poses[i], ground: GROUNDS[i], runs: timesOf(tag), whole: !tag.count, text: tag.text, note: tag.note })),
+    promise && { id: "promise", title: "중요한 약속 잡기 좋은 날", todo: "어려운 부탁이나 화해, 중요한 의논이 있다면 이날 만나서 이야기해 보세요.", prop: PROPS.promise, sheep: "note", line: true, runs: runsOf(promise.dates), text: promise.text, note: promise.note },
+  ].filter(Boolean);
+  const state = (run) => `${run.end < today ? " past" : ""}${touches(run, cautions) ? " care" : ""}`;
+  const date = (kind) => (piece) => `<span class="date ${piece.shape} ${look(kind)}${state(piece)}">${piece.shape === "whole" ? `${piece.days}${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}${when(piece.shape !== "through" && touches(piece, cautions), () => '<span class="less">가볍게</span>')}</span>`;
+  const board = (kind) => `<div class="board" ${color(kind)}>${cells(filledRows(boardOf(from, [kind])), ({ pieces }) => `<div class="dates">${pieces.map(date(kind)).join("") || '<span class="none">없음</span>'}</div>`)}</div>`;
+  const coming = ({ runs, whole }) => (whole ? undefined : runs.find(({ end }) => end >= today));
+  function nextDay(kind) {
+    const run = coming(kind);
+    if (!run || run.start < today) return "";
+    const left = (at(run.start) - at(today)) / 86400000, rest = left > 0 ? `${kind.runs.length === 1 && run.start !== run.end ? "시작까지 " : ""}${left}일 남았어요` : "오늘이에요";
+    return `<p class="next-day">${kind.runs.length === 1 ? rest : `<span>가장 가까운 날은 ${day(run.start)} ${weekday(run.start)}이에요.</span> <span>${rest}</span>`}</p>`;
+  }
+  /** 때가 하나면 수 대신 그 날짜를 적는다. 이레까지는 요일을 붙이고, 길이는 날짜 뒤에 온다 */
+  function whenOf({ runs, whole, months }, brief = false) {
+    if (whole) return "한 해 내내";
+    if (runs.length > 1) return countOf(runs);
+    const [{ start, end }] = runs, length = daysIn(runs[0]);
+    const named = (iso, words = day(iso)) => (brief || length > 7 ? words : `${words} ${weekday(iso)}`);
+    if (start === end) return named(start);
+    const last = monthOf(start) === monthOf(end) ? `${at(end).getUTCDate()}일` : day(end);
+    return `${named(start)} ~ ${named(end, last)}${brief ? "" : `, ${months ? `${months}개월` : `${length}일`}`}`;
+  }
+  const careMonths = (runs) => cautions.filter((month) => runs.some((run) => touches(run, [month]))).map(({ start, end }) => `${day(start)} ~ ${day(end)}`).join(", ");
+  const careKey = (kind) => when(!kind.whole && kind.runs.some((run) => touches(run, cautions)), () => `<p class="small">'가볍게'가 붙은 날은 조심할 때(${careMonths(kind.runs)})와 겹쳐요. 좋은 날이지만 일을 크게 벌이지는 마세요.</p>`);
+  function item(kind, drawing = board, tail = careKey) {
+    const lead = kind.text.segments.slice(0, kind.text.leadCount).map((one) => one.text).join("").trim();
+    const rest = kind.text.segments.slice(kind.text.leadCount).map((one) => one.text).join("").trim();
+    return `<section id="${kind.id}">${head(`<h3 class="big">${kind.title}</h3><p class="name">${whenOf(kind)}</p>`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground)}
+      <div class="text"><p class="first">${kind.todo ?? lead}</p>${when(!kind.whole, () => `<div class="when">${when(!still, () => nextDay(kind))}${drawing(kind)}${tail(kind)}</div>`)}<p class="rest">${kind.todo ? lead : ""} ${rest}</p>${when(kind.note, () => `<p class="small quiet">${text(kind.note)}</p>`)}</div></section>`;
+  }
+  const monthKeys = monthsFrom(from, []).filter(({ gone }) => !gone);
+  const yearKeys = monthsFrom(report.start, []).slice(0, 12);
+  const daysOf = (key, runs) => runs.filter(({ start, end }) => start.slice(0, 7) <= key && key <= end.slice(0, 7));
+  /** 모두가 함께 쓰는 열두 달 자. 드는 달은 칠하고 숫자가 굵다 */
+  const ruler = (kind) => `<div class="ruler" aria-hidden="true">${yearKeys.map(({ key, month }, i) => `<i class="${daysOf(key, kind.runs).length ? "on" : key < from.slice(0, 7) ? "gone" : ""}">${month}${when(i === 0 || i === 11, () => "<small>월</small>")}</i>`).join("")}</div>`;
+  const shortRange = ({ start, end }) => `${day(start).slice(0, -1)}~${monthOf(start) === monthOf(end) ? `${at(end).getUTCDate()}일` : day(end)} <small>${weekday(start)[0]}${daysIn({ start, end }) > 2 ? "~" : ", "}${weekday(end)[0]}</small>`;
+  const shortDate = (iso) => `<span>${day(iso)} <small>${weekday(iso)[0]}</small></span>`;
+  const many = (kind) => kind.runs.length > WRITTEN;
+  const short = (run) => (run.start === run.end ? shortDate(run.start) : `<span>${shortRange(run)}</span>`);
+  /** 크게 적는 날은 하나(가장 먼저 오는 날)이고 나머지는 작은 줄이다. 여섯 번까지는 모두, 많으면 몇 번인지와 열두 달 자를 둔다 */
+  function written(kind) {
+    if (kind.whole) return `<p class="dates-line">한 해 내내</p>`;
+    const first = coming(kind) ?? kind.runs[0], after = kind.runs.filter(({ start }) => start > first.end);
+    const big = `<p class="dates-line">${whenOf({ runs: [first] }).replace(/, [^,]+$/, "")}</p>`;
+    if (many(kind)) return `${big}<p class="after">${countOf([first, ...after])} 가운데 첫날</p>${ruler(kind)}`;
+    return `${big}${when(after.length, () => `<p class="after dates${after.some((run) => run.start !== run.end) ? " spans" : ""}">${after.map(short).join("")}</p>`)}`;
+  }
+  /** 드문 것부터. 많은 것이 드문 것을 묻지 않게 한다 */
+  const rareFirst = [...kinds].sort((a, b) => (a.whole ?? false) - (b.whole ?? false) || (a.runs.length > WRITTEN) - (b.runs.length > WRITTEN));
+  const sticker = (kind) => `<img class="prop" src="${IMG}${kind.prop}.webp" alt="">`;
+  const timedMonths = boardOf(from, kinds.filter(({ whole }) => !whole));
+  const monthPanel = (key) => {
+    const { pieces, month } = timedMonths.find((one) => one.key === key), always = kinds.filter(({ whole }) => whole);
+    const name = (id) => `<span>${kinds.find((kind) => kind.id === id).title}</span>`;
+    return `<div class="month-panel"><div class="month-row">${timedMonths.map((one) => `<button aria-pressed="${one.key === key}">${when(one.key === "2028-01", () => "<small>2028년</small>")}${one.month}월<small>${one.pieces.length ? `${one.pieces.length}번` : "없음"}</small></button>`).join("")}</div><h3 class="big">${month}월${when(pieces.length, () => `<small>특별한 날 ${pieces.length}번</small>`)}</h3>
+      <dl>${pieces.map((piece) => `<dt>${piece.shape === "whole" ? `${piece.days}일 ${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</dt><dd>${piece.ids.map(name).join("")}</dd>`).join("") || "<dd>이달에는 없어요</dd>"}</dl>${always.map((kind) => `<p class="small">한 해 내내 ${kind.title}</p>`).join("")}</div>`;
+  };
+  const top = `<div class="head film" style="--at:0% 0%"><div class="words"><h2 class="big">2027년의 특별한 날</h2><p class="small">${from === report.start ? "사주에서는 2월 4일에 해가 바뀌어요. 그날부터 1년이에요." : `${day(from)}부터 2028년 2월 4일까지 남은 날이에요.`}</p></div>${picture({ kind: "chapter", sheep: "star" })}</div>`;
+  const shown = query.get("open") ?? monthKeys[0].key;
+  const byMonth = query.has("open");
+  const OVERVIEW = {
+    // 안 1: 이름마다 한 덩이. 달로도 본다
+    block: () => `${top}<div class="text">${when(!still, () => `<div class="views">${["할 일로 보기", "달로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>`}</div>`,
+    // 안 2: 왼쪽에 이름, 오른쪽에 열두 칸. 칸에 날짜
+    table: () => `${top}<div class="text"><div class="grid12"><p><b></b>${monthKeys.map(({ month }) => `<i>${month}</i>`).join("")}</p>${rareFirst.map((kind) => `<p ${color(kind)}><b>${shortName(kind.title)}</b>${kind.whole ? "<em>한 해 내내</em>" : monthKeys.map(({ key }) => `<i class="${daysOf(key, kind.runs).length ? "on" : ""}">${daysOf(key, kind.runs).map(({ start }) => (start.slice(0, 7) === key ? Number(start.slice(8)) : "")).join("<br>")}</i>`).join("")}</p>`).join("")}</div></div>`,
+    // 안 3: 이름을 고르면 그 일의 판만
+    pick: () => { const on = kinds.find(({ id }) => id === (query.get("on") ?? "promise")) ?? kinds[0]; return `${top}<div class="text"><div class="marks">${rareFirst.map((kind) => `<button aria-pressed="${kind === on}">${sticker(kind)}${shortName(kind.title)}</button>`).join("")}</div><div><h3 class="big">${on.title}</h3><p class="name">${whenOf(on)}</p></div>${when(!on.whole, () => board(on))}</div>`; },
+    // 안 4: 다가오는 차례
+    next: () => { const list = boardOf(from, kinds.filter(({ whole }) => !whole)).flatMap(({ pieces, month }) => pieces.filter(({ shape, end }) => end >= today && shape !== "through" && shape !== "to").map((piece) => ({ ...piece, month }))).slice(0, 10); return `${top}<div class="text"><dl class="coming">${list.map((piece) => `<dt>${piece.month}월 ${piece.days}일 ${week(piece)}</dt><dd>${piece.ids.map((id) => kinds.find((kind) => kind.id === id)).map((kind) => `<span>${sticker(kind)}${kind.title}</span>`).join("")}</dd>`).join("")}</dl><button class="btn line">나머지 날도 보기</button></div>`; },
+  };
+  const together = (kind = "block") => `<section id="all">${OVERVIEW[kind]()}</section>`;
+  return { kinds, item, together, board, whenOf, state };
+}
