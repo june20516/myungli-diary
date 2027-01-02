@@ -20,7 +20,6 @@ import (
 	"testing"
 	"time"
 
-	openapi_types "github.com/oapi-codegen/runtime/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -113,7 +112,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 					problems = append(problems, checkTags(got, i <= 3)...)
 					problems = append(problems, checkLate(got, dayOf(at))...)
 					problems = append(problems, checkGlancePeriods(got)...)
-					problems = append(problems, checkTagNotes(got, texts)...)
+					problems = append(problems, checkNotes(got)...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
 						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")
@@ -138,35 +137,16 @@ func TestCompose_ManyPeople(t *testing.T) {
 	stats.report(t)
 }
 
-// checkTagNotes는 조심할 달의 날이 있는 이름표가 한마디 없이 지나가지 않는지 봅니다(AQ11-R9).
-// 처음 그런 이름표나 그 앞의 특별한 날에 한마디가 있고, 그 뒤에 그런 이름표가 더 있으면 "뒤에 나오는 날"의 문장이 이어져야 합니다.
-func checkTagNotes(got gen.NewYearReport, texts textSource) []string {
-	isInCaution := func(d openapi_types.Date) bool {
-		return slices.ContainsFunc(got.Months, func(m gen.ReportMonth) bool { return m.Flow == "caution" && isWithin(d, m) })
-	}
-	laterText, _ := texts("new_year.day_note", "new_year.day.note.later", nil)
-	later := plain(gen.ReportText{Segments: toSegments(laterText)})
-
-	// 화면의 차례대로 가장 좋은 날과 여행이 이름표보다 앞입니다.
-	var said *gen.ReportDayNote
-	if best := got.SpecialDays.Best; best != nil {
-		said = best.Note
-	}
-	if trip := got.SpecialDays.Trip; trip != nil && said == nil {
-		said = trip.Note
-	}
+// checkNotes는 한마디가 이듬해 1월 1일이 든 약속의 날에만 있는지 봅니다(AQ12-R4).
+func checkNotes(got gen.NewYearReport) []string {
 	var problems []string
-	for _, tag := range *got.Tags {
-		needsNote := tag.AllDates != nil && slices.ContainsFunc(*tag.AllDates, isInCaution)
-		switch {
-		case said == nil && needsNote && tag.Note == nil:
-			problems = append(problems, "조심할 달의 날이 있는 이름표에 한마디가 없음")
-		case said != nil && needsNote && !strings.HasSuffix(plain(*said), later):
-			problems = append(problems, "뒤의 이름표에 조심할 달의 날이 있는데 앞의 한마디가 말하지 않음")
-		}
-		if said == nil {
-			said = tag.Note
-		}
+	special := got.SpecialDays
+	hasTagNote := slices.ContainsFunc(*got.Tags, func(tag gen.ReportTag) bool { return tag.Note != nil })
+	if hasTagNote || (special.Best != nil && special.Best.Note != nil) || (special.Trip != nil && special.Trip.Note != nil) {
+		problems = append(problems, "약속의 날이 아닌 곳에 한마디가 있음")
+	}
+	if promise := special.Promise; promise != nil && (promise.Note != nil) != slices.ContainsFunc(promise.Dates, isNewYearDay) {
+		problems = append(problems, "약속의 날의 한마디가 1월 1일과 맞지 않음")
 	}
 	return problems
 }
@@ -458,7 +438,7 @@ func TestRareTexts_AreInTheSeed(t *testing.T) {
 	for _, count := range []int{2, 3, 4} {
 		c.similarText(count)
 	}
-	for _, key := range []string{"best", "trip", "promise", "promise.some", "tag", "tag.some", "tag.many", "run", "later", "same_name", "new_year_day"} {
+	for _, key := range []string{"same_name", "new_year_day"} {
 		c.dayNote(key, params)
 	}
 	for _, key := range []string{"run.two", "run.two.tied", "run.three", "run.three.tied", "also", "none", "none.ending"} {
@@ -526,6 +506,24 @@ func readLines(t *testing.T, path string, lines chan<- personLine) {
 	require.NoError(t, scanner.Err())
 }
 
+// specialTexts는 화면이 첫 문장을 할 일로 따로 보이는 글입니다(AQ12).
+func specialTexts(r gen.NewYearReport) map[string]gen.ReportText {
+	out := map[string]gen.ReportText{}
+	if best := r.SpecialDays.Best; best != nil {
+		out["가장 좋은 날"] = best.Text
+	}
+	if trip := r.SpecialDays.Trip; trip != nil {
+		out["여행"] = trip.Text
+	}
+	if promise := r.SpecialDays.Promise; promise != nil {
+		out["약속의 날"] = promise.Text
+	}
+	for _, tag := range *r.Tags {
+		out[string(tag.Kind)] = tag.Text
+	}
+	return out
+}
+
 // checkReport는 리포트 한 편의 문제를 모두 돌려줍니다. full이면 모든 항목이 있어야 하는 때(2월 4일까지)입니다.
 func checkReport(r gen.NewYearReport, full bool) []string {
 	var problems []string
@@ -564,6 +562,9 @@ func checkReport(r gen.NewYearReport, full bool) []string {
 		levels[day.Date.String()] = day.LuckLevel
 	}
 	special := r.SpecialDays
+	for name, text := range specialTexts(r) {
+		fail(text.LeadCount != nil, name+"의 글에 첫 문장의 길이가 없음")
+	}
 	fail(!full || (special.Best != nil && special.Trip != nil && special.Promise != nil && special.SameName != nil), "특별한 날이 빠짐")
 	calm := func(date time.Time) bool {
 		level, known := levels[date.Format(time.DateOnly)]
