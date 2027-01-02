@@ -139,8 +139,12 @@ export function specialOf(report, { today, still = false }) {
   const longDates = (kind) => (kind.whole ? `<p class="stuck"><span class="date film">한 해 내내</span></p>` : joinedDates(kind) ?? stickers(kind));
   const group = (title, some) => when(some.length, () => `<h3 class="big">${title}</h3><ul class="blocks">${some.map((kind) => entry(kind, longDates(kind))).join("")}</ul>`);
   const oftenHead = () => when(often.length, () => `<div class="often-head"><h3 class="big">자주 오는 날</h3><p class="todo">모두 챙기지 않아도 돼요. 편한 날을 골라 쓰세요. 요일은 토요일과 일요일에만 적었어요.</p></div>`);
-  /** 표에서는 주말에만 요일을 붙인다 */
-  const weekend = ({ start }) => when("토일".includes(weekday(start)[0]), () => `<small>(${weekday(start)[0]})</small>`);
+  /** 표에서는 주말이 하루라도 든 때에만 요일을 붙인다. 이틀이면 둘 다 적는다 */
+  function weekend(run) {
+    const names = eachDay(run).map(({ start }) => weekday(start)[0]);
+    const label = names.length > 2 ? `${names[0]}~${names.at(-1)}` : names.join(", ");
+    return when(names.some((name) => "토일".includes(name)), () => `<small>(${label})</small>`);
+  }
   const datesKey = ({ runs }) => JSON.stringify(runs);
   /** 자주 오는 날들의 표. 줄은 달, 칸은 이름이라 같은 달의 날짜가 나란히 놓인다 */
   /** 화면에서는 한 표(가장 길어야 열세 달). 파일에서는 한 쪽에 드는 줄 수로 나누고 쪽마다 머리 줄을 다시 적는다 */
