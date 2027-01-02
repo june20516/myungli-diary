@@ -77,7 +77,7 @@ function MonthRead({ month, glance, days, special, withKey }: { readonly month: 
       <MonthMeeting month={month} />
       <NumberedDays days={ours} special={special} />
       <SpokenLevels days={ours} />
-      {withKey && <ToneKey />}
+      {withKey && <ToneKey of="days" />}
       <DaysOfMonth items={special} period={month} />
     </>
   );
@@ -154,8 +154,7 @@ export function MonthsPart({ report, special, today }: { readonly report: NewYea
       <MonthsHead>{picking && <p className="small">{t("toss-report.month.pick.note")}</p>}</MonthsHead>
       <div className="text">
         <AheadText report={report} />
-        {picking && <MonthPicker months={ahead} glance={glance} today={today} picked={picked} onPick={setPicked} />}
-        <ToneKey />
+        {picking && <><MonthPicker months={ahead} glance={glance} today={today} picked={picked} onPick={setPicked} /><ToneKey of="months" /></>}
       </div>
       {picking
         ? <PickedMonth months={ahead} glance={glance} days={days} special={special} picked={picked} onPick={setPicked} />

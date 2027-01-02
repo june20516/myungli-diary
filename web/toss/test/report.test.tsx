@@ -293,11 +293,11 @@ test("지나온 달: 남은 달 뒤에 모으고 흐름의 색이 없음", () =>
   expect(past).not.toMatch(/<button[^>]*class=/);
 });
 
-test("남은 달이 셋이면 고르지 않고 모두 펼치고, 범례는 달 아래와 첫 달력에만 있음", () => {
+test("남은 달이 셋이면 고르지 않고 모두 펼치고, 범례는 첫 달력 아래에만 있음", () => {
   const html = render(REPORTS.november);
   expect(pickersOf(html)).toHaveLength(1);
   expect(html.match(/class="month-head"/g)).toHaveLength(3);
-  expect(html.match(/class="key small"/g)).toHaveLength(2);
+  expect(html.match(/class="key small"/g)).toHaveLength(1);
   expect(html).not.toContain(t("toss-report.month.pick.note"));
   expect(html).not.toContain(t("toss-report.month.next.cta"));
 });
@@ -403,4 +403,12 @@ test("지나온 달에는 값이 있어도 만남을 내지 않음", () => {
 
 test("한눈에의 달 이름과 기간 사이에서 낭독기가 쉬어 읽음", () => {
   expect(wordsOf(render(REPORTS.sameDates))).toContain("5월, 5월 6일 ~ 6월 5일");
+});
+
+test("범례의 말은 달 칸 아래에서는 달의 이름, 날짜 달력 아래에서는 날의 이름", () => {
+  const keys = [...render(REPORTS.early).matchAll(/<p class="key small">(.*?)<\/p>/g)].map(([, key = ""]) => wordsOf(key));
+  expect(keys.slice(0, 2)).toEqual([
+    t("toss-report.month.key.label.best") + t("toss-report.month.key.label.good") + t("toss-report.month.key.label.caution"),
+    t("toss-report.month.key.label.dayBest") + t("toss-report.month.key.label.dayGood") + t("toss-report.month.key.label.dayCaution"),
+  ]);
 });

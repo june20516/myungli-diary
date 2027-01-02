@@ -17,9 +17,16 @@ export function MonthSign({ tone }: { readonly tone: Tone }) {
   return <i className={`month-sign ${tone}`} aria-hidden="true" />;
 }
 
-/** 달과 날이 함께 쓰는 범례 한 벌(AQ13) */
-export function ToneKey() {
-  return <p className="key small">{([["good", "best"], ["fair", "good"], ["caution", "caution"]] as const).map(([tone, key]) => <Sign key={tone} tone={tone}>{t(`toss-report.month.key.label.${key}`)}</Sign>)}</p>;
+const KEY_TONES = ["good", "fair", "caution"] as const;
+/** 달의 흐름과 날의 등급은 다른 계산이라, 표시는 하나여도 말은 곁에 있는 것의 이름을 씁니다(AQ14-R3). */
+const KEY_WORDS = {
+  months: { good: "best", fair: "good", caution: "caution" },
+  days: { good: "dayBest", fair: "dayGood", caution: "dayCaution" },
+} as const;
+
+/** 범례. of는 바로 위에 놓인 것입니다. */
+export function ToneKey({ of }: { readonly of: keyof typeof KEY_WORDS }) {
+  return <p className="key small">{KEY_TONES.map((tone) => <Sign key={tone} tone={tone}>{t(`toss-report.month.key.label.${KEY_WORDS[of][tone]}`)}</Sign>)}</p>;
 }
 
 /** 리포트를 만들 때 이미 지났거나, 그 뒤로 끝난 달 */
