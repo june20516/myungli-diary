@@ -44,7 +44,10 @@
 .month-cells :is(.good,.busy,.caution,.now){font-weight:600;color:var(--ink)}.month-cells .gone{text-decoration:line-through}
 :is(.month-cells,.months12) .good,.month-sign.good{background:var(--good)}
 :is(.month-cells,.months12) .caution,.month-sign.caution{box-shadow:inset 0 -6px 0 var(--care)}
-.month-cells .busy,.month-sign.busy,.month-cells .now{background:var(--ink);color:#fff}
+.month-cells .now{background:var(--ink);color:#fff}
+/* 챙길 것이 많은 달은 좋음의 자리와 조심의 자리 둘 다에 먹색 줄 */
+.month-cells .busy,.month-sign.busy{box-shadow:inset 0 5px 0 var(--ink),inset 0 -5px 0 var(--ink)}
+.days7 span small{display:block;font-size:.6875rem;line-height:1;font-weight:400}
 .sign{display:inline-flex;align-items:center;gap:6px}.month-sign{flex:none;width:18px;height:22px}
 /* 달 고르기: 같은 칸이 버튼이 된다 */
 .report .months12{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(max(3.2rem,(100% - 12px)/4),1fr))}
@@ -52,7 +55,7 @@
 .months12 [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-1px;box-shadow:none}.months12 .caution[aria-pressed=true]{box-shadow:inset 0 -6px 0 var(--care)}
 /* 등급의 날짜. 같은 판에 숫자와 요일만 적는다 */
 .views.three{grid-template-columns:repeat(3,1fr)}.views small{display:block;font-weight:400;font-size:.8125rem}
-.grade-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.5rem,1fr));gap:2px 0;margin-top:4px;font-weight:600;font-size:1rem;line-height:1.5}.grade-days small{font-weight:400;font-size:.75rem;margin-left:1px}
+.grade-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6rem,1fr));gap:2px 0;margin-top:4px;font-weight:600;font-size:1rem;line-height:1.5}.grade-days small{font-weight:400;font-size:.75rem;margin-left:1px}
 .grade-days .past{opacity:.38}.g-very_good>div:not(.empty){box-shadow:inset 0 5px 0 var(--good)}.g-good>div:not(.empty){box-shadow:inset 0 5px 0 var(--good)}.g-caution>div:not(.empty){box-shadow:inset 0 -5px 0 var(--care)}
 .grades>div{padding-top:10px}
 /* 파일: 달로 본 열두 달 */
@@ -60,3 +63,4 @@
 .month-panel h3 small{margin-left:8px;font-size:1rem}.month-panel .less,.dates-line .less{font-size:.875rem}.month-panel dd .less{display:inline-block;margin-left:6px}
 /* 가장 좋은 날이 든 달. 뜻은 단추 아래에 글로 있다 */
 .month-row img{display:inline-block;width:14px;height:14px;margin:0 0 -2px 2px}.best-key{display:flex;align-items:center;gap:4px}.best-key img{width:20px;height:20px}
+.leafpage .board{font-size:13px}.leafpage .body>div:has(>.when:only-child){margin-top:4px}

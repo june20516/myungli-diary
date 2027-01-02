@@ -15,7 +15,7 @@ out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     browser = launch(p)
-    page = browser.new_page(device_scale_factor=1.5)
+    page = browser.new_page(device_scale_factor=1)
     page.on("pageerror", lambda error: print("오류", error))
     page.on("console", lambda message: print("  ", message.text))
     for shot in sys.argv[2:]:

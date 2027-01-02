@@ -1,7 +1,7 @@
 // 본문(?screen 없음)과 내려받는 파일(?screen=file)의 새 차례와 기간 그림(AQ12). ?who=me|mom|earth|july|november|no-good-left, ?tags=0~4, ?month=0~11, ?today=2027-07-01, ?level=very_good|good|caution(날짜로 볼 등급), ?open=2027-04(특별한 날을 달로 보기)
-import { cell, cellKey, monthTitle, DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, flowTone, glanceOf, glanceRows, head, levelTone, meetFigure, monthOf, numbered, picture, propOf, query, range, receivedProps, text, told, when } from "../2026-12-30-toss-body/parts.js";
+import { cell, cellKey, monthTitle, DIRECTION, FLOW, LEVELS, PROPS, TOPIC, at, bornFigure, both, chapterSheep, crowd, day, glanceOf, glanceRows, head, LEVEL_NAME, meetFigure, monthOf, numbered, picture, propOf, query, range, receivedProps, text, told, when } from "../2026-12-30-toss-body/parts.js";
 import { specialOf } from "../2027-01-02-toss-days/special.js";
-import { decadeCells, flowKey, gradeBoard, monthRow, notable, topicRow } from "./figures.js";
+import { decadeCells, flowKey, flowSign, glanceRow, gradeBoard, monthDays, notable, topicRow } from "./figures.js";
 
 const DISCLAIMER = "재미와 참고로 읽는 풀이예요. 건강, 돈, 법에 관한 결정은 전문가와 상의해 주세요.";
 const PERIOD = "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요.";
@@ -18,6 +18,8 @@ const meetsNeutral = (year) => {
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
 const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
 const MONTH_BASIS = "일이나 돈에서 꼽은 달은 그 한 가지만 보고, 열두 달은 그달 전체를 봐요. 그래서 둘이 다를 수 있어요.";
+/** 등급의 이름 앞에 날짜 달력과 같은 칸을 둔다. 무난한 날은 칸에 표시가 없어 이름만 적는다 */
+const levelSign = (level) => `<p class="key small"><span>${when(level !== "neutral", () => cell(level))}${LEVEL_NAME[level]}</span></p>`;
 const AI = "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬은 것을 사주 계산에 맞춰 골랐어요.";
 const CAUTION = "조심할 날은 나쁜 일이 생기는 날이 아니라, 큰 결정과 말을 줄이면 좋은 날이에요.";
 const LEVEL_SHORT = { very_good: "아주 잘 풀림", good: "잘 풀림", caution: "조심" };
@@ -32,7 +34,7 @@ const topicHead = ({ topic }) => head(`<h3 class="big">${TOPIC[topic][0]}</h3>`,
 const topicMonths = (one, months) => one.notableMonths.map((month, i) => `<div class="topic-months">${i ? "" : topicRow(one, months)}${notable(one.topic, month)}</div>`);
 const rarityHead = (rarity) => head(`<h2 class="name">같은 2027년을 만나는 사람</h2><p class="big">${crowd(rarity)}</p>`, chapterSheep("wow"));
 const front = (name, year) => `<header class="film front-page">${picture({ kind: "share", props: receivedProps(year) })}<h1 class="name">${name}의 2027년</h1><p class="big">${text(year.theme.title)}</p></header>`;
-const sameDay = (sameName, days) => `<div class="when-row"><p class="name">${day(sameName.date)}, 정미가 세 번 겹친 날</p>${levelTone(days.find(({ date }) => date === sameName.date).luckLevel)}<p class="rest">${text(sameName.text)}</p></div>`;
+const sameDay = (sameName, days) => `<div class="when-row"><p class="name">${day(sameName.date)}, 정미가 세 번 겹친 날</p>${levelSign(days.find(({ date }) => date === sameName.date).luckLevel)}<p class="rest">${text(sameName.text)}</p></div>`;
 
 function monthPicker(months) {
   const one = (month) => `<button class="${isGone(month) ? "" : month.flow}" data-month="${months.indexOf(month)}" aria-label="${range(month)}, ${FLOW[month.flow]}">${when(monthOf(month.start) === 1, () => "<small>2028년</small>")}${monthOf(month.start)}월<small>${at(month.start).getUTCDate()}일부터</small></button>`;
@@ -51,7 +53,7 @@ function screenReport({ name, number, newYear: year }) {
   const strip = [["glance", "한눈에"], ["special", "특별한 날"], ["born", "한 해"], ["topics", "주제"], ["months", "열두 달"], ["calendar", "날짜"]].filter(([id]) => (id !== "glance" || !query.has("old")) && (id !== "special" || hasSpecial(year)));
   return `<div class="nav"><span>신년 리포트</span><span>⋯ ✕</span></div><main class="report">${front(name, year)}
     <nav class="strip" data-scroll aria-label="항목">${strip.map(([id, label], i) => `<a href="#${id}" ${i ? "" : 'aria-current="true"'}>${label}</a>`).join("")}</nav>
-    ${section("glance", body(title("한 해를 한눈에"), `<div>${told(year.headline)}</div>`, monthRow(year.months, ({ flow }) => flow, today) + flowKey(), glanceRows(glanceOf(year, today)), `<p class="small quiet">${PERIOD}</p>`, `<div class="turn"><button>첫 장면 다시 보기</button><button>내려받기와 공유</button></div>`))}
+    ${section("glance", body(title("한 해를 한눈에"), `<div>${told(year.headline)}</div>`, glanceRow(glanceOf(year, today), year.months, today), glanceRows(glanceOf(year, today), undefined, flowSign), `<p class="small quiet">${PERIOD}</p>`, `<div class="turn"><button>첫 장면 다시 보기</button><button>내려받기와 공유</button></div>`))}
     ${when(hasSpecial(year), () => `<div id="special">${special.together()}</div>`)}
     ${section("born", head(title("타고난 사주"), chapterSheep("born")) + body(bornFigure(year.natal), ...year.natal.paragraphs.map(both)))}
     ${section("", head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + body(when(year.daeun.period, () => decadeCells(year.daeun.period)), ...year.daeun.paragraphs.map(both)))}
@@ -67,7 +69,7 @@ function screenReport({ name, number, newYear: year }) {
 /** 남은 달 하나: 흐름, 기간, 소품, 풀이, 만남, 날짜 달력 */
 function monthRead(year, month, withKey = true) {
   const days = year.calendar.days.filter(({ date }) => month.start <= date && date <= month.end);
-  return `<div class="month-head"><div>${flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${numbered(days)}${when(withKey, cellKey)}`;
+  return `<div class="month-head"><div>${flowSign(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${both(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}${monthDays(days)}${when(withKey, cellKey)}`;
 }
 /** 지나온 달 하나: 기간과 돌아보는 글만 작게 */
 const pastRead = (month) => `<div class="past-month"><p class="name">${range(month)}</p>${both(month.text)}</div>`;
@@ -103,18 +105,17 @@ function chunks({ newYear: year }) {
   const pairs = calendars.flatMap((one, i) => (i % 2 ? [] : [`<div class="two-months">${one}${calendars[i + 1] ?? ""}</div>`]));
   return [
     // 비슷한 달이 있으면 글이 길어 두 쪽으로 나눈다
-    ...(glanceOf(year, today).months.length > 1 ? [["good"], ["caution", "remember"]] : [undefined]).map((only) => title("한 해를 한눈에") + glanceRows(glanceOf(year, today), only)),
-    told(year.headline) + monthRow(year.months, ({ flow }) => flow, today) + flowKey(),
+    ...(glanceOf(year, today).months.length > 1 ? [["good"], ["caution", "remember"]] : [undefined]).map((only, i) => title("한 해를 한눈에") + when(!i, () => told(year.headline) + glanceRow(glanceOf(year, today), year.months, today)) + glanceRows(glanceOf(year, today), only, flowSign)),
     ...(hasSpecial(year) ? special.sheets().map((one, i) => (i ? "" : NEW_PAGE) + one) : []),
     ...paragraphs(head(title("타고난 사주"), chapterSheep("born")) + bornFigure(year.natal), year.natal.paragraphs),
     ...paragraphs(head(title("지금 지나는 10년"), chapterSheep("decade"), "--sun") + when(year.daeun.period, () => decadeCells(year.daeun.period)), year.daeun.paragraphs),
     ...year.theme.paragraphs.flatMap((one, i) => lead((i ? "" : themeHead(year.theme)) + when(LETTER[i], () => `<p class="small quiet">${LETTER[i]}</p>`), one)), ...year.theme.meetings.flatMap((one) => lead(meetFigure(one, year.natal), one.text)),
     ...year.topics.flatMap((one) => [...paragraphs(NEW_PAGE + topicHead(one), one.paragraphs), ...topicMonths(one, year.months)]),
-    ...year.months.filter((month) => !isGone(month)).map((month, m) => `${m ? "" : head(title("열두 달"), chapterSheep("months")) + when(year.months.filter(isGone).length >= 3, () => AHEAD)}<div class="when-row month-head"><div>${flowTone(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${told(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}`),
+    ...year.months.filter((month) => !isGone(month)).map((month, m) => `${m ? "" : head(title("열두 달"), chapterSheep("months")) + when(year.months.filter(isGone).length >= 3, () => AHEAD)}<div class="when-row month-head"><div>${flowSign(month.flow)}<h3 class="big">${range(month)}</h3></div>${picture({ kind: "alone", prop: monthProp(month) })}</div>${told(month.text)}${when(month.meeting, () => `<p class="small quiet">${text(month.meeting.text)}</p>`)}`),
     ...withTitle(`<h3 class="big">지나온 달</h3>`, year.months.filter(isGone).map(pastRead)), ...(year.months.filter(isGone).length >= 3 ? [PAST_CLOSING] : []),
-    `${head(title("하루하루 달력"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([level, label, key]) => `<span>${cell(level)}${COUNT_NAME[level]} ${counts[key]}일</span>`).join("")}</p><p class="small quiet">${CAUTION}</p>`, ...pairs,
+    `${head(title("날짜로 찾기"), chapterSheep("calendar"), "--mint")}${told(year.calendar.text)}<p class="facts small">${LEVELS.map(([level, label, key]) => `<span>${cell(level)}${COUNT_NAME[level]} ${counts[key]}일</span>`).join("")}</p><p class="small quiet">${CAUTION}</p>`, ...pairs,
     ...(sameName ? [sameDay(sameName, days)] : []),
-    ...withTitle(title("특별한 날 풀이") + when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`), special.kinds.map((kind) => special.item(kind))),
+    ...withTitle(title("특별한 날 풀이") + when(meetsNeutral(year), () => `<p class="small quiet">${BASIS}</p>`), special.kinds.flatMap(special.fileItem)),
     ...(year.rarity ? [`${rarityHead(year.rarity)}<p class="rest">${text(year.rarity.text)}</p>`] : []),
     head(title("이 해를 보내며"), chapterSheep("end")) + told(year.wrap) + `<p class="small quiet">${DISCLAIMER}</p><p class="small quiet">${AI}</p>`,
   ];

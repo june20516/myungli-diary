@@ -1,6 +1,6 @@
 // 기간을 그리는 나머지 그림. 모두 같은 칸을 쓴다: 달 칸(흐름과 눈여겨볼 달), 해 칸(10년), 날짜 표(등급)
 import { boardOf, runsOf } from "../../web/toss/board/board.js";
-import { FLOW, TOPIC, day, monthOf, range, text, when } from "../2026-12-30-toss-body/parts.js";
+import { FLOW, monthOf, numbered, range, text, when } from "../2026-12-30-toss-body/parts.js";
 import { cells } from "../2027-01-02-toss-days/special.js";
 
 const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
@@ -9,17 +9,26 @@ const REST_KIND = { good: "몸이 가벼운 달", busy: "머리가 바쁜 달", 
 /** 달 칸 열둘. toneOf가 good, busy, caution을 내면 칠하고 아니면 빈 칸이다 */
 export const monthRow = (months, toneOf, today = "") => `<div class="month-cells" aria-hidden="true">${months.map((month) => `<i class="${toneOf(month) ?? ""}${month.end < today ? " gone" : ""}">${monthOf(month.start)}</i>`).join("")}</div>`;
 const sign = (tone, words) => `<span class="sign"><i class="month-sign ${tone}"></i>${words}</span>`;
+/** 달의 흐름을 글 앞에 적을 때도 같은 칸을 쓴다 */
+export const flowSign = (flow, words = FLOW[flow]) => `<p class="name small">${flow === "neutral" ? words : sign(flow, words)}</p>`;
+/** 한눈에의 칸은 바로 아래에 적은 달만 칠한다. 이름표는 아래 글이 겸한다 */
+export function glanceRow({ months: good, caution }, months, today) {
+  const starts = (list) => list.map(({ start }) => start);
+  return monthRow(months, ({ start }) => (starts(good).includes(start) ? "good" : starts(caution.flat()).includes(start) ? "caution" : ""), today);
+}
+/** 달 하나의 날짜 달력. 달이 바뀌는 날에는 달 이름을 붙인다 */
+export const monthDays = (days) => days.reduce((markup, { date }, i) => (i && date.endsWith("-01") ? markup.replace(/(<span class="[^"]*">)1<\/span>/, `$1<small>${monthOf(date)}월</small>1</span>`) : markup), numbered(days));
 export const flowKey = () => `<p class="key">${["good", "caution"].map((flow) => sign(flow, FLOW[flow])).join("")}</p>`;
 
 export const topicRow = ({ notableMonths }, months) => monthRow(months, ({ start }) => notableMonths.find((one) => one.start === start)?.kind);
 export const notable = (topic, month) => `<div class="when-row"><p class="small name">${sign(month.kind, (topic === "rest" ? REST_KIND : KIND)[month.kind])}</p><p class="big">${range(month)}</p>${when(month.text, () => `<p class="rest">${text(month.text)}</p>`)}</div>`;
 
 /** 10년도 같은 칸이다. 지난 해는 줄을 긋고 올해만 먹색 */
-export const decadeCells = ({ startYear }) => `<div class="month-cells years" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => startYear + k).map((year) => `<i class="${year === 2027 ? "now" : year < 2027 ? "gone" : ""}">${String(year).slice(2)}</i>`).join("")}</div><p class="name">${startYear}년 ~ ${startYear + 9}년, 올해가 ${2027 - startYear + 1}년째</p>`;
+export const decadeCells = ({ startYear }) => `<div class="month-cells years" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => startYear + k).map((year) => `<i class="${year === 2027 ? "now" : year < 2027 ? "gone" : ""}">${String(year).slice(2)}</i>`).join("")}</div><p class="name">${startYear}년 ~ ${startYear + 9}년, 2027년은 ${2027 - startYear + 1}년째</p>`;
 
 /** 등급의 날짜. 특별한 날과 같은 판에 숫자와 요일을 적는다 */
 export function gradeBoard(days, level, from, today) {
   const runs = days.filter((one) => one.date >= from && one.luckLevel === level).map(({ date }) => ({ start: date, end: date }));
-  const date = ({ days: number, weekdays, end }) => `<span class="${end < today ? "past" : ""}">${number}<small>${weekdays[0].name}</small></span>`;
+  const date = ({ days: number, weekdays, end }) => `<span class="${end < today ? "past" : ""}">${number}<small>(${weekdays[0].name})</small></span>`;
   return `<div class="board grades g-${level}">${cells(boardOf(from, [{ id: level, runs }]), ({ pieces }) => `<div class="grade-days">${pieces.map(date).join("") || '<span class="none">없음</span>'}</div>`)}</div>`;
 }
