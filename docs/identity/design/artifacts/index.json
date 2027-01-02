@@ -1592,9 +1592,10 @@
       "toss-report"
     ],
     "decisions": [
-      "V172"
+      "V172",
+      "V173"
     ],
     "status": "chosen",
-    "note": "?who=me|mom|earth|july|november|no-good-left&item=tag-0~3|best|trip|promise|all|every&plan=board(고름)|row|list|mini|strip&tags=0~4&today=YYYY-MM-DD&many&long. 문구는 writing의 안(#2118)과 가안"
+    "note": "?who=me|mom|earth|july|november|no-good-left&item=tag-0~3|best|trip|promise|all|every&plan=board(고름)|row|list|mini|strip&all=block(고름)|table|pick|next&open=2027-04(월별로 보기)&tags=0~4&today=YYYY-MM-DD&many&long. 문구는 writing의 안(#2118)과 가안"
   }
 ]

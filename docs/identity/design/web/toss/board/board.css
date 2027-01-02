@@ -12,40 +12,31 @@
 .date.whole:nth-child(odd){transform:rotate(-1.6deg)}.date.whole:nth-child(even){transform:rotate(1.4deg)}
 .date.from{border-right:0}.date.to{border-left:0}.date.through{border-inline:0}
 .date small{font-size:.75rem;letter-spacing:-.02em}
-/* 토요일과 일요일은 뒤집은 글자. 약속과 여행은 주말부터 찾는다 */
-.date b,.stop b{padding:0 2px;font-weight:600;background:var(--on,#fff);color:var(--ground,var(--ink))}.date.film b,.stop b{background:var(--ink);color:#fff}
+.date small{font-weight:400}
 .date.film{background:#d9e6ff url(../story/img/film.webp) 40% 30%/300% auto;color:var(--ink)}
 /* 달을 넘는 기간: 칸의 끝까지 이어 붙인다 */
 .date.from,.date.to,.date.through{flex:1 0 100%}
 .date.from,.date.through{margin-right:-9px}.date.to,.date.through{margin-left:-5px}
 .date.past{opacity:.38}
-/* 조심할 달에 드는 날: 아래의 파란 줄. 날짜 달력의 조심할 날과 같은 자리다 */
 /* 조심할 달에 드는 날. 줄이나 색만으로는 "더 좋은 날"로 읽혀(새 독자 둘) 낱말을 붙인다 */
-.date .less{display:block;width:fit-content;margin:2px 0 1px;padding:1px 4px;font-size:.6875rem;line-height:1.3;letter-spacing:-.02em;background:#fff;color:var(--care-ink,#1d3bd1)}
-/* 모아 보는 판: 날짜 옆에 그날의 스티커가 붙는다 */
-.stops{display:grid;gap:3px;margin-top:4px}
-.stop{display:flex;flex-wrap:wrap;align-items:center;gap:1px;font-weight:600;font-size:1rem;line-height:1.3;letter-spacing:-.04em;white-space:nowrap}
-.stop>span:first-child{min-width:2.05em;margin-right:1px}.stop small{font-size:.6875rem;letter-spacing:-.02em;margin-left:2px}
-/* 가장 좋은 날은 한 해에 하나뿐이라 먹색 줄로 세운다 */
-.stop.one{margin:0 -5px;padding:2px 5px;background:var(--ink);color:#fff}.stop.one b{background:#fff;color:var(--ink)}
-.stop.past{opacity:.38}
-.pin{flex:none;display:grid;place-items:center;width:1.3125rem;height:1.3125rem;background:var(--ground,#fff)}.pin img{width:88%;height:88%;object-fit:contain}
-.pin.film{background-size:300% auto}.pin.line{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.stop.long{margin:0 -5px;padding:2px 5px;min-height:28px;background:var(--ground);color:var(--on,#fff)}.stop.long.from,.stop.long.through{margin-right:-9px}
-/* 모아 보는 자리는 막을 바탕으로 깐다. 칸은 희다 */
-.together{padding:28px var(--toss-gutter) 24px;color:var(--ink)}.together>*+*{margin-top:16px}
-.together .board>div{background:#fff}.together .board .empty{background:rgb(255 255 255/.5);box-shadow:none}
-/* 이름과 때. 누르면 그날의 풀이로 간다 */
-.days-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(8.5rem,(100% - 4px)/2),1fr));gap:4px}
-.days-list a{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px;background:#fff;border:1.5px solid var(--ink);color:inherit;text-decoration:none;font-weight:600;font-size:.9375rem;line-height:1.3;text-wrap:balance}
-.days-list .pin{width:2rem;height:2rem}
-.days-list a>span{min-width:0}.days-list small{display:flex;flex-wrap:wrap;column-gap:.3em;font-size:.75rem;color:var(--quiet)}
 .when>*+*{margin-top:12px}
 .next-day{font-weight:600;font-size:.9375rem;line-height:1.45}.next-day span{display:inline-block}
-/* 한 해 내내인 것은 달마다 적지 않고 판의 맨 위에 한 줄로 */
-.board>.always{grid-column:1/-1;min-height:0;display:flex;align-items:center;gap:6px;padding:6px 8px;font-weight:600;background:#fff}
-.board .none{font-size:.75rem;color:var(--quiet)}
-/* 누르면 가는 곳이 있다는 표시. 이름과 늘 함께 있다 */
-.days-list a{position:relative;padding-right:18px}.days-list a::after{content:"";position:absolute;right:9px;top:50%;width:6px;height:6px;border:solid var(--ink);border-width:1.5px 1.5px 0 0;transform:translateY(-50%) rotate(45deg)}
-.together .board{container-type:inline-size}
-@container (max-width:340px){.stop .span-days{display:none}}
+/* 모아 보는 곳(AQ12-R2): 이름 바로 곁에 날짜가 글로 있고, 모두가 같은 열두 달 자를 쓴다 */
+.blocks{list-style:none;padding:0}.blocks a{display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0;border-top:1px solid var(--hair);color:inherit;text-decoration:none}.blocks li:first-child a{border-top:0;padding-top:0}
+.blocks .prop{width:44px;height:44px;object-fit:contain}
+.dates-line{font-weight:600;font-size:1.25rem;line-height:1.4;letter-spacing:-.035em}
+.after{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:2px 8px;margin-top:4px;font-weight:600;font-size:1.0625rem;line-height:1.5;letter-spacing:-.035em}.after.spans{grid-template-columns:repeat(auto-fill,minmax(min(8.1rem,100%),1fr))}
+.after span{margin:0;word-break:keep-all}.after small{display:inline-block}.dates-line small,.after small{font-weight:400;font-size:.875rem}.after .rest-count{font-weight:400;font-size:.9375rem;align-self:center}
+.views{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--ink)}.views button{min-height:48px;font-weight:600;background:#fff;color:var(--ink)}.views [aria-pressed=true]{background:var(--ink);color:#fff}
+.month-panel>*+*{margin-top:12px}.month-panel h3{margin-top:24px}
+.month-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(2.6rem,(100% - 20px)/6),1fr));gap:4px}.month-row button{min-height:52px;line-height:1.3;font-weight:600;border:1.5px solid var(--ink);background:#fff;color:var(--ink)}.month-row [aria-pressed=true]{background:var(--ink);color:#fff}
+.month-panel dl,.coming{display:grid;grid-template-columns:max-content 1fr;gap:10px 16px;font-weight:600}.month-panel dd span,.coming dd span{display:block}.month-panel dt small,.coming dt small{font-weight:400}
+.month-row small{display:block;font-weight:400;font-size:.75rem}
+/* 누르는 곳은 글로 적는다 */
+.name-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:8px}.name-row .go{margin-top:0;font-weight:400;font-size:.8125rem}
+.go{display:inline-block;margin-top:8px;font-size:.875rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.board .none{font-size:.8125rem;color:var(--quiet)}
+/* 조심할 때는 기간 하나. 그 안의 날을 왼쪽 줄로 묶고 머리에 기간과 할 일을 글로 적는다 */
+.care-note{font-size:1rem;line-height:1.5}.care-group{border-left:4px solid var(--care);padding-left:12px}.care-group dl{margin-top:10px}.month-panel>dl+.care-group,.month-panel>.care-group+dl{margin-top:16px}
+/* 가장 좋은 날이 든 달. 뜻은 단추 아래에 글로 있다 */
+.month-row img{display:inline-block;width:14px;height:14px;margin:0 0 -2px 2px}.best-key{display:flex;align-items:center;gap:4px}.best-key img{width:20px;height:20px}
