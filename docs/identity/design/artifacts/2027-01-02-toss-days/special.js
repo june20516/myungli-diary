@@ -114,5 +114,9 @@ export function specialOf(report, { today, still = false }) {
     next: () => { const list = boardOf(from, kinds.filter(({ whole }) => !whole)).flatMap(({ pieces, month }) => pieces.filter(({ shape, end }) => end >= today && shape !== "through" && shape !== "to").map((piece) => ({ ...piece, month }))).slice(0, 10); return `${top}<div class="text"><dl class="coming">${list.map((piece) => `<dt>${piece.month}월 ${piece.days}일 ${week(piece)}</dt><dd>${piece.ids.map((id) => kinds.find((kind) => kind.id === id)).map((kind) => `<span>${sticker(kind)}${kind.title}</span>`).join("")}</dd>`).join("")}</dl><button class="btn line">나머지 날도 보기</button></div>`; },
   };
   const together = (kind = "block") => `<section id="all">${OVERVIEW[kind]()}</section>`;
-  return { kinds, item, together, board, whenOf, state };
+  /** 파일: 할 일로 본 것, 이어서 달로 본 열두 달 */
+  const monthsText = () => timedMonths.filter(({ gone, pieces }) => !gone && pieces.length).map(({ key, pieces, month }) => `<div class="month-list"><p class="name">${key > "2028" ? "2028년 " : ""}${month}월</p><dl>${pieces.map((piece) => `<dt>${piece.shape === "whole" ? `${piece.days}일 ${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</dt><dd>${piece.ids.map((id) => `<span>${kinds.find((kind) => kind.id === id).title}</span>`).join("")}</dd>`).join("")}</dl></div>`);
+  const row = (kind) => `<div class="blocks"><div>${sticker(kind)}<div><h3 class="name">${kind.title}</h3>${written(kind)}</div></div></div>`;
+  const sheets = () => { const rows = rareFirst.map(row); return [top + rows[0], ...rows.slice(1), ...monthsText()]; };
+  return { kinds, item, together, sheets, board, whenOf, state };
 }
