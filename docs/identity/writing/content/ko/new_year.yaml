@@ -574,7 +574,7 @@
 - {slot: new_year.day, key: new_year.day.best_reason.pick.month, text: "연말까지 이만큼 좋은 날이 {count}일 있어서, 그날들이 든 달의 운을 견주어 하루를 골랐어요."}
 - {slot: new_year.day, key: new_year.day.best_reason.pick.gwiin, text: "연말까지 이만큼 좋은 날이 {count}일 있는데, 그 가운데 귀인이 드는 날은 이날뿐이에요."}
 - {slot: new_year.day, key: new_year.day.best_reason.pick.early, text: "연말까지 이만큼 좋은 날이 {count}일 있어서, 그 가운데 가장 먼저 오는 날을 골랐어요."}
-- {slot: new_year.day, key: new_year.day.best_use.gwiin, text: "혼자 하려던 일이라면, 이날은 아는 사람에게 도와 달라고 하거나 함께하자고 말해 보세요. 돕는 사람이 드는 날이니까요."}
+- {slot: new_year.day, key: new_year.day.best_use.gwiin, text: "이날 할 일은 혼자 하지 말고, 아는 사람에게 함께하자고 해 보세요. 돕는 사람이 드는 날이니, 도와 달라고 말하기에도 좋아요."}
 - {slot: new_year.day, key: new_year.day.best.weekday, text: "꼭 잘됐으면 하는 일 하나를 이날로 잡아 보세요."}
 - {slot: new_year.day, key: new_year.day.best.weekend, text: "하고 싶은 일에 하루를 통째로 써 보세요. 쉬는 날이라 서두르지 않아도 돼요."}
 - {slot: new_year.day, key: new_year.day.promise, text: "함께 정할 중요한 일이 있다면 이런 날 만나서 의논해 보세요. 태어난 날의 두 글자와 그날의 두 글자가 하나씩 짝을 이뤄요. 사주에서는 짝이 되는 글자를 서로 끌리는 사이로 보아서, 뜻을 맞추기 좋은 날로 꼽아요. 무엇을 정할지 미리 알려 주면, 서로 생각해 보고 만날 수 있어요."}
