@@ -6,27 +6,13 @@
 .board .month small{font-size:.6875rem;letter-spacing:-.04em;color:var(--quiet);margin-right:3px}
 .board .empty{background:none;box-shadow:inset 0 0 0 1px var(--hair)}.board .empty .month{color:var(--quiet)}
 .board .gone .month{color:var(--quiet)}
-.board .dates{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;margin-top:4px;font-size:inherit}
-/* 날짜 표: 하루나 이어진 며칠이 스티커 한 장이다. 흰 테두리와 그림자는 양과 소품의 것과 같다 */
-.date{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;padding:2px 5px 3px;border:2px solid #fff;background:var(--ground,var(--ink));color:var(--on,#fff);filter:drop-shadow(0 1px 1.5px rgb(22 21 28/.35));font-weight:600;font-size:1.125rem;line-height:1.25;letter-spacing:-.04em;white-space:nowrap}
-.date.whole:nth-child(odd){transform:rotate(-1.6deg)}.date.whole:nth-child(even){transform:rotate(1.4deg)}
-.date.from{border-right:0}.date.to{border-left:0}.date.through{border-inline:0}
-.date small{font-size:.75rem;letter-spacing:-.02em}
-.date small{font-weight:400}
-.date.film{background:#d9e6ff url(../story/img/film.webp) 40% 30%/300% auto;color:var(--ink)}
-/* 달을 넘는 기간: 칸의 끝까지 이어 붙인다 */
-.date.from,.date.to,.date.through{flex:1 0 100%}
-.date.from,.date.through{margin-right:-9px}.date.to,.date.through{margin-left:-5px}
-.date.past{opacity:.38}
-/* 조심할 달에 드는 날. 줄이나 색만으로는 "더 좋은 날"로 읽혀(처음 보는 에이전트 둘) 낱말을 붙인다 */
 div.when>*+*{margin-top:12px}
 .next-day{font-weight:600;font-size:.9375rem;line-height:1.45}.next-day span{display:inline-block}
-/* 모아 보는 곳(AQ12-R2): 이름 바로 곁에 날짜가 글로 있고, 모두가 같은 열두 달 자를 쓴다 */
+/* 모아 보는 곳(AQ12-R2): 이름 바로 곁에 날짜가 글로 있다 */
 .blocks{list-style:none;padding:0}.blocks :is(a,div:has(>.prop)){display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0;border-top:1px solid var(--hair);color:inherit;text-decoration:none}.blocks li:first-child a{border-top:0;padding-top:0}
 .blocks .prop{width:44px;height:44px;object-fit:contain}
 p.after{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:2px 8px;margin-top:4px;font-weight:600;font-size:1.0625rem;line-height:1.5;letter-spacing:-.035em}
 p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}p.after small{font-weight:400;font-size:.875rem}
-/* 일곱 번 넘는 날짜: 달로 묶어 모두 적는다 */
 /* 고른 것은 어디서나 굵은 먹색 테두리와 홀로그램 막. 흐름의 색이 있는 칸은 그 색을 두고 테두리만 */
 .views [aria-pressed=true]{background:#d9e6ff url(../story/img/film.webp) 0% 0%/240%;box-shadow:inset 0 0 0 3px var(--ink);font-weight:700}
 .views{display:grid;grid-template-columns:1fr 1fr;gap:4px}.views button{min-height:48px;font-weight:600;background:#fff;border:1px solid #8d8b9b;color:var(--ink)}
@@ -34,7 +20,6 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}p.a
 .month-list dl>div{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:600}.month-list dt{flex:0 0 5.9rem;white-space:nowrap}.month-list dd{flex:1 1 10rem;word-break:keep-all}.month-list dt small{font-weight:400}
 .month-list dd span{display:flex;align-items:center;gap:8px}.month-list dd img{width:18px;height:18px;object-fit:contain}
 /* 누르는 곳은 글로 적는다 */
-.name-row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:8px}.blocks .name-row .go{display:inline;padding:0;border:0;color:var(--ink);white-space:nowrap;text-decoration:underline}.name-row .go{font-size:.8125rem;text-decoration:underline;text-underline-offset:3px}
 .board .none{font-size:.8125rem;color:var(--quiet)}
 /* 달 칸과 해 칸: 좋음은 다 칠하고 조심은 아래에 굵은 줄. 날짜 달력의 칸과 같은 약속이라 회색으로도 갈린다 */
 .month-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(1.35em,(100% - 33px)/12),1fr));gap:3px;text-align:center;font-weight:600;font-size:.875rem}
@@ -66,18 +51,17 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}p.a
 /* 파일: 달로 본 열두 달 */
 .leafpage .month-list{font-size:13px}.leafpage .month-list>*+*{margin-top:4px}.month-list dl>div+div{margin-top:2px}.month-list dl>div{font-weight:400}.month-list dt{white-space:normal;word-break:keep-all}.month-list dt small{display:inline-block}
 /* 조심할 때는 기간 하나. 그 안의 날을 왼쪽 줄로 묶고 머리에 기간과 할 일을 글로 적는다 */
-.care-note{font-size:.9375rem;line-height:1.5}.care-note .name{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.care-note .name span{font-size:1.125rem;word-break:keep-all}.care-note p+p{margin-top:4px}.care-group{border-left:4px solid var(--care);padding-left:12px}.care-group>*+*{margin-top:12px}.blocks+.care-note{border-top:1px solid var(--hair);padding-top:16px;margin-top:0}
+.care-note{font-size:.9375rem;line-height:1.5}.care-note .name{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}.care-note .name span{font-size:1.125rem;word-break:keep-all}.care-note p+p{margin-top:4px}.blocks+.care-note{border-top:1px solid var(--hair);padding-top:16px;margin-top:0}
 /* 가장 좋은 날이 든 달. 뜻은 단추 아래에 글로 있다 */
 .leafpage .board{font-size:13px}.leafpage .body>div:has(>.when:only-child){margin-top:4px}
-.leafpage .care-note{font-size:13px}.month-list .care-group{margin:6px 0}
+.leafpage .care-note{font-size:13px}
 /* 첫머리에는 body.css가 없어 두 색만 둔다 */
 .story{--good:#ff3d5e;--pale-good:#ffd9df;--care:#2a3cff}
 /* 첫 화면의 견본 */
 .taste>:is(.month-cells,.blocks,h4):first-child{margin-top:16px}.taste .blocks:first-child>div{border-top:0;padding-top:0}.taste .blocks+.blocks{margin-top:0}
-/* 모아 보는 곳(AQ13): 이름, 할 일, 날짜. 드문 날은 막 스티커, 자주 오는 날은 달 축 하나의 표 */
-.blocks li:has(>.prop){display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0;border-top:1px solid var(--hair)}.blocks li:first-child:has(>.prop){border-top:0;padding-top:8px}.blocks.often li:has(>.prop){border-top:0;padding:8px 0}
-.blocks h4{margin:0}.todo{font-size:.9375rem;line-height:1.5;word-break:keep-all}.stuck{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.stuck .date{white-space:normal}.date.film{background-position:0% 0%;background-size:420% auto}.blocks li>div>*+*{margin-top:3px}.blocks li>div>.stuck{margin-top:8px}
-.often-head{padding-top:16px}.often-head h3{margin-bottom:6px}.to-months{margin-top:16px}
+/* 모아 보는 곳(AQ13): 이름, 할 일, 날짜. 여럿인 날은 달 축 하나의 표 */
+.blocks li:has(>.prop){display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:16px 0;border-top:1px solid var(--hair)}.blocks li:first-child:has(>.prop){border-top:0;padding-top:8px}
+.blocks h4{margin:0}.todo{font-size:.9375rem;line-height:1.5;word-break:keep-all}.blocks li>div>*+*{margin-top:3px}
 .ledger{container-type:inline-size}.ledger table{width:100%;border-collapse:collapse;font-size:1rem;line-height:1.5}.ledger :is(th,td){padding:6px 6px 6px 0;text-align:left;vertical-align:top;border-top:1px solid var(--hair)}.ledger thead th{border-top:0;vertical-align:bottom;font-weight:600;font-size:.8125rem;line-height:1.35;word-break:keep-all}.ledger .heads{display:flex;gap:2px}.ledger thead .prop{width:28px;height:28px;object-fit:contain}.ledger tbody th{width:2.6rem;font-weight:400;color:var(--quiet);white-space:nowrap}.ledger tbody th small{display:block;font-size:.75rem;line-height:1.2}.ledger td{font-weight:600;letter-spacing:-.05em}.ledger :is(th,td):last-child{padding-right:0}.ledger td span{white-space:nowrap}.ledger .none{font-weight:400;font-size:.8125rem;color:var(--quiet)}
 /* 글자를 키워 칸이 들어가지 않으면 칸마다 이름을 붙여 내려 적는다 */
 @container (max-width:16rem){.ledger thead{display:none}.ledger :is(tbody,tr,th,td){display:block;width:auto}.ledger td{border-top:0;padding-top:0}.ledger td::before{content:attr(data-name);display:block;font-weight:400}}
@@ -93,16 +77,9 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}p.a
 .leafpage .month-cells.ribbon{padding-block:3px}
 /* 표 머리도 다른 기간 부품과 같은 막. 표만 떼어도 이 리포트로 보이게 한다 */
 @container (min-width:16.01rem){
-  .ledger .wide{width:calc(100% + 16px);margin:0 -8px}
-  .ledger .wide thead th{padding-top:10px;padding-bottom:8px}
-  .ledger .wide :is(th,td):first-child{padding-left:8px}
-  .ledger .wide :is(th,td):last-child{padding-right:8px}
-  .ledger .wide tbody th{width:3.1rem}
 }
 /* 모아 보는 화면(AQ14): 할 일로 찾기와 달로 찾기. 날짜는 단추가 아니라 형광펜으로 그은 글자다 */
-.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));gap:8px;margin-bottom:28px}.ways a{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;min-height:48px;padding:8px 12px;border:1px solid var(--ink);color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}.ways .to-care{grid-column:1/-1;justify-content:flex-start;border-color:var(--hair);border-left:4px solid var(--care)}.ways .to-care span{font-weight:400}
 .date-marks{margin-top:8px;font-weight:600;font-size:1.125rem;line-height:1.5}.date-marks+.date-marks{margin-top:2px}.marked{position:relative;z-index:0;display:inline-block}.marked::before{content:"";position:absolute;z-index:-1;inset:52% -4px 0;background:#d9e6ff url(../story/img/film.webp) 0% 0%/420% auto}.marked small{font-weight:400;font-size:.75em}
-.by-month{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(8.2rem,100%),1fr));gap:4px 12px;margin:8px 0 0}.by-month>div{display:flex;gap:8px;align-items:baseline}.by-month .next-year{grid-column-start:1}.by-month dt{flex:none;min-width:2.1rem;color:var(--quiet);font-size:.9375rem;white-space:nowrap}.by-month dd{margin:0;font-weight:600;letter-spacing:-.04em}.by-month dd span{white-space:nowrap}.by-month dd .several{white-space:normal}.by-month dd small{display:inline-block}.by-month small{font-weight:400;font-size:.6875rem}
 #by-month,.day-notes:has(>#care,>.overlaps)>*{margin-top:36px}.day-notes:has(>#care,>.overlaps){border-top:0;padding-top:0}#by-name+.todo{margin-top:6px}
 /* 길이를 줄인 판(AQ14): 날짜는 달을 이어 흐르게, 찾는 길은 글 한 줄로 */
 .month-flow{display:flex;flex-wrap:wrap;gap:0 14px;margin:6px 0 0;font-size:.9375rem;line-height:1.6}.month-flow>div{display:flex;gap:5px}.month-flow dt{flex:none;color:var(--quiet)}.month-flow dd{margin:0;font-weight:600;letter-spacing:-.04em}.month-flow dd span{white-space:nowrap}.month-flow dd .several{white-space:normal}.month-flow small{display:inline-block;font-weight:400;font-size:.6875rem}
@@ -113,7 +90,7 @@ p.after span{margin:0;word-break:keep-all}p.after small{display:inline-block}p.a
 .ledger.year-table .month-also td{border-top:0;padding-top:0}.of-month{display:flex;gap:8px;align-items:center;font-weight:400;letter-spacing:0;line-height:1.5;word-break:keep-all}.of-month+.of-month{margin-top:4px}.of-month b{font-weight:600}.of-month .prop{flex:none;width:22px;height:22px;object-fit:contain}.of-month.care{border-left:4px solid var(--care);padding-left:8px}
 .care-plain{border-left:4px solid var(--care);padding-left:14px;margin-top:10px}.care-dates{font-weight:600;font-size:1.125rem;line-height:1.45}.care-plain+.todo{margin-top:10px}
 @container (max-width:16rem){.ledger.year-table .month-also td:first-child,.ledger.year-table .month-also td::before{display:none}.year-table colgroup{display:none}}
-.leafpage div:has(>.year-table)+div>.year-table thead{display:none}.leafpage .by-month{grid-template-columns:repeat(auto-fill,minmax(min(7.2rem,100%),1fr));gap:2px 8px}.leafpage #by-month{margin-top:0}.leafpage .year-table thead{position:static}
+.leafpage div:has(>.year-table)+div>.year-table thead{display:none}.leafpage #by-month{margin-top:0}.leafpage .year-table thead{position:static}
 .ledger.year-table td span{overflow-wrap:normal;word-break:keep-all}@container (max-width:19rem){.ledger.year-table tbody :is(th,td):not(:last-child){padding-right:4px}}
 /* 표의 날짜에 그은 형광펜은 글자 아래에 둔다. 가운데를 지나면 취소선으로 읽힌다 */
 .of-month .marked::before{inset:78% -2px -1px}
