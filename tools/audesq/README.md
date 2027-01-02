@@ -65,7 +65,7 @@
 
 ### 2.2 Turn
 
-사용자가 Turn 수를 정하면, Sortie가 Landed된 뒤 같은 목표의 다음 Sortie를 사용자에게 묻지 않고 이어서 돌립니다. 앞 Turn의 결과를 처음부터 다시 만들지 않고 그 위에서 낫게 합니다.
+사용자가 Turn 수를 정하면, Sortie가 Landed된 뒤 같은 목표의 다음 Sortie를 사용자에게 묻지 않고 이어서 돌립니다. 앞 Turn의 결과를 처음부터 다시 만들지 않고 그 위에서 낫게 합니다. **Turn은 일을 나눈 단계가 아닙니다.** Turn마다 Objective 전체를 끝내고 Endstate를 모두 확인합니다. "이번 Turn은 리서치, 다음 Turn은 구조"처럼 나누거나 할 일을 다음 Turn으로 미루지 않습니다.
 
 1. **번호:** Turn마다 새 Sortie 번호와 Ledger를 씁니다(예: AQ8이 1번째, AQ9가 2번째). Ledger 제목에 `Turn 2/3`처럼 적고, 본문에 앞 Turn의 Ledger를 링크합니다.
 2. **그대로인 것:** Objective, Endstate, 범위, 사용자가 이미 정한 것. 앞 Ledger에서 그대로 옮깁니다. Endstate는 Turn마다 처음부터 다시 확인합니다.
