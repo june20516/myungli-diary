@@ -10,7 +10,8 @@ const PLACE = { hour: "태어난 시간", day: "태어난 날", month: "태어�
 export const TOPIC = { work: ["일", "--violet"], money: ["돈", "--sun"], people: ["관계", "--mint"], rest: ["몸과 마음", "--night"] };
 const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
 const REST_KIND = { good: "몸이 가벼운 달", busy: "머리가 바쁜 달", caution: "몸을 아끼면 좋은 달" };
-export const FLOW = { good: "힘이 붙는 달", neutral: "무난한 달", caution: "조심할 달" };
+/** 달의 이름. 한눈에가 적은 좋은 달은 good, 나머지 좋은 달은 fair이다(AQ12-R7) */
+export const FLOW = { good: "가장 힘이 붙는 달", fair: "힘이 붙는 달", neutral: "무난한 달", caution: "조심할 달" };
 export const DIRECTION = { n: "북쪽", e: "동쪽", s: "남쪽", sw: "남서쪽", w: "서쪽" };
 export const LEVELS = [["very_good", "아주 잘 풀리는 날", "veryGood"], ["good", "잘 풀리는 날", "good"], ["neutral", "무난한 날", "neutral"], ["caution", "조심할 날", "caution"]];
 export const LEVEL_NAME = Object.fromEntries(LEVELS);
@@ -48,7 +49,7 @@ const LINE = { very_good: [2, 26], good: [14, 14], neutral: [26, 2], caution: [2
 const line = (level, x, width, k = 0, extra = "") => `<rect class="day ${level} ${extra}" x="${x}" y="${LINE[level][0]}" width="${width}" height="${LINE[level][1]}" style="--k:${k};--base:${level === "caution" ? "0%" : "100%"}"/>`;
 export const mark = (level) => `<svg class="glyph" viewBox="0 0 8 44" preserveAspectRatio="none" aria-hidden="true">${line(level, 0, 8)}</svg>`;
 /** 달의 흐름도 하루와 같은 그림으로 */
-const FLOW_MARK = { good: "very_good", neutral: "neutral", caution: "caution" };
+const FLOW_MARK = { good: "very_good", fair: "good", neutral: "neutral", caution: "caution" };
 export const flowTone = (flow, words = FLOW[flow]) => `<p class="tone small">${mark(FLOW_MARK[flow])}${words}</p>`;
 export const levelTone = (level) => `<p class="tone small">${mark(level)}${LEVEL_NAME[level]}</p>`;
 export const levelKey = () => `<p class="key">${["very_good", "good", "caution"].map((level) => `<span>${mark(level)}${LEVEL_NAME[level]}</span>`).join("")}</p>`;
@@ -163,12 +164,15 @@ export function glanceOf(year, today) {
   const within = ({ start, end }) => months.filter((month) => start <= month.start && month.end <= end);
   // 비슷한 달도 가장 좋은 달과 같은 크기로 날짜 순서대로 놓는다. 글은 달마다 server의 것이다
   const picked = query.has("nogood") || !good.start ? [] : [good, ...(query.has("one") ? [] : (good.similar?.months ?? []))].sort((a, b) => a.start.localeCompare(b.start));
+  const cautions = caution.start ? (caution.periods ?? [caution]).flatMap(within) : [];
   return {
     months: picked.flatMap((one) => within(one).map((month) => ({ ...month, text: one.text }))),
     good: picked.length ? (good.periods ?? [good]).map(within) : [],
     caution: caution.start ? (caution.periods ?? [caution]).map(within) : [],
-    goodLabel: isMost(picked, "good", year, today) ? "가장 힘이 붙는 때" : "힘이 붙는 때",
-    cautionLabel: isMost((caution.periods ?? [caution]).flatMap(within), "caution", year, today) ? "가장 조심할 때" : "조심할 때",
+    goodLabel: "가장 힘이 붙는 때",
+    // 조심은 한 단계뿐이라, 하나이거나 적지 않은 달이 더 있을 때만 "가장"이다(AQ12-R6)
+    cautionLabel: cautions.length === 1 || restOf(cautions, "caution", year, today).length ? "가장 조심할 때" : "조심할 때",
+    restGood: restOf(picked, "good", year, today), restCaution: cautions.length ? restOf(cautions, "caution", year, today) : [],
     similarText: good.similar?.text, goodText: good.text, cautionText: caution.text, rememberText: remember,
     pastBest: months.filter(({ end, flow }) => end < today && flow === "good").at(-1),
     bestDay: year.calendar.days.filter(({ date, luckLevel }) => date >= today && luckLevel === "very_good").at(0),
@@ -177,19 +181,20 @@ export function glanceOf(year, today) {
 /** "8월", 이어지면 "8월 ~ 10월" */
 export const spanName = (months) => [...new Set([months[0], months.at(-1)])].map(({ start }) => monthTitle(start)).join(" ~ ");
 const spanRange = (months) => range({ start: months[0].start, end: months.at(-1).end });
-/** 첫머리의 마지막 장면과 파일도 이 이름을 쓴다. 달이 하나이거나, 열두 달에 같은 표시의 달이 더 있으면 "가장"이다(AQ12-R6) */
-const isMost = (shown, flow, { months }, today) => shown.length === 1 || months.filter((month) => month.flow === flow && month.end >= today).length > shown.length;
+/** 아직 지나지 않은 달 가운데 한눈에가 적지 않은 것. 띠에도 칠하고 이름과 함께 한 줄로 적는다(AQ12-R7) */
+const restOf = (shown, flow, { months }, today) => months.filter((month) => month.flow === flow && month.end >= today && !shown.some(({ start }) => start === month.start));
 /** only는 파일을 두 쪽으로 나눌 때 그릴 줄 */
-export function glanceRows({ months, caution, goodLabel, cautionLabel, similarText, goodText, cautionText, rememberText, pastBest, bestDay }, only = ["good", "caution", "remember"], tone = flowTone) {
+export function glanceRows({ months, caution, goodLabel, cautionLabel, restGood, restCaution, similarText, goodText, cautionText, rememberText, pastBest, bestDay }, only = ["good", "caution", "remember"], tone = flowTone) {
   const row = (chapter, words) => `<div>${chapterSheep(chapter)}<div>${words}</div></div>`;
   const big = (months) => `<p class="big">${spanName(months)}<small>${spanRange(months)}</small></p>`;
+  const more = (flow, list) => when(list.length, () => `<div class="glance-more">${tone(flow, `${FLOW[flow]} <span>${list.map(({ start }) => monthTitle(start)).join(", ")}</span>`)}</div>`);
   const goodRow = months.length
-    ? `${tone("good", goodLabel)}${when(months.length > 1, () => `<p class="small">${text(similarText)}</p>`)}${months.map((month) => `${big([month])}<p class="name">${text(month.text)}</p>`).join("")}`
+    ? `${tone("good", goodLabel)}${when(months.length > 1, () => `<p class="small">${text(similarText)}</p>`)}${months.map((month) => `${big([month])}<p class="name">${text(month.text)}</p>`).join("")}${more("fair", restGood)}`
     // 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날을 크게 둔다(AQ11-R1)
     : `${tone("good", "남은 날 가운데 가장 좋은 날")}<p class="big">${day(bestDay.date)}<small>${weekday(bestDay.date)}</small></p>${when(pastBest, () => `<p class="small quiet">힘이 붙었던 때 ${monthTitle(pastBest.start)}, ${range(pastBest)}</p>`)}<p class="name">${text(goodText)}</p>`;
   const rows = {
     good: () => row("good", goodRow),
-    caution: () => row("caution", `${tone("caution", cautionLabel)}${caution.map(big).join("")}<p class="name">${text(cautionText)}</p>`),
+    caution: () => row("caution", `${tone("caution", cautionLabel)}${caution.map(big).join("")}<p class="name">${text(cautionText)}</p>${more("caution", restCaution)}`),
     remember: () => row("remember", `<p class="tone small">올해 하나만 기억한다면</p><p class="name">${text(rememberText)}</p>`),
   };
   return `<div class="glance">${only.map((name) => rows[name]()).join("")}</div>`;
