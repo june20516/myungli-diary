@@ -1,6 +1,7 @@
 /* design 명세(web/toss/toss.css)에 없는 것만 둡니다. 시안의 style 속성과, React 뿌리, 브라우저 dialog입니다. */
 #root { display: contents; }
 a { color: inherit; }
+a.btn { text-decoration: none; }
 .under { margin-top: 8px; }
 .between { display: flex; justify-content: space-between; align-items: center; }
 .cover + section { margin-top: 28px; }

@@ -41,7 +41,9 @@ function insetLines(shadow: string, { x, y, width, height }: Box): Shape[] {
 }
 
 /** 양과 스티커가 놓이는 곳. 띠와 막은 바탕까지 함께 한 장으로 굽습니다. */
-const PICTURE = ".film, .head, .stickers";
+const PICTURE = ".film, .head, .stickers, .ribbon";
+/** 소품이 나란히 붙는 곳. 저마다 구우면 그림자 자리의 종이 색이 옆 소품을 가려, 한 장으로 굽습니다. */
+const PROPS = ".props, .month-list dl";
 /** 스티커의 그림자가 번지는 만큼 */
 const SHADOW_SPILL = 6;
 
@@ -82,6 +84,9 @@ function areaWithStickers(element: Element, sticks: readonly HTMLElement[], orig
   return { x: area.left - origin.left, y: area.top - origin.top, width: area.right - area.left, height: area.bottom - area.top };
 }
 
+/** 막 위에 바로 놓인 소품(표의 머리) */
+const PROPS_ON_FILM = ".heads img";
+
 function pictureShape(element: Element, origin: DOMRect): Shape {
   const style = getComputedStyle(element);
   const rect = element.getBoundingClientRect();
@@ -92,16 +97,21 @@ function pictureShape(element: Element, origin: DOMRect): Shape {
     ground: { x: rect.left - origin.left, y: rect.top - origin.top, width: rect.width, height: rect.height },
     fill: style.backgroundColor === TRANSPARENT ? PAPER : style.backgroundColor,
     film: filmOf(style),
-    stickers: sticks.flatMap((stick) => placedSticker(stick, origin)),
+    stickers: [...sticks.flatMap((stick) => placedSticker(stick, origin)), ...[...element.querySelectorAll<HTMLImageElement>(PROPS_ON_FILM)].map((image) => placedProp(image, origin))],
   };
 }
 
-/** 글 옆에 홀로 놓인 소품 */
-function propShape(image: HTMLImageElement, origin: DOMRect): Shape {
-  const { left, top, width, height } = image.getBoundingClientRect();
-  const place = { x: left - origin.left, y: top - origin.top, width, height };
-  const area = { x: place.x - SHADOW_SPILL, y: place.y - SHADOW_SPILL, width: width + SHADOW_SPILL * 2, height: height + SHADOW_SPILL * 2 };
-  return { kind: "picture", ...area, ground: place, fill: PAPER, film: null, stickers: [{ src: image.src, x: place.x, y: place.y, width, turn: 0, isProp: true }] };
+function placedProp(image: HTMLImageElement, origin: DOMRect): PlacedSticker {
+  const { left, top, width } = image.getBoundingClientRect();
+  return { src: image.src, x: left - origin.left, y: top - origin.top, width, turn: 0, isProp: true };
+}
+
+/** 글 옆에 놓인 소품. place는 소품이 놓인 칸입니다. */
+function propsShape(place: Element, images: readonly HTMLImageElement[], origin: DOMRect): Shape {
+  const { left, top, width, height } = place.getBoundingClientRect();
+  const ground = { x: left - origin.left, y: top - origin.top, width, height };
+  const area = { x: ground.x - SHADOW_SPILL, y: ground.y - SHADOW_SPILL, width: width + SHADOW_SPILL * 2, height: height + SHADOW_SPILL * 2 };
+  return { kind: "picture", ...area, ground, fill: PAPER, film: null, stickers: images.map((image) => placedProp(image, origin)) };
 }
 
 /** 사방을 두른 테두리 */
@@ -118,6 +128,9 @@ function boxShapes(element: Element, origin: DOMRect): Shape[] {
   const stroke = insetStroke(style.boxShadow) ?? borderStroke(style);
   const radius = Math.min(px(style.borderTopLeftRadius), rect.width / 2, rect.height / 2);
   const shapes: Shape[] = fill === null && stroke === null ? [] : [{ kind: "box", ...place, radius, fill, stroke }];
+  // 달 띠의 스티커처럼 밖으로 두른 테두리는 밑에 한 겹 더 칠합니다.
+  const outline = style.outlineStyle === "none" ? 0 : px(style.outlineWidth);
+  if (outline > 0) shapes.unshift({ kind: "box", x: place.x - outline, y: place.y - outline, width: place.width + outline * 2, height: place.height + outline * 2, radius: 0, fill: style.outlineColor, stroke: null });
   // 왼쪽에만 있는 테두리는 이어진 날을 묶는 줄입니다.
   const leftLine = px(style.borderLeftWidth);
   if (stroke === null && leftLine > 0) shapes.push({ kind: "box", ...place, width: leftLine, radius: 0, fill: style.borderLeftColor, stroke: null });
@@ -218,11 +231,12 @@ export function shapesOf(page: Element): readonly Shape[] {
     if (node instanceof Text) return textShapes(node, origin);
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
     if (node instanceof SVGLineElement) return [lineShape(node, origin)];
-    if (node instanceof HTMLImageElement) return [propShape(node, origin)];
+    if (node instanceof HTMLImageElement) return inPicture ? [] : [propsShape(node, [node], origin)];
     if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
     if (node.matches(".stickers") && inPicture) return [];
-    const isPicture = node.matches(PICTURE);
-    const own = isPicture ? [pictureShape(node, origin)] : boxShapes(node, origin);
+    const hasProps = !inPicture && node.matches(PROPS);
+    const isPicture = hasProps || node.matches(PICTURE);
+    const own = hasProps ? [propsShape(node, [...node.querySelectorAll("img")], origin)] : isPicture ? [pictureShape(node, origin)] : boxShapes(node, origin);
     const shapes = node.matches(".stickers") ? own : [...own, ...[...node.childNodes].flatMap((child) => read(child, inPicture || isPicture))];
     const opacity = Number(getComputedStyle(node).opacity);
     return opacity === 1 ? shapes : shapes.map((shape) => withOpacity(shape, opacity));

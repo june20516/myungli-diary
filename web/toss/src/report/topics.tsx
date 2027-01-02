@@ -3,7 +3,7 @@ import { t } from "../copy/ko.ts";
 import { ChapterSheep, Head, TOPIC_GROUND } from "./band.tsx";
 import { MonthCells, Sign } from "./cells.tsx";
 import { Paragraphs, Section } from "./text.tsx";
-import { TOPIC_NAMES, type Month, type NotableMonth, type Topic, type TopicName } from "./types.ts";
+import { TOPIC_NAMES, type Month, type NewYearReport, type NotableMonth, type Topic, type TopicName } from "./types.ts";
 import { periodText, plain } from "./words.ts";
 
 type KnownTopic = Topic & { readonly topic: TopicName };
@@ -47,14 +47,27 @@ export function topicMonths({ topic, notableMonths }: KnownTopic, months: readon
   ));
 }
 
+/** 주제에서 꼽은 달이 한 해의 흐름과 다른지 */
+function topicsDiffer({ topics, months }: NewYearReport): boolean {
+  return topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
+}
+
+/** 주제의 달이 한 해의 달과 다른 까닭. 다르게 보이기 전에 맨 앞에서 말합니다(AQ13-R3). */
+export function topicsNote(report: NewYearReport): ReactNode {
+  return topicsDiffer(report) ? <p className="rest topics-note">{t("toss-report.topic.basis.note")}</p> : null;
+}
+
 export function TopicHead({ topic }: { readonly topic: TopicName }) {
   return <Head ground={TOPIC_GROUND[topic]} sheep={<ChapterSheep chapter={topic} />}><h3 className="big">{t(`toss-report.topic.item.title.${topic}`)}</h3></Head>;
 }
 
-export function TopicsPart({ topics, months }: { readonly topics: readonly Topic[]; readonly months: readonly Month[] }) {
+export function TopicsPart({ report }: { readonly report: NewYearReport }) {
+  const { topics, months } = report;
+  const note = topicsNote(report);
   return (
     <div id="topics">
       <h2 className="spoken">{t("toss-report.topic.section.head")}</h2>
+      {note !== null && <div className="text">{note}</div>}
       {knownTopics(topics).map((topic) => (
         <Section key={topic.topic}>
           <TopicHead topic={topic.topic} />

@@ -1,11 +1,11 @@
 import type { CSSProperties } from "react";
 import { t } from "../copy/ko.ts";
-import { ChapterSheep, DECADE_GROUND, Head } from "./band.tsx";
+import { ChapterSheep, Head } from "./band.tsx";
 import { DecadeCells } from "./cells.tsx";
 import { decadeYears } from "./figures.ts";
 import { Paragraphs, Section } from "./text.tsx";
 import type { Daeun, Natal, Pillar } from "./types.ts";
-import { BRANCHES, ELEMENTS, STEMS, decadeText, type Letter } from "./words.ts";
+import { BRANCHES, ELEMENTS, STEMS, decadeText, plain, type Letter } from "./words.ts";
 
 /** 앱과 같이 왼쪽부터 시간, 날, 달, 해 */
 const COLUMNS = ["hour", "day", "month", "year"] as const;
@@ -35,7 +35,8 @@ function FiveElements({ pillars }: { readonly pillars: Natal["pillars"] }) {
   );
 }
 
-export function NatalFigure({ pillars }: { readonly pillars: Natal["pillars"] }) {
+/** 네 기둥과 다섯 기운. 평소 아는 띠와 다를 수 있는 사람에게만 그 까닭이 붙습니다(AQ13-S2). */
+export function NatalFigure({ natal: { pillars, yearNote } }: { readonly natal: Natal }) {
   return (
     <>
       <div className="pillars">
@@ -44,6 +45,7 @@ export function NatalFigure({ pillars }: { readonly pillars: Natal["pillars"] })
         ))}
       </div>
       <FiveElements pillars={pillars} />
+      {yearNote !== undefined && <p className="small">{plain(yearNote)}</p>}
     </>
   );
 }
@@ -57,7 +59,7 @@ export function NatalPart({ natal }: { readonly natal: Natal }) {
     <Section id="year">
       <NatalHead />
       <div className="text">
-        <NatalFigure pillars={natal.pillars} />
+        <NatalFigure natal={natal} />
         <Paragraphs texts={natal.paragraphs} />
       </div>
     </Section>
@@ -79,7 +81,7 @@ export function DecadeFigure({ period }: { readonly period: NonNullable<Daeun["p
 }
 
 export function DecadeHead() {
-  return <Head ground={DECADE_GROUND} sheep={<ChapterSheep chapter="decade" />}><h2 className="big">{t("toss-report.decade.section.head")}</h2></Head>;
+  return <Head cut="decade" sheep={<ChapterSheep chapter="decade" />}><h2 className="big">{t("toss-report.decade.section.head")}</h2></Head>;
 }
 
 export function DaeunPart({ daeun: { period, paragraphs } }: { readonly daeun: Daeun }) {

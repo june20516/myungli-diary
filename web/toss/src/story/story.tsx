@@ -39,7 +39,7 @@ function Words({ scene, title }: { readonly scene: Scene; readonly title: RefObj
     <div className="story-words">
       {scene.over !== undefined && <p className="over">{scene.over}</p>}
       <h1 ref={title} tabIndex={-1} className={scene.long === true ? "long" : undefined}>{typeof scene.title === "string" ? scene.title : <StretchDate stretch={scene.title} />}</h1>
-      {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}{scene.datesLeft !== undefined && scene.datesLeft > 0 && <span><small>{t("toss-report.special.all.count.label", { n: scene.datesLeft })}</small></span>}</p>}
+      {scene.dates !== undefined && scene.dates.length > 0 && <p className="dates">{scene.dates.map((stretch) => <span key={stretch.start}><StretchDate stretch={stretch} /></span>)}{scene.except !== undefined && <span><small>{scene.except}</small></span>}{scene.datesLeft !== undefined && scene.datesLeft > 0 && <span><small>{t("toss-report.special.all.count.label", { n: scene.datesLeft })}</small></span>}</p>}
       {scene.months !== undefined && scene.months.length > 0 && <p className="two-months-big">{scene.months.map(({ flow, label, name }) => <span key={label}>{flow !== undefined && <MonthSign tone={flow} />}{label} <b>{name}</b></span>)}</p>}
       {scene.line !== undefined && <p className="line">{scene.line}</p>}
       {scene.rare !== undefined && <p className="rare">{scene.rare}</p>}
