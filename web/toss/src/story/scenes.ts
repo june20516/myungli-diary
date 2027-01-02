@@ -5,7 +5,7 @@ import { bestDayInstead, glanceTime, monthNames } from "../report/glance.tsx";
 import { rarityCount } from "../report/report.tsx";
 import { knownTags, rarityText } from "../report/tags.ts";
 import type { NewYearReport, Period, RenderedText, ReportTag } from "../report/types.ts";
-import { countText, nearest } from "../report/when-words.ts";
+import { countText, exceptText, joinedOf, nearest, type Dates } from "../report/when-words.ts";
 import { bestTitle, madeOn, tagKey, whensOf, type Stretch, type When } from "../report/when.ts";
 import { dayText, firstSentence, lengthOf, plain, weekdayName } from "../report/words.ts";
 import { BEST_PROP, PROMISE_PROP, promisePose, propOf, receivedProps, tagPoses } from "../stickers/props.ts";
@@ -29,7 +29,9 @@ export interface Scene {
   readonly title: string | Stretch;
   /** 날짜가 아니라 문장인 제목은 조금 작습니다. */
   readonly long?: boolean;
-  readonly dates?: readonly Stretch[];
+  readonly dates?: readonly Dates[];
+  /** 적은 기간에서 빠진 날 */
+  readonly except?: string;
   /** 적은 날짜 뒤에 남은 횟수 */
   readonly datesLeft?: number;
   readonly months?: readonly BigMonth[];
@@ -41,18 +43,18 @@ export interface Scene {
 
 /** 드는 날이 여럿인 이름 하나. 소품이 드는 날의 수만큼 놓입니다. */
 function daysScene(when: When, index: number, picture: { readonly prop: string; readonly sheep: SheepPose | undefined; readonly count: number | undefined }, text: RenderedText): Scene {
-  // 때가 하나면 아래에 적는 날짜가 말합니다.
-  const over = when.stretches.length === 1 ? null : countText(when);
+  const joined = joinedOf(when.stretches);
+  // 때가 하나이거나 하나로 적으면 아래의 날짜가 말합니다.
+  const over = when.stretches.length === 1 || joined !== null ? null : countText(when);
   const { shown, rest: datesLeft } = nearest(when);
   return {
     key: when.key,
-    picture: { kind: "tag", ...picture },
+    picture: { kind: "tag", ...picture, count: joined === null ? picture.count : undefined },
     calm: calmOf("tag", index),
     ...(over !== null && { over }),
     title: when.title,
     long: true,
-    dates: shown,
-    datesLeft,
+    ...(joined === null ? { dates: shown, datesLeft } : { dates: [joined.period], except: exceptText(joined) }),
     line: firstSentence(text),
   };
 }

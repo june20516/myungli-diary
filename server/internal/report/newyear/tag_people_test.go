@@ -219,7 +219,29 @@ func sortedKeys[K cmp.Ordered, V any](m map[K]V) []K {
 	return keys
 }
 
-// TestTagShareTable은 이름표의 비율 표(tag_shares_2027.json)를 만듭니다. 리포트와 같은 규칙(tagsOn)으로 셉니다.
+// tagTallies는 태어난 시간을 아는 사람과 모르는 사람을 나누어 센 것입니다.
+type tagTallies struct{ known, unknown tagTally }
+
+// add는 한 사람을 셉니다. hitsByDay는 만드는 날마다의 이름표입니다.
+func (a *tagTallies) add(isTimeKnown bool, hitsByDay [][]tagHit) {
+	tally := &a.unknown
+	if isTimeKnown {
+		tally = &a.known
+	}
+	tally.people++
+	for i, hits := range hitsByDay {
+		for _, hit := range hits {
+			tally.add(hit.rule.kind, hit.value, i, len(hitsByDay), 1)
+		}
+	}
+}
+
+func (a *tagTallies) table(firstDay, days int) tagShareTable {
+	return tagShareTable{TimeKnown: a.known.shares(firstDay, days), TimeUnknown: a.unknown.shares(firstDay, days)}
+}
+
+// TestTagShareTable은 이름표의 비율 표 둘을 만듭니다. 고르는 비율(tag_shares_2027.json)은 tagsOn으로,
+// 화면이 말하는 비율(tag_shares_shown_2027.json)은 shownTagsOn으로 셉니다.
 // NEW_YEAR_TAG_SAMPLE은 record_people.py의 sample이 적은 파일입니다. 엔진의 규칙이나 tagRules가 바뀌면 다시 만듭니다.
 func TestTagShareTable(t *testing.T) {
 	path := os.Getenv("NEW_YEAR_TAG_SAMPLE")
@@ -230,7 +252,7 @@ func TestTagShareTable(t *testing.T) {
 	days := 366 // 풀이의 마지막 날(2028년 2월 4일)까지입니다. 늦게 만들면 이듬해의 날에서도 고릅니다.
 
 	var mu sync.Mutex
-	known, unknown := &tagTally{}, &tagTally{}
+	var chosen, shown tagTallies
 	lines := make(chan personLine)
 	var workers sync.WaitGroup
 	for range runtime.NumCPU() - 2 {
@@ -243,21 +265,15 @@ func TestTagShareTable(t *testing.T) {
 				}
 				r, _ := person.reading(t)
 				yearDays := toDays(r, editions[report.NewYear2027])
-				found := make([][]tagHit, days)
+				toChoose, toShow := make([][]tagHit, days), make([][]tagHit, days)
 				for i := range days {
-					found[i] = tagsOn(r, yearDays, first.AddDate(0, 0, i))
+					at := first.AddDate(0, 0, i)
+					toChoose[i], toShow[i] = tagsOn(r, yearDays, at), shownTagsOn(r, yearDays, at)
 				}
-				tally := unknown
-				if r.chart.GetPillars().GetHour() != nil {
-					tally = known
-				}
+				isTimeKnown := r.chart.GetPillars().GetHour() != nil
 				mu.Lock()
-				tally.people++
-				for i, hits := range found {
-					for _, hit := range hits {
-						tally.add(hit.rule.kind, hit.value, i, days, 1)
-					}
-				}
+				chosen.add(isTimeKnown, toChoose)
+				shown.add(isTimeKnown, toShow)
 				mu.Unlock()
 			}
 		})
@@ -265,9 +281,10 @@ func TestTagShareTable(t *testing.T) {
 	readLines(t, path, lines)
 	workers.Wait()
 
-	table := tagShareTable{TimeKnown: known.shares(first.YearDay(), days), TimeUnknown: unknown.shares(first.YearDay(), days)}
-	raw, err := json.Marshal(table)
-	require.NoError(t, err)
-	require.NoError(t, os.WriteFile("tag_shares_2027.json", append(raw, '\n'), 0o600))
-	t.Logf("시간을 아는 사람 %d명, 모르는 사람 %d명, 표 %d바이트", known.people, unknown.people, len(raw))
+	for path, tallies := range map[string]*tagTallies{"tag_shares_2027.json": &chosen, "tag_shares_shown_2027.json": &shown} {
+		raw, err := json.Marshal(tallies.table(first.YearDay(), days))
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(path, append(raw, '\n'), 0o600))
+		t.Logf("%s: 시간을 아는 사람 %d명, 모르는 사람 %d명, 표 %d바이트", path, tallies.known.people, tallies.unknown.people, len(raw))
+	}
 }

@@ -5,9 +5,10 @@ import { monthProp } from "../stickers/props.ts";
 import { Stickers } from "../stickers/stickers.tsx";
 import { ChapterSheep, Head } from "./band.tsx";
 import { NumberedDays, SpokenLevels } from "./calendar.tsx";
-import { Sign, isOver } from "./cells.tsx";
+import { Sign, ToneKey, isOver } from "./cells.tsx";
 import { monthTone, toneText, type MonthTone } from "./glance.tsx";
-import { CellNames } from "./levels.tsx";
+import { DaysOfMonth } from "./overview.tsx";
+import type { SpecialItem } from "./special.tsx";
 import { PeriodTitle, Read, Section } from "./text.tsx";
 import type { Day, Glance, Month, NewYearReport, RenderedText } from "./types.ts";
 import { dayNumber, isNextYear, monthOf, periodText, pillarText, plain, yearOf } from "./words.ts";
@@ -17,17 +18,11 @@ export function monthIndexOf(months: readonly Month[], today: string): number {
   return Math.max(0, months.findIndex(({ start, end }) => start <= today && today <= end));
 }
 
-const TONES = ["good", "fair", "caution"] as const;
 const isPast = ({ past }: Month) => past === true;
 
 /** 남은 달과 지나온 달을 가릅니다. 지나온 달은 남은 달의 글이 모두 끝난 뒤에 모읍니다. */
 export function splitMonths(months: readonly Month[]): { readonly ahead: readonly Month[]; readonly past: readonly Month[] } {
   return { ahead: months.filter((month) => !isPast(month)), past: months.filter(isPast) };
-}
-
-/** 주제에서 꼽은 달과 열두 달의 흐름이 다르면, 둘의 기준이 다르다고 알립니다. */
-export function topicsDiffer({ topics, months }: NewYearReport): boolean {
-  return topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
 }
 
 export function MonthsHead({ children }: { readonly children?: ReactNode }) {
@@ -59,18 +54,6 @@ export function MonthMeeting({ month }: { readonly month: Month }) {
   return meeting !== undefined && <p className="small quiet">{plain(meeting.text)}</p>;
 }
 
-/** 이 리포트에 있는 표시의 이름만 적습니다. 지나온 달에는 표시가 없습니다. */
-export function FlowKey({ report: { months, glance } }: { readonly report: NewYearReport }) {
-  const shown = splitMonths(months).ahead.map((month) => monthTone(month, glance));
-  const tones = TONES.filter((tone) => shown.includes(tone));
-  return tones.length > 0 && <p className="key">{tones.map((tone) => <Sign key={tone} tone={tone}>{toneText(tone)}</Sign>)}</p>;
-}
-
-/** 주제에서 꼽은 달을 언제 보는지. 열두 달의 흐름과 다르게 보일 때만 있습니다. */
-export function MonthBasis({ report }: { readonly report: NewYearReport }) {
-  return topicsDiffer(report) && <p className="small quiet">{t("toss-report.month.basis.note")}</p>;
-}
-
 /** 남은 달의 머리글. 늦게 산 사람에게만 있습니다. */
 export function AheadText({ report: { monthsAhead } }: { readonly report: NewYearReport }) {
   return monthsAhead !== undefined && <div><Read text={monthsAhead} /></div>;
@@ -85,16 +68,17 @@ export function PastMonth({ month }: { readonly month: Month }) {
   return <div className="past-month"><p className="name">{periodText(month)}</p><Read text={month.text} /></div>;
 }
 
-function MonthRead({ month, glance, days, withKey }: { readonly month: Month; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly withKey: boolean }) {
+function MonthRead({ month, glance, days, special, withKey }: { readonly month: Month; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly special: readonly SpecialItem[]; readonly withKey: boolean }) {
   const ours = days.filter(({ date }) => month.start <= date && date <= month.end);
   return (
     <>
       <MonthHead month={month} glance={glance} />
       <div><Read text={month.text} /></div>
       <MonthMeeting month={month} />
-      <NumberedDays days={ours} />
+      <NumberedDays days={ours} special={special} />
       <SpokenLevels days={ours} />
-      {withKey && <CellNames />}
+      {withKey && <ToneKey />}
+      <DaysOfMonth items={special} period={month} />
     </>
   );
 }
@@ -123,7 +107,7 @@ function MonthPicker({ months, glance, today, picked, onPick }: { readonly month
 }
 
 /** 고른 달 하나와, 앞뒤 달로 넘기는 버튼 */
-function PickedMonth({ months, glance, days, picked, onPick }: { readonly months: readonly Month[]; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly picked: number; readonly onPick: (index: number) => void }) {
+function PickedMonth({ months, glance, days, special, picked, onPick }: { readonly months: readonly Month[]; readonly glance: Glance | undefined; readonly days: readonly Day[]; readonly special: readonly SpecialItem[]; readonly picked: number; readonly onPick: (index: number) => void }) {
   const text = useRef<HTMLDivElement>(null);
   /** 글 끝의 버튼으로 넘기면 새 글의 처음부터 보이게 합니다. */
   const turnTo = (index: number) => {
@@ -133,7 +117,7 @@ function PickedMonth({ months, glance, days, picked, onPick }: { readonly months
   const month = months[picked];
   return month !== undefined && (
     <div className="text" id="month" ref={text} aria-live="polite">
-      <MonthRead month={month} glance={glance} days={days} withKey />
+      <MonthRead month={month} glance={glance} days={days} special={special} withKey />
       <div className="turn">
         <button type="button" disabled={picked === 0} onClick={() => { turnTo(picked - 1); }}>{t("toss-report.month.prev.cta")}</button>
         <button type="button" disabled={picked === months.length - 1} onClick={() => { turnTo(picked + 1); }}>{t("toss-report.month.next.cta")}</button>
@@ -160,8 +144,8 @@ function PastMonths({ months, closing }: { readonly months: readonly Month[]; re
 /** 남은 달이 이보다 적으면 고르지 않고 모두 펼칩니다(V171). */
 const PICK_FROM = 4;
 
-export function MonthsPart({ report, days, today }: { readonly report: NewYearReport; readonly days: readonly Day[]; readonly today: string }) {
-  const { glance, months } = report;
+export function MonthsPart({ report, special, today }: { readonly report: NewYearReport; readonly special: readonly SpecialItem[]; readonly today: string }) {
+  const { glance, months, calendar: { days } } = report;
   const { ahead, past } = splitMonths(months);
   const [picked, setPicked] = useState(() => monthIndexOf(ahead, today));
   const picking = ahead.length >= PICK_FROM;
@@ -171,12 +155,11 @@ export function MonthsPart({ report, days, today }: { readonly report: NewYearRe
       <div className="text">
         <AheadText report={report} />
         {picking && <MonthPicker months={ahead} glance={glance} today={today} picked={picked} onPick={setPicked} />}
-        <FlowKey report={report} />
-        <MonthBasis report={report} />
+        <ToneKey />
       </div>
       {picking
-        ? <PickedMonth months={ahead} glance={glance} days={days} picked={picked} onPick={setPicked} />
-        : ahead.map((month, index) => <div key={month.start} className="text"><MonthRead month={month} glance={glance} days={days} withKey={index === 0} /></div>)}
+        ? <PickedMonth months={ahead} glance={glance} days={days} special={special} picked={picked} onPick={setPicked} />
+        : ahead.map((month, index) => <div key={month.start} className="text"><MonthRead month={month} glance={glance} days={days} special={special} withKey={index === 0} /></div>)}
       {past.length > 0 && <PastMonths months={past} closing={report.monthsPast} />}
     </Section>
   );

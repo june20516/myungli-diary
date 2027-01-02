@@ -43,7 +43,7 @@ async function readStory(page: Page): Promise<string> {
   return scenes.join("\n\n");
 }
 
-/** 본문을 처음부터 끝까지, 이어서 눌러야 나오는 것(열두 달의 나머지 달, 월별로 보기)을 읽습니다. */
+/** 본문을 처음부터 끝까지, 이어서 눌러야 나오는 것(열두 달의 나머지 달)을 읽습니다. */
 async function readReport(page: Page): Promise<string> {
   const parts = [`# 본문\n${await page.locator("main.report").ariaSnapshot()}`];
   const months = page.getByRole("group", { name: copy("toss-report.month.section.head") }).getByRole("button");
@@ -52,11 +52,6 @@ async function readReport(page: Page): Promise<string> {
     await month.click();
     await month.and(page.locator('[aria-pressed="true"]')).waitFor();
     parts.push(`# 열두 달: ${await month.innerText()}\n${await page.locator("#month").ariaSnapshot()}`);
-  }
-  const byMonth = page.getByRole("button", { name: copy("toss-report.special.all.view.label.month"), exact: true });
-  if (await byMonth.isVisible()) {
-    await byMonth.click();
-    parts.push(`# 월별로 보기\n${await page.locator("#days").ariaSnapshot()}`);
   }
   return parts.join("\n\n");
 }

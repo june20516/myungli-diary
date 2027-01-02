@@ -3,7 +3,8 @@ import { Fragment, type ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { ChapterSheep } from "./band.tsx";
 import { MonthCells, Sign, isOver } from "./cells.tsx";
-import type { Glance, GlanceMonth, Month, NewYearReport, Period } from "./types.ts";
+import { PeriodTitle } from "./text.tsx";
+import type { Glance, GlanceCaution, GlanceMonth, Month, NewYearReport, Period } from "./types.ts";
 import { dayText, monthTitle, periodText, plain, weekdayName } from "./words.ts";
 
 /** 10월, 이어지면 8월 ~ 10월. 해가 바뀐 뒤의 달이면 2028년 1월 */
@@ -67,7 +68,7 @@ function Item({ chapter, label, children }: { readonly chapter: "good" | "cautio
 }
 
 function MonthName({ period, months }: { readonly period: Period; readonly months: readonly Month[] }) {
-  return <p className="big">{monthNames(period, months)}<small>{periodText(period)}</small></p>;
+  return <p className="big">{monthNames(period, months)}<small><PeriodTitle period={period} /></small></p>;
 }
 
 interface GlanceProps {
@@ -114,13 +115,29 @@ export function GoodItem({ glance, report, today }: GlanceProps) {
   );
 }
 
+/** 조심할 때가 떨어진 둘이면 기간마다, 그 안에 드는 달의 글이 있습니다(AQ13-R2). 아니면 글은 하나입니다. */
+function CautionPeriods({ caution, periods, months }: { readonly caution: GlanceCaution; readonly periods: readonly Period[]; readonly months: readonly Month[] }) {
+  const { similar } = caution;
+  const names = periods.map((period) => <MonthName key={period.start} period={period} months={months} />);
+  if (similar === undefined) return <>{names}<p className="name">{plain(caution.text)}</p></>;
+  const written = [...ownPeriod(caution).map((period) => ({ ...period, text: caution.text })), ...similar.months];
+  return (
+    <>
+      <p className="small">{plain(similar.text)}</p>
+      {periods.map((period, index) => {
+        const month = written.find((one) => within(one, [period]));
+        return <Fragment key={period.start}>{names[index]}{month !== undefined && <p className="name">{plain(month.text)}</p>}</Fragment>;
+      })}
+    </>
+  );
+}
+
 export function CautionItem({ glance, report, today }: GlanceProps) {
   const { months } = report;
   const { label, periods } = glanceTime("caution", glance, months);
   return (
     <Item chapter="caution" label={label}>
-      {periods.map((period) => <MonthName key={period.start} period={period} months={months} />)}
-      <p className="name">{plain(glance.caution.text)}</p>
+      <CautionPeriods caution={glance.caution} periods={periods} months={months} />
       {periods.length > 0 && <MoreMonths kind="caution" glance={glance} report={report} today={today} />}
     </Item>
   );
@@ -130,7 +147,7 @@ export function RememberItem({ glance }: Pick<GlanceProps, "glance">) {
   return <Item chapter="remember" label={t("toss-report.glance.item.label.remember")}><p className="name">{plain(glance.remember)}</p></Item>;
 }
 
-/** 이미 끝난 달에는 표시 없이 줄만 긋습니다. */
+/** 이미 끝난 달에는 표시가 없습니다. */
 export function ToneCells({ report: { glance, months }, today }: Omit<GlanceProps, "glance">) {
   return <MonthCells months={months} today={today} toneOf={(month) => (isOver(month, today) ? undefined : monthTone(month, glance))} />;
 }

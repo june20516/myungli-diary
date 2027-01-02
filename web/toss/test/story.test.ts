@@ -6,6 +6,7 @@ import { t } from "../src/copy/ko.ts";
 import { knownTags } from "../src/report/tags.ts";
 import type { NewYearReport, ReportTag } from "../src/report/types.ts";
 import { madeOn, whensOf } from "../src/report/when.ts";
+import { propOf } from "../src/stickers/props.ts";
 import { scenesOf } from "../src/story/scenes.ts";
 import { hasSeenStory, markStorySeen } from "../src/story/seen.ts";
 import { createFakeToss } from "../src/toss/fake.ts";
@@ -28,8 +29,11 @@ test("값이 없는 장면은 자리째 빠지고, 시작과 제목과 끝은 �
   expect(kinds({ ...WITHOUT_RARITY, specialDays: {}, tags: [] })).toEqual(["open", "theme", "end"]);
 });
 
+/** 이름표의 차례대로인 소품 */
+const tagProps = (REPORT.tags ?? []).map(propOf);
+
 test("마지막 장면에 받은 소품이 모두 모이고, 이름표가 없으면 나머지만", () => {
-  expect(scenes(REPORT).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "talk", "suitcase", "cup"] });
+  expect(scenes(REPORT).at(-1)?.picture).toEqual({ kind: "end", props: [...tagProps, "talk", "suitcase", "cup"] });
   expect(scenes(withTags()).at(-1)?.picture).toEqual({ kind: "end", props: ["talk", "suitcase", "cup"] });
 });
 
@@ -99,11 +103,20 @@ test("마지막 장면에 가장 힘낼 달과 조심할 달을 크게 적고, �
   expect(monthsOf(REPORTS.old)).toEqual([]);
 });
 
+test("하루씩 끊긴 긴 기간은 날짜 하나와 빠진 날, 소품도 하나", () => {
+  const [first] = REPORT.tags ?? [];
+  if (first === undefined) throw new Error("견본에 이름표가 없음");
+  const broken = { ...first, dates: [], count: { value: 59, unit: "day" as const }, allPeriods: [{ start: "2027-03-05", end: "2027-05-02" }, { start: "2027-05-04", end: "2027-07-01" }] };
+  const scene = scenes(withTags(broken)).find(({ key }) => key === `tag-${first.kind}`);
+  expect(scene).toMatchObject({ dates: [{ start: "2027-03-05", end: "2027-07-01" }], except: t("toss-report.special.all.except.label", { dates: "5월 3일" }), picture: { count: undefined } });
+  expect(scene).not.toHaveProperty("over");
+});
+
 test("특별한 날이 없거나 가장 좋은 날만 없으면 그 장면과 소품이 빠짐", () => {
   expect(kinds(REPORTS.nothingSpecial)).toEqual(["open", "theme", "rarity", "end"]);
   expect(scenes(REPORTS.nothingSpecial).at(-1)?.picture).toEqual({ kind: "end", props: [] });
   expect(kinds(REPORTS.noBest)).not.toContain("best");
-  expect(scenes(REPORTS.noBest).at(-1)?.picture).toEqual({ kind: "end", props: ["mugs", "certificate", "lantern", "book", "talk", "suitcase"] });
+  expect(scenes(REPORTS.noBest).at(-1)?.picture).toEqual({ kind: "end", props: [...tagProps, "talk", "suitcase"] });
 });
 
 test("가장 좋은 날이 2028년이면 첫머리의 제목도 2027년을 말하지 않음", () => {

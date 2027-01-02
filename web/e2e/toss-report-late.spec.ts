@@ -62,7 +62,7 @@ test("가장 좋은 날만 없는 리포트: 나머지 특별한 날은 그대�
   const toss = await openReport(page, "noBest", "2027-01-20");
   await expect(toss.app.getByText(copy("toss-report.special.best.title"))).toHaveCount(0);
   // 여행, 이름표 넷, 약속의 날
-  await expect(toss.app.locator("#days .blocks a")).toHaveCount(6);
+  await expect(toss.app.locator("#days .blocks > li")).toHaveCount(6);
   expect(await emptyPlaces(toss)).toEqual([]);
   await expectSaved(page, toss);
 });
