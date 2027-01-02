@@ -29,11 +29,13 @@ const months = [
   good.length ? [goodLabel, good.map(spanName).join(", "), "good"] : [`남은 날 가운데 가장 좋은 날`, day(bestDay.date)],
   caution.length && [cautionLabel, caution.map(spanName).join(", "), "caution"],
 ].filter(Boolean);
-const ESTIMATE = "태어날 수 있는 날로 어림한 수예요.";
+const ESTIMATE = "실제로 센 수가 아니라, 태어날 수 있는 날로 어림한 값이에요.";
+/** 어림값이라는 한마디는 비율이 처음 나오는 이름표와 비율 장면에만 둔다(AQ13-R7) */
+const firstRare = tags.findIndex(({ rarity }) => rarity?.oneIn >= 5);
 const scenes = [
   { kind: "open", title: `${name}의<br>2027년`, line: "2027년 2월 4일부터 2028년 2월 4일까지의 풀이예요." },
   { kind: "theme", over: "2027년 정미년", title: all(year.theme.title), line: first(year.headline), long: true },
-  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.allPeriods?.length > 1 && special.isOne(kindOf(`tag-${i}`)) ? 0 : tag.count?.value, over: special.isOne(kindOf(`tag-${i}`)) ? "" : special.whenOf(kindOf(`tag-${i}`)), title: kindOf(`tag-${i}`).title, long: true, dates: kindOf(`tag-${i}`).whole ? [] : special.shortDates(kindOf(`tag-${i}`)), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게만 있어요`, estimate: tag.rarity?.oneIn >= 5 && ESTIMATE })),
+  ...tags.map((tag, i) => ({ kind: "tag", calm: calmOf("tag", i), prop: propOf(tag), sheep: poses[i], count: tag.allPeriods?.length > 1 && special.isOne(kindOf(`tag-${i}`)) ? 0 : tag.count?.value, over: special.isOne(kindOf(`tag-${i}`)) ? "" : special.whenOf(kindOf(`tag-${i}`)), title: kindOf(`tag-${i}`).title, long: true, dates: kindOf(`tag-${i}`).whole ? [] : special.shortDates(kindOf(`tag-${i}`)), line: first(tag.text), rare: tag.rarity?.oneIn >= 5 && `약 ${tag.rarity.oneIn}명 중 1명에게만 있어요`, estimate: i === firstRare && ESTIMATE })),
   promise && { kind: "tag", prop: PROPS.promise, sheep: "note", calm: calmOf("tag", tags.length), count: 0, over: special.whenOf(kindOf("promise")), title: kindOf("promise").title, long: true, dates: special.shortDates(kindOf("promise")), line: first(promise.text) },
   trip && { kind: "trip", prop: PROPS.trip, direction: trip.direction, over: "여행 가기 좋은 날", title: special.dateText(trip), line: first(trip.text) },
   best && { kind: "best", prop: PROPS.best, weekday: weekday(best.date), over: "2027년에 가장 좋은 날", title: special.dateText({ start: best.date, end: best.date }), line: first(best.text) },
