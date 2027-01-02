@@ -149,17 +149,17 @@ export function tagDates(tag, reason = true) {
 }
 
 /** 한 해를 한눈에. 고르는 값은 server가 준다(#2068). 시안에서는 흐름에서 고른다: 이어진 달을 한 덩이로 묶어 셋까지 */
-function spansOf(months, flow) {
+function spansOf(months, flow, year) {
   const spans = [];
   months.forEach((month, i) => {
     if (month.flow !== flow) return;
-    if (months[i - 1]?.flow === flow) spans.at(-1).push(month);
+    if (months[i - 1]?.flow === flow && year.indexOf(months[i - 1]) === year.indexOf(month) - 1) spans.at(-1).push(month);
     else spans.push([month]);
   });
   return spans.slice(0, 3);
 }
 export function glanceOf(year, today) {
-  const left = year.months.filter(({ end }) => end >= today), months = left.filter(({ flow }) => flow === "good").slice(0, query.has("one") ? 1 : 3), good = spansOf(months, "good"), caution = spansOf(left, "caution");
+  const left = year.months.filter(({ end }) => end >= today), months = left.filter(({ flow }) => flow === "good").slice(0, query.has("one") ? 1 : 3), good = spansOf(months, "good", year.months), caution = spansOf(left, "caution", year.months);
   const pastBest = year.months.filter(({ end, flow }) => end < today && flow === "good").at(-1);
   const bestDay = year.calendar.days.filter(({ date, luckLevel }) => date >= today && luckLevel === "very_good").at(0);
   return query.has("nogood") ? { months: [], good: [], caution, pastBest, bestDay } : { months, good, caution, pastBest, bestDay };

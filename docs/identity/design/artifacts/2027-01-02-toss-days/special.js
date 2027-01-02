@@ -66,9 +66,10 @@ export function specialOf(report, { today, still = false }) {
     return `${dateText(runs[0])}${when(!brief && length > 1, () => `, ${months ? `${months}개월` : `${length}일`}`)}`;
   }
   /** 조심할 때는 기간으로 한 번만 말한다(AQ12-R5). 그 안에 드는 날이 있을 때, 날짜보다 먼저 */
-  const CARE_TIP = "이때 있는 좋은 날은 그대로 쓰되, 하루에 한 가지만 잡으세요.";
+  const CARE_TIP = "좋은 날에 하려던 일은 하셔도 돼요. 다만 하루에 한 가지만 하세요.";
   const careIn = (runs) => cautions.filter((month) => runs.some((run) => run.end >= today && touches(run, [month])));
-  const careNote = (runs) => when(careIn(runs).length, () => `<p class="care-note">${careIn(runs).map(({ start, end }) => `${day(start)}~${day(end)}`).join(", ")}은 조심할 때예요. ${CARE_TIP}</p>`);
+  const careHead = (months) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${day(end)}`).join(", ")}</span></p><p>${CARE_TIP}</p></div>`;
+  const careNote = (runs) => when(careIn(runs).length, () => careHead(careIn(runs)));
   const itemCare = (kind) => when(!kind.note, () => careNote(kind.runs));
   const textOf = ({ text: { segments, leadCount } }) => [segments.slice(0, leadCount), segments.slice(leadCount)].map((some) => some.map((one) => one.text).join("").trim());
   const itemHead = (kind) => head(`<h3 class="big">${kind.title}</h3><p class="name">${whenOf(kind)}</p>`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground);
@@ -108,30 +109,29 @@ export function specialOf(report, { today, still = false }) {
   const rareFirst = [...kinds].sort((a, b) => (a.whole ?? false) - (b.whole ?? false) || (a.runs.length > WRITTEN) - (b.runs.length > WRITTEN));
   const sticker = (kind) => `<img class="prop" src="${IMG}${kind.prop}.webp" alt="">`;
   const timedMonths = boardOf(from, kinds.filter(({ whole }) => !whole)).filter(({ gone }) => !gone);
-  /** 날짜가 가장 많은 달. 넷 넘게 같으면 말하지 않는다 */
-  const most = Math.max(...timedMonths.map(({ pieces }) => pieces.length)), busiest = timedMonths.filter(({ pieces }) => pieces.length === most);
   const bestKey = best?.date.slice(0, 7), bestSign = `<img src="${IMG}${PROPS.best}.webp" alt="">`;
-  const name = (id) => `<span>${kinds.find((kind) => kind.id === id).title}</span>`;
-  const list = (some) => `<dl>${some.map((piece) => `<dt>${piece.shape === "whole" ? `${piece.days}일 ${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</dt><dd>${piece.ids.map(name).join("")}</dd>`).join("")}</dl>`;
+  const name = (id) => { const kind = kinds.find((one) => one.id === id); return `<span>${sticker(kind)}${kind.title}</span>`; };
+  const list = (some) => `<dl>${some.map((piece) => `<div><dt>${piece.shape === "whole" ? `${piece.days}일 ${week(piece)}` : `${piece.days}${piece.days && "일"}${TAIL[piece.shape]}`}</dt><dd>${piece.ids.map(name).join("")}</dd></div>`).join("")}</dl>`;
   // 조심할 때에 드는 날은 이어져 있으므로 한 묶음으로 감싸고 머리에 기간을 적는다
   const monthGroups = (pieces) => pieces.reduce((all, piece) => {
     const care = cautions.find((one) => touches(piece, [one]));
     return all.at(-1)?.care === care && all.length ? [...all.slice(0, -1), { care, some: [...all.at(-1).some, piece] }] : [...all, { care, some: [piece] }];
-  }, []).map(({ care, some }) => (care ? `<div class="care-group"><p class="care-note">${day(care.start)}~${day(care.end)}은 조심할 때예요. ${CARE_TIP}</p>${list(some)}</div>` : list(some))).join("");
+  }, []).map(({ care, some }) => (care ? `<div class="care-group">${careHead([care])}${list(some)}${when(care.end.slice(0, 7) > some.at(-1).start.slice(0, 7), () => `<p class="small">${day(care.end)}까지 이어져요.</p>`)}</div>` : list(some))).join("");
   const monthPanel = (key) => {
     const { pieces, month } = timedMonths.find((one) => one.key === key);
     const button = (one) => `<button aria-pressed="${one.key === key}">${when(one.key === "2028-01", () => "<small>2028년</small>")}${one.month}월${when(!one.pieces.length, () => "<small>없음</small>")}${when(one.key === bestKey, () => bestSign)}</button>`;
     return `<div class="month-panel"><div class="month-row">${timedMonths.map(button).join("")}</div>
-      ${when(bestKey, () => `<p class="small best-key">${bestSign} 가장 좋은 날이 있는 달</p>`)}${when(most > 0 && busiest.length <= 3, () => `<p class="small">${busiest.map(({ month }) => `${month}월`).join(", ")}에 특별한 날이 가장 많아요.</p>`)}
-      <h3 class="big">${month}월</h3>${monthGroups(pieces) || "<p class=\"name\">이달에는 없어요</p>"}</div>`;
+      ${when(bestKey, () => `<p class="small best-key">${bestSign}<span>가장 좋은 날은 ${dateText({ start: best.date, end: best.date })}이에요.</span></p>`)}
+      <div class="month-title"><h3 class="big">${month}월</h3>${picture({ kind: "alone", prop: `month-${key.slice(5)}` })}</div>${monthGroups(pieces) || "<p class=\"name\">이달에는 없어요</p>"}</div>`;
   };
+  const allCare = () => careNote(kinds.filter(({ whole }) => !whole).flatMap(({ runs }) => runs));
   const top = `<div class="head film" style="--at:0% 0%"><div class="words"><h2 class="big">2027년의 특별한 날</h2><p class="small">${from === report.start ? "사주에서는 2월 4일에 새해가 시작돼요. 그날부터 1년 동안의 날이에요." : `${day(from)}부터 2028년 2월 4일까지의 날이에요.`}</p></div>${picture({ kind: "chapter", sheep: "star" })}</div>`;
   const shown = query.get("open") ?? monthKeys[0].key;
   const byMonth = query.has("open");
   const daysOf = (key, runs) => runs.filter(({ start, end }) => start.slice(0, 7) <= key && key <= end.slice(0, 7));
   const OVERVIEW = {
     // 안 1: 이름마다 한 덩이. 달로도 본다
-    block: () => `${top}<div class="text">${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `${careNote(kinds.filter(({ whole }) => !whole).flatMap(({ runs }) => runs))}<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>`}</div>`,
+    block: () => `${top}<div class="text">${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>${allCare()}`}</div>`,
     // 안 2: 왼쪽에 이름, 오른쪽에 열두 칸. 칸에 날짜
     table: () => `${top}<div class="text"><div class="grid12"><p><b></b>${monthKeys.map(({ month }) => `<i>${month}</i>`).join("")}</p>${rareFirst.map((kind) => `<p ${color(kind)}><b>${shortName(kind.title)}</b>${kind.whole ? "<em>한 해 내내</em>" : monthKeys.map(({ key }) => `<i class="${daysOf(key, kind.runs).length ? "on" : ""}">${daysOf(key, kind.runs).map(({ start }) => (start.slice(0, 7) === key ? Number(start.slice(8)) : "")).join("<br>")}</i>`).join("")}</p>`).join("")}</div></div>`,
     // 안 3: 이름을 고르면 그 일의 판만
@@ -145,8 +145,7 @@ export function specialOf(report, { today, still = false }) {
   const row = (kind) => `<div class="blocks"><div>${sticker(kind)}<div><h3 class="name">${kind.title}</h3>${written(kind)}</div></div></div>`;
   const sheets = () => {
     const rows = rareFirst.map(row), months = monthsText();
-    const care = `<div class="text">${careNote(kinds.filter(({ whole }) => !whole).flatMap(({ runs }) => runs))}</div>`;
-    return [top + care + rows[0], ...rows.slice(1), ...months.map((one, i) => (i ? one : `<h3 class="big">월별로 보기</h3>${one}`))];
+    return [top + rows[0], ...rows.slice(1), ...[allCare()].filter(Boolean), ...months.map((one, i) => (i ? one : `<h3 class="big">월별로 보기</h3>${one}`))];
   };
   return { kinds, item, row, shortDates, dateText, fileItem, together, sheets, board, whenOf, state };
 }
