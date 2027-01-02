@@ -372,7 +372,6 @@
     - "toss-report.month.key.label#good"
     - "toss-report.month.key.label#caution"
     - toss-report.month.days.title
-    - toss-report.month.basis.note
     - toss-report.month.past.label
     - toss-report.month.prev.cta
     - toss-report.month.next.cta
@@ -387,7 +386,6 @@
       keys: ["toss-report.calendar.legend.label#caution"]
     - toss-report.calendar.caution.note
     - toss-report.special.section.head
-    - toss-report.special.rule.body
     - toss-report.special.readings.head
     - toss-report.special.best.title
     - toss-report.special.best.next.title
@@ -423,14 +421,10 @@
     - toss-report.special.all.overlap.note
     - toss-report.special.all.overlap.long.note
     - toss-report.special.all.overlap.same.label
-    - "toss-report.special.all.view.label#kind"
     - "toss-report.special.all.view.label#month"
     - params: {n: text}
       keys: [toss-report.special.all.count.label]
     - "toss-report.special.all.more.cta#read"
-    - params: {date: text}
-      keys: [toss-report.special.all.month.best.label]
-    - toss-report.special.all.month.none.body
     - "toss-report.special.all.none.label#cell"
     - "toss-report.special.all.none.label#month"
     - params: {date: text, n: text}

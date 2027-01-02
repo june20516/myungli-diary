@@ -800,7 +800,7 @@
   ia: [toss-report.month.item.body]
   purpose: info
   user_state: "조심할 달에 특별한 날이 있을 때 그달을 어떻게 지낼지 읽습니다."
-  structure: "달 글 뒤에 한 편에 한 번만 잇습니다. 특별한 날에는 그 일 하나만 하고 다른 날을 줄이라는 한 문장입니다. 겹칠 때의 규칙은 toss-report.special.rule.body가 말하므로 되풀이하지 않습니다(AQ12-R8)."
+  structure: "달 글 뒤에 한 편에 한 번만 잇습니다. 특별한 날에는 그 일 하나만 하고 다른 날을 줄이라는 한 문장입니다. 겹칠 때의 규칙은 toss-report.special.all.overlap.note와 special.when.less.note가 말하므로 되풀이하지 않습니다(AQ12-R8)."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. 흐름이 caution인 달 안에 리포트가 보여 주는 좋은 날이 정말 있을 때, 처음 드는 달 하나에만."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -905,7 +905,7 @@
   ia: [toss-report.special.item.note]
   purpose: info
   user_state: "약속의 날이 1월 1일이거나 7월 27일이 조심할 달에 든 좋은 날일 때, 무엇을 달리하면 좋은지 봅니다."
-  structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 때와 겹칠 때의 규칙은 toss-report.special.rule.body가 한 번만 말하므로 여기서 되풀이하지 않습니다(AQ12-R4)."
+  structure: "풀이 아래 작은 글이고 홀로 읽힙니다. 조심할 때와 겹칠 때의 규칙은 toss-report.special.when.less.note와 special.all.overlap.note가 한 번만 말하므로 여기서 되풀이하지 않습니다(AQ12-R4)."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. note.same_name은 이름이 같은 날(7월 27일)이 조심할 달에 든 좋은 날일 때 붙습니다(AQ11-R6, S5). note.new_year_day는 보이는 약속의 날에 2028년 1월 1일이 있을 때 붙습니다(AQ11)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}

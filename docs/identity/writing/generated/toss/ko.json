@@ -553,9 +553,6 @@
   "toss-report.month.days.title": {
     "text": "이달의 특별한 날"
   },
-  "toss-report.month.basis.note": {
-    "text": "일이나 돈에 좋은 달을 찾는다면, 앞의 주제별 글에 적힌 달을 보세요."
-  },
   "toss-report.month.past.label": {
     "text": "지나온 달"
   },
@@ -579,9 +576,6 @@
   },
   "toss-report.special.section.head": {
     "text": "2027년의 특별한 날"
-  },
-  "toss-report.special.rule.body": {
-    "text": "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹치면 그 일만 하고, 다른 일은 뒤로 미루세요."
   },
   "toss-report.special.readings.head": {
     "text": "특별한 날 풀이"
@@ -622,7 +616,7 @@
     "often": "자주 오는 날"
   },
   "toss-report.special.all.often.note": {
-    "text": "다 챙기지 않아도 돼요. 시간이 나는 날을 골라 보세요. 요일은 토요일과 일요일에만 적었어요."
+    "text": "다 챙기지 않아도 돼요. 시간이 나는 날을 골라 보세요. 요일은 주말이 든 때에만 적었어요."
   },
   "toss-report.special.all.axis.label": {
     "text": "달"
@@ -646,20 +640,13 @@
     "text": "날짜가 모두 같아요."
   },
   "toss-report.special.all.view.label": {
-    "kind": "종류별로 보기",
-    "month": "월별로 보기"
+    "month": "달마다 모은 특별한 날"
   },
   "toss-report.special.all.count.label": {
     "text": "그 뒤로 {n}번 더 있어요"
   },
   "toss-report.special.all.more.cta": {
     "read": "풀이 보기"
-  },
-  "toss-report.special.all.month.best.label": {
-    "text": "가장 좋은 날은 {date}이에요."
-  },
-  "toss-report.special.all.month.none.body": {
-    "text": "이달에는 특별한 날이 없어요."
   },
   "toss-report.special.all.none.label": {
     "cell": "없음",
