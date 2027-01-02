@@ -1,4 +1,4 @@
-// 모아 보는 화면(AQ14): 할 일로 찾기, 달로 찾기, 조심할 때, 겹치는 날. 재료는 special.js가 준다. 문구는 writing이 정하기 전의 가안
+// 모아 보는 화면(AQ14): 할 일로 찾기, 조심할 때, 겹치는 날, 달로 찾기. 재료는 special.js가 준다. 문구는 writing이 정하기 전의 가안
 import { at, day, query, text, weekday, when } from "../2026-12-30-toss-body/parts.js";
 
 const MONTH_WIDTH = 12; // 표에서 달 칸의 너비(%)
@@ -36,11 +36,10 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
     return joined ? `${marked(dateText(joined))}<p class="todo">${exceptText(joined)}</p>` : left(kind).map(dateText).map(marked).join("");
   }
   function monthlyDates(kind) {
-    const months = [...byMonth(kind)], firstNext = months.find(([key]) => isNextYear(key))?.[0];
-    return `<dl class="by-month">${months.map(([key, runs]) => `<div${when(key === firstNext, () => ' class="next-year"')}><dt>${when(isNextYear(key), () => "<small>2028년</small> ")}${monthLabel(key)}</dt><dd>${numbers(runs)}</dd></div>`).join("")}</dl>`;
+    return `<dl class="month-flow">${[...byMonth(kind)].map(([key, runs]) => `<div><dt>${when(isNextYear(key), () => "2028년 ")}${monthLabel(key)}</dt><dd>${numbers(runs)}</dd></div>`).join("")}</dl>`;
   }
   const datesOf = (kind) => (isLong(kind) ? longDates(kind) : isOnce(kind) ? marked(dateText(left(kind)[0])) : monthlyDates(kind));
-  const entry = (kind) => `<li>${sticker(kind)}<div><div class="name-row"><h4 class="name">${kind.title}</h4>${goReading(kind)}</div><p class="todo">${firstOf(kind)}</p>${datesOf(kind)}</div></li>`;
+  const entry = (kind) => `<li>${sticker(kind)}<div><h4 class="name">${kind.title}</h4><p class="todo">${firstOf(kind)} ${goReading(kind)}</p>${datesOf(kind)}</div></li>`;
   const byNameHead = `<h3 class="big" id="by-name">할 일로 찾기</h3>${when(many.length, () => '<p class="todo">날이 여럿이면 요일은 토요일과 일요일이 든 날에만 적었어요.</p>')}`;
 
   // 달로 찾기: 줄은 달, 칸은 여러 번 오는 이름. 나머지는 그달의 줄 아래에 한 줄씩
@@ -68,7 +67,7 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
     ...limited.map((kind) => [kind, partsOf(key, left(kind))]).filter(([, dates]) => dates).map(([kind, dates]) => line(kind, dates)),
     ...[spells.filter((run) => touching(key, run)).map((run) => partOf(key, run)).join(", ")].filter(Boolean).map((dates) => `<p class="of-month care"><span><b>${dates}</b> 조심할 때</span></p>`),
   ].join("");
-  const cell = (column, key) => `<td data-name="${column.map(({ title }) => shortName(title)).join(", ")}">${numbers(byMonth(column[0]).get(key) ?? []) || '<span class="none">없음</span>'}</td>`;
+  const cell = (column, key) => `<td data-name="${column.map(({ title }) => shortName(title)).join(", ")}">${numbers(byMonth(column[0]).get(key) ?? []) || '<span class="sr">없음</span>'}</td>`;
   const width = Math.max(columns.length, 1) + 1;
   function row(key) {
     const lines = linesOf(key), yearLine = when(key === keys.find(isNextYear), () => `<tr class="next-year"><th colspan="${width}">2028년</th></tr>`);
@@ -101,13 +100,13 @@ export function overviewOf({ report, kinds, isLong, joinedOf, cautions, shared, 
   const overlaps = () => when(pairs.length, () => `<div class="overlaps"><h3 class="big">겹치는 날</h3><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`);
   const notes = () => when(spells.length || pairs.length, () => `<div class="day-notes">${care()}${overlaps()}</div>`);
 
-  const ways = () => `<nav class="ways"><a href="#by-name">할 일로 찾기</a><a href="#by-month">달로 찾기</a>${when(spells.length, () => `<a class="to-care" href="#care">조심할 때 <span>${spells.map(spellText).join(", ")}</span></a>`)}</nav>`;
-  const together = () => `<section id="all">${top}<div class="text">${ways()}${byNameHead}<ul class="blocks">${ordered.map(entry).join("")}</ul><h3 class="big" id="by-month">달로 찾기</h3>${yearTable(keys)}${notes()}</div></section>`;
+  const ways = () => `<nav class="jumps"><p><a href="#by-name">할 일로 찾기</a><a href="#by-month">달로 찾기</a></p>${when(spells.length, () => `<p class="of-month care"><a href="#care">조심할 때 ${spells.map(spellText).join(", ")}</a></p>`)}</nav>`;
+  const together = () => `<section id="all">${top}<div class="text">${ways()}${byNameHead}<ul class="blocks">${ordered.map(entry).join("")}</ul>${notes()}<h3 class="big" id="by-month">달로 찾기</h3>${yearTable(keys)}</div></section>`;
   /** 파일의 덩이. 표는 달마다 한 덩이이고, 머리 줄은 쪽의 첫 덩이에만 보인다(board.css의 :has) */
   const sheets = () => {
     const entries = ordered.map((kind, i) => `${when(!i, () => byNameHead)}<ul class="blocks">${entry(kind)}</ul>`);
     const months = keys.map((key, i) => when(!i, () => '<h3 class="big">달로 찾기</h3>') + yearTable([key]));
-    return [top + entries[0], ...entries.slice(1), ...months, ...[care(), overlaps()].filter(Boolean).map((one) => `<div class="day-notes">${one}</div>`)].filter(Boolean);
+    return [top + entries[0], ...entries.slice(1), ...[care(), overlaps()].filter(Boolean).map((one) => `<div class="day-notes">${one}</div>`), ...months].filter(Boolean);
   };
-  return { together, sheets };
+  return { ordered, together, sheets };
 }
