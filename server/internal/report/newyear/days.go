@@ -145,10 +145,10 @@ func firstFound[T any](ranges [][]day, pick func([]day) (T, bool)) (T, bool) {
 	return none, false
 }
 
-// bestChoice는 올해 나의 최고의 날과, 좋은 날들 가운데 그날 하나를 고른 기준입니다.
+// bestChoice는 올해 나의 최고의 날과, 좋은 날들 가운데 왜 그날인지입니다.
 type bestChoice struct {
 	day
-	// pick은 이날만 남긴 기준의 이름입니다. 모든 기준이 같아 이른 날을 골랐으면 early입니다.
+	// pick은 다른 좋은 날과 가른 마지막 기준의 이름입니다. 모든 기준이 같아 이른 날을 골랐으면 early이고, 말할 수 없으면 비어 있습니다.
 	pick string
 	// tied는 그 기준을 보기 직전까지 이날과 같았던 날의 수입니다(이날 포함).
 	tied int
@@ -156,19 +156,36 @@ type bestChoice struct {
 
 // bestDay는 올해 나의 최고의 날입니다. 달력에서 좋은 날(좋음, 아주 좋음)에서만 고릅니다(AQ10-R4).
 func bestDay(days []day) (bestChoice, bool) {
-	candidates := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isPickable() || !d.isGood() })
+	good := slices.DeleteFunc(slices.Clone(days), func(d day) bool { return !d.isGood() })
+	candidates := slices.DeleteFunc(slices.Clone(good), func(d day) bool { return !d.isPickable() })
 	if len(candidates) == 0 {
 		return bestChoice{}, false
 	}
 	best := slices.MinFunc(candidates, compareDays)
+	pick, tied := whyBest(best, good)
+	return bestChoice{day: best, pick: pick, tied: tied}, true
+}
+
+// whyBest는 best가 좋은 날 전부(good) 가운데 무엇으로 갈렸는지와, 그 직전까지 같았던 날의 수입니다(AQ14-R7).
+// good에는 권하지 않는 날(연, 월, 일이 같은 날)도 있습니다. 읽는 사람에게는 그날도 좋은 날이라 함께 셉니다.
+// 그날이 마지막 기준에서 best보다 나으면 까닭이 참이 아니므로 비웁니다.
+func whyBest(best day, good []day) (pick string, tied int) {
+	left := slices.Clone(good)
 	for _, criterion := range dayCriteria {
-		tied := len(candidates)
-		candidates = slices.DeleteFunc(candidates, func(d day) bool { return criterion.compare(best, d) != 0 })
-		if len(candidates) == 1 {
-			return bestChoice{day: best, pick: criterion.name, tied: tied}, true
+		tied := len(left)
+		isBeaten := slices.ContainsFunc(left, func(d day) bool { return criterion.compare(d, best) < 0 })
+		left = slices.DeleteFunc(left, func(d day) bool { return criterion.compare(d, best) != 0 })
+		if len(left) == 1 {
+			if isBeaten {
+				return "", 0
+			}
+			return criterion.name, tied
 		}
 	}
-	return bestChoice{day: best, pick: "early", tied: len(candidates)}, true
+	if slices.ContainsFunc(left, func(d day) bool { return d.date.Before(best.date) }) {
+		return "", 0
+	}
+	return "early", len(left)
 }
 
 // dayCriteria는 더 좋은 날을 가르는 기준이고, 앞의 것이 같을 때만 다음을 봅니다. 이름은 글 키의 끝입니다.

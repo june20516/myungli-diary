@@ -114,6 +114,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 					problems = append(problems, checkGlancePeriods(got)...)
 					problems = append(problems, checkTopicsAgreeWithGlance(got, r)...)
 					problems = append(problems, checkNotes(got)...)
+					problems = append(problems, bestDayProblems(r, at)...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
 						problems = append(problems, "만 19세 미만의 여행이 주말 이틀이 아님")

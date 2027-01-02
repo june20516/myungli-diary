@@ -3,6 +3,7 @@ package newyear
 import (
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -897,6 +898,11 @@ func TestBestDay_SaysWhatDecided(t *testing.T) {
 	good := func(dayOfMonth, score, virtues, monthScore int, noble bool) day {
 		return day{date: on2027(time.March, dayOfMonth), level: enginev1.LuckLevel_LUCK_LEVEL_GOOD, score: score, virtues: virtues, monthScore: monthScore, noble: noble}
 	}
+	sameName := func(dayOfMonth, score, virtues, monthScore int, noble bool) day {
+		d := good(dayOfMonth, score, virtues, monthScore, noble)
+		d.sameName = true
+		return d
+	}
 	caution := day{date: on2027(time.March, 1), level: enginev1.LuckLevel_LUCK_LEVEL_CAUTION, caution: true, score: 3, virtues: 2}
 	for _, tt := range []struct {
 		pick string
@@ -910,6 +916,11 @@ func TestBestDay_SaysWhatDecided(t *testing.T) {
 		{"gwiin", 2, 4, []day{good(2, 3, 2, 0, false), good(3, 3, 2, -1, true), good(4, 3, 2, 0, true)}},
 		{"early", 3, 2, []day{good(4, 3, 2, 0, true), good(2, 3, 2, 0, true), good(3, 3, 2, 0, true)}},
 		{"score", 1, 5, []day{good(5, 2, 0, 0, false)}},
+		// 권하지 않는 날도 똑같이 좋으면 함께 세고, 그날 때문에 까닭이 참이 아니면 말하지 않습니다.
+		{"month", 3, 4, []day{good(4, 3, 1, 2, true), good(5, 3, 1, 0, true), sameName(6, 3, 1, 0, true)}},
+		{"", 0, 4, []day{good(4, 3, 1, 2, true), good(5, 3, 1, 0, true), sameName(6, 3, 1, 3, true)}},
+		{"early", 2, 4, []day{good(4, 3, 1, 2, true), sameName(6, 3, 1, 2, true)}},
+		{"", 0, 4, []day{good(4, 3, 1, 2, true), sameName(3, 3, 1, 2, true)}},
 	} {
 		best, ok := bestDay(append(tt.days, caution))
 		require.True(t, ok)
@@ -917,4 +928,74 @@ func TestBestDay_SaysWhatDecided(t *testing.T) {
 		assert.Equal(t, tt.pick, best.pick)
 		assert.Equal(t, tt.tied, best.tied, tt.pick)
 	}
+}
+
+// pickProblems는 최고의 날의 까닭이 달력의 날들과 맞는지 고르는 코드와 따로 셉니다. 어긋나면 그 까닭을 돌려줍니다.
+func pickProblems(days []day, best bestChoice) []string {
+	sameScore, sameVirtues, sameMonth, allSame := 0, 0, 0, 0
+	moreVirtues, betterMonth, otherNoble, earlier := false, false, false, false
+	for _, d := range days {
+		if d.level != enginev1.LuckLevel_LUCK_LEVEL_GOOD && d.level != enginev1.LuckLevel_LUCK_LEVEL_VERY_GOOD || d.score != best.score {
+			continue
+		}
+		isOther := !d.date.Equal(best.date)
+		sameScore++
+		moreVirtues = moreVirtues || isOther && d.virtues >= best.virtues
+		if d.virtues != best.virtues {
+			continue
+		}
+		sameVirtues++
+		betterMonth = betterMonth || isOther && d.monthScore >= best.monthScore
+		if d.monthScore != best.monthScore {
+			continue
+		}
+		sameMonth++
+		otherNoble = otherNoble || isOther && d.noble
+		if d.noble == best.noble {
+			allSame++
+			earlier = earlier || d.date.Before(best.date)
+		}
+	}
+	isTrue, want := false, 0
+	switch best.pick {
+	case "":
+		return nil
+	case "score":
+		return problemIf(sameScore != 1, "이날 하루뿐이 아님")
+	case "virtue":
+		isTrue, want = !moreVirtues, sameScore
+	case "month":
+		isTrue, want = !betterMonth, sameVirtues
+	case "gwiin":
+		isTrue, want = best.noble && !otherNoble, sameMonth
+	case "early":
+		isTrue, want = !earlier && allSame > 1, allSame
+	}
+	return problemIf(!isTrue || best.tied != want, fmt.Sprintf("%s의 까닭이 참이 아님(%d일, 센 것은 %d일)", best.pick, best.tied, want))
+}
+
+func problemIf(isWrong bool, problem string) []string {
+	if isWrong {
+		return []string{problem}
+	}
+	return nil
+}
+
+func TestBestDay_ReasonIsTrue(t *testing.T) {
+	for _, name := range []string{"known", "unknown", "fire", "earth_adult", "busy", "overlap", "sparse", "two_tags", "same_dates", "before_ipchun"} {
+		r, _ := loadPerson(t, name)
+		for _, at := range madeOnDays {
+			assert.Empty(t, bestDayProblems(r, at), "%s %s", name, at.Format(time.DateOnly))
+		}
+	}
+}
+
+func bestDayProblems(r reading, at time.Time) []string {
+	e := editions[report.NewYear2027]
+	left := withinYear(daysLeft(toDays(r, e), dayOf(at)), e.year)
+	best, ok := bestDay(left)
+	if !ok {
+		return nil
+	}
+	return pickProblems(left, best)
 }
