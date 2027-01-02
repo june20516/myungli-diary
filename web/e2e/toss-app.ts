@@ -65,7 +65,7 @@ export class TossApp {
   /** 사서 완성된 리포트까지. */
   async toReport(): Promise<void> {
     await this.buy();
-    await expect(this.app.getByRole("navigation")).toBeVisible({ timeout: 15_000 });
+    await expect(this.app.locator(".strip")).toBeVisible({ timeout: 15_000 });
   }
 
   /** 목록이나 첫 화면에서 완성된 리포트의 읽기 버튼 */

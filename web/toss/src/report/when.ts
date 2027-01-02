@@ -50,6 +50,11 @@ export function cautionsOf({ months }: Pick<NewYearReport, "months">): readonly 
   return periods;
 }
 
+/** 아직 끝나지 않은 조심할 때. 늦게 산 사람에게는 산 날 전에 끝난 것을 말하지 않습니다. */
+export function cautionsLeft(report: NewYearReport, today: string): readonly Period[] {
+  return cautionsOf(report).filter(({ end }) => end >= today && end >= madeOn(report));
+}
+
 /** 특별한 날 모두, 본문의 차례대로. today보다 먼저 끝난 덩이는 지난 것입니다. */
 export function whensOf(report: NewYearReport, tags: readonly ReportTag[], today: string): readonly When[] {
   const { calendar, specialDays: { best, trip, promise } } = report;

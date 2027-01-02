@@ -1,4 +1,4 @@
-// 특별한 날을 모아 보는 곳의 묶음(design README "모아 보는 곳"). 무엇이 어디에 드는지만 정하고, 그리는 법은 모릅니다.
+// 특별한 날을 모아 보는 곳에서 무엇을 어디에 적을지만 정하고, 그리는 법은 모릅니다(design README "모아 보는 곳").
 import { touches } from "@design/web/toss/board/board.js";
 import type { SpecialItem } from "./special.tsx";
 import type { Period } from "./types.ts";
@@ -6,28 +6,35 @@ import { stretchesLeft } from "./when-words.ts";
 import type { Stretch, When } from "./when.ts";
 import { datesIn } from "./words.ts";
 
-/** 여기까지는 드물게 오는 날입니다. */
-const RARE_UP_TO = 6;
 /** 한 번이라도 이보다 길면 길게 이어지는 때입니다. */
 const WEEK = 7;
 
-export type GroupName = "rare" | "long" | "often";
+export const isLong = ({ span, stretches }: When) => span === "year" || stretches.some(({ length }) => length > WEEK);
 
-export function groupOf({ span, stretches }: When): GroupName {
-  if (span === "year" || stretches.some(({ length }) => length > WEEK)) return "long";
-  return stretches.length > RARE_UP_TO ? "often" : "rare";
+const timesLeft = ({ when }: SpecialItem) => stretchesLeft(when).length;
+
+export interface Kinds {
+  /** 남은 날이 한 번뿐 */
+  readonly once: readonly SpecialItem[];
+  /** 여러 번. 적은 것부터 */
+  readonly many: readonly SpecialItem[];
+  /** 길게 이어지는 때. 한 해 내내가 끝입니다. */
+  readonly long: readonly SpecialItem[];
 }
 
-/** 묶음마다 본문의 차례대로. 한 해 내내는 묶음의 끝입니다. */
-export function groupsOf(items: readonly SpecialItem[]): Readonly<Record<GroupName, readonly SpecialItem[]>> {
-  const inGroup = (name: GroupName) => items.filter(({ when }) => groupOf(when) === name);
+export function kindsOf(items: readonly SpecialItem[]): Kinds {
+  const short = shortItems(items);
   const isYear = ({ when }: SpecialItem) => when.span === "year";
-  const long = inGroup("long");
-  return { rare: inGroup("rare"), long: [...long.filter((item) => !isYear(item)), ...long.filter(isYear)], often: inGroup("often") };
+  const long = items.filter(({ when }) => isLong(when));
+  return {
+    once: short.filter((item) => timesLeft(item) === 1),
+    many: short.filter((item) => timesLeft(item) > 1).sort((a, b) => timesLeft(a) - timesLeft(b)),
+    long: [...long.filter((item) => !isYear(item)), ...long.filter(isYear)],
+  };
 }
 
 /** 길게 이어지는 때를 뺀 것. 달력과 겹치는 날은 이것만 봅니다. */
-export const shortItems = (items: readonly SpecialItem[]) => items.filter(({ when }) => groupOf(when) !== "long");
+export const shortItems = (items: readonly SpecialItem[]) => items.filter(({ when }) => !isLong(when));
 
 /** 드는 날이 모두 같은지 */
 const sameDays = (one: SpecialItem, other: SpecialItem) => datesKey(one) === datesKey(other);
@@ -35,15 +42,9 @@ const datesKey = ({ when }: SpecialItem) => when.stretches.map(({ start, end }) 
 export const allSameDays = ([first, ...others]: readonly SpecialItem[]) => first !== undefined && others.every((item) => sameDays(first, item));
 
 /** 표의 칸. 날이 모두 같은 이름은 한 칸에 모읍니다. */
-export function ledgerColumns(often: readonly SpecialItem[]): readonly (readonly SpecialItem[])[] {
-  const firsts = often.filter((item, index) => often.findIndex((other) => sameDays(item, other)) === index);
-  return firsts.map((first) => often.filter((item) => sameDays(first, item)));
-}
-
-/** 자주 오는 날의 표에서 줄이 되는 달. 2027-02 모양입니다. */
-export function ledgerMonths(often: readonly SpecialItem[]): readonly string[] {
-  const months = often.flatMap(({ when }) => stretchesLeft(when).map(({ start }) => start.slice(0, 7)));
-  return [...new Set(months)].sort();
+export function columnsOf(many: readonly SpecialItem[]): readonly (readonly SpecialItem[])[] {
+  const firsts = many.filter((item, index) => many.findIndex((other) => sameDays(item, other)) === index);
+  return firsts.map((first) => many.filter((item) => sameDays(first, item)));
 }
 
 export interface Overlap {
@@ -65,6 +66,22 @@ export function overlapsOf(items: readonly SpecialItem[], today: string): readon
     overlaps.set(names, overlap);
   }
   return [...overlaps.values()];
+}
+
+/** 겹치는 날에 무엇을 할지. 글 자리 overlap.rule.note의 이름입니다. */
+export type OverlapRule = "together" | "best" | "trip" | "single" | "split" | "one";
+
+const isInside = (inner: SpecialItem, outer: SpecialItem) => inner.when.stretches.every(({ start, end }) => outer.when.stretches.some((one) => one.start <= start && end <= one.end));
+
+export function ruleOf(items: readonly SpecialItem[]): OverlapRule {
+  const singles = items.filter((item) => timesLeft(item) === 1);
+  const [first, second] = singles;
+  const isOneInOther = items.length === 2 && first !== undefined && second !== undefined && (isInside(first, second) || isInside(second, first));
+  if (allSameDays(items) || isOneInOther) return "together";
+  if (singles.length > 1) return "one";
+  if (first === undefined) return "split";
+  const { kind } = first.when;
+  return kind === "best" || kind === "trip" ? kind : "single";
 }
 
 export const itemsOn = (items: readonly SpecialItem[], date: string) => items.filter(({ when }) => when.stretches.some(({ start, end }) => start <= date && date <= end));

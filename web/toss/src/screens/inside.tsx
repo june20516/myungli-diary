@@ -6,8 +6,7 @@ import { Band, ChapterSheep, TOPIC_GROUND } from "../report/band.tsx";
 import { NumberedDays } from "../report/calendar.tsx";
 import { ToneKey } from "../report/cells.tsx";
 import { GlanceRows, ToneCells } from "../report/glance.tsx";
-import { groupsOf } from "../report/groups.ts";
-import { KindEntry } from "../report/overview.tsx";
+import { KindEntry, inNameOrder } from "../report/overview.tsx";
 import { specialItems } from "../report/special.tsx";
 import { madeOn } from "../report/when.ts";
 import { Read } from "../report/text.tsx";
@@ -18,7 +17,8 @@ const REPORT = sample.newYear as NewYearReport;
 const { year: BORN_YEAR, month: BORN_MONTH } = sample.birth.date;
 /** 가장 좋은 날이 있는 달 */
 const OCTOBER = REPORT.calendar.days.filter(({ date }) => date.startsWith("2027-10"));
-const SPECIALS = groupsOf(specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT))).rare;
+/** 날이 하나뿐인 것부터 넷 */
+const SPECIALS = inNameOrder(specialItems(REPORT, REPORT.tags ?? [], madeOn(REPORT))).slice(0, 4);
 const WORK = REPORT.topics.find(({ topic }) => topic === "work")?.paragraphs[0];
 
 function Taste({ item, children }: { readonly item: "days" | "glance" | "calendar" | "months" | "topics"; readonly children: ReactNode }) {

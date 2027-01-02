@@ -12,7 +12,7 @@ async function openReport(page: Page, report: ReportKind, madeAt: string): Promi
   return toss;
 }
 
-const stripItems = (toss: TossApp) => toss.app.getByRole("navigation").getByRole("link").allInnerTexts();
+const stripItems = (toss: TossApp) => toss.app.locator(".strip").getByRole("link").allInnerTexts();
 const itemLabels = (...items: readonly ("glance" | "year" | "topics" | "months" | "calendar" | "days")[]) => items.map((item) => copy(`toss-report.strip.item.label.${item}`));
 
 /** 글도 그림도 없이 자리만 남은 곳 */

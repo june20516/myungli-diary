@@ -48,7 +48,7 @@ test("처음 열 때만 먼저 나오고, 끝까지 넘기면 본문의 맨 위"
   await expect(toss.reportTitle()).toBeInViewport();
   await toss.reopen();
   await toss.readyRow().click();
-  await expect(toss.app.getByRole("navigation")).toBeVisible();
+  await expect(toss.app.locator(".strip")).toBeVisible();
   await expect(toss.button(copy("toss-story.skip.cta"))).toHaveCount(0);
 });
 
@@ -93,7 +93,7 @@ test("표지에서 다시 보고, 첫 장면에서 뒤로 가면 본문", async 
   await toss.back();
   await expectAt(toss, 1);
   await toss.back();
-  await expect(toss.app.getByRole("navigation")).toBeVisible();
+  await expect(toss.app.locator(".strip")).toBeVisible();
   await toss.tap(copy("toss-report.cover.story.cta"));
   await expectAt(toss, 1);
   await toss.tap(copy("toss-story.next.cta"));

@@ -7,7 +7,7 @@ test("항목 띠: 위에 붙고, 누르면 그 항목으로 가며 주소는 그
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
-  const strip = toss.app.getByRole("navigation");
+  const strip = toss.app.locator(".strip");
   const url = await toss.app.locator("html").evaluate(() => location.href);
   for (const item of ["calendar", "months", "days", "topics", "year", "glance"] as const) {
     const link = strip.getByRole("link", { name: copy(`toss-report.strip.item.label.${item}`), exact: true });
@@ -60,7 +60,7 @@ test("날짜로 찾기: 등급을 고르면 그 등급의 날짜가 적힌 수�
   }
 });
 
-test("특별한 날: 누르지 않고 이름과 날짜가 모두 보이고, 풀이와 열두 달로 갈 수 있음", async ({ page }) => {
+test("특별한 날: 누르지 않고 이름과 날짜가 모두 보이고, 찾는 길과 풀이로 갈 수 있음", async ({ page }) => {
   const toss = new TossApp(page);
   await toss.open();
   await toss.toReport();
@@ -72,13 +72,20 @@ test("특별한 날: 누르지 않고 이름과 날짜가 모두 보이고, 풀�
   await toss.resize("small-large-text");
   await toss.expectNoOverflow();
 
-  const strip = toss.app.getByRole("navigation");
-  for (const [name, id] of [[`${copy("toss-report.special.promise.title")} ${copy("toss-report.special.all.more.cta.read")}`, "promise"], [copy("toss-report.special.all.month.cta"), "months"]] as const) {
+  const strip = toss.app.locator(".strip");
+  const ways = [[copy("toss-report.special.all.way.label.month"), "by-month"], [`${copy("toss-report.special.promise.title")} ${copy("toss-report.special.all.more.cta.read")}`, "promise"]] as const;
+  for (const [name, id] of ways) {
     await days.getByRole("link", { name, exact: true }).click();
     const top = await toss.app.locator(`#${id}`).evaluate((element) => element.getBoundingClientRect().top);
     expect(Math.abs(top - await strip.evaluate((element) => element.getBoundingClientRect().bottom))).toBeLessThan(2);
   }
   expect(await toss.app.locator("html").evaluate(() => location.href)).toBe(url);
+
+  // 표를 내려도 머리 줄이 항목 띠 바로 아래에 붙어 있습니다.
+  await toss.resize("normal");
+  await days.locator(".year-table tbody tr").nth(8).evaluate((row) => { row.scrollIntoView({ block: "center" }); });
+  const headTop = await days.locator(".year-table thead").evaluate((head) => head.getBoundingClientRect().top);
+  expect(Math.abs(headTop - await strip.evaluate((element) => element.getBoundingClientRect().bottom))).toBeLessThan(2);
 });
 
 test("지원 범위의 끝인 chrome107처럼 toSorted가 없어도 리포트와 파일이 나옴", async ({ page }) => {
@@ -126,7 +133,7 @@ test("받지 못하면 다시 불러올 수 있음", async ({ page }) => {
   await expect(toss.app.getByText(copy("toss-report.load-failed.body"))).toBeVisible();
   await toss.choose("server", "리포트 완성");
   await toss.tap(copy("toss-report.retry.cta"));
-  await expect(toss.app.getByRole("navigation")).toBeVisible();
+  await expect(toss.app.locator(".strip")).toBeVisible();
 });
 
 for (const [width, scale] of [[320, 1], [320, 2], [390, 1], [430, 2]] as const) {

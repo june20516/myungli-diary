@@ -2,7 +2,7 @@
 import { boardOf, rowsBetween, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
 import type { ReactNode } from "react";
 import { t } from "../copy/ko.ts";
-import { groupOf } from "./groups.ts";
+import { isLong } from "./groups.ts";
 import type { Stretch, When } from "./when.ts";
 import { spokenStretch, stretchDays, stretchWeekdays, type Dates } from "./when-words.ts";
 import { weekdaysNote } from "./words.ts";
@@ -24,10 +24,9 @@ function Weekdays({ piece: { weekdays, length } }: { readonly piece: Piece }) {
   return <small>{weekdaysNote(weekdays.map(({ name }) => name), length)}</small>;
 }
 
-/** unit은 숫자 뒤의 낱말입니다. 판에서는 칸이 좁아 붙이지 않습니다. */
-export function PieceText({ piece, unit = "" }: { readonly piece: Piece; readonly unit?: string }) {
+export function PieceText({ piece }: { readonly piece: Piece }) {
   const { shape, days } = piece;
-  return shape === "whole" ? <>{days}{unit}<Weekdays piece={piece} /></> : t(`toss-report.special.when.span.label.${shape}`, { d: days });
+  return shape === "whole" ? <>{days}<Weekdays piece={piece} /></> : t(`toss-report.special.when.span.label.${shape}`, { d: days });
 }
 
 function DateMark({ piece, stretch }: { readonly piece: Piece; readonly stretch: Stretch | undefined }) {
@@ -56,7 +55,7 @@ export function StretchDate({ stretch }: { readonly stretch: Dates }) {
 }
 
 /** 때가 하나이고 이레까지면 이름 아래의 날짜로 충분합니다(AQ13). */
-export const hasBoard = (when: When) => when.span !== "year" && (when.stretches.length > 1 || groupOf(when) === "long");
+export const hasBoard = (when: When) => when.span !== "year" && (when.stretches.length > 1 || isLong(when));
 
 /** 특별한 날 하나의 판. months는 whenMonths이고, 파일은 줄을 나누어 그립니다. */
 export function WhenBoard({ when: { stretches }, months }: { readonly when: When; readonly months: readonly BoardMonth[] }) {
@@ -73,8 +72,8 @@ export function WhenBoard({ when: { stretches }, months }: { readonly when: When
 }
 
 /** 달 이름을 곁에 두고 짧게 적은 날짜. 낭독기로는 달과 날을 온전히 읽습니다. */
-export function ShortDate({ spoken, children }: { readonly spoken: string; readonly children: ReactNode }) {
-  return <><span aria-hidden="true">{children}</span><span className="spoken">{spoken} </span></>;
+export function ShortDate({ spoken, className, children }: { readonly spoken: string; readonly className?: string | undefined; readonly children: ReactNode }) {
+  return <><span aria-hidden="true" className={className}>{children}</span><span className="spoken">{spoken} </span></>;
 }
 
 /** 낭독기로는 드는 날을 차례대로 읽습니다. */

@@ -101,6 +101,16 @@ function pictureShape(element: Element, origin: DOMRect): Shape {
   };
 }
 
+/** 글자 아래 절반에 그은 형광펜. 막은 ::before에 있습니다. */
+const MARKED = ".marked";
+
+function markShape(element: Element, origin: DOMRect): Shape {
+  const style = getComputedStyle(element, "::before");
+  const { left, top } = element.getBoundingClientRect();
+  const ground = { x: left - origin.left + px(style.left), y: top - origin.top + px(style.top), width: px(style.width), height: px(style.height) };
+  return { kind: "picture", ...ground, ground, fill: style.backgroundColor, film: filmOf(style), stickers: [] };
+}
+
 function placedProp(image: HTMLImageElement, origin: DOMRect): PlacedSticker {
   const { left, top, width } = image.getBoundingClientRect();
   return { src: image.src, x: left - origin.left, y: top - origin.top, width, turn: 0, isProp: true };
@@ -232,11 +242,11 @@ export function shapesOf(page: Element): readonly Shape[] {
     if (node instanceof SVGCircleElement) return [circleShape(node, origin)];
     if (node instanceof SVGLineElement) return [lineShape(node, origin)];
     if (node instanceof HTMLImageElement) return inPicture ? [] : [propsShape(node, [node], origin)];
-    if (!(node instanceof Element) || node.matches(NOT_DRAWN)) return [];
+    if (!(node instanceof Element) || node.matches(NOT_DRAWN) || getComputedStyle(node).display === "none") return [];
     if (node.matches(".stickers") && inPicture) return [];
     const hasProps = !inPicture && node.matches(PROPS);
     const isPicture = hasProps || node.matches(PICTURE);
-    const own = hasProps ? [propsShape(node, [...node.querySelectorAll("img")], origin)] : isPicture ? [pictureShape(node, origin)] : boxShapes(node, origin);
+    const own = hasProps ? [propsShape(node, [...node.querySelectorAll("img")], origin)] : isPicture ? [pictureShape(node, origin)] : node.matches(MARKED) ? [markShape(node, origin)] : boxShapes(node, origin);
     const shapes = node.matches(".stickers") ? own : [...own, ...[...node.childNodes].flatMap((child) => read(child, inPicture || isPicture))];
     const opacity = Number(getComputedStyle(node).opacity);
     return opacity === 1 ? shapes : shapes.map((shape) => withOpacity(shape, opacity));

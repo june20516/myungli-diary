@@ -15,6 +15,7 @@ a.btn { text-decoration: none; }
 .modal::backdrop { background: none; }
 /* 토스의 바는 웹뷰 밖이라 항목 띠가 맨 위에 붙습니다. 항목은 띠(49px) 바로 아래에 옵니다. */
 .strip, .report .strip { top: 0; }
+.report { --sticky-top: 49px; }
 .report [id] { scroll-margin-top: 49px; }
 /* body.css의 달 고르기(.pick)와 이름이 같아, 입력 화면의 고르기는 toss.css의 모습으로 되돌립니다. */
 .form .pick { display: flex; gap: 8px; }
