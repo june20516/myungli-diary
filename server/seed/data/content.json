@@ -1,5 +1,5 @@
 {
-  "version": "f6ff2c11a889688d",
+  "version": "ea1e050cfc73dfd9",
   "slots": {
     "calendar.day_level": {
       "id": "calendar.day_level",
@@ -16065,14 +16065,14 @@
       "key": "new_year.glance.caution.none",
       "variant": "single",
       "lang": "ko",
-      "body": "크게 조심할 달은 모두 지나왔어요. 날마다의 흐름은 달력에 표시해 두었어요."
+      "body": "크게 조심할 달은 모두 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."
     },
     {
       "slot": "new_year.glance",
       "key": "new_year.glance.caution.none.ending",
       "variant": "single",
       "lang": "ko",
-      "body": "크게 조심할 달은 거의 다 지나왔어요. 날마다의 흐름은 달력에 표시해 두었어요."
+      "body": "크게 조심할 달은 거의 다 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."
     },
     {
       "slot": "new_year.glance",
@@ -16492,7 +16492,7 @@
       "key": "new_year.tag.good_days_run.text",
       "variant": "single",
       "lang": "ko",
-      "body": "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요. 이 리포트의 달력에서 잘 풀리는 날이 내리 붙어 있는 때예요. 하루에 조금씩 나눠 해도 며칠이면 끝나요."
+      "body": "옷장 정리든 밀린 책이든, 하나를 골라 이 며칠에 끝내 보세요. 이 리포트에서 잘 풀리는 날로 꼽은 날이 내리 붙어 있는 때예요. 하루에 조금씩 나눠 해도 며칠이면 끝나요."
     },
     {
       "slot": "new_year.tag",
@@ -16506,7 +16506,7 @@
       "key": "new_year.tag.good_months_run.text",
       "variant": "single",
       "lang": "ko",
-      "body": "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요. 열두 달 가운데 좋은 달이 내리 이어지는 때예요. 첫날은 이 리포트의 달력에서 잘 풀리는 날로 골라 보세요."
+      "body": "운동이든 악기든, 몇 달은 해야 느는 것을 시작해 보세요. 힘이 붙는 달이 내리 이어지는 때예요. 첫날은 이 리포트에서 잘 풀리는 날로 꼽은 날 가운데 골라 보세요."
     },
     {
       "slot": "new_year.tag",
@@ -16555,7 +16555,7 @@
       "key": "new_year.tag.gwiin_year.gisin",
       "variant": "single",
       "lang": "ko",
-      "body": "귀인은 그 글자가 힘이 되는지 부담이 되는지와 상관없이 찾아요. 올해 글자가 부담이 되더라도 도와줄 사람은 있다고 보아요."
+      "body": "올해의 글자가 이 사주에 부담이 되더라도, 귀인이 있는지는 따로 봐요. 도와줄 사람은 있다고 보아요."
     },
     {
       "slot": "new_year.tag",
@@ -16646,7 +16646,7 @@
       "key": "new_year.tag.no_caution_run.text",
       "variant": "single",
       "lang": "ko",
-      "body": "이사든 모임이든, 날짜를 못 정한 일이 있다면 이 안에서 골라 보세요. 이 리포트의 달력에서 조심할 날이 한동안 나오지 않는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."
+      "body": "이사든 모임이든, 날짜를 못 정한 일이 있다면 이 안에서 골라 보세요. 이 리포트에서 조심할 날로 꼽은 날이 한동안 없는 때예요. 기간이 길어 여럿의 일정을 맞추기에도 좋아요."
     },
     {
       "slot": "new_year.tag",
@@ -19467,42 +19467,42 @@
       "key": "new_year.wrap_dates.good",
       "variant": "single",
       "lang": "ko",
-      "body": "가장 힘낼 달은 {month_date}부터 한 달이에요."
+      "body": "가장 힘이 붙는 달은 {month_date}부터 한 달이에요."
     },
     {
       "slot": "new_year.wrap_dates",
       "key": "new_year.wrap_dates.good.some",
       "variant": "single",
       "lang": "ko",
-      "body": "힘낼 때는 {start_dates}에 시작해요."
+      "body": "가장 힘이 붙는 때는 {start_dates}에 시작해요."
     },
     {
       "slot": "new_year.wrap_dates",
       "key": "new_year.wrap_dates.good.some_now",
       "variant": "single",
       "lang": "ko",
-      "body": "지금이 힘낼 때이고, 다음은 {start_dates}에 시작해요."
+      "body": "지금이 가장 힘이 붙는 때이고, 다음은 {start_dates}에 시작해요."
     },
     {
       "slot": "new_year.wrap_dates",
       "key": "new_year.wrap_dates.good.span",
       "variant": "single",
       "lang": "ko",
-      "body": "힘낼 때는 {start_date}부터 {end_date}까지예요."
+      "body": "가장 힘이 붙는 때는 {start_date}부터 {end_date}까지예요."
     },
     {
       "slot": "new_year.wrap_dates",
       "key": "new_year.wrap_dates.good.span_now",
       "variant": "single",
       "lang": "ko",
-      "body": "힘낼 때는 지금부터 {end_date}까지예요."
+      "body": "가장 힘이 붙는 때는 지금부터 {end_date}까지예요."
     },
     {
       "slot": "new_year.wrap_dates",
       "key": "new_year.wrap_dates.good_now",
       "variant": "single",
       "lang": "ko",
-      "body": "이 리포트를 만든 때가 마침 가장 힘낼 달이에요."
+      "body": "이 리포트를 만든 때가 마침 가장 힘이 붙는 달이에요."
     },
     {
       "slot": "new_year.year_meet",
@@ -39543,7 +39543,7 @@
       "key": "new_year_2027.past.byeong.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 남보다 늦다고 느낀 날이 있었어도, 그동안 해 온 것은 그대로 실력으로 남아요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 남보다 늦다고 느낀 날이 있었어도, 그동안 해 온 것은 그대로 실력으로 남아요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39564,7 +39564,7 @@
       "key": "new_year_2027.past.eul.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 그때 거절하지 못한 부탁이 있었다면, 어디까지 할 수 있는지 알게 된 거예요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 그때 거절하지 못한 부탁이 있었다면, 어디까지 할 수 있는지 알게 된 거예요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39585,7 +39585,7 @@
       "key": "new_year_2027.past.gap.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 바쁜 때를 지나왔으니, 끝내지 못한 일은 하나씩 해도 괜찮아요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 바쁜 때를 지나왔으니, 끝내지 못한 일은 하나씩 해도 괜찮아요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39599,7 +39599,7 @@
       "key": "new_year_2027.past.gap.mixed",
       "variant": "single",
       "lang": "ko",
-      "body": "{good_date}부터 한 달은 말도 일도 힘이 붙는 때였어요. {caution_date}부터 한 달은 힘을 아낄 때였어요. 잘된 일은 이어 가고, 버거웠던 일은 순서를 바꿔 보세요."
+      "body": "{good_date}부터 한 달은 말도 일도 힘이 붙는 때였어요. {caution_date}부터 한 달은 조심할 때였어요. 잘된 일은 이어 가고, 버거웠던 일은 순서를 바꿔 보세요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39620,7 +39620,7 @@
       "key": "new_year_2027.past.gye.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 바쁘게 오가느라 놓친 것이 있다면, 주고받을 돈이나 물건부터 확인해 보세요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 바쁘게 오가느라 놓친 것이 있다면, 주고받을 돈이나 물건부터 확인해 보세요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39641,7 +39641,7 @@
       "key": "new_year_2027.past.gyeong.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 못 지킨 약속이 마음에 걸린다면 지금 짧게 말해도 늦지 않아요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 못 지킨 약속이 마음에 걸린다면 지금 짧게 말해도 늦지 않아요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39662,7 +39662,7 @@
       "key": "new_year_2027.past.im.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 그때 쓴 돈이 아깝다면, 무엇에 썼는지만 적어 두세요. 다음에 같은 데서 멈추게 돼요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 그때 쓴 돈이 아깝다면, 무엇에 썼는지만 적어 두세요. 다음에 같은 데서 멈추게 돼요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39683,7 +39683,7 @@
       "key": "new_year_2027.past.jeong.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 혼자 다 하려다 힘들었던 일은, 남은 달에 한 사람과 나누면 한결 가벼워요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 혼자 다 하려다 힘들었던 일은, 남은 달에 한 사람과 나누면 한결 가벼워요."
     },
     {
       "slot": "new_year_2027.past",
@@ -39718,7 +39718,7 @@
       "key": "new_year_2027.past.sin.caution",
       "variant": "single",
       "lang": "ko",
-      "body": "지나온 달 가운데 {caution_date}부터 한 달은 힘을 아낄 때였어요. 쉬지 못하고 지나왔다면 남은 달의 첫 약속은 자기 자신과 잡으세요."
+      "body": "지나온 달 가운데 {caution_date}부터 한 달은 조심할 때였어요. 쉬지 못하고 지나왔다면 남은 달의 첫 약속은 자기 자신과 잡으세요."
     },
     {
       "slot": "new_year_2027.past",
