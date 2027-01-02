@@ -501,11 +501,13 @@
 | toss-report.special.section.head | ui | toss-report |
 | toss-report.special.all.note | ui | toss-report |
 | toss-report.special.all.group.label | ui | toss-report |
+| toss-report.special.all.except.label | ui | toss-report |
 | toss-report.special.all.often.note | ui | toss-report |
 | toss-report.special.all.axis.label | ui | toss-report |
-| toss-report.special.all.month.note | ui | toss-report |
+| toss-report.special.all.month.cta | ui | toss-report |
 | toss-report.special.all.overlap.title | ui | toss-report |
 | toss-report.special.all.overlap.note | ui | toss-report |
+| toss-report.special.all.overlap.same.label | ui | toss-report |
 | toss-report.special.rule.body | ui | toss-report |
 | toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |
