@@ -4,6 +4,8 @@ import { PROPS, propOf } from "../2026-12-30-toss-story/draw.js";
 import { at, day, head, monthOf, picture, query, range, tagPoses, text, weekday, when } from "../2026-12-30-toss-body/parts.js";
 
 const WRITTEN = 6, NEAREST = 3;
+/** 한 달에 이만큼 들면 달을 한 줄에 하나씩 놓는다. 두 달씩이면 줄이 꺾인다 */
+const CROWDED = 5;
 const IMG = "/docs/identity/design/web/toss/story/img/";
 const GROUNDS = ["--violet", "--sun", "--mint", "--night"];
 const onOf = (ground) => (["--sun", "--mint"].includes(ground) ? "var(--ink)" : "#fff");
@@ -110,12 +112,16 @@ export function specialOf(report, { today, still = false }) {
   }
   /** 첫머리의 한 줄: 셋까지, 나머지는 수로 */
   const shortDates = (kind) => { const { shown, rest } = nearest(kind, NEAREST); return [...shown.map(dateText), ...(rest ? [`<small>그 뒤로 ${rest}번 더 있어요</small>`] : [])]; };
-  /** 하나뿐인 날은 크게, 여럿이면 모두 같은 크기로. 일곱 번부터는 가까운 셋과 남은 횟수를 같은 꼴로 적는다 */
+  /** 달로 묶은 날짜: 2월 14, 26일. 이틀 넘게 이어지면 10~11, 달을 넘으면 30~5월 1 */
+  const inMonth = ({ start, end }) => `${at(start).getUTCDate()}${when(start !== end, () => `~${monthOf(start) === monthOf(end) ? at(end).getUTCDate() : day(end).slice(0, -1)}`)}`;
+  const byMonths = (runs, months = [...Map.groupBy(runs, ({ start }) => start.slice(0, 7))]) => `<dl class="month-dates${when(months.some(([, list]) => list.length >= CROWDED), () => " one")}">${months.map(([key, list]) => `<div><dt>${when(key.startsWith("2028"), () => "<small>2028년</small>")}${Number(key.slice(5))}월</dt><dd>${list.map((run, i) => `<span>${inMonth(run)}${i < list.length - 1 ? "," : "일"}</span>`).join(" ")}</dd></div>`).join("")}</dl>`;
+  /** 하나뿐인 날은 크게, 여섯 번까지는 요일과 함께, 일곱 번부터는 달로 묶어 적는다. 날짜를 접지 않는다(AQ12-R10) */
   function written(kind) {
     if (kind.whole) return `<p class="dates-line">한 해 내내</p>`;
-    const { shown, rest } = nearest(kind);
+    const { shown } = nearest(kind, Infinity);
+    if (many(kind)) return byMonths(shown);
     if (kind.runs.length === 1) return `<p class="dates-line">${dateText(shown[0])}</p>`;
-    return `<p class="after${shown.some(({ start, end }) => start !== end) ? " spans" : ""}">${shown.map((run) => `<span>${dateText(run)}</span>`).join("")}${when(rest, () => `<span class="rest-count">그 뒤로 ${rest}번 더 있어요</span>`)}</p>`;
+    return `<p class="after${shown.some(({ start, end }) => start !== end) ? " spans" : ""}">${shown.map((run) => `<span>${dateText(run)}</span>`).join("")}</p>`;
   }
   /** 드문 것부터. 많은 것이 드문 것을 묻지 않게 한다 */
   const rareFirst = [...kinds].sort((a, b) => (a.whole ?? false) - (b.whole ?? false) || (a.runs.length > WRITTEN) - (b.runs.length > WRITTEN));
@@ -145,7 +151,7 @@ export function specialOf(report, { today, still = false }) {
   const RULE = "<p class=\"rule\">특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요.</p>";
   const OVERVIEW = {
     // 안 1: 이름마다 한 덩이. 달로도 본다
-    block: () => `${top}<div class="text">${RULE}${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>${allCare()}`}</div>`,
+    block: () => `${top}<div class="text">${RULE}${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">풀이 보기</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>${allCare()}`}</div>`,
     // 안 2: 왼쪽에 이름, 오른쪽에 열두 칸. 칸에 날짜
     table: () => `${top}<div class="text"><div class="grid12"><p><b></b>${monthKeys.map(({ month }) => `<i>${month}</i>`).join("")}</p>${rareFirst.map((kind) => `<p ${color(kind)}><b>${shortName(kind.title)}</b>${kind.whole ? "<em>한 해 내내</em>" : monthKeys.map(({ key }) => `<i class="${daysOf(key, kind.runs).length ? "on" : ""}">${daysOf(key, kind.runs).map(({ start }) => (start.slice(0, 7) === key ? Number(start.slice(8)) : "")).join("<br>")}</i>`).join("")}</p>`).join("")}</div></div>`,
     // 안 3: 이름을 고르면 그 일의 판만
