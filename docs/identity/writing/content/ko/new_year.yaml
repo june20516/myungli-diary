@@ -553,7 +553,7 @@
 - {slot: new_year.month_meet, key: new_year.month.meet.hyeong.day, text: "태어난 날의 글자와 조금 어긋나는 달이에요. 가까운 사람의 사소한 습관이 유난히 눈에 띄어도, 이달에는 웃고 넘기는 편이 나아요."}
 - {slot: new_year.month_meet, key: new_year.month.meet.hyeong.hour, text: "태어난 시간의 글자와 조금 어긋나는 달이에요. 준비물에서 빠진 것이 뒤늦게 보이기 쉬워서, 전날 미리 챙겨 두면 허둥댈 일이 없어요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.bigyeop, text: "지금 달은 {end_date}까지예요. 만나기로 하고 미룬 사람이 있다면 짧게 안부부터 전해 보세요."}
-- {slot: new_year.month_ending, key: new_year.month_ending.siksang, text: "지금 달은 {end_date}까지예요. 하고 싶은 말이나 만들던 것이 있다면 하나만 마저 해 보세요."}
+- {slot: new_year.month_ending, key: new_year.month_ending.siksang, text: "지금 달은 {end_date}까지예요. 하고 싶은 말이나 만들던 것이 있다면 그 전에 마저 해 보세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.jaeseong, text: "지금 달은 {end_date}까지예요. 그동안 쓴 돈을 한 번 훑어보고, 가장 잘 쓴 것 하나를 골라 보세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.gwanseong, text: "지금 달은 {end_date}까지예요. 날짜가 정해진 일이 남아 있는지만 확인해 두세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.inseong, text: "지금 달은 {end_date}까지예요. 읽던 것이나 배우던 것을 덮기 전에 한 줄만 적어 두세요."}
@@ -1093,7 +1093,7 @@
 - {slot: new_year_2027.branch, key: new_year_2027.branch.im.senior, text: "날마다 같은 시각에 하는 일이 힘이 되는 해예요. 먹고 걷고 자는 시간이 고르면 한 해가 편안해요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.teen, text: "맡은 일에 힘을 많이 쓰게 되는 해예요. 어려운 숙제일수록 언제까지인지부터 확인하세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.senior, text: "신경 써서 챙길 일이 많은 해예요. 어려운 부탁을 받으면 누가 함께하는지부터 물어보세요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.gap.late, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 사려던 것과 고치려던 것 가운데, 아직도 마음이 가는 하나만 올해 안에 해도 충분해요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.gap.late, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 사려던 것과 고치려던 것이 남아 있다면, 아직도 마음이 가는 것부터 챙겨 보세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gap.late.teen, text: "방과 가진 물건을 스스로 챙기고 싶어지는 해예요. 나무가 뿌리내릴 자리를 고르는 것과 닮았어요. 올해 들어 한 번도 안 쓴 것부터 치우면 책상이 앉고 싶은 자리가 돼요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gap.late.senior, text: "집을 지내기 편하게 손보고 싶어지는 해예요. 오래 선 나무가 뿌리 둘레를 다지는 것과 닮았어요. 고치려다 만 곳이 여럿이라면 날마다 손이 닿는 한 곳만 먼저 하세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.eul.late, text: "다니는 곳과 만나는 사람이 넓어지기 쉬운 해예요. 덩굴이 담을 넘어가는 모습을 떠올리면 돼요. 올해 새로 가 본 곳 가운데 하나를 골라 남은 달에 한 번 더 가 보세요."}
