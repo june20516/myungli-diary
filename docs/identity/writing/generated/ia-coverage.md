@@ -454,9 +454,10 @@
 | toss-report.glance.caution.body | content | new_year.glance, new_year_2027.glance |
 | toss-report.glance.remember.body | content | new_year_2027.remember |
 | toss-report.nature.section.head | ui | toss-report |
+| toss-report.natal.year.note | content | new_year.natal_year |
 | toss-report.nature.pillar.label | ui | toss-report |
 | toss-report.nature.time-unknown.label | ui | toss-report |
-| toss-report.nature.main.body | content | new_year.natal, new_year.natal_year |
+| toss-report.nature.main.body | content | new_year.natal |
 | toss-report.nature.help.body | content | new_year.natal |
 | toss-report.decade.section.head | ui | toss-report |
 | toss-report.decade.range.note | ui | toss-report |
@@ -473,6 +474,7 @@
 | toss-report.year.meet.kind.label | ui | toss-report |
 | toss-report.year.meet.body | content | new_year.year_meet |
 | toss-report.topic.section.head | ui | toss-report |
+| toss-report.topic.basis.note | ui | toss-report |
 | toss-report.topic.item.title | ui | toss-report |
 | toss-report.topic.item.body | content | new_year.topic, new_year.topic_recover |
 | toss-report.topic.month.label | ui | toss-report |
@@ -483,11 +485,13 @@
 | toss-report.month.ahead.body | content | new_year_2027.ahead |
 | toss-report.month.item.title | ui | toss-report |
 | toss-report.month.flow.label | ui | toss-report |
+| toss-report.month.key.label | ui | toss-report |
 | toss-report.month.basis.note | ui | toss-report |
 | toss-report.month.past.label | ui | toss-report |
 | toss-report.month.past.closing.body | content | new_year_2027.past |
 | toss-report.month.item.body | content | new_year.month_caution_day, new_year.month_ending, new_year_2027.month, new_year_2027.month_past |
 | toss-report.month.meet.body | content | new_year.month_meet |
+| toss-report.month.days.title | ui | toss-report |
 | toss-report.month.prev.cta | ui | toss-report |
 | toss-report.month.next.cta | ui | toss-report |
 | toss-report.calendar.section.head | ui | toss-report |
@@ -496,6 +500,12 @@
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
 | toss-report.special.all.note | ui | toss-report |
+| toss-report.special.all.group.label | ui | toss-report |
+| toss-report.special.all.often.note | ui | toss-report |
+| toss-report.special.all.axis.label | ui | toss-report |
+| toss-report.special.all.month.note | ui | toss-report |
+| toss-report.special.all.overlap.title | ui | toss-report |
+| toss-report.special.all.overlap.note | ui | toss-report |
 | toss-report.special.rule.body | ui | toss-report |
 | toss-report.special.all.view.label | ui | toss-report |
 | toss-report.special.all.count.label | ui | toss-report |

@@ -347,6 +347,7 @@
     - "toss-report.year.meet.kind.label#good"
     - "toss-report.year.meet.kind.label#clash"
     - toss-report.topic.section.head
+    - toss-report.topic.basis.note
     - "toss-report.topic.item.title#work"
     - "toss-report.topic.item.title#money"
     - "toss-report.topic.item.title#people"
@@ -367,6 +368,10 @@
     - "toss-report.month.flow.label#good"
     - "toss-report.month.flow.label#neutral"
     - "toss-report.month.flow.label#caution"
+    - "toss-report.month.key.label#best"
+    - "toss-report.month.key.label#good"
+    - "toss-report.month.key.label#caution"
+    - toss-report.month.days.title
     - toss-report.month.basis.note
     - toss-report.month.past.label
     - toss-report.month.prev.cta
@@ -406,6 +411,14 @@
     - "toss-report.special.all.note#year"
     - params: {date: text}
       keys: ["toss-report.special.all.note#left"]
+    - "toss-report.special.all.group.label#rare"
+    - "toss-report.special.all.group.label#long"
+    - "toss-report.special.all.group.label#often"
+    - toss-report.special.all.often.note
+    - toss-report.special.all.axis.label
+    - toss-report.special.all.month.note
+    - toss-report.special.all.overlap.title
+    - toss-report.special.all.overlap.note
     - "toss-report.special.all.view.label#kind"
     - "toss-report.special.all.view.label#month"
     - params: {n: text}
