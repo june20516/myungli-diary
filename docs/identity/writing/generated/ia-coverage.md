@@ -496,6 +496,17 @@
 | toss-report.calendar.legend.label | ui | toss-report |
 | toss-report.calendar.caution.note | ui | toss-report |
 | toss-report.special.section.head | ui | toss-report |
+| toss-report.special.all.note | ui | toss-report |
+| toss-report.special.all.view.label | ui | toss-report |
+| toss-report.special.all.count.label | ui | toss-report |
+| toss-report.special.all.more.cta | ui | toss-report |
+| toss-report.special.all.month.most.label | ui | toss-report |
+| toss-report.special.all.month.best.label | ui | toss-report |
+| toss-report.special.all.none.label | ui | toss-report |
+| toss-report.special.item.todo.body | content | new_year.day, new_year.tag |
+| toss-report.special.when.next.label | ui | toss-report |
+| toss-report.special.when.span.label | ui | toss-report |
+| toss-report.special.when.less.note | ui | toss-report |
 | toss-report.special.basis.note | ui | toss-report |
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |

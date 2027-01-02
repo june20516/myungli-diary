@@ -586,10 +586,10 @@
 
 - id: new_year.tag
   where: "신년 리포트 8 특별한 날의 이름표"
-  ia: [toss-report.special.tag.title, toss-report.special.tag.body]
+  ia: [toss-report.special.tag.title, toss-report.special.item.todo.body, toss-report.special.tag.body]
   purpose: info
   user_state: "사람마다 다른 특별한 날의 이름과 풀이를 봅니다."
-  structure: "title은 태그로 읽히는 짧은 이름, text는 무엇을 하기 좋은지, 어떤 날인지, 해 볼 일의 차례입니다. 날짜와 날의 수, 비율은 화면이 따로 보이므로 되풀이하지 않습니다. 옛 책이 그날을 말했다고 쓰는 것은 cheonsa(천사일)와 gwiin_virtue(덕일)뿐이고 gwiin_year는 해를 말했습니다(core #1987)."
+  structure: "title은 '무엇을 하기 좋은 날(때, 해)' 꼴의 이름입니다(AQ12-WR1). text의 첫 문장은 이름과 드는 날 바로 아래에 크게 놓이는 할 일 한 문장이라, 이름을 되풀이하지 않고 권하는 말로 씁니다. 그 뒤에 어떤 날인지를 씁니다. 날이 여럿이므로 첫 문장에서 '이날'이라고 하지 않습니다. 날짜와 날의 수, 비율은 화면이 따로 보이므로 되풀이하지 않습니다. 옛 책이 그날을 말했다고 쓰는 것은 cheonsa(천사일)와 gwiin_virtue(덕일)뿐이고 gwiin_year는 해를 말했습니다(core #1987)."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. tag.<종류>.title, tag.<종류>.text. 종류 열여덟은 server 계약 1.21.0의 newYear.tags[].kind입니다. tag.gwiin_year.gisin은 올해 땅의 글자가 그 사주의 기신일 때만 text 뒤에 잇습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -787,7 +787,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날은 즐기고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
@@ -822,10 +822,10 @@
 
 - id: new_year.day
   where: "신년 리포트 8 특별한 날"
-  ia: [toss-report.special.item.body]
+  ia: [toss-report.special.item.todo.body, toss-report.special.item.body]
   purpose: info
   user_state: "그날을 어떻게 쓰면 좋은지 봅니다."
-  structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 가장 좋은 날은 고른 까닭(best_reason.yongsin_day나 gwiin_day), 덕일이면 둘째 까닭(best_reason.virtue), 쓰임(best.trip, holiday, weekend, weekday 가운데 하나)를 한 단락으로 잇습니다. 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
+  structure: "날짜와 이름은 화면이 보입니다. 어떤 날인지, 무엇을 하기 좋은지. 첫 문장은 할 일입니다. 가장 좋은 날은 쓰임(best.trip, holiday, weekend, school_break, weekday 가운데 하나)이 먼저이고, 고른 까닭(best_reason.yongsin_day나 gwiin_day)과 덕일이면 둘째 까닭(best_reason.virtue)을 잇습니다(AQ12). 흐름이 caution인 달에 들면 new_year.day.note가 따로 붙습니다. 귀인의 날에는 그날 글자가 힘이 된다고 말하지 않습니다(AQ8-R14). 여행 방향은 해의 지지로 고른 용신 방향입니다(AQ8-R5)."
   select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. best_reason은 엔진이 낸 날의 성격(MonthDay.kind)이 용신의 날이면 yongsin_day, 귀인의 날이면 gwiin_day이고, 그 밖이면 까닭을 모두 뺍니다. virtue는 두 까닭 뒤에만 붙습니다. best.trip은 가장 좋은 날이 여행 기간 안에 있을 때 요일보다 먼저이고, 아니면 토요일과 일요일이 아닌 공휴일에 best.holiday, 주말에 best.weekend, 그 밖의 평일에 best.weekday. 만 19세 미만의 평일이 방학(7월 20일 ~ 8월 20일, 12월 25일 ~ 2월 말)이면 best.school_break이고, 방학이 아닌 학교에도 맞게 씁니다. best.caution_month는 그날이 흐름이 caution인 달에 있을 때만 끝에 붙습니다. promise 뒤에는 보이는 날 가운데 하나라도 태어난 날의 글자와 부딪히거나 어긋나는 달에 들 때만 promise.clash_month를 잇습니다. trip.<방향> 뒤에는 이틀이면 trip_length.two, 더 길면 trip_length.long을 잇습니다. same_name.<very_good|good|neutral|caution>은 7월 27일(new_year_2027.day) 뒤에 붙는 달력의 등급 한마디이고, 그날이 조심할 달 안의 very_good이나 good이면 best.caution_month를 이어 붙입니다(가장 좋은 날에서 이미 말했으면 뺍니다). holiday는 공휴일의 이름이고 값은 server가 정합니다(예: 노동절 대체공휴일). 받침이 섞이므로 이름 뒤에 조사를 붙이지 않습니다."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
@@ -868,7 +868,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요하던 기운이 들어와, 애쓴 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year.day.best_reason.yongsin_day, text: "사주에 가장 필요한 기운이 들어와, 마음먹은 일이 수월하게 풀릴 만한 날이에요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.

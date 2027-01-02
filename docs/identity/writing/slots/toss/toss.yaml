@@ -405,6 +405,32 @@
       keys: [toss-report.special.tag.all.cta]
     - params: {n: text}
       keys: [toss-report.special.tag.rare.label]
+    - "toss-report.special.all.note#year"
+    - params: {date: text}
+      keys: ["toss-report.special.all.note#left"]
+    - "toss-report.special.all.view.label#kind"
+    - "toss-report.special.all.view.label#month"
+    - params: {n: text}
+      keys: [toss-report.special.all.count.label]
+    - "toss-report.special.all.more.cta#read"
+    - "toss-report.special.all.more.cta#dates"
+    - params: {months: text}
+      keys: [toss-report.special.all.month.most.label]
+    - toss-report.special.all.month.best.label
+    - "toss-report.special.all.none.label#cell"
+    - "toss-report.special.all.none.label#month"
+    - params: {date: text, n: text}
+      keys: ["toss-report.special.when.next.label#next"]
+    - params: {n: text}
+      keys: ["toss-report.special.when.next.label#start"]
+    - "toss-report.special.when.next.label#today"
+    - params: {d: text}
+      keys: ["toss-report.special.when.span.label#from"]
+    - "toss-report.special.when.span.label#through"
+    - params: {d: text}
+      keys: ["toss-report.special.when.span.label#to"]
+    - params: {periods: text}
+      keys: [toss-report.special.when.less.note]
     - toss-report.special.promise.title
     - toss-report.special.jeongmi.title
     - toss-report.same.section.head
