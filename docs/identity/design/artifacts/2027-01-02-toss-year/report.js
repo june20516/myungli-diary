@@ -17,7 +17,7 @@ const monthNotes = (year) => when(topicsDiffer(year), () => `<p class="small qui
 /** 등급의 이름 앞에 날짜 달력과 같은 칸을 둔다. 무난한 날은 칸에 표시가 없어 이름만 적는다 */
 const levelSign = (level) => `<p class="key small"><span>${when(level !== "neutral", () => cell(level))}${LEVEL_NAME[level]}</span></p>`;
 const AI = "양과 스티커 그림은 생성형 AI로 그렸어요. 풀이 글도 AI로 써서 다듬은 것을 사주 계산에 맞춰 골랐어요.";
-const CAUTION = "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루뿐이에요. 나쁜 일이 생기는 날은 아니니, 큰 결정만 미뤄 보세요.";
+const CAUTION = "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날은 아니니, 큰 결정만 미뤄 보세요.";
 const LEVEL_SHORT = { very_good: "아주 잘 풀림", good: "잘 풀림", caution: "조심" };
 const COUNT_NAME = { very_good: "아주 잘 풀림", good: "잘 풀림", neutral: "무난", caution: "조심" };
 /** 이보다 적게 남으면 고르지 않고 모두 펼친다 */
