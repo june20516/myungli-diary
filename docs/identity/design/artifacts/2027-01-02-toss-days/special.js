@@ -13,6 +13,13 @@ const saysCare = ({ note }) => Boolean(note) && text(note).includes("조심할 �
 /** 이어진 날을 하루씩 */
 const eachDay = ({ start, end }) => Array.from({ length: daysIn({ start, end }) }, (_, i) => new Date(at(start).getTime() + i * 86400000).toISOString().slice(0, 10)).map((date) => ({ start: date, end: date }));
 const daysIn = ({ start, end }) => (at(end) - at(start)) / 86400000 + 1;
+/** 긴 기간이 하루씩만, 모두 세 번까지 끊겼으면 한 기간과 빠진 날로 적는다. 아니면 undefined */
+const GAPS = 3;
+function joinedOf(runs) {
+  const gaps = runs.slice(1).map(({ start }, i) => ({ start: new Date(at(runs[i].end).getTime() + 86400000).toISOString().slice(0, 10), until: start }));
+  const isJoined = gaps.length > 0 && gaps.length <= GAPS && gaps.every(({ start, until }) => daysIn({ start, end: until }) === 2) && runs.some((run) => daysIn(run) > 7);
+  return isJoined ? { start: runs[0].start, end: runs.at(-1).end, except: gaps.map(({ start }) => start) } : undefined;
+}
 /** 날이 많을 때의 묶음말: 모두 22번, 2일씩 6번. "22일"은 날짜로도 읽혀 번으로 센다 */
 function countOf(runs) {
   const lengths = new Set(runs.map(daysIn));
@@ -62,8 +69,11 @@ export function specialOf(report, { today, still = false }) {
     return `<p class="next-day">${kind.runs.length === 1 ? rest : `<span>가장 가까운 날은 ${day(run.start)} ${weekday(run.start)}이에요.</span> <span>${rest}</span>`}</p>`;
   }
   /** 때가 하나면 수 대신 그 날짜를 적는다. 이레까지는 요일을 붙이고, 더 길면 길이를 적는다 */
+  const exceptText = ({ except }) => `${except.map(dayWithYear).join(", ")}은 빼고`;
   function whenOf({ runs, whole, months }, brief = false) {
     if (whole) return "한 해 내내";
+    const joined = joinedOf(runs);
+    if (joined) return dateText(joined);
     if (runs.length > 1) return countOf(runs);
     const length = daysIn(runs[0]);
     return `${dateText(runs[0])}${when(!brief && length > 7, () => `, ${months ? `${months}개월` : `${length}일 동안`}`)}`;
@@ -72,11 +82,11 @@ export function specialOf(report, { today, still = false }) {
   const CARE_TIP = "이때는 여러 일을 벌이지 말고 하루에 한 가지만 하세요. 위에 적힌 날의 일은 해도 괜찮아요.";
   const careIn = (runs) => cautions.filter((month) => runs.some((run) => run.end >= today && touches(run, [month])));
   /** tip은 모아 보는 화면에서 한 번만(AQ13-R4) */
-  const careHead = (months, tip = false) => `<div class="care-note"><p class="name">조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${dayWithYear(end)}`).join(", ")}</span></p>${when(tip, () => `<p class="todo">${CARE_TIP}</p>`)}</div>`;
+  const careHead = (months, tip = false) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${dayWithYear(end)}`).join(", ")}</span></p>${when(tip, () => `<p class="todo">${CARE_TIP}</p>`)}</div>`;
   const careNote = (runs, tip) => when(careIn(runs).length, () => careHead(careIn(runs), tip));
   const itemCare = (kind) => when(!query.has("oldnote") || !saysCare(kind), () => careNote(kind.runs));
   const textOf = ({ text: { segments, leadCount } }) => [segments.slice(0, leadCount), segments.slice(leadCount)].map((some) => some.map((one) => one.text).join("").trim());
-  const itemHead = (kind) => head(`<h3 class="big">${kind.title}</h3><p class="name">${whenOf(kind)}</p>`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground);
+  const itemHead = (kind) => head(`<h3 class="big">${kind.title}</h3><p class="name">${whenOf(kind)}</p>${when(joinedOf(kind.runs), () => `<p class="small">${exceptText(joinedOf(kind.runs))}</p>`)}`, picture({ kind: "chapter", sheep: kind.sheep, prop: kind.prop }), kind.ground);
   const itemRest = (kind) => `<p class="rest">${textOf(kind)[1]}</p>${when(kind.note && (query.has("oldnote") || !saysCare(kind)), () => `<p class="small quiet">${text(kind.note)}</p>`)}`;
   const itemFirst = (kind) => `<p class="first">${textOf(kind)[0]}</p>`;
   const item = (kind, drawing = board) => `<section id="${kind.id}">${itemHead(kind)}
@@ -101,7 +111,7 @@ export function specialOf(report, { today, still = false }) {
     return { shown, rest: all.length - shown.length };
   }
   /** 첫머리의 한 줄: 셋까지, 나머지는 수로 */
-  const shortDates = (kind) => { const { shown, rest } = nearest(kind, NEAREST); return [...shown.map(dateText), ...(rest ? [`<small>그 뒤로 ${rest}번 더 있어요</small>`] : [])]; };
+  const shortDates = (kind) => { const { shown, rest } = nearest(kind, NEAREST); const joined = joinedOf(kind.runs); if (joined) return [dateText(joined), `<small>${exceptText(joined)}</small>`]; return [...shown.map(dateText), ...(rest ? [`<small>그 뒤로 ${rest}번 더 있어요</small>`] : [])]; };
   /** 달로 묶은 날짜: 2월 14, 26일. 이틀 넘게 이어지면 10~11, 달을 넘으면 30~5월 1 */
   const inMonth = ({ start, end }) => `${at(start).getUTCDate()}${when(start !== end, () => `~${monthOf(start) === monthOf(end) ? at(end).getUTCDate() : day(end).slice(0, -1)}`)}`;
   /** 드문 것부터. 많은 것이 드문 것을 묻지 않게 한다 */
@@ -119,29 +129,37 @@ export function specialOf(report, { today, still = false }) {
   const top = `<div class="head film" style="--at:0% 0%"><div class="words"><h2 class="big">2027년의 특별한 날</h2><p class="small">${from === report.start ? "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요." : `${day(from)}부터 2028년 2월 4일까지 남은 날을 담았어요.`}</p></div>${picture({ kind: "chapter", sheep: "star" })}</div>`;
   const isLong = ({ runs, whole }) => whole || runs.some((run) => daysIn(run) > 7);
   const rare = rareFirst.filter((kind) => !many(kind) && !isLong(kind)), long = rareFirst.filter(isLong), often = rareFirst.filter((kind) => many(kind) && !isLong(kind));
-  const entry = (kind, dates = "") => `<li>${sticker(kind)}<div><h4 class="name">${kind.title}</h4><p class="todo">${textOf(kind)[0]}</p>${dates}</div></li>`;
+  const entry = (kind, dates = "") => `<li>${sticker(kind)}<div><div class="name-row"><h4 class="name">${kind.title}</h4>${goReading(kind)}</div><p class="todo">${textOf(kind)[0]}</p>${dates}</div></li>`;
+  const goReading = (kind) => when(!still, () => `<a class="go" href="#${kind.id}" aria-label="${kind.title} 풀이 보기">풀이 보기</a>`);
   const stickers = (kind) => `<p class="stuck">${nearest(kind, Infinity).shown.map((run) => `<span class="date film">${dateText(run)}</span>`).join("")}</p>`;
-  const longDates = (kind) => (kind.whole ? `<p class="stuck"><span class="date film">한 해 내내</span></p>` : stickers(kind));
+  function joinedDates(kind) {
+    const joined = joinedOf(nearest(kind, Infinity).shown);
+    return joined && `<p class="stuck"><span class="date film">${dateText(joined)}</span></p><p class="todo">${exceptText(joined)}</p>`;
+  }
+  const longDates = (kind) => (kind.whole ? `<p class="stuck"><span class="date film">한 해 내내</span></p>` : joinedDates(kind) ?? stickers(kind));
   const group = (title, some) => when(some.length, () => `<h3 class="big">${title}</h3><ul class="blocks">${some.map((kind) => entry(kind, longDates(kind))).join("")}</ul>`);
   const oftenHead = () => when(often.length, () => `<div class="often-head"><h3 class="big">자주 오는 날</h3><p class="todo">모두 챙기지 않아도 돼요. 편한 날을 골라 쓰세요. 요일은 토요일과 일요일에만 적었어요.</p></div>`);
   /** 표에서는 주말에만 요일을 붙인다 */
   const weekend = ({ start }) => when("토일".includes(weekday(start)[0]), () => `<small>(${weekday(start)[0]})</small>`);
+  const datesKey = ({ runs }) => JSON.stringify(runs);
   /** 자주 오는 날들의 표. 줄은 달, 칸은 이름이라 같은 달의 날짜가 나란히 놓인다 */
   /** 화면에서는 한 표(가장 길어야 열세 달). 파일에서는 한 쪽에 드는 줄 수로 나누고 쪽마다 머리 줄을 다시 적는다 */
   function ledgers(rows = 13) {
     const left = often.map((kind) => ({ ...kind, months: Map.groupBy(nearest(kind, Infinity).shown, ({ start }) => start.slice(0, 7)) }));
+    // 날이 모두 같은 이름은 한 칸에 모은다. 같은 숫자 줄이 나란히 되풀이되지 않는다
+    const columns = [...Map.groupBy(left, datesKey).values()];
     const keys = [...new Set(left.flatMap(({ months }) => [...months.keys()]))].sort();
-    const cell = ({ title, months }, key) => `<td data-name="${shortName(title)}">${(months.get(key) ?? []).map((run, i, all) => `<span>${inMonth(run)}${weekend(run)}${i < all.length - 1 ? "," : ""}</span>`).join(" ") || '<span class="none">없음</span>'}</td>`;
-    const table = (some) => `<div class="ledger"><table><thead><tr><th>달</th>${left.map((kind) => `<th>${sticker(kind)}<span>${shortName(kind.title)}</span></th>`).join("")}</tr></thead><tbody>${some.map((key) => `<tr><th>${when(key > "2028", () => "<small>2028년</small>")}${Number(key.slice(5))}월</th>${left.map((one) => cell(one, key)).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const cell = (column, key) => `<td data-name="${column.map(({ title }) => shortName(title)).join(", ")}">${(column[0].months.get(key) ?? []).map((run, i, all) => `<span>${inMonth(run)}${weekend(run)}${i < all.length - 1 ? "," : ""}</span>`).join(" ") || '<span class="none">없음</span>'}</td>`;
+    const table = (some) => `<div class="ledger"><table><thead><tr><th>달</th>${columns.map((column) => `<th><p class="heads">${column.map(sticker).join("")}</p><span>${column.map(({ title }) => shortName(title)).join(",<br>")}</span></th>`).join("")}</tr></thead><tbody>${some.map((key) => `<tr><th>${when(key > "2028", () => "<small>2028년</small>")}${Number(key.slice(5))}월</th>${columns.map((column) => cell(column, key)).join("")}</tr>`).join("")}</tbody></table></div>`;
     return Array.from({ length: Math.ceil(keys.length / rows) }, (_, i) => table(keys.slice(i * rows, (i + 1) * rows)));
   }
   /** 하루에 이름이 둘 넘게 드는 날. 길게 이어지는 때는 세지 않는다 */
   const shared = boardOf(from, kinds.filter((kind) => !isLong(kind)).map((kind) => ({ id: kind.id, runs: kind.runs.flatMap(eachDay) }))).flatMap(({ pieces }) => pieces).filter(({ ids, end }) => ids.length > 1 && end >= today);
   /** 겹치는 짝마다 소품, 이름, 날짜. 날짜만 적으면 무엇이 겹치는지 다시 찾게 된다 */
   const pairs = [...Map.groupBy(shared, ({ ids }) => ids.join())].map(([, pieces]) => ({ some: pieces[0].ids.map((id) => kinds.find((kind) => kind.id === id)), pieces }));
-  const pair = ({ some, pieces }) => `<li><p class="props">${some.map(sticker).join("")}</p><div><p class="name">${some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", ")}</p></div></li>`;
-  const notes = () => when(pairs.length || allCare(), () => `<div class="day-notes">${when(pairs.length, () => `<div><h3 class="name">두 가지가 겹치는 날</h3><p class="todo">하루에 하나만 골라서 하세요.</p><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`)}${allCare()}</div>`);
-  const together = () => `<section id="all">${top}<div class="text">${group("드물게 오는 날", rare)}${group("길게 이어지는 때", long)}${when(often.length, () => `${oftenHead()}<ul class="blocks often">${often.map((kind) => entry(kind)).join("")}</ul>${ledgers().join("")}<p class="small">한 달의 날짜를 모두 보려면 <a href="#months">열두 달</a>에서 달을 고르세요.</p>`)}${notes()}</div></section>`;
+  const pair = ({ some, pieces }) => `<li><p class="props">${some.map(sticker).join("")}</p><div><p class="name">${some.map(({ title }) => `<span>${shortName(title)}</span>`).join(", ")}</p><p class="todo">${new Set(some.map(datesKey)).size === 1 ? "모든 날이 같아요." : pieces.map(({ start }) => `<span>${dayWithYear(start)}</span>`).join(", ")}</p></div></li>`;
+  const notes = () => when(pairs.length || allCare(), () => `<div class="day-notes">${when(pairs.length, () => `<div><h3 class="name">겹치는 날</h3><p class="todo">하루에 하나만 골라서 하세요.</p><ul class="pairs">${pairs.map(pair).join("")}</ul></div>`)}${allCare()}</div>`);
+  const together = () => `<section id="all">${top}<div class="text">${group("드물게 오는 날", rare)}${group("길게 이어지는 때", long)}${when(often.length, () => `${oftenHead()}<ul class="blocks often">${often.map((kind) => entry(kind)).join("")}</ul>${ledgers().join("")}<a class="btn line to-months" href="#months">한 달씩 모아 보기</a>`)}${notes()}</div></section>`;
   /** 열두 달의 달력에 놓을 소품과 그 아래의 목록. 길게 이어지는 때는 넣지 않는다 */
   const shortKinds = kinds.filter((kind) => !isLong(kind));
   const propsOn = (date) => shortKinds.filter(({ runs }) => runs.some(({ start, end }) => start <= date && date <= end)).map(({ prop }) => `<img src="${IMG}${prop}.webp" alt="">`).join("");
@@ -158,5 +176,7 @@ export function specialOf(report, { today, still = false }) {
     const months = monthsText();
     return [top + all[0], ...all.slice(1), ...months.map((one, i) => (i ? one : `<h3 class="big">달마다 보기</h3>${one}`))];
   };
-  return { kinds, item, shortDates, dateText, fileItem, together, propsOn, daysList, sheets, board, whenOf, state };
+  /** 때가 하나이거나 하나로 적는가. 첫머리에서는 날짜 위의 묶음말과 소품 세기를 뺀다 */
+  const isOne = ({ runs, whole }) => !whole && (runs.length === 1 || Boolean(joinedOf(runs)));
+  return { kinds, isOne, item, shortDates, dateText, fileItem, together, propsOn, daysList, sheets, board, whenOf, state };
 }

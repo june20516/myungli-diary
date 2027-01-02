@@ -174,7 +174,9 @@ export function glanceOf(year, today) {
     // 조심은 한 단계뿐이라, 하나이거나 적지 않은 달이 더 있을 때만 "가장"이다(AQ12-R6)
     cautionLabel: cautions.length === 1 || restOf(cautions, "caution", year, today).length ? "가장 조심할 때" : "조심할 때",
     restGood: restOf(picked, "good", year, today), restCaution: cautions.length ? restOf(cautions, "caution", year, today) : [],
-    similarText: good.similar?.text, goodText: good.text, cautionText: caution.text, rememberText: remember,
+    similarText: good.similar?.text,
+    // 떨어진 기간이 둘이면 기간마다 글이 있다(AQ13-R2). 기간 안의 가장 조심할 달이 그 기간의 글을 가진다
+    careText: caution.similar?.text, cares: [caution, ...(caution.similar?.months ?? [])], goodText: good.text, cautionText: caution.text, rememberText: remember,
     pastBest: months.filter(({ end, flow }) => end < today && flow === "good").at(-1),
     bestDay: year.calendar.days.filter(({ date, luckLevel }) => date >= today && luckLevel === "very_good").at(0),
   };
@@ -185,17 +187,21 @@ const spanRange = (months) => range({ start: months[0].start, end: months.at(-1)
 /** 아직 지나지 않은 달 가운데 한눈에가 적지 않은 것. 띠에도 칠하고 이름과 함께 한 줄로 적는다(AQ12-R7) */
 const restOf = (shown, flow, { months }, today) => months.filter((month) => month.flow === flow && month.end >= today && !shown.some(({ start }) => start === month.start));
 /** only는 파일을 두 쪽으로 나눌 때 그릴 줄 */
-export function glanceRows({ months, caution, goodLabel, cautionLabel, restGood, restCaution, similarText, goodText, cautionText, rememberText, pastBest, bestDay }, only = ["good", "caution", "remember"], tone = flowTone) {
+export function glanceRows({ careText, cares, months, caution, goodLabel, cautionLabel, restGood, restCaution, similarText, goodText, cautionText, rememberText, pastBest, bestDay }, only = ["good", "caution", "remember"], tone = flowTone) {
   const row = (chapter, words) => `<div>${chapterSheep(chapter)}<div>${words}</div></div>`;
   const big = (months) => `<p class="big">${spanName(months)}<small>${spanRange(months)}</small></p>`;
   const more = (flow, list) => when(list.length, () => `<div class="glance-more">${tone(flow, `${FLOW[flow]} <span>${list.map(({ start }) => monthTitle(start)).join(", ")}</span>`)}</div>`);
+  const careOf = (period) => cares.find(({ start }) => period.some((month) => month.start === start));
+  const careRow = careText
+    ? `<p class="small">${text(careText)}</p>${caution.map((period) => `${big(period)}<p class="name">${text(careOf(period).text)}</p>`).join("")}`
+    : `${caution.map(big).join("")}<p class="name">${text(cautionText)}</p>`;
   const goodRow = months.length
     ? `${tone("good", goodLabel)}${when(months.length > 1, () => `<p class="small">${text(similarText)}</p>`)}${months.map((month) => `${big([month])}<p class="name">${text(month.text)}</p>`).join("")}${more("fair", restGood)}`
     // 남은 달에 좋은 달이 없으면 남은 날 가운데 가장 좋은 날을 크게 둔다(AQ11-R1)
     : `${tone("good", "남은 날 가운데 가장 좋은 날")}<p class="big">${day(bestDay.date)}<small>${weekday(bestDay.date)}</small></p>${when(pastBest, () => `<p class="small quiet">힘이 붙었던 때 ${monthTitle(pastBest.start)}, ${range(pastBest)}</p>`)}<p class="name">${text(goodText)}</p>`;
   const rows = {
     good: () => row("good", goodRow),
-    caution: () => row("caution", `${tone("caution", cautionLabel)}${caution.map(big).join("")}<p class="name">${text(cautionText)}</p>${more("caution", restCaution)}`),
+    caution: () => row("caution", `${tone("caution", cautionLabel)}${careRow}${more("caution", restCaution)}`),
     remember: () => row("remember", `<p class="tone small">올해 하나만 기억한다면</p><p class="name">${text(rememberText)}</p>`),
   };
   return `<div class="glance">${only.map((name) => rows[name]()).join("")}</div>`;

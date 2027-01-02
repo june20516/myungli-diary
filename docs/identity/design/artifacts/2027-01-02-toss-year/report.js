@@ -11,6 +11,13 @@ const today = query.get("today") ?? "2027-01-02";
 const hasSpecial = ({ specialDays: { best, trip, promise }, tags }) => Boolean(best || trip || promise || tags.length);
 /** 주제에서 꼽은 달과 열두 달의 흐름이 다른가. 다를 때만 알린다 */
 const topicsDiffer = ({ topics, months }) => topics.some(({ notableMonths }) => notableMonths.some(({ kind, start }) => months.find((month) => month.start === start)?.flow !== kind));
+/** server의 새 견본(날이 모두 같은 두 이름, 떨어진 조심할 때마다 글)이 오기 전의 흉내 */
+function imitate(year) {
+  const words = (one) => ({ segments: [{ text: one }] });
+  if (query.has("same")) year.tags[1].allDates = year.tags[0].allDates;
+  const { caution } = year.glance, other = caution.periods?.find(({ start, end }) => caution.start < start || end < caution.start);
+  if (query.has("cares") && other) caution.similar = { text: words("조심할 때가 두 번이에요."), months: [{ ...year.months.find(({ start }) => start === other.start), text: words("할 일이 겹치기 쉬워요. 급한 것부터 하나씩 끝내 보세요.") }] };
+}
 const MONTH_BASIS = "일은 일대로, 돈은 돈대로 눈여겨볼 달을 따로 골랐어요. 그래서 한 해 전체의 힘이 붙는 달, 조심할 달과 다를 수 있어요.";
 /** 글자판과, 평소 아는 띠와 다를 수 있는 사람에게만 오는 글(natal.yearNote). 견본에는 아직 없어 ?yearnote로 본다 */
 const YEAR_NOTE = "사주에서는 1월 1일이나 설날이 아니라, 2월 4일쯤인 입춘에 해가 바뀌어요. 그래서 태어난 해를 2001년으로 보고 그해의 글자를 써요. 평소 아는 띠와 다를 수 있어요.";
@@ -149,6 +156,7 @@ function drawFile(data) {
 }
 
 const data = await fetch(`/server/api/examples/new-year-report-${query.get("who") ?? "me"}.json`).then((response) => response.json());
+imitate(data.newYear);
 const year = data.newYear;
 if (query.has("nospecial")) Object.assign(year, { specialDays: {}, tags: [] }); // 2028년 2월 초에 만든 리포트
 year.tags = year.tags.slice(0, Number(query.get("tags") ?? 4));
