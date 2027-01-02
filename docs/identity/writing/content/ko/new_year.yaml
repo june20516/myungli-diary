@@ -33,7 +33,7 @@
 - {slot: new_year.daeun, key: new_year.daeun.after_last, text: "사주에서 10년마다 바뀌는 큰 흐름인 대운을 모두 지나온 때예요. 이제는 해마다 들어오는 기운을 가볍게 살피는 것으로 충분해요."}
 - {slot: new_year.daeun, key: new_year.daeun.change.starts, text: "2027년은 이 10년이 시작되는 해예요. 익숙하던 방식이 덜 통할 수 있으니, 작은 일부터 새 방법을 시험하기 알맞아요."}
 - {slot: new_year.daeun, key: new_year.daeun.change.last, text: "2027년은 이 10년의 마지막 해예요. 이어 갈 일과 마칠 일을 나눠 두면 2028년을 가볍게 시작할 수 있어요."}
-- {slot: new_year.daeun, key: new_year.daeun.overlap.pillar, text: "이 10년과 2027년은 두 글자가 똑같아서, 그 특징이 올해 가장 진하게 드러나요. 올해 공들인 일은 오래 남아요."}
+- {slot: new_year.daeun, key: new_year.daeun.overlap.pillar, text: "이 10년과 2027년은 두 글자가 똑같아서, 그 특징이 올해 가장 진하게 드러나요."}
 - {slot: new_year.daeun, key: new_year.daeun.overlap.stem, text: "이 10년과 2027년은 하늘의 글자가 같아서, 애쓴 일이 올해 사람들 눈에 더 잘 띄어요. 오래 해 온 것이 있다면 한번 내보여도 좋아요."}
 - {slot: new_year.daeun, key: new_year.daeun.overlap.branch, text: "이 10년과 2027년은 땅의 글자가 같아서, 그 특징이 날마다 하는 일에서 더 잘 느껴져요. 작은 습관 하나를 새로 들이기에도 알맞아요."}
 - {slot: new_year.daeun, key: new_year.daeun.change.starts.late, text: "2027년은 이 10년이 시작된 해예요. 익숙하던 방식이 덜 통했다면 남은 달에 새 방법을 하나 시험해 보세요. 흐름은 앞으로 천천히 자리를 잡아요."}
@@ -45,28 +45,28 @@
 - {slot: new_year.daeun, key: new_year.daeun.now.siksin.teen, text: "좋아하는 것을 꾸준히 해서 재주로 키우는 10년이에요. 남보다 빠르지 않아도, 재미있어서 계속한 것이 실력이 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 말하고 만드는 동안 답답하던 마음도 풀려요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 가볍게 보여 준 솜씨가 곤란할 때 도움으로 돌아와요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.siksang.neutral, text: "남들 앞에 얼마나 나설지는 스스로 정하면 돼요. 올해의 불은 이 사주를 크게 밀지도 막지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.siksang.neutral, text: "남들 앞에 얼마나 나설지는 스스로 정하면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.siksang.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 말을 많이 한 날에는 금세 지쳐요. 여러 말보다 꼭 하고 싶은 말 하나를 고르면 힘이 남아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 혼자 버티던 일에 같은 편이 생겨요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 힘이 빠질 때쯤 함께 하자는 사람이 나타나요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.neutral, text: "남을 따라 서두르지 않아도 돼요. 올해의 불은 이 사주를 크게 밀지도 막지도 않아서, 제 속도가 가장 잘 맞아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.neutral, text: "남을 따라 서두르지 않아도 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 제 속도가 가장 잘 맞아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.bigyeop.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 지기 싫은 마음에 무리하기 쉬워요. 겨루지 않아도 되는 자리에서는 져 주는 것도 방법이에요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 배운 것이 머리에만 머물지 않고 생활에 힘이 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 먼저 청하지 않은 도움이 알맞은 때에 들어와요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.inseong.neutral, text: "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요. 올해의 불은 이 사주를 크게 밀지도 막지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.inseong.neutral, text: "여러 권을 조금씩 읽는 것보다 한 권을 다 읽는 쪽이 오래 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.inseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 생각만 하다가 하루가 지나기 쉬워요. 다 알지 못해도 먼저 시작해 보세요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 할 일이 정해질수록 마음이 오히려 편안해져요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이에요. 약속을 지켜 온 만큼 어려울 때 도움을 받기 쉬워요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.neutral, text: "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요. 올해의 불은 이 사주를 크게 밀지도 막지도 않아요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.neutral, text: "남의 기대까지 미리 걱정하지 않고 맡은 만큼만 해내면 돼요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.gwanseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 남의 기대가 무겁게 느껴지는 날이 있어요. 하루쯤은 아무 역할 없이 쉬어도 돼요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.yongsin, text: "올해의 불은 사주에 꼭 필요하던 기운이라, 애쓴 일이 손에 잡히는 결과로 남아요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.huisin, text: "올해의 불은 사주를 뒤에서 돕는 기운이라, 큰돈보다 꼭 필요한 때 들어오는 작은 돈이 고마워요."}
-- {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.neutral, text: "달마다 떼어 둔 만큼 남아요. 올해의 불은 이 사주를 크게 밀지도 막지도 않아서, 살림이 갑자기 늘거나 줄 일은 적어요."}
+- {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.neutral, text: "달마다 떼어 둔 만큼 남아요. 올해의 불은 이 사주에 힘이 되지도 부담이 되지도 않아서, 살림이 갑자기 늘거나 줄 일은 적어요."}
 - {slot: new_year.year_role, key: new_year.year.stem_role.jaeseong.gisin, text: "다만 올해의 불은 사주에 조금 버거운 기운이라, 욕심을 내다 지치기 쉬워요. 기회가 셋이면 하나만 골라도 충분해요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.yongsin, text: "올해의 흙은 사주가 가장 반기는 기운이에요. 집에 들인 정성이 지내기 편한 하루로 돌아와요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.huisin, text: "올해의 흙은 이 사주를 돕는 기운이에요. 살림이 제자리를 잡아 갈수록 마음도 덜 흔들려요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.neutral, text: "올해의 흙은 사주와 무난하게 어울려요. 멀리 가거나 큰돈을 들이지 않고, 가까운 곳부터 넓혀 가기 좋아요."}
-- {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.gisin, text: "다만 올해의 흙은 이 사주에 부담이 되는 기운이에요. 챙길 물건과 쓸 돈이 같이 늘기 쉬우니, 들이는 것보다 비우는 것이 먼저예요."}
+- {slot: new_year.year_role, key: new_year.year.branch_role.jaeseong.gisin, text: "다만 올해의 흙은 이 사주에 부담이 되는 기운이에요. 챙길 물건과 쓸 돈이 같이 늘기 쉬우니, 새로 사기 전에 안 쓰는 것부터 정리해 보세요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.siksang.yongsin, text: "올해의 흙은 사주가 가장 반기는 기운이에요. 즐겁게 보낸 시간이 그대로 힘이 돼요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.siksang.huisin, text: "올해의 흙은 이 사주를 돕는 기운이에요. 말로 풀고 나면 오래 끌던 걱정도 작아 보여요."}
 - {slot: new_year.year_role, key: new_year.year.branch_role.siksang.neutral, text: "올해의 흙은 사주와 무난하게 어울려요. 재미로 시작한 일은 재미로 두어도 좋아요."}
@@ -245,7 +245,7 @@
 - {slot: new_year.topic, key: new_year.topic.rest.supported.welcome.middle, text: "쉬는 법을 새로 배우는 해예요. 잠이 얕은 날이 있어도 억지로 다시 자려고 애쓰지 마세요. 일찍 깬 새벽에 읽은 몇 쪽이 하루 내내 머릿속에 남아요."}
 - {slot: new_year.topic, key: new_year.topic.rest.supported.plain.middle, text: "머릿속이 밤까지 바쁜 해예요. 자리에 누워서도 다음 날 할 일을 세고 있다면, 불을 켜고 종이에 적어 보세요. 그 종이를 방 밖에 두고 누우면 걱정도 문밖에서 기다려요."}
 - {slot: new_year.topic, key: new_year.topic.rest.supported.heavy.middle, text: "생각은 많은데 몸은 좀처럼 움직이지 않는 날이 있어요. 종일 누워 보낸 주말이 오히려 더 피곤했다면 쉬는 방법을 바꿔 보세요. 공원을 돌거나 시장까지 걸어갔다 오는 것도 쉼이에요."}
-- {slot: new_year.topic, key: new_year.topic.rest.neutral.welcome.middle, text: "쉬고 나면 기운이 돌아오는 해예요. 예전에는 하룻밤이면 되던 것이 이틀 걸린다면, 이틀을 쓰면 돼요. 월요일 저녁을 비워 둔 주에는 금요일까지 힘이 남아요."}
+- {slot: new_year.topic, key: new_year.topic.rest.neutral.welcome.middle, text: "바쁘게 움직이는 것보다 쉬는 것이 힘이 되는 해예요. 예전에는 하룻밤이면 되던 것이 이틀 걸린다면, 이틀을 쓰면 돼요. 월요일 저녁을 비워 두면 한 주를 시작하기가 조금 수월해요."}
 - {slot: new_year.topic, key: new_year.topic.rest.neutral.plain.middle, text: "지난해와 비슷한 힘으로 한 해를 보내요. 스무 살 때 하던 운동보다 지금 몸에 맞는 운동이 오래가요. 저녁 산책처럼 신발만 신으면 되는 것으로 하나 골라 보세요."}
 - {slot: new_year.topic, key: new_year.topic.rest.neutral.heavy.middle, text: "새벽에 눈이 떠져 걱정을 하나씩 세는 날도 있어요. 그 시간에 커 보이던 걱정은 해가 뜨면 절반쯤 작아져 있어요. 볕 드는 자리에서 차 한 잔을 마시며 남은 절반만 생각해 보세요."}
 - {slot: new_year.topic, key: new_year.topic.rest.suppressed.welcome.middle, text: "남을 챙기느라 쉬는 순서가 늘 맨 뒤로 밀려요. 다음 달 달력에는 쉬는 날부터 표시하고 나머지를 채워 보세요. 하루를 온전히 쉬고 나면 미뤄 둔 일도 작아 보여요."}
@@ -458,7 +458,7 @@
 - {slot: new_year.tag, key: new_year.tag.siksin_jaeseong.title, text: "솜씨 보여 주기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.siksin_jaeseong.text, text: "손수 만든 것이나 잘하는 것을 반가워할 사람에게 보여 주세요. 사주로 보면 솜씨와, 솜씨로 얻는 돈의 기운이 함께 드는 날이에요. 그림 한 장, 반찬 한 통이어도 좋아요."}
 - {slot: new_year.tag, key: new_year.tag.gwanseong_day.title, text: "맡은 일 마무리하기 좋은 날"}
-- {slot: new_year.tag, key: new_year.tag.gwanseong_day.text, text: "하기로 한 일을 이런 날 끝내고, 다 됐다고 알려 주세요. 사주로 보면 맡은 일과 책임의 기운이 두 겹으로 드는 날이에요. 오래 끈 일일수록 끝냈다는 한마디가 반가워요."}
+- {slot: new_year.tag, key: new_year.tag.gwanseong_day.text, text: "하기로 한 일을 이런 날 끝내고, 다 됐다고 알려 주세요. 사주로 보면 맡은 일과 책임의 기운이 두 겹으로 드는 날이에요. 오래 끈 일이 있다면 그것부터 끝내 보세요."}
 - {slot: new_year.tag, key: new_year.tag.jeonggwan_inseong.title, text: "빠뜨린 것 챙기기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.jeonggwan_inseong.text, text: "시험이든 신청서든, 준비한 것을 다시 한번 살펴보세요. 사주로 보면 책임과 배움의 기운이 함께 들어, 꼼꼼히 보는 일과 잘 맞아요. 날짜와 이름, 준비물부터 보세요."}
 - {slot: new_year.tag, key: new_year.tag.inseong_day.title, text: "고수에게 한 수 배우기 좋은 날"}
@@ -495,7 +495,7 @@
 - {slot: new_year.tag, key: new_year.tag.dohwa.text.teen, text: "좋아하는 옷을 입고 친구와 사진을 한 장 남겨 보세요. 사주에 있는 복숭아꽃을 뜻하는 글자가 그날 한 번 더 와요. 발표하거나 무대에 서는 날로도 잘 어울려요."}
 - {slot: new_year.tag, key: new_year.tag.yeokma.title.teen, text: "안 가 본 곳 가기 좋은 날"}
 - {slot: new_year.tag, key: new_year.tag.yeokma.text.teen, text: "가 보고 싶던 곳이 있다면 친구나 어른과 함께 다녀와 보세요. 사주의 역마는 먼 길을 달리는 말을 뜻하는데, 그 글자가 그날 한 번 더 와요. 멀리 못 가면 안 가 본 도서관도 좋아요."}
-- {slot: new_year.tag, key: new_year.tag.gwiin_year.gisin, text: "올해의 글자가 이 사주에 부담이 되더라도, 귀인이 있는지는 따로 봐요. 도와줄 사람은 있다고 보아요."}
+- {slot: new_year.tag, key: new_year.tag.gwiin_year.gisin, text: "올해가 조금 버겁더라도 도와줄 사람은 있다고 봐요."}
 - {slot: new_year.tag, key: new_year.tag.gwanseong_day.text.teen, text: "과제든 연습이든, 거의 다 한 것을 이런 날 끝내고 보여 주세요. 사주로 보면 약속을 지키게 하는 기운이 두 겹으로 드는 날이에요. 끝낸 뒤에는 마음껏 놀아도 돼요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.good, text: "그동안 해 온 일을 사람들 앞에 내놓기 좋은 때예요. 자신 있는 것 하나를 골라 보여 줘도 좋아요."}
 - {slot: new_year.topic_month, key: new_year.topic.work.month.caution, text: "맡은 일이 한꺼번에 몰릴 수 있어요. 날짜가 겹치지 않게 먼저 조정해 두면 한결 수월해요."}
@@ -554,7 +554,7 @@
 - {slot: new_year.month_ending, key: new_year.month_ending.jaeseong, text: "지금 달은 {end_date}까지예요. 그동안 쓴 돈을 한 번 훑어보고, 가장 잘 쓴 것 하나를 골라 보세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.gwanseong, text: "지금 달은 {end_date}까지예요. 날짜가 정해진 일이 남아 있는지만 확인해 두세요."}
 - {slot: new_year.month_ending, key: new_year.month_ending.inseong, text: "지금 달은 {end_date}까지예요. 읽던 것이나 배우던 것을 덮기 전에 한 줄만 적어 두세요."}
-- {slot: new_year.month_caution_day, key: new_year.month.caution_with_day, text: "이달에는 좋은 날로 꼽힌 날도 있어요. 그날 하려던 일은 해도 돼요. 다만 하루에 한 가지만 하고, 나머지 날에는 약속을 조금 줄여 보세요. 쉬는 날이 있어야 만나는 날도 즐거워요."}
+- {slot: new_year.month_caution_day, key: new_year.month.caution_with_day, text: "이달의 특별한 날에는 이름에 적힌 일 하나만 하고, 다른 날에는 약속을 조금 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar, text: "잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날에는 큰 결정을 다른 날로 옮기고 할 일을 하나쯤 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar.left, text: "앞으로 잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 리포트를 만든 날부터 2028년 2월 4일까지 센 수예요. 조심할 날에는 큰 결정을 다른 날로 옮기고 할 일을 하나쯤 줄여 보세요."}
 - {slot: new_year.calendar, key: new_year.calendar.teen, text: "잘 풀리는 날이 {good_days}일, 조심할 날이 {caution_days}일 있어요. 2027년 2월 4일부터 이듬해 2월 4일까지 센 수예요. 조심할 날에는 비싼 물건을 사지 말고 약속도 하나쯤 줄여 보세요."}
@@ -564,7 +564,7 @@
 - {slot: new_year.day, key: new_year.day.best_reason.virtue, text: "옛 책에서 달마다 따로 꼽아 둔 좋은 날이기도 해요."}
 - {slot: new_year.day, key: new_year.day.best.weekday, text: "꼭 잘됐으면 하는 일 하나를 이날로 잡아 보세요."}
 - {slot: new_year.day, key: new_year.day.best.weekend, text: "하고 싶은 일에 하루를 통째로 써 보세요. 쉬는 날이라 서두르지 않아도 돼요."}
-- {slot: new_year.day, key: new_year.day.promise, text: "어려운 부탁이나 화해, 중요한 의논이 있다면 이런 날 만나서 이야기해 보세요. 상대와 뜻을 맞추기 쉬운 날이에요. 태어난 날의 두 글자와 약속한 날의 두 글자가 모두 짝을 이뤄요."}
+- {slot: new_year.day, key: new_year.day.promise, text: "어려운 부탁이나 화해, 중요한 의논이 있다면 이런 날 만나서 이야기해 보세요. 상대와 뜻을 맞추기 쉬운 날이에요. 태어난 날의 두 글자와 그날의 두 글자가 모두 짝을 이뤄요."}
 - {slot: new_year.day, key: new_year.day.trip.north, text: "사는 지역보다 북쪽에 있는, 강이나 바다가 보이는 숙소를 찾아보세요. 이 사주에 필요한 기운을 북쪽에서 찾을 수 있다고 봐요."}
 - {slot: new_year.day, key: new_year.day.trip.east, text: "사는 지역보다 동쪽에 있는, 숲이나 수목원이 가까운 곳을 찾아보세요. 이 사주에 필요한 기운을 동쪽에서 찾을 수 있다고 봐요."}
 - {slot: new_year.day, key: new_year.day.trip.south, text: "사는 지역보다 남쪽에 있는, 저녁에도 불빛이 환한 동네를 찾아보세요. 이 사주에 필요한 기운을 남쪽에서 찾을 수 있다고 봐요."}
@@ -575,7 +575,7 @@
 - {slot: new_year.day, key: new_year.day.same_name.good, text: "사주로 보아도 잘 풀리는 날이에요."}
 - {slot: new_year.day, key: new_year.day.same_name.neutral, text: "사주로 보면 무난한 날이라, 평소처럼 지내면 돼요."}
 - {slot: new_year.day, key: new_year.day.same_name.caution, text: "사주로 보면 조심할 날이라, 큰 결정은 다른 날에 하는 편이 나아요."}
-- {slot: new_year.day, key: new_year.day.promise.teen, text: "부탁이나 화해, 미뤄 둔 이야기가 있다면 이런 날 만나서 말해 보세요. 상대와 뜻을 맞추기 쉬운 날이에요. 태어난 날의 두 글자와 약속한 날의 두 글자가 모두 짝을 이뤄요."}
+- {slot: new_year.day, key: new_year.day.promise.teen, text: "부탁이나 화해, 미뤄 둔 이야기가 있다면 이런 날 만나서 말해 보세요. 상대와 뜻을 맞추기 쉬운 날이에요. 태어난 날의 두 글자와 그날의 두 글자가 모두 짝을 이뤄요."}
 - {slot: new_year.day, key: new_year.day.best.holiday, text: "하고 싶은 일에 하루를 통째로 써 보세요. 이날은 {holiday}, 쉬는 날이에요."}
 - {slot: new_year.day, key: new_year.day.trip_length.two, text: "좋은 날이 이틀이니, 한곳에 머물며 느긋하게 쉬어도 좋아요."}
 - {slot: new_year.day, key: new_year.day.trip_length.long, text: "좋은 날에 주말이 들어 있으니, 이틀만 다녀와도 돼요."}
@@ -592,11 +592,11 @@
 - {slot: new_year.day, key: new_year.day.best.school_break, text: "하고 싶던 일 하나를 제일 먼저 해 보세요. 평소보다 조금 일찍 움직이면 하루가 넉넉해요."}
 - {slot: new_year.day_note, key: new_year.day.note.best, text: "조심할 달 안에 있지만, 이날은 흐름이 달라요."}
 - {slot: new_year.day_note, key: new_year.day.note.trip, text: "조심할 달 안에 있는 날이에요. 하루에 한두 곳만 정해서 느긋하게 다녀오세요."}
-- {slot: new_year.day_note, key: new_year.day.note.promise, text: "조심할 달 안에 있지만, 약속을 잡기에는 좋은 날이에요. 가장 중요한 이야기부터 꺼내 보세요."}
+- {slot: new_year.day_note, key: new_year.day.note.promise, text: "조심할 달 안에 있지만, 중요한 이야기를 나누기에는 좋은 날이에요. 가장 하고 싶은 말부터 꺼내 보세요."}
 - {slot: new_year.day_note, key: new_year.day.note.tag, text: "조심할 달 안에 있는 날이에요. 할 일을 줄이고 쉬는 시간을 넉넉히 두세요."}
 - {slot: new_year.day_note, key: new_year.day.note.new_year_day, text: "1월 1일은 쉬는 곳이 많아요. 만날 곳이 문을 여는지 먼저 확인하고, 전화로 정해도 되는 약속이면 전화로 하세요."}
 - {slot: new_year.day_note, key: new_year.day.note.tag.some, text: "{date}은 조심할 달 안에 있어요. 그날은 할 일을 줄이고 쉬는 시간을 넉넉히 두세요."}
-- {slot: new_year.day_note, key: new_year.day.note.promise.some, text: "{date}은 조심할 달이어도 약속하기에는 좋은 날이에요. 가장 중요한 이야기부터 꺼내고, 그날 다른 약속은 잡지 마세요."}
+- {slot: new_year.day_note, key: new_year.day.note.promise.some, text: "{date}은 조심할 달이어도 중요한 이야기를 나누기에는 좋은 날이에요. 가장 하고 싶은 말부터 꺼내고, 그날 다른 약속은 잡지 마세요."}
 - {slot: new_year.day_note, key: new_year.day.note.run, text: "조심할 달이지만 이 며칠은 잘 풀리는 편이에요. 내내 바쁘게 보내지 말고, 하루쯤은 쉬어 가세요."}
 - {slot: new_year.day_note, key: new_year.day.note.later, text: "뒤에 나오는 날 가운데 조심할 달에 든 날은 서두르지 말고 느긋하게 보내면 돼요."}
 - {slot: new_year.day_note, key: new_year.day.note.same_name, text: "조심할 달 한가운데에서 만나는 반가운 날이니, 마음 편히 즐기세요."}
@@ -707,7 +707,7 @@
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.good.some_now, text: "지금이 가장 힘이 붙는 때이고, 다음은 {start_dates}에 시작해요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span, text: "{start_date}부터 {end_date}까지는 조심할 때이니, 평소보다 천천히 지내도 괜찮아요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.span_now, text: "지금부터 {end_date}까지는 조심할 때라, 서두르지 않아도 돼요."}
-- {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.some, text: "조심할 때는 {start_dates}에 시작해요. 그 무렵에는 약속을 조금 덜 잡아도 돼요."}
+- {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.some, text: "조심할 때는 {start_dates}에 시작해요. 그때는 하루에 한 가지만 하세요."}
 - {slot: new_year.wrap_dates, key: new_year.wrap_dates.caution.some_now, text: "지금이 조심할 때이고, 다음은 {start_dates}에 시작해요. 그때마다 천천히 지내도 괜찮아요."}
 - {slot: new_year_2027.wrap_open, key: new_year_2027.wrap_open.gap, text: "2027년은 하고 싶은 말을 꺼내는 해예요."}
 - {slot: new_year_2027.wrap_open, key: new_year_2027.wrap_open.eul, text: "2027년은 솜씨가 알려지는 해예요."}
@@ -729,7 +729,7 @@
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.sin.open, text: "어렵던 일을 해내고 푹 쉬는 날까지, 한 해를 응원해요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.im.open, text: "애써 모은 것을 스스로를 위해 쓰는 날도 있기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gye.open, text: "북적이던 한 해의 끝에 반가운 얼굴이 많이 남기를 바라요."}
-- {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gap.careful, text: "다 하지 못한 일이 남아도 괜찮아요. 먼저 고른 하나가 잘 자라기를 바라요."}
+- {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.gap.careful, text: "다 하지 못한 일이 남아도 괜찮아요. 가장 하고 싶던 일 하나는 꼭 해내기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.eul.careful, text: "바쁜 날에도 만드는 즐거움만은 그대로이기를 바라요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.byeong.careful, text: "함께 애쓴 사람과 서로 수고했다고 말하는 날이 오기를 응원해요."}
 - {slot: new_year_2027.wrap_close, key: new_year_2027.wrap_close.jeong.careful, text: "손을 내밀면 잡아 줄 사람이 가까이에 있기를 바라요."}
@@ -932,7 +932,7 @@
 - {slot: new_year_2027.title, key: new_year_2027.title.sin, text: "어려운 일에 도전하는 해"}
 - {slot: new_year_2027.title, key: new_year_2027.title.im, text: "돈을 차곡차곡 모으는 해"}
 - {slot: new_year_2027.title, key: new_year_2027.title.gye, text: "사람과 돈이 오가는 해"}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap, text: "참아 온 의견과 숨은 솜씨가 눈에 띄는 해예요. 어두운 방에 등을 켜자 물건이 보이는 것과 같아요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주기도 해요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap, text: "참아 온 의견과 숨은 솜씨가 눈에 띄는 해예요. 혼자만 알던 취미나 재주를 처음으로 남에게 보여 주기도 해요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul, text: "꾸준히 해 온 솜씨가 입소문을 타기 쉬운 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이듯, 요리나 글, 손재주가 남의 눈에 들어와요. 잘한다는 말을 들은 것이 있다면 남에게 가르쳐 보기에도 좋아요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.byeong, text: "같은 것을 잘하고 싶은 사람이 곁에 나타나는 해예요. 일터나 취미 모임에서 실력이 비슷한 사람이 올해의 경쟁자예요. 해와 등불이 나란히 빛나듯, 이기고 지는 것보다 함께 연습한 시간이 실력으로 남아요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.jeong, text: "뒤에서 돕던 사람이 앞으로 나서게 되는 해예요. 올해 하늘의 글자와 태어난 날의 글자가 둘 다 \"정\"이에요. 직접 나서 보면 무엇을 좋아하는지도 더 분명해져요."}
@@ -942,8 +942,8 @@
 - {slot: new_year_2027.stem, key: new_year_2027.stem.sin, text: "여러 사람 앞에서 실력을 보일 일이 생기는 해예요. 보석을 등불에 비추어 보는 것처럼 눈길이 모여요. 긴장되지만, 어려운 일을 맡길 만한 사람으로 보인다는 뜻이기도 해요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.im, text: "꾸준히 벌고 모으는 일에 마음이 끌리는 해예요. 강가에 등불이 하나씩 켜지듯 적은 금액도 하나씩 쌓여요. 저금통이든 통장이든 새로 만든 것은 오래 이어 가기 좋아요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye, text: "사람이 모이고 돈도 자주 오가는 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 물건이나 돈을 주고받을 때는 금액과 날짜를 글로 남겨야 안심이에요."}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.teen, text: "참고 있던 의견과 숨은 재주가 눈에 띄는 해예요. 어두운 방에 불을 켜면 물건이 보이는 것과 같아요. 혼자 그리던 그림이나 부르던 노래를 친구가 먼저 알아보기도 해요."}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.senior, text: "오래 담아 둔 의견과 재주가 눈에 띄는 해예요. 어두운 방에 등을 켜자 물건이 보이는 것과 같아요. 젊을 때 해 본 일을 다시 해 보라는 말을 듣기도 해요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.teen, text: "참고 있던 의견과 숨은 재주가 눈에 띄는 해예요. 혼자 그리던 그림이나 부르던 노래를 친구가 먼저 알아보기도 해요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.senior, text: "오래 담아 둔 의견과 재주가 눈에 띄는 해예요. 젊을 때 해 본 일을 다시 해 보라는 말을 듣기도 해요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul.teen, text: "좋아서 하던 것이 친구들 사이에 알려지는 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 가르쳐 달라는 말을 들으면 하나씩 보여 주세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul.senior, text: "오래 해 온 솜씨가 입에서 입으로 전해지는 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 눈대중으로 하던 것을 말로 알려 주면 받아 적는 사람도 있어요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.byeong.teen, text: "같은 것을 잘하고 싶은 친구가 곁에 생기는 해예요. 해와 등불이 나란히 빛나듯 서로 힘을 줘요. 진 날에 같이 연습한 시간이 가장 오래 남아요."}
@@ -962,9 +962,9 @@
 - {slot: new_year_2027.stem, key: new_year_2027.stem.im.senior, text: "살림을 다지고 정리하는 일에 마음이 가는 해예요. 강가에 등불이 하나씩 켜지듯 적은 돈도 하나씩 쌓여요. 어디에 무엇이 있는지 알고 나면 쓸 때도 마음이 편해요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye.teen, text: "친구가 모이고 용돈도 자주 드나드는 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 물건을 빌려줄 때는 언제 돌려받을지 함께 말해 두세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye.senior, text: "사람이 모이고 돈도 자주 오가는 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 낯선 전화로 돈 이야기를 들으면 끊고 나서 가까운 사람에게 먼저 물어보세요."}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late, text: "참아 온 의견과 숨은 솜씨가 드러나기 쉬운 해예요. 어두운 방에 등을 켜자 물건이 보이는 것과 같아요. 올해 처음 남에게 보여 준 재주가 있다면 남은 달에 한 번 더 해 보세요. 두 번째는 훨씬 쉬워요."}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late.teen, text: "참고 있던 의견과 숨은 재주가 드러나기 쉬운 해예요. 어두운 방에 불을 켜면 물건이 보이는 것과 같아요. 친구가 먼저 알아봐 준 재주가 있다면 남은 달에는 조금 더 보여 주세요."}
-- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late.senior, text: "오래 담아 둔 의견과 재주가 드러나기 쉬운 해예요. 어두운 방에 등을 켜자 물건이 보이는 것과 같아요. 오랜만에 다시 해 본 일이 있다면 함께한 사람에게 또 하자고 말해 보세요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late, text: "참아 온 의견과 숨은 솜씨가 드러나기 쉬운 해예요. 올해 처음 남에게 보여 준 재주가 있다면 남은 달에 한 번 더 해 보세요. 두 번째는 훨씬 쉬워요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late.teen, text: "참고 있던 의견과 숨은 재주가 드러나기 쉬운 해예요. 친구가 먼저 알아봐 준 재주가 있다면 남은 달에는 조금 더 보여 주세요."}
+- {slot: new_year_2027.stem, key: new_year_2027.stem.gap.late.senior, text: "오래 담아 둔 의견과 재주가 드러나기 쉬운 해예요. 오랜만에 다시 해 본 일이 있다면 함께한 사람에게 또 하자고 말해 보세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul.late, text: "꾸준히 해 온 솜씨가 입소문을 타기 쉬운 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 올해 잘한다는 말을 들은 것이 있다면, 남은 달에는 그것 하나를 남에게 가르쳐 보세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul.late.teen, text: "좋아서 하던 것이 친구들 사이에 알려지기 쉬운 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 아직 안 보여 준 것이 있다면 가장 친한 친구에게 먼저 보여 주세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.eul.late.senior, text: "오래 해 온 솜씨가 입에서 입으로 전해지기 쉬운 해예요. 등불이 켜지면 풀숲에 가려 있던 꽃이 보이는 것과 닮았어요. 눈대중으로 하던 것을 말로 알려 주면 받아 적는 사람도 있어요."}
@@ -992,7 +992,7 @@
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye.late, text: "사람이 모이고 돈도 자주 오가기 쉬운 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 올해 주고받은 돈이나 물건 가운데 아직 끝나지 않은 것이 있는지 남은 달에 살펴보세요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye.late.teen, text: "친구가 모이고 용돈도 자주 드나들기 쉬운 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 빌려주고 못 받은 물건이 있다면 이제 웃으면서 물어봐도 돼요."}
 - {slot: new_year_2027.stem, key: new_year_2027.stem.gye.late.senior, text: "사람이 모이고 돈도 자주 오가기 쉬운 해예요. 밤 장터에 등불을 켠 모습과 닮았어요. 남은 달에도 낯선 전화로 돈 이야기를 들으면, 끊고 나서 가까운 사람에게 먼저 물어보세요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.gap, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 방을 꾸미거나 돈을 모으는 일부터 해 보세요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.gap, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 방을 꾸미거나 돈을 모으기 좋아요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.eul, text: "다니는 곳과 만나는 사람이 넓어지는 해예요. 덩굴이 담을 넘어가는 모습을 떠올리면 돼요. 가 본 적 없는 동네에서 뜻밖의 사람을 만나기도 해요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.byeong, text: "품고 있던 생각을 말이나 솜씨로 보여 줄 일이 많은 해예요. 볕이 땅을 데워 싹을 틔우는 것과 같아요. 재치 있는 말이 사람을 모으지만, 농담을 하기 전에는 듣는 사람의 기분부터 살펴보세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.jeong, text: "좋아하는 일을 오래 할 자리가 생기는 해예요. 작은 불도 화로에 담아 두면 밤새 따뜻해요. 먹고 만들고 가르치는 일 가운데 가장 즐거운 것에 시간을 더 주세요."}
@@ -1000,7 +1000,7 @@
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gi, text: "처지가 비슷한 사람들과 가까워지는 해예요. 밭과 밭은 두렁 하나를 사이에 두고 붙어 있어요. 혼자 정하던 일을 함께 의논할 수 있어 마음이 든든해요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gyeong, text: "돌봐 주고 가르쳐 주는 사람이 곁에 있는 해예요. 옛사람들은 쇠가 흙에서 난다고 했어요. 혼자 버티던 일도 그런 사람들 곁에서는 덜 힘들어요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin, text: "혼자 공부하고 생각하는 시간이 길어지는 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 혼자 익힌 것은 나중에 남들 앞에서 드러나요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im, text: "규칙을 지키며 해 온 일이 자리를 잡는 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 약속 시간을 잘 지키는 것만으로도 믿음이 쌓여요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im, text: "규칙을 지키며 해 온 일이 자리를 잡는 해예요. 약속 시간을 잘 지키는 것만으로도 믿음이 쌓여요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye, text: "맡은 일에 힘을 많이 쓰게 되는 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 어려운 부탁일수록 언제까지인지, 누가 도와주는지 먼저 확인하는 것이 좋아요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gap.teen, text: "방과 가진 물건을 스스로 챙기고 싶어지는 해예요. 나무가 뿌리내릴 자리를 고르는 것과 닮았어요. 책상 자리만 바꿔도 앉고 싶은 곳이 돼요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gap.senior, text: "집을 지내기 편하게 손보고 싶어지는 해예요. 오래 선 나무가 뿌리 둘레를 다지는 것과 닮았어요. 자주 쓰는 물건을 손 닿는 곳으로 옮기는 것부터 해 볼 만해요."}
@@ -1018,8 +1018,8 @@
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gyeong.senior, text: "돌봐 주고 거들어 주는 사람이 곁에 있는 해예요. 옛사람들은 쇠가 흙에서 난다고 했어요. 도움을 받는 것도 가까워지는 방법이에요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin.teen, text: "혼자 생각하고 익히는 시간이 길어지는 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 조용히 연습한 것은 보여 줄 날이 와요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin.senior, text: "조용히 읽고 생각하는 시간이 길어지는 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 혼자만의 시간이 쓸쓸하지 않고 편안해요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im.teen, text: "정한 것을 지키며 하루가 가지런해지는 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 약속 시간을 지키는 것만으로도 믿음이 쌓여요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im.senior, text: "날마다 같은 시각에 하는 일이 힘이 되는 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 먹고 걷고 자는 시간이 고르면 한 해가 편안해요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im.teen, text: "정한 것을 지키며 하루가 가지런해지는 해예요. 약속 시간을 지키는 것만으로도 믿음이 쌓여요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im.senior, text: "날마다 같은 시각에 하는 일이 힘이 되는 해예요. 먹고 걷고 자는 시간이 고르면 한 해가 편안해요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.teen, text: "맡은 일에 힘을 많이 쓰게 되는 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 어려운 숙제일수록 언제까지인지부터 확인하세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.senior, text: "신경 써서 챙길 일이 많은 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 어려운 부탁은 누가 함께하는지부터 물어보세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gap.late, text: "집과 살림을 든든히 해 두고 싶어지는 해예요. 나무가 뿌리를 내리듯 손에 잡히는 것에 눈이 가요. 사려던 것과 고치려던 것 가운데, 아직도 마음이 가는 하나만 올해 안에 해도 충분해요."}
@@ -1046,16 +1046,16 @@
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin.late, text: "혼자 공부하고 생각하는 시간이 길어지기 쉬운 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 올해 혼자 익힌 것이 있다면 남은 달에 한 사람에게만 먼저 보여 주세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin.late.teen, text: "혼자 생각하고 익히는 시간이 길어지기 쉬운 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 올해 조용히 연습한 것이 있다면 가장 편한 사람 앞에서 한 번 해 보세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.sin.late.senior, text: "조용히 읽고 생각하는 시간이 길어지기 쉬운 해예요. 보석도 흙 속에서 오랜 시간을 보내요. 올해 읽은 것 가운데 마음에 남은 한 줄을 달력 뒤에 적어 두세요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late, text: "규칙을 지키며 해 온 일이 자리를 잡기 쉬운 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 올해 정한 규칙 가운데 끝까지 지킨 하나만 남기고 나머지는 지워도 돼요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late.teen, text: "정한 것을 지키며 하루가 가지런해지기 쉬운 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 올해 지키던 시간표가 흐트러졌다면 일어나는 시간 하나만 다시 맞춰 보세요."}
-- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late.senior, text: "날마다 같은 시각에 하는 일이 힘이 되는 해예요. 강물이 둑을 따라 흐르는 것과 같아요. 남은 달에도 먹고 걷고 자는 시간만 고르게 지키면 한 해가 편안하게 끝나요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late, text: "규칙을 지키며 해 온 일이 자리를 잡기 쉬운 해예요. 올해 정한 규칙 가운데 끝까지 지킨 하나만 남기고 나머지는 지워도 돼요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late.teen, text: "정한 것을 지키며 하루가 가지런해지기 쉬운 해예요. 올해 지키던 시간표가 흐트러졌다면 일어나는 시간 하나만 다시 맞춰 보세요."}
+- {slot: new_year_2027.branch, key: new_year_2027.branch.im.late.senior, text: "날마다 같은 시각에 하는 일이 힘이 되는 해예요. 남은 달에도 먹고 걷고 자는 시간만 고르게 지키면 한 해가 편안하게 끝나요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.late, text: "맡은 일에 힘을 많이 쓰게 되기 쉬운 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 아직 손에 든 일이 있다면 언제까지 할지, 누가 도와줄지를 지금 다시 정해 보세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.late.teen, text: "맡은 일에 힘을 많이 쓰게 되기 쉬운 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 밀린 과제가 있다면 가장 짧게 끝날 것부터 하나 해치우세요."}
 - {slot: new_year_2027.branch, key: new_year_2027.branch.gye.late.senior, text: "신경 써서 챙길 일이 많은 해예요. 마른 땅이 빗물을 금세 빨아들이는 것과 같아요. 올해 떠맡은 일 가운데 이제 넘겨도 되는 것이 있는지 살펴보세요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in, text: "언 땅이 풀리듯 멈춰 있던 일들이 움직이기 시작해요. 한참 소식이 없던 곳에서 연락이 와 달력을 다시 펴게 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in.teen, text: "봄방학은 짧아서 시작하자마자 끝나요. 새 책가방을 메고 거울 앞에 서 보면 한 뼘 자란 것 같아요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in.senior, text: "나무에 물이 오르는 소리는 안 들려도 가지 끝 색이 달라져요. 작년 이맘때 심으려다 만 씨앗이 떠올라요."}
-- {slot: new_year_2027.month, key: new_year_2027.month.gap.in.good, text: "새해 기운이 도는 때라 처음 하는 일도 빨리 손에 익어요. 배우고 싶던 것이 있으면 이달에 신청해 보세요. 겨울에 망설이던 마음이 첫 수업에서 싹 사라져요."}
+- {slot: new_year_2027.month, key: new_year_2027.month.gap.in.good, text: "새해 기운이 도는 때라 처음 하는 일도 빨리 손에 익어요. 배우고 싶던 것이 있으면 이달에 신청해 보세요. 겨우내 망설였다면 첫 수업만 들어 보고 정해도 돼요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in.good.teen, text: "새 학년에 쓸 것을 준비하며 마음이 들뜨는 때예요. 해 보고 싶던 운동이나 악기를 이달에 시작해 보세요. 처음 한 달은 누구나 서툴러서 창피할 일이 없어요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in.good.senior, text: "입춘이 지나 몸도 마음도 바깥을 향해요. 예전에 즐기던 일을 다시 시작해 보세요. 손이 먼저 기억하고 있어서 생각보다 금방 돌아와요."}
 - {slot: new_year_2027.month, key: new_year_2027.month.gap.in.caution, text: "새로 시작하자는 이야기가 여기저기서 들려 마음이 급해져요. 셋을 신청하면 셋 다 흐지부지되기 쉬워요. 하나만 고르고 나머지는 여름에 다시 봐도 그대로 있어요."}
@@ -3089,7 +3089,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good, text: "밤이 길어 배우는 데 집중하기 좋아요. 연습하던 것을 한 단계 더 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good.teen, text: "집에서 책 한 권에 빠지기 좋아요. 수업에 안 나오는 이야기를 찾아보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.hae.good.senior, text: "마음이 차분해 배우기 좋아요. 읽다 만 책을 다시 펴 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good, text: "쉬면 힘이 차올라요. 그 힘으로 배우고 싶던 것 하나를 시작해 보세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good, text: "연말이라 푹 쉬기 좋은 때예요. 쉬면서 새해에 하고 싶은 일을 골라 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good.teen, text: "시험이 끝나면 시간이 넉넉해요. 해 보고 싶던 것을 살짝 맛보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.good.senior, text: "밤이 길어 몸이 푹 쉬어요. 올해 즐거웠던 일을 새해에도 한 번 더 해 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.gap.ja.caution, text: "한 해를 돌아보다 생각이 많아져요. 못 한 일은 두고 일찍 주무세요."}
@@ -3524,7 +3524,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good, text: "반년 동안 모은 돈이 든든해요. 쓸 몫을 나눠 두고 하고 싶은 일을 하세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good.teen, text: "반년 동안 한 것이 꽤 돼요. 용돈이든 문제집이든 양을 재 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.good.senior, text: "알뜰한 덕이 살림에 보여요. 스스로에게도 조금 써 보세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution, text: "돈 계산이 머리를 떠나지 않아요. 하루 한 번만 보고 물가를 걸으세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution, text: "돈 계산이 머리를 떠나지 않아요. 통장은 하루 한 번만 보고 물가를 걸으세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution.teen, text: "시원한 것을 사 먹다 용돈이 사라져요. 마실 것은 집에서 챙기세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.o.caution.senior, text: "나갈 돈 생각에 밤잠을 설쳐요. 고지서는 낮에만 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.mi.good, text: "지키고 모아 온 보람이 또렷해요. 해 온 것을 정리해 보여 주세요."}
@@ -3545,7 +3545,7 @@
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution, text: "명절 예의를 차리다 쉴 틈이 없어요. 하루는 가장 편한 옷으로 지내세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution.teen, text: "연휴 내내 늦잠을 자면 돌아올 때 힘들어요. 마지막 밤은 일찍 자세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.yu.caution.senior, text: "명절 손님맞이에 고단해요. 인사는 집에서 받고 푹 쉬세요."}
-- {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good, text: "깊이 판 일에서 남다른 답이 나와요. 가장 궁금한 것 하나만 남기세요."}
+- {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good, text: "깊이 판 일에서 남다른 답이 나와요. 가장 궁금한 것 하나에만 매달려 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good.teen, text: "어려울수록 오기가 생겨요. 한 문제를 끝까지 붙들어 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.good.senior, text: "어려운 일도 차분히 보여요. 오래 막힌 문제를 다시 보세요."}
 - {slot: new_year_2027.glance, key: new_year_2027.glance.im.sul.caution, text: "막힌 일을 붙들다 밤을 새우기 쉬워요. 자고 나면 쉬워 보여요."}

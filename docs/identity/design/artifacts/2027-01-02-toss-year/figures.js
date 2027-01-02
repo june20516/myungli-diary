@@ -3,7 +3,7 @@ import { boardOf, runsOf } from "../../web/toss/board/board.js";
 import { FLOW, monthOf, numbered, range, text, when } from "../2026-12-30-toss-body/parts.js";
 import { cells } from "../2027-01-02-toss-days/special.js";
 
-const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "조심할 달" };
+const KIND = { good: "잘 풀리는 달", busy: "챙길 것이 많은 달", caution: "서두르지 않으면 좋은 달" };
 const REST_KIND = { good: "몸이 가벼운 달", busy: "머리가 바쁜 달", caution: "몸을 아끼면 좋은 달" };
 
 /** 달 칸 열둘. toneOf가 good, fair, busy, caution을 내면 칠하고 아니면 빈 칸이다 */

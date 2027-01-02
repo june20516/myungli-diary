@@ -212,7 +212,7 @@
 - {slot: toss-report, key: "toss-report.topic.item.title#rest", text: "몸과 마음"}
 - {slot: toss-report, key: "toss-report.topic.month.label#good", text: "잘 풀리는 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#busy", text: "챙길 것이 많은 달"}
-- {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "조심할 달"}
+- {slot: toss-report, key: "toss-report.topic.month.label#caution", text: "서두르지 않으면 좋은 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restGood", text: "몸이 가벼운 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restBusy", text: "머리가 바쁜 달"}
 - {slot: toss-report, key: "toss-report.topic.month.label#restCaution", text: "몸을 아끼면 좋은 달"}
@@ -235,7 +235,7 @@
 - {slot: toss-report, key: "toss-report.calendar.legend.label#caution", text: "조심 {n}일"}
 - {slot: toss-report, key: "toss-report.calendar.caution.note", text: "조심할 날은 몇 주 이어지는 조심할 때와 달리 하루씩 따로 있어요. 나쁜 일이 생기는 날이라는 뜻은 아니에요."}
 - {slot: toss-report, key: "toss-report.special.section.head", text: "2027년의 특별한 날"}
-- {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."}
+- {slot: toss-report, key: "toss-report.special.rule.body", text: "특별한 날에는 이름에 적힌 일을 하면 돼요. 한 날에 이름이 둘이면 하나만 고르세요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요."}
 - {slot: toss-report, key: "toss-report.special.readings.head", text: "특별한 날 풀이"}
 - {slot: toss-report, key: "toss-report.special.best.title", text: "2027년에 가장 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.best.next.title", text: "앞으로 가장 좋은 날"}
@@ -247,10 +247,10 @@
 - {slot: toss-report, key: "toss-report.special.travel.direction.label#sw", text: "남서쪽"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#times", text: "모두 {n}번"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#days", text: "{n}일 이어져요"}
-- {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}달 이어져요"}
+- {slot: toss-report, key: "toss-report.special.tag.count.label#months", text: "{n}개월 이어져요"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#year", text: "한 해 내내"}
 - {slot: toss-report, key: "toss-report.special.tag.count.label#runs", text: "{n}일씩 {k}번"}
-- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명에게 와요"}
+- {slot: toss-report, key: "toss-report.special.tag.rare.label", text: "약 {n}명 중 1명만 받는 이름"}
 - {slot: toss-report, key: "toss-report.special.all.note#year", text: "사주에서는 새해가 2월 4일에 시작해요. 그날부터 1년 치를 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.note#left", text: "{date}부터 2028년 2월 4일까지 남은 날을 담았어요."}
 - {slot: toss-report, key: "toss-report.special.all.view.label#kind", text: "종류별로 보기"}
@@ -270,7 +270,7 @@
 - {slot: toss-report, key: "toss-report.special.when.span.label#to", text: "{d}일까지"}
 - {slot: toss-report, key: "toss-report.special.when.less.note", text: "이때는 하루에 한 가지만 하세요."}
 - {slot: toss-report, key: "toss-report.special.when.less.until.label", text: "{date}까지 이어져요."}
-- {slot: toss-report, key: "toss-report.special.promise.title", text: "중요한 약속 잡기 좋은 날"}
+- {slot: toss-report, key: "toss-report.special.promise.title", text: "중요한 이야기 나누기 좋은 날"}
 - {slot: toss-report, key: "toss-report.special.jeongmi.title", text: "7월 27일, 정미가 세 번 겹치는 날"}
 - {slot: toss-report, key: "toss-report.same.section.head", text: "같은 2027년을 만나는 사람"}
 - {slot: toss-report, key: "toss-report.same.count.title#oneIn", text: "약 {n}명 중 1명"}
