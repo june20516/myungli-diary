@@ -41,8 +41,8 @@ export function Inside() {
       <ul className="tastes">
         <Taste item="days"><ul className="blocks">{SPECIALS.map((item) => <KindEntry key={item.when.key} item={item} />)}</ul></Taste>
         {REPORT.glance !== undefined && <Taste item="glance"><ToneCells report={REPORT} today="" /><GlanceRows glance={REPORT.glance} report={REPORT} today="" /></Taste>}
-        <Taste item="calendar"><h4 className="name">{t("toss-home.inside.calendar.month.label")}</h4><NumberedDays days={OCTOBER} /><ToneKey /></Taste>
-        <Taste item="months"><ToneCells report={REPORT} today="" /><ToneKey /></Taste>
+        <Taste item="calendar"><h4 className="name">{t("toss-home.inside.calendar.month.label")}</h4><NumberedDays days={OCTOBER} /><ToneKey of="days" /></Taste>
+        <Taste item="months"><ToneCells report={REPORT} today="" /><ToneKey of="months" /></Taste>
         <Taste item="topics">
           <div className="four">
             {knownTopics(REPORT.topics).map(({ topic }) => <Band key={topic} ground={TOPIC_GROUND[topic]}><p className="name">{t(`toss-report.topic.item.title.${topic}`)}</p><ChapterSheep chapter={topic} /></Band>)}
