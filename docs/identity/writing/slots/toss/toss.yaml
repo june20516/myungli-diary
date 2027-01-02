@@ -37,9 +37,6 @@
     - "toss-home.inside.item.body#topics"
     - toss-home.inside.read.label
     - toss-home.inside.calendar.month.label
-    - "toss-home.inside.calendar.legend.label#veryGood"
-    - "toss-home.inside.calendar.legend.label#good"
-    - "toss-home.inside.calendar.legend.label#caution"
     - toss-home.others.body
     - toss-home.notice.head
     - "toss-home.notice.item#keep"
@@ -390,11 +387,6 @@
     - toss-report.special.best.title
     - toss-report.special.best.next.title
     - toss-report.special.travel.title
-    - "toss-report.special.travel.direction.label#n"
-    - "toss-report.special.travel.direction.label#e"
-    - "toss-report.special.travel.direction.label#s"
-    - "toss-report.special.travel.direction.label#w"
-    - "toss-report.special.travel.direction.label#sw"
     - params: {n: text}
       keys: ["toss-report.special.tag.count.label#times"]
     - params: {n: text}

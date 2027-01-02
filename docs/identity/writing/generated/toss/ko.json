@@ -50,11 +50,6 @@
   "toss-home.inside.calendar.month.label": {
     "text": "2027년 10월"
   },
-  "toss-home.inside.calendar.legend.label": {
-    "veryGood": "아주 잘 풀리는 날",
-    "good": "잘 풀리는 날",
-    "caution": "조심할 날"
-  },
   "toss-home.others.body": {
     "text": "엄마, 아빠, 친구의 2027년도 볼 수 있어요. 태어난 날과 성별만 알면 돼요."
   },
@@ -588,13 +583,6 @@
   },
   "toss-report.special.travel.title": {
     "text": "여행 가기 좋은 날"
-  },
-  "toss-report.special.travel.direction.label": {
-    "n": "북쪽",
-    "e": "동쪽",
-    "s": "남쪽",
-    "w": "서쪽",
-    "sw": "남서쪽"
   },
   "toss-report.special.tag.count.label": {
     "times": "모두 {n}번",

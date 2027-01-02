@@ -320,7 +320,6 @@
 | toss-home.inside.item.body | ui | toss-home |
 | toss-home.inside.read.label | ui | toss-home |
 | toss-home.inside.calendar.month.label | ui | toss-home |
-| toss-home.inside.calendar.legend.label | ui | toss-home |
 | toss-home.others.body | ui | toss-home |
 | toss-home.notice.head | ui | toss-home |
 | toss-home.notice.item | ui | toss-home |
@@ -522,7 +521,6 @@
 | toss-report.special.best.title | ui | toss-report |
 | toss-report.special.best.next.title | ui | toss-report |
 | toss-report.special.travel.title | ui | toss-report |
-| toss-report.special.travel.direction.label | ui | toss-report |
 | toss-report.special.tag.title | content | new_year.tag |
 | toss-report.special.tag.count.label | ui | toss-report |
 | toss-report.special.tag.rare.label | ui | toss-report |
