@@ -42,7 +42,7 @@ export const pin = (kind) => `<i class="pin ${look(kind)} ${kind.line ? "line" :
 export const cells = (months, inside, extra = () => "") => months.map((month) => `<div class="${month.pieces?.length === 0 ? "empty" : ""}${month.gone ? " gone" : ""}" ${extra(month)}>${monthName(month)}${inside(month)}</div>`).join("");
 
 /** 2027년이 아닌 날짜에는 해를 붙인다 */
-const dayWithYear = (iso) => `${iso.startsWith("2027") ? "" : `${iso.slice(0, 4)}년 `}${day(iso).replace(/^\d{4}년 /, "")}`;
+const dayWithYear = (iso) => `${iso.startsWith("2027") ? "" : `${iso.slice(0, 4)}년 `}${day(iso)}`;
 /** 조심할 때. 이어진 달은 한 기간으로 적어 한눈에와 같은 말이 되게 한다 */
 const spells = (months) => months.reduce((all, { flow, start, end }, i) => {
   if (flow !== "caution") return all;
