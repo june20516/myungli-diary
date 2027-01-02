@@ -1,11 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { REPORTS } from "../preview/reports.ts";
+import { t } from "../src/copy/ko.ts";
 import { Overview } from "../src/report/overview.tsx";
 import { ReadingsPart, SpecialRead, specialItems, type SpecialItem } from "../src/report/special.tsx";
 import { knownTags } from "../src/report/tags.ts";
 import type { NewYearReport, RenderedText } from "../src/report/types.ts";
-import { joinedOf } from "../src/report/when-words.ts";
+import { joinedOf, whenText } from "../src/report/when-words.ts";
 import { madeOn } from "../src/report/when.ts";
 import { leadAndRest } from "../src/report/words.ts";
 import { blocksOf } from "../src/save/blocks.tsx";
@@ -35,8 +36,8 @@ test("날이 여럿인 이름의 묶음말은 모아 보는 곳의 그 이름으
   const many = items.filter(({ when }) => when.stretches.length > 1 && joinedOf(when.stretches) === null);
   expect(many.length).toBeGreaterThan(0);
   for (const { when } of many) {
-    expect(screen).toContain(`<li id="dates-${when.key}">`);
-    expect(screen).toContain(`href="#dates-${when.key}"`);
+    expect(screen).toContain(`<li id="dates-${when.key}" tabindex="-1">`);
+    expect(screen).toContain(`href="#dates-${when.key}" class="to-dates" aria-label="${whenText(when) ?? ""}, ${when.title}, ${t("toss-report.special.all.way.label.todo")}"`);
   }
   expect(screen.match(/href="#dates-/g)).toHaveLength(many.length);
   expect(renderToStaticMarkup(<>{blocksOf(report).map(({ content }, index) => <div key={index}>{content}</div>)}</>)).not.toContain("<a ");
