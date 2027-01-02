@@ -17,11 +17,13 @@ const MONTH_WIDTH = 12;
 const monthKey = (date: string) => date.slice(0, 7);
 const touchesMonth = (month: string, { start, end }: Period) => monthKey(start) <= month && month <= monthKey(end);
 
-/** 줄이 되는 달(2027-02 모양). 이름의 날도 조심할 때도 없는 달은 없습니다. */
+/** 첫 일이 있는 달부터 마지막 달까지(2027-02 모양). 사이의 빈 달도 줄이 됩니다(AQ14-R9). 한 해 내내인 이름은 표에 적지 않아 세지 않습니다. */
 export function monthsOf(items: Items, cautions: readonly Period[], since: string): readonly string[] {
-  const periods = [...items.flatMap(({ when }) => stretchesLeft(when)), ...cautions];
-  const months = new Set(periods.flatMap(datesIn).map(monthKey));
-  return [...months].filter((month) => month >= monthKey(since)).sort();
+  const periods = [...items.filter(({ when }) => when.span !== "year").flatMap(({ when }) => stretchesLeft(when)), ...cautions];
+  const dates = periods.flatMap(datesIn).filter((date) => monthKey(date) >= monthKey(since)).sort();
+  const [start] = dates;
+  const end = dates.at(-1);
+  return start === undefined || end === undefined ? [] : [...new Set(datesIn({ start, end }).map(monthKey))];
 }
 
 /** 이어지는 때가 그달에 걸치는 만큼: 6일부터, 한 달 내내, 7일까지, 3~9일 */
@@ -59,19 +61,24 @@ export function DayNumbers({ stretches }: { readonly stretches: readonly Dates[]
   });
 }
 
-/** 날이 모두 같은 이름들의 한 칸. 앞 달에서 이어진 날은 언제까지인지 적습니다. */
+/** 날이 모두 같은 이름들의 한 칸. 앞 달에서 이어진 날은 언제까지인지 적습니다. 좁은 화면은 칸 이름(data-name)을 날짜 위에 보이므로 빈칸에는 두지 않습니다. */
 function Cell({ column, month }: { readonly column: Items; readonly month: string }) {
   const [first] = column;
   const here = (first === undefined ? [] : stretchesLeft(first.when)).filter((stretch) => touchesMonth(month, stretch));
   const started = here.filter(({ start }) => monthKey(start) === month);
   const carried = here.filter(({ start }) => monthKey(start) < month).map((stretch) => partText(month, stretch));
   return (
-    <td data-name={column.map(({ when }) => shortTitle(when.title)).join(", ")}>
+    <td data-name={here.length === 0 ? undefined : column.map(({ when }) => shortTitle(when.title)).join(", ")}>
       {here.length === 0 && <span className="spoken">{t("toss-report.special.all.none.label.cell")}</span>}
       {carried.length > 0 && <span>{carried.join(", ")}{started.length > 0 && ", "}</span>}
       <DayNumbers stretches={started} />
     </td>
   );
+}
+
+/** 이름의 날도 조심할 때도 없는 달 */
+function EmptyMonth({ name, span }: { readonly name: ReactNode; readonly span: number }) {
+  return <tr>{name}<td className="no-days" colSpan={span}>{t("toss-report.special.all.none.label.cell")}</td></tr>;
 }
 
 function MonthLine({ item: { when, prop }, children }: { readonly item: SpecialItem; readonly children: ReactNode }) {
@@ -130,6 +137,7 @@ function TableHead({ columns }: { readonly columns: readonly Items[] }) {
 export function YearTable({ items, cautions, months, firstNextYear }: { readonly items: Items; readonly cautions: readonly Period[]; readonly months: readonly string[]; readonly firstNextYear: string | undefined }) {
   const kinds = kindsOf(items);
   const columns = columnsOf(kinds.many);
+  const span = Math.max(columns.length, 1);
   return (
     <div className="ledger year-table">
       <table>
@@ -139,12 +147,13 @@ export function YearTable({ items, cautions, months, firstNextYear }: { readonly
           {months.map((month) => {
             const lines = linesOf(month, kinds, cautions);
             const name = <th scope="row">{monthOf(`${month}-01`)}월</th>;
+            const hasDays = kinds.many.some(({ when }) => stretchesLeft(when).some((stretch) => touchesMonth(month, stretch)));
             return (
               <Fragment key={month}>
-                {month === firstNextYear && <tr className="next-year"><th colSpan={Math.max(columns.length, 1) + 1}>{yearOf(`${month}-01`)}년</th></tr>}
-                {columns.length === 0
-                  ? <tr>{name}<td>{lines}</td></tr>
-                  : <tr>{name}{columns.map((column) => <Cell key={column[0]?.when.key} column={column} month={month} />)}</tr>}
+                {month === firstNextYear && <tr className="next-year"><th colSpan={span + 1}>{yearOf(`${month}-01`)}년</th></tr>}
+                {!hasDays && lines.length === 0 && <EmptyMonth name={name} span={span} />}
+                {columns.length === 0 && lines.length > 0 && <tr>{name}<td>{lines}</td></tr>}
+                {columns.length > 0 && (hasDays || lines.length > 0) && <tr>{name}{columns.map((column) => <Cell key={column[0]?.when.key} column={column} month={month} />)}</tr>}
                 {columns.length > 0 && lines.length > 0 && <tr className="month-also"><td /><td colSpan={columns.length}>{lines}</td></tr>}
               </Fragment>
             );
