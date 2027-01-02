@@ -45,6 +45,30 @@
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
     screen_reader: 문장 그대로 읽습니다.
 
+- id: new_year.natal_year
+  where: "신년 리포트 2 타고난 사주. 태어난 해의 글자에 붙는 설명"
+  ia: [toss-report.nature.main.body]
+  purpose: info
+  user_state: "태어난 해의 글자가 평소 아는 띠와 달라 잘못된 것이 아닌지 살핍니다."
+  structure: "해가 언제 바뀌는지, 그래서 어느 해의 글자를 쓰는지, 평소 아는 띠와 다를 수 있다는 것. 어느 띠로 알고 있는지는 사람마다 달라 단정하지 않습니다(AQ13-S2)."
+  select: "리포트를 만드는 server가 고릅니다. 입춘 전에 태어났거나 입춘과 설날 사이에 태어난 사람에게만 냅니다(음력으로 넣은 사람 포함). year는 사주에서 보는 해이고 네 자리 글자입니다(예: 2001)."
+  tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
+  max_length: {ko: unbounded, en: unbounded, ja: unbounded}
+  keys:
+    - params: {year: text}
+      keys:
+        - new_year.natal.year_note
+  pending:
+    "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
+  variants: {count: 1, rotation: "변주가 하나입니다"}
+  examples:
+    good:
+      - {lang: ko, key: new_year.natal.year_note, text: "사주에서는 1월 1일이나 설날이 아니라, 2월 4일쯤인 입춘에 해가 바뀌어요. 그래서 태어난 해를 {year}년으로 보고 그해의 글자를 써요. 평소 아는 띠와 다를 수 있어요.", why: "틀린 것이 아니라 기준이 다르다는 것을 먼저 말함", source: writing}
+    bad: []
+  a11y:
+    truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
+    screen_reader: 문장 그대로 읽습니다.
+
 - id: new_year.daeun
   where: "신년 리포트 3 지금 지나는 10년"
   ia: [toss-report.decade.main.body, toss-report.decade.tip.body]
@@ -1027,18 +1051,19 @@
     screen_reader: 문장 그대로 읽습니다.
 
 - id: new_year.glance_similar
-  where: "신년 리포트 한 해를 한눈에. 비슷하게 좋은 달이 여럿일 때의 머리말"
+  where: "신년 리포트 한 해를 한눈에. 비슷하게 좋은 달이 여럿이거나 조심할 때가 둘로 떨어져 있을 때의 머리말"
   ia: [toss-report.glance.similar.body]
   purpose: info
   user_state: "좋은 달이 하나가 아니라는 것을 알고 달마다의 글을 읽습니다."
   structure: "달마다의 글(new_year_2027.glance) 앞에 한 번 나옵니다. 달의 수와, 여럿이라 어떻게 쓰면 좋은지를 말합니다. 전체 42자 안입니다."
-  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. similar.<two|three|more>. 함께 보이는 달이 모두 둘이면 two, 셋이면 three, 더 있는데 셋만 보이면 more입니다(AQ11-S1, S3)."
+  select: "리포트를 만드는 server가 엔진 값으로 키를 고릅니다. good.similar.<two|three|more>. 함께 보이는 달이 모두 둘이면 two, 셋이면 three, 더 있는데 셋만 보이면 more입니다(AQ11-S1, S3). caution.similar.two는 조심할 때가 둘로 떨어져 있을 때이고 날짜와 할 일을 말하지 않습니다(AQ13-R2)."
   tone: {진지: 3, 격식: 3, 존중: 4, 담백: 4}
   max_length: {ko: unbounded, en: unbounded, ja: unbounded}
   keys:
     - new_year.glance.good.similar.two
     - new_year.glance.good.similar.three
     - new_year.glance.good.similar.more
+    - new_year.glance.caution.similar.two
   pending:
     "*": {en: "한국에서만 판매, #1908", ja: "한국에서만 판매, #1908"}
   variants: {count: 1, rotation: "변주가 하나입니다"}
@@ -1067,7 +1092,6 @@
         - new_year.glance.caution.run.two.tied
         - new_year.glance.caution.run.three.tied
         - new_year.glance.caution.also
-    - new_year.glance.caution.similar.two
     - new_year.glance.caution.none
     - new_year.glance.caution.none.ending
   pending:

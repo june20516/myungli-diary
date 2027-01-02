@@ -19,6 +19,7 @@
 - {slot: new_year.natal, key: new_year.natal.yongsin.jaeseong, text: "손에 잡히는 결과를 만들고 살림을 가꿀 때 보람을 크게 느껴요. 사주에서는 {element} 기운이 이런 보람을 준다고 봐요."}
 - {slot: new_year.natal, key: new_year.natal.yongsin.gwanseong, text: "맡은 일과 지킬 약속이 분명할 때 생활이 고르게 잡혀요. 사주에서는 {element} 기운이 이렇게 중심을 잡아 준다고 봐요."}
 - {slot: new_year.natal, key: new_year.natal.yongsin.inseong, text: "배우고, 쉬고, 도움을 받고 난 다음에 일이 잘돼요. 사주에서는 {element} 기운이 이런 힘을 준다고 봐요."}
+- {slot: new_year.natal_year, key: new_year.natal.year_note, text: "사주에서는 1월 1일이나 설날이 아니라, 2월 4일쯤인 입춘에 해가 바뀌어요. 그래서 태어난 해를 {year}년으로 보고 그해의 글자를 써요. 평소 아는 띠와 다를 수 있어요."}
 - {slot: new_year.daeun, key: new_year.daeun.now.bigyeon, text: "스스로 정하고 제 몫을 챙길 일이 많은 10년이에요. 비슷한 일을 하는 친구와 동료도 늘어요."}
 - {slot: new_year.daeun, key: new_year.daeun.now.geopjae, text: "겨룰 상대와 도와줄 동료가 함께 늘어나는 10년이에요. 돈과 일은 나누는 기준을 정해 두면 오래 함께할 수 있어요."}
 - {slot: new_year.daeun, key: new_year.daeun.now.siksin, text: "좋아하는 일을 꾸준히 해서 솜씨를 쌓는 10년이에요. 서두르지 않고 즐기며 한 일이 가장 오래 남아요."}
@@ -686,7 +687,7 @@
 - {slot: new_year.glance, key: new_year.glance.caution.run.two.tied, text: "두 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.run.three.tied, text: "석 달이 비슷하게 이어져요. {month_date}부터는 이렇게 지내 보세요."}
 - {slot: new_year.glance, key: new_year.glance.caution.also, text: "비슷하게 조심할 때가 둘이에요. {month_date}부터는 이렇게 지내 보세요."}
-- {slot: new_year.glance, key: new_year.glance.caution.similar.two, text: "조심할 때가 둘이고, 때마다 조심할 것이 달라요."}
+- {slot: new_year.glance_similar, key: new_year.glance.caution.similar.two, text: "조심할 때가 둘이고, 때마다 조심할 것이 달라요."}
 - {slot: new_year.glance, key: new_year.glance.caution.none.ending, text: "크게 조심할 달은 거의 다 지나왔어요. 하루씩 조심할 날은 날짜로 따로 적어 두었어요."}
 - {slot: new_year.rarity, key: new_year.rarity, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같으면 거의 같다고 보았어요. 태어날 수 있는 날짜와 시간으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}
 - {slot: new_year.rarity, key: new_year.rarity.time_unknown, text: "거의 같은 2027년을 맞는 사람을 우연히 만날 확률이에요. 태어난 날의 글자, 올해와 만나는 자리, 힘이 되는 기운이 모두 같으면 거의 같다고 보았어요. 태어난 시간은 빼고 날짜만으로 어림한 값이고, 리포트를 산 사람의 수는 아니에요."}
