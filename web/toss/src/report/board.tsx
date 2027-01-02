@@ -1,5 +1,5 @@
 // 열두 달 판(design README "기간을 그리는 부품"). 한 줄이 세 달이고, 드는 날을 몇이든 날짜와 요일로 모두 적습니다.
-import { boardOf, filledRows, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
+import { boardOf, rowsBetween, type BoardMonth, type Piece } from "@design/web/toss/board/board.js";
 import type { CSSProperties, ReactNode } from "react";
 import { t } from "../copy/ko.ts";
 import { groundLook, type Ground } from "./band.tsx";
@@ -18,16 +18,16 @@ function inherited(look: DateLook): { readonly className: string; readonly style
   return { className: `board ${className}`, style };
 }
 
-/** 달마다 놓일 날짜. from은 리포트를 만든 날입니다. */
-export function whenMonths({ key, stretches }: When, from: string): readonly BoardMonth[] {
-  return filledRows(boardOf(from, [{ id: key, runs: stretches }]));
-}
-
 const ROW = 3;
 
 /** 세 달씩 한 줄 */
 export function boardRows(months: readonly BoardMonth[]): readonly (readonly BoardMonth[])[] {
   return Array.from({ length: Math.ceil(months.length / ROW) }, (_, row) => months.slice(row * ROW, (row + 1) * ROW));
+}
+
+/** 달마다 놓일 날짜. from은 리포트를 만든 날입니다. */
+export function whenMonths({ key, stretches }: When, from: string): readonly BoardMonth[] {
+  return rowsBetween(boardOf(from, [{ id: key, runs: stretches }]));
 }
 
 /** 21~24(금~월), 10~11(목, 금), 24(일) */

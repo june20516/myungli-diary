@@ -92,7 +92,7 @@ export function KindRow({ item: { when, prop }, isLink }: { readonly item: Speci
 /** 드문 것, 많은 것, 한 해 내내의 차례. 많은 것이 드문 것을 묻지 않게 합니다. */
 export function rareFirst(items: readonly SpecialItem[]): readonly SpecialItem[] {
   const rank = ({ when }: SpecialItem) => (when.span === "year" ? 2 : isMany(when) ? 1 : 0);
-  return items.toSorted((a, b) => rank(a) - rank(b));
+  return [...items].sort((a, b) => rank(a) - rank(b));
 }
 
 /** 겹칠 때 무엇을 따르는지. 리포트에서 한 번만 말합니다(AQ12-R8). */
