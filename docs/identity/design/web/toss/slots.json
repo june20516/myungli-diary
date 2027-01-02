@@ -334,7 +334,6 @@
     {"slot": "toss-report.month.item.title", "type": "type.caption.lg", "inset": 120, "lines": 1, "fill": {"pillar": 2}, "items": [12, 12], "cap": [18, 24], "max": 16},
     {"slot": "toss-report.month.flow.label", "type": "type.caption.lg", "inset": 40, "lines": 1, "items": [3, 3], "cap": [25, 31], "max": 25},
     {"slot": "toss-report.month.basis.note", "type": "type.caption.lg", "inset": 40, "lines": 4, "cap": [100, 124], "max": 100},
-    {"slot": "toss-report.month.glance.note", "type": "type.caption.lg", "inset": 40, "lines": 3, "cap": [75, 93], "max": 75},
     {"slot": "toss-report.month.past.label", "type": "type.caption.lg", "inset": 40, "lines": 1, "cap": [25, 31], "max": 25},
     {"slot": "toss-report.month.past.closing.body", "type": "type.sentence.card", "inset": 40, "lines": 8, "cap": [136, 176], "max": 136},
     {"slot": "toss-report.month.item.body", "type": "type.sentence.card", "inset": 40, "lines": 15, "items": [12, 12], "cap": [255, 330], "max": 255},

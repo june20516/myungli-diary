@@ -2,7 +2,7 @@
 import { startFilm } from "../../web/toss/story/film.js";
 import { calmOf, pictureOf, posesOf } from "../../web/toss/story/picture.js";
 import { PROPS, propOf, stickers } from "./draw.js";
-import { cautionLabel, glanceOf, goodLabel, spanName } from "../2026-12-30-toss-body/parts.js";
+import { glanceOf, spanName } from "../2026-12-30-toss-body/parts.js";
 import { specialOf } from "../2027-01-02-toss-days/special.js";
 
 const query = new URLSearchParams(location.search);
@@ -24,10 +24,10 @@ const { best, trip } = year.specialDays;
 const special = specialOf({ ...year, tags }, { today: query.get("today") ?? "2027-01-02" }), kindOf = (id) => special.kinds.find((kind) => kind.id === id);
 const poses = posesOf(tags.map(({ kind }) => PROPS.sheep[kind]), PROPS.others);
 // 한눈에와 같은 값과 이름(server가 고른다. 시안에서는 parts.js의 glanceOf). 여럿이면 모두
-const { good, caution, bestDay } = glanceOf(year, query.get("today") ?? "2027-01-02");
+const { good, caution, bestDay, goodLabel, cautionLabel } = glanceOf(year, query.get("today") ?? "2027-01-02");
 const months = [
-  good.length ? [goodLabel(good), good.map(spanName).join(", "), "good"] : [`남은 날 가운데 가장 좋은 날`, day(bestDay.date)],
-  caution.length && [cautionLabel(caution), caution.map(spanName).join(", "), "caution"],
+  good.length ? [goodLabel, good.map(spanName).join(", "), "good"] : [`남은 날 가운데 가장 좋은 날`, day(bestDay.date)],
+  caution.length && [cautionLabel, caution.map(spanName).join(", "), "caution"],
 ].filter(Boolean);
 const ESTIMATE = "태어날 수 있는 날로 어림한 수예요.";
 const scenes = [
