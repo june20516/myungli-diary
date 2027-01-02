@@ -1718,7 +1718,7 @@
   variants: {count: 1, rotation: "변주가 하나입니다"}
   examples:
     good:
-      - {lang: ko, key: new_year_2027.best_use.gap, text: "그날 할 일로는 자주 못 보는 사람에게 편지 쓰기 같은 것이 어울려요. 올해는 하고 싶은 말을 꺼내는 해니까요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
+      - {lang: ko, key: new_year_2027.best_use.gap, text: "무엇을 할지 떠오르지 않으면, 자주 못 보는 사람에게 편지를 써 보세요. 올해는 하고 싶은 말을 꺼내는 해니까요.", why: "구체적인 장면과 할 수 있는 일", source: writing}
     bad: []
   a11y:
     truncation: 자르지 않습니다. 길면 줄이 늘어납니다.
