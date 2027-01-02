@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { t } from "../src/copy/ko.ts";
 import { REPORTS, withOneGoodMonth } from "../preview/reports.ts";
+import { SpokenLevels } from "../src/report/calendar.tsx";
 import { monthTone } from "../src/report/glance.tsx";
 import { monthIndexOf } from "../src/report/months.tsx";
 import { ReportBody } from "../src/report/report.tsx";
@@ -303,6 +304,12 @@ test("한 달의 날짜 달력: 도중에 달이 바뀌는 날에만 달 이름�
   const [, calendar = ""] = render(REPORT).split('class="days7"');
   const days = calendar.slice(0, calendar.indexOf("</div>"));
   expect([...days.matchAll(/<small>(\d+월)<\/small>(\d+)/g)].map(([, month, day]) => [month, day])).toEqual([["8월", "1"]]);
+});
+
+test("낭독기로 읽는 한 달의 날짜: 달이 바뀌면 달 이름을, 2028년이면 해도 붙임", () => {
+  const spoken = (levels: readonly (readonly [string, "good" | "caution" | "neutral"])[]) => renderToStaticMarkup(<SpokenLevels days={levels.map(([date, luckLevel]) => ({ date, luckLevel }))} />);
+  expect(spoken([["2027-02-14", "good"], ["2027-02-22", "good"], ["2027-03-01", "neutral"], ["2027-03-04", "good"], ["2027-03-05", "caution"]])).toContain(">잘 풀림 2월 14, 22일, 3월 4일. 조심 3월 5일<");
+  expect(spoken([["2027-12-20", "good"], ["2028-01-03", "good"]])).toContain(">잘 풀림 12월 20일, 2028년 1월 3일<");
 });
 
 test("특별한 날이 하나도 없으면 모아 보는 곳과 풀이, 항목 띠의 칸이 모두 없음", () => {

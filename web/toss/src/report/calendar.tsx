@@ -9,15 +9,17 @@ import { weekCells } from "./figures.ts";
 import { Read, Section } from "./text.tsx";
 import type { Day, LuckLevel, NewYearReport, SpecialDays } from "./types.ts";
 import { madeOn } from "./when.ts";
-import { dayNumber, monthOf, plain } from "./words.ts";
+import { dayNumber, groupByMonth, monthOf, monthTitle, plain } from "./words.ts";
 
 const WEEKDAYS = [..."일월화수목금토"];
 
-/** 낭독기로는 그달에 등급이 있는 날만 읽습니다. 무난한 날은 건너뜁니다. */
+/** 낭독기로는 그달에 등급이 있는 날만 읽습니다. 무난한 날은 건너뜁니다. 사주의 달은 양력 두 달에 걸쳐 있어 달마다 이름을 붙입니다. */
 export function SpokenLevels({ days }: { readonly days: readonly Day[] }) {
   const lines = MARKED.flatMap((level) => {
-    const numbers = days.filter(({ luckLevel }) => luckLevel === level).map(dayNumber);
-    return numbers.length === 0 ? [] : [levelCount(level, numbers.join(", "))];
+    const months = groupByMonth(days.filter(({ luckLevel }) => luckLevel === level));
+    const dates = months.map((month) => `${monthTitle(month.key)} ${month.days.map(dayNumber).join(", ")}`);
+    // "일"은 달이 끝날 때마다 붙고, 마지막 것은 이름의 글에 있습니다.
+    return dates.length === 0 ? [] : [levelCount(level, dates.join("일, "))];
   });
   return <p className="spoken">{lines.join(". ")}</p>;
 }
