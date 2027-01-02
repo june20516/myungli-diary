@@ -16,7 +16,7 @@ const ROW = 3;
 /** 이어진 날을 한 덩이로 묶는다 */
 export function runsOf(dates) {
   const runs = [];
-  for (const date of dates.toSorted()) {
+  for (const date of [...dates].sort()) {
     const last = runs.at(-1);
     if (last && next(last.end) === date) last.end = date;
     else runs.push({ start: date, end: date });
@@ -57,7 +57,7 @@ export function boardOf(from, kinds) {
       const place = `${piece.start} ${piece.end}`;
       pieces.set(place, { ...piece, ids: [...(pieces.get(place)?.ids ?? []), id] });
     }
-    return { ...month, pieces: [...pieces.values()].toSorted((a, b) => (a.shape === "whole") - (b.shape === "whole") || a.start.localeCompare(b.start) || a.end.localeCompare(b.end)) };
+    return { ...month, pieces: [...pieces.values()].sort((a, b) => (a.shape === "whole") - (b.shape === "whole") || a.start.localeCompare(b.start) || a.end.localeCompare(b.end)) };
   });
 }
 

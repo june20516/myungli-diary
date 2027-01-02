@@ -1,6 +1,7 @@
 """토스판의 열두 달 판(web/toss/board/board.js): 날짜가 빠지거나 다른 달에 놓이지 않는지 봅니다."""
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -24,6 +25,14 @@ def call(name: str, *args):
 
 def pieces(months: list[dict], key: str) -> list[dict]:
     return next(month["pieces"] for month in months if month["key"] == key)
+
+
+def test_shared_code_runs_on_the_oldest_supported_browser():
+    """web이 그대로 불러오는 파일입니다. 아래 기능은 토스판의 지원 범위(chrome107)보다 늦게 나왔습니다."""
+    too_new = re.compile(r"\.(toSorted|toReversed|toSpliced|with)\(|(Object|Map)\.groupBy\(")
+    shared = sorted((ROOT / "docs/identity/design/web/toss").rglob("*.js"))
+    assert BOARD in shared
+    assert [path.name for path in shared if too_new.search(path.read_text())] == []
 
 
 def test_neighbouring_days_make_one_run():

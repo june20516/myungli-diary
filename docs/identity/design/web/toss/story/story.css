@@ -3,7 +3,7 @@
 .film{background:#d9e6ff url(img/film.webp) center/cover}
 /* 기울인 스티커가 화면을 옆으로 밀지 않게 한다 */
 .story,.opening,.waiting{overflow-x:clip}
-.story{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100dvh;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
+.story{position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;color:var(--ink);letter-spacing:-.02em;word-break:keep-all}
 .story>.film{position:fixed;inset:0;z-index:-1}
 /* 멈춘 막도 장면마다 옅기가 다르다 */
 .story>.film::after{content:"";position:absolute;inset:0;background:#fff;opacity:var(--calm,0)}.story>.film:has(canvas)::after{content:none}
