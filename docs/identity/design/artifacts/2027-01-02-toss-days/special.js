@@ -41,6 +41,8 @@ export const pin = (kind) => `<i class="pin ${look(kind)} ${kind.line ? "line" :
 /** 첫 날짜 칸부터 마지막 칸까지. inside(month)가 칸의 속을 그린다 */
 export const cells = (months, inside, extra = () => "") => months.map((month) => `<div class="${month.pieces?.length === 0 ? "empty" : ""}${month.gone ? " gone" : ""}" ${extra(month)}>${monthName(month)}${inside(month)}</div>`).join("");
 
+/** 2027년이 아닌 날짜에는 해를 붙인다 */
+const dayWithYear = (iso) => `${iso.startsWith("2027") ? "" : `${iso.slice(0, 4)}년 `}${day(iso)}`;
 /** 조심할 때. 이어진 달은 한 기간으로 적어 한눈에와 같은 말이 되게 한다 */
 const spells = (months) => months.reduce((all, { flow, start, end }, i) => {
   if (flow !== "caution") return all;
@@ -77,7 +79,7 @@ export function specialOf(report, { today, still = false }) {
   /** 조심할 때는 기간으로 한 번만 말한다(AQ12-R5). 그 안에 드는 날이 있을 때, 날짜보다 먼저 */
   const CARE_TIP = "이때는 하루에 한 가지만 하세요.";
   const careIn = (runs) => cautions.filter((month) => runs.some((run) => run.end >= today && touches(run, [month])));
-  const careHead = (months) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${day(end)}`).join(", ")}</span></p><p>${CARE_TIP}</p></div>`;
+  const careHead = (months) => `<div class="care-note"><p class="name"><i class="month-sign caution"></i>조심할 때 <span>${months.map(({ start, end }) => `${day(start)}~${dayWithYear(end)}`).join(", ")}</span></p><p>${CARE_TIP}</p></div>`;
   const careNote = (runs) => when(careIn(runs).length, () => careHead(careIn(runs)));
   const itemCare = (kind) => when(!query.has("oldnote") || !saysCare(kind), () => careNote(kind.runs));
   const textOf = ({ text: { segments, leadCount } }) => [segments.slice(0, leadCount), segments.slice(leadCount)].map((some) => some.map((one) => one.text).join("").trim());
@@ -126,7 +128,7 @@ export function specialOf(report, { today, still = false }) {
   const monthGroups = (pieces) => pieces.reduce((all, piece) => {
     const care = cautions.find((one) => touches(piece, [one]));
     return all.at(-1)?.care === care && all.length ? [...all.slice(0, -1), { care, some: [...all.at(-1).some, piece] }] : [...all, { care, some: [piece] }];
-  }, []).map(({ care, some }) => (care ? `<div class="care-group">${careHead([care])}${list(some)}${when(care.end.slice(0, 7) > some.at(-1).start.slice(0, 7), () => `<p class="small">${day(care.end)}까지 이어져요.</p>`)}</div>` : list(some))).join("");
+  }, []).map(({ care, some }) => (care ? `<div class="care-group">${careHead([care])}${list(some)}${when(care.end.slice(0, 7) > some.at(-1).start.slice(0, 7), () => `<p class="small">${dayWithYear(care.end)}까지 이어져요.</p>`)}</div>` : list(some))).join("");
   const monthPanel = (key) => {
     const { pieces, month } = timedMonths.find((one) => one.key === key);
     const button = (one) => `<button aria-pressed="${one.key === key}">${when(one.key === "2028-01", () => "<small>2028년</small>")}${one.month}월${when(!one.pieces.length, () => "<small>없음</small>")}${when(one.key === bestKey, () => bestSign)}</button>`;
@@ -140,7 +142,7 @@ export function specialOf(report, { today, still = false }) {
   const byMonth = query.has("open");
   const daysOf = (key, runs) => runs.filter(({ start, end }) => start.slice(0, 7) <= key && key <= end.slice(0, 7));
   /** 겹칠 때 무엇을 따르는지. 리포트에서 한 번만 말한다(AQ12-R8) */
-  const RULE = "<p class=\"rule\">이름에 적힌 일은 조심할 때와 겹쳐도 그날 하면 돼요. 그 밖의 일은 그날과 그달의 흐름을 따르세요.</p>";
+  const RULE = "<p class=\"rule\">특별한 날에는 이름에 적힌 일을 하면 돼요. 조심할 때와 겹쳐도 괜찮아요. 다른 일은 그날과 그달이 어떤지 보고 정하세요.</p>";
   const OVERVIEW = {
     // 안 1: 이름마다 한 덩이. 달로도 본다
     block: () => `${top}<div class="text">${RULE}${when(!still, () => `<div class="views">${["종류별로 보기", "월별로 보기"].map((name, i) => `<button aria-pressed="${byMonth === !!i}">${name}</button>`).join("")}</div>`)}${byMonth ? monthPanel(shown) : `<ul class="blocks">${rareFirst.map((kind) => `<li><a href="#${kind.id}">${sticker(kind)}<div><div class="name-row"><h3 class="name">${kind.title}</h3>${when(!still, () => `<span class="go">${many(kind) ? "날짜 모두 보기" : "풀이 보기"}</span>`)}</div>${written(kind)}</div></a></li>`).join("")}</ul>${allCare()}`}</div>`,

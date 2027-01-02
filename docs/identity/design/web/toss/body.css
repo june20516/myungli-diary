@@ -114,7 +114,7 @@
 /* 해가 바뀐 달은 달 이름 위에 해를 작게 적는다 */
 .sheet366 small{display:block;font-size:.6875rem;letter-spacing:-.04em;color:var(--quiet)}
 /* 눈금의 숫자. --at은 그 날짜 칸의 가운데(백분율) */
-.sheet366 .rule{border:0;font-size:.75rem;color:var(--quiet)}.rule span+span{position:relative;height:1.5em}.rule b{position:absolute;white-space:nowrap;left:calc(var(--at)*1%);transform:translateX(-50%);font-weight:600}
+.sheet366 .rule{border:0;font-size:.75rem;color:var(--quiet)}.sheet366 .rule span+span{position:relative;height:1.5em}.sheet366 .rule b{position:absolute;white-space:nowrap;left:calc(var(--at)*1%);transform:translateX(-50%);font-weight:600}
 .sheet366 .tick{fill:#eeedf2}
 /* 고른 날은 등급이 무엇이든 세로로 선 먹색 테두리로 찾는다. 등급의 색은 그대로 둔다 */
 .sheet366 .hit{fill:none;stroke:none}.sheet366 .hit.lit{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}

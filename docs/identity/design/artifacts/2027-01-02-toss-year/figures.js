@@ -12,7 +12,9 @@ const sign = (tone, words) => `<span class="sign"><i class="month-sign ${tone}">
 /** 달의 흐름을 글 앞에 적을 때도 같은 칸을 쓴다 */
 export const flowSign = (flow, words = FLOW[flow]) => `<p class="name small">${flow === "neutral" ? words : sign(flow, words)}</p>`;
 /** 달 하나의 표시. 한눈에, 열두 달, 첫 화면, 파일이 모두 이 값을 쓴다(AQ12-R7). 지난 달에는 표시가 없다 */
-export const monthTone = ({ start, end, flow }, glance, today) => (end < today ? "neutral" : glance.months.some((one) => one.start === start) ? "good" : flow === "good" ? "fair" : flow);
+export const monthFlow = ({ start, flow }, glance) => (glance.months.some((one) => one.start === start) ? "good" : flow === "good" ? "fair" : flow);
+/** 칸에 그리는 표시. 끝난 달은 표시만 없고 이름은 그대로다(AQ12-WB1) */
+export const monthTone = (month, glance, today) => (month.end < today ? "neutral" : monthFlow(month, glance));
 export const glanceRow = (glance, months, today) => monthRow(months, (month) => monthTone(month, glance, today), today);
 /** 달 하나의 날짜 달력. 달이 바뀌는 날에는 달 이름을 붙인다 */
 export const monthDays = (days) => days.reduce((markup, { date }, i) => (i && date.endsWith("-01") ? markup.replace(/(<span class="[^"]*">)1<\/span>/, `$1<small>${monthOf(date)}월</small>1</span>`) : markup), numbered(days));
