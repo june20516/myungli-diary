@@ -37,7 +37,7 @@ test("하나뿐인 날만 크게, 여섯 번까지는 모두, 일곱 번부터�
   expect(dateCount(many)).toBe(0);
   const samhap = itemsOf(ME).find(({ when }) => when.key === "tag-samhap");
   expect(many.match(/<dd>.*?<\/dd>/g)?.join("").match(/<span>/g)).toHaveLength(samhap?.when.stretches.length ?? 0);
-  expect(many).not.toContain(t("toss-report.special.all.more.cta.dates"));
+  expect(many).toContain(t("toss-report.special.all.more.cta.read"));
 });
 
 /** 약속의 날만 바꾼 리포트. R9 뒤에는 2028년 2월 4일까지의 날이 옵니다. */
