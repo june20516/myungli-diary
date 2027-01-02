@@ -142,31 +142,64 @@ func chooseTags(hits []tagHit, shares tagShares, madeOn int) []chosenTag {
 	return chosen
 }
 
-// throughEnd는 그해에서 고른 이름표의 드는 날과 때를 풀이의 끝까지 늘린 것입니다. whole은 풀이의 끝까지 본 이름표 전부입니다.
-// 화면이 이듬해 1월까지 그리므로 있는 날을 없다고 말하지 않게 합니다(AQ12-R9). 드문 정도는 고를 때의 것 그대로입니다.
+// throughEnd는 그해에서 찾은 이름표(hit)의 드는 날과 때를 풀이의 끝까지 늘린 것입니다. whole은 풀이의 끝까지 본 이름표 전부입니다.
+// 화면이 이듬해 1월까지 그리므로 있는 날을 없다고 말하지 않게 합니다(AQ12-R9).
 // 더 긴 기간이 이듬해에 시작하면 그해의 기간을 지킵니다. 올해의 이름표가 이듬해만 말하지 않기 위해서입니다.
-func throughEnd(tag chosenTag, whole []tagHit) chosenTag {
-	i := slices.IndexFunc(whole, func(hit tagHit) bool { return hit.rule.kind == tag.rule.kind })
-	if i < 0 || tag.period != nil && whole[i].period.Start.Year() > tag.period.Start.Year() {
-		return tag
+func throughEnd(hit tagHit, whole []tagHit) tagHit {
+	i := indexOfKind(whole, hit.rule.kind)
+	if i < 0 || hit.period != nil && whole[i].period.Start.Year() > hit.period.Start.Year() {
+		return hit
 	}
-	tag.tagHit = whole[i]
-	return tag
+	return whole[i]
+}
+
+func indexOfKind(hits []tagHit, kind gen.ReportTagKind) int {
+	return slices.IndexFunc(hits, func(hit tagHit) bool { return hit.rule.kind == kind })
+}
+
+// shownTagsOn은 madeOn에 만드는 리포트가 보여 줄 수 있는 이름표 전부입니다. 드는 수는 풀이의 끝까지 셉니다.
+// 보여 주는 드문 정도(edition.shownShares)를 잴 때 씁니다.
+func shownTagsOn(r reading, days []day, madeOn time.Time) []tagHit {
+	whole := findTags(newTagPerson(r, daysLeft(days, madeOn), madeOn))
+	hits := tagsOn(r, days, madeOn)
+	shown := make([]tagHit, len(hits))
+	for i, hit := range hits {
+		shown[i] = throughEnd(hit, whole)
+	}
+	for _, hit := range whole {
+		if indexOfKind(hits, hit.rule.kind) < 0 {
+			shown = append(shown, hit)
+		}
+	}
+	return shown
 }
 
 // tags는 리포트의 이름표입니다. 글로 적는 날짜는 특별한 날(special)과 앞의 이름표가 말한 날이 아닌 것부터 고릅니다.
 // 한 날에 되도록 서로 다른 말을 하지 않기 위해서입니다.
 func (c *composer) tags(days []day, special gen.ReportSpecialDays) *[]gen.ReportTag {
 	spoken := datesSpoken(special)
-	hits := tagsOn(c.reading, days, c.madeOn)
-	whole := findTags(newTagPerson(c.reading, daysLeft(days, c.madeOn), c.madeOn))
 	out := []gen.ReportTag{}
-	for _, tag := range chooseTags(hits, c.edition.tagShares.shares(c.timeKnown()), c.edition.dayNumber(c.madeOn)) {
-		written := c.tag(throughEnd(tag, whole), spoken)
+	for _, tag := range c.shownTags(days) {
+		written := c.tag(tag, spoken)
 		spoken = append(spoken, written.Dates...)
 		out = append(out, written)
 	}
 	return &out
+}
+
+// shownTags는 고른 이름표를 화면이 보여 주는 기간(풀이의 끝까지)의 수와 비율로 바꿔, 드문 차례로 돌려줍니다.
+// 어떤 이름표를 고를지는 그해의 비율로 정하고, 말하는 비율은 보여 주는 횟수와 같은 기간으로 셉니다(AQ13, N12).
+func (c *composer) shownTags(days []day) []chosenTag {
+	madeOn := c.edition.dayNumber(c.madeOn)
+	whole := findTags(newTagPerson(c.reading, daysLeft(days, c.madeOn), c.madeOn))
+	tags := chooseTags(tagsOn(c.reading, days, c.madeOn), c.edition.tagShares.shares(c.timeKnown()), madeOn)
+	shares := c.edition.shownShares.shares(c.timeKnown())
+	for i, tag := range tags {
+		hit := throughEnd(tag.tagHit, whole)
+		tags[i] = chosenTag{tagHit: hit, share: shares.of(hit.rule.kind, hit.value, madeOn)}
+	}
+	slices.SortStableFunc(tags, func(a, b chosenTag) int { return cmp.Compare(a.share, b.share) })
+	return tags
 }
 
 // datesSpoken은 특별한 날에서 말한 날짜입니다. 여행은 기간의 모든 날입니다.

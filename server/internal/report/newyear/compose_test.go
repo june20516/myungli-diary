@@ -92,6 +92,7 @@ func TestCompose_MatchesContractExamples(t *testing.T) {
 	for example, name := range map[string]string{
 		"me": "known", "mom": "unknown", "november": "known", "july": "fire", "no-good-left": "fire", "earth": "earth_adult",
 		"busy": "busy", "overlap": "overlap", "sparse": "sparse", "two-tags": "two_tags",
+		"same-dates": "same_dates", "before-ipchun": "before_ipchun",
 	} {
 		path := "../../../api/examples/new-year-report-" + example + ".json"
 		raw, err := os.ReadFile(path) //nolint:gosec // 저장소에 있는 시험 자료입니다.
@@ -287,9 +288,8 @@ func TestCautionRuns(t *testing.T) {
 		if want == "run.two" || want == "run.three" {
 			hardest = harder
 		}
-		assert.Equal(t, want, cautionLead(hardest, [][]*enginev1.MonthLuck{run}))
+		assert.Equal(t, want, cautionLead(hardest, run))
 	}
-	assert.Equal(t, "also", cautionLead(hard, [][]*enginev1.MonthLuck{{hard}, {harder}}))
 }
 
 // 이레가 남은 달은 앞일로 권하지 않고, 여드레가 남으면 권합니다.
@@ -520,17 +520,66 @@ func TestBestReasons(t *testing.T) {
 
 // 조심할 달에 든 좋은 날이면 왜 괜찮은지 말합니다.
 func TestSameNameText_CautionMonth(t *testing.T) {
-	compose := func(flow enginev1.LuckFlow, level enginev1.LuckLevel) string {
+	compose := func(flow enginev1.LuckFlow, level enginev1.LuckLevel, name gen.LuckLevel) string {
 		c := &composer{edition: editions[report.NewYear2027], texts: keyTexts, variants: baseText, reading: reading{year: &enginev1.YearLuckResponse{
 			Months: []*enginev1.MonthLuck{{Start: &enginev1.LocalDate{Year: 2027, Month: 7, Day: 8}, Reading: &enginev1.LuckReading{Flow: flow}}},
 		}}}
-		return plain(c.sameNameText(day{date: on2027(time.July, 27), level: level}, "good"))
+		return plain(c.sameNameText(day{date: on2027(time.July, 27), level: level}, name))
 	}
-	const said = "new_year_2027.day.jeongmi new_year.day.same_name.good"
-	caution, good := enginev1.LuckFlow_LUCK_FLOW_CAUTION, enginev1.LuckLevel_LUCK_LEVEL_GOOD
-	assert.Equal(t, said+" new_year.day.note.same_name", compose(caution, good))
-	assert.Equal(t, said, compose(caution, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL))
-	assert.Equal(t, said, compose(enginev1.LuckFlow_LUCK_FLOW_GOOD, good))
+	const said = "new_year_2027.day.jeongmi new_year.day.same_name."
+	caution, open := enginev1.LuckFlow_LUCK_FLOW_CAUTION, enginev1.LuckFlow_LUCK_FLOW_GOOD
+	good, neutral := enginev1.LuckLevel_LUCK_LEVEL_GOOD, enginev1.LuckLevel_LUCK_LEVEL_NEUTRAL
+	assert.Equal(t, said+"good new_year.day.note.same_name", compose(caution, good, "good"))
+	assert.Equal(t, said+"good", compose(open, good, "good"))
+	assert.Equal(t, said+"neutral.caution_month", compose(caution, neutral, "neutral"), "평소처럼 지내라고 하지 않습니다")
+	assert.Equal(t, said+"neutral", compose(open, neutral, "neutral"))
+	assert.Equal(t, said+"caution", compose(caution, enginev1.LuckLevel_LUCK_LEVEL_CAUTION, "caution"))
+}
+
+// 입춘 전이나 설 전에 태어난 사람에게만 사주의 해를 알려 줍니다.
+func TestNatal_YearNote(t *testing.T) {
+	note := func(name string, beforeLunarNewYear bool) string {
+		r, bornOn := loadPerson(t, name)
+		r.beforeLunarNewYear = beforeLunarNewYear
+		said := ""
+		texts := func(_, key string, params values) (sentence, bool) {
+			if key == "new_year.natal.year_note" {
+				said = params["year"].Text
+			}
+			return sentence{{Text: key}}, true
+		}
+		got, err := compose(editions[report.NewYear2027], r, bornOn, madeOn(time.February, 4), texts)
+		require.NoError(t, err)
+		assert.Equal(t, said != "", got.Natal.YearNote != nil)
+		return said
+	}
+	assert.Equal(t, "2001", note("before_ipchun", true), "2002년 1월생의 사주의 해는 2001년입니다")
+	assert.Equal(t, "2001", note("before_ipchun", false), "설이 입춘보다 일러도 사주의 해는 앞 해입니다")
+	assert.Equal(t, "1997", note("known", true), "입춘과 설 사이면 생일의 해입니다")
+	assert.Empty(t, note("known", false))
+}
+
+// 떨어진 조심할 때는 때마다 글이 하나씩 있고, 이어진 때는 지금처럼 한 덩이입니다.
+func TestGlanceCaution_EveryPeriodHasText(t *testing.T) {
+	apart := composeKeys(t, "before_ipchun", madeOn(time.February, 4)).Glance.Caution
+	require.Len(t, *apart.Periods, 2)
+	require.NotNil(t, apart.Similar)
+	assert.Equal(t, "new_year.glance.caution.similar.two", plain(apart.Similar.Text))
+	require.Len(t, apart.Similar.Months, 1)
+	other := apart.Similar.Months[0]
+	assert.NotEqual(t, *apart.Start, other.Start)
+	for _, text := range []gen.ReportText{apart.Text, other.Text} {
+		assert.Contains(t, plain(text), "new_year_2027.glance.gap.")
+	}
+
+	assert.Nil(t, composeKeys(t, "same_dates", madeOn(time.February, 4)).Glance.Caution.Similar)
+}
+
+// 역마가 드는 날이 없는 여행에는 역마를 말하지 않습니다.
+func TestTripReason(t *testing.T) {
+	c := &composer{texts: keyTexts, variants: baseText}
+	assert.Equal(t, "new_year.day.trip_reason.yeokma", plain(c.text(c.tripReason([]day{{}, {travel: true}}))))
+	assert.Equal(t, "new_year.day.trip_reason.plain", plain(c.text(c.tripReason([]day{{}, {}}))))
 }
 
 func TestBestText(t *testing.T) {
@@ -618,7 +667,7 @@ func TestNotableMonths(t *testing.T) {
 	}
 	kinds := func(role enginev1.YongsinRole, months ...*enginev1.MonthLuck) map[string]int {
 		out := map[string]int{}
-		for _, m := range notableMonths(months, work, role) {
+		for _, m := range (&composer{}).notableMonths(months, work, role) {
 			out[string(m.Kind)] = int(m.Start.Month())
 		}
 		return out
@@ -633,6 +682,11 @@ func TestNotableMonths(t *testing.T) {
 	assert.Equal(t, map[string]int{"good": 5, "caution": 6}, kinds(plainRole, months...))
 	assert.Equal(t, map[string]int{"busy": 4, "caution": 6}, kinds(plainRole, months[2], months[4]), "반갑지도 버겁지도 않으면 보통인 달은 챙길 달")
 	assert.Empty(t, kinds(heavy, months[3]), "잘 풀리는 달은 챙길 달이 아닙니다")
+
+	clearer := month(9, jeonggwan, good)
+	clearer.Reading.Stem = &enginev1.LuckTenGod{Role: helpful}
+	assert.Equal(t, map[string]int{"good": 9}, kinds(helpful, months[3], clearer), "좋은 달이 여럿이면 가장 뚜렷한 달")
+	assert.Equal(t, map[string]int{"good": 5}, kinds(helpful, months[3], month(10, pyeongwan, good)), "똑같이 뚜렷하면 이른 달")
 }
 
 func TestGroupOf(t *testing.T) {

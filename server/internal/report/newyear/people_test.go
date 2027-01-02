@@ -112,6 +112,7 @@ func TestCompose_ManyPeople(t *testing.T) {
 					problems = append(problems, checkTags(got, i <= 3)...)
 					problems = append(problems, checkLate(got, dayOf(at))...)
 					problems = append(problems, checkGlancePeriods(got)...)
+					problems = append(problems, checkTopicsAgreeWithGlance(got, r)...)
 					problems = append(problems, checkNotes(got)...)
 					isTeen := bornOn.AddDate(adultAge, 0, 0).After(toDate(r.year.GetStart()))
 					if trip := got.SpecialDays.Trip; trip != nil && isTeen && (trip.Start.Weekday() != time.Saturday || !trip.End.Equal(trip.Start.AddDate(0, 0, 1))) {
@@ -151,6 +152,31 @@ func checkNotes(got gen.NewYearReport) []string {
 	return problems
 }
 
+// checkTopicsAgreeWithGlance는 한눈에와 주제가 잘 풀리는 달을 다르게 말하지 않는지 봅니다(AQ13-R5).
+func checkTopicsAgreeWithGlance(got gen.NewYearReport, r reading) []string {
+	if got.Glance.Good.Periods == nil {
+		return nil
+	}
+	shown := map[enginev1.TenGodGroup][]string{}
+	for _, month := range r.year.GetMonths() {
+		start := date(month.GetStart())
+		if slices.ContainsFunc(*got.Glance.Good.Periods, func(p gen.ReportPeriod) bool { return !start.Before(p.Start.Time) && !start.After(p.End.Time) }) {
+			group := groupOf(month.GetReading().GetBranch().GetTenGod())
+			shown[group] = append(shown[group], start.String())
+		}
+	}
+	var problems []string
+	for i, topic := range got.Topics {
+		months := shown[topics[i].group]
+		for _, month := range topic.NotableMonths {
+			if month.Kind == "good" && len(months) > 0 && !slices.Contains(months, month.Start.String()) {
+				problems = append(problems, "한눈에와 주제가 다른 달을 잘 풀리는 달로 말함")
+			}
+		}
+	}
+	return problems
+}
+
 // checkGlancePeriods는 한눈에의 때가 달력의 달과 맞고, 그 안의 달이 모두 같은 흐름인지 봅니다(AQ11 E19).
 func checkGlancePeriods(got gen.NewYearReport) []string {
 	var problems []string
@@ -174,6 +200,9 @@ func checkGlancePeriods(got gen.NewYearReport) []string {
 			if month.Flow != flow || *month.Past || isEnding(month) {
 				problems = append(problems, "한눈에의 때에 흐름이 다르거나 지난 달이 있음")
 			}
+		}
+		if flow == "caution" && (len(*glance.Periods) > 1) != (glance.Similar != nil && len(glance.Similar.Months) == len(*glance.Periods)-1) {
+			problems = append(problems, "떨어진 조심할 때에 글이 없음")
 		}
 		if !hasChosen || (flow == "good" && shown > maxSimilarMonths) {
 			problems = append(problems, "한눈에의 때에 고른 달이 없거나 달이 너무 많음")

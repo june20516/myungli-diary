@@ -267,7 +267,7 @@ func TestTagsOn_NextYearOnlyWhenNoneIsLeft(t *testing.T) {
 	assert.Equal(t, newYear, hits[0].days[0].date)
 }
 
-// 고른 이름표는 드는 날과 때를 풀이의 끝까지 담고, 드문 정도는 고를 때의 것 그대로입니다.
+// 고른 이름표는 드는 날과 때를 풀이의 끝까지 담습니다.
 func TestThroughEnd(t *testing.T) {
 	yeokma, goodDays := tagRule{kind: "yeokma"}, tagRule{kind: "good_days_run"}
 	december, january := day{date: on2027(time.December, 20)}, day{date: on2027(time.January, 10).AddDate(1, 0, 0)}
@@ -280,11 +280,11 @@ func TestThroughEnd(t *testing.T) {
 		return hit
 	}
 
-	inYear := chosenTag{tagHit: tagHit{rule: yeokma, value: 1, days: []day{december}}, share: 10}
+	inYear := tagHit{rule: yeokma, value: 1, days: []day{december}}
 	both := tagHit{rule: yeokma, value: 2, days: []day{december, january}}
-	assert.Equal(t, chosenTag{tagHit: both, share: 10}, throughEnd(inYear, []tagHit{run(4, december), both}))
+	assert.Equal(t, both, throughEnd(inYear, []tagHit{run(4, december), both}))
 
-	calm := chosenTag{tagHit: run(4, december)}
+	calm := run(4, december)
 	assert.Len(t, throughEnd(calm, []tagHit{run(4, december, january)}).periods, 2, "이듬해에 같은 길이의 때가 더 있습니다")
 	assert.Equal(t, 14, throughEnd(calm, []tagHit{run(14, december)}).value, "12월 31일을 넘어 이어집니다")
 	assert.Equal(t, calm, throughEnd(calm, []tagHit{run(5, january)}), "더 긴 때가 이듬해에 시작하면 그해의 것을 지킵니다")

@@ -16,7 +16,8 @@ type edition struct {
 	sameName    time.Time
 	sameNameKey string
 	rarity      rarityTable
-	tagShares   tagShareTable
+	// tagShares는 이름표를 고르는 비율, shownShares는 화면이 말하는 비율입니다.
+	tagShares, shownShares tagShareTable
 	// holidays는 주말이 아닌 공휴일입니다(월력요항).
 	holidays []holiday
 	// feasts는 설과 추석 당일입니다. 이날은 돈 이야기를 꺼내기 좋은 날로 권하지 않습니다(AQ11-R3).
@@ -42,7 +43,7 @@ var editions = map[string]edition{
 	report.NewYear2027: {
 		year: 2027, slots: "new_year_2027",
 		sameName: on2027(time.July, 27), sameNameKey: "jeongmi",
-		rarity: mustRarity(rarity2027), tagShares: mustTagShares(tagShares2027),
+		rarity: mustRarity(rarity2027), tagShares: mustTagShares(tagShares2027), shownShares: mustTagShares(shownShares2027),
 		holidays: []holiday{
 			{on2027(time.February, 8), "설 연휴"},
 			{on2027(time.February, 9), "설 대체공휴일"},
