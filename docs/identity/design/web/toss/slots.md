@@ -256,7 +256,7 @@
 | `toss-report.special.rule.body` | 화면 문구 | 겹칠 때 무엇을 따르는지 한 번만 말하는 곳(AQ12-R8). 이름에 적힌 일은 조심할 때와 겹쳐도 그날 하면 되고, 한 날에 이름이 둘이면 하나만 고르고, 그 밖의 일은 그날과 그달의 흐름을 따른다는 것. 까닭이 아니라 할 일. 특별한 날의 막 바로 아래, 보기 단추 위. 파일에도 | **92** |  | 4 | `type.body.ui` 14 | 280 / 350 | 늘 |
 | `toss-report.special.all.view.label` | 화면 문구 | 모아 보는 곳의 보기 둘을 바꾸는 단추: 종류별로, 월별로 (2개) | **11** |  | 1 | `type.label.lg` 14 | 130 / 170 | 늘 |
 | `toss-report.special.all.count.label` | 화면 문구 | 첫머리의 장면에서만. 때가 넷 이상일 때 가까운 날짜 셋 뒤에 그 뒤로 몇 번 더 있는지. 모아 보는 곳은 날짜를 모두 적음(AQ12-R10) | **16** | n 2 | 1 | `type.body.ui` 14 | 224 / 294 | 늘 |
-| `toss-report.special.all.more.cta` | 화면 문구 | 이름마다 있는 글자 링크. 그날의 풀이로 감. 파일에는 없음. 날짜를 모두 본다는 말(#dates)은 없앨 글: web이 쓰지 않게 된 뒤에 지움(AQ12-R10) (2개) | **8** |  | 1 | `type.caption.lg` 13 | 88 / 104 | 늘 |
+| `toss-report.special.all.more.cta` | 화면 문구 | 이름마다 있는 글자 링크. 그날의 풀이로 감. 파일에는 없음 | **8** |  | 1 | `type.caption.lg` 13 | 88 / 104 | 늘 |
 | `toss-report.special.all.month.best.label` | 화면 문구 | 월별로 볼 때 달 단추 아래 한 줄. 트로피가 붙은 달에 가장 좋은 날이 있다는 것을 그 날짜와 함께 | **33** | date 13 | 2 | `type.caption.lg` 13 | 256 / 326 | 늘 |
 | `toss-report.special.all.month.none.body` | 화면 문구 | 월별로 볼 때 고른 달에 특별한 날이 없으면 목록 자리에 한 줄 | **19** |  | 1 | `toss.name` 17 | 280 / 350 | 늘 |
 | `toss-report.special.all.none.label` | 화면 문구 | 특별한 날이나 그 등급의 날이 하나도 없는 달. 판의 빈 칸과 달 단추에 적는 짧은 말 둘 (2개) | **3** |  | 1 | `type.caption.lg` 13 | 40 / 56 | 늘 |
