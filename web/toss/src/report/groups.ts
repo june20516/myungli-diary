@@ -86,10 +86,13 @@ export function ruleOf(items: readonly SpecialItem[]): OverlapRule | null {
   return kind === "best" || kind === "trip" ? kind : "single";
 }
 
-/** 남은 횟수가 가장 적은 이름. 둘 넘게 같으면 null */
-export function fewestOf(items: readonly SpecialItem[]): SpecialItem | null {
-  const fewest = Math.min(...items.map(timesLeft));
-  const [first, ...others] = items.filter((item) => timesLeft(item) === fewest);
+/** 오늘부터 남은 날수. 나흘 이어지는 때는 나흘이고, 이미 시작했으면 남은 날만 셉니다(AQ14-R10). */
+const daysLeft = ({ when }: SpecialItem, today: string) => when.stretches.flatMap(datesIn).filter((date) => date >= today).length;
+
+/** 남은 날수가 가장 적은 이름. 둘 넘게 같으면 null */
+export function fewestOf(items: readonly SpecialItem[], today: string): SpecialItem | null {
+  const fewest = Math.min(...items.map((item) => daysLeft(item, today)));
+  const [first, ...others] = items.filter((item) => daysLeft(item, today) === fewest);
   return first === undefined || others.length > 0 ? null : first;
 }
 
@@ -98,20 +101,20 @@ export interface RuledOverlaps {
   readonly overlaps: readonly Overlap[];
 }
 
-/** 여러 번 오는 일끼리 겹친 짝. 하나만 고른다면 first부터이고, 남은 횟수가 같으면 null입니다. */
+/** 여러 번 오는 일끼리 겹친 짝. 하나만 고른다면 first부터이고, 남은 날수가 같으면 null입니다. */
 export interface ChoiceOverlaps {
   readonly first: SpecialItem | null;
   readonly overlaps: readonly Overlap[];
 }
 
 /** 같은 안내를 따르는 짝끼리 모읍니다(AQ14-R6). */
-export function overlapGroups(overlaps: readonly Overlap[]): { readonly ruled: readonly RuledOverlaps[]; readonly choices: readonly ChoiceOverlaps[] } {
+export function overlapGroups(overlaps: readonly Overlap[], today: string): { readonly ruled: readonly RuledOverlaps[]; readonly choices: readonly ChoiceOverlaps[] } {
   const ruled = RULES.map((rule) => ({ rule, overlaps: overlaps.filter(({ items }) => ruleOf(items) === rule) }));
   const often = overlaps.filter(({ items }) => ruleOf(items) === null);
-  const firsts = [...new Set(often.map(({ items }) => fewestOf(items)))];
+  const firsts = [...new Set(often.map(({ items }) => fewestOf(items, today)))];
   return {
     ruled: ruled.filter(({ overlaps: some }) => some.length > 0),
-    choices: firsts.map((first) => ({ first, overlaps: often.filter(({ items }) => fewestOf(items) === first) })),
+    choices: firsts.map((first) => ({ first, overlaps: often.filter(({ items }) => fewestOf(items, today) === first) })),
   };
 }
 
